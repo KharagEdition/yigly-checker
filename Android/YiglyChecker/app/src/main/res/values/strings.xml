@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">YiglyChecker</string>
+    <string name="accessibility_service_description">
+        YiglyChecker provides real-time grammar and spelling corrections while you type in any app.
+        \n\nThis service:\n
+        • Monitors text fields for grammar and spelling errors\n
+        • Provides intelligent writing suggestions\n
+        • Does NOT store or transmit your personal data\n
+        • Only processes text locally for suggestions\n
+        \nYour privacy is our priority. We only read text to provide helpful writing assistance.
+    </string>
+    <string name="permission_overlay_title">Display Over Other Apps</string>
+    <string name="permission_overlay_message">Allow YiglyChecker to display the writing assistant over other apps</string>
+    <string name="permission_accessibility_title">Accessibility Service</string>
+    <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
+</resources>
