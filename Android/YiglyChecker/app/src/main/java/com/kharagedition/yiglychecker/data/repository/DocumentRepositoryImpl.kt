@@ -1,7 +1,6 @@
 package com.kharagedition.yiglychecker.data.repository
 
 import com.kharagedition.yiglychecker.domain.model.Document
-import com.kharagedition.yiglychecker.domain.repository.DocumentRepository
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.delay

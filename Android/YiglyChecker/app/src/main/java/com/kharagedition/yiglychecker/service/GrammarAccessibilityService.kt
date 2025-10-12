@@ -52,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.text.toInt
 
 class GrammarAccessibilityService : AccessibilityService(),
     LifecycleOwner,
@@ -90,6 +91,9 @@ class GrammarAccessibilityService : AccessibilityService(),
         private const val TAG = "GrammarService"
         private const val PREFS_NAME = "yigly_checker_prefs"
         private const val KEY_SHOW_FLOATING_ASSISTANT = "show_floating_assistant"
+        private const val KEY_BUTTON_X = "button_x_position"
+        private const val KEY_BUTTON_Y = "button_y_position"
+        private const val KEY_BUTTON_SIDE = "button_side" // "left" or "right"
         private const val KEYBOARD_CHECK_DELAY = 150L
 
         var isRunning = false
@@ -309,7 +313,18 @@ class GrammarAccessibilityService : AccessibilityService(),
             val screenWidth = metrics.widthPixels
             val screenHeight = metrics.heightPixels
 
-            // Position button on the right side, middle-bottom area
+            // Get saved position or use default
+            val savedY = prefs?.getInt(KEY_BUTTON_Y, (screenHeight * 0.6f).toInt())
+                ?: (screenHeight * 0.6f).toInt()
+            val savedSide = prefs?.getString(KEY_BUTTON_SIDE, "right") ?: "right"
+
+            // Calculate X based on saved side (edge of screen)
+            val xPos = if (savedSide == "left") {
+                20 // 20px from left edge
+            } else {
+                screenWidth - 200 // Near right edge
+            }
+
             buttonParams = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -320,8 +335,8 @@ class GrammarAccessibilityService : AccessibilityService(),
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                x = screenWidth - 200
-                y = (screenHeight * 0.6f).toInt() // Position at 60% of screen height
+                x = xPos
+                y = savedY
             }
 
             initialX = buttonParams!!.x
@@ -363,9 +378,12 @@ class GrammarAccessibilityService : AccessibilityService(),
                             true
                         }
                         MotionEvent.ACTION_UP -> {
-                            if (!isDragging) {
+                            if (isDragging) {
+                                // Snap to nearest side
+                                snapToNearestSide()
+                            } else {
                                 Log.d(TAG, "🔘 Button clicked - Opening bottom sheet")
-                                hideFloatingButton() // Hide button when opening sheet
+                                hideFloatingButton()
                                 showBottomSheet()
                             }
                             isDragging = false
@@ -377,11 +395,78 @@ class GrammarAccessibilityService : AccessibilityService(),
             }
 
             windowManager?.addView(floatingButtonView, buttonParams)
-            Log.d(TAG, "🎈 ✅ Floating button shown successfully")
+            Log.d(TAG, "🎈 ✅ Floating button shown at position: x=$xPos, y=$savedY, side=$savedSide")
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error showing floating button", e)
         }
     }
+
+    private fun snapToNearestSide() {
+        try {
+            val metrics = resources.displayMetrics
+            val screenWidth = metrics.widthPixels
+            val screenHeight = metrics.heightPixels
+
+            buttonParams?.let { params ->
+                // Get current center position of button
+                val buttonCenterX = params.x + 30.dpToPx // 30dp is half of 60dp button width
+
+                // Determine which side is closer
+                val isLeftCloser = buttonCenterX < screenWidth / 2
+
+                // Snap to the nearest edge with animation effect
+                val targetX = if (isLeftCloser) {
+                    20 // Left edge
+                } else {
+                    screenWidth - 200 // Right edge
+                }
+
+                // Constrain Y position to screen bounds
+                val targetY = params.y.coerceIn(0, screenHeight - 200)
+
+                // Animate to target position
+                serviceScope.launch {
+                    val startX = params.x
+                    val startY = params.y
+                    val duration = 200L
+                    val steps = 20
+
+                    for (i in 1..steps) {
+                        val progress = i.toFloat() / steps
+                        val currentX = startX + ((targetX - startX) * progress).toInt()
+                        val currentY = startY + ((targetY - startY) * progress).toInt()
+
+                        params.x = currentX
+                        params.y = currentY
+                        windowManager?.updateViewLayout(floatingButtonView, params)
+
+                        delay(duration / steps)
+                    }
+
+                    // Final position
+                    params.x = targetX
+                    params.y = targetY
+                    windowManager?.updateViewLayout(floatingButtonView, params)
+
+                    // Save position to preferences
+                    val side = if (isLeftCloser) "left" else "right"
+                    prefs?.edit()?.apply {
+                        putInt(KEY_BUTTON_Y, targetY)
+                        putString(KEY_BUTTON_SIDE, side)
+                        apply()
+                    }
+
+                    Log.d(TAG, "📍 Button snapped to $side side at Y=$targetY")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error snapping to side", e)
+        }
+    }
+
+    private val Int.dpToPx: Int
+        get() = (this * resources.displayMetrics.density).toInt()
+
 
     private fun hideFloatingButton() {
         floatingButtonView?.let {
@@ -468,8 +553,8 @@ fun FloatingAssistantButton() {
 
     Box(
         modifier = Modifier
-            .size(60.dp)
-            .shadow(if (isPressed) 12.dp else 8.dp, CircleShape)
+            .size(40.dp)
+            .shadow(if (isPressed) 4.dp else 3.dp, CircleShape)
             .background(
                 color = if (isPressed) Color(0xFF00B849) else Color(0xFF00C853),
                 shape = CircleShape
@@ -480,7 +565,7 @@ fun FloatingAssistantButton() {
             Icons.Default.Edit,
             contentDescription = "Writing Assistant",
             tint = Color.White,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }

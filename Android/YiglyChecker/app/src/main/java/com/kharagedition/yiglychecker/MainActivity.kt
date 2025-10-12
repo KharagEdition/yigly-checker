@@ -17,7 +17,9 @@ import com.kharagedition.yiglychecker.presentation.screens.home.HomeScreen
 import com.kharagedition.yiglychecker.presentation.screens.login.LoginScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.ProfileScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

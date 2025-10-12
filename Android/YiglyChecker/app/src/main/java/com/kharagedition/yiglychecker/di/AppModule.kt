@@ -1,44 +1,47 @@
 package com.kharagedition.yiglychecker.di
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
-import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
-import com.kharagedition.yiglychecker.data.repository.GrammarRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
-import com.kharagedition.yiglychecker.domain.repository.AuthRepository
-import com.kharagedition.yiglychecker.domain.repository.DocumentRepository
-import com.kharagedition.yiglychecker.domain.repository.GrammarRepository
-import com.kharagedition.yiglychecker.domain.repository.UserRepository
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class AppModule {
+object AppModule {
 
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindAuthRepository(
-        authRepositoryImpl: AuthRepositoryImpl
-    ): AuthRepository
+    fun provideFirebaseAuth(): FirebaseAuth {
+        return FirebaseAuth.getInstance()
+    }
 
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindDocumentRepository(
-        documentRepositoryImpl: DocumentRepositoryImpl
-    ): DocumentRepository
+    fun provideFirebaseFirestore(): FirebaseFirestore {
+        return FirebaseFirestore.getInstance()
+    }
 
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindGrammarRepository(
-        grammarRepositoryImpl: GrammarRepositoryImpl
-    ): GrammarRepository
+    fun provideAuthRepository(
+        firebaseAuth: FirebaseAuth
+    ): AuthRepository {
+        return AuthRepositoryImpl(firebaseAuth)
+    }
 
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindUserRepository(
-        userRepositoryImpl: UserRepositoryImpl
-    ): UserRepository
+    fun provideUserRepository(
+        firebaseAuth: FirebaseAuth,
+        firestore: FirebaseFirestore
+    ): UserRepository {
+        return UserRepositoryImpl(firebaseAuth, firestore)
+    }
 }

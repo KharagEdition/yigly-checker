@@ -13,4 +13,5 @@
     <string name="permission_overlay_message">Allow YiglyChecker to display the writing assistant over other apps</string>
     <string name="permission_accessibility_title">Accessibility Service</string>
     <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
+    <string name="default_web_client_id">730775765637-u0o95kh3rvg543nvlhiub9frv288l6dh.apps.googleusercontent.com</string>
 </resources>

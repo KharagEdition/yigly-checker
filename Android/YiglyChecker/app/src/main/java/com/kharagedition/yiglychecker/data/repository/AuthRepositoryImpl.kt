@@ -1,35 +1,45 @@
 package com.kharagedition.yiglychecker.data.repository
 
-
-import com.kharagedition.yiglychecker.domain.model.Document
-import com.kharagedition.yiglychecker.domain.model.Suggestion
-import com.kharagedition.yiglychecker.domain.model.User
-import com.kharagedition.yiglychecker.domain.repository.AuthRepository
-import com.kharagedition.yiglychecker.domain.repository.DocumentRepository
-import com.kharagedition.yiglychecker.domain.repository.GrammarRepository
-import com.kharagedition.yiglychecker.domain.repository.UserRepository
-import kotlinx.coroutines.delay
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthRepositoryImpl @Inject constructor() : AuthRepository {
-    override suspend fun login(email: String, password: String): Result<Boolean> {
-        // Simulate API call
-        delay(1000)
-        return if (email.isNotEmpty() && password.isNotEmpty()) {
-            Result.success(true)
-        } else {
-            Result.failure(Exception("Invalid credentials"))
+class AuthRepositoryImpl @Inject constructor(
+    private val firebaseAuth: FirebaseAuth
+) : AuthRepository {
+
+    override suspend fun signInWithGoogle(credential: AuthCredential): Result<FirebaseUser> {
+        return try {
+            val authResult = firebaseAuth.signInWithCredential(credential).await()
+            val user = authResult.user
+            if (user != null) {
+                Result.success(user)
+            } else {
+                Result.failure(Exception("Authentication failed: User is null"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
-    override suspend fun logout() {
-        // Clear user session
-        delay(500)
+    override suspend fun signOut(): Result<Unit> {
+        return try {
+            firebaseAuth.signOut()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
-    override suspend fun isLoggedIn(): Boolean {
-        return true
+    override fun getCurrentUser(): FirebaseUser? {
+        return firebaseAuth.currentUser
+    }
+
+    override fun isUserLoggedIn(): Boolean {
+        return firebaseAuth.currentUser != null
     }
 }

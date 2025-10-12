@@ -26,7 +26,8 @@ data class User(
     val email: String,
     val documentCount: Int,
     val wordsChecked: String,
-    val accuracy: String
+    val accuracy: String,
+    val photoUrl: String? = null
 )
 
 data class GrammarCheckRequest(

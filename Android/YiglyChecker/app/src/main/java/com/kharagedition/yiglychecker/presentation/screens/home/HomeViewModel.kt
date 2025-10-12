@@ -6,13 +6,10 @@ import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.GrammarRepositoryImpl
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
-import com.kharagedition.yiglychecker.domain.repository.DocumentRepository
-import com.kharagedition.yiglychecker.domain.repository.GrammarRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+
 data class HomeState(
     val documents: List<Document> = emptyList(),
     val suggestions: List<Suggestion> = emptyList(),
