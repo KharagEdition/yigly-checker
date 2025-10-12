@@ -21,7 +21,7 @@ data class LoginState(
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
@@ -69,5 +69,12 @@ class LoginViewModel @Inject constructor(
 
     fun clearError() {
         _state.value = _state.value.copy(error = null)
+    }
+
+    fun handleError(message: String) {
+        _state.value = _state.value.copy(
+            isLoading = false,
+            error = message
+        )
     }
 }

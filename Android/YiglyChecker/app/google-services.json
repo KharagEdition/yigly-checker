@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "730775765637-jhjaqqhvfh4tb1s5i0ndpg79lehic98g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kharagedition.yiglychecker",
+            "certificate_hash": "20bd285a6670916261d1213f25113079f69220c2"
+          }
+        },
+        {
           "client_id": "730775765637-u0o95kh3rvg543nvlhiub9frv288l6dh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

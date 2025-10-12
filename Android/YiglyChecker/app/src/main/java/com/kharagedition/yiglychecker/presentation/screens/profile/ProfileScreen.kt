@@ -1,5 +1,8 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,19 +19,61 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import com.kharagedition.yiglychecker.util.AppConstant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
+    onLogout: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+
+    // Show logout confirmation dialog
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    // Handle logout success
+    LaunchedEffect(state.isLoggingOut) {
+        if (!state.isLoggingOut && state.error == null) {
+            // Check if user is actually logged out
+            // This is a simple approach - you might want to add a success flag
+        }
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Logout") },
+            text = { Text("Are you sure you want to logout?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        viewModel.logout()
+                        onLogout()
+                    }
+                ) {
+                    Text("Logout", color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -39,7 +84,7 @@ fun ProfileScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(280.dp)
+                .height(300.dp)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
@@ -52,7 +97,7 @@ fun ProfileScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .statusBarsPadding() // Add padding for status bar
             ) {
                 // Top Bar
                 Row(
@@ -77,8 +122,6 @@ fun ProfileScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
                 // Profile Picture and Info
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -91,12 +134,21 @@ fun ProfileScreen(
                             .background(Color.White),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "Profile",
-                            modifier = Modifier.size(60.dp),
-                            tint = Color(0xFF00C853)
-                        )
+                        if (state.userPhotoUrl != null) {
+                            AsyncImage(
+                                model = state.userPhotoUrl,
+                                contentDescription = "Profile Picture",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = "Profile",
+                                modifier = Modifier.size(60.dp),
+                                tint = Color(0xFF00C853)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -156,22 +208,6 @@ fun ProfileScreen(
 
             item {
                 ProfileMenuItem(
-                    icon = Icons.Default.Person,
-                    title = "Edit Profile",
-                    onClick = { /* Handle edit profile */ }
-                )
-            }
-
-            item {
-                ProfileMenuItem(
-                    icon = Icons.Default.Lock,
-                    title = "Change Password",
-                    onClick = { /* Handle change password */ }
-                )
-            }
-
-            item {
-                ProfileMenuItem(
                     icon = Icons.Default.Notifications,
                     title = "Notifications",
                     subtitle = "Manage your notifications",
@@ -211,14 +247,33 @@ fun ProfileScreen(
                     icon = Icons.Default.Star,
                     title = "Rate Us",
                     subtitle = "Share your feedback",
-                    onClick = { /* Handle rate */ }
+                    onClick = {
+                        // Try to open Play Store app first
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                data = Uri.parse("market://details?id=${context.packageName}")
+                                setPackage("com.android.vending")
+                            }
+                            context.startActivity(intent)
+                        } catch (e: ActivityNotFoundException) {
+                            // If Play Store app is not installed, open in browser
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    data = Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                                }
+                                context.startActivity(intent)
+                            } catch (e: Exception) {
+                                // Handle error - could show a toast or snackbar
+                            }
+                        }
+                    }
                 )
             }
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "About",
+                    text = "Legal",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -227,43 +282,64 @@ fun ProfileScreen(
 
             item {
                 ProfileMenuItem(
-                    icon = Icons.Default.Info,
+                    icon = Icons.Default.Lock,
                     title = "Privacy Policy",
-                    onClick = { /* Handle privacy */ }
+                    onClick = {
+                        try {
+                            uriHandler.openUri(AppConstant.YiglyPrivacyPolicy)
+                        } catch (e: Exception) {
+                            // Handle error
+                        }
+                    }
                 )
             }
 
             item {
                 ProfileMenuItem(
-                    icon = Icons.Default.DateRange,
+                    icon = Icons.Default.Description,
                     title = "Terms of Service",
-                    onClick = { /* Handle terms */ }
+                    onClick = {
+                        try {
+                            uriHandler.openUri(AppConstant.YiglyTOSURL)
+                        } catch (e: Exception) {
+                            // Handle error
+                        }
+                    }
                 )
             }
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { viewModel.logout() },
+                    onClick = { showLogoutDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFFF6B6B)
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    enabled = !state.isLoggingOut
                 ) {
-                    Icon(
-                        Icons.Default.ExitToApp,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Logout",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    if (state.isLoggingOut) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.ExitToApp,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Logout",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
@@ -279,6 +355,15 @@ fun ProfileScreen(
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
+        }
+    }
+
+    // Error Snackbar
+    if (state.error != null) {
+        LaunchedEffect(state.error) {
+            // Show error message
+            kotlinx.coroutines.delay(3000)
+            viewModel.clearError()
         }
     }
 }

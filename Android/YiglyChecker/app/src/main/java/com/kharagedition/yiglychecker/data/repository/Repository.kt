@@ -26,8 +26,6 @@ interface GrammarRepository {
 
 interface UserRepository {
     suspend fun getUserProfile(): User
-    suspend fun updateProfile(user: User): Result<Boolean>
-    suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int): Result<Boolean>
-
-    suspend fun saveUserProfile(user: User): Result<Boolean>
+    suspend fun saveUserProfile(user: User)
+    suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int)
 }

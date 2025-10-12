@@ -63,11 +63,7 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateProfile(user: User): Result<Boolean> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun saveUserProfile(user: User): Result<Boolean> {
+    override suspend fun saveUserProfile(user: User) {
         val currentUser = firebaseAuth.currentUser
             ?: throw Exception("User not authenticated")
 
@@ -85,10 +81,9 @@ class UserRepositoryImpl @Inject constructor(
             .document(currentUser.uid)
             .set(userData)
             .await()
-        return Result.success(true)
     }
 
-    override suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int): Result<Boolean> {
+    override suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int) {
         val currentUser = firebaseAuth.currentUser
             ?: throw Exception("User not authenticated")
 
@@ -103,7 +98,6 @@ class UserRepositoryImpl @Inject constructor(
             .document(currentUser.uid)
             .update(updates)
             .await()
-        return Result.success(true)
     }
 
     private fun formatWordsChecked(words: Int): String {

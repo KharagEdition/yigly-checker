@@ -24,41 +24,66 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.accompanist.permissions.shouldShowRationale
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onProfileClick: () -> Unit,
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    var showPermissionDialog by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Check permissions
+    var showPermissionDialog by remember { mutableStateOf(false) }
     var hasOverlayPermission by remember { mutableStateOf(checkOverlayPermission(context)) }
     var hasAccessibilityPermission by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
 
     val allPermissionsGranted = hasOverlayPermission && hasAccessibilityPermission
 
+    // Real-time permission checking
     LaunchedEffect(Unit) {
         viewModel.loadDocuments()
-    }
 
-    // Refresh permissions when returning to screen
-    DisposableEffect(Unit) {
-        onDispose {
+        // Check permissions every second when dialog is open
+        while (isActive) {
             hasOverlayPermission = checkOverlayPermission(context)
             hasAccessibilityPermission = isAccessibilityServiceEnabled(context)
+            delay(1000) // Check every second
+        }
+    }
+
+    // Listen to lifecycle events to refresh permissions when returning from settings
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasOverlayPermission = checkOverlayPermission(context)
+                hasAccessibilityPermission = isAccessibilityServiceEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Auto-dismiss dialog when all permissions are granted
+    LaunchedEffect(hasOverlayPermission, hasAccessibilityPermission) {
+        if (hasOverlayPermission && hasAccessibilityPermission && showPermissionDialog) {
+            delay(500) // Small delay for better UX
+            showPermissionDialog = false
+            Toast.makeText(context, "✅ All permissions granted!", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -172,10 +197,10 @@ fun HomeScreen(
                             icon = Icons.Default.Settings,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                hasOverlayPermission = checkOverlayPermission(context)
-                                hasAccessibilityPermission = isAccessibilityServiceEnabled(context)
                                 if (!allPermissionsGranted) {
                                     showPermissionDialog = true
+                                } else {
+                                    Toast.makeText(context, "Assistant is active!", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         )
@@ -210,15 +235,13 @@ fun HomeScreen(
         }
     }
 
-    // Permission Dialog
+    // Permission Dialog with real-time updates
     if (showPermissionDialog) {
         PermissionSetupDialog(
             overlayGranted = hasOverlayPermission,
             accessibilityGranted = hasAccessibilityPermission,
             onDismiss = {
                 showPermissionDialog = false
-                hasOverlayPermission = checkOverlayPermission(context)
-                hasAccessibilityPermission = isAccessibilityServiceEnabled(context)
             },
             onOpenOverlaySettings = {
                 openOverlaySettings(context)
@@ -333,103 +356,168 @@ fun PermissionSetupDialog(
     onOpenOverlaySettings: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit
 ) {
+    val allGranted = overlayGranted && accessibilityGranted
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
-                Icons.Default.Settings,
+                if (allGranted) Icons.Default.CheckCircle else Icons.Default.Settings,
                 contentDescription = null,
-                tint = Color(0xFF00C853),
+                tint = if (allGranted) Color(0xFF00C853) else Color(0xFF00C853),
                 modifier = Modifier.size(48.dp)
             )
         },
         title = {
             Text(
-                text = "Permission Setup",
+                text = if (allGranted) "Setup Complete!" else "Permission Setup",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Column {
-                Text("Please grant the following permissions to use YiglyChecker:")
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                if (!overlayGranted) {
-                    Button(
-                        onClick = {
-                            onOpenOverlaySettings()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF00C853)
-                        )
-                    ) {
-                        Icon(Icons.Default.Settings, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("1. Enable Display Over Apps")
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Allows the assistant overlay to appear",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
+                if (!allGranted) {
+                    Text("Please grant the following permissions to use YiglyChecker:")
+                    Spacer(modifier = Modifier.height(20.dp))
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("✓ Display Over Apps", color = Color(0xFF00C853))
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "All permissions have been granted successfully!",
+                        color = Color(0xFF00C853),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
 
-                if (!accessibilityGranted) {
-                    Button(
-                        onClick = {
-                            onOpenAccessibilitySettings()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF00C853)
+                // Only show overlay permission button if not granted
+                AnimatedVisibility(
+                    visible = !overlayGranted,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        Button(
+                            onClick = onOpenOverlaySettings,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF00C853)
+                            )
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("1. Enable Display Over Apps")
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Allows the assistant overlay to appear",
+                            fontSize = 12.sp,
+                            color = Color.Gray
                         )
-                    ) {
-                        Icon(Icons.Default.Accessibility, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("2. Enable Accessibility")
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Detects text changes for grammar checking",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("✓ Accessibility Service", color = Color(0xFF00C853))
+                }
+
+                // Show checkmark if overlay permission is granted
+                AnimatedVisibility(
+                    visible = overlayGranted,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = Color(0xFF00C853),
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                "✓ Display Over Apps",
+                                color = Color(0xFF00C853),
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 16.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+
+                // Only show accessibility permission button if not granted
+                AnimatedVisibility(
+                    visible = !accessibilityGranted,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        Button(
+                            onClick = onOpenAccessibilitySettings,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF00C853)
+                            )
+                        ) {
+                            Icon(Icons.Default.Accessibility, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                if (!overlayGranted) "2. Enable Accessibility"
+                                else "1. Enable Accessibility"
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Detects text changes for grammar checking",
+                            fontSize = 12.sp,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                // Show checkmark if accessibility permission is granted
+                AnimatedVisibility(
+                    visible = accessibilityGranted,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = Color(0xFF00C853),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            "✓ Accessibility Service",
+                            color = Color(0xFF00C853),
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp
+                        )
                     }
                 }
             }
         },
         confirmButton = {
-            if (overlayGranted && accessibilityGranted) {
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00C853)
-                    )
-                ) {
-                    Text("Done")
-                }
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (allGranted) Color(0xFF00C853) else Color.Gray
+                )
+            ) {
+                Text(if (allGranted) "Done" else "Close")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Later")
+            if (!allGranted) {
+                TextButton(onClick = onDismiss) {
+                    Text("Later")
+                }
             }
         }
     )
@@ -576,13 +664,11 @@ fun isAccessibilityServiceEnabled(context: Context): Boolean {
 }
 
 fun openOverlaySettings(context: Context) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        val intent = Intent(
-            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-            Uri.parse("package:${context.packageName}")
-        )
-        context.startActivity(intent)
-    }
+    val intent = Intent(
+        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+        Uri.parse("package:${context.packageName}")
+    )
+    context.startActivity(intent)
 }
 
 fun openAccessibilitySettings(context: Context) {

@@ -22,6 +22,7 @@ class AuthRepositoryImpl @Inject constructor(
                 Result.failure(Exception("Authentication failed: User is null"))
             }
         } catch (e: Exception) {
+            print(e.printStackTrace())
             Result.failure(e)
         }
     }
