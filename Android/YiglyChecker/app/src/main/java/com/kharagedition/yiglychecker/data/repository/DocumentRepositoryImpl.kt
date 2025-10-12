@@ -1,66 +1,169 @@
 package com.kharagedition.yiglychecker.data.repository
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.kharagedition.yiglychecker.domain.model.Document
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
-class DocumentRepositoryImpl @Inject constructor() : DocumentRepository {
+class DocumentRepositoryImpl @Inject constructor(
+    private val firebaseAuth: FirebaseAuth,
+    private val firestore: FirebaseFirestore
+) : DocumentRepository {
+
+    private fun getUserDocumentsCollection() =
+        firestore.collection("users")
+            .document(firebaseAuth.currentUser?.uid ?: "")
+            .collection("documents")
+
+    override fun getDocumentsFlow(): Flow<List<Document>> = callbackFlow {
+        val currentUser = firebaseAuth.currentUser
+        if (currentUser == null) {
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
+
+        val listener = getUserDocumentsCollection()
+            .orderBy("lastEdited", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+
+                val documents = snapshot?.documents?.mapNotNull { doc ->
+                    try {
+                        Document(
+                            id = doc.id,
+                            title = doc.getString("title") ?: "Untitled",
+                            content = doc.getString("content") ?: "",
+                            preview = doc.getString("preview") ?: "",
+                            lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
+                            corrections = doc.getLong("corrections")?.toInt() ?: 0
+                        )
+                    } catch (e: Exception) {
+                        null
+                    }
+                } ?: emptyList()
+
+                trySend(documents)
+            }
+
+        awaitClose { listener.remove() }
+    }
+
     override suspend fun getDocuments(): List<Document> {
-        // Dummy data for demonstration
-        delay(500)
-        return listOf(
-            Document(
-                id = "1",
-                title = "Business Proposal",
-                preview = "This comprehensive business proposal outlines our strategic approach...",
-                lastEdited = "2 hours ago",
-                corrections = 5
-            ),
-            Document(
-                id = "2",
-                title = "Research Paper",
-                preview = "The impact of artificial intelligence on modern education systems...",
-                lastEdited = "1 day ago",
-                corrections = 12
-            ),
-            Document(
-                id = "3",
-                title = "Email Draft",
-                preview = "Dear Team, I am writing to inform you about the upcoming changes...",
-                lastEdited = "3 days ago",
-                corrections = 2
-            ),
-            Document(
-                id = "4",
-                title = "Novel Chapter 5",
-                preview = "The rain poured heavily as Sarah walked through the empty streets...",
-                lastEdited = "1 week ago",
-                corrections = 0
-            ),
-            Document(
-                id = "5",
-                title = "Meeting Notes",
-                preview = "Key points discussed: Q4 targets, team expansion, budget allocation...",
-                lastEdited = "2 weeks ago",
-                corrections = 3
-            )
-        )
+        val currentUser = firebaseAuth.currentUser ?: return emptyList()
+
+        return try {
+            val snapshot = getUserDocumentsCollection()
+                .orderBy("lastEdited", Query.Direction.DESCENDING)
+                .get()
+                .await()
+
+            snapshot.documents.mapNotNull { doc ->
+                try {
+                    Document(
+                        id = doc.id,
+                        title = doc.getString("title") ?: "Untitled",
+                        content = doc.getString("content") ?: "",
+                        preview = doc.getString("preview") ?: "",
+                        lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
+                        corrections = doc.getLong("corrections")?.toInt() ?: 0
+                    )
+                } catch (e: Exception) {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     override suspend fun getDocument(id: String): Document? {
-        delay(300)
-        return getDocuments().find { it.id == id }
+        val currentUser = firebaseAuth.currentUser ?: return null
+
+        return try {
+            val doc = getUserDocumentsCollection()
+                .document(id)
+                .get()
+                .await()
+
+            if (doc.exists()) {
+                Document(
+                    id = doc.id,
+                    title = doc.getString("title") ?: "Untitled",
+                    content = doc.getString("content") ?: "",
+                    preview = doc.getString("preview") ?: "",
+                    lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
+                    corrections = doc.getLong("corrections")?.toInt() ?: 0
+                )
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun saveDocument(document: Document): Result<Boolean> {
-        delay(500)
-        return Result.success(true)
+        val currentUser = firebaseAuth.currentUser
+            ?: return Result.failure(Exception("User not authenticated"))
+
+        return try {
+            val preview = document.content.take(100).trim()
+            val documentData = hashMapOf(
+                "title" to document.title,
+                "content" to document.content,
+                "preview" to preview,
+                "lastEdited" to System.currentTimeMillis(),
+                "corrections" to document.corrections,
+                "userId" to currentUser.uid
+            )
+
+            if (document.id.isEmpty()) {
+                // Create new document
+                getUserDocumentsCollection()
+                    .add(documentData)
+                    .await()
+            } else {
+                // Update existing document
+                getUserDocumentsCollection()
+                    .document(document.id)
+                    .set(documentData)
+                    .await()
+            }
+
+            Result.success(true)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     override suspend fun deleteDocument(id: String): Result<Boolean> {
-        delay(300)
-        return Result.success(true)
+        val currentUser = firebaseAuth.currentUser
+            ?: return Result.failure(Exception("User not authenticated"))
+
+        return try {
+            getUserDocumentsCollection()
+                .document(id)
+                .delete()
+                .await()
+
+            Result.success(true)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updateDocument(document: Document): Result<Boolean> {
+        return saveDocument(document)
     }
 }

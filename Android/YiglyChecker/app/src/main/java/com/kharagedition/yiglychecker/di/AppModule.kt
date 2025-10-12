@@ -4,6 +4,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.DocumentRepository
+import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
 import dagger.Module
@@ -43,5 +45,14 @@ object AppModule {
         firestore: FirebaseFirestore
     ): UserRepository {
         return UserRepositoryImpl(firebaseAuth, firestore)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDocumentRepository(
+        firebaseAuth: FirebaseAuth,
+        firestore: FirebaseFirestore
+    ): DocumentRepository {
+        return DocumentRepositoryImpl(firebaseAuth, firestore)
     }
 }

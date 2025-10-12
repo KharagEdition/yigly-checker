@@ -5,6 +5,8 @@ import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
 import com.kharagedition.yiglychecker.domain.model.User
+import kotlinx.coroutines.flow.Flow
+
 interface AuthRepository {
     suspend fun signInWithGoogle(credential: AuthCredential): Result<FirebaseUser>
     suspend fun signOut(): Result<Unit>
@@ -13,12 +15,13 @@ interface AuthRepository {
 }
 
 interface DocumentRepository {
+    fun getDocumentsFlow(): Flow<List<Document>>
     suspend fun getDocuments(): List<Document>
     suspend fun getDocument(id: String): Document?
     suspend fun saveDocument(document: Document): Result<Boolean>
+    suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
 }
-
 interface GrammarRepository {
     suspend fun checkGrammar(text: String): List<Suggestion>
     suspend fun applySuggestion(documentId: String, suggestion: Suggestion): Result<Boolean>

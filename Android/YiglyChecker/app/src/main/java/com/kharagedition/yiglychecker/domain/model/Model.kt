@@ -1,13 +1,27 @@
 package com.kharagedition.yiglychecker.domain.model
 
 data class Document(
-    val id: String,
-    val title: String,
-    val preview: String,
-    val lastEdited: String,
-    val corrections: Int,
-    val content: String = ""
-)
+    val id: String = "",
+    val title: String = "",
+    val content: String = "",
+    val preview: String = "",
+    val lastEdited: Long = System.currentTimeMillis(),
+    val corrections: Int = 0
+) {
+    fun getFormattedLastEdited(): String {
+        val now = System.currentTimeMillis()
+        val diff = now - lastEdited
+
+        return when {
+            diff < 60_000 -> "Just now"
+            diff < 3600_000 -> "${diff / 60_000}m ago"
+            diff < 86400_000 -> "${diff / 3600_000}h ago"
+            diff < 604800_000 -> "${diff / 86400_000}d ago"
+            diff < 2592000_000 -> "${diff / 604800_000}w ago"
+            else -> "${diff / 2592000_000}mo ago"
+        }
+    }
+}
 
 data class Suggestion(
     val id: String,
