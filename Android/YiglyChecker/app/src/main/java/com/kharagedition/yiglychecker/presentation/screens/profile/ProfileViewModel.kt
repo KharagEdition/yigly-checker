@@ -2,13 +2,11 @@ package com.kharagedition.yiglychecker.presentation.screens.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kharagedition.yiglychecker.domain.repository.AuthRepository
-import com.kharagedition.yiglychecker.domain.repository.UserRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
+import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class ProfileState(
     val userName: String = "John Doe",
@@ -19,11 +17,9 @@ data class ProfileState(
     val isLoading: Boolean = false
 )
 
-@HiltViewModel
-class ProfileViewModel @Inject constructor(
-    private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
-) : ViewModel() {
+class ProfileViewModel : ViewModel() {
+    private val authRepository = AuthRepositoryImpl()
+    private val userRepository = UserRepositoryImpl()
 
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state

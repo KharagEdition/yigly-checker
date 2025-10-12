@@ -2,12 +2,10 @@ package com.kharagedition.yiglychecker.presentation.screens.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kharagedition.yiglychecker.domain.repository.AuthRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
+import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class LoginState(
     val isLoading: Boolean = false,
@@ -15,10 +13,8 @@ data class LoginState(
     val error: String? = null
 )
 
-@HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val authRepository: AuthRepository
-) : ViewModel() {
+class LoginViewModel : ViewModel() {
+    private val authRepository = AuthRepositoryImpl()
 
     private val _state = MutableStateFlow(LoginState())
     val state: StateFlow<LoginState> = _state
@@ -26,7 +22,7 @@ class LoginViewModel @Inject constructor(
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
-            
+
             try {
                 val result = authRepository.login(email, password)
                 if (result.isSuccess) {

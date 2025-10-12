@@ -22,12 +22,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
-    viewModel: LoginViewModel = hiltViewModel()
+    viewModel: LoginViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
     var email by remember { mutableStateOf("") }
@@ -66,9 +66,9 @@ fun LoginScreen(
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
-            
+
             Spacer(modifier = Modifier.height(8.dp))
-            
+
             Text(
                 text = "Your AI Writing Assistant",
                 fontSize = 16.sp,
@@ -131,15 +131,15 @@ fun LoginScreen(
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
-                                    if (passwordVisible) Icons.Default.Visibility 
+                                    if (passwordVisible) Icons.Default.Visibility
                                     else Icons.Default.VisibilityOff,
                                     contentDescription = null
                                 )
                             }
                         },
-                        visualTransformation = if (passwordVisible) 
-                            VisualTransformation.None 
-                        else 
+                        visualTransformation = if (passwordVisible)
+                            VisualTransformation.None
+                        else
                             PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
