@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.presentation.screens.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
+import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,13 +21,14 @@ data class ProfileState(
     val accuracy: String = "0%",
     val isLoading: Boolean = false,
     val isLoggingOut: Boolean = false,
+    val logoutSuccess: Boolean = false,
     val error: String? = null
 )
-
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val documentRepository: DocumentRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -41,11 +43,9 @@ class ProfileViewModel @Inject constructor(
             _state.value = _state.value.copy(isLoading = true)
 
             try {
-                // Get Firebase user data
                 val firebaseUser = authRepository.getCurrentUser()
 
                 if (firebaseUser != null) {
-                    // Load user statistics from repository
                     val userStats = userRepository.getUserProfile()
 
                     _state.value = ProfileState(
@@ -76,20 +76,22 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoggingOut = true)
 
-            val result = authRepository.signOut()
+            try {
+                // Clear all Firestore listeners before logout
+                documentRepository.clearListeners()
 
-            result.fold(
-                onSuccess = {
-                    // Navigation should be handled in the UI layer
-                    _state.value = _state.value.copy(isLoggingOut = false)
-                },
-                onFailure = { exception ->
-                    _state.value = _state.value.copy(
-                        isLoggingOut = false,
-                        error = exception.message ?: "Logout failed"
-                    )
-                }
-            )
+                authRepository.signOut()
+
+                _state.value = _state.value.copy(
+                    isLoggingOut = false,
+                    logoutSuccess = true
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isLoggingOut = false,
+                    logoutSuccess = true // Still logout even on error
+                )
+            }
         }
     }
 

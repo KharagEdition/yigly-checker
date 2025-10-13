@@ -30,6 +30,7 @@ fun DocumentScreen(
     viewModel: DocumentViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val colorScheme = MaterialTheme.colorScheme
     var showExitDialog by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
 
@@ -64,7 +65,7 @@ fun DocumentScreen(
                             Text(
                                 text = "Unsaved changes",
                                 fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.7f)
+                                color = colorScheme.onPrimary.copy(alpha = 0.7f)
                             )
                         }
                     }
@@ -77,7 +78,7 @@ fun DocumentScreen(
                             onBackClick()
                         }
                     }) {
-                        Icon(Icons.Default.ArrowBack, "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, "Back", tint = colorScheme.onPrimary)
                     }
                 },
                 actions = {
@@ -89,25 +90,25 @@ fun DocumentScreen(
                         ) {
                             if (state.isSaving) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = colorScheme.onPrimary,
                                     modifier = Modifier.size(20.dp),
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Icon(Icons.Default.Save, "Save", tint = Color.White)
+                                Icon(Icons.Default.Save, "Save", tint = colorScheme.onPrimary)
                             }
                         }
                     }
 
                     // More options
                     IconButton(onClick = { showSaveDialog = true }) {
-                        Icon(Icons.Default.MoreVert, "More", tint = Color.White)
+                        Icon(Icons.Default.MoreVert, "More", tint = colorScheme.onPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF00C853),
-                    titleContentColor = Color.White,
-                    actionIconContentColor = Color.White
+                    containerColor = colorScheme.primary,
+                    titleContentColor = colorScheme.onPrimary,
+                    actionIconContentColor = colorScheme.onPrimary
                 )
             )
         }
@@ -128,7 +129,7 @@ fun DocumentScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = colorScheme.surface
                     ),
                     elevation = CardDefaults.cardElevation(2.dp)
                 ) {
@@ -138,9 +139,9 @@ fun DocumentScreen(
                         textStyle = TextStyle(
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = colorScheme.onSurface
                         ),
-                        cursorBrush = SolidColor(Color(0xFF00C853)),
+                        cursorBrush = SolidColor(colorScheme.primary),
                         decorationBox = { innerTextField ->
                             Box(
                                 modifier = Modifier
@@ -152,7 +153,7 @@ fun DocumentScreen(
                                         "Document Title",
                                         fontSize = 24.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.Gray.copy(alpha = 0.5f)
+                                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                     )
                                 }
                                 innerTextField()
@@ -170,7 +171,7 @@ fun DocumentScreen(
                         .weight(1f),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = colorScheme.surface
                     ),
                     elevation = CardDefaults.cardElevation(2.dp)
                 ) {
@@ -183,16 +184,16 @@ fun DocumentScreen(
                         textStyle = TextStyle(
                             fontSize = 16.sp,
                             lineHeight = 24.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = colorScheme.onSurface
                         ),
-                        cursorBrush = SolidColor(Color(0xFF00C853)),
+                        cursorBrush = SolidColor(colorScheme.primary),
                         decorationBox = { innerTextField ->
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (state.document.content.isEmpty()) {
                                     Text(
                                         "Start writing...",
                                         fontSize = 16.sp,
-                                        color = Color.Gray.copy(alpha = 0.5f)
+                                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                     )
                                 }
                                 innerTextField()
@@ -235,7 +236,7 @@ fun DocumentScreen(
             ) {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFF00C853)
+                        containerColor = colorScheme.primary
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -246,12 +247,12 @@ fun DocumentScreen(
                         Icon(
                             Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color.White
+                            tint = colorScheme.onPrimary
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             "Document saved successfully!",
-                            color = Color.White,
+                            color = colorScheme.onPrimary,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -276,7 +277,7 @@ fun DocumentScreen(
                 Icon(
                     Icons.Default.Warning,
                     contentDescription = null,
-                    tint = Color(0xFFFF6B6B)
+                    tint = colorScheme.error
                 )
             },
             title = { Text("Unsaved Changes") },
@@ -289,7 +290,7 @@ fun DocumentScreen(
                         onBackClick()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00C853)
+                        containerColor = colorScheme.primary
                     )
                 ) {
                     Text("Save & Exit")
@@ -307,7 +308,7 @@ fun DocumentScreen(
                             onBackClick()
                         }
                     ) {
-                        Text("Discard", color = Color(0xFFFF6B6B))
+                        Text("Discard", color = colorScheme.error)
                     }
                 }
             }
@@ -354,9 +355,11 @@ fun DocumentScreen(
 
 @Composable
 fun StatChip(label: String, value: String) {
+    val colorScheme = MaterialTheme.colorScheme
+
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = Color(0xFF00C853).copy(alpha = 0.1f)
+        color = colorScheme.primaryContainer
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -366,12 +369,12 @@ fun StatChip(label: String, value: String) {
                 text = value,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF00C853)
+                color = colorScheme.onPrimaryContainer
             )
             Text(
                 text = label,
                 fontSize = 11.sp,
-                color = Color.Gray
+                color = colorScheme.onSurfaceVariant
             )
         }
     }

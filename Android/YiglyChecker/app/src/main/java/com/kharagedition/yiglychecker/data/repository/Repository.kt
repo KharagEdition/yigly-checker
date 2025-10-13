@@ -21,6 +21,7 @@ interface DocumentRepository {
     suspend fun saveDocument(document: Document): Result<Boolean>
     suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
+    fun clearListeners()
 }
 interface GrammarRepository {
     suspend fun checkGrammar(text: String): List<Suggestion>

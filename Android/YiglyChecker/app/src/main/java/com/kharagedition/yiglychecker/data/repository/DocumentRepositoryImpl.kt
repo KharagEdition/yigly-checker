@@ -2,6 +2,8 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.kharagedition.yiglychecker.domain.model.Document
 import kotlinx.coroutines.channels.awaitClose
@@ -16,6 +18,8 @@ class DocumentRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val firestore: FirebaseFirestore
 ) : DocumentRepository {
+
+    private val activeListeners = mutableListOf<ListenerRegistration>()
 
     private fun getUserDocumentsCollection() =
         firestore.collection("users")
@@ -34,6 +38,11 @@ class DocumentRepositoryImpl @Inject constructor(
             .orderBy("lastEdited", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
+                    // Handle permission errors gracefully
+                    if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                        trySend(emptyList())
+                        return@addSnapshotListener
+                    }
                     close(error)
                     return@addSnapshotListener
                 }
@@ -56,7 +65,13 @@ class DocumentRepositoryImpl @Inject constructor(
                 trySend(documents)
             }
 
-        awaitClose { listener.remove() }
+        // Store the listener so we can remove it later
+        activeListeners.add(listener)
+
+        awaitClose {
+            listener.remove()
+            activeListeners.remove(listener)
+        }
     }
 
     override suspend fun getDocuments(): List<Document> {
@@ -165,5 +180,11 @@ class DocumentRepositoryImpl @Inject constructor(
 
     override suspend fun updateDocument(document: Document): Result<Boolean> {
         return saveDocument(document)
+    }
+
+    override fun clearListeners() {
+        // Remove all active listeners
+        activeListeners.forEach { it.remove() }
+        activeListeners.clear()
     }
 }

@@ -55,6 +55,7 @@ fun LoginScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
+    val colorScheme = MaterialTheme.colorScheme
 
     // Credential Manager (replaces deprecated GoogleSignInClient)
     val credentialManager = remember { CredentialManager.create(context) }
@@ -83,9 +84,9 @@ fun LoginScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF00C853),
-                        Color(0xFF00E676),
-                        Color(0xFF69F0AE)
+                        colorScheme.primary,
+                        colorScheme.tertiary,
+                        colorScheme.secondary
                     )
                 )
             )
@@ -109,7 +110,7 @@ fun LoginScreen(
                 Surface(
                     modifier = Modifier.size(80.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.White,
+                    color = colorScheme.surface,
                     shadowElevation = 8.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -117,7 +118,7 @@ fun LoginScreen(
                             text = "Y",
                             fontSize = 48.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF00C853)
+                            color = colorScheme.primary
                         )
                     }
                 }
@@ -128,7 +129,7 @@ fun LoginScreen(
                     text = "YiglyChecker",
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = colorScheme.onPrimary
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -136,7 +137,7 @@ fun LoginScreen(
                 Text(
                     text = "AI-Powered Writing Assistant",
                     fontSize = 15.sp,
-                    color = Color.White.copy(alpha = 0.95f),
+                    color = colorScheme.onPrimary.copy(alpha = 0.95f),
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -150,7 +151,7 @@ fun LoginScreen(
                     .padding(horizontal = 8.dp),
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                    containerColor = colorScheme.surface
                 ),
                 elevation = CardDefaults.cardElevation(12.dp)
             ) {
@@ -162,7 +163,7 @@ fun LoginScreen(
                         text = "Welcome!",
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A1A1A)
+                        color = colorScheme.onSurface
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -170,7 +171,7 @@ fun LoginScreen(
                     Text(
                         text = "Sign in to check your grammar and\nimprove your writing",
                         fontSize = 14.sp,
-                        color = Color.Gray,
+                        color = colorScheme.onSurface.copy(alpha = 0.6f),
                         textAlign = TextAlign.Center,
                         lineHeight = 20.sp
                     )
@@ -218,11 +219,11 @@ fun LoginScreen(
                             .height(56.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White
+                            containerColor = colorScheme.surface
                         ),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            Color(0xFFE0E0E0)
+                            colorScheme.outline
                         ),
                         elevation = ButtonDefaults.buttonElevation(
                             defaultElevation = 0.dp,
@@ -232,7 +233,7 @@ fun LoginScreen(
                     ) {
                         if (state.isLoading) {
                             CircularProgressIndicator(
-                                color = Color(0xFF00C853),
+                                color = colorScheme.primary,
                                 modifier = Modifier.size(24.dp),
                                 strokeWidth = 2.dp
                             )
@@ -251,7 +252,7 @@ fun LoginScreen(
                                     text = "Continue with Google",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1A1A1A)
+                                    color = colorScheme.onSurface
                                 )
                             }
                         }
@@ -263,7 +264,7 @@ fun LoginScreen(
                     val annotatedText = buildAnnotatedString {
                         withStyle(
                             style = SpanStyle(
-                                color = Color.Gray,
+                                color = colorScheme.onSurface.copy(alpha = 0.6f),
                                 fontSize = 12.sp
                             )
                         ) {
@@ -275,7 +276,7 @@ fun LoginScreen(
                         )
                         withStyle(
                             style = SpanStyle(
-                                color = Color(0xFF00C853),
+                                color = colorScheme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 textDecoration = TextDecoration.Underline
@@ -287,7 +288,7 @@ fun LoginScreen(
 
                         withStyle(
                             style = SpanStyle(
-                                color = Color.Gray,
+                                color = colorScheme.onSurface.copy(alpha = 0.6f),
                                 fontSize = 12.sp
                             )
                         ) {
@@ -300,7 +301,7 @@ fun LoginScreen(
                         )
                         withStyle(
                             style = SpanStyle(
-                                color = Color(0xFF00C853),
+                                color = colorScheme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 textDecoration = TextDecoration.Underline
@@ -346,7 +347,7 @@ fun LoginScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFFFEBEE)
+                        containerColor = colorScheme.errorContainer
                     ),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(4.dp)
@@ -361,13 +362,13 @@ fun LoginScreen(
                             Text(
                                 text = "Sign-in Failed",
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFC62828),
+                                color = colorScheme.onErrorContainer,
                                 fontSize = 14.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = state.error ?: "Unknown error occurred",
-                                color = Color(0xFFD32F2F),
+                                color = colorScheme.onErrorContainer,
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp
                             )
@@ -379,7 +380,7 @@ fun LoginScreen(
                             Icon(
                                 Icons.Default.Close,
                                 contentDescription = "Dismiss",
-                                tint = Color(0xFFC62828),
+                                tint = colorScheme.onErrorContainer,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

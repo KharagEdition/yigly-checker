@@ -39,6 +39,7 @@ fun ProfileScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val colorScheme = MaterialTheme.colorScheme
 
     // Show logout confirmation dialog
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -64,7 +65,7 @@ fun ProfileScreen(
                         onLogout()
                     }
                 ) {
-                    Text("Logout", color = Color(0xFFFF6B6B))
+                    Text("Logout", color = colorScheme.error)
                 }
             },
             dismissButton = {
@@ -78,7 +79,7 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(colorScheme.background)
     ) {
         // Header with gradient
         Box(
@@ -88,8 +89,8 @@ fun ProfileScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF00C853),
-                            Color(0xFF00E676)
+                            colorScheme.primary,
+                            colorScheme.tertiary
                         )
                     )
                 )
@@ -109,7 +110,7 @@ fun ProfileScreen(
                         Icon(
                             Icons.Default.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White
+                            tint = colorScheme.onPrimary
                         )
                     }
 
@@ -117,7 +118,7 @@ fun ProfileScreen(
                         Icon(
                             Icons.Default.Settings,
                             contentDescription = "Settings",
-                            tint = Color.White
+                            tint = colorScheme.onPrimary
                         )
                     }
                 }
@@ -131,7 +132,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .size(100.dp)
                             .clip(CircleShape)
-                            .background(Color.White),
+                            .background(colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
                         if (state.userPhotoUrl != null) {
@@ -146,7 +147,7 @@ fun ProfileScreen(
                                 Icons.Default.Person,
                                 contentDescription = "Profile",
                                 modifier = Modifier.size(60.dp),
-                                tint = Color(0xFF00C853)
+                                tint = colorScheme.primary
                             )
                         }
                     }
@@ -157,13 +158,13 @@ fun ProfileScreen(
                         text = state.userName,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = colorScheme.onPrimary
                     )
 
                     Text(
                         text = state.userEmail,
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = colorScheme.onPrimary.copy(alpha = 0.9f)
                     )
                 }
             }
@@ -176,7 +177,10 @@ fun ProfileScreen(
                 .padding(16.dp)
                 .offset(y = (-40).dp),
             shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(8.dp)
+            elevation = CardDefaults.cardElevation(8.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = colorScheme.surface
+            )
         ) {
             Row(
                 modifier = Modifier
@@ -202,7 +206,8 @@ fun ProfileScreen(
                     text = "Account",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = colorScheme.onBackground
                 )
             }
 
@@ -221,7 +226,8 @@ fun ProfileScreen(
                     text = "Preferences",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = colorScheme.onBackground
                 )
             }
 
@@ -276,7 +282,8 @@ fun ProfileScreen(
                     text = "Legal",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = colorScheme.onBackground
                 )
             }
 
@@ -316,14 +323,14 @@ fun ProfileScreen(
                         .fillMaxWidth()
                         .height(56.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFF6B6B)
+                        containerColor = colorScheme.error
                     ),
                     shape = RoundedCornerShape(12.dp),
                     enabled = !state.isLoggingOut
                 ) {
                     if (state.isLoggingOut) {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = colorScheme.onError,
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
@@ -348,7 +355,7 @@ fun ProfileScreen(
                 Text(
                     text = "Version 1.0.0",
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 16.dp),
@@ -370,6 +377,8 @@ fun ProfileScreen(
 
 @Composable
 fun ProfileStat(label: String, value: String) {
+    val colorScheme = MaterialTheme.colorScheme
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -377,12 +386,12 @@ fun ProfileStat(label: String, value: String) {
             text = value,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF00C853)
+            color = colorScheme.primary
         )
         Text(
             text = label,
             fontSize = 11.sp,
-            color = Color.Gray
+            color = colorScheme.onSurfaceVariant
         )
     }
 }
@@ -394,13 +403,15 @@ fun ProfileMenuItem(
     subtitle: String? = null,
     onClick: () -> Unit
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
@@ -414,13 +425,13 @@ fun ProfileMenuItem(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF00C853).copy(alpha = 0.1f)),
+                    .background(colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = Color(0xFF00C853),
+                    tint = colorScheme.onPrimary,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -433,13 +444,14 @@ fun ProfileMenuItem(
                 Text(
                     text = title,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    color = colorScheme.onSurface
                 )
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
                         fontSize = 12.sp,
-                        color = Color.Gray
+                        color = colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -447,7 +459,7 @@ fun ProfileMenuItem(
             Icon(
                 Icons.Default.KeyboardArrowRight,
                 contentDescription = null,
-                tint = Color.Gray
+                tint = colorScheme.onSurfaceVariant
             )
         }
     }
