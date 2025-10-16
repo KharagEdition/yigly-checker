@@ -57,7 +57,7 @@ class DocumentRepositoryImpl @Inject constructor(
                             lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
                             corrections = doc.getLong("corrections")?.toInt() ?: 0
                         )
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         null
                     }
                 } ?: emptyList()
