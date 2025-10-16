@@ -67,3 +67,35 @@ sealed class ApiResult<out T> {
     data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>()
     data object Loading : ApiResult<Nothing>()
 }
+
+
+data class GrammarIssue(
+    val position: Int,
+    val incorrectWord: String,
+    val suggestions: List<String>,
+    val reason: String,
+    val issueType: IssueType
+)
+
+enum class IssueType {
+    SPELLING,
+    GRAMMAR,
+    CAPITALIZATION,
+    PUNCTUATION,
+    WORD_CHOICE;
+
+    companion object {
+        fun fromReason(reason: String): IssueType {
+            return when {
+                reason.contains("uppercase", ignoreCase = true) ||
+                        reason.contains("capitalize", ignoreCase = true) -> CAPITALIZATION
+
+                reason.contains("spelling", ignoreCase = true) -> SPELLING
+                reason.contains("punctuation", ignoreCase = true) -> PUNCTUATION
+                reason.contains("grammar", ignoreCase = true) -> GRAMMAR
+                reason.contains("word choice", ignoreCase = true) -> WORD_CHOICE
+                else -> GRAMMAR
+            }
+        }
+    }
+}

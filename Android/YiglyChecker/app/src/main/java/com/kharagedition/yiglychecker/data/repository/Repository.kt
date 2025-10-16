@@ -2,7 +2,9 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
+import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
@@ -25,6 +27,7 @@ interface DocumentRepository {
     suspend fun deleteDocument(id: String): Result<Boolean>
     fun clearListeners()
 }
+
 interface GrammarRepository {
     suspend fun checkGrammar(text: String): List<Suggestion>
     suspend fun applySuggestion(documentId: String, suggestion: Suggestion): Result<Boolean>
@@ -38,4 +41,12 @@ interface UserRepository {
 
 interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
+    suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
+    suspend fun translate(
+        text: String,
+        targetLanguage: String,
+        sourceLanguage: String
+    ): ApiResult<TranslateResponse>
+
+
 }

@@ -11,5 +11,7 @@ data class GrammarCheckRequest(
     @SerializedName("model_version")
     val modelVersion: String = "gemini-2.5-flash-lite",
     @SerializedName("language")
-    val language: String = "auto"
+    val language: String = "auto",
+    @SerializedName("max_chunk_size")
+    val maxChunkSize: Int = 1000
 )

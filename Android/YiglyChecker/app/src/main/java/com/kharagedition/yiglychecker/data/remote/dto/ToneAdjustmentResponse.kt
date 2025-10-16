@@ -7,8 +7,8 @@ data class ToneAdjustmentResponse(
     val detectedLanguage: String,
     @SerializedName("original_text")
     val originalText: String,
-    @SerializedName("adjusted_text")
-    val adjustedText: List<String>,
+    @SerializedName("samples")
+    val samples: List<String>,
     @SerializedName("tone_applied")
     val toneApplied: String,
     @SerializedName("chunks_count")
