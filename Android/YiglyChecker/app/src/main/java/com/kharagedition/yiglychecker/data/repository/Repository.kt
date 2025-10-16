@@ -2,6 +2,8 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
+import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
+import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
 import com.kharagedition.yiglychecker.domain.model.User
@@ -32,4 +34,8 @@ interface UserRepository {
     suspend fun getUserProfile(): User
     suspend fun saveUserProfile(user: User)
     suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int)
+}
+
+interface AssistantRepository {
+    suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
 }

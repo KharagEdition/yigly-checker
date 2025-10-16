@@ -54,3 +54,16 @@ data class GrammarCheckResponse(
     val score: Int,
     val wordCount: Int
 )
+
+data class ToneOption(
+    val id: String,
+    val title: String,
+    val description: String,
+    val icon: String // Can be used for icon identification
+)
+
+sealed class ApiResult<out T> {
+    data class Success<T>(val data: T) : ApiResult<T>()
+    data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>()
+    data object Loading : ApiResult<Nothing>()
+}

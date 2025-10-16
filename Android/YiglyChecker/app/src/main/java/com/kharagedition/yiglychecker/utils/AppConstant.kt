@@ -1,4 +1,4 @@
-package com.kharagedition.yiglychecker.util
+package com.kharagedition.yiglychecker.utils
 
 class AppConstant {
     companion object {

@@ -8,6 +8,7 @@ credentialsPlayServicesAuth = "1.5.0"
 firebaseBom = "34.4.0"
 firebaseBomVersion = "32.7.0"
 googleid = "1.1.1"
+gson = "2.13.2"
 hiltAndroid = "2.57.2"
 hiltAndroidCompiler = "2.57.2"
 hiltAndroidGradlePlugin = "2.57.2"
@@ -25,6 +26,7 @@ composeBom = "2025.09.01"
 lifecycleViewmodelCompose = "2.9.4"
 loggingInterceptor = "5.1.0"
 navigationCompose = "2.9.5"
+okhttp = "5.2.1"
 playServicesAuth = "21.4.0"
 retrofit = "3.0.0"
 firebaseAuthKtx = "24.0.1"
@@ -49,6 +51,7 @@ firebase-bom-v3270 = { module = "com.google.firebase:firebase-bom", version.ref 
 firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore-ktx" }
 google-firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore-ktx" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroidCompiler" }
 hilt-android-gradle-plugin = { module = "com.google.dagger:hilt-android-gradle-plugin", version.ref = "hiltAndroidGradlePlugin" }
@@ -67,6 +70,7 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutinesAndroid" }
 logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "loggingInterceptor" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 google-firebase-auth-ktx = { group = "com.google.firebase", name = "firebase-auth-ktx", version.ref = "firebaseAuthKtx" }

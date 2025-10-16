@@ -1,0 +1,15 @@
+package com.kharagedition.yiglychecker.data.remote.dto
+
+import com.google.gson.annotations.SerializedName
+
+
+data class GrammarCheckRequest(
+    @SerializedName("text")
+    val text: String,
+    @SerializedName("model")
+    val model: String = "gemini",
+    @SerializedName("model_version")
+    val modelVersion: String = "gemini-2.5-flash-lite",
+    @SerializedName("language")
+    val language: String = "auto"
+)

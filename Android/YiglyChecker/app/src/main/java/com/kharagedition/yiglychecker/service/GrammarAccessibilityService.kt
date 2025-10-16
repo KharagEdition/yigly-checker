@@ -14,27 +14,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -46,13 +26,21 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+import com.kharagedition.yiglychecker.presentation.assistant.AssistantBottomSheet
+import com.kharagedition.yiglychecker.presentation.assistant.FloatingAssistantButton
 import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.text.toInt
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 class GrammarAccessibilityService : AccessibilityService(),
     LifecycleOwner,
@@ -74,6 +62,9 @@ class GrammarAccessibilityService : AccessibilityService(),
     override val viewModelStore: ViewModelStore get() = store
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
+    // Repository - manually created since Hilt doesn't work well with AccessibilityService
+    private lateinit var repository: AssistantRepositoryImpl
+
     // Keyboard detection state
     private var isKeyboardVisible = false
     private var currentFocusedNode: AccessibilityNodeInfo? = null
@@ -86,6 +77,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private var initialTouchX = 0f
     private var initialTouchY = 0f
     private var isDragging = false
+    private  var capturedText: String = ""
 
     companion object {
         private const val TAG = "GrammarService"
@@ -93,7 +85,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         private const val KEY_SHOW_FLOATING_ASSISTANT = "show_floating_assistant"
         private const val KEY_BUTTON_X = "button_x_position"
         private const val KEY_BUTTON_Y = "button_y_position"
-        private const val KEY_BUTTON_SIDE = "button_side" // "left" or "right"
+        private const val KEY_BUTTON_SIDE = "button_side"
         private const val KEYBOARD_CHECK_DELAY = 150L
 
         var isRunning = false
@@ -105,7 +97,33 @@ class GrammarAccessibilityService : AccessibilityService(),
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+        // Initialize repository manually
+        initializeRepository()
+
         Log.d(TAG, "✅ Service created")
+    }
+
+    private fun initializeRepository() {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+
+        val retrofit = Retrofit.Builder()
+            .baseUrl(YiglyCheckerApi.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val api = retrofit.create(YiglyCheckerApi::class.java)
+        repository = AssistantRepositoryImpl(api)
     }
 
     override fun onServiceConnected() {
@@ -114,23 +132,19 @@ class GrammarAccessibilityService : AccessibilityService(),
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
 
         val info = AccessibilityServiceInfo().apply {
-            // Listen to key events: focus changes and window changes
             eventTypes = AccessibilityEvent.TYPE_VIEW_FOCUSED or
                     AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
                     AccessibilityEvent.TYPE_WINDOWS_CHANGED
 
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
-
             flags = AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
                     AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-
             notificationTimeout = 100
         }
         this.serviceInfo = info
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-
         Log.d(TAG, "✅ Service connected - Ready to detect keyboard")
     }
 
@@ -158,11 +172,12 @@ class GrammarAccessibilityService : AccessibilityService(),
                 currentFocusedNode?.recycle()
                 currentFocusedNode = AccessibilityNodeInfo.obtain(source)
 
-                // Delay checking for keyboard to allow it to fully appear
+                capturedText = source.text?.toString() ?: ""
+                Log.d(TAG, "📝 Captured text: '$capturedText'")
+
                 scheduleKeyboardCheck()
             } else {
                 Log.d(TAG, "🔍 Non-editable field focused")
-                // If we focus on a non-editable field, keyboard might be hiding
                 checkIfKeyboardShouldHide()
             }
             source.recycle()
@@ -171,28 +186,19 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     private fun handleWindowStateChanged(event: AccessibilityEvent) {
         Log.d(TAG, "🪟 Window state changed: ${event.packageName}")
-
-        // Check keyboard visibility after window state changes
         scheduleKeyboardCheck()
     }
 
     private fun handleWindowsChanged() {
         Log.d(TAG, "🪟 Windows changed event")
-
-        // This is triggered when keyboard appears/disappears
         scheduleKeyboardCheck()
     }
 
     private fun scheduleKeyboardCheck() {
-        // Cancel previous check
         keyboardCheckJob?.cancel()
-
-        // Schedule new check with delay to ensure keyboard is fully rendered
         keyboardCheckJob = serviceScope.launch {
             delay(KEYBOARD_CHECK_DELAY)
             checkKeyboardVisibility()
-
-            // Schedule periodic checks to catch keyboard hiding
             delay(500)
             checkKeyboardVisibility()
             delay(500)
@@ -208,10 +214,8 @@ class GrammarAccessibilityService : AccessibilityService(),
             Log.d(TAG, "⌨️ Keyboard visibility: $isKeyboardVisible (was: $wasKeyboardVisible)")
 
             if (isKeyboardVisible && !wasKeyboardVisible) {
-                // Keyboard just appeared
                 onKeyboardShown()
             } else if (!isKeyboardVisible && wasKeyboardVisible) {
-                // Keyboard just hidden
                 onKeyboardHidden()
             }
         } catch (e: Exception) {
@@ -221,15 +225,12 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     private fun isKeyboardCurrentlyVisible(): Boolean {
         try {
-            // Primary method: Check for IME window with proper bounds
             val windows = windows
             if (windows != null) {
                 for (window in windows) {
                     if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
                         val bounds = Rect()
                         window.getBoundsInScreen(bounds)
-
-                        // Keyboard is visible if it has a reasonable height (>150dp)
                         val heightDp = bounds.height() / resources.displayMetrics.density
                         val isVisible = heightDp > 150
                         Log.d(TAG, "⌨️ IME window height: ${heightDp}dp, visible: $isVisible")
@@ -237,39 +238,18 @@ class GrammarAccessibilityService : AccessibilityService(),
                     }
                 }
             }
-
-            // If no IME window found, keyboard is definitely not visible
             Log.d(TAG, "⌨️ No IME window found - keyboard hidden")
             return false
-
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error in isKeyboardCurrentlyVisible", e)
         }
-
-        return false
-    }
-
-    private fun findEditableWithFocus(node: AccessibilityNodeInfo): Boolean {
-        if (node.isFocused && isEditableField(node)) {
-            return true
-        }
-
-        for (i in 0 until node.childCount) {
-            val child = node.getChild(i)
-            if (child != null) {
-                val found = findEditableWithFocus(child)
-                child.recycle()
-                if (found) return true
-            }
-        }
-
         return false
     }
 
     private fun onKeyboardShown() {
         Log.d(TAG, "⌨️ ✅ Keyboard SHOWN - Showing floating button")
         val showFloating = prefs?.getBoolean(KEY_SHOW_FLOATING_ASSISTANT, true) ?: true
-        if (showFloating && bottomSheetView == null) { // Only show if sheet is not open
+        if (showFloating && bottomSheetView == null) {
             showFloatingButton()
         }
     }
@@ -277,14 +257,15 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun onKeyboardHidden() {
         Log.d(TAG, "⌨️ ❌ Keyboard HIDDEN - Hiding floating button and bottom sheet")
         hideFloatingButton()
-        hideBottomSheet() // Also hide bottom sheet when keyboard closes
+        hideBottomSheet()
         currentFocusedNode?.recycle()
         currentFocusedNode = null
+        capturedText = "" // Clear cached text
     }
 
     private fun checkIfKeyboardShouldHide() {
         serviceScope.launch {
-            delay(200) // Give time for focus to settle
+            delay(200)
             if (!isKeyboardCurrentlyVisible() && isKeyboardVisible) {
                 isKeyboardVisible = false
                 onKeyboardHidden()
@@ -313,16 +294,14 @@ class GrammarAccessibilityService : AccessibilityService(),
             val screenWidth = metrics.widthPixels
             val screenHeight = metrics.heightPixels
 
-            // Get saved position or use default
             val savedY = prefs?.getInt(KEY_BUTTON_Y, (screenHeight * 0.6f).toInt())
                 ?: (screenHeight * 0.6f).toInt()
             val savedSide = prefs?.getString(KEY_BUTTON_SIDE, "right") ?: "right"
 
-            // Calculate X based on saved side (edge of screen)
             val xPos = if (savedSide == "left") {
-                20 // 20px from left edge
+                20
             } else {
-                screenWidth - 200 // Near right edge
+                screenWidth - 200
             }
 
             buttonParams = WindowManager.LayoutParams(
@@ -379,7 +358,6 @@ class GrammarAccessibilityService : AccessibilityService(),
                         }
                         MotionEvent.ACTION_UP -> {
                             if (isDragging) {
-                                // Snap to nearest side
                                 snapToNearestSide()
                             } else {
                                 Log.d(TAG, "🔘 Button clicked - Opening bottom sheet")
@@ -408,27 +386,14 @@ class GrammarAccessibilityService : AccessibilityService(),
             val screenHeight = metrics.heightPixels
 
             buttonParams?.let { params ->
-                // Get current center position of button
-                val buttonCenterX = params.x + 30.dpToPx // 30dp is half of 60dp button width
-
-                // Determine which side is closer
+                val buttonCenterX = params.x + 30.dpToPx
                 val isLeftCloser = buttonCenterX < screenWidth / 2
-
-                // Snap to the nearest edge with animation effect
-                val targetX = if (isLeftCloser) {
-                    20 // Left edge
-                } else {
-                    screenWidth - 200 // Right edge
-                }
-
-                // Constrain Y position to screen bounds
+                val targetX = if (isLeftCloser) 20 else screenWidth - 200
                 val targetY = params.y.coerceIn(0, screenHeight - 200)
 
-                // Animate to target position
                 serviceScope.launch {
                     val startX = params.x
                     val startY = params.y
-                    val duration = 200L
                     val steps = 20
 
                     for (i in 1..steps) {
@@ -439,16 +404,13 @@ class GrammarAccessibilityService : AccessibilityService(),
                         params.x = currentX
                         params.y = currentY
                         windowManager?.updateViewLayout(floatingButtonView, params)
-
-                        delay(duration / steps)
+                        delay(10)
                     }
 
-                    // Final position
                     params.x = targetX
                     params.y = targetY
                     windowManager?.updateViewLayout(floatingButtonView, params)
 
-                    // Save position to preferences
                     val side = if (isLeftCloser) "left" else "right"
                     prefs?.edit()?.apply {
                         putInt(KEY_BUTTON_Y, targetY)
@@ -466,7 +428,6 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     private val Int.dpToPx: Int
         get() = (this * resources.displayMetrics.density).toInt()
-
 
     private fun hideFloatingButton() {
         floatingButtonView?.let {
@@ -487,6 +448,10 @@ class GrammarAccessibilityService : AccessibilityService(),
         }
 
         try {
+
+            val textToPass = getTextFromFocusedNode()
+            Log.d(TAG, "📋 Opening bottom sheet with text: '$textToPass'")
+
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -503,13 +468,17 @@ class GrammarAccessibilityService : AccessibilityService(),
 
                 setContent {
                     YiglyCheckerTheme {
-                        DraggableBottomSheet(
+                        AssistantBottomSheet(
+                            inputText = textToPass,
+                            repository = repository,
                             onClose = {
                                 hideBottomSheet()
-                                // Show button again after closing sheet if keyboard is still visible
                                 if (isKeyboardVisible) {
                                     showFloatingButton()
                                 }
+                            },
+                            onTextReplaced = { newText ->
+                                replaceTextInFocusedNode(newText)
                             }
                         )
                     }
@@ -520,6 +489,99 @@ class GrammarAccessibilityService : AccessibilityService(),
             Log.d(TAG, "📋 ✅ Bottom sheet shown successfully")
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error showing bottom sheet", e)
+        }
+    }
+
+    private fun getTextFromFocusedNode(): String {
+        return try {
+            // Try to get fresh text from current node
+            val freshText = currentFocusedNode?.text?.toString()
+
+            if (!freshText.isNullOrEmpty()) {
+                capturedText = freshText
+                Log.d(TAG, "✅ Got fresh text from node: '$freshText'")
+                return freshText
+            }
+
+            // Fallback to cached text
+            if (capturedText.isNotEmpty()) {
+                Log.d(TAG, "⚠️ Using cached text: '$capturedText'")
+                return capturedText
+            }
+
+            // Last resort: try to find focused node in window
+            val rootNode = rootInActiveWindow
+            if (rootNode != null) {
+                val focusedNode = rootNode.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+                if (focusedNode != null) {
+                    val text = focusedNode.text?.toString() ?: ""
+                    focusedNode.recycle()
+                    rootNode.recycle()
+                    Log.d(TAG, "✅ Got text from root search: '$text'")
+                    return text
+                }
+                rootNode.recycle()
+            }
+
+            Log.w(TAG, "⚠️ No text found - returning empty string")
+            ""
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error getting text from focused node", e)
+            capturedText
+        }
+    }
+
+    private fun replaceTextInFocusedNode(newText: String) {
+        try {
+            var success = false
+
+            // Try with cached node first
+            currentFocusedNode?.let { node ->
+                val arguments = android.os.Bundle().apply {
+                    putCharSequence(
+                        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                        newText
+                    )
+                }
+                success = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+                if (success) {
+                    Log.d(TAG, "✅ Text replaced successfully via cached node")
+                    capturedText = newText // Update cache
+                    return
+                }
+            }
+
+            // Fallback: Find focused node again
+            if (!success) {
+                val rootNode = rootInActiveWindow
+                if (rootNode != null) {
+                    val focusedNode = rootNode.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+                    if (focusedNode != null) {
+                        val arguments = android.os.Bundle().apply {
+                            putCharSequence(
+                                AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                                newText
+                            )
+                        }
+                        success = focusedNode.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+                        focusedNode.recycle()
+
+                        if (success) {
+                            Log.d(TAG, "✅ Text replaced successfully via root search")
+                            capturedText = newText // Update cache
+                        } else {
+                            Log.w(TAG, "⚠️ Text replacement returned false")
+                        }
+                    }
+                    rootNode.recycle()
+                }
+            }
+
+            if (!success) {
+                Log.w(TAG, "⚠️ Failed to replace text")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error replacing text in focused node", e)
         }
     }
 
@@ -544,232 +606,5 @@ class GrammarAccessibilityService : AccessibilityService(),
         currentFocusedNode?.recycle()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         Log.d(TAG, "❌ Service destroyed")
-    }
-}
-
-@Composable
-fun FloatingAssistantButton() {
-    var isPressed by remember { mutableStateOf(false) }
-
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .shadow(if (isPressed) 4.dp else 3.dp, CircleShape)
-            .background(
-                color = if (isPressed) Color(0xFF00B849) else Color(0xFF00C853),
-                shape = CircleShape
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            Icons.Default.Edit,
-            contentDescription = "Writing Assistant",
-            tint = Color.White,
-            modifier = Modifier.size(18.dp)
-        )
-    }
-}
-
-@Composable
-fun DraggableBottomSheet(onClose: () -> Unit) {
-    var sheetHeight by remember { mutableFloatStateOf(0.5f) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
-    var isVisible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        isVisible = true
-    }
-
-    val animatedHeight by animateFloatAsState(
-        targetValue = if (isVisible) sheetHeight else 0f,
-        animationSpec = tween(durationMillis = 300),
-        label = "sheetHeight"
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f * animatedHeight))
-            .pointerInput(Unit) {
-                // Detect taps on backdrop to close
-                detectVerticalDragGestures(
-                    onDragEnd = { },
-                    onVerticalDrag = { _, _ -> }
-                )
-            }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(animatedHeight)
-                .align(Alignment.BottomCenter)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(Color.White)
-                    .pointerInput(Unit) {
-                        detectVerticalDragGestures(
-                            onDragEnd = {
-                                when {
-                                    // Swipe up to expand
-                                    dragOffset < -200 && sheetHeight < 0.9f -> sheetHeight = 1.0f
-                                    // Swipe down to half
-                                    dragOffset > 200 && sheetHeight > 0.6f -> sheetHeight = 0.5f
-                                    // Swipe down to close
-                                    dragOffset > 300 && sheetHeight <= 0.6f -> {
-                                        isVisible = false
-                                        kotlinx.coroutines.MainScope().launch {
-                                            kotlinx.coroutines.delay(300)
-                                            onClose()
-                                        }
-                                    }
-                                }
-                                dragOffset = 0f
-                            },
-                            onVerticalDrag = { _, dragAmount ->
-                                dragOffset += dragAmount
-                                val newHeight = (sheetHeight - dragAmount / 2000f).coerceIn(0.3f, 1.0f)
-                                sheetHeight = newHeight
-                            }
-                        )
-                    }
-            ) {
-                // Drag Handle
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .width(50.dp)
-                            .height(5.dp),
-                        color = Color.Gray.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(3.dp)
-                    ) {}
-                }
-
-                // Header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Writing Assistant",
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-                        Text(
-                            text = if (sheetHeight > 0.9f) "Full Screen Mode" else "Drag up to expand",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
-                    }
-
-                    IconButton(onClick = {
-                        isVisible = false
-                        kotlinx.coroutines.MainScope().launch {
-                            kotlinx.coroutines.delay(300)
-                            onClose()
-                        }
-                    }) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = Color.Gray
-                        )
-                    }
-                }
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    color = Color.Gray.copy(alpha = 0.2f)
-                )
-
-                // Content Area
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(20.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Icons.Default.Check,
-                            contentDescription = null,
-                            tint = Color(0xFF00C853),
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Writing Assistant Ready",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Grammar suggestions will appear here",
-                            fontSize = 14.sp,
-                            color = Color.Gray
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Text(
-                            text = "• Drag the handle to resize\n• Swipe down to close\n• Tap buttons below for quick actions",
-                            fontSize = 12.sp,
-                            color = Color.Gray.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-
-                // Action Buttons
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { sheetHeight = if (sheetHeight > 0.7f) 0.5f else 1.0f },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            if (sheetHeight > 0.7f) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (sheetHeight > 0.7f) "Half" else "Full")
-                    }
-                    Button(
-                        onClick = {
-                            isVisible = false
-                            kotlinx.coroutines.MainScope().launch {
-                                kotlinx.coroutines.delay(300)
-                                onClose()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Close", color = Color.White)
-                    }
-                }
-            }
-        }
     }
 }
