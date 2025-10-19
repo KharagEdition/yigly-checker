@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.domain.model
 
+import android.content.Context
+
 data class Document(
     val id: String = "",
     val title: String = "",
@@ -8,17 +10,36 @@ data class Document(
     val lastEdited: Long = System.currentTimeMillis(),
     val corrections: Int = 0
 ) {
-    fun getFormattedLastEdited(): String {
+    fun getFormattedLastEdited(context: Context): String {
         val now = System.currentTimeMillis()
         val diff = now - lastEdited
 
         return when {
-            diff < 60_000 -> "Just now"
-            diff < 3600_000 -> "${diff / 60_000}m ago"
-            diff < 86400_000 -> "${diff / 3600_000}h ago"
-            diff < 604800_000 -> "${diff / 86400_000}d ago"
-            diff < 2592000_000 -> "${diff / 604800_000}w ago"
-            else -> "${diff / 2592000_000}mo ago"
+            diff < 60_000 -> context.getString(com.kharagedition.yiglychecker.R.string.time_just_now)
+            diff < 3600_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_minutes_ago,
+                diff / 60_000
+            )
+
+            diff < 86400_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_hours_ago,
+                diff / 3600_000
+            )
+
+            diff < 604800_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_days_ago,
+                diff / 86400_000
+            )
+
+            diff < 2592000_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_weeks_ago,
+                diff / 604800_000
+            )
+
+            else -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_months_ago,
+                diff / 2592000_000
+            )
         }
     }
 }
@@ -57,8 +78,8 @@ data class GrammarCheckResponse(
 
 data class ToneOption(
     val id: String,
-    val title: String,
-    val description: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
     val icon: String // Can be used for icon identification
 )
 

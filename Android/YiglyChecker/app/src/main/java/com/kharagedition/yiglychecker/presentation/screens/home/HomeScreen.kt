@@ -1,34 +1,78 @@
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.presentation.screens.home.HomeViewModel
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
@@ -50,9 +94,19 @@ fun HomeScreen(
 
     var showPermissionDialog by remember { mutableStateOf(false) }
     var hasOverlayPermission by remember { mutableStateOf(checkOverlayPermission(context)) }
-    var hasAccessibilityPermission by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
+    var hasAccessibilityPermission by remember {
+        mutableStateOf(
+            isAccessibilityServiceEnabled(
+                context
+            )
+        )
+    }
 
     val allPermissionsGranted = hasOverlayPermission && hasAccessibilityPermission
+
+    // Get localized strings in Composable context
+    val allPermissionsGrantedToast = stringResource(R.string.all_permissions_granted_toast)
+    val assistantIsActiveMessage = stringResource(R.string.assistant_is_active)
 
     // Real-time permission checking
     LaunchedEffect(Unit) {
@@ -86,7 +140,7 @@ fun HomeScreen(
         if (hasOverlayPermission && hasAccessibilityPermission && showPermissionDialog) {
             delay(500) // Small delay for better UX
             showPermissionDialog = false
-            Toast.makeText(context, "✅ All permissions granted!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, allPermissionsGrantedToast, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -96,7 +150,7 @@ fun HomeScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            "YiglyChecker",
+                            stringResource(R.string.app_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 24.sp
                         )
@@ -114,7 +168,7 @@ fun HomeScreen(
                         IconButton(onClick = onProfileClick) {
                             Icon(
                                 Icons.Default.AccountCircle,
-                                contentDescription = "Profile",
+                                contentDescription = stringResource(R.string.profile),
                                 modifier = Modifier.size(32.dp)
                             )
                         }
@@ -130,7 +184,7 @@ fun HomeScreen(
                 ExtendedFloatingActionButton(
                     onClick = onNewDocumentClick,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("New Document") },
+                    text = { Text(stringResource(R.string.new_document)) },
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary
                 )
@@ -152,7 +206,11 @@ fun HomeScreen(
                             if (!allPermissionsGranted) {
                                 showPermissionDialog = true
                             } else {
-                                Toast.makeText(context, "✅ All permissions granted!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    allPermissionsGrantedToast,
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     )
@@ -173,9 +231,15 @@ fun HomeScreen(
                                 .padding(20.dp),
                             horizontalArrangement = Arrangement.SpaceAround
                         ) {
-                            StatItem("Documents", "${state.documents.size}")
-                            StatItem("Words", "12.5K")
-                            StatItem("Corrections", "234")
+                            StatItem(stringResource(R.string.documents), "${state.documents.size}")
+                            StatItem(
+                                stringResource(R.string.words),
+                                stringResource(R.string.words_count_k)
+                            )
+                            StatItem(
+                                stringResource(R.string.corrections),
+                                stringResource(R.string.corrections_count)
+                            )
                         }
                     }
                 }
@@ -183,7 +247,7 @@ fun HomeScreen(
                 // Quick Actions
                 item {
                     Text(
-                        text = "Quick Actions",
+                        text = stringResource(R.string.quick_actions),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -197,19 +261,23 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         QuickActionCard(
-                            title = "Enable Assistant",
+                            title = stringResource(R.string.enable_assistant),
                             icon = Icons.Default.Settings,
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 if (!allPermissionsGranted) {
                                     showPermissionDialog = true
                                 } else {
-                                    Toast.makeText(context, "Assistant is active!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        assistantIsActiveMessage,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         )
                         QuickActionCard(
-                            title = "Grammar Check",
+                            title = stringResource(R.string.grammar_check),
                             icon = Icons.Default.Check,
                             modifier = Modifier.weight(1f),
                             onClick = { }
@@ -220,7 +288,7 @@ fun HomeScreen(
                 // Recent Documents
                 item {
                     Text(
-                        text = "Recent Documents",
+                        text = stringResource(R.string.recent_documents),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -234,7 +302,8 @@ fun HomeScreen(
                         onEditClick = { onDocumentClick(document.id) },
                         onDeleteClick = {
                             viewModel.deleteDocument(document.id)
-                        }
+                        },
+                        context
                     )
                 }
 
@@ -305,16 +374,18 @@ fun PermissionStatusCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (allGranted) "All Permissions Granted ✓" else "Setup Required",
+                        text = if (allGranted) stringResource(R.string.all_permissions_granted) else stringResource(
+                            R.string.setup_required
+                        ),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (allGranted) colorScheme.onPrimaryContainer else colorScheme.onErrorContainer
                     )
                     Text(
                         text = if (allGranted)
-                            "Assistant is ready to use"
+                            stringResource(R.string.assistant_ready)
                         else
-                            "Tap to complete setup",
+                            stringResource(R.string.tap_to_complete_setup),
                         fontSize = 14.sp,
                         color = colorScheme.onSurfaceVariant
                     )
@@ -325,14 +396,14 @@ fun PermissionStatusCard(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 PermissionItem(
-                    title = "Display Over Apps",
+                    title = stringResource(R.string.display_over_apps),
                     granted = overlayGranted
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 PermissionItem(
-                    title = "Accessibility Service",
+                    title = stringResource(R.string.accessibility_service),
                     granted = accessibilityGranted
                 )
             }
@@ -386,7 +457,7 @@ fun PermissionSetupDialog(
         },
         title = {
             Text(
-                text = if (allGranted) "Setup Complete!" else "Permission Setup",
+                text = if (allGranted) stringResource(R.string.setup_complete) else stringResource(R.string.permission_setup),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -394,11 +465,11 @@ fun PermissionSetupDialog(
         text = {
             Column {
                 if (!allGranted) {
-                    Text("Please grant the following permissions to use YiglyChecker:")
+                    Text(stringResource(R.string.grant_permissions_message))
                     Spacer(modifier = Modifier.height(20.dp))
                 } else {
                     Text(
-                        "All permissions have been granted successfully!",
+                        stringResource(R.string.all_permissions_granted_message),
                         color = colorScheme.primary,
                         fontWeight = FontWeight.Medium
                     )
@@ -421,11 +492,11 @@ fun PermissionSetupDialog(
                         ) {
                             Icon(Icons.Default.Settings, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("1. Enable Display Over Apps")
+                            Text(stringResource(R.string.enable_display_over_apps))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Allows the assistant overlay to appear",
+                            stringResource(R.string.allows_assistant_overlay),
                             fontSize = 12.sp,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -452,7 +523,7 @@ fun PermissionSetupDialog(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                "✓ Display Over Apps",
+                                "✓ ${stringResource(R.string.display_over_apps)}",
                                 color = colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 16.sp
@@ -479,13 +550,13 @@ fun PermissionSetupDialog(
                             Icon(Icons.Default.Accessibility, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                if (!overlayGranted) "2. Enable Accessibility"
-                                else "1. Enable Accessibility"
+                                if (!overlayGranted) stringResource(R.string.enable_accessibility_second)
+                                else stringResource(R.string.enable_accessibility_numbered)
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Detects text changes for grammar checking",
+                            stringResource(R.string.detects_text_changes),
                             fontSize = 12.sp,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -510,7 +581,7 @@ fun PermissionSetupDialog(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            "✓ Accessibility Service",
+                            "✓ ${stringResource(R.string.accessibility_service)}",
                             color = colorScheme.primary,
                             fontWeight = FontWeight.Medium,
                             fontSize = 16.sp
@@ -526,13 +597,13 @@ fun PermissionSetupDialog(
                     containerColor = if (allGranted) colorScheme.primary else colorScheme.surfaceVariant
                 )
             ) {
-                Text(if (allGranted) "Done" else "Close")
+                Text(if (allGranted) stringResource(R.string.done) else stringResource(R.string.close))
             }
         },
         dismissButton = {
             if (!allGranted) {
                 TextButton(onClick = onDismiss) {
-                    Text("Later")
+                    Text(stringResource(R.string.later))
                 }
             }
         }
@@ -605,7 +676,8 @@ fun QuickActionCard(
 fun DocumentCard(
     document: Document,
     onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    context: Context
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     val colorScheme = MaterialTheme.colorScheme
@@ -631,7 +703,7 @@ fun DocumentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = document.title.ifEmpty { "Untitled Document" },
+                    text = document.title.ifEmpty { stringResource(R.string.untitled_document) },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -663,7 +735,7 @@ fun DocumentCard(
                     ) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "Delete",
+                            contentDescription = stringResource(R.string.delete),
                             tint = colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -674,7 +746,7 @@ fun DocumentCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = document.preview.ifEmpty { "No content yet" },
+                text = document.preview.ifEmpty { stringResource(R.string.no_content_yet) },
                 fontSize = 14.sp,
                 color = colorScheme.onSurfaceVariant,
                 maxLines = 2
@@ -688,7 +760,10 @@ fun DocumentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Last edited: ${document.getFormattedLastEdited()}",
+                    text = stringResource(
+                        R.string.last_edited,
+                        document.getFormattedLastEdited(context = context)
+                    ),
                     fontSize = 12.sp,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -704,7 +779,7 @@ fun DocumentCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Edit",
+                        text = stringResource(R.string.edit),
                         fontSize = 12.sp,
                         color = colorScheme.primary,
                         fontWeight = FontWeight.Medium
@@ -725,9 +800,13 @@ fun DocumentCard(
                     tint = colorScheme.error
                 )
             },
-            title = { Text("Delete Document?") },
+            title = { Text(stringResource(R.string.delete_document_title)) },
             text = {
-                Text("Are you sure you want to delete \"${document.title.ifEmpty { "Untitled Document" }}\"? This action cannot be undone.")
+                Text(
+                    stringResource(
+                        R.string.delete_document_message,
+                        document.title.ifEmpty { stringResource(R.string.untitled_document) })
+                )
             },
             confirmButton = {
                 Button(
@@ -739,12 +818,12 @@ fun DocumentCard(
                         containerColor = colorScheme.error
                     )
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -769,14 +848,14 @@ fun EmptyDocumentsView() {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "No Documents Yet",
+            text = stringResource(R.string.no_documents_yet),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Tap the + button to create your first document",
+            text = stringResource(R.string.create_first_document),
             fontSize = 14.sp,
             color = colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center

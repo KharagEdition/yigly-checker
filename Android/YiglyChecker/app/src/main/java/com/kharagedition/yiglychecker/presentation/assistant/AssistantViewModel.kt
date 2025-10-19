@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.presentation.assistant
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
@@ -54,44 +55,44 @@ class AssistantViewModel(
     private val toneOptions = listOf(
         ToneOption(
             id = "formal",
-            title = "Formal",
-            description = "Professional language, avoid contractions",
+            titleRes = R.string.tone_formal,
+            descriptionRes = R.string.tone_formal_desc,
             icon = "business"
         ),
         ToneOption(
             id = "simple",
-            title = "Simple",
-            description = "Grade 6 / Plain English",
+            titleRes = R.string.tone_simple,
+            descriptionRes = R.string.tone_simple_desc,
             icon = "lightbulb"
         ),
         ToneOption(
             id = "standard",
-            title = "Standard",
-            description = "Neutral, balanced tone",
+            titleRes = R.string.tone_standard,
+            descriptionRes = R.string.tone_standard_desc,
             icon = "check_circle"
         ),
         ToneOption(
             id = "longer",
-            title = "Expand",
-            description = "Add 30% more details",
+            titleRes = R.string.tone_longer,
+            descriptionRes = R.string.tone_longer_desc,
             icon = "add"
         ),
         ToneOption(
             id = "shorter",
-            title = "Condense",
-            description = "Make 30% more concise",
+            titleRes = R.string.tone_shorter,
+            descriptionRes = R.string.tone_shorter_desc,
             icon = "remove"
         ),
         ToneOption(
             id = "academic",
-            title = "Academic",
-            description = "Scholarly, precise terminology",
+            titleRes = R.string.tone_academic,
+            descriptionRes = R.string.tone_academic_desc,
             icon = "school"
         ),
         ToneOption(
             id = "funny",
-            title = "Funny",
-            description = "Add light humor",
+            titleRes = R.string.tone_funny,
+            descriptionRes = R.string.tone_funny_desc,
             icon = "sentiment_satisfied"
         )
     )

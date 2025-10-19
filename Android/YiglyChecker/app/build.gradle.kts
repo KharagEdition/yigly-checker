@@ -56,9 +56,9 @@ android {
         buildConfig = true
     }
 
-//    composeOptions {
-//        kotlinCompilerExtensionVersion = "2.2.0"
-//    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "2.2.0"
+    }
 
     packaging {
         resources {

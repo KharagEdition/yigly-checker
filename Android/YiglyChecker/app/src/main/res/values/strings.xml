@@ -15,4 +15,102 @@
     <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
 
+    <!-- Tone Options View -->
+    <string name="choose_tone">Choose a tone</string>
+    <string name="back">Back</string>
+
+    <!-- Tone Options -->
+    <string name="tone_formal">Formal</string>
+    <string name="tone_formal_desc">Professional tone</string>
+    <string name="tone_simple">Simple</string>
+    <string name="tone_simple_desc">Easy to understand</string>
+    <string name="tone_standard">Standard</string>
+    <string name="tone_standard_desc">Balanced tone</string>
+    <string name="tone_longer">Longer</string>
+    <string name="tone_longer_desc">More detailed</string>
+    <string name="tone_shorter">Shorter</string>
+    <string name="tone_shorter_desc">Brief and concise</string>
+    <string name="tone_academic">Academic</string>
+    <string name="tone_academic_desc">Scholarly tone</string>
+    <string name="tone_funny">Funny</string>
+    <string name="tone_funny_desc">Humorous tone</string>
+
+    <!-- Suggestions View -->
+    <string name="suggestions">Suggestions</string>
+    <string name="variations">%d variations</string>
+    <string name="close">Close</string>
+    <string name="use_this">Use This</string>
+    <string name="swipe_hint">Swipe left/right to see all suggestions</string>
+
+    <!-- Time formatting -->
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%dm ago</string>
+    <string name="time_hours_ago">%dh ago</string>
+    <string name="time_days_ago">%dd ago</string>
+    <string name="time_weeks_ago">%dw ago</string>
+    <string name="time_months_ago">%dmo ago</string>
+
+    <!-- Home Screen -->
+    <string name="app_title">YiglyChecker</string>
+    <string name="profile">Profile</string>
+    <string name="new_document">New Document</string>
+
+    <!-- Permission Status -->
+    <string name="all_permissions_granted">All Permissions Granted ✓</string>
+    <string name="setup_required">Setup Required</string>
+    <string name="assistant_ready">Assistant is ready to use</string>
+    <string name="tap_to_complete_setup">Tap to complete setup</string>
+    <string name="display_over_apps">Display Over Apps</string>
+    <string name="accessibility_service">Accessibility Service</string>
+    <string name="all_permissions_granted_toast">✅ All permissions granted!</string>
+
+    <!-- Statistics -->
+    <string name="documents">Documents</string>
+    <string name="words">Words</string>
+    <string name="corrections">Corrections</string>
+
+    <!-- Quick Actions -->
+    <string name="quick_actions">Quick Actions</string>
+    <string name="enable_assistant">Enable Assistant</string>
+    <string name="grammar_check">Grammar Check</string>
+    <string name="assistant_is_active">Assistant is active!</string>
+
+    <!-- Recent Documents -->
+    <string name="recent_documents">Recent Documents</string>
+    <string name="untitled_document">Untitled Document</string>
+    <string name="no_content_yet">No content yet</string>
+    <string name="last_edited">Last edited: %s</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+
+    <!-- Empty State -->
+    <string name="no_documents_yet">No Documents Yet</string>
+    <string name="create_first_document">Tap the + button to create your first document</string>
+
+    <!-- Permission Setup Dialog -->
+    <string name="setup_complete">Setup Complete!</string>
+    <string name="permission_setup">Permission Setup</string>
+    <string name="grant_permissions_message">Please grant the following permissions to use YiglyChecker:</string>
+    <string name="all_permissions_granted_message">All permissions have been granted successfully!</string>
+    <string name="enable_display_over_apps">1. Enable Display Over Apps</string>
+    <string name="enable_accessibility">Enable Accessibility</string>
+    <string name="enable_accessibility_numbered">1. Enable Accessibility</string>
+    <string name="enable_accessibility_second">2. Enable Accessibility</string>
+    <string name="allows_assistant_overlay">Allows the assistant overlay to appear</string>
+    <string name="detects_text_changes">Detects text changes for grammar checking</string>
+    <string name="done">Done</string>
+    <string name="later">Later</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Delete Dialog -->
+    <string name="delete_document_title">Delete Document?</string>
+    <string name="delete_document_message">Are you sure you want to delete \"%s\"? This action cannot be undone.</string>
+
+    <!-- Statistics Values -->
+    <string name="words_count_k">12.5K</string>
+    <string name="corrections_count">234</string>
+
+    <!-- Missing strings found in code -->
+    <string name="all_permissions_granted_legacy">✅ All permissions granted!</string>
+
 </resources>

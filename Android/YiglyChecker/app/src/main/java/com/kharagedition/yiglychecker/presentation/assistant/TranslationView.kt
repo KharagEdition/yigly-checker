@@ -203,7 +203,7 @@ fun TranslationView(
         }
 
         // Language Picker Dialogs
-        if (showSourcePicker) {
+        if (showSourcePicker) {/*
             LanguagePickerDialog(
                 title = "Translate from",
                 languages = languages.filter { it != selectedTarget },
@@ -213,20 +213,20 @@ fun TranslationView(
                     showSourcePicker = false
                 },
                 onDismiss = { showSourcePicker = false }
-            )
+            )*/
         }
 
         if (showTargetPicker) {
-            LanguagePickerDialog(
-                title = "Translate to",
-                languages = languages.filter { it != selectedSource },
-                selectedLanguage = selectedTarget,
-                onLanguageSelected = {
-                    selectedTarget = it
-                    showTargetPicker = false
-                },
-                onDismiss = { showTargetPicker = false }
-            )
+            /*  LanguagePickerDialog(
+                  title = "Translate to",
+                  languages = languages.filter { it != selectedSource },
+                  selectedLanguage = selectedTarget,
+                  onLanguageSelected = {
+                      selectedTarget = it
+                      showTargetPicker = false
+                  },
+                  onDismiss = { showTargetPicker = false }
+              )*/
         }
     }
 }
