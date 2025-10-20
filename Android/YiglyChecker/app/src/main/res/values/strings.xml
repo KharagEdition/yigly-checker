@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">YiglyChecker</string>
+    <string name="app_name">Yigly Checker</string>
     <string name="accessibility_service_description">
-        YiglyChecker provides real-time grammar and spelling corrections while you type in any app.
+        Yigly Checker provides real-time grammar and spelling corrections while you type in any app.
         \n\nThis service:\n
         • Monitors text fields for grammar and spelling errors\n
         • Provides intelligent writing suggestions\n
