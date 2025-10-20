@@ -32,9 +32,10 @@ import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +56,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import kotlinx.coroutines.delay
@@ -94,7 +94,6 @@ fun AssistantBottomSheet(
     onClose: () -> Unit,
     onTextReplaced: (String) -> Unit
 ) {
-    // Create ViewModel with factory
     val viewModel: AssistantViewModel = viewModel(
         factory = AssistantViewModelFactory(repository)
     )
@@ -119,7 +118,7 @@ fun AssistantBottomSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f * animatedHeight))
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f * animatedHeight))
             .clickable(enabled = false) { }
     ) {
         Surface(
@@ -145,13 +144,16 @@ fun AssistantBottomSheet(
                         },
                         onVerticalDrag = { _, dragAmount ->
                             dragOffset += dragAmount
-                            val newHeight = (sheetHeight - dragAmount / 2000f).coerceIn(0.4f, 0.95f)
+                            val newHeight =
+                                (sheetHeight - dragAmount / 2000f).coerceIn(0.4f, 0.95f)
                             sheetHeight = newHeight
                         }
                     )
                 },
-            color = Color(0xFFFAFAFA),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp,
+            shadowElevation = 8.dp,
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -160,18 +162,16 @@ fun AssistantBottomSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
+                    Surface(
                         modifier = Modifier
-                            .width(40.dp)
-                            .height(4.dp)
-                            .background(
-                                Color.Gray.copy(alpha = 0.3f),
-                                RoundedCornerShape(2.dp)
-                            )
-                    )
+                            .width(32.dp)
+                            .height(4.dp),
+                        shape = RoundedCornerShape(2.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    ) {}
                 }
 
                 // Header
@@ -185,7 +185,10 @@ fun AssistantBottomSheet(
                     }
                 )
 
-                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+                Divider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    thickness = 1.dp
+                )
 
                 // Main Content
                 Box(
@@ -275,7 +278,7 @@ fun AssistantBottomSheet(
                     }
                 }
 
-                // Error Snackbar
+                // Error Banner
                 uiState.error?.let { error ->
                     ErrorBanner(
                         message = error,
@@ -297,7 +300,7 @@ private fun AssistantHeader(onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -305,37 +308,33 @@ private fun AssistantHeader(onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00C853), Color(0xFF00E676))
-                        ),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
-                Icon(
-                    Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
             Column {
                 Text(
                     text = "Writing Assistant",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Powered by AI",
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Normal
+                    text = "AI-Powered",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -347,7 +346,7 @@ private fun AssistantHeader(onClose: () -> Unit) {
             Icon(
                 Icons.Default.Close,
                 contentDescription = "Close",
-                tint = Color(0xFF666666)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -359,29 +358,28 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "How can I help you?",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF333333),
-            modifier = Modifier.padding(bottom = 8.dp)
+            text = "How can I help?",
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(bottom = 4.dp)
         )
 
         OptionCard(
             icon = Icons.Default.Spellcheck,
             title = "Grammar Check",
             description = "Fix grammar, spelling, and punctuation",
-            color = Color(0xFF4CAF50),
             onClick = { onOptionSelected(AssistantOption.GRAMMAR) }
         )
 
         OptionCard(
             icon = Icons.Default.Tune,
             title = "Adjust Tone",
-            description = "Make it formal, simple, academic, or funny",
-            color = Color(0xFF2196F3),
+            description = "Make it formal, simple, or academic",
             onClick = { onOptionSelected(AssistantOption.TONE) }
         )
 
@@ -389,7 +387,6 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
             icon = Icons.Default.Translate,
             title = "Translate",
             description = "Translate to another language",
-            color = Color(0xFFFF9800),
             onClick = { onOptionSelected(AssistantOption.TRANSLATE) }
         )
     }
@@ -400,64 +397,52 @@ private fun OptionCard(
     icon: ImageVector,
     title: String,
     description: String,
-    color: Color,
     onClick: () -> Unit
 ) {
-    var isPressed by remember { mutableStateOf(false) }
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                isPressed = true
-                onClick()
-            },
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        shadowElevation = 2.dp
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
     ) {
         Row(
-            modifier = Modifier
-                .padding(18.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(color.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = description,
-                    fontSize = 13.sp,
-                    color = Color(0xFF666666),
-                    modifier = Modifier.padding(top = 4.dp)
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Icon(
                 Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = Color(0xFFBBBBBB),
-                modifier = Modifier.size(24.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -472,40 +457,43 @@ fun ErrorBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = Color(0xFFFFEBEE),
-        shadowElevation = 2.dp
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        tonalElevation = 0.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Row(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     Icons.Default.Error,
                     contentDescription = null,
-                    tint = Color(0xFFD32F2F),
-                    modifier = Modifier.size(24.dp)
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(20.dp)
                 )
                 Text(
                     text = message,
-                    fontSize = 14.sp,
-                    color = Color(0xFFD32F2F)
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-            IconButton(onClick = onDismiss) {
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(24.dp)
+            ) {
                 Icon(
                     Icons.Default.Close,
                     contentDescription = "Dismiss",
-                    tint = Color(0xFFD32F2F),
-                    modifier = Modifier.size(20.dp)
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -525,15 +513,14 @@ fun LoadingIndicator() {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CircularProgressIndicator(
-                color = Color(0xFF00C853),
-                modifier = Modifier.size(40.dp),
-                strokeWidth = 4.dp
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+                strokeWidth = 3.dp
             )
             Text(
-                text = "Processing your text...",
-                fontSize = 14.sp,
-                color = Color(0xFF666666),
-                fontWeight = FontWeight.Medium
+                text = "Processing...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

@@ -32,10 +32,10 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,38 +68,45 @@ fun GrammarCheckView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFFAFAFA))
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color(0xFF333333)
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Grammar Check",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "${issues.size} ${if (issues.size == 1) "issue" else "issues"} found",
-                    fontSize = 12.sp,
-                    color = if (issues.isEmpty()) Color(0xFF4CAF50) else Color(0xFFFF5722)
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (issues.isEmpty())
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.error
                 )
             }
         }
 
-        HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+        Divider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            thickness = 1.dp
+        )
 
         // Perfect text - No issues
         if (issues.isEmpty()) {
@@ -114,34 +120,31 @@ fun GrammarCheckView(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(80.dp)
-                            .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(Color(0xFF4CAF50), Color(0xFF66BB6A))
-                                ),
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(48.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
                     }
                     Text(
                         text = "Perfect!",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A1A1A)
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "No grammar issues found",
-                        fontSize = 14.sp,
-                        color = Color.Gray,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -158,7 +161,7 @@ fun GrammarCheckView(
             // Statistics Card
             GrammarStatsCard(issues = issues)
 
-            // Original vs Corrected Text Comparison
+            // Corrected Text Preview
             correctedText?.let {
                 TextComparisonCard(
                     originalText = originalText,
@@ -167,15 +170,17 @@ fun GrammarCheckView(
                 )
             }
 
-            // Issues List
+            // Issues Header
             Text(
-                text = "Issues Found",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF1A1A1A),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+                text = "Issues",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             )
 
+            // Issues List
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -205,9 +210,9 @@ private fun GrammarStatsCard(issues: List<GrammarIssue>) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        shadowElevation = 2.dp
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -219,20 +224,22 @@ private fun GrammarStatsCard(issues: List<GrammarIssue>) {
             ) {
                 Text(
                     text = "Analysis",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFFFF5722).copy(alpha = 0.1f)
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.errorContainer
                 ) {
                     Text(
                         text = "${issues.size} total",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFFFF5722),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
@@ -261,18 +268,18 @@ private fun IssueTypeChip(
     count: Int,
     modifier: Modifier = Modifier
 ) {
-    val (color, icon) = when (type) {
-        IssueType.SPELLING -> Color(0xFFE91E63) to Icons.Default.Spellcheck
-        IssueType.GRAMMAR -> Color(0xFFFF5722) to Icons.Default.Warning
-        IssueType.CAPITALIZATION -> Color(0xFF2196F3) to Icons.Default.FormatSize
-        IssueType.PUNCTUATION -> Color(0xFF9C27B0) to Icons.Default.Edit
-        IssueType.WORD_CHOICE -> Color(0xFFFF9800) to Icons.Default.Lightbulb
+    val icon = when (type) {
+        IssueType.SPELLING -> Icons.Default.Spellcheck
+        IssueType.GRAMMAR -> Icons.Default.Warning
+        IssueType.CAPITALIZATION -> Icons.Default.FormatSize
+        IssueType.PUNCTUATION -> Icons.Default.Edit
+        IssueType.WORD_CHOICE -> Icons.Default.Lightbulb
     }
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.1f)
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier.padding(8.dp),
@@ -281,20 +288,21 @@ private fun IssueTypeChip(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(20.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = count.toString(),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = color
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = type.name.lowercase().replace("_", " "),
-                fontSize = 9.sp,
-                color = Color.Gray,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 1
             )
@@ -314,9 +322,10 @@ private fun TextComparisonCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        shadowElevation = 2.dp
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -328,37 +337,37 @@ private fun TextComparisonCard(
             ) {
                 Text(
                     text = if (showOriginal) "Original" else "Corrected",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                IconButton(
+                    onClick = { showOriginal = !showOriginal },
+                    modifier = Modifier.size(32.dp)
                 ) {
-                    IconButton(
-                        onClick = { showOriginal = !showOriginal },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.CompareArrows,
-                            contentDescription = "Compare",
-                            tint = Color(0xFF2196F3),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        Icons.Default.CompareArrows,
+                        contentDescription = "Compare",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = if (showOriginal) Color(0xFFFFEBEE) else Color(0xFFE8F5E9)
+                shape = RoundedCornerShape(8.dp),
+                color = if (showOriginal)
+                    MaterialTheme.colorScheme.errorContainer
+                else
+                    MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
                     text = if (showOriginal) originalText else correctedText,
-                    fontSize = 14.sp,
-                    color = Color(0xFF1A1A1A),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 22.sp,
                     modifier = Modifier.padding(12.dp)
                 )
@@ -369,15 +378,12 @@ private fun TextComparisonCard(
             Button(
                 onClick = { onUseCorrection(correctedText) },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50)
-                ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Icon(
                     Icons.Default.CheckCircle,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Use Corrected Text")
@@ -394,16 +400,19 @@ private fun IssueCard(
     onSelect: () -> Unit,
     onApplySuggestion: (Int) -> Unit
 ) {
-    val (color, icon) = when (issue.issueType) {
-        IssueType.SPELLING -> Color(0xFFE91E63) to Icons.Default.Spellcheck
-        IssueType.GRAMMAR -> Color(0xFFFF5722) to Icons.Default.Warning
-        IssueType.CAPITALIZATION -> Color(0xFF2196F3) to Icons.Default.FormatSize
-        IssueType.PUNCTUATION -> Color(0xFF9C27B0) to Icons.Default.Edit
-        IssueType.WORD_CHOICE -> Color(0xFFFF9800) to Icons.Default.Lightbulb
+    val icon = when (issue.issueType) {
+        IssueType.SPELLING -> Icons.Default.Spellcheck
+        IssueType.GRAMMAR -> Icons.Default.Warning
+        IssueType.CAPITALIZATION -> Icons.Default.FormatSize
+        IssueType.PUNCTUATION -> Icons.Default.Edit
+        IssueType.WORD_CHOICE -> Icons.Default.Lightbulb
     }
 
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) color else Color.Transparent,
+        targetValue = if (isSelected)
+            MaterialTheme.colorScheme.primary
+        else
+            Color.Transparent,
         label = "borderColor"
     )
 
@@ -414,11 +423,12 @@ private fun IssueCard(
             .border(
                 width = 2.dp,
                 color = borderColor,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(12.dp)
             ),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        shadowElevation = if (isSelected) 4.dp else 2.dp
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = if (isSelected) 2.dp else 1.dp,
+        shadowElevation = if (isSelected) 2.dp else 1.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -433,43 +443,39 @@ private fun IssueCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .background(color.copy(alpha = 0.1f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Column {
                         Text(
-                            text = issue.issueType.name.lowercase().replace("_", " ").capitalize(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = color
+                            text = issue.issueType.name.lowercase().replace("_", " ")
+                                .replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Position ${issue.position + 1}",
-                            fontSize = 10.sp,
-                            color = Color.Gray
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = color.copy(alpha = 0.1f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
                         text = "#${index + 1}",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = color,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -480,24 +486,26 @@ private fun IssueCard(
             // Incorrect word
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Found: ",
-                    fontSize = 13.sp,
-                    color = Color.Gray
+                    text = "Found:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFFFFEBEE)
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.errorContainer
                 ) {
                     Text(
                         text = issue.incorrectWord,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFFD32F2F),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        textDecoration = TextDecoration.LineThrough
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Medium,
+                            textDecoration = TextDecoration.LineThrough
+                        ),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
@@ -507,8 +515,8 @@ private fun IssueCard(
             // Reason
             Text(
                 text = issue.reason,
-                fontSize = 13.sp,
-                color = Color(0xFF666666),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 18.sp
             )
 
@@ -521,15 +529,15 @@ private fun IssueCard(
                 ) {
                     Text(
                         text = "Suggestions:",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1A1A1A)
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     issue.suggestions.forEachIndexed { suggestionIndex, suggestion ->
                         SuggestionChip(
                             suggestion = suggestion,
-                            color = color,
                             onClick = { onApplySuggestion(suggestionIndex) }
                         )
                     }
@@ -542,16 +550,15 @@ private fun IssueCard(
 @Composable
 private fun SuggestionChip(
     suggestion: String,
-    color: Color,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.05f),
-        border = ButtonDefaults.outlinedButtonBorder
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+        tonalElevation = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -567,26 +574,23 @@ private fun SuggestionChip(
                 Icon(
                     Icons.Default.CheckCircle,
                     contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(18.dp)
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = suggestion,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1A1A1A)
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Icon(
                 Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = Color.Gray,
-                modifier = Modifier.size(20.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.size(18.dp)
             )
         }
     }
-}
-
-private fun String.capitalize(): String {
-    return this.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

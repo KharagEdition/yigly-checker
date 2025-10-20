@@ -1,20 +1,38 @@
 package com.kharagedition.yiglychecker.presentation.screens.login
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -51,22 +69,8 @@ fun LoginScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    val colorScheme = MaterialTheme.colorScheme
 
-    // Credential Manager (replaces deprecated GoogleSignInClient)
     val credentialManager = remember { CredentialManager.create(context) }
-
-    // Animation for logo
-    val infiniteTransition = rememberInfiniteTransition(label = "logo_pulse")
-    val logoScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "logo_scale"
-    )
 
     LaunchedEffect(state.isLoggedIn) {
         if (state.isLoggedIn) {
@@ -74,317 +78,330 @@ fun LoginScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        colorScheme.primary,
-                        colorScheme.tertiary,
-                        colorScheme.secondary
-                    )
-                )
-            )
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            // Animated Logo Section
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.graphicsLayer(
-                    scaleX = logoScale,
-                    scaleY = logoScale
-                )
-            ) {
-                // App Icon/Logo placeholder
-                Surface(
-                    modifier = Modifier.size(80.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = colorScheme.surface,
-                    shadowElevation = 8.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "Y",
-                            fontSize = 48.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colorScheme.primary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "YiglyChecker",
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onPrimary
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "AI-Powered Writing Assistant",
-                    fontSize = 15.sp,
-                    color = colorScheme.onPrimary.copy(alpha = 0.95f),
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            Spacer(modifier = Modifier.height(60.dp))
-
-            // Login Card
-            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = colorScheme.surface
-                ),
-                elevation = CardDefaults.cardElevation(12.dp)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Spacer(modifier = Modifier.weight(1f))
+
+                // Logo and Branding Section
                 Column(
-                    modifier = Modifier.padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(bottom = 48.dp)
                 ) {
+                    // App Logo
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher),
+                        contentDescription = "YiglyChecker Logo",
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // App Name
                     Text(
-                        text = "Welcome!",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = colorScheme.onSurface
+                        text = "YiglyChecker",
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.5).sp
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Tagline
                     Text(
-                        text = "Sign in to check your grammar and\nimprove your writing",
-                        fontSize = 14.sp,
-                        color = colorScheme.onSurface.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 20.sp
+                        text = "AI-Powered Writing Assistant",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Normal
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                // Login Card
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 1.dp,
+                    shadowElevation = 2.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // Welcome Text
+                        Text(
+                            text = "Welcome",
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
 
-                    // Google Sign-In Button
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                try {
-                                    val rawNonce = UUID.randomUUID().toString()
-                                    val bytes = rawNonce.toByteArray()
-                                    val md = MessageDigest.getInstance("SHA-256")
-                                    val digest = md.digest(bytes)
-                                    val hashedNonce = digest.fold("") { str, it ->
-                                        str + "%02x".format(it)
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "Sign in to improve your writing with AI",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(32.dp))
+
+                        // Google Sign-In Button
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        val rawNonce = UUID.randomUUID().toString()
+                                        val bytes = rawNonce.toByteArray()
+                                        val md = MessageDigest.getInstance("SHA-256")
+                                        val digest = md.digest(bytes)
+                                        val hashedNonce = digest.fold("") { str, it ->
+                                            str + "%02x".format(it)
+                                        }
+
+                                        val googleIdOption = GetGoogleIdOption.Builder()
+                                            .setFilterByAuthorizedAccounts(false)
+                                            .setServerClientId(context.getString(R.string.default_web_client_id))
+                                            .setNonce(hashedNonce)
+                                            .build()
+
+                                        val request = GetCredentialRequest.Builder()
+                                            .addCredentialOption(googleIdOption)
+                                            .build()
+
+                                        val result = credentialManager.getCredential(
+                                            request = request,
+                                            context = context
+                                        )
+
+                                        handleSignIn(result, rawNonce, viewModel)
+                                    } catch (e: GetCredentialException) {
+                                        viewModel.handleError(e.message ?: "Sign-in cancelled")
+                                    } catch (e: Exception) {
+                                        viewModel.handleError("An unexpected error occurred")
                                     }
-
-                                    val googleIdOption = GetGoogleIdOption.Builder()
-                                        .setFilterByAuthorizedAccounts(false)
-                                        .setServerClientId(context.getString(R.string.default_web_client_id))
-                                        .setNonce(hashedNonce)
-                                        .build()
-
-                                    val request = GetCredentialRequest.Builder()
-                                        .addCredentialOption(googleIdOption)
-                                        .build()
-
-                                    val result = credentialManager.getCredential(
-                                        request = request,
-                                        context = context
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            border = ButtonDefaults.outlinedButtonBorder.copy(
+                                width = 1.dp,
+                                brush = androidx.compose.ui.graphics.SolidColor(
+                                    MaterialTheme.colorScheme.outline
+                                )
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 0.dp,
+                                pressedElevation = 1.dp,
+                                hoveredElevation = 2.dp
+                            ),
+                            enabled = !state.isLoading
+                        ) {
+                            if (state.isLoading) {
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp),
+                                    strokeWidth = 2.5.dp
+                                )
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_google),
+                                        contentDescription = "Google",
+                                        modifier = Modifier.size(20.dp)
                                     )
-
-                                    handleSignIn(result, rawNonce, viewModel)
-                                } catch (e: GetCredentialException) {
-                                    viewModel.handleError(e.message ?: "Sign-in was cancelled or failed")
-                                } catch (e: Exception) {
-                                    viewModel.handleError("An unexpected error occurred")
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = "Continue with Google",
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    )
                                 }
                             }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colorScheme.surface
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            colorScheme.outline
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 0.dp,
-                            pressedElevation = 2.dp
-                        ),
-                        enabled = !state.isLoading
-                    ) {
-                        if (state.isLoading) {
-                            CircularProgressIndicator(
-                                color = colorScheme.primary,
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_google),
-                                    contentDescription = "Google Logo",
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = "Continue with Google",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colorScheme.onSurface
-                                )
-                            }
                         }
-                    }
 
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Terms and Privacy
+                        TermsAndPrivacyText(uriHandler = uriHandler)
+                    }
+                }
+
+                // Error Message
+                if (state.error != null) {
                     Spacer(modifier = Modifier.height(16.dp))
-
-                    // Terms and Privacy
-                    val annotatedText = buildAnnotatedString {
-                        withStyle(
-                            style = SpanStyle(
-                                color = colorScheme.onSurface.copy(alpha = 0.6f),
-                                fontSize = 12.sp
-                            )
-                        ) {
-                            append("By continuing, you agree to our\n")
-                        }
-                        pushStringAnnotation(
-                            tag = "TOS",
-                            annotation = AppConstant.YiglyTOSURL
-                        )
-                        withStyle(
-                            style = SpanStyle(
-                                color = colorScheme.primary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                textDecoration = TextDecoration.Underline
-                            )
-                        ) {
-                            append("Terms of Service")
-                        }
-                        pop()
-
-                        withStyle(
-                            style = SpanStyle(
-                                color = colorScheme.onSurface.copy(alpha = 0.6f),
-                                fontSize = 12.sp
-                            )
-                        ) {
-                            append(" and ")
-                        }
-
-                        pushStringAnnotation(
-                            tag = "PP",
-                            annotation = AppConstant.YiglyPrivacyPolicy
-                        )
-                        withStyle(
-                            style = SpanStyle(
-                                color = colorScheme.primary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                textDecoration = TextDecoration.Underline
-                            )
-                        ) {
-                            append("Privacy Policy")
-                        }
-                        pop()
-                    }
-
-                    Text(
-                        text = annotatedText,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.clickable {
-                            annotatedText.getStringAnnotations(
-                                tag = "TOS",
-                                start = 0,
-                                end = annotatedText.length
-                            ).firstOrNull()?.let {
-                                uriHandler.openUri(it.item)
-                            }
-                            annotatedText.getStringAnnotations(
-                                tag = "PP",
-                                start = 0,
-                                end = annotatedText.length
-                            ).firstOrNull()?.let {
-                                uriHandler.openUri(it.item)
-                            }
-                        }
+                    ErrorCard(
+                        error = state.error!!,
+                        onDismiss = { viewModel.clearError() }
                     )
                 }
-            }
 
-            // Error Message with Animation
-            AnimatedVisibility(
-                visible = state.error != null,
-                enter = slideInVertically() + fadeIn(),
-                exit = slideOutVertically() + fadeOut(),
-                modifier = Modifier.padding(top = 16.dp)
-            ) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = colorScheme.errorContainer
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    elevation = CardDefaults.cardElevation(4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Sign-in Failed",
-                                fontWeight = FontWeight.Bold,
-                                color = colorScheme.onErrorContainer,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = state.error ?: "Unknown error occurred",
-                                color = colorScheme.onErrorContainer,
-                                fontSize = 13.sp,
-                                lineHeight = 18.sp
-                            )
-                        }
-                        IconButton(
-                            onClick = { viewModel.clearError() },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = "Dismiss",
-                                tint = colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
+                Spacer(modifier = Modifier.weight(1.5f))
             }
         }
     }
+}
+
+@Composable
+private fun ErrorCard(
+    error: String,
+    onDismiss: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Sign-in Failed",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(24.dp)
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Dismiss",
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TermsAndPrivacyText(uriHandler: androidx.compose.ui.platform.UriHandler) {
+    val annotatedText = buildAnnotatedString {
+        withStyle(
+            style = SpanStyle(
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
+        ) {
+            append("By continuing, you agree to our ")
+        }
+        pushStringAnnotation(
+            tag = "TOS",
+            annotation = AppConstant.YiglyTOSURL
+        )
+        withStyle(
+            style = SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                textDecoration = TextDecoration.Underline
+            )
+        ) {
+            append("Terms of Service")
+        }
+        pop()
+
+        withStyle(
+            style = SpanStyle(
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
+        ) {
+            append(" and ")
+        }
+
+        pushStringAnnotation(
+            tag = "PP",
+            annotation = AppConstant.YiglyPrivacyPolicy
+        )
+        withStyle(
+            style = SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                textDecoration = TextDecoration.Underline
+            )
+        ) {
+            append("Privacy Policy")
+        }
+        pop()
+    }
+
+    ClickableText(
+        text = annotatedText,
+        style = MaterialTheme.typography.bodySmall.copy(
+            textAlign = TextAlign.Center,
+            lineHeight = 18.sp
+        ),
+        onClick = { offset ->
+            annotatedText.getStringAnnotations(tag = "TOS", start = offset, end = offset)
+                .firstOrNull()?.let { uriHandler.openUri(it.item) }
+            annotatedText.getStringAnnotations(tag = "PP", start = offset, end = offset)
+                .firstOrNull()?.let { uriHandler.openUri(it.item) }
+        }
+    )
+}
+
+@Composable
+private fun ClickableText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.ui.text.TextStyle.Default,
+    onClick: (Int) -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    androidx.compose.foundation.text.ClickableText(
+        text = text,
+        modifier = modifier,
+        style = style,
+        onClick = onClick
+    )
 }
 
 private fun handleSignIn(
@@ -411,6 +428,7 @@ private fun handleSignIn(
                 viewModel.handleError("Unexpected credential type")
             }
         }
+
         else -> {
             viewModel.handleError("Unexpected credential type")
         }

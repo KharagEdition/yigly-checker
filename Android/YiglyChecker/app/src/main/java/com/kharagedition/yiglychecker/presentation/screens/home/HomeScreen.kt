@@ -11,8 +11,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,21 +29,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,7 +65,6 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -90,37 +86,29 @@ fun HomeScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val colorScheme = MaterialTheme.colorScheme
 
     var showPermissionDialog by remember { mutableStateOf(false) }
     var hasOverlayPermission by remember { mutableStateOf(checkOverlayPermission(context)) }
     var hasAccessibilityPermission by remember {
-        mutableStateOf(
-            isAccessibilityServiceEnabled(
-                context
-            )
-        )
+        mutableStateOf(isAccessibilityServiceEnabled(context))
     }
 
     val allPermissionsGranted = hasOverlayPermission && hasAccessibilityPermission
 
-    // Get localized strings in Composable context
     val allPermissionsGrantedToast = stringResource(R.string.all_permissions_granted_toast)
     val assistantIsActiveMessage = stringResource(R.string.assistant_is_active)
 
     // Real-time permission checking
     LaunchedEffect(Unit) {
         viewModel.loadDocuments()
-
-        // Check permissions every second when dialog is open
         while (isActive) {
             hasOverlayPermission = checkOverlayPermission(context)
             hasAccessibilityPermission = isAccessibilityServiceEnabled(context)
-            delay(1000) // Check every second
+            delay(1000)
         }
     }
 
-    // Listen to lifecycle events to refresh permissions when returning from settings
+    // Listen to lifecycle events
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -129,207 +117,176 @@ fun HomeScreen(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Auto-dismiss dialog when all permissions are granted
+    // Auto-dismiss dialog when all permissions granted
     LaunchedEffect(hasOverlayPermission, hasAccessibilityPermission) {
         if (hasOverlayPermission && hasAccessibilityPermission && showPermissionDialog) {
-            delay(500) // Small delay for better UX
+            delay(500)
             showPermissionDialog = false
             Toast.makeText(context, allPermissionsGrantedToast, Toast.LENGTH_SHORT).show()
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.app_title),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(R.string.app_title),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.SemiBold
                         )
-                    },
-                    actions = {
-                        // Permission status indicator
-                        Surface(
-                            shape = CircleShape,
-                            color = if (allPermissionsGranted) colorScheme.primary else colorScheme.error,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(12.dp)
-                        ) {}
-
-                        IconButton(onClick = onProfileClick) {
-                            Icon(
-                                Icons.Default.AccountCircle,
-                                contentDescription = stringResource(R.string.profile),
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = colorScheme.primary,
-                        titleContentColor = colorScheme.onPrimary,
-                        actionIconContentColor = colorScheme.onPrimary
                     )
+                },
+                actions = {
+                    // Permission status indicator
+                    Surface(
+                        shape = CircleShape,
+                        color = if (allPermissionsGranted)
+                            MaterialTheme.colorScheme.primary
+                        else
+                            MaterialTheme.colorScheme.error,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(8.dp)
+                    ) {}
+
+                    IconButton(onClick = onProfileClick) {
+                        Icon(
+                            Icons.Default.AccountCircle,
+                            contentDescription = stringResource(R.string.profile),
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            },
-            floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = onNewDocumentClick,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.new_document)) },
-                    containerColor = colorScheme.primary,
-                    contentColor = colorScheme.onPrimary
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onNewDocumentClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 4.dp,
+                    pressedElevation = 8.dp
                 )
-            }
-        ) { padding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Permission Status Card
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_document))
+            }
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Permission Status Card
+            if (!allPermissionsGranted) {
                 item {
                     PermissionStatusCard(
                         overlayGranted = hasOverlayPermission,
                         accessibilityGranted = hasAccessibilityPermission,
-                        onClick = {
-                            if (!allPermissionsGranted) {
-                                showPermissionDialog = true
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    allPermissionsGrantedToast,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
+                        onClick = { showPermissionDialog = true }
                     )
                 }
+            }
 
-                // Statistics Card
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = colorScheme.primaryContainer
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalArrangement = Arrangement.SpaceAround
-                        ) {
-                            StatItem(stringResource(R.string.documents), "${state.documents.size}")
-                            StatItem(
-                                stringResource(R.string.words),
-                                stringResource(R.string.words_count_k)
-                            )
-                            StatItem(
-                                stringResource(R.string.corrections),
-                                stringResource(R.string.corrections_count)
-                            )
-                        }
-                    }
-                }
-
-                // Quick Actions
-                item {
-                    Text(
-                        text = stringResource(R.string.quick_actions),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = colorScheme.onBackground
-                    )
-                }
-
-                item {
+            // Statistics Card
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    tonalElevation = 0.dp
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalArrangement = Arrangement.SpaceAround
                     ) {
-                        QuickActionCard(
-                            title = stringResource(R.string.enable_assistant),
-                            icon = Icons.Default.Settings,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                if (!allPermissionsGranted) {
-                                    showPermissionDialog = true
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        assistantIsActiveMessage,
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
+                        StatItem(stringResource(R.string.documents), "${state.documents.size}")
+                        StatItem(
+                            stringResource(R.string.words),
+                            stringResource(R.string.words_count_k)
                         )
-                        QuickActionCard(
-                            title = stringResource(R.string.grammar_check),
-                            icon = Icons.Default.Check,
-                            modifier = Modifier.weight(1f),
-                            onClick = { }
+                        StatItem(
+                            stringResource(R.string.corrections),
+                            stringResource(R.string.corrections_count)
                         )
                     }
                 }
+            }
 
-                // Recent Documents
-                item {
+            // Recent Documents Header
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.recent_documents),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = colorScheme.onBackground
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground
                     )
-                }
 
+                    if (!allPermissionsGranted) {
+                        TextButton(
+                            onClick = { showPermissionDialog = true }
+                        ) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                stringResource(R.string.enable_assistant),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Document List
+            if (state.documents.isEmpty() && !state.isLoading) {
+                item {
+                    EmptyDocumentsView(onNewDocumentClick)
+                }
+            } else {
                 items(state.documents) { document ->
                     DocumentCard(
                         document = document,
                         onEditClick = { onDocumentClick(document.id) },
-                        onDeleteClick = {
-                            viewModel.deleteDocument(document.id)
-                        },
-                        context
+                        onDeleteClick = { viewModel.deleteDocument(document.id) },
+                        context = context
                     )
-                }
-
-                if (state.documents.isEmpty() && !state.isLoading) {
-                    item {
-                        EmptyDocumentsView()
-                    }
                 }
             }
         }
     }
 
-    // Permission Dialog with real-time updates
+    // Permission Dialog
     if (showPermissionDialog) {
         PermissionSetupDialog(
             overlayGranted = hasOverlayPermission,
             accessibilityGranted = hasAccessibilityPermission,
-            onDismiss = {
-                showPermissionDialog = false
-            },
-            onOpenOverlaySettings = {
-                openOverlaySettings(context)
-            },
-            onOpenAccessibilitySettings = {
-                openAccessibilitySettings(context)
-            }
+            onDismiss = { showPermissionDialog = false },
+            onOpenOverlaySettings = { openOverlaySettings(context) },
+            onOpenAccessibilitySettings = { openAccessibilitySettings(context) }
         )
     }
 }
@@ -341,96 +298,72 @@ fun PermissionStatusCard(
     onClick: () -> Unit
 ) {
     val allGranted = overlayGranted && accessibilityGranted
-    val colorScheme = MaterialTheme.colorScheme
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (allGranted)
-                colorScheme.primaryContainer
-            else
-                colorScheme.errorContainer
-        )
+        shape = RoundedCornerShape(12.dp),
+        color = if (allGranted)
+            MaterialTheme.colorScheme.primaryContainer
+        else
+            MaterialTheme.colorScheme.errorContainer,
+        tonalElevation = 0.dp
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    if (allGranted) Icons.Default.CheckCircle else Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = if (allGranted) colorScheme.primary else colorScheme.error,
-                    modifier = Modifier.size(40.dp)
+            Icon(
+                if (allGranted) Icons.Default.CheckCircle else Icons.Default.Warning,
+                contentDescription = null,
+                tint = if (allGranted)
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                else
+                    MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(24.dp)
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (allGranted)
+                        stringResource(R.string.all_permissions_granted)
+                    else
+                        stringResource(R.string.setup_required),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = if (allGranted)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onErrorContainer
                 )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (allGranted) stringResource(R.string.all_permissions_granted) else stringResource(
-                            R.string.setup_required
-                        ),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (allGranted) colorScheme.onPrimaryContainer else colorScheme.onErrorContainer
-                    )
-                    Text(
-                        text = if (allGranted)
-                            stringResource(R.string.assistant_ready)
-                        else
-                            stringResource(R.string.tap_to_complete_setup),
-                        fontSize = 14.sp,
-                        color = colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            if (!allGranted) {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                PermissionItem(
-                    title = stringResource(R.string.display_over_apps),
-                    granted = overlayGranted
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                PermissionItem(
-                    title = stringResource(R.string.accessibility_service),
-                    granted = accessibilityGranted
+                Text(
+                    text = if (allGranted)
+                        stringResource(R.string.assistant_ready)
+                    else
+                        stringResource(R.string.tap_to_complete_setup),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (allGranted)
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    else
+                        MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                 )
             }
+
+            Icon(
+                Icons.Default.KeyboardArrowRight,
+                contentDescription = null,
+                tint = if (allGranted)
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                else
+                    MaterialTheme.colorScheme.onErrorContainer
+            )
         }
-    }
-}
-
-@Composable
-fun PermissionItem(title: String, granted: Boolean) {
-    val colorScheme = MaterialTheme.colorScheme
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            if (granted) Icons.Default.CheckCircle else Icons.Default.Cancel,
-            contentDescription = null,
-            tint = if (granted) colorScheme.primary else colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = title,
-            fontSize = 14.sp,
-            color = if (granted) colorScheme.primary else colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -443,7 +376,6 @@ fun PermissionSetupDialog(
     onOpenAccessibilitySettings: () -> Unit
 ) {
     val allGranted = overlayGranted && accessibilityGranted
-    val colorScheme = MaterialTheme.colorScheme
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -451,32 +383,38 @@ fun PermissionSetupDialog(
             Icon(
                 if (allGranted) Icons.Default.CheckCircle else Icons.Default.Settings,
                 contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(48.dp)
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
             )
         },
         title = {
             Text(
-                text = if (allGranted) stringResource(R.string.setup_complete) else stringResource(R.string.permission_setup),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                text = if (allGranted)
+                    stringResource(R.string.setup_complete)
+                else
+                    stringResource(R.string.permission_setup),
+                style = MaterialTheme.typography.titleLarge
             )
         },
         text = {
             Column {
                 if (!allGranted) {
-                    Text(stringResource(R.string.grant_permissions_message))
+                    Text(
+                        stringResource(R.string.grant_permissions_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Spacer(modifier = Modifier.height(20.dp))
                 } else {
                     Text(
                         stringResource(R.string.all_permissions_granted_message),
-                        color = colorScheme.primary,
-                        fontWeight = FontWeight.Medium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                 }
 
-                // Only show overlay permission button if not granted
+                // Overlay Permission
                 AnimatedVisibility(
                     visible = !overlayGranted,
                     enter = expandVertically() + fadeIn(),
@@ -486,54 +424,35 @@ fun PermissionSetupDialog(
                         Button(
                             onClick = onOpenOverlaySettings,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colorScheme.primary
-                            )
+                            shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.Settings, contentDescription = null)
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(R.string.enable_display_over_apps))
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             stringResource(R.string.allows_assistant_overlay),
-                            fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
 
-                // Show checkmark if overlay permission is granted
                 AnimatedVisibility(
                     visible = overlayGranted,
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                "✓ ${stringResource(R.string.display_over_apps)}",
-                                color = colorScheme.primary,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 16.sp
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
+                    PermissionGrantedRow(stringResource(R.string.display_over_apps))
                 }
 
-                // Only show accessibility permission button if not granted
+                // Accessibility Permission
                 AnimatedVisibility(
                     visible = !accessibilityGranted,
                     enter = expandVertically() + fadeIn(),
@@ -543,59 +462,43 @@ fun PermissionSetupDialog(
                         Button(
                             onClick = onOpenAccessibilitySettings,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colorScheme.primary
-                            )
+                            shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.Accessibility, contentDescription = null)
+                            Icon(
+                                Icons.Default.Accessibility,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                if (!overlayGranted) stringResource(R.string.enable_accessibility_second)
-                                else stringResource(R.string.enable_accessibility_numbered)
+                                if (!overlayGranted)
+                                    stringResource(R.string.enable_accessibility_second)
+                                else
+                                    stringResource(R.string.enable_accessibility_numbered)
                             )
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             stringResource(R.string.detects_text_changes),
-                            fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                // Show checkmark if accessibility permission is granted
                 AnimatedVisibility(
                     visible = accessibilityGranted,
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            "✓ ${stringResource(R.string.accessibility_service)}",
-                            color = colorScheme.primary,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 16.sp
-                        )
-                    }
+                    PermissionGrantedRow(stringResource(R.string.accessibility_service))
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (allGranted) colorScheme.primary else colorScheme.surfaceVariant
-                )
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(if (allGranted) stringResource(R.string.done) else stringResource(R.string.close))
             }
@@ -611,64 +514,45 @@ fun PermissionSetupDialog(
 }
 
 @Composable
-fun StatItem(label: String, value: String) {
-    val colorScheme = MaterialTheme.colorScheme
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = colorScheme.onSecondary
+private fun PermissionGrantedRow(text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp)
+    ) {
+        Icon(
+            Icons.Default.CheckCircle,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = label,
-            fontSize = 12.sp,
-            color = colorScheme.onSurfaceVariant
+            text = "✓ $text",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Medium
+            ),
+            color = MaterialTheme.colorScheme.primary
         )
     }
 }
 
 @Composable
-fun QuickActionCard(
-    title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val colorScheme = MaterialTheme.colorScheme
-
-    Card(
-        modifier = modifier
-            .height(100.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = title,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurface
-            )
-        }
+fun StatItem(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        )
     }
 }
 
@@ -680,17 +564,15 @@ fun DocumentCard(
     context: Context
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
-    val colorScheme = MaterialTheme.colorScheme
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onEditClick),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(2.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colorScheme.surface
-        )
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp,
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -700,15 +582,26 @@ fun DocumentCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                Text(
-                    text = document.title.ifEmpty { stringResource(R.string.untitled_document) },
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                    color = colorScheme.onSurface
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = document.title.ifEmpty { stringResource(R.string.untitled_document) },
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = document.preview.ifEmpty { stringResource(R.string.no_content_yet) },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2
+                    )
+                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -717,13 +610,14 @@ fun DocumentCard(
                     if (document.corrections > 0) {
                         Surface(
                             shape = CircleShape,
-                            color = colorScheme.errorContainer
+                            color = MaterialTheme.colorScheme.errorContainer
                         ) {
                             Text(
                                 text = "${document.corrections}",
-                                color = colorScheme.onErrorContainer,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -736,8 +630,8 @@ fun DocumentCard(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.delete),
-                            tint = colorScheme.error,
-                            modifier = Modifier.size(20.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -746,46 +640,13 @@ fun DocumentCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = document.preview.ifEmpty { stringResource(R.string.no_content_yet) },
-                fontSize = 14.sp,
-                color = colorScheme.onSurfaceVariant,
-                maxLines = 2
+                text = stringResource(
+                    R.string.last_edited,
+                    document.getFormattedLastEdited(context)
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.last_edited,
-                        document.getFormattedLastEdited(context = context)
-                    ),
-                    fontSize = 12.sp,
-                    color = colorScheme.onSurfaceVariant
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = null,
-                        tint = colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.edit),
-                        fontSize = 12.sp,
-                        color = colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
         }
     }
 
@@ -797,15 +658,23 @@ fun DocumentCard(
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = null,
-                    tint = colorScheme.error
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(28.dp)
                 )
             },
-            title = { Text(stringResource(R.string.delete_document_title)) },
+            title = {
+                Text(
+                    stringResource(R.string.delete_document_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
             text = {
                 Text(
                     stringResource(
                         R.string.delete_document_message,
-                        document.title.ifEmpty { stringResource(R.string.untitled_document) })
+                        document.title.ifEmpty { stringResource(R.string.untitled_document) }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             confirmButton = {
@@ -815,8 +684,9 @@ fun DocumentCard(
                         onDeleteClick()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.error
-                    )
+                        containerColor = MaterialTheme.colorScheme.error
+                    ),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(stringResource(R.string.delete))
                 }
@@ -831,9 +701,7 @@ fun DocumentCard(
 }
 
 @Composable
-fun EmptyDocumentsView() {
-    val colorScheme = MaterialTheme.colorScheme
-
+fun EmptyDocumentsView(onNewDocumentClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -843,23 +711,33 @@ fun EmptyDocumentsView() {
         Icon(
             Icons.Default.Description,
             contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            modifier = Modifier.size(64.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.no_documents_yet),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.create_first_document),
-            fontSize = 14.sp,
-            color = colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(24.dp))
+        Button(
+            onClick = onNewDocumentClick,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.new_document))
+        }
     }
 }
 
@@ -867,9 +745,7 @@ fun EmptyDocumentsView() {
 fun checkOverlayPermission(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         Settings.canDrawOverlays(context)
-    } else {
-        true
-    }
+    } else true
 }
 
 fun isAccessibilityServiceEnabled(context: Context): Boolean {
