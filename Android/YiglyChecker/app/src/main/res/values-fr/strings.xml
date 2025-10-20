@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">YiglyChecker</string>
+    <string name="accessibility_service_description">
+        YiglyChecker fournit des corrections grammaticales et orthographiques en temps réel pendant que vous tapez dans n\'importe quelle application.
+        \n\nCe service :\n
+        • Surveille les champs de texte pour détecter les erreurs de grammaire et d\'orthographe\n
+        • Fournit des suggestions d\'écriture intelligentes\n
+        • NE stocke NI ne transmet vos données personnelles\n
+        • Traite uniquement le texte localement pour les suggestions\n
+        \nVotre confidentialité est notre priorité. Nous lisons uniquement le texte pour fournir une assistance à l\'écriture utile.
+    </string>
+    <string name="permission_overlay_title">Afficher par-dessus d\'autres applications</string>
+    <string name="permission_overlay_message">Autoriser YiglyChecker à afficher l\'assistant d\'écriture par-dessus d\'autres applications</string>
+    <string name="permission_accessibility_title">Service d\'accessibilité</string>
+    <string name="permission_accessibility_message">Activer l\'accessibilité pour détecter les changements de texte et fournir des suggestions</string>
+
+    <!-- Tone Options View -->
+    <string name="choose_tone">Choisir un ton</string>
+    <string name="back">Retour</string>
+
+    <!-- Tone Options -->
+    <string name="tone_formal">Formel</string>
+    <string name="tone_formal_desc">Ton professionnel</string>
+    <string name="tone_simple">Simple</string>
+    <string name="tone_simple_desc">Facile à comprendre</string>
+    <string name="tone_standard">Standard</string>
+    <string name="tone_standard_desc">Ton équilibré</string>
+    <string name="tone_longer">Plus long</string>
+    <string name="tone_longer_desc">Plus détaillé</string>
+    <string name="tone_shorter">Plus court</string>
+    <string name="tone_shorter_desc">Bref et concis</string>
+    <string name="tone_academic">Académique</string>
+    <string name="tone_academic_desc">Ton savant</string>
+    <string name="tone_funny">Drôle</string>
+    <string name="tone_funny_desc">Ton humoristique</string>
+
+    <!-- Suggestions View -->
+    <string name="suggestions">Suggestions</string>
+    <string name="variations">%d variations</string>
+    <string name="close">Fermer</string>
+    <string name="use_this">Utiliser</string>
+    <string name="swipe_hint">Glissez à gauche/droite pour voir toutes les suggestions</string>
+
+    <!-- Time formatting -->
+    <string name="time_just_now">À l\'instant</string>
+    <string name="time_minutes_ago">Il y a %d min</string>
+    <string name="time_hours_ago">Il y a %d h</string>
+    <string name="time_days_ago">Il y a %d j</string>
+    <string name="time_weeks_ago">Il y a %d sem</string>
+    <string name="time_months_ago">Il y a %d mois</string>
+
+    <!-- Home Screen -->
+    <string name="app_title">YiglyChecker</string>
+    <string name="profile">Profil</string>
+    <string name="new_document">Nouveau Document</string>
+
+    <!-- Permission Status -->
+    <string name="all_permissions_granted">Toutes les Autorisations Accordées ✓</string>
+    <string name="setup_required">Configuration Requise</string>
+    <string name="assistant_ready">L\'assistant est prêt à utiliser</string>
+    <string name="tap_to_complete_setup">Appuyez pour terminer la configuration</string>
+    <string name="display_over_apps">Afficher par-dessus d\'autres applications</string>
+    <string name="accessibility_service">Service d\'accessibilité</string>
+    <string name="all_permissions_granted_toast">✅ Toutes les autorisations accordées !</string>
+
+    <!-- Statistics -->
+    <string name="documents">Documents</string>
+    <string name="words">Mots</string>
+    <string name="corrections">Corrections</string>
+
+    <!-- Quick Actions -->
+    <string name="quick_actions">Actions Rapides</string>
+    <string name="enable_assistant">Activer l\'Assistant</string>
+    <string name="grammar_check">Vérification Grammaticale</string>
+    <string name="assistant_is_active">L\'assistant est actif !</string>
+
+    <!-- Recent Documents -->
+    <string name="recent_documents">Documents Récents</string>
+    <string name="untitled_document">Document Sans Titre</string>
+    <string name="no_content_yet">Pas encore de contenu</string>
+    <string name="last_edited">Dernière modification : %s</string>
+    <string name="edit">Modifier</string>
+    <string name="delete">Supprimer</string>
+
+    <!-- Empty State -->
+    <string name="no_documents_yet">Aucun Document Encore</string>
+    <string name="create_first_document">Appuyez sur le bouton + pour créer votre premier document</string>
+
+    <!-- Permission Setup Dialog -->
+    <string name="setup_complete">Configuration Terminée !</string>
+    <string name="permission_setup">Configuration des Autorisations</string>
+    <string name="grant_permissions_message">Veuillez accorder les autorisations suivantes pour utiliser YiglyChecker :</string>
+    <string name="all_permissions_granted_message">Toutes les autorisations ont été accordées avec succès !</string>
+    <string name="enable_display_over_apps">1. Activer l\'Affichage par-dessus d\'Autres Applications</string>
+    <string name="enable_accessibility">Activer l\'Accessibilité</string>
+    <string name="enable_accessibility_numbered">1. Activer l\'Accessibilité</string>
+    <string name="enable_accessibility_second">2. Activer l\'Accessibilité</string>
+    <string name="allows_assistant_overlay">Permet à la superposition de l\'assistant d\'apparaître</string>
+    <string name="detects_text_changes">Détecte les changements de texte pour la vérification grammaticale</string>
+    <string name="done">Terminé</string>
+    <string name="later">Plus tard</string>
+    <string name="cancel">Annuler</string>
+
+    <!-- Delete Dialog -->
+    <string name="delete_document_title">Supprimer le Document ?</string>
+    <string name="delete_document_message">Êtes-vous sûr de vouloir supprimer \"%s\" ? Cette action ne peut pas être annulée.</string>
+
+    <!-- Statistics Values -->
+    <string name="words_count_k">12,5K</string>
+    <string name="corrections_count">234</string>
+    <string name="all_permissions_granted_legacy">✅ Toutes les autorisations accordées !</string>
+
+</resources>

@@ -1,20 +1,31 @@
-package com.kharagedition.yiglychecker.domain.repository
+package com.kharagedition.yiglychecker.data.repository
 
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.FirebaseUser
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
+import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
+import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
 import com.kharagedition.yiglychecker.domain.model.User
+import kotlinx.coroutines.flow.Flow
 
 interface AuthRepository {
-    suspend fun login(email: String, password: String): Result<Boolean>
-    suspend fun logout()
-    suspend fun isLoggedIn(): Boolean
+    suspend fun signInWithGoogle(credential: AuthCredential): Result<FirebaseUser>
+    suspend fun signOut(): Result<Unit>
+    fun getCurrentUser(): FirebaseUser?
+    fun isUserLoggedIn(): Boolean
 }
 
 interface DocumentRepository {
+    fun getDocumentsFlow(): Flow<List<Document>>
     suspend fun getDocuments(): List<Document>
     suspend fun getDocument(id: String): Document?
     suspend fun saveDocument(document: Document): Result<Boolean>
+    suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
+    fun clearListeners()
 }
 
 interface GrammarRepository {
@@ -24,5 +35,18 @@ interface GrammarRepository {
 
 interface UserRepository {
     suspend fun getUserProfile(): User
-    suspend fun updateProfile(user: User): Result<Boolean>
+    suspend fun saveUserProfile(user: User)
+    suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int)
+}
+
+interface AssistantRepository {
+    suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
+    suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
+    suspend fun translate(
+        text: String,
+        targetLanguage: String,
+        sourceLanguage: String
+    ): ApiResult<TranslateResponse>
+
+
 }

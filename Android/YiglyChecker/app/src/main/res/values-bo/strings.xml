@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">YiglyChecker</string>
+    <string name="accessibility_service_description">
+        YiglyChecker གིས་ཁྱེད་ཀྱིས་གློག་ཀླད་ཀྱི་ཉེར་སྤྱོད་གང་རུང་ནང་དུ་ཡིག་འགོད་སྐབས་དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་ཞུ་དག་བྱེད།
+        \n\nཞབས་ཞུ་འདིས།:\n
+        • ཡིག་ཚང་ནང་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་གཟིགས་རྟོག\n
+        • བློ་རིག་ལྡན་པའི་རྩོམ་ཡིག་འདེམས་བྱང་ལྟར་སྟོན།\n
+        • ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་གསོག་ཉར་འམ་གཏོང་སྐུར་མི་བྱེད།\n
+        • འདེམས་བྱང་ལྟོན་ཆེད་གནས་སུ་ཡིག་འགྲོས་འདིས།\n
+        \nཁྱེད་ཀྱི་གསང་བ་སྲུང་སྐྱོབ་ནི་ང་ཚོའི་གཙོ་བོ་ཡིན། ང་ཚོས་ཕན་ཐོགས་པའི་རྩོམ་ཡིག་རོགས་སྐྱོར་འབུལ་ཆེད་ཡིག་འགྲོས་ཀློག་པ་ཙམ་ཡིན།
+    </string>
+    <string name="permission_overlay_title">གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་འཆར་བ།</string>
+    <string name="permission_overlay_message">YiglyChecker ལ་གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་རྩོམ་ཡིག་རོགས་ཕན་འཆར་བའི་ཆོག་མཆན་སྤྲོད།</string>
+    <string name="permission_accessibility_title">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
+    <string name="permission_accessibility_message">ཡིག་འགྱུར་ངོས་འཛིན་དང་འདེམས་བྱང་ལྟར་སྟོན་ཆེད་མཐུན་རྐྱེན་ལས་ཀ་ལྕོགས་ལྡན་བཟོ།</string>
+
+    <!-- Tone Options View -->
+    <string name="choose_tone">སྒྲ་གདངས་འདེམས་པ།</string>
+    <string name="back">རྒྱབ་ལོག</string>
+
+    <!-- Tone Options -->
+    <string name="tone_formal">འཛིན་སྐྱོང་།</string>
+    <string name="tone_formal_desc">མཁས་མཆོག་སྒྲ་གདངས།</string>
+    <string name="tone_simple">སྟབས་བདེ།</string>
+    <string name="tone_simple_desc">གོ་བདེ་བ།</string>
+    <string name="tone_standard">རྒྱུན་ལྡན།</string>
+    <string name="tone_standard_desc">འདུ་འགོད་སྒྲ་གདངས།</string>
+    <string name="tone_longer">རིང་བ།</string>
+    <string name="tone_longer_desc">རྒྱས་པར་བཤད་པ།</string>
+    <string name="tone_shorter">ཐུང་བ།</string>
+    <string name="tone_shorter_desc">མདོར་བསྡུས།</string>
+    <string name="tone_academic">སློབ་གཉེར།</string>
+    <string name="tone_academic_desc">མཁས་པའི་སྒྲ་གདངས།</string>
+    <string name="tone_funny">དགོད་པ།</string>
+    <string name="tone_funny_desc">དགོད་བཀྲོལ་སྒྲ་གདངས།</string>
+
+    <!-- Suggestions View -->
+    <string name="suggestions">བསམ་འཆར།</string>
+    <string name="variations">འགྱུར་བ། %d</string>
+    <string name="close">སྒོ་རྒྱག</string>
+    <string name="use_this">འདི་བེད་སྤྱོད།</string>
+    <string name="swipe_hint">བསམ་འཆར་ཡོངས་རྫོགས་བལྟ་ཐབས་གཡོན་/གཡས་བསྐུར་རོགས།</string>
+
+    <!-- Time formatting -->
+    <string name="time_just_now">ད་ལྟ་དེ་འདྲ།</string>
+    <string name="time_minutes_ago">སྐར་མ་ %d སྔོན།</string>
+    <string name="time_hours_ago">ཆུ་ཚོད་ %d སྔོན།</string>
+    <string name="time_days_ago">ཉིན་ %d སྔོན།</string>
+    <string name="time_weeks_ago">གཟའ་འཁོར་ %d སྔོན།</string>
+    <string name="time_months_ago">ཟླ་བ་ %d སྔོན།</string>
+
+    <!-- Home Screen -->
+    <string name="app_title">YiglyChecker</string>
+    <string name="profile">སྒེར་དོན།</string>
+    <string name="new_document">ཡིག་ཚགས་གསར་བ།</string>
+
+    <!-- Permission Status -->
+    <string name="all_permissions_granted">ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན། ✓</string>
+    <string name="setup_required">སྒྲིག་འཇུག་དགོས།</string>
+    <string name="assistant_ready">རོགས་ཕན་བེད་སྤྱོད་ཆོག</string>
+    <string name="tap_to_complete_setup">སྒྲིག་འཇུག་མཇུག་སྒྲིལ་ཆེད་མནན་རོགས།</string>
+    <string name="display_over_apps">ཉེར་སྤྱོད་གཞན་གྱི་སྟེང་དུ་འཆར་བ།</string>
+    <string name="accessibility_service">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
+    <string name="all_permissions_granted_toast">✅ ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+
+    <!-- Statistics -->
+    <string name="documents">ཡིག་ཚགས།</string>
+    <string name="words">ཚིག་</string>
+    <string name="corrections">ཞུ་དག</string>
+
+    <!-- Quick Actions -->
+    <string name="quick_actions">མྱུར་བའི་བྱ་བ།</string>
+    <string name="enable_assistant">རོགས་ཕན་ལྕོགས་ལྡན།</string>
+    <string name="grammar_check">བརྡ་སྤྲོད་ཞིབ་བཤེར།</string>
+    <string name="assistant_is_active">རོགས་ཕན་འགུལ་སྐྱོད་བྱེད་བཞིན་འདུག</string>
+
+    <!-- Recent Documents -->
+    <string name="recent_documents">ཉེ་ལམ་ཡིག་ཚགས།</string>
+    <string name="untitled_document">མིང་མེད་ཡིག་ཚགས།</string>
+    <string name="no_content_yet">ད་དུང་དོན་རྐྱེན་མེད།</string>
+    <string name="last_edited">མཐའ་མའི་རྩོམ་སྒྲིག: %s</string>
+    <string name="edit">རྩོམ་སྒྲིག</string>
+    <string name="delete">སུབ་པ།</string>
+
+    <!-- Empty State -->
+    <string name="no_documents_yet">ད་དུང་ཡིག་ཚགས་མེད།</string>
+    <string name="create_first_document">+ གླེང་སྟེགས་མནན་ནས་ཁྱེད་ཀྱི་ཡིག་ཚགས་དང་པོ་བཟོ་རོགས།</string>
+
+    <!-- Permission Setup Dialog -->
+    <string name="setup_complete">སྒྲིག་འཇུག་ཚར་བ།</string>
+    <string name="permission_setup">ཆོག་མཆན་སྒྲིག་འཇུག</string>
+    <string name="grant_permissions_message">YiglyChecker བེད་སྤྱོད་ཆེད་འོག་གི་ཆོག་མཆན་རྣམས་སྤྲོད་རོགས།:</string>
+    <string name="all_permissions_granted_message">ཆོག་མཆན་ཡོངས་རྫོགས་ལེགས་གྲུབ་ཐུབ་ཡོད།</string>
+    <string name="enable_display_over_apps">༡. ཉེར་སྤྱོད་གཞན་གྱི་སྟེང་དུ་འཆར་བ་ལྕོགས་ལྡན།</string>
+    <string name="enable_accessibility">མཐུན་རྐྱེན་ལྕོགས་ལྡན།</string>
+    <string name="enable_accessibility_numbered">༡. མཐུན་རྐྱེན་ལྕོགས་ལྡན།</string>
+    <string name="enable_accessibility_second">༢. མཐུན་རྐྱེན་ལྕོགས་ལྡན།</string>
+    <string name="allows_assistant_overlay">རོགས་ཕན་གཅིག་ཏུ་འཆར་ཆོག</string>
+    <string name="detects_text_changes">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཆེད་ཡིག་འགྱུར་ངོས་འཛིན།</string>
+    <string name="done">ཚར་བ།</string>
+    <string name="later">ཕྱི་ནས།</string>
+    <string name="cancel">འདོར་བ།</string>
+
+    <!-- Delete Dialog -->
+    <string name="delete_document_title">ཡིག་ཚགས་སུབ་པ།?</string>
+    <string name="delete_document_message">ཁྱེད་ཀྱིས་\"%s\"སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།</string>
+
+    <!-- Statistics Values -->
+    <string name="words_count_k">༡༢.༥K</string>
+    <string name="corrections_count">༢༣༤</string>
+
+    <!-- Missing strings found in code -->
+    <string name="all_permissions_granted_legacy">✅ ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+
+</resources>

@@ -2,215 +2,190 @@ package com.kharagedition.yiglychecker.service
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.Intent
-import android.graphics.PixelFormat
+import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
-import com.kharagedition.yiglychecker.domain.model.Suggestion
-import com.kharagedition.yiglychecker.presentation.components.AssistiveTouchOverlay
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
+import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
+import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
+import com.kharagedition.yiglychecker.service.managers.NodeTextHandler
+import com.kharagedition.yiglychecker.service.utils.RepositoryFactory
 
-class GrammarAccessibilityService : AccessibilityService() {
+class GrammarAccessibilityService : AccessibilityService(),
+    LifecycleOwner,
+    ViewModelStoreOwner,
+    SavedStateRegistryOwner {
 
-    private var windowManager: WindowManager? = null
-    private var overlayView: ComposeView? = null
-    private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
-    private var currentText = ""
-    private val suggestions = mutableStateOf<List<Suggestion>>(emptyList())
+    // Lifecycle components
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val store = ViewModelStore()
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
+
+    // Managers
+    private lateinit var windowManager: WindowManager
+    private lateinit var prefs: SharedPreferences
+    private lateinit var repository: com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+    private lateinit var keyboardDetector: KeyboardDetector
+    private lateinit var floatingButtonManager: FloatingButtonManager
+    private lateinit var bottomSheetManager: BottomSheetManager
+    private lateinit var nodeTextHandler: NodeTextHandler
 
     companion object {
-        private const val TAG = "GrammarAccessibility"
+        private const val TAG = "GrammarService"
+        private const val PREFS_NAME = "yigly_checker_prefs"
+        const val KEY_SHOW_FLOATING_ASSISTANT = "show_floating_assistant"
+
         var isRunning = false
+            private set
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+
+        initializeComponents()
+        Log.d(TAG, "✅ Service created")
+    }
+
+    private fun initializeComponents() {
+        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        repository = RepositoryFactory.create()
+        nodeTextHandler = NodeTextHandler()
+
+        keyboardDetector = KeyboardDetector(
+            service = this,
+            onKeyboardShown = ::handleKeyboardShown,
+            onKeyboardHidden = ::handleKeyboardHidden
+        )
+
+        floatingButtonManager = FloatingButtonManager(
+            context = this,
+            windowManager = windowManager,
+            lifecycleOwner = this,
+            prefs = prefs,
+            onButtonClicked = ::handleButtonClicked
+        )
+
+        bottomSheetManager = BottomSheetManager(
+            context = this,
+            windowManager = windowManager,
+            lifecycleOwner = this,
+            repository = repository
+        )
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         isRunning = true
-        
-        val info = AccessibilityServiceInfo().apply {
-            eventTypes = AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED or
-                    AccessibilityEvent.TYPE_VIEW_FOCUSED or
-                    AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
-                    AccessibilityEvent.TYPE_VIEW_CLICKED
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
 
+        serviceInfo = AccessibilityServiceInfo().apply {
+            eventTypes = AccessibilityEvent.TYPE_VIEW_FOCUSED or
+                    AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+                    AccessibilityEvent.TYPE_WINDOWS_CHANGED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
             flags = AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
                     AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             notificationTimeout = 100
         }
-        serviceInfo = info
 
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        Log.d(TAG, "Grammar Accessibility Service Connected")
+        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        Log.d(TAG, "✅ Service connected")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        event?.let {
-            when (it.eventType) {
-                AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
-                    handleTextChanged(it)
-                }
-                AccessibilityEvent.TYPE_VIEW_FOCUSED -> {
-                    handleViewFocused(it)
-                }
-            }
-        }
-    }
+        event ?: return
 
-    private fun handleTextChanged(event: AccessibilityEvent) {
-        val text = event.text.toString()
-        if (text.isNotEmpty() && text != currentText) {
-            currentText = text
-            Log.d(TAG, "Text changed: $text")
-            
-            // Debounce grammar check
-            serviceScope.launch {
-                delay(500) // Wait for user to stop typing
-                if (text == currentText) {
-                    checkGrammar(text)
-                }
-            }
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_VIEW_FOCUSED -> handleViewFocused(event)
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> keyboardDetector.scheduleCheck()
+            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> keyboardDetector.scheduleCheck()
         }
     }
 
     private fun handleViewFocused(event: AccessibilityEvent) {
-        val node = event.source ?: return
-        
-        if (isEditableField(node)) {
-            Log.d(TAG, "Editable field focused")
-            showOverlay()
+        val source = event.source ?: return
+
+        if (isEditableField(source)) {
+            Log.d(TAG, "📝 Editable field focused")
+            nodeTextHandler.updateFocusedNode(source)
+            keyboardDetector.scheduleCheck()
         } else {
-            hideOverlay()
+            Log.d(TAG, "🔍 Non-editable field focused")
+            keyboardDetector.checkIfShouldHide()
         }
-        
-        node.recycle()
+
+        source.recycle()
     }
 
     private fun isEditableField(node: AccessibilityNodeInfo): Boolean {
-        return node.isEditable || 
-               node.className == "android.widget.EditText" ||
-               node.className?.contains("EditText") == true
+        return node.isEditable ||
+                node.className?.contains("EditText") == true ||
+                node.className?.contains("TextInputEditText") == true
     }
 
-    private fun checkGrammar(text: String) {
-        serviceScope.launch {
-            try {
-                // Simulate API call - replace with actual API call
-                delay(800)
-                val dummySuggestions = listOf(
-                    Suggestion(
-                        id = "1",
-                        type = "error",
-                        category = "Grammar",
-                        message = "Subject-verb agreement",
-                        original = "are",
-                        replacement = "is",
-                        position = 10,
-                        length = 3
-                    ),
-                    Suggestion(
-                        id = "2",
-                        type = "warning",
-                        category = "Style",
-                        message = "Consider active voice",
-                        original = "was done",
-                        replacement = "did",
-                        position = 20,
-                        length = 8
-                    )
-                )
-                suggestions.value = dummySuggestions
-                Log.d(TAG, "Found ${dummySuggestions.size} suggestions")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error checking grammar", e)
-            }
+    private fun handleKeyboardShown() {
+        Log.d(TAG, "⌨️ ✅ Keyboard SHOWN")
+        val showFloating = prefs.getBoolean(KEY_SHOW_FLOATING_ASSISTANT, true)
+        if (showFloating && !bottomSheetManager.isVisible()) {
+            floatingButtonManager.show()
         }
     }
 
-    private fun showOverlay() {
-        if (overlayView != null) return
+    private fun handleKeyboardHidden() {
+        Log.d(TAG, "⌨️ ❌ Keyboard HIDDEN")
+        floatingButtonManager.hide()
+        bottomSheetManager.hide()
+        nodeTextHandler.cleanup()
+    }
 
-        try {
-            overlayView = ComposeView(this).apply {
-                setContent {
-                    AssistiveTouchOverlay(
-                        suggestions = suggestions.value,
-                        onApplySuggestion = { suggestion ->
-                            applySuggestion(suggestion)
-                        },
-                        onDismiss = {
-                            hideOverlay()
-                        }
-                    )
+    private fun handleButtonClicked() {
+        Log.d(TAG, "🔘 Button clicked")
+        floatingButtonManager.hide()
+
+        val text = nodeTextHandler.getText(rootInActiveWindow)
+        bottomSheetManager.show(
+            text = text,
+            onClose = {
+                if (keyboardDetector.isVisible()) {
+                    floatingButtonManager.show()
                 }
+            },
+            onTextReplaced = { newText ->
+                nodeTextHandler.replaceText(newText, rootInActiveWindow)
             }
-
-            val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT
-            )
-
-            windowManager?.addView(overlayView, params)
-            Log.d(TAG, "Overlay shown")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error showing overlay", e)
-        }
-    }
-
-    private fun hideOverlay() {
-        overlayView?.let {
-            try {
-                windowManager?.removeView(it)
-                overlayView = null
-                Log.d(TAG, "Overlay hidden")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error hiding overlay", e)
-            }
-        }
-    }
-
-    private fun applySuggestion(suggestion: Suggestion) {
-        // Apply the suggestion to the focused text field
-        val focusedNode = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-        focusedNode?.let { node ->
-            val currentText = node.text?.toString() ?: ""
-            val newText = currentText.replaceFirst(suggestion.original, suggestion.replacement)
-            
-            node.performAction(
-                AccessibilityNodeInfo.ACTION_SET_TEXT,
-                android.os.Bundle().apply {
-                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, newText)
-                }
-            )
-            
-            // Remove applied suggestion
-            suggestions.value = suggestions.value.filter { it.id != suggestion.id }
-            
-            node.recycle()
-            Log.d(TAG, "Applied suggestion: ${suggestion.original} -> ${suggestion.replacement}")
-        }
+        )
     }
 
     override fun onInterrupt() {
-        Log.d(TAG, "Service interrupted")
+        Log.d(TAG, "⚠️ Service interrupted")
     }
 
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
-        hideOverlay()
-        Log.d(TAG, "Service destroyed")
+        keyboardDetector.cleanup()
+        floatingButtonManager.hide()
+        bottomSheetManager.hide()
+        nodeTextHandler.cleanup()
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        Log.d(TAG, "❌ Service destroyed")
     }
 }

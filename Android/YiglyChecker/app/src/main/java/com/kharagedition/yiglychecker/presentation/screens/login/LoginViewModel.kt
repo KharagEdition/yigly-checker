@@ -2,50 +2,79 @@ package com.kharagedition.yiglychecker.presentation.screens.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kharagedition.yiglychecker.domain.repository.AuthRepository
+import com.google.firebase.auth.AuthCredential
+import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class LoginState(
     val isLoading: Boolean = false,
     val isLoggedIn: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val userDisplayName: String? = null,
+    val userEmail: String? = null
 )
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
-    val state: StateFlow<LoginState> = _state
+    val state: StateFlow<LoginState> = _state.asStateFlow()
 
-    fun login(email: String, password: String) {
+    init {
+        checkUserLoggedIn()
+    }
+
+    private fun checkUserLoggedIn() {
+        val currentUser = authRepository.getCurrentUser()
+        if (currentUser != null) {
+            _state.value = LoginState(
+                isLoggedIn = true,
+                userDisplayName = currentUser.displayName,
+                userEmail = currentUser.email
+            )
+        }
+    }
+
+    fun signInWithGoogle(credential: AuthCredential) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
-            
-            try {
-                val result = authRepository.login(email, password)
-                if (result.isSuccess) {
-                    _state.value = _state.value.copy(
+
+            val result = authRepository.signInWithGoogle(credential)
+
+            result.fold(
+                onSuccess = { user ->
+                    _state.value = LoginState(
                         isLoading = false,
-                        isLoggedIn = true
+                        isLoggedIn = true,
+                        userDisplayName = user.displayName,
+                        userEmail = user.email
                     )
-                } else {
+                },
+                onFailure = { exception ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = result.exceptionOrNull()?.message ?: "Login failed"
+                        error = exception.message ?: "Google Sign-In failed"
                     )
                 }
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Unknown error"
-                )
-            }
+            )
         }
+    }
+
+    fun clearError() {
+        _state.value = _state.value.copy(error = null)
+    }
+
+    fun handleError(message: String) {
+        _state.value = _state.value.copy(
+            isLoading = false,
+            error = message
+        )
     }
 }

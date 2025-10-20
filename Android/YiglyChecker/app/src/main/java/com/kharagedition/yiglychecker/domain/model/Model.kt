@@ -1,13 +1,48 @@
 package com.kharagedition.yiglychecker.domain.model
 
+import android.content.Context
+
 data class Document(
-    val id: String,
-    val title: String,
-    val preview: String,
-    val lastEdited: String,
-    val corrections: Int,
-    val content: String = ""
-)
+    val id: String = "",
+    val title: String = "",
+    val content: String = "",
+    val preview: String = "",
+    val lastEdited: Long = System.currentTimeMillis(),
+    val corrections: Int = 0
+) {
+    fun getFormattedLastEdited(context: Context): String {
+        val now = System.currentTimeMillis()
+        val diff = now - lastEdited
+
+        return when {
+            diff < 60_000 -> context.getString(com.kharagedition.yiglychecker.R.string.time_just_now)
+            diff < 3600_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_minutes_ago,
+                diff / 60_000
+            )
+
+            diff < 86400_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_hours_ago,
+                diff / 3600_000
+            )
+
+            diff < 604800_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_days_ago,
+                diff / 86400_000
+            )
+
+            diff < 2592000_000 -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_weeks_ago,
+                diff / 604800_000
+            )
+
+            else -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_months_ago,
+                diff / 2592000_000
+            )
+        }
+    }
+}
 
 data class Suggestion(
     val id: String,
@@ -26,7 +61,8 @@ data class User(
     val email: String,
     val documentCount: Int,
     val wordsChecked: String,
-    val accuracy: String
+    val accuracy: String,
+    val photoUrl: String? = null
 )
 
 data class GrammarCheckRequest(
@@ -39,3 +75,48 @@ data class GrammarCheckResponse(
     val score: Int,
     val wordCount: Int
 )
+
+data class ToneOption(
+    val id: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
+    val icon: String // Can be used for icon identification
+)
+
+sealed class ApiResult<out T> {
+    data class Success<T>(val data: T) : ApiResult<T>()
+    data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>()
+    data object Loading : ApiResult<Nothing>()
+}
+
+
+data class GrammarIssue(
+    val position: Int,
+    val incorrectWord: String,
+    val suggestions: List<String>,
+    val reason: String,
+    val issueType: IssueType
+)
+
+enum class IssueType {
+    SPELLING,
+    GRAMMAR,
+    CAPITALIZATION,
+    PUNCTUATION,
+    WORD_CHOICE;
+
+    companion object {
+        fun fromReason(reason: String): IssueType {
+            return when {
+                reason.contains("uppercase", ignoreCase = true) ||
+                        reason.contains("capitalize", ignoreCase = true) -> CAPITALIZATION
+
+                reason.contains("spelling", ignoreCase = true) -> SPELLING
+                reason.contains("punctuation", ignoreCase = true) -> PUNCTUATION
+                reason.contains("grammar", ignoreCase = true) -> GRAMMAR
+                reason.contains("word choice", ignoreCase = true) -> WORD_CHOICE
+                else -> GRAMMAR
+            }
+        }
+    }
+}
