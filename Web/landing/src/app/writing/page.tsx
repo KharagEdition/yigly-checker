@@ -8,6 +8,8 @@ import {
   Wand2,
   Languages,
   FileText,
+  Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import NavBar from "../component/NavBar";
 import Footer from "../component/Footer";
@@ -61,6 +63,7 @@ interface LanguageOption {
 interface ToneOption {
   value: string;
   label: string;
+  icon: string;
 }
 
 type ModelProvider = "openai" | "gemini" | "claude";
@@ -103,7 +106,7 @@ export default function WritingPage() {
 
   // Text Area Styling
   const [textAreaStyle, setTextAreaStyle] = useState<TextAreaStyle>({
-    fontSize: "1.125rem",
+    fontSize: "1rem",
     fontFamily: "sans-serif",
   });
 
@@ -112,7 +115,6 @@ export default function WritingPage() {
     openai: [
       { value: "gpt-5", label: "GPT-5" },
       { value: "gpt-5-mini", label: "GPT-5 Mini" },
-      { value: "gpt-5-nano", label: "GPT-5 Nano" },
       { value: "gpt-4o", label: "GPT-4o" },
       { value: "gpt-4o-mini", label: "GPT-4o Mini" },
     ],
@@ -127,18 +129,17 @@ export default function WritingPage() {
       { value: "claude-opus-4-1-20250805", label: "Claude 4.1 Opus" },
       { value: "claude-sonnet-4-20250522", label: "Claude 4 Sonnet" },
       { value: "claude-3-5-sonnet-20241022", label: "Claude 3.5 Sonnet" },
-      { value: "claude-3-5-haiku-20241022", label: "Claude 3.5 Haiku" },
     ],
   };
 
   const toneOptions: ToneOption[] = [
-    { value: "formal", label: "Formal" },
-    { value: "simple", label: "Simple" },
-    { value: "standard", label: "Standard" },
-    { value: "longer", label: "Longer" },
-    { value: "shorter", label: "Shorter" },
-    { value: "academic", label: "Academic" },
-    { value: "funny", label: "Funny" },
+    { value: "formal", label: "Formal", icon: "👔" },
+    { value: "simple", label: "Simple", icon: "✨" },
+    { value: "standard", label: "Standard", icon: "📝" },
+    { value: "longer", label: "Longer", icon: "📚" },
+    { value: "shorter", label: "Shorter", icon: "⚡" },
+    { value: "academic", label: "Academic", icon: "🎓" },
+    { value: "funny", label: "Funny", icon: "😄" },
   ];
 
   const languageOptions: LanguageOption[] = [
@@ -218,12 +219,7 @@ export default function WritingPage() {
     } catch (error) {
       console.error("Grammar check error:", error);
       setCorrections([]);
-      setStats({
-        correctness: 0,
-        clarity: 0,
-        engagement: 0,
-        delivery: 0,
-      });
+      setStats({ correctness: 0, clarity: 0, engagement: 0, delivery: 0 });
     } finally {
       setIsProcessing(false);
     }
@@ -326,6 +322,17 @@ export default function WritingPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Download Text
+  const handleDownload = (): void => {
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "document.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Execute Feature
   const executeFeature = (): void => {
     if (activeFeature === "grammar") checkGrammar();
@@ -334,32 +341,34 @@ export default function WritingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <NavBar />
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Panel - Text Editor */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div className="bg-surface-elevated border border-border rounded-xl shadow-sm overflow-hidden">
               {/* Toolbar */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface border-b border-border">
+                <div className="flex flex-wrap items-center gap-2">
                   <select
                     value={selectedProvider}
                     onChange={(e) =>
                       setSelectedProvider(e.target.value as ModelProvider)
                     }
-                    className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
                     <option value="openai">OpenAI</option>
                     <option value="gemini">Gemini</option>
                     <option value="claude">Claude</option>
                   </select>
+
                   <select
                     value={selectedVersion}
                     onChange={(e) => setSelectedVersion(e.target.value)}
-                    className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
                     {modelVersions[selectedProvider].map((version) => (
                       <option key={version.value} value={version.value}>
@@ -367,6 +376,9 @@ export default function WritingPage() {
                       </option>
                     ))}
                   </select>
+
+                  <div className="h-6 w-px bg-border" />
+
                   <select
                     value={textAreaStyle.fontSize}
                     onChange={(e) =>
@@ -375,12 +387,13 @@ export default function WritingPage() {
                         fontSize: e.target.value,
                       }))
                     }
-                    className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
                     <option value="0.875rem">Small</option>
-                    <option value="1.125rem">Medium</option>
-                    <option value="1.5rem">Large</option>
+                    <option value="1rem">Medium</option>
+                    <option value="1.125rem">Large</option>
                   </select>
+
                   <select
                     value={textAreaStyle.fontFamily}
                     onChange={(e) =>
@@ -389,24 +402,31 @@ export default function WritingPage() {
                         fontFamily: e.target.value,
                       }))
                     }
-                    className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
-                    <option value="sans-serif">Sans-serif</option>
+                    <option value="sans-serif">Sans Serif</option>
                     <option value="serif">Serif</option>
                     <option value="monospace">Monospace</option>
                   </select>
                 </div>
+
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopy}
-                    className="p-2 text-gray-600 hover:text-gray-900 rounded-md hover:bg-gray-100"
+                    className="p-2 text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-lg transition-all"
                     title="Copy text"
                   >
-                    {copied ? <Check size={18} /> : <Copy size={18} />}
+                    {copied ? (
+                      <Check size={18} className="text-success" />
+                    ) : (
+                      <Copy size={18} />
+                    )}
                   </button>
                   <button
-                    className="p-2 text-gray-600 hover:text-gray-900 rounded-md hover:bg-gray-100"
+                    onClick={handleDownload}
+                    className="p-2 text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-lg transition-all"
                     title="Download"
+                    disabled={!text.trim()}
                   >
                     <Download size={18} />
                   </button>
@@ -414,10 +434,10 @@ export default function WritingPage() {
               </div>
 
               {/* Text Area */}
-              <div className="p-4">
+              <div className="p-6">
                 <textarea
-                  className="w-full p-4 text-gray-800 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y min-h-96"
-                  placeholder="Enter your text here..."
+                  className="w-full p-4 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-y min-h-96 placeholder:text-foreground-tertiary"
+                  placeholder="Start writing or paste your text here..."
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   style={{
@@ -425,18 +445,33 @@ export default function WritingPage() {
                     fontSize: textAreaStyle.fontSize,
                   }}
                 />
+
+                <div className="mt-4 flex items-center justify-between text-xs text-foreground-tertiary">
+                  <span>
+                    {text.split(/\s+/).filter(Boolean).length} words •{" "}
+                    {text.length} characters
+                  </span>
+                  {text.length > 0 && (
+                    <button
+                      onClick={() => setText("")}
+                      className="text-foreground-secondary hover:text-error transition-colors"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Action Bar */}
-              <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex gap-2">
+              <div className="px-6 py-4 border-t border-border bg-surface">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => setActiveFeature("grammar")}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "grammar"
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                          ? "bg-primary text-white shadow-sm"
+                          : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
                       <FileText size={16} />
@@ -444,10 +479,10 @@ export default function WritingPage() {
                     </button>
                     <button
                       onClick={() => setActiveFeature("tone")}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "tone"
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                          ? "bg-primary text-white shadow-sm"
+                          : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
                       <Wand2 size={16} />
@@ -455,10 +490,10 @@ export default function WritingPage() {
                     </button>
                     <button
                       onClick={() => setActiveFeature("translate")}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "translate"
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                          ? "bg-primary text-white shadow-sm"
+                          : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
                       <Languages size={16} />
@@ -469,9 +504,19 @@ export default function WritingPage() {
                   <button
                     onClick={executeFeature}
                     disabled={isProcessing || !text.trim()}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium"
+                    className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
                   >
-                    {isProcessing ? "Processing..." : "Process"}
+                    {isProcessing ? (
+                      <>
+                        <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={16} />
+                        Analyze
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -480,285 +525,434 @@ export default function WritingPage() {
 
           {/* Right Panel - Results */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                {activeFeature === "grammar" && "Grammar Analysis"}
-                {activeFeature === "tone" && "Tone Variations"}
-                {activeFeature === "translate" && "Translation"}
-              </h3>
+            <div className="bg-surface-elevated border border-border rounded-xl shadow-sm overflow-hidden sticky top-24">
+              <div className="px-6 py-4 bg-surface border-b border-border">
+                <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                  {activeFeature === "grammar" && (
+                    <>
+                      <FileText size={20} />
+                      Grammar Analysis
+                    </>
+                  )}
+                  {activeFeature === "tone" && (
+                    <>
+                      <Wand2 size={20} />
+                      Tone Variations
+                    </>
+                  )}
+                  {activeFeature === "translate" && (
+                    <>
+                      <Languages size={20} />
+                      Translation
+                    </>
+                  )}
+                </h3>
+              </div>
 
-              {isProcessing && (
-                <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
-                </div>
-              )}
+              <div className="p-6 max-h-[calc(100vh-16rem)] overflow-y-auto">
+                {isProcessing && (
+                  <div className="flex flex-col items-center justify-center py-16">
+                    <div className="animate-spin h-10 w-10 border-4 border-primary border-t-transparent rounded-full mb-4"></div>
+                    <p className="text-sm text-foreground-secondary">
+                      Analyzing your text...
+                    </p>
+                  </div>
+                )}
 
-              {/* Grammar Results */}
-              {!isProcessing && activeFeature === "grammar" && (
-                <>
-                  {stats.correctness > 0 && (
-                    <div className="grid grid-cols-2 gap-3 mb-6">
-                      {Object.entries(stats).map(([key, value]) => (
-                        <div key={key} className="bg-gray-50 p-3 rounded-lg">
-                          <div className="text-xs text-gray-600 mb-1 capitalize font-medium">
-                            {key}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-gray-200 rounded-full h-1.5">
-                              <div
-                                className="bg-blue-600 h-1.5 rounded-full"
-                                style={{ width: `${value}%` }}
-                              ></div>
+                {/* Grammar Results */}
+                {!isProcessing && activeFeature === "grammar" && (
+                  <>
+                    {stats.correctness > 0 && (
+                      <div className="grid grid-cols-2 gap-3 mb-6">
+                        {Object.entries(stats).map(([key, value]) => (
+                          <div
+                            key={key}
+                            className="bg-background border border-border-subtle rounded-lg p-3"
+                          >
+                            <div className="text-xs text-foreground-tertiary mb-2 capitalize font-medium">
+                              {key}
                             </div>
-                            <span className="text-sm font-medium text-gray-900">
-                              {value}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {corrections.length === 0 && text.length > 0 && (
-                    <div className="text-center py-12 text-gray-500">
-                      <Check
-                        size={48}
-                        className="mx-auto mb-3 text-green-500"
-                      />
-                      <p className="font-medium">No issues detected</p>
-                    </div>
-                  )}
-
-                  {corrections.length === 0 && text.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
-                      <FileText size={48} className="mx-auto mb-3" />
-                      <p>Start writing to see analysis</p>
-                    </div>
-                  )}
-
-                  <div className="space-y-3">
-                    {corrections.map((correction) => (
-                      <div
-                        key={correction.id}
-                        className="p-4 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
-                      >
-                        <div className="flex items-start gap-2 mb-2">
-                          <AlertTriangle
-                            size={16}
-                            className={`mt-0.5 ${
-                              correction.severity === "high"
-                                ? "text-red-500"
-                                : "text-yellow-500"
-                            }`}
-                          />
-                          <div className="flex-1">
-                            <div className="text-sm font-medium text-gray-900 mb-1 capitalize">
-                              {correction.type}
-                            </div>
-                            <div className="text-sm text-gray-600 mb-2">
-                              <span className="bg-red-50 text-red-700 px-2 py-0.5 rounded font-medium">
-                                {correction.original}
-                              </span>
-                              <span className="mx-2">→</span>
-                              <span className="bg-green-50 text-green-700 px-2 py-0.5 rounded font-medium">
-                                {correction.suggestion}
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 bg-surface rounded-full h-2">
+                                <div
+                                  className={`h-2 rounded-full transition-all ${
+                                    value >= 90
+                                      ? "bg-success"
+                                      : value >= 70
+                                      ? "bg-warning"
+                                      : "bg-error"
+                                  }`}
+                                  style={{ width: `${value}%` }}
+                                ></div>
+                              </div>
+                              <span className="text-sm font-semibold text-foreground tabular-nums">
+                                {value}
                               </span>
                             </div>
-                            <p className="text-xs text-gray-600 mb-3">
-                              {correction.explanation}
-                            </p>
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => applySuggestion(correction)}
-                                className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
-                              >
-                                Apply
-                              </button>
-                              <button
-                                onClick={() =>
-                                  setCorrections((prev) =>
-                                    prev.filter((c) => c.id !== correction.id)
-                                  )
-                                }
-                                className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 font-medium"
-                              >
-                                Ignore
-                              </button>
-                            </div>
                           </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {/* Tone Results */}
-              {!isProcessing && activeFeature === "tone" && (
-                <>
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Select Tone
-                    </label>
-                    <select
-                      value={selectedTone}
-                      onChange={(e) => setSelectedTone(e.target.value)}
-                      className="w-full px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    >
-                      {toneOptions.map((tone) => (
-                        <option key={tone.value} value={tone.value}>
-                          {tone.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {toneSamples.length === 0 && text.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
-                      <Wand2 size={48} className="mx-auto mb-3" />
-                      <p>Select a tone and process your text</p>
-                    </div>
-                  )}
-
-                  <div className="space-y-3">
-                    {toneSamples.map((sample, index) => (
-                      <div
-                        key={index}
-                        className={`p-4 border rounded-lg transition-colors ${
-                          selectedToneSample === index
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <span className="text-xs font-medium text-gray-600">
-                            Variation {index + 1}
-                          </span>
-                          {selectedToneSample === index && (
-                            <Check size={16} className="text-blue-600" />
-                          )}
-                        </div>
-                        <p
-                          className="text-sm text-gray-800 mb-3"
-                          style={{ fontFamily: textAreaStyle.fontFamily }}
-                        >
-                          {sample}
-                        </p>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => applyToneSample(sample)}
-                            className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
-                          >
-                            Apply
-                          </button>
-                          <button
-                            onClick={() =>
-                              setSelectedToneSample(
-                                index === selectedToneSample ? null : index
-                              )
-                            }
-                            className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 font-medium"
-                          >
-                            {selectedToneSample === index
-                              ? "Deselect"
-                              : "Select"}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {/* Translation Results */}
-              {!isProcessing && activeFeature === "translate" && (
-                <>
-                  <div className="space-y-4 mb-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        From Language <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={sourceLanguage}
-                        onChange={(e) => setSourceLanguage(e.target.value)}
-                        className="w-full px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      >
-                        {languageOptions.map((lang) => (
-                          <option key={lang.value} value={lang.value}>
-                            {lang.label}
-                          </option>
                         ))}
-                      </select>
+                      </div>
+                    )}
+
+                    {corrections.length === 0 && text.length > 0 && (
+                      <div className="text-center py-16">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-success-subtle mb-4">
+                          <CheckCircle2 size={32} className="text-success" />
+                        </div>
+                        <p className="font-semibold text-foreground mb-2">
+                          Perfect!
+                        </p>
+                        <p className="text-sm text-foreground-secondary">
+                          No issues detected in your text
+                        </p>
+                      </div>
+                    )}
+
+                    {corrections.length === 0 && text.length === 0 && (
+                      <div className="text-center py-16">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-subtle mb-4">
+                          <FileText size={32} className="text-primary" />
+                        </div>
+                        <p className="font-medium text-foreground mb-2">
+                          Start Writing
+                        </p>
+                        <p className="text-sm text-foreground-secondary">
+                          Enter text to see grammar analysis
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      {corrections.map((correction) => (
+                        <div
+                          key={correction.id}
+                          className="bg-background border border-border rounded-lg p-4 hover:border-border-strong transition-all"
+                        >
+                          <div className="flex items-start gap-3">
+                            <div
+                              className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${
+                                correction.severity === "high"
+                                  ? "bg-error-subtle text-error"
+                                  : "bg-warning-subtle text-warning"
+                              }`}
+                            >
+                              <AlertTriangle size={16} />
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-2">
+                                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                                  {correction.type}
+                                </span>
+                                <span
+                                  className={`text-xs px-2 py-0.5 rounded-full ${
+                                    correction.severity === "high"
+                                      ? "bg-error-subtle text-error"
+                                      : "bg-warning-subtle text-warning"
+                                  }`}
+                                >
+                                  {correction.severity}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 mb-3">
+                                <span className="inline-flex items-center px-2 py-1 bg-error-subtle text-error rounded text-sm font-medium">
+                                  {correction.original}
+                                </span>
+                                <span className="text-foreground-tertiary">
+                                  →
+                                </span>
+                                <span className="inline-flex items-center px-2 py-1 bg-success-subtle text-success rounded text-sm font-medium">
+                                  {correction.suggestion}
+                                </span>
+                              </div>
+
+                              <p className="text-xs text-foreground-secondary leading-relaxed mb-3">
+                                {correction.explanation}
+                              </p>
+
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => applySuggestion(correction)}
+                                  className="px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors"
+                                >
+                                  Apply Fix
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    setCorrections((prev) =>
+                                      prev.filter((c) => c.id !== correction.id)
+                                    )
+                                  }
+                                  className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-secondary rounded-md hover:bg-surface-hover font-medium transition-all"
+                                >
+                                  Ignore
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {/* Tone Results */}
+                {!isProcessing && activeFeature === "tone" && (
+                  <>
+                    <div className="mb-6">
+                      <label className="block text-sm font-medium text-foreground mb-3">
+                        Select Tone Style
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {toneOptions.map((tone) => (
+                          <button
+                            key={tone.value}
+                            onClick={() => setSelectedTone(tone.value)}
+                            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                              selectedTone === tone.value
+                                ? "bg-primary text-white shadow-sm"
+                                : "bg-background border border-border text-foreground hover:bg-surface-hover"
+                            }`}
+                          >
+                            <span>{tone.icon}</span>
+                            {tone.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        To Language <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={targetLanguage}
-                        onChange={(e) => setTargetLanguage(e.target.value)}
-                        className="w-full px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      >
-                        {languageOptions
-                          .filter((lang) => lang.value !== "auto")
-                          .map((lang) => (
+                    {toneSamples.length === 0 && text.length === 0 && (
+                      <div className="text-center py-16">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-subtle mb-4">
+                          <Wand2 size={32} className="text-primary" />
+                        </div>
+                        <p className="font-medium text-foreground mb-2">
+                          Adjust Your Tone
+                        </p>
+                        <p className="text-sm text-foreground-secondary">
+                          Select a tone and analyze your text
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      {toneSamples.map((sample, index) => (
+                        <div
+                          key={index}
+                          className={`bg-background border rounded-lg p-4 transition-all ${
+                            selectedToneSample === index
+                              ? "border-primary ring-2 ring-primary/20"
+                              : "border-border hover:border-border-strong"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="text-xs font-semibold text-foreground-tertiary uppercase tracking-wide">
+                              Version {index + 1}
+                            </span>
+                            {selectedToneSample === index && (
+                              <Check size={16} className="text-primary" />
+                            )}
+                          </div>
+
+                          <p
+                            className="text-sm text-foreground mb-4 leading-relaxed"
+                            style={{ fontFamily: textAreaStyle.fontFamily }}
+                          >
+                            {sample}
+                          </p>
+
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => applyToneSample(sample)}
+                              className="flex-1 px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors"
+                            >
+                              Use This
+                            </button>
+                            <button
+                              onClick={() =>
+                                setSelectedToneSample(
+                                  index === selectedToneSample ? null : index
+                                )
+                              }
+                              className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-secondary rounded-md hover:bg-surface-hover font-medium transition-all"
+                            >
+                              {selectedToneSample === index
+                                ? "Deselect"
+                                : "Compare"}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {/* Translation Results */}
+                {!isProcessing && activeFeature === "translate" && (
+                  <>
+                    <div className="space-y-4 mb-6">
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          From <span className="text-error">*</span>
+                        </label>
+                        <select
+                          value={sourceLanguage}
+                          onChange={(e) => setSourceLanguage(e.target.value)}
+                          className="w-full px-3 py-2 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        >
+                          {languageOptions.map((lang) => (
                             <option key={lang.value} value={lang.value}>
                               {lang.label}
                             </option>
                           ))}
-                      </select>
-                    </div>
-                  </div>
+                        </select>
+                      </div>
 
-                  {sourceLanguage === "auto" && (
-                    <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <p className="text-sm text-yellow-800">
-                        Please select a specific source language for translation
-                      </p>
-                    </div>
-                  )}
-
-                  {!translatedText && text.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
-                      <Languages size={48} className="mx-auto mb-3" />
-                      <p>Enter text to translate</p>
-                    </div>
-                  )}
-
-                  {translatedText && (
-                    <div className="space-y-4">
-                      {detectedLanguage && (
-                        <div className="text-xs text-gray-600 font-medium">
-                          {detectedLanguage.toUpperCase()} →{" "}
-                          {targetLanguage.toUpperCase()}
-                        </div>
-                      )}
-                      <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                        <p
-                          className="text-gray-800"
-                          style={{
-                            fontFamily: textAreaStyle.fontFamily,
-                            fontSize: textAreaStyle.fontSize,
-                          }}
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          To <span className="text-error">*</span>
+                        </label>
+                        <select
+                          value={targetLanguage}
+                          onChange={(e) => setTargetLanguage(e.target.value)}
+                          className="w-full px-3 py-2 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                         >
-                          {translatedText}
+                          {languageOptions
+                            .filter((lang) => lang.value !== "auto")
+                            .map((lang) => (
+                              <option key={lang.value} value={lang.value}>
+                                {lang.label}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {sourceLanguage === "auto" && (
+                      <div className="mb-6 p-4 bg-warning-subtle border border-warning/20 rounded-lg">
+                        <div className="flex items-start gap-3">
+                          <AlertTriangle
+                            size={18}
+                            className="text-warning flex-shrink-0 mt-0.5"
+                          />
+                          <p className="text-sm text-foreground leading-relaxed">
+                            Please select a specific source language for
+                            accurate translation
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {!translatedText && text.length === 0 && (
+                      <div className="text-center py-16">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-subtle mb-4">
+                          <Languages size={32} className="text-primary" />
+                        </div>
+                        <p className="font-medium text-foreground mb-2">
+                          Start Translating
+                        </p>
+                        <p className="text-sm text-foreground-secondary">
+                          Enter text to translate
                         </p>
                       </div>
-                      <button
-                        onClick={() => setText(translatedText)}
-                        className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-                      >
-                        Use Translation
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
+                    )}
+
+                    {translatedText && (
+                      <div className="space-y-4">
+                        {detectedLanguage && (
+                          <div className="flex items-center justify-between p-3 bg-info-subtle border border-info/20 rounded-lg">
+                            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                              {detectedLanguage} → {targetLanguage}
+                            </span>
+                            <span className="text-xs text-foreground-secondary">
+                              Detected
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="p-4 bg-background border border-border rounded-lg">
+                          <p
+                            className="text-foreground leading-relaxed"
+                            style={{
+                              fontFamily: textAreaStyle.fontFamily,
+                              fontSize: textAreaStyle.fontSize,
+                            }}
+                          >
+                            {translatedText}
+                          </p>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => setText(translatedText)}
+                            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover font-medium transition-colors"
+                          >
+                            Use Translation
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(translatedText);
+                              setCopied(true);
+                              setTimeout(() => setCopied(false), 2000);
+                            }}
+                            className="px-4 py-2.5 bg-surface border border-border text-foreground-secondary rounded-lg hover:bg-surface-hover font-medium transition-all"
+                          >
+                            {copied ? <Check size={18} /> : <Copy size={18} />}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Features Info Section */}
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
+              <FileText size={24} />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              Grammar Check
+            </h3>
+            <p className="text-sm text-foreground-secondary leading-relaxed">
+              AI-powered grammar and spelling corrections with detailed
+              explanations for every suggestion.
+            </p>
+          </div>
+
+          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
+              <Wand2 size={24} />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              Tone Adjustment
+            </h3>
+            <p className="text-sm text-foreground-secondary leading-relaxed">
+              Transform your writing style to match different tones - from
+              formal to casual, academic to friendly.
+            </p>
+          </div>
+
+          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
+              <Languages size={24} />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              Translation
+            </h3>
+            <p className="text-sm text-foreground-secondary leading-relaxed">
+              Translate your text between multiple languages with context-aware
+              AI for natural results.
+            </p>
+          </div>
+        </div>
       </main>
+
       <Footer />
     </div>
   );

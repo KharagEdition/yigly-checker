@@ -1,33 +1,43 @@
 import Image from "next/image";
+import Link from "next/link";
+
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="bg-gray-800 text-white py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
+    <footer className="bg-surface border-t border-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-2">
+            <Link href="/" className="inline-flex items-center mb-6 group">
+              <div className="w-10 h-10 rounded-lg overflow-hidden mr-3 transition-transform group-hover:scale-105">
                 <Image
                   src="/app-icon.png"
-                  alt="Yigly Checker Logo"
+                  alt="Yigly Checker"
                   width={40}
                   height={40}
-                  className="rounded-lg object-contain"
+                  className="object-contain"
                 />
               </div>
-              <span className="text-xl font-semibold">Yigly Checker</span>
-            </div>
-            <p className="text-gray-300 mb-4">
-              The most accurate grammar checker for writers, students, and
-              professionals.
+              <span className="text-xl font-semibold text-foreground">
+                Yigly Checker
+              </span>
+            </Link>
+            <p className="text-foreground-secondary mb-6 leading-relaxed max-w-sm">
+              Professional AI-powered grammar checker for Tibetan language.
+              Write with confidence, clarity, and cultural authenticity.
             </p>
+
+            {/* Social Links */}
             <div className="flex space-x-4">
               <a
                 href="#"
-                className="text-gray-300 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-foreground-secondary hover:text-primary hover:border-primary hover:bg-primary-subtle transition-all"
+                aria-label="Twitter"
               >
                 <svg
-                  className="h-6 w-6"
+                  className="h-5 w-5"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -36,10 +46,11 @@ const Footer = () => {
               </a>
               <a
                 href="#"
-                className="text-gray-300 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-foreground-secondary hover:text-primary hover:border-primary hover:bg-primary-subtle transition-all"
+                aria-label="Facebook"
               >
                 <svg
-                  className="h-6 w-6"
+                  className="h-5 w-5"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -48,10 +59,11 @@ const Footer = () => {
               </a>
               <a
                 href="#"
-                className="text-gray-300 hover:text-white transition-colors"
+                className="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-foreground-secondary hover:text-primary hover:border-primary hover:bg-primary-subtle transition-all"
+                aria-label="Instagram"
               >
                 <svg
-                  className="h-6 w-6"
+                  className="h-5 w-5"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -60,13 +72,17 @@ const Footer = () => {
               </a>
             </div>
           </div>
+
+          {/* Product Column */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Product</h3>
-            <ul className="space-y-2">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Product
+            </h3>
+            <ul className="space-y-3">
               <li>
                 <a
                   href="#features"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Features
                 </a>
@@ -74,7 +90,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#pricing"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Pricing
                 </a>
@@ -82,7 +98,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Testimonials
                 </a>
@@ -90,7 +106,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   API
                 </a>
@@ -98,20 +114,24 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Downloads
                 </a>
               </li>
             </ul>
           </div>
+
+          {/* Resources Column */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Resources</h3>
-            <ul className="space-y-2">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Resources
+            </h3>
+            <ul className="space-y-3">
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Documentation
                 </a>
@@ -119,7 +139,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Tutorials
                 </a>
@@ -127,7 +147,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Blog
                 </a>
@@ -135,7 +155,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Support
                 </a>
@@ -143,20 +163,24 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Community
                 </a>
               </li>
             </ul>
           </div>
+
+          {/* Company Column */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Company</h3>
-            <ul className="space-y-2">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Company
+            </h3>
+            <ul className="space-y-3">
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   About Us
                 </a>
@@ -164,7 +188,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Careers
                 </a>
@@ -172,7 +196,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Press
                 </a>
@@ -180,7 +204,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Privacy Policy
                 </a>
@@ -188,7 +212,7 @@ const Footer = () => {
               <li>
                 <a
                   href="#"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-foreground-secondary hover:text-primary transition-colors text-sm"
                 >
                   Terms of Service
                 </a>
@@ -196,11 +220,35 @@ const Footer = () => {
             </ul>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-gray-700 text-center text-gray-400">
-          <p>
-            &copy; {new Date().getFullYear()} Yigly Checker. All rights
-            reserved.
-          </p>
+
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-8 border-t border-border">
+          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <p className="text-sm text-foreground-tertiary">
+              &copy; {currentYear} Yigly Checker. All rights reserved.
+            </p>
+
+            <div className="flex items-center space-x-6">
+              <a
+                href="#"
+                className="text-sm text-foreground-tertiary hover:text-foreground transition-colors"
+              >
+                Privacy
+              </a>
+              <a
+                href="#"
+                className="text-sm text-foreground-tertiary hover:text-foreground transition-colors"
+              >
+                Terms
+              </a>
+              <a
+                href="#"
+                className="text-sm text-foreground-tertiary hover:text-foreground transition-colors"
+              >
+                Cookies
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

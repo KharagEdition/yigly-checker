@@ -1,150 +1,262 @@
+"use client";
+import { useState } from "react";
+
 const ContactUs = () => {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Handle form submission
+    console.log("Form submitted:", formData);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setFormData({
+      ...formData,
+      [e.target.id]: e.target.value,
+    });
+  };
+
   return (
-    <section id="contact" className="py-16 md:py-24">
+    <section id="contact" className="py-20 md:py-28 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">
-              Contact Us
-            </h2>
-            <p className="text-lg text-gray-600 mb-8">
-              Have questions or need support? Our team is here to help you with
-              any inquiries.
-            </p>
-            <div className="space-y-4">
-              <div className="flex items-start">
-                <svg
-                  className="h-6 w-6 text-blue-600 mt-1 mr-3"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
+            Get In Touch
+          </h2>
+          <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
+            Have questions or need support? Our team is here to help you with
+            any inquiries.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+          {/* Contact Information */}
+          <div className="space-y-8">
+            <div>
+              <h3 className="text-2xl font-semibold text-foreground mb-6">
+                Contact Information
+              </h3>
+              <p className="text-foreground-secondary leading-relaxed mb-8">
+                Reach out to us through any of these channels. We typically
+                respond within 24 hours.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              <div className="flex items-start group">
+                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
                     strokeWidth={2}
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                  <p className="text-gray-600">support@Yigly Checker.com</p>
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                </div>
+                <div className="ml-4">
+                  <h4 className="text-base font-semibold text-foreground mb-1">
+                    Email
+                  </h4>
+                  <a
+                    href="mailto:support@yiglychecker.com"
+                    className="text-foreground-secondary hover:text-primary transition-colors"
+                  >
+                    support@yiglychecker.com
+                  </a>
                 </div>
               </div>
-              <div className="flex items-start">
-                <svg
-                  className="h-6 w-6 text-blue-600 mt-1 mr-3"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+
+              <div className="flex items-start group">
+                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
                     strokeWidth={2}
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                  />
-                </svg>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Phone</h3>
-                  <p className="text-gray-600">+1 (123) 456-7890</p>
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    />
+                  </svg>
+                </div>
+                <div className="ml-4">
+                  <h4 className="text-base font-semibold text-foreground mb-1">
+                    Phone
+                  </h4>
+                  <a
+                    href="tel:+11234567890"
+                    className="text-foreground-secondary hover:text-primary transition-colors"
+                  >
+                    +1 (123) 456-7890
+                  </a>
                 </div>
               </div>
-              <div className="flex items-start">
-                <svg
-                  className="h-6 w-6 text-blue-600 mt-1 mr-3"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+
+              <div className="flex items-start group">
+                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
                     strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                </div>
+                <div className="ml-4">
+                  <h4 className="text-base font-semibold text-foreground mb-1">
                     Office
-                  </h3>
-                  <p className="text-gray-600">
-                    123 Language Street, Lhasa, Tibet
+                  </h4>
+                  <p className="text-foreground-secondary">
+                    123 Language Street
+                    <br />
+                    Lhasa, Tibet
                   </p>
                 </div>
               </div>
             </div>
+
+            {/* Business Hours */}
+            <div className="pt-6 border-t border-border">
+              <h4 className="text-base font-semibold text-foreground mb-3">
+                Business Hours
+              </h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-foreground-secondary">
+                    Monday - Friday
+                  </span>
+                  <span className="text-foreground">9:00 AM - 6:00 PM</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground-secondary">Saturday</span>
+                  <span className="text-foreground">10:00 AM - 4:00 PM</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground-secondary">Sunday</span>
+                  <span className="text-foreground">Closed</span>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {/* Contact Form */}
           <div>
-            <form className="bg-white rounded-lg shadow-md p-6">
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="name"
+            <form
+              onSubmit={handleSubmit}
+              className="bg-surface-elevated border border-border rounded-xl p-8 shadow-md"
+            >
+              <div className="space-y-6">
+                <div>
+                  <label
+                    className="block text-sm font-medium text-foreground mb-2"
+                    htmlFor="name"
+                  >
+                    Name <span className="text-error">*</span>
+                  </label>
+                  <input
+                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    type="text"
+                    id="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    className="block text-sm font-medium text-foreground mb-2"
+                    htmlFor="email"
+                  >
+                    Email <span className="text-error">*</span>
+                  </label>
+                  <input
+                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    type="email"
+                    id="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="your.email@example.com"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    className="block text-sm font-medium text-foreground mb-2"
+                    htmlFor="subject"
+                  >
+                    Subject <span className="text-error">*</span>
+                  </label>
+                  <input
+                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    type="text"
+                    id="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="How can we help?"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    className="block text-sm font-medium text-foreground mb-2"
+                    htmlFor="message"
+                  >
+                    Message <span className="text-error">*</span>
+                  </label>
+                  <textarea
+                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
+                    id="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Tell us more about your inquiry..."
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
                 >
-                  Name
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  type="text"
-                  id="name"
-                  placeholder="Your name"
-                />
+                  Send Message
+                </button>
+
+                <p className="text-xs text-foreground-tertiary text-center">
+                  We&apos;ll get back to you within 24 hours
+                </p>
               </div>
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="email"
-                >
-                  Email
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  type="email"
-                  id="email"
-                  placeholder="Your email"
-                />
-              </div>
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="subject"
-                >
-                  Subject
-                </label>
-                <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  type="text"
-                  id="subject"
-                  placeholder="Subject"
-                />
-              </div>
-              <div className="mb-6">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="message"
-                >
-                  Message
-                </label>
-                <textarea
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  id="message"
-                  rows={4}
-                  placeholder="Your message"
-                ></textarea>
-              </div>
-              <button
-                type="submit"
-                className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium"
-              >
-                Send Message
-              </button>
             </form>
           </div>
         </div>
@@ -152,4 +264,5 @@ const ContactUs = () => {
     </section>
   );
 };
+
 export default ContactUs;

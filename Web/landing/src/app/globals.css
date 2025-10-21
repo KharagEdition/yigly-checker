@@ -1,26 +1,298 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ============================================
+   PROFESSIONAL THEME SYSTEM
+   Inspired by Grammarly's clean, minimal design
+   ============================================ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  /* ===== Surface Colors ===== */
+  --background: #ffffff;
+  --surface: #fafafa;
+  --surface-elevated: #ffffff;
+  --surface-hover: #f5f5f5;
+
+  /* ===== Text Colors ===== */
+  --foreground: #191919;
+  --foreground-secondary: #5f6368;
+  --foreground-tertiary: #9aa0a6;
+  --foreground-disabled: #dadce0;
+
+  /* ===== Border Colors ===== */
+  --border: #e8eaed;
+  --border-strong: #dadce0;
+  --border-subtle: #f1f3f4;
+
+  /* ===== Brand Colors ===== */
+  --primary: #15c;
+  --primary-hover: #0d47a1;
+  --primary-active: #0a3d91;
+  --primary-subtle: #e8f0fe;
+
+  /* ===== Semantic Colors ===== */
+  --success: #1e8e3e;
+  --success-subtle: #e6f4ea;
+  --warning: #f9ab00;
+  --warning-subtle: #fef7e0;
+  --error: #d93025;
+  --error-subtle: #fce8e6;
+  --info: #1967d2;
+  --info-subtle: #e8f0fe;
+
+  /* ===== Interactive States ===== */
+  --interactive-hover: rgba(0, 0, 0, 0.04);
+  --interactive-active: rgba(0, 0, 0, 0.08);
+  --interactive-disabled: rgba(0, 0, 0, 0.12);
+
+  /* ===== Shadows ===== */
+  --shadow-sm: 0 1px 2px 0 rgba(60, 64, 67, 0.1);
+  --shadow-md: 0 1px 3px 0 rgba(60, 64, 67, 0.15),
+    0 4px 8px 3px rgba(60, 64, 67, 0.1);
+  --shadow-lg: 0 2px 6px 2px rgba(60, 64, 67, 0.15),
+    0 8px 16px 4px rgba(60, 64, 67, 0.1);
+  --shadow-xl: 0 4px 12px 4px rgba(60, 64, 67, 0.15),
+    0 12px 24px 8px rgba(60, 64, 67, 0.1);
+
+  /* ===== Focus Ring ===== */
+  --focus-ring: 0 0 0 3px rgba(21, 101, 192, 0.2);
+
+  /* ===== Overlays ===== */
+  --overlay: rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.32);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* ===== Surface Colors ===== */
+    --background: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface-elevated: #222222;
+    --surface-hover: #2a2a2a;
+
+    /* ===== Text Colors ===== */
+    --foreground: #e8e8e8;
+    --foreground-secondary: #b3b3b3;
+    --foreground-tertiary: #8a8a8a;
+    --foreground-disabled: #5f5f5f;
+
+    /* ===== Border Colors ===== */
+    --border: #2a2a2a;
+    --border-strong: #3a3a3a;
+    --border-subtle: #1f1f1f;
+
+    /* ===== Brand Colors ===== */
+    --primary: #8ab4f8;
+    --primary-hover: #aecbfa;
+    --primary-active: #c2d7fb;
+    --primary-subtle: #1a2e4a;
+
+    /* ===== Semantic Colors ===== */
+    --success: #81c995;
+    --success-subtle: #1e3a28;
+    --warning: #fdd663;
+    --warning-subtle: #3a2f1a;
+    --error: #f28b82;
+    --error-subtle: #3a2321;
+    --info: #8ab4f8;
+    --info-subtle: #1a2e4a;
+
+    /* ===== Interactive States ===== */
+    --interactive-hover: rgba(255, 255, 255, 0.08);
+    --interactive-active: rgba(255, 255, 255, 0.12);
+    --interactive-disabled: rgba(255, 255, 255, 0.12);
+
+    /* ===== Shadows ===== */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 1px 3px 0 rgba(0, 0, 0, 0.4),
+      0 4px 8px 3px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 2px 6px 2px rgba(0, 0, 0, 0.4),
+      0 8px 16px 4px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 4px 12px 4px rgba(0, 0, 0, 0.4),
+      0 12px 24px 8px rgba(0, 0, 0, 0.3);
+
+    /* ===== Focus Ring ===== */
+    --focus-ring: 0 0 0 3px rgba(138, 180, 248, 0.3);
+
+    /* ===== Overlays ===== */
+    --overlay: rgba(0, 0, 0, 0.7);
+    --scrim: rgba(0, 0, 0, 0.6);
   }
+}
+
+/* ============================================
+   THEME TOKENS FOR TAILWIND
+   ============================================ */
+
+@theme inline {
+  /* Background Colors */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+
+  /* Foreground Colors */
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-tertiary: var(--foreground-tertiary);
+  --color-foreground-disabled: var(--foreground-disabled);
+
+  /* Border Colors */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Brand Colors */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-subtle: var(--primary-subtle);
+
+  /* Semantic Colors */
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-error: var(--error);
+  --color-error-subtle: var(--error-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Interactive States */
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-active: var(--interactive-active);
+  --color-interactive-disabled: var(--interactive-disabled);
+
+  /* Fonts */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Shadows */
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow-md);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  /* Border Radius - Professional, subtle curves */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+* {
+  border-color: var(--border);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   FOCUS STYLES - Accessibility First
+   ============================================ */
+
+*:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 6px;
+  border: 2px solid var(--surface);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--foreground-tertiary);
+}
+
+/* ============================================
+   SELECTION
+   ============================================ */
+
+::selection {
+  background: var(--primary-subtle);
+  color: var(--foreground);
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass-effect {
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
 }
