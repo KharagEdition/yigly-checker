@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState } from "react";
-
+import Image from "next/image";
 const NavBar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -11,8 +11,14 @@ const NavBar = () => {
           <div className="flex items-center">
             <Link href="/">
               <div className="flex-shrink-0 flex items-center">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
-                  Y
+                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-2">
+                  <Image
+                    src="/app-icon.png"
+                    alt="YigCheck Logo"
+                    width={40}
+                    height={40}
+                    className="rounded-lg object-contain"
+                  />
                 </div>
                 <span className="text-xl font-semibold text-gray-900">
                   YigCheck

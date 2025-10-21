@@ -1,3 +1,4 @@
+import Image from "next/image";
 const Footer = () => {
   return (
     <footer className="bg-gray-800 text-white py-12">
@@ -6,7 +7,13 @@ const Footer = () => {
           <div>
             <div className="flex items-center mb-4">
               <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
-                Y
+                <Image
+                  src="/app-icon.png"
+                  alt="YigCheck Logo"
+                  width={40}
+                  height={40}
+                  className="rounded-lg object-contain"
+                />
               </div>
               <span className="text-xl font-semibold">YigCheck</span>
             </div>

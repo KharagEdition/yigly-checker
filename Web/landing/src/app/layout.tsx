@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "YigCheck",
+  icons: {
+    icon: "/yiglyckecker-fav.ico",
+  },
   description:
     "An AI-powered grammar and spell-checking tool for the Tibetan language",
 };
