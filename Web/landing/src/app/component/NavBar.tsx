@@ -14,14 +14,14 @@ const NavBar = () => {
                 <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-2">
                   <Image
                     src="/app-icon.png"
-                    alt="YigCheck Logo"
+                    alt="Yigly Checker Logo"
                     width={40}
                     height={40}
                     className="rounded-lg object-contain"
                   />
                 </div>
                 <span className="text-xl font-semibold text-gray-900">
-                  YigCheck
+                  Yigly Checker
                 </span>
               </div>
             </Link>
@@ -29,36 +29,36 @@ const NavBar = () => {
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-8">
-            <a
-              href="#features"
+            <Link
+              href="/#features"
               className="text-gray-600 hover:text-blue-600 transition-colors"
             >
               Features
-            </a>
-            <a
-              href="#how-it-works"
+            </Link>
+            <Link
+              href="/#how-it-works"
               className="text-gray-600 hover:text-blue-600 transition-colors"
             >
               How It Works
-            </a>
-            <a
-              href="#pricing"
+            </Link>
+            <Link
+              href="/#pricing"
               className="text-gray-600 hover:text-blue-600 transition-colors"
             >
               Pricing
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              href="/#contact"
               className="text-gray-600 hover:text-blue-600 transition-colors"
             >
               Contact
-            </a>
-            <a
-              href="#"
+            </Link>
+            <Link
+              href="/#"
               className="bg-blue-600 text-white rounded-md px-4 py-2 hover:bg-blue-700 transition-colors"
             >
               Try Free
-            </a>
+            </Link>
           </div>
 
           {/* Mobile menu button */}

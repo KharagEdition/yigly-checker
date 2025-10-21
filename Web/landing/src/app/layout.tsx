@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "YigCheck",
+  title: "Yigly Checker",
   icons: {
     icon: "/yiglyckecker-fav.ico",
   },

@@ -103,7 +103,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white">
       <Head>
-        <title>YigCheck - Tibetan Grammar Checker</title>
+        <title>Yigly Checker - Tibetan Grammar Checker</title>
         <meta
           name="description"
           content="Professional Tibetan grammar checker - improve your writing instantly."
@@ -125,7 +125,7 @@ export default function Home() {
             <div>
               <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                 Perfect Tibetan Writing with{" "}
-                <span className="text-blue-600">YigCheck</span>
+                <span className="text-blue-600">Yigly Checker</span>
               </h1>
               <p className="text-lg text-gray-600 mb-8">
                 The first intelligent grammar checker designed specifically for
@@ -178,7 +178,7 @@ export default function Home() {
         animate={featuresControls}
         initial="hidden"
         variants={fadeInUp}
-        className="py-16 md:py-24"
+        className="py-20 md:py-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -186,7 +186,7 @@ export default function Home() {
               Features That Make Writing Better
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-gray-600">
-              YigCheck provides comprehensive tools to improve your Tibetan
+              Yigly Checker provides comprehensive tools to improve your Tibetan
               writing, from grammar corrections to style enhancement.
             </p>
           </div>
@@ -300,12 +300,12 @@ export default function Home() {
         animate={howItWorksControls}
         initial="hidden"
         variants={fadeInUp}
-        className="py-16 md:py-24 bg-gray-50"
+        className="py-20 md:py-24 bg-gray-50"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              How YigCheck Works
+              How Yigly Checker Works
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-gray-600">
               Our simple process helps you perfect your Tibetan writing in
@@ -374,7 +374,9 @@ export default function Home() {
                     <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </div>
-                  <div className="ml-4 text-white text-sm">YigCheck Editor</div>
+                  <div className="ml-4 text-white text-sm">
+                    Yigly Checker Editor
+                  </div>
                 </div>
                 <div className="p-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -461,8 +463,8 @@ export default function Home() {
               What Our Users Say
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-gray-600">
-              YigCheck is helping writers, students, and professionals across
-              the Tibetan-speaking world.
+              Yigly Checker is helping writers, students, and professionals
+              across the Tibetan-speaking world.
             </p>
           </div>
 
@@ -470,7 +472,7 @@ export default function Home() {
             {[
               {
                 quote:
-                  "As a Tibetan language teacher, YigCheck has become an essential tool in my classroom. My students' writing has improved dramatically.",
+                  "As a Tibetan language teacher, Yigly Checker has become an essential tool in my classroom. My students' writing has improved dramatically.",
                 author: "Tenzin Gyatso",
                 role: "Language Instructor",
                 image: "/api/placeholder/64/64",
@@ -671,17 +673,17 @@ export default function Home() {
           <div className="space-y-6">
             {[
               {
-                question: "How accurate is YigCheck's grammar checker?",
+                question: "How accurate is Yigly Checker's grammar checker?",
                 answer:
-                  "YigCheck's grammar checking is highly accurate, built on extensive linguistic research and machine learning models trained specifically on Tibetan language texts. Our accuracy rates exceed 95% for common grammatical errors.",
+                  "Yigly Checker's grammar checking is highly accurate, built on extensive linguistic research and machine learning models trained specifically on Tibetan language texts. Our accuracy rates exceed 95% for common grammatical errors.",
               },
               {
-                question: "Which Tibetan dialects does YigCheck support?",
+                question: "Which Tibetan dialects does Yigly Checker support?",
                 answer:
-                  "YigCheck currently supports Central Tibetan (Ü-Tsang), Amdo Tibetan, and Kham Tibetan dialects. We're constantly expanding our dialect support based on user feedback.",
+                  "Yigly Checker currently supports Central Tibetan (Ü-Tsang), Amdo Tibetan, and Kham Tibetan dialects. We're constantly expanding our dialect support based on user feedback.",
               },
               {
-                question: "Can I use YigCheck offline?",
+                question: "Can I use Yigly Checker offline?",
                 answer:
                   "Premium and Enterprise users can download our desktop application which includes offline functionality for basic grammar and spell checking. Full features require an internet connection.",
               },
@@ -692,7 +694,8 @@ export default function Home() {
                   "Yes! We offer a 50% discount for verified students and educators. Contact our support team with your academic credentials to apply for the discount.",
               },
               {
-                question: "How does YigCheck handle specialized terminology?",
+                question:
+                  "How does Yigly Checker handle specialized terminology?",
                 answer:
                   "Premium and Enterprise users can create custom dictionaries to include specialized terminology relevant to their field, such as medical, legal, or technical terms in Tibetan.",
               },
@@ -716,14 +719,14 @@ export default function Home() {
           </h2>
           <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
             Join thousands of writers, students, and professionals who trust
-            YigCheck for flawless Tibetan writing.
+            Yigly Checker for flawless Tibetan writing.
           </p>
           <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
             <a
               href="#"
               className="px-8 py-4 bg-white text-blue-600 rounded-md hover:bg-blue-50 transition-colors font-medium text-lg"
             >
-              Try YigCheck Free
+              Try Yigly Checker Free
             </a>
             <a
               href="#"
@@ -766,7 +769,7 @@ export default function Home() {
                     <h3 className="text-lg font-semibold text-gray-900">
                       Email
                     </h3>
-                    <p className="text-gray-600">support@yigcheck.com</p>
+                    <p className="text-gray-600">tashi@kharagedition.com</p>
                   </div>
                 </div>
                 <div className="flex items-start">
@@ -787,7 +790,7 @@ export default function Home() {
                     <h3 className="text-lg font-semibold text-gray-900">
                       Phone
                     </h3>
-                    <p className="text-gray-600">+1 (123) 456-7890</p>
+                    <p className="text-gray-600">+1 (416) 720-4936</p>
                   </div>
                 </div>
                 <div className="flex items-start">
@@ -899,17 +902,17 @@ export default function Home() {
                 <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
                   <Image
                     src="/app-icon.png"
-                    alt="YigCheck Logo"
+                    alt="Yigly Checker Logo"
                     width={40}
                     height={40}
                     className="rounded-lg object-contain"
                   />
                 </div>
-                <span className="text-xl font-semibold">YigCheck</span>
+                <span className="text-xl font-semibold">Yigly Checker</span>
               </div>
               <p className="text-gray-300 mb-4">
-                The most accurate Tibetan grammar checker for writers, students,
-                and professionals.
+                The most accurate grammar checker for writers, students, and
+                professionals.
               </p>
               <div className="flex space-x-4">
                 <a
@@ -1088,7 +1091,8 @@ export default function Home() {
           </div>
           <div className="mt-12 pt-8 border-t border-gray-700 text-center text-gray-400">
             <p>
-              &copy; {new Date().getFullYear()} YigCheck. All rights reserved.
+              &copy; {new Date().getFullYear()} Yigly Checker. All rights
+              reserved.
             </p>
           </div>
         </div>

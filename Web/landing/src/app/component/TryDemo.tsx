@@ -6,15 +6,15 @@ const TryDemo = () => {
           Ready to Perfect Your Tibetan Writing?
         </h2>
         <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
-          Join thousands of writers, students, and professionals who trust
-          YigCheck for flawless Tibetan writing.
+          Join thousands of writers, students, and professionals who trust Yigly
+          Checker for flawless Tibetan writing.
         </p>
         <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
           <a
             href="#"
             className="px-8 py-4 bg-white text-blue-600 rounded-md hover:bg-blue-50 transition-colors font-medium text-lg"
           >
-            Try YigCheck Free
+            Try Yigly Checker Free
           </a>
           <a
             href="#"

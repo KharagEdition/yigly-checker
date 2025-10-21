@@ -9,17 +9,17 @@ const Footer = () => {
               <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
                 <Image
                   src="/app-icon.png"
-                  alt="YigCheck Logo"
+                  alt="Yigly Checker Logo"
                   width={40}
                   height={40}
                   className="rounded-lg object-contain"
                 />
               </div>
-              <span className="text-xl font-semibold">YigCheck</span>
+              <span className="text-xl font-semibold">Yigly Checker</span>
             </div>
             <p className="text-gray-300 mb-4">
-              The most accurate Tibetan grammar checker for writers, students,
-              and professionals.
+              The most accurate grammar checker for writers, students, and
+              professionals.
             </p>
             <div className="flex space-x-4">
               <a
@@ -198,7 +198,8 @@ const Footer = () => {
         </div>
         <div className="mt-12 pt-8 border-t border-gray-700 text-center text-gray-400">
           <p>
-            &copy; {new Date().getFullYear()} YigCheck. All rights reserved.
+            &copy; {new Date().getFullYear()} Yigly Checker. All rights
+            reserved.
           </p>
         </div>
       </div>
