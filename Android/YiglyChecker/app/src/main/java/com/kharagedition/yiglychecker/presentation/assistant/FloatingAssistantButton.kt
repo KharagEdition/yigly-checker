@@ -220,7 +220,8 @@ fun AssistantBottomSheet(
                                         onClose()
                                     }
                                 },
-                                onBack = { viewModel.clearSuggestions() }
+                                onBack = { viewModel.clearSuggestions() },
+                                onReload = { viewModel.retryGrammarCheck() }
                             )
                         }
 

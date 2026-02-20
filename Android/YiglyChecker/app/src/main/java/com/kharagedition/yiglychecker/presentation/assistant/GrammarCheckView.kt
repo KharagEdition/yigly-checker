@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -63,7 +64,8 @@ fun GrammarCheckView(
     onIssueSelected: (Int) -> Unit,
     onApplyCorrection: (issueIndex: Int, suggestionIndex: Int) -> Unit,
     onUseCorrection: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onReload: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -99,6 +101,14 @@ fun GrammarCheckView(
                         MaterialTheme.colorScheme.primary
                     else
                         MaterialTheme.colorScheme.error
+                )
+            }
+            // new code , add refresh to recall grammer check by fetching data from input again
+            IconButton(onClick = onReload) {
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = "Refresh",
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

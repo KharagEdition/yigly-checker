@@ -330,6 +330,12 @@ class AssistantViewModel(
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
+
+    fun retryGrammarCheck() {
+        if (_uiState.value.selectedOption == AssistantOption.GRAMMAR) {
+            checkGrammar()
+        }
+    }
 }
 
 // ViewModel Factory
