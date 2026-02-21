@@ -208,11 +208,16 @@ fun AssistantBottomSheet(
                                 originalText = uiState.inputText,
                                 correctedText = uiState.correctedText,
                                 issues = uiState.grammarIssues,
+                                groupedCorrections = uiState.groupedCorrections,
                                 selectedIssueIndex = uiState.selectedIssueIndex,
                                 onIssueSelected = { viewModel.selectIssue(it) },
-                                onApplyCorrection = { issueIndex, suggestionIndex ->
-                                    viewModel.applyCorrection(issueIndex, suggestionIndex)
+                                onApplyCorrection = { issueIndex, suggestion ->
+                                    viewModel.applyCorrection(issueIndex, suggestion)
                                 },
+                                onReplaceAllInGroup = { groupId, suggestion ->
+                                    viewModel.replaceAllInGroup(groupId, suggestion)
+                                },
+                                onDismissIssueCard = { viewModel.dismissIssueCard() },
                                 onUseCorrection = { correctedText ->
                                     onTextReplaced(correctedText)
                                     scope.launch {
@@ -220,7 +225,9 @@ fun AssistantBottomSheet(
                                         onClose()
                                     }
                                 },
-                                onBack = { viewModel.clearSuggestions() }
+                                onAcceptAll = { viewModel.acceptAllCorrections() },
+                                onBack = { viewModel.clearSuggestions() },
+                                onReload = { viewModel.retryGrammarCheck() }
                             )
                         }
 

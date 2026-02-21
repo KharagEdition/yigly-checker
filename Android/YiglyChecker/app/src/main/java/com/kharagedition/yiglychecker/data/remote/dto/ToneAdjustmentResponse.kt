@@ -2,23 +2,23 @@ package com.kharagedition.yiglychecker.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
+/**
+ * Response from tone adjustment endpoint.
+ * Uses "variations" field instead of "samples".
+ */
 data class ToneAdjustmentResponse(
-    @SerializedName("detected_language")
-    val detectedLanguage: String,
-    @SerializedName("original_text")
-    val originalText: String,
-    @SerializedName("samples")
-    val samples: List<String>,
-    @SerializedName("tone_applied")
-    val toneApplied: String,
-    @SerializedName("chunks_count")
-    val chunksCount: Int,
-    @SerializedName("model_used")
-    val modelUsed: String,
-    @SerializedName("model_version")
-    val modelVersion: String,
-    @SerializedName("processing_time_ms")
-    val processingTimeMs: Double,
-    @SerializedName("metadata")
-    val metadata: ToneMetadata
+    @SerializedName("original")
+    val original: String,
+
+    @SerializedName("tone")
+    val tone: String,
+
+    @SerializedName("language")
+    val language: String,
+
+    @SerializedName("variations")
+    val variations: List<String>,
+
+    @SerializedName("meta")
+    val meta: AiMeta
 )

@@ -1,0 +1,73 @@
+import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { getAiProvider } from '../../providers/ai/ai.factory';
+import { AppError } from '../../middleware/error.middleware';
+import { parseAiError } from '../../utils/ai.error';
+import { detectLanguage } from '../../utils/language.detector';
+import logger from '../../utils/logger';
+import { CONTENT_SYSTEM_PROMPT, CONTENT_HUMAN_TEMPLATE } from './content.prompt';
+import type { ContentGenerateDto } from './content.schema';
+import type { BaseMessage } from '@langchain/core/messages';
+
+const SSE_TIMEOUT_MS = 90_000;
+
+const promptTemplate = ChatPromptTemplate.fromMessages([
+  ['system', CONTENT_SYSTEM_PROMPT],
+  ['human', CONTENT_HUMAN_TEMPLATE],
+]);
+
+export const contentService = {
+  async buildMessages(dto: ContentGenerateDto): Promise<BaseMessage[]> {
+    const language =
+      dto.language === 'auto' ? detectLanguage(dto.prompt) : dto.language;
+
+    return promptTemplate.formatMessages({
+      prompt: dto.prompt,
+      language,
+      style: dto.style,
+      maxLength: String(dto.maxLength),
+    });
+  },
+
+  /**
+   * Returns an async generator of text chunks.
+   * The controller pipes this into the SSE response stream.
+   */
+  async *generateStream(dto: ContentGenerateDto): AsyncGenerator<string> {
+    const messages = await contentService.buildMessages(dto);
+    const provider = getAiProvider();
+
+    logger.info('Starting content generation stream', {
+      style: dto.style,
+      language: dto.language,
+      maxLength: dto.maxLength,
+    });
+
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('timed out')), SSE_TIMEOUT_MS),
+    );
+
+    async function* streamWithTimeout(): AsyncGenerator<string> {
+      const streamGen = provider.stream(messages);
+
+      while (true) {
+        // Race each chunk against the timeout
+        const nextPromise = streamGen[Symbol.asyncIterator]().next();
+        const result = await Promise.race([nextPromise, timeout]);
+
+        if (result.done) break;
+        if (result.value) yield result.value;
+      }
+    }
+
+    try {
+      yield* streamWithTimeout();
+    } catch (err) {
+      const parsed = parseAiError(err as Error);
+      logger.error('AI provider error in content generation', {
+        error: (err as Error).message,
+        code: parsed.code,
+      });
+      throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+    }
+  },
+};

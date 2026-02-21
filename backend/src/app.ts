@@ -1,0 +1,103 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env';
+import { apiRateLimiter } from './middleware/rateLimit.middleware';
+import { errorMiddleware, notFoundMiddleware } from './middleware/error.middleware';
+import { openApiSpec } from './config/swagger';
+
+// Routers
+import authRouter from './modules/auth/auth.router';
+import grammarRouter from './modules/grammar/grammar.router';
+import toneRouter from './modules/tone/tone.router';
+import translationRouter from './modules/translation/translation.router';
+import contentRouter from './modules/content/content.router';
+
+const app = express();
+
+// ─── Security ────────────────────────────────────────────────────────────────
+// Relax helmet's CSP for Swagger UI to load its inline scripts and styles
+app.use(
+  helmet({
+    contentSecurityPolicy:
+      env.NODE_ENV === 'production'
+        ? undefined
+        : {
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'", "'unsafe-inline'"],
+              styleSrc: ["'self'", "'unsafe-inline'"],
+              imgSrc: ["'self'", 'data:', 'https:'],
+            },
+          },
+  }),
+);
+app.use(
+  cors({
+    origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',').map((o) => o.trim()),
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+
+// ─── Body Parsing ─────────────────────────────────────────────────────────────
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+
+// ─── Swagger UI — API Docs ────────────────────────────────────────────────────
+// Available at http://localhost:3000/docs
+app.use(
+  '/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'YiglyChecker API Docs',
+    swaggerOptions: {
+      persistAuthorization: true,          // keeps the token after page refresh
+      displayRequestDuration: true,        // shows how long each request took
+      defaultModelsExpandDepth: 2,
+      tryItOutEnabled: true,               // "Try it out" open by default
+    },
+  }),
+);
+
+// Raw OpenAPI JSON — useful for Postman import
+app.get('/docs.json', (_req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.json(openApiSpec);
+});
+
+// ─── Dev Routes (development only) ───────────────────────────────────────────
+if (env.NODE_ENV === 'development') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const devRouter = require('./modules/dev/dev.router').default;
+  app.use('/dev', devRouter);
+}
+
+// ─── Rate Limiting ────────────────────────────────────────────────────────────
+app.use('/v1', apiRateLimiter);
+
+// ─── Health Check ─────────────────────────────────────────────────────────────
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    version: process.env.npm_package_version ?? '1.0.0',
+    environment: env.NODE_ENV,
+    aiProvider: env.AI_PROVIDER,
+    aiModel: env.GEMINI_MODEL,
+  });
+});
+
+// ─── API Routes ───────────────────────────────────────────────────────────────
+app.use('/v1/auth', authRouter);
+app.use('/v1/grammar', grammarRouter);
+app.use('/v1/tone', toneRouter);
+app.use('/v1/translation', translationRouter);
+app.use('/v1/content', contentRouter);
+
+// ─── Error Handling ───────────────────────────────────────────────────────────
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+export default app;

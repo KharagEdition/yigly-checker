@@ -16,6 +16,11 @@ interface AuthRepository {
     suspend fun signOut(): Result<Unit>
     fun getCurrentUser(): FirebaseUser?
     fun isUserLoggedIn(): Boolean
+
+    // Backend auth methods
+    suspend fun authenticateWithBackend(): Result<Unit>
+    fun hasValidBackendToken(): Boolean
+    suspend fun signOutFromBackend(): Result<Unit>
 }
 
 interface DocumentRepository {

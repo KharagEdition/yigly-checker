@@ -130,5 +130,14 @@ dependencies {
     // Gson
     implementation(libs.gson)
 
+    // Encrypted storage for JWT tokens
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    // Unit testing
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation("io.mockk:mockk:1.13.5")
+    testImplementation("com.google.truth:truth:1.1.3")
+
 
 }

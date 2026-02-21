@@ -2,16 +2,14 @@ package com.kharagedition.yiglychecker.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
-
+/**
+ * Request for grammar check endpoint.
+ * Simplified to only include text and language as required by the actual API.
+ */
 data class GrammarCheckRequest(
     @SerializedName("text")
     val text: String,
-    @SerializedName("model")
-    val model: String = "gemini",
-    @SerializedName("model_version")
-    val modelVersion: String = "gemini-2.5-flash-lite",
+
     @SerializedName("language")
-    val language: String = "auto",
-    @SerializedName("max_chunk_size")
-    val maxChunkSize: Int = 1000
+    val language: String = "auto"
 )

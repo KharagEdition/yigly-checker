@@ -104,7 +104,7 @@ private val DarkColorScheme = darkColorScheme(
     errorContainer = Color(0xFF7F1D1D),
     onErrorContainer = Color(0xFFFECACA),
 )
-
+ 
 @Composable
 fun YiglyCheckerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

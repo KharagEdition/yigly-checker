@@ -28,17 +28,33 @@ class LoginViewModel @Inject constructor(
     val state: StateFlow<LoginState> = _state.asStateFlow()
 
     init {
-        checkUserLoggedIn()
+        viewModelScope.launch { checkUserLoggedIn() }
     }
 
-    private fun checkUserLoggedIn() {
+    private suspend fun checkUserLoggedIn() {
         val currentUser = authRepository.getCurrentUser()
         if (currentUser != null) {
-            _state.value = LoginState(
-                isLoggedIn = true,
-                userDisplayName = currentUser.displayName,
-                userEmail = currentUser.email
-            )
+            if (!authRepository.hasValidBackendToken()) {
+                val result = authRepository.authenticateWithBackend()
+                result.fold(
+                    onSuccess = {
+                        _state.value = LoginState(
+                            isLoggedIn = true,
+                            userDisplayName = currentUser.displayName,
+                            userEmail = currentUser.email
+                        )
+                    },
+                    onFailure = {
+                        _state.value = LoginState(error = "Session expired. Please sign in again.")
+                    }
+                )
+            } else {
+                _state.value = LoginState(
+                    isLoggedIn = true,
+                    userDisplayName = currentUser.displayName,
+                    userEmail = currentUser.email
+                )
+            }
         }
     }
 
@@ -72,9 +88,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun handleError(message: String) {
-        _state.value = _state.value.copy(
-            isLoading = false,
-            error = message
-        )
+        _state.value = _state.value.copy(isLoading = false, error = message)
     }
 }

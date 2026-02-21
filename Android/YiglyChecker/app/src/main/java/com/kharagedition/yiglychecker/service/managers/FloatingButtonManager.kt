@@ -60,21 +60,37 @@ class FloatingButtonManager(
             val screenWidth = metrics.widthPixels
             val screenHeight = metrics.heightPixels
 
-            // Load saved position
+            // Calculate default Y position above keyboard
+            val keyboardHeightPx =
+                (ButtonDefaults.DEFAULT_KEYBOARD_HEIGHT_DP * metrics.density).toInt()
+            val paddingPx = (ButtonDefaults.PADDING_FROM_KEYBOARD_DP * metrics.density).toInt()
+            val buttonSizePx = ButtonDefaults.WIDTH_PX // Already in pixels!
+
+            // Default position: just above keyboard with padding
+            val defaultY = screenHeight - keyboardHeightPx - buttonSizePx - paddingPx
+
+            Log.d(
+                ServiceConstants.TAG,
+                "📐 Screen: ${screenWidth}x${screenHeight}, Keyboard: ${keyboardHeightPx}px, Default Y: $defaultY"
+            )
+
+            // Load saved position (or use calculated default)
             val savedY = prefs.getInt(
                 PreferenceKeys.BUTTON_Y,
-                (screenHeight * ButtonDefaults.INITIAL_Y_RATIO).toInt()
+                defaultY
             )
             val savedSide = prefs.getString(
                 PreferenceKeys.BUTTON_SIDE,
                 ButtonDefaults.SIDE_RIGHT
             ) ?: ButtonDefaults.SIDE_RIGHT
 
+            Log.d(ServiceConstants.TAG, "💾 Saved position: Y=$savedY, Side=$savedSide")
+
             // Calculate X position based on saved side
             val xPos = if (savedSide == ButtonDefaults.SIDE_LEFT) {
                 ButtonDefaults.MARGIN_PX
             } else {
-                screenWidth - ButtonDefaults.WIDTH_PX
+                screenWidth - buttonSizePx - ButtonDefaults.MARGIN_PX
             }
 
             // Create layout params
