@@ -38,17 +38,24 @@ jobs:
         run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
 
       - name: Build and Push Docker image
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
-          IMAGE="${{ env.REGISTRY }}/${{ secrets.GCP_PROJECT_ID }}/yiglychecker/${{ env.SERVICE }}"
+          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
+          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
           docker build -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:latest" ./backend
           docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:latest"
 
       - name: Deploy to Cloud Run
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
-          IMAGE="${{ env.REGISTRY }}/${{ secrets.GCP_PROJECT_ID }}/yiglychecker/${{ env.SERVICE }}"
+          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
+          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
           gcloud run deploy ${{ env.SERVICE }} \
             --image "${IMAGE}:${{ github.sha }}" \
+            --project "${PROJECT}" \
             --region ${{ env.REGION }} \
             --platform managed \
             --allow-unauthenticated \
