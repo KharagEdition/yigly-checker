@@ -1,4 +1,4 @@
-# YiglyChecker
+# YiglyCheckers
 
 YiglyChecker is a smart writing assistant for Android that helps users write better English (and other languages) by correcting grammar, adjusting tone, and translating text. It's designed to be fast and easy to use — paste or type text, get suggested improvements, and apply them with one tap.
 
