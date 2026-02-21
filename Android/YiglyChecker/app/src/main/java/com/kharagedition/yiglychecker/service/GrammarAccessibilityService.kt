@@ -66,7 +66,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun initializeComponents() {
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        repository = RepositoryFactory.create()
+        repository = RepositoryFactory.create(this)
         nodeTextHandler = NodeTextHandler()
 
         keyboardDetector = KeyboardDetector(

@@ -1,7 +1,12 @@
 package com.kharagedition.yiglychecker.data.remote
 
+import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
+import com.kharagedition.yiglychecker.data.remote.dto.LoginResponseData
+import com.kharagedition.yiglychecker.data.remote.dto.RefreshRequest
+import com.kharagedition.yiglychecker.data.remote.dto.RefreshResponseData
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
@@ -12,22 +17,37 @@ import retrofit2.http.POST
 
 interface YiglyCheckerApi {
 
-    @POST("grammar/tone")
+    // Auth endpoints
+    @POST("auth/login")
+    suspend fun login(
+        @Body request: LoginRequest
+    ): Response<ApiResponse<LoginResponseData>>
+
+    @POST("auth/refresh")
+    suspend fun refresh(
+        @Body request: RefreshRequest
+    ): Response<ApiResponse<RefreshResponseData>>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<ApiResponse<Unit>>
+
+    // Feature endpoints
+    @POST("tone/adjust")
     suspend fun adjustTone(
         @Body request: ToneAdjustmentRequest
-    ): Response<ToneAdjustmentResponse>
+    ): Response<ApiResponse<ToneAdjustmentResponse>>
 
-    @POST("grammar/check-short")
+    @POST("grammar/check")
     suspend fun checkGrammar(
         @Body request: GrammarCheckRequest
-    ): Response<GrammarCheckResponse>
+    ): Response<ApiResponse<GrammarCheckResponse>>
 
     @POST("translation/translate")
     suspend fun translate(
         @Body request: TranslateRequest
-    ): Response<TranslateResponse>
+    ): Response<ApiResponse<TranslateResponse>>
 
     companion object {
-        const val BASE_URL = "https://api.yiglychecker.kharagedition.com/"
+        const val BASE_URL = "https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/"
     }
 }

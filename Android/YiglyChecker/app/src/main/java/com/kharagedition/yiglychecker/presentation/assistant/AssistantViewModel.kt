@@ -26,12 +26,13 @@ data class AssistantUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val showToneOptions: Boolean = false,
-    // Grammar specific
     val grammarResponse: GrammarCheckResponse? = null,
     val grammarIssues: List<GrammarIssue> = emptyList(),
     val correctedText: String? = null,
     val selectedIssueIndex: Int? = null,
-    // Translation specific
+    val groupedCorrections: Map<String, List<GrammarIssue>> = emptyMap(),
+    val selectedGroupId: String? = null,
+    val showReplaceAllOption: Boolean = false,
     val translateResponse: TranslateResponse? = null,
     val translatedText: String? = null,
     val sourceLanguage: Language? = null,
@@ -39,11 +40,7 @@ data class AssistantUiState(
     val showLanguageSelector: Boolean = false
 )
 
-enum class AssistantOption {
-    GRAMMAR,
-    TONE,
-    TRANSLATE
-}
+enum class AssistantOption { GRAMMAR, TONE, TRANSLATE }
 
 class AssistantViewModel(
     private val repository: AssistantRepository
@@ -53,55 +50,18 @@ class AssistantViewModel(
     val uiState: StateFlow<AssistantUiState> = _uiState.asStateFlow()
 
     private val toneOptions = listOf(
-        ToneOption(
-            id = "formal",
-            titleRes = R.string.tone_formal,
-            descriptionRes = R.string.tone_formal_desc,
-            icon = "business"
-        ),
-        ToneOption(
-            id = "simple",
-            titleRes = R.string.tone_simple,
-            descriptionRes = R.string.tone_simple_desc,
-            icon = "lightbulb"
-        ),
-        ToneOption(
-            id = "standard",
-            titleRes = R.string.tone_standard,
-            descriptionRes = R.string.tone_standard_desc,
-            icon = "check_circle"
-        ),
-        ToneOption(
-            id = "longer",
-            titleRes = R.string.tone_longer,
-            descriptionRes = R.string.tone_longer_desc,
-            icon = "add"
-        ),
-        ToneOption(
-            id = "shorter",
-            titleRes = R.string.tone_shorter,
-            descriptionRes = R.string.tone_shorter_desc,
-            icon = "remove"
-        ),
-        ToneOption(
-            id = "academic",
-            titleRes = R.string.tone_academic,
-            descriptionRes = R.string.tone_academic_desc,
-            icon = "school"
-        ),
-        ToneOption(
-            id = "funny",
-            titleRes = R.string.tone_funny,
-            descriptionRes = R.string.tone_funny_desc,
-            icon = "sentiment_satisfied"
-        )
+        ToneOption("formal", R.string.tone_formal, R.string.tone_formal_desc, "business"),
+        ToneOption("simple", R.string.tone_simple, R.string.tone_simple_desc, "lightbulb"),
+        ToneOption("standard", R.string.tone_standard, R.string.tone_standard_desc, "check_circle"),
+        ToneOption("longer", R.string.tone_longer, R.string.tone_longer_desc, "add"),
+        ToneOption("shorter", R.string.tone_shorter, R.string.tone_shorter_desc, "remove"),
+        ToneOption("academic", R.string.tone_academic, R.string.tone_academic_desc, "school"),
+        ToneOption("funny", R.string.tone_funny, R.string.tone_funny_desc, "sentiment_satisfied")
     )
 
     fun getToneOptions(): List<ToneOption> = toneOptions
 
-    fun setInputText(text: String) {
-        _uiState.update { it.copy(inputText = text) }
-    }
+    fun setInputText(text: String) = _uiState.update { it.copy(inputText = text) }
 
     fun selectMainOption(option: AssistantOption) {
         _uiState.update {
@@ -111,15 +71,17 @@ class AssistantViewModel(
                 showLanguageSelector = option == AssistantOption.TRANSLATE,
                 suggestions = emptyList(),
                 grammarIssues = emptyList(),
+                groupedCorrections = emptyMap(),
                 grammarResponse = null,
                 correctedText = null,
                 translatedText = null,
                 translateResponse = null,
-                error = null
+                error = null,
+                selectedGroupId = null,
+                showReplaceAllOption = false
             )
         }
 
-        // Automatically start grammar check when option is selected
         if (option == AssistantOption.GRAMMAR) {
             checkGrammar()
         }
@@ -127,25 +89,22 @@ class AssistantViewModel(
 
     fun selectLanguages(source: Language, target: Language) {
         _uiState.update {
-            it.copy(
-                sourceLanguage = source,
-                targetLanguage = target
-            )
+            it.copy(sourceLanguage = source, targetLanguage = target)
         }
         translateText(source.code, target.code)
     }
 
     fun swapLanguages() {
-        val currentState = _uiState.value
-        val source = currentState.sourceLanguage
-        val target = currentState.targetLanguage
+        val state = _uiState.value
+        val source = state.sourceLanguage
+        val target = state.targetLanguage
 
         if (source != null && target != null) {
             _uiState.update {
                 it.copy(
                     sourceLanguage = target,
                     targetLanguage = source,
-                    inputText = currentState.translatedText ?: currentState.inputText,
+                    inputText = state.translatedText ?: state.inputText,
                     translatedText = null
                 )
             }
@@ -159,22 +118,89 @@ class AssistantViewModel(
     }
 
     fun selectIssue(index: Int) {
-        _uiState.update { it.copy(selectedIssueIndex = index) }
+        _uiState.update {
+            val issue = it.grammarIssues.getOrNull(index)
+            it.copy(
+                selectedIssueIndex = index,
+                selectedGroupId = issue?.groupId,
+                showReplaceAllOption = issue?.groupId != null &&
+                    ((it.groupedCorrections[issue.groupId]?.size ?: 0) > 1)
+            )
+        }
     }
 
-    fun applyCorrection(issueIndex: Int, suggestionIndex: Int) {
+    fun dismissIssueCard() {
+        _uiState.update {
+            it.copy(
+                selectedIssueIndex = null,
+                selectedGroupId = null,
+                showReplaceAllOption = false
+            )
+        }
+    }
+
+    fun expandGroup(groupId: String) {
+        _uiState.update {
+            it.copy(
+                selectedGroupId = groupId,
+                showReplaceAllOption = (it.groupedCorrections[groupId]?.size ?: 0) > 1
+            )
+        }
+    }
+
+    fun applyCorrection(issueIndex: Int, suggestion: String) {
         val state = _uiState.value
         val issue = state.grammarIssues.getOrNull(issueIndex) ?: return
-        val suggestion = issue.suggestions.getOrNull(suggestionIndex) ?: return
 
-        // Apply the correction to the corrected text
-        val words = state.correctedText?.split(" ")?.toMutableList()
-            ?: state.inputText.split(" ").toMutableList()
+        val baseText = state.correctedText ?: state.inputText
+        val newText = if (issue.startIndex >= 0 && issue.endIndex <= baseText.length) {
+            baseText.substring(0, issue.startIndex) + suggestion + baseText.substring(issue.endIndex)
+        } else {
+            baseText
+        }
 
-        if (issue.position in words.indices) {
-            words[issue.position] = suggestion
-            val newCorrectedText = words.joinToString(" ")
-            _uiState.update { it.copy(correctedText = newCorrectedText) }
+        _uiState.update { it.copy(correctedText = newText) }
+    }
+
+    fun replaceAllInGroup(groupId: String, suggestion: String) {
+        val state = _uiState.value
+        val issuesInGroup = state.groupedCorrections[groupId] ?: return
+
+        val sortedIssues = issuesInGroup.sortedByDescending { it.startIndex }
+        var baseText = state.correctedText ?: state.inputText
+
+        for (issue in sortedIssues) {
+            if (issue.startIndex >= 0 && issue.endIndex <= baseText.length) {
+                baseText = baseText.substring(0, issue.startIndex) + suggestion + baseText.substring(issue.endIndex)
+            }
+        }
+
+        val remainingIssues = state.grammarIssues.filterNot { it.groupId == groupId }
+        val remainingGroups = state.groupedCorrections - groupId
+
+        _uiState.update {
+            it.copy(
+                correctedText = baseText,
+                grammarIssues = remainingIssues,
+                groupedCorrections = remainingGroups,
+                selectedGroupId = null,
+                showReplaceAllOption = false,
+                selectedIssueIndex = null
+            )
+        }
+    }
+
+    fun acceptAllCorrections() {
+        val state = _uiState.value
+        _uiState.update {
+            it.copy(
+                correctedText = state.grammarResponse?.corrected ?: state.inputText,
+                grammarIssues = emptyList(),
+                groupedCorrections = emptyMap(),
+                selectedGroupId = null,
+                showReplaceAllOption = false,
+                selectedIssueIndex = null
+            )
         }
     }
 
@@ -191,23 +217,30 @@ class AssistantViewModel(
             when (val result = repository.checkGrammar(text)) {
                 is ApiResult.Success -> {
                     val response = result.data
-                    val issues = response.correctedText.corrections.map { correction ->
+                    val issues = response.corrections.mapIndexed { _, correction ->
                         GrammarIssue(
-                            position = correction.wordIndex - 1, // Convert to 0-based index
-                            incorrectWord = correction.incorrectWord,
-                            suggestions = correction.suggestion,
-                            reason = correction.reason,
-                            issueType = IssueType.fromReason(correction.reason)
+                            startIndex = correction.startIndex,
+                            endIndex = correction.endIndex,
+                            incorrectWord = correction.original,
+                            suggestions = listOf(correction.replacement),
+                            reason = correction.explanation,
+                            issueType = IssueType.fromErrorType(correction.errorType),
+                            confidence = correction.confidence,
+                            groupId = correction.groupId
                         )
                     }
+
+                    val groupedCorrections = issues
+                        .filter { it.groupId != null }
+                        .groupBy { it.groupId!! }
 
                     _uiState.update {
                         it.copy(
                             grammarResponse = response,
                             grammarIssues = issues,
-                            correctedText = response.correctedText.correctedStatement,
-                            isLoading = false,
-                            error = null
+                            groupedCorrections = groupedCorrections,
+                            correctedText = response.corrected,
+                            isLoading = false
                         )
                     }
                 }
@@ -217,7 +250,8 @@ class AssistantViewModel(
                         it.copy(
                             isLoading = false,
                             error = result.message,
-                            grammarIssues = emptyList()
+                            grammarIssues = emptyList(),
+                            groupedCorrections = emptyMap()
                         )
                     }
                 }
@@ -243,9 +277,8 @@ class AssistantViewModel(
                 is ApiResult.Success -> {
                     _uiState.update {
                         it.copy(
-                            suggestions = result.data.samples,
-                            isLoading = false,
-                            error = null
+                            suggestions = result.data.variations,
+                            isLoading = false
                         )
                     }
                 }
@@ -282,9 +315,8 @@ class AssistantViewModel(
                     _uiState.update {
                         it.copy(
                             translateResponse = result.data,
-                            translatedText = result.data.translatedText,
-                            isLoading = false,
-                            error = null
+                            translatedText = result.data.translated,
+                            isLoading = false
                         )
                     }
                 }
@@ -314,6 +346,7 @@ class AssistantViewModel(
                 selectedTone = null,
                 showToneOptions = false,
                 grammarIssues = emptyList(),
+                groupedCorrections = emptyMap(),
                 grammarResponse = null,
                 correctedText = null,
                 translatedText = null,
@@ -322,7 +355,9 @@ class AssistantViewModel(
                 targetLanguage = null,
                 showLanguageSelector = false,
                 error = null,
-                selectedIssueIndex = null
+                selectedIssueIndex = null,
+                selectedGroupId = null,
+                showReplaceAllOption = false
             )
         }
     }
@@ -338,7 +373,6 @@ class AssistantViewModel(
     }
 }
 
-// ViewModel Factory
 class AssistantViewModelFactory(
     private val repository: AssistantRepository
 ) : ViewModelProvider.Factory {

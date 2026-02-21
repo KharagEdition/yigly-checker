@@ -32,13 +32,34 @@ export interface GrammarCorrection {
   start_index: number;
   end_index: number;
   explanation: string;
+  confidence: number;        // 0-1 confidence score
+  group_id?: string;         // For grouping identical errors
+}
+
+export interface CorrectionGroup {
+  group_id: string;
+  pattern: string;
+  instance_count: number;
+  avg_confidence: number;
+  correction_ids: string[];
+}
+
+export interface GrammarCorrectionAi {
+  error_type: IssueType;
+  original: string;
+  replacement: string;
+  start_index: number;
+  end_index: number;
+  explanation: string;
+  confidence?: number;       // AI may not always provide this
+  group_id?: string;         // AI may not always provide this
 }
 
 export interface GrammarAiResponse {
   original_text: string;
   language: string;
   is_correct: boolean;
-  corrections: GrammarCorrection[];
+  corrections: GrammarCorrectionAi[];
   fixed_text: string;
   suggestions: string[];
 }

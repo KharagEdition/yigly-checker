@@ -1,6 +1,10 @@
 package com.kharagedition.yiglychecker.di
 
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import dagger.Module
@@ -20,13 +24,24 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideGson(): Gson {
+        return Gson()
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator
+    ): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         return OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
             .addInterceptor(loggingInterceptor)
+            .authenticator(tokenAuthenticator)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
@@ -52,8 +67,9 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideAssistantRepository(
-        api: YiglyCheckerApi
+        api: YiglyCheckerApi,
+        gson: Gson
     ): AssistantRepository {
-        return AssistantRepositoryImpl(api)
+        return AssistantRepositoryImpl(api, gson)
     }
 }

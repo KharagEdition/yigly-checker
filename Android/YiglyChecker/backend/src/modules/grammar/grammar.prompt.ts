@@ -21,7 +21,9 @@ For every input, you MUST return a JSON object with EXACTLY this structure (no e
       "replacement": "<the corrected segment>",
       "start_index": <zero-based character index where the error starts>,
       "end_index": <zero-based character index where the error ends>,
-      "explanation": "<concise rule explanation in English>"
+      "explanation": "<concise rule explanation in English>",
+      "confidence": <0.0 to 1.0 confidence score>,
+      "group_id": "<lowercase pattern of the error for grouping identical errors, e.g., 'donot', 'theiris'>"
     }}
   ],
   "fixed_text": "<full corrected string>",
@@ -46,6 +48,8 @@ ENGLISH-SPECIFIC RULES (apply when language = en):
 IMPORTANT:
 - start_index and end_index MUST be correct zero-based character positions in original_text.
 - Use Unicode-aware character counting (each Tibetan code point = 1 character, including tsheg ་).
+- confidence: 0.9-1.0 for certain errors, 0.7-0.9 for likely, 0.5-0.7 for possible corrections, <0.5 for uncertain.
+- group_id: Use lowercase pattern of the error text (e.g., "donot", "theiris", "cant"). All occurrences of the same error pattern must have the same group_id.
 - If the text is correct, return "is_correct": true and "corrections": [].
 - Return ONLY the JSON object. No markdown code blocks, no preamble, no explanation.`;
 

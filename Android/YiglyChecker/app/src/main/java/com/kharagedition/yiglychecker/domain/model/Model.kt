@@ -91,11 +91,14 @@ sealed class ApiResult<out T> {
 
 
 data class GrammarIssue(
-    val position: Int,
+    val startIndex: Int,
+    val endIndex: Int,
     val incorrectWord: String,
     val suggestions: List<String>,
     val reason: String,
-    val issueType: IssueType
+    val issueType: IssueType,
+    val confidence: Double = 0.8,  // 0-1 confidence score
+    val groupId: String? = null   // For grouping identical errors
 )
 
 enum class IssueType {
@@ -103,9 +106,21 @@ enum class IssueType {
     GRAMMAR,
     CAPITALIZATION,
     PUNCTUATION,
-    WORD_CHOICE;
+    WORD_CHOICE,
+    HONORIFIC;
 
     companion object {
+        fun fromErrorType(errorType: String): IssueType {
+            return when (errorType.lowercase()) {
+                "spelling" -> SPELLING
+                "grammar" -> GRAMMAR
+                "punctuation" -> PUNCTUATION
+                "honorific" -> HONORIFIC
+                "word_choice" -> WORD_CHOICE
+                else -> GRAMMAR
+            }
+        }
+
         fun fromReason(reason: String): IssueType {
             return when {
                 reason.contains("uppercase", ignoreCase = true) ||
@@ -115,6 +130,7 @@ enum class IssueType {
                 reason.contains("punctuation", ignoreCase = true) -> PUNCTUATION
                 reason.contains("grammar", ignoreCase = true) -> GRAMMAR
                 reason.contains("word choice", ignoreCase = true) -> WORD_CHOICE
+                reason.contains("honorific", ignoreCase = true) -> HONORIFIC
                 else -> GRAMMAR
             }
         }
