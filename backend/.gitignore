@@ -12,6 +12,7 @@ dist/
 # Firebase service account — sensitive private key
 *.json
 !package.json
+!package-lock.json
 !tsconfig.json
 !jest.config.json
 
