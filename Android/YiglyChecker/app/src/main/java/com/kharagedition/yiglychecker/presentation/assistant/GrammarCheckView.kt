@@ -1,16 +1,9 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,23 +12,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Spellcheck
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,22 +33,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.kharagedition.yiglychecker.domain.model.GrammarIssue
-import com.kharagedition.yiglychecker.domain.model.IssueType
+import kotlinx.coroutines.launch
 
+/**
+ * Clean, minimalist Grammar Check view.
+ * Carousel of issue cards that are removed when fixed.
+ */
 @Composable
 fun GrammarCheckView(
     originalText: String,
@@ -75,70 +69,104 @@ fun GrammarCheckView(
     onBack: () -> Unit,
     onReload: () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
+    // Local state for remaining issues (cards removed as we fix them)
+    val remainingIssues = remember { mutableStateListOf<GrammarIssue>() }
+    val currentCorrectedText = remember { mutableStateOf(correctedText) }
+
+    LaunchedEffect(issues) {
+        remainingIssues.clear()
+        remainingIssues.addAll(issues)
+    }
+
+    LaunchedEffect(correctedText) {
+        currentCorrectedText.value = correctedText
+    }
+
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { remainingIssues.size }
+    )
+
+    val hasIssues by remember { derivedStateOf { remainingIssues.isNotEmpty() } }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        // Header
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Grammar Check",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${issues.size} ${if (issues.size == 1) "issue" else "issues"} found",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (issues.isEmpty())
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.error
-                    )
-                }
-                // Fix All button (shown when there are issues)
-                if (issues.isNotEmpty()) {
-                    IconButton(onClick = onAcceptAll) {
-                        Icon(
-                            Icons.Default.DoneAll,
-                            contentDescription = "Fix All",
-                            tint = MaterialTheme.colorScheme.primary
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Grammar Check",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${remainingIssues.size} ${if (remainingIssues.size == 1) "issue" else "issues"} found",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (remainingIssues.isEmpty())
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.error
+                )
+            }
+            IconButton(onClick = onReload) {
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = "Refresh",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        Divider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            thickness = 1.dp
+        )
+
+        when {
+            // Loading state - correctedText is null, issues is empty
+            correctedText == null && issues.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
+                        )
+                        Text(
+                            text = "Checking your text...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                // Refresh button
-                IconButton(onClick = onReload) {
-                    Icon(
-                        Icons.Default.Refresh,
-                        contentDescription = "Refresh",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
             }
 
-            Divider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                thickness = 1.dp
-            )
-
-            // Perfect text - No issues
-            if (issues.isEmpty()) {
+            // All clear
+            correctedText != null && remainingIssues.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -151,7 +179,7 @@ fun GrammarCheckView(
                     ) {
                         Surface(
                             modifier = Modifier.size(64.dp),
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(32.dp),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -173,420 +201,281 @@ fun GrammarCheckView(
                         Text(
                             text = "No grammar issues found in your text.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                return
             }
 
-            // Content with issues
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f)
-            ) {
-                // Statistics Card
-                GrammarStatsCard(issues = issues)
-
-                // Interactive Text View with highlights
-                Surface(
+            // Show issues carousel
+            hasIssues -> {
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    tonalElevation = 1.dp
+                        .fillMaxSize()
+                        .weight(1f)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "Tap highlighted issues to see details",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        InteractiveTextViewClickable(
-                            text = correctedText ?: originalText,
-                            issues = issues,
-                            onIssueClick = onIssueSelected
-                        )
-                    }
-                }
-
-                // Corrected Text Preview (collapsible)
-                correctedText?.let {
-                    TextComparisonCard(
-                        originalText = originalText,
-                        correctedText = it,
-                        onUseCorrection = onUseCorrection
-                    )
-                }
-
-                // Issues Header
-                Text(
-                    text = "Issues List",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                )
-
-                // Issues List (simplified - tap to see details)
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    itemsIndexed(issues) { index, issue ->
-                        CompactIssueCard(
-                            issue = issue,
-                            groupCount = groupedCorrections[issue.groupId]?.size ?: 1,
-                            index = index,
-                            isSelected = selectedIssueIndex == index,
-                            onTap = { onIssueSelected(index) }
-                        )
-                    }
-                }
-            }
-        }
-
-        // Issue Detail Bottom Sheet (shown when issue is selected)
-        AnimatedVisibility(
-            visible = selectedIssueIndex != null,
-            enter = expandVertically(expandFrom = Alignment.Bottom),
-            exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            selectedIssueIndex?.let { index ->
-                issues.getOrNull(index)?.let { issue ->
-                    IssueDetailCard(
-                        issue = issue,
-                        groupCount = groupedCorrections[issue.groupId]?.size ?: 1,
-                        onReplace = {
-                            onApplyCorrection(index, issue.suggestions.firstOrNull() ?: "")
-                            onDismissIssueCard()
-                        },
-                        onReplaceAll = {
-                            issue.groupId?.let { groupId ->
-                                onReplaceAllInGroup(groupId, issue.suggestions.firstOrNull() ?: "")
-                            }
-                            onDismissIssueCard()
-                        },
-                        onDismiss = onDismissIssueCard,
+                    // Carousel
+                    HorizontalPager(
+                        state = pagerState,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .zIndex(10f)
-                    )
-                }
-            }
-        }
-    }
-}
+                            .weight(1f)
+                    ) { pageIndex ->
+                        val issue = remainingIssues[pageIndex]
+                        IssueCard(
+                            issue = issue,
+                            issueNumber = pageIndex + 1,
+                            totalIssues = remainingIssues.size,
+                            onReplace = {
+                                // Find original index in full issues list
+                                val originalIndex = issues.indexOf(issue)
+                                if (originalIndex >= 0) {
+                                    // Call the original callback with backend's corrected text
+                                    onUseCorrection(correctedText ?: originalText)
+                                    // Remove this issue from local list
+                                    remainingIssues.removeAt(pageIndex)
+                                }
+                            }
+                        )
+                    }
 
-@Composable
-private fun GrammarStatsCard(issues: List<GrammarIssue>) {
-    val issuesByType = issues.groupBy { it.issueType }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        tonalElevation = 0.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Analysis",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Text(
-                        text = "${issues.size} total",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                issuesByType.forEach { (type, typeIssues) ->
-                    IssueTypeChip(
-                        type = type,
-                        count = typeIssues.size,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun IssueTypeChip(
-    type: IssueType,
-    count: Int,
-    modifier: Modifier = Modifier
-) {
-    val icon = when (type) {
-        IssueType.SPELLING -> Icons.Default.Spellcheck
-        IssueType.GRAMMAR -> Icons.Default.Warning
-        IssueType.CAPITALIZATION -> Icons.Default.FormatSize
-        IssueType.PUNCTUATION -> Icons.Default.Edit
-        IssueType.WORD_CHOICE -> Icons.Default.Lightbulb
-        IssueType.HONORIFIC -> Icons.Default.CheckCircle
-    }
-
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = type.name.lowercase().replace("_", " "),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-private fun TextComparisonCard(
-    originalText: String,
-    correctedText: String,
-    onUseCorrection: (String) -> Unit
-) {
-    var showOriginal by remember { mutableStateOf(false) }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 1.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (showOriginal) "Original" else "Corrected",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                IconButton(
-                    onClick = { showOriginal = !showOriginal },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Default.CompareArrows,
-                        contentDescription = "Compare",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = if (showOriginal)
-                    MaterialTheme.colorScheme.errorContainer
-                else
-                    MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = if (showOriginal) originalText else correctedText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 22.sp,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = { onUseCorrection(correctedText) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Icon(
-                    Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Use Corrected Text")
-            }
-        }
-    }
-}
-
-/**
- * Compact issue card for the list view.
- * Tapping it shows the detailed IssueDetailCard.
- */
-@Composable
-private fun CompactIssueCard(
-    issue: GrammarIssue,
-    groupCount: Int,
-    index: Int,
-    isSelected: Boolean,
-    onTap: () -> Unit
-) {
-    val icon = when (issue.issueType) {
-        IssueType.SPELLING -> Icons.Default.Spellcheck
-        IssueType.GRAMMAR -> Icons.Default.Warning
-        IssueType.CAPITALIZATION -> Icons.Default.FormatSize
-        IssueType.PUNCTUATION -> Icons.Default.Edit
-        IssueType.WORD_CHOICE -> Icons.Default.Lightbulb
-        IssueType.HONORIFIC -> Icons.Default.CheckCircle
-    }
-
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected)
-            MaterialTheme.colorScheme.primary
-        else
-            Color.Transparent,
-        label = "borderColor"
-    )
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onTap() }
-            .border(
-                width = 2.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp)
-            ),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = if (isSelected) 2.dp else 1.dp,
-        shadowElevation = if (isSelected) 2.dp else 1.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = getIssueTypeColor(issue.issueType),
-                modifier = Modifier.size(24.dp)
-            )
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = issue.issueType.name.lowercase().replace("_", " ")
-                            .replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    if (groupCount > 1) {
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer
+                    // Page indicator
+                    if (remainingIssues.size > 1) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.Center
                         ) {
-                            Text(
-                                text = "$groupCount×",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                            repeat(remainingIssues.size) { index ->
+                                val isSelected = pagerState.currentPage == index
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 4.dp)
+                                        .size(
+                                            width = if (isSelected) 24.dp else 8.dp,
+                                            height = 8.dp
+                                        )
+                                        .background(
+                                            color = if (isSelected)
+                                                MaterialTheme.colorScheme.primary
+                                            else
+                                                MaterialTheme.colorScheme.outlineVariant,
+                                            shape = RoundedCornerShape(4.dp)
+                                        )
+                                )
+                            }
+                        }
+                    }
+
+                    // Bottom section: Corrected text + Fix All
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            // Corrected text preview
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = "Corrected Text",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surface
+                                ) {
+                                    Text(
+                                        text = correctedText ?: originalText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                            }
+
+                            // Fix All button
+                            Button(
+                                onClick = {
+                                    onUseCorrection(correctedText ?: originalText)
+                                    remainingIssues.clear()
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Default.DoneAll,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    "Fix All (${remainingIssues.size})",
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                )
+                            }
                         }
                     }
                 }
-                Text(
-                    text = issue.incorrectWord,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = MaterialTheme.colorScheme.error
-                )
             }
-
-            Icon(
-                Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }
 
-private fun getIssueTypeColor(issueType: IssueType): Color {
-    return when (issueType) {
-        IssueType.SPELLING -> Color(0xFFF44336)
-        IssueType.GRAMMAR -> Color(0xFFFF9800)
-        IssueType.PUNCTUATION -> Color(0xFF4CAF50)
-        IssueType.HONORIFIC -> Color(0xFF9C27B0)
-        IssueType.WORD_CHOICE -> Color(0xFF2196F3)
-        IssueType.CAPITALIZATION -> Color(0xFF795548)
+@Composable
+private fun IssueCard(
+    issue: GrammarIssue,
+    issueNumber: Int,
+    totalIssues: Int,
+    onReplace: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 400.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 2.dp,
+            shadowElevation = 2.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                // Issue counter
+                Text(
+                    text = "Issue $issueNumber of $totalIssues",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Divider()
+
+                // What's wrong
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Found:",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = issue.incorrectWord,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                                RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+
+                // What it should be
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Should be:",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = issue.suggestions.firstOrNull() ?: "",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                                RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
+
+                // Explanation
+                if (issue.reason.isNotBlank()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Why:",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = issue.reason,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Replace button
+                Button(
+                    onClick = onReplace,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        "Replace",
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+            }
+        }
     }
 }
