@@ -34,6 +34,8 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.string().default('60000'),
   RATE_LIMIT_MAX_REQUESTS: z.string().default('60'),
   SSE_RATE_LIMIT_MAX: z.string().default('5'),
+  USER_RATE_LIMIT_MAX: z.string().default('20'),  // per-uid, per window
+  USER_DAILY_QUOTA: z.string().default('50'),      // AI calls per user per day
 
   // CORS
   CORS_ORIGINS: z.string().default('*'),

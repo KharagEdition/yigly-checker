@@ -5,6 +5,7 @@ const SUPPORTED_STYLES = ['formal', 'simple', 'standard', 'academic', 'creative'
 export const contentGenerateSchema = z.object({
   prompt: z
     .string()
+    .trim()
     .min(1, 'prompt is required')
     .max(1000, 'prompt must not exceed 1000 characters'),
   language: z.string().default('auto'),

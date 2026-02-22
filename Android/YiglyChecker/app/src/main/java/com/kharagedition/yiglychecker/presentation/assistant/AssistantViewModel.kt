@@ -49,6 +49,9 @@ class AssistantViewModel(
     private val _uiState = MutableStateFlow(AssistantUiState())
     val uiState: StateFlow<AssistantUiState> = _uiState.asStateFlow()
 
+    // Track the last text we ran grammar check on
+    private var lastCheckedText: String? = null
+
     private val toneOptions = listOf(
         ToneOption("formal", R.string.tone_formal, R.string.tone_formal_desc, "business"),
         ToneOption("simple", R.string.tone_simple, R.string.tone_simple_desc, "lightbulb"),
@@ -61,7 +64,25 @@ class AssistantViewModel(
 
     fun getToneOptions(): List<ToneOption> = toneOptions
 
-    fun setInputText(text: String) = _uiState.update { it.copy(inputText = text) }
+    fun setInputText(text: String) = _uiState.update {
+        // Always clear grammar state when input text is set from outside
+        // The input comes from the text field, which is the source of truth
+        it.copy(
+            inputText = text,
+            selectedOption = null,
+            selectedTone = null,
+            suggestions = emptyList(),
+            grammarIssues = emptyList(),
+            groupedCorrections = emptyMap(),
+            grammarResponse = null,
+            correctedText = null,
+            translatedText = null,
+            translateResponse = null,
+            error = null,
+            selectedGroupId = null,
+            showReplaceAllOption = false
+        )
+    }
 
     fun selectMainOption(option: AssistantOption) {
         _uiState.update {
@@ -243,6 +264,9 @@ class AssistantViewModel(
                             isLoading = false
                         )
                     }
+
+                    // Mark this text as checked
+                    lastCheckedText = text
                 }
 
                 is ApiResult.Error -> {
@@ -254,6 +278,7 @@ class AssistantViewModel(
                             groupedCorrections = emptyMap()
                         )
                     }
+                    // Don't mark as checked on error - allow retry
                 }
 
                 is ApiResult.Loading -> {
@@ -367,6 +392,8 @@ class AssistantViewModel(
     }
 
     fun retryGrammarCheck() {
+        // Clear cache and re-check
+        lastCheckedText = null
         if (_uiState.value.selectedOption == AssistantOption.GRAMMAR) {
             checkGrammar()
         }

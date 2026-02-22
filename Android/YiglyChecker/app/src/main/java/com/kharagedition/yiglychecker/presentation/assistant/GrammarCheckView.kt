@@ -50,7 +50,7 @@ import com.kharagedition.yiglychecker.domain.model.GrammarIssue
 
 /**
  * Clean, minimalist Grammar Check view.
- * Carousel of issue cards that are removed when fixed.
+ * Carousel of issue cards - Replace button fixes only that word.
  */
 @Composable
 fun GrammarCheckView(
@@ -64,32 +64,48 @@ fun GrammarCheckView(
     onReplaceAllInGroup: (groupId: String, suggestion: String) -> Unit,
     onDismissIssueCard: () -> Unit,
     onUseCorrection: (String) -> Unit,
+    onCloseSheet: () -> Unit,
     onAcceptAll: () -> Unit,
     onBack: () -> Unit,
     onReload: () -> Unit
 ) {
-    // Local state for remaining issues and current working text
+    // Track remaining issues and the current working text
     val remainingIssues = remember { mutableStateListOf<GrammarIssue>() }
-    var currentWorkingText by rememberSaveable { mutableStateOf<String?>(null) }
+    var currentWorkingText by rememberSaveable { mutableStateOf(originalText) }
+    var allFixed by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(issues) {
         remainingIssues.clear()
         remainingIssues.addAll(issues)
-        // Reset working text when new issues come in
-        currentWorkingText = correctedText
+        currentWorkingText = originalText
+        allFixed = false
     }
 
+    // Update working text when backend returns new corrections
     LaunchedEffect(correctedText) {
-        if (remainingIssues.size == issues.size) {
-            // Only update if we haven't started fixing yet
+        if (correctedText != null && remainingIssues.size == issues.size) {
+            // Only use backend corrected text if we haven't started fixing manually
             currentWorkingText = correctedText
         }
     }
 
+    // Pager state
     val pagerState = rememberPagerState(
         initialPage = 0,
         pageCount = { remainingIssues.size }
     )
+
+    // Auto-close when all issues are fixed
+    LaunchedEffect(remainingIssues.size) {
+        if (remainingIssues.isEmpty() && issues.isNotEmpty() && !allFixed) {
+            allFixed = true
+            // Update text one final time
+            onUseCorrection(currentWorkingText)
+            // Close after brief delay to show "All clear"
+            kotlinx.coroutines.delay(800)
+            onCloseSheet()
+        }
+    }
 
     val hasIssues by remember { derivedStateOf { remainingIssues.isNotEmpty() } }
 
@@ -168,8 +184,8 @@ fun GrammarCheckView(
                 }
             }
 
-            // All clear
-            correctedText != null && remainingIssues.isEmpty() -> {
+            // All clear or all fixed
+            remainingIssues.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -202,7 +218,7 @@ fun GrammarCheckView(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "No grammar issues found in your text.",
+                            text = "No grammar issues found.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -229,12 +245,28 @@ fun GrammarCheckView(
                             issue = issue,
                             issueNumber = pageIndex + 1,
                             totalIssues = remainingIssues.size,
-                            currentText = currentWorkingText ?: originalText,
+                            currentText = currentWorkingText,
                             onReplace = {
-                                // Update the actual text field with corrected text
-                                onUseCorrection(correctedText ?: originalText)
-                                // Remove this card
+                                // Apply single word replacement
+                                val suggestion = issue.suggestions.firstOrNull() ?: return@IssueCard
+                                val newText = replaceSingleWord(
+                                    currentWorkingText,
+                                    issue.incorrectWord,
+                                    suggestion
+                                )
+                                currentWorkingText = newText
+
+                                // Update the actual text field WITHOUT closing
+                                onUseCorrection(newText)
+
+                                // Remove this card - handle index carefully
+                                val currentPage = pagerState.currentPage
                                 remainingIssues.removeAt(pageIndex)
+
+                                // If we removed the last card, go to previous
+                                if (currentPage >= remainingIssues.size && remainingIssues.isNotEmpty()) {
+                                    // Pager will auto-adjust, but we ensure we don't go out of bounds
+                                }
                             }
                         )
                     }
@@ -268,7 +300,7 @@ fun GrammarCheckView(
                         }
                     }
 
-                    // Bottom section: Current text + Fix All
+                    // Bottom section: Current text preview
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth(),
@@ -285,7 +317,7 @@ fun GrammarCheckView(
                             // Current text preview
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Corrected Text",
+                                    text = "Current Text",
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
@@ -298,7 +330,7 @@ fun GrammarCheckView(
                                     color = MaterialTheme.colorScheme.surface
                                 ) {
                                     Text(
-                                        text = currentWorkingText ?: originalText,
+                                        text = currentWorkingText,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(16.dp)
@@ -309,7 +341,14 @@ fun GrammarCheckView(
                             // Fix All button
                             Button(
                                 onClick = {
-                                    onUseCorrection(currentWorkingText ?: correctedText ?: originalText)
+                                    // Use backend's fully corrected text for Fix All
+                                    val finalText = correctedText ?: currentWorkingText
+                                    currentWorkingText = finalText
+                                    onUseCorrection(finalText)
+                                    remainingIssues.clear()
+                                    allFixed = true
+                                    // Close the sheet
+                                    onCloseSheet()
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -338,6 +377,28 @@ fun GrammarCheckView(
             }
         }
     }
+}
+
+/**
+ * Replace a single word/phrase in text with the correction.
+ * Uses word boundaries to avoid replacing partial matches.
+ */
+private fun replaceSingleWord(
+    text: String,
+    incorrectWord: String,
+    suggestion: String
+): String {
+    // Try to find the incorrect word as a whole word first
+    val pattern = "\\b${regexEscape(incorrectWord)}\\b".toRegex(RegexOption.IGNORE_CASE)
+    return pattern.replace(text, suggestion)
+}
+
+/**
+ * Escape special regex characters in the word.
+ */
+private fun regexEscape(word: String): String {
+    val specialChars = setOf('.', '$', '^', '*', '+', '-', '?', '(', ')', '[', ']', '{', '}', '|', '\\')
+    return word.map { if (it in specialChars) "\\$it" else it.toString() }.joinToString("")
 }
 
 @Composable
