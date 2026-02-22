@@ -104,9 +104,14 @@ fun AssistantBottomSheet(
     var isVisible by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    // Update input text whenever it changes (e.g., when FAB is clicked again)
+    LaunchedEffect(inputText) {
+        viewModel.setInputText(inputText)
+    }
+
+    // Handle sheet visibility
     LaunchedEffect(Unit) {
         isVisible = true
-        viewModel.setInputText(inputText)
     }
 
     val animatedHeight by animateFloatAsState(

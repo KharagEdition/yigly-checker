@@ -9,12 +9,29 @@ const AI_USAGE_COLLECTION = 'ai_usage';
 /** Applied once on server start if the provider document does not yet exist. */
 const DEFAULT_BUDGET_LIMIT_USD = 10.00;
 
+// ─── In-memory budget cache ───────────────────────────────────────────────────
+// Reduces Firestore reads from every-call to once per TTL window.
+// Worst-case overage is (TTL_seconds × peak_req/sec × cost/req) — fractions of a cent.
+
+interface BudgetCacheEntry {
+  exceeded: boolean;
+  expiresAt: number;
+}
+
+const BUDGET_CACHE_TTL_MS = 30_000; // 30 seconds
+const budgetCache = new Map<string, BudgetCacheEntry>();
+
+function invalidateBudgetCache(provider: string): void {
+  budgetCache.delete(provider);
+}
+
+// ─── Repository ───────────────────────────────────────────────────────────────
+
 export const aiUsageRepository = {
   /**
    * Ensures the provider document exists in Firestore and has a budgetLimitUsd.
    * Called once per server startup — safe to call concurrently (idempotent).
-   * The user controls budgetLimitUsd going forward via the admin API;
-   * this function never overwrites an existing value.
+   * Never overwrites an existing budgetLimitUsd value set via the admin API.
    */
   async initializeBudget(provider: string): Promise<void> {
     const ref = firestoreDb.collection(AI_USAGE_COLLECTION).doc(provider);
@@ -34,18 +51,36 @@ export const aiUsageRepository = {
   },
 
   /**
-   * Reads budgetConsumedUsd from Firestore and throws AI_BUDGET_EXCEEDED (429)
-   * if it has reached or exceeded the stored budgetLimitUsd.
+   * Checks the in-memory cache first; falls back to Firestore on cache miss.
+   * Throws AI_BUDGET_EXCEEDED (429) when the budget is reached.
    * Call this before every AI API request.
    */
   async assertBudgetNotExceeded(provider: string): Promise<void> {
+    const now = Date.now();
+    const cached = budgetCache.get(provider);
+
+    if (cached && cached.expiresAt > now) {
+      if (cached.exceeded) {
+        throw new AppError('AI_BUDGET_EXCEEDED', 'AI limit reached from YigLy Checker server', 429);
+      }
+      return;
+    }
+
+    // Cache miss or expired — read from Firestore
     const doc = await firestoreDb.collection(AI_USAGE_COLLECTION).doc(provider).get();
-    if (!doc.exists) return;
+
+    if (!doc.exists) {
+      budgetCache.set(provider, { exceeded: false, expiresAt: now + BUDGET_CACHE_TTL_MS });
+      return;
+    }
 
     const data = doc.data() as AiUsageRecord;
     const limitUsd = data.budgetLimitUsd ?? DEFAULT_BUDGET_LIMIT_USD;
+    const exceeded = data.budgetConsumedUsd >= limitUsd;
 
-    if (data.budgetConsumedUsd >= limitUsd) {
+    budgetCache.set(provider, { exceeded, expiresAt: now + BUDGET_CACHE_TTL_MS });
+
+    if (exceeded) {
       logger.warn('AI budget exceeded', {
         provider,
         budgetConsumedUsd: data.budgetConsumedUsd,
@@ -84,7 +119,7 @@ export const aiUsageRepository = {
     logger.debug('AI usage recorded', { provider, model, inputTokens, outputTokens, costUsd });
   },
 
-  /** Returns usage records for all providers (for the admin dashboard). */
+  /** Returns usage records for all providers (used by the admin dashboard). */
   async getAllUsage(): Promise<Record<string, AiUsageRecord>> {
     const snapshot = await firestoreDb.collection(AI_USAGE_COLLECTION).get();
     const result: Record<string, AiUsageRecord> = {};
@@ -95,8 +130,8 @@ export const aiUsageRepository = {
   },
 
   /**
-   * Updates the budget limit for a provider.
-   * Creates the document if it doesn't exist yet.
+   * Updates the budget limit for a provider and immediately invalidates the cache
+   * so the new limit takes effect on the very next request.
    * Called from the admin API — the sole way to change the limit at runtime.
    */
   async updateBudgetLimit(provider: string, budgetLimitUsd: number): Promise<void> {
@@ -105,6 +140,7 @@ export const aiUsageRepository = {
       .doc(provider)
       .set({ budgetLimitUsd }, { merge: true });
 
+    invalidateBudgetCache(provider);
     logger.info('AI budget limit updated', { provider, budgetLimitUsd });
   },
 };

@@ -37,7 +37,7 @@ app.use(
 app.use(
   cors({
     origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',').map((o) => o.trim()),
-    methods: ['GET', 'POST', 'PATCH'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key'],
   }),
 );
@@ -79,6 +79,12 @@ if (env.NODE_ENV === 'development') {
 app.use('/v1', apiRateLimiter);
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
+const AI_MODEL_MAP: Record<string, string> = {
+  gemini: env.GEMINI_MODEL,
+  openai: env.OPENAI_MODEL,
+  anthropic: env.ANTHROPIC_MODEL,
+};
+
 app.get('/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -86,7 +92,7 @@ app.get('/health', (_req, res) => {
     version: process.env.npm_package_version ?? '1.0.0',
     environment: env.NODE_ENV,
     aiProvider: env.AI_PROVIDER,
-    aiModel: env.GEMINI_MODEL,
+    aiModel: AI_MODEL_MAP[env.AI_PROVIDER],
   });
 });
 

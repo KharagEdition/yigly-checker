@@ -5,6 +5,7 @@ const SUPPORTED_TONES = ['formal', 'simple', 'standard', 'longer', 'shorter', 'a
 export const toneAdjustSchema = z.object({
   text: z
     .string()
+    .trim()
     .min(1, 'text is required')
     .max(3000, 'text must not exceed 3000 characters'),
   tone: z.enum(SUPPORTED_TONES, {
