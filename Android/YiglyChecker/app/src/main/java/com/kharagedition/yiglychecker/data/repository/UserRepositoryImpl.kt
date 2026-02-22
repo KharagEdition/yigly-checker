@@ -2,7 +2,9 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.domain.model.User
+import com.kharagedition.yiglychecker.domain.model.UserQuota
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,7 +12,8 @@ import javax.inject.Singleton
 @Singleton
 class UserRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val api: YiglyCheckerApi
 ) : UserRepository {
 
     override suspend fun getUserProfile(): User {
@@ -118,5 +121,29 @@ class UserRepositoryImpl @Inject constructor(
 
     private fun parseAccuracy(formatted: String): Int {
         return formatted.dropLast(1).toIntOrNull() ?: 0
+    }
+
+    override suspend fun getUserQuota(): UserQuota {
+        return try {
+            val response = api.getUserQuota()
+
+            if (response.isSuccessful && response.body()?.success == true) {
+                val quotaDto = response.body()?.data?.quota
+                UserQuota(
+                    used = quotaDto?.used ?: 0,
+                    limit = quotaDto?.limit ?: 0,
+                    remaining = quotaDto?.remaining ?: 0,
+                    resetAt = quotaDto?.resetAt ?: "",
+                    isExceeded = quotaDto?.isExceeded ?: false,
+                    period = quotaDto?.period ?: "daily"
+                )
+            } else {
+                // Return default quota on error
+                UserQuota()
+            }
+        } catch (e: Exception) {
+            // Return default quota on error
+            UserQuota()
+        }
     }
 }

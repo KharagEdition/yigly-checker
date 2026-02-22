@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepository
+import com.kharagedition.yiglychecker.domain.model.UserQuota
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +20,8 @@ data class ProfileState(
     val documentCount: Int = 0,
     val wordsChecked: String = "0",
     val accuracy: String = "0%",
+    val quota: UserQuota? = null,
+    val isLoadingQuota: Boolean = false,
     val isLoading: Boolean = false,
     val isLoggingOut: Boolean = false,
     val logoutSuccess: Boolean = false,
@@ -36,6 +39,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         loadUserProfile()
+        loadUserQuota()
     }
 
     private fun loadUserProfile() {
@@ -97,5 +101,24 @@ class ProfileViewModel @Inject constructor(
 
     fun clearError() {
         _state.value = _state.value.copy(error = null)
+    }
+
+    fun loadUserQuota() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoadingQuota = true)
+
+            try {
+                val quota = userRepository.getUserQuota()
+                _state.value = _state.value.copy(
+                    quota = quota,
+                    isLoadingQuota = false
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isLoadingQuota = false,
+                    error = e.message ?: "Failed to load quota"
+                )
+            }
+        }
     }
 }

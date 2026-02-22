@@ -136,3 +136,47 @@ enum class IssueType {
         }
     }
 }
+
+/**
+ * User quota information for API usage tracking.
+ */
+data class UserQuota(
+    val used: Int = 0,
+    val limit: Int = 0,
+    val remaining: Int = 0,
+    val resetAt: String = "",
+    val isExceeded: Boolean = false,
+    val period: String = "daily"
+) {
+    /**
+     * Returns the usage percentage (0-100).
+     */
+    fun getUsagePercentage(): Int {
+        return if (limit > 0) {
+            ((used.toFloat() / limit.toFloat()) * 100).toInt()
+        } else 0
+    }
+
+    /**
+     * Returns the remaining percentage (0-100).
+     */
+    fun getRemainingPercentage(): Int {
+        return if (limit > 0) {
+            ((remaining.toFloat() / limit.toFloat()) * 100).toInt()
+        } else 0
+    }
+
+    /**
+     * Returns true if quota is low (less than 20% remaining).
+     */
+    fun isLow(): Boolean {
+        return getRemainingPercentage() < 20
+    }
+
+    /**
+     * Returns true if quota is critical (less than 10% remaining).
+     */
+    fun isCritical(): Boolean {
+        return getRemainingPercentage() < 10
+    }
+}

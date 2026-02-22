@@ -77,9 +77,10 @@ object AppModule {
     @Singleton
     fun provideUserRepository(
         firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        firestore: FirebaseFirestore,
+        api: YiglyCheckerApi
     ): UserRepository {
-        return UserRepositoryImpl(firebaseAuth, firestore)
+        return UserRepositoryImpl(firebaseAuth, firestore, api)
     }
 
     @Provides

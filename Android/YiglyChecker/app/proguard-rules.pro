@@ -72,6 +72,15 @@
 }
 
 # ========================================
+# USER QUOTA DTOs
+# ========================================
+
+# Keep quota DTOs
+-keep class com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.Quota { *; }
+-keep class com.kharagedition.yiglychecker.domain.model.UserQuota { *; }
+
+# ========================================
 # KOTLIN DATA CLASS SUPPORT
 # ========================================
 
