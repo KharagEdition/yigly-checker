@@ -62,7 +62,7 @@
     <string name="tap_to_complete_setup">Appuyez pour terminer la configuration</string>
     <string name="display_over_apps">Afficher par-dessus d\'autres applications</string>
     <string name="accessibility_service">Service d\'accessibilité</string>
-    <string name="all_permissions_granted_toast">✅ Toutes les autorisations accordées !</string>
+    <string name="all_permissions_granted_toast"> Toutes les autorisations accordées !</string>
 
     <!-- Statistics -->
     <string name="documents">Documents</string>
@@ -109,6 +109,6 @@
     <!-- Statistics Values -->
     <string name="words_count_k">12,5K</string>
     <string name="corrections_count">234</string>
-    <string name="all_permissions_granted_legacy">✅ Toutes les autorisations accordées !</string>
+    <string name="all_permissions_granted_legacy"> Toutes les autorisations accordées !</string>
 
 </resources>

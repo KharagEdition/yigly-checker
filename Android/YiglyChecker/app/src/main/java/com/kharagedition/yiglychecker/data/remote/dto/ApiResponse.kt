@@ -8,27 +8,27 @@ import com.google.gson.annotations.SerializedName
  */
 data class ApiResponse<T>(
     @SerializedName("success")
-    val success: Boolean,
+    val success: Boolean = false,
 
     @SerializedName("data")
-    val data: T?
+    val data: T? = null
 )
 
 data class ApiErrorBody(
     @SerializedName("success")
-    val success: Boolean,
+    val success: Boolean = false,
 
     @SerializedName("error")
-    val error: ApiError
+    val error: ApiError? = null
 )
 
 data class ApiError(
     @SerializedName("code")
-    val code: String,
+    val code: String = "",
 
     @SerializedName("message")
-    val message: String,
+    val message: String = "",
 
     @SerializedName("statusCode")
-    val statusCode: Int
+    val statusCode: Int = 0
 )

@@ -64,24 +64,32 @@ class AssistantViewModel(
 
     fun getToneOptions(): List<ToneOption> = toneOptions
 
-    fun setInputText(text: String) = _uiState.update {
-        // Always clear grammar state when input text is set from outside
-        // The input comes from the text field, which is the source of truth
-        it.copy(
-            inputText = text,
-            selectedOption = null,
-            selectedTone = null,
-            suggestions = emptyList(),
-            grammarIssues = emptyList(),
-            groupedCorrections = emptyMap(),
-            grammarResponse = null,
-            correctedText = null,
-            translatedText = null,
-            translateResponse = null,
-            error = null,
-            selectedGroupId = null,
-            showReplaceAllOption = false
-        )
+    fun setInputText(text: String) {
+        val currentState = _uiState.value
+
+        // Only clear state if text has actually changed
+        // This preserves grammar state when bottom sheet closes and reopens with same text
+        if (text != currentState.inputText) {
+            lastCheckedText = null  // Clear the cache when text changes
+            _uiState.update {
+                it.copy(
+                    inputText = text,
+                    selectedOption = null,
+                    selectedTone = null,
+                    suggestions = emptyList(),
+                    grammarIssues = emptyList(),
+                    groupedCorrections = emptyMap(),
+                    grammarResponse = null,
+                    correctedText = null,
+                    translatedText = null,
+                    translateResponse = null,
+                    error = null,
+                    selectedGroupId = null,
+                    showReplaceAllOption = false
+                )
+            }
+        }
+        // If text hasn't changed, preserve all state (for sheet reopen)
     }
 
     fun selectMainOption(option: AssistantOption) {
@@ -91,10 +99,6 @@ class AssistantViewModel(
                 showToneOptions = option == AssistantOption.TONE,
                 showLanguageSelector = option == AssistantOption.TRANSLATE,
                 suggestions = emptyList(),
-                grammarIssues = emptyList(),
-                groupedCorrections = emptyMap(),
-                grammarResponse = null,
-                correctedText = null,
                 translatedText = null,
                 translateResponse = null,
                 error = null,
@@ -104,7 +108,12 @@ class AssistantViewModel(
         }
 
         if (option == AssistantOption.GRAMMAR) {
-            checkGrammar()
+            val text = _uiState.value.inputText
+            // Only call API if we haven't checked this text yet
+            if (text != lastCheckedText || _uiState.value.grammarIssues.isEmpty()) {
+                checkGrammar()
+            }
+            // else: reuse existing grammar state
         }
     }
 

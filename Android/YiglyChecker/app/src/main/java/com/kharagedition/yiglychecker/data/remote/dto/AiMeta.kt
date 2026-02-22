@@ -7,11 +7,11 @@ import com.google.gson.annotations.SerializedName
  */
 data class AiMeta(
     @SerializedName("model")
-    val model: String,
+    val model: String = "",
 
     @SerializedName("provider")
-    val provider: String,
+    val provider: String = "",
 
     @SerializedName("processingTimeMs")
-    val processingTimeMs: Long
+    val processingTimeMs: Long = 0
 )
