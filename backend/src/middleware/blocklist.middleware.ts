@@ -1,37 +1,14 @@
 import type { Request, Response, NextFunction } from 'express';
-import { firestoreDb } from '../config/firebase';
+import { blocklistRepository } from '../repositories/blocklist.repository';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
-const BLOCKED_USERS_COLLECTION = 'blocked_users';
-const CACHE_TTL_MS = 60_000; // 60 seconds
-
-// ─── In-memory blocklist cache ────────────────────────────────────────────────
-// Refreshed from Firestore at most once per TTL window.
-// Invalidated immediately whenever a user is blocked or unblocked via the admin API.
-
-interface BlocklistCache {
-  uids: Set<string>;
-  expiresAt: number;
-}
-
-let cache: BlocklistCache = { uids: new Set(), expiresAt: 0 };
-
-async function refreshCache(): Promise<void> {
-  const snapshot = await firestoreDb.collection(BLOCKED_USERS_COLLECTION).get();
-  const uids = new Set(snapshot.docs.map(doc => doc.id));
-  cache = { uids, expiresAt: Date.now() + CACHE_TTL_MS };
-}
-
-/** Call this after block/unblock operations so changes take effect immediately. */
-export function invalidateBlocklistCache(): void {
-  cache = { uids: new Set(), expiresAt: 0 };
-}
-
 /**
  * Rejects requests from suspended accounts with 403 ACCOUNT_SUSPENDED.
- * Must be placed after authMiddleware so req.user is populated.
+ *
+ * Must be placed after `authMiddleware` so `req.user` is populated.
  * Uses a cached blocklist to avoid a Firestore read on every request.
+ * Fail-open: allows requests through if the Firestore check itself fails.
  */
 export async function blocklistMiddleware(
   req: Request,
@@ -41,39 +18,20 @@ export async function blocklistMiddleware(
   const uid = req.user?.uid;
   if (!uid) return next();
 
-  if (Date.now() >= cache.expiresAt) {
-    try {
-      await refreshCache();
-    } catch (err) {
-      // If Firestore is unreachable, allow the request through rather than blocking all users.
-      logger.error('Failed to refresh blocklist cache', { err });
-      return next();
+  try {
+    const blocked = await blocklistRepository.isBlocked(uid);
+    if (blocked) {
+      logger.warn('Blocked user attempted access', { uid });
+      return next(new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403));
     }
-  }
-
-  if (cache.uids.has(uid)) {
-    logger.warn('Blocked user attempted access', { uid });
-    return next(new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403));
+  } catch (err) {
+    // Fail-open: allow request through if blocklist check fails.
+    logger.error('Failed to check blocklist', { uid, err });
   }
 
   next();
 }
 
-// ─── Firestore helpers (called from admin router) ─────────────────────────────
-
-export const blocklistRepository = {
-  async blockUser(uid: string, reason?: string): Promise<void> {
-    await firestoreDb.collection(BLOCKED_USERS_COLLECTION).doc(uid).set({
-      blockedAt: new Date().toISOString(),
-      reason: reason ?? null,
-    });
-    invalidateBlocklistCache();
-    logger.info('User blocked', { uid, reason });
-  },
-
-  async unblockUser(uid: string): Promise<void> {
-    await firestoreDb.collection(BLOCKED_USERS_COLLECTION).doc(uid).delete();
-    invalidateBlocklistCache();
-    logger.info('User unblocked', { uid });
-  },
-};
+// Re-export so existing callers of blocklistRepository keep working
+// without needing to update their import paths.
+export { blocklistRepository } from '../repositories/blocklist.repository';
