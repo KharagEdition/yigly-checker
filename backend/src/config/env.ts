@@ -37,6 +37,9 @@ const envSchema = z.object({
 
   // CORS
   CORS_ORIGINS: z.string().default('*'),
+
+  // Admin — protects /admin/* routes via X-Admin-Key header
+  ADMIN_SECRET: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
