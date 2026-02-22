@@ -60,7 +60,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
 
         initializeComponents()
-        Log.d(TAG, "✅ Service created")
+        Log.d(TAG, " Service created")
     }
 
     private fun initializeComponents() {
@@ -107,7 +107,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         }
 
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        Log.d(TAG, "✅ Service connected")
+        Log.d(TAG, " Service connected")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -142,7 +142,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     }
 
     private fun handleKeyboardShown() {
-        Log.d(TAG, "⌨️ ✅ Keyboard SHOWN")
+        Log.d(TAG, "⌨️  Keyboard SHOWN")
         val showFloating = prefs.getBoolean(KEY_SHOW_FLOATING_ASSISTANT, true)
         if (showFloating && !bottomSheetManager.isVisible()) {
             floatingButtonManager.show()

@@ -81,7 +81,7 @@ class BottomSheetManager(
             }
 
             windowManager.addView(bottomSheetView, params)
-            Log.d(ServiceConstants.TAG, "📋 ✅ Bottom sheet shown successfully")
+            Log.d(ServiceConstants.TAG, "📋  Bottom sheet shown successfully")
         } catch (e: Exception) {
             Log.e(ServiceConstants.TAG, "❌ Error showing bottom sheet", e)
         }

@@ -62,7 +62,7 @@
     <string name="tap_to_complete_setup">Tap to complete setup</string>
     <string name="display_over_apps">Display Over Apps</string>
     <string name="accessibility_service">Accessibility Service</string>
-    <string name="all_permissions_granted_toast">✅ All permissions granted!</string>
+    <string name="all_permissions_granted_toast">All permissions granted!</string>
 
     <!-- Statistics -->
     <string name="documents">Documents</string>
@@ -111,6 +111,6 @@
     <string name="corrections_count">234</string>
 
     <!-- Missing strings found in code -->
-    <string name="all_permissions_granted_legacy">✅ All permissions granted!</string>
+    <string name="all_permissions_granted_legacy"> All permissions granted!</string>
 
 </resources>

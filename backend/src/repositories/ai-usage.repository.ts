@@ -3,11 +3,9 @@ import { firestoreDb } from '../config/firebase';
 import { AppError } from '../middleware/error.middleware';
 import logger from '../utils/logger';
 import type { AiUsageRecord } from '../types';
+import { configRepository } from './config.repository';
 
 const AI_USAGE_COLLECTION = 'ai_usage';
-
-/** Applied once on server start if the provider document does not yet exist. */
-const DEFAULT_BUDGET_LIMIT_USD = 10.00;
 
 // ─── In-memory budget cache ───────────────────────────────────────────────────
 // Reduces Firestore reads from every-call to once per TTL window.
@@ -38,15 +36,17 @@ export const aiUsageRepository = {
     const doc = await ref.get();
 
     if (!doc.exists) {
-      await ref.set({ budgetLimitUsd: DEFAULT_BUDGET_LIMIT_USD }, { merge: true });
-      logger.info('AI budget initialized', { provider, budgetLimitUsd: DEFAULT_BUDGET_LIMIT_USD });
+      const { aiBudgetLimitUsd } = await configRepository.get();
+      await ref.set({ budgetLimitUsd: aiBudgetLimitUsd }, { merge: true });
+      logger.info('AI budget initialized', { provider, budgetLimitUsd: aiBudgetLimitUsd });
       return;
     }
 
     // Document exists but predates the budgetLimitUsd field (schema migration)
     if ((doc.data() as Partial<AiUsageRecord>).budgetLimitUsd === undefined) {
-      await ref.update({ budgetLimitUsd: DEFAULT_BUDGET_LIMIT_USD });
-      logger.info('AI budget field added to existing record', { provider, budgetLimitUsd: DEFAULT_BUDGET_LIMIT_USD });
+      const { aiBudgetLimitUsd } = await configRepository.get();
+      await ref.update({ budgetLimitUsd: aiBudgetLimitUsd });
+      logger.info('AI budget field added to existing record', { provider, budgetLimitUsd: aiBudgetLimitUsd });
     }
   },
 
@@ -75,7 +75,7 @@ export const aiUsageRepository = {
     }
 
     const data = doc.data() as AiUsageRecord;
-    const limitUsd = data.budgetLimitUsd ?? DEFAULT_BUDGET_LIMIT_USD;
+    const limitUsd = data.budgetLimitUsd ?? 10.00;
     const exceeded = data.budgetConsumedUsd >= limitUsd;
 
     budgetCache.set(provider, { exceeded, expiresAt: now + BUDGET_CACHE_TTL_MS });

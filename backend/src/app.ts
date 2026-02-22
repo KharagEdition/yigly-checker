@@ -14,6 +14,7 @@ import toneRouter from './modules/tone/tone.router';
 import translationRouter from './modules/translation/translation.router';
 import contentRouter from './modules/content/content.router';
 import adminRouter from './modules/admin/admin.router';
+import userRouter from './modules/user/user.router';
 
 const app = express();
 
@@ -101,6 +102,7 @@ app.use('/admin', adminRouter);
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/v1/auth', authRouter);
+app.use('/v1/user', userRouter);
 app.use('/v1/grammar', grammarRouter);
 app.use('/v1/tone', toneRouter);
 app.use('/v1/translation', translationRouter);

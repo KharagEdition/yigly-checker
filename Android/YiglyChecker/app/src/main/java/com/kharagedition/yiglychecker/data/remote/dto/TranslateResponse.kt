@@ -7,20 +7,20 @@ import com.google.gson.annotations.SerializedName
  */
 data class TranslateResponse(
     @SerializedName("original")
-    val original: String,
+    val original: String = "",
 
     @SerializedName("translated")
-    val translated: String,
+    val translated: String = "",
 
     @SerializedName("sourceLang")
-    val sourceLang: String,
+    val sourceLang: String = "",
 
     @SerializedName("targetLang")
-    val targetLang: String,
+    val targetLang: String = "",
 
     @SerializedName("notes")
-    val notes: String?,
+    val notes: String? = null,
 
     @SerializedName("meta")
-    val meta: AiMeta
+    val meta: AiMeta? = null
 )

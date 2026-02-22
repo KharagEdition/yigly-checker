@@ -133,7 +133,7 @@ class FloatingButtonManager(
             windowManager.addView(floatingButtonView, buttonParams)
             Log.d(
                 ServiceConstants.TAG,
-                "🎈 ✅ Floating button shown at position: x=$xPos, y=$savedY, side=$savedSide"
+                "🎈  Floating button shown at position: x=$xPos, y=$savedY, side=$savedSide"
             )
         } catch (e: Exception) {
             Log.e(ServiceConstants.TAG, "❌ Error showing floating button", e)

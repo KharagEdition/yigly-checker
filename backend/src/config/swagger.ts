@@ -20,9 +20,84 @@ const ApiErrorSchema: OpenAPIV3.SchemaObject = {
 const AiMetaSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   properties: {
-    model: { type: 'string', example: 'gemini-2.0-flash' },
+    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
     provider: { type: 'string', example: 'gemini' },
     processingTimeMs: { type: 'integer', example: 420 },
+    inputTokens: { type: 'integer', example: 312 },
+    outputTokens: { type: 'integer', example: 128 },
+  },
+};
+
+const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    used: {
+      type: 'integer',
+      description: 'Number of AI requests made today (UTC).',
+      example: 23,
+    },
+    limit: {
+      type: 'integer',
+      description: 'Maximum AI requests allowed per day.',
+      example: 50,
+    },
+    remaining: {
+      type: 'integer',
+      description: 'Requests remaining before the quota is hit.',
+      example: 27,
+    },
+    resetAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'ISO-8601 UTC timestamp when the quota resets (midnight UTC).',
+      example: '2026-02-23T00:00:00.000Z',
+    },
+    isExceeded: {
+      type: 'boolean',
+      description: '`true` when `used >= limit`.',
+      example: false,
+    },
+    period: {
+      type: 'string',
+      enum: ['daily'],
+      example: 'daily',
+    },
+  },
+};
+
+const AppConfigSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    userDailyQuota: {
+      type: 'integer',
+      description: 'AI requests allowed per user per day.',
+      example: 50,
+    },
+    aiBudgetLimitUsd: {
+      type: 'number',
+      format: 'float',
+      description: 'Default USD spend cap applied when a new AI provider record is created.',
+      example: 10.00,
+    },
+    updatedAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Last time the config was changed via the admin API.',
+      example: '2026-02-22T08:30:00.000Z',
+    },
+  },
+};
+
+const AiUsageRecordSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    budgetLimitUsd: { type: 'number', example: 10.00 },
+    budgetConsumedUsd: { type: 'number', example: 3.47 },
+    totalInputTokens: { type: 'integer', example: 412300 },
+    totalOutputTokens: { type: 'integer', example: 98150 },
+    totalRequests: { type: 'integer', example: 1840 },
+    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
+    updatedAt: { type: 'string', format: 'date-time', example: '2026-02-22T11:00:00.000Z' },
   },
 };
 
@@ -38,7 +113,7 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
     replacement: { type: 'string', example: 'རང་' },
     start_index: {
       type: 'integer',
-      description: 'Zero-based character index where the error starts. Use for UI highlighting (red underline).',
+      description: 'Zero-based character index where the error starts. Use for UI highlighting.',
       example: 5,
     },
     end_index: {
@@ -50,7 +125,54 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
       type: 'string',
       example: "Missing tsheg (་) after the syllable 'rang'.",
     },
+    confidence: {
+      type: 'number',
+      format: 'float',
+      minimum: 0,
+      maximum: 1,
+      example: 0.97,
+    },
+    group_id: {
+      type: 'string',
+      nullable: true,
+      description: 'Groups identical errors that repeat throughout the text.',
+      example: 'grp_tsheg_rang',
+    },
   },
+};
+
+// ─── Shared response definitions ──────────────────────────────────────────────
+
+const unauthorizedResponse: OpenAPIV3.ResponseObject = {
+  description: 'Missing or invalid JWT access token.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+};
+
+const validationErrorResponse: OpenAPIV3.ResponseObject = {
+  description: 'Request body failed schema validation.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+};
+
+const quotaExceededResponse: OpenAPIV3.ResponseObject = {
+  description: 'Daily AI request quota exceeded (`DAILY_QUOTA_EXCEEDED`).',
+  content: {
+    'application/json': {
+      schema: { $ref: '#/components/schemas/ApiError' },
+      example: {
+        success: false,
+        error: {
+          code: 'DAILY_QUOTA_EXCEEDED',
+          message: 'Daily AI request limit reached (50/day). Try again tomorrow.',
+          statusCode: 429,
+        },
+      },
+    },
+  },
+};
+
+const aiProviderErrorResponse: OpenAPIV3.ResponseObject = {
+  description: 'Upstream AI provider error or timeout.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
 };
 
 // ─── Full OpenAPI 3.0 Document ────────────────────────────────────────────────
@@ -65,7 +187,7 @@ export const openApiSpec: OpenAPIV3.Document = {
 ## Overview
 AI-powered writing assistant backend focused on **Tibetan language** (བོད་སྐད།), followed by English and other languages.
 
-Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
+Built with Node.js + TypeScript + LangChain (Gemini 2.5 Flash Lite).
 
 ---
 
@@ -91,6 +213,13 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
 4. All protected endpoints are now unlocked
 \`\`\`
 
+## Daily Quota
+
+Each authenticated user is limited to **50 AI requests per day** (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
+
+- Call \`GET /v1/user/quota\` after any AI call to refresh the displayed counter in the app.
+- When the limit is hit, AI endpoints return **429 DAILY_QUOTA_EXCEEDED**.
+
 ## Tibetan Grammar Notes
 - \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
 - Use these to draw red underlines in the Android text editor
@@ -115,13 +244,15 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
   ],
 
   tags: [
-    { name: '🔑 Auth', description: 'Authentication — Google Sign-In, token management' },
-    { name: '🛠 Dev', description: 'Development tools — only active when NODE_ENV=development' },
-    { name: '✍️ Grammar', description: 'Grammar and spelling correction (Tibetan-first)' },
-    { name: '🎨 Tone', description: 'Tone adjustment — rewrite text in 7 styles' },
+    { name: '🔑 Auth',      description: 'Authentication — Google Sign-In, token management' },
+    { name: '👤 User',      description: 'Current user data — quota status' },
+    { name: '✍️ Grammar',  description: 'Grammar and spelling correction (Tibetan-first)' },
+    { name: '🎨 Tone',     description: 'Tone adjustment — rewrite text in 7 styles' },
     { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
-    { name: '✨ Content', description: 'AI content generation with real-time SSE streaming' },
-    { name: '💚 Health', description: 'Server status' },
+    { name: '✨ Content',   description: 'AI content generation with real-time SSE streaming' },
+    { name: '🔧 Admin',    description: 'Admin operations — protected by X-Admin-Key header' },
+    { name: '💚 Health',   description: 'Server status' },
+    { name: '🛠 Dev',      description: 'Development tools — only active when NODE_ENV=development' },
   ],
 
   components: {
@@ -131,12 +262,21 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         scheme: 'bearer',
         bearerFormat: 'JWT',
         description:
-          'JWT access token obtained from `POST /v1/auth/login` or `POST /dev/token` (dev only). Expires in 1 hour.',
+          'JWT access token from `POST /v1/auth/login` or `POST /dev/token` (dev only). Expires in 1 hour.',
+      },
+      AdminKey: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Admin-Key',
+        description: 'Static secret key protecting all `/admin/*` routes. Set via `ADMIN_SECRET` env var.',
       },
     },
     schemas: {
       ApiError: ApiErrorSchema,
       AiMeta: AiMetaSchema,
+      QuotaStatus: QuotaStatusSchema,
+      AppConfig: AppConfigSchema,
+      AiUsageRecord: AiUsageRecordSchema,
       GrammarCorrection: GrammarCorrectionSchema,
     },
   },
@@ -147,7 +287,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
       get: {
         tags: ['💚 Health'],
         summary: 'Server health check',
-        description: 'Returns server status, AI provider, and version. No auth required.',
+        description: 'Returns server status, active AI provider, and version. No auth required.',
         operationId: 'healthCheck',
         responses: {
           '200': {
@@ -156,11 +296,11 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
               'application/json': {
                 example: {
                   status: 'ok',
-                  timestamp: '2026-02-21T00:00:00.000Z',
+                  timestamp: '2026-02-22T00:00:00.000Z',
                   version: '1.0.0',
-                  environment: 'development',
+                  environment: 'production',
                   aiProvider: 'gemini',
-                  aiModel: 'gemini-2.0-flash',
+                  aiModel: 'gemini-2.5-flash-lite',
                 },
               },
             },
@@ -175,7 +315,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🛠 Dev'],
         summary: 'Get a test JWT (dev only)',
         description:
-          '**Only available when `NODE_ENV=development`.**\n\nGenerates a valid access + refresh token pair without needing a real Firebase token. Use this to test all protected endpoints locally.\n\n**Steps:**\n1. Call this endpoint with any uid/email/name\n2. Copy `data.accessToken`\n3. Click **Authorize** (top right) and paste the token\n4. All protected endpoints are now unlocked',
+          '**Only available when `NODE_ENV=development`.**\n\nGenerates a valid JWT pair without needing a real Firebase token.\n\n**Steps:**\n1. Call this endpoint with any uid/email/name\n2. Copy `data.accessToken`\n3. Click **Authorize** (top right) and paste the token\n4. All protected endpoints are now unlocked',
         operationId: 'devGetToken',
         requestBody: {
           required: true,
@@ -183,13 +323,13 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
             'application/json': {
               schema: {
                 type: 'object',
+                required: ['uid', 'email', 'name'],
                 properties: {
-                  uid: { type: 'string', example: 'dev-user-001' },
-                  email: { type: 'string', example: 'dev@yiglychecker.com' },
-                  name: { type: 'string', example: 'Dev Tester' },
+                  uid:     { type: 'string', example: 'dev-user-001' },
+                  email:   { type: 'string', example: 'dev@yiglychecker.com' },
+                  name:    { type: 'string', example: 'Dev Tester' },
                   picture: { type: 'string', example: 'https://example.com/photo.jpg' },
                 },
-                required: ['uid', 'email', 'name'],
               },
             },
           },
@@ -231,7 +371,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🔑 Auth'],
         summary: 'Exchange Firebase ID token for backend JWT',
         description:
-          'The primary login endpoint for the Android app.\n\n**Flow:**\n1. Android authenticates with Google via Firebase\n2. Android receives a Firebase ID Token\n3. Android calls this endpoint with that token\n4. Backend verifies with Firebase Admin SDK\n5. Backend returns a short-lived `accessToken` (1h) and long-lived `refreshToken` (30d)\n6. Android stores tokens and includes `accessToken` in all subsequent API calls',
+          'The primary login endpoint for the Android app.\n\n**Flow:**\n1. Android authenticates with Google via Firebase\n2. Android receives a Firebase ID Token\n3. Android calls this endpoint with that token\n4. Backend verifies with Firebase Admin SDK\n5. Backend returns a short-lived `accessToken` (1h) and long-lived `refreshToken` (30d)',
         operationId: 'authLogin',
         requestBody: {
           required: true,
@@ -243,12 +383,12 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                 properties: {
                   firebaseToken: {
                     type: 'string',
-                    description: 'Firebase ID Token from Google Sign-In on the Android device',
+                    description: 'Firebase ID Token from Google Sign-In on the Android device.',
                     example: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjEifQ...',
                   },
                   fcmToken: {
                     type: 'string',
-                    description: 'Firebase Cloud Messaging device token for push notifications (optional)',
+                    description: 'Firebase Cloud Messaging device token for push notifications (optional).',
                     example: 'fxm_token_here',
                   },
                 },
@@ -278,13 +418,10 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
             },
           },
           '401': {
-            description: 'Firebase token invalid or expired',
+            description: 'Firebase token invalid or expired.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
-          '422': {
-            description: 'Validation error — firebaseToken is missing',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
-          },
+          '422': validationErrorResponse,
         },
       },
     },
@@ -294,7 +431,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🔑 Auth'],
         summary: 'Refresh an expired access token',
         description:
-          'Call this when the `accessToken` expires (after 1 hour) to get a new one without requiring the user to log in again.\n\nStore the `refreshToken` securely (Android `EncryptedSharedPreferences`).',
+          'Call this when the `accessToken` expires (1 hour) to get a new one without requiring the user to log in again.\n\nStore the `refreshToken` securely using Android `EncryptedSharedPreferences`.',
         operationId: 'authRefresh',
         requestBody: {
           required: true,
@@ -306,7 +443,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                 properties: {
                   refreshToken: {
                     type: 'string',
-                    description: 'The refresh token received from /v1/auth/login',
+                    description: 'The refresh token received from /v1/auth/login.',
                     example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   },
                 },
@@ -321,15 +458,13 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
               'application/json': {
                 example: {
                   success: true,
-                  data: {
-                    accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-                  },
+                  data: { accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' },
                 },
               },
             },
           },
           '401': {
-            description: 'Refresh token invalid or expired',
+            description: 'Refresh token invalid or expired.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
         },
@@ -341,7 +476,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🔑 Auth'],
         summary: 'Logout the current user',
         description:
-          'Stateless logout — the client discards both tokens. The server confirms receipt. Always call this before wiping local storage.',
+          'Stateless logout — the client discards both tokens. The server confirms receipt. Call this before clearing local storage.',
         operationId: 'authLogout',
         security: [{ BearerAuth: [] }],
         responses: {
@@ -349,10 +484,75 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
             description: 'Logged out',
             content: { 'application/json': { example: { success: true } } },
           },
-          '401': {
-            description: 'Token missing or invalid',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── User ─────────────────────────────────────────────────────────────────
+    '/v1/user/quota': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's daily quota status",
+        description:
+          "Returns today's AI request usage for the authenticated user.\n\n**When to call:**\n- On app launch to pre-load the counter before the user makes a request\n- After every AI call to refresh the remaining count displayed in the UI\n- To check if the user can make another request before attempting one\n\nThe quota resets at **midnight UTC** each day. `resetAt` gives the exact ISO-8601 timestamp.",
+        operationId: 'getUserQuota',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Quota status retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        quota: { $ref: '#/components/schemas/QuotaStatus' },
+                      },
+                    },
+                  },
+                },
+                examples: {
+                  withinLimit: {
+                    summary: 'User has remaining requests',
+                    value: {
+                      success: true,
+                      data: {
+                        quota: {
+                          used: 23,
+                          limit: 50,
+                          remaining: 27,
+                          resetAt: '2026-02-23T00:00:00.000Z',
+                          isExceeded: false,
+                          period: 'daily',
+                        },
+                      },
+                    },
+                  },
+                  exceeded: {
+                    summary: 'User has hit their daily limit',
+                    value: {
+                      success: true,
+                      data: {
+                        quota: {
+                          used: 50,
+                          limit: 50,
+                          remaining: 0,
+                          resetAt: '2026-02-23T00:00:00.000Z',
+                          isExceeded: true,
+                          period: 'daily',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
+          '401': unauthorizedResponse,
         },
       },
     },
@@ -363,7 +563,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar and spelling errors',
         description:
-          'Analyzes text for grammar, spelling, punctuation, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `start_index` / `end_index` are Unicode character positions — use these to draw red underlines in the editor\n\n**Input:** Max 5000 characters\n**Language:** Auto-detected (Tibetan or English)',
+          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `start_index` / `end_index` are Unicode character positions — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
         operationId: 'grammarCheck',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -376,12 +576,13 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                 properties: {
                   text: {
                     type: 'string',
-                    description: 'Text to analyze. Max 5000 characters.',
+                    maxLength: 5000,
+                    description: 'Text to analyze.',
                     example: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
                   },
                   language: {
                     type: 'string',
-                    description: 'ISO language code. Use `auto` for automatic detection.',
+                    description: 'ISO 639-1 code or `auto` for automatic detection.',
                     default: 'auto',
                     example: 'bo',
                   },
@@ -397,7 +598,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                   value: { text: 'She dont know what to do about it.', language: 'en' },
                 },
                 correct: {
-                  summary: 'Correct Tibetan text',
+                  summary: 'Correct text (no errors)',
                   value: { text: 'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།', language: 'auto' },
                 },
               },
@@ -425,6 +626,8 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                         start_index: 5,
                         end_index: 7,
                         explanation: "Missing tsheg (་) after syllable 'rang'.",
+                        confidence: 0.98,
+                        group_id: null,
                       },
                       {
                         error_type: 'spelling',
@@ -432,28 +635,26 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                         replacement: 'གཟུགས་',
                         start_index: 10,
                         end_index: 15,
-                        explanation: "Spelling error in 'ku-zug'. Needs 'zhabkyu' (ུ) vowel.",
+                        explanation: "Spelling error — needs 'zhabkyu' (ུ) vowel.",
+                        confidence: 0.95,
+                        group_id: null,
                       },
                     ],
-                    suggestions: ['ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ། (Honorific)', 'ཁྱོད་རང་གཟུགས་པོ་བདེ་པོ་ཡིན་པས། (Casual)'],
-                    meta: { model: 'gemini-2.0-flash', provider: 'gemini', processingTimeMs: 420 },
+                    correctionGroups: [],
+                    suggestions: [
+                      'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ། (Honorific)',
+                      'ཁྱོད་རང་གཟུགས་པོ་བདེ་པོ་ཡིན་པས། (Casual)',
+                    ],
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
                   },
                 },
               },
             },
           },
-          '401': {
-            description: 'Unauthorized',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
-          },
-          '422': {
-            description: 'Validation error (e.g. text too long)',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
-          },
-          '502': {
-            description: 'AI provider error',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
-          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
         },
       },
     },
@@ -464,7 +665,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🎨 Tone'],
         summary: 'Rewrite text in a different tone',
         description:
-          'Rewrites the input text in one of 7 tones while preserving the meaning.\n\nWorks for both Tibetan and English. For Tibetan, `formal` uses the honorific register (ཞེ་ས།).\n\n**Input:** Max 3000 characters',
+          'Rewrites input text in one of 7 tones while preserving meaning.\n\nFor Tibetan, `formal` uses the honorific register (ཞེ་ས།).\n\n**Input:** Max 3000 characters. Counts against the user\'s daily quota.',
         operationId: 'toneAdjust',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -477,27 +678,24 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                 properties: {
                   text: {
                     type: 'string',
-                    description: 'Text to rewrite. Max 3000 characters.',
+                    maxLength: 3000,
+                    description: 'Text to rewrite.',
                     example: 'This report is okay I guess.',
                   },
                   tone: {
                     type: 'string',
                     enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
                     description:
-                      '`formal` — professional/honorific\n`simple` — plain language\n`standard` — neutral\n`longer` — expanded\n`shorter` — condensed\n`academic` — scholarly\n`funny` — humorous',
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
                     example: 'formal',
                   },
-                  language: {
-                    type: 'string',
-                    default: 'auto',
-                    example: 'auto',
-                  },
+                  language: { type: 'string', default: 'auto', example: 'auto' },
                   variations: {
                     type: 'integer',
                     minimum: 1,
                     maximum: 5,
                     default: 3,
-                    description: 'Number of rewrite variations to return',
+                    description: 'Number of rewrite variations to return (1–5).',
                     example: 3,
                   },
                 },
@@ -539,15 +737,16 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                       'The report is satisfactory and aligns with the stated objectives.',
                       'Upon review, this report fulfills the required criteria.',
                     ],
-                    meta: { model: 'gemini-2.0-flash', provider: 'gemini', processingTimeMs: 610 },
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 610 },
                   },
                 },
               },
             },
           },
-          '401': { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
-          '422': { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
-          '502': { description: 'AI provider error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
         },
       },
     },
@@ -558,7 +757,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
         tags: ['🌐 Translation'],
         summary: 'Translate text between languages',
         description:
-          'Translates text between any supported language pair. Tibetan is a primary supported language.\n\n**Supported languages:** bo (Tibetan), en, fr, zh, hi, es\n\n**Input:** Max 3000 characters',
+          'Translates text between any supported language pair. Tibetan is a primary supported language.\n\n**Supported language codes:** `bo` (Tibetan), `en`, `fr`, `zh`, `hi`, `es`\n\n**Input:** Max 3000 characters. Counts against the user\'s daily quota.',
         operationId: 'translate',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -569,9 +768,23 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                 type: 'object',
                 required: ['text', 'targetLang'],
                 properties: {
-                  text: { type: 'string', description: 'Text to translate. Max 3000 chars.', example: 'Good morning, how are you?' },
-                  sourceLang: { type: 'string', default: 'auto', description: 'ISO 639-1 code or `auto` for auto-detection', example: 'en' },
-                  targetLang: { type: 'string', description: 'ISO 639-1 code for the output language', example: 'bo' },
+                  text: {
+                    type: 'string',
+                    maxLength: 3000,
+                    description: 'Text to translate.',
+                    example: 'Good morning, how are you?',
+                  },
+                  sourceLang: {
+                    type: 'string',
+                    default: 'auto',
+                    description: 'ISO 639-1 code or `auto` for automatic detection.',
+                    example: 'en',
+                  },
+                  targetLang: {
+                    type: 'string',
+                    description: 'ISO 639-1 code for the output language.',
+                    example: 'bo',
+                  },
                 },
               },
               examples: {
@@ -584,7 +797,7 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                   value: { text: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།', sourceLang: 'bo', targetLang: 'en' },
                 },
                 auto_detect: {
-                  summary: 'Auto-detect source',
+                  summary: 'Auto-detect source language',
                   value: { text: 'Bonjour le monde', sourceLang: 'auto', targetLang: 'en' },
                 },
               },
@@ -604,15 +817,16 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
                     sourceLang: 'en',
                     targetLang: 'bo',
                     notes: null,
-                    meta: { model: 'gemini-2.0-flash', provider: 'gemini', processingTimeMs: 380 },
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 380 },
                   },
                 },
               },
             },
           },
-          '401': { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
-          '422': { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
-          '502': { description: 'AI provider error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
         },
       },
     },
@@ -622,17 +836,17 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.0 Flash).
       post: {
         tags: ['✨ Content'],
         summary: 'Generate content from a prompt (real-time streaming)',
-        description: `Generates written content from a prompt using AI, **streamed token-by-token** via Server-Sent Events (SSE).
+        description: `Generates written content from a prompt, **streamed token-by-token** via Server-Sent Events (SSE).
 
 **Response type:** \`text/event-stream\` (not JSON)
 
 **SSE Event types:**
 
-| Event | When | Data |
-|-------|------|------|
+| Event | When | Payload |
+|-------|------|---------|
 | \`start\` | Stream begins | \`{ sessionId }\` |
 | \`chunk\` | Each token arrives | \`{ text }\` |
-| \`done\` | Generation complete | \`{ fullText, meta }\` |
+| \`done\`  | Generation complete | \`{ fullText, meta, characterCount }\` |
 | \`error\` | Any error | \`{ message }\` |
 
 **Example stream output:**
@@ -647,10 +861,10 @@ event: chunk
 data: {"text":"རིག་གཞུང་"}
 
 event: done
-data: {"fullText":"བོད་རིག་གཞུང་...","meta":{"model":"gemini-2.0-flash","processingTimeMs":1200}}
+data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}
 \`\`\`
 
-**Input:** Max 1000 character prompt`,
+**Input:** Max 1000 character prompt. Counts against the user's daily quota. Timeout: 90 seconds.`,
         operationId: 'contentGenerate',
         security: [{ BearerAuth: [] }],
         requestBody: {
@@ -663,13 +877,14 @@ data: {"fullText":"བོད་རིག་གཞུང་...","meta":{"model":"
                 properties: {
                   prompt: {
                     type: 'string',
-                    description: 'The content generation instruction. Max 1000 characters.',
+                    maxLength: 1000,
+                    description: 'Content generation instruction.',
                     example: 'Write a short introduction about the importance of Tibetan culture',
                   },
                   language: {
                     type: 'string',
                     default: 'auto',
-                    description: 'Output language. `auto` uses the prompt language.',
+                    description: 'Output language. `auto` uses the prompt\'s language.',
                     example: 'bo',
                   },
                   style: {
@@ -683,7 +898,7 @@ data: {"fullText":"བོད་རིག་གཞུང་...","meta":{"model":"
                     minimum: 50,
                     maximum: 3000,
                     default: 800,
-                    description: 'Approximate target character count',
+                    description: 'Approximate target character count for the generated content.',
                     example: 500,
                   },
                 },
@@ -714,21 +929,347 @@ data: {"fullText":"བོད་རིག་གཞུང་...","meta":{"model":"
         responses: {
           '200': {
             description:
-              'SSE stream — **not standard JSON**. The response body is a stream of SSE events. Use an EventSource client or OkHttp streaming on Android.',
+              'SSE stream — **not standard JSON**. The response body is a stream of SSE events. Use `EventSource` or OkHttp streaming on Android.',
             content: {
               'text/event-stream': {
                 example:
-                  'event: start\ndata: {"sessionId":"abc-123"}\n\nevent: chunk\ndata: {"text":"བོད་"}\n\nevent: done\ndata: {"fullText":"བོད་རིག་གཞུང་...","meta":{"model":"gemini-2.0-flash","processingTimeMs":1200,"characterCount":45}}\n\n',
+                  'event: start\ndata: {"sessionId":"abc-123"}\n\nevent: chunk\ndata: {"text":"བོད་"}\n\nevent: done\ndata: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}\n\n',
               },
             },
           },
-          '401': { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
-          '422': { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
           '429': {
-            description: 'SSE rate limit exceeded (5 requests/min)',
+            description:
+              'Rate limit or daily quota exceeded.\n\n- `SSE_RATE_LIMIT_EXCEEDED` — more than 5 SSE requests/minute from this IP\n- `DAILY_QUOTA_EXCEEDED` — user has used all AI requests for today',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ApiError' },
+              },
+            },
+          },
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Admin ────────────────────────────────────────────────────────────────
+    '/admin/config': {
+      get: {
+        tags: ['🔧 Admin'],
+        summary: 'Get current app configuration',
+        description:
+          'Returns the live application configuration from Firestore (`app_config/settings`).\n\nValues shown here take effect immediately — they are what the server is currently using.',
+        operationId: 'adminGetConfig',
+        security: [{ AdminKey: [] }],
+        responses: {
+          '200': {
+            description: 'Current configuration',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        config: { $ref: '#/components/schemas/AppConfig' },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    config: {
+                      userDailyQuota: 50,
+                      aiBudgetLimitUsd: 10.00,
+                      updatedAt: '2026-02-22T08:30:00.000Z',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
-          '502': { description: 'AI provider error or timeout (90s max)', content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } } },
+        },
+      },
+      patch: {
+        tags: ['🔧 Admin'],
+        summary: 'Update app configuration',
+        description:
+          'Updates one or more configuration fields in Firestore and applies them immediately — **no server restart required**.\n\nThe in-memory config cache is invalidated on write, so the very next request picks up the new values.\n\n**Fields:**\n- `userDailyQuota` — change the per-user daily AI request limit for all users\n- `aiBudgetLimitUsd` — change the default USD spend cap applied to new AI provider records',
+        operationId: 'adminUpdateConfig',
+        security: [{ AdminKey: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  userDailyQuota: {
+                    type: 'integer',
+                    minimum: 1,
+                    description: 'New per-user daily AI request limit.',
+                    example: 100,
+                  },
+                  aiBudgetLimitUsd: {
+                    type: 'number',
+                    minimum: 0.01,
+                    description: 'New default AI budget limit in USD.',
+                    example: 25.00,
+                  },
+                },
+              },
+              examples: {
+                increaseQuota: {
+                  summary: 'Double the daily quota',
+                  value: { userDailyQuota: 100 },
+                },
+                increaseBudget: {
+                  summary: 'Raise the AI budget',
+                  value: { aiBudgetLimitUsd: 25.00 },
+                },
+                both: {
+                  summary: 'Update both fields at once',
+                  value: { userDailyQuota: 75, aiBudgetLimitUsd: 15.00 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Configuration updated — returns the full updated config',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    config: {
+                      userDailyQuota: 100,
+                      aiBudgetLimitUsd: 10.00,
+                      updatedAt: '2026-02-22T09:00:00.000Z',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Validation error (invalid field value or no fields provided).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/ai-usage': {
+      get: {
+        tags: ['🔧 Admin'],
+        summary: 'Get AI usage and budget for all providers',
+        description:
+          'Returns cumulative token usage, spend, and budget limits for every AI provider that has been used.',
+        operationId: 'adminGetAiUsage',
+        security: [{ AdminKey: [] }],
+        responses: {
+          '200': {
+            description: 'AI usage retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        providers: {
+                          type: 'object',
+                          additionalProperties: { $ref: '#/components/schemas/AiUsageRecord' },
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    providers: {
+                      gemini: {
+                        budgetLimitUsd: 10.00,
+                        budgetConsumedUsd: 3.47,
+                        totalInputTokens: 412300,
+                        totalOutputTokens: 98150,
+                        totalRequests: 1840,
+                        model: 'gemini-2.5-flash-lite',
+                        updatedAt: '2026-02-22T11:00:00.000Z',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/ai-usage/{provider}/budget': {
+      patch: {
+        tags: ['🔧 Admin'],
+        summary: 'Update budget limit for a specific AI provider',
+        description:
+          'Sets a new USD spend cap for the given provider. Takes effect immediately — the in-memory budget cache is invalidated on write.',
+        operationId: 'adminUpdateAiBudget',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'provider',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', enum: ['gemini', 'openai', 'anthropic'] },
+            description: 'AI provider identifier.',
+            example: 'gemini',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['budgetLimitUsd'],
+                properties: {
+                  budgetLimitUsd: {
+                    type: 'number',
+                    minimum: 0.01,
+                    description: 'New USD spend cap for this provider.',
+                    example: 25.00,
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Budget updated',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: { provider: 'gemini', budgetLimitUsd: 25.00 },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid budgetLimitUsd value.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/users/{uid}/block': {
+      post: {
+        tags: ['🔧 Admin'],
+        summary: 'Suspend a user account',
+        description:
+          'Adds the user to the blocklist. Subsequent API requests from this uid receive **403 ACCOUNT_SUSPENDED**. Takes effect within 60 seconds (blocklist cache TTL).',
+        operationId: 'adminBlockUser',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'uid',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Firebase uid of the user to suspend.',
+            example: 'firebase-uid-abc123',
+          },
+        ],
+        requestBody: {
+          required: false,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  reason: {
+                    type: 'string',
+                    maxLength: 200,
+                    description: 'Optional reason for suspension (stored in Firestore for audit).',
+                    example: 'Abuse of AI quota',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'User suspended',
+            content: {
+              'application/json': {
+                example: { success: true, data: { uid: 'firebase-uid-abc123', blocked: true } },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      delete: {
+        tags: ['🔧 Admin'],
+        summary: 'Reinstate a suspended user account',
+        description: 'Removes the user from the blocklist. They can make API requests again immediately.',
+        operationId: 'adminUnblockUser',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'uid',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Firebase uid of the user to reinstate.',
+            example: 'firebase-uid-abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'User reinstated',
+            content: {
+              'application/json': {
+                example: { success: true, data: { uid: 'firebase-uid-abc123', blocked: false } },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
         },
       },
     },

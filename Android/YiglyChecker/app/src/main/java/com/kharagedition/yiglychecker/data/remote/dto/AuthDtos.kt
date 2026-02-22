@@ -7,7 +7,7 @@ import com.google.gson.annotations.SerializedName
  */
 data class LoginRequest(
     @SerializedName("firebaseToken")
-    val firebaseToken: String,
+    val firebaseToken: String = "",
 
     @SerializedName("fcmToken")
     val fcmToken: String? = null
@@ -18,13 +18,13 @@ data class LoginRequest(
  */
 data class LoginResponseData(
     @SerializedName("accessToken")
-    val accessToken: String,
+    val accessToken: String = "",
 
     @SerializedName("refreshToken")
-    val refreshToken: String,
+    val refreshToken: String = "",
 
     @SerializedName("user")
-    val user: BackendUser
+    val user: BackendUser? = null
 )
 
 /**
@@ -32,16 +32,16 @@ data class LoginResponseData(
  */
 data class BackendUser(
     @SerializedName("uid")
-    val uid: String,
+    val uid: String = "",
 
     @SerializedName("email")
-    val email: String,
+    val email: String = "",
 
     @SerializedName("name")
-    val name: String,
+    val name: String = "",
 
     @SerializedName("picture")
-    val picture: String
+    val picture: String = ""
 )
 
 /**
@@ -49,7 +49,7 @@ data class BackendUser(
  */
 data class RefreshRequest(
     @SerializedName("refreshToken")
-    val refreshToken: String
+    val refreshToken: String = ""
 )
 
 /**
@@ -57,5 +57,5 @@ data class RefreshRequest(
  */
 data class RefreshResponseData(
     @SerializedName("accessToken")
-    val accessToken: String
+    val accessToken: String = ""
 )

@@ -8,31 +8,31 @@ import com.google.gson.annotations.SerializedName
  */
 data class GrammarCheckResponse(
     @SerializedName("original")
-    val original: String,
+    val original: String = "",
 
     @SerializedName("corrected")
-    val corrected: String,
+    val corrected: String = "",
 
     @SerializedName("isCorrect")
-    val isCorrect: Boolean,
+    val isCorrect: Boolean = false,
 
     @SerializedName("language")
-    val language: String,
+    val language: String = "",
 
     @SerializedName("honorificRegister")
-    val honorificRegister: String?,
+    val honorificRegister: String? = null,
 
     @SerializedName("corrections")
-    val corrections: List<GrammarCorrection>,
+    val corrections: List<GrammarCorrection> = emptyList(),
 
     @SerializedName("correctionGroups")
-    val correctionGroups: List<CorrectionGroup>?,
+    val correctionGroups: List<CorrectionGroup>? = null,
 
     @SerializedName("suggestions")
-    val suggestions: List<String>,
+    val suggestions: List<String> = emptyList(),
 
     @SerializedName("meta")
-    val meta: AiMeta
+    val meta: AiMeta? = null
 )
 
 /**
@@ -40,24 +40,24 @@ data class GrammarCheckResponse(
  */
 data class GrammarCorrection(
     @SerializedName("error_type")
-    val errorType: String,
+    val errorType: String = "",
 
-    val original: String,
+    val original: String = "",
 
-    val replacement: String,
+    val replacement: String = "",
 
     @SerializedName("start_index")
-    val startIndex: Int,
+    val startIndex: Int = 0,
 
     @SerializedName("end_index")
-    val endIndex: Int,
+    val endIndex: Int = 0,
 
-    val explanation: String,
+    val explanation: String = "",
 
-    val confidence: Double,
+    val confidence: Double = 0.0,
 
     @SerializedName("group_id")
-    val groupId: String?
+    val groupId: String? = null
 )
 
 /**
@@ -65,16 +65,16 @@ data class GrammarCorrection(
  */
 data class CorrectionGroup(
     @SerializedName("group_id")
-    val groupId: String,
+    val groupId: String = "",
 
-    val pattern: String,
+    val pattern: String = "",
 
     @SerializedName("instance_count")
-    val instanceCount: Int,
+    val instanceCount: Int = 0,
 
     @SerializedName("avg_confidence")
-    val avgConfidence: Double,
+    val avgConfidence: Double = 0.0,
 
     @SerializedName("correction_ids")
-    val correctionIds: List<String>
+    val correctionIds: List<String> = emptyList()
 )

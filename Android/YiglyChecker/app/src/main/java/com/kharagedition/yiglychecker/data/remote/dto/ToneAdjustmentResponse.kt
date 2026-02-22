@@ -8,17 +8,17 @@ import com.google.gson.annotations.SerializedName
  */
 data class ToneAdjustmentResponse(
     @SerializedName("original")
-    val original: String,
+    val original: String = "",
 
     @SerializedName("tone")
-    val tone: String,
+    val tone: String = "",
 
     @SerializedName("language")
-    val language: String,
+    val language: String = "",
 
     @SerializedName("variations")
-    val variations: List<String>,
+    val variations: List<String> = emptyList(),
 
     @SerializedName("meta")
-    val meta: AiMeta
+    val meta: AiMeta? = null
 )

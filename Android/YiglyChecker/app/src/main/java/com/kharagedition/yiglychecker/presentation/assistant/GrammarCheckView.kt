@@ -77,16 +77,9 @@ fun GrammarCheckView(
     LaunchedEffect(issues) {
         remainingIssues.clear()
         remainingIssues.addAll(issues)
+        // Always start with original text - incremental fixes will build from here
         currentWorkingText = originalText
         allFixed = false
-    }
-
-    // Update working text when backend returns new corrections
-    LaunchedEffect(correctedText) {
-        if (correctedText != null && remainingIssues.size == issues.size) {
-            // Only use backend corrected text if we haven't started fixing manually
-            currentWorkingText = correctedText
-        }
     }
 
     // Pager state

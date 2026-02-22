@@ -91,12 +91,12 @@ sealed class ApiResult<out T> {
 
 
 data class GrammarIssue(
-    val startIndex: Int,
-    val endIndex: Int,
-    val incorrectWord: String,
-    val suggestions: List<String>,
-    val reason: String,
-    val issueType: IssueType,
+    val startIndex: Int = 0,
+    val endIndex: Int = 0,
+    val incorrectWord: String = "",
+    val suggestions: List<String> = emptyList(),
+    val reason: String = "",
+    val issueType: IssueType = IssueType.GRAMMAR,
     val confidence: Double = 0.8,  // 0-1 confidence score
     val groupId: String? = null   // For grouping identical errors
 )
