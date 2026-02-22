@@ -13,6 +13,7 @@ import grammarRouter from './modules/grammar/grammar.router';
 import toneRouter from './modules/tone/tone.router';
 import translationRouter from './modules/translation/translation.router';
 import contentRouter from './modules/content/content.router';
+import adminRouter from './modules/admin/admin.router';
 
 const app = express();
 
@@ -36,8 +37,8 @@ app.use(
 app.use(
   cors({
     origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',').map((o) => o.trim()),
-    methods: ['GET', 'POST'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key'],
   }),
 );
 
@@ -88,6 +89,9 @@ app.get('/health', (_req, res) => {
     aiModel: env.GEMINI_MODEL,
   });
 });
+
+// ─── Admin Routes (all environments) ─────────────────────────────────────────
+app.use('/admin', adminRouter);
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/v1/auth', authRouter);

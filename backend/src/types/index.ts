@@ -114,6 +114,21 @@ export type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
 // ─── Firestore Models ─────────────────────────────────────────────────────────
 
+/** Stored at  ai_usage/{provider}  — one document per AI provider. */
+export interface AiUsageRecord {
+  /** Cumulative USD spend cap — editable from the admin API without a redeploy. */
+  budgetLimitUsd: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  /** Running total spent — compare against budgetLimitUsd to see remaining headroom. */
+  budgetConsumedUsd: number;
+  totalRequests: number;
+  /** Last model name recorded for this provider (informational). */
+  model?: string;
+  /** Set on every recordUsage() call; absent until first AI call completes. */
+  updatedAt?: FirebaseFirestore.Timestamp;
+}
+
 export interface FirestoreUser {
   uid: string;
   email: string;

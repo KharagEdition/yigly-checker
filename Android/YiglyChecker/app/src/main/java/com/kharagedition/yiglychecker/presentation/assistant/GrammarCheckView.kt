@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,18 +35,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.domain.model.GrammarIssue
-import kotlinx.coroutines.launch
 
 /**
  * Clean, minimalist Grammar Check view.
@@ -69,20 +68,24 @@ fun GrammarCheckView(
     onBack: () -> Unit,
     onReload: () -> Unit
 ) {
-    // Local state for remaining issues (cards removed as we fix them)
+    // Local state for remaining issues and current working text
     val remainingIssues = remember { mutableStateListOf<GrammarIssue>() }
-    val currentCorrectedText = remember { mutableStateOf(correctedText) }
+    var currentWorkingText by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(issues) {
         remainingIssues.clear()
         remainingIssues.addAll(issues)
+        // Reset working text when new issues come in
+        currentWorkingText = correctedText
     }
 
     LaunchedEffect(correctedText) {
-        currentCorrectedText.value = correctedText
+        if (remainingIssues.size == issues.size) {
+            // Only update if we haven't started fixing yet
+            currentWorkingText = correctedText
+        }
     }
 
-    val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(
         initialPage = 0,
         pageCount = { remainingIssues.size }
@@ -142,7 +145,7 @@ fun GrammarCheckView(
         )
 
         when {
-            // Loading state - correctedText is null, issues is empty
+            // Loading state
             correctedText == null && issues.isEmpty() -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -226,15 +229,12 @@ fun GrammarCheckView(
                             issue = issue,
                             issueNumber = pageIndex + 1,
                             totalIssues = remainingIssues.size,
+                            currentText = currentWorkingText ?: originalText,
                             onReplace = {
-                                // Find original index in full issues list
-                                val originalIndex = issues.indexOf(issue)
-                                if (originalIndex >= 0) {
-                                    // Call the original callback with backend's corrected text
-                                    onUseCorrection(correctedText ?: originalText)
-                                    // Remove this issue from local list
-                                    remainingIssues.removeAt(pageIndex)
-                                }
+                                // Update the actual text field with corrected text
+                                onUseCorrection(correctedText ?: originalText)
+                                // Remove this card
+                                remainingIssues.removeAt(pageIndex)
                             }
                         )
                     }
@@ -268,7 +268,7 @@ fun GrammarCheckView(
                         }
                     }
 
-                    // Bottom section: Corrected text + Fix All
+                    // Bottom section: Current text + Fix All
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth(),
@@ -282,7 +282,7 @@ fun GrammarCheckView(
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // Corrected text preview
+                            // Current text preview
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     text = "Corrected Text",
@@ -298,7 +298,7 @@ fun GrammarCheckView(
                                     color = MaterialTheme.colorScheme.surface
                                 ) {
                                     Text(
-                                        text = correctedText ?: originalText,
+                                        text = currentWorkingText ?: originalText,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(16.dp)
@@ -309,8 +309,7 @@ fun GrammarCheckView(
                             // Fix All button
                             Button(
                                 onClick = {
-                                    onUseCorrection(correctedText ?: originalText)
-                                    remainingIssues.clear()
+                                    onUseCorrection(currentWorkingText ?: correctedText ?: originalText)
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -346,6 +345,7 @@ private fun IssueCard(
     issue: GrammarIssue,
     issueNumber: Int,
     totalIssues: Int,
+    currentText: String,
     onReplace: () -> Unit
 ) {
     Box(
@@ -378,56 +378,81 @@ private fun IssueCard(
 
                 Divider()
 
-                // What's wrong
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                // Inline comparison: Found → Should be
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Found:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = issue.incorrectWord,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                                RoundedCornerShape(8.dp)
+                    // Found (wrong)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Found",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = issue.incorrectWord,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                             )
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                    )
-                }
+                        }
+                    }
 
-                // What it should be
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Should be:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = issue.suggestions.firstOrNull() ?: "",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
+                    // Arrow
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                                RoundedCornerShape(8.dp)
-                            )
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .size(20.dp)
+                            .padding(2.dp)
                     )
+
+                    // Should be (correct)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Should be",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = issue.suggestions.firstOrNull() ?: "",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
                 }
 
                 // Explanation
