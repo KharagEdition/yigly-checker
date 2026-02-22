@@ -218,8 +218,13 @@ fun AssistantBottomSheet(
                                     viewModel.replaceAllInGroup(groupId, suggestion)
                                 },
                                 onDismissIssueCard = { viewModel.dismissIssueCard() },
-                                onUseCorrection = { correctedText ->
-                                    onTextReplaced(correctedText)
+                                onUseCorrection = { newText ->
+                                    // Update the text field
+                                    onTextReplaced(newText)
+                                },
+                                onCloseSheet = {
+                                    // Close the sheet
+                                    isVisible = false
                                     scope.launch {
                                         delay(300)
                                         onClose()

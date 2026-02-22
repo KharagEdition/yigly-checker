@@ -86,6 +86,7 @@ class TokenAuthenticator @Inject constructor(
     }
 
     companion object {
-        private const val BASE_URL = "https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/"
+        // Must match YiglyCheckerApi.BASE_URL
+        private const val BASE_URL = "https://yiglychecker-api-730775765637.asia-south1.run.app/v1/"
     }
 }
