@@ -16,6 +16,9 @@ import http from 'http';
 import app from './app';
 import { env } from './config/env';
 import logger from './utils/logger';
+import { initCache, closeCache } from './utils/cache';
+import { initAiProvider } from './providers/ai/ai.factory';
+import { firestoreDb } from './config/firebase';
 
 // Eagerly initialize Firebase on startup so connection errors surface immediately
 import './config/firebase';
@@ -24,21 +27,55 @@ const PORT = parseInt(env.PORT, 10);
 
 const server = http.createServer(app);
 
-server.listen(PORT, () => {
+server.listen(PORT, async () => {
   logger.info(`🚀  YiglyChecker API running`, {
     port: PORT,
     environment: env.NODE_ENV,
     aiProvider: env.AI_PROVIDER,
   });
+
+  // Initialize AI provider and budget
+  try {
+    await initAiProvider();
+  } catch (err) {
+    logger.warn('AI provider initialization failed, continuing anyway', {
+      error: (err as Error).message,
+    });
+  }
+
+  // Initialize Redis cache (non-blocking)
+  try {
+    await initCache();
+    logger.info('Cache system ready');
+  } catch (err) {
+    logger.warn('Cache initialization failed, continuing without cache', {
+      error: (err as Error).message,
+    });
+  }
 });
 
 // ─── Graceful Shutdown ────────────────────────────────────────────────────────
 
-const shutdown = (signal: string) => {
+const shutdown = async (signal: string) => {
   logger.info(`${signal} received — shutting down gracefully`);
-  server.close(() => {
+
+  // Stop accepting new connections
+  server.close(async () => {
     logger.info('HTTP server closed');
-    process.exit(0);
+
+    // Close connections
+    try {
+      await Promise.all([
+        closeCache(),
+        firestoreDb.terminate(),
+        // Firebase Auth doesn't have a delete method in newer versions
+      ]);
+      logger.info('All connections closed gracefully');
+      process.exit(0);
+    } catch (err) {
+      logger.error('Error during shutdown', { error: (err as Error).message });
+      process.exit(1);
+    }
   });
 
   // Force-exit if server doesn't close within 10s

@@ -5,6 +5,7 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { apiRateLimiter } from './middleware/rateLimit.middleware';
 import { errorMiddleware, notFoundMiddleware } from './middleware/error.middleware';
+import { requestIdMiddleware } from './middleware/request-id.middleware';
 import { openApiSpec } from './config/swagger';
 
 // Routers
@@ -18,6 +19,9 @@ import userRouter from './modules/user/user.router';
 import documentRouter from './modules/document/document.router';
 
 const app = express();
+
+// ─── Request ID (must be first for proper tracing) ─────────────────────────────
+app.use(requestIdMiddleware);
 
 // ─── Proxy Trust ──────────────────────────────────────────────────────────────
 // Trust the first upstream proxy hop (ngrok in dev, Cloud Run / load balancer
@@ -46,7 +50,7 @@ app.use(
   cors({
     origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',').map((o) => o.trim()),
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key', 'X-Request-ID'],
   }),
 );
 
