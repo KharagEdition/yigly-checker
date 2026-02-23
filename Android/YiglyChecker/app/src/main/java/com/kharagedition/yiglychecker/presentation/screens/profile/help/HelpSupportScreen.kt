@@ -63,7 +63,10 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                 title = { Text(stringResource(R.string.help_support_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -110,7 +113,8 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                                 }
                                 try {
                                     context.startActivity(intent)
-                                } catch (e: Exception) { /* no email app */ }
+                                } catch (e: Exception) { /* no email app */
+                                }
                             }
                         )
                         Surface(
@@ -125,9 +129,9 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                             label = stringResource(R.string.visit_website),
                             onClick = {
                                 try {
-                                    uriHandler.openUri(AppConstant.YiglyPrivacyPolicy
-                                        .substringBefore("/privacy"))
-                                } catch (e: Exception) { /* no browser */ }
+                                    uriHandler.openUri(AppConstant.KharagEditionWebsite)
+                                } catch (e: Exception) { /* no browser */
+                                }
                             }
                         )
                     }
@@ -283,7 +287,12 @@ private fun FaqItem(question: String, answer: String) {
                     text = answer,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 48.dp, end = 16.dp, bottom = 16.dp, top = 4.dp)
+                    modifier = Modifier.padding(
+                        start = 48.dp,
+                        end = 16.dp,
+                        bottom = 16.dp,
+                        top = 4.dp
+                    )
                 )
             }
         }
