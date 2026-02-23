@@ -36,17 +36,17 @@ export const aiUsageRepository = {
     const doc = await ref.get();
 
     if (!doc.exists) {
-      const { aiBudgetLimitUsd } = await configRepository.get();
-      await ref.set({ budgetLimitUsd: aiBudgetLimitUsd }, { merge: true });
-      logger.info('AI budget initialized', { provider, budgetLimitUsd: aiBudgetLimitUsd });
+      const budgetLimitUsd = await configRepository.getAiBudgetLimitUsd();
+      await ref.set({ budgetLimitUsd }, { merge: true });
+      logger.info('AI budget initialized', { provider, budgetLimitUsd });
       return;
     }
 
     // Document exists but predates the budgetLimitUsd field (schema migration)
     if ((doc.data() as Partial<AiUsageRecord>).budgetLimitUsd === undefined) {
-      const { aiBudgetLimitUsd } = await configRepository.get();
-      await ref.update({ budgetLimitUsd: aiBudgetLimitUsd });
-      logger.info('AI budget field added to existing record', { provider, budgetLimitUsd: aiBudgetLimitUsd });
+      const budgetLimitUsd = await configRepository.getAiBudgetLimitUsd();
+      await ref.update({ budgetLimitUsd });
+      logger.info('AI budget field added to existing record', { provider, budgetLimitUsd });
     }
   },
 

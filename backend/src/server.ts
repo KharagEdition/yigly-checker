@@ -19,6 +19,7 @@ import logger from './utils/logger';
 import { initCache, closeCache } from './utils/cache';
 import { initAiProvider } from './providers/ai/ai.factory';
 import { firestoreDb } from './config/firebase';
+import { configRepository } from './repositories/config.repository';
 
 // Eagerly initialize Firebase on startup so connection errors surface immediately
 import './config/firebase';
@@ -34,7 +35,15 @@ server.listen(PORT, async () => {
     aiProvider: env.AI_PROVIDER,
   });
 
-  // Initialize AI provider and budget
+  // 1. Initialize Firebase config
+  try {
+    await configRepository.initialize();
+    logger.info('Configuration system ready');
+  } catch (err) {
+    logger.error('Failed to initialize configuration', { error: (err as Error).message });
+  }
+
+  // 2. Initialize AI provider and budget
   try {
     await initAiProvider();
   } catch (err) {
@@ -43,7 +52,7 @@ server.listen(PORT, async () => {
     });
   }
 
-  // Initialize Redis cache (non-blocking)
+  // 3. Initialize Redis cache (non-blocking)
   try {
     await initCache();
     logger.info('Cache system ready');

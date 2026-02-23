@@ -124,17 +124,6 @@ export interface QuotaStatus {
   period: 'daily';
 }
 
-// ─── App Config ───────────────────────────────────────────────────────────────
-
-/** Stored at app_config/settings — editable at runtime via the admin API. */
-export interface AppConfig {
-  /** AI requests allowed per user per day. */
-  userDailyQuota: number;
-  /** Default USD spend cap per AI provider (used when initializing a new provider). */
-  aiBudgetLimitUsd: number;
-  updatedAt?: FirebaseFirestore.Timestamp;
-}
-
 // ─── Firestore Models ─────────────────────────────────────────────────────────
 
 /** Stored at  ai_usage/{provider}  — one document per AI provider. */
