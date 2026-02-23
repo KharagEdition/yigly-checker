@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.di
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -43,6 +44,15 @@ object AppModule {
         @ApplicationContext context: Context
     ): TokenManager {
         return TokenManager(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAppPreferences(
+        @ApplicationContext context: Context,
+        gson: Gson
+    ): AppPreferences {
+        return AppPreferences(context, gson)
     }
 
     @Provides

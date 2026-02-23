@@ -124,6 +124,15 @@
     public *;
 }
 
+# Keep AppPreferences enums (used with SharedPreferences.valueOf())
+-keep enum com.kharagedition.yiglychecker.data.local.ThemeMode { *; }
+-keep enum com.kharagedition.yiglychecker.data.local.AppLanguage { *; }
+-keepclassmembers enum com.kharagedition.yiglychecker.data.local.** {
+    **[] $VALUES;
+    public *;
+}
+-keep class com.kharagedition.yiglychecker.data.local.AppPreferences { *; }
+
 # ========================================
 # SPECIFIC CLASS KEEPING
 # ========================================

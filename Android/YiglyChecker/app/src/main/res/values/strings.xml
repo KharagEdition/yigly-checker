@@ -113,4 +113,67 @@
     <!-- Missing strings found in code -->
     <string name="all_permissions_granted_legacy"> All permissions granted!</string>
 
+    <!-- Profile Screen -->
+    <string name="profile_title">Profile</string>
+    <string name="section_account">Account</string>
+    <string name="section_preferences">Preferences</string>
+    <string name="section_legal">Legal</string>
+    <string name="section_categories">Categories</string>
+    <string name="menu_notifications">Notifications</string>
+    <string name="menu_notifications_subtitle">Manage your notifications</string>
+    <string name="menu_app_settings">App Settings</string>
+    <string name="menu_app_settings_subtitle">Language, theme and more</string>
+    <string name="menu_help_support">Help &amp; Support</string>
+    <string name="menu_rate_us">Rate Us</string>
+    <string name="menu_rate_us_subtitle">Share your feedback</string>
+    <string name="menu_privacy_policy">Privacy Policy</string>
+    <string name="menu_terms_of_service">Terms of Service</string>
+    <string name="logout">Logout</string>
+    <string name="logout_confirm_message">Are you sure you want to logout?</string>
+    <string name="version_format">Version %s</string>
+
+    <!-- Quota Card -->
+    <string name="quota_api_usage">API Usage</string>
+    <string name="quota_remaining_format">%1$d of %2$d remaining</string>
+    <string name="quota_used_format">%d used</string>
+    <string name="quota_resets_format">Resets %s</string>
+    <string name="quota_refresh">Refresh</string>
+    <string name="quota_exceeded_message">Quota exceeded. Please wait for reset or upgrade.</string>
+    <string name="quota_low_message">Running low on quota. Consider upgrading.</string>
+
+    <!-- Notification Settings -->
+    <string name="notification_settings_title">Notifications</string>
+    <string name="push_notifications">Push Notifications</string>
+    <string name="push_notifications_desc">Enable or disable all push notifications</string>
+    <string name="promotional_notifications">Promotional</string>
+    <string name="promotional_notifications_desc">Offers, deals and promotions</string>
+    <string name="announcement_notifications">Announcements</string>
+    <string name="announcement_notifications_desc">App updates and news</string>
+
+    <!-- App Settings -->
+    <string name="app_settings_title">App Settings</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_title">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_tibetan">Tibetan</string>
+    <string name="language_hindi">Hindi</string>
+    <string name="app_restart_notice">App will restart to apply language changes</string>
+
+    <!-- Help &amp; Support -->
+    <string name="help_support_title">Help &amp; Support</string>
+    <string name="contact_us">Contact Us</string>
+    <string name="send_email">Send Email</string>
+    <string name="visit_website">Visit Website</string>
+    <string name="help_coming_soon">More help resources coming soon</string>
+    <string name="faq_title">Frequently Asked Questions</string>
+    <string name="faq_q1">How does grammar checking work?</string>
+    <string name="faq_a1">YiglyChecker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
+    <string name="faq_q2">Is my data safe?</string>
+    <string name="faq_a2">Your text is processed securely. We do not store your personal documents.</string>
+    <string name="faq_q3">What languages are supported?</string>
+    <string name="faq_a3">Currently we support English grammar checking. More languages will be added soon.</string>
+
 </resources>
