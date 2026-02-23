@@ -1,0 +1,82 @@
+package com.kharagedition.yiglychecker.data.local
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.domain.model.UserQuota
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+enum class AppLanguage(val code: String) {
+    ENGLISH("en"),
+    TIBETAN("bo"),
+    HINDI("hi")
+}
+
+class AppPreferences(context: Context, private val gson: Gson) {
+
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val _themeMode = MutableStateFlow(loadThemeMode())
+    val themeModeFlow: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    companion object {
+        const val PREFS_NAME = "app_prefs"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_LANGUAGE = "language"
+        private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
+        private const val KEY_PROMOTIONAL_NOTIFICATIONS = "promotional_notifications"
+        private const val KEY_ANNOUNCEMENT_NOTIFICATIONS = "announcement_notifications"
+        private const val KEY_CACHED_QUOTA = "cached_quota"
+    }
+
+    private fun loadThemeMode(): ThemeMode =
+        ThemeMode.valueOf(
+            prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
+        )
+
+    var themeMode: ThemeMode
+        get() = _themeMode.value
+        set(value) {
+            prefs.edit().putString(KEY_THEME_MODE, value.name).apply()
+            _themeMode.value = value
+        }
+
+    var appLanguage: AppLanguage
+        get() {
+            val code = prefs.getString(KEY_LANGUAGE, AppLanguage.ENGLISH.code)
+                ?: AppLanguage.ENGLISH.code
+            return AppLanguage.values().firstOrNull { it.code == code } ?: AppLanguage.ENGLISH
+        }
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
+
+    var notificationsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, value).apply()
+
+    var promotionalNotificationsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_PROMOTIONAL_NOTIFICATIONS, true)
+        set(value) = prefs.edit().putBoolean(KEY_PROMOTIONAL_NOTIFICATIONS, value).apply()
+
+    var announcementNotificationsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ANNOUNCEMENT_NOTIFICATIONS, true)
+        set(value) = prefs.edit().putBoolean(KEY_ANNOUNCEMENT_NOTIFICATIONS, value).apply()
+
+    var cachedQuota: UserQuota?
+        get() {
+            val json = prefs.getString(KEY_CACHED_QUOTA, null) ?: return null
+            return try {
+                gson.fromJson(json, UserQuota::class.java)
+            } catch (e: Exception) {
+                null
+            }
+        }
+        set(value) {
+            if (value == null) prefs.edit().remove(KEY_CACHED_QUOTA).apply()
+            else prefs.edit().putString(KEY_CACHED_QUOTA, gson.toJson(value)).apply()
+        }
+}
