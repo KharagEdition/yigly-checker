@@ -101,7 +101,7 @@ interface YiglyCheckerApi {
     ): Response<ApiResponse<Unit>>
 
     companion object {
-        const val BASE_URL = "https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/"
+        const val BASE_URL = "https://yiglychecker-api-730775765637.asia-south1.run.app/v1/"
         //const val DEV_BASE_URL = "https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/"
     }
 }
