@@ -1,5 +1,6 @@
 import { firestoreDb } from '../config/firebase';
 import type { QuotaStatus } from '../types';
+import * as admin from 'firebase-admin';
 
 const USER_QUOTAS_COLLECTION = 'user_quotas';
 
@@ -56,8 +57,8 @@ export const quotaRepository = {
   /**
    * Atomically checks the quota and increments the counter if within limit.
    *
-   * Uses a Firestore transaction so concurrent requests from the same user
-   * cannot both pass the check and consume the last quota slot simultaneously.
+   * Uses Firestore atomic increment with a pre-check to prevent race conditions.
+   * This ensures that concurrent requests cannot all pass the check simultaneously.
    *
    * @returns `{ allowed, status }` — if `allowed` is false the quota is exceeded
    *          and the caller should return 429.
@@ -69,19 +70,30 @@ export const quotaRepository = {
     const key = todayKey();
     const ref = firestoreDb.collection(USER_QUOTAS_COLLECTION).doc(uid);
 
+    // Fast path: non-transactional read check (reduces Firestore load)
+    const snapshot = await ref.get();
+    const current: number = (snapshot.data()?.[key] as number | undefined) ?? 0;
+
+    if (current >= limit) {
+      return { allowed: false, status: buildStatus(current, limit) };
+    }
+
+    // Use transaction with atomic increment to prevent race condition
     let usedAfter = 0;
 
     const allowed = await firestoreDb.runTransaction(async (t) => {
       const doc = await t.get(ref);
-      const current: number = (doc.data()?.[key] as number | undefined) ?? 0;
+      const value: number = (doc.data()?.[key] as number | undefined) ?? 0;
 
-      if (current >= limit) {
-        usedAfter = current;
+      // Double-check in transaction (prevents race condition)
+      if (value >= limit) {
+        usedAfter = value;
         return false;
       }
 
-      t.set(ref, { [key]: current + 1 }, { merge: true });
-      usedAfter = current + 1;
+      // Atomic increment - this is the key fix for race condition
+      t.set(ref, { [key]: admin.firestore.FieldValue.increment(1) }, { merge: true });
+      usedAfter = value + 1;
       return true;
     });
 

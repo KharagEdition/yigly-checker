@@ -42,6 +42,9 @@ const envSchema = z.object({
 
   // Admin — protects /admin/* routes via X-Admin-Key header
   ADMIN_SECRET: z.string().optional(),
+
+  // Redis — Upstash Redis for caching
+  REDIS_URL: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -49,6 +52,48 @@ const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('❌  Invalid environment variables:');
   console.error(JSON.stringify(parsed.error.flatten().fieldErrors, null, 2));
+  process.exit(1);
+}
+
+// Validate AI provider has required API key
+const { AI_PROVIDER, GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY } = parsed.data;
+
+if (AI_PROVIDER === 'gemini' && !GEMINI_API_KEY) {
+  console.error('❌  GEMINI_API_KEY is required when AI_PROVIDER=gemini');
+  process.exit(1);
+}
+
+if (AI_PROVIDER === 'openai' && !OPENAI_API_KEY) {
+  console.error('❌  OPENAI_API_KEY is required when AI_PROVIDER=openai');
+  process.exit(1);
+}
+
+if (AI_PROVIDER === 'anthropic' && !ANTHROPIC_API_KEY) {
+  console.error('❌  ANTHROPIC_API_KEY is required when AI_PROVIDER=anthropic');
+  process.exit(1);
+}
+
+// Warn if using default JWT secret in production
+if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET === 'your_jwt_secret_minimum_32_chars_here') {
+  console.warn('⚠️  WARNING: Using default JWT_SECRET in production. Change this immediately!');
+}
+
+// Warn if ADMIN_SECRET not set in production
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.ADMIN_SECRET) {
+  console.warn('⚠️  WARNING: ADMIN_SECRET not set in production. Admin routes will be inaccessible.');
+}
+
+// Validate rate limit values are positive numbers
+const rateLimitWindow = parseInt(parsed.data.RATE_LIMIT_WINDOW_MS, 10);
+const rateLimitMax = parseInt(parsed.data.RATE_LIMIT_MAX_REQUESTS, 10);
+
+if (isNaN(rateLimitWindow) || rateLimitWindow <= 0) {
+  console.error('❌  RATE_LIMIT_WINDOW_MS must be a positive number');
+  process.exit(1);
+}
+
+if (isNaN(rateLimitMax) || rateLimitMax <= 0) {
+  console.error('❌  RATE_LIMIT_MAX_REQUESTS must be a positive number');
   process.exit(1);
 }
 

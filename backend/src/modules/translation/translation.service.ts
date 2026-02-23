@@ -1,8 +1,9 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { getAiProvider } from '../../providers/ai/ai.factory';
-import { AppError } from '../../middleware/error.middleware';
-import { parseAiError, calcAiTimeout, withAiTimeout } from '../../utils/ai.error';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson } from '../../utils/ai-executor';
+import { withCache } from '../../utils/cache';
+import { sanitizeForAi } from '../../utils/text-sanitizer';
+import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
@@ -28,72 +29,70 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 
 export const translationService = {
   async translate(dto: TranslationDto): Promise<TranslationResult> {
-    const sourceLang =
-      dto.sourceLang === 'auto' ? detectLanguage(dto.text) : dto.sourceLang;
+    // Sanitize input
+    const sanitizedText = sanitizeForAi(dto.text, 5000);
 
-    const startTime = Date.now();
-    const provider = getAiProvider();
+    // Detect source language
+    const sourceLang = dto.sourceLang === 'auto' ? detectLanguage(sanitizedText) : dto.sourceLang;
 
-    const messages = await promptTemplate.formatMessages({
-      text: dto.text,
+    // Build cache key params
+    const cacheParams = {
+      text: sanitizedText,
       sourceLang,
       targetLang: dto.targetLang,
-    });
+    };
 
-    const timeoutMs = calcAiTimeout(dto.text.length);
-    logger.info('AI translation request started', {
-      provider: env.AI_PROVIDER,
-      model: env.GEMINI_MODEL,
-      textLength: dto.text.length,
-      sourceLang,
-      targetLang: dto.targetLang,
-      timeoutMs,
-    });
+    // Execute with caching and concurrency control
+    const result = await withCache('translation', cacheParams, async () => {
+      return aiRequestLimiter.execute(async () => {
+        const startTime = Date.now();
 
-    let rawResponse: string;
-    try {
-      rawResponse = await withAiTimeout(provider.invoke(messages), timeoutMs);
-    } catch (err) {
-      const parsed = parseAiError(err as Error);
-      logger.error('AI provider error in translation', {
-        error: (err as Error).message,
-        code: parsed.code,
-        provider: env.AI_PROVIDER,
-        model: env.GEMINI_MODEL,
-        textLength: dto.text.length,
-        timeoutMs,
-        elapsedMs: Date.now() - startTime,
+        // Build messages
+        const messages = await promptTemplate.formatMessages({
+          text: sanitizedText,
+          sourceLang,
+          targetLang: dto.targetLang,
+        });
+
+        // Execute AI call
+        const rawResponse = await executeAiCall({
+          service: 'translation',
+          messages,
+          textLength: sanitizedText.length,
+        });
+
+        const processingTimeMs = Date.now() - startTime;
+
+        // Clean and parse response
+        const cleaned = cleanAiJsonResponse(rawResponse);
+        const parsed = await parseAiJson(parser, cleaned, 'translation');
+
+        logger.info('Translation completed', {
+          request_id: 'service',
+          source_lang: sourceLang,
+          target_lang: dto.targetLang,
+          elapsed_ms: processingTimeMs,
+        });
+
+        return { parsed, processingTimeMs };
       });
-      throw new AppError(parsed.code, parsed.message, parsed.statusCode);
-    }
-
-    const processingTimeMs = Date.now() - startTime;
-    const cleaned = rawResponse.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
-
-    let parsed: TranslationAiResponse & { notes?: string | null };
-    try {
-      parsed = await parser.parse(cleaned);
-    } catch (err) {
-      logger.error('Translation response JSON parse failed', { error: (err as Error).message });
-      throw new AppError('AI_PROVIDER_ERROR', 'AI returned an unparseable response.', 502);
-    }
-
-    logger.info('Translation completed', {
-      sourceLang,
-      targetLang: dto.targetLang,
-      processingTimeMs,
     });
+
+    // Get model info
+    const model = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
+                  env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
+                  env.ANTHROPIC_MODEL;
 
     return {
-      original: parsed.original_text,
-      translated: parsed.translated_text,
-      sourceLang: parsed.source_language ?? sourceLang,
-      targetLang: parsed.target_language ?? dto.targetLang,
-      notes: parsed.notes ?? null,
+      original: result.parsed.original_text,
+      translated: result.parsed.translated_text,
+      sourceLang: result.parsed.source_language ?? sourceLang,
+      targetLang: result.parsed.target_language ?? dto.targetLang,
+      notes: result.parsed.notes ?? null,
       meta: {
-        model: env.GEMINI_MODEL,
+        model,
         provider: env.AI_PROVIDER,
-        processingTimeMs,
+        processingTimeMs: result.processingTimeMs,
       },
     };
   },

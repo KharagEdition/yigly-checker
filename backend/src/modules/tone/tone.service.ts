@@ -1,8 +1,9 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { getAiProvider } from '../../providers/ai/ai.factory';
-import { AppError } from '../../middleware/error.middleware';
-import { parseAiError, calcAiTimeout, withAiTimeout } from '../../utils/ai.error';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson } from '../../utils/ai-executor';
+import { withCache } from '../../utils/cache';
+import { sanitizeForAi } from '../../utils/text-sanitizer';
+import { aiRequestLimiter } from '../../utils/concurrency';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
 import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
@@ -26,68 +27,67 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 
 export const toneService = {
   async adjust(dto: ToneAdjustDto): Promise<ToneAdjustResult> {
-    const startTime = Date.now();
-    const provider = getAiProvider();
+    // Sanitize input
+    const sanitizedText = sanitizeForAi(dto.text, 5000);
 
-    const messages = await promptTemplate.formatMessages({
-      text: dto.text,
-      tone: dto.tone,
-      variations: String(dto.variations),
-    });
-
-    const timeoutMs = calcAiTimeout(dto.text.length, dto.variations);
-    logger.info('AI tone adjustment request started', {
-      provider: env.AI_PROVIDER,
-      model: env.GEMINI_MODEL,
-      textLength: dto.text.length,
+    // Build cache key params
+    const cacheParams = {
+      text: sanitizedText,
       tone: dto.tone,
       variations: dto.variations,
-      timeoutMs,
-    });
+    };
 
-    let rawResponse: string;
-    try {
-      rawResponse = await withAiTimeout(provider.invoke(messages), timeoutMs);
-    } catch (err) {
-      const parsed = parseAiError(err as Error);
-      logger.error('AI provider error in tone adjustment', {
-        error: (err as Error).message,
-        code: parsed.code,
-        provider: env.AI_PROVIDER,
-        model: env.GEMINI_MODEL,
-        textLength: dto.text.length,
-        timeoutMs,
-        elapsedMs: Date.now() - startTime,
+    // Execute with caching and concurrency control
+    const result = await withCache('tone', cacheParams, async () => {
+      return aiRequestLimiter.execute(async () => {
+        const startTime = Date.now();
+
+        // Build messages
+        const messages = await promptTemplate.formatMessages({
+          text: sanitizedText,
+          tone: dto.tone,
+          variations: String(dto.variations),
+        });
+
+        // Execute AI call
+        const rawResponse = await executeAiCall({
+          service: 'tone',
+          messages,
+          textLength: sanitizedText.length,
+          toneVariations: dto.variations,
+        });
+
+        const processingTimeMs = Date.now() - startTime;
+
+        // Clean and parse response
+        const cleaned = cleanAiJsonResponse(rawResponse);
+        const parsed = await parseAiJson(parser, cleaned, 'tone');
+
+        logger.info('Tone adjustment completed', {
+          request_id: 'service',
+          tone: dto.tone,
+          variations_count: parsed.variations?.length ?? 0,
+          elapsed_ms: processingTimeMs,
+        });
+
+        return { parsed, processingTimeMs };
       });
-      throw new AppError(parsed.code, parsed.message, parsed.statusCode);
-    }
-
-    const processingTimeMs = Date.now() - startTime;
-    const cleaned = rawResponse.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
-
-    let parsed: ToneAiResponse;
-    try {
-      parsed = await parser.parse(cleaned);
-    } catch (err) {
-      logger.error('Tone response JSON parse failed', { error: (err as Error).message });
-      throw new AppError('AI_PROVIDER_ERROR', 'AI returned an unparseable response.', 502);
-    }
-
-    logger.info('Tone adjustment completed', {
-      tone: dto.tone,
-      variationsReturned: parsed.variations?.length ?? 0,
-      processingTimeMs,
     });
+
+    // Get model info
+    const model = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
+                  env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
+                  env.ANTHROPIC_MODEL;
 
     return {
-      original: parsed.original_text,
-      tone: parsed.tone,
-      language: parsed.language ?? 'unknown',
-      variations: parsed.variations ?? [],
+      original: result.parsed.original_text,
+      tone: result.parsed.tone,
+      language: result.parsed.language ?? 'unknown',
+      variations: result.parsed.variations ?? [],
       meta: {
-        model: env.GEMINI_MODEL,
+        model,
         provider: env.AI_PROVIDER,
-        processingTimeMs,
+        processingTimeMs: result.processingTimeMs,
       },
     };
   },

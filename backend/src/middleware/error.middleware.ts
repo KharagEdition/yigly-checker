@@ -18,6 +18,8 @@ export class AppError extends Error {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function errorMiddleware(err: Error, req: Request, res: Response, _next: NextFunction): void {
+  const requestId = (req as Request & { id?: string }).id || 'unknown';
+
   let code = 'INTERNAL_ERROR';
   let statusCode = 500;
   let message = 'An unexpected error occurred.';
@@ -28,15 +30,27 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
     message = err.message;
   }
 
-  // Log all 5xx errors; 4xx are client errors and expected
+  // Log all errors with request ID
   if (statusCode >= 500) {
-    logger.error('Unhandled error', {
-      code,
-      statusCode,
+    logger.error('Server error', {
+      request_id: requestId,
+      error_code: code,
+      status_code: statusCode,
       message,
       path: req.path,
       method: req.method,
+      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
       stack: env.NODE_ENV !== 'production' ? err.stack : undefined,
+    });
+  } else {
+    logger.warn('Client error', {
+      request_id: requestId,
+      error_code: code,
+      status_code: statusCode,
+      message,
+      path: req.path,
+      method: req.method,
+      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
     });
   }
 
@@ -46,6 +60,7 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
       code,
       message,
       statusCode,
+      ...(env.NODE_ENV !== 'production' && { request_id: requestId }),
     },
   };
 
