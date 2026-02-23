@@ -1,29 +1,29 @@
 /**
  * Admin routes — protected by X-Admin-Key header (see adminMiddleware).
- * Use from Postman to inspect AI usage, adjust budgets, manage users,
- * and update app configuration at runtime without redeploying.
  *
+ * Manage app configuration, AI usage, and users:
  *   GET    /admin/config                          — current app configuration
  *   PATCH  /admin/config                          — update app configuration
+ *   POST   /admin/config/reset                    — reset to defaults
  *   GET    /admin/ai-usage                        — all providers' live usage + budget
- *   PATCH  /admin/ai-usage/:provider/budget       — update budget limit for a provider
+ *   PATCH  /admin/ai-usage/:provider/budget       — update budget limit
  *   POST   /admin/users/:uid/block                — suspend a user account
  *   DELETE /admin/users/:uid/block                — reinstate a suspended account
  */
 import { Router } from 'express';
-import { z } from 'zod';
 import { adminMiddleware } from '../../middleware/admin.middleware';
 import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { configRepository } from '../../repositories/config.repository';
 import { AppError } from '../../middleware/error.middleware';
+import type { ConfigUpdate } from '../../config/schema';
 import logger from '../../utils/logger';
 
 const router = Router();
 
 router.use(adminMiddleware);
 
-// ─── GET /admin/config ────────────────────────────────────────────────────────
+// ─── GET /admin/config ─────────────────────────────────────────────────────────
 
 router.get('/config', async (_req, res, next) => {
   try {
@@ -34,40 +34,41 @@ router.get('/config', async (_req, res, next) => {
   }
 });
 
-// ─── PATCH /admin/config ──────────────────────────────────────────────────────
-
-const updateConfigSchema = z.object({
-  userDailyQuota: z
-    .number()
-    .int('userDailyQuota must be an integer')
-    .positive('userDailyQuota must be positive')
-    .optional(),
-  aiBudgetLimitUsd: z
-    .number()
-    .positive('aiBudgetLimitUsd must be positive')
-    .optional(),
-});
+// ─── PATCH /admin/config ────────────────────────────────────────────────────────
 
 router.patch('/config', async (req, res, next) => {
   try {
-    const parsed = updateConfigSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return next(new AppError('VALIDATION_ERROR', parsed.error.errors[0].message, 400));
+    const updates = req.body as ConfigUpdate;
+
+    if (!updates || Object.keys(updates).length === 0) {
+      return next(new AppError(
+        'VALIDATION_ERROR',
+        'At least one config field is required.',
+        400
+      ));
     }
 
-    if (Object.keys(parsed.data).length === 0) {
-      return next(new AppError('VALIDATION_ERROR', 'At least one config field is required.', 400));
-    }
-
-    const config = await configRepository.update(parsed.data);
-    logger.info('Admin updated app config', parsed.data);
+    const config = await configRepository.update(updates, 'admin');
+    logger.info('Admin updated app config', { changes: Object.keys(updates) });
     res.status(200).json({ success: true, data: { config } });
   } catch (err) {
     next(err);
   }
 });
 
-// ─── GET /admin/ai-usage ──────────────────────────────────────────────────────
+// ─── POST /admin/config/reset ─────────────────────────────────────────────────────
+
+router.post('/config/reset', async (_req, res, next) => {
+  try {
+    const config = await configRepository.reset('admin');
+    logger.info('Admin reset app config to defaults');
+    res.status(200).json({ success: true, data: { config } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── GET /admin/ai-usage ─────────────────────────────────────────────────────────
 
 router.get('/ai-usage', async (_req, res, next) => {
   try {
@@ -78,22 +79,21 @@ router.get('/ai-usage', async (_req, res, next) => {
   }
 });
 
-// ─── PATCH /admin/ai-usage/:provider/budget ───────────────────────────────────
-
-const updateBudgetSchema = z.object({
-  budgetLimitUsd: z.number().positive('budgetLimitUsd must be a positive number'),
-});
+// ─── PATCH /admin/ai-usage/:provider/budget ──────────────────────────────────────
 
 router.patch('/ai-usage/:provider/budget', async (req, res, next) => {
   try {
     const { provider } = req.params;
-    const parsed = updateBudgetSchema.safeParse(req.body);
+    const { budgetLimitUsd } = req.body;
 
-    if (!parsed.success) {
-      return next(new AppError('VALIDATION_ERROR', parsed.error.errors[0].message, 400));
+    if (typeof budgetLimitUsd !== 'number' || budgetLimitUsd <= 0) {
+      return next(new AppError(
+        'VALIDATION_ERROR',
+        'budgetLimitUsd must be a positive number.',
+        400
+      ));
     }
 
-    const { budgetLimitUsd } = parsed.data;
     await aiUsageRepository.updateBudgetLimit(provider, budgetLimitUsd);
 
     logger.info('Admin updated AI budget', { provider, budgetLimitUsd });
@@ -103,17 +103,12 @@ router.patch('/ai-usage/:provider/budget', async (req, res, next) => {
   }
 });
 
-// ─── POST /admin/users/:uid/block ─────────────────────────────────────────────
-
-const blockUserSchema = z.object({
-  reason: z.string().max(200).optional(),
-});
+// ─── POST /admin/users/:uid/block ─────────────────────────────────────────────────
 
 router.post('/users/:uid/block', async (req, res, next) => {
   try {
     const { uid } = req.params;
-    const parsed = blockUserSchema.safeParse(req.body);
-    const reason = parsed.success ? parsed.data.reason : undefined;
+    const { reason } = req.body as { reason?: string };
 
     await blocklistRepository.blockUser(uid, reason);
     res.status(200).json({ success: true, data: { uid, blocked: true } });
@@ -122,7 +117,7 @@ router.post('/users/:uid/block', async (req, res, next) => {
   }
 });
 
-// ─── DELETE /admin/users/:uid/block ──────────────────────────────────────────
+// ─── DELETE /admin/users/:uid/block ──────────────────────────────────────────────
 
 router.delete('/users/:uid/block', async (req, res, next) => {
   try {

@@ -39,7 +39,7 @@ const router = Router();
 router.get('/quota', authMiddleware, async (req, res, next) => {
   try {
     const uid = req.user!.uid;
-    const { userDailyQuota: limit } = await configRepository.get();
+    const limit = await configRepository.getUserDailyQuota();
     const quota = await quotaRepository.getStatus(uid, limit);
     res.status(200).json({ success: true, data: { quota } });
   } catch (err) {

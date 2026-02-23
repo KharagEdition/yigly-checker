@@ -25,7 +25,7 @@ export async function userQuotaMiddleware(
   if (!uid) return next();
 
   try {
-    const { userDailyQuota: limit } = await configRepository.get();
+    const limit = await configRepository.getUserDailyQuota();
     const { allowed, status } = await quotaRepository.checkAndConsume(uid, limit);
 
     if (!allowed) {
