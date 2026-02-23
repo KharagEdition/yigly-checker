@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.utils
 
+import com.kharagedition.yiglychecker.BuildConfig
+
 class AppConstant {
     companion object {
         const val defaultModel: String = "gemini"
@@ -10,5 +12,12 @@ class AppConstant {
             "https://kharagedition.github.io/privacy-policy/yigly-checker.html"
         const val KharagEditionWebsite =
             "https://kharagedition.com"
+
+        // Environment Configuration
+        val BASE_URL: String get() = BuildConfig.BASE_URL
+        val ENV: String get() = BuildConfig.ENV
+        val isDebug: Boolean get() = BuildConfig.DEBUG
+        val isDev: Boolean get() = ENV == "dev"
+        val isProd: Boolean get() = ENV == "prod"
     }
 }

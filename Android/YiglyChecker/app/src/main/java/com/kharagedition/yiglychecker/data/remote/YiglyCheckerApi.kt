@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.data.remote
 
+import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
@@ -101,7 +102,7 @@ interface YiglyCheckerApi {
     ): Response<ApiResponse<Unit>>
 
     companion object {
-        const val BASE_URL = "https://yiglychecker-api-730775765637.asia-south1.run.app/v1/"
-        //const val DEV_BASE_URL = "https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/"
+        val BASE_URL: String get() = AppConstant.BASE_URL
+        val ENV: String get() = AppConstant.ENV
     }
 }
