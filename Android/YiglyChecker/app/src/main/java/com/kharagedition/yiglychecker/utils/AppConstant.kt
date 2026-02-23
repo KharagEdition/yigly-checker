@@ -8,5 +8,7 @@ class AppConstant {
             "https://kharagedition.github.io/term-and-condition/yigly-checker.html"
         const val YiglyPrivacyPolicy =
             "https://kharagedition.github.io/privacy-policy/yigly-checker.html"
+        const val KharagEditionWebsite =
+            "https://kharagedition.com"
     }
 }

@@ -106,11 +106,72 @@
     <string name="delete_document_title">ཡིག་ཚགས་སུབ་པ།?</string>
     <string name="delete_document_message">ཁྱེད་ཀྱིས་\"%s\"སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">༡༢.༥K</string>
-    <string name="corrections_count">༢༣༤</string>
+
 
     <!-- Missing strings found in code -->
     <string name="all_permissions_granted_legacy"> ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">སྒེར་དོན།</string>
+    <string name="section_account">རེས་མཐུན།</string>
+    <string name="section_preferences">གདམ་ག</string>
+    <string name="section_legal">ཁྲིམས།</string>
+    <string name="section_categories">དབྱེ་བ།</string>
+    <string name="menu_notifications">བརྡ་ཐོ།</string>
+    <string name="menu_notifications_subtitle">ཁྱེད་ཀྱི་བརྡ་ཐོ་སྒྲིག་འཇུག</string>
+    <string name="menu_app_settings">ཉེར་སྤྱོད་སྒྲིག་འཇུག</string>
+    <string name="menu_app_settings_subtitle">སྐད་ཡིག, གཟུགས་བཀྲ་ལ་སོགས།</string>
+    <string name="menu_help_support">རོགས་རམ།</string>
+    <string name="menu_rate_us">ངོས་འཇོད།</string>
+    <string name="menu_rate_us_subtitle">ཁྱེད་ཀྱི་ལན་སྤྲོད།</string>
+    <string name="menu_privacy_policy">གསང་གནས་སྲིད་བྱུས།</string>
+    <string name="menu_terms_of_service">ཞབས་ཞུའི་ཆ་རྐྱེན།</string>
+    <string name="logout">ཕྱིར་འབུད།</string>
+    <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
+    <string name="version_format">པར་གཞི། %s</string>
+
+    <!-- Quota Card -->
+    <string name="quota_api_usage">API བེད་སྤྱོད།</string>
+    <string name="quota_remaining_format">%2$d ལས་ %1$d ལྷག་འདུག</string>
+    <string name="quota_used_format">%d བེད་སྤྱོད།</string>
+    <string name="quota_resets_format">སླར་གསོ། %s</string>
+    <string name="quota_refresh">སྐྱར་བཟོ།</string>
+    <string name="quota_exceeded_message">ཚད་ལས་བརྒལ་སོང་། ཡང་སླར་གསོ་གར་སྒུག་རོགས།</string>
+    <string name="quota_low_message">ལྷག་ཚད་ཉུང་ཆུང་། མར་ཕབ་དབང་སྣང་བྱ་རོགས།</string>
+
+    <!-- Notification Settings -->
+    <string name="notification_settings_title">བརྡ་ཐོ།</string>
+    <string name="push_notifications">བརྡ་གཏང་།</string>
+    <string name="push_notifications_desc">བརྡ་ཐོ་ཡོངས་རྫོགས་ལྕོགས་ལྡན་འམ་མི་ལྕོགས་ལྡན་བཟོ།</string>
+    <string name="promotional_notifications">སྤེལ་བའི་བརྡ།</string>
+    <string name="promotional_notifications_desc">གཟུགས་བཀྲ་དང་དངུལ་རྩིས།</string>
+    <string name="announcement_notifications">གསལ་བསྒྲགས།</string>
+    <string name="announcement_notifications_desc">ཉེར་སྤྱོད་གསར་བཅོས་དང་གནས་ཚུལ།</string>
+
+    <!-- App Settings -->
+    <string name="app_settings_title">ཉེར་སྤྱོད་སྒྲིག་འཇུག</string>
+    <string name="theme_title">གཟུགས་བཀྲ།</string>
+    <string name="theme_system">རྒྱུད་མ་ལྟར།</string>
+    <string name="theme_light">གསལ་བ།</string>
+    <string name="theme_dark">མུན་པ།</string>
+    <string name="language_title">སྐད་ཡིག</string>
+    <string name="language_english">English</string>
+    <string name="language_tibetan">བོད་སྐད།</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="app_restart_notice">སྐད་ཡིག་གི་བཅོས་སྒྲིག་ཐད་ཀར་ལག་ལེན་ཆེད་ཉེར་སྤྱོད་སླར་གསོ་བྱེད།</string>
+
+    <!-- Help &amp; Support -->
+    <string name="help_support_title">རོགས་རམ།</string>
+    <string name="contact_us">འབྲེལ་གཏུགས།</string>
+    <string name="send_email">གློག་འཕྲིན་གཏོང་།</string>
+    <string name="visit_website">དྲ་ཚིགས་ལ་ཕེབས།</string>
+    <string name="help_coming_soon">རོགས་རམ་གྱི་ཐབས་ལམ་གཞན་ཡང་མ་འོངས་པར་སླེབས།</string>
+    <string name="faq_title">སྐད་ཆ་འདྲི་ལན།</string>
+    <string name="faq_q1">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།</string>
+    <string name="faq_a1">YiglyChecker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
+    <string name="faq_q2">ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།</string>
+    <string name="faq_a2">ཁྱེད་ཀྱི་ཡིག་ཆ་བདེ་འཇགས་ངང་ཀློག་པ་ཡིན། ང་ཚོས་ཁྱེད་ཀྱི་ཡིག་ཚགས་གསོག་ཉར་མི་བྱེད།</string>
+    <string name="faq_q3">སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག</string>
+    <string name="faq_a3">ད་ལྟ་English བརྡ་སྤྲོད་ཞིབ་བཤེར་ལག་ལེན་ཆོག ད་དུང་སྐད་ཡིག་གཞན་ཡང་མ་འོངས་པར་ཐོབ།</string>
 
 </resources>

@@ -72,6 +72,15 @@
 }
 
 # ========================================
+# USER QUOTA DTOs
+# ========================================
+
+# Keep quota DTOs
+-keep class com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.Quota { *; }
+-keep class com.kharagedition.yiglychecker.domain.model.UserQuota { *; }
+
+# ========================================
 # KOTLIN DATA CLASS SUPPORT
 # ========================================
 
@@ -115,6 +124,15 @@
     public *;
 }
 
+# Keep AppPreferences enums (used with SharedPreferences.valueOf())
+-keep enum com.kharagedition.yiglychecker.data.local.ThemeMode { *; }
+-keep enum com.kharagedition.yiglychecker.data.local.AppLanguage { *; }
+-keepclassmembers enum com.kharagedition.yiglychecker.data.local.** {
+    **[] $VALUES;
+    public *;
+}
+-keep class com.kharagedition.yiglychecker.data.local.AppPreferences { *; }
+
 # ========================================
 # SPECIFIC CLASS KEEPING
 # ========================================
@@ -149,3 +167,22 @@
 -keepclassmembers class com.kharagedition.yiglychecker.data.remote.dto.ApiResponse {
     @com.google.gson.annotations.SerializedName <fields>;
 }
+
+# ========================================
+# DOCUMENT DTOs
+# ========================================
+
+-keep class com.kharagedition.yiglychecker.data.remote.dto.DocumentDto { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.DocumentListData { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.DocumentData { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.UserStatsDto { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.UserStatsData { *; }
+-keep class com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse { *; }
+
+# Keep UserStats domain model (cached via Gson in AppPreferences)
+-keep class com.kharagedition.yiglychecker.domain.model.UserStats { *; }

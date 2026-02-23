@@ -15,8 +15,15 @@ import translationRouter from './modules/translation/translation.router';
 import contentRouter from './modules/content/content.router';
 import adminRouter from './modules/admin/admin.router';
 import userRouter from './modules/user/user.router';
+import documentRouter from './modules/document/document.router';
 
 const app = express();
+
+// ─── Proxy Trust ──────────────────────────────────────────────────────────────
+// Trust the first upstream proxy hop (ngrok in dev, Cloud Run / load balancer
+// in production). Required for express-rate-limit to correctly identify clients
+// when X-Forwarded-For is present, and for req.ip to return the real client IP.
+app.set('trust proxy', 1);
 
 // ─── Security ────────────────────────────────────────────────────────────────
 // Relax helmet's CSP for Swagger UI to load its inline scripts and styles
@@ -107,6 +114,7 @@ app.use('/v1/grammar', grammarRouter);
 app.use('/v1/tone', toneRouter);
 app.use('/v1/translation', translationRouter);
 app.use('/v1/content', contentRouter);
+app.use('/v1/documents', documentRouter);
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
 app.use(notFoundMiddleware);

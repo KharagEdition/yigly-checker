@@ -250,22 +250,45 @@ object ValidationHelper {
 }
 
 /**
- * Date/Time utilities
+ * Date/Time utilities — single source of truth for all date formatting in the app.
+ *
+ * Server sends:
+ *  - Document lastEdited: Unix epoch milliseconds (Long)
+ *  - Quota resetAt: ISO-8601 UTC string (e.g. "2026-02-23T00:00:00.000Z")
+ *
+ * All formatting functions accept those types directly.
  */
 object DateTimeUtils {
-    private val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-    private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+    // Always create display formatters fresh so they pick up the current Locale
+    // (important when the user changes app language — the JVM singleton persists
+    // across Activity restarts, but Locale.getDefault() is updated each call).
+    private fun dateFormat() = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+    private fun timeFormat() = SimpleDateFormat("hh:mm a", Locale.getDefault())
 
-    fun formatDate(timestamp: Long): String {
-        return dateFormat.format(Date(timestamp))
-    }
+    /** Format a Unix epoch millisecond timestamp to "MMM dd, yyyy" in the current locale. */
+    fun formatDate(epochMs: Long): String = dateFormat().format(Date(epochMs))
 
-    fun formatTime(timestamp: Long): String {
-        return timeFormat.format(Date(timestamp))
-    }
+    /** Format a Unix epoch millisecond timestamp to "hh:mm a" in the current locale. */
+    fun formatTime(epochMs: Long): String = timeFormat().format(Date(epochMs))
 
-    fun formatDateTime(timestamp: Long): String {
-        return "${formatDate(timestamp)} at ${formatTime(timestamp)}"
+    /** Format a Unix epoch millisecond timestamp to "MMM dd, yyyy at hh:mm a". */
+    fun formatDateTime(epochMs: Long): String = "${formatDate(epochMs)} at ${formatTime(epochMs)}"
+
+    /**
+     * Parse a server ISO-8601 UTC string and format it for display in the current locale.
+     * The ISO-8601 parser always uses Locale.US (the format is language-independent).
+     * Returns the raw string if parsing fails.
+     */
+    fun formatIso8601Date(isoString: String): String {
+        return try {
+            val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+            // Must parse as UTC — the server sends midnight UTC, not midnight local.
+            // Without this, the date displayed can be off by up to ±1 day depending on timezone.
+            parser.timeZone = TimeZone.getTimeZone("UTC")
+            parser.parse(isoString)?.let { dateFormat().format(it) } ?: isoString
+        } catch (e: Exception) {
+            isoString
+        }
     }
 }
 

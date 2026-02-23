@@ -9,6 +9,8 @@ import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.Suggestion
 import com.kharagedition.yiglychecker.domain.model.User
+import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.UserStats
 import kotlinx.coroutines.flow.Flow
 
 interface AuthRepository {
@@ -30,6 +32,7 @@ interface DocumentRepository {
     suspend fun saveDocument(document: Document): Result<Boolean>
     suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
+    suspend fun incrementCorrections(id: String, count: Int = 1): Result<Boolean>
     fun clearListeners()
 }
 
@@ -40,8 +43,8 @@ interface GrammarRepository {
 
 interface UserRepository {
     suspend fun getUserProfile(): User
-    suspend fun saveUserProfile(user: User)
-    suspend fun updateUserStats(documentCount: Int, wordsChecked: Int, accuracy: Int)
+    suspend fun getUserStats(): UserStats
+    suspend fun getUserQuota(): UserQuota
 }
 
 interface AssistantRepository {

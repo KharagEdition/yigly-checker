@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.di
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -47,6 +48,15 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideAppPreferences(
+        @ApplicationContext context: Context,
+        gson: Gson
+    ): AppPreferences {
+        return AppPreferences(context, gson)
+    }
+
+    @Provides
+    @Singleton
     fun provideAuthInterceptor(
         tokenManager: TokenManager
     ): AuthInterceptor {
@@ -77,17 +87,18 @@ object AppModule {
     @Singleton
     fun provideUserRepository(
         firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): UserRepository {
-        return UserRepositoryImpl(firebaseAuth, firestore)
+        return UserRepositoryImpl(firebaseAuth, api, prefs)
     }
 
     @Provides
     @Singleton
     fun provideDocumentRepository(
-        firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): DocumentRepository {
-        return DocumentRepositoryImpl(firebaseAuth, firestore)
+        return DocumentRepositoryImpl(api, prefs)
     }
 }

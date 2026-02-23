@@ -106,9 +106,6 @@
     <string name="delete_document_title">Supprimer le Document ?</string>
     <string name="delete_document_message">Êtes-vous sûr de vouloir supprimer \"%s\" ? Cette action ne peut pas être annulée.</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">12,5K</string>
-    <string name="corrections_count">234</string>
     <string name="all_permissions_granted_legacy"> Toutes les autorisations accordées !</string>
 
 </resources>

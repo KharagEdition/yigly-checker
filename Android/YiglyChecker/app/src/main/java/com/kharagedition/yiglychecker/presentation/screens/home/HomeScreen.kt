@@ -70,6 +70,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Document
+import com.kharagedition.yiglychecker.presentation.components.StatsCardShimmer
 import com.kharagedition.yiglychecker.presentation.screens.home.HomeViewModel
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
 import kotlinx.coroutines.delay
@@ -202,27 +203,31 @@ fun HomeScreen(
 
             // Statistics Card
             item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    tonalElevation = 0.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalArrangement = Arrangement.SpaceAround
+                if (state.isLoadingStats && state.userStats == null) {
+                    StatsCardShimmer()
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 0.dp
                     ) {
-                        StatItem(stringResource(R.string.documents), "${state.documents.size}")
-                        StatItem(
-                            stringResource(R.string.words),
-                            stringResource(R.string.words_count_k)
-                        )
-                        StatItem(
-                            stringResource(R.string.corrections),
-                            stringResource(R.string.corrections_count)
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            horizontalArrangement = Arrangement.SpaceAround
+                        ) {
+                            StatItem(stringResource(R.string.documents), "${state.documents.size}")
+                            StatItem(
+                                stringResource(R.string.words),
+                                state.userStats?.formattedWords ?: "-"
+                            )
+                            StatItem(
+                                stringResource(R.string.corrections),
+                                state.userStats?.totalCorrections?.toString() ?: "-"
+                            )
+                        }
                     }
                 }
             }
