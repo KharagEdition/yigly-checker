@@ -17,7 +17,7 @@ export const documentController = {
     try {
       const uid = req.user!.uid;
       const { id } = req.params;
-      const document = await documentRepository.getById(uid, id);
+      const document = await documentRepository.getById(uid, id as string);
       res.status(200).json({ success: true, data: { document } });
     } catch (err) {
       next(err);
@@ -47,7 +47,7 @@ export const documentController = {
       const uid = req.user!.uid;
       const { id } = req.params;
       const dto = req.body as UpdateDocumentDto;
-      await documentRepository.update(uid, id, dto);
+      await documentRepository.update(uid, id as string, dto);
       res.status(200).json({ success: true });
     } catch (err) {
       next(err);
@@ -58,7 +58,7 @@ export const documentController = {
     try {
       const uid = req.user!.uid;
       const { id } = req.params;
-      await documentRepository.delete(uid, id);
+      await documentRepository.delete(uid, id as string);
       res.status(200).json({ success: true });
     } catch (err) {
       next(err);
@@ -70,7 +70,7 @@ export const documentController = {
       const uid = req.user!.uid;
       const { id } = req.params;
       const { count } = req.body as IncrementCorrectionsDto;
-      await documentRepository.incrementCorrections(uid, id, count);
+      await documentRepository.incrementCorrections(uid, id as string, count);
       res.status(200).json({ success: true });
     } catch (err) {
       next(err);
