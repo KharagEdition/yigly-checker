@@ -16,8 +16,8 @@ android {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.10"
+        versionCode = 11
+        versionName = "1.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -37,12 +37,27 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+            )
+            buildConfigField("String", "ENV", "\"dev\"")
+            versionNameSuffix = "-dev"
+        }
         release {
             getByName("release") {
                 ndk {
                     debugSymbolLevel = "FULL"
                 }
             }
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+            )
+            buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

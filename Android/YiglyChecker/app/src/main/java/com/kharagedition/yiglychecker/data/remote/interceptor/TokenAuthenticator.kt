@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.data.remote.interceptor
 
 import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.utils.AppConstant
 import com.google.gson.Gson
 import okhttp3.Authenticator
 import okhttp3.OkHttpClient
@@ -46,7 +47,7 @@ class TokenAuthenticator @Inject constructor(
         val requestBody = jsonBody.toRequestBody(mediaType)
 
         val refreshRequest = Request.Builder()
-            .url("${BASE_URL}auth/refresh")
+            .url("${AppConstant.BASE_URL}auth/refresh")
             .post(requestBody)
             .build()
 
@@ -85,8 +86,4 @@ class TokenAuthenticator @Inject constructor(
         }
     }
 
-    companion object {
-        // Must match YiglyCheckerApi.BASE_URL
-        private const val BASE_URL = "https://yiglychecker-api-730775765637.asia-south1.run.app/v1/"
-    }
 }
