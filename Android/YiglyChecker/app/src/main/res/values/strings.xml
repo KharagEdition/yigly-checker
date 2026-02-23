@@ -106,9 +106,7 @@
     <string name="delete_document_title">Delete Document?</string>
     <string name="delete_document_message">Are you sure you want to delete \"%s\"? This action cannot be undone.</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">12.5K</string>
-    <string name="corrections_count">234</string>
+
 
     <!-- Missing strings found in code -->
     <string name="all_permissions_granted_legacy"> All permissions granted!</string>

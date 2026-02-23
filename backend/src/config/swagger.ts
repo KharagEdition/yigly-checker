@@ -245,7 +245,8 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
 
   tags: [
     { name: '🔑 Auth',      description: 'Authentication — Google Sign-In, token management' },
-    { name: '👤 User',      description: 'Current user data — quota status' },
+    { name: '👤 User',      description: 'Current user data — quota status and usage stats' },
+    { name: '📄 Documents', description: 'Document CRUD — create, read, update, delete user documents' },
     { name: '✍️ Grammar',  description: 'Grammar and spelling correction (Tibetan-first)' },
     { name: '🎨 Tone',     description: 'Tone adjustment — rewrite text in 7 styles' },
     { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
@@ -278,6 +279,26 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
       AppConfig: AppConfigSchema,
       AiUsageRecord: AiUsageRecordSchema,
       GrammarCorrection: GrammarCorrectionSchema,
+      Document: {
+        type: 'object',
+        properties: {
+          id:          { type: 'string', example: 'abc123xyz' },
+          title:       { type: 'string', example: 'My Tibetan Essay' },
+          content:     { type: 'string', example: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།' },
+          preview:     { type: 'string', description: 'First 100 characters of content.', example: 'ཁྱེད་རང་བདེ་པོ་' },
+          lastEdited:  { type: 'integer', description: 'Unix epoch milliseconds.', example: 1740268800000 },
+          corrections: { type: 'integer', description: 'Cumulative grammar corrections applied.', example: 5 },
+          userId:      { type: 'string', example: 'firebase-uid-abc123' },
+        },
+      } as OpenAPIV3.SchemaObject,
+      UserStats: {
+        type: 'object',
+        properties: {
+          documentCount:    { type: 'integer', description: 'Total documents created by the user.', example: 12 },
+          totalWords:       { type: 'integer', description: 'Estimated total word count across all documents.', example: 3840 },
+          totalCorrections: { type: 'integer', description: 'Total grammar corrections applied across all documents.', example: 47 },
+        },
+      } as OpenAPIV3.SchemaObject,
     },
   },
 
@@ -553,6 +574,309 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
             },
           },
           '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── User Stats ───────────────────────────────────────────────────────────
+    '/v1/user/stats': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's usage statistics",
+        description:
+          'Returns estimated usage statistics aggregated from the user\'s documents.\n\n**Stats computed at request time:**\n- `documentCount` — total documents created\n- `totalWords` — estimated word count across all document content\n- `totalCorrections` — total grammar corrections applied\n\nThese are **estimates** and may not be exact (e.g. words are counted by whitespace splitting).',
+        operationId: 'getUserStats',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'User stats retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        stats: { $ref: '#/components/schemas/UserStats' },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    stats: {
+                      documentCount: 12,
+                      totalWords: 3840,
+                      totalCorrections: 47,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── Documents ────────────────────────────────────────────────────────────
+    '/v1/documents': {
+      get: {
+        tags: ['📄 Documents'],
+        summary: 'List all documents',
+        description: 'Returns all documents for the authenticated user, ordered newest first.',
+        operationId: 'listDocuments',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Documents retrieved',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    documents: [
+                      {
+                        id: 'abc123',
+                        title: 'My Tibetan Essay',
+                        content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                        preview: 'ཁྱེད་རང་བདེ་པོ་',
+                        lastEdited: 1740268800000,
+                        corrections: 5,
+                        userId: 'firebase-uid-abc123',
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+      post: {
+        tags: ['📄 Documents'],
+        summary: 'Create a new document',
+        description:
+          'Creates a new document for the authenticated user.\n\n- `preview` is auto-generated as the first 100 characters of `content`\n- `lastEdited` is set to the current server time\n- `corrections` starts at 0\n\n**Limits:** title ≤ 200 chars, content ≤ 50,000 chars.',
+        operationId: 'createDocument',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['title'],
+                properties: {
+                  title:   { type: 'string', maxLength: 200, example: 'My Tibetan Essay' },
+                  content: { type: 'string', maxLength: 50000, example: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Document created',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    document: {
+                      id: 'newDocId',
+                      title: 'My Tibetan Essay',
+                      content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                      preview: 'ཁྱེད་རང་བདེ་པོ་',
+                      lastEdited: 1740268800000,
+                      corrections: 0,
+                      userId: 'firebase-uid-abc123',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+        },
+      },
+    },
+
+    '/v1/documents/{id}': {
+      get: {
+        tags: ['📄 Documents'],
+        summary: 'Get a single document',
+        description: 'Returns a single document by ID. Returns 404 if not found or belongs to another user.',
+        operationId: 'getDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Document retrieved',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    document: {
+                      id: 'abc123',
+                      title: 'My Tibetan Essay',
+                      content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                      preview: 'ཁྱེད་རང་བདེ་པོ་',
+                      lastEdited: 1740268800000,
+                      corrections: 5,
+                      userId: 'firebase-uid-abc123',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      patch: {
+        tags: ['📄 Documents'],
+        summary: 'Update a document',
+        description:
+          'Updates one or both fields of a document. `lastEdited` and `preview` are updated automatically.\n\nAt least one of `title` or `content` must be provided.',
+        operationId: 'updateDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  title:   { type: 'string', maxLength: 200, example: 'Updated Title' },
+                  content: { type: 'string', maxLength: 50000, example: 'Updated content here.' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Document updated',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+        },
+      },
+      delete: {
+        tags: ['📄 Documents'],
+        summary: 'Delete a document',
+        description: 'Permanently deletes a document. This action cannot be undone.',
+        operationId: 'deleteDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Document deleted',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/v1/documents/{id}/corrections': {
+      post: {
+        tags: ['📄 Documents'],
+        summary: 'Increment the correction counter',
+        description:
+          'Increments the `corrections` field by the given `count`. Call this after the user applies grammar fixes to a document.\n\nThis is an atomic server-side increment — safe to call concurrently.',
+        operationId: 'incrementDocumentCorrections',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  count: {
+                    type: 'integer',
+                    minimum: 1,
+                    default: 1,
+                    description: 'Number of corrections to add.',
+                    example: 3,
+                  },
+                },
+              },
+              example: { count: 3 },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Corrections incremented',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
         },
       },
     },

@@ -93,9 +93,6 @@
     <string name="delete_document_title">दस्तावेज़ हटाएं?</string>
     <string name="delete_document_message">क्या आप वाकई \"%s\" हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">12.5K</string>
-    <string name="corrections_count">234</string>
     <string name="all_permissions_granted_legacy">सभी अनुमतियाँ दी गई!</string>
 
     <!-- Profile Screen -->

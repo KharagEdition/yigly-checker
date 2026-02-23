@@ -127,6 +127,7 @@ dependencies {
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.firestore.ktx)
+    implementation(libs.firebase.messaging.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.coil.compose)
     implementation(libs.googleid)

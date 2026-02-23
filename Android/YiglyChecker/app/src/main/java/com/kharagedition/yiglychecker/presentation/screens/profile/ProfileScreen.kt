@@ -70,8 +70,7 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.presentation.components.QuotaCardShimmer
 import com.kharagedition.yiglychecker.utils.AppConstant
-import java.text.SimpleDateFormat
-import java.util.Locale
+import com.kharagedition.yiglychecker.utils.DateTimeUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -477,13 +476,7 @@ private fun QuotaCard(
     }
 
     val resetDate = remember(quota.resetAt) {
-        try {
-            val inputFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-            val outputFmt = SimpleDateFormat("MMM dd, yyyy", Locale.US)
-            inputFmt.parse(quota.resetAt)?.let { outputFmt.format(it) } ?: quota.resetAt
-        } catch (e: Exception) {
-            quota.resetAt
-        }
+        DateTimeUtils.formatIso8601Date(quota.resetAt)
     }
 
     Surface(

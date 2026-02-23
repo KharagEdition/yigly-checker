@@ -3,7 +3,9 @@ package com.kharagedition.yiglychecker.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.UserStats
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +34,8 @@ class AppPreferences(context: Context, private val gson: Gson) {
         private const val KEY_PROMOTIONAL_NOTIFICATIONS = "promotional_notifications"
         private const val KEY_ANNOUNCEMENT_NOTIFICATIONS = "announcement_notifications"
         private const val KEY_CACHED_QUOTA = "cached_quota"
+        private const val KEY_CACHED_DOCUMENTS = "cached_documents"
+        private const val KEY_CACHED_USER_STATS = "cached_user_stats"
     }
 
     private fun loadThemeMode(): ThemeMode =
@@ -69,14 +73,33 @@ class AppPreferences(context: Context, private val gson: Gson) {
     var cachedQuota: UserQuota?
         get() {
             val json = prefs.getString(KEY_CACHED_QUOTA, null) ?: return null
-            return try {
-                gson.fromJson(json, UserQuota::class.java)
-            } catch (e: Exception) {
-                null
-            }
+            return try { gson.fromJson(json, UserQuota::class.java) } catch (e: Exception) { null }
         }
         set(value) {
             if (value == null) prefs.edit().remove(KEY_CACHED_QUOTA).apply()
             else prefs.edit().putString(KEY_CACHED_QUOTA, gson.toJson(value)).apply()
+        }
+
+    var cachedDocuments: List<Document>?
+        get() {
+            val json = prefs.getString(KEY_CACHED_DOCUMENTS, null) ?: return null
+            return try {
+                val type = object : com.google.gson.reflect.TypeToken<List<Document>>() {}.type
+                gson.fromJson(json, type)
+            } catch (e: Exception) { null }
+        }
+        set(value) {
+            if (value == null) prefs.edit().remove(KEY_CACHED_DOCUMENTS).apply()
+            else prefs.edit().putString(KEY_CACHED_DOCUMENTS, gson.toJson(value)).apply()
+        }
+
+    var cachedUserStats: UserStats?
+        get() {
+            val json = prefs.getString(KEY_CACHED_USER_STATS, null) ?: return null
+            return try { gson.fromJson(json, UserStats::class.java) } catch (e: Exception) { null }
+        }
+        set(value) {
+            if (value == null) prefs.edit().remove(KEY_CACHED_USER_STATS).apply()
+            else prefs.edit().putString(KEY_CACHED_USER_STATS, gson.toJson(value)).apply()
         }
 }

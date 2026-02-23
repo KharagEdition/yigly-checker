@@ -87,18 +87,18 @@ object AppModule {
     @Singleton
     fun provideUserRepository(
         firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore,
-        api: YiglyCheckerApi
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): UserRepository {
-        return UserRepositoryImpl(firebaseAuth, firestore, api)
+        return UserRepositoryImpl(firebaseAuth, api, prefs)
     }
 
     @Provides
     @Singleton
     fun provideDocumentRepository(
-        firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): DocumentRepository {
-        return DocumentRepositoryImpl(firebaseAuth, firestore)
+        return DocumentRepositoryImpl(api, prefs)
     }
 }

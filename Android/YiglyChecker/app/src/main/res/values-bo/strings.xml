@@ -106,9 +106,7 @@
     <string name="delete_document_title">ཡིག་ཚགས་སུབ་པ།?</string>
     <string name="delete_document_message">ཁྱེད་ཀྱིས་\"%s\"སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">༡༢.༥K</string>
-    <string name="corrections_count">༢༣༤</string>
+
 
     <!-- Missing strings found in code -->
     <string name="all_permissions_granted_legacy"> ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>

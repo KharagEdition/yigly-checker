@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.domain.model.Document
+import com.kharagedition.yiglychecker.domain.model.UserStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,9 @@ data class HomeState(
     val documents: List<Document> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val deleteSuccess: Boolean = false
+    val deleteSuccess: Boolean = false,
+    val userStats: UserStats? = null,
+    val isLoadingStats: Boolean = false
 )
 
 @HiltViewModel
@@ -30,12 +33,30 @@ class HomeViewModel @Inject constructor(
         observeDocuments()
     }
 
+    /**
+     * Computes stats from the local document list using the same logic as the backend
+     * /user/stats endpoint — always in sync, no extra API call needed.
+     */
+    private fun computeStats(documents: List<Document>): UserStats {
+        return UserStats(
+            documentCount = documents.size,
+            totalWords = documents.sumOf { doc ->
+                if (doc.content.trim().isEmpty()) 0
+                else doc.content.trim().split("\\s+".toRegex()).size
+            },
+            totalCorrections = documents.sumOf { it.corrections }
+        )
+    }
+
     private fun observeDocuments() {
         viewModelScope.launch {
+            _state.value = _state.value.copy(isLoadingStats = true)
             documentRepository.getDocumentsFlow().collect { documents ->
                 _state.value = _state.value.copy(
                     documents = documents,
-                    isLoading = false
+                    isLoading = false,
+                    userStats = computeStats(documents),
+                    isLoadingStats = false
                 )
             }
         }
@@ -44,12 +65,12 @@ class HomeViewModel @Inject constructor(
     fun loadDocuments() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-
             try {
                 val documents = documentRepository.getDocuments()
                 _state.value = _state.value.copy(
                     documents = documents,
-                    isLoading = false
+                    isLoading = false,
+                    userStats = computeStats(documents)
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -66,9 +87,11 @@ class HomeViewModel @Inject constructor(
                 val result = documentRepository.deleteDocument(documentId)
                 result.fold(
                     onSuccess = {
+                        val updatedDocs = _state.value.documents.filter { it.id != documentId }
                         _state.value = _state.value.copy(
                             deleteSuccess = true,
-                            documents = _state.value.documents.filter { it.id != documentId }
+                            documents = updatedDocs,
+                            userStats = computeStats(updatedDocs)
                         )
                     },
                     onFailure = { exception ->

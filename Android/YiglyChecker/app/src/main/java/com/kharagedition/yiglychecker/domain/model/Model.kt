@@ -12,33 +12,25 @@ data class Document(
 ) {
     fun getFormattedLastEdited(context: Context): String {
         val now = System.currentTimeMillis()
-        val diff = now - lastEdited
+        // Clamp to 0 in case server clock is slightly ahead of device clock
+        val diff = maxOf(0L, now - lastEdited)
 
         return when {
-            diff < 60_000 -> context.getString(com.kharagedition.yiglychecker.R.string.time_just_now)
-            diff < 3600_000 -> context.getString(
-                com.kharagedition.yiglychecker.R.string.time_minutes_ago,
-                diff / 60_000
+            diff < 60_000L         -> context.getString(com.kharagedition.yiglychecker.R.string.time_just_now)
+            diff < 3_600_000L      -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_minutes_ago, diff / 60_000L
             )
-
-            diff < 86400_000 -> context.getString(
-                com.kharagedition.yiglychecker.R.string.time_hours_ago,
-                diff / 3600_000
+            diff < 86_400_000L     -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_hours_ago, diff / 3_600_000L
             )
-
-            diff < 604800_000 -> context.getString(
-                com.kharagedition.yiglychecker.R.string.time_days_ago,
-                diff / 86400_000
+            diff < 604_800_000L    -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_days_ago, diff / 86_400_000L
             )
-
-            diff < 2592000_000 -> context.getString(
-                com.kharagedition.yiglychecker.R.string.time_weeks_ago,
-                diff / 604800_000
+            diff < 2_592_000_000L  -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_weeks_ago, diff / 604_800_000L
             )
-
-            else -> context.getString(
-                com.kharagedition.yiglychecker.R.string.time_months_ago,
-                diff / 2592000_000
+            else                   -> context.getString(
+                com.kharagedition.yiglychecker.R.string.time_months_ago, diff / 2_592_000_000L
             )
         }
     }
@@ -64,6 +56,19 @@ data class User(
     val accuracy: String,
     val photoUrl: String? = null
 )
+
+data class UserStats(
+    val documentCount: Int = 0,
+    val totalWords: Int = 0,
+    val totalCorrections: Int = 0
+) {
+    val formattedWords: String
+        get() = when {
+            totalWords >= 1_000_000 -> "${totalWords / 1_000_000}M"
+            totalWords >= 1_000     -> "${totalWords / 1_000}K"
+            else                    -> totalWords.toString()
+        }
+}
 
 data class GrammarCheckRequest(
     val text: String,

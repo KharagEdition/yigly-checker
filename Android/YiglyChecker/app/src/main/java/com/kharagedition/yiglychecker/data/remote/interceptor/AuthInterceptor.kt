@@ -16,20 +16,15 @@ class AuthInterceptor @Inject constructor(
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val originalRequest = chain.request()
-
-        // Get the current access token
         val token = tokenManager.getAccessToken()
 
-        // If token exists, add Authorization header
-        val requestWithAuth = if (token != null) {
-            originalRequest.newBuilder()
-                .header("Authorization", "Bearer $token")
-                .build()
-        } else {
-            originalRequest
-        }
+        val request = chain.request().newBuilder()
+            // Skip ngrok's browser-warning interstitial for non-browser HTTP clients.
+            // Ignored by production servers — safe to leave in permanently.
+            .header("ngrok-skip-browser-warning", "true")
+            .apply { if (token != null) header("Authorization", "Bearer $token") }
+            .build()
 
-        return chain.proceed(requestWithAuth)
+        return chain.proceed(request)
     }
 }
