@@ -25,6 +25,8 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -130,6 +132,56 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                             onClick = {
                                 try {
                                     uriHandler.openUri(AppConstant.KharagEditionWebsite)
+                                } catch (e: Exception) { /* no browser */
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Legal Section
+            item {
+                Text(
+                    text = stringResource(R.string.legal_section_title),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 1.dp,
+                    shadowElevation = 1.dp
+                ) {
+                    Column {
+                        ContactActionItem(
+                            icon = Icons.Default.PrivacyTip,
+                            label = stringResource(R.string.privacy_policy),
+                            onClick = {
+                                try {
+                                    uriHandler.openUri(AppConstant.YiglyPrivacyPolicy)
+                                } catch (e: Exception) { /* no browser */
+                                }
+                            }
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        ) {}
+                        ContactActionItem(
+                            icon = Icons.Default.Description,
+                            label = stringResource(R.string.terms_of_service),
+                            onClick = {
+                                try {
+                                    uriHandler.openUri(AppConstant.YiglyTOSURL)
                                 } catch (e: Exception) { /* no browser */
                                 }
                             }

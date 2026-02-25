@@ -1,19 +1,37 @@
 <resources>
     <string name="app_name">Yigly Checker</string>
     <string name="accessibility_service_description">
-        Yigly Checker provides real-time grammar and spelling corrections while you type in any app.
-        \n\nThis service:\n
-        • Monitors text fields for grammar and spelling errors\n
-        • Provides intelligent writing suggestions\n
-        • Does NOT store or transmit your personal data\n
-        • Only processes text locally for suggestions\n
-        \nYour privacy is our priority. We only read text to provide helpful writing assistance.
+        Yigly Checker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
+        \n\nHow it works:\n
+        • Reads text from fields you\'re actively typing in\n
+        • Sends selected text to secure AI servers for enhancement\n
+        • Provides grammar fixes, tone adjustments, and translations\n
+        • \n\nPrivacy &amp; Security:\n
+        • No personal data is stored or collected\n
+        • Only text you explicitly choose to enhance is processed\n
+        • Industry-standard encryption protects your content\n
+        • \n\nYour writing assistant is ready to help!
     </string>
     <string name="permission_overlay_title">Display Over Other Apps</string>
     <string name="permission_overlay_message">Allow YiglyChecker to display the writing assistant over other apps</string>
     <string name="permission_accessibility_title">Accessibility Service</string>
     <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
+
+    <!-- Accessibility Consent Dialog -->
+    <string name="consent_dialog_title">Enable Writing Assistant</string>
+    <string name="consent_dialog_message">Yigly Checker uses accessibility services to help you write better across all apps. Our AI-powered assistant provides grammar checks, tone adjustments, and translations to enhance your writing.</string>
+    <string name="consent_section_title">Features you\'ll enjoy:</string>
+    <string name="consent_item_read">• Instant grammar and spelling corrections</string>
+    <string name="consent_item_grammar">• Smart tone adjustments for any context</string>
+    <string name="consent_item_local">• Quick translation between multiple languages</string>
+    <string name="consent_section_not_title">Privacy &amp; Security:</string>
+    <string name="consent_item_not_collect">• Only processes text you select to enhance</string>
+    <string name="consent_item_not_transmit">• Secure AI processing with end-to-end encryption</string>
+    <string name="consent_item_not_passwords">• Never accesses passwords or sensitive fields</string>
+    <string name="consent_agreement_notice">By tapping \"Agree\", you consent to use Yigly Checker\'s writing assistant. You can disable this service anytime in your device settings.</string>
+    <string name="consent_button_decline">Not Now</string>
+    <string name="consent_button_accept">Agree &amp; Enable</string>
 
     <!-- Tone Options View -->
     <string name="choose_tone">Choose a tone</string>
@@ -165,6 +183,9 @@
     <string name="contact_us">Contact Us</string>
     <string name="send_email">Send Email</string>
     <string name="visit_website">Visit Website</string>
+    <string name="legal_section_title">Legal</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms_of_service">Terms of Service</string>
     <string name="help_coming_soon">More help resources coming soon</string>
     <string name="faq_title">Frequently Asked Questions</string>
     <string name="faq_q1">How does grammar checking work?</string>

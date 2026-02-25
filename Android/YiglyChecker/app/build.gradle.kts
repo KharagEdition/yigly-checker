@@ -16,8 +16,8 @@ android {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.15"
+        versionCode = 18
+        versionName = "1.18"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
