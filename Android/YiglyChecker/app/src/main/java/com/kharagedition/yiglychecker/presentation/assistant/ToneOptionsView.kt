@@ -46,8 +46,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.ToneOption
+import com.kharagedition.yiglychecker.utils.localized
 
 @Composable
 fun ToneOptionsView(
@@ -210,6 +213,8 @@ fun SuggestionsView(
     onSuggestionSelected: (String) -> Unit,
     onClose: () -> Unit
 ) {
+    val context = LocalContext.current
+    val localizedCount = remember(suggestions.size) { suggestions.size.localized(context) }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
@@ -244,7 +249,7 @@ fun SuggestionsView(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = stringResource(R.string.variations, suggestions.size),
+                            text = stringResource(R.string.variations).format(localizedCount),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -19,11 +19,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Suggestion
+import com.kharagedition.yiglychecker.utils.localized
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,6 +145,8 @@ fun BottomSheetContent(
     onCollapse: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val localizedCount = remember(suggestions.size) { suggestions.size.localized(context) }
     var offsetY by remember { mutableStateOf(0f) }
     val configuration = LocalConfiguration.current
     val maxHeight = configuration.screenHeightDp * 0.7f
@@ -198,13 +204,13 @@ fun BottomSheetContent(
         ) {
             Column {
                 Text(
-                    text = "Writing Assistant",
+                    text = stringResource(R.string.writing_assistant),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${suggestions.size} suggestions found",
+                    text = stringResource(R.string.suggestions_found).format(localizedCount),
                     fontSize = 14.sp,
                     color = Color.Gray
                 )
@@ -214,14 +220,14 @@ fun BottomSheetContent(
                 IconButton(onClick = onCollapse) {
                     Icon(
                         Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Collapse",
+                        contentDescription = stringResource(R.string.collapse),
                         tint = Color.Gray
                     )
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.close),
                         tint = Color.Gray
                     )
                 }
@@ -252,12 +258,12 @@ fun BottomSheetContent(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "No Issues Found!",
+                        text = stringResource(R.string.no_issues_found),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Your text looks great",
+                        text = stringResource(R.string.text_looks_great),
                         fontSize = 14.sp,
                         color = Color.Gray
                     )
@@ -359,7 +365,7 @@ fun SuggestionCard(
             ) {
                 Column {
                     Text(
-                        text = "Original:",
+                        text = stringResource(R.string.original_label),
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
@@ -380,7 +386,7 @@ fun SuggestionCard(
 
                 Column {
                     Text(
-                        text = "Suggestion:",
+                        text = stringResource(R.string.suggestion_label),
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
@@ -400,7 +406,7 @@ fun SuggestionCard(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = { /* Ignore */ }) {
-                    Text("Ignore", color = Color.Gray)
+                    Text(stringResource(R.string.ignore), color = Color.Gray)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
@@ -410,7 +416,7 @@ fun SuggestionCard(
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Apply")
+                    Text(stringResource(R.string.apply))
                 }
             }
         }

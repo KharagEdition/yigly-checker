@@ -1,7 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yigly Checker</string>
+    <string name="app_name">YiglyChecker</string>
     <string name="accessibility_service_description">
-        Yigly Checker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
+        YiglyChecker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
         \n\nHow it works:\n
         • Reads text from fields you\'re actively typing in\n
         • Sends selected text to secure AI servers for enhancement\n
@@ -194,5 +195,52 @@
     <string name="faq_a2">Your text is processed securely. We do not store your personal documents.</string>
     <string name="faq_q3">What languages are supported?</string>
     <string name="faq_a3">Currently we support English grammar checking. More languages will be added soon.</string>
+
+    <!-- Bottom Sheet / Assistant Overlay -->
+    <string name="writing_assistant">Writing Assistant</string>
+    <string name="ai_powered">AI-Powered</string>
+    <string name="how_can_i_help">How can I help?</string>
+    <string name="grammar_check_title">Grammar Check</string>
+    <string name="grammar_check_desc">Fix grammar, spelling, and punctuation</string>
+    <string name="adjust_tone">Adjust Tone</string>
+    <string name="adjust_tone_desc">Make it formal, simple, or academic</string>
+    <string name="translate_option">Translate</string>
+    <string name="translate_option_desc">Translate to another language</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="processing">Processing…</string>
+    <string name="issues_found">%d issues found</string>
+    <string name="issue_found">1 issue found</string>
+    <string name="refresh">Refresh</string>
+    <string name="checking_text">Checking your text…</string>
+    <string name="all_clear">All clear!</string>
+    <string name="no_grammar_issues">No grammar issues found.</string>
+    <string name="current_text">Current Text</string>
+    <string name="fix_all">Fix All (%d)</string>
+    <string name="issue_of">Issue %1$d of %2$d</string>
+    <string name="found_label">Found</string>
+    <string name="should_be">Should be</string>
+    <string name="why_label">Why:</string>
+    <string name="replace">Replace</string>
+    <string name="swap">Swap</string>
+    <string name="use_translation">Use Translation</string>
+    <string name="characters">%d characters</string>
+    <string name="suggestions_found">%d suggestions found</string>
+    <string name="collapse">Collapse</string>
+    <string name="no_issues_found">No Issues Found!</string>
+    <string name="text_looks_great">Your text looks great</string>
+    <string name="original_label">Original:</string>
+    <string name="suggestion_label">Suggestion:</string>
+    <string name="ignore">Ignore</string>
+    <string name="apply">Apply</string>
+
+    <!-- Permission Request Dialog -->
+    <string name="enable_assistive_touch">Enable Assistive Touch</string>
+    <string name="permission_dialog_message">To provide real-time grammar checking, we need the following permissions:</string>
+    <string name="permission_step_overlay">Display over other apps</string>
+    <string name="permission_step_overlay_desc">Allows the assistant to appear while you type in any app</string>
+    <string name="permission_step_accessibility">Accessibility Service</string>
+    <string name="permission_step_accessibility_desc">Detects text changes and provides suggestions</string>
+    <string name="permission_dialog_privacy">Your privacy is important. We only read text to provide grammar suggestions.</string>
+    <string name="grant_permissions">Grant Permissions</string>
 
 </resources>

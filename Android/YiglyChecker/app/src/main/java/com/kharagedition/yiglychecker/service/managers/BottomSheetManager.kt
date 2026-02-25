@@ -13,6 +13,7 @@ import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantBottomSheet
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import com.kharagedition.yiglychecker.utils.withAppLocale
 
 /**
  * Manages the assistant bottom sheet overlay
@@ -47,6 +48,9 @@ class BottomSheetManager(
         try {
             Log.d(ServiceConstants.TAG, "📋 Opening bottom sheet with text: '$text'")
 
+            // Get context with the app's selected locale
+            val localizedContext = context.withAppLocale()
+
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -56,7 +60,7 @@ class BottomSheetManager(
                 PixelFormat.TRANSLUCENT
             )
 
-            bottomSheetView = ComposeView(context).apply {
+            bottomSheetView = ComposeView(localizedContext).apply {
                 setViewTreeLifecycleOwner(lifecycleOwner)
                 if (lifecycleOwner is androidx.lifecycle.ViewModelStoreOwner) {
                     setViewTreeViewModelStoreOwner(lifecycleOwner)

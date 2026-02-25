@@ -43,10 +43,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.GrammarIssue
+import com.kharagedition.yiglychecker.utils.localized
 
 /**
  * Clean, minimalist Grammar Check view.
@@ -118,20 +122,26 @@ fun GrammarCheckView(
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.Default.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
+                val context = LocalContext.current
                 Text(
-                    text = "Grammar Check",
+                    text = stringResource(R.string.grammar_check_title),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${remainingIssues.size} ${if (remainingIssues.size == 1) "issue" else "issues"} found",
+                    text = if (remainingIssues.size == 1) {
+                        stringResource(R.string.issue_found)
+                    } else {
+                        stringResource(R.string.issues_found)
+                            .format(remainingIssues.size.localized(context))
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (remainingIssues.isEmpty())
                         MaterialTheme.colorScheme.primary
@@ -142,7 +152,7 @@ fun GrammarCheckView(
             IconButton(onClick = onReload) {
                 Icon(
                     Icons.Default.Refresh,
-                    contentDescription = "Refresh",
+                    contentDescription = stringResource(R.string.refresh),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -169,7 +179,7 @@ fun GrammarCheckView(
                             modifier = Modifier.size(40.dp)
                         )
                         Text(
-                            text = "Checking your text...",
+                            text = stringResource(R.string.checking_text),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -204,14 +214,14 @@ fun GrammarCheckView(
                             }
                         }
                         Text(
-                            text = "All clear!",
+                            text = stringResource(R.string.all_clear),
                             style = MaterialTheme.typography.headlineSmall.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "No grammar issues found.",
+                            text = stringResource(R.string.no_grammar_issues),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -310,7 +320,7 @@ fun GrammarCheckView(
                             // Current text preview
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "Current Text",
+                                    text = stringResource(R.string.current_text),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
@@ -358,7 +368,8 @@ fun GrammarCheckView(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "Fix All (${remainingIssues.size})",
+                                    stringResource(R.string.fix_all)
+                                        .format(remainingIssues.size.localized(LocalContext.current)),
                                     style = MaterialTheme.typography.labelLarge.copy(
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -402,6 +413,9 @@ private fun IssueCard(
     currentText: String,
     onReplace: () -> Unit
 ) {
+    val context = LocalContext.current
+    val localizedIssueNumber = remember(issueNumber) { issueNumber.localized(context) }
+    val localizedTotalIssues = remember(totalIssues) { totalIssues.localized(context) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -425,7 +439,8 @@ private fun IssueCard(
             ) {
                 // Issue counter
                 Text(
-                    text = "Issue $issueNumber of $totalIssues",
+                    text = stringResource(R.string.issue_of)
+                        .format(localizedIssueNumber, localizedTotalIssues),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -447,7 +462,7 @@ private fun IssueCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Found",
+                            text = stringResource(R.string.found_label),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -486,7 +501,7 @@ private fun IssueCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Should be",
+                            text = stringResource(R.string.should_be),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -516,7 +531,7 @@ private fun IssueCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Why:",
+                            text = stringResource(R.string.why_label),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -548,7 +563,7 @@ private fun IssueCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "Replace",
+                        stringResource(R.string.replace),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.SemiBold
                         )
