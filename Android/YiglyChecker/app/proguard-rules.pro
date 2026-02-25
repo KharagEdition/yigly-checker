@@ -1,4 +1,13 @@
 # Add project specific ProGuard rules here.
+
+# Keep logging for debugging
+-keepattributes SourceFile,LineNumberTable
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** e(...);
+}
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
 #
@@ -124,14 +133,12 @@
     public *;
 }
 
-# Keep AppPreferences enums (used with SharedPreferences.valueOf())
+# Keep AppPreferences enums (used with SharedPreferences)
+# ThemeMode and AppLanguage are top-level declarations in AppPreferences.kt
 -keep enum com.kharagedition.yiglychecker.data.local.ThemeMode { *; }
 -keep enum com.kharagedition.yiglychecker.data.local.AppLanguage { *; }
--keepclassmembers enum com.kharagedition.yiglychecker.data.local.** {
-    **[] $VALUES;
-    public *;
-}
 -keep class com.kharagedition.yiglychecker.data.local.AppPreferences { *; }
+-keep class com.kharagedition.yiglychecker.data.local.AppPreferences$* { *; }
 
 # ========================================
 # SPECIFIC CLASS KEEPING

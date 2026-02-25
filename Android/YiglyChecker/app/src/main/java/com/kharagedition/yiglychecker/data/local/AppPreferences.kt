@@ -54,7 +54,13 @@ class AppPreferences(context: Context, private val gson: Gson) {
         get() {
             val code = prefs.getString(KEY_LANGUAGE, AppLanguage.ENGLISH.code)
                 ?: AppLanguage.ENGLISH.code
-            return AppLanguage.values().firstOrNull { it.code == code } ?: AppLanguage.ENGLISH
+            // Use explicit when instead of values() iteration
+            // R8 can inline/remove enum entries in release builds, making values() unreliable
+            return when (code) {
+                AppLanguage.TIBETAN.code -> AppLanguage.TIBETAN
+                AppLanguage.HINDI.code -> AppLanguage.HINDI
+                else -> AppLanguage.ENGLISH
+            }
         }
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
 
