@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile.appsettings
 
 import android.app.Activity
+import android.content.Intent
+import android.os.Process
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,6 +46,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.data.local.ThemeMode
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,12 +55,24 @@ fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val activity = LocalContext.current as? Activity
+    val context = LocalContext.current
 
     // Restart activity to apply locale change
     LaunchedEffect(state.shouldRestartApp) {
         if (state.shouldRestartApp) {
             viewModel.onRestartHandled()
+
+            // Get current locale info for debugging
+            val currentLocale = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                context.resources.configuration.locales[0]
+            } else {
+                @Suppress("DEPRECATION")
+                context.resources.configuration.locale
+            }
+            android.util.Log.d("YiglyLocale", "Before restart - current locale: $currentLocale, language: ${state.appLanguage.code}")
+
+            // Restart the activity properly
+            val activity = context as? Activity
             activity?.recreate()
         }
     }

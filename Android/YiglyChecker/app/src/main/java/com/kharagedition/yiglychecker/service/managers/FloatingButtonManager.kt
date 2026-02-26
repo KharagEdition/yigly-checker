@@ -18,6 +18,7 @@ import com.kharagedition.yiglychecker.service.utils.ButtonDefaults
 import com.kharagedition.yiglychecker.service.utils.PreferenceKeys
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -111,8 +112,11 @@ class FloatingButtonManager(
             initialX = buttonParams!!.x
             initialY = buttonParams!!.y
 
+            // Get context with the app's selected locale
+            val localizedContext = context.withAppLocale()
+
             // Create ComposeView
-            floatingButtonView = ComposeView(context).apply {
+            floatingButtonView = ComposeView(localizedContext).apply {
                 setViewTreeLifecycleOwner(lifecycleOwner)
                 if (lifecycleOwner is androidx.lifecycle.ViewModelStoreOwner) {
                     setViewTreeViewModelStoreOwner(lifecycleOwner)

@@ -16,8 +16,8 @@ android {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.11"
+        versionCode = 18
+        versionName = "1.18"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -88,6 +88,16 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    // Disable language resource splitting for Android App Bundle
+    // This ensures all language resources are included in the installed app,
+    // allowing in-app language switching to work properly in release builds.
+    bundle {
+        language {
+            @Suppress("UNSTABLE_CONFIGURATION")
+            enableSplit = false
         }
     }
 }

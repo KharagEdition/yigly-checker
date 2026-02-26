@@ -54,9 +54,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,7 +82,7 @@ fun FloatingAssistantButton() {
     ) {
         Icon(
             Icons.Default.Edit,
-            contentDescription = "Writing Assistant",
+            contentDescription = stringResource(R.string.writing_assistant),
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
@@ -342,14 +344,14 @@ private fun AssistantHeader(onClose: () -> Unit) {
 
             Column {
                 Text(
-                    text = "Writing Assistant",
+                    text = stringResource(R.string.writing_assistant),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "AI-Powered",
+                    text = stringResource(R.string.ai_powered),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -362,7 +364,7 @@ private fun AssistantHeader(onClose: () -> Unit) {
         ) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = "Close",
+                contentDescription = stringResource(R.string.close),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -378,7 +380,7 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "How can I help?",
+            text = stringResource(R.string.how_can_i_help),
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.SemiBold
             ),
@@ -388,22 +390,22 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
 
         OptionCard(
             icon = Icons.Default.Spellcheck,
-            title = "Grammar Check",
-            description = "Fix grammar, spelling, and punctuation",
+            title = stringResource(R.string.grammar_check_title),
+            description = stringResource(R.string.grammar_check_desc),
             onClick = { onOptionSelected(AssistantOption.GRAMMAR) }
         )
 
         OptionCard(
             icon = Icons.Default.Tune,
-            title = "Adjust Tone",
-            description = "Make it formal, simple, or academic",
+            title = stringResource(R.string.adjust_tone),
+            description = stringResource(R.string.adjust_tone_desc),
             onClick = { onOptionSelected(AssistantOption.TONE) }
         )
 
         OptionCard(
             icon = Icons.Default.Translate,
-            title = "Translate",
-            description = "Translate to another language",
+            title = stringResource(R.string.translate_option),
+            description = stringResource(R.string.translate_option_desc),
             onClick = { onOptionSelected(AssistantOption.TRANSLATE) }
         )
     }
@@ -508,7 +510,7 @@ fun ErrorBanner(
             ) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.dismiss),
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.size(16.dp)
                 )
@@ -535,7 +537,7 @@ fun LoadingIndicator() {
                 strokeWidth = 3.dp
             )
             Text(
-                text = "Processing...",
+                text = stringResource(R.string.processing),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
