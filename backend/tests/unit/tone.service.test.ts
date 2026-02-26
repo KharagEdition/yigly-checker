@@ -3,8 +3,29 @@
  */
 
 import { toneService } from '../../src/modules/tone/tone.service';
-import * as aiFactory from '../../src/providers/ai/ai.factory';
-import type { AiProvider } from '../../src/providers/ai/ai.provider';
+
+// Create shared mock at module level
+const mockInvoke = jest.fn();
+
+jest.mock('../../src/providers/ai/ai.factory', () => ({
+  getAiProvider: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForTask: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForModel: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  initAiProvider: jest.fn(),
+  resetAiProvider: jest.fn(),
+}));
 
 jest.mock('../../src/config/firebase', () => ({
   firestoreDb: {},
@@ -24,19 +45,9 @@ const MOCK_TONE_RESPONSE = JSON.stringify({
 });
 
 describe('toneService.adjust()', () => {
-  let mockProvider: jest.Mocked<AiProvider>;
-
   beforeEach(() => {
-    mockProvider = {
-      invoke: jest.fn().mockResolvedValue(MOCK_TONE_RESPONSE),
-      stream: jest.fn(),
-      model: {} as never,
-    };
-    jest.spyOn(aiFactory, 'getAiProvider').mockReturnValue(mockProvider);
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    mockInvoke.mockResolvedValue(MOCK_TONE_RESPONSE);
   });
 
   it('returns structured tone result with correct variation count', async () => {
@@ -55,28 +66,28 @@ describe('toneService.adjust()', () => {
   });
 
   it('throws AppError with AI_PROVIDER_ERROR on generic network failure', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('Network error'));
+    mockInvoke.mockRejectedValueOnce(new Error('Network error'));
     await expect(
       toneService.adjust({ text: 'test', tone: 'simple', language: 'auto', variations: 3 }),
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR', statusCode: 502 });
   });
 
   it('throws AppError with AI_QUOTA_EXCEEDED on rate limit', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('429 rate limit exceeded'));
+    mockInvoke.mockRejectedValueOnce(new Error('429 rate limit exceeded'));
     await expect(
       toneService.adjust({ text: 'test', tone: 'formal', language: 'auto', variations: 3 }),
     ).rejects.toMatchObject({ code: 'AI_QUOTA_EXCEEDED', statusCode: 429 });
   });
 
   it('throws AppError with AI_TIMEOUT when timed out', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('timed out'));
+    mockInvoke.mockRejectedValueOnce(new Error('Request timeout'));
     await expect(
       toneService.adjust({ text: 'test', tone: 'academic', language: 'auto', variations: 2 }),
     ).rejects.toMatchObject({ code: 'AI_TIMEOUT', statusCode: 504 });
   });
 
   it('throws AppError on non-JSON response', async () => {
-    mockProvider.invoke.mockResolvedValueOnce('Sorry, I cannot do that.');
+    mockInvoke.mockResolvedValueOnce('This is not valid JSON.');
     await expect(
       toneService.adjust({ text: 'test', tone: 'funny', language: 'auto', variations: 2 }),
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR' });
@@ -84,17 +95,23 @@ describe('toneService.adjust()', () => {
 
   it('falls back to empty array when variations field is missing', async () => {
     const noVariations = JSON.stringify({
-      original_text: 'Hello',
-      tone: 'formal',
+      original_text: 'Test text',
+      tone: 'simple',
       language: 'en',
     });
-    mockProvider.invoke.mockResolvedValueOnce(noVariations);
-    const result = await toneService.adjust({ text: 'Hello', tone: 'formal', language: 'auto', variations: 3 });
+    mockInvoke.mockResolvedValueOnce(noVariations);
+
+    const result = await toneService.adjust({
+      text: 'Test',
+      tone: 'simple',
+      language: 'en',
+      variations: 2,
+    });
     expect(result.variations).toEqual([]);
   });
 
   it('calls AI provider exactly once per adjust request', async () => {
-    await toneService.adjust({ text: 'test', tone: 'simple', language: 'auto', variations: 3 });
-    expect(mockProvider.invoke).toHaveBeenCalledTimes(1);
+    await toneService.adjust({ text: 'test', tone: 'formal', language: 'auto', variations: 1 });
+    expect(mockInvoke).toHaveBeenCalledTimes(1);
   });
 });

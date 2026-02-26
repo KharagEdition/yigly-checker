@@ -4,9 +4,31 @@
  */
 
 import { grammarService } from '../../src/modules/grammar/grammar.service';
-import * as aiFactory from '../../src/providers/ai/ai.factory';
-import type { AiProvider } from '../../src/providers/ai/ai.provider';
 import { AppError } from '../../src/middleware/error.middleware';
+
+// Create shared mock at module level
+const mockInvoke = jest.fn();
+
+// Mock the AI factory module before importing
+jest.mock('../../src/providers/ai/ai.factory', () => ({
+  getAiProvider: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForTask: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForModel: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  initAiProvider: jest.fn(),
+  resetAiProvider: jest.fn(),
+}));
 
 // Mock Firebase to prevent real initialization in tests
 jest.mock('../../src/config/firebase', () => ({
@@ -35,19 +57,9 @@ const MOCK_GRAMMAR_RESPONSE = JSON.stringify({
 });
 
 describe('grammarService.check()', () => {
-  let mockProvider: jest.Mocked<AiProvider>;
-
   beforeEach(() => {
-    mockProvider = {
-      invoke: jest.fn().mockResolvedValue(MOCK_GRAMMAR_RESPONSE),
-      stream: jest.fn(),
-      model: {} as never,
-    };
-    jest.spyOn(aiFactory, 'getAiProvider').mockReturnValue(mockProvider);
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    mockInvoke.mockResolvedValue(MOCK_GRAMMAR_RESPONSE);
   });
 
   it('returns a structured grammar result for Tibetan text', async () => {
@@ -78,7 +90,7 @@ describe('grammarService.check()', () => {
       suggestions: [],
       honorific_register: 'unknown',
     });
-    mockProvider.invoke.mockResolvedValueOnce(correctResponse);
+    mockInvoke.mockResolvedValueOnce(correctResponse);
 
     const result = await grammarService.check({ text: 'Hello', language: 'en' });
     expect(result.isCorrect).toBe(true);
@@ -86,42 +98,42 @@ describe('grammarService.check()', () => {
   });
 
   it('throws AppError when provider rejects', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('API quota exceeded'));
+    mockInvoke.mockRejectedValueOnce(new Error('API quota exceeded'));
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
     ).rejects.toBeInstanceOf(AppError);
   });
 
   it('throws AppError with code AI_QUOTA_EXCEEDED when provider signals quota error', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('API quota exceeded'));
+    mockInvoke.mockRejectedValueOnce(new Error('API quota exceeded'));
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
     ).rejects.toMatchObject({ code: 'AI_QUOTA_EXCEEDED', statusCode: 429 });
   });
 
   it('throws AppError with code AI_PROVIDER_ERROR for generic provider failure', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('Something went wrong internally'));
+    mockInvoke.mockRejectedValueOnce(new Error('Something went wrong internally'));
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR', statusCode: 502 });
   });
 
   it('throws AppError with code AI_TIMEOUT when provider times out', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('timed out'));
+    mockInvoke.mockRejectedValueOnce(new Error('timed out'));
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
     ).rejects.toMatchObject({ code: 'AI_TIMEOUT', statusCode: 504 });
   });
 
   it('throws AppError with code AI_UNAVAILABLE when service is down', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('503 Service unavailable'));
+    mockInvoke.mockRejectedValueOnce(new Error('503 Service unavailable'));
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
     ).rejects.toMatchObject({ code: 'AI_UNAVAILABLE', statusCode: 503 });
   });
 
   it('throws AppError when provider returns non-JSON', async () => {
-    mockProvider.invoke.mockResolvedValueOnce('I cannot process this request.');
+    mockInvoke.mockResolvedValueOnce('I cannot process this request.');
 
     await expect(
       grammarService.check({ text: 'test', language: 'auto' }),
@@ -130,7 +142,7 @@ describe('grammarService.check()', () => {
 
   it('strips markdown code fences before parsing', async () => {
     const withFences = `\`\`\`json\n${MOCK_GRAMMAR_RESPONSE}\n\`\`\``;
-    mockProvider.invoke.mockResolvedValueOnce(withFences);
+    mockInvoke.mockResolvedValueOnce(withFences);
 
     const result = await grammarService.check({ text: 'test', language: 'auto' });
     expect(result.corrections).toHaveLength(1);
@@ -138,6 +150,6 @@ describe('grammarService.check()', () => {
 
   it('calls AI provider once per check request', async () => {
     await grammarService.check({ text: 'test', language: 'auto' });
-    expect(mockProvider.invoke).toHaveBeenCalledTimes(1);
+    expect(mockInvoke).toHaveBeenCalledTimes(1);
   });
 });

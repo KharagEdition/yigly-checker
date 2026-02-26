@@ -1,11 +1,10 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
-import { env } from '../../config/env';
 import logger from '../../utils/logger';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
@@ -102,6 +101,7 @@ export const grammarService = {
           service: 'grammar',
           messages,
           textLength: sanitizedText.length,
+          task: 'grammar',
         });
 
         const processingTimeMs = Date.now() - startTime;
@@ -130,10 +130,8 @@ export const grammarService = {
 
     const correctionGroups = createCorrectionGroups(corrections);
 
-    // Get model info
-    const model = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
-                  env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
-                  env.ANTHROPIC_MODEL;
+    // Get model info from task-based routing
+    const { model, provider } = getAiModelInfo('grammar');
 
     return {
       original: result.parsed.original_text,
@@ -146,7 +144,7 @@ export const grammarService = {
       suggestions: result.parsed.suggestions ?? [],
       meta: {
         model,
-        provider: env.AI_PROVIDER,
+        provider,
         processingTimeMs: result.processingTimeMs,
       },
     };

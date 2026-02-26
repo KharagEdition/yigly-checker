@@ -6,12 +6,12 @@ import { env } from '../../config/env';
 export class GeminiProvider implements AiProvider {
   public readonly model: ChatGoogleGenerativeAI;
 
-  constructor() {
+  constructor(modelId?: string) {
     if (!env.GEMINI_API_KEY) {
-      throw new Error('GEMINI_API_KEY is required when AI_PROVIDER=gemini');
+      throw new Error('GEMINI_API_KEY is required when using Gemini provider');
     }
     this.model = new ChatGoogleGenerativeAI({
-      model: env.GEMINI_MODEL,
+      model: modelId ?? env.GEMINI_MODEL,
       apiKey: env.GEMINI_API_KEY,
       temperature: 0.2,
       maxOutputTokens: 4096,
