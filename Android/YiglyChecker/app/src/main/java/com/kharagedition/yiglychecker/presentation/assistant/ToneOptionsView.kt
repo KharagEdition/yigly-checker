@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,6 +61,26 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.ToneOption
 import com.kharagedition.yiglychecker.utils.localized
 
+private const val TONE_ICON_SIZE_DP = 24
+private const val TONE_CARD_HEIGHT_DP = 100
+private const val TONE_BORDER_WIDTH_DP = 2
+private const val TONE_CARD_CORNER_DP = 12
+private const val SUGGESTION_CARD_WIDTH_DP = 280
+private const val SUGGESTION_LIST_HEIGHT_DP = 200
+private const val PROGRESS_SIZE_DP = 40
+private const val PROGRESS_STROKE_DP = 3
+private const val INFO_ICON_SIZE_DP = 16
+private const val BUTTON_ICON_SIZE_DP = 18
+private const val BUTTON_HEIGHT_DP = 44
+
+/**
+ * Grid view of tone adjustment options.
+ *
+ * @param toneOptions List of available tone options
+ * @param selectedTone Currently selected tone (null if none)
+ * @param onToneSelected Callback when a tone is selected
+ * @param onBack Callback to navigate back
+ */
 @Composable
 fun ToneOptionsView(
     toneOptions: List<ToneOption>,
@@ -69,10 +90,9 @@ fun ToneOptionsView(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -101,7 +121,6 @@ fun ToneOptionsView(
             thickness = 1.dp
         )
 
-        // Tone Options Grid
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -131,6 +150,7 @@ fun ToneOptionsView(
     }
 }
 
+/** Card representing a single tone option */
 @Composable
 private fun ToneOptionCard(
     option: ToneOption,
@@ -140,6 +160,7 @@ private fun ToneOptionCard(
 ) {
     val borderColor by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0f,
+        animationSpec = tween(durationMillis = 300),
         label = "borderColor"
     )
 
@@ -156,14 +177,14 @@ private fun ToneOptionCard(
 
     Surface(
         modifier = modifier
-            .height(100.dp)
+            .height(TONE_CARD_HEIGHT_DP.dp)
             .clickable(onClick = onClick)
             .border(
-                width = 2.dp,
+                width = TONE_BORDER_WIDTH_DP.dp,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = borderColor),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(TONE_CARD_CORNER_DP.dp)
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(TONE_CARD_CORNER_DP.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = if (isSelected) 2.dp else 1.dp,
         shadowElevation = if (isSelected) 2.dp else 1.dp
@@ -179,7 +200,7 @@ private fun ToneOptionCard(
                 icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(TONE_ICON_SIZE_DP.dp)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -206,6 +227,14 @@ private fun ToneOptionCard(
     }
 }
 
+/**
+ * View displaying a list of suggestions in a horizontally scrollable row.
+ *
+ * @param suggestions List of suggestion strings
+ * @param isLoading Whether suggestions are being loaded
+ * @param onSuggestionSelected Callback when a suggestion is selected
+ * @param onClose Callback to dismiss the suggestions view
+ */
 @Composable
 fun SuggestionsView(
     suggestions: List<String>,
@@ -215,14 +244,12 @@ fun SuggestionsView(
 ) {
     val context = LocalContext.current
     val localizedCount = remember(suggestions.size) { suggestions.size.localized(context) }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Header
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -238,7 +265,7 @@ fun SuggestionsView(
                         Icons.Default.AutoAwesome,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(TONE_ICON_SIZE_DP.dp)
                     )
                     Column {
                         Text(
@@ -270,25 +297,24 @@ fun SuggestionsView(
                 thickness = 1.dp
             )
 
-            // Suggestions List
             if (isLoading) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .padding(vertical = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(40.dp),
-                        strokeWidth = 3.dp
+                        modifier = Modifier.size(PROGRESS_SIZE_DP.dp),
+                        strokeWidth = PROGRESS_STROKE_DP.dp
                     )
                 }
             } else {
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .height(SUGGESTION_LIST_HEIGHT_DP.dp)
                         .padding(vertical = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp)
@@ -302,7 +328,6 @@ fun SuggestionsView(
                 }
             }
 
-            // Footer Hint
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -319,7 +344,7 @@ fun SuggestionsView(
                         Icons.Default.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(INFO_ICON_SIZE_DP.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -333,6 +358,7 @@ fun SuggestionsView(
     }
 }
 
+/** Card displaying a single suggestion with a "Use this" button */
 @Composable
 private fun SuggestionCard(
     text: String,
@@ -340,7 +366,7 @@ private fun SuggestionCard(
 ) {
     Surface(
         modifier = Modifier
-            .width(280.dp)
+            .width(SUGGESTION_CARD_WIDTH_DP.dp)
             .fillMaxHeight()
             .clickable(onClick = onSelect),
         shape = RoundedCornerShape(12.dp),
@@ -357,7 +383,6 @@ private fun SuggestionCard(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Text Content
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodyMedium,
@@ -366,18 +391,17 @@ private fun SuggestionCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                // Action Button
                 Button(
                     onClick = onSelect,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .height(BUTTON_HEIGHT_DP.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
                         Icons.Default.Check,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(BUTTON_ICON_SIZE_DP.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(

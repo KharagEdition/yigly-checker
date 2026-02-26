@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,83 +66,103 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 
-/**
- * Speech-bubble / dialog-popup shaped FAB.
- * The sharp corner flips to always face the nearest screen edge:
- *   • On the RIGHT side → sharp bottom-RIGHT corner
- *   • On the LEFT side  → sharp bottom-LEFT corner
- * The corner radii animate smoothly when the side changes.
- */
-private const val ROUND_CORNER = 23f   // fully round
-private const val SHARP_CORNER = 4f    // the "tail" corner
+// Corner radius values for the speech-bubble shaped FAB
+private const val ROUND_CORNER_RADIUS = 23f
+private const val SHARP_CORNER_RADIUS = 4f
 
+// Animation duration constants
+private const val ANIMATION_DURATION_MS = 350
+private const val PULSE_ANIMATION_DURATION_MS = 2200
+
+// Size constants
+private const val FAB_SIZE_DP = 50
+private const val FAB_INNER_SIZE_DP = 38
+private const val DRAG_HANDLE_WIDTH_DP = 32
+private const val DRAG_HANDLE_HEIGHT_DP = 4
+
+// Drag threshold constants
+private const val DRAG_UP_THRESHOLD = -150f
+private const val DRAG_COLLAPSE_THRESHOLD = 150f
+private const val DRAG_DISMISS_THRESHOLD = 200f
+
+// Color constants
+private val GRADIENT_START_COLOR = Color(0xFF258859)
+private val GRADIENT_END_COLOR = Color(0xFF1E9351)
+
+/** Bottom sheet height fractions (0.0–1.0 of screen height) */
+object SheetHeight {
+    const val DEFAULT = 0.50f
+    const val GRAMMAR_ISSUES = 0.85f
+    const val GRAMMAR_ALL_CLEAR = 0.45f
+    const val TONE_SUGGESTIONS = 0.50f
+    const val TRANSLATION_RESULT = 0.65f
+    const val FULL_EXPANDED = 0.92f
+}
+
+/**
+ * A speech-bubble shaped floating action button with the Yigly branding.
+ * The sharp corner flips to face the nearest screen edge.
+ *
+ * @param isOnLeftSide If true, the sharp corner is on the bottom-left; otherwise bottom-right.
+ */
 @Composable
 fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
-    // ── Animate corner radii when side changes ──────────────────────
-    val animSpec = tween<Float>(durationMillis = 350, easing = FastOutSlowInEasing)
+    val animSpec = tween<Float>(durationMillis = ANIMATION_DURATION_MS, easing = FastOutSlowInEasing)
 
     val bottomStartRadius by animateFloatAsState(
-        targetValue = if (isOnLeftSide) SHARP_CORNER else ROUND_CORNER,
+        targetValue = if (isOnLeftSide) SHARP_CORNER_RADIUS else ROUND_CORNER_RADIUS,
         animationSpec = animSpec,
-        label = "bottomStart"
+        label = "bottomStartRadius"
     )
     val bottomEndRadius by animateFloatAsState(
-        targetValue = if (isOnLeftSide) ROUND_CORNER else SHARP_CORNER,
+        targetValue = if (isOnLeftSide) ROUND_CORNER_RADIUS else SHARP_CORNER_RADIUS,
         animationSpec = animSpec,
-        label = "bottomEnd"
+        label = "bottomEndRadius"
     )
 
     val animatedShape = RoundedCornerShape(
-        topStart = ROUND_CORNER.dp,
-        topEnd = ROUND_CORNER.dp,
+        topStart = ROUND_CORNER_RADIUS.dp,
+        topEnd = ROUND_CORNER_RADIUS.dp,
         bottomStart = bottomStartRadius.dp,
         bottomEnd = bottomEndRadius.dp
     )
 
-    // ── Pulse glow ──────────────────────────────────────────────────
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val infiniteTransition = rememberInfiniteTransition(label = "pulseTransition")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.12f,
         targetValue = 0.35f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2200, easing = FastOutSlowInEasing),
+            animation = tween(PULSE_ANIMATION_DURATION_MS, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulseAlpha"
     )
 
-    // ── Layout ──────────────────────────────────────────────────────
     Box(
-        modifier = Modifier.size(50.dp),
+        modifier = Modifier.size(FAB_SIZE_DP.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Subtle outer glow pulse
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(FAB_INNER_SIZE_DP.dp)
                 .background(
                     color = Color(0xFF00C853).copy(alpha = pulseAlpha * 0.25f),
                     shape = animatedShape
                 )
         )
 
-        // Main button body
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(FAB_INNER_SIZE_DP.dp)
                 .shadow(8.dp, animatedShape)
                 .background(
                     brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFF258859),
-                            Color(0xFF1E9351)
-                        )
+                        colors = listOf(GRADIENT_START_COLOR, GRADIENT_END_COLOR)
                     ),
                     shape = animatedShape
                 ),
             contentAlignment = Alignment.Center
         ) {
-            // Branded "Y" with underline accent
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -152,9 +173,8 @@ fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.sp,
-                    lineHeight = 18.sp,
+                    lineHeight = 18.sp
                 )
-                // Accent underline bar
                 Box(
                     modifier = Modifier
                         .width(12.dp)
@@ -169,6 +189,15 @@ fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
     }
 }
 
+/**
+ * The main assistant bottom sheet that provides grammar checking, tone adjustment,
+ * and translation features.
+ *
+ * @param inputText The text from the editor to analyze
+ * @param repository Repository for API calls
+ * @param onClose Callback when the sheet is dismissed
+ * @param onTextReplaced Callback with the corrected/translated text
+ */
 @Composable
 fun AssistantBottomSheet(
     inputText: String,
@@ -181,36 +210,35 @@ fun AssistantBottomSheet(
     )
 
     val uiState by viewModel.uiState.collectAsState()
-    var sheetHeight by remember { mutableFloatStateOf(0.6f) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
     var isVisible by remember { mutableStateOf(false) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    var isExpandedByDrag by remember { mutableStateOf(false) }
 
-    // Update input text whenever it changes (e.g., when FAB is clicked again)
-    LaunchedEffect(inputText) {
-        viewModel.setInputText(inputText)
+    val contentTargetHeight = when {
+        isExpandedByDrag -> SheetHeight.FULL_EXPANDED
+        uiState.selectedOption == AssistantOption.GRAMMAR &&
+                uiState.grammarIssues.isNotEmpty() -> SheetHeight.GRAMMAR_ISSUES
+        uiState.selectedOption == AssistantOption.GRAMMAR &&
+                uiState.correctedText != null && uiState.grammarIssues.isEmpty() -> SheetHeight.GRAMMAR_ALL_CLEAR
+        uiState.suggestions.isNotEmpty() -> SheetHeight.TONE_SUGGESTIONS
+        uiState.selectedOption == AssistantOption.TRANSLATE &&
+                uiState.translatedText != null -> SheetHeight.TRANSLATION_RESULT
+        else -> SheetHeight.DEFAULT
     }
 
-    // Handle sheet visibility
-    LaunchedEffect(Unit) {
-        isVisible = true
-    }
+    LaunchedEffect(inputText) { viewModel.setInputText(inputText) }
+    LaunchedEffect(uiState.selectedOption) { isExpandedByDrag = false }
+    LaunchedEffect(Unit) { isVisible = true }
 
-    // Helper: animate close then call onClose after animation finishes
     fun animateClose() {
-        if (isVisible) {
-            isVisible = false
-            // onClose will be called by finishedListener below
-        }
+        if (isVisible) isVisible = false
     }
 
     val animatedHeight by animateFloatAsState(
-        targetValue = if (isVisible) sheetHeight else 0f,
-        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        targetValue = if (isVisible) contentTargetHeight else 0f,
+        animationSpec = tween(durationMillis = ANIMATION_DURATION_MS, easing = FastOutSlowInEasing),
         finishedListener = { finalVal ->
-            // Only call onClose after the slide-down animation completes
-            if (finalVal == 0f && !isVisible) {
-                onClose()
-            }
+            if (finalVal == 0f && !isVisible) onClose()
         },
         label = "sheetHeight"
     )
@@ -218,14 +246,15 @@ fun AssistantBottomSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f * animatedHeight))
+            .background(
+                MaterialTheme.colorScheme.scrim.copy(
+                    alpha = 0.5f * animatedHeight / contentTargetHeight.coerceAtLeast(0.01f)
+                )
+            )
             .clickable(
                 indication = null,
-                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-            ) {
-                // Clicking outside the sheet → smooth close
-                animateClose()
-            }
+                interactionSource = remember { MutableInteractionSource() }
+            ) { animateClose() }
     ) {
         if (animatedHeight > 0.01f) {
             Surface(
@@ -233,26 +262,22 @@ fun AssistantBottomSheet(
                     .fillMaxWidth()
                     .fillMaxHeight(animatedHeight)
                     .align(Alignment.BottomCenter)
-                    // Consume clicks on the sheet so they don't close it
                     .clickable(
                         indication = null,
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    ) { /* consume */ }
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { }
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(
                             onDragEnd = {
                                 when {
-                                    dragOffset < -200 && sheetHeight < 0.9f -> sheetHeight = 0.95f
-                                    dragOffset > 200 && sheetHeight > 0.7f -> sheetHeight = 0.6f
-                                    dragOffset > 300 && sheetHeight <= 0.7f -> animateClose()
+                                    dragOffset < DRAG_UP_THRESHOLD -> isExpandedByDrag = true
+                                    dragOffset > DRAG_COLLAPSE_THRESHOLD && isExpandedByDrag -> isExpandedByDrag = false
+                                    dragOffset > DRAG_DISMISS_THRESHOLD && !isExpandedByDrag -> animateClose()
                                 }
                                 dragOffset = 0f
                             },
                             onVerticalDrag = { _, dragAmount ->
                                 dragOffset += dragAmount
-                                val newHeight =
-                                    (sheetHeight - dragAmount / 2000f).coerceIn(0.4f, 0.95f)
-                                sheetHeight = newHeight
                             }
                         )
                     },
@@ -261,36 +286,14 @@ fun AssistantBottomSheet(
                 shadowElevation = 8.dp,
                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    // Drag Handle
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .width(32.dp)
-                                .height(4.dp),
-                            shape = RoundedCornerShape(2.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                        ) {}
-                    }
-
-                    // Header
-                    AssistantHeader(
-                        onClose = { animateClose() }
-                    )
-
+                Column(modifier = Modifier.fillMaxSize()) {
+                    DragHandle()
+                    AssistantHeader(onClose = { animateClose() })
                     Divider(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                         thickness = 1.dp
                     )
 
-                    // Main Content
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -302,7 +305,6 @@ fun AssistantBottomSheet(
                                     onOptionSelected = { viewModel.selectMainOption(it) }
                                 )
                             }
-
                             uiState.selectedOption == AssistantOption.GRAMMAR -> {
                                 GrammarCheckView(
                                     originalText = uiState.inputText,
@@ -318,16 +320,13 @@ fun AssistantBottomSheet(
                                         viewModel.replaceAllInGroup(groupId, suggestion)
                                     },
                                     onDismissIssueCard = { viewModel.dismissIssueCard() },
-                                    onUseCorrection = { newText ->
-                                        onTextReplaced(newText)
-                                    },
+                                    onUseCorrection = { newText -> onTextReplaced(newText) },
                                     onCloseSheet = { animateClose() },
                                     onAcceptAll = { viewModel.acceptAllCorrections() },
                                     onBack = { viewModel.clearSuggestions() },
                                     onReload = { viewModel.retryGrammarCheck() }
                                 )
                             }
-
                             uiState.selectedOption == AssistantOption.TRANSLATE -> {
                                 TranslationView(
                                     originalText = uiState.inputText,
@@ -343,10 +342,9 @@ fun AssistantBottomSheet(
                                         onTextReplaced(translatedText)
                                         animateClose()
                                     },
-                                    onBack = { viewModel.clearSuggestions() },
+                                    onBack = { viewModel.clearSuggestions() }
                                 )
                             }
-
                             uiState.showToneOptions -> {
                                 ToneOptionsView(
                                     toneOptions = viewModel.getToneOptions(),
@@ -357,7 +355,6 @@ fun AssistantBottomSheet(
                             }
                         }
 
-                        // Suggestions Overlay
                         androidx.compose.animation.AnimatedVisibility(
                             visible = uiState.suggestions.isNotEmpty(),
                             enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -376,15 +373,10 @@ fun AssistantBottomSheet(
                         }
                     }
 
-                    // Error Banner
                     uiState.error?.let { error ->
-                        ErrorBanner(
-                            message = error,
-                            onDismiss = { viewModel.clearError() }
-                        )
+                        ErrorBanner(message = error, onDismiss = { viewModel.clearError() })
                     }
 
-                    // Loading Indicator
                     if (uiState.isLoading && uiState.suggestions.isEmpty()) {
                         LoadingIndicator()
                     }
@@ -394,6 +386,26 @@ fun AssistantBottomSheet(
     }
 }
 
+/** Drag handle at the top of the bottom sheet */
+@Composable
+private fun DragHandle() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .width(DRAG_HANDLE_WIDTH_DP.dp)
+                .height(DRAG_HANDLE_HEIGHT_DP.dp),
+            shape = RoundedCornerShape(2.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        ) {}
+    }
+}
+
+/** Header section with app icon, title, and close button */
 @Composable
 private fun AssistantHeader(onClose: () -> Unit) {
     Row(
@@ -438,10 +450,7 @@ private fun AssistantHeader(onClose: () -> Unit) {
             }
         }
 
-        IconButton(
-            onClick = onClose,
-            modifier = Modifier.size(40.dp)
-        ) {
+        IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
             Icon(
                 Icons.Default.Close,
                 contentDescription = stringResource(R.string.close),
@@ -451,6 +460,7 @@ private fun AssistantHeader(onClose: () -> Unit) {
     }
 }
 
+/** Main menu showing the three assistant options */
 @Composable
 private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
     Column(
@@ -491,6 +501,7 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
     }
 }
 
+/** A clickable option card for the main menu */
 @Composable
 private fun OptionCard(
     icon: ImageVector,
@@ -547,11 +558,9 @@ private fun OptionCard(
     }
 }
 
+/** Error banner displayed at the bottom of the sheet */
 @Composable
-fun ErrorBanner(
-    message: String,
-    onDismiss: () -> Unit
-) {
+fun ErrorBanner(message: String, onDismiss: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -584,10 +593,7 @@ fun ErrorBanner(
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.size(24.dp)
-            ) {
+            IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                 Icon(
                     Icons.Default.Close,
                     contentDescription = stringResource(R.string.dismiss),
@@ -599,6 +605,7 @@ fun ErrorBanner(
     }
 }
 
+/** Loading indicator with processing text */
 @Composable
 fun LoadingIndicator() {
     Box(

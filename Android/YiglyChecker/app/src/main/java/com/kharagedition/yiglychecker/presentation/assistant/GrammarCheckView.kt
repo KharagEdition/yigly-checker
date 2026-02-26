@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,28 +51,38 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.GrammarIssue
 import com.kharagedition.yiglychecker.utils.localized
 
+private const val AUTO_CLOSE_DELAY_MS = 800L
+
 /**
- * Clean, minimalist Grammar Check view.
- * Carousel of issue cards - Replace button fixes only that word.
+ * Grammar check view displaying issues in a swipeable carousel.
+ * Each issue can be fixed individually, or all can be fixed at once.
+ *
+ * @param originalText The original text being checked
+ * @param correctedText The fully corrected text from the API (used for "Fix All")
+ * @param issues List of grammar issues found
+ * @param onUseCorrection Callback to apply corrected text to the editor
+ * @param onCloseSheet Callback to close the bottom sheet
+ * @param onBack Callback to navigate back to the menu
+ * @param onReload Callback to re-run the grammar check
  */
 @Composable
 fun GrammarCheckView(
     originalText: String,
     correctedText: String?,
     issues: List<GrammarIssue>,
-    groupedCorrections: Map<String, List<GrammarIssue>>,
-    selectedIssueIndex: Int?,
-    onIssueSelected: (Int) -> Unit,
-    onApplyCorrection: (issueIndex: Int, suggestion: String) -> Unit,
-    onReplaceAllInGroup: (groupId: String, suggestion: String) -> Unit,
-    onDismissIssueCard: () -> Unit,
     onUseCorrection: (String) -> Unit,
     onCloseSheet: () -> Unit,
-    onAcceptAll: () -> Unit,
     onBack: () -> Unit,
-    onReload: () -> Unit
+    onReload: () -> Unit,
+    // Unused parameters kept for interface compatibility
+    groupedCorrections: Map<String, List<GrammarIssue>> = emptyMap(),
+    selectedIssueIndex: Int? = null,
+    onIssueSelected: (Int) -> Unit = {},
+    onApplyCorrection: (issueIndex: Int, suggestion: String) -> Unit = { _, _ -> },
+    onReplaceAllInGroup: (groupId: String, suggestion: String) -> Unit = { _, _ -> },
+    onDismissIssueCard: () -> Unit = {},
+    onAcceptAll: () -> Unit = {}
 ) {
-    // Track remaining issues and the current working text
     val remainingIssues = remember { mutableStateListOf<GrammarIssue>() }
     var currentWorkingText by rememberSaveable { mutableStateOf(originalText) }
     var allFixed by rememberSaveable { mutableStateOf(false) }
@@ -81,25 +90,20 @@ fun GrammarCheckView(
     LaunchedEffect(issues) {
         remainingIssues.clear()
         remainingIssues.addAll(issues)
-        // Always start with original text - incremental fixes will build from here
         currentWorkingText = originalText
         allFixed = false
     }
 
-    // Pager state
     val pagerState = rememberPagerState(
         initialPage = 0,
         pageCount = { remainingIssues.size }
     )
 
-    // Auto-close when all issues are fixed
     LaunchedEffect(remainingIssues.size) {
         if (remainingIssues.isEmpty() && issues.isNotEmpty() && !allFixed) {
             allFixed = true
-            // Update text one final time
             onUseCorrection(currentWorkingText)
-            // Close after brief delay to show "All clear"
-            kotlinx.coroutines.delay(800)
+            kotlinx.coroutines.delay(AUTO_CLOSE_DELAY_MS)
             onCloseSheet()
         }
     }
@@ -111,7 +115,6 @@ fun GrammarCheckView(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -164,7 +167,6 @@ fun GrammarCheckView(
         )
 
         when {
-            // Loading state
             correctedText == null && issues.isEmpty() -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -187,7 +189,6 @@ fun GrammarCheckView(
                 }
             }
 
-            // All clear or all fixed
             remainingIssues.isEmpty() -> {
                 Box(
                     modifier = Modifier
@@ -229,14 +230,12 @@ fun GrammarCheckView(
                 }
             }
 
-            // Show issues carousel
             hasIssues -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(1f)
                 ) {
-                    // Carousel
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier
@@ -250,7 +249,6 @@ fun GrammarCheckView(
                             totalIssues = remainingIssues.size,
                             currentText = currentWorkingText,
                             onReplace = {
-                                // Apply single word replacement
                                 val suggestion = issue.suggestions.firstOrNull() ?: return@IssueCard
                                 val newText = replaceSingleWord(
                                     currentWorkingText,
@@ -258,23 +256,15 @@ fun GrammarCheckView(
                                     suggestion
                                 )
                                 currentWorkingText = newText
-
-                                // Update the actual text field WITHOUT closing
                                 onUseCorrection(newText)
-
-                                // Remove this card - handle index carefully
                                 val currentPage = pagerState.currentPage
                                 remainingIssues.removeAt(pageIndex)
-
-                                // If we removed the last card, go to previous
                                 if (currentPage >= remainingIssues.size && remainingIssues.isNotEmpty()) {
-                                    // Pager will auto-adjust, but we ensure we don't go out of bounds
                                 }
                             }
                         )
                     }
 
-                    // Page indicator
                     if (remainingIssues.size > 1) {
                         Row(
                             modifier = Modifier
@@ -303,10 +293,8 @@ fun GrammarCheckView(
                         }
                     }
 
-                    // Bottom section: Current text preview
                     Surface(
-                        modifier = Modifier
-                            .fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         tonalElevation = 2.dp
@@ -317,7 +305,6 @@ fun GrammarCheckView(
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // Current text preview
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     text = stringResource(R.string.current_text),
@@ -341,16 +328,13 @@ fun GrammarCheckView(
                                 }
                             }
 
-                            // Fix All button
                             Button(
                                 onClick = {
-                                    // Use backend's fully corrected text for Fix All
                                     val finalText = correctedText ?: currentWorkingText
                                     currentWorkingText = finalText
                                     onUseCorrection(finalText)
                                     remainingIssues.clear()
                                     allFixed = true
-                                    // Close the sheet
                                     onCloseSheet()
                                 },
                                 modifier = Modifier
@@ -383,28 +367,29 @@ fun GrammarCheckView(
     }
 }
 
-/**
- * Replace a single word/phrase in text with the correction.
- * Uses word boundaries to avoid replacing partial matches.
- */
 private fun replaceSingleWord(
     text: String,
     incorrectWord: String,
     suggestion: String
 ): String {
-    // Try to find the incorrect word as a whole word first
     val pattern = "\\b${regexEscape(incorrectWord)}\\b".toRegex(RegexOption.IGNORE_CASE)
     return pattern.replace(text, suggestion)
 }
 
-/**
- * Escape special regex characters in the word.
- */
 private fun regexEscape(word: String): String {
     val specialChars = setOf('.', '$', '^', '*', '+', '-', '?', '(', ')', '[', ']', '{', '}', '|', '\\')
     return word.map { if (it in specialChars) "\\$it" else it.toString() }.joinToString("")
 }
 
+/**
+ * Card displaying a single grammar issue with before/after comparison.
+ *
+ * @param issue The grammar issue to display
+ * @param issueNumber The 1-based index of this issue
+ * @param totalIssues Total number of remaining issues
+ * @param currentText The current working text (unused but kept for consistency)
+ * @param onReplace Callback to apply this correction
+ */
 @Composable
 private fun IssueCard(
     issue: GrammarIssue,
@@ -416,6 +401,7 @@ private fun IssueCard(
     val context = LocalContext.current
     val localizedIssueNumber = remember(issueNumber) { issueNumber.localized(context) }
     val localizedTotalIssues = remember(totalIssues) { totalIssues.localized(context) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -437,7 +423,6 @@ private fun IssueCard(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Issue counter
                 Text(
                     text = stringResource(R.string.issue_of)
                         .format(localizedIssueNumber, localizedTotalIssues),
@@ -447,7 +432,6 @@ private fun IssueCard(
 
                 Divider()
 
-                // Inline comparison: Found → Should be
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -455,7 +439,6 @@ private fun IssueCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Found (wrong)
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -484,7 +467,6 @@ private fun IssueCard(
                         }
                     }
 
-                    // Arrow
                     Icon(
                         Icons.Default.ArrowBack,
                         contentDescription = null,
@@ -494,7 +476,6 @@ private fun IssueCard(
                             .padding(2.dp)
                     )
 
-                    // Should be (correct)
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -524,7 +505,6 @@ private fun IssueCard(
                     }
                 }
 
-                // Explanation
                 if (issue.reason.isNotBlank()) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -545,7 +525,6 @@ private fun IssueCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Replace button
                 Button(
                     onClick = onReplace,
                     modifier = Modifier
