@@ -8,7 +8,10 @@ export class GeminiProvider implements AiProvider {
 
   constructor(modelId?: string) {
     if (!env.GEMINI_API_KEY) {
-      throw new Error('GEMINI_API_KEY is required when using Gemini provider');
+      throw new Error(
+        'GEMINI_API_KEY is required when using Gemini models. ' +
+        'Add it to your GitHub Secrets as GEMINI_API_KEY and redeploy.'
+      );
     }
     this.model = new ChatGoogleGenerativeAI({
       model: modelId ?? env.GEMINI_MODEL,

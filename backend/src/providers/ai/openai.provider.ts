@@ -8,7 +8,10 @@ export class OpenAiProvider implements AiProvider {
 
   constructor(modelId?: string) {
     if (!env.OPENAI_API_KEY) {
-      throw new Error('OPENAI_API_KEY is required when using OpenAI provider');
+      throw new Error(
+        'OPENAI_API_KEY is required when using OpenAI models (gpt-5-nano, gpt-4o). ' +
+        'Add it to your GitHub Secrets as OPENAI_API_KEY and redeploy.'
+      );
     }
     this.model = new ChatOpenAI({
       model: modelId ?? env.OPENAI_MODEL,

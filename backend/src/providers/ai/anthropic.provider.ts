@@ -8,7 +8,10 @@ export class AnthropicProvider implements AiProvider {
 
   constructor(modelId?: string) {
     if (!env.ANTHROPIC_API_KEY) {
-      throw new Error('ANTHROPIC_API_KEY is required when using Anthropic provider');
+      throw new Error(
+        'ANTHROPIC_API_KEY is required when using Claude models. ' +
+        'Add it to your GitHub Secrets as ANTHROPIC_API_KEY and redeploy.'
+      );
     }
     this.model = new ChatAnthropic({
       model: modelId ?? env.ANTHROPIC_MODEL,
