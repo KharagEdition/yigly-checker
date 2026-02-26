@@ -1,11 +1,10 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
-import { env } from '../../config/env';
 import logger from '../../utils/logger';
 import { TRANSLATION_SYSTEM_PROMPT, TRANSLATION_HUMAN_TEMPLATE } from './translation.prompt';
 import type { TranslationDto } from './translation.schema';
@@ -59,6 +58,7 @@ export const translationService = {
           service: 'translation',
           messages,
           textLength: sanitizedText.length,
+          task: 'translation',
         });
 
         const processingTimeMs = Date.now() - startTime;
@@ -78,10 +78,8 @@ export const translationService = {
       });
     });
 
-    // Get model info
-    const model = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
-                  env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
-                  env.ANTHROPIC_MODEL;
+    // Get model info from task-based routing
+    const { model, provider } = getAiModelInfo('translation');
 
     return {
       original: result.parsed.original_text,
@@ -91,7 +89,7 @@ export const translationService = {
       notes: result.parsed.notes ?? null,
       meta: {
         model,
-        provider: env.AI_PROVIDER,
+        provider,
         processingTimeMs: result.processingTimeMs,
       },
     };

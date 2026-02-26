@@ -3,8 +3,29 @@
  */
 
 import { translationService } from '../../src/modules/translation/translation.service';
-import * as aiFactory from '../../src/providers/ai/ai.factory';
-import type { AiProvider } from '../../src/providers/ai/ai.provider';
+
+// Create shared mock at module level
+const mockInvoke = jest.fn();
+
+jest.mock('../../src/providers/ai/ai.factory', () => ({
+  getAiProvider: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForTask: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  getAiProviderForModel: jest.fn(() => ({
+    invoke: mockInvoke,
+    stream: jest.fn(),
+    model: {},
+  })),
+  initAiProvider: jest.fn(),
+  resetAiProvider: jest.fn(),
+}));
 
 jest.mock('../../src/config/firebase', () => ({
   firestoreDb: {},
@@ -21,19 +42,9 @@ const MOCK_TRANSLATION_RESPONSE = JSON.stringify({
 });
 
 describe('translationService.translate()', () => {
-  let mockProvider: jest.Mocked<AiProvider>;
-
   beforeEach(() => {
-    mockProvider = {
-      invoke: jest.fn().mockResolvedValue(MOCK_TRANSLATION_RESPONSE),
-      stream: jest.fn(),
-      model: {} as never,
-    };
-    jest.spyOn(aiFactory, 'getAiProvider').mockReturnValue(mockProvider);
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    mockInvoke.mockResolvedValue(MOCK_TRANSLATION_RESPONSE);
   });
 
   it('translates English to Tibetan and returns structured result', async () => {
@@ -59,7 +70,7 @@ describe('translationService.translate()', () => {
       target_language: 'en',
       notes: null,
     });
-    mockProvider.invoke.mockResolvedValueOnce(tibetanResponse);
+    mockInvoke.mockResolvedValueOnce(tibetanResponse);
 
     const result = await translationService.translate({
       text: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
@@ -71,21 +82,21 @@ describe('translationService.translate()', () => {
   });
 
   it('throws AppError with AI_TIMEOUT when provider times out', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('timed out'));
+    mockInvoke.mockRejectedValueOnce(new Error('timed out'));
     await expect(
       translationService.translate({ text: 'hello', sourceLang: 'en', targetLang: 'bo' }),
     ).rejects.toMatchObject({ code: 'AI_TIMEOUT', statusCode: 504 });
   });
 
   it('throws AppError with AI_QUOTA_EXCEEDED on rate limit error', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('429 resource_exhausted'));
+    mockInvoke.mockRejectedValueOnce(new Error('429 resource_exhausted'));
     await expect(
       translationService.translate({ text: 'hello', sourceLang: 'en', targetLang: 'bo' }),
     ).rejects.toMatchObject({ code: 'AI_QUOTA_EXCEEDED', statusCode: 429 });
   });
 
   it('throws AppError with AI_PROVIDER_ERROR on generic failure', async () => {
-    mockProvider.invoke.mockRejectedValueOnce(new Error('Something went wrong'));
+    mockInvoke.mockRejectedValueOnce(new Error('Something went wrong'));
     await expect(
       translationService.translate({ text: 'hello', sourceLang: 'en', targetLang: 'bo' }),
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR', statusCode: 502 });
@@ -99,7 +110,7 @@ describe('translationService.translate()', () => {
       target_language: 'bo',
       notes: 'Honorific form used.',
     });
-    mockProvider.invoke.mockResolvedValueOnce(withNotes);
+    mockInvoke.mockResolvedValueOnce(withNotes);
     const result = await translationService.translate({ text: 'Hello', sourceLang: 'en', targetLang: 'bo' });
     expect(result.notes).toBe('Honorific form used.');
   });

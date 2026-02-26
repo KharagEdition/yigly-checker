@@ -1,0 +1,206 @@
+/**
+ * Unit tests for AI model registry and task-based routing.
+ * Tests the centralized model configuration system.
+ */
+
+import {
+  MODEL_REGISTRY,
+  TASK_MODEL_DEFAULTS,
+  getModelForTask,
+  getModelInfo,
+  getModelsForTask,
+  getProviderForModel,
+  type ModelInfo,
+  type AiTask,
+  type AiProviderName,
+} from '../../src/config/models';
+
+// ── MODEL_REGISTRY ────────────────────────────────────────────────────────────
+
+describe('MODEL_REGISTRY', () => {
+  it('contains all expected models', () => {
+    const expectedModels = ['gpt-5-nano', 'gpt-4o', 'gemini-2.5-flash-lite', 'claude-opus-4-6'];
+    expectedModels.forEach(modelId => {
+      expect(MODEL_REGISTRY[modelId]).toBeDefined();
+    });
+  });
+
+  it('each model has valid ModelInfo structure', () => {
+    Object.entries(MODEL_REGISTRY).forEach(([modelId, info]) => {
+      expect(info.id).toBe(modelId);
+      expect(info.provider).toBeDefined();
+      expect(['gemini', 'openai', 'anthropic']).toContain(info.provider);
+      expect(Array.isArray(info.tasks)).toBe(true);
+      expect(info.capability).toBeGreaterThanOrEqual(1);
+      expect(info.capability).toBeLessThanOrEqual(10);
+      expect(info.speed).toBeGreaterThanOrEqual(1);
+      expect(info.speed).toBeLessThanOrEqual(10);
+      expect(info.costEfficiency).toBeGreaterThanOrEqual(1);
+      expect(info.costEfficiency).toBeLessThanOrEqual(10);
+    });
+  });
+
+  it('gpt-5-nano is configured with OpenAI provider', () => {
+    const gpt5Nano = MODEL_REGISTRY['gpt-5-nano'];
+    expect(gpt5Nano.provider).toBe('openai');
+    expect(gpt5Nano.tasks).toContain('grammar');
+    expect(gpt5Nano.tasks).toContain('tone');
+    expect(gpt5Nano.tasks).toContain('translation');
+    expect(gpt5Nano.costEfficiency).toBe(10); // Highest cost efficiency
+  });
+});
+
+// ── TASK_MODEL_DEFAULTS ───────────────────────────────────────────────────────
+
+describe('TASK_MODEL_DEFAULTS', () => {
+  it('has defaults for all supported tasks', () => {
+    const expectedTasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    expectedTasks.forEach(task => {
+      expect(TASK_MODEL_DEFAULTS[task]).toBeDefined();
+      // Ensure the default model exists in the registry
+      expect(MODEL_REGISTRY[TASK_MODEL_DEFAULTS[task]]).toBeDefined();
+    });
+  });
+
+  it('all tasks default to gpt-5-nano for cost efficiency', () => {
+    Object.values(TASK_MODEL_DEFAULTS).forEach(modelId => {
+      expect(modelId).toBe('gpt-5-nano');
+    });
+  });
+});
+
+// ── getModelForTask() ──────────────────────────────────────────────────────────
+
+describe('getModelForTask()', () => {
+  it('returns correct model for each task', () => {
+    expect(getModelForTask('grammar')).toBe('gpt-5-nano');
+    expect(getModelForTask('tone')).toBe('gpt-5-nano');
+    expect(getModelForTask('translation')).toBe('gpt-5-nano');
+    expect(getModelForTask('general')).toBe('gpt-5-nano');
+  });
+
+  it('returns a valid model ID that exists in registry', () => {
+    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    tasks.forEach(task => {
+      const modelId = getModelForTask(task);
+      expect(MODEL_REGISTRY[modelId]).toBeDefined();
+    });
+  });
+});
+
+// ── getModelInfo() ────────────────────────────────────────────────────────────
+
+describe('getModelInfo()', () => {
+  it('returns correct info for gpt-5-nano', () => {
+    const info = getModelInfo('gpt-5-nano');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('gpt-5-nano');
+    expect(info?.provider).toBe('openai');
+  });
+
+  it('returns correct info for gpt-4o', () => {
+    const info = getModelInfo('gpt-4o');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('gpt-4o');
+    expect(info?.provider).toBe('openai');
+  });
+
+  it('returns correct info for gemini-2.5-flash-lite', () => {
+    const info = getModelInfo('gemini-2.5-flash-lite');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('gemini-2.5-flash-lite');
+    expect(info?.provider).toBe('gemini');
+  });
+
+  it('returns correct info for claude-opus-4-6', () => {
+    const info = getModelInfo('claude-opus-4-6');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('claude-opus-4-6');
+    expect(info?.provider).toBe('anthropic');
+  });
+
+  it('returns undefined for unknown model', () => {
+    expect(getModelInfo('unknown-model')).toBeUndefined();
+    expect(getModelInfo('')).toBeUndefined();
+  });
+});
+
+// ── getModelsForTask() ─────────────────────────────────────────────────────────
+
+describe('getModelsForTask()', () => {
+  it('returns all models that support grammar task', () => {
+    const models = getModelsForTask('grammar');
+    expect(models.length).toBeGreaterThan(0);
+    models.forEach(model => {
+      expect(model.tasks).toContain('grammar');
+    });
+  });
+
+  it('returns all models that support translation task', () => {
+    const models = getModelsForTask('translation');
+    expect(models.length).toBeGreaterThan(0);
+    models.forEach(model => {
+      expect(model.tasks).toContain('translation');
+    });
+  });
+
+  it('gpt-5-nano supports all tasks', () => {
+    const gpt5Nano = getModelInfo('gpt-5-nano');
+    expect(gpt5Nano).toBeDefined();
+    const allTasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    allTasks.forEach(task => {
+      expect(gpt5Nano?.tasks).toContain(task);
+    });
+  });
+});
+
+// ── getProviderForModel() ───────────────────────────────────────────────────────
+
+describe('getProviderForModel()', () => {
+  it('returns openai for gpt-5-nano', () => {
+    expect(getProviderForModel('gpt-5-nano')).toBe('openai');
+  });
+
+  it('returns openai for gpt-4o', () => {
+    expect(getProviderForModel('gpt-4o')).toBe('openai');
+  });
+
+  it('returns gemini for gemini-2.5-flash-lite', () => {
+    expect(getProviderForModel('gemini-2.5-flash-lite')).toBe('gemini');
+  });
+
+  it('returns anthropic for claude-opus-4-6', () => {
+    expect(getProviderForModel('claude-opus-4-6')).toBe('anthropic');
+  });
+
+  it('returns undefined for unknown model', () => {
+    expect(getProviderForModel('unknown-model')).toBeUndefined();
+    expect(getProviderForModel('')).toBeUndefined();
+  });
+});
+
+// ── Type Safety ─────────────────────────────────────────────────────────────────
+
+describe('Type Safety', () => {
+  it('AiTask type includes all expected tasks', () => {
+    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    expect(tasks).toHaveLength(4);
+  });
+
+  it('AiProviderName type includes all expected providers', () => {
+    const providers: AiProviderName[] = ['gemini', 'openai', 'anthropic'];
+    expect(providers).toHaveLength(3);
+  });
+
+  it('ModelInfo interface is properly typed', () => {
+    const info: ModelInfo = {
+      id: 'test-model',
+      provider: 'openai',
+      tasks: ['grammar', 'translation'],
+      capability: 8,
+      speed: 7,
+      costEfficiency: 9,
+    };
+    expect(info.id).toBe('test-model');
+  });
+});

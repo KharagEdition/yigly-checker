@@ -1,10 +1,9 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { env } from '../../config/env';
 import logger from '../../utils/logger';
 import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
 import type { ToneAdjustDto } from './tone.schema';
@@ -55,6 +54,7 @@ export const toneService = {
           messages,
           textLength: sanitizedText.length,
           toneVariations: dto.variations,
+          task: 'tone',
         });
 
         const processingTimeMs = Date.now() - startTime;
@@ -74,10 +74,8 @@ export const toneService = {
       });
     });
 
-    // Get model info
-    const model = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
-                  env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
-                  env.ANTHROPIC_MODEL;
+    // Get model info from task-based routing
+    const { model, provider } = getAiModelInfo('tone');
 
     return {
       original: result.parsed.original_text,
@@ -86,7 +84,7 @@ export const toneService = {
       variations: result.parsed.variations ?? [],
       meta: {
         model,
-        provider: env.AI_PROVIDER,
+        provider,
         processingTimeMs: result.processingTimeMs,
       },
     };

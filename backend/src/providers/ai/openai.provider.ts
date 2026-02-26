@@ -6,12 +6,12 @@ import { env } from '../../config/env';
 export class OpenAiProvider implements AiProvider {
   public readonly model: ChatOpenAI;
 
-  constructor() {
+  constructor(modelId?: string) {
     if (!env.OPENAI_API_KEY) {
-      throw new Error('OPENAI_API_KEY is required when AI_PROVIDER=openai');
+      throw new Error('OPENAI_API_KEY is required when using OpenAI provider');
     }
     this.model = new ChatOpenAI({
-      model: env.OPENAI_MODEL,
+      model: modelId ?? env.OPENAI_MODEL,
       openAIApiKey: env.OPENAI_API_KEY,
       temperature: 0.2,
       maxTokens: 4096,

@@ -5,11 +5,13 @@
  * Sources:
  *   Gemini 2.5 Flash-Lite — https://ai.google.dev/pricing
  *   GPT-4o               — https://openai.com/api/pricing
+ *   GPT-5-nano           — https://openai.com/api/pricing (estimated, subject to change)
  *   Claude Opus 4.6      — https://www.anthropic.com/pricing
  */
 const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion: number }> = {
   'gemini-2.5-flash-lite': { inputPerMillion: 0.10, outputPerMillion: 0.40 },
   'gpt-4o':                { inputPerMillion: 2.50, outputPerMillion: 10.00 },
+  'gpt-5-nano':            { inputPerMillion: 0.15, outputPerMillion: 0.60 }, // Estimated, update when official pricing available
   'claude-opus-4-6':       { inputPerMillion: 15.00, outputPerMillion: 75.00 },
 };
 

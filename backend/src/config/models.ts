@@ -1,0 +1,112 @@
+/**
+ * AI Model Registry
+ *
+ * Central configuration for:
+ * - Available models per provider
+ * - Model capabilities (tasks they support)
+ * - Default model per task (task-based routing)
+ *
+ * Task-based routing allows different features to use optimal models:
+ * - Fast/cheap models for simple tasks (translation)
+ * - Capable models for complex tasks (grammar analysis)
+ */
+
+/** Supported AI tasks/features */
+export type AiTask = 'grammar' | 'tone' | 'translation' | 'general';
+
+/** Available AI providers */
+export type AiProviderName = 'gemini' | 'openai' | 'anthropic';
+
+/** Model metadata */
+export interface ModelInfo {
+  /** Model identifier used by the provider API */
+  id: string;
+  /** Provider this model belongs to */
+  provider: AiProviderName;
+  /** Tasks this model supports */
+  tasks: AiTask[];
+  /** Relative capability score (1-10, higher = more capable) */
+  capability: number;
+  /** Relative speed score (1-10, higher = faster) */
+  speed: number;
+  /** Relative cost score (1-10, higher = cheaper) */
+  costEfficiency: number;
+}
+
+/** Registry of all available models */
+export const MODEL_REGISTRY: Record<string, ModelInfo> = {
+  'gpt-5-nano': {
+    id: 'gpt-5-nano',
+    provider: 'openai',
+    tasks: ['grammar', 'tone', 'translation', 'general'],
+    capability: 7,
+    speed: 9,
+    costEfficiency: 10,
+  },
+  'gpt-4o': {
+    id: 'gpt-4o',
+    provider: 'openai',
+    tasks: ['grammar', 'tone', 'translation', 'general'],
+    capability: 9,
+    speed: 8,
+    costEfficiency: 6,
+  },
+  'gemini-2.5-flash-lite': {
+    id: 'gemini-2.5-flash-lite',
+    provider: 'gemini',
+    tasks: ['grammar', 'tone', 'translation', 'general'],
+    capability: 6,
+    speed: 10,
+    costEfficiency: 10,
+  },
+  'claude-opus-4-6': {
+    id: 'claude-opus-4-6',
+    provider: 'anthropic',
+    tasks: ['grammar', 'tone', 'translation', 'general'],
+    capability: 10,
+    speed: 6,
+    costEfficiency: 3,
+  },
+};
+
+/** Default model for each task (task-based routing) */
+export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
+  grammar: 'gpt-5-nano',
+  tone: 'gpt-5-nano',
+  translation: 'gpt-5-nano',
+  general: 'gpt-5-nano',
+};
+
+/**
+ * Get the optimal model for a specific task.
+ * Returns the default model for the task, which can be overridden via environment.
+ *
+ * @param task - The AI task being performed
+ * @returns Model ID to use for the task
+ */
+export function getModelForTask(task: AiTask): string {
+  return TASK_MODEL_DEFAULTS[task];
+}
+
+/**
+ * Get model info by ID.
+ * Returns undefined if model is not registered.
+ */
+export function getModelInfo(modelId: string): ModelInfo | undefined {
+  return MODEL_REGISTRY[modelId];
+}
+
+/**
+ * Get all models that support a specific task.
+ */
+export function getModelsForTask(task: AiTask): ModelInfo[] {
+  return Object.values(MODEL_REGISTRY).filter(model => model.tasks.includes(task));
+}
+
+/**
+ * Get provider for a given model ID.
+ * Returns undefined if model is not registered.
+ */
+export function getProviderForModel(modelId: string): AiProviderName | undefined {
+  return MODEL_REGISTRY[modelId]?.provider;
+}

@@ -6,12 +6,12 @@ import { env } from '../../config/env';
 export class AnthropicProvider implements AiProvider {
   public readonly model: ChatAnthropic;
 
-  constructor() {
+  constructor(modelId?: string) {
     if (!env.ANTHROPIC_API_KEY) {
-      throw new Error('ANTHROPIC_API_KEY is required when AI_PROVIDER=anthropic');
+      throw new Error('ANTHROPIC_API_KEY is required when using Anthropic provider');
     }
     this.model = new ChatAnthropic({
-      model: env.ANTHROPIC_MODEL,
+      model: modelId ?? env.ANTHROPIC_MODEL,
       anthropicApiKey: env.ANTHROPIC_API_KEY,
       temperature: 0.2,
       maxTokens: 4096,

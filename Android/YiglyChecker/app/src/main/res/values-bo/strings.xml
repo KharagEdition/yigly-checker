@@ -55,7 +55,7 @@
 
     <!-- Suggestions View -->
     <string name="suggestions">བསམ་འཆར།</string>
-    <string name="variations">འགྱུར་བ། %d</string>
+    <string name="variations">འགྱུར་བ། %s</string>
     <string name="close">སྒོ་རྒྱག</string>
     <string name="use_this">འདི་བེད་སྤྱོད།</string>
     <string name="swipe_hint">བསམ་འཆར་ཡོངས་རྫོགས་བལྟ་ཐབས་གཡོན་/གཡས་བསྐུར་རོགས།</string>
@@ -123,7 +123,6 @@
     <!-- Delete Dialog -->
     <string name="delete_document_title">ཡིག་ཚགས་སུབ་པ།?</string>
     <string name="delete_document_message">ཁྱེད་ཀྱིས་\"%s\"སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།</string>
-
 
 
     <!-- Missing strings found in code -->
@@ -207,23 +206,23 @@
     <string name="translate_option_desc">སྐད་ཡིག་གཞན་དུ་བསྒྱུར།</string>
     <string name="dismiss">ཕྱིར་འབུད།</string>
     <string name="processing">ལས་ཀ་བྱེད་བཞིན་འདུག…</string>
-    <string name="issues_found">དཀའ་ངལ་ %d ཐོན་སོང་།</string>
+    <string name="issues_found">དཀའ་ངལ་ %s ཐོན་སོང་།</string>
     <string name="issue_found">དཀའ་ངལ་ ༡ ཐོན་སོང་།</string>
     <string name="refresh">སླར་གསོ།</string>
     <string name="checking_text">ཡིག་ཆ་ཞིབ་བཤེར་བྱེད་བཞིན་འདུག…</string>
     <string name="all_clear">དཀའ་ངལ་མེད།</string>
     <string name="no_grammar_issues">བརྡ་སྤྲོད་ཀྱི་དཀའ་ངལ་མེད།</string>
     <string name="current_text">ད་ལྟོའི་ཡིག་ཆ།</string>
-    <string name="fix_all">ཆ་ཚང་བཅོས། (%d)</string>
-    <string name="issue_of">དཀའ་ངལ་ %1$d ནས་ %2$d</string>
+    <string name="fix_all">ཆ་ཚང་བཅོས། (%s)</string>
+    <string name="issue_of">དཀའ་ངལ་ %1$s ནས་ %2$s</string>
     <string name="found_label">ཐོན་སོང་།</string>
     <string name="should_be">དེ་ལྟར་འགྱུར་དགོས།</string>
     <string name="why_label">ཅིའི་ཕྱིར།</string>
     <string name="replace">བཅོས་བསྒྱུར།</string>
     <string name="swap">སོར་བསྒྱུར།</string>
     <string name="use_translation">བསྒྱུར་ཟིན་པ་བེད་སྤྱོད།</string>
-    <string name="characters">ཡིག་འབྲུ་ %d</string>
-    <string name="suggestions_found">བསམ་འཆར་ %d ཐོན་སོང་།</string>
+    <string name="characters">ཡིག་འབྲུ་ %s</string>
+    <string name="suggestions_found">བསམ་འཆར་ %s ཐོན་སོང་།</string>
     <string name="collapse">བསྡུ།</string>
     <string name="no_issues_found">དཀའ་ངལ་མི་འདུག</string>
     <string name="text_looks_great">ཁྱེད་ཀྱི་ཡིག་ཆ་ལེགས་པོ་འདུག</string>
