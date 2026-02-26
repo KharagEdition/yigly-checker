@@ -1,6 +1,11 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Translate
@@ -57,35 +61,94 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * Speech-bubble / dialog-popup shaped FAB.
+ * Circle with one sharp bottom-right corner — like a chat bubble.
+ * 50% of 46dp = 23dp for the circular corners, 0dp for the sharp corner.
+ */
+private val BubbleShape = RoundedCornerShape(
+    topStart = 23.dp,
+    topEnd = 23.dp,
+    bottomStart = 23.dp,
+    bottomEnd = 4.dp   // Sharp corner — gives the "dialog popup" tail effect
+)
+
 @Composable
 fun FloatingAssistantButton() {
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 0.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseAlpha"
+    )
+
+    // Outer container
     Box(
-        modifier = Modifier
-            .size(42.dp)
-            .shadow(8.dp, CircleShape)
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF00C853),
-                        Color(0xFF00E676)
-                    )
-                ),
-                shape = CircleShape
-            ),
+        modifier = Modifier.size(50.dp),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            Icons.Default.Edit,
-            contentDescription = stringResource(R.string.writing_assistant),
-            tint = Color.White,
-            modifier = Modifier.size(18.dp)
+        // Subtle outer glow pulse
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .background(
+                    color = Color(0xFF00C853).copy(alpha = pulseAlpha * 0.25f),
+                    shape = BubbleShape
+                )
         )
+
+        // Main button body — circle with one sharp bottom-right corner
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .shadow(8.dp, BubbleShape)
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF258859),
+                            Color(0xFF1E9351)
+                        )
+                    ),
+                    shape = BubbleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            // Branded "Y" with underline accent
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Y",
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.sp,
+                    lineHeight = 18.sp,
+                )
+                // Accent underline bar
+                Box(
+                    modifier = Modifier
+                        .width(12.dp)
+                        .height(2.dp)
+                        .background(
+                            color = Color.White.copy(alpha = 0.85f),
+                            shape = RoundedCornerShape(1.dp)
+                        )
+                )
+            }
+        }
     }
 }
 

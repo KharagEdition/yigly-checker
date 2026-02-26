@@ -23,7 +23,7 @@ object ButtonDefaults {
     const val SIDE_RIGHT = "right"
     const val SIDE_LEFT = "left"
     const val MARGIN_PX = 20
-    const val WIDTH_PX = 200  // This is already the button size in pixels
+    const val WIDTH_PX = 140  // ~48dp button size in pixels (density ~2.75)
 
     // Keyboard-aware positioning
     const val DEFAULT_KEYBOARD_HEIGHT_DP = 360 // Average soft keyboard height

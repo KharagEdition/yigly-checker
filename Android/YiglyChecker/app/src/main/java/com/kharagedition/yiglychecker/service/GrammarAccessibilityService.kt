@@ -154,6 +154,8 @@ class GrammarAccessibilityService : AccessibilityService(),
         floatingButtonManager.hide()
         bottomSheetManager.hide()
         nodeTextHandler.cleanup()
+        // Reset dismiss preference so FAB reappears next keyboard session
+        prefs.edit().putBoolean(KEY_SHOW_FLOATING_ASSISTANT, true).apply()
     }
 
     private fun handleButtonClicked() {
