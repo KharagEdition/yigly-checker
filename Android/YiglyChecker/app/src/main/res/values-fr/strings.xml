@@ -56,7 +56,7 @@
 
     <!-- Suggestions View -->
     <string name="suggestions">Suggestions</string>
-    <string name="variations">%d variations</string>
+    <string name="variations">%s variations</string>
     <string name="close">Fermer</string>
     <string name="use_this">Utiliser</string>
     <string name="swipe_hint">Glissez à gauche/droite pour voir toutes les suggestions</string>
@@ -205,23 +205,23 @@
     <string name="translate_option_desc">Traduire dans une autre langue</string>
     <string name="dismiss">Rejeter</string>
     <string name="processing">Traitement…</string>
-    <string name="issues_found">%d problèmes trouvés</string>
+    <string name="issues_found">%s problèmes trouvés</string>
     <string name="issue_found">1 problème trouvé</string>
     <string name="refresh">Actualiser</string>
     <string name="checking_text">Vérification de votre texte…</string>
     <string name="all_clear">Tout est bon !</string>
     <string name="no_grammar_issues">Aucun problème de grammaire trouvé.</string>
     <string name="current_text">Texte Actuel</string>
-    <string name="fix_all">Tout Corriger (%d)</string>
-    <string name="issue_of">Problème %1$d sur %2$d</string>
+    <string name="fix_all">Tout Corriger (%s)</string>
+    <string name="issue_of">Problème %1$s sur %2$s</string>
     <string name="found_label">Trouvé</string>
     <string name="should_be">Devrait être</string>
     <string name="why_label">Pourquoi :</string>
     <string name="replace">Remplacer</string>
     <string name="swap">Échanger</string>
     <string name="use_translation">Utiliser la Traduction</string>
-    <string name="characters">%d caractères</string>
-    <string name="suggestions_found">%d suggestions trouvées</string>
+    <string name="characters">%s caractères</string>
+    <string name="suggestions_found">%s suggestions trouvées</string>
     <string name="collapse">Réduire</string>
     <string name="no_issues_found">Aucun Problème !</string>
     <string name="text_looks_great">Votre texte semble super</string>

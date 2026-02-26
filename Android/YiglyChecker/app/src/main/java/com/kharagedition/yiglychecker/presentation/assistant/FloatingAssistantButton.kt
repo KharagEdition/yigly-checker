@@ -49,7 +49,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +64,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * Speech-bubble / dialog-popup shaped FAB.
@@ -187,7 +184,6 @@ fun AssistantBottomSheet(
     var sheetHeight by remember { mutableFloatStateOf(0.6f) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var isVisible by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     // Update input text whenever it changes (e.g., when FAB is clicked again)
     LaunchedEffect(inputText) {
@@ -199,9 +195,23 @@ fun AssistantBottomSheet(
         isVisible = true
     }
 
+    // Helper: animate close then call onClose after animation finishes
+    fun animateClose() {
+        if (isVisible) {
+            isVisible = false
+            // onClose will be called by finishedListener below
+        }
+    }
+
     val animatedHeight by animateFloatAsState(
         targetValue = if (isVisible) sheetHeight else 0f,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        finishedListener = { finalVal ->
+            // Only call onClose after the slide-down animation completes
+            if (finalVal == 0f && !isVisible) {
+                onClose()
+            }
+        },
         label = "sheetHeight"
     )
 
@@ -209,188 +219,175 @@ fun AssistantBottomSheet(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f * animatedHeight))
-            .clickable(enabled = false) { }
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(animatedHeight)
-                .align(Alignment.BottomCenter)
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragEnd = {
-                            when {
-                                dragOffset < -200 && sheetHeight < 0.9f -> sheetHeight = 0.95f
-                                dragOffset > 200 && sheetHeight > 0.7f -> sheetHeight = 0.6f
-                                dragOffset > 300 && sheetHeight <= 0.7f -> {
-                                    isVisible = false
-                                    scope.launch {
-                                        delay(300)
-                                        onClose()
-                                    }
-                                }
-                            }
-                            dragOffset = 0f
-                        },
-                        onVerticalDrag = { _, dragAmount ->
-                            dragOffset += dragAmount
-                            val newHeight =
-                                (sheetHeight - dragAmount / 2000f).coerceIn(0.4f, 0.95f)
-                            sheetHeight = newHeight
-                        }
-                    )
-                },
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
-            shadowElevation = 8.dp,
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize()
+            .clickable(
+                indication = null,
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             ) {
-                // Drag Handle
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .width(32.dp)
-                            .height(4.dp),
-                        shape = RoundedCornerShape(2.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    ) {}
-                }
-
-                // Header
-                AssistantHeader(
-                    onClose = {
-                        isVisible = false
-                        scope.launch {
-                            delay(300)
-                            onClose()
-                        }
-                    }
-                )
-
-                Divider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                    thickness = 1.dp
-                )
-
-                // Main Content
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                ) {
-                    when {
-                        uiState.selectedOption == null -> {
-                            MainOptionsView(
-                                onOptionSelected = { viewModel.selectMainOption(it) }
-                            )
-                        }
-
-                        uiState.selectedOption == AssistantOption.GRAMMAR -> {
-                            GrammarCheckView(
-                                originalText = uiState.inputText,
-                                correctedText = uiState.correctedText,
-                                issues = uiState.grammarIssues,
-                                groupedCorrections = uiState.groupedCorrections,
-                                selectedIssueIndex = uiState.selectedIssueIndex,
-                                onIssueSelected = { viewModel.selectIssue(it) },
-                                onApplyCorrection = { issueIndex, suggestion ->
-                                    viewModel.applyCorrection(issueIndex, suggestion)
-                                },
-                                onReplaceAllInGroup = { groupId, suggestion ->
-                                    viewModel.replaceAllInGroup(groupId, suggestion)
-                                },
-                                onDismissIssueCard = { viewModel.dismissIssueCard() },
-                                onUseCorrection = { newText ->
-                                    // Update the text field
-                                    onTextReplaced(newText)
-                                },
-                                onCloseSheet = {
-                                    // Close the sheet
-                                    isVisible = false
-                                    scope.launch {
-                                        delay(300)
-                                        onClose()
-                                    }
-                                },
-                                onAcceptAll = { viewModel.acceptAllCorrections() },
-                                onBack = { viewModel.clearSuggestions() },
-                                onReload = { viewModel.retryGrammarCheck() }
-                            )
-                        }
-
-                        uiState.selectedOption == AssistantOption.TRANSLATE -> {
-                            TranslationView(
-                                originalText = uiState.inputText,
-                                translatedText = uiState.translatedText,
-                                sourceLanguage = uiState.sourceLanguage,
-                                targetLanguage = uiState.targetLanguage,
-                                translateResponse = uiState.translateResponse,
-                                onLanguageSelected = { source, target ->
-                                    viewModel.selectLanguages(source, target)
-                                },
-                                onSwapLanguages = { viewModel.swapLanguages() },
-                                onUseTranslation = { translatedText ->
-                                    onTextReplaced(translatedText)
-                                    scope.launch {
-                                        delay(300)
-                                        onClose()
-                                    }
-                                },
-                                onBack = { viewModel.clearSuggestions() },
-                            )
-                        }
-
-                        uiState.showToneOptions -> {
-                            ToneOptionsView(
-                                toneOptions = viewModel.getToneOptions(),
-                                selectedTone = uiState.selectedTone,
-                                onToneSelected = { viewModel.selectToneOption(it) },
-                                onBack = { viewModel.clearSuggestions() }
-                            )
-                        }
-                    }
-
-                    // Suggestions Overlay
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = uiState.suggestions.isNotEmpty(),
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-                    ) {
-                        SuggestionsView(
-                            suggestions = uiState.suggestions,
-                            isLoading = uiState.isLoading,
-                            onSuggestionSelected = { suggestion ->
-                                onTextReplaced(suggestion)
-                                viewModel.clearSuggestions()
-                                scope.launch {
-                                    delay(300)
-                                    onClose()
+                // Clicking outside the sheet → smooth close
+                animateClose()
+            }
+    ) {
+        if (animatedHeight > 0.01f) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(animatedHeight)
+                    .align(Alignment.BottomCenter)
+                    // Consume clicks on the sheet so they don't close it
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    ) { /* consume */ }
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragEnd = {
+                                when {
+                                    dragOffset < -200 && sheetHeight < 0.9f -> sheetHeight = 0.95f
+                                    dragOffset > 200 && sheetHeight > 0.7f -> sheetHeight = 0.6f
+                                    dragOffset > 300 && sheetHeight <= 0.7f -> animateClose()
                                 }
+                                dragOffset = 0f
                             },
-                            onClose = { viewModel.clearSuggestions() }
+                            onVerticalDrag = { _, dragAmount ->
+                                dragOffset += dragAmount
+                                val newHeight =
+                                    (sheetHeight - dragAmount / 2000f).coerceIn(0.4f, 0.95f)
+                                sheetHeight = newHeight
+                            }
+                        )
+                    },
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp,
+                shadowElevation = 8.dp,
+                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Drag Handle
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .width(32.dp)
+                                .height(4.dp),
+                            shape = RoundedCornerShape(2.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        ) {}
+                    }
+
+                    // Header
+                    AssistantHeader(
+                        onClose = { animateClose() }
+                    )
+
+                    Divider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        thickness = 1.dp
+                    )
+
+                    // Main Content
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        when {
+                            uiState.selectedOption == null -> {
+                                MainOptionsView(
+                                    onOptionSelected = { viewModel.selectMainOption(it) }
+                                )
+                            }
+
+                            uiState.selectedOption == AssistantOption.GRAMMAR -> {
+                                GrammarCheckView(
+                                    originalText = uiState.inputText,
+                                    correctedText = uiState.correctedText,
+                                    issues = uiState.grammarIssues,
+                                    groupedCorrections = uiState.groupedCorrections,
+                                    selectedIssueIndex = uiState.selectedIssueIndex,
+                                    onIssueSelected = { viewModel.selectIssue(it) },
+                                    onApplyCorrection = { issueIndex, suggestion ->
+                                        viewModel.applyCorrection(issueIndex, suggestion)
+                                    },
+                                    onReplaceAllInGroup = { groupId, suggestion ->
+                                        viewModel.replaceAllInGroup(groupId, suggestion)
+                                    },
+                                    onDismissIssueCard = { viewModel.dismissIssueCard() },
+                                    onUseCorrection = { newText ->
+                                        onTextReplaced(newText)
+                                    },
+                                    onCloseSheet = { animateClose() },
+                                    onAcceptAll = { viewModel.acceptAllCorrections() },
+                                    onBack = { viewModel.clearSuggestions() },
+                                    onReload = { viewModel.retryGrammarCheck() }
+                                )
+                            }
+
+                            uiState.selectedOption == AssistantOption.TRANSLATE -> {
+                                TranslationView(
+                                    originalText = uiState.inputText,
+                                    translatedText = uiState.translatedText,
+                                    sourceLanguage = uiState.sourceLanguage,
+                                    targetLanguage = uiState.targetLanguage,
+                                    translateResponse = uiState.translateResponse,
+                                    onLanguageSelected = { source, target ->
+                                        viewModel.selectLanguages(source, target)
+                                    },
+                                    onSwapLanguages = { viewModel.swapLanguages() },
+                                    onUseTranslation = { translatedText ->
+                                        onTextReplaced(translatedText)
+                                        animateClose()
+                                    },
+                                    onBack = { viewModel.clearSuggestions() },
+                                )
+                            }
+
+                            uiState.showToneOptions -> {
+                                ToneOptionsView(
+                                    toneOptions = viewModel.getToneOptions(),
+                                    selectedTone = uiState.selectedTone,
+                                    onToneSelected = { viewModel.selectToneOption(it) },
+                                    onBack = { viewModel.clearSuggestions() }
+                                )
+                            }
+                        }
+
+                        // Suggestions Overlay
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = uiState.suggestions.isNotEmpty(),
+                            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+                        ) {
+                            SuggestionsView(
+                                suggestions = uiState.suggestions,
+                                isLoading = uiState.isLoading,
+                                onSuggestionSelected = { suggestion ->
+                                    onTextReplaced(suggestion)
+                                    viewModel.clearSuggestions()
+                                    animateClose()
+                                },
+                                onClose = { viewModel.clearSuggestions() }
+                            )
+                        }
+                    }
+
+                    // Error Banner
+                    uiState.error?.let { error ->
+                        ErrorBanner(
+                            message = error,
+                            onDismiss = { viewModel.clearError() }
                         )
                     }
-                }
 
-                // Error Banner
-                uiState.error?.let { error ->
-                    ErrorBanner(
-                        message = error,
-                        onDismiss = { viewModel.clearError() }
-                    )
-                }
-
-                // Loading Indicator
-                if (uiState.isLoading && uiState.suggestions.isEmpty()) {
-                    LoadingIndicator()
+                    // Loading Indicator
+                    if (uiState.isLoading && uiState.suggestions.isEmpty()) {
+                        LoadingIndicator()
+                    }
                 }
             }
         }

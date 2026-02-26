@@ -56,7 +56,7 @@
 
     <!-- Suggestions View -->
     <string name="suggestions">Suggestions</string>
-    <string name="variations">%d variations</string>
+    <string name="variations">%s variations</string>
     <string name="close">Close</string>
     <string name="use_this">Use This</string>
     <string name="swipe_hint">Swipe left/right to see all suggestions</string>
@@ -124,7 +124,6 @@
     <!-- Delete Dialog -->
     <string name="delete_document_title">Delete Document?</string>
     <string name="delete_document_message">Are you sure you want to delete \"%s\"? This action cannot be undone.</string>
-
 
 
     <!-- Missing strings found in code -->
@@ -208,23 +207,23 @@
     <string name="translate_option_desc">Translate to another language</string>
     <string name="dismiss">Dismiss</string>
     <string name="processing">Processing…</string>
-    <string name="issues_found">%d issues found</string>
+    <string name="issues_found">%s issues found</string>
     <string name="issue_found">1 issue found</string>
     <string name="refresh">Refresh</string>
     <string name="checking_text">Checking your text…</string>
     <string name="all_clear">All clear!</string>
     <string name="no_grammar_issues">No grammar issues found.</string>
     <string name="current_text">Current Text</string>
-    <string name="fix_all">Fix All (%d)</string>
-    <string name="issue_of">Issue %1$d of %2$d</string>
+    <string name="fix_all">Fix All (%s)</string>
+    <string name="issue_of">Issue %1$s of %2$s</string>
     <string name="found_label">Found</string>
     <string name="should_be">Should be</string>
     <string name="why_label">Why:</string>
     <string name="replace">Replace</string>
     <string name="swap">Swap</string>
     <string name="use_translation">Use Translation</string>
-    <string name="characters">%d characters</string>
-    <string name="suggestions_found">%d suggestions found</string>
+    <string name="characters">%s characters</string>
+    <string name="suggestions_found">%s suggestions found</string>
     <string name="collapse">Collapse</string>
     <string name="no_issues_found">No Issues Found!</string>
     <string name="text_looks_great">Your text looks great</string>
