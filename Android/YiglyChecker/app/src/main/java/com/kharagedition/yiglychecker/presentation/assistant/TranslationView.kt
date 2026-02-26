@@ -36,13 +36,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
+import com.kharagedition.yiglychecker.utils.localized
 
+private const val SWAP_BUTTON_SIZE_DP = 40
+private const val SWAP_ICON_SIZE_DP = 20
+private const val BUTTON_HEIGHT_DP = 48
+private const val BUTTON_ICON_SIZE_DP = 18
+private const val ARROW_ICON_SIZE_DP = 24
+private const val LINE_HEIGHT_SP = 22
+
+/**
+ * Translation view allowing language selection and translation result display.
+ *
+ * @param originalText The text to translate
+ * @param translatedText The translated text (null if not yet translated)
+ * @param sourceLanguage The source language (null if not yet selected)
+ * @param targetLanguage The target language (null if not yet selected)
+ * @param translateResponse Full translation response from API (unused but kept for interface compatibility)
+ * @param onLanguageSelected Callback when source and target languages are selected
+ * @param onSwapLanguages Callback to swap source and target languages
+ * @param onUseTranslation Callback to apply the translated text
+ * @param onBack Callback to navigate back
+ */
 @Composable
 fun TranslationView(
     originalText: String,
@@ -74,12 +98,12 @@ fun TranslationView(
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.Default.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
-                text = "Translate",
+                text = stringResource(R.string.translate_option),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold
                 ),
@@ -98,7 +122,6 @@ fun TranslationView(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Language Selector
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -114,14 +137,12 @@ fun TranslationView(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Source Language
                     LanguageButton(
                         language = selectedSource,
                         onClick = { },
                         modifier = Modifier.weight(1f)
                     )
 
-                    // Swap Button
                     IconButton(
                         onClick = {
                             val temp = selectedSource
@@ -133,17 +154,16 @@ fun TranslationView(
                         },
                         modifier = Modifier
                             .padding(horizontal = 8.dp)
-                            .size(40.dp)
+                            .size(SWAP_BUTTON_SIZE_DP.dp)
                     ) {
                         Icon(
                             Icons.Default.SwapHoriz,
-                            contentDescription = "Swap",
+                            contentDescription = stringResource(R.string.swap),
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(SWAP_ICON_SIZE_DP.dp)
                         )
                     }
 
-                    // Target Language
                     LanguageButton(
                         language = selectedTarget,
                         onClick = { },
@@ -152,24 +172,23 @@ fun TranslationView(
                 }
             }
 
-            // Translate Button
             if (sourceLanguage == null || targetLanguage == null) {
                 Button(
                     onClick = { onLanguageSelected(selectedSource, selectedTarget) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .height(48.dp),
+                        .height(BUTTON_HEIGHT_DP.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
                         Icons.Default.Translate,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(BUTTON_ICON_SIZE_DP.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "Translate",
+                        stringResource(R.string.translate_option),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.SemiBold
                         )
@@ -177,7 +196,6 @@ fun TranslationView(
                 }
             }
 
-            // Translation Result
             translatedText?.let {
                 TranslationResultView(
                     originalText = originalText,
@@ -191,6 +209,7 @@ fun TranslationView(
     }
 }
 
+/** Button displaying a language with flag and name */
 @Composable
 private fun LanguageButton(
     language: Language,
@@ -205,16 +224,13 @@ private fun LanguageButton(
         Row(
             modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-            //horizontalArrangement = Arrangement.spacedBy(6.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = language.flag,
                 style = MaterialTheme.typography.titleMedium
             )
-            Column(
-                horizontalAlignment = Alignment.Start
-            ) {
+            Column(horizontalAlignment = Alignment.Start) {
                 Text(
                     text = language.name,
                     style = MaterialTheme.typography.labelMedium.copy(
@@ -232,6 +248,9 @@ private fun LanguageButton(
     }
 }
 
+/**
+ * Display showing original and translated texts side by side.
+ */
 @Composable
 private fun TranslationResultView(
     originalText: String,
@@ -246,14 +265,12 @@ private fun TranslationResultView(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Original Text
         TranslationTextBox(
             label = sourceLanguage.name,
             text = originalText,
             flag = sourceLanguage.flag
         )
 
-        // Arrow
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
@@ -262,33 +279,31 @@ private fun TranslationResultView(
                 Icons.Default.ArrowDownward,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(ARROW_ICON_SIZE_DP.dp)
             )
         }
 
-        // Translated Text
         TranslationTextBox(
             label = targetLanguage.name,
             text = translatedText,
             flag = targetLanguage.flag
         )
 
-        // Use Button
         Button(
             onClick = { onUseTranslation(translatedText) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .height(BUTTON_HEIGHT_DP.dp),
             shape = RoundedCornerShape(8.dp)
         ) {
             Icon(
                 Icons.Default.CheckCircle,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(BUTTON_ICON_SIZE_DP.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Use Translation",
+                text = stringResource(R.string.use_translation),
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.SemiBold
                 )
@@ -297,12 +312,16 @@ private fun TranslationResultView(
     }
 }
 
+/** Box displaying text with language flag and character count */
 @Composable
 private fun TranslationTextBox(
     label: String,
     text: String,
     flag: String
 ) {
+    val context = LocalContext.current
+    val localizedCharCount = remember(text.length) { text.length.localized(context) }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -313,7 +332,6 @@ private fun TranslationTextBox(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Label
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -331,7 +349,6 @@ private fun TranslationTextBox(
                 )
             }
 
-            // Text
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.surface
@@ -339,7 +356,7 @@ private fun TranslationTextBox(
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 22.sp,
+                    lineHeight = LINE_HEIGHT_SP.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -347,9 +364,8 @@ private fun TranslationTextBox(
                 )
             }
 
-            // Character count
             Text(
-                text = "${text.length} characters",
+                text = stringResource(R.string.characters).format(localizedCharCount),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

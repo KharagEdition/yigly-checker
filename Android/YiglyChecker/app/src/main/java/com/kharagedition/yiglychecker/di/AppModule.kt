@@ -1,16 +1,24 @@
 package com.kharagedition.yiglychecker.di
 
+import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
+import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -32,28 +40,65 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideTokenManager(
+        @ApplicationContext context: Context
+    ): TokenManager {
+        return TokenManager(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAppPreferences(
+        @ApplicationContext context: Context,
+        gson: Gson
+    ): AppPreferences {
+        return AppPreferences(context, gson)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthInterceptor(
+        tokenManager: TokenManager
+    ): AuthInterceptor {
+        return AuthInterceptor(tokenManager)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTokenAuthenticator(
+        tokenManager: TokenManager,
+        gson: Gson
+    ): TokenAuthenticator {
+        return TokenAuthenticator(tokenManager, gson)
+    }
+
+    @Provides
+    @Singleton
     fun provideAuthRepository(
         firebaseAuth: FirebaseAuth,
-        firebaseFirestore: FirebaseFirestore
+        firebaseFirestore: FirebaseFirestore,
+        api: YiglyCheckerApi,
+        tokenManager: TokenManager
     ): AuthRepository {
-        return AuthRepositoryImpl(firebaseAuth, firebaseFirestore)
+        return AuthRepositoryImpl(firebaseAuth, firebaseFirestore, api, tokenManager)
     }
 
     @Provides
     @Singleton
     fun provideUserRepository(
         firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): UserRepository {
-        return UserRepositoryImpl(firebaseAuth, firestore)
+        return UserRepositoryImpl(firebaseAuth, api, prefs)
     }
 
     @Provides
     @Singleton
     fun provideDocumentRepository(
-        firebaseAuth: FirebaseAuth,
-        firestore: FirebaseFirestore
+        api: YiglyCheckerApi,
+        prefs: AppPreferences
     ): DocumentRepository {
-        return DocumentRepositoryImpl(firebaseAuth, firestore)
+        return DocumentRepositoryImpl(api, prefs)
     }
 }

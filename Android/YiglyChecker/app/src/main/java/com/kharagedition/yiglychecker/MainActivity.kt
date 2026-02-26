@@ -1,40 +1,32 @@
 package com.kharagedition.yiglychecker
 
-import HomeScreen
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.kharagedition.yiglychecker.presentation.navigation.AppNavigation
-import com.kharagedition.yiglychecker.presentation.navigation.Screen
-import com.kharagedition.yiglychecker.presentation.screens.login.LoginScreen
-import com.kharagedition.yiglychecker.presentation.screens.profile.ProfileScreen
-import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
+import com.kharagedition.yiglychecker.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * Main activity for the YiglyChecker app.
+ *
+ * Applies locale context at activity level to ensure localized
+ * resources are loaded correctly after language changes.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocaleContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            YiglyCheckerTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    AppNavigation()
-                }
-            }
+            AppNavigation()
         }
     }
 }

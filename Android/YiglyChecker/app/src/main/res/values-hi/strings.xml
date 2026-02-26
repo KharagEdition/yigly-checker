@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">YiglyChecker</string>
+    <string name="accessibility_service_description">
+        YiglyChecker आपको बेहतर लिखने में मदद करता है और सभी ऐप्स में बुद्धिमान व्याकरण, वर्तनी और अनुवाद सहायता प्रदान करता है।
+        \n\nयह कैसे काम करता है:\n
+        • उन फ़ील्ड से टेक्स्ट पढ़ता है जिनमें आप सक्रिय रूप से टाइप कर रहे हैं\n
+        • बेहतर बनाने के लिए चयनित टेक्स्ट को सुरक्षित AI सर्वर पर भेजता है\n
+        • व्याकरण सुधार, टोन समायोजन और अनुवाद प्रदान करता है\n
+        • \n\nगोपनीयता और सुरक्षा:\n
+        • कोई व्यक्तिगत डेटा संग्रहीत या एकत्र नहीं किया जाता\n
+        • केवल वह टेक्स्ट संसाधित होता है जिसे आप स्पष्ट रूप से बेहतर बनाने के लिए चुनते हैं\n
+        • उद्योग-मानक एन्क्रिप्शन आपकी सामग्री की रक्षा करता है\n
+        • \n\nआपका लेखन सहायक मदद के लिए तैयार है!
+    </string>
+    <string name="permission_overlay_title">अन्य ऐप्स पर प्रदर्शित करें</string>
+    <string name="permission_overlay_message">YiglyChecker को अन्य ऐप्स पर लेखन सहायक प्रदर्शित करने की अनुमति दें</string>
+    <string name="permission_accessibility_title">एक्सेसिबिलिटी सेवा</string>
+    <string name="permission_accessibility_message">पाठ परिवर्तन का पता लगाने और सुझाव प्रदान करने के लिए एक्सेसिबिलिटी सक्षम करें</string>
+    <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
+
+    <!-- Accessibility Consent Dialog -->
+    <string name="consent_dialog_title">लेखन सहायक सक्षम करें</string>
+    <string name="consent_dialog_message">यिग्ली चेकर आपको सभी ऐप्स में बेहतर लिखने में मदद करने के लिए एक्सेसिबिलिटी सेवाओं का उपयोग करता है। हमारे AI-संचालित सहायक आपके लेखन को बेहतर बनाने के लिए व्याकरण जांच, टोन समायोजन और अनुवाद प्रदान करता है।</string>
+    <string name="consent_section_title">सुविधाएं जो आपको मिलेंगी:</string>
+    <string name="consent_item_read">• तत्काल व्याकरण और वर्तनी सुधार</string>
+    <string name="consent_item_grammar">• किसी भी संदर्भ के लिए स्मार्ट टोन समायोजन</string>
+    <string name="consent_item_local">• कई भाषाओं के बीच त्वरित अनुवाद</string>
+    <string name="consent_section_not_title">गोपनीयता और सुरक्षा:</string>
+    <string name="consent_item_not_collect">• केवल वह टेक्स्ट संसाधित करता है जिसे आप बेहतर बनाने के लिए चुनते हैं</string>
+    <string name="consent_item_not_transmit">• एंड-टू-एंड एन्क्रिप्शन के साथ सुरक्षित AI प्रसंस्करण</string>
+    <string name="consent_item_not_passwords">• पासवर्ड या संवेदनशील फ़ील्ड तक कभी नहीं पहुंचता</string>
+    <string name="consent_agreement_notice">\"सहमत\" टैप करके, आप यिग्ली चेकर के लेखन सहायक का उपयोग करने के लिए सहमत होते हैं। आप इस सेवा को किसी भी समय अपने डिवाइस सेटिंग्स में अक्षम कर सकते हैं।</string>
+    <string name="consent_button_decline">अभी नहीं</string>
+    <string name="consent_button_accept">सहमत और सक्षम करें</string>
+
+    <!-- Tone Options View -->
+    <string name="choose_tone">स्वर चुनें</string>
+    <string name="back">वापस</string>
+
+    <!-- Tone Options -->
+    <string name="tone_formal">औपचारिक</string>
+    <string name="tone_formal_desc">व्यावसायिक स्वर</string>
+    <string name="tone_simple">सरल</string>
+    <string name="tone_simple_desc">समझने में आसान</string>
+    <string name="tone_standard">मानक</string>
+    <string name="tone_standard_desc">संतुलित स्वर</string>
+    <string name="tone_longer">लंबा</string>
+    <string name="tone_longer_desc">अधिक विस्तृत</string>
+    <string name="tone_shorter">छोटा</string>
+    <string name="tone_shorter_desc">संक्षिप्त और सटीक</string>
+    <string name="tone_academic">शैक्षणिक</string>
+    <string name="tone_academic_desc">विद्वतापूर्ण स्वर</string>
+    <string name="tone_funny">मजेदार</string>
+    <string name="tone_funny_desc">हास्यपूर्ण स्वर</string>
+
+    <!-- Suggestions View -->
+    <string name="suggestions">सुझाव</string>
+    <string name="variations">%s विविधताएं</string>
+    <string name="close">बंद करें</string>
+    <string name="use_this">इसे उपयोग करें</string>
+    <string name="swipe_hint">सभी सुझाव देखने के लिए बाएं/दाएं स्वाइप करें</string>
+
+    <!-- Time formatting -->
+    <string name="time_just_now">अभी</string>
+    <string name="time_minutes_ago">%d मिनट पहले</string>
+    <string name="time_hours_ago">%d घंटे पहले</string>
+    <string name="time_days_ago">%d दिन पहले</string>
+    <string name="time_weeks_ago">%d सप्ताह पहले</string>
+    <string name="time_months_ago">%d महीने पहले</string>
+
+    <!-- Home Screen -->
+    <string name="app_title">YiglyChecker</string>
+    <string name="profile">प्रोफ़ाइल</string>
+    <string name="new_document">नया दस्तावेज़</string>
+
+    <!-- Permission Status -->
+    <string name="all_permissions_granted">सभी अनुमतियाँ दी गई ✓</string>
+    <string name="setup_required">सेटअप आवश्यक</string>
+    <string name="assistant_ready">सहायक उपयोग के लिए तैयार है</string>
+    <string name="tap_to_complete_setup">सेटअप पूरा करने के लिए टैप करें</string>
+    <string name="display_over_apps">अन्य ऐप्स के ऊपर प्रदर्शन</string>
+    <string name="accessibility_service">एक्सेसिबिलिटी सेवा</string>
+    <string name="all_permissions_granted_toast">सभी अनुमतियाँ दी गई!</string>
+
+    <!-- Statistics -->
+    <string name="documents">दस्तावेज़</string>
+    <string name="words">शब्द</string>
+    <string name="corrections">सुधार</string>
+
+    <!-- Quick Actions -->
+    <string name="quick_actions">त्वरित क्रियाएं</string>
+    <string name="enable_assistant">सहायक सक्षम करें</string>
+    <string name="grammar_check">व्याकरण जांच</string>
+    <string name="assistant_is_active">सहायक सक्रिय है!</string>
+
+    <!-- Recent Documents -->
+    <string name="recent_documents">हाल के दस्तावेज़</string>
+    <string name="untitled_document">बिना शीर्षक दस्तावेज़</string>
+    <string name="no_content_yet">अभी कोई सामग्री नहीं</string>
+    <string name="last_edited">अंतिम संपादन: %s</string>
+    <string name="edit">संपादित करें</string>
+    <string name="delete">हटाएं</string>
+
+    <!-- Empty State -->
+    <string name="no_documents_yet">अभी कोई दस्तावेज़ नहीं</string>
+    <string name="create_first_document">अपना पहला दस्तावेज़ बनाने के लिए + बटन दबाएं</string>
+
+    <!-- Permission Setup Dialog -->
+    <string name="setup_complete">सेटअप पूर्ण!</string>
+    <string name="permission_setup">अनुमति सेटअप</string>
+    <string name="grant_permissions_message">YiglyChecker उपयोग करने के लिए निम्नलिखित अनुमतियाँ दें:</string>
+    <string name="all_permissions_granted_message">सभी अनुमतियाँ सफलतापूर्वक दी गई!</string>
+    <string name="enable_display_over_apps">1. अन्य ऐप्स के ऊपर प्रदर्शन सक्षम करें</string>
+    <string name="enable_accessibility">एक्सेसिबिलिटी सक्षम करें</string>
+    <string name="enable_accessibility_numbered">1. एक्सेसिबिलिटी सक्षम करें</string>
+    <string name="enable_accessibility_second">2. एक्सेसिबिलिटी सक्षम करें</string>
+    <string name="allows_assistant_overlay">सहायक ओवरले प्रदर्शित करने की अनुमति</string>
+    <string name="detects_text_changes">व्याकरण जांच के लिए पाठ परिवर्तन का पता लगाता है</string>
+    <string name="done">हो गया</string>
+    <string name="later">बाद में</string>
+    <string name="cancel">रद्द करें</string>
+
+    <!-- Delete Dialog -->
+    <string name="delete_document_title">दस्तावेज़ हटाएं?</string>
+    <string name="delete_document_message">क्या आप वाकई \"%s\" हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।</string>
+
+    <string name="all_permissions_granted_legacy">सभी अनुमतियाँ दी गई!</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">प्रोफ़ाइल</string>
+    <string name="section_account">खाता</string>
+    <string name="section_preferences">प्राथमिकताएं</string>
+    <string name="section_legal">कानूनी</string>
+    <string name="section_categories">श्रेणियाँ</string>
+    <string name="menu_notifications">सूचनाएं</string>
+    <string name="menu_notifications_subtitle">अपनी सूचनाएं प्रबंधित करें</string>
+    <string name="menu_app_settings">ऐप सेटिंग्स</string>
+    <string name="menu_app_settings_subtitle">भाषा, थीम और अधिक</string>
+    <string name="menu_help_support">सहायता</string>
+    <string name="menu_rate_us">हमें रेट करें</string>
+    <string name="menu_rate_us_subtitle">अपनी प्रतिक्रिया साझा करें</string>
+    <string name="menu_privacy_policy">गोपनीयता नीति</string>
+    <string name="menu_terms_of_service">सेवा की शर्तें</string>
+    <string name="logout">लॉगआउट</string>
+    <string name="logout_confirm_message">क्या आप वाकई लॉगआउट करना चाहते हैं?</string>
+    <string name="version_format">संस्करण %s</string>
+
+    <!-- Quota Card -->
+    <string name="quota_api_usage">API उपयोग</string>
+    <string name="quota_remaining_format">%2$d में से %1$d शेष</string>
+    <string name="quota_used_format">%d उपयोग किया</string>
+    <string name="quota_resets_format">रीसेट %s</string>
+    <string name="quota_refresh">ताज़ा करें</string>
+    <string name="quota_exceeded_message">कोटा समाप्त हो गया। रीसेट का इंतज़ार करें या अपग्रेड करें।</string>
+    <string name="quota_low_message">कोटा कम हो रहा है। अपग्रेड पर विचार करें।</string>
+
+    <!-- Notification Settings -->
+    <string name="notification_settings_title">सूचनाएं</string>
+    <string name="push_notifications">पुश सूचनाएं</string>
+    <string name="push_notifications_desc">सभी पुश सूचनाएं सक्षम या अक्षम करें</string>
+    <string name="promotional_notifications">प्रचार</string>
+    <string name="promotional_notifications_desc">ऑफर, डील और प्रमोशन</string>
+    <string name="announcement_notifications">घोषणाएं</string>
+    <string name="announcement_notifications_desc">ऐप अपडेट और समाचार</string>
+
+    <!-- App Settings -->
+    <string name="app_settings_title">ऐप सेटिंग्स</string>
+    <string name="theme_title">थीम</string>
+    <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="language_title">भाषा</string>
+    <string name="language_english">English</string>
+    <string name="language_tibetan">Tibetan (བོད་སྐད།)</string>
+    <string name="language_hindi">हिन्दी</string>
+    <string name="app_restart_notice">भाषा परिवर्तन लागू करने के लिए ऐप पुनः प्रारंभ होगा</string>
+
+    <!-- Help &amp; Support -->
+    <string name="help_support_title">सहायता</string>
+    <string name="contact_us">हमसे संपर्क करें</string>
+    <string name="send_email">ईमेल भेजें</string>
+    <string name="visit_website">वेबसाइट देखें</string>
+    <string name="help_coming_soon">अधिक सहायता संसाधन जल्द आ रहे हैं</string>
+    <string name="faq_title">अक्सर पूछे जाने वाले प्रश्न</string>
+    <string name="faq_q1">व्याकरण जांच कैसे काम करती है?</string>
+    <string name="faq_a1">YiglyChecker AI का उपयोग करके आपके टेक्स्ट में व्याकरण, वर्तनी और शैली की समस्याओं का पता लगाता है।</string>
+    <string name="faq_q2">क्या मेरा डेटा सुरक्षित है?</string>
+    <string name="faq_a2">आपके टेक्स्ट को सुरक्षित रूप से संसाधित किया जाता है। हम आपके दस्तावेज़ संग्रहीत नहीं करते।</string>
+    <string name="faq_q3">कौन सी भाषाएं समर्थित हैं?</string>
+    <string name="faq_a3">वर्तमान में अंग्रेजी व्याकरण जांच समर्थित है। जल्द ही अधिक भाषाएं जोड़ी जाएंगी।</string>
+    <string name="legal_section_title">कानूनी</string>
+    <string name="privacy_policy">गोपनीयता नीति</string>
+    <string name="terms_of_service">सेवा की शर्तें</string>
+
+    <!-- Bottom Sheet / Assistant Overlay -->
+    <string name="writing_assistant">लेखन सहायक</string>
+    <string name="ai_powered">AI-संचालित</string>
+    <string name="how_can_i_help">मैं कैसे मदद कर सकता हूं?</string>
+    <string name="grammar_check_title">व्याकरण जांच</string>
+    <string name="grammar_check_desc">व्याकरण, वर्तनी और विराम चिह्नों को ठीक करें</string>
+    <string name="adjust_tone">स्वर समायोजित करें</string>
+    <string name="adjust_tone_desc">औपचारिक, सरल या शैक्षणिक बनाएं</string>
+    <string name="translate_option">अनुवाद</string>
+    <string name="translate_option_desc">दूसरी भाषा में अनुवाद करें</string>
+    <string name="dismiss">खारिज करें</string>
+    <string name="processing">प्रक्रिया जारी…</string>
+    <string name="issues_found">%s समस्याएं मिलीं</string>
+    <string name="issue_found">1 समस्या मिली</string>
+    <string name="refresh">रीफ्रेश करें</string>
+    <string name="checking_text">आपका टेक्स्ट जांच रहा है…</string>
+    <string name="all_clear">सब ठीक है!</string>
+    <string name="no_grammar_issues">कोई व्याकरण समस्या नहीं मिली।</string>
+    <string name="current_text">वर्तमान टेक्स्ट</string>
+    <string name="fix_all">सभी ठीक करें (%s)</string>
+    <string name="issue_of">समस्या %1$s / %2$s</string>
+    <string name="found_label">मिला</string>
+    <string name="should_be">होना चाहिए</string>
+    <string name="why_label">क्यों:</string>
+    <string name="replace">बदलें</string>
+    <string name="swap">बदलें</string>
+    <string name="use_translation">अनुवाद उपयोग करें</string>
+    <string name="characters">%s वर्ण</string>
+    <string name="suggestions_found">%s सुझाव मिले</string>
+    <string name="collapse">संक्षिप्त करें</string>
+    <string name="no_issues_found">कोई समस्या नहीं!</string>
+    <string name="text_looks_great">आपका टेक्स्ट अच्छा लग रहा है</string>
+    <string name="original_label">मूल:</string>
+    <string name="suggestion_label">सुझाव:</string>
+    <string name="ignore">नजरअंदाज करें</string>
+    <string name="apply">लागू करें</string>
+
+    <!-- Permission Request Dialog -->
+    <string name="enable_assistive_touch">सहायक सक्षम करें</string>
+    <string name="permission_dialog_message">वास्तविक समय व्याकरण जांच प्रदान करने के लिए, हमें निम्नलिखित अनुमतियों की आवश्यकता है:</string>
+    <string name="permission_step_overlay">अन्य ऐप्स के ऊपर प्रदर्शन</string>
+    <string name="permission_step_overlay_desc">सहायक को किसी भी ऐप में टाइप करते समय दिखाने की अनुमति देता है</string>
+    <string name="permission_step_accessibility">एक्सेसिबिलिटी सेवा</string>
+    <string name="permission_step_accessibility_desc">पाठ परिवर्तन का पता लगाता है और सुझाव देता है</string>
+    <string name="permission_dialog_privacy">आपकी गोपनीयता महत्वपूर्ण है। हम व्याकरण सुझाव प्रदान करने के लिए केवल पाठ पढ़ते हैं।</string>
+    <string name="grant_permissions">अनुमतियाँ दें</string>
+
+</resources>

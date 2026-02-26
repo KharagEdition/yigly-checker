@@ -2,63 +2,79 @@ package com.kharagedition.yiglychecker.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
+/**
+ * Response from grammar check endpoint.
+ * Matches the actual backend API response structure.
+ */
 data class GrammarCheckResponse(
-    @SerializedName("detected_language")
-    val detectedLanguage: String,
-    @SerializedName("original_text")
-    val originalText: String,
-    @SerializedName("corrected_text")
-    val correctedText: CorrectedText,
-    @SerializedName("chunks_count")
-    val chunksCount: Int,
-    @SerializedName("model_used")
-    val modelUsed: String,
-    @SerializedName("model_version")
-    val modelVersion: String,
-    @SerializedName("processing_time_ms")
-    val processingTimeMs: Double,
-    @SerializedName("metadata")
-    val metadata: GrammarMetadata
-)
+    @SerializedName("original")
+    val original: String = "",
 
+    @SerializedName("corrected")
+    val corrected: String = "",
 
-data class CorrectedText(
-    @SerializedName("word_counting")
-    val wordCounting: List<String>,
+    @SerializedName("isCorrect")
+    val isCorrect: Boolean = false,
+
+    @SerializedName("language")
+    val language: String = "",
+
+    @SerializedName("honorificRegister")
+    val honorificRegister: String? = null,
+
     @SerializedName("corrections")
-    val corrections: List<Correction>,
-    @SerializedName("corrected_statement")
-    val correctedStatement: String
+    val corrections: List<GrammarCorrection> = emptyList(),
+
+    @SerializedName("correctionGroups")
+    val correctionGroups: List<CorrectionGroup>? = null,
+
+    @SerializedName("suggestions")
+    val suggestions: List<String> = emptyList(),
+
+    @SerializedName("meta")
+    val meta: AiMeta? = null
 )
 
-data class Correction(
-    @SerializedName("word_index")
-    val wordIndex: Int,
-    @SerializedName("incorrect_word")
-    val incorrectWord: String,
-    @SerializedName("suggestion")
-    val suggestion: List<String>,
-    @SerializedName("reason")
-    val reason: String
+/**
+ * Individual grammar correction with new confidence and group_id fields.
+ */
+data class GrammarCorrection(
+    @SerializedName("error_type")
+    val errorType: String = "",
+
+    val original: String = "",
+
+    val replacement: String = "",
+
+    @SerializedName("start_index")
+    val startIndex: Int = 0,
+
+    @SerializedName("end_index")
+    val endIndex: Int = 0,
+
+    val explanation: String = "",
+
+    val confidence: Double = 0.0,
+
+    @SerializedName("group_id")
+    val groupId: String? = null
 )
 
-data class GrammarMetadata(
-    @SerializedName("prompt_length")
-    val promptLength: Int,
-    @SerializedName("corrected_length")
-    val correctedLength: Int,
-    @SerializedName("chunks_processed")
-    val chunksProcessed: Int,
-    @SerializedName("language_detected")
-    val languageDetected: String,
-    @SerializedName("model_identifier")
-    val modelIdentifier: String,
-    @SerializedName("input_tokens")
-    val inputTokens: Int,
-    @SerializedName("output_tokens")
-    val outputTokens: Int,
-    @SerializedName("total_tokens")
-    val totalTokens: Int,
-    @SerializedName("avg_tokens_per_chunk")
-    val avgTokensPerChunk: Int
+/**
+ * Group of identical corrections for "Replace All Same" feature.
+ */
+data class CorrectionGroup(
+    @SerializedName("group_id")
+    val groupId: String = "",
+
+    val pattern: String = "",
+
+    @SerializedName("instance_count")
+    val instanceCount: Int = 0,
+
+    @SerializedName("avg_confidence")
+    val avgConfidence: Double = 0.0,
+
+    @SerializedName("correction_ids")
+    val correctionIds: List<String> = emptyList()
 )

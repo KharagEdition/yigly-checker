@@ -1,6 +1,11 @@
 package com.kharagedition.yiglychecker.service.utils
 
+import android.content.Context
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -12,13 +17,29 @@ object RepositoryFactory {
 
     private const val TIMEOUT_SECONDS = 30L
 
-    fun create(): AssistantRepositoryImpl {
+    @Volatile
+    private var sharedInstance: AssistantRepositoryImpl? = null
+
+    fun create(context: Context): AssistantRepositoryImpl =
+        sharedInstance ?: synchronized(this) {
+            sharedInstance ?: createInstance(context).also { sharedInstance = it }
+        }
+
+    private fun createInstance(context: Context): AssistantRepositoryImpl {
+        val gson = Gson()
+        val tokenManager = TokenManager(context)
+
+        val authInterceptor = AuthInterceptor(tokenManager)
+        val tokenAuthenticator = TokenAuthenticator(tokenManager, gson)
+
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
             .addInterceptor(loggingInterceptor)
+            .authenticator(tokenAuthenticator)
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -27,10 +48,10 @@ object RepositoryFactory {
         val retrofit = Retrofit.Builder()
             .baseUrl(YiglyCheckerApi.BASE_URL)
             .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
 
         val api = retrofit.create(YiglyCheckerApi::class.java)
-        return AssistantRepositoryImpl(api)
+        return AssistantRepositoryImpl(api, gson)
     }
 }

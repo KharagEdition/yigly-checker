@@ -16,8 +16,8 @@ android {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 19
+        versionName = "1.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -26,19 +26,44 @@ android {
         }
     }
 
+    // Signing config for release builds using debug keystore for testing
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+            )
+            buildConfigField("String", "ENV", "\"dev\"")
+            versionNameSuffix = "-dev"
+        }
         release {
             getByName("release") {
                 ndk {
                     debugSymbolLevel = "FULL"
                 }
             }
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+            )
+            buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -63,6 +88,16 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    // Disable language resource splitting for Android App Bundle
+    // This ensures all language resources are included in the installed app,
+    // allowing in-app language switching to work properly in release builds.
+    bundle {
+        language {
+            @Suppress("UNSTABLE_CONFIGURATION")
+            enableSplit = false
         }
     }
 }
@@ -117,6 +152,7 @@ dependencies {
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.firestore.ktx)
+    implementation(libs.firebase.messaging.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.coil.compose)
     implementation(libs.googleid)
@@ -129,6 +165,15 @@ dependencies {
 
     // Gson
     implementation(libs.gson)
+
+    // Encrypted storage for JWT tokens
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    // Unit testing
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation("io.mockk:mockk:1.13.5")
+    testImplementation("com.google.truth:truth:1.1.3")
 
 
 }

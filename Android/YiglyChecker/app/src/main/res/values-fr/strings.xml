@@ -2,18 +2,37 @@
 <resources>
     <string name="app_name">YiglyChecker</string>
     <string name="accessibility_service_description">
-        YiglyChecker fournit des corrections grammaticales et orthographiques en temps réel pendant que vous tapez dans n\'importe quelle application.
-        \n\nCe service :\n
-        • Surveille les champs de texte pour détecter les erreurs de grammaire et d\'orthographe\n
-        • Fournit des suggestions d\'écriture intelligentes\n
-        • NE stocke NI ne transmet vos données personnelles\n
-        • Traite uniquement le texte localement pour les suggestions\n
-        \nVotre confidentialité est notre priorité. Nous lisons uniquement le texte pour fournir une assistance à l\'écriture utile.
+        YiglyChecker vous aide à mieux écrire en fournissant une assistance intelligente pour la grammaire, l\'orthographe et la traduction dans toutes vos applications.
+        \n\nFonctionnement :\n
+        • Lit le texte des champs que vous êtes en train de remplir\n
+        • Envoie le texte sélectionné à des serveurs IA sécurisés pour l\'améliorer\n
+        • Fournit des corrections grammaticales, des ajustements de ton et des traductions\n
+        • \n\nConfidentialité et Sécurité :\n
+        • Aucune donnée personnelle n\'est stockée ou collectée\n
+        • Seul le texte que vous choisissez d\'améliorer est traité\n
+        • Le chiffrement standard de l\'industrie protège votre contenu\n
+        • \n\nVotre assistant d\'écriture est prêt à vous aider !
     </string>
-    <string name="permission_overlay_title">Afficher par-dessus d\'autres applications</string>
+    <string name="permission_overlay_title">Affichage par-dessus d\'autres applications</string>
     <string name="permission_overlay_message">Autoriser YiglyChecker à afficher l\'assistant d\'écriture par-dessus d\'autres applications</string>
     <string name="permission_accessibility_title">Service d\'accessibilité</string>
     <string name="permission_accessibility_message">Activer l\'accessibilité pour détecter les changements de texte et fournir des suggestions</string>
+    <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
+
+    <!-- Accessibility Consent Dialog -->
+    <string name="consent_dialog_title">Activer l\'Assistant d\'Écriture</string>
+    <string name="consent_dialog_message">Yigly Checker utilise les services d\'accessibilité pour vous aider à mieux écrire dans toutes les applications. Notre assistant alimenté par l\'IA fournit des vérifications grammaticales, des ajustements de ton et des traductions pour améliorer votre écriture.</string>
+    <string name="consent_section_title">Fonctionnalités que vous apprécierez :</string>
+    <string name="consent_item_read">• Corrections grammaticales et orthographiques instantanées</string>
+    <string name="consent_item_grammar">• Ajustements intelligents de ton pour tout contexte</string>
+    <string name="consent_item_local">• Traduction rapide entre plusieurs langues</string>
+    <string name="consent_section_not_title">Confidentialité et Sécurité :</string>
+    <string name="consent_item_not_collect">• Traite uniquement le texte que vous sélectionnez pour améliorer</string>
+    <string name="consent_item_not_transmit">• Traitement IA sécurisé avec chiffrement de bout en bout</string>
+    <string name="consent_item_not_passwords">• N\'accède jamais aux mots de passe ou champs sensibles</string>
+    <string name="consent_agreement_notice">En tapant « Accepter », vous consentez à utiliser l\'assistant d\'écriture de Yigly Checker. Vous pouvez désactiver ce service à tout moment dans les paramètres de votre appareil.</string>
+    <string name="consent_button_decline">Pas maintenant</string>
+    <string name="consent_button_accept">Accepter et Activer</string>
 
     <!-- Tone Options View -->
     <string name="choose_tone">Choisir un ton</string>
@@ -37,7 +56,7 @@
 
     <!-- Suggestions View -->
     <string name="suggestions">Suggestions</string>
-    <string name="variations">%d variations</string>
+    <string name="variations">%s variations</string>
     <string name="close">Fermer</string>
     <string name="use_this">Utiliser</string>
     <string name="swipe_hint">Glissez à gauche/droite pour voir toutes les suggestions</string>
@@ -62,7 +81,7 @@
     <string name="tap_to_complete_setup">Appuyez pour terminer la configuration</string>
     <string name="display_over_apps">Afficher par-dessus d\'autres applications</string>
     <string name="accessibility_service">Service d\'accessibilité</string>
-    <string name="all_permissions_granted_toast">✅ Toutes les autorisations accordées !</string>
+    <string name="all_permissions_granted_toast"> Toutes les autorisations accordées !</string>
 
     <!-- Statistics -->
     <string name="documents">Documents</string>
@@ -106,9 +125,119 @@
     <string name="delete_document_title">Supprimer le Document ?</string>
     <string name="delete_document_message">Êtes-vous sûr de vouloir supprimer \"%s\" ? Cette action ne peut pas être annulée.</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">12,5K</string>
-    <string name="corrections_count">234</string>
-    <string name="all_permissions_granted_legacy">✅ Toutes les autorisations accordées !</string>
+    <string name="all_permissions_granted_legacy"> Toutes les autorisations accordées !</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">Profil</string>
+    <string name="section_account">Compte</string>
+    <string name="section_preferences">Préférences</string>
+    <string name="section_legal">Mentions Légales</string>
+    <string name="section_categories">Catégories</string>
+    <string name="menu_notifications">Notifications</string>
+    <string name="menu_notifications_subtitle">Gérez vos notifications</string>
+    <string name="menu_app_settings">Paramètres de l\'application</string>
+    <string name="menu_app_settings_subtitle">Langue, thème et plus</string>
+    <string name="menu_help_support">Aide et Support</string>
+    <string name="menu_rate_us">Évaluez-nous</string>
+    <string name="menu_rate_us_subtitle">Partagez vos commentaires</string>
+    <string name="menu_privacy_policy">Politique de Confidentialité</string>
+    <string name="menu_terms_of_service">Conditions d\'Utilisation</string>
+    <string name="logout">Déconnexion</string>
+    <string name="logout_confirm_message">Êtes-vous sûr de vouloir vous déconnecter ?</string>
+    <string name="version_format">Version %s</string>
+
+    <!-- Quota Card -->
+    <string name="quota_api_usage">Utilisation API</string>
+    <string name="quota_remaining_format">%1$d sur %2$d restants</string>
+    <string name="quota_used_format">%d utilisés</string>
+    <string name="quota_resets_format">Réinitialisation %s</string>
+    <string name="quota_refresh">Actualiser</string>
+    <string name="quota_exceeded_message">Quota dépassé. Veuillez attendre la réinitialisation ou mettre à niveau.</string>
+    <string name="quota_low_message">Quota faible. Envisagez de mettre à niveau.</string>
+
+    <!-- Notification Settings -->
+    <string name="notification_settings_title">Notifications</string>
+    <string name="push_notifications">Notifications Push</string>
+    <string name="push_notifications_desc">Activer ou désactiver toutes les notifications push</string>
+    <string name="promotional_notifications">Promotionnelles</string>
+    <string name="promotional_notifications_desc">Offres, deals et promotions</string>
+    <string name="announcement_notifications">Annonces</string>
+    <string name="announcement_notifications_desc">Mises à jour et actualités de l\'application</string>
+
+    <!-- App Settings -->
+    <string name="app_settings_title">Paramètres de l\'application</string>
+    <string name="theme_title">Thème</string>
+    <string name="theme_system">Défaut du système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="language_title">Langue</string>
+    <string name="language_english">Anglais</string>
+    <string name="language_tibetan">Tibétain (བོད་སྐད།)</string>
+    <string name="language_hindi">Hindi</string>
+    <string name="app_restart_notice">L\'application redémarrera pour appliquer les changements de langue</string>
+
+    <!-- Help &amp; Support -->
+    <string name="help_support_title">Aide et Support</string>
+    <string name="contact_us">Contactez-nous</string>
+    <string name="send_email">Envoyer un e-mail</string>
+    <string name="visit_website">Visiter le site Web</string>
+    <string name="legal_section_title">Mentions Légales</string>
+    <string name="privacy_policy">Politique de Confidentialité</string>
+    <string name="terms_of_service">Conditions d\'Utilisation</string>
+    <string name="help_coming_soon">Plus de ressources d\'aide à venir</string>
+    <string name="faq_title">Questions Fréquentes</string>
+    <string name="faq_q1">Comment fonctionne la vérification grammaticale ?</string>
+    <string name="faq_a1">YiglyChecker utilise l\'IA pour détecter les erreurs de grammaire, d\'orthographe et de style dans votre texte et suggère des améliorations.</string>
+    <string name="faq_q2">Mes données sont-elles en sécurité ?</string>
+    <string name="faq_a2">Votre texte est traité de manière sécurisée. Nous ne stockons pas vos documents personnels.</string>
+    <string name="faq_q3">Quelles langues sont prises en charge ?</string>
+    <string name="faq_a3">Actuellement, nous prenons en charge la vérification grammaticale en anglais. Plus de langues seront ajoutées prochainement.</string>
+
+    <!-- Bottom Sheet / Assistant Overlay -->
+    <string name="writing_assistant">Assistant d\'Écriture</string>
+    <string name="ai_powered">Alimenté par l\'IA</string>
+    <string name="how_can_i_help">Comment puis-je vous aider ?</string>
+    <string name="grammar_check_title">Vérification Grammaticale</string>
+    <string name="grammar_check_desc">Corriger la grammaire, l\'orthographe et la ponctuation</string>
+    <string name="adjust_tone">Ajuster le Ton</string>
+    <string name="adjust_tone_desc">Rendre formel, simple ou académique</string>
+    <string name="translate_option">Traduire</string>
+    <string name="translate_option_desc">Traduire dans une autre langue</string>
+    <string name="dismiss">Rejeter</string>
+    <string name="processing">Traitement…</string>
+    <string name="issues_found">%s problèmes trouvés</string>
+    <string name="issue_found">1 problème trouvé</string>
+    <string name="refresh">Actualiser</string>
+    <string name="checking_text">Vérification de votre texte…</string>
+    <string name="all_clear">Tout est bon !</string>
+    <string name="no_grammar_issues">Aucun problème de grammaire trouvé.</string>
+    <string name="current_text">Texte Actuel</string>
+    <string name="fix_all">Tout Corriger (%s)</string>
+    <string name="issue_of">Problème %1$s sur %2$s</string>
+    <string name="found_label">Trouvé</string>
+    <string name="should_be">Devrait être</string>
+    <string name="why_label">Pourquoi :</string>
+    <string name="replace">Remplacer</string>
+    <string name="swap">Échanger</string>
+    <string name="use_translation">Utiliser la Traduction</string>
+    <string name="characters">%s caractères</string>
+    <string name="suggestions_found">%s suggestions trouvées</string>
+    <string name="collapse">Réduire</string>
+    <string name="no_issues_found">Aucun Problème !</string>
+    <string name="text_looks_great">Votre texte semble super</string>
+    <string name="original_label">Original :</string>
+    <string name="suggestion_label">Suggestion :</string>
+    <string name="ignore">Ignorer</string>
+    <string name="apply">Appliquer</string>
+
+    <!-- Permission Request Dialog -->
+    <string name="enable_assistive_touch">Activer l\'Assistance Tactile</string>
+    <string name="permission_dialog_message">Pour fournir une vérification grammaticale en temps réel, nous avons besoin des autorisations suivantes :</string>
+    <string name="permission_step_overlay">Afficher par-dessus d\'autres applications</string>
+    <string name="permission_step_overlay_desc">Permet à l\'assistant d\'apparaître pendant que vous tapez dans n\'importe quelle application</string>
+    <string name="permission_step_accessibility">Service d\'accessibilité</string>
+    <string name="permission_step_accessibility_desc">Détecte les changements de texte et fournit des suggestions</string>
+    <string name="permission_dialog_privacy">Votre confidentialité est importante. Nous ne lisons que le texte pour fournir des suggestions grammaticales.</string>
+    <string name="grant_permissions">Accorder les Autorisations</string>
 
 </resources>

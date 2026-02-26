@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+*.log
+coverage
+tests
+.github
+.git
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+README.md

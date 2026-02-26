@@ -33,7 +33,7 @@ class NodeTextHandler {
             val freshText = currentFocusedNode?.text?.toString()
             if (!freshText.isNullOrEmpty()) {
                 cachedText = freshText
-                Log.d(ServiceConstants.TAG, "✅ Got fresh text from node: '$freshText'")
+                Log.d(ServiceConstants.TAG, " Got fresh text from node: '$freshText'")
                 return freshText
             }
 
@@ -49,7 +49,7 @@ class NodeTextHandler {
                 if (focusedNode != null) {
                     val text = focusedNode.text?.toString() ?: ""
                     focusedNode.recycle()
-                    Log.d(ServiceConstants.TAG, "✅ Got text from root search: '$text'")
+                    Log.d(ServiceConstants.TAG, " Got text from root search: '$text'")
                     return text
                 }
             }
@@ -74,7 +74,7 @@ class NodeTextHandler {
             currentFocusedNode?.let { node ->
                 success = performTextReplacement(node, newText)
                 if (success) {
-                    Log.d(ServiceConstants.TAG, "✅ Text replaced successfully via cached node")
+                    Log.d(ServiceConstants.TAG, " Text replaced successfully via cached node")
                     cachedText = newText
                     return true
                 }
@@ -88,7 +88,7 @@ class NodeTextHandler {
                     focusedNode.recycle()
 
                     if (success) {
-                        Log.d(ServiceConstants.TAG, "✅ Text replaced successfully via root search")
+                        Log.d(ServiceConstants.TAG, " Text replaced successfully via root search")
                         cachedText = newText
                     } else {
                         Log.w(ServiceConstants.TAG, "⚠️ Text replacement returned false")

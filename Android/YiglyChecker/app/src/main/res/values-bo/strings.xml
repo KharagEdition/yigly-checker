@@ -5,15 +5,33 @@
         YiglyChecker གིས་ཁྱེད་ཀྱིས་གློག་ཀླད་ཀྱི་ཉེར་སྤྱོད་གང་རུང་ནང་དུ་ཡིག་འགོད་སྐབས་དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་ཞུ་དག་བྱེད།
         \n\nཞབས་ཞུ་འདིས།:\n
         • ཡིག་ཚང་ནང་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་གཟིགས་རྟོག\n
-        • བློ་རིག་ལྡན་པའི་རྩོམ་ཡིག་འདེམས་བྱང་ལྟར་སྟོན།\n
-        • ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་གསོག་ཉར་འམ་གཏོང་སྐུར་མི་བྱེད།\n
-        • འདེམས་བྱང་ལྟོན་ཆེད་གནས་སུ་ཡིག་འགྲོས་འདིས།\n
-        \nཁྱེད་ཀྱི་གསང་བ་སྲུང་སྐྱོབ་ནི་ང་ཚོའི་གཙོ་བོ་ཡིན། ང་ཚོས་ཕན་ཐོགས་པའི་རྩོམ་ཡིག་རོགས་སྐྱོར་འབུལ་ཆེད་ཡིག་འགྲོས་ཀློག་པ་ཙམ་ཡིན།
-    </string>
+        • བློ་རིག་ལྡན་པའི་AI སརྟེན་ལ་ཡིག་འགྲོས་སྤྲོད་བཅོས་པ་ལེགས་ཡརིང་ལེགས་བཟོ་བསྟན་པར་བཅོས།\n
+        • བརྡ་སྤྲོད་ཞུ་དག་དང་སྒྲིབ་འདྲ་བསྒྲིལ་ལེགས་བསྟེན་པར་བཅོས།\n
+        • \n\nགསང་བ་དང་སྲིད་བྱུས།:\n
+        • སྒེར་གནས་ཚུལ་གསོག་ཉར་མེད་པ་དང་བསྡུ་སྲིལ་མི་བྱེད།\n
+        • ཁྱེད་ཀྱིས་གདམ་དམ་ལ་བཅོས་བཟོ་བརྒྱུས་གནས་ཚུལ་མི་བྱེད།\n
+        • ཐོག་ལྟོས་གི་བདེ་རིམ་གྱིས་བསྒྲིལ་གྱིས་སྲུང་བ་སྲིལ་མི་བྱེད།\n
+        • \n\nཁྱེད་ཀྱི་རྩོམ་ཡིག་རོགས་སྐྱོབ་འདི་གི་མི་ཉམ་རེད་ཡོངས།</string>
     <string name="permission_overlay_title">གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་འཆར་བ།</string>
     <string name="permission_overlay_message">YiglyChecker ལ་གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་རྩོམ་ཡིག་རོགས་ཕན་འཆར་བའི་ཆོག་མཆན་སྤྲོད།</string>
     <string name="permission_accessibility_title">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
     <string name="permission_accessibility_message">ཡིག་འགྱུར་ངོས་འཛིན་དང་འདེམས་བྱང་ལྟར་སྟོན་ཆེད་མཐུན་རྐྱེན་ལས་ཀ་ལྕོགས་ལྡན་བཟོ།</string>
+    <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
+
+    <!-- Accessibility Consent Dialog -->
+    <string name="consent_dialog_title">རྩོམ་ཡིག་རོགས་ལྕོགས་ལྡན།</string>
+    <string name="consent_dialog_message">YiglyChecker གིས་མཐུན་རྐྱེན་ཞབས་ཞུ་བེད་སྤྱོད་ཀྱིས་གློག་ཀླད་གང་རུང་ནང་དུ་ཁྱེད་ཀྱི་ཡིག་འབྲི་ལེགས་བཟོ་བརུ་རོགས་བྱེད། ང་ཚོའི་AI-ལྡན་པའི་རོགས་ཕན་གིས་བརྡ་སྤྲོད་ཞིབ་བཤེར། སྒྲ་གདངས་འགྱུར་དང་སྐད་བསྒྱུར་བྱེད་བཅོས།</string>
+    <string name="consent_section_title">ཁྱེད་ཀྱི་ཐོབ་ལྟ་བ་རྣམ་ཐོབ:</string>
+    <string name="consent_item_read">• དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡིག་སྲུབ་ཞུ་དག</string>
+    <string name="consent_item_grammar">• གནས་སའི་སྒྲིབ་དང་གདམ་དམ་ལ་གཟིགས་པར་བདེང་ལེགས་བཟོ་བརུ་རོགས།</string>
+    <string name="consent_item_local">• སྐད་ཡིག་མང་མང་བར་བརྒྱུས་མྱུས་བསྒྱུར་མགྱིག</string>
+    <string name="consent_section_not_title">གསང་བ་དང་སྲིད་བྱུས།:</string>
+    <string name="consent_item_not_collect">• ཁྱེད་ཀྱིས་གདམ་དམ་ལ་བཅོས་བཟོ་བརུ་རོགས་མི་བཙག་པར་ལེགས་བཟོ་བཅོས།</string>
+    <string name="consent_item_not_transmit">• གསང་བ་སྲིད་བྱུས་ལ་AI ལས་ཀ་བྱེད་མཐའ་འབྲིལ་བཅོས།</string>
+    <string name="consent_item_not_passwords">• གསང་བའི་དང་གཞི་མའི་གནས་ཚུལ་ལ་མི་བལྟ་མི་བྱེད།</string>
+    <string name="consent_agreement_notice">�ཁྱེད་ཀྱིས་\"མགྲ་བ་\"མནན་ནན་གནང་ལེན་པར་ Yigly Checker གི་རྩོམ་ཡིག་རོགས་ལྕོགས་ལྡན་ལ་མཆན་འཇོག་པ། ཁྱེད་ཀྱིས་སྒྲིག་འཇུག་གི་སྐབས་ནང་དུ་ཞབས་ཞུ་འདི་གནས་མེད་པ་གིས་གནས་མོར་སླར་གསོག་པར་འགྱུར་རོགས།</string>
+    <string name="consent_button_decline">ད་ལྟ་མིན།</string>
+    <string name="consent_button_accept">མགྲ་བ་དང་ལྕོགས་ལྡན།</string>
 
     <!-- Tone Options View -->
     <string name="choose_tone">སྒྲ་གདངས་འདེམས་པ།</string>
@@ -37,7 +55,7 @@
 
     <!-- Suggestions View -->
     <string name="suggestions">བསམ་འཆར།</string>
-    <string name="variations">འགྱུར་བ། %d</string>
+    <string name="variations">འགྱུར་བ། %s</string>
     <string name="close">སྒོ་རྒྱག</string>
     <string name="use_this">འདི་བེད་སྤྱོད།</string>
     <string name="swipe_hint">བསམ་འཆར་ཡོངས་རྫོགས་བལྟ་ཐབས་གཡོན་/གཡས་བསྐུར་རོགས།</string>
@@ -62,7 +80,7 @@
     <string name="tap_to_complete_setup">སྒྲིག་འཇུག་མཇུག་སྒྲིལ་ཆེད་མནན་རོགས།</string>
     <string name="display_over_apps">ཉེར་སྤྱོད་གཞན་གྱི་སྟེང་དུ་འཆར་བ།</string>
     <string name="accessibility_service">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
-    <string name="all_permissions_granted_toast">✅ ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+    <string name="all_permissions_granted_toast"> ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
 
     <!-- Statistics -->
     <string name="documents">ཡིག་ཚགས།</string>
@@ -106,11 +124,121 @@
     <string name="delete_document_title">ཡིག་ཚགས་སུབ་པ།?</string>
     <string name="delete_document_message">ཁྱེད་ཀྱིས་\"%s\"སུབ་རྒྱུ་ངེས་པ་ཡིན་ནམ། འདི་སླར་གསོ་མི་ཐུབ།</string>
 
-    <!-- Statistics Values -->
-    <string name="words_count_k">༡༢.༥K</string>
-    <string name="corrections_count">༢༣༤</string>
 
     <!-- Missing strings found in code -->
-    <string name="all_permissions_granted_legacy">✅ ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+    <string name="all_permissions_granted_legacy"> ཆོག་མཆན་ཡོངས་རྫོགས་སྤྲད་ཟིན།</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">སྒེར་དོན།</string>
+    <string name="section_account">རེས་མཐུན།</string>
+    <string name="section_preferences">གདམ་ག</string>
+    <string name="section_legal">ཁྲིམ།</string>
+    <string name="section_categories">དབྱེ་བ།</string>
+    <string name="menu_notifications">བརྡ་ཐོ།</string>
+    <string name="menu_notifications_subtitle">ཁྱེད་ཀྱི་བརྡ་ཐོ་སྒྲིག་འཇུག</string>
+    <string name="menu_app_settings">ཉེར་སྤྱོད་སྒྲིག་འཇུག</string>
+    <string name="menu_app_settings_subtitle">སྐད་ཡིག, གཟུགས་བཀྲ་ལ་སོགས།</string>
+    <string name="menu_help_support">རོགས་རམ།</string>
+    <string name="menu_rate_us">ངོས་འཇོད།</string>
+    <string name="menu_rate_us_subtitle">ཁྱེད་ཀྱི་ལན་སྤྲོད།</string>
+    <string name="menu_privacy_policy">གསང་བ་སྲིད་བྱུས།</string>
+    <string name="menu_terms_of_service">ཞབས་ཞུའི་ཆ་རྐྱེན།</string>
+    <string name="logout">ཕྱིར་འབུད།</string>
+    <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
+    <string name="version_format">པར་གཞི། %s</string>
+
+    <!-- Quota Card -->
+    <string name="quota_api_usage">API བེད་སྤྱོད།</string>
+    <string name="quota_remaining_format">%2$d ལས་ %1$d ལྷག་འདུག</string>
+    <string name="quota_used_format">%d བེད་སྤྱོད།</string>
+    <string name="quota_resets_format">སླར་གསོ། %s</string>
+    <string name="quota_refresh">སྐྱར་བཟོ།</string>
+    <string name="quota_exceeded_message">ཚད་ལས་བརྒལ་སོང་། ཡང་སླར་གསོ་གར་སྒུག་རོགས།</string>
+    <string name="quota_low_message">ལྷག་ཚད་ཉུང་ཆུང་། མར་ཕབ་དབང་སྣང་བྱ་རོགས།</string>
+
+    <!-- Notification Settings -->
+    <string name="notification_settings_title">བརྡ་ཐོ།</string>
+    <string name="push_notifications">བརྡ་གཏང་།</string>
+    <string name="push_notifications_desc">བརྡ་ཐོ་ཡོངས་རྫོགས་ལྕོགས་ལྡན་འམ་མི་ལྕོགས་ལྡན་བཟོ།</string>
+    <string name="promotional_notifications">སྤེལ་བའི་བརྡ།</string>
+    <string name="promotional_notifications_desc">གཟུགས་བཀྲ་དངུལ་རྩིས།</string>
+    <string name="announcement_notifications">གསལ་བསྒྲགས།</string>
+    <string name="announcement_notifications_desc">ཉེར་སྤྱོད་གསར་བཅོས་དང་གནས་ཚུལ།</string>
+
+    <!-- App Settings -->
+    <string name="app_settings_title">ཉེར་སྤྱོད་སྒྲིག་འཇུག</string>
+    <string name="theme_title">གཟུགས་བཀྲ།</string>
+    <string name="theme_system">རྒྱུད་མ་ལྟར།</string>
+    <string name="theme_light">གསལ་བ།</string>
+    <string name="theme_dark">མུན་པ།</string>
+    <string name="language_title">སྐད་ཡིག</string>
+    <string name="language_english">English</string>
+    <string name="language_tibetan">བོད་སྐད།</string>
+    <string name="language_hindi">हिनྦ</string>
+    <string name="app_restart_notice">སྐད་ཡིག་གི་བཅོས་སྒྲིག་ཐད་ཀར་ལག་ལེན་ཆེད་ཉེར་སྤྱོད་སླར་གསོ་བྱེད།</string>
+
+    <!-- Help &amp; Support -->
+    <string name="help_support_title">རོགས་རམ།</string>
+    <string name="contact_us">འབྲེལ་གཏུགས།</string>
+    <string name="send_email">གློག་འཕྲན་གཏང་།</string>
+    <string name="visit_website">དྲ་ཚིགས་ལ་ཕེབས།</string>
+    <string name="legal_section_title">ཁྲིམ།</string>
+    <string name="privacy_policy">གསང་བ་སྲིད་བྱུས།</string>
+    <string name="terms_of_service">ཞབས་ཞུའི་ཆ་རྐྱེན།</string>
+    <string name="help_coming_soon">རོགས་རམ་གྱི་ཐབས་ལམ་གཞན་མ་འོངས་པར་སླེབས།</string>
+    <string name="faq_title">སྐད་ཆ་འདྲི་ལན།</string>
+    <string name="faq_q1">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།</string>
+    <string name="faq_a1">YiglyChecker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
+    <string name="faq_q2">ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།</string>
+    <string name="faq_a2">ཁྱེད་ཀྱི་ཡིག་ཆ་བདེ་འཇགས་ངང་ཀློག་པ་ཡིན། ང་ཚོས་ཁྱེད་ཀྱི་ཡིག་ཚགས་གསོག་ཉར་མི་བྱེད།</string>
+    <string name="faq_q3">སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག</string>
+    <string name="faq_a3">ད་ལྟ་English བརྡ་སྤྲོད་ཞིབ་བཤེར་ལག་ལེན་ཆོག ད་དུང་སྐད་ཡིག་གཞན་ཡང་མ་འོངས་པར་ཐོབ།</string>
+
+    <!-- Bottom Sheet / Assistant Overlay -->
+    <string name="writing_assistant">རྩོམ་ཡིག་རོགས་རམ།</string>
+    <string name="ai_powered">AI-ལྡན།</string>
+    <string name="how_can_i_help">ང་གིས་ཅི་ཞིག་རོགས་རམ་བྱེད།</string>
+    <string name="grammar_check_title">བརྡ་སྤྲོད་ཞིབ་བཤེར།</string>
+    <string name="grammar_check_desc">བརྡ་སྤྲོད། ཡིག་སྲུབ། ཚིག་གུ་ཞིབ་བཤེར།</string>
+    <string name="adjust_tone">སྒྲ་གདངས་འགྱུར་བཅོས།</string>
+    <string name="adjust_tone_desc">དངོས་གནས། སྟབས་བདེ། ཡང་ན་མཁས་མཆོག</string>
+    <string name="translate_option">སྐད་བསྒྱུར།</string>
+    <string name="translate_option_desc">སྐད་ཡིག་གཞན་དུ་བསྒྱུར།</string>
+    <string name="dismiss">ཕྱིར་འབུད།</string>
+    <string name="processing">ལས་ཀ་བྱེད་བཞིན་འདུག…</string>
+    <string name="issues_found">དཀའ་ངལ་ %s ཐོན་སོང་།</string>
+    <string name="issue_found">དཀའ་ངལ་ ༡ ཐོན་སོང་།</string>
+    <string name="refresh">སླར་གསོ།</string>
+    <string name="checking_text">ཡིག་ཆ་ཞིབ་བཤེར་བྱེད་བཞིན་འདུག…</string>
+    <string name="all_clear">དཀའ་ངལ་མེད།</string>
+    <string name="no_grammar_issues">བརྡ་སྤྲོད་ཀྱི་དཀའ་ངལ་མེད།</string>
+    <string name="current_text">ད་ལྟོའི་ཡིག་ཆ།</string>
+    <string name="fix_all">ཆ་ཚང་བཅོས། (%s)</string>
+    <string name="issue_of">དཀའ་ངལ་ %1$s ནས་ %2$s</string>
+    <string name="found_label">ཐོན་སོང་།</string>
+    <string name="should_be">དེ་ལྟར་འགྱུར་དགོས།</string>
+    <string name="why_label">ཅིའི་ཕྱིར།</string>
+    <string name="replace">བཅོས་བསྒྱུར།</string>
+    <string name="swap">སོར་བསྒྱུར།</string>
+    <string name="use_translation">བསྒྱུར་ཟིན་པ་བེད་སྤྱོད།</string>
+    <string name="characters">ཡིག་འབྲུ་ %s</string>
+    <string name="suggestions_found">བསམ་འཆར་ %s ཐོན་སོང་།</string>
+    <string name="collapse">བསྡུ།</string>
+    <string name="no_issues_found">དཀའ་ངལ་མི་འདུག</string>
+    <string name="text_looks_great">ཁྱེད་ཀྱི་ཡིག་ཆ་ལེགས་པོ་འདུག</string>
+    <string name="original_label">མ་ཡིག:</string>
+    <string name="suggestion_label">བསམ་འཆར།:</string>
+    <string name="ignore">སྣང་མེད།</string>
+    <string name="apply">བེད་སྤྱོད།</string>
+
+    <!-- Permission Request Dialog -->
+    <string name="enable_assistive_touch">གྲོགས་ཕན་ལྕོགས་ལྡན།</string>
+    <string name="permission_dialog_message">དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་ཞིབ་བཤེར་བྱེད་ཆེད་འོག་གི་ཆོག་མཆན་རྣམས་དགོས།:</string>
+    <string name="permission_step_overlay">ཉེར་སྤྱོད་གཞན་གྱི་སྟེང་དུ་འཆར་བ།</string>
+    <string name="permission_step_overlay_desc">ཁྱེད་ཀྱིས་ཉེར་སྤྱོད་གང་རུང་ནང་ཡིག་འབྲི་སྐབས་གྲོགས་ཕན་འཆར་ཆོག</string>
+    <string name="permission_step_accessibility">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
+    <string name="permission_step_accessibility_desc">ཡིག་འགྱུར་ངོས་འཛིན་དང་བསམ་འཆར་སྤྲོད།</string>
+    <string name="permission_dialog_privacy">ཁྱེད་ཀྱི་གསང་བ་གལ་ཆེ། ང་ཚོས་བརྡ་སྤྲོད་ཞིབ་བཤེར་ཆེད་ཡིག་ཆ་ཙམ་ལྟ་བ་ཡིན།</string>
+    <string name="grant_permissions">ཆོག་མཆན་སྤྲོད།</string>
 
 </resources>

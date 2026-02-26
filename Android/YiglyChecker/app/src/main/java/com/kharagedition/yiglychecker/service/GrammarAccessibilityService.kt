@@ -60,13 +60,13 @@ class GrammarAccessibilityService : AccessibilityService(),
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
 
         initializeComponents()
-        Log.d(TAG, "✅ Service created")
+        Log.d(TAG, " Service created")
     }
 
     private fun initializeComponents() {
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        repository = RepositoryFactory.create()
+        repository = RepositoryFactory.create(this)
         nodeTextHandler = NodeTextHandler()
 
         keyboardDetector = KeyboardDetector(
@@ -107,7 +107,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         }
 
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        Log.d(TAG, "✅ Service connected")
+        Log.d(TAG, " Service connected")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -142,7 +142,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     }
 
     private fun handleKeyboardShown() {
-        Log.d(TAG, "⌨️ ✅ Keyboard SHOWN")
+        Log.d(TAG, "⌨️  Keyboard SHOWN")
         val showFloating = prefs.getBoolean(KEY_SHOW_FLOATING_ASSISTANT, true)
         if (showFloating && !bottomSheetManager.isVisible()) {
             floatingButtonManager.show()
@@ -154,6 +154,8 @@ class GrammarAccessibilityService : AccessibilityService(),
         floatingButtonManager.hide()
         bottomSheetManager.hide()
         nodeTextHandler.cleanup()
+        // Reset dismiss preference so FAB reappears next keyboard session
+        prefs.edit().putBoolean(KEY_SHOW_FLOATING_ASSISTANT, true).apply()
     }
 
     private fun handleButtonClicked() {

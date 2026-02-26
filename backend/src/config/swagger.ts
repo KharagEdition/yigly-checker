@@ -1,0 +1,1601 @@
+import type { OpenAPIV3 } from 'openapi-types';
+
+// ─── Reusable Schema Components ───────────────────────────────────────────────
+
+const ApiErrorSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    success: { type: 'boolean', example: false },
+    error: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', example: 'INVALID_TOKEN' },
+        message: { type: 'string', example: 'Token is expired or invalid.' },
+        statusCode: { type: 'integer', example: 401 },
+      },
+    },
+  },
+};
+
+const AiMetaSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
+    provider: { type: 'string', example: 'gemini' },
+    processingTimeMs: { type: 'integer', example: 420 },
+    inputTokens: { type: 'integer', example: 312 },
+    outputTokens: { type: 'integer', example: 128 },
+  },
+};
+
+const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    used: {
+      type: 'integer',
+      description: 'Number of AI requests made today (UTC).',
+      example: 23,
+    },
+    limit: {
+      type: 'integer',
+      description: 'Maximum AI requests allowed per day.',
+      example: 50,
+    },
+    remaining: {
+      type: 'integer',
+      description: 'Requests remaining before the quota is hit.',
+      example: 27,
+    },
+    resetAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'ISO-8601 UTC timestamp when the quota resets (midnight UTC).',
+      example: '2026-02-23T00:00:00.000Z',
+    },
+    isExceeded: {
+      type: 'boolean',
+      description: '`true` when `used >= limit`.',
+      example: false,
+    },
+    period: {
+      type: 'string',
+      enum: ['daily'],
+      example: 'daily',
+    },
+  },
+};
+
+const AppConfigSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    userDailyQuota: {
+      type: 'integer',
+      description: 'AI requests allowed per user per day.',
+      example: 50,
+    },
+    aiBudgetLimitUsd: {
+      type: 'number',
+      format: 'float',
+      description: 'Default USD spend cap applied when a new AI provider record is created.',
+      example: 10.00,
+    },
+    updatedAt: {
+      type: 'string',
+      format: 'date-time',
+      description: 'Last time the config was changed via the admin API.',
+      example: '2026-02-22T08:30:00.000Z',
+    },
+  },
+};
+
+const AiUsageRecordSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    budgetLimitUsd: { type: 'number', example: 10.00 },
+    budgetConsumedUsd: { type: 'number', example: 3.47 },
+    totalInputTokens: { type: 'integer', example: 412300 },
+    totalOutputTokens: { type: 'integer', example: 98150 },
+    totalRequests: { type: 'integer', example: 1840 },
+    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
+    updatedAt: { type: 'string', format: 'date-time', example: '2026-02-22T11:00:00.000Z' },
+  },
+};
+
+const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  properties: {
+    error_type: {
+      type: 'string',
+      enum: ['spelling', 'grammar', 'punctuation', 'honorific', 'word_choice'],
+      example: 'punctuation',
+    },
+    original: { type: 'string', example: 'རང' },
+    replacement: { type: 'string', example: 'རང་' },
+    start_index: {
+      type: 'integer',
+      description: 'Zero-based character index where the error starts. Use for UI highlighting.',
+      example: 5,
+    },
+    end_index: {
+      type: 'integer',
+      description: 'Zero-based character index where the error ends.',
+      example: 7,
+    },
+    explanation: {
+      type: 'string',
+      example: "Missing tsheg (་) after the syllable 'rang'.",
+    },
+    confidence: {
+      type: 'number',
+      format: 'float',
+      minimum: 0,
+      maximum: 1,
+      example: 0.97,
+    },
+    group_id: {
+      type: 'string',
+      nullable: true,
+      description: 'Groups identical errors that repeat throughout the text.',
+      example: 'grp_tsheg_rang',
+    },
+  },
+};
+
+// ─── Shared response definitions ──────────────────────────────────────────────
+
+const unauthorizedResponse: OpenAPIV3.ResponseObject = {
+  description: 'Missing or invalid JWT access token.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+};
+
+const validationErrorResponse: OpenAPIV3.ResponseObject = {
+  description: 'Request body failed schema validation.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+};
+
+const quotaExceededResponse: OpenAPIV3.ResponseObject = {
+  description: 'Daily AI request quota exceeded (`DAILY_QUOTA_EXCEEDED`).',
+  content: {
+    'application/json': {
+      schema: { $ref: '#/components/schemas/ApiError' },
+      example: {
+        success: false,
+        error: {
+          code: 'DAILY_QUOTA_EXCEEDED',
+          message: 'Daily AI request limit reached (50/day). Try again tomorrow.',
+          statusCode: 429,
+        },
+      },
+    },
+  },
+};
+
+const aiProviderErrorResponse: OpenAPIV3.ResponseObject = {
+  description: 'Upstream AI provider error or timeout.',
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+};
+
+// ─── Full OpenAPI 3.0 Document ────────────────────────────────────────────────
+
+export const openApiSpec: OpenAPIV3.Document = {
+  openapi: '3.0.3',
+
+  info: {
+    title: 'YiglyChecker API',
+    version: '1.0.0',
+    description: `
+## Overview
+AI-powered writing assistant backend focused on **Tibetan language** (བོད་སྐད།), followed by English and other languages.
+
+Built with Node.js + TypeScript + LangChain (Gemini 2.5 Flash Lite).
+
+---
+
+## Complete Auth Flow
+
+\`\`\`
+1. Android app signs in with Google  →  Firebase returns a Firebase ID Token
+2. Android calls  POST /v1/auth/login  with that Firebase token
+3. Backend verifies token, returns  { accessToken, refreshToken, user }
+4. Android stores tokens. Add accessToken to every request:
+       Authorization: Bearer <accessToken>
+5. accessToken expires after 1h  →  call POST /v1/auth/refresh to get a new one
+\`\`\`
+
+## Dev / Local Testing Flow
+
+> Only available when \`NODE_ENV=development\`
+
+\`\`\`
+1. Call  POST /dev/token  with any uid/email/name
+2. Copy the returned  accessToken
+3. Paste into the  Authorize  button (top right of this page)
+4. All protected endpoints are now unlocked
+\`\`\`
+
+## Daily Quota
+
+Each authenticated user is limited to **50 AI requests per day** (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
+
+- Call \`GET /v1/user/quota\` after any AI call to refresh the displayed counter in the app.
+- When the limit is hit, AI endpoints return **429 DAILY_QUOTA_EXCEEDED**.
+
+## Tibetan Grammar Notes
+- \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
+- Use these to draw red underlines in the Android text editor
+- Tsheg (་) counts as 1 character
+- \`honorific_register\` tells you if the text uses the correct social register
+    `,
+    contact: {
+      name: 'YiglyChecker Team',
+      email: 'support@yiglychecker.com',
+    },
+  },
+
+  servers: [
+    {
+      url: 'http://localhost:3000',
+      description: 'Local development',
+    },
+    {
+      url: 'https://api.yiglychecker.kharagedition.com',
+      description: 'Production',
+    },
+  ],
+
+  tags: [
+    { name: '🔑 Auth',      description: 'Authentication — Google Sign-In, token management' },
+    { name: '👤 User',      description: 'Current user data — quota status and usage stats' },
+    { name: '📄 Documents', description: 'Document CRUD — create, read, update, delete user documents' },
+    { name: '✍️ Grammar',  description: 'Grammar and spelling correction (Tibetan-first)' },
+    { name: '🎨 Tone',     description: 'Tone adjustment — rewrite text in 7 styles' },
+    { name: '🌐 Translation', description: 'Translation (Tibetan ↔ English and more)' },
+    { name: '✨ Content',   description: 'AI content generation with real-time SSE streaming' },
+    { name: '🔧 Admin',    description: 'Admin operations — protected by X-Admin-Key header' },
+    { name: '💚 Health',   description: 'Server status' },
+    { name: '🛠 Dev',      description: 'Development tools — only active when NODE_ENV=development' },
+  ],
+
+  components: {
+    securitySchemes: {
+      BearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description:
+          'JWT access token from `POST /v1/auth/login` or `POST /dev/token` (dev only). Expires in 1 hour.',
+      },
+      AdminKey: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Admin-Key',
+        description: 'Static secret key protecting all `/admin/*` routes. Set via `ADMIN_SECRET` env var.',
+      },
+    },
+    schemas: {
+      ApiError: ApiErrorSchema,
+      AiMeta: AiMetaSchema,
+      QuotaStatus: QuotaStatusSchema,
+      AppConfig: AppConfigSchema,
+      AiUsageRecord: AiUsageRecordSchema,
+      GrammarCorrection: GrammarCorrectionSchema,
+      Document: {
+        type: 'object',
+        properties: {
+          id:          { type: 'string', example: 'abc123xyz' },
+          title:       { type: 'string', example: 'My Tibetan Essay' },
+          content:     { type: 'string', example: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།' },
+          preview:     { type: 'string', description: 'First 100 characters of content.', example: 'ཁྱེད་རང་བདེ་པོ་' },
+          lastEdited:  { type: 'integer', description: 'Unix epoch milliseconds.', example: 1740268800000 },
+          corrections: { type: 'integer', description: 'Cumulative grammar corrections applied.', example: 5 },
+          userId:      { type: 'string', example: 'firebase-uid-abc123' },
+        },
+      } as OpenAPIV3.SchemaObject,
+      UserStats: {
+        type: 'object',
+        properties: {
+          documentCount:    { type: 'integer', description: 'Total documents created by the user.', example: 12 },
+          totalWords:       { type: 'integer', description: 'Estimated total word count across all documents.', example: 3840 },
+          totalCorrections: { type: 'integer', description: 'Total grammar corrections applied across all documents.', example: 47 },
+        },
+      } as OpenAPIV3.SchemaObject,
+    },
+  },
+
+  paths: {
+    // ─── Health ──────────────────────────────────────────────────────────────
+    '/health': {
+      get: {
+        tags: ['💚 Health'],
+        summary: 'Server health check',
+        description: 'Returns server status, active AI provider, and version. No auth required.',
+        operationId: 'healthCheck',
+        responses: {
+          '200': {
+            description: 'Server is healthy',
+            content: {
+              'application/json': {
+                example: {
+                  status: 'ok',
+                  timestamp: '2026-02-22T00:00:00.000Z',
+                  version: '1.0.0',
+                  environment: 'production',
+                  aiProvider: 'gemini',
+                  aiModel: 'gemini-2.5-flash-lite',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+
+    // ─── Dev Token ───────────────────────────────────────────────────────────
+    '/dev/token': {
+      post: {
+        tags: ['🛠 Dev'],
+        summary: 'Get a test JWT (dev only)',
+        description:
+          '**Only available when `NODE_ENV=development`.**\n\nGenerates a valid JWT pair without needing a real Firebase token.\n\n**Steps:**\n1. Call this endpoint with any uid/email/name\n2. Copy `data.accessToken`\n3. Click **Authorize** (top right) and paste the token\n4. All protected endpoints are now unlocked',
+        operationId: 'devGetToken',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['uid', 'email', 'name'],
+                properties: {
+                  uid:     { type: 'string', example: 'dev-user-001' },
+                  email:   { type: 'string', example: 'dev@yiglychecker.com' },
+                  name:    { type: 'string', example: 'Dev Tester' },
+                  picture: { type: 'string', example: 'https://example.com/photo.jpg' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Token pair generated',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                    refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                    user: {
+                      uid: 'dev-user-001',
+                      email: 'dev@yiglychecker.com',
+                      name: 'Dev Tester',
+                      picture: 'https://example.com/photo.jpg',
+                    },
+                    expiresIn: '1h',
+                    warning: 'DEV ONLY — never expose this endpoint in production',
+                  },
+                },
+              },
+            },
+          },
+          '403': {
+            description: 'Forbidden in production',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    // ─── Auth ─────────────────────────────────────────────────────────────────
+    '/v1/auth/login': {
+      post: {
+        tags: ['🔑 Auth'],
+        summary: 'Exchange Firebase ID token for backend JWT',
+        description:
+          'The primary login endpoint for the Android app.\n\n**Flow:**\n1. Android authenticates with Google via Firebase\n2. Android receives a Firebase ID Token\n3. Android calls this endpoint with that token\n4. Backend verifies with Firebase Admin SDK\n5. Backend returns a short-lived `accessToken` (1h) and long-lived `refreshToken` (30d)',
+        operationId: 'authLogin',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['firebaseToken'],
+                properties: {
+                  firebaseToken: {
+                    type: 'string',
+                    description: 'Firebase ID Token from Google Sign-In on the Android device.',
+                    example: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjEifQ...',
+                  },
+                  fcmToken: {
+                    type: 'string',
+                    description: 'Firebase Cloud Messaging device token for push notifications (optional).',
+                    example: 'fxm_token_here',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Login successful',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                    refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                    user: {
+                      uid: 'firebase-uid-abc123',
+                      email: 'user@gmail.com',
+                      name: 'Tenzin Dorje',
+                      picture: 'https://lh3.googleusercontent.com/...',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Firebase token invalid or expired.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+        },
+      },
+    },
+
+    '/v1/auth/refresh': {
+      post: {
+        tags: ['🔑 Auth'],
+        summary: 'Refresh an expired access token',
+        description:
+          'Call this when the `accessToken` expires (1 hour) to get a new one without requiring the user to log in again.\n\nStore the `refreshToken` securely using Android `EncryptedSharedPreferences`.',
+        operationId: 'authRefresh',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['refreshToken'],
+                properties: {
+                  refreshToken: {
+                    type: 'string',
+                    description: 'The refresh token received from /v1/auth/login.',
+                    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'New access token issued',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: { accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Refresh token invalid or expired.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/v1/auth/logout': {
+      post: {
+        tags: ['🔑 Auth'],
+        summary: 'Logout the current user',
+        description:
+          'Stateless logout — the client discards both tokens. The server confirms receipt. Call this before clearing local storage.',
+        operationId: 'authLogout',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Logged out',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── User ─────────────────────────────────────────────────────────────────
+    '/v1/user/quota': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's daily quota status",
+        description:
+          "Returns today's AI request usage for the authenticated user.\n\n**When to call:**\n- On app launch to pre-load the counter before the user makes a request\n- After every AI call to refresh the remaining count displayed in the UI\n- To check if the user can make another request before attempting one\n\nThe quota resets at **midnight UTC** each day. `resetAt` gives the exact ISO-8601 timestamp.",
+        operationId: 'getUserQuota',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Quota status retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        quota: { $ref: '#/components/schemas/QuotaStatus' },
+                      },
+                    },
+                  },
+                },
+                examples: {
+                  withinLimit: {
+                    summary: 'User has remaining requests',
+                    value: {
+                      success: true,
+                      data: {
+                        quota: {
+                          used: 23,
+                          limit: 50,
+                          remaining: 27,
+                          resetAt: '2026-02-23T00:00:00.000Z',
+                          isExceeded: false,
+                          period: 'daily',
+                        },
+                      },
+                    },
+                  },
+                  exceeded: {
+                    summary: 'User has hit their daily limit',
+                    value: {
+                      success: true,
+                      data: {
+                        quota: {
+                          used: 50,
+                          limit: 50,
+                          remaining: 0,
+                          resetAt: '2026-02-23T00:00:00.000Z',
+                          isExceeded: true,
+                          period: 'daily',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── User Stats ───────────────────────────────────────────────────────────
+    '/v1/user/stats': {
+      get: {
+        tags: ['👤 User'],
+        summary: "Get the current user's usage statistics",
+        description:
+          'Returns estimated usage statistics aggregated from the user\'s documents.\n\n**Stats computed at request time:**\n- `documentCount` — total documents created\n- `totalWords` — estimated word count across all document content\n- `totalCorrections` — total grammar corrections applied\n\nThese are **estimates** and may not be exact (e.g. words are counted by whitespace splitting).',
+        operationId: 'getUserStats',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'User stats retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        stats: { $ref: '#/components/schemas/UserStats' },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    stats: {
+                      documentCount: 12,
+                      totalWords: 3840,
+                      totalCorrections: 47,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+    },
+
+    // ─── Documents ────────────────────────────────────────────────────────────
+    '/v1/documents': {
+      get: {
+        tags: ['📄 Documents'],
+        summary: 'List all documents',
+        description: 'Returns all documents for the authenticated user, ordered newest first.',
+        operationId: 'listDocuments',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Documents retrieved',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    documents: [
+                      {
+                        id: 'abc123',
+                        title: 'My Tibetan Essay',
+                        content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                        preview: 'ཁྱེད་རང་བདེ་པོ་',
+                        lastEdited: 1740268800000,
+                        corrections: 5,
+                        userId: 'firebase-uid-abc123',
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+        },
+      },
+      post: {
+        tags: ['📄 Documents'],
+        summary: 'Create a new document',
+        description:
+          'Creates a new document for the authenticated user.\n\n- `preview` is auto-generated as the first 100 characters of `content`\n- `lastEdited` is set to the current server time\n- `corrections` starts at 0\n\n**Limits:** title ≤ 200 chars, content ≤ 50,000 chars.',
+        operationId: 'createDocument',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['title'],
+                properties: {
+                  title:   { type: 'string', maxLength: 200, example: 'My Tibetan Essay' },
+                  content: { type: 'string', maxLength: 50000, example: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Document created',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    document: {
+                      id: 'newDocId',
+                      title: 'My Tibetan Essay',
+                      content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                      preview: 'ཁྱེད་རང་བདེ་པོ་',
+                      lastEdited: 1740268800000,
+                      corrections: 0,
+                      userId: 'firebase-uid-abc123',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+        },
+      },
+    },
+
+    '/v1/documents/{id}': {
+      get: {
+        tags: ['📄 Documents'],
+        summary: 'Get a single document',
+        description: 'Returns a single document by ID. Returns 404 if not found or belongs to another user.',
+        operationId: 'getDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Document retrieved',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    document: {
+                      id: 'abc123',
+                      title: 'My Tibetan Essay',
+                      content: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                      preview: 'ཁྱེད་རང་བདེ་པོ་',
+                      lastEdited: 1740268800000,
+                      corrections: 5,
+                      userId: 'firebase-uid-abc123',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      patch: {
+        tags: ['📄 Documents'],
+        summary: 'Update a document',
+        description:
+          'Updates one or both fields of a document. `lastEdited` and `preview` are updated automatically.\n\nAt least one of `title` or `content` must be provided.',
+        operationId: 'updateDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  title:   { type: 'string', maxLength: 200, example: 'Updated Title' },
+                  content: { type: 'string', maxLength: 50000, example: 'Updated content here.' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Document updated',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+        },
+      },
+      delete: {
+        tags: ['📄 Documents'],
+        summary: 'Delete a document',
+        description: 'Permanently deletes a document. This action cannot be undone.',
+        operationId: 'deleteDocument',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Document deleted',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/v1/documents/{id}/corrections': {
+      post: {
+        tags: ['📄 Documents'],
+        summary: 'Increment the correction counter',
+        description:
+          'Increments the `corrections` field by the given `count`. Call this after the user applies grammar fixes to a document.\n\nThis is an atomic server-side increment — safe to call concurrently.',
+        operationId: 'incrementDocumentCorrections',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Document ID.',
+            example: 'abc123',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  count: {
+                    type: 'integer',
+                    minimum: 1,
+                    default: 1,
+                    description: 'Number of corrections to add.',
+                    example: 3,
+                  },
+                },
+              },
+              example: { count: 3 },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Corrections incremented',
+            content: { 'application/json': { example: { success: true } } },
+          },
+          '401': unauthorizedResponse,
+          '404': {
+            description: 'Document not found.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+        },
+      },
+    },
+
+    // ─── Grammar ──────────────────────────────────────────────────────────────
+    '/v1/grammar/check': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Check text for grammar and spelling errors',
+        description:
+          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `start_index` / `end_index` are Unicode character positions — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
+        operationId: 'grammarCheck',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: {
+                    type: 'string',
+                    maxLength: 5000,
+                    description: 'Text to analyze.',
+                    example: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
+                  },
+                  language: {
+                    type: 'string',
+                    description: 'ISO 639-1 code or `auto` for automatic detection.',
+                    default: 'auto',
+                    example: 'bo',
+                  },
+                },
+              },
+              examples: {
+                tibetan: {
+                  summary: 'Tibetan text with errors',
+                  value: { text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།', language: 'auto' },
+                },
+                english: {
+                  summary: 'English text with errors',
+                  value: { text: 'She dont know what to do about it.', language: 'en' },
+                },
+                correct: {
+                  summary: 'Correct text (no errors)',
+                  value: { text: 'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།', language: 'auto' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Grammar analysis complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
+                    corrected: 'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།',
+                    isCorrect: false,
+                    language: 'bo',
+                    honorificRegister: 'honorific',
+                    corrections: [
+                      {
+                        error_type: 'punctuation',
+                        original: 'རང',
+                        replacement: 'རང་',
+                        start_index: 5,
+                        end_index: 7,
+                        explanation: "Missing tsheg (་) after syllable 'rang'.",
+                        confidence: 0.98,
+                        group_id: null,
+                      },
+                      {
+                        error_type: 'spelling',
+                        original: 'གཟགས་',
+                        replacement: 'གཟུགས་',
+                        start_index: 10,
+                        end_index: 15,
+                        explanation: "Spelling error — needs 'zhabkyu' (ུ) vowel.",
+                        confidence: 0.95,
+                        group_id: null,
+                      },
+                    ],
+                    correctionGroups: [],
+                    suggestions: [
+                      'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ། (Honorific)',
+                      'ཁྱོད་རང་གཟུགས་པོ་བདེ་པོ་ཡིན་པས། (Casual)',
+                    ],
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Tone ─────────────────────────────────────────────────────────────────
+    '/v1/tone/adjust': {
+      post: {
+        tags: ['🎨 Tone'],
+        summary: 'Rewrite text in a different tone',
+        description:
+          'Rewrites input text in one of 7 tones while preserving meaning.\n\nFor Tibetan, `formal` uses the honorific register (ཞེ་ས།).\n\n**Input:** Max 3000 characters. Counts against the user\'s daily quota.',
+        operationId: 'toneAdjust',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text', 'tone'],
+                properties: {
+                  text: {
+                    type: 'string',
+                    maxLength: 3000,
+                    description: 'Text to rewrite.',
+                    example: 'This report is okay I guess.',
+                  },
+                  tone: {
+                    type: 'string',
+                    enum: ['formal', 'simple', 'standard', 'longer', 'shorter', 'academic', 'funny'],
+                    description:
+                      '`formal` — professional/honorific | `simple` — plain language | `standard` — neutral | `longer` — expanded | `shorter` — condensed | `academic` — scholarly | `funny` — humorous',
+                    example: 'formal',
+                  },
+                  language: { type: 'string', default: 'auto', example: 'auto' },
+                  variations: {
+                    type: 'integer',
+                    minimum: 1,
+                    maximum: 5,
+                    default: 3,
+                    description: 'Number of rewrite variations to return (1–5).',
+                    example: 3,
+                  },
+                },
+              },
+              examples: {
+                english_formal: {
+                  summary: 'Make English more formal',
+                  value: { text: 'This report is okay I guess.', tone: 'formal', variations: 3 },
+                },
+                tibetan_simple: {
+                  summary: 'Simplify Tibetan text',
+                  value: { text: 'ཆོས་ཀྱི་ཉམས་ལེན་ལ་བློ་གྲོས་གལ་ཆེ།', tone: 'simple', variations: 2 },
+                },
+                shorten: {
+                  summary: 'Shorten a paragraph',
+                  value: {
+                    text: 'The purpose of this document is to provide a comprehensive overview of the project.',
+                    tone: 'shorter',
+                    variations: 2,
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Tone adjustment complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'This report is okay I guess.',
+                    tone: 'formal',
+                    language: 'en',
+                    variations: [
+                      'This report meets the expected standards.',
+                      'The report is satisfactory and aligns with the stated objectives.',
+                      'Upon review, this report fulfills the required criteria.',
+                    ],
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 610 },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Translation ──────────────────────────────────────────────────────────
+    '/v1/translation/translate': {
+      post: {
+        tags: ['🌐 Translation'],
+        summary: 'Translate text between languages',
+        description:
+          'Translates text between any supported language pair. Tibetan is a primary supported language.\n\n**Supported language codes:** `bo` (Tibetan), `en`, `fr`, `zh`, `hi`, `es`\n\n**Input:** Max 3000 characters. Counts against the user\'s daily quota.',
+        operationId: 'translate',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text', 'targetLang'],
+                properties: {
+                  text: {
+                    type: 'string',
+                    maxLength: 3000,
+                    description: 'Text to translate.',
+                    example: 'Good morning, how are you?',
+                  },
+                  sourceLang: {
+                    type: 'string',
+                    default: 'auto',
+                    description: 'ISO 639-1 code or `auto` for automatic detection.',
+                    example: 'en',
+                  },
+                  targetLang: {
+                    type: 'string',
+                    description: 'ISO 639-1 code for the output language.',
+                    example: 'bo',
+                  },
+                },
+              },
+              examples: {
+                english_to_tibetan: {
+                  summary: 'English → Tibetan',
+                  value: { text: 'Good morning, how are you?', sourceLang: 'en', targetLang: 'bo' },
+                },
+                tibetan_to_english: {
+                  summary: 'Tibetan → English',
+                  value: { text: 'ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།', sourceLang: 'bo', targetLang: 'en' },
+                },
+                auto_detect: {
+                  summary: 'Auto-detect source language',
+                  value: { text: 'Bonjour le monde', sourceLang: 'auto', targetLang: 'en' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Translation complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'Good morning, how are you?',
+                    translated: 'བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།',
+                    sourceLang: 'en',
+                    targetLang: 'bo',
+                    notes: null,
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 380 },
+                  },
+                },
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Content Generation (SSE) ─────────────────────────────────────────────
+    '/v1/content/generate': {
+      post: {
+        tags: ['✨ Content'],
+        summary: 'Generate content from a prompt (real-time streaming)',
+        description: `Generates written content from a prompt, **streamed token-by-token** via Server-Sent Events (SSE).
+
+**Response type:** \`text/event-stream\` (not JSON)
+
+**SSE Event types:**
+
+| Event | When | Payload |
+|-------|------|---------|
+| \`start\` | Stream begins | \`{ sessionId }\` |
+| \`chunk\` | Each token arrives | \`{ text }\` |
+| \`done\`  | Generation complete | \`{ fullText, meta, characterCount }\` |
+| \`error\` | Any error | \`{ message }\` |
+
+**Example stream output:**
+\`\`\`
+event: start
+data: {"sessionId":"abc-123"}
+
+event: chunk
+data: {"text":"བོད་"}
+
+event: chunk
+data: {"text":"རིག་གཞུང་"}
+
+event: done
+data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}
+\`\`\`
+
+**Input:** Max 1000 character prompt. Counts against the user's daily quota. Timeout: 90 seconds.`,
+        operationId: 'contentGenerate',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['prompt'],
+                properties: {
+                  prompt: {
+                    type: 'string',
+                    maxLength: 1000,
+                    description: 'Content generation instruction.',
+                    example: 'Write a short introduction about the importance of Tibetan culture',
+                  },
+                  language: {
+                    type: 'string',
+                    default: 'auto',
+                    description: 'Output language. `auto` uses the prompt\'s language.',
+                    example: 'bo',
+                  },
+                  style: {
+                    type: 'string',
+                    enum: ['formal', 'simple', 'standard', 'academic', 'creative'],
+                    default: 'standard',
+                    example: 'formal',
+                  },
+                  maxLength: {
+                    type: 'integer',
+                    minimum: 50,
+                    maximum: 3000,
+                    default: 800,
+                    description: 'Approximate target character count for the generated content.',
+                    example: 500,
+                  },
+                },
+              },
+              examples: {
+                tibetan_formal: {
+                  summary: 'Generate Tibetan cultural content',
+                  value: {
+                    prompt: 'བོད་ཀྱི་རིག་གཞུང་གི་གལ་ཆེ་བ་སྐོར་ངེ་རྙིང་མིང་འདྲི་གདོང་རིམ་ཞིག་བྲིས།',
+                    language: 'bo',
+                    style: 'formal',
+                    maxLength: 500,
+                  },
+                },
+                english_academic: {
+                  summary: 'Academic English content',
+                  value: {
+                    prompt: 'Write an introduction about the preservation of Tibetan script in the digital age',
+                    language: 'en',
+                    style: 'academic',
+                    maxLength: 600,
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description:
+              'SSE stream — **not standard JSON**. The response body is a stream of SSE events. Use `EventSource` or OkHttp streaming on Android.',
+            content: {
+              'text/event-stream': {
+                example:
+                  'event: start\ndata: {"sessionId":"abc-123"}\n\nevent: chunk\ndata: {"text":"བོད་"}\n\nevent: done\ndata: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}\n\n',
+              },
+            },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': {
+            description:
+              'Rate limit or daily quota exceeded.\n\n- `SSE_RATE_LIMIT_EXCEEDED` — more than 5 SSE requests/minute from this IP\n- `DAILY_QUOTA_EXCEEDED` — user has used all AI requests for today',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ApiError' },
+              },
+            },
+          },
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
+    // ─── Admin ────────────────────────────────────────────────────────────────
+    '/admin/config': {
+      get: {
+        tags: ['🔧 Admin'],
+        summary: 'Get current app configuration',
+        description:
+          'Returns the live application configuration from Firestore (`app_config/settings`).\n\nValues shown here take effect immediately — they are what the server is currently using.',
+        operationId: 'adminGetConfig',
+        security: [{ AdminKey: [] }],
+        responses: {
+          '200': {
+            description: 'Current configuration',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        config: { $ref: '#/components/schemas/AppConfig' },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    config: {
+                      userDailyQuota: 50,
+                      aiBudgetLimitUsd: 10.00,
+                      updatedAt: '2026-02-22T08:30:00.000Z',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      patch: {
+        tags: ['🔧 Admin'],
+        summary: 'Update app configuration',
+        description:
+          'Updates one or more configuration fields in Firestore and applies them immediately — **no server restart required**.\n\nThe in-memory config cache is invalidated on write, so the very next request picks up the new values.\n\n**Fields:**\n- `userDailyQuota` — change the per-user daily AI request limit for all users\n- `aiBudgetLimitUsd` — change the default USD spend cap applied to new AI provider records',
+        operationId: 'adminUpdateConfig',
+        security: [{ AdminKey: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  userDailyQuota: {
+                    type: 'integer',
+                    minimum: 1,
+                    description: 'New per-user daily AI request limit.',
+                    example: 100,
+                  },
+                  aiBudgetLimitUsd: {
+                    type: 'number',
+                    minimum: 0.01,
+                    description: 'New default AI budget limit in USD.',
+                    example: 25.00,
+                  },
+                },
+              },
+              examples: {
+                increaseQuota: {
+                  summary: 'Double the daily quota',
+                  value: { userDailyQuota: 100 },
+                },
+                increaseBudget: {
+                  summary: 'Raise the AI budget',
+                  value: { aiBudgetLimitUsd: 25.00 },
+                },
+                both: {
+                  summary: 'Update both fields at once',
+                  value: { userDailyQuota: 75, aiBudgetLimitUsd: 15.00 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Configuration updated — returns the full updated config',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    config: {
+                      userDailyQuota: 100,
+                      aiBudgetLimitUsd: 10.00,
+                      updatedAt: '2026-02-22T09:00:00.000Z',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Validation error (invalid field value or no fields provided).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/ai-usage': {
+      get: {
+        tags: ['🔧 Admin'],
+        summary: 'Get AI usage and budget for all providers',
+        description:
+          'Returns cumulative token usage, spend, and budget limits for every AI provider that has been used.',
+        operationId: 'adminGetAiUsage',
+        security: [{ AdminKey: [] }],
+        responses: {
+          '200': {
+            description: 'AI usage retrieved',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        providers: {
+                          type: 'object',
+                          additionalProperties: { $ref: '#/components/schemas/AiUsageRecord' },
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  success: true,
+                  data: {
+                    providers: {
+                      gemini: {
+                        budgetLimitUsd: 10.00,
+                        budgetConsumedUsd: 3.47,
+                        totalInputTokens: 412300,
+                        totalOutputTokens: 98150,
+                        totalRequests: 1840,
+                        model: 'gemini-2.5-flash-lite',
+                        updatedAt: '2026-02-22T11:00:00.000Z',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/ai-usage/{provider}/budget': {
+      patch: {
+        tags: ['🔧 Admin'],
+        summary: 'Update budget limit for a specific AI provider',
+        description:
+          'Sets a new USD spend cap for the given provider. Takes effect immediately — the in-memory budget cache is invalidated on write.',
+        operationId: 'adminUpdateAiBudget',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'provider',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', enum: ['gemini', 'openai', 'anthropic'] },
+            description: 'AI provider identifier.',
+            example: 'gemini',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['budgetLimitUsd'],
+                properties: {
+                  budgetLimitUsd: {
+                    type: 'number',
+                    minimum: 0.01,
+                    description: 'New USD spend cap for this provider.',
+                    example: 25.00,
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Budget updated',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: { provider: 'gemini', budgetLimitUsd: 25.00 },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid budgetLimitUsd value.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+
+    '/admin/users/{uid}/block': {
+      post: {
+        tags: ['🔧 Admin'],
+        summary: 'Suspend a user account',
+        description:
+          'Adds the user to the blocklist. Subsequent API requests from this uid receive **403 ACCOUNT_SUSPENDED**. Takes effect within 60 seconds (blocklist cache TTL).',
+        operationId: 'adminBlockUser',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'uid',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Firebase uid of the user to suspend.',
+            example: 'firebase-uid-abc123',
+          },
+        ],
+        requestBody: {
+          required: false,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  reason: {
+                    type: 'string',
+                    maxLength: 200,
+                    description: 'Optional reason for suspension (stored in Firestore for audit).',
+                    example: 'Abuse of AI quota',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'User suspended',
+            content: {
+              'application/json': {
+                example: { success: true, data: { uid: 'firebase-uid-abc123', blocked: true } },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+      delete: {
+        tags: ['🔧 Admin'],
+        summary: 'Reinstate a suspended user account',
+        description: 'Removes the user from the blocklist. They can make API requests again immediately.',
+        operationId: 'adminUnblockUser',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          {
+            name: 'uid',
+            in: 'path',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Firebase uid of the user to reinstate.',
+            example: 'firebase-uid-abc123',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'User reinstated',
+            content: {
+              'application/json': {
+                example: { success: true, data: { uid: 'firebase-uid-abc123', blocked: false } },
+              },
+            },
+          },
+          '401': {
+            description: 'X-Admin-Key missing or invalid.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+        },
+      },
+    },
+  },
+};

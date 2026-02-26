@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment — NEVER commit real credentials
+.env
+.env.local
+.env.production
+
+# Firebase service account — sensitive private key
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!jest.config.json
+
+# New Relic logs
+newrelic_agent.log
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Test coverage
+coverage/
+
+# TypeScript cache
+*.tsbuildinfo
+/memory/MEMORY.md

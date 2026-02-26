@@ -1,0 +1,33 @@
+import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
+import type { BaseMessage } from '@langchain/core/messages';
+import type { AiProvider } from './ai.provider';
+import { env } from '../../config/env';
+
+export class GeminiProvider implements AiProvider {
+  public readonly model: ChatGoogleGenerativeAI;
+
+  constructor(modelId?: string) {
+    if (!env.GEMINI_API_KEY) {
+      throw new Error('GEMINI_API_KEY is required when using Gemini provider');
+    }
+    this.model = new ChatGoogleGenerativeAI({
+      model: modelId ?? env.GEMINI_MODEL,
+      apiKey: env.GEMINI_API_KEY,
+      temperature: 0.2,
+      maxOutputTokens: 4096,
+    });
+  }
+
+  async invoke(messages: BaseMessage[]): Promise<string> {
+    const response = await this.model.invoke(messages);
+    return String(response.content);
+  }
+
+  async *stream(messages: BaseMessage[]): AsyncIterable<string> {
+    const stream = await this.model.stream(messages);
+    for await (const chunk of stream) {
+      const text = String(chunk.content);
+      if (text) yield text;
+    }
+  }
+}

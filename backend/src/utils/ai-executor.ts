@@ -1,0 +1,173 @@
+/**
+ * AI execution utilities - DRY refactoring.
+ *
+ * Centralizes AI call execution, error handling, and response processing
+ * to eliminate duplication across grammar, tone, translation, and content services.
+ *
+ * Supports task-based routing - different AI models can be used for different tasks.
+ */
+
+import type { BaseMessage } from '@langchain/core/messages';
+import { getAiProvider, getAiProviderForTask } from '../providers/ai/ai.factory';
+import { AppError } from '../middleware/error.middleware';
+import { parseAiError, calcAiTimeout, withAiTimeout } from './ai.error';
+import { env } from '../config/env';
+import { getModelInfo, getModelForTask } from '../config/models';
+import type { AiTask } from '../config/models';
+import logger from './logger';
+
+/** Information about the AI model used for a request */
+export interface AiModelInfo {
+  model: string;
+  provider: string;
+}
+
+/**
+ * Get model info for a given task or default provider.
+ * Returns provider and model for logging/meta information.
+ */
+export function getAiModelInfo(task?: AiTask): AiModelInfo {
+  if (task) {
+    const modelId = getModelForTask(task);
+    const modelInfo = getModelInfo(modelId);
+    return {
+      model: modelId,
+      provider: modelInfo?.provider ?? env.AI_PROVIDER,
+    };
+  }
+
+  return {
+    provider: env.AI_PROVIDER,
+    model: env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
+           env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
+           env.ANTHROPIC_MODEL,
+  };
+}
+
+export interface AiExecutionOptions {
+  service: string;
+  messages: BaseMessage[];
+  textLength?: number;
+  toneVariations?: number;
+  timeoutMs?: number;
+  /** Optional task for task-based model routing (e.g., 'grammar', 'tone', 'translation') */
+  task?: AiTask;
+}
+
+/**
+ * Execute an AI call with standardized error handling and logging.
+ * Supports task-based routing when a task is provided.
+ */
+export async function executeAiCall(
+  options: AiExecutionOptions
+): Promise<string> {
+  const {
+    service,
+    messages,
+    textLength = 0,
+    toneVariations = 1,
+    timeoutMs: providedTimeout,
+    task,
+  } = options;
+
+  const startTime = Date.now();
+
+  // Use task-based routing if task is specified, otherwise use default provider
+  const provider = task ? getAiProviderForTask(task) : getAiProvider();
+
+  // Determine model info for logging
+  let providerName: string;
+  let modelId: string;
+
+  if (task) {
+    modelId = getModelForTask(task);
+    const modelInfo = getModelInfo(modelId);
+    providerName = modelInfo?.provider ?? env.AI_PROVIDER;
+  } else {
+    providerName = env.AI_PROVIDER;
+    modelId = env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
+              env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
+              env.ANTHROPIC_MODEL;
+  }
+
+  const timeoutMs = providedTimeout || calcAiTimeout(textLength, toneVariations);
+
+  logger.info(`AI ${service} request started`, {
+    request_id: 'service',
+    service,
+    provider: providerName,
+    model: modelId,
+    task: task ?? 'default',
+    text_length: textLength,
+    tone_variations: toneVariations,
+    timeout_ms: timeoutMs,
+  });
+
+  let rawResponse: string;
+  try {
+    rawResponse = await withAiTimeout(provider.invoke(messages), timeoutMs);
+  } catch (err) {
+    const parsed = parseAiError(err as Error);
+    const elapsedMs = Date.now() - startTime;
+
+    logger.error(`AI provider error in ${service}`, {
+      request_id: 'service',
+      service,
+      task: task ?? 'default',
+      error: (err as Error).message,
+      error_code: parsed.code,
+      provider: providerName,
+      model: modelId,
+      text_length: textLength,
+      timeout_ms: timeoutMs,
+      elapsed_ms: elapsedMs,
+    });
+
+    throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+  }
+
+  const elapsedMs = Date.now() - startTime;
+  logger.info(`AI ${service} completed`, {
+    request_id: 'service',
+    service,
+    task: task ?? 'default',
+    elapsed_ms: elapsedMs,
+  });
+
+  return rawResponse;
+}
+
+/**
+ * Clean AI JSON response by removing markdown code blocks.
+ */
+export function cleanAiJsonResponse(raw: string): string {
+  return raw
+    .replace(/^```(?:json)?\n?/, '')
+    .replace(/\n?```$/, '')
+    .trim();
+}
+
+/**
+ * Parse AI JSON response with error handling.
+ */
+export async function parseAiJson<T>(
+  parser: { parse: (text: string) => Promise<T> | T },
+  cleaned: string,
+  serviceName: string
+): Promise<T> {
+  try {
+    return await parser.parse(cleaned);
+  } catch (err) {
+    logger.error(`${serviceName} response JSON parse failed`, {
+      request_id: 'service',
+      service: serviceName,
+      response_length: cleaned.length,
+      error: (err as Error).message,
+    });
+    throw new AppError(
+      'AI_PROVIDER_ERROR',
+      `AI returned an unparseable response for ${serviceName}.`,
+      502
+    );
+  }
+}

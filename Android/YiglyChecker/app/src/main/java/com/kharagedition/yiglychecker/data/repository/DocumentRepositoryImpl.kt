@@ -1,190 +1,170 @@
 package com.kharagedition.yiglychecker.data.repository
 
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.Query
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
+import com.kharagedition.yiglychecker.data.remote.dto.DocumentDto
+import com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest
+import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.domain.model.Document
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class DocumentRepositoryImpl @Inject constructor(
-    private val firebaseAuth: FirebaseAuth,
-    private val firestore: FirebaseFirestore
+    private val api: YiglyCheckerApi,
+    private val prefs: AppPreferences
 ) : DocumentRepository {
 
-    private val activeListeners = mutableListOf<ListenerRegistration>()
+    // ─── Flow backed by a single API fetch ────────────────────────────────────
 
-    private fun getUserDocumentsCollection() =
-        firestore.collection("users")
-            .document(firebaseAuth.currentUser?.uid ?: "")
-            .collection("documents")
+    override fun getDocumentsFlow(): Flow<List<Document>> = flow {
+        // Emit cached documents immediately for instant display
+        prefs.cachedDocuments?.let { emit(it) }
 
-    override fun getDocumentsFlow(): Flow<List<Document>> = callbackFlow {
-        val currentUser = firebaseAuth.currentUser
-        if (currentUser == null) {
-            trySend(emptyList())
-            close()
-            return@callbackFlow
-        }
-
-        val listener = getUserDocumentsCollection()
-            .orderBy("lastEdited", Query.Direction.DESCENDING)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    // Handle permission errors gracefully
-                    if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
-                        trySend(emptyList())
-                        return@addSnapshotListener
-                    }
-                    close(error)
-                    return@addSnapshotListener
-                }
-
-                val documents = snapshot?.documents?.mapNotNull { doc ->
-                    try {
-                        Document(
-                            id = doc.id,
-                            title = doc.getString("title") ?: "Untitled",
-                            content = doc.getString("content") ?: "",
-                            preview = doc.getString("preview") ?: "",
-                            lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
-                            corrections = doc.getLong("corrections")?.toInt() ?: 0
-                        )
-                    } catch (_: Exception) {
-                        null
-                    }
-                } ?: emptyList()
-
-                trySend(documents)
-            }
-
-        // Store the listener so we can remove it later
-        activeListeners.add(listener)
-
-        awaitClose {
-            listener.remove()
-            activeListeners.remove(listener)
+        // Fetch fresh data from API and emit updated list
+        val fresh = fetchDocumentsFromApi()
+        if (fresh != null) {
+            prefs.cachedDocuments = fresh
+            emit(fresh)
         }
     }
 
+    // ─── One-shot fetch ───────────────────────────────────────────────────────
+
     override suspend fun getDocuments(): List<Document> {
-        val currentUser = firebaseAuth.currentUser ?: return emptyList()
-
-        return try {
-            val snapshot = getUserDocumentsCollection()
-                .orderBy("lastEdited", Query.Direction.DESCENDING)
-                .get()
-                .await()
-
-            snapshot.documents.mapNotNull { doc ->
-                try {
-                    Document(
-                        id = doc.id,
-                        title = doc.getString("title") ?: "Untitled",
-                        content = doc.getString("content") ?: "",
-                        preview = doc.getString("preview") ?: "",
-                        lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
-                        corrections = doc.getLong("corrections")?.toInt() ?: 0
-                    )
-                } catch (e: Exception) {
-                    null
-                }
-            }
-        } catch (e: Exception) {
-            emptyList()
+        val fresh = fetchDocumentsFromApi()
+        if (fresh != null) {
+            prefs.cachedDocuments = fresh
+            return fresh
         }
+        return prefs.cachedDocuments ?: emptyList()
     }
 
     override suspend fun getDocument(id: String): Document? {
-        val currentUser = firebaseAuth.currentUser ?: return null
-
         return try {
-            val doc = getUserDocumentsCollection()
-                .document(id)
-                .get()
-                .await()
-
-            if (doc.exists()) {
-                Document(
-                    id = doc.id,
-                    title = doc.getString("title") ?: "Untitled",
-                    content = doc.getString("content") ?: "",
-                    preview = doc.getString("preview") ?: "",
-                    lastEdited = doc.getLong("lastEdited") ?: System.currentTimeMillis(),
-                    corrections = doc.getLong("corrections")?.toInt() ?: 0
-                )
-            } else {
-                null
-            }
+            val response = api.getDocument(id)
+            if (response.isSuccessful && response.body()?.success == true) {
+                response.body()?.data?.document?.toDomain()
+            } else null
         } catch (e: Exception) {
             null
         }
     }
 
+    // ─── Write operations ─────────────────────────────────────────────────────
+
     override suspend fun saveDocument(document: Document): Result<Boolean> {
-        val currentUser = firebaseAuth.currentUser
-            ?: return Result.failure(Exception("User not authenticated"))
-
         return try {
-            val preview = document.content.take(100).trim()
-            val documentData = hashMapOf(
-                "title" to document.title,
-                "content" to document.content,
-                "preview" to preview,
-                "lastEdited" to System.currentTimeMillis(),
-                "corrections" to document.corrections,
-                "userId" to currentUser.uid
-            )
-
             if (document.id.isEmpty()) {
                 // Create new document
-                getUserDocumentsCollection()
-                    .add(documentData)
-                    .await()
+                val response = api.createDocument(
+                    CreateDocumentRequest(
+                        title = document.title,
+                        content = document.content
+                    )
+                )
+                if (response.isSuccessful && response.body()?.success == true) {
+                    prefs.cachedDocuments = null // Invalidate cache — list will refresh on next load
+                    Result.success(true)
+                } else {
+                    Result.failure(Exception("Failed to create document: ${response.code()}"))
+                }
             } else {
                 // Update existing document
-                getUserDocumentsCollection()
-                    .document(document.id)
-                    .set(documentData)
-                    .await()
+                val response = api.updateDocument(
+                    id = document.id,
+                    request = UpdateDocumentRequest(
+                        title = document.title,
+                        content = document.content
+                    )
+                )
+                if (response.isSuccessful) {
+                    prefs.cachedDocuments = null // Invalidate cache
+                    Result.success(true)
+                } else {
+                    Result.failure(Exception("Failed to update document: ${response.code()}"))
+                }
             }
-
-            Result.success(true)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    override suspend fun deleteDocument(id: String): Result<Boolean> {
-        val currentUser = firebaseAuth.currentUser
-            ?: return Result.failure(Exception("User not authenticated"))
-
-        return try {
-            getUserDocumentsCollection()
-                .document(id)
-                .delete()
-                .await()
-
-            Result.success(true)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
     override suspend fun updateDocument(document: Document): Result<Boolean> {
-        return saveDocument(document)
+        return try {
+            val response = api.updateDocument(
+                id = document.id,
+                request = UpdateDocumentRequest(
+                    title = document.title,
+                    content = document.content
+                )
+            )
+            if (response.isSuccessful) {
+                prefs.cachedDocuments = null // Invalidate cache
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Failed to update document: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
-    override fun clearListeners() {
-        // Remove all active listeners
-        activeListeners.forEach { it.remove() }
-        activeListeners.clear()
+    override suspend fun deleteDocument(id: String): Result<Boolean> {
+        return try {
+            val response = api.deleteDocument(id)
+            if (response.isSuccessful) {
+                // Remove from local cache immediately for optimistic UX
+                prefs.cachedDocuments = prefs.cachedDocuments?.filter { it.id != id }
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Failed to delete document: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
+
+    override suspend fun incrementCorrections(id: String, count: Int): Result<Boolean> {
+        return try {
+            val response = api.incrementCorrections(id, IncrementCorrectionsRequest(count))
+            if (response.isSuccessful) {
+                prefs.cachedDocuments = null // Invalidate cache so corrections count refreshes
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Failed to increment corrections: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // ─── No-op: no real-time listeners in REST-based implementation ───────────
+
+    override fun clearListeners() = Unit
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    private suspend fun fetchDocumentsFromApi(): List<Document>? {
+        return try {
+            val response = api.getDocuments()
+            if (response.isSuccessful && response.body()?.success == true) {
+                response.body()?.data?.documents?.map { it.toDomain() }
+            } else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun DocumentDto.toDomain(): Document = Document(
+        id = id,
+        title = title,
+        content = content,
+        preview = preview,
+        lastEdited = lastEdited,
+        corrections = corrections
+    )
 }

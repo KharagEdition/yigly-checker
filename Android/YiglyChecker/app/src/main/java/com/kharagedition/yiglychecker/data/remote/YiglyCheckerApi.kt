@@ -1,33 +1,108 @@
 package com.kharagedition.yiglychecker.data.remote
 
+import com.kharagedition.yiglychecker.utils.AppConstant
+import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
+import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
+import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest
+import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
+import com.kharagedition.yiglychecker.data.remote.dto.LoginResponseData
+import com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse
+import com.kharagedition.yiglychecker.data.remote.dto.RefreshRequest
+import com.kharagedition.yiglychecker.data.remote.dto.RefreshResponseData
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
+import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
+import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface YiglyCheckerApi {
 
-    @POST("grammar/tone")
+    // ─── Auth ─────────────────────────────────────────────────────────────────
+
+    @POST("auth/login")
+    suspend fun login(
+        @Body request: LoginRequest
+    ): Response<ApiResponse<LoginResponseData>>
+
+    @POST("auth/refresh")
+    suspend fun refresh(
+        @Body request: RefreshRequest
+    ): Response<ApiResponse<RefreshResponseData>>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<ApiResponse<Unit>>
+
+    // ─── Feature — AI ─────────────────────────────────────────────────────────
+
+    @POST("tone/adjust")
     suspend fun adjustTone(
         @Body request: ToneAdjustmentRequest
-    ): Response<ToneAdjustmentResponse>
+    ): Response<ApiResponse<ToneAdjustmentResponse>>
 
-    @POST("grammar/check-short")
+    @POST("grammar/check")
     suspend fun checkGrammar(
         @Body request: GrammarCheckRequest
-    ): Response<GrammarCheckResponse>
+    ): Response<ApiResponse<GrammarCheckResponse>>
 
     @POST("translation/translate")
     suspend fun translate(
         @Body request: TranslateRequest
-    ): Response<TranslateResponse>
+    ): Response<ApiResponse<TranslateResponse>>
+
+    // ─── User ─────────────────────────────────────────────────────────────────
+
+    @GET("user/quota")
+    suspend fun getUserQuota(): Response<ApiResponse<QuotaResponse>>
+
+    @GET("user/stats")
+    suspend fun getUserStats(): Response<UserStatsResponse>
+
+    // ─── Documents ────────────────────────────────────────────────────────────
+
+    @GET("documents")
+    suspend fun getDocuments(): Response<DocumentListResponse>
+
+    @GET("documents/{id}")
+    suspend fun getDocument(
+        @Path("id") id: String
+    ): Response<DocumentResponse>
+
+    @POST("documents")
+    suspend fun createDocument(
+        @Body request: CreateDocumentRequest
+    ): Response<DocumentResponse>
+
+    @PATCH("documents/{id}")
+    suspend fun updateDocument(
+        @Path("id") id: String,
+        @Body request: UpdateDocumentRequest
+    ): Response<ApiResponse<Unit>>
+
+    @DELETE("documents/{id}")
+    suspend fun deleteDocument(
+        @Path("id") id: String
+    ): Response<ApiResponse<Unit>>
+
+    @POST("documents/{id}/corrections")
+    suspend fun incrementCorrections(
+        @Path("id") id: String,
+        @Body request: IncrementCorrectionsRequest
+    ): Response<ApiResponse<Unit>>
 
     companion object {
-        const val BASE_URL = "https://api.yiglychecker.kharagedition.com/"
+        val BASE_URL: String get() = AppConstant.BASE_URL
+        val ENV: String get() = AppConstant.ENV
     }
 }

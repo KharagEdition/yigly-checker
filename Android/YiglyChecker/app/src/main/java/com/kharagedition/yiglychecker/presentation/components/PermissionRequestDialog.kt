@@ -13,10 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.utils.localized
 
 @Composable
 fun PermissionRequestDialog(
@@ -37,7 +40,7 @@ fun PermissionRequestDialog(
         },
         title = {
             Text(
-                text = "Enable Assistive Touch",
+                text = stringResource(R.string.enable_assistive_touch),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -49,30 +52,30 @@ fun PermissionRequestDialog(
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
-                    text = "To provide real-time grammar checking, we need the following permissions:",
+                    text = stringResource(R.string.permission_dialog_message),
                     fontSize = 14.sp
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 PermissionItem(
-                    step = "1",
-                    title = "Display over other apps",
-                    description = "Allows the assistant to appear while you type in any app"
+                    step = 1.localized(context),
+                    title = stringResource(R.string.permission_step_overlay),
+                    description = stringResource(R.string.permission_step_overlay_desc)
                 )
-                
+
                 Spacer(modifier = Modifier.height(12.dp))
-                
+
                 PermissionItem(
-                    step = "2",
-                    title = "Accessibility Service",
-                    description = "Detects text changes and provides suggestions"
+                    step = 2.localized(context),
+                    title = stringResource(R.string.permission_step_accessibility),
+                    description = stringResource(R.string.permission_step_accessibility_desc)
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 Text(
-                    text = "Your privacy is important. We only read text to provide grammar suggestions.",
+                    text = stringResource(R.string.permission_dialog_privacy),
                     fontSize = 12.sp,
                     color = Color.Gray,
                     textAlign = TextAlign.Center
@@ -95,12 +98,12 @@ fun PermissionRequestDialog(
                 ),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("Grant Permissions")
+                Text(stringResource(R.string.grant_permissions))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Later", color = Color.Gray)
+                Text(stringResource(R.string.later), color = Color.Gray)
             }
         },
         shape = RoundedCornerShape(20.dp)
@@ -133,9 +136,9 @@ fun PermissionItem(
                 )
             }
         }
-        
+
         Spacer(modifier = Modifier.width(12.dp))
-        
+
         Column(
             modifier = Modifier.weight(1f)
         ) {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Info
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -37,6 +39,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -57,32 +60,43 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.presentation.components.QuotaCardShimmer
 import com.kharagedition.yiglychecker.utils.AppConstant
+import com.kharagedition.yiglychecker.utils.DateTimeUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
     onLogout: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onAppSettingsClick: () -> Unit,
+    onHelpSupportClick: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-
     var showLogoutDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Profile") },
+                title = { Text(stringResource(R.string.profile_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -114,7 +128,6 @@ fun ProfileScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // Profile Picture
                         Surface(
                             modifier = Modifier.size(80.dp),
                             shape = CircleShape,
@@ -124,7 +137,7 @@ fun ProfileScreen(
                             if (state.userPhotoUrl != null) {
                                 AsyncImage(
                                     model = state.userPhotoUrl,
-                                    contentDescription = "Profile Picture",
+                                    contentDescription = stringResource(R.string.profile),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -135,7 +148,7 @@ fun ProfileScreen(
                                 ) {
                                     Icon(
                                         Icons.Default.Person,
-                                        contentDescription = "Profile",
+                                        contentDescription = null,
                                         modifier = Modifier.size(48.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -145,7 +158,6 @@ fun ProfileScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // User Name
                         Text(
                             text = state.userName,
                             style = MaterialTheme.typography.headlineSmall.copy(
@@ -156,7 +168,6 @@ fun ProfileScreen(
 
                         Spacer(modifier = Modifier.height(4.dp))
 
-                        // User Email
                         Text(
                             text = state.userEmail,
                             style = MaterialTheme.typography.bodyMedium,
@@ -166,24 +177,17 @@ fun ProfileScreen(
                 }
             }
 
-            // Stats Card
+            // Quota Card (shimmer while loading, data when ready)
             item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                    shadowElevation = 1.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalArrangement = Arrangement.SpaceAround
-                    ) {
-                        ProfileStat("Documents", state.documentCount.toString())
-                        ProfileStat("Words", state.wordsChecked)
-                        ProfileStat("Accuracy", state.accuracy)
+                when {
+                    state.isLoadingQuota && state.quota == null -> QuotaCardShimmer()
+                    state.quota != null -> {
+                        state.quota?.let { quota ->
+                            QuotaCard(
+                                quota = quota,
+                                onRefreshClick = { viewModel.loadUserQuota() }
+                            )
+                        }
                     }
                 }
             }
@@ -191,7 +195,7 @@ fun ProfileScreen(
             // Account Section
             item {
                 Text(
-                    text = "Account",
+                    text = stringResource(R.string.section_account),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
@@ -202,17 +206,17 @@ fun ProfileScreen(
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Notifications,
-                    title = "Notifications",
-                    subtitle = "Manage your notifications",
-                    onClick = { /* Handle notifications */ }
+                    title = stringResource(R.string.menu_notifications),
+                    subtitle = stringResource(R.string.menu_notifications_subtitle),
+                    onClick = onNotificationsClick
                 )
             }
 
             // Preferences Section
             item {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Preferences",
+                    text = stringResource(R.string.section_preferences),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
@@ -223,25 +227,25 @@ fun ProfileScreen(
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Settings,
-                    title = "App Settings",
-                    subtitle = "Language, theme, and more",
-                    onClick = { /* Handle settings */ }
+                    title = stringResource(R.string.menu_app_settings),
+                    subtitle = stringResource(R.string.menu_app_settings_subtitle),
+                    onClick = onAppSettingsClick
                 )
             }
 
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Info,
-                    title = "Help & Support",
-                    onClick = { /* Handle help */ }
+                    title = stringResource(R.string.menu_help_support),
+                    onClick = onHelpSupportClick
                 )
             }
 
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Star,
-                    title = "Rate Us",
-                    subtitle = "Share your feedback",
+                    title = stringResource(R.string.menu_rate_us),
+                    subtitle = stringResource(R.string.menu_rate_us_subtitle),
                     onClick = {
                         try {
                             val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -252,13 +256,12 @@ fun ProfileScreen(
                         } catch (e: ActivityNotFoundException) {
                             try {
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
-                                    data =
-                                        Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                                    data = Uri.parse(
+                                        "https://play.google.com/store/apps/details?id=${context.packageName}"
+                                    )
                                 }
                                 context.startActivity(intent)
-                            } catch (e: Exception) {
-                                // Handle error
-                            }
+                            } catch (e: Exception) { /* no browser */ }
                         }
                     }
                 )
@@ -266,9 +269,9 @@ fun ProfileScreen(
 
             // Legal Section
             item {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Legal",
+                    text = stringResource(R.string.section_legal),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
@@ -279,13 +282,9 @@ fun ProfileScreen(
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Lock,
-                    title = "Privacy Policy",
+                    title = stringResource(R.string.menu_privacy_policy),
                     onClick = {
-                        try {
-                            uriHandler.openUri(AppConstant.YiglyPrivacyPolicy)
-                        } catch (e: Exception) {
-                            // Handle error
-                        }
+                        try { uriHandler.openUri(AppConstant.YiglyPrivacyPolicy) } catch (e: Exception) {}
                     }
                 )
             }
@@ -293,20 +292,16 @@ fun ProfileScreen(
             item {
                 ProfileMenuItem(
                     icon = Icons.Default.Description,
-                    title = "Terms of Service",
+                    title = stringResource(R.string.menu_terms_of_service),
                     onClick = {
-                        try {
-                            uriHandler.openUri(AppConstant.YiglyTOSURL)
-                        } catch (e: Exception) {
-                            // Handle error
-                        }
+                        try { uriHandler.openUri(AppConstant.YiglyTOSURL) } catch (e: Exception) {}
                     }
                 )
             }
 
-            // Logout Button
+            // Logout
             item {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Button(
                     onClick = { showLogoutDialog = true },
                     modifier = Modifier
@@ -333,7 +328,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Logout",
+                            text = stringResource(R.string.logout),
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = FontWeight.Medium
                             )
@@ -345,7 +340,7 @@ fun ProfileScreen(
             // Version
             item {
                 Text(
-                    text = "Version 1.0.0",
+                    text = stringResource(R.string.version_format, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier
@@ -357,7 +352,7 @@ fun ProfileScreen(
         }
     }
 
-    // Logout Confirmation Dialog
+    // Logout Dialog
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
@@ -371,13 +366,13 @@ fun ProfileScreen(
             },
             title = {
                 Text(
-                    "Logout",
+                    stringResource(R.string.logout),
                     style = MaterialTheme.typography.titleLarge
                 )
             },
             text = {
                 Text(
-                    "Are you sure you want to logout?",
+                    stringResource(R.string.logout_confirm_message),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -393,18 +388,18 @@ fun ProfileScreen(
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Logout")
+                    Text(stringResource(R.string.logout))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
     }
 
-    // Error Snackbar
+    // Auto-dismiss error
     if (state.error != null) {
         LaunchedEffect(state.error) {
             kotlinx.coroutines.delay(3000)
@@ -414,25 +409,7 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfileStat(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-        )
-    }
-}
-
-@Composable
-fun ProfileMenuItem(
+private fun ProfileMenuItem(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
@@ -459,9 +436,7 @@ fun ProfileMenuItem(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )
-
             Spacer(modifier = Modifier.width(16.dp))
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -478,13 +453,162 @@ fun ProfileMenuItem(
                     )
                 }
             }
-
             Icon(
                 Icons.Default.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 modifier = Modifier.size(20.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun QuotaCard(
+    quota: UserQuota,
+    onRefreshClick: () -> Unit
+) {
+    val remainingPercentage = quota.getRemainingPercentage()
+    val quotaColor = when {
+        quota.isExceeded || quota.isCritical() -> MaterialTheme.colorScheme.error
+        quota.isLow() -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.primary
+    }
+
+    val resetDate = remember(quota.resetAt) {
+        DateTimeUtils.formatIso8601Date(quota.resetAt)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+        ) {
+            // Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Cloud,
+                        contentDescription = null,
+                        tint = quotaColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.quota_api_usage),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                IconButton(
+                    onClick = onRefreshClick,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.quota_refresh),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Progress
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.quota_remaining_format, quota.remaining, quota.limit),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "$remainingPercentage%",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = quotaColor
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LinearProgressIndicator(
+                    progress = { remainingPercentage / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp),
+                    color = quotaColor,
+                    trackColor = quotaColor.copy(alpha = 0.2f)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.quota_used_format, quota.used),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = stringResource(R.string.quota_resets_format, resetDate),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                }
+            }
+
+            // Warning banner
+            if (quota.isExceeded || quota.isLow()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (quota.isExceeded) MaterialTheme.colorScheme.errorContainer
+                            else MaterialTheme.colorScheme.tertiaryContainer
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
+                                   else MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (quota.isExceeded) stringResource(R.string.quota_exceeded_message)
+                                   else stringResource(R.string.quota_low_message),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
+                                    else MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
+                }
+            }
         }
     }
 }
