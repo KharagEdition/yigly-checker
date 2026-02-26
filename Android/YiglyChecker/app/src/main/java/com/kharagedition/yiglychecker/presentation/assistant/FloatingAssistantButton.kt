@@ -70,18 +70,38 @@ import kotlinx.coroutines.launch
 
 /**
  * Speech-bubble / dialog-popup shaped FAB.
- * Circle with one sharp bottom-right corner — like a chat bubble.
- * 50% of 46dp = 23dp for the circular corners, 0dp for the sharp corner.
+ * The sharp corner flips to always face the nearest screen edge:
+ *   • On the RIGHT side → sharp bottom-RIGHT corner
+ *   • On the LEFT side  → sharp bottom-LEFT corner
+ * The corner radii animate smoothly when the side changes.
  */
-private val BubbleShape = RoundedCornerShape(
-    topStart = 23.dp,
-    topEnd = 23.dp,
-    bottomStart = 23.dp,
-    bottomEnd = 4.dp   // Sharp corner — gives the "dialog popup" tail effect
-)
+private const val ROUND_CORNER = 23f   // fully round
+private const val SHARP_CORNER = 4f    // the "tail" corner
 
 @Composable
-fun FloatingAssistantButton() {
+fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
+    // ── Animate corner radii when side changes ──────────────────────
+    val animSpec = tween<Float>(durationMillis = 350, easing = FastOutSlowInEasing)
+
+    val bottomStartRadius by animateFloatAsState(
+        targetValue = if (isOnLeftSide) SHARP_CORNER else ROUND_CORNER,
+        animationSpec = animSpec,
+        label = "bottomStart"
+    )
+    val bottomEndRadius by animateFloatAsState(
+        targetValue = if (isOnLeftSide) ROUND_CORNER else SHARP_CORNER,
+        animationSpec = animSpec,
+        label = "bottomEnd"
+    )
+
+    val animatedShape = RoundedCornerShape(
+        topStart = ROUND_CORNER.dp,
+        topEnd = ROUND_CORNER.dp,
+        bottomStart = bottomStartRadius.dp,
+        bottomEnd = bottomEndRadius.dp
+    )
+
+    // ── Pulse glow ──────────────────────────────────────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.12f,
@@ -93,7 +113,7 @@ fun FloatingAssistantButton() {
         label = "pulseAlpha"
     )
 
-    // Outer container
+    // ── Layout ──────────────────────────────────────────────────────
     Box(
         modifier = Modifier.size(50.dp),
         contentAlignment = Alignment.Center
@@ -104,15 +124,15 @@ fun FloatingAssistantButton() {
                 .size(38.dp)
                 .background(
                     color = Color(0xFF00C853).copy(alpha = pulseAlpha * 0.25f),
-                    shape = BubbleShape
+                    shape = animatedShape
                 )
         )
 
-        // Main button body — circle with one sharp bottom-right corner
+        // Main button body
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .shadow(8.dp, BubbleShape)
+                .shadow(8.dp, animatedShape)
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
@@ -120,7 +140,7 @@ fun FloatingAssistantButton() {
                             Color(0xFF1E9351)
                         )
                     ),
-                    shape = BubbleShape
+                    shape = animatedShape
                 ),
             contentAlignment = Alignment.Center
         ) {

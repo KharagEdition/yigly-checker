@@ -74,6 +74,9 @@ class FloatingButtonManager(
     private val isDismissZoneVisible = mutableStateOf(false)
     private val isOverDismissZone = mutableStateOf(false)
 
+    // Side state (Compose-observable) — drives the animated corner flip
+    private val isOnLeftSide = mutableStateOf(false)
+
     // Dismiss zone geometry
     private val dismissZoneRadiusPx by lazy {
         (DISMISS_ZONE_RADIUS_DP * context.resources.displayMetrics.density).toInt()
@@ -124,6 +127,9 @@ class FloatingButtonManager(
 
             Log.d(ServiceConstants.TAG, "💾 Saved position: Y=$savedY, Side=$savedSide")
 
+            // Initialize side state for the composable
+            isOnLeftSide.value = (savedSide == ButtonDefaults.SIDE_LEFT)
+
             // Calculate X position based on saved side
             val xPos = if (savedSide == ButtonDefaults.SIDE_LEFT) {
                 ButtonDefaults.MARGIN_PX
@@ -164,7 +170,7 @@ class FloatingButtonManager(
 
                 setContent {
                     YiglyCheckerTheme {
-                        FloatingAssistantButton()
+                        FloatingAssistantButton(isOnLeftSide = isOnLeftSide.value)
                     }
                 }
 
@@ -401,6 +407,9 @@ class FloatingButtonManager(
                 val targetY = params.y.coerceIn(0, screenHeight - ButtonDefaults.WIDTH_PX)
 
                 scope.launch {
+                    // Update side state → triggers animated corner flip in Compose
+                    isOnLeftSide.value = isLeftCloser
+
                     animateToPosition(params, targetX, targetY)
                     savePosition(
                         targetY, if (isLeftCloser) {
