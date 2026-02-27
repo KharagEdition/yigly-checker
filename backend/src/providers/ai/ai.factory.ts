@@ -2,7 +2,7 @@ import type { AiProvider } from './ai.provider';
 import { UsageTrackingAiProvider } from './usage-tracking.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { env } from '../../config/env';
-import { getModelForTask, getProviderForModel, type AiTask } from '../../config/models';
+import { getModelForTask, getProviderForModel, MODEL_REGISTRY, type AiTask } from '../../config/models';
 import logger from '../../utils/logger';
 
 let _defaultInstance: AiProvider | null = null;
@@ -31,7 +31,6 @@ function createProviderForModel(modelId: string): AiProvider {
     throw error;
   }
 
-<<<<<<< Updated upstream
   // Check for API key presence (without logging the actual key)
   const hasApiKey = providerName === 'gemini' ? !!env.GEMINI_API_KEY
                   : providerName === 'openai' ? !!env.OPENAI_API_KEY
@@ -43,25 +42,6 @@ function createProviderForModel(modelId: string): AiProvider {
     provider: providerName,
     has_api_key: hasApiKey,
   });
-=======
-  // Check if provider has API key
-  if (!isProviderAvailable(providerName)) {
-    const error = new Error(
-      `${providerName.toUpperCase()}_API_KEY is not configured for model '${modelId}'. ` +
-      `Please add it to your GitHub Secrets and redeploy. ` +
-      `Available providers: ${Array.from(_availableProviders).join(', ') || 'none'}`
-    );
-    logger.error('Provider API key not configured', {
-      modelId,
-      providerName,
-      requestedProvider: providerName,
-      availableProviders: Array.from(_availableProviders),
-    });
-    throw error;
-  }
-
-  logger.info(`Creating AI provider for model: ${modelId} (provider: ${providerName})`);
->>>>>>> Stashed changes
 
   try {
     switch (providerName) {

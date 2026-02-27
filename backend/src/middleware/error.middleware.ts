@@ -113,31 +113,9 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
 
   // Log all errors with request ID
   if (statusCode >= 500) {
-<<<<<<< Updated upstream
     logger.error('Server error', errorDetails);
   } else {
     logger.warn('Client error', errorDetails);
-=======
-    logger.error('Server error response', {
-      request_id: requestId,
-      error_code: code,
-      status_code: statusCode,
-      message,
-      path: req.path,
-      method: req.method,
-      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
-    });
-  } else {
-    logger.warn('Client error response', {
-      request_id: requestId,
-      error_code: code,
-      status_code: statusCode,
-      message,
-      path: req.path,
-      method: req.method,
-      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
-    });
->>>>>>> Stashed changes
   }
 
   const body: ApiError = {

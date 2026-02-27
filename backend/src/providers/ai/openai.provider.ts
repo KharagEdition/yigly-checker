@@ -2,7 +2,6 @@ import { ChatOpenAI } from '@langchain/openai';
 import type { BaseMessage } from '@langchain/core/messages';
 import type { AiProvider } from './ai.provider';
 import { env } from '../../config/env';
-import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 
 /** Default max tokens for non-o1 models */
@@ -29,34 +28,11 @@ export class OpenAiProvider implements AiProvider {
   public readonly modelId: string;
 
   constructor(modelId?: string) {
-<<<<<<< Updated upstream
     if (!env.OPENAI_API_KEY) {
       throw new Error('OPENAI_API_KEY is required when using OpenAI provider');
-=======
-    const modelName = modelId ?? env.OPENAI_MODEL;
-
-    logger.info(`OpenAI provider initializing`, {
-      model: modelName,
-      hasApiKey: !!env.OPENAI_API_KEY,
-      keyLength: env.OPENAI_API_KEY?.length ?? 0,
-      keyPrefix: env.OPENAI_API_KEY?.substring(0, 10) ?? 'none',
-    });
-
-    if (!env.OPENAI_API_KEY) {
-      const error = new AppError(
-        'AI_CONFIG_ERROR',
-        'OPENAI_API_KEY is not configured. Please add it to your environment secrets.',
-        500
-      );
-      logger.error('OpenAI provider initialization failed: missing API key', {
-        model: modelName,
-      });
-      throw error;
->>>>>>> Stashed changes
     }
     this.modelId = modelId ?? env.OPENAI_MODEL;
 
-<<<<<<< Updated upstream
     logger.info('OpenAI provider initializing', {
       model: this.modelId,
       has_api_key: !!env.OPENAI_API_KEY,
@@ -94,44 +70,6 @@ export class OpenAiProvider implements AiProvider {
         model: this.modelId,
         maxTokens: DEFAULT_MAX_TOKENS,
       });
-=======
-    // Validate API key format (sk-...)
-    if (!env.OPENAI_API_KEY.startsWith('sk-')) {
-      const error = new AppError(
-        'AI_CONFIG_ERROR',
-        'OPENAI_API_KEY has invalid format. OpenAI keys start with "sk-".',
-        500
-      );
-      logger.error('OpenAI provider initialization failed: invalid key format', {
-        model: modelName,
-        keyPrefix: env.OPENAI_API_KEY.substring(0, 10),
-      });
-      throw error;
-    }
-
-    try {
-      this.model = new ChatOpenAI({
-        model: modelName,
-        openAIApiKey: env.OPENAI_API_KEY,
-        temperature: 0.2,
-        maxTokens: 4096,
-      });
-      logger.info(`OpenAI provider initialized successfully`, {
-        model: modelName,
-      });
-    } catch (initError) {
-      logger.error('OpenAI provider initialization failed: ChatOpenAI constructor error', {
-        model: modelName,
-        error: (initError as Error).message,
-        errorName: (initError as Error).name,
-        stack: (initError as Error).stack,
-      });
-      throw new AppError(
-        'AI_CONFIG_ERROR',
-        `Failed to initialize OpenAI provider for model ${modelName}: ${(initError as Error).message}`,
-        500
-      );
->>>>>>> Stashed changes
     }
   }
 
