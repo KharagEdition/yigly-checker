@@ -17,7 +17,7 @@ import type { AiTask } from '../config/models';
 import logger from './logger';
 
 /** Timeout multiplier for o1-style models (GPT-5, o1) which use reasoning */
-const O1_STYLE_TIMEOUT_MULTIPLIER = 3;
+const O1_STYLE_TIMEOUT_MULTIPLIER = 2;
 
 /** Models that use o1-style reasoning and need longer timeouts */
 const O1_STYLE_MODEL_PREFIXES = ['gpt-5', 'o1'];
