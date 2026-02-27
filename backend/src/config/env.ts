@@ -45,6 +45,9 @@ const envSchema = z.object({
 
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),
+
+  // AI Fallback — enable/disable fallback to backup model on primary failure
+  AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),
 });
 
 const parsed = envSchema.safeParse(process.env);

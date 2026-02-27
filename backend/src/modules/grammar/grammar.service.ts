@@ -75,7 +75,7 @@ function normalizeCorrections(aiCorrections: GrammarCorrectionAi[]): GrammarCorr
 }
 
 export const grammarService = {
-  async check(dto: GrammarCheckDto): Promise<GrammarCheckResult> {
+  async check(dto: GrammarCheckDto, requestId = 'unknown'): Promise<GrammarCheckResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -102,16 +102,17 @@ export const grammarService = {
           messages,
           textLength: sanitizedText.length,
           task: 'grammar',
+          requestId,
         });
 
         const processingTimeMs = Date.now() - startTime;
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'grammar');
+        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId);
 
         logger.info('Grammar check completed', {
-          request_id: 'service',
+          request_id: requestId,
           language: detectedLang,
           issue_count: parsed.corrections?.length ?? 0,
           elapsed_ms: processingTimeMs,

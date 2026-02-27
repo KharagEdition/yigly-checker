@@ -8,13 +8,22 @@
  */
 
 import type { BaseMessage } from '@langchain/core/messages';
-import { getAiProvider, getAiProviderForTask } from '../providers/ai/ai.factory';
+import { getAiProvider, getAiProviderForTask, getAiProviderForModel } from '../providers/ai/ai.factory';
 import { AppError } from '../middleware/error.middleware';
 import { parseAiError, calcAiTimeout, withAiTimeout } from './ai.error';
 import { env } from '../config/env';
 import { getModelInfo, getModelForTask } from '../config/models';
 import type { AiTask } from '../config/models';
 import logger from './logger';
+
+/** Timeout multiplier for o1-style models (GPT-5, o1) which use reasoning */
+const O1_STYLE_TIMEOUT_MULTIPLIER = 2;
+
+/** Models that use o1-style reasoning and need longer timeouts */
+const O1_STYLE_MODEL_PREFIXES = ['gpt-5', 'o1'];
+
+/** Fallback model used when primary model fails */
+const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
 
 /** Information about the AI model used for a request */
 export interface AiModelInfo {
@@ -44,6 +53,13 @@ export function getAiModelInfo(task?: AiTask): AiModelInfo {
   };
 }
 
+/**
+ * Check if a model uses o1-style reasoning (GPT-5, o1).
+ */
+function isO1StyleModel(modelId: string): boolean {
+  return O1_STYLE_MODEL_PREFIXES.some(prefix => modelId.startsWith(prefix));
+}
+
 export interface AiExecutionOptions {
   service: string;
   messages: BaseMessage[];
@@ -52,11 +68,27 @@ export interface AiExecutionOptions {
   timeoutMs?: number;
   /** Optional task for task-based model routing (e.g., 'grammar', 'tone', 'translation') */
   task?: AiTask;
+  /** Request ID for distributed tracing */
+  requestId?: string;
+}
+
+/**
+ * Sanitize message content for logging (truncate long content).
+ */
+function sanitizeMessageContent(content: string, maxLength = 200): string {
+  if (content.length <= maxLength) return content;
+  return content.slice(0, maxLength) + '...';
 }
 
 /**
  * Execute an AI call with standardized error handling and logging.
  * Supports task-based routing when a task is provided.
+ *
+ * Features:
+ * - Request ID propagation for distributed tracing
+ * - Detailed request/response logging
+ * - Fallback to gemini-2.5-flash-lite on primary model failure
+ * - Enhanced error messages in development
  */
 export async function executeAiCall(
   options: AiExecutionOptions
@@ -68,9 +100,11 @@ export async function executeAiCall(
     toneVariations = 1,
     timeoutMs: providedTimeout,
     task,
+    requestId = 'unknown',
   } = options;
 
   const startTime = Date.now();
+  const isDevelopment = env.NODE_ENV === 'development';
 
   // Use task-based routing if task is specified, otherwise use default provider
   const provider = task ? getAiProviderForTask(task) : getAiProvider();
@@ -90,10 +124,19 @@ export async function executeAiCall(
               env.ANTHROPIC_MODEL;
   }
 
-  const timeoutMs = providedTimeout || calcAiTimeout(textLength, toneVariations);
+  // GPT-5 and o1 models use reasoning and take longer - increase timeout
+  const usesO1StyleModel = isO1StyleModel(modelId);
+  const baseTimeout = providedTimeout || calcAiTimeout(textLength, toneVariations);
+  const timeoutMs = usesO1StyleModel ? baseTimeout * O1_STYLE_TIMEOUT_MULTIPLIER : baseTimeout;
+
+  // Log message preview for debugging
+  const messagePreview = messages.map(m => ({
+    type: m.constructor.name,
+    content_preview: sanitizeMessageContent(String(m.content)),
+  }));
 
   logger.info(`AI ${service} request started`, {
-    request_id: 'service',
+    request_id: requestId,
     service,
     provider: providerName,
     model: modelId,
@@ -101,17 +144,33 @@ export async function executeAiCall(
     text_length: textLength,
     tone_variations: toneVariations,
     timeout_ms: timeoutMs,
+    timeout_adjusted: usesO1StyleModel,
+    message_count: messages.length,
+    messages: isDevelopment ? messagePreview : undefined,
   });
 
   let rawResponse: string;
   try {
     rawResponse = await withAiTimeout(provider.invoke(messages), timeoutMs);
+
+    // Log response preview
+    const responsePreview = sanitizeMessageContent(rawResponse, 500);
+    logger.info(`AI ${service} response received`, {
+      request_id: requestId,
+      service,
+      task: task ?? 'default',
+      provider: providerName,
+      model: modelId,
+      response_length: rawResponse.length,
+      response_preview: isDevelopment ? responsePreview : undefined,
+    });
+
   } catch (err) {
     const parsed = parseAiError(err as Error);
     const elapsedMs = Date.now() - startTime;
 
     logger.error(`AI provider error in ${service}`, {
-      request_id: 'service',
+      request_id: requestId,
       service,
       task: task ?? 'default',
       error: (err as Error).message,
@@ -121,16 +180,64 @@ export async function executeAiCall(
       text_length: textLength,
       timeout_ms: timeoutMs,
       elapsed_ms: elapsedMs,
+      stack: isDevelopment ? (err as Error).stack : undefined,
     });
 
-    throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+    // If not using fallback and error is a provider error, attempt fallback
+    const shouldAttemptFallback =
+      env.AI_FALLBACK_ENABLED &&
+      task !== undefined &&
+      providerName !== 'gemini' &&
+      (parsed.code === 'AI_PROVIDER_ERROR' ||
+       parsed.code === 'AI_QUOTA_EXCEEDED' ||
+       parsed.code === 'AI_UNAVAILABLE');
+
+    if (shouldAttemptFallback) {
+      logger.warn(`Attempting fallback to ${FALLBACK_MODEL} for ${service}`, {
+        request_id: requestId,
+        original_provider: providerName,
+        original_model: modelId,
+        original_error: parsed.code,
+      });
+
+      try {
+        const fallbackProvider = getAiProviderForModel(FALLBACK_MODEL);
+        rawResponse = await withAiTimeout(fallbackProvider.invoke(messages), timeoutMs);
+
+        const responsePreview = sanitizeMessageContent(rawResponse, 500);
+        logger.info(`AI ${service} fallback response received`, {
+          request_id: requestId,
+          service,
+          task,
+          provider: 'gemini',
+          model: FALLBACK_MODEL,
+          response_length: rawResponse.length,
+          response_preview: isDevelopment ? responsePreview : undefined,
+        });
+
+      } catch (fallbackErr) {
+        logger.error(`AI fallback also failed for ${service}`, {
+          request_id: requestId,
+          service,
+          task,
+          fallback_error: (fallbackErr as Error).message,
+          stack: isDevelopment ? (fallbackErr as Error).stack : undefined,
+        });
+
+        throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+      }
+    } else {
+      throw new AppError(parsed.code, parsed.message, parsed.statusCode);
+    }
   }
 
   const elapsedMs = Date.now() - startTime;
   logger.info(`AI ${service} completed`, {
-    request_id: 'service',
+    request_id: requestId,
     service,
     task: task ?? 'default',
+    provider: providerName,
+    model: modelId,
     elapsed_ms: elapsedMs,
   });
 
@@ -153,16 +260,33 @@ export function cleanAiJsonResponse(raw: string): string {
 export async function parseAiJson<T>(
   parser: { parse: (text: string) => Promise<T> | T },
   cleaned: string,
-  serviceName: string
+  serviceName: string,
+  requestId = 'unknown'
 ): Promise<T> {
+  const isDevelopment = env.NODE_ENV === 'development';
+
+  logger.debug(`Parsing JSON response for ${serviceName}`, {
+    request_id: requestId,
+    service: serviceName,
+    response_length: cleaned.length,
+    input_preview: isDevelopment ? cleaned.slice(0, 300) : undefined,
+  });
+
   try {
-    return await parser.parse(cleaned);
+    const result = await parser.parse(cleaned);
+    logger.debug(`JSON parse successful for ${serviceName}`, {
+      request_id: requestId,
+      service: serviceName,
+    });
+    return result;
   } catch (err) {
     logger.error(`${serviceName} response JSON parse failed`, {
-      request_id: 'service',
+      request_id: requestId,
       service: serviceName,
       response_length: cleaned.length,
+      input_preview: isDevelopment ? cleaned.slice(0, 500) : undefined,
       error: (err as Error).message,
+      stack: isDevelopment ? (err as Error).stack : undefined,
     });
     throw new AppError(
       'AI_PROVIDER_ERROR',

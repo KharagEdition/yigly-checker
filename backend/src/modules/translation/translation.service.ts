@@ -27,7 +27,7 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 ]);
 
 export const translationService = {
-  async translate(dto: TranslationDto): Promise<TranslationResult> {
+  async translate(dto: TranslationDto, requestId = 'unknown'): Promise<TranslationResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -59,16 +59,17 @@ export const translationService = {
           messages,
           textLength: sanitizedText.length,
           task: 'translation',
+          requestId,
         });
 
         const processingTimeMs = Date.now() - startTime;
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'translation');
+        const parsed = await parseAiJson(parser, cleaned, 'translation', requestId);
 
         logger.info('Translation completed', {
-          request_id: 'service',
+          request_id: requestId,
           source_lang: sourceLang,
           target_lang: dto.targetLang,
           elapsed_ms: processingTimeMs,

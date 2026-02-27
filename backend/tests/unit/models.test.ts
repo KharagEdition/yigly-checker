@@ -62,10 +62,11 @@ describe('TASK_MODEL_DEFAULTS', () => {
     });
   });
 
-  it('all tasks default to gpt-5-nano for cost efficiency', () => {
-    Object.values(TASK_MODEL_DEFAULTS).forEach(modelId => {
-      expect(modelId).toBe('gpt-5-nano');
-    });
+  it('uses optimized models per task for best cost/quality balance', () => {
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o'); // More capable for complex grammar
+    expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite'); // Fastest/cheapest
+    expect(TASK_MODEL_DEFAULTS.tone).toBe('gpt-5-nano'); // Good balance for creative tasks
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-5-nano'); // Good default
   });
 });
 
@@ -73,9 +74,9 @@ describe('TASK_MODEL_DEFAULTS', () => {
 
 describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
-    expect(getModelForTask('grammar')).toBe('gpt-5-nano');
+    expect(getModelForTask('grammar')).toBe('gpt-4o');
     expect(getModelForTask('tone')).toBe('gpt-5-nano');
-    expect(getModelForTask('translation')).toBe('gpt-5-nano');
+    expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('general')).toBe('gpt-5-nano');
   });
 
