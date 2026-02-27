@@ -53,6 +53,18 @@ jobs:
         run: |
           PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
           IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
+
+          # Import and trim secrets to remove trailing newlines/spaces
+          # GitHub Secrets often include trailing newlines which break API keys
+          JWT_SECRET=$(echo "${{ secrets.JWT_SECRET }}" | tr -d '\n\r ')
+          GEMINI_API_KEY=$(echo "${{ secrets.GEMINI_API_KEY }}" | tr -d '\n\r ')
+          OPENAI_API_KEY=$(echo "${{ secrets.OPENAI_API_KEY }}" | tr -d '\n\r ')
+          NEW_RELIC_LICENSE_KEY=$(echo "${{ secrets.NEW_RELIC_LICENSE_KEY }}" | tr -d '\n\r ')
+          NEW_RELIC_ACCOUNT_ID=$(echo "${{ secrets.NEW_RELIC_ACCOUNT_ID }}" | tr -d '\n\r ')
+          FIREBASE_PROJECT_ID=$(echo "${{ secrets.FIREBASE_PROJECT_ID }}" | tr -d '\n\r ')
+          FIREBASE_CLIENT_EMAIL=$(echo "${{ secrets.FIREBASE_CLIENT_EMAIL }}" | tr -d '\n\r ')
+          FIREBASE_PRIVATE_KEY=$(echo "${{ secrets.FIREBASE_PRIVATE_KEY }}" | tr -d '\n\r ')
+
           gcloud run deploy ${{ env.SERVICE }} \
             --image "${IMAGE}:${{ github.sha }}" \
             --project "${PROJECT}" \
@@ -65,7 +77,7 @@ jobs:
             --memory 512Mi \
             --port 3000 \
             --set-env-vars "NODE_ENV=production,AI_PROVIDER=gemini,GEMINI_MODEL=gemini-2.5-flash-lite,OPENAI_MODEL=gpt-5-nano,NEW_RELIC_APP_NAME=yiglychecker-api,RATE_LIMIT_WINDOW_MS=60000,RATE_LIMIT_MAX_REQUESTS=60,SSE_RATE_LIMIT_MAX=5,CORS_ORIGINS=*,JWT_ACCESS_EXPIRY=1h,JWT_REFRESH_EXPIRY=30d" \
-            --set-env-vars "JWT_SECRET=${{ secrets.JWT_SECRET }},GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }},OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }},NEW_RELIC_LICENSE_KEY=${{ secrets.NEW_RELIC_LICENSE_KEY }},NEW_RELIC_ACCOUNT_ID=${{ secrets.NEW_RELIC_ACCOUNT_ID }},FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }},FIREBASE_CLIENT_EMAIL=${{ secrets.FIREBASE_CLIENT_EMAIL }},FIREBASE_PRIVATE_KEY=${{ secrets.FIREBASE_PRIVATE_KEY }}"
+            --set-env-vars "JWT_SECRET=${JWT_SECRET},GEMINI_API_KEY=${GEMINI_API_KEY},OPENAI_API_KEY=${OPENAI_API_KEY},NEW_RELIC_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY},NEW_RELIC_ACCOUNT_ID=${NEW_RELIC_ACCOUNT_ID},FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID},FIREBASE_CLIENT_EMAIL=${FIREBASE_CLIENT_EMAIL},FIREBASE_PRIVATE_KEY=${FIREBASE_PRIVATE_KEY}"
 
       - name: Show deployed URL
         run: |
