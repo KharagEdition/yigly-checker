@@ -69,6 +69,9 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   },
 };
 
+/** Fallback model to use when primary model's API key is not configured */
+export const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+
 /** Default model for each task (task-based routing) */
 export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
   grammar: 'gpt-5-nano',

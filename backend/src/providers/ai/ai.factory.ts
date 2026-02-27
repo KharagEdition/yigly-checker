@@ -2,7 +2,7 @@ import type { AiProvider } from './ai.provider';
 import { UsageTrackingAiProvider } from './usage-tracking.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { env } from '../../config/env';
-import { getModelForTask, getProviderForModel, type AiTask } from '../../config/models';
+import { getModelForTask, getProviderForModel, FALLBACK_MODEL, type AiTask, type AiProviderName } from '../../config/models';
 import logger from '../../utils/logger';
 
 let _defaultInstance: AiProvider | null = null;
@@ -10,6 +10,65 @@ let _initialized = false;
 
 /** Cache for task-based providers to allow different models per task */
 const _taskProviderCache = new Map<string, AiProvider>();
+
+/** Track which provider has a valid API key */
+const _availableProviders = new Set<string>();
+
+/**
+ * Check if a provider has its required API key configured.
+ * Exported for use in health checks.
+ */
+export function isProviderAvailable(providerName: string): boolean {
+  switch (providerName) {
+    case 'gemini':
+      return !!env.GEMINI_API_KEY && env.GEMINI_API_KEY.length > 0;
+    case 'openai':
+      if (env.OPENAI_API_KEY) {
+        logger.info('OpenAI API Key check', {
+          exists: true,
+          length: env.OPENAI_API_KEY.length,
+          startsWith: env.OPENAI_API_KEY.substring(0, 10),
+          hasNewline: env.OPENAI_API_KEY.includes('\n'),
+          hasCarriageReturn: env.OPENAI_API_KEY.includes('\r'),
+          hasSpaces: env.OPENAI_API_KEY.includes(' '),
+        });
+      }
+      return !!env.OPENAI_API_KEY && env.OPENAI_API_KEY.length > 0;
+    case 'anthropic':
+      return !!env.ANTHROPIC_API_KEY && env.ANTHROPIC_API_KEY.length > 0;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Initialize available providers cache based on environment.
+ */
+function initializeAvailableProviders(): void {
+  if (_availableProviders.size > 0) return; // Already initialized
+
+  const providers: AiProviderName[] = ['gemini', 'openai', 'anthropic'];
+  let available: string[] = [];
+
+  for (const provider of providers) {
+    if (isProviderAvailable(provider)) {
+      _availableProviders.add(provider);
+      available.push(provider);
+    }
+  }
+
+  logger.info('AI Provider availability check', {
+    gemini: isProviderAvailable('gemini'),
+    openai: isProviderAvailable('openai'),
+    anthropic: isProviderAvailable('anthropic'),
+    available,
+    notAvailable: providers.filter(p => !available.includes(p)),
+  });
+
+  if (available.length === 0) {
+    logger.error('No AI provider API keys configured! Please set at least one of: GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY');
+  }
+}
 
 /**
  * Create a provider instance for a specific model ID.
@@ -24,6 +83,15 @@ function createProviderForModel(modelId: string): AiProvider {
 
   if (!providerName) {
     throw new Error(`Model '${modelId}' is not registered in MODEL_REGISTRY. Add it to src/config/models.ts`);
+  }
+
+  // Check if provider has API key
+  if (!isProviderAvailable(providerName)) {
+    throw new Error(
+      `${providerName.toUpperCase()}_API_KEY is not configured for model '${modelId}'. ` +
+      `Please add it to your GitHub Secrets and redeploy. ` +
+      `Available providers: ${Array.from(_availableProviders).join(', ') || 'none'}`
+    );
   }
 
   logger.debug(`Creating AI provider for model: ${modelId} (provider: ${providerName})`);
@@ -54,6 +122,9 @@ function createProviderForModel(modelId: string): AiProvider {
  */
 export function getAiProvider(): AiProvider {
   if (_defaultInstance) return _defaultInstance;
+
+  // Initialize provider availability check
+  initializeAvailableProviders();
 
   logger.info(`Initializing default AI provider: ${env.AI_PROVIDER}`);
 
@@ -105,6 +176,9 @@ export function getAiProvider(): AiProvider {
  * Each provider instance is wrapped with UsageTrackingAiProvider for
  * budget enforcement and usage tracking.
  *
+ * If the configured model for a task is unavailable (missing API key),
+ * it will fall back to the FALLBACK_MODEL.
+ *
  * @param task - The AI task being performed (e.g., 'grammar', 'tone', 'translation')
  * @returns An AiProvider instance optimized for the task
  */
@@ -115,15 +189,44 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
   const cached = _taskProviderCache.get(cacheKey);
   if (cached) return cached;
 
-  // Get the optimal model for this task
-  const modelId = getModelForTask(task);
-  const providerName = getProviderForModel(modelId);
+  // Initialize provider availability check
+  initializeAvailableProviders();
 
-  if (!providerName) {
-    throw new Error(`No provider found for model '${modelId}' used by task '${task}'`);
+  // Get the optimal model for this task
+  let modelId = getModelForTask(task);
+  let providerName = getProviderForModel(modelId);
+  let usedFallback = false;
+
+  // Check if the provider for the configured model is available
+  if (!providerName || !isProviderAvailable(providerName)) {
+    logger.warn(`Primary model '${modelId}' not available (missing API key for ${providerName}), falling back to '${FALLBACK_MODEL}'`, {
+      task,
+      primaryModel: modelId,
+      primaryProvider: providerName,
+      fallbackModel: FALLBACK_MODEL,
+    });
+    modelId = FALLBACK_MODEL;
+    providerName = getProviderForModel(modelId);
+    usedFallback = true;
   }
 
-  logger.debug(`Creating AI provider for task '${task}' using model '${modelId}'`);
+  if (!providerName) {
+    throw new Error(`No provider found for model '${modelId}'`);
+  }
+
+  if (!isProviderAvailable(providerName)) {
+    throw new Error(
+      `No AI provider API keys configured! ` +
+      `Please set at least one of: GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY ` +
+      `in your GitHub Secrets and redeploy.`
+    );
+  }
+
+  if (usedFallback) {
+    logger.info(`Using fallback model '${modelId}' for task '${task}'`);
+  } else {
+    logger.debug(`Creating AI provider for task '${task}' using model '${modelId}'`);
+  }
 
   const inner = createProviderForModel(modelId);
   const wrapped = new UsageTrackingAiProvider(inner, providerName, modelId);
@@ -152,6 +255,9 @@ export function getAiProviderForModel(modelId: string): AiProvider {
   // Return cached instance if available
   const cached = _taskProviderCache.get(cacheKey);
   if (cached) return cached;
+
+  // Initialize provider availability check
+  initializeAvailableProviders();
 
   const providerName = getProviderForModel(modelId);
 
@@ -182,6 +288,9 @@ export function getAiProviderForModel(modelId: string): AiProvider {
 export async function initAiProvider(): Promise<void> {
   if (_defaultInstance) return;
 
+  // Initialize provider availability check
+  initializeAvailableProviders();
+
   getAiProvider();
 
   // Wait for budget initialization
@@ -204,4 +313,5 @@ export function resetAiProvider(): void {
   _defaultInstance = null;
   _initialized = false;
   _taskProviderCache.clear();
+  _availableProviders.clear();
 }
