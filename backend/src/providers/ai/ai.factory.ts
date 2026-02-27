@@ -23,9 +23,15 @@ function createProviderForModel(modelId: string): AiProvider {
   const providerName = getProviderForModel(modelId);
 
   if (!providerName) {
-    throw new Error(`Model '${modelId}' is not registered in MODEL_REGISTRY. Add it to src/config/models.ts`);
+    const error = new Error(`Model '${modelId}' is not registered in MODEL_REGISTRY. Add it to src/config/models.ts`);
+    logger.error('Model not found in registry', {
+      modelId,
+      availableModels: Object.keys(MODEL_REGISTRY),
+    });
+    throw error;
   }
 
+<<<<<<< Updated upstream
   // Check for API key presence (without logging the actual key)
   const hasApiKey = providerName === 'gemini' ? !!env.GEMINI_API_KEY
                   : providerName === 'openai' ? !!env.OPENAI_API_KEY
@@ -37,22 +43,52 @@ function createProviderForModel(modelId: string): AiProvider {
     provider: providerName,
     has_api_key: hasApiKey,
   });
+=======
+  // Check if provider has API key
+  if (!isProviderAvailable(providerName)) {
+    const error = new Error(
+      `${providerName.toUpperCase()}_API_KEY is not configured for model '${modelId}'. ` +
+      `Please add it to your GitHub Secrets and redeploy. ` +
+      `Available providers: ${Array.from(_availableProviders).join(', ') || 'none'}`
+    );
+    logger.error('Provider API key not configured', {
+      modelId,
+      providerName,
+      requestedProvider: providerName,
+      availableProviders: Array.from(_availableProviders),
+    });
+    throw error;
+  }
 
-  switch (providerName) {
-    case 'gemini': {
-      const { GeminiProvider } = require('./gemini.provider') as typeof import('./gemini.provider');
-      return new GeminiProvider(modelId);
+  logger.info(`Creating AI provider for model: ${modelId} (provider: ${providerName})`);
+>>>>>>> Stashed changes
+
+  try {
+    switch (providerName) {
+      case 'gemini': {
+        const { GeminiProvider } = require('./gemini.provider') as typeof import('./gemini.provider');
+        return new GeminiProvider(modelId);
+      }
+      case 'openai': {
+        const { OpenAiProvider } = require('./openai.provider') as typeof import('./openai.provider');
+        return new OpenAiProvider(modelId);
+      }
+      case 'anthropic': {
+        const { AnthropicProvider } = require('./anthropic.provider') as typeof import('./anthropic.provider');
+        return new AnthropicProvider(modelId);
+      }
+      default:
+        throw new Error(`Unsupported provider: ${providerName as string}`);
     }
-    case 'openai': {
-      const { OpenAiProvider } = require('./openai.provider') as typeof import('./openai.provider');
-      return new OpenAiProvider(modelId);
-    }
-    case 'anthropic': {
-      const { AnthropicProvider } = require('./anthropic.provider') as typeof import('./anthropic.provider');
-      return new AnthropicProvider(modelId);
-    }
-    default:
-      throw new Error(`Unsupported provider: ${providerName as string}`);
+  } catch (providerError) {
+    logger.error('Failed to create AI provider', {
+      modelId,
+      providerName,
+      error: (providerError as Error).message,
+      errorName: (providerError as Error).name,
+      stack: (providerError as Error).stack,
+    });
+    throw providerError;
   }
 }
 

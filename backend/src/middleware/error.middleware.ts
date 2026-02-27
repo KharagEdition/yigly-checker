@@ -29,6 +29,52 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
     code = err.code;
     statusCode = err.statusCode;
     message = err.message;
+  } else {
+    // For non-AppError exceptions, extract more details
+    const isProduction = env.NODE_ENV === 'production';
+
+    // Collect error properties safely
+    const errorProps: Record<string, unknown> = {
+      name: err.name,
+      message: err.message,
+      constructor: err.constructor?.name,
+    };
+
+    // Include any additional properties from the error object
+    const errObj = err as unknown as Record<string, unknown>;
+    Object.keys(errObj).forEach(key => {
+      if (key !== 'stack') {
+        const value = errObj[key];
+        if (value !== undefined) {
+          errorProps[key] = value;
+        }
+      }
+    });
+
+    // Log full error details for debugging
+    logger.error('Unhandled server error - FULL DETAILS', {
+      request_id: requestId,
+      error: {
+        name: err.name,
+        message: err.message,
+        constructor: err.constructor?.name,
+        stack: err.stack,
+        ...errorProps,
+      },
+      request: {
+        path: req.path,
+        method: req.method,
+        headers: isProduction ? undefined : req.headers,
+        query: req.query,
+        body: isProduction ? undefined : (req.body ? JSON.stringify(req.body).slice(0, 500) : undefined),
+      },
+      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
+    });
+
+    // Use actual error message in development, generic in production
+    if (!isProduction) {
+      message = err.message || message;
+    }
   }
 
   // Extract additional error details for development
@@ -67,9 +113,31 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
 
   // Log all errors with request ID
   if (statusCode >= 500) {
+<<<<<<< Updated upstream
     logger.error('Server error', errorDetails);
   } else {
     logger.warn('Client error', errorDetails);
+=======
+    logger.error('Server error response', {
+      request_id: requestId,
+      error_code: code,
+      status_code: statusCode,
+      message,
+      path: req.path,
+      method: req.method,
+      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
+    });
+  } else {
+    logger.warn('Client error response', {
+      request_id: requestId,
+      error_code: code,
+      status_code: statusCode,
+      message,
+      path: req.path,
+      method: req.method,
+      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
+    });
+>>>>>>> Stashed changes
   }
 
   const body: ApiError = {
