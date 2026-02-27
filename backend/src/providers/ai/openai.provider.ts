@@ -43,11 +43,27 @@ export class OpenAiProvider implements AiProvider {
       const response = await this.model.invoke(messages);
       return String(response.content);
     } catch (error) {
-      // Log the actual OpenAI error for debugging
-      logger.error('OpenAI API error', {
-        error: (error as Error).message,
+      // Log COMPLETE error details
+      const errorDetails: Record<string, unknown> = {
+        name: (error as Error).name,
+        message: (error as Error).message,
+        stack: (error as Error).stack,
         model: (this.model as any).model?.name,
+        keys: Object.keys(error as object),
+      };
+
+      // Try to extract status code if available
+      if ((error as any).statusCode) {
+        errorDetails.statusCode = (error as any).statusCode;
+      }
+      if ((error as any).status) {
+        errorDetails.status = (error as any).status;
+      }
+
+      logger.error('OpenAI provider invoke error - FULL DETAILS', {
+        json: JSON.stringify(errorDetails, null, 2),
       });
+
       throw error;
     }
   }

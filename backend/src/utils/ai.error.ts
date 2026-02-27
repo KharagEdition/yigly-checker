@@ -51,11 +51,26 @@ export interface ParsedAiError {
 export function parseAiError(error: Error): ParsedAiError {
   const raw = error.message ?? '';
 
-  // Log the full raw error for debugging
-  logger.error('Raw AI provider error', {
-    errorMessage: raw,
-    errorName: error.name,
-    errorStack: error.stack?.split('\n').slice(0, 3).join('\n'),
+  // Log the FULL error for debugging - use JSON.stringify to see all properties
+  const errorForLogging = {
+    name: error.name,
+    message: raw,
+    stack: error.stack,
+    // Include any other properties that might be on the error object
+    ...(error as any).constructor?.name && { constructor: (error as any).constructor.name },
+  };
+
+  // Try to get more details from LangChain errors
+  if ((error as any).lc_error) {
+    errorForLogging.langChainError = {
+      name: (error as any).lc_error.name,
+      message: (error as any).lc_error.message,
+    };
+  }
+
+  logger.error('Raw AI provider error - FULL DETAILS', {
+    errorString: JSON.stringify(errorForLogging, null, 2),
+    errorKeys: Object.keys(error),
   });
 
   // ── Quota / Rate limit (Gemini 429, OpenAI 429) ──────────────────────────
