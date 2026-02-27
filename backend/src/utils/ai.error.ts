@@ -4,6 +4,8 @@
  * so clients never see raw Gemini/OpenAI error dumps.
  */
 
+import logger from './logger';
+
 /**
  * Calculates a dynamic timeout based on input length.
  * Calibrated for gemini-2.5-flash-lite (~1–2 s raw; add headroom for network + LangChain overhead).
@@ -48,6 +50,13 @@ export interface ParsedAiError {
 
 export function parseAiError(error: Error): ParsedAiError {
   const raw = error.message ?? '';
+
+  // Log the full raw error for debugging
+  logger.error('Raw AI provider error', {
+    errorMessage: raw,
+    errorName: error.name,
+    errorStack: error.stack?.split('\n').slice(0, 3).join('\n'),
+  });
 
   // ── Quota / Rate limit (Gemini 429, OpenAI 429) ──────────────────────────
   if (
