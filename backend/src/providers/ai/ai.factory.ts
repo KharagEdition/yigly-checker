@@ -26,7 +26,17 @@ function createProviderForModel(modelId: string): AiProvider {
     throw new Error(`Model '${modelId}' is not registered in MODEL_REGISTRY. Add it to src/config/models.ts`);
   }
 
-  logger.debug(`Creating AI provider for model: ${modelId} (provider: ${providerName})`);
+  // Check for API key presence (without logging the actual key)
+  const hasApiKey = providerName === 'gemini' ? !!env.GEMINI_API_KEY
+                  : providerName === 'openai' ? !!env.OPENAI_API_KEY
+                  : providerName === 'anthropic' ? !!env.ANTHROPIC_API_KEY
+                  : false;
+
+  logger.info(`Creating AI provider for model: ${modelId}`, {
+    model: modelId,
+    provider: providerName,
+    has_api_key: hasApiKey,
+  });
 
   switch (providerName) {
     case 'gemini': {
@@ -53,9 +63,19 @@ function createProviderForModel(modelId: string): AiProvider {
  * the AI_BUDGET_LIMIT_USD cap and records token usage to Firestore.
  */
 export function getAiProvider(): AiProvider {
-  if (_defaultInstance) return _defaultInstance;
+  if (_defaultInstance) {
+    logger.debug('Returning cached default AI provider', {
+      provider: env.AI_PROVIDER,
+    });
+    return _defaultInstance;
+  }
 
-  logger.info(`Initializing default AI provider: ${env.AI_PROVIDER}`);
+  logger.info('Initializing default AI provider', {
+    provider: env.AI_PROVIDER,
+    model: env.AI_PROVIDER === 'gemini' ? env.GEMINI_MODEL :
+           env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
+           env.ANTHROPIC_MODEL,
+  });
 
   let inner: AiProvider;
   let modelName: string;
@@ -91,7 +111,17 @@ export function getAiProvider(): AiProvider {
     // Fire-and-forget: any error is logged but never blocks the provider creation
     aiUsageRepository
       .initializeBudget(env.AI_PROVIDER)
-      .catch(err => logger.error('Failed to initialize AI budget', { err }));
+      .then(() => {
+        logger.info('AI budget initialized', {
+          provider: env.AI_PROVIDER,
+          model: modelName,
+        });
+      })
+      .catch(err => logger.error('Failed to initialize AI budget', {
+        provider: env.AI_PROVIDER,
+        error: (err as Error).message,
+        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+      }));
   }
 
   return _defaultInstance;
@@ -113,7 +143,13 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
 
   // Return cached instance if available
   const cached = _taskProviderCache.get(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    logger.debug('Returning cached task-based AI provider', {
+      task,
+      cache_key: cacheKey,
+    });
+    return cached;
+  }
 
   // Get the optimal model for this task
   const modelId = getModelForTask(task);
@@ -123,7 +159,11 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
     throw new Error(`No provider found for model '${modelId}' used by task '${task}'`);
   }
 
-  logger.debug(`Creating AI provider for task '${task}' using model '${modelId}'`);
+  logger.info('Creating task-based AI provider', {
+    task,
+    model: modelId,
+    provider: providerName,
+  });
 
   const inner = createProviderForModel(modelId);
   const wrapped = new UsageTrackingAiProvider(inner, providerName, modelId);
@@ -134,7 +174,20 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
   // Initialize budget for this provider (fire-and-forget)
   aiUsageRepository
     .initializeBudget(providerName)
-    .catch(err => logger.error('Failed to initialize AI budget', { err }));
+    .then(() => {
+      logger.info('AI budget initialized for task', {
+        task,
+        provider: providerName,
+        model: modelId,
+      });
+    })
+    .catch(err => logger.error('Failed to initialize AI budget for task', {
+      task,
+      provider: providerName,
+      model: modelId,
+      error: (err as Error).message,
+      stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+    }));
 
   return wrapped;
 }
@@ -151,7 +204,12 @@ export function getAiProviderForModel(modelId: string): AiProvider {
 
   // Return cached instance if available
   const cached = _taskProviderCache.get(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    logger.debug('Returning cached model-based AI provider', {
+      model: modelId,
+    });
+    return cached;
+  }
 
   const providerName = getProviderForModel(modelId);
 
@@ -159,7 +217,10 @@ export function getAiProviderForModel(modelId: string): AiProvider {
     throw new Error(`No provider found for model '${modelId}'`);
   }
 
-  logger.debug(`Creating AI provider for model '${modelId}'`);
+  logger.info('Creating model-based AI provider', {
+    model: modelId,
+    provider: providerName,
+  });
 
   const inner = createProviderForModel(modelId);
   const wrapped = new UsageTrackingAiProvider(inner, providerName, modelId);
@@ -170,7 +231,18 @@ export function getAiProviderForModel(modelId: string): AiProvider {
   // Initialize budget for this provider (fire-and-forget)
   aiUsageRepository
     .initializeBudget(providerName)
-    .catch(err => logger.error('Failed to initialize AI budget', { err }));
+    .then(() => {
+      logger.info('AI budget initialized for model', {
+        provider: providerName,
+        model: modelId,
+      });
+    })
+    .catch(err => logger.error('Failed to initialize AI budget for model', {
+      provider: providerName,
+      model: modelId,
+      error: (err as Error).message,
+      stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+    }));
 
   return wrapped;
 }
@@ -194,13 +266,18 @@ export async function initAiProvider(): Promise<void> {
              env.ANTHROPIC_MODEL,
     });
   } catch (err) {
-    logger.error('Failed to initialize AI budget', { error: (err as Error).message });
+    logger.error('Failed to initialize AI budget', {
+      provider: env.AI_PROVIDER,
+      error: (err as Error).message,
+      stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+    });
     // Don't throw - allow server to start
   }
 }
 
 /** Reset all cached providers — useful in tests */
 export function resetAiProvider(): void {
+  logger.info('Resetting all cached AI providers');
   _defaultInstance = null;
   _initialized = false;
   _taskProviderCache.clear();

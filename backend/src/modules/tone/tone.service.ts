@@ -25,7 +25,7 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 ]);
 
 export const toneService = {
-  async adjust(dto: ToneAdjustDto): Promise<ToneAdjustResult> {
+  async adjust(dto: ToneAdjustDto, requestId = 'unknown'): Promise<ToneAdjustResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -55,16 +55,17 @@ export const toneService = {
           textLength: sanitizedText.length,
           toneVariations: dto.variations,
           task: 'tone',
+          requestId,
         });
 
         const processingTimeMs = Date.now() - startTime;
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'tone');
+        const parsed = await parseAiJson(parser, cleaned, 'tone', requestId);
 
         logger.info('Tone adjustment completed', {
-          request_id: 'service',
+          request_id: requestId,
           tone: dto.tone,
           variations_count: parsed.variations?.length ?? 0,
           elapsed_ms: processingTimeMs,

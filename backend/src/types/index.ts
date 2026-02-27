@@ -107,6 +107,8 @@ export interface ApiError {
     code: string;
     message: string;
     statusCode: number;
+    request_id?: string;
+    stack?: string;
   };
 }
 

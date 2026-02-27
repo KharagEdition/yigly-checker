@@ -19,6 +19,7 @@ export class AppError extends Error {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function errorMiddleware(err: Error, req: Request, res: Response, _next: NextFunction): void {
   const requestId = (req as Request & { id?: string }).id || 'unknown';
+  const isDevelopment = env.NODE_ENV === 'development';
 
   let code = 'INTERNAL_ERROR';
   let statusCode = 500;
@@ -30,28 +31,45 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
     message = err.message;
   }
 
+  // Extract additional error details for development
+  const errorDetails: Record<string, unknown> = {
+    request_id: requestId,
+    error_code: code,
+    status_code: statusCode,
+    message,
+    path: req.path,
+    method: req.method,
+    user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
+  };
+
+  // Add raw error details in development
+  if (isDevelopment) {
+    errorDetails.error_name = err.name;
+    errorDetails.raw_message = err.message;
+    errorDetails.stack = err.stack;
+
+    // Log request body for debugging (sanitize sensitive fields)
+    if (req.body && Object.keys(req.body).length > 0) {
+      const sanitizedBody = { ...req.body };
+      // Remove sensitive fields
+      delete sanitizedBody.password;
+      delete sanitizedBody.token;
+      delete sanitizedBody.apiKey;
+      delete sanitizedBody.api_key;
+      errorDetails.body = sanitizedBody;
+    }
+
+    // Log query params
+    if (req.query && Object.keys(req.query).length > 0) {
+      errorDetails.query = req.query;
+    }
+  }
+
   // Log all errors with request ID
   if (statusCode >= 500) {
-    logger.error('Server error', {
-      request_id: requestId,
-      error_code: code,
-      status_code: statusCode,
-      message,
-      path: req.path,
-      method: req.method,
-      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
-      stack: env.NODE_ENV !== 'production' ? err.stack : undefined,
-    });
+    logger.error('Server error', errorDetails);
   } else {
-    logger.warn('Client error', {
-      request_id: requestId,
-      error_code: code,
-      status_code: statusCode,
-      message,
-      path: req.path,
-      method: req.method,
-      user_id: (req as Request & { user?: { uid?: string } }).user?.uid,
-    });
+    logger.warn('Client error', errorDetails);
   }
 
   const body: ApiError = {
@@ -60,9 +78,15 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
       code,
       message,
       statusCode,
-      ...(env.NODE_ENV !== 'production' && { request_id: requestId }),
+      // Always include request_id for easier debugging
+      request_id: requestId,
     },
   };
+
+  // Add additional debug info in development
+  if (isDevelopment) {
+    body.error.stack = err.stack;
+  }
 
   res.status(statusCode).json(body);
 }

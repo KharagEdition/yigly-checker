@@ -4,6 +4,7 @@ import type { AiProvider } from './ai.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { calculateCostUsd } from './ai.pricing';
 import logger from '../../utils/logger';
+import { env } from '../../config/env';
 
 /**
  * Decorator that wraps any AiProvider with budget enforcement and usage tracking.
@@ -26,10 +27,29 @@ export class UsageTrackingAiProvider implements AiProvider {
     private readonly modelName: string,
   ) {
     this.model = inner.model;
+
+    logger.debug('UsageTrackingAiProvider created', {
+      provider: providerName,
+      model: modelName,
+    });
   }
 
   async invoke(messages: BaseMessage[]): Promise<string> {
+    const requestId = 'unknown';
+
+    logger.debug('Budget check before invoke', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+    });
+
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
+
+    logger.debug('Budget check passed, invoking model', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+    });
 
     const response = await this.inner.model.invoke(messages);
     const content = String(response.content);
@@ -38,15 +58,45 @@ export class UsageTrackingAiProvider implements AiProvider {
     const outputTokens = response.usage_metadata?.output_tokens ?? 0;
     const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
 
+    logger.info('AI usage recorded', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
+      total_tokens: inputTokens + outputTokens,
+      cost_usd: costUsd.toFixed(6),
+    });
+
     aiUsageRepository
       .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
-      .catch(err => logger.error('Failed to record AI usage', { err }));
+      .catch(err => logger.error('Failed to record AI usage', {
+        request_id: requestId,
+        provider: this.providerName,
+        model: this.modelName,
+        error: (err as Error).message,
+        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+      }));
 
     return content;
   }
 
   async *stream(messages: BaseMessage[]): AsyncIterable<string> {
+    const requestId = 'unknown';
+
+    logger.debug('Budget check before stream', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+    });
+
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
+
+    logger.debug('Budget check passed, streaming model', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+    });
 
     const stream = await this.inner.model.stream(messages);
 
@@ -67,8 +117,24 @@ export class UsageTrackingAiProvider implements AiProvider {
 
     const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
 
+    logger.info('AI usage recorded (stream)', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
+      total_tokens: inputTokens + outputTokens,
+      cost_usd: costUsd.toFixed(6),
+    });
+
     aiUsageRepository
       .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
-      .catch(err => logger.error('Failed to record AI usage', { err }));
+      .catch(err => logger.error('Failed to record AI usage (stream)', {
+        request_id: requestId,
+        provider: this.providerName,
+        model: this.modelName,
+        error: (err as Error).message,
+        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+      }));
   }
 }

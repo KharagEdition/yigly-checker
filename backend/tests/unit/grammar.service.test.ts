@@ -37,6 +37,39 @@ jest.mock('../../src/config/firebase', () => ({
   firebaseMessaging: {},
 }));
 
+// Mock env to disable AI fallback for error testing
+jest.mock('../../src/config/env', () => ({
+  env: {
+    // Add all required env vars (default values from env.ts)
+    PORT: '3000',
+    NODE_ENV: 'test',
+    JWT_SECRET: 'test_jwt_secret_minimum_32_chars_here',
+    JWT_ACCESS_EXPIRY: '1h',
+    JWT_REFRESH_EXPIRY: '30d',
+    FIREBASE_PROJECT_ID: 'test-project',
+    AI_PROVIDER: 'gemini',
+    GEMINI_API_KEY: 'test-key',
+    GEMINI_MODEL: 'gemini-2.5-flash-lite',
+    OPENAI_API_KEY: 'test-key',
+    OPENAI_MODEL: 'gpt-4o',
+    ANTHROPIC_API_KEY: 'test-key',
+    ANTHROPIC_MODEL: 'claude-opus-4-6',
+    NEW_RELIC_LICENSE_KEY: undefined,
+    NEW_RELIC_APP_NAME: 'yiglychecker-api',
+    NEW_RELIC_ACCOUNT_ID: undefined,
+    RATE_LIMIT_WINDOW_MS: '60000',
+    RATE_LIMIT_MAX_REQUESTS: '60',
+    SSE_RATE_LIMIT_MAX: '5',
+    USER_RATE_LIMIT_MAX: '20',
+    USER_DAILY_QUOTA: '50',
+    CORS_ORIGINS: '*',
+    ADMIN_SECRET: undefined,
+    REDIS_URL: undefined,
+    // Disable fallback for error testing
+    AI_FALLBACK_ENABLED: false,
+  },
+}));
+
 const MOCK_GRAMMAR_RESPONSE = JSON.stringify({
   original_text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
   language: 'bo',
