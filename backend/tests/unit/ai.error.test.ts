@@ -116,31 +116,31 @@ describe('parseAiError()', () => {
 // ── calcAiTimeout ───────────────────────────────────────────────────────────
 
 describe('calcAiTimeout()', () => {
-  it('returns 4 s for short text (≤ 100 chars)', () => {
-    expect(calcAiTimeout(50)).toBe(4_000);
-    expect(calcAiTimeout(100)).toBe(4_000);
+  it('returns 8 s for short text (≤ 100 chars)', () => {
+    expect(calcAiTimeout(50)).toBe(8_000);
+    expect(calcAiTimeout(100)).toBe(8_000);
   });
 
-  it('returns 6 s for medium text (101–500 chars)', () => {
-    expect(calcAiTimeout(101)).toBe(6_000);
-    expect(calcAiTimeout(500)).toBe(6_000);
+  it('returns 12 s for medium text (101–500 chars)', () => {
+    expect(calcAiTimeout(101)).toBe(12_000);
+    expect(calcAiTimeout(500)).toBe(12_000);
   });
 
-  it('returns 8 s for long text (501–1500 chars)', () => {
-    expect(calcAiTimeout(501)).toBe(8_000);
-    expect(calcAiTimeout(1500)).toBe(8_000);
+  it('returns 18 s for long text (501–1500 chars)', () => {
+    expect(calcAiTimeout(501)).toBe(18_000);
+    expect(calcAiTimeout(1500)).toBe(18_000);
   });
 
-  it('returns 10 s for very long text (> 1500 chars)', () => {
-    expect(calcAiTimeout(1501)).toBe(10_000);
-    expect(calcAiTimeout(5000)).toBe(10_000);
+  it('returns 25 s for very long text (> 1500 chars)', () => {
+    expect(calcAiTimeout(1501)).toBe(25_000);
+    expect(calcAiTimeout(5000)).toBe(25_000);
   });
 
-  it('adds 1 s per extra tone variation, capped at 10 s', () => {
-    // base 4 s + 2 extra variations × 1 s = 6 s
-    expect(calcAiTimeout(50, 3)).toBe(6_000);
-    // base 10 s + many variations → still capped at 10 s
-    expect(calcAiTimeout(5000, 10)).toBe(10_000);
+  it('adds 2 s per extra tone variation, capped at 30 s', () => {
+    // base 8 s + 2 extra variations × 2 s = 12 s
+    expect(calcAiTimeout(50, 3)).toBe(12_000);
+    // base 25 s + many variations → capped at 30 s
+    expect(calcAiTimeout(5000, 10)).toBe(30_000);
   });
 
   it('1 variation adds no extra time', () => {

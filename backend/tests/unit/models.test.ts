@@ -73,10 +73,10 @@ describe('TASK_MODEL_DEFAULTS', () => {
   });
 
   it('uses optimized models per task for best speed/quality balance', () => {
-    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o-mini'); // Fast + high quality for grammar
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gemini-2.5-flash-lite'); // Fastest
     expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite'); // Fastest/cheapest
     expect(TASK_MODEL_DEFAULTS.tone).toBe('gemini-2.5-flash-lite'); // Fast for simple tone changes
-    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-4o-mini'); // Fast general purpose
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gemini-2.5-flash-lite'); // Fast general purpose
   });
 });
 
@@ -84,10 +84,10 @@ describe('TASK_MODEL_DEFAULTS', () => {
 
 describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
-    expect(getModelForTask('grammar')).toBe('gpt-4o-mini');
+    expect(getModelForTask('grammar')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('tone')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
-    expect(getModelForTask('general')).toBe('gpt-4o-mini');
+    expect(getModelForTask('general')).toBe('gemini-2.5-flash-lite');
   });
 
   it('returns a valid model ID that exists in registry', () => {
