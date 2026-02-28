@@ -35,13 +35,13 @@ export interface ModelInfo {
 
 /** Registry of all available models */
 export const MODEL_REGISTRY: Record<string, ModelInfo> = {
-  'gpt-5-nano': {
-    id: 'gpt-5-nano',
+  'gpt-4o-mini': {
+    id: 'gpt-4o-mini',
     provider: 'openai',
     tasks: ['grammar', 'tone', 'translation', 'general'],
-    capability: 7,
-    speed: 9,
-    costEfficiency: 10,
+    capability: 8,
+    speed: 10,
+    costEfficiency: 9,
   },
   'gpt-4o': {
     id: 'gpt-4o',
@@ -50,6 +50,14 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     capability: 9,
     speed: 8,
     costEfficiency: 6,
+  },
+  'gpt-5-nano': {
+    id: 'gpt-5-nano',
+    provider: 'openai',
+    tasks: ['grammar', 'tone', 'translation', 'general'],
+    capability: 7,
+    speed: 5,
+    costEfficiency: 8,
   },
   'gemini-2.5-flash-lite': {
     id: 'gemini-2.5-flash-lite',
@@ -71,10 +79,10 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
 
 /** Default model for each task (task-based routing) */
 export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
-  grammar: 'gpt-4o',
-  tone: 'gpt-5-nano',
-  translation: 'gemini-2.5-flash-lite',
-  general: 'gpt-5-nano',
+  grammar: 'gpt-4o-mini',          // Fast + high quality for grammar
+  tone: 'gemini-2.5-flash-lite',   // Very fast for simple tone changes
+  translation: 'gemini-2.5-flash-lite',  // Fastest for translation
+  general: 'gpt-4o-mini',          // Fast general purpose
 };
 
 /**

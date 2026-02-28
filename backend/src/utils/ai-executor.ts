@@ -16,12 +16,6 @@ import { getModelInfo, getModelForTask } from '../config/models';
 import type { AiTask } from '../config/models';
 import logger from './logger';
 
-/** Timeout multiplier for o1-style models (GPT-5, o1) which use reasoning */
-const O1_STYLE_TIMEOUT_MULTIPLIER = 2;
-
-/** Models that use o1-style reasoning and need longer timeouts */
-const O1_STYLE_MODEL_PREFIXES = ['gpt-5', 'o1'];
-
 /** Fallback model used when primary model fails */
 const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
 
@@ -51,13 +45,6 @@ export function getAiModelInfo(task?: AiTask): AiModelInfo {
            env.AI_PROVIDER === 'openai' ? env.OPENAI_MODEL :
            env.ANTHROPIC_MODEL,
   };
-}
-
-/**
- * Check if a model uses o1-style reasoning (GPT-5, o1).
- */
-function isO1StyleModel(modelId: string): boolean {
-  return O1_STYLE_MODEL_PREFIXES.some(prefix => modelId.startsWith(prefix));
 }
 
 export interface AiExecutionOptions {
@@ -124,10 +111,8 @@ export async function executeAiCall(
               env.ANTHROPIC_MODEL;
   }
 
-  // GPT-5 and o1 models use reasoning and take longer - increase timeout
-  const usesO1StyleModel = isO1StyleModel(modelId);
-  const baseTimeout = providedTimeout || calcAiTimeout(textLength, toneVariations);
-  const timeoutMs = usesO1StyleModel ? baseTimeout * O1_STYLE_TIMEOUT_MULTIPLIER : baseTimeout;
+  // Use calculated timeout (no multiplier - fast models don't need it)
+  const timeoutMs = providedTimeout || calcAiTimeout(textLength, toneVariations);
 
   // Log message preview for debugging
   const messagePreview = messages.map(m => ({
@@ -144,7 +129,6 @@ export async function executeAiCall(
     text_length: textLength,
     tone_variations: toneVariations,
     timeout_ms: timeoutMs,
-    timeout_adjusted: usesO1StyleModel,
     message_count: messages.length,
     messages: isDevelopment ? messagePreview : undefined,
   });

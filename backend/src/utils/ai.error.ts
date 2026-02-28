@@ -6,24 +6,24 @@
 
 /**
  * Calculates a dynamic timeout based on input length.
- * Calibrated for gemini-2.5-flash-lite (~1–2 s raw; add headroom for network + LangChain overhead).
+ * Optimized for fast models (gpt-4o-mini, gemini-2.5-flash-lite).
  *
- *  ≤ 100 chars  →  8 s   (single sentence)
- *  ≤ 500 chars  → 12 s   (short paragraph)
- *  ≤ 1500 chars → 18 s   (long paragraph)
- *  > 1500 chars → 25 s   (hard cap)
+ *  ≤ 100 chars  →  4 s   (single sentence)
+ *  ≤ 500 chars  →  6 s   (short paragraph)
+ *  ≤ 1500 chars →  8 s   (long paragraph)
+ *  > 1500 chars → 10 s   (hard cap)
  *
- * toneVariations: each extra variant adds 2 s (tone service only).
+ * toneVariations: each extra variant adds 1 s (tone service only).
  */
 export function calcAiTimeout(textLength: number, toneVariations = 1): number {
   let base: number;
-  if (textLength <= 100)       base = 8_000;
-  else if (textLength <= 500)  base = 12_000;
-  else if (textLength <= 1500) base = 18_000;
-  else                         base = 25_000;
+  if (textLength <= 100)       base = 4_000;
+  else if (textLength <= 500)  base = 6_000;
+  else if (textLength <= 1500) base = 8_000;
+  else                         base = 10_000;
 
-  const variationExtra = (toneVariations - 1) * 2_000;
-  return Math.min(base + variationExtra, 25_000);
+  const variationExtra = (toneVariations - 1) * 1_000;
+  return Math.min(base + variationExtra, 10_000);
 }
 
 /**

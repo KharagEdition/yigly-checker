@@ -19,7 +19,7 @@ import {
 
 describe('MODEL_REGISTRY', () => {
   it('contains all expected models', () => {
-    const expectedModels = ['gpt-5-nano', 'gpt-4o', 'gemini-2.5-flash-lite', 'claude-opus-4-6'];
+    const expectedModels = ['gpt-4o-mini', 'gpt-4o', 'gpt-5-nano', 'gemini-2.5-flash-lite', 'claude-opus-4-6'];
     expectedModels.forEach(modelId => {
       expect(MODEL_REGISTRY[modelId]).toBeDefined();
     });
@@ -40,13 +40,23 @@ describe('MODEL_REGISTRY', () => {
     });
   });
 
-  it('gpt-5-nano is configured with OpenAI provider', () => {
-    const gpt5Nano = MODEL_REGISTRY['gpt-5-nano'];
-    expect(gpt5Nano.provider).toBe('openai');
-    expect(gpt5Nano.tasks).toContain('grammar');
-    expect(gpt5Nano.tasks).toContain('tone');
-    expect(gpt5Nano.tasks).toContain('translation');
-    expect(gpt5Nano.costEfficiency).toBe(10); // Highest cost efficiency
+  it('gpt-4o-mini is configured with OpenAI provider', () => {
+    const gpt4oMini = MODEL_REGISTRY['gpt-4o-mini'];
+    expect(gpt4oMini.provider).toBe('openai');
+    expect(gpt4oMini.tasks).toContain('grammar');
+    expect(gpt4oMini.tasks).toContain('tone');
+    expect(gpt4oMini.tasks).toContain('translation');
+    expect(gpt4oMini.speed).toBe(10); // Fast
+    expect(gpt4oMini.costEfficiency).toBe(9); // High cost efficiency
+  });
+
+  it('gemini-2.5-flash-lite is configured with Gemini provider', () => {
+    const geminiLite = MODEL_REGISTRY['gemini-2.5-flash-lite'];
+    expect(geminiLite.provider).toBe('gemini');
+    expect(geminiLite.tasks).toContain('tone');
+    expect(geminiLite.tasks).toContain('translation');
+    expect(geminiLite.speed).toBe(10); // Fastest
+    expect(geminiLite.costEfficiency).toBe(10); // Highest cost efficiency
   });
 });
 
@@ -62,11 +72,11 @@ describe('TASK_MODEL_DEFAULTS', () => {
     });
   });
 
-  it('uses optimized models per task for best cost/quality balance', () => {
-    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o'); // More capable for complex grammar
+  it('uses optimized models per task for best speed/quality balance', () => {
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o-mini'); // Fast + high quality for grammar
     expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite'); // Fastest/cheapest
-    expect(TASK_MODEL_DEFAULTS.tone).toBe('gpt-5-nano'); // Good balance for creative tasks
-    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-5-nano'); // Good default
+    expect(TASK_MODEL_DEFAULTS.tone).toBe('gemini-2.5-flash-lite'); // Fast for simple tone changes
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-4o-mini'); // Fast general purpose
   });
 });
 
@@ -74,10 +84,10 @@ describe('TASK_MODEL_DEFAULTS', () => {
 
 describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
-    expect(getModelForTask('grammar')).toBe('gpt-4o');
-    expect(getModelForTask('tone')).toBe('gpt-5-nano');
+    expect(getModelForTask('grammar')).toBe('gpt-4o-mini');
+    expect(getModelForTask('tone')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
-    expect(getModelForTask('general')).toBe('gpt-5-nano');
+    expect(getModelForTask('general')).toBe('gpt-4o-mini');
   });
 
   it('returns a valid model ID that exists in registry', () => {
@@ -92,11 +102,22 @@ describe('getModelForTask()', () => {
 // ── getModelInfo() ────────────────────────────────────────────────────────────
 
 describe('getModelInfo()', () => {
+  it('returns correct info for gpt-4o-mini', () => {
+    const info = getModelInfo('gpt-4o-mini');
+    expect(info).toBeDefined();
+    expect(info?.id).toBe('gpt-4o-mini');
+    expect(info?.provider).toBe('openai');
+    expect(info?.speed).toBe(10); // Fast
+    expect(info?.capability).toBe(8); // High capability
+  });
+
   it('returns correct info for gpt-5-nano', () => {
     const info = getModelInfo('gpt-5-nano');
     expect(info).toBeDefined();
     expect(info?.id).toBe('gpt-5-nano');
     expect(info?.provider).toBe('openai');
+    expect(info?.speed).toBe(5); // Slower due to reasoning
+    expect(info?.costEfficiency).toBe(8); // Updated cost efficiency
   });
 
   it('returns correct info for gpt-4o', () => {
@@ -158,6 +179,10 @@ describe('getModelsForTask()', () => {
 // ── getProviderForModel() ───────────────────────────────────────────────────────
 
 describe('getProviderForModel()', () => {
+  it('returns openai for gpt-4o-mini', () => {
+    expect(getProviderForModel('gpt-4o-mini')).toBe('openai');
+  });
+
   it('returns openai for gpt-5-nano', () => {
     expect(getProviderForModel('gpt-5-nano')).toBe('openai');
   });
