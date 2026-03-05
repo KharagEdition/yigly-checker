@@ -16,7 +16,7 @@ interface BudgetCacheEntry {
   expiresAt: number;
 }
 
-const BUDGET_CACHE_TTL_MS = 30_000; // 30 seconds
+const BUDGET_CACHE_TTL_MS = 300_000; // 5 minutes
 const budgetCache = new Map<string, BudgetCacheEntry>();
 
 function invalidateBudgetCache(provider: string): void {

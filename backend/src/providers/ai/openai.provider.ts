@@ -53,6 +53,7 @@ export class OpenAiProvider implements AiProvider {
       // Use modelKwargs to pass max_completion_tokens for GPT-5/o1 models
       this.model = new ChatOpenAI({
         ...baseConfig,
+        timeout: 6000,
         modelKwargs: {
           max_completion_tokens: DEFAULT_MAX_COMPLETION_TOKENS,
         },
@@ -64,6 +65,7 @@ export class OpenAiProvider implements AiProvider {
     } else {
       this.model = new ChatOpenAI({
         ...baseConfig,
+        timeout: 6000,
         maxTokens: DEFAULT_MAX_TOKENS,
       });
       logger.debug('OpenAI provider configured with maxTokens', {

@@ -1,11 +1,12 @@
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import type { BaseMessage } from '@langchain/core/messages';
+import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import type { AiProvider } from './ai.provider';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
 
 export class GeminiProvider implements AiProvider {
-  public readonly model: ChatGoogleGenerativeAI;
+  public readonly model: BaseChatModel;
 
   constructor(modelId?: string) {
     const modelName = modelId ?? env.GEMINI_MODEL;
