@@ -64,6 +64,8 @@ private const val AUTO_CLOSE_DELAY_MS = 800L
  * @param onCloseSheet Callback to close the bottom sheet
  * @param onBack Callback to navigate back to the menu
  * @param onReload Callback to re-run the grammar check
+ * @param hasError Whether there was an error during grammar check
+ * @param errorMessage The error message from the server
  */
 @Composable
 fun GrammarCheckView(
@@ -74,6 +76,8 @@ fun GrammarCheckView(
     onCloseSheet: () -> Unit,
     onBack: () -> Unit,
     onReload: () -> Unit,
+    hasError: Boolean = false,
+    errorMessage: String? = null,
     // Unused parameters kept for interface compatibility
     groupedCorrections: Map<String, List<GrammarIssue>> = emptyMap(),
     selectedIssueIndex: Int? = null,
@@ -167,7 +171,7 @@ fun GrammarCheckView(
         )
 
         when {
-            correctedText == null && issues.isEmpty() -> {
+            correctedText == null && issues.isEmpty() && !hasError -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -185,6 +189,38 @@ fun GrammarCheckView(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+            }
+
+            correctedText == null && issues.isEmpty() && hasError -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = errorMessage ?: stringResource(R.string.grammar_check_error),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        IconButton(
+                            onClick = onReload,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.retry),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -377,7 +413,8 @@ private fun replaceSingleWord(
 }
 
 private fun regexEscape(word: String): String {
-    val specialChars = setOf('.', '$', '^', '*', '+', '-', '?', '(', ')', '[', ']', '{', '}', '|', '\\')
+    val specialChars =
+        setOf('.', '$', '^', '*', '+', '-', '?', '(', ')', '[', ']', '{', '}', '|', '\\')
     return word.map { if (it in specialChars) "\\$it" else it.toString() }.joinToString("")
 }
 

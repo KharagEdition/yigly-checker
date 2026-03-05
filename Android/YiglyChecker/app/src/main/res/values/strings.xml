@@ -231,6 +231,8 @@
     <string name="suggestion_label">Suggestion:</string>
     <string name="ignore">Ignore</string>
     <string name="apply">Apply</string>
+    <string name="retry">Retry</string>
+    <string name="grammar_check_error">Something went wrong. Please try again.</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">Enable Assistive Touch</string>

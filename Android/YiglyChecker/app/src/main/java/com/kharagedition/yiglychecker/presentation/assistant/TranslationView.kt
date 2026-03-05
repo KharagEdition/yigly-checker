@@ -172,7 +172,8 @@ fun TranslationView(
                 }
             }
 
-            if (sourceLanguage == null || targetLanguage == null) {
+            // Always show the Translate button when languages are selected
+            if (sourceLanguage == null || targetLanguage == null || translatedText == null) {
                 Button(
                     onClick = { onLanguageSelected(selectedSource, selectedTarget) },
                     modifier = Modifier

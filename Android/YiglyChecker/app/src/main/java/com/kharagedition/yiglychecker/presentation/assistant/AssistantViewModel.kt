@@ -37,7 +37,8 @@ data class AssistantUiState(
     val translatedText: String? = null,
     val sourceLanguage: Language? = null,
     val targetLanguage: Language? = null,
-    val showLanguageSelector: Boolean = false
+    val showLanguageSelector: Boolean = false,
+    val hasGrammarError: Boolean = false
 )
 
 enum class AssistantOption { GRAMMAR, TONE, TRANSLATE }
@@ -103,7 +104,8 @@ class AssistantViewModel(
                 translateResponse = null,
                 error = null,
                 selectedGroupId = null,
-                showReplaceAllOption = false
+                showReplaceAllOption = false,
+                hasGrammarError = false
             )
         }
 
@@ -284,7 +286,8 @@ class AssistantViewModel(
                             isLoading = false,
                             error = result.message,
                             grammarIssues = emptyList(),
-                            groupedCorrections = emptyMap()
+                            groupedCorrections = emptyMap(),
+                            hasGrammarError = true
                         )
                     }
                     // Don't mark as checked on error - allow retry
@@ -391,7 +394,8 @@ class AssistantViewModel(
                 error = null,
                 selectedIssueIndex = null,
                 selectedGroupId = null,
-                showReplaceAllOption = false
+                showReplaceAllOption = false,
+                hasGrammarError = false
             )
         }
     }
@@ -401,8 +405,9 @@ class AssistantViewModel(
     }
 
     fun retryGrammarCheck() {
-        // Clear cache and re-check
+        // Clear cache and error state, then re-check
         lastCheckedText = null
+        _uiState.update { it.copy(hasGrammarError = false) }
         if (_uiState.value.selectedOption == AssistantOption.GRAMMAR) {
             checkGrammar()
         }

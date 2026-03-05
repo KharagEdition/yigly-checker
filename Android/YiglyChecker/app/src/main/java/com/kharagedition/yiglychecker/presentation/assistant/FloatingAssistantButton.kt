@@ -324,7 +324,9 @@ fun AssistantBottomSheet(
                                     onCloseSheet = { animateClose() },
                                     onAcceptAll = { viewModel.acceptAllCorrections() },
                                     onBack = { viewModel.clearSuggestions() },
-                                    onReload = { viewModel.retryGrammarCheck() }
+                                    onReload = { viewModel.retryGrammarCheck() },
+                                    hasError = uiState.hasGrammarError,
+                                    errorMessage = uiState.error
                                 )
                             }
                             uiState.selectedOption == AssistantOption.TRANSLATE -> {

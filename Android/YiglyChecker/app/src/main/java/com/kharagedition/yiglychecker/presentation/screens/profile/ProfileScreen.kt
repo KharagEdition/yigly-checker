@@ -381,7 +381,7 @@ fun ProfileScreen(
                     onClick = {
                         showLogoutDialog = false
                         viewModel.logout()
-                        onLogout()
+                        // LaunchedEffect will handle navigation after logout completes
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
@@ -397,6 +397,13 @@ fun ProfileScreen(
                 }
             }
         )
+    }
+
+    // Navigate to login screen after successful logout
+    LaunchedEffect(state.logoutSuccess) {
+        if (state.logoutSuccess) {
+            onLogout()
+        }
     }
 
     // Auto-dismiss error
