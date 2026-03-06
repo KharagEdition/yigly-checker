@@ -24,40 +24,52 @@ class NodeTextHandler {
     }
 
     /**
+     * Update only the cached text without changing the node reference
+     * Called when text changes within the already-focused field
+     */
+    fun updateCachedText(text: String) {
+        cachedText = text
+        Log.d(ServiceConstants.TAG, "📝 Cached text updated: '$text'")
+    }
+
+    /**
      * Get text from the focused node
-     * Tries multiple strategies: cached node, fresh node, and root search
+     * Tries multiple strategies prioritizing fresh root search over stale cache
      */
     fun getText(rootInActiveWindow: AccessibilityNodeInfo?): String {
         return try {
-            // Strategy 1: Try to get fresh text from current node
-            val freshText = currentFocusedNode?.text?.toString()
-            if (!freshText.isNullOrEmpty()) {
-                cachedText = freshText
-                Log.d(ServiceConstants.TAG, " Got fresh text from node: '$freshText'")
-                return freshText
-            }
-
-            // Strategy 2: Use cached text if available
-            if (cachedText.isNotEmpty()) {
-                Log.d(ServiceConstants.TAG, "⚠️ Using cached text: '$cachedText'")
-                return cachedText
-            }
-
-            // Strategy 3: Search from root
+            // Strategy 1: Always try fresh root search first (most reliable)
             if (rootInActiveWindow != null) {
                 val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (focusedNode != null) {
                     val text = focusedNode.text?.toString() ?: ""
                     focusedNode.recycle()
-                    Log.d(ServiceConstants.TAG, " Got text from root search: '$text'")
-                    return text
+                    if (text.isNotEmpty()) {
+                        cachedText = text
+                        Log.d(ServiceConstants.TAG, "✓ Fresh text from root: '$text'")
+                        return text
+                    }
                 }
             }
 
-            Log.w(ServiceConstants.TAG, "⚠️ No text found - returning empty string")
+            // Strategy 2: Try current focused node
+            val freshText = currentFocusedNode?.text?.toString()
+            if (!freshText.isNullOrEmpty()) {
+                cachedText = freshText
+                Log.d(ServiceConstants.TAG, "✓ Fresh text from node: '$freshText'")
+                return freshText
+            }
+
+            // Strategy 3: Use cached text as last resort
+            if (cachedText.isNotEmpty()) {
+                Log.d(ServiceConstants.TAG, "✓ Using cached text: '$cachedText'")
+                return cachedText
+            }
+
+            Log.w(ServiceConstants.TAG, "⚠️ No text found")
             ""
         } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error getting text from focused node", e)
+            Log.e(ServiceConstants.TAG, "❌ Error getting text", e)
             cachedText
         }
     }

@@ -98,6 +98,7 @@ class GrammarAccessibilityService : AccessibilityService(),
 
         serviceInfo = AccessibilityServiceInfo().apply {
             eventTypes = AccessibilityEvent.TYPE_VIEW_FOCUSED or
+                    AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED or
                     AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
                     AccessibilityEvent.TYPE_WINDOWS_CHANGED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
@@ -115,6 +116,7 @@ class GrammarAccessibilityService : AccessibilityService(),
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_FOCUSED -> handleViewFocused(event)
+            AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> handleTextChanged(event)
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> keyboardDetector.scheduleCheck()
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> keyboardDetector.scheduleCheck()
         }
@@ -130,6 +132,18 @@ class GrammarAccessibilityService : AccessibilityService(),
         } else {
             Log.d(TAG, "🔍 Non-editable field focused")
             keyboardDetector.checkIfShouldHide()
+        }
+
+        source.recycle()
+    }
+
+    private fun handleTextChanged(event: AccessibilityEvent) {
+        val source = event.source ?: return
+
+        if (isEditableField(source)) {
+            // Update cached text whenever user types in an editable field
+            nodeTextHandler.updateCachedText(source.text?.toString() ?: "")
+            Log.d(TAG, "✍️ Text changed, updated cache")
         }
 
         source.recycle()

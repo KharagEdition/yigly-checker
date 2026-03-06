@@ -5,10 +5,15 @@ import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
+import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup, GrammarCorrectionAi } from '../../types';
+
+/** Minimum confidence threshold for corrections. If average confidence is below this,
+ * the system will ask the user to clarify their input instead of providing uncertain corrections. */
+const MIN_CONFIDENCE_THRESHOLD = 0.55;
 
 export interface GrammarCheckResult {
   original: string;
@@ -128,6 +133,35 @@ export const grammarService = {
       ...correction,
       group_id: correction.group_id || correction.original.toLowerCase().trim().replace(/\s+/g, ''),
     }));
+
+    // Check if AI is confident enough (avoid returning uncertain corrections for gibberish)
+    if (corrections.length > 0) {
+      const avgConfidence = corrections.reduce((sum, c) => sum + c.confidence, 0) / corrections.length;
+      const hasLowConfidenceCorrections = corrections.some(c => c.confidence < MIN_CONFIDENCE_THRESHOLD);
+
+      // If there are corrections but low average confidence, likely gibberish/unintelligible
+      if (avgConfidence < MIN_CONFIDENCE_THRESHOLD) {
+        logger.info('Low confidence response - likely unintelligible input', {
+          request_id: requestId,
+          avg_confidence: avgConfidence,
+          correction_count: corrections.length,
+        });
+
+        throw new AppError(
+          'UNINTELLIGIBLE_INPUT',
+          'Could not understand the input. Please check your text and try again with clearer language.',
+          400
+        );
+      }
+
+      // Log warning if some corrections have low confidence but still proceed
+      if (hasLowConfidenceCorrections) {
+        logger.warn('Some corrections have low confidence', {
+          request_id: requestId,
+          avg_confidence: avgConfidence,
+        });
+      }
+    }
 
     const correctionGroups = createCorrectionGroups(corrections);
 

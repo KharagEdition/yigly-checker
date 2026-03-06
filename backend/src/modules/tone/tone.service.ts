@@ -4,10 +4,43 @@ import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from 
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
+import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
 import type { ToneAdjustDto } from './tone.schema';
 import type { ToneAiResponse, AiMeta } from '../../types';
+
+/** Minimum ratio of alphabetic characters to detect meaningful text */
+const MIN_ALPHA_RATIO = 0.3;
+
+/** Common keyboard patterns that suggest gibberish */
+const KEYBOARD_PATTERNS = [
+  'qwerty', 'asdfgh', 'zxcvbn', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm',
+  '12345', 'abcd', 'xyz',
+];
+
+/** Check if text appears to be gibberish or too short to process meaningfully */
+function detectGibberish(text: string): boolean {
+  const normalized = text.toLowerCase().trim();
+
+  // Too short to be meaningful
+  if (normalized.length < 3) return true;
+
+  // Check for common keyboard patterns
+  for (const pattern of KEYBOARD_PATTERNS) {
+    if (normalized.includes(pattern)) return true;
+  }
+
+  // Check if it's all the same character repeated (e.g., "aaaa", "11111")
+  if (/^(.)\1{3,}$/.test(normalized)) return true;
+
+  // Count alphabetic characters (including Tibetan range)
+  const alphaChars = normalized.replace(/[^a-zA-Z\u0F00-\u0FFF]/g, '').length;
+  const alphaRatio = alphaChars / normalized.length;
+
+  // If less than 30% alphabetic, likely gibberish or random characters
+  return alphaRatio < MIN_ALPHA_RATIO;
+}
 
 export interface ToneAdjustResult {
   original: string;
@@ -28,6 +61,21 @@ export const toneService = {
   async adjust(dto: ToneAdjustDto, requestId = 'unknown'): Promise<ToneAdjustResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
+
+    // Check for gibberish/unintelligible input before processing
+    if (detectGibberish(sanitizedText)) {
+      logger.info('Unintelligible input detected for tone adjustment', {
+        request_id: requestId,
+        text_length: sanitizedText.length,
+        text_preview: sanitizedText.slice(0, 50),
+      });
+
+      throw new AppError(
+        'UNINTELLIGIBLE_INPUT',
+        'Could not understand the input. Please check your text and try again with clearer language.',
+        400
+      );
+    }
 
     // Build cache key params
     const cacheParams = {
