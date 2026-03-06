@@ -475,8 +475,12 @@ private fun QuotaCard(
     quota: UserQuota,
     onRefreshClick: () -> Unit
 ) {
-    val remainingPercentage = quota.getRemainingPercentage()
+    val usagePercentage = quota.getUsagePercentage().coerceIn(0, 100)
+    val remainingPercentage = quota.getRemainingPercentage().coerceIn(0, 100)
+    val isUnlimited = quota.isUnlimited()
+
     val quotaColor = when {
+        isUnlimited -> MaterialTheme.colorScheme.primary
         quota.isExceeded || quota.isCritical() -> MaterialTheme.colorScheme.error
         quota.isLow() -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.primary
@@ -484,6 +488,11 @@ private fun QuotaCard(
 
     val resetDate = remember(quota.resetAt) {
         DateTimeUtils.formatIso8601Date(quota.resetAt)
+    }
+
+    val tierText = when (quota.tier) {
+        com.kharagedition.yiglychecker.domain.model.QuotaTier.PAID -> stringResource(R.string.quota_tier_paid)
+        com.kharagedition.yiglychecker.domain.model.QuotaTier.FREE -> stringResource(R.string.quota_tier_free)
     }
 
     Surface(
@@ -496,123 +505,171 @@ private fun QuotaCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(16.dp)
         ) {
-            // Header
+            // Header with title, tier badge, and refresh button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Icon(
-                        imageVector = Icons.Default.Cloud,
+                        imageVector = if (isUnlimited) Icons.Default.Star else Icons.Default.Cloud,
                         contentDescription = null,
                         tint = quotaColor,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.quota_api_usage),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                        text = stringResource(R.string.quota_token_usage),
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = FontWeight.Medium
                         ),
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    // Tier badge
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = if (isUnlimited)
+                            MaterialTheme.colorScheme.primaryContainer
+                        else
+                            MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = tierText,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isUnlimited)
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            else
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
                 }
+
                 IconButton(
                     onClick = onRefreshClick,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = stringResource(R.string.quota_refresh),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Progress
-            Column(modifier = Modifier.fillMaxWidth()) {
+            if (isUnlimited) {
+                // Unlimited tier display - compact
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.quota_remaining_format, quota.remaining, quota.limit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
                     )
-                    Text(
-                        text = "$remainingPercentage%",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = quotaColor
-                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.quota_unlimited),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(R.string.quota_unlimited_message),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        )
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LinearProgressIndicator(
-                    progress = { remainingPercentage / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = quotaColor,
-                    trackColor = quotaColor.copy(alpha = 0.2f)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stringResource(R.string.quota_used_format, quota.used),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = stringResource(R.string.quota_resets_format, resetDate),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
-            }
-
-            // Warning banner
-            if (quota.isExceeded || quota.isLow()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (quota.isExceeded) MaterialTheme.colorScheme.errorContainer
-                            else MaterialTheme.colorScheme.tertiaryContainer
-                ) {
+            } else {
+                // Limited tier display with progress
+                // Progress bar with percentage
+                Column {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
-                                   else MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (quota.isExceeded) stringResource(R.string.quota_exceeded_message)
-                                   else stringResource(R.string.quota_low_message),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
-                                    else MaterialTheme.colorScheme.onTertiaryContainer
+                            text = stringResource(R.string.quota_remaining_format, quota.remainingTokens, quota.limitTokens),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        Text(
+                            text = "$remainingPercentage%",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = quotaColor
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    LinearProgressIndicator(
+                        progress = { remainingPercentage / 100f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp),
+                        color = quotaColor,
+                        trackColor = quotaColor.copy(alpha = 0.15f),
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.quota_resets_format, resetDate),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+
+                // Warning banner
+                if (quota.isExceeded || quota.isLow()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (quota.isExceeded) MaterialTheme.colorScheme.errorContainer
+                                else MaterialTheme.colorScheme.tertiaryContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
+                                       else MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (quota.isExceeded) stringResource(R.string.quota_exceeded_message)
+                                       else stringResource(R.string.quota_low_message),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (quota.isExceeded) MaterialTheme.colorScheme.onErrorContainer
+                                        else MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
                     }
                 }
             }

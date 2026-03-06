@@ -14,6 +14,7 @@ import { parseAiError, calcAiTimeout, withAiTimeout } from './ai.error';
 import { env } from '../config/env';
 import { getModelInfo, getModelForTask } from '../config/models';
 import type { AiTask } from '../config/models';
+import type { UsageTrackingOptions } from '../providers/ai/usage-tracking.provider';
 import logger from './logger';
 
 /** Fallback model used when primary model fails */
@@ -57,6 +58,8 @@ export interface AiExecutionOptions {
   task?: AiTask;
   /** Request ID for distributed tracing */
   requestId?: string;
+  /** Optional usage tracking options for user-level quota */
+  usageOptions?: UsageTrackingOptions;
 }
 
 /**
@@ -88,13 +91,17 @@ export async function executeAiCall(
     timeoutMs: providedTimeout,
     task,
     requestId = 'unknown',
+    usageOptions,
   } = options;
 
   const startTime = Date.now();
   const isDevelopment = env.NODE_ENV === 'development';
 
   // Use task-based routing if task is specified, otherwise use default provider
-  const provider = task ? getAiProviderForTask(task) : getAiProvider();
+  // Pass usage options for user-level quota tracking
+  const provider = task
+    ? getAiProviderForTask(task, usageOptions)
+    : getAiProvider();
 
   // Determine model info for logging
   let providerName: string;

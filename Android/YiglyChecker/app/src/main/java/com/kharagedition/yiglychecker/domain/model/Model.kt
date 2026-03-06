@@ -144,30 +144,39 @@ enum class IssueType {
 
 /**
  * User quota information for API usage tracking.
+ * Now supports token-based quota with tier system.
  */
 data class UserQuota(
+    val tier: QuotaTier = QuotaTier.FREE,
+    val usedTokens: Int = 0,
+    val limitTokens: Int = 0,
+    val remainingTokens: Int = 0,
+    val resetAt: String = "",
+    val isExceeded: Boolean = false,
+
+    // Legacy fields for backward compatibility
     val used: Int = 0,
     val limit: Int = 0,
     val remaining: Int = 0,
-    val resetAt: String = "",
-    val isExceeded: Boolean = false,
     val period: String = "daily"
 ) {
     /**
-     * Returns the usage percentage (0-100).
+     * Returns the consumption percentage (0-100).
+     * This shows how much of the quota has been used.
      */
     fun getUsagePercentage(): Int {
-        return if (limit > 0) {
-            ((used.toFloat() / limit.toFloat()) * 100).toInt()
+        return if (limitTokens > 0) {
+            ((usedTokens.toFloat() / limitTokens.toFloat()) * 100).toInt()
         } else 0
     }
 
     /**
      * Returns the remaining percentage (0-100).
+     * This shows how much quota is left.
      */
     fun getRemainingPercentage(): Int {
-        return if (limit > 0) {
-            ((remaining.toFloat() / limit.toFloat()) * 100).toInt()
+        return if (limitTokens > 0) {
+            ((remainingTokens.toFloat() / limitTokens.toFloat()) * 100).toInt()
         } else 0
     }
 
@@ -183,5 +192,88 @@ data class UserQuota(
      */
     fun isCritical(): Boolean {
         return getRemainingPercentage() < 10
+    }
+
+    /**
+     * Returns the formatted token count (e.g., "500", "1.2K", "1.5M").
+     */
+    fun getFormattedUsedTokens(): String {
+        return formatTokenCount(usedTokens)
+    }
+
+    /**
+     * Returns the formatted remaining token count.
+     */
+    fun getFormattedRemainingTokens(): String {
+        return formatTokenCount(remainingTokens)
+    }
+
+    /**
+     * Returns the formatted limit token count.
+     */
+    fun getFormattedLimitTokens(): String {
+        return formatTokenCount(limitTokens)
+    }
+
+    /**
+     * Formats token count to readable string.
+     */
+    private fun formatTokenCount(tokens: Int): String {
+        return when {
+            tokens >= 1_000_000 -> String.format("%.1fM", tokens / 1_000_000.0)
+            tokens >= 1_000 -> String.format("%.1fK", tokens / 1_000.0)
+            else -> tokens.toString()
+        }
+    }
+
+    /**
+     * Returns the consumption text (e.g., "250/500" or "1.5K/10K").
+     */
+    fun getConsumptionText(): String {
+        return "${formatTokenCount(usedTokens)}/${formatTokenCount(limitTokens)}"
+    }
+
+    /**
+     * Returns true if this is a paid tier (unlimited).
+     */
+    fun isUnlimited(): Boolean {
+        return tier == QuotaTier.PAID
+    }
+
+    companion object {
+        /**
+         * Creates a UserQuota from legacy quota data.
+         */
+        fun fromLegacy(legacy: com.kharagedition.yiglychecker.data.remote.dto.LegacyQuota): UserQuota {
+            return UserQuota(
+                tier = QuotaTier.FREE,
+                usedTokens = legacy.used * 1000, // Estimate: 1 call = 1000 tokens
+                limitTokens = legacy.limit * 1000,
+                remainingTokens = legacy.remaining * 1000,
+                resetAt = legacy.resetAt,
+                isExceeded = legacy.isExceeded,
+                used = legacy.used,
+                limit = legacy.limit,
+                remaining = legacy.remaining,
+                period = legacy.period
+            )
+        }
+    }
+}
+
+/**
+ * User quota tier.
+ */
+enum class QuotaTier {
+    FREE,
+    PAID;
+
+    companion object {
+        fun fromString(value: String?): QuotaTier {
+            return when (value?.lowercase()) {
+                "paid" -> PAID
+                else -> FREE
+            }
+        }
     }
 }

@@ -1,17 +1,16 @@
 import type { Request, Response, NextFunction } from 'express';
-import { quotaRepository } from '../repositories/quota.repository';
-import { configRepository } from '../repositories/config.repository';
+import { tokenQuotaRepository } from '../repositories/token-quota.repository';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
 /**
- * Enforces a per-user daily AI call quota.
+ * @deprecated Use token-quota.middleware with task-specific middleware instead.
+ * This middleware is kept for backward compatibility during migration.
  *
- * - Quota limit is read from Firestore `app_config/settings` (cached; see configRepository).
- *   Update it at runtime via `PATCH /admin/config` without redeploying.
- * - Uses a Firestore transaction to prevent over-consumption under concurrent requests.
- * - Fail-open: allows requests through if quota tracking itself fails, so a Firestore
- *   outage does not lock out all users.
+ * Enforces a per-user daily token quota using a token-based system.
+ * - Uses token quota repository for checking limits
+ * - Maps legacy call-based quota to token quota (1000 tokens = 1 call)
+ * - Fail-open: allows requests through if quota tracking itself fails
  *
  * Must be placed after `authMiddleware` and `validate` so only authenticated,
  * valid requests count against the quota.
@@ -25,24 +24,42 @@ export async function userQuotaMiddleware(
   if (!uid) return next();
 
   try {
-    const limit = await configRepository.getUserDailyQuota();
-    const { allowed, status } = await quotaRepository.checkAndConsume(uid, limit);
+    // Get token quota status
+    const status = await tokenQuotaRepository.getStatus(uid);
 
-    if (!allowed) {
-      logger.warn('User daily quota exceeded', { uid, used: status.used, limit: status.limit });
+    // For legacy compatibility, map tokens to "calls" (1000 tokens = 1 call)
+    const TOKENS_PER_CALL = 1000;
+    const estimatedRequestTokens = TOKENS_PER_CALL; // Legacy: assume 1000 tokens per request
+
+    // Check if adding this request would exceed the limit
+    const wouldExceed = (status.used.totalTokens + estimatedRequestTokens) > status.limits.dailyTokens;
+
+    if (wouldExceed) {
+      logger.warn('User token quota exceeded (legacy middleware)', {
+        uid,
+        usedTokens: status.used.totalTokens,
+        limitTokens: status.limits.dailyTokens,
+        tier: status.tier,
+      });
+
       return next(
         new AppError(
-          'DAILY_QUOTA_EXCEEDED',
-          `Daily AI request limit reached (${status.limit}/day). Try again tomorrow.`,
+          'TOKEN_QUOTA_EXCEEDED',
+          `Daily token limit reached for ${status.tier} tier. Try again tomorrow or upgrade your plan.`,
           429,
         ),
       );
     }
 
+    // Reserve tokens for this request (fire-and-forget)
+    tokenQuotaRepository.checkAndReserve(uid, estimatedRequestTokens).catch(err => {
+      logger.error('Failed to reserve tokens in legacy middleware', { uid, err });
+    });
+
     next();
   } catch (err) {
     // Fail-open: allow the request rather than blocking all users if quota tracking fails.
-    logger.error('Failed to check user quota', { uid, err });
+    logger.error('Failed to check user quota in legacy middleware', { uid, err });
     next();
   }
 }

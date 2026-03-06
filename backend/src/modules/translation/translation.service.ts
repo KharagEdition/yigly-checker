@@ -7,6 +7,7 @@ import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
+import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { TRANSLATION_SYSTEM_PROMPT, TRANSLATION_HUMAN_TEMPLATE } from './translation.prompt';
 import type { TranslationDto } from './translation.schema';
 import type { TranslationAiResponse, AiMeta } from '../../types';
@@ -60,7 +61,11 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 ]);
 
 export const translationService = {
-  async translate(dto: TranslationDto, requestId = 'unknown'): Promise<TranslationResult> {
+  async translate(
+    dto: TranslationDto,
+    requestId = 'unknown',
+    tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+  ): Promise<TranslationResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -101,13 +106,28 @@ export const translationService = {
           targetLang: dto.targetLang,
         });
 
-        // Execute AI call
+        // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
           service: 'translation',
           messages,
           textLength: sanitizedText.length,
           task: 'translation',
           requestId,
+          usageOptions: tokenTracking ? {
+            uid: tokenTracking.uid,
+            reservationId: tokenTracking.reservationId,
+            dateKey: tokenTracking.dateKey,
+            estimatedTokens: tokenTracking.estimatedTokens,
+            onTokenUsage: async (usage) => {
+              await tokenQuotaRepository.recordUsage(
+                tokenTracking.uid,
+                tokenTracking.dateKey,
+                usage.inputTokens,
+                usage.outputTokens,
+                tokenTracking.estimatedTokens,
+              );
+            },
+          } : undefined,
         });
 
         const processingTimeMs = Date.now() - startTime;

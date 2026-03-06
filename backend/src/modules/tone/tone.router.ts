@@ -4,7 +4,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { authMiddleware } from '../../middleware/auth.middleware';
 import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { userRateLimiter } from '../../middleware/rateLimit.middleware';
-import { userQuotaMiddleware } from '../../middleware/user-quota.middleware';
+import { toneTokenQuota } from '../../middleware/token-quota.middleware';
 import { toneAdjustSchema } from './tone.schema';
 
 const router = Router();
@@ -15,7 +15,7 @@ router.post(
   blocklistMiddleware,
   userRateLimiter,
   validate(toneAdjustSchema),
-  userQuotaMiddleware,
+  toneTokenQuota(),
   toneController.adjust,
 );
 

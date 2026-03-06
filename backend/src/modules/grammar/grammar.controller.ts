@@ -6,7 +6,17 @@ export const grammarController = {
   async check(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const requestId = (req as Request & { id?: string }).id || 'unknown';
-      const result = await grammarService.check(req.body as GrammarCheckDto, requestId);
+      const uid = req.user?.uid;
+
+      // Get token reservation from middleware if available
+      const tokenTracking = req.tokenReservation && uid ? {
+        uid,
+        reservationId: req.tokenReservation.reservationId,
+        dateKey: req.tokenReservation.dateKey,
+        estimatedTokens: req.tokenReservation.estimatedTokens,
+      } : undefined;
+
+      const result = await grammarService.check(req.body as GrammarCheckDto, requestId, tokenTracking);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       next(err);

@@ -6,6 +6,7 @@ import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
+import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
 import type { ToneAdjustDto } from './tone.schema';
 import type { ToneAiResponse, AiMeta } from '../../types';
@@ -58,7 +59,11 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
 ]);
 
 export const toneService = {
-  async adjust(dto: ToneAdjustDto, requestId = 'unknown'): Promise<ToneAdjustResult> {
+  async adjust(
+    dto: ToneAdjustDto,
+    requestId = 'unknown',
+    tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+  ): Promise<ToneAdjustResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -96,7 +101,7 @@ export const toneService = {
           variations: String(dto.variations),
         });
 
-        // Execute AI call
+        // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
           service: 'tone',
           messages,
@@ -104,6 +109,21 @@ export const toneService = {
           toneVariations: dto.variations,
           task: 'tone',
           requestId,
+          usageOptions: tokenTracking ? {
+            uid: tokenTracking.uid,
+            reservationId: tokenTracking.reservationId,
+            dateKey: tokenTracking.dateKey,
+            estimatedTokens: tokenTracking.estimatedTokens,
+            onTokenUsage: async (usage) => {
+              await tokenQuotaRepository.recordUsage(
+                tokenTracking.uid,
+                tokenTracking.dateKey,
+                usage.inputTokens,
+                usage.outputTokens,
+                tokenTracking.estimatedTokens,
+              );
+            },
+          } : undefined,
         });
 
         const processingTimeMs = Date.now() - startTime;

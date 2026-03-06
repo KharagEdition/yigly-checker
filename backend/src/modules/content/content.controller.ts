@@ -22,11 +22,21 @@ export const contentController = {
     sseEvent(res, 'start', { sessionId });
 
     const dto = req.body as ContentGenerateDto;
+    const uid = req.user?.uid;
+
+    // Get token reservation from middleware if available
+    const tokenTracking = req.tokenReservation && uid ? {
+      uid,
+      reservationId: req.tokenReservation.reservationId,
+      dateKey: req.tokenReservation.dateKey,
+      estimatedTokens: req.tokenReservation.estimatedTokens,
+    } : undefined;
+
     let fullText = '';
     const startTime = Date.now();
 
     try {
-      for await (const chunk of contentService.generateStream(dto)) {
+      for await (const chunk of contentService.generateStream(dto, tokenTracking)) {
         fullText += chunk;
         sseEvent(res, 'chunk', { text: chunk });
       }

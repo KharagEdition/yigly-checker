@@ -7,6 +7,7 @@ import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
+import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup, GrammarCorrectionAi } from '../../types';
@@ -80,7 +81,11 @@ function normalizeCorrections(aiCorrections: GrammarCorrectionAi[]): GrammarCorr
 }
 
 export const grammarService = {
-  async check(dto: GrammarCheckDto, requestId = 'unknown'): Promise<GrammarCheckResult> {
+  async check(
+    dto: GrammarCheckDto,
+    requestId = 'unknown',
+    tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+  ): Promise<GrammarCheckResult> {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
@@ -101,13 +106,28 @@ export const grammarService = {
         // Build messages
         const messages = await promptTemplate.formatMessages({ text: sanitizedText });
 
-        // Execute AI call
+        // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
           service: 'grammar',
           messages,
           textLength: sanitizedText.length,
           task: 'grammar',
           requestId,
+          usageOptions: tokenTracking ? {
+            uid: tokenTracking.uid,
+            reservationId: tokenTracking.reservationId,
+            dateKey: tokenTracking.dateKey,
+            estimatedTokens: tokenTracking.estimatedTokens,
+            onTokenUsage: async (usage) => {
+              await tokenQuotaRepository.recordUsage(
+                tokenTracking.uid,
+                tokenTracking.dateKey,
+                usage.inputTokens,
+                usage.outputTokens,
+                tokenTracking.estimatedTokens,
+              );
+            },
+          } : undefined,
         });
 
         const processingTimeMs = Date.now() - startTime;

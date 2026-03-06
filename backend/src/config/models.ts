@@ -12,7 +12,7 @@
  */
 
 /** Supported AI tasks/features */
-export type AiTask = 'grammar' | 'tone' | 'translation' | 'general';
+export type AiTask = 'grammar' | 'tone' | 'translation' | 'content' | 'general';
 
 /** Available AI providers */
 export type AiProviderName = 'gemini' | 'openai' | 'anthropic';
@@ -38,7 +38,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'gpt-4o-mini': {
     id: 'gpt-4o-mini',
     provider: 'openai',
-    tasks: ['grammar', 'tone', 'translation', 'general'],
+    tasks: ['grammar', 'tone', 'translation', 'content', 'general'],
     capability: 8,
     speed: 10,
     costEfficiency: 9,
@@ -46,7 +46,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'gpt-4o': {
     id: 'gpt-4o',
     provider: 'openai',
-    tasks: ['grammar', 'tone', 'translation', 'general'],
+    tasks: ['grammar', 'tone', 'translation', 'content', 'general'],
     capability: 9,
     speed: 8,
     costEfficiency: 6,
@@ -54,7 +54,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'gpt-5-nano': {
     id: 'gpt-5-nano',
     provider: 'openai',
-    tasks: ['grammar', 'tone', 'translation', 'general'],
+    tasks: ['grammar', 'tone', 'translation', 'content', 'general'],
     capability: 7,
     speed: 5,
     costEfficiency: 8,
@@ -62,7 +62,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'gemini-2.5-flash-lite': {
     id: 'gemini-2.5-flash-lite',
     provider: 'gemini',
-    tasks: ['grammar', 'tone', 'translation', 'general'],
+    tasks: ['grammar', 'tone', 'translation', 'content', 'general'],
     capability: 6,
     speed: 10,
     costEfficiency: 10,
@@ -70,7 +70,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'claude-opus-4-6': {
     id: 'claude-opus-4-6',
     provider: 'anthropic',
-    tasks: ['grammar', 'tone', 'translation', 'general'],
+    tasks: ['grammar', 'tone', 'translation', 'content', 'general'],
     capability: 10,
     speed: 6,
     costEfficiency: 3,
@@ -82,6 +82,7 @@ export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
   grammar: 'gemini-2.5-flash-lite',  // Faster for grammar (3s vs 4.5s)
   tone: 'gemini-2.5-flash-lite',     // Faster for tone analysis
   translation: 'gemini-2.5-flash-lite',  // Fastest for translation
+  content: 'gemini-2.5-flash-lite',   // Content generation
   general: 'gemini-2.5-flash-lite',  // Fastest overall
 };
 

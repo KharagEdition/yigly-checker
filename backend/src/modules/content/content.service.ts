@@ -1,10 +1,11 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
-import { getAiProvider } from '../../providers/ai/ai.factory';
+import { getAiProviderForTask } from '../../providers/ai/ai.factory';
 import { AppError } from '../../middleware/error.middleware';
 import { parseAiError } from '../../utils/ai.error';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
+import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import logger from '../../utils/logger';
 import { CONTENT_SYSTEM_PROMPT, CONTENT_HUMAN_TEMPLATE } from './content.prompt';
 import type { ContentGenerateDto } from './content.schema';
@@ -34,19 +35,39 @@ export const contentService = {
    * Returns an async generator of text chunks.
    * The controller pipes this into the SSE response stream.
    */
-  async *generateStream(dto: ContentGenerateDto): AsyncGenerator<string> {
+  async *generateStream(
+    dto: ContentGenerateDto,
+    tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
+  ): AsyncGenerator<string> {
     // Acquire semaphore permit for streaming
     await aiRequestLimiter.acquire();
 
     try {
       const messages = await contentService.buildMessages(dto);
-      const provider = getAiProvider();
+
+      // Get provider with token tracking options if provided
+      const provider = getAiProviderForTask('content', tokenTracking ? {
+        uid: tokenTracking.uid,
+        reservationId: tokenTracking.reservationId,
+        dateKey: tokenTracking.dateKey,
+        estimatedTokens: tokenTracking.estimatedTokens,
+        onTokenUsage: async (usage) => {
+          await tokenQuotaRepository.recordUsage(
+            tokenTracking.uid,
+            tokenTracking.dateKey,
+            usage.inputTokens,
+            usage.outputTokens,
+            tokenTracking.estimatedTokens,
+          );
+        },
+      } : undefined);
 
       logger.info('Starting content generation stream', {
         request_id: 'service',
         style: dto.style,
         language: dto.language,
         max_length: dto.maxLength,
+        hasTokenTracking: !!tokenTracking,
       });
 
       const timeout = new Promise<never>((_, reject) =>

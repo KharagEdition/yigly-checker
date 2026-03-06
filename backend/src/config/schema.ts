@@ -18,6 +18,9 @@ export interface AppConfig {
   // Rate Limits
   rateLimits: RateLimitsConfig;
 
+  // Token Limits (token-based quota system)
+  tokenLimits: TokenLimitsConfig;
+
   // Version (for cache invalidation)
   version: number;
 
@@ -63,6 +66,22 @@ export interface RateLimitsConfig {
   userRateLimitMax: number;
 }
 
+export interface TokenLimitsConfig {
+  tiers: {
+    free: TokenTierConfig;
+    paid: TokenTierConfig;
+  };
+  defaultTier: UserTier;
+  tokenMultiplier: number; // Safety buffer for estimates
+}
+
+export interface TokenTierConfig {
+  dailyTokens: number;
+  maxRequestTokens: number;
+}
+
+export type UserTier = 'free' | 'paid';
+
 /**
  * Default configuration values (fallbacks)
  */
@@ -93,6 +112,14 @@ export const DEFAULT_CONFIG: AppConfig = {
     maxRequests: 60,
     sseMaxRequests: 5,
     userRateLimitMax: 20,
+  },
+  tokenLimits: {
+    tiers: {
+      free: { dailyTokens: 500, maxRequestTokens: 500 },
+      paid: { dailyTokens: 999999999, maxRequestTokens: 65536 }, // Effectively unlimited
+    },
+    defaultTier: 'free',
+    tokenMultiplier: 1.1,
   },
   version: 1,
   updatedAt: new Date().toISOString(),

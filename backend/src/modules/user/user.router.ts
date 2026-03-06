@@ -1,24 +1,23 @@
 /**
  * User routes — authenticated endpoints for the current user's own data.
  *
- *   GET /v1/user/quota   — today's AI request quota status
+ *   GET /v1/user/quota   — today's token quota status
  *   GET /v1/user/stats   — document count, total words, and total corrections
  */
 import { Router } from 'express';
 import { authMiddleware } from '../../middleware/auth.middleware';
-import { quotaRepository } from '../../repositories/quota.repository';
-import { configRepository } from '../../repositories/config.repository';
 import { documentRepository } from '../../repositories/document.repository';
+import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 
 const router = Router();
 
 // ─── GET /v1/user/quota ───────────────────────────────────────────────────────
 
 /**
- * Returns the authenticated user's current daily AI quota status.
+ * Returns the authenticated user's current daily token quota status.
  *
  * The app should call this after any AI endpoint to refresh the displayed
- * counter, or proactively on launch to show remaining requests before the
+ * counter, or proactively on launch to show remaining tokens before the
  * user tries to make a call.
  *
  * Response shape:
@@ -26,12 +25,12 @@ const router = Router();
  *   "success": true,
  *   "data": {
  *     "quota": {
- *       "used":       23,
- *       "limit":      50,
- *       "remaining":  27,
- *       "resetAt":    "2026-02-23T00:00:00.000Z",
- *       "isExceeded": false,
- *       "period":     "daily"
+ *       "tier": "free",
+ *       "used": { "inputTokens": 250, "outputTokens": 150, "totalTokens": 400 },
+ *       "limits": { "dailyTokens": 500, "maxRequestTokens": 500 },
+ *       "remaining": { "dailyTokens": 100 },
+ *       "resetAt": "2026-03-06T00:00:00.000Z",
+ *       "isExceeded": false
  *     }
  *   }
  * }
@@ -39,9 +38,23 @@ const router = Router();
 router.get('/quota', authMiddleware, async (req, res, next) => {
   try {
     const uid = req.user!.uid;
-    const limit = await configRepository.getUserDailyQuota();
-    const quota = await quotaRepository.getStatus(uid, limit);
-    res.status(200).json({ success: true, data: { quota } });
+
+    // Get token quota status
+    const tokenQuota = await tokenQuotaRepository.getStatus(uid);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        quota: {
+          tier: tokenQuota.tier,
+          used: tokenQuota.used,
+          limits: tokenQuota.limits,
+          remaining: tokenQuota.remaining,
+          resetAt: tokenQuota.resetAt,
+          isExceeded: tokenQuota.isExceeded,
+        },
+      },
+    });
   } catch (err) {
     next(err);
   }

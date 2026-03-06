@@ -126,6 +126,36 @@ export interface QuotaStatus {
   period: 'daily';
 }
 
+// ─── Token Quota ───────────────────────────────────────────────────────────────
+
+export type UserTier = 'free' | 'paid';
+
+export interface TokenQuotaStatus {
+  tier: UserTier;
+  used: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  };
+  limits: {
+    dailyTokens: number;
+    maxRequestTokens: number;
+  };
+  remaining: {
+    dailyTokens: number;
+  };
+  resetAt: string;
+  isExceeded: boolean;
+}
+
+export interface TokenReservation {
+  reservationId: string;
+  uid: string;
+  estimatedTokens: number;
+  dateKey: string;
+  timestamp: number;
+}
+
 // ─── Firestore Models ─────────────────────────────────────────────────────────
 
 /** Stored at  ai_usage/{provider}  — one document per AI provider. */
@@ -151,6 +181,12 @@ export interface FirestoreUser {
   fcmToken?: string;
   createdAt: FirebaseFirestore.Timestamp;
   lastSeenAt: FirebaseFirestore.Timestamp;
+  /** User tier for token-based quota system */
+  tier?: UserTier;
+  /** When the user was assigned this tier */
+  tierSince?: string;
+  /** When the tier expires (for temporary tier assignments) */
+  tierExpiresAt?: string;
 }
 
 export interface FirestoreDocument {

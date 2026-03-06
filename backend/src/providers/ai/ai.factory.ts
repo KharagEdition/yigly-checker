@@ -1,5 +1,5 @@
 import type { AiProvider } from './ai.provider';
-import { UsageTrackingAiProvider } from './usage-tracking.provider';
+import { UsageTrackingAiProvider, type UsageTrackingOptions } from './usage-tracking.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { env } from '../../config/env';
 import { getModelForTask, getProviderForModel, MODEL_REGISTRY, type AiTask } from '../../config/models';
@@ -16,10 +16,11 @@ const _taskProviderCache = new Map<string, AiProvider>();
  * Handles provider instantiation based on the model's provider type.
  *
  * @param modelId - The model identifier (e.g., 'gpt-5-nano', 'gemini-2.5-flash-lite')
+ * @param options - Optional usage tracking options for user-level quota
  * @returns An AiProvider instance
  * @throws Error if the model is not registered or API key is missing
  */
-function createProviderForModel(modelId: string): AiProvider {
+function createProviderForModel(modelId: string, options?: UsageTrackingOptions): AiProvider {
   const providerName = getProviderForModel(modelId);
 
   if (!providerName) {
@@ -44,22 +45,29 @@ function createProviderForModel(modelId: string): AiProvider {
   });
 
   try {
+    let inner: AiProvider;
+
     switch (providerName) {
       case 'gemini': {
         const { GeminiProvider } = require('./gemini.provider') as typeof import('./gemini.provider');
-        return new GeminiProvider(modelId);
+        inner = new GeminiProvider(modelId);
+        break;
       }
       case 'openai': {
         const { OpenAiProvider } = require('./openai.provider') as typeof import('./openai.provider');
-        return new OpenAiProvider(modelId);
+        inner = new OpenAiProvider(modelId);
+        break;
       }
       case 'anthropic': {
         const { AnthropicProvider } = require('./anthropic.provider') as typeof import('./anthropic.provider');
-        return new AnthropicProvider(modelId);
+        inner = new AnthropicProvider(modelId);
+        break;
       }
       default:
         throw new Error(`Unsupported provider: ${providerName as string}`);
     }
+
+    return new UsageTrackingAiProvider(inner, providerName, modelId, options);
   } catch (providerError) {
     logger.error('Failed to create AI provider', {
       modelId,
@@ -152,9 +160,29 @@ export function getAiProvider(): AiProvider {
  * budget enforcement and usage tracking.
  *
  * @param task - The AI task being performed (e.g., 'grammar', 'tone', 'translation')
+ * @param options - Optional usage tracking options for user-level quota
  * @returns An AiProvider instance optimized for the task
  */
-export function getAiProviderForTask(task: AiTask): AiProvider {
+export function getAiProviderForTask(task: AiTask, options?: UsageTrackingOptions): AiProvider {
+  // Don't cache when options are provided (per-request tracking)
+  if (options) {
+    const modelId = getModelForTask(task);
+    const providerName = getProviderForModel(modelId);
+
+    if (!providerName) {
+      throw new Error(`No provider found for model '${modelId}' used by task '${task}'`);
+    }
+
+    logger.debug('Creating non-cached task-based AI provider with options', {
+      task,
+      model: modelId,
+      provider: providerName,
+      uid: options.uid,
+    });
+
+    return createProviderForModel(modelId, options);
+  }
+
   const cacheKey = `task:${task}`;
 
   // Return cached instance if available
@@ -181,8 +209,7 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
     provider: providerName,
   });
 
-  const inner = createProviderForModel(modelId);
-  const wrapped = new UsageTrackingAiProvider(inner, providerName, modelId);
+  const wrapped = createProviderForModel(modelId);
 
   // Cache the provider instance
   _taskProviderCache.set(cacheKey, wrapped);
@@ -213,9 +240,27 @@ export function getAiProviderForTask(task: AiTask): AiProvider {
  * Useful for directly specifying which model to use, bypassing task-based routing.
  *
  * @param modelId - The model identifier to use
+ * @param options - Optional usage tracking options for user-level quota
  * @returns An AiProvider instance for the specified model
  */
-export function getAiProviderForModel(modelId: string): AiProvider {
+export function getAiProviderForModel(modelId: string, options?: UsageTrackingOptions): AiProvider {
+  // Don't cache when options are provided (per-request tracking)
+  if (options) {
+    const providerName = getProviderForModel(modelId);
+
+    if (!providerName) {
+      throw new Error(`No provider found for model '${modelId}'`);
+    }
+
+    logger.debug('Creating non-cached model-based AI provider with options', {
+      model: modelId,
+      provider: providerName,
+      uid: options.uid,
+    });
+
+    return createProviderForModel(modelId, options);
+  }
+
   const cacheKey = `model:${modelId}`;
 
   // Return cached instance if available
@@ -238,8 +283,7 @@ export function getAiProviderForModel(modelId: string): AiProvider {
     provider: providerName,
   });
 
-  const inner = createProviderForModel(modelId);
-  const wrapped = new UsageTrackingAiProvider(inner, providerName, modelId);
+  const wrapped = createProviderForModel(modelId);
 
   // Cache the provider instance
   _taskProviderCache.set(cacheKey, wrapped);

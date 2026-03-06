@@ -7,6 +7,26 @@ import logger from '../../utils/logger';
 import { env } from '../../config/env';
 
 /**
+ * Options for usage tracking including user-level quota tracking.
+ */
+export interface UsageTrackingOptions {
+  /** User ID for per-user quota tracking */
+  uid?: string;
+  /** Reservation ID from token quota middleware */
+  reservationId?: string;
+  /** Date key for token quota record (e.g., "2026-03-05") */
+  dateKey?: string;
+  /** Originally estimated tokens for correction */
+  estimatedTokens?: number;
+  /** Callback invoked with actual token usage after AI call completes */
+  onTokenUsage?: (usage: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  }) => void | Promise<void>;
+}
+
+/**
  * Decorator that wraps any AiProvider with budget enforcement and usage tracking.
  *
  * Flow for every invoke() / stream() call:
@@ -14,6 +34,7 @@ import { env } from '../../config/env';
  *   2. Call the underlying model
  *   3. Extract token counts from the response metadata
  *   4. Persist incremental usage to Firestore (fire-and-forget)
+ *   5. Invoke onTokenUsage callback for user-level quota tracking (if provided)
  *
  * Adding a new provider to the factory automatically gives it budget tracking
  * with no changes required here.
@@ -25,12 +46,59 @@ export class UsageTrackingAiProvider implements AiProvider {
     private readonly inner: AiProvider,
     private readonly providerName: string,
     private readonly modelName: string,
+    private readonly options?: UsageTrackingOptions,
   ) {
     this.model = inner.model;
 
     logger.debug('UsageTrackingAiProvider created', {
       provider: providerName,
       model: modelName,
+      hasUserTracking: !!options?.uid,
+    });
+  }
+
+  /** Record token usage and invoke callback if provided */
+  private async recordTokenUsage(
+    inputTokens: number,
+    outputTokens: number,
+    requestId: string,
+  ): Promise<void> {
+    const totalTokens = inputTokens + outputTokens;
+    const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
+
+    // Record server-wide AI usage
+    aiUsageRepository
+      .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
+      .catch(err => logger.error('Failed to record AI usage', {
+        request_id: requestId,
+        provider: this.providerName,
+        model: this.modelName,
+        error: (err as Error).message,
+        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
+      }));
+
+    // Invoke user-level token usage callback if provided
+    if (this.options?.onTokenUsage) {
+      try {
+        await this.options.onTokenUsage({ inputTokens, outputTokens, totalTokens });
+      } catch (err) {
+        logger.error('Failed to invoke token usage callback', {
+          request_id: requestId,
+          uid: this.options.uid,
+          error: (err as Error).message,
+        });
+      }
+    }
+
+    logger.info('AI usage recorded', {
+      request_id: requestId,
+      provider: this.providerName,
+      model: this.modelName,
+      uid: this.options?.uid,
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
+      total_tokens: totalTokens,
+      cost_usd: costUsd.toFixed(6),
     });
   }
 
@@ -41,6 +109,7 @@ export class UsageTrackingAiProvider implements AiProvider {
       request_id: requestId,
       provider: this.providerName,
       model: this.modelName,
+      uid: this.options?.uid,
     });
 
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
@@ -56,27 +125,11 @@ export class UsageTrackingAiProvider implements AiProvider {
 
     const inputTokens = response.usage_metadata?.input_tokens ?? 0;
     const outputTokens = response.usage_metadata?.output_tokens ?? 0;
-    const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
 
-    logger.info('AI usage recorded', {
-      request_id: requestId,
-      provider: this.providerName,
-      model: this.modelName,
-      input_tokens: inputTokens,
-      output_tokens: outputTokens,
-      total_tokens: inputTokens + outputTokens,
-      cost_usd: costUsd.toFixed(6),
+    // Fire-and-forget: record usage but don't block the response
+    this.recordTokenUsage(inputTokens, outputTokens, requestId).catch(err => {
+      logger.error('Failed to record token usage', { request_id: requestId, error: (err as Error).message });
     });
-
-    aiUsageRepository
-      .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
-      .catch(err => logger.error('Failed to record AI usage', {
-        request_id: requestId,
-        provider: this.providerName,
-        model: this.modelName,
-        error: (err as Error).message,
-        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
-      }));
 
     return content;
   }
@@ -88,6 +141,7 @@ export class UsageTrackingAiProvider implements AiProvider {
       request_id: requestId,
       provider: this.providerName,
       model: this.modelName,
+      uid: this.options?.uid,
     });
 
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
@@ -115,26 +169,9 @@ export class UsageTrackingAiProvider implements AiProvider {
       }
     }
 
-    const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
-
-    logger.info('AI usage recorded (stream)', {
-      request_id: requestId,
-      provider: this.providerName,
-      model: this.modelName,
-      input_tokens: inputTokens,
-      output_tokens: outputTokens,
-      total_tokens: inputTokens + outputTokens,
-      cost_usd: costUsd.toFixed(6),
+    // Fire-and-forget: record usage but don't block the stream completion
+    this.recordTokenUsage(inputTokens, outputTokens, requestId).catch(err => {
+      logger.error('Failed to record token usage (stream)', { request_id: requestId, error: (err as Error).message });
     });
-
-    aiUsageRepository
-      .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
-      .catch(err => logger.error('Failed to record AI usage (stream)', {
-        request_id: requestId,
-        provider: this.providerName,
-        model: this.modelName,
-        error: (err as Error).message,
-        stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
-      }));
   }
 }
