@@ -302,6 +302,7 @@ fun AssistantBottomSheet(
                         when {
                             uiState.selectedOption == null -> {
                                 MainOptionsView(
+                                    inputText = uiState.inputText,
                                     onOptionSelected = { viewModel.selectMainOption(it) }
                                 )
                             }
@@ -464,7 +465,12 @@ private fun AssistantHeader(onClose: () -> Unit) {
 
 /** Main menu showing the three assistant options */
 @Composable
-private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
+private fun MainOptionsView(
+    inputText: String,
+    onOptionSelected: (AssistantOption) -> Unit
+) {
+    val isTextEmpty = inputText.isBlank()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -480,10 +486,16 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
             modifier = Modifier.padding(bottom = 4.dp)
         )
 
+        // Show error banner at top if text is empty
+        if (isTextEmpty) {
+            EmptyTextErrorBanner()
+        }
+
         OptionCard(
             icon = Icons.Default.Spellcheck,
             title = stringResource(R.string.grammar_check_title),
             description = stringResource(R.string.grammar_check_desc),
+            isEnabled = !isTextEmpty,
             onClick = { onOptionSelected(AssistantOption.GRAMMAR) }
         )
 
@@ -491,6 +503,7 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
             icon = Icons.Default.Tune,
             title = stringResource(R.string.adjust_tone),
             description = stringResource(R.string.adjust_tone_desc),
+            isEnabled = !isTextEmpty,
             onClick = { onOptionSelected(AssistantOption.TONE) }
         )
 
@@ -498,8 +511,40 @@ private fun MainOptionsView(onOptionSelected: (AssistantOption) -> Unit) {
             icon = Icons.Default.Translate,
             title = stringResource(R.string.translate_option),
             description = stringResource(R.string.translate_option_desc),
+            isEnabled = !isTextEmpty,
             onClick = { onOptionSelected(AssistantOption.TRANSLATE) }
         )
+    }
+}
+
+/** Error banner shown when text field is empty */
+@Composable
+private fun EmptyTextErrorBanner() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.Error,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = "Please add some text to process",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+        }
     }
 }
 
@@ -509,16 +554,20 @@ private fun OptionCard(
     icon: ImageVector,
     title: String,
     description: String,
+    isEnabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(
+                enabled = isEnabled,
+                onClick = onClick
+            ),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 1.dp
+        tonalElevation = if (isEnabled) 1.dp else 0.dp,
+        shadowElevation = if (isEnabled) 1.dp else 0.dp
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -528,7 +577,11 @@ private fun OptionCard(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (isEnabled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                },
                 modifier = Modifier.size(24.dp)
             )
 
@@ -541,19 +594,31 @@ private fun OptionCard(
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Medium
                     ),
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = if (isEnabled) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    }
                 )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isEnabled) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                    }
                 )
             }
 
             Icon(
                 Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = if (isEnabled) {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+                },
                 modifier = Modifier.size(20.dp)
             )
         }

@@ -1,8 +1,8 @@
 # YiglyChecker Backend — Project Specification
 
-> **Status**: Backend Complete — Ready for Frontend Integration
+> **Status**: Production — Deployed on Google Cloud Run (asia-south1)
 > **Version**: 1.0.0
-> **Last Updated**: 2026-02-21
+> **Last Updated**: 2026-03-06
 
 ---
 
@@ -14,19 +14,17 @@
 4. [Project Structure](#4-project-structure)
 5. [Authentication Flow](#5-authentication-flow)
 6. [API Endpoints](#6-api-endpoints)
-   - [Auth](#61-auth)
-   - [Grammar Check](#62-grammar-check)
-   - [Tone Adjustment](#63-tone-adjustment)
-   - [Translation](#64-translation)
-   - [Content Generation (SSE)](#65-content-generation-sse)
-7. [AI Model Abstraction (LangChain)](#7-ai-model-abstraction-langchain)
-8. [Firebase Integration](#8-firebase-integration)
-9. [Database (Firestore)](#9-database-firestore)
-10. [Real-Time Integration (SSE)](#10-real-time-integration-sse)
-11. [Error Handling](#11-error-handling)
-12. [Security](#12-security)
-13. [Environment Configuration](#13-environment-configuration)
-14. [Scalability Considerations](#14-scalability-considerations)
+7. [AI Provider System](#7-ai-provider-system)
+8. [Token Quota System](#8-token-quota-system)
+9. [Firebase Integration](#9-firebase-integration)
+10. [Caching Layer (Redis)](#10-caching-layer-redis)
+11. [Monitoring & Observability](#11-monitoring--observability)
+12. [Admin & Management](#12-admin--management)
+13. [Deployment](#13-deployment)
+14. [Error Handling](#14-error-handling)
+15. [Security](#15-security)
+16. [What's Well Implemented](#16-whats-well-implemented)
+17. [Potential Improvements](#17-potential-improvements)
 
 ---
 
@@ -43,87 +41,118 @@ YiglyChecker is a Grammarly-style mobile writing assistant with a primary focus 
 | Tone Adjustment | REST | Rewrite text in 7 predefined tones |
 | Translation | REST | Translate text between supported languages |
 | Content Generation | SSE (Streaming) | Generate content from a prompt in real-time |
+| Document Management | REST | CRUD operations for user documents |
+| Admin Panel | REST | Config, user management, AI budget controls |
 
 ### Design Principles
 
-- **Tibetan-first**: All AI prompts are engineered to handle Tibetan script (Unicode range U+0F00–U+0FFF) as the primary language, with English as secondary
-- **Model-agnostic**: AI provider (Gemini, OpenAI, Claude, etc.) can be swapped via environment variable with zero code changes
-- **Stateless**: JWT-based authentication — no server-side session storage
-- **Clean architecture**: MVVM-aligned layered structure (Controller → Service → Repository/Provider)
-- **Secure by default**: All routes are authenticated except `/auth/*` and `/health`
+- **Tibetan-first**: All AI prompts are engineered to handle Tibetan script (Unicode range U+0F00–U+0FFF) as the primary language
+- **Model-agnostic**: AI provider can be swapped via environment variable with zero code changes
+- **Stateless**: JWT-based authentication with no server-side session storage
+- **Clean architecture**: Layered structure (Router → Controller → Service → Repository/Provider)
+- **Secure by default**: All routes are authenticated except `/auth/*`, `/health`, `/admin/*`
+- **Observable**: Comprehensive logging, metrics, and distributed tracing
 
 ---
 
 ## 2. Tech Stack
 
-| Category | Technology | Reason |
-|----------|-----------|--------|
-| Runtime | Node.js 20 LTS | Stable, async-first, large ecosystem |
-| Language | TypeScript 5.x | Type safety, better IDE support |
-| Framework | Express.js 4.x | Lightweight, well-understood, REST-native |
-| AI Orchestration | LangChain.js (TypeScript) | Model-agnostic abstraction, prompt management, streaming |
-| Auth (mobile side) | Firebase Auth | Google Sign-In handled on device |
-| Auth (backend) | Firebase Admin SDK + JWT | Verify Firebase token → issue custom JWT |
-| Database | Cloud Firestore | Already used by Android app, real-time, no extra infra |
-| Push Notifications | Firebase Cloud Messaging (FCM) | Via Firebase Admin SDK |
-| Analytics | Firebase Analytics | Mobile-side (no backend action needed) |
-| Validation | Zod | Schema validation for all request bodies |
-| Logging | Winston | Structured JSON logging |
-| Testing | Jest + Supertest | Unit and integration tests |
-| Process Manager | PM2 | Production process management |
+| Category | Technology | Purpose |
+|----------|-----------|---------|
+| **Runtime** | Node.js 20 LTS (Alpine) | Production execution environment |
+| **Language** | TypeScript 5.6+ | Type safety, better IDE support |
+| **Framework** | Express.js 4.x | REST API, middleware, routing |
+| **AI Orchestration** | LangChain.js 0.3.x | Model-agnostic abstraction, streaming |
+| **AI Providers** | Gemini 2.5 Flash, GPT-4o, Claude Opus | Primary AI models |
+| **Auth** | Firebase Admin SDK + JWT | Token verification, custom JWT issuance |
+| **Database** | Cloud Firestore | User data, documents, quota tracking |
+| **Cache** | Redis (Upstash) | Response caching, rate limiting |
+| **Monitoring** | New Relic | APM, logging, distributed tracing |
+| **Validation** | Zod 3.23.x | Schema validation for all requests |
+| **Security** | Helmet 8.x, cors, express-rate-limit | Security headers, CORS, rate limiting |
+| **API Docs** | Swagger UI (OpenAPI 3.0) | Interactive API documentation |
+| **Testing** | Jest, Supertest | Unit and integration tests |
+| **Deployment** | Docker, Cloud Run, GitHub Actions | CI/CD pipeline |
+| **Logging** | Winston + New Relic enricher | Structured JSON logging |
 
 ---
 
 ## 3. Architecture
 
+### System Overview
+
 ```
-Android App
-    │
-    │  (1) Firebase ID Token (from Google Sign-In)
-    ▼
-┌─────────────────────────────────────────────────────┐
-│                 Express.js REST API                  │
-│                                                      │
-│  ┌─────────────┐   ┌──────────────────────────────┐ │
-│  │   Routers   │──▶│         Controllers          │ │
-│  └─────────────┘   └──────────────┬───────────────┘ │
-│                                   │                  │
-│                    ┌──────────────▼───────────────┐  │
-│                    │           Services            │  │
-│                    │  - AuthService                │  │
-│                    │  - GrammarService             │  │
-│                    │  - ToneService                │  │
-│                    │  - TranslationService         │  │
-│                    │  - ContentService             │  │
-│                    └──────────────┬───────────────┘  │
-│                                   │                  │
-│          ┌────────────────────────┼──────────────┐   │
-│          ▼                        ▼              ▼   │
-│  ┌───────────────┐  ┌─────────────────┐  ┌──────────┐│
-│  │ LangChain AI  │  │ Firebase Admin  │  │ Firestore││
-│  │   Provider    │  │      SDK        │  │   DB     ││
-│  └───────────────┘  └─────────────────┘  └──────────┘│
-└─────────────────────────────────────────────────────┘
-          │
-          ▼
-  ┌───────────────────────────────────┐
-  │         AI Model Provider         │
-  │  (Gemini / OpenAI / Claude / etc) │
-  └───────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              CLIENT LAYER                                    │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                      │
+│  │   Android    │  │      Web     │  │  Future iOS  │                      │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                      │
+└─────────┼──────────────────┼──────────────────┼──────────────────────────────┘
+          │                  │                  │
+          │   HTTPS / SSE    │                  │
+          ▼                  ▼                  ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CLOUD RUN (asia-south1)                             │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                         EXPRESS.JS API                               │  │
+│  │                                                                       │  │
+│  │  ┌──────────┐  ┌─────────────┐  ┌─────────────┐  ┌──────────────┐   │  │
+│  │  │ Security │  │   Routers   │  │ Controllers │  │   Services   │   │  │
+│  │  │  Layer   │  │             │  │             │  │              │   │  │
+│  │  │ • Helmet │  │ • /v1/auth  │  │ • Auth      │  │ • AuthService│   │  │
+│  │  │ • CORS   │  │ • /v1/...   │  │ • Grammar   │  │ • GrammarSvc │   │  │
+│  │  │ • Rate   │  │ • /admin    │  │ • Tone      │  │ • ToneSvc    │   │  │
+│  │  │   Limit  │  │ • /health   │  │ • Content   │  │ • ContentSvc │   │  │
+│  │  └──────────┘  └─────────────┘  └─────────────┘  │ • DocumentSvc│   │  │
+│  │                                                  └──────────────┘   │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                                    │                                        │
+│  ┌─────────────────────────────────┼─────────────────────────────────────┐ │
+│  │                                 ▼                                     │ │
+│  │  ┌─────────────┐  ┌──────────────┐  ┌─────────────┐  ┌─────────────┐│ │
+│  │  │    Redis    │  │ AI Providers │  │  Firestore  │  │   New Relic ││ │
+│  │  │   (Upstash) │  │              │  │             │  │   (APM)     ││ │
+│  │  │ • Cache     │  │ • Gemini     │  │ • Users     │  │ • Logs      ││ │
+│  │  │ • Sessions  │  │ • OpenAI     │  │ • Docs      │  │ • Metrics   ││ │
+│  │  │             │  │ • Anthropic  │  │ • Quota     │  │ • Traces    ││ │
+│  │  └─────────────┘  └──────────────┘  └─────────────┘  └─────────────┘│ │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                    ┌───────────────┼───────────────┐
+                    ▼               ▼               ▼
+              ┌─────────┐     ┌─────────┐     ┌─────────┐
+              │ Firebase │     │  Gemini │     │ OpenAI  │
+              │   Auth  │     │   API   │     │   API   │
+              └─────────┘     └─────────┘     └─────────┘
 ```
 
 ### Request Lifecycle
 
 ```
-Request
-  → Rate Limiter
-  → Auth Middleware (verify JWT)
-  → Zod Validation Middleware
-  → Controller
-  → Service (business logic + LangChain)
-  → AI Provider (external API call)
-  → Response
+Request → Request ID → Proxy Trust → Security Headers → CORS
+    → Rate Limiter → Auth Middleware → Quota Check → Zod Validation
+    → Controller → Service → AI Provider (with usage tracking)
+    → Response (or SSE stream)
+    → Firestore: record usage, correct quota
+    → Error Middleware (if any error)
 ```
+
+### Middleware Chain Order
+
+| Order | Middleware | Purpose |
+|-------|------------|---------|
+| 1 | `requestIdMiddleware` | Generate unique request ID for tracing |
+| 2 | `trust proxy` | Identify real client IP behind Cloud Run |
+| 3 | `helmet` | Security headers (CSP, HSTS, etc.) |
+| 4 | `cors` | Cross-origin resource sharing |
+| 5 | `express.json` | Body parsing (1MB limit) |
+| 6 | `apiRateLimiter` | IP-based rate limiting (60 req/min) |
+| 7 | `authMiddleware` | JWT verification |
+| 8 | `blocklistMiddleware` | Check if user is suspended |
+| 9 | `tokenQuotaMiddleware` | Token reservation against daily quota |
+| 10 | `validateMiddleware` | Zod schema validation |
+| 11 | `errorMiddleware` | Global error handler |
 
 ---
 
@@ -132,94 +161,118 @@ Request
 ```
 backend/
 ├── src/
-│   ├── config/
-│   │   ├── firebase.ts          # Firebase Admin SDK initialization
-│   │   ├── langchain.ts         # LangChain model factory
-│   │   └── env.ts               # Validated env variables (Zod)
+│   ├── config/                    # Configuration modules
+│   │   ├── env.ts                # Environment validation (Zod)
+│   │   ├── firebase.ts           # Firebase Admin SDK init
+│   │   ├── swagger.ts            # OpenAPI spec generation
+│   │   ├── models.ts             # Firestore collection refs
+│   │   └── schema.ts             # Config schema (Zod)
 │   │
-│   ├── middleware/
-│   │   ├── auth.middleware.ts   # JWT verification on protected routes
-│   │   ├── validate.middleware.ts # Zod request body validation
-│   │   ├── rateLimit.middleware.ts
-│   │   └── error.middleware.ts  # Global error handler
+│   ├── middleware/                # Express middleware
+│   │   ├── admin.middleware.ts   # X-Admin-Key verification
+│   │   ├── auth.middleware.ts    # JWT verification
+│   │   ├── blocklist.middleware.ts  # User suspension check
+│   │   ├── error.middleware.ts   # Global error handler
+│   │   ├── rateLimit.middleware.ts  # Rate limiting
+│   │   ├── request-id.middleware.ts  # Request ID generation
+│   │   ├── token-quota.middleware.ts # Token quota enforcement
+│   │   ├── user-quota.middleware.ts  # Legacy user quota
+│   │   └── validate.middleware.ts # Zod validation wrapper
 │   │
-│   ├── modules/
+│   ├── modules/                   # Feature modules (vertical slices)
+│   │   ├── admin/
+│   │   │   └── admin.router.ts   # Config, users, AI budget routes
 │   │   ├── auth/
 │   │   │   ├── auth.router.ts
 │   │   │   ├── auth.controller.ts
 │   │   │   ├── auth.service.ts
-│   │   │   └── auth.schema.ts   # Zod schemas for auth requests
-│   │   │
+│   │   │   └── auth.schema.ts
+│   │   ├── content/
+│   │   │   ├── content.router.ts
+│   │   │   ├── content.controller.ts
+│   │   │   ├── content.service.ts
+│   │   │   ├── content.schema.ts
+│   │   │   └── content.prompt.ts
+│   │   ├── document/
+│   │   │   ├── document.router.ts
+│   │   │   ├── document.controller.ts
+│   │   │   └── document.schema.ts
 │   │   ├── grammar/
 │   │   │   ├── grammar.router.ts
 │   │   │   ├── grammar.controller.ts
 │   │   │   ├── grammar.service.ts
 │   │   │   ├── grammar.schema.ts
-│   │   │   └── grammar.prompt.ts # Tibetan-first prompt templates
-│   │   │
+│   │   │   └── grammar.prompt.ts
 │   │   ├── tone/
 │   │   │   ├── tone.router.ts
 │   │   │   ├── tone.controller.ts
 │   │   │   ├── tone.service.ts
 │   │   │   ├── tone.schema.ts
 │   │   │   └── tone.prompt.ts
-│   │   │
 │   │   ├── translation/
 │   │   │   ├── translation.router.ts
 │   │   │   ├── translation.controller.ts
 │   │   │   ├── translation.service.ts
 │   │   │   ├── translation.schema.ts
 │   │   │   └── translation.prompt.ts
-│   │   │
-│   │   └── content/
-│   │       ├── content.router.ts
-│   │       ├── content.controller.ts
-│   │       ├── content.service.ts
-│   │       ├── content.schema.ts
-│   │       └── content.prompt.ts
+│   │   ├── user/
+│   │   │   └── user.router.ts    # User profile routes
+│   │   └── dev/
+│   │       └── dev.router.ts     # Dev-only debugging routes
 │   │
-│   ├── providers/
+│   ├── providers/                 # External service integrations
 │   │   └── ai/
-│   │       ├── ai.provider.ts       # Abstract AI provider interface
-│   │       ├── ai.factory.ts        # Instantiates the correct LangChain model
+│   │       ├── ai.provider.ts     # AI provider interface
+│   │       ├── ai.factory.ts      # Provider instantiation
+│   │       ├── ai.pricing.ts      # Token cost calculation
+│   │       ├── anthropic.provider.ts
 │   │       ├── gemini.provider.ts
 │   │       ├── openai.provider.ts
-│   │       └── anthropic.provider.ts
+│   │       └── usage-tracking.provider.ts  # Budget enforcement wrapper
 │   │
-│   ├── repositories/
-│   │   ├── user.repository.ts       # Firestore user CRUD
-│   │   └── document.repository.ts   # Firestore document CRUD
+│   ├── repositories/               # Data access layer
+│   │   ├── ai-usage.repository.ts     # AI usage tracking, budget
+│   │   ├── blocklist.repository.ts     # User suspension
+│   │   ├── config.repository.ts        # App config CRUD
+│   │   ├── document.repository.ts      # Document CRUD
+│   │   ├── quota.repository.ts         # Legacy user quota
+│   │   ├── token-quota.repository.ts   # Token quota tracking
+│   │   └── user.repository.ts          # User profile CRUD
 │   │
-│   ├── types/
-│   │   ├── express.d.ts             # Augment Express Request with user
-│   │   └── index.ts                 # Shared TypeScript types
+│   ├── types/                     # TypeScript types
+│   │   ├── express.d.ts          # Express Request augmentations
+│   │   └── index.ts              # Shared types
 │   │
-│   ├── utils/
-│   │   ├── ai.error.ts              # parseAiError + calcAiTimeout + withAiTimeout
-│   │   ├── jwt.ts                   # Sign/verify custom JWT
-│   │   ├── language.detector.ts     # Detect Tibetan vs other script
-│   │   └── logger.ts                # Winston logger instance
+│   ├── utils/                     # Utility functions
+│   │   ├── ai-error.ts           # AI error parsing, timeouts
+│   │   ├── ai-executor.ts        # AI execution orchestration
+│   │   ├── cache.ts              # Redis cache wrapper
+│   │   ├── concurrency.ts        # Async utilities
+│   │   ├── database.ts           # Firestore connection
+│   │   ├── jwt.ts                # JWT signing/verification
+│   │   ├── language-detector.ts  # Tibetan script detection
+│   │   ├── logger.ts             # Winston logger
+│   │   ├── text-sanitizer.ts     # Input sanitization
+│   │   └── token-estimator.ts    # Token count estimation
 │   │
-│   └── app.ts                       # Express app setup (no listen)
-│   └── server.ts                    # Entry point (listen)
+│   ├── app.ts                     # Express app setup
+│   └── server.ts                  # Entry point (listen)
 │
 ├── tests/
-│   ├── setup.ts                     # Jest global setup (env vars, Firebase mock)
-│   └── unit/
-│       ├── ai.error.test.ts         # parseAiError, calcAiTimeout, withAiTimeout
-│       ├── grammar.service.test.ts
-│       ├── tone.service.test.ts
-│       ├── translation.service.test.ts
-│       ├── jwt.test.ts
-│       └── language.detector.test.ts
+│   ├── setup.ts                   # Jest global setup
+│   └── unit/                      # Unit tests
 │
-├── .env.example
-├── .env                             # Not committed
-├── .gitignore
-├── jest.config.ts
-├── tsconfig.json
-├── package.json
-└── PROJECT_SPEC.md                  # This file
+├── scripts/                       # Utility scripts
+│   └── migrate-to-token-quota.ts  # Migration script
+│
+├── .env.example                   # Environment template
+├── .env                           # Local environment (not committed)
+├── Dockerfile                     # Multi-stage Docker build
+├── jest.config.ts                 # Jest configuration
+├── newrelic.js                    # New Relic agent config
+├── package.json                   # Dependencies, scripts
+├── tsconfig.json                  # TypeScript config
+└── PROJECT_SPEC.md                # This file
 ```
 
 ---
@@ -228,10 +281,10 @@ backend/
 
 ### Why: Firebase Token → Custom JWT
 
-The mobile app authenticates with Google via Firebase. The backend needs to:
-1. Verify that the incoming Firebase ID token is genuine
-2. Issue its own short-lived JWT so subsequent API calls don't hit Firebase Admin SDK on every request
-3. Allow adding custom claims (roles, subscription tier, etc.) in the future
+The mobile app authenticates with Google via Firebase. The backend:
+1. Verifies the incoming Firebase ID token is genuine
+2. Issues its own short-lived JWT so subsequent API calls don't hit Firebase Admin SDK on every request
+3. Allows adding custom claims (roles, subscription tier) in the future
 
 ### Flow Diagram
 
@@ -241,30 +294,34 @@ Mobile App                     Backend                    Firebase
     │── Google Sign-In ───────────────────────────────────▶  │
     │◀─ Firebase ID Token ───────────────────────────────────│
     │                              │                          │
-    │── POST /auth/login ─────────▶│                          │
+    │── POST /v1/auth/login ──────▶│                          │
     │   { firebaseToken }          │── verifyIdToken() ──────▶│
     │                              │◀─ decoded user ──────────│
     │                              │                          │
     │                              │── upsert user in Firestore
+    │                              │── check blocklist
     │                              │                          │
     │◀─ { accessToken,             │                          │
     │     refreshToken,            │                          │
     │     user }                   │                          │
     │                              │                          │
-    │── POST /grammar/check ──────▶│                          │
+    │── POST /v1/grammar/check ────▶│                          │
     │   Authorization: Bearer JWT  │── verifyJWT() (local)    │
-    │                              │── call LangChain AI      │
+    │                              │── check blocklist        │
+    │                              │── check token quota      │
+    │                              │── call AI provider       │
     │◀─ grammar result ────────────│                          │
 ```
 
 ### Token Details
 
-| Token | Expiry | Storage |
+| Token | Expiry | Purpose |
 |-------|--------|---------|
-| Access Token (JWT) | 1 hour | In-memory on Android |
-| Refresh Token (JWT) | 30 days | Android EncryptedSharedPreferences |
+| Firebase ID Token | 1 hour | Initial auth from device |
+| Access Token (JWT) | 1 hour | API access, stored in-memory |
+| Refresh Token (JWT) | 30 days | Obtain new access tokens |
 
-### Token Payload
+### JWT Payload
 
 ```typescript
 interface JwtPayload {
@@ -272,8 +329,8 @@ interface JwtPayload {
   email: string;
   name: string;
   picture: string;
-  iat: number;
-  exp: number;
+  iat: number;          // Issued at
+  exp: number;          // Expiration
 }
 ```
 
@@ -281,488 +338,446 @@ interface JwtPayload {
 
 ## 6. API Endpoints
 
-**Base URL**: `https://api.yiglychecker.kharagedition.com/v1`
-**All protected routes require**: `Authorization: Bearer <accessToken>`
+**Base URL**: `https://yiglychecker-api-730775765637.asia-south1.run.app`
+**API Prefix**: `/v1`
+**Documentation**: `/docs` (Swagger UI)
+
+### Public Routes
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/health` | Health check |
+| POST | `/v1/auth/login` | Exchange Firebase token for JWT |
+| POST | `/v1/auth/refresh` | Refresh access token |
+
+### Protected Routes (require JWT)
+
+#### Auth
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/v1/auth/logout` | Invalidate session |
+
+#### Grammar
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/v1/grammar/check` | Check grammar, spelling, punctuation |
+
+#### Tone
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/v1/tone/adjust` | Rewrite text in specified tone |
+
+#### Translation
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/v1/translation/translate` | Translate between languages |
+
+#### Content (SSE)
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/v1/content/generate` | Stream content generation |
+
+#### Documents
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/v1/documents` | List user documents |
+| POST | `/v1/documents` | Create document |
+| GET | `/v1/documents/:id` | Get document |
+| PATCH | `/v1/documents/:id` | Update document |
+| DELETE | `/v1/documents/:id` | Delete document |
+
+#### User
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/v1/user/me` | Get current user profile |
+| PATCH | `/v1/user/me` | Update user profile |
+
+### Admin Routes (require X-Admin-Key)
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/admin/config` | Get app configuration |
+| PATCH | `/admin/config` | Update configuration |
+| POST | `/admin/config/reset` | Reset to defaults |
+| GET | `/admin/ai-usage` | Get AI usage & budget status |
+| PATCH | `/admin/ai-usage/:provider/budget` | Update AI budget limit |
+| GET | `/admin/users/:uid/quota` | Get user quota status |
+| PATCH | `/admin/users/:uid/tier` | Update user tier |
+| GET | `/admin/token-usage` | Get aggregate token stats |
+| POST | `/admin/users/:uid/block` | Suspend user |
+| DELETE | `/admin/users/:uid/block` | Reinstate user |
 
 ---
 
-### 6.1 Auth
+## 7. AI Provider System
 
-#### `POST /auth/login`
+### Provider Factory
 
-Exchange a Firebase ID token for backend JWT tokens.
-
-**Auth required**: No
-
-**Request Body**:
-```json
-{
-  "firebaseToken": "eyJhbGci..."
-}
-```
-
-**Response `200`**:
-```json
-{
-  "success": true,
-  "data": {
-    "accessToken": "eyJhbGci...",
-    "refreshToken": "eyJhbGci...",
-    "user": {
-      "uid": "abc123",
-      "email": "user@example.com",
-      "name": "Tenzin",
-      "picture": "https://..."
-    }
-  }
-}
-```
-
----
-
-#### `POST /auth/refresh`
-
-Obtain a new access token using a refresh token.
-
-**Auth required**: No
-
-**Request Body**:
-```json
-{
-  "refreshToken": "eyJhbGci..."
-}
-```
-
-**Response `200`**:
-```json
-{
-  "success": true,
-  "data": {
-    "accessToken": "eyJhbGci..."
-  }
-}
-```
-
----
-
-#### `POST /auth/logout`
-
-Invalidate the session (client-side token deletion + optional server-side refresh token revocation).
-
-**Auth required**: Yes
-
-**Response `200`**:
-```json
-{
-  "success": true
-}
-```
-
----
-
-### 6.2 Grammar Check
-
-#### `POST /grammar/check`
-
-Analyze text for grammar, spelling, punctuation, and word-choice issues. Tibetan script is detected automatically and handled with Tibetan-specific prompting.
-
-**Auth required**: Yes
-**AI call type**: Single (non-streaming)
-
-**Request Body**:
-```json
-{
-  "text": "འདི་ཡིག་དེབ་ཅིག་རེད།",
-  "language": "auto"
-}
-```
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `text` | string | Yes | Input text. Max 5000 characters |
-| `language` | string | No | `"auto"` (default), `"bo"` (Tibetan), `"en"`, `"fr"`, etc. |
-
-**Response `200`**:
-```json
-{
-  "success": true,
-  "data": {
-    "original": "འདི་ཡིག་དེབ་ཅིག་རེད།",
-    "corrected": "འདི་ཡི་གེ་དེབ་ཅིག་རེད།",
-    "issues": [
-      {
-        "position": 3,
-        "incorrectWord": "ཡིག་དེབ",
-        "suggestions": ["ཡི་གེ་དེབ"],
-        "reason": "Incorrect syllable break (ཚེག) placement",
-        "issueType": "GRAMMAR"
-      }
-    ],
-    "issueCount": 1,
-    "detectedLanguage": "bo",
-    "meta": {
-      "model": "gemini-2.5-flash-lite",
-      "processingTimeMs": 420,
-      "inputTokens": 35,
-      "outputTokens": 80
-    }
-  }
-}
-```
-
-**Issue Types**: `SPELLING` | `GRAMMAR` | `CAPITALIZATION` | `PUNCTUATION` | `WORD_CHOICE`
-
----
-
-### 6.3 Tone Adjustment
-
-#### `POST /tone/adjust`
-
-Rewrite text in a specified tone. Returns multiple variations.
-
-**Auth required**: Yes
-**AI call type**: Single (non-streaming)
-
-**Request Body**:
-```json
-{
-  "text": "This report is okay I guess.",
-  "tone": "formal",
-  "language": "auto",
-  "variations": 3
-}
-```
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `text` | string | Yes | Input text. Max 3000 characters |
-| `tone` | string | Yes | See tone options below |
-| `language` | string | No | `"auto"` (default) |
-| `variations` | number | No | Number of variations to return. Default: `3`, Max: `5` |
-
-**Supported Tones**:
-
-| Tone | Description |
-|------|-------------|
-| `formal` | Professional, business-appropriate language |
-| `simple` | Easy to understand, plain language |
-| `standard` | Neutral, everyday tone |
-| `longer` | Expanded version with more detail |
-| `shorter` | Concise, condensed version |
-| `academic` | Scholarly, citation-appropriate style |
-| `funny` | Light-hearted, humorous tone |
-
-**Response `200`**:
-```json
-{
-  "success": true,
-  "data": {
-    "original": "This report is okay I guess.",
-    "tone": "formal",
-    "variations": [
-      "This report meets the expected standards.",
-      "The report is satisfactory and aligns with the stated objectives.",
-      "Upon review, this report fulfills the required criteria."
-    ],
-    "meta": {
-      "model": "gemini-2.5-flash-lite",
-      "processingTimeMs": 610,
-      "inputTokens": 42,
-      "outputTokens": 120
-    }
-  }
-}
-```
-
----
-
-### 6.4 Translation
-
-#### `POST /translation/translate`
-
-Translate text between supported languages. Tibetan is a primary supported language.
-
-**Auth required**: Yes
-**AI call type**: Single (non-streaming)
-
-**Request Body**:
-```json
-{
-  "text": "Good morning, how are you?",
-  "sourceLang": "en",
-  "targetLang": "bo"
-}
-```
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `text` | string | Yes | Input text. Max 3000 characters |
-| `sourceLang` | string | No | ISO 639-1 code. Defaults to `"auto"` |
-| `targetLang` | string | Yes | ISO 639-1 code |
-
-**Supported Languages** (initial set):
-
-| Code | Language | Native Name |
-|------|----------|-------------|
-| `bo` | Tibetan | བོད་སྐད། |
-| `en` | English | English |
-| `fr` | French | Français |
-| `zh` | Chinese | 中文 |
-| `hi` | Hindi | हिन्दी |
-| `es` | Spanish | Español |
-
-**Response `200`**:
-```json
-{
-  "success": true,
-  "data": {
-    "original": "Good morning, how are you?",
-    "translated": "བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་བདེ་པོ་ཡིན་ནམ།",
-    "sourceLang": "en",
-    "targetLang": "bo",
-    "meta": {
-      "model": "gemini-2.5-flash-lite",
-      "processingTimeMs": 380,
-      "inputTokens": 18,
-      "outputTokens": 22
-    }
-  }
-}
-```
-
----
-
-### 6.5 Content Generation (SSE)
-
-#### `POST /content/generate`
-
-Generate written content from a prompt. Streams the response token-by-token using Server-Sent Events (SSE).
-
-**Auth required**: Yes
-**AI call type**: Streaming (SSE)
-
-**Request Body**:
-```json
-{
-  "prompt": "Write a short introduction about the importance of Tibetan culture",
-  "language": "bo",
-  "style": "formal",
-  "maxLength": 500
-}
-```
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `prompt` | string | Yes | The generation instruction. Max 1000 characters |
-| `language` | string | No | Output language. Default: `"auto"` (uses prompt language) |
-| `style` | string | No | `"formal"`, `"simple"`, `"academic"`, `"creative"`. Default: `"standard"` |
-| `maxLength` | number | No | Approximate max character count. Default: `800`, Max: `3000` |
-
-**SSE Response Stream**:
-
-The endpoint returns `Content-Type: text/event-stream`. Events are:
-
-```
-event: start
-data: {"sessionId": "gen_abc123"}
-
-event: chunk
-data: {"text": "བོད་"}
-
-event: chunk
-data: {"text": "རིག་གཞུང་"}
-
-event: chunk
-data: {"text": "ནི་..."}
-
-event: done
-data: {"fullText": "བོད་རིག་གཞུང་ནི་...", "meta": {"model": "gemini-2.5-flash-lite", "totalTokens": 210}}
-
-event: error
-data: {"message": "Rate limit exceeded"}
-```
-
-**SSE Event Types**:
-
-| Event | When | Payload |
-|-------|------|---------|
-| `start` | Stream begins | `{ sessionId }` |
-| `chunk` | Each token/word arrives | `{ text }` |
-| `done` | Generation complete | `{ fullText, meta }` |
-| `error` | Any error occurs | `{ message, code }` |
-
-**Android Integration Note**: Use `OkHttp` with a streaming response body and parse SSE events manually, or use a dedicated SSE library.
-
----
-
-### 6.6 Health Check
-
-#### `GET /health`
-
-**Auth required**: No
-
-**Response `200`**:
-```json
-{
-  "status": "ok",
-  "timestamp": "2026-02-20T10:00:00.000Z",
-  "version": "1.0.0"
-}
-```
-
----
-
-## 7. AI Model Abstraction (LangChain)
-
-The entire AI layer is abstracted behind a provider interface. **Swapping models requires only changing an environment variable.**
-
-### Provider Interface
+The AI layer is abstracted behind a unified interface. Swapping providers requires only changing an environment variable.
 
 ```typescript
 // src/providers/ai/ai.provider.ts
 interface AiProvider {
-  invoke(prompt: string, systemPrompt?: string): Promise<string>;
-  stream(prompt: string, systemPrompt?: string): AsyncIterable<string>;
+  model: BaseChatModel;
+  invoke(messages: BaseMessage[]): Promise<string>;
+  stream(messages: BaseMessage[]): AsyncIterable<string>;
 }
 ```
 
-### Model Factory
+### Configuration
+
+| Environment Variable | Description |
+|---------------------|-------------|
+| `AI_PROVIDER` | Primary AI provider: `gemini` \| `openai` \| `anthropic` |
+| `AI_FALLBACK_ENABLED` | Enable fallback to backup provider on failure |
+| `GEMINI_MODEL` | Gemini model (default: `gemini-2.5-flash-lite`) |
+| `OPENAI_MODEL` | OpenAI model (default: `gpt-4o`) |
+| `ANTHROPIC_MODEL` | Anthropic model (default: `claude-opus-4-6`) |
+
+### Usage Tracking Wrapper
+
+Every AI call is wrapped in `UsageTrackingAiProvider` which:
+1. Checks budget limits before calling AI
+2. Records token usage after completion
+3. Calculates cost in USD
+4. Persends usage to Firestore
+5. Invokes user-level quota callbacks
+
+### Token Cost Tracking
 
 ```typescript
-// src/providers/ai/ai.factory.ts
-// Reads AI_PROVIDER from env and returns the appropriate LangChain model
-
-// Supported values: "gemini" | "openai" | "anthropic"
-```
-
-### Supported Providers
-
-| Env Value | Model Class | Default Model |
-|-----------|-------------|---------------|
-| `gemini` | `ChatGoogleGenerativeAI` | `gemini-2.5-flash-lite` |
-| `openai` | `ChatOpenAI` | `gpt-4o` |
-| `anthropic` | `ChatAnthropic` | `claude-opus-4-6` |
-
-### Prompt Templates
-
-Each feature module owns its prompt templates. Prompts are written with **Tibetan-first** instructions:
-
-```typescript
-// src/modules/grammar/grammar.prompt.ts
-export const GRAMMAR_SYSTEM_PROMPT = `
-You are an expert linguist and grammar assistant specializing in the Tibetan language (བོད་སྐད།).
-
-PRIMARY: If the input is in Tibetan script (Unicode range U+0F00–U+0FFF), apply Tibetan grammar rules:
-  - Correct ཚེག (syllable separator) placement
-  - Verify འབྲུ (syllable) structure
-  - Check མིང་ཚིག (vocabulary) appropriateness
-  - Validate ཡིག་གཟུགས (script form)
-
-SECONDARY: If the input is in English or other scripts, apply standard grammar rules.
-
-Return ONLY valid JSON matching the specified schema. No extra text.
-`;
+// src/providers/ai/ai.pricing.ts
+function calculateCostUsd(
+  model: string,
+  inputTokens: number,
+  outputTokens: number
+): number
 ```
 
 ---
 
-## 8. Firebase Integration
+## 8. Token Quota System
 
-| Service | Usage | SDK |
-|---------|-------|-----|
-| Firebase Auth | Verify Google ID tokens on `/auth/login` | `firebase-admin` |
-| Cloud Firestore | User profiles, document storage | `firebase-admin` |
-| Firebase Cloud Messaging (FCM) | Push notifications to mobile | `firebase-admin` |
+### Overview
+
+The token quota system enforces per-user daily limits using a **reservation/correction pattern**:
+
+1. **Estimate**: Before AI call, estimate tokens from request body
+2. **Reserve**: Reserve tokens against daily quota
+3. **Execute**: Call AI provider
+4. **Correct**: Update quota with actual token usage
+
+### Middleware Integration
+
+```typescript
+// Applied to AI endpoints
+import { grammarTokenQuota, toneTokenQuota, translationTokenQuota, contentTokenQuota } from '../middleware/token-quota.middleware';
+
+router.post('/check', grammarTokenQuota(), grammarController.check);
+```
+
+### Token Estimation
+
+```typescript
+// src/utils/token-estimator.ts
+type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content';
+
+async function estimateTokensFromRequest(
+  body: unknown,
+  task: EstimateTask
+): Promise<number>
+```
+
+### Quota Tiers
+
+| Tier | Daily Token Limit |
+|------|-------------------|
+| Free | 100,000 tokens |
+| Paid | 1,000,000 tokens |
+
+### Firestore Schema
+
+```
+tokenQuota/{uid}/dates/{dateKey}
+  - reservationId: string
+  - estimatedTokens: number
+  - actualTokens: number (corrected after AI call)
+  - timestamp: Timestamp
+```
+
+---
+
+## 9. Firebase Integration
+
+### Services Used
+
+| Service | Purpose | SDK |
+|---------|---------|-----|
+| Firebase Auth | Verify Google ID tokens | `firebase-admin` |
+| Cloud Firestore | User data, documents, quota | `firebase-admin` |
+| Cloud Messaging | Push notifications | `firebase-admin` |
 
 ### Initialization
 
 ```typescript
 // src/config/firebase.ts
-// Single Firebase Admin SDK instance initialized with service account credentials
-// Exported: firebaseApp, firestoreDb, firebaseAuth, firebaseMessaging
+// Reads from FIREBASE_SERVICE_ACCOUNT_PATH (local) or individual env vars (prod)
+// Exports: firebaseApp, firestoreDb, firebaseAuth, firebaseMessaging
 ```
 
-### Push Notification Usage
+### Firestore Collections
 
-The backend can send targeted push notifications (e.g., "Your document was processed") using the device's FCM token stored in Firestore.
+```
+users/{uid}
+  - name: string
+  - email: string
+  - photoUrl: string
+  - fcmToken: string
+  - tier: 'free' | 'paid'
+  - createdAt: Timestamp
+  - lastSeenAt: Timestamp
+  - documents/{docId}
+    - title: string
+    - content: string
+    - preview: string
+    - lastEdited: number
+    - corrections: number
+
+blocklist/{uid}
+  - blocked: boolean
+  - reason: string
+  - blockedAt: Timestamp
+  - blockedBy: string
+
+config/{id}
+  - maintenance: boolean
+  - aiProvider: string
+  - tierLimits: { free: number, paid: number }
+
+aiUsage/{provider}
+  - totalTokens: number
+  - totalCostUsd: number
+  - budgetLimitUsd: number
+  - lastUpdated: Timestamp
+
+tokenQuota/{uid}/dates/{dateKey}
+  - usedTokens: number
+  - reservedTokens: number
+  - tier: string
+```
 
 ---
 
-## 9. Database (Firestore)
+## 10. Caching Layer (Redis)
 
-No SQL database is introduced. The backend reads/writes the **same Firestore instance** already used by the Android app.
+### Purpose
 
-### Collections
+- Response caching for identical requests
+- Rate limit counter storage
+- Session data (optional)
 
-```
-users/
-  {uid}/
-    ├── name: string
-    ├── email: string
-    ├── photoUrl: string
-    ├── fcmToken: string           ← updated on each login
-    ├── createdAt: Timestamp
-    ├── lastSeenAt: Timestamp
-    └── documents/
-          {docId}/
-            ├── title: string
-            ├── content: string
-            ├── preview: string   ← first 100 chars
-            ├── lastEdited: number (Unix ms)
-            ├── corrections: number
-            └── userId: string
+### Configuration
+
+| Environment Variable | Description |
+|---------------------|-------------|
+| `REDIS_URL` | Upstash Redis connection URL |
+
+### Cache Wrapper
+
+```typescript
+// src/utils/cache.ts
+async function get<T>(key: string): Promise<T | null>
+async function set(key: string, value: unknown, ttl?: number): Promise<void>
+async function del(key: string): Promise<void>
 ```
 
-### Repository Pattern
+### Usage Pattern
 
-```
-src/repositories/
-  ├── user.repository.ts     → getUser(), upsertUser(), updateFcmToken()
-  └── document.repository.ts → getDocuments(), createDocument(), updateDocument(), deleteDocument()
+```typescript
+// Example: Cache grammar check results
+const cacheKey = `grammar:${hash(text)}:${language}`;
+let result = await cache.get<GrammarResult>(cacheKey);
+
+if (!result) {
+  result = await aiProvider.invoke(prompt);
+  await cache.set(cacheKey, result, 3600); // 1 hour TTL
+}
 ```
 
 ---
 
-## 10. Real-Time Integration (SSE)
+## 11. Monitoring & Observability
 
-SSE is used exclusively for the **Content Generation** endpoint. All other endpoints are standard request/response.
+### New Relic Integration
 
-### How It Works in Express
+| Feature | Status |
+|---------|--------|
+| APM (Application Performance Monitoring) | Enabled |
+| Distributed Tracing | Enabled |
+| Log Forwarding | Enabled (10,000 samples) |
+| Error Collection | Enabled (ignores 4xx, 429) |
+| Custom Attributes | Enabled (excludes auth headers) |
 
+### Logging Strategy
+
+```typescript
+// src/utils/logger.ts
+// Winston logger with:
+// - Request ID injection
+// - New Relic enrichment
+// - JSON structured output
+// - Log levels: error, warn, info, debug
+
+logger.info('AI call completed', {
+  request_id: req.id,
+  uid: req.user?.uid,
+  provider: 'gemini',
+  input_tokens: 42,
+  output_tokens: 128,
+  duration_ms: 523
+});
 ```
-Client connects to POST /content/generate
-  → Server sets Content-Type: text/event-stream
-  → Server sets Cache-Control: no-cache
-  → Server sets Connection: keep-alive
-  → LangChain .stream() is called
-  → Each chunk is written as: "event: chunk\ndata: {...}\n\n"
-  → On completion: "event: done\ndata: {...}\n\n"
-  → Connection closes
+
+### Health Check
+
+```typescript
+GET /health
+Response:
+{
+  "status": "ok",
+  "timestamp": "2026-03-06T10:00:00.000Z",
+  "version": "1.0.0",
+  "environment": "production",
+  "aiProvider": "gemini",
+  "aiModel": "gemini-2.5-flash-lite"
+}
 ```
-
-### Timeout Handling
-
-- Server-side: 90-second maximum stream duration
-- If AI model exceeds 90s, `error` event is emitted and connection closes
-- Client should implement reconnect logic with exponential backoff
-
-> **Non-streaming timeouts** are handled separately — see §11 Error Handling.
 
 ---
 
-## 11. Error Handling
+## 12. Admin & Management
+
+### Admin Authentication
+
+Admin routes are protected via `X-Admin-Key` header:
+
+```typescript
+// src/middleware/admin.middleware.ts
+// Validates X-Admin-Key against ADMIN_SECRET env variable
+```
+
+### Configuration Management
+
+| Endpoint | Description |
+|----------|-------------|
+| GET `/admin/config` | Get current app configuration |
+| PATCH `/admin/config` | Update configuration (maintenance mode, AI provider, tier limits) |
+| POST `/admin/config/reset` | Reset to defaults |
+
+### User Management
+
+| Endpoint | Description |
+|----------|-------------|
+| GET `/admin/users/:uid/quota` | Get user's quota status |
+| PATCH `/admin/users/:uid/tier` | Update user tier (free/paid) |
+| POST `/admin/users/:uid/block` | Suspend user account |
+| DELETE `/admin/users/:uid/block` | Reinstate suspended user |
+
+### AI Budget Control
+
+| Endpoint | Description |
+|----------|-------------|
+| GET `/admin/ai-usage` | Get all providers' usage and budget status |
+| PATCH `/admin/ai-usage/:provider/budget` | Update budget limit for a provider |
+
+---
+
+## 13. Deployment
+
+### Docker (Multi-stage Build)
+
+```dockerfile
+# Stage 1: Build
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY tsconfig.json ./src ./src
+RUN npm run build
+
+# Stage 2: Production
+FROM node:20-alpine AS production
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=builder /app/dist ./dist
+COPY newrelic.js ./
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+### GitHub Actions CI/CD
+
+```yaml
+# .github/workflows/deploy-backend.yml
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+
+env:
+  REGION: asia-south1
+  SERVICE: yiglychecker-api
+
+jobs:
+  deploy:
+    - Checkout code
+    - Authenticate to GCP
+    - Build & push Docker image
+    - Deploy to Cloud Run (0-10 instances, 512Mi, 1 CPU)
+```
+
+### Cloud Run Configuration
+
+| Setting | Value |
+|---------|-------|
+| Region | asia-south1 |
+| Min Instances | 0 (scale to zero) |
+| Max Instances | 10 |
+| CPU | 1 |
+| Memory | 512Mi |
+| Port | 3000 |
+| Authentication | Allow unauthenticated (app handles auth) |
+
+### Environment Variables (Production)
+
+All secrets are stored in GitHub Secrets and injected during deployment:
+- `JWT_SECRET`
+- `ADMIN_SECRET`
+- `GEMINI_API_KEY`
+- `OPENAI_API_KEY`
+- `ANTHROPIC_API_KEY`
+- `NEW_RELIC_LICENSE_KEY`
+- `NEW_RELIC_ACCOUNT_ID`
+- `REDIS_URL`
+- `FIREBASE_PROJECT_ID`
+- `FIREBASE_CLIENT_EMAIL`
+- `FIREBASE_PRIVATE_KEY`
+
+---
+
+## 14. Error Handling
 
 ### Standard Error Response
-
-All errors follow this shape:
 
 ```json
 {
   "success": false,
   "error": {
-    "code": "INVALID_TOKEN",
-    "message": "The provided token is expired or invalid.",
-    "statusCode": 401
+    "code": "TOKEN_QUOTA_EXCEEDED",
+    "message": "Daily token limit reached for free tier (45000/100000 tokens used).",
+    "statusCode": 429
   }
 }
 ```
@@ -773,117 +788,192 @@ All errors follow this shape:
 |------|-------------|-------------|
 | `INVALID_TOKEN` | 401 | JWT is missing, expired, or invalid |
 | `FIREBASE_TOKEN_INVALID` | 401 | Firebase ID token rejected |
-| `VALIDATION_ERROR` | 422 | Request body failed Zod schema validation |
+| `USER_BLOCKED` | 403 | User account is suspended |
+| `VALIDATION_ERROR` | 422 | Request body failed Zod validation |
 | `TEXT_TOO_LONG` | 422 | Input exceeds character limit |
 | `UNSUPPORTED_LANGUAGE` | 422 | Language code not supported |
-| `AI_QUOTA_EXCEEDED` | 429 | AI provider quota / rate limit hit; includes optional `retryAfterSeconds` |
-| `AI_AUTH_ERROR` | 500 | AI provider API key invalid or permission denied |
-| `AI_UNAVAILABLE` | 503 | AI provider service temporarily down or overloaded |
-| `AI_TIMEOUT` | 504 | AI request exceeded the dynamic timeout budget |
-| `AI_PROVIDER_ERROR` | 502 | Generic upstream AI model error |
-| `RATE_LIMIT_EXCEEDED` | 429 | Too many requests from this client |
-| `NOT_FOUND` | 404 | Resource not found |
+| `TOKEN_QUOTA_EXCEEDED` | 429 | Daily token quota exceeded |
+| `AI_QUOTA_EXCEEDED` | 429 | AI provider quota/rate limit hit |
+| `AI_AUTH_ERROR` | 500 | AI provider API key invalid |
+| `AI_UNAVAILABLE` | 503 | AI provider service down |
+| `AI_TIMEOUT` | 504 | AI request exceeded timeout |
+| `RATE_LIMIT_EXCEEDED` | 429 | Too many requests from client |
 | `INTERNAL_ERROR` | 500 | Unexpected server error |
 
-### Dynamic AI Timeout (`src/utils/ai.error.ts`)
+### Dynamic Timeouts
 
-Non-streaming AI calls (grammar, tone, translation) use a dynamic timeout budget calculated from input length:
-
-| Input length | Timeout |
-|---|---|
-| ≤ 100 chars | 8 s |
-| ≤ 500 chars | 12 s |
-| ≤ 1500 chars | 18 s |
-| > 1500 chars | 25 s (hard cap) |
-
-Tone adjustment adds 2 s per extra variation (beyond 1), also capped at 25 s.
-Content generation (SSE) uses a fixed 90 s stream timeout.
-
-### Global Error Middleware
-
-All unhandled errors are caught by `src/middleware/error.middleware.ts`, logged via Winston, and returned in the standard shape above. Stack traces are only included in development.
+| Input Length | Timeout |
+|--------------|---------|
+| ≤ 100 chars | 8s |
+| ≤ 500 chars | 12s |
+| ≤ 1500 chars | 18s |
+| > 1500 chars | 25s (hard cap) |
+| SSE (content) | 90s fixed |
 
 ---
 
-## 12. Security
+## 15. Security
 
-| Concern | Mitigation |
-|---------|-----------|
-| Auth bypass | All routes protected by JWT middleware except `/auth/*` and `/health` |
-| Token leakage | Short-lived access tokens (1hr), refresh token rotation |
-| Injection | Zod schema validation on all inputs before they reach service layer |
-| Prompt injection | Input sanitization before inserting user text into LangChain prompts |
-| Rate limiting | `express-rate-limit`: 60 req/min per user for REST, 5 req/min for SSE |
-| CORS | Restricted to known origins (Android app uses direct HTTPS, no browser CORS needed in prod — still configured) |
-| API keys | All secrets in environment variables, never in code |
-| Logging | No user text content logged — only metadata (token counts, language, timing) |
+| Concern | Implementation |
+|---------|----------------|
+| Authentication | JWT middleware on all protected routes |
+| Authorization | Role-based access control (admin routes) |
+| Rate Limiting | IP-based (60/min), SSE (5/min), per-user (20/min) |
+| Input Validation | Zod schemas on all request bodies |
+| Injection Prevention | Text sanitization before AI prompts |
+| Secret Management | Environment variables only, never in code |
+| Headers | Helmet for security headers (CSP, HSTS, etc.) |
+| CORS | Configurable origins, restricted methods |
+| Logging | No sensitive content logged (no user text, no tokens) |
+| Blocklist | Admin can suspend malicious users |
+| Token Quota | Per-user limits prevent abuse |
 
 ---
 
-## 13. Environment Configuration
+## 16. What's Well Implemented
+
+### Architecture & Design
+
+- **Clean Layered Architecture**: Clear separation between routes, controllers, services, repositories, and providers
+- **Dependency Injection**: Services receive dependencies through constructors
+- **Single Responsibility**: Each module has a focused purpose
+- **Interface-Based Design**: AI provider abstraction allows easy swapping
+
+### Security & Resilience
+
+- **Comprehensive Middleware Chain**: Security headers, CORS, rate limiting, auth, quota checks
+- **Token Quota System**: Proactive quota enforcement with reservation/correction pattern
+- **Blocklist Functionality**: Admin can suspend users
+- **Fail-Open Design**: Quota system fails open if tracking has issues
+- **Input Sanitization**: Text is sanitized before being sent to AI
+
+### Observability
+
+- **Structured Logging**: Winston with request ID injection
+- **APM Integration**: New Relic for metrics, traces, and logs
+- **Health Checks**: Health endpoint with version and config info
+- **Usage Tracking**: Token usage and cost tracking per provider
+
+### Developer Experience
+
+- **Type Safety**: Full TypeScript with strict mode
+- **API Documentation**: Swagger UI with interactive testing
+- **Environment Validation**: Zod validates all env vars at startup
+- **Dev Routes**: Debug endpoints in development mode
+
+### Deployment
+
+- **CI/CD Pipeline**: GitHub Actions for automated deployment
+- **Docker Multi-stage Build**: Optimized production images
+- **Zero-Downtime Deployments**: Cloud Run handles rolling updates
+- **Scalability**: Auto-scales from 0 to 10 instances
+
+---
+
+## 17. Potential Improvements
+
+### High Priority
+
+| Area | Improvement | Benefit |
+|------|-------------|---------|
+| Testing | Increase test coverage above 80% | Catch bugs before production |
+| Health Checks | Add dependency health checks (Redis, Firebase) | Better failure detection |
+| Circuit Breaker | Add circuit breaker for AI provider failures | Faster failover |
+| Webhooks | Add webhooks for long-running tasks | Better UX for slow operations |
+
+### Medium Priority
+
+| Area | Improvement | Benefit |
+|------|-------------|---------|
+| Caching | Implement aggressive caching for AI responses | Reduce costs and latency |
+| Queues | Add BullMQ + Redis for background jobs | Handle burst traffic better |
+| Metrics | Add business KPIs (DAU, feature usage) | Better product insights |
+| i18n | Centralize translation strings | Easier localization |
+
+### Low Priority
+
+| Area | Improvement | Benefit |
+|------|-------------|---------|
+| GraphQL | Consider GraphQL for complex queries | More flexible API |
+| WebSocket | Add WebSocket for real-time collaboration | Live editing features |
+| CDC | Add Change Data Capture for Firestore | Real-time data sync |
+| Multi-region | Deploy to multiple regions | Lower latency globally |
+
+### Technical Debt
+
+| Item | Description |
+|------|-------------|
+| Legacy quota | `USER_RATE_LIMIT_MAX` is legacy; migrate to token quota only |
+| Error codes | Standardize error codes across services |
+| Prompt versioning | Version prompts for A/B testing |
+| OpenAPI | Auto-generate OpenAPI from Zod schemas |
+
+---
+
+## Appendix: Quick Reference
+
+### Useful Commands
 
 ```bash
-# .env.example
+# Development
+npm run dev              # Start dev server with hot reload
+npm run build            # Build for production
+npm run test             # Run tests
+npm run test:coverage    # Run tests with coverage
 
+# Docker
+docker build -t yiglychecker-api .
+docker run -p 3000:3000 yiglychecker-api
+
+# Deployment
+gcloud run services describe yiglychecker-api --region=asia-south1
+gcloud logs tail yiglychecker-api --region=asia-south1
+```
+
+### Environment Variables Reference
+
+```bash
 # Server
 PORT=3000
-NODE_ENV=development
+NODE_ENV=production
 
-# JWT
-JWT_SECRET=your_jwt_secret_here
+# Auth
+JWT_SECRET=*** (min 32 chars)
 JWT_ACCESS_EXPIRY=1h
 JWT_REFRESH_EXPIRY=30d
+ADMIN_SECRET=***
 
-# Firebase
-FIREBASE_PROJECT_ID=your_project_id
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-FIREBASE_CLIENT_EMAIL=firebase-adminsdk@your_project.iam.gserviceaccount.com
-
-# AI Provider
-AI_PROVIDER=gemini                    # gemini | openai | anthropic
-GEMINI_API_KEY=your_gemini_key
-OPENAI_API_KEY=your_openai_key
-ANTHROPIC_API_KEY=your_anthropic_key
-
-# AI Model (optional overrides)
+# AI
+AI_PROVIDER=gemini
+AI_FALLBACK_ENABLED=true
+GEMINI_API_KEY=***
 GEMINI_MODEL=gemini-2.5-flash-lite
+OPENAI_API_KEY=***
 OPENAI_MODEL=gpt-4o
+ANTHROPIC_API_KEY=***
 ANTHROPIC_MODEL=claude-opus-4-6
 
 # Rate Limiting
 RATE_LIMIT_WINDOW_MS=60000
 RATE_LIMIT_MAX_REQUESTS=60
 SSE_RATE_LIMIT_MAX=5
+USER_RATE_LIMIT_MAX=20
+USER_DAILY_QUOTA=50
+
+# Firebase
+FIREBASE_PROJECT_ID=***
+FIREBASE_CLIENT_EMAIL=***
+FIREBASE_PRIVATE_KEY=***
+
+# Monitoring
+NEW_RELIC_LICENSE_KEY=***
+NEW_RELIC_APP_NAME=yiglychecker-api
+NEW_RELIC_ACCOUNT_ID=***
+
+# Cache
+REDIS_URL=redis://***
 ```
 
-All env variables are **validated at startup** using Zod. The server will refuse to start if any required variable is missing.
-
 ---
 
-## 14. Scalability Considerations
-
-| Area | Current Approach | Future Option |
-|------|-----------------|---------------|
-| AI calls | Direct LangChain → AI provider | Add queue (BullMQ + Redis) for heavy batch processing |
-| SSE connections | In-process | Use Redis Pub/Sub if multiple server instances needed |
-| Auth | Stateless JWT | Already scalable — no changes needed |
-| Database | Firestore | Already horizontally scalable |
-| Caching | None initially | Add Redis cache for identical grammar requests (same text + language) |
-| Model routing | Single model via env | LangChain Router to pick model based on language (e.g., Gemini for Tibetan, GPT-4o for English) |
-
----
-
-## Appendix: Android API Contract Summary
-
-The Android app's existing `YiglyCheckerApi.kt` uses these endpoints which this backend will implement:
-
-| Android Method | New Backend Endpoint | Notes |
-|---------------|---------------------|-------|
-| `checkGrammar()` | `POST /grammar/check` | Renamed from `/grammar/check-short` |
-| `adjustTone()` | `POST /tone/adjust` | Renamed from `/grammar/tone` |
-| `translate()` | `POST /translation/translate` | Same path |
-| *(new)* | `POST /content/generate` | New feature — SSE |
-| *(new)* | `POST /auth/login` | New — was not in Android API interface |
-| *(new)* | `POST /auth/refresh` | New |
-
-> **Note for Android dev**: Update `YiglyCheckerApi.kt` base URL and add auth header interceptor in `NetworkModule.kt` once backend is deployed.
+*Document maintained by the YiglyChecker development team.*

@@ -1,11 +1,13 @@
 package com.kharagedition.yiglychecker.service.managers
 
+import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 
 /**
- * Handles text extraction and replacement in accessibility nodes
+ * Handles text extraction and replacement in accessibility nodes.
+ * Filters out placeholder text by checking cursor position (selection).
  */
 class NodeTextHandler {
 
@@ -18,55 +20,77 @@ class NodeTextHandler {
     fun updateFocusedNode(node: AccessibilityNodeInfo) {
         currentFocusedNode?.recycle()
         currentFocusedNode = AccessibilityNodeInfo.obtain(node)
-
-        cachedText = node.text?.toString() ?: ""
+        cachedText = extractActualText(node)
         Log.d(ServiceConstants.TAG, "📝 Captured text: '$cachedText'")
     }
 
     /**
      * Update only the cached text without changing the node reference
-     * Called when text changes within the already-focused field
      */
     fun updateCachedText(text: String) {
         cachedText = text
-        Log.d(ServiceConstants.TAG, "📝 Cached text updated: '$text'")
     }
 
     /**
-     * Get text from the focused node
-     * Tries multiple strategies prioritizing fresh root search over stale cache
+     * Extract actual text from node, filtering out placeholder text.
+     * Uses technical indicators: if selection is -1,-1, field has no focus = placeholder.
+     */
+    private fun extractActualText(node: AccessibilityNodeInfo): String {
+        val text = node.text?.toString() ?: return ""
+
+        // Check if text matches contentDescription (some apps use this for hints)
+        val contentDesc = node.contentDescription?.toString()
+        if (!contentDesc.isNullOrEmpty() && text == contentDesc) {
+            return ""
+        }
+
+        // Key check: if selection is -1,-1, field has no focus (not being typed in)
+        if (node.textSelectionStart == -1 && node.textSelectionEnd == -1) {
+            return ""
+        }
+
+        // Also check hintText (Android 8+) for exact match
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val hintText = node.hintText?.toString()
+            if (!hintText.isNullOrEmpty() && text == hintText) {
+                return ""
+            }
+        }
+
+        return text
+    }
+
+    /**
+     * Get text from the focused node.
+     * Tries multiple strategies: fresh root search > current node > cache
      */
     fun getText(rootInActiveWindow: AccessibilityNodeInfo?): String {
         return try {
-            // Strategy 1: Always try fresh root search first (most reliable)
+            // Strategy 1: Fresh root search (most reliable)
             if (rootInActiveWindow != null) {
                 val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (focusedNode != null) {
-                    val text = focusedNode.text?.toString() ?: ""
+                    val text = extractActualText(focusedNode)
                     focusedNode.recycle()
                     if (text.isNotEmpty()) {
                         cachedText = text
-                        Log.d(ServiceConstants.TAG, "✓ Fresh text from root: '$text'")
                         return text
                     }
                 }
             }
 
-            // Strategy 2: Try current focused node
-            val freshText = currentFocusedNode?.text?.toString()
-            if (!freshText.isNullOrEmpty()) {
-                cachedText = freshText
-                Log.d(ServiceConstants.TAG, "✓ Fresh text from node: '$freshText'")
-                return freshText
+            // Strategy 2: Current focused node
+            currentFocusedNode?.let {
+                val freshText = extractActualText(it)
+                if (freshText.isNotEmpty()) {
+                    cachedText = freshText
+                    return freshText
+                }
             }
 
-            // Strategy 3: Use cached text as last resort
-            if (cachedText.isNotEmpty()) {
-                Log.d(ServiceConstants.TAG, "✓ Using cached text: '$cachedText'")
-                return cachedText
-            }
+            // Strategy 3: Cached text
+            if (cachedText.isNotEmpty()) return cachedText
 
-            Log.w(ServiceConstants.TAG, "⚠️ No text found")
             ""
         } catch (e: Exception) {
             Log.e(ServiceConstants.TAG, "❌ Error getting text", e)
@@ -75,46 +99,34 @@ class NodeTextHandler {
     }
 
     /**
-     * Replace text in the focused node
-     * Returns true if successful
+     * Replace text in the focused node.
      */
     fun replaceText(newText: String, rootInActiveWindow: AccessibilityNodeInfo?): Boolean {
         return try {
             var success = false
 
-            // Strategy 1: Try with cached node first
-            currentFocusedNode?.let { node ->
-                success = performTextReplacement(node, newText)
+            // Try with cached node first
+            currentFocusedNode?.let {
+                success = performTextReplacement(it, newText)
                 if (success) {
-                    Log.d(ServiceConstants.TAG, " Text replaced successfully via cached node")
                     cachedText = newText
                     return true
                 }
             }
 
-            // Strategy 2: Find focused node from root
+            // Find focused node from root
             if (!success && rootInActiveWindow != null) {
                 val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (focusedNode != null) {
                     success = performTextReplacement(focusedNode, newText)
                     focusedNode.recycle()
-
-                    if (success) {
-                        Log.d(ServiceConstants.TAG, " Text replaced successfully via root search")
-                        cachedText = newText
-                    } else {
-                        Log.w(ServiceConstants.TAG, "⚠️ Text replacement returned false")
-                    }
+                    if (success) cachedText = newText
                 }
-            }
-
-            if (!success) {
-                Log.w(ServiceConstants.TAG, "⚠️ Failed to replace text")
             }
 
             success
         } catch (e: Exception) {
-            Log.e(ServiceConstants.TAG, "❌ Error replacing text in focused node", e)
+            Log.e(ServiceConstants.TAG, "❌ Error replacing text", e)
             false
         }
     }
@@ -139,6 +151,5 @@ class NodeTextHandler {
         currentFocusedNode?.recycle()
         currentFocusedNode = null
         cachedText = ""
-        Log.d(ServiceConstants.TAG, "🧹 NodeTextHandler cleaned up")
     }
 }
