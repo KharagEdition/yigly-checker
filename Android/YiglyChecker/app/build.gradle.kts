@@ -41,7 +41,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+                "\"https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/\""
             )
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
@@ -55,7 +55,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-730775765637.asia-south1.run.app/v1/\""
+                "\"https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/\""
             )
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true

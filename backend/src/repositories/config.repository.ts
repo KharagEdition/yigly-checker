@@ -10,9 +10,10 @@
 import { firestoreDb } from '../config/firebase';
 import { env } from '../config/env';
 import logger from '../utils/logger';
-import type {
+import {
   AppConfig,
   ConfigUpdate,
+  DEFAULT_CONFIG,
   TokenLimitsConfig,
   TokenTierConfig,
   UserTier,
@@ -244,6 +245,7 @@ function createDefaultConfig(): AppConfig {
 export const configRepository = {
   /**
    * Initialize configuration - creates default config if not exists.
+   * Also ensures tokenLimits field exists for backward compatibility.
    * Should be called once on server startup.
    */
   async initialize(): Promise<void> {
@@ -256,7 +258,17 @@ export const configRepository = {
       await docRef.set(defaultConfig);
       logger.info('Default configuration created', { version: defaultConfig.version });
     } else {
-      logger.info('Configuration already exists, skipping initialization');
+      const data = doc.data();
+      // Ensure tokenLimits exists for backward compatibility
+      if (!data?.tokenLimits) {
+        logger.info('Adding tokenLimits to existing configuration');
+        await docRef.set(
+          { tokenLimits: DEFAULT_CONFIG.tokenLimits },
+          { merge: true }
+        );
+      } else {
+        logger.info('Configuration already exists, skipping initialization');
+      }
     }
   },
 
@@ -377,7 +389,8 @@ export const configRepository = {
    */
   async getTokenLimits(): Promise<TokenLimitsConfig> {
     const config = await this.get();
-    return config.tokenLimits;
+    // Fallback to default config if tokenLimits is not set in Firestore
+    return config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
   },
 
   /**
@@ -385,7 +398,9 @@ export const configRepository = {
    */
   async getTokenLimitsForTier(tier: UserTier): Promise<TokenTierConfig> {
     const config = await this.get();
-    return config.tokenLimits.tiers[tier];
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.tiers[tier];
   },
 
   /**
@@ -393,7 +408,9 @@ export const configRepository = {
    */
   async getDefaultTier(): Promise<UserTier> {
     const config = await this.get();
-    return config.tokenLimits.defaultTier;
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.defaultTier;
   },
 
   /**
@@ -401,7 +418,9 @@ export const configRepository = {
    */
   async getTokenMultiplier(): Promise<number> {
     const config = await this.get();
-    return config.tokenLimits.tokenMultiplier;
+    // Fallback to default config if tokenLimits is not set in Firestore
+    const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
+    return tokenLimits.tokenMultiplier;
   },
 };
 
