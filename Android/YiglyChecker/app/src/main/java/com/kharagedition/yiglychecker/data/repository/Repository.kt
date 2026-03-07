@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
+import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
@@ -55,6 +56,11 @@ interface AssistantRepository {
         targetLanguage: String,
         sourceLanguage: String
     ): ApiResult<TranslateResponse>
+    suspend fun generateContent(
+        prompt: String,
+        context: String?,
+        maxLength: Int
+    ): Flow<SseEvent>
 
 
 }

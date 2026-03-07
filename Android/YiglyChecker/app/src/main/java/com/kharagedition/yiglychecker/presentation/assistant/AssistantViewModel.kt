@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.domain.model.ApiResult
+import com.kharagedition.yiglychecker.domain.model.ContentGenerationState
 import com.kharagedition.yiglychecker.domain.model.GrammarIssue
 import com.kharagedition.yiglychecker.domain.model.IssueType
 import com.kharagedition.yiglychecker.domain.model.ToneOption
@@ -38,10 +40,11 @@ data class AssistantUiState(
     val sourceLanguage: Language? = null,
     val targetLanguage: Language? = null,
     val showLanguageSelector: Boolean = false,
-    val hasGrammarError: Boolean = false
+    val hasGrammarError: Boolean = false,
+    val contentGenerationState: ContentGenerationState = ContentGenerationState()
 )
 
-enum class AssistantOption { GRAMMAR, TONE, TRANSLATE }
+enum class AssistantOption { GRAMMAR, TONE, TRANSLATE, GENERATE }
 
 class AssistantViewModel(
     private val repository: AssistantRepository
@@ -86,7 +89,8 @@ class AssistantViewModel(
                     translateResponse = null,
                     error = null,
                     selectedGroupId = null,
-                    showReplaceAllOption = false
+                    showReplaceAllOption = false,
+                    contentGenerationState = com.kharagedition.yiglychecker.domain.model.ContentGenerationState()
                 )
             }
         }
@@ -107,6 +111,26 @@ class AssistantViewModel(
                 showReplaceAllOption = false,
                 hasGrammarError = false
             )
+        }
+
+        if (option == AssistantOption.GENERATE) {
+            // Pre-fill context only if there's actual meaningful input text
+            // Check for non-empty, non-whitespace text (NodeTextHandler already filters placeholders)
+            val inputText = _uiState.value.inputText
+            if (inputText.isNotEmpty() && inputText.isNotBlank()) {
+                _uiState.update {
+                    it.copy(contentGenerationState = it.contentGenerationState.copy(
+                        contextText = inputText
+                    ))
+                }
+            } else {
+                // Clear any previous context if no input exists
+                _uiState.update {
+                    it.copy(contentGenerationState = it.contentGenerationState.copy(
+                        contextText = ""
+                    ))
+                }
+            }
         }
 
         if (option == AssistantOption.GRAMMAR) {
@@ -395,7 +419,8 @@ class AssistantViewModel(
                 selectedIssueIndex = null,
                 selectedGroupId = null,
                 showReplaceAllOption = false,
-                hasGrammarError = false
+                hasGrammarError = false,
+                contentGenerationState = ContentGenerationState()
             )
         }
     }
@@ -410,6 +435,118 @@ class AssistantViewModel(
         _uiState.update { it.copy(hasGrammarError = false) }
         if (_uiState.value.selectedOption == AssistantOption.GRAMMAR) {
             checkGrammar()
+        }
+    }
+
+    // Content Generation Methods
+
+    fun selectContentGeneration() {
+        _uiState.update {
+            it.copy(selectedOption = AssistantOption.GENERATE)
+        }
+        // Pre-fill context if input exists
+        if (_uiState.value.inputText.isNotBlank()) {
+            _uiState.update {
+                it.copy(contentGenerationState = it.contentGenerationState.copy(
+                    contextText = it.inputText
+                ))
+            }
+        }
+    }
+
+    fun updateContextText(text: String) {
+        _uiState.update {
+            it.copy(contentGenerationState = it.contentGenerationState.copy(contextText = text))
+        }
+    }
+
+    fun updateInstruction(text: String) {
+        _uiState.update {
+            it.copy(contentGenerationState = it.contentGenerationState.copy(instruction = text))
+        }
+    }
+
+    fun startGeneration() {
+        val state = _uiState.value.contentGenerationState
+        if (state.instruction.isBlank()) {
+            _uiState.update {
+                it.copy(contentGenerationState = state.copy(error = "Please describe what you want to create"))
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                _uiState.update {
+                    it.copy(contentGenerationState = state.copy(
+                        isGenerating = true,
+                        generatedText = "",
+                        error = null
+                    ))
+                }
+
+                repository.generateContent(
+                    prompt = state.instruction,
+                    context = state.contextText.takeIf { it.isNotBlank() },
+                    maxLength = 800
+                ).collect { event ->
+                    when (event) {
+                        is SseEvent.Chunk -> {
+                            _uiState.update {
+                                it.copy(contentGenerationState = it.contentGenerationState.copy(
+                                    generatedText = it.contentGenerationState.generatedText + event.text
+                                ))
+                            }
+                        }
+                        is SseEvent.Done -> {
+                            _uiState.update {
+                                it.copy(contentGenerationState = it.contentGenerationState.copy(
+                                    isGenerating = false
+                                ))
+                            }
+                        }
+                        is SseEvent.Error -> {
+                            _uiState.update {
+                                it.copy(contentGenerationState = it.contentGenerationState.copy(
+                                    isGenerating = false,
+                                    error = event.message
+                                ))
+                            }
+                        }
+                        else -> {}
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(contentGenerationState = it.contentGenerationState.copy(
+                        isGenerating = false,
+                        error = e.localizedMessage ?: "An error occurred"
+                    ))
+                }
+            }
+        }
+    }
+
+    fun regenerateContent() {
+        startGeneration()
+    }
+
+    fun getGeneratedText(): String? {
+        return _uiState.value.contentGenerationState.generatedText.takeIf { it.isNotBlank() }
+    }
+
+    fun resetContentGeneration() {
+        _uiState.update {
+            it.copy(
+                selectedOption = null,
+                contentGenerationState = ContentGenerationState()
+            )
+        }
+    }
+
+    fun clearContentGenerationError() {
+        _uiState.update {
+            it.copy(contentGenerationState = it.contentGenerationState.copy(error = null))
         }
     }
 }

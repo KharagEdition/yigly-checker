@@ -248,4 +248,18 @@
     <string name="permission_dialog_privacy">Your privacy is important. We only read text to provide grammar suggestions.</string>
     <string name="grant_permissions">Grant Permissions</string>
 
+    <!-- Content Generation -->
+    <string name="generate_content">Generate with AI</string>
+    <string name="generate_content_desc">Create content from scratch or using your text as context</string>
+    <string name="content_generation_title">AI Content Generator</string>
+    <string name="context_label">Context</string>
+    <string name="context_hint">Your existing text (optional)</string>
+    <string name="instruction_label">What would you like to create?</string>
+    <string name="instruction_hint">e.g., Write a professional sick leave letter</string>
+    <string name="generate_button">Generate</string>
+    <string name="regenerate_button">Regenerate</string>
+    <string name="insert_button">Insert to Replace</string>
+    <string name="generating_content">Generating…</string>
+    <string name="generated_content_label">Generated Content</string>
+
 </resources>

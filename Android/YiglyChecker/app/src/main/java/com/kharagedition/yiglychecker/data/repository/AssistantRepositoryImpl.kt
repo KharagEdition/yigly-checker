@@ -3,14 +3,20 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
+import com.kharagedition.yiglychecker.data.remote.toSseFlow
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,6 +46,54 @@ class AssistantRepositoryImpl @Inject constructor(
             api.translate(TranslateRequest(text, targetLang = targetLanguage, sourceLang = sourceLanguage))
         }
     }
+
+    override suspend fun generateContent(
+        prompt: String,
+        context: String?,
+        maxLength: Int
+    ): Flow<SseEvent> = flow {
+        try {
+            val combinedPrompt = if (!context.isNullOrBlank()) {
+                "$context\n\n$prompt"
+            } else {
+                prompt
+            }
+            val request = ContentGenerateRequest(
+                prompt = combinedPrompt,
+                language = "auto",
+                style = "standard",
+                maxLength = maxLength
+            )
+            val response = api.generateContent(request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    body.toSseFlow(gson).collect { event ->
+                        emit(event)
+                    }
+                } else {
+                    emit(SseEvent.Error("Empty response body"))
+                }
+            } else {
+                // Try to extract error message from JSON response body
+                val errorMsg = try {
+                    val errorBody = response.errorBody()?.string()
+                    if (!errorBody.isNullOrEmpty()) {
+                        val errorJson = gson.fromJson(errorBody, Map::class.java) as? Map<String, *>
+                        val errorObj = errorJson?.get("error") as? Map<String, *>
+                        errorObj?.get("message") as? String ?: response.message()
+                    } else {
+                        response.message()
+                    }
+                } catch (e: Exception) {
+                    response.message()
+                }
+                emit(SseEvent.Error(errorMsg ?: "HTTP ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            emit(SseEvent.Error(e.localizedMessage ?: "Network error"))
+        }
+    }.flowOn(Dispatchers.IO)
 
     private suspend fun <T> executeApiCall(apiCall: suspend () -> retrofit2.Response<ApiResponse<T>>): ApiResult<T> {
         return try {

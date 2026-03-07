@@ -476,8 +476,16 @@ private fun QuotaCard(
     onRefreshClick: () -> Unit
 ) {
     val usagePercentage = quota.getUsagePercentage().coerceIn(0, 100)
-    val remainingPercentage = quota.getRemainingPercentage().coerceIn(0, 100)
     val isUnlimited = quota.isUnlimited()
+
+    // When quota is exceeded, show full usage (limit/limit with 100%)
+    // Otherwise show remaining tokens
+    val displayTokens = if (quota.isExceeded) {
+        quota.limitTokens to quota.limitTokens
+    } else {
+        quota.remainingTokens to quota.limitTokens
+    }
+    val displayPercentage = if (quota.isExceeded) 100 else usagePercentage
 
     val quotaColor = when {
         isUnlimited -> MaterialTheme.colorScheme.primary
@@ -603,12 +611,12 @@ private fun QuotaCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(R.string.quota_remaining_format, quota.remainingTokens, quota.limitTokens),
+                            text = stringResource(R.string.quota_remaining_format, displayTokens.first, displayTokens.second),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "$remainingPercentage%",
+                            text = "$displayPercentage%",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Medium
                             ),
@@ -619,7 +627,7 @@ private fun QuotaCard(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     LinearProgressIndicator(
-                        progress = { remainingPercentage / 100f },
+                        progress = { displayPercentage / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp),

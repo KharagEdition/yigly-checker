@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.remote
 
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
@@ -19,6 +20,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.TranslateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.data.remote.dto.UpdateDocumentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.UserStatsResponse
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -60,6 +62,11 @@ interface YiglyCheckerApi {
     suspend fun translate(
         @Body request: TranslateRequest
     ): Response<ApiResponse<TranslateResponse>>
+
+    @POST("content/generate")
+    suspend fun generateContent(
+        @Body request: ContentGenerateRequest
+    ): Response<ResponseBody>
 
     // ─── User ─────────────────────────────────────────────────────────────────
 

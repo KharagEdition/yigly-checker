@@ -96,6 +96,7 @@ object SheetHeight {
     const val GRAMMAR_ALL_CLEAR = 0.45f
     const val TONE_SUGGESTIONS = 0.50f
     const val TRANSLATION_RESULT = 0.65f
+    const val CONTENT_GENERATION = 0.95f
     const val FULL_EXPANDED = 0.92f
 }
 
@@ -197,13 +198,19 @@ fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
  * @param repository Repository for API calls
  * @param onClose Callback when the sheet is dismissed
  * @param onTextReplaced Callback with the corrected/translated text
+ * @param onRequestFocus Callback to make window focusable for keyboard input
+ * @param onReleaseFocus Callback to make window non-focusable again
+ * @param onSetKeepOpen Callback to set keep-open flag when keyboard hides
  */
 @Composable
 fun AssistantBottomSheet(
     inputText: String,
     repository: AssistantRepositoryImpl,
     onClose: () -> Unit,
-    onTextReplaced: (String) -> Unit
+    onTextReplaced: (String) -> Unit,
+    onRequestFocus: () -> Unit = {},
+    onReleaseFocus: () -> Unit = {},
+    onSetKeepOpen: (Boolean) -> Unit = {}
 ) {
     val viewModel: AssistantViewModel = viewModel(
         factory = AssistantViewModelFactory(repository)
@@ -223,6 +230,7 @@ fun AssistantBottomSheet(
         uiState.suggestions.isNotEmpty() -> SheetHeight.TONE_SUGGESTIONS
         uiState.selectedOption == AssistantOption.TRANSLATE &&
                 uiState.translatedText != null -> SheetHeight.TRANSLATION_RESULT
+        uiState.selectedOption == AssistantOption.GENERATE -> SheetHeight.CONTENT_GENERATION
         else -> SheetHeight.DEFAULT
     }
 
@@ -346,6 +354,27 @@ fun AssistantBottomSheet(
                                         animateClose()
                                     },
                                     onBack = { viewModel.clearSuggestions() }
+                                )
+                            }
+                            uiState.selectedOption == AssistantOption.GENERATE -> {
+                                ContentGenerationView(
+                                    state = uiState.contentGenerationState,
+                                    onContextChanged = { viewModel.updateContextText(it) },
+                                    onInstructionChanged = { viewModel.updateInstruction(it) },
+                                    onGenerate = { viewModel.startGeneration() },
+                                    onRegenerate = { viewModel.regenerateContent() },
+                                    onInsert = { newText ->
+                                        onTextReplaced(newText)
+                                        animateClose()
+                                    },
+                                    onBack = {
+                                        viewModel.resetContentGeneration()
+                                        onSetKeepOpen(false) // Reset flag when going back
+                                    },
+                                    onClearError = { viewModel.clearContentGenerationError() },
+                                    onRequestFocus = onRequestFocus,
+                                    onReleaseFocus = onReleaseFocus,
+                                    onSetKeepOpen = onSetKeepOpen
                                 )
                             }
                             uiState.showToneOptions -> {
@@ -491,6 +520,16 @@ private fun MainOptionsView(
             EmptyTextErrorBanner()
         }
 
+        // Generate with AI - First (always enabled)
+        OptionCard(
+            icon = Icons.Default.AutoAwesome,
+            title = stringResource(R.string.generate_content),
+            description = stringResource(R.string.generate_content_desc),
+            isEnabled = true,
+            onClick = { onOptionSelected(AssistantOption.GENERATE) }
+        )
+
+        // Grammar Check
         OptionCard(
             icon = Icons.Default.Spellcheck,
             title = stringResource(R.string.grammar_check_title),
@@ -499,6 +538,7 @@ private fun MainOptionsView(
             onClick = { onOptionSelected(AssistantOption.GRAMMAR) }
         )
 
+        // Adjust Tone
         OptionCard(
             icon = Icons.Default.Tune,
             title = stringResource(R.string.adjust_tone),
@@ -507,6 +547,7 @@ private fun MainOptionsView(
             onClick = { onOptionSelected(AssistantOption.TONE) }
         )
 
+        // Translate
         OptionCard(
             icon = Icons.Default.Translate,
             title = stringResource(R.string.translate_option),

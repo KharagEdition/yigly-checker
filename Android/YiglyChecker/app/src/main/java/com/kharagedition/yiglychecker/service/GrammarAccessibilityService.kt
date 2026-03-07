@@ -186,6 +186,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             },
             onTextReplaced = { newText ->
                 nodeTextHandler.replaceText(newText, rootInActiveWindow)
+            },
+            onSetKeepOpen = { keep ->
+                // Callback from UI to control sheet behavior on keyboard hide
             }
         )
     }
