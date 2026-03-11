@@ -20,8 +20,8 @@ const ApiErrorSchema: OpenAPIV3.SchemaObject = {
 const AiMetaSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   properties: {
-    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
-    provider: { type: 'string', example: 'gemini' },
+    model: { type: 'string', example: 'gpt-4o-mini' },
+    provider: { type: 'string', example: 'openai' },
     processingTimeMs: { type: 'integer', example: 420 },
     inputTokens: { type: 'integer', example: 312 },
     outputTokens: { type: 'integer', example: 128 },
@@ -32,19 +32,52 @@ const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
   type: 'object',
   properties: {
     used: {
-      type: 'integer',
-      description: 'Number of AI requests made today (UTC).',
-      example: 23,
+      type: 'object',
+      description: 'Token usage breakdown for today.',
+      properties: {
+        inputTokens: {
+          type: 'integer',
+          description: 'User input tokens consumed (only user content, not system prompts).',
+          example: 5000,
+        },
+        outputTokens: {
+          type: 'integer',
+          description: 'AI output tokens consumed.',
+          example: 2000,
+        },
+        totalTokens: {
+          type: 'integer',
+          description: 'Total user tokens consumed (input + output).',
+          example: 7000,
+        },
+      },
     },
     limit: {
-      type: 'integer',
-      description: 'Maximum AI requests allowed per day.',
-      example: 50,
+      type: 'object',
+      description: 'Daily token limit based on user tier.',
+      properties: {
+        dailyTokens: {
+          type: 'integer',
+          description: 'Maximum user tokens allowed per day.',
+          example: 100000,
+        },
+        maxRequestTokens: {
+          type: 'integer',
+          description: 'Maximum tokens allowed per single request.',
+          example: 5000,
+        },
+        tier: {
+          type: 'string',
+          enum: ['free', 'paid'],
+          description: 'User subscription tier.',
+          example: 'free',
+        },
+      },
     },
     remaining: {
       type: 'integer',
-      description: 'Requests remaining before the quota is hit.',
-      example: 27,
+      description: 'Remaining user tokens before quota is hit.',
+      example: 93000,
     },
     resetAt: {
       type: 'string',
@@ -54,7 +87,7 @@ const QuotaStatusSchema: OpenAPIV3.SchemaObject = {
     },
     isExceeded: {
       type: 'boolean',
-      description: '`true` when `used >= limit`.',
+      description: '`true` when used tokens >= daily limit.',
       example: false,
     },
     period: {
@@ -96,7 +129,7 @@ const AiUsageRecordSchema: OpenAPIV3.SchemaObject = {
     totalInputTokens: { type: 'integer', example: 412300 },
     totalOutputTokens: { type: 'integer', example: 98150 },
     totalRequests: { type: 'integer', example: 1840 },
-    model: { type: 'string', example: 'gemini-2.5-flash-lite' },
+    model: { type: 'string', example: 'gpt-4o-mini' },
     updatedAt: { type: 'string', format: 'date-time', example: '2026-02-22T11:00:00.000Z' },
   },
 };
@@ -187,7 +220,28 @@ export const openApiSpec: OpenAPIV3.Document = {
 ## Overview
 AI-powered writing assistant backend focused on **Tibetan language** (བོད་སྐད།), followed by English and other languages.
 
-Built with Node.js + TypeScript + LangChain (Gemini 2.5 Flash Lite).
+Built with Node.js + TypeScript + LangChain (gpt-4o-mini).
+
+## Token-Based Quota System
+
+**Important:** Users are only charged for their **input + output tokens**, not system prompts.
+
+- User input tokens: Only the text you send
+- User output tokens: Only the AI's response
+- System prompts: Not charged to user (infrastructure cost)
+
+**Example:**
+- Send: "Hello world" (3 tokens)
+- Receive: Grammar check (~50 tokens)
+- **Charged:** 53 tokens (not ~578 with system prompt)
+
+**Daily limits (Free tier):**
+- 100,000 user tokens per day
+- 5,000 tokens per request max
+
+**Daily limits (Paid tier):**
+- 1,000,000 user tokens per day
+- 10,000 tokens per request max
 
 ---
 
@@ -215,10 +269,10 @@ Built with Node.js + TypeScript + LangChain (Gemini 2.5 Flash Lite).
 
 ## Daily Quota
 
-Each authenticated user is limited to **50 AI requests per day** (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
+Each authenticated user is limited by daily token quota (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
 
 - Call \`GET /v1/user/quota\` after any AI call to refresh the displayed counter in the app.
-- When the limit is hit, AI endpoints return **429 DAILY_QUOTA_EXCEEDED**.
+- When the limit is hit, AI endpoints return **429 TOKEN_QUOTA_EXCEEDED**.
 
 ## Tibetan Grammar Notes
 - \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
@@ -321,7 +375,7 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                   version: '1.0.0',
                   environment: 'production',
                   aiProvider: 'gemini',
-                  aiModel: 'gemini-2.5-flash-lite',
+                  aiModel: 'gpt-4o-mini',
                 },
               },
             },
@@ -538,14 +592,22 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                 },
                 examples: {
                   withinLimit: {
-                    summary: 'User has remaining requests',
+                    summary: 'User has remaining tokens',
                     value: {
                       success: true,
                       data: {
                         quota: {
-                          used: 23,
-                          limit: 50,
-                          remaining: 27,
+                          used: {
+                            inputTokens: 5000,
+                            outputTokens: 2000,
+                            totalTokens: 7000,
+                          },
+                          limit: {
+                            dailyTokens: 100000,
+                            maxRequestTokens: 5000,
+                            tier: 'free',
+                          },
+                          remaining: 93000,
                           resetAt: '2026-02-23T00:00:00.000Z',
                           isExceeded: false,
                           period: 'daily',
@@ -559,8 +621,16 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                       success: true,
                       data: {
                         quota: {
-                          used: 50,
-                          limit: 50,
+                          used: {
+                            inputTokens: 70000,
+                            outputTokens: 30000,
+                            totalTokens: 100000,
+                          },
+                          limit: {
+                            dailyTokens: 100000,
+                            maxRequestTokens: 5000,
+                            tier: 'free',
+                          },
                           remaining: 0,
                           resetAt: '2026-02-23T00:00:00.000Z',
                           isExceeded: true,
@@ -969,7 +1039,7 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                       'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ། (Honorific)',
                       'ཁྱོད་རང་གཟུགས་པོ་བདེ་པོ་ཡིན་པས། (Casual)',
                     ],
-                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                    meta: { model: 'gpt-4o-mini', provider: 'openai', processingTimeMs: 420 },
                   },
                 },
               },
@@ -1061,7 +1131,7 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                       'The report is satisfactory and aligns with the stated objectives.',
                       'Upon review, this report fulfills the required criteria.',
                     ],
-                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 610 },
+                    meta: { model: 'gpt-4o-mini', provider: 'openai', processingTimeMs: 610 },
                   },
                 },
               },
@@ -1141,7 +1211,7 @@ Each authenticated user is limited to **50 AI requests per day** (UTC). This lim
                     sourceLang: 'en',
                     targetLang: 'bo',
                     notes: null,
-                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 380 },
+                    meta: { model: 'gpt-4o-mini', provider: 'openai', processingTimeMs: 380 },
                   },
                 },
               },
@@ -1185,7 +1255,7 @@ event: chunk
 data: {"text":"རིག་གཞུང་"}
 
 event: done
-data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}
+data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gpt-4o-mini","processingTimeMs":1200}}
 \`\`\`
 
 **Input:** Max 1000 character prompt. Counts against the user's daily quota. Timeout: 90 seconds.`,
@@ -1257,7 +1327,7 @@ data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":
             content: {
               'text/event-stream': {
                 example:
-                  'event: start\ndata: {"sessionId":"abc-123"}\n\nevent: chunk\ndata: {"text":"བོད་"}\n\nevent: done\ndata: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gemini-2.5-flash-lite","processingTimeMs":1200}}\n\n',
+                  'event: start\ndata: {"sessionId":"abc-123"}\n\nevent: chunk\ndata: {"text":"བོད་"}\n\nevent: done\ndata: {"fullText":"བོད་རིག་གཞུང་...","characterCount":45,"meta":{"model":"gpt-4o-mini","processingTimeMs":1200}}\n\n',
               },
             },
           },
@@ -1436,7 +1506,7 @@ data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":
                         totalInputTokens: 412300,
                         totalOutputTokens: 98150,
                         totalRequests: 1840,
-                        model: 'gemini-2.5-flash-lite',
+                        model: 'gpt-4o-mini',
                         updatedAt: '2026-02-22T11:00:00.000Z',
                       },
                     },
@@ -1497,7 +1567,7 @@ data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":
               'application/json': {
                 example: {
                   success: true,
-                  data: { provider: 'gemini', budgetLimitUsd: 25.00 },
+                  data: { provider: 'openai', budgetLimitUsd: 25.00 },
                 },
               },
             },

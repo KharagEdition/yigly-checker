@@ -101,6 +101,7 @@ export const aiUsageRepository = {
     inputTokens: number,
     outputTokens: number,
     costUsd: number,
+    systemTokens = 0,
   ): Promise<void> {
     const ref = firestoreDb.collection(AI_USAGE_COLLECTION).doc(provider);
 
@@ -110,13 +111,14 @@ export const aiUsageRepository = {
         totalOutputTokens: admin.firestore.FieldValue.increment(outputTokens),
         budgetConsumedUsd: admin.firestore.FieldValue.increment(costUsd),
         totalRequests: admin.firestore.FieldValue.increment(1),
+        totalSystemTokens: admin.firestore.FieldValue.increment(systemTokens),
         model,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
 
-    logger.debug('AI usage recorded', { provider, model, inputTokens, outputTokens, costUsd });
+    logger.debug('AI usage recorded', { provider, model, inputTokens, outputTokens, costUsd, systemTokens });
   },
 
   /** Returns usage records for all providers (used by the admin dashboard). */

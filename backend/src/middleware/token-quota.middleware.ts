@@ -13,7 +13,11 @@
 
 import type { Request, Response, NextFunction } from 'express';
 import { tokenQuotaRepository } from '../repositories/token-quota.repository';
-import { estimateTokensFromRequest, type EstimateTask } from '../utils/token-estimator';
+import {
+  estimateUserTokens,
+  estimateSystemPromptTokens,
+  type EstimateTask
+} from '../utils/token-estimator';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
@@ -24,6 +28,7 @@ declare global {
       tokenReservation?: {
         reservationId: string;
         estimatedTokens: number;
+        estimatedSystemTokens: number;
         dateKey: string;
       };
     }
@@ -54,20 +59,32 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
     if (!uid) return next();
 
     try {
-      // Estimate tokens from request body
-      const estimatedTokens = await estimateTokensFromRequest(req.body, options.task);
+      // Estimate user-only tokens (input + output, excluding system prompts)
+      // This ensures users are only charged for their content
+      const estimatedUserTokens = await estimateUserTokens(
+        req.body.text || req.body.prompt || req.body.content || '',
+        options.task,
+        {
+          language: req.body.language as string | undefined,
+          maxLength: req.body.maxLength as number | undefined,
+        }
+      );
+
+      // Also estimate system prompts for tracking (not charged to user)
+      const estimatedSystemTokens = estimateSystemPromptTokens(options.task);
 
       logger.debug('Estimating tokens for request', {
         request_id: req.id,
         uid,
         task: options.task,
-        estimated_tokens: estimatedTokens,
+        estimated_user_tokens: estimatedUserTokens,
+        estimated_system_tokens: estimatedSystemTokens,
       });
 
-      // Check and reserve tokens
+      // Check and reserve user tokens only
       const { allowed, reservation, status } = await tokenQuotaRepository.checkAndReserve(
         uid,
-        estimatedTokens,
+        estimatedUserTokens,
       );
 
       if (!allowed) {
@@ -83,7 +100,7 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
         return next(
           new AppError(
             'TOKEN_QUOTA_EXCEEDED',
-            `Daily token limit reached for ${status.tier} tier (${status.used.totalTokens}/${status.limits.dailyTokens} tokens used). Try again tomorrow or upgrade your plan.`,
+            `Daily token limit fully used for ${status.tier} tier (${status.used.totalTokens}/${status.limits.dailyTokens} tokens). Your last request was allowed to complete. Try again tomorrow or upgrade your plan.`,
             429,
           ),
         );
@@ -94,6 +111,7 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
         req.tokenReservation = {
           reservationId: reservation.reservationId,
           estimatedTokens: reservation.estimatedTokens,
+          estimatedSystemTokens,
           dateKey: reservation.dateKey,
         };
 
@@ -102,7 +120,8 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
           uid,
           task: options.task,
           reservation_id: reservation.reservationId,
-          estimated_tokens: reservation.estimatedTokens,
+          estimated_user_tokens: estimatedUserTokens,
+          estimated_system_tokens: estimatedSystemTokens,
         });
       }
 

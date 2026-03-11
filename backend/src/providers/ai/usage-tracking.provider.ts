@@ -3,6 +3,7 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import type { AiProvider } from './ai.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { calculateCostUsd } from './ai.pricing';
+import { estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
 import logger from '../../utils/logger';
 import { env } from '../../config/env';
 
@@ -18,11 +19,15 @@ export interface UsageTrackingOptions {
   dateKey?: string;
   /** Originally estimated tokens for correction */
   estimatedTokens?: number;
+  /** AI task type for system prompt estimation */
+  task?: EstimateTask;
   /** Callback invoked with actual token usage after AI call completes */
   onTokenUsage?: (usage: {
     inputTokens: number;
     outputTokens: number;
     totalTokens: number;
+    userTokens: number;      // User content only (input - system + output)
+    systemTokens: number;    // System prompt portion
   }) => void | Promise<void>;
 }
 
@@ -42,6 +47,9 @@ export interface UsageTrackingOptions {
 export class UsageTrackingAiProvider implements AiProvider {
   public readonly model: BaseChatModel;
 
+  // Track current task for system prompt estimation
+  private currentTask: EstimateTask = 'general';
+
   constructor(
     private readonly inner: AiProvider,
     private readonly providerName: string,
@@ -50,9 +58,15 @@ export class UsageTrackingAiProvider implements AiProvider {
   ) {
     this.model = inner.model;
 
+    // Store task if provided
+    if (options?.task) {
+      this.currentTask = options.task;
+    }
+
     logger.debug('UsageTrackingAiProvider created', {
       provider: providerName,
       model: modelName,
+      task: this.currentTask,
       hasUserTracking: !!options?.uid,
     });
   }
@@ -64,11 +78,26 @@ export class UsageTrackingAiProvider implements AiProvider {
     requestId: string,
   ): Promise<void> {
     const totalTokens = inputTokens + outputTokens;
+
+    // Calculate system tokens from task
+    const systemTokens = estimateSystemPromptTokens(this.currentTask);
+
+    // User tokens = (input minus system) + output
+    // This ensures users only pay for their content, not our prompts
+    const userTokens = (inputTokens - systemTokens) + outputTokens;
+
     const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
 
-    // Record server-wide AI usage
+    // Record server-wide AI usage (full cost for billing)
     aiUsageRepository
-      .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
+      .recordUsage(
+        this.providerName,
+        this.modelName,
+        inputTokens,
+        outputTokens,
+        costUsd,
+        systemTokens  // NEW: Track system tokens separately for analytics
+      )
       .catch(err => logger.error('Failed to record AI usage', {
         request_id: requestId,
         provider: this.providerName,
@@ -80,7 +109,13 @@ export class UsageTrackingAiProvider implements AiProvider {
     // Invoke user-level token usage callback if provided
     if (this.options?.onTokenUsage) {
       try {
-        await this.options.onTokenUsage({ inputTokens, outputTokens, totalTokens });
+        await this.options.onTokenUsage({
+          inputTokens,
+          outputTokens,
+          totalTokens,
+          userTokens,    // Only deduct user tokens from quota
+          systemTokens,
+        });
       } catch (err) {
         logger.error('Failed to invoke token usage callback', {
           request_id: requestId,
@@ -94,9 +129,12 @@ export class UsageTrackingAiProvider implements AiProvider {
       request_id: requestId,
       provider: this.providerName,
       model: this.modelName,
+      task: this.currentTask,
       uid: this.options?.uid,
       input_tokens: inputTokens,
       output_tokens: outputTokens,
+      user_tokens: userTokens,     // NEW
+      system_tokens: systemTokens,  // NEW
       total_tokens: totalTokens,
       cost_usd: costUsd.toFixed(6),
     });

@@ -13,7 +13,7 @@
 import { configRepository } from '../repositories/config.repository';
 
 /** Supported task types for token estimation */
-export type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content';
+export type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content' | 'general';
 
 /** Character-to-token ratios for different scripts */
 const CHAR_TO_TOKEN_RATIOS = {
@@ -29,6 +29,16 @@ const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
   tone: 1.5,       // Rewrites may expand text
   translation: 1.0, // Roughly equal length
   content: 0.8,    // Depends on maxLength, usually shorter
+  general: 1.0,    // General purpose
+};
+
+/** System prompt token estimates per task */
+const SYSTEM_PROMPT_TOKENS: Record<EstimateTask, number> = {
+  grammar: 525,    // ~58 lines, Tibetan + English rules
+  tone: 225,       // ~31 lines
+  translation: 275, // ~36 lines
+  content: 350,    // ~42 lines
+  general: 200,    // Minimal system prompt for general tasks
 };
 
 /** Default output tokens for content generation when no maxLength specified */
@@ -124,7 +134,46 @@ export function estimateOutputTokens(
 }
 
 /**
+ * Estimate system prompt tokens for a task.
+ * System prompts are infrastructure cost and should not be charged to users.
+ *
+ * @param task - Task type
+ * @returns Estimated system prompt tokens
+ */
+export function estimateSystemPromptTokens(task: EstimateTask): number {
+  return SYSTEM_PROMPT_TOKENS[task];
+}
+
+/**
+ * Estimate user-only tokens (input + output, no system prompt).
+ * This is what users should be charged for.
+ *
+ * @param text - Input text
+ * @param task - Task type
+ * @param options - Additional options
+ * @returns Estimated user tokens (input + output only) with safety multiplier applied
+ */
+export async function estimateUserTokens(
+  text: string,
+  task: EstimateTask,
+  options?: {
+    language?: string;
+    maxLength?: number;
+  },
+): Promise<number> {
+  const inputTokens = estimateInputTokens(text, options?.language);
+  const outputTokens = estimateOutputTokens(task, inputTokens, options);
+  const estimated = inputTokens + outputTokens;
+
+  // Apply safety multiplier from config
+  const multiplier = await configRepository.getTokenMultiplier();
+
+  return Math.ceil(estimated * multiplier);
+}
+
+/**
  * Estimate total request tokens (input + output) for a task.
+ * DEPRECATED: Use estimateUserTokens for user-facing estimation.
  *
  * @param text - Input text
  * @param task - Task type

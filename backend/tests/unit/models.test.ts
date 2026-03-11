@@ -64,7 +64,7 @@ describe('MODEL_REGISTRY', () => {
 
 describe('TASK_MODEL_DEFAULTS', () => {
   it('has defaults for all supported tasks', () => {
-    const expectedTasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    const expectedTasks: AiTask[] = ['grammar', 'tone', 'translation', 'content', 'general'];
     expectedTasks.forEach(task => {
       expect(TASK_MODEL_DEFAULTS[task]).toBeDefined();
       // Ensure the default model exists in the registry
@@ -73,10 +73,11 @@ describe('TASK_MODEL_DEFAULTS', () => {
   });
 
   it('uses optimized models per task for best speed/quality balance', () => {
-    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o-mini'); // High quality grammar
-    expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite'); // Fastest/cheapest
-    expect(TASK_MODEL_DEFAULTS.tone).toBe('gpt-4o-mini'); // High quality tone
-    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-4o-mini'); // Good balance
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o-mini'); // User tested at ~3s, fast and accurate
+    expect(TASK_MODEL_DEFAULTS.translation).toBe('gpt-4o-mini'); // User tested at ~3s
+    expect(TASK_MODEL_DEFAULTS.tone).toBe('gpt-4o-mini'); // Consistent with grammar
+    expect(TASK_MODEL_DEFAULTS.content).toBe('gemini-2.5-flash-lite'); // Good for longer text
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-4o-mini'); // User tested at ~3s
   });
 });
 
@@ -86,12 +87,13 @@ describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
     expect(getModelForTask('grammar')).toBe('gpt-4o-mini');
     expect(getModelForTask('tone')).toBe('gpt-4o-mini');
-    expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('translation')).toBe('gpt-4o-mini');
+    expect(getModelForTask('content')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('general')).toBe('gpt-4o-mini');
   });
 
   it('returns a valid model ID that exists in registry', () => {
-    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'general'];
+    const tasks: AiTask[] = ['grammar', 'tone', 'translation', 'content', 'general'];
     tasks.forEach(task => {
       const modelId = getModelForTask(task);
       expect(MODEL_REGISTRY[modelId]).toBeDefined();

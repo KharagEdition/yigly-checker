@@ -48,10 +48,10 @@ describe('getAiModelInfo()', () => {
       expect(info.provider).toBe('openai');
     });
 
-    it('returns gemini-2.5-flash-lite and gemini provider for translation task', () => {
+    it('returns gpt-4o-mini and openai provider for translation task', () => {
       const info = getAiModelInfo('translation');
-      expect(info.model).toBe('gemini-2.5-flash-lite');
-      expect(info.provider).toBe('gemini');
+      expect(info.model).toBe('gpt-4o-mini');
+      expect(info.provider).toBe('openai');
     });
 
     it('returns gpt-4o-mini and openai provider for general task', () => {
@@ -102,7 +102,7 @@ describe('executeAiCall()', () => {
         task: 'grammar',
       });
 
-      expect(mockGetAiProviderForTask).toHaveBeenCalledWith('grammar');
+      expect(mockGetAiProviderForTask).toHaveBeenCalledWith('grammar', undefined);
       expect(mockGetAiProviderForTask).toHaveBeenCalledTimes(1);
       expect(mockGetAiProvider).not.toHaveBeenCalled();
     });

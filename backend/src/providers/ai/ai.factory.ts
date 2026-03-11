@@ -20,7 +20,10 @@ const _taskProviderCache = new Map<string, AiProvider>();
  * @returns An AiProvider instance
  * @throws Error if the model is not registered or API key is missing
  */
-function createProviderForModel(modelId: string, options?: UsageTrackingOptions): AiProvider {
+function createProviderForModel(
+  modelId: string,
+  options?: UsageTrackingOptions & { task?: AiTask },
+): AiProvider {
   const providerName = getProviderForModel(modelId);
 
   if (!providerName) {
@@ -67,6 +70,7 @@ function createProviderForModel(modelId: string, options?: UsageTrackingOptions)
         throw new Error(`Unsupported provider: ${providerName as string}`);
     }
 
+    // Pass task to UsageTrackingAiProvider for system prompt estimation
     return new UsageTrackingAiProvider(inner, providerName, modelId, options);
   } catch (providerError) {
     logger.error('Failed to create AI provider', {
@@ -180,7 +184,8 @@ export function getAiProviderForTask(task: AiTask, options?: UsageTrackingOption
       uid: options.uid,
     });
 
-    return createProviderForModel(modelId, options);
+    // Pass task to provider for system prompt estimation
+    return createProviderForModel(modelId, { ...options, task });
   }
 
   const cacheKey = `task:${task}`;
@@ -209,7 +214,8 @@ export function getAiProviderForTask(task: AiTask, options?: UsageTrackingOption
     provider: providerName,
   });
 
-  const wrapped = createProviderForModel(modelId);
+  // Pass task to provider for system prompt estimation
+  const wrapped = createProviderForModel(modelId, { task });
 
   // Cache the provider instance
   _taskProviderCache.set(cacheKey, wrapped);

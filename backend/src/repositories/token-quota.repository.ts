@@ -72,9 +72,11 @@ export const tokenQuotaRepository = {
     const doc = await firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid).get();
     const dailyData = doc.data()?.daily?.[key];
 
+    // Use userTokens if available (what user is actually charged), otherwise fallback to input+output
+    const userTokens = dailyData?.userTokens ?? 0;
     const inputTokens = dailyData?.inputTokens ?? 0;
     const outputTokens = dailyData?.outputTokens ?? 0;
-    const totalTokens = dailyData?.totalTokens ?? (inputTokens + outputTokens);
+    const totalTokens = dailyData?.totalTokens ?? userTokens;
 
     const remainingDailyTokens = Math.max(0, limits.dailyTokens - totalTokens);
 
@@ -243,12 +245,15 @@ export const tokenQuotaRepository = {
       const data = doc.data();
       const dayData = data?.daily?.[key];
 
+      // Use userTokens if available (what user is actually charged), otherwise fallback to totalTokens
+      const currentTotal = dayData?.totalTokens ?? dayData?.userTokens ?? 0;
       const currentInput = dayData?.inputTokens ?? 0;
       const currentOutput = dayData?.outputTokens ?? 0;
-      const currentTotal = dayData?.totalTokens ?? (currentInput + currentOutput);
 
-      // Double-check in transaction (prevents race condition)
-      if (currentTotal + estimatedTokens > limits.dailyTokens) {
+      // Allow the last request to complete even if it exceeds quota
+      // Only reject if user is already at or over the limit
+      // This provides better UX - users don't get cut off mid-request
+      if (currentTotal >= limits.dailyTokens) {
         usedAfter = {
           inputTokens: currentInput,
           outputTokens: currentOutput,
@@ -258,12 +263,14 @@ export const tokenQuotaRepository = {
       }
 
       // Update daily totals with reservation
-      // We reserve estimated tokens as both input and output will be counted
+      // We reserve estimated user tokens (not including system prompts)
+      // The actual usage may exceed the limit slightly for the last request
       const updatedTotal = currentTotal + estimatedTokens;
 
       t.set(docRef, {
         daily: {
           [key]: {
+            // Preserve existing inputTokens/outputTokens, only update totalTokens
             inputTokens: currentInput,
             outputTokens: currentOutput,
             totalTokens: updatedTotal,
@@ -319,6 +326,7 @@ export const tokenQuotaRepository = {
    * @param inputTokens - Actual input tokens used
    * @param outputTokens - Actual output tokens used
    * @param estimatedTokens - Originally estimated tokens (for correction)
+   * @param systemTokens - System prompt tokens (not charged to user)
    */
   async recordUsage(
     uid: string,
@@ -326,10 +334,15 @@ export const tokenQuotaRepository = {
     inputTokens: number,
     outputTokens: number,
     estimatedTokens: number,
+    systemTokens = 0,
   ): Promise<void> {
     try {
       const docRef = firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid);
-      const actualTotal = inputTokens + outputTokens;
+
+      // Only count user tokens for quota (input minus system + output)
+      // System tokens are infrastructure cost, not charged to user
+      const userTokens = (inputTokens - systemTokens) + outputTokens;
+      const actualTotal = userTokens;
       const correction = actualTotal - estimatedTokens;
 
       await firestoreDb.runTransaction(async (t) => {
@@ -344,13 +357,21 @@ export const tokenQuotaRepository = {
         // Apply correction: if we over-estimated, subtract; if under-estimated, add
         const correctedTotal = Math.max(0, currentTotal + correction);
 
+        // Calculate the net increase for inputTokens and outputTokens
+        // These track the FULL cost including system prompts for analytics
+        const inputIncrease = inputTokens - currentInput;
+        const outputIncrease = outputTokens - currentOutput;
+
         t.set(docRef, {
           daily: {
             [dateKey]: {
-              inputTokens: inputTokens,
-              outputTokens: outputTokens,
+              inputTokens: admin.firestore.FieldValue.increment(inputIncrease),
+              outputTokens: admin.firestore.FieldValue.increment(outputIncrease),
               totalTokens: correctedTotal,
-              requestCount: dayData?.requestCount ?? 1,
+              userTokens,      // What user is charged (for this request)
+              systemTokens,    // Infrastructure cost (for this request)
+              totalTokensFull: inputTokens + outputTokens,  // Full cost for analytics (this request)
+              requestCount: (dayData?.requestCount ?? 0) + 1,
               lastUpdated: new Date().toISOString(),
             },
           },
@@ -362,7 +383,9 @@ export const tokenQuotaRepository = {
         dateKey,
         inputTokens,
         outputTokens,
-        totalTokens: actualTotal,
+        userTokens,
+        systemTokens,
+        totalTokensFull: inputTokens + outputTokens,
         estimatedTokens,
         correction,
       });

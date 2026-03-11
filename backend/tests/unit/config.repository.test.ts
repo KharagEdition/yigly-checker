@@ -53,6 +53,17 @@ describe('Config Repository', () => {
 
     it('should skip initialization when document exists', async () => {
       mockDoc.exists = true;
+      // Mock data() to return a config with tokenLimits
+      mockDoc.data.mockReturnValue({
+        tokenLimits: {
+          defaultTier: 'free',
+          tiers: {
+            free: { dailyTokens: 500, maxRequestTokens: 500 },
+            paid: { dailyTokens: 999999999, maxRequestTokens: 65536 },
+          },
+          tokenMultiplier: 1.1,
+        },
+      });
 
       await configRepository.initialize();
 

@@ -125,6 +125,7 @@ export const translationService = {
                 usage.inputTokens,
                 usage.outputTokens,
                 tokenTracking.estimatedTokens,
+                usage.systemTokens,
               );
             },
           } : undefined,

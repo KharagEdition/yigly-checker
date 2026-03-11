@@ -121,6 +121,7 @@ export const toneService = {
                 usage.inputTokens,
                 usage.outputTokens,
                 tokenTracking.estimatedTokens,
+                usage.systemTokens,
               );
             },
           } : undefined,

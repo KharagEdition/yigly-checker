@@ -125,6 +125,7 @@ export const grammarService = {
                 usage.inputTokens,
                 usage.outputTokens,
                 tokenTracking.estimatedTokens,
+                usage.systemTokens,
               );
             },
           } : undefined,

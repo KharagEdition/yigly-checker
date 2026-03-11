@@ -58,6 +58,7 @@ export const contentService = {
             usage.inputTokens,
             usage.outputTokens,
             tokenTracking.estimatedTokens,
+            usage.systemTokens,
           );
         },
       } : undefined);
