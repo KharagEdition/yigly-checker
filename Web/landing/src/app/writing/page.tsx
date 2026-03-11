@@ -1,211 +1,166 @@
+// ============================================
+// Writing Page - AI Writing Assistant
+// ============================================
+
 "use client";
-import { useState, useEffect } from "react";
+
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Download,
   Copy,
   Check,
-  AlertTriangle,
   Wand2,
   Languages,
   FileText,
   Sparkles,
   CheckCircle2,
+  StopCircle,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import NavBar from "../component/NavBar";
 import Footer from "../component/Footer";
+import { LoginPrompt } from "@/components/LoginPrompt";
+import { QuotaIndicator } from "@/components/QuotaIndicator";
+import { CorrectionCard } from "@/components/CorrectionCard";
+import { ToneSelectorCompact } from "@/components/ToneSelector";
+import { StreamingText } from "@/components/StreamingText";
+import { useAuth } from "@/contexts/AuthContext";
+import type { Correction, ToneType } from "@/lib/api-types";
+import { apiClient, estimateTokens } from "@/lib/api-client";
+import type { Correction, ToneType } from "@/lib/api-types";
 
+// --------------------------------------------
 // Type Definitions
-interface Correction {
-  id: number;
-  type: string;
-  severity: string;
-  wordIndex: number;
-  original: string;
-  suggestion: string;
-  explanation: string;
-}
-
-interface ApiCorrection {
-  word_index: number;
-  incorrect_word: string;
-  suggestion: string[];
-  reason: string;
-}
-
-interface Stats {
-  correctness: number;
-  clarity: number;
-  engagement: number;
-  delivery: number;
-}
+// --------------------------------------------
 
 interface TextAreaStyle {
   fontSize: string;
   fontFamily: string;
 }
 
-interface ModelVersion {
-  value: string;
-  label: string;
-}
+type ActiveFeature = "grammar" | "tone" | "translate" | "generate";
 
-interface ModelVersions {
-  openai: ModelVersion[];
-  gemini: ModelVersion[];
-  claude: ModelVersion[];
-}
-
-interface LanguageOption {
-  value: string;
-  label: string;
-}
-
-interface ToneOption {
+interface ContentStyle {
   value: string;
   label: string;
   icon: string;
+  description: string;
 }
 
-type ModelProvider = "openai" | "gemini" | "claude";
-type ActiveFeature = "grammar" | "tone" | "translate";
+// --------------------------------------------
+// Constants
+// --------------------------------------------
+
+const LANGUAGE_OPTIONS = [
+  { value: "auto", label: "Auto-detect" },
+  { value: "english", label: "English" },
+  { value: "tibetan", label: "Tibetan" },
+  { value: "spanish", label: "Spanish" },
+  { value: "french", label: "French" },
+  { value: "german", label: "German" },
+  { value: "chinese", label: "Chinese" },
+  { value: "japanese", label: "Japanese" },
+  { value: "korean", label: "Korean" },
+  { value: "hindi", label: "Hindi" },
+  { value: "arabic", label: "Arabic" },
+];
+
+const CONTENT_STYLES: ContentStyle[] = [
+  { value: "standard", label: "Standard", icon: "📝", description: "Balanced and clear" },
+  { value: "formal", label: "Formal", icon: "👔", description: "Professional tone" },
+  { value: "simple", label: "Simple", icon: "✨", description: "Easy to understand" },
+  { value: "academic", label: "Academic", icon: "🎓", description: "Scholarly style" },
+  { value: "creative", label: "Creative", icon: "🎨", description: "Engaging and unique" },
+];
+
+// --------------------------------------------
+// Main Component
+// --------------------------------------------
 
 export default function WritingPage() {
+  const { isAuthenticated, signIn, tier, tokensRemaining, refreshQuota, isSigningIn } =
+    useAuth();
+
+  // Text state
   const [text, setText] = useState<string>("");
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [activeFeature, setActiveFeature] = useState<ActiveFeature>("grammar");
   const [copied, setCopied] = useState<boolean>(false);
+  const [sourceLanguage, setSourceLanguage] = useState<string>("english");
 
-  // Model Configuration
-  const [selectedProvider, setSelectedProvider] =
-    useState<ModelProvider>("claude");
-  const [selectedVersion, setSelectedVersion] = useState<string>(
-    "claude-sonnet-4-5-20250929"
-  );
-  const [sourceLanguage, setSourceLanguage] = useState<string>("auto");
+  // Feature state
+  const [activeFeature, setActiveFeature] = useState<ActiveFeature>("grammar");
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
-  // Grammar State
+  // Grammar state
   const [corrections, setCorrections] = useState<Correction[]>([]);
-  const [stats, setStats] = useState<Stats>({
+  const [stats, setStats] = useState<{
+    correctness: number;
+    clarity: number;
+    engagement: number;
+    delivery: number;
+  }>({
     correctness: 0,
     clarity: 0,
     engagement: 0,
     delivery: 0,
   });
 
-  // Tone State
-  const [selectedTone, setSelectedTone] = useState<string>("formal");
+  // Tone state
+  const [selectedTone, setSelectedTone] = useState<ToneType>("formal");
   const [toneSamples, setToneSamples] = useState<string[]>([]);
-  const [selectedToneSample, setSelectedToneSample] = useState<number | null>(
-    null
-  );
 
-  // Translation State
+  // Translation state
   const [targetLanguage, setTargetLanguage] = useState<string>("spanish");
   const [translatedText, setTranslatedText] = useState<string>("");
   const [detectedLanguage, setDetectedLanguage] = useState<string>("");
 
-  // Text Area Styling
+  // Content generation state
+  const [contentPrompt, setContentPrompt] = useState<string>("");
+  const [contentStyle, setContentStyle] = useState<string>("standard");
+  const [contentMaxLength, setContentMaxLength] = useState<number>(500);
+  const [generatedContent, setGeneratedContent] = useState<string>("");
+  const [isStreaming, setIsStreaming] = useState<boolean>(false);
+
+  // Text area styling
   const [textAreaStyle, setTextAreaStyle] = useState<TextAreaStyle>({
     fontSize: "1rem",
     fontFamily: "sans-serif",
   });
 
-  // Model Versions Configuration
-  const modelVersions: ModelVersions = {
-    openai: [
-      { value: "gpt-5", label: "GPT-5" },
-      { value: "gpt-5-mini", label: "GPT-5 Mini" },
-      { value: "gpt-4o", label: "GPT-4o" },
-      { value: "gpt-4o-mini", label: "GPT-4o Mini" },
-    ],
-    gemini: [
-      { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
-      { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
-      { value: "gemini-2.0-flash-exp", label: "Gemini 2.0 Flash" },
-      { value: "gemini-1.5-pro", label: "Gemini 1.5 Pro" },
-    ],
-    claude: [
-      { value: "claude-sonnet-4-5-20250929", label: "Claude 4.5 Sonnet" },
-      { value: "claude-opus-4-1-20250805", label: "Claude 4.1 Opus" },
-      { value: "claude-sonnet-4-20250522", label: "Claude 4 Sonnet" },
-      { value: "claude-3-5-sonnet-20241022", label: "Claude 3.5 Sonnet" },
-    ],
-  };
+  // --------------------------------------------
+  // API Functions
+  // --------------------------------------------
 
-  const toneOptions: ToneOption[] = [
-    { value: "formal", label: "Formal", icon: "👔" },
-    { value: "simple", label: "Simple", icon: "✨" },
-    { value: "standard", label: "Standard", icon: "📝" },
-    { value: "longer", label: "Longer", icon: "📚" },
-    { value: "shorter", label: "Shorter", icon: "⚡" },
-    { value: "academic", label: "Academic", icon: "🎓" },
-    { value: "funny", label: "Funny", icon: "😄" },
-  ];
-
-  const languageOptions: LanguageOption[] = [
-    { value: "auto", label: "Auto-detect" },
-    { value: "english", label: "English" },
-    { value: "tibetan", label: "Tibetan" },
-    { value: "spanish", label: "Spanish" },
-    { value: "french", label: "French" },
-    { value: "german", label: "German" },
-    { value: "chinese", label: "Chinese" },
-    { value: "japanese", label: "Japanese" },
-    { value: "korean", label: "Korean" },
-    { value: "hindi", label: "Hindi" },
-    { value: "arabic", label: "Arabic" },
-  ];
-
-  // Update model version when provider changes
-  useEffect(() => {
-    const defaultVersions: Record<ModelProvider, string> = {
-      openai: "gpt-5-mini",
-      gemini: "gemini-2.5-pro",
-      claude: "claude-sonnet-4-5-20250929",
-    };
-    setSelectedVersion(defaultVersions[selectedProvider]);
-  }, [selectedProvider]);
-
-  // Grammar Check Function
   const checkGrammar = async (): Promise<void> => {
     if (!text.trim()) return;
 
+    // Check quota for free tier
+    if (tier === "free") {
+      const estimate = estimateTokens(text, "grammar", sourceLanguage);
+      if (estimate.total > tokensRemaining) {
+        toast.error(
+          `Insufficient tokens. Estimated cost: ${estimate.total} tokens. Remaining: ${tokensRemaining}`
+        );
+        return;
+      }
+    }
+
     setIsProcessing(true);
     try {
-      const response = await fetch(
-        "https://api.yiglychecker.kharagedition.com/grammar/check-short",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: text,
-            model: selectedProvider,
-            model_version: selectedVersion,
-            language: sourceLanguage,
-            max_chunk_size: 1000,
-          }),
-        }
-      );
+      const result = await apiClient.checkGrammar({
+        text,
+        language: sourceLanguage,
+      });
 
-      if (!response.ok) throw new Error("Grammar check failed");
-
-      const result = await response.json();
-      const apiCorrections: ApiCorrection[] =
-        result.corrected_text?.corrections || [];
-
-      const formattedCorrections: Correction[] = apiCorrections.map(
-        (corr: ApiCorrection, index: number) => ({
+      // Map backend Correction type to frontend Correction type
+      const formattedCorrections: Correction[] = result.corrections.map(
+        (corr, index) => ({
           id: index + 1,
-          type: corr.reason.toLowerCase().includes("grammar")
-            ? "grammar"
-            : "spelling",
-          severity: corr.reason.toLowerCase().includes("critical")
-            ? "high"
-            : "medium",
-          wordIndex: corr.word_index,
-          original: corr.incorrect_word,
-          suggestion: corr.suggestion[0] || "",
-          explanation: corr.reason,
+          type: corr.error_type || "grammar",
+          severity: "medium",
+          wordIndex: corr.start_index,
+          original: corr.original,
+          suggestion: corr.replacement,
+          explanation: corr.explanation,
         })
       );
 
@@ -216,8 +171,20 @@ export default function WritingPage() {
         engagement: Math.max(70, 90 - formattedCorrections.length * 2),
         delivery: Math.max(70, 85 - formattedCorrections.length),
       });
+
+      // Fetch actual quota from server after successful call
+      if (tier === "free") {
+        await refreshQuota();
+      }
+
+      if (formattedCorrections.length === 0) {
+        toast.success("No issues found! Your text looks great.");
+      } else {
+        toast.success(`Found ${formattedCorrections.length} issue(s) to review.`);
+      }
     } catch (error) {
       console.error("Grammar check error:", error);
+      toast.error(error instanceof Error ? error.message : "Grammar check failed");
       setCorrections([]);
       setStats({ correctness: 0, clarity: 0, engagement: 0, delivery: 0 });
     } finally {
@@ -225,70 +192,84 @@ export default function WritingPage() {
     }
   };
 
-  // Tone Adjustment Function
   const adjustTone = async (): Promise<void> => {
     if (!text.trim()) return;
 
+    // Check quota for free tier
+    if (tier === "free") {
+      const estimate = estimateTokens(text, "tone", sourceLanguage);
+      if (estimate.total > tokensRemaining) {
+        toast.error(
+          `Insufficient tokens. Estimated cost: ${estimate.total} tokens. Remaining: ${tokensRemaining}`
+        );
+        return;
+      }
+    }
+
     setIsProcessing(true);
     try {
-      const response = await fetch(
-        "https://api.yiglychecker.kharagedition.com/grammar/tone",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: text,
-            tone: selectedTone,
-            model: selectedProvider,
-            model_version: selectedVersion,
-            language: sourceLanguage,
-            max_chunk_size: 1000,
-          }),
-        }
-      );
+      const result = await apiClient.adjustTone({
+        text,
+        tone: selectedTone,
+        language: sourceLanguage,
+        variations: 3,
+      });
 
-      if (!response.ok) throw new Error("Tone adjustment failed");
+      setToneSamples(result.variations || []);
 
-      const result = await response.json();
-      setToneSamples(result.samples || []);
-      setSelectedToneSample(null);
+      // Optimistically deduct quota
+      if (tier === "free") {
+        const estimate = estimateTokens(text, "tone", sourceLanguage);
+        deductQuota(estimate.total);
+      }
+
+      if (result.variations?.length > 0) {
+        toast.success(`Generated ${result.variations.length} tone variations.`);
+      }
     } catch (error) {
       console.error("Tone adjustment error:", error);
+      toast.error(error instanceof Error ? error.message : "Tone adjustment failed");
       setToneSamples([]);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // Translation Function
   const translateText = async (): Promise<void> => {
     if (!text.trim()) return;
 
+    // Check quota for free tier
+    if (tier === "free") {
+      const estimate = estimateTokens(text, "translation", sourceLanguage);
+      if (estimate.total > tokensRemaining) {
+        toast.error(
+          `Insufficient tokens. Estimated cost: ${estimate.total} tokens. Remaining: ${tokensRemaining}`
+        );
+        return;
+      }
+    }
+
     setIsProcessing(true);
     try {
-      const response = await fetch(
-        "https://api.yiglychecker.kharagedition.com/translation/translate",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: text,
-            target_language: targetLanguage,
-            model: selectedProvider,
-            model_version: selectedVersion,
-            language: sourceLanguage,
-            max_chunk_size: 1000,
-          }),
-        }
-      );
+      const result = await apiClient.translate({
+        text,
+        sourceLang: sourceLanguage,
+        targetLang: targetLanguage,
+      });
 
-      if (!response.ok) throw new Error("Translation failed");
-
-      const result = await response.json();
       setTranslatedText(result.translated_text || "");
       setDetectedLanguage(result.source_language || sourceLanguage);
+
+      // Optimistically deduct quota
+      if (tier === "free") {
+        const estimate = estimateTokens(text, "translation", sourceLanguage);
+        deductQuota(estimate.total);
+      }
+
+      toast.success("Translation completed.");
     } catch (error) {
       console.error("Translation error:", error);
+      toast.error(error instanceof Error ? error.message : "Translation failed");
       setTranslatedText("");
       setDetectedLanguage("");
     } finally {
@@ -296,7 +277,65 @@ export default function WritingPage() {
     }
   };
 
-  // Apply Correction
+  const generateContent = useCallback(async (): Promise<void> => {
+    if (!contentPrompt.trim()) {
+      toast.error("Please enter a prompt to generate content.");
+      return;
+    }
+
+    // Check quota for free tier
+    if (tier === "free") {
+      const estimate = estimateTokens(
+        contentPrompt,
+        "content",
+        sourceLanguage,
+        contentMaxLength
+      );
+      if (estimate.total > tokensRemaining) {
+        toast.error(
+          `Insufficient tokens. Estimated cost: ${estimate.total} tokens. Remaining: ${tokensRemaining}`
+        );
+        return;
+      }
+    }
+
+    setIsStreaming(true);
+    setGeneratedContent("");
+
+    try {
+      const result = await apiClient.generateContent({
+        prompt: contentPrompt,
+        language: sourceLanguage !== "auto" ? sourceLanguage : undefined,
+        style: contentStyle as any,
+        maxLength: contentMaxLength,
+      });
+
+      setGeneratedContent(result.generated_content || "");
+      setIsStreaming(false);
+
+      // Optimistically deduct quota
+      if (tier === "free") {
+        const estimate = estimateTokens(contentPrompt, "content", sourceLanguage, contentMaxLength);
+        deductQuota(estimate.total);
+      }
+
+      toast.success("Content generation completed!");
+    } catch (error) {
+      console.error("Content generation error:", error);
+      toast.error(error instanceof Error ? error.message : "Content generation failed");
+      setIsStreaming(false);
+    }
+  }, [contentPrompt, contentStyle, contentMaxLength, sourceLanguage, tier, tokensRemaining, refreshQuota]);
+
+  const stopGeneration = useCallback(() => {
+    setIsStreaming(false);
+    toast("Generation stopped", { icon: "⏹️" });
+  }, []);
+
+  // --------------------------------------------
+  // Helper Functions
+  // --------------------------------------------
+
   const applySuggestion = (correction: Correction): void => {
     const words = text.split(/\s+/);
     const zeroBasedIndex = correction.wordIndex - 1;
@@ -305,24 +344,23 @@ export default function WritingPage() {
       words[zeroBasedIndex] = correction.suggestion;
       setText(words.join(" "));
       setCorrections((prev) => prev.filter((c) => c.id !== correction.id));
+      toast.success("Correction applied!");
     }
   };
 
-  // Apply Tone Sample
   const applyToneSample = (sample: string): void => {
     setText(sample);
     setToneSamples([]);
-    setSelectedToneSample(null);
+    toast.success("Tone variation applied!");
   };
 
-  // Copy Text
   const handleCopy = (): void => {
     navigator.clipboard.writeText(text);
     setCopied(true);
+    toast.success("Text copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Download Text
   const handleDownload = (): void => {
     const blob = new Blob([text], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
@@ -331,14 +369,45 @@ export default function WritingPage() {
     a.download = "document.txt";
     a.click();
     URL.revokeObjectURL(url);
+    toast.success("Document downloaded!");
   };
 
-  // Execute Feature
   const executeFeature = (): void => {
-    if (activeFeature === "grammar") checkGrammar();
-    else if (activeFeature === "tone") adjustTone();
-    else if (activeFeature === "translate") translateText();
+    switch (activeFeature) {
+      case "grammar":
+        checkGrammar();
+        break;
+      case "tone":
+        adjustTone();
+        break;
+      case "translate":
+        translateText();
+        break;
+      case "generate":
+        generateContent();
+        break;
+    }
   };
+
+  // --------------------------------------------
+  // Auth Guard
+  // --------------------------------------------
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <NavBar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <LoginPrompt onSignIn={signIn} isLoading={isSigningIn} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // --------------------------------------------
+  // Render
+  // --------------------------------------------
 
   return (
     <div className="min-h-screen bg-background">
@@ -348,37 +417,12 @@ export default function WritingPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Panel - Text Editor */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-6">
+            {/* Text Editor */}
             <div className="bg-surface-elevated border border-border rounded-xl shadow-sm overflow-hidden">
               {/* Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface border-b border-border">
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={selectedProvider}
-                    onChange={(e) =>
-                      setSelectedProvider(e.target.value as ModelProvider)
-                    }
-                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                  >
-                    <option value="openai">OpenAI</option>
-                    <option value="gemini">Gemini</option>
-                    <option value="claude">Claude</option>
-                  </select>
-
-                  <select
-                    value={selectedVersion}
-                    onChange={(e) => setSelectedVersion(e.target.value)}
-                    className="px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                  >
-                    {modelVersions[selectedProvider].map((version) => (
-                      <option key={version.value} value={version.value}>
-                        {version.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="h-6 w-px bg-border" />
-
                   <select
                     value={textAreaStyle.fontSize}
                     onChange={(e) =>
@@ -436,7 +480,7 @@ export default function WritingPage() {
               {/* Text Area */}
               <div className="p-6">
                 <textarea
-                  className="w-full p-4 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-y min-h-96 placeholder:text-foreground-tertiary"
+                  className="w-full p-4 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-y min-h-64 placeholder:text-foreground-tertiary"
                   placeholder="Start writing or paste your text here..."
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -499,14 +543,25 @@ export default function WritingPage() {
                       <Languages size={16} />
                       Translate
                     </button>
+                    <button
+                      onClick={() => setActiveFeature("generate")}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        activeFeature === "generate"
+                          ? "bg-primary text-white shadow-sm"
+                          : "bg-background border border-border text-foreground hover:bg-surface-hover"
+                      }`}
+                    >
+                      <Sparkles size={16} />
+                      Generate
+                    </button>
                   </div>
 
                   <button
                     onClick={executeFeature}
-                    disabled={isProcessing || !text.trim()}
+                    disabled={isProcessing || isStreaming}
                     className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
                   >
-                    {isProcessing ? (
+                    {isProcessing || isStreaming ? (
                       <>
                         <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
                         Processing...
@@ -514,13 +569,16 @@ export default function WritingPage() {
                     ) : (
                       <>
                         <Sparkles size={16} />
-                        Analyze
+                        {activeFeature === "generate" ? "Generate" : "Analyze"}
                       </>
                     )}
                   </button>
                 </div>
               </div>
             </div>
+
+            {/* Quota Indicator */}
+            <QuotaIndicator showDetails={true} />
           </div>
 
           {/* Right Panel - Results */}
@@ -546,6 +604,12 @@ export default function WritingPage() {
                       Translation
                     </>
                   )}
+                  {activeFeature === "generate" && (
+                    <>
+                      <Sparkles size={20} />
+                      Content Generation
+                    </>
+                  )}
                 </h3>
               </div>
 
@@ -559,7 +623,9 @@ export default function WritingPage() {
                   </div>
                 )}
 
+                {/* -------------------------------- */}
                 {/* Grammar Results */}
+                {/* -------------------------------- */}
                 {!isProcessing && activeFeature === "grammar" && (
                   <>
                     {stats.correctness > 0 && (
@@ -624,102 +690,34 @@ export default function WritingPage() {
 
                     <div className="space-y-3">
                       {corrections.map((correction) => (
-                        <div
+                        <CorrectionCard
                           key={correction.id}
-                          className="bg-background border border-border rounded-lg p-4 hover:border-border-strong transition-all"
-                        >
-                          <div className="flex items-start gap-3">
-                            <div
-                              className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${
-                                correction.severity === "high"
-                                  ? "bg-error-subtle text-error"
-                                  : "bg-warning-subtle text-warning"
-                              }`}
-                            >
-                              <AlertTriangle size={16} />
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
-                                  {correction.type}
-                                </span>
-                                <span
-                                  className={`text-xs px-2 py-0.5 rounded-full ${
-                                    correction.severity === "high"
-                                      ? "bg-error-subtle text-error"
-                                      : "bg-warning-subtle text-warning"
-                                  }`}
-                                >
-                                  {correction.severity}
-                                </span>
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-2 mb-3">
-                                <span className="inline-flex items-center px-2 py-1 bg-error-subtle text-error rounded text-sm font-medium">
-                                  {correction.original}
-                                </span>
-                                <span className="text-foreground-tertiary">
-                                  →
-                                </span>
-                                <span className="inline-flex items-center px-2 py-1 bg-success-subtle text-success rounded text-sm font-medium">
-                                  {correction.suggestion}
-                                </span>
-                              </div>
-
-                              <p className="text-xs text-foreground-secondary leading-relaxed mb-3">
-                                {correction.explanation}
-                              </p>
-
-                              <div className="flex gap-2">
-                                <button
-                                  onClick={() => applySuggestion(correction)}
-                                  className="px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors"
-                                >
-                                  Apply Fix
-                                </button>
-                                <button
-                                  onClick={() =>
-                                    setCorrections((prev) =>
-                                      prev.filter((c) => c.id !== correction.id)
-                                    )
-                                  }
-                                  className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-secondary rounded-md hover:bg-surface-hover font-medium transition-all"
-                                >
-                                  Ignore
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                          correction={correction}
+                          onApply={() => applySuggestion(correction)}
+                          onIgnore={() =>
+                            setCorrections((prev) =>
+                              prev.filter((c) => c.id !== correction.id)
+                            )
+                          }
+                        />
                       ))}
                     </div>
                   </>
                 )}
 
+                {/* -------------------------------- */}
                 {/* Tone Results */}
+                {/* -------------------------------- */}
                 {!isProcessing && activeFeature === "tone" && (
                   <>
                     <div className="mb-6">
                       <label className="block text-sm font-medium text-foreground mb-3">
                         Select Tone Style
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {toneOptions.map((tone) => (
-                          <button
-                            key={tone.value}
-                            onClick={() => setSelectedTone(tone.value)}
-                            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                              selectedTone === tone.value
-                                ? "bg-primary text-white shadow-sm"
-                                : "bg-background border border-border text-foreground hover:bg-surface-hover"
-                            }`}
-                          >
-                            <span>{tone.icon}</span>
-                            {tone.label}
-                          </button>
-                        ))}
-                      </div>
+                      <ToneSelectorCompact
+                        selectedTone={selectedTone}
+                        onToneSelect={setSelectedTone}
+                      />
                     </div>
 
                     {toneSamples.length === 0 && text.length === 0 && (
@@ -740,19 +738,12 @@ export default function WritingPage() {
                       {toneSamples.map((sample, index) => (
                         <div
                           key={index}
-                          className={`bg-background border rounded-lg p-4 transition-all ${
-                            selectedToneSample === index
-                              ? "border-primary ring-2 ring-primary/20"
-                              : "border-border hover:border-border-strong"
-                          }`}
+                          className="bg-background border border-border hover:border-border-strong rounded-lg p-4 transition-all"
                         >
                           <div className="flex items-center justify-between mb-3">
                             <span className="text-xs font-semibold text-foreground-tertiary uppercase tracking-wide">
                               Version {index + 1}
                             </span>
-                            {selectedToneSample === index && (
-                              <Check size={16} className="text-primary" />
-                            )}
                           </div>
 
                           <p
@@ -770,16 +761,13 @@ export default function WritingPage() {
                               Use This
                             </button>
                             <button
-                              onClick={() =>
-                                setSelectedToneSample(
-                                  index === selectedToneSample ? null : index
-                                )
-                              }
+                              onClick={() => {
+                                navigator.clipboard.writeText(sample);
+                                toast.success("Copied to clipboard!");
+                              }}
                               className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-secondary rounded-md hover:bg-surface-hover font-medium transition-all"
                             >
-                              {selectedToneSample === index
-                                ? "Deselect"
-                                : "Compare"}
+                              <Copy size={14} />
                             </button>
                           </div>
                         </div>
@@ -788,20 +776,22 @@ export default function WritingPage() {
                   </>
                 )}
 
+                {/* -------------------------------- */}
                 {/* Translation Results */}
+                {/* -------------------------------- */}
                 {!isProcessing && activeFeature === "translate" && (
                   <>
                     <div className="space-y-4 mb-6">
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                          From <span className="text-error">*</span>
+                          From
                         </label>
                         <select
                           value={sourceLanguage}
                           onChange={(e) => setSourceLanguage(e.target.value)}
                           className="w-full px-3 py-2 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                         >
-                          {languageOptions.map((lang) => (
+                          {LANGUAGE_OPTIONS.map((lang) => (
                             <option key={lang.value} value={lang.value}>
                               {lang.label}
                             </option>
@@ -811,14 +801,14 @@ export default function WritingPage() {
 
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                          To <span className="text-error">*</span>
+                          To
                         </label>
                         <select
                           value={targetLanguage}
                           onChange={(e) => setTargetLanguage(e.target.value)}
                           className="w-full px-3 py-2 text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                         >
-                          {languageOptions
+                          {LANGUAGE_OPTIONS
                             .filter((lang) => lang.value !== "auto")
                             .map((lang) => (
                               <option key={lang.value} value={lang.value}>
@@ -828,21 +818,6 @@ export default function WritingPage() {
                         </select>
                       </div>
                     </div>
-
-                    {sourceLanguage === "auto" && (
-                      <div className="mb-6 p-4 bg-warning-subtle border border-warning/20 rounded-lg">
-                        <div className="flex items-start gap-3">
-                          <AlertTriangle
-                            size={18}
-                            className="text-warning flex-shrink-0 mt-0.5"
-                          />
-                          <p className="text-sm text-foreground leading-relaxed">
-                            Please select a specific source language for
-                            accurate translation
-                          </p>
-                        </div>
-                      </div>
-                    )}
 
                     {!translatedText && text.length === 0 && (
                       <div className="text-center py-16">
@@ -893,62 +868,132 @@ export default function WritingPage() {
                           <button
                             onClick={() => {
                               navigator.clipboard.writeText(translatedText);
-                              setCopied(true);
-                              setTimeout(() => setCopied(false), 2000);
+                              toast.success("Copied to clipboard!");
                             }}
                             className="px-4 py-2.5 bg-surface border border-border text-foreground-secondary rounded-lg hover:bg-surface-hover font-medium transition-all"
                           >
-                            {copied ? <Check size={18} /> : <Copy size={18} />}
+                            <Copy size={18} />
                           </button>
                         </div>
                       </div>
                     )}
                   </>
                 )}
+
+                {/* -------------------------------- */}
+                {/* Content Generation */}
+                {/* -------------------------------- */}
+                {activeFeature === "generate" && (
+                  <>
+                    <div className="space-y-4 mb-6">
+                      {/* Prompt input */}
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          What should I write?
+                        </label>
+                        <textarea
+                          className="w-full px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-y min-h-20"
+                          placeholder="E.g., Write a product description for a smart water bottle..."
+                          value={contentPrompt}
+                          onChange={(e) => setContentPrompt(e.target.value)}
+                        />
+                      </div>
+
+                      {/* Style selection */}
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          Writing Style
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {CONTENT_STYLES.map((style) => (
+                            <button
+                              key={style.value}
+                              onClick={() => setContentStyle(style.value)}
+                              className={`flex flex-col items-center gap-1 p-2 rounded-lg text-xs transition-all ${
+                                contentStyle === style.value
+                                  ? "bg-primary text-white"
+                                  : "bg-background border border-border text-foreground hover:bg-surface-hover"
+                              }`}
+                            >
+                              <span className="text-sm">{style.icon}</span>
+                              <span className="font-medium">{style.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Max length slider */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="block text-sm font-medium text-foreground">
+                            Max Length
+                          </label>
+                          <span className="text-xs text-foreground-secondary">
+                            {contentMaxLength} words
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min="100"
+                          max="2000"
+                          step="100"
+                          value={contentMaxLength}
+                          onChange={(e) =>
+                            setContentMaxLength(Number(e.target.value))
+                          }
+                          className="w-full h-2 bg-surface rounded-lg appearance-none cursor-pointer accent-primary"
+                        />
+                      </div>
+
+                      {/* Language */}
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          Language
+                        </label>
+                        <select
+                          value={sourceLanguage}
+                          onChange={(e) => setSourceLanguage(e.target.value)}
+                          className="w-full px-3 py-2 text-sm text-foreground bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        >
+                          {LANGUAGE_OPTIONS.map((lang) => (
+                            <option key={lang.value} value={lang.value}>
+                              {lang.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Generated content display */}
+                    <StreamingText
+                      text={generatedContent}
+                      isStreaming={isStreaming}
+                      onCopy={() => {
+                        navigator.clipboard.writeText(generatedContent);
+                        toast.success("Copied to clipboard!");
+                      }}
+                      onApply={() => {
+                        setText(text + (text ? "\n\n" : "") + generatedContent);
+                        setGeneratedContent("");
+                        toast.success("Content added to editor!");
+                      }}
+                      showActions={!isStreaming && generatedContent.length > 0}
+                    />
+
+                    {/* Stop button when streaming */}
+                    {isStreaming && (
+                      <button
+                        onClick={stopGeneration}
+                        className="w-full mt-4 px-4 py-2 bg-error text-white rounded-lg hover:bg-error-hover font-medium transition-colors flex items-center justify-center gap-2"
+                      >
+                        <StopCircle size={16} />
+                        Stop Generating
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Features Info Section */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
-              <FileText size={24} />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
-              Grammar Check
-            </h3>
-            <p className="text-sm text-foreground-secondary leading-relaxed">
-              AI-powered grammar and spelling corrections with detailed
-              explanations for every suggestion.
-            </p>
-          </div>
-
-          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
-              <Wand2 size={24} />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
-              Tone Adjustment
-            </h3>
-            <p className="text-sm text-foreground-secondary leading-relaxed">
-              Transform your writing style to match different tones - from
-              formal to casual, academic to friendly.
-            </p>
-          </div>
-
-          <div className="bg-surface-elevated border border-border rounded-xl p-6 hover:border-border-strong transition-all">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4">
-              <Languages size={24} />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
-              Translation
-            </h3>
-            <p className="text-sm text-foreground-secondary leading-relaxed">
-              Translate your text between multiple languages with context-aware
-              AI for natural results.
-            </p>
           </div>
         </div>
       </main>

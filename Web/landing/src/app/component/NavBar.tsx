@@ -3,6 +3,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { AuthButton } from "@/components/AuthButton";
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -55,13 +56,19 @@ export default function NavBar() {
             </a>
             <Link
               href="/writing"
-              className="ml-4 px-5 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary-hover active:bg-primary-active transition-colors shadow-sm"
+              className="ml-2 px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Try Free
+              Writing
             </Link>
+            <div className="ml-2">
+              <AuthButton />
+            </div>
           </div>
 
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center gap-2">
+            <div className="md:hidden">
+              <AuthButton variant="compact" />
+            </div>
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-foreground-secondary hover:text-foreground hover:bg-interactive-hover transition-all"
@@ -135,7 +142,7 @@ export default function NavBar() {
               className="block px-4 py-2 text-base font-medium bg-primary text-white hover:bg-primary-hover rounded-md transition-colors text-center mt-2"
               onClick={() => setIsMenuOpen(false)}
             >
-              Try Free
+              Writing Assistant
             </Link>
           </div>
         </motion.div>

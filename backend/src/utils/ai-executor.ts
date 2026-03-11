@@ -99,20 +99,9 @@ export async function executeAiCall(
 
   // Use task-based routing if task is specified, otherwise use default provider
   // Pass usage options for user-level quota tracking
-  // Include textLength for accurate user token charging (excludes system prompts)
-  let provider;
-  if (task) {
-    // Only pass options when they're defined to avoid breaking existing tests
-    const enrichedOptions = usageOptions && textLength > 0
-      ? { ...usageOptions, textLength }
-      : undefined;
-
-    provider = enrichedOptions
-      ? getAiProviderForTask(task, enrichedOptions)
-      : getAiProviderForTask(task);
-  } else {
-    provider = getAiProvider();
-  }
+  const provider = task
+    ? getAiProviderForTask(task, usageOptions)
+    : getAiProvider();
 
   // Determine model info for logging
   let providerName: string;

@@ -7,14 +7,6 @@ import logger from '../../utils/logger';
 import { env } from '../../config/env';
 
 /**
- * Approximate characters per token for Latin script.
- * Based on OpenAI/Gemini averages for English text.
- * Note: This varies by language, code, and content type.
- * TODO: Consider language/script-specific ratios for better accuracy.
- */
-const CHARS_PER_TOKEN = 4;
-
-/**
  * Options for usage tracking including user-level quota tracking.
  */
 export interface UsageTrackingOptions {
@@ -26,12 +18,6 @@ export interface UsageTrackingOptions {
   dateKey?: string;
   /** Originally estimated tokens for correction */
   estimatedTokens?: number;
-  /**
-   * User's text length for calculating their actual input tokens.
-   * Excludes system prompts - users only pay for their own input.
-   * Must be a positive integer.
-   */
-  textLength?: number;
   /** Callback invoked with actual token usage after AI call completes */
   onTokenUsage?: (usage: {
     inputTokens: number;
@@ -77,19 +63,12 @@ export class UsageTrackingAiProvider implements AiProvider {
     outputTokens: number,
     requestId: string,
   ): Promise<void> {
-    // Calculate user's charged input tokens from text length
-    // This ensures users are only charged for their own input, not system prompts
-    const userChargedInputTokens = this.calculateUserChargedTokens(inputTokens);
+    const totalTokens = inputTokens + outputTokens;
+    const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
 
-    const totalChargedTokens = userChargedInputTokens + outputTokens;
-
-    // Calculate cost based on what users are actually charged
-    // This ensures server costs align with user billing
-    const costUsd = calculateCostUsd(this.modelName, userChargedInputTokens, outputTokens);
-
-    // Record server-wide AI usage with user-charged tokens for accurate cost tracking
+    // Record server-wide AI usage
     aiUsageRepository
-      .recordUsage(this.providerName, this.modelName, userChargedInputTokens, outputTokens, costUsd)
+      .recordUsage(this.providerName, this.modelName, inputTokens, outputTokens, costUsd)
       .catch(err => logger.error('Failed to record AI usage', {
         request_id: requestId,
         provider: this.providerName,
@@ -98,14 +77,10 @@ export class UsageTrackingAiProvider implements AiProvider {
         stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
       }));
 
-    // Invoke user-level token usage callback with user's charged tokens
+    // Invoke user-level token usage callback if provided
     if (this.options?.onTokenUsage) {
       try {
-        await this.options.onTokenUsage({
-          inputTokens: userChargedInputTokens,
-          outputTokens,
-          totalTokens: totalChargedTokens
-        });
+        await this.options.onTokenUsage({ inputTokens, outputTokens, totalTokens });
       } catch (err) {
         logger.error('Failed to invoke token usage callback', {
           request_id: requestId,
@@ -120,37 +95,11 @@ export class UsageTrackingAiProvider implements AiProvider {
       provider: this.providerName,
       model: this.modelName,
       uid: this.options?.uid,
-      actual_input_tokens: inputTokens,
-      user_charged_input_tokens: userChargedInputTokens,
+      input_tokens: inputTokens,
       output_tokens: outputTokens,
-      total_tokens_charged: totalChargedTokens,
+      total_tokens: totalTokens,
       cost_usd: costUsd.toFixed(6),
     });
-  }
-
-  /**
-   * Calculate the number of input tokens to charge the user.
-   * If textLength is provided and valid, calculate from character count.
-   * Otherwise, fall back to the actual token count from the AI provider.
-   *
-   * @param actualTokens - Actual tokens returned by AI provider
-   * @returns Number of tokens to charge the user
-   */
-  private calculateUserChargedTokens(actualTokens: number): number {
-    const { textLength } = this.options ?? {};
-
-    // Validate textLength: must be a positive integer
-    if (textLength !== undefined && textLength > 0) {
-      const validatedLength = Math.max(0, Math.floor(textLength));
-      const estimatedTokens = Math.ceil(validatedLength / CHARS_PER_TOKEN);
-
-      // Only use estimation if it's reasonable (less than actual tokens)
-      // This prevents overcharging due to poor estimation
-      return Math.min(estimatedTokens, actualTokens);
-    }
-
-    // Fallback: charge for actual tokens when textLength is unavailable
-    return actualTokens;
   }
 
   async invoke(messages: BaseMessage[]): Promise<string> {

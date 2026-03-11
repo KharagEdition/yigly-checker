@@ -1,0 +1,176 @@
+// ============================================
+// API Types for YiglyChecker Backend
+// Types matching actual backend API contracts
+// ============================================
+
+// --------------------------------------------
+// Auth Types
+// --------------------------------------------
+
+export interface LoginRequest {
+  firebaseToken: string;
+  fcmToken?: string;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: {
+    uid: string;
+    email: string;
+    name: string;
+    picture: string;
+  };
+  expiresIn: string;
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
+export interface RefreshTokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: string;
+}
+
+// --------------------------------------------
+// Grammar Types
+// --------------------------------------------
+
+export interface GrammarCheckRequest {
+  text: string;
+  language?: string; // default: "auto"
+}
+
+export interface Correction {
+  error_type: "spelling" | "grammar" | "punctuation" | "honorific" | "word_choice";
+  original: string;
+  replacement: string;
+  start_index: number;
+  end_index: number;
+  explanation: string;
+  confidence: number;
+  group_id?: string;
+}
+
+export interface GrammarCheckResponse {
+  original_text: string;
+  language: string;
+  is_correct: boolean;
+  corrections: Correction[];
+  fixed_text: string;
+  suggestions: string[];
+}
+
+// --------------------------------------------
+// Tone Types
+// --------------------------------------------
+
+export type ToneType = "formal" | "simple" | "standard" | "longer" | "shorter" | "academic" | "funny";
+
+export interface ToneAdjustRequest {
+  text: string;
+  tone: ToneType;
+  language?: string;
+  variations?: number;
+}
+
+export interface ToneAdjustResponse {
+  original_text: string;
+  tone: string;
+  language: string;
+  variations: string[];
+}
+
+// --------------------------------------------
+// Translation Types
+// --------------------------------------------
+
+export interface TranslateRequest {
+  text: string;
+  sourceLang?: string; // default: "auto"
+  targetLang: string;
+}
+
+export interface TranslateResponse {
+  original_text: string;
+  translated_text: string;
+  source_language: string;
+  target_language: string;
+}
+
+// --------------------------------------------
+// Content Generation Types
+// --------------------------------------------
+
+export type ContentStyle = "formal" | "simple" | "standard" | "academic" | "creative";
+
+export interface ContentGenerateRequest {
+  prompt: string;
+  language?: string;
+  style?: ContentStyle;
+  maxLength?: number;
+}
+
+export interface ContentGenerateResponse {
+  generated_content: string;
+  style: string;
+  language: string;
+}
+
+// --------------------------------------------
+// Quota Types
+// --------------------------------------------
+
+export interface QuotaResponse {
+  tier: "free" | "paid";
+  used: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  };
+  limits: {
+    dailyTokens: number;
+    maxRequestTokens: number;
+  };
+  remaining: {
+    dailyTokens: number;
+  };
+  resetAt: string;
+  isExceeded: boolean;
+}
+
+// --------------------------------------------
+// User Types
+// --------------------------------------------
+
+export interface User {
+  uid: string;
+  email: string;
+  name: string;
+  picture: string;
+  tier: "free" | "paid";
+}
+
+// --------------------------------------------
+// Auth State
+// --------------------------------------------
+
+export interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  accessToken: string | null;
+  refreshToken: string | null;
+}
+
+// --------------------------------------------
+// Error Types
+// --------------------------------------------
+
+export interface ApiError {
+  code: string;
+  message: string;
+  statusCode: number;
+}
