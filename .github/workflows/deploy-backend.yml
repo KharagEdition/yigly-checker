@@ -44,29 +44,30 @@ jobs:
           docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:latest"
 
+      - name: Update app.yaml with current image tag
+        run: |
+          sed -i.bak "s/tag: latest/tag: ${{ github.sha }}/" backend/.do/app.yaml
+          cat backend/.do/app.yaml
+
       - name: Create or Update App
         run: |
           APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
             | grep "${{ env.SERVICE }}" | awk '{print $1}')
 
           if [ -z "$APP_ID" ]; then
-            echo "Creating app for the first time..."
-            doctl apps create --spec .do/app.yaml --wait
+            echo "Creating app for the first time with tag ${{ github.sha }}..."
+            doctl apps create --spec backend/.do/app.yaml --wait
             APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
               | grep "${{ env.SERVICE }}" | awk '{print $1}')
           else
-            echo "Updating existing app ${APP_ID}..."
-            doctl apps update "$APP_ID" --spec .do/app.yaml --wait
+            echo "Updating existing app ${APP_ID} with tag ${{ github.sha }}..."
+            doctl apps update "$APP_ID" --spec backend/.do/app.yaml --wait
           fi
 
       - name: Inject secrets into App
         run: |
           APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
             | grep "${{ env.SERVICE }}" | awk '{print $1}')
-
-          doctl apps update "$APP_ID" --spec <(cat .do/app.yaml | \
-            sed "s|value: \"placeholder\" # JWT_SECRET|value: \"${{ secrets.JWT_SECRET }}\"|" \
-          ) 2>/dev/null || true
 
           # Update each secret via DO API
           curl -s -X PATCH \
@@ -78,6 +79,12 @@ jobs:
                 "name": "${{ env.SERVICE }}",
                 "services": [{
                   "name": "${{ env.SERVICE }}",
+                  "image": {
+                    "registry_type": "DOCR",
+                    "registry": "yiglychecker",
+                    "repository": "yiglychecker-api",
+                    "tag": "${{ github.sha }}"
+                  },
                   "envs": [
                     {"key": "JWT_SECRET", "value": "${{ secrets.JWT_SECRET }}", "type": "SECRET"},
                     {"key": "ADMIN_SECRET", "value": "${{ secrets.ADMIN_SECRET }}", "type": "SECRET"},
