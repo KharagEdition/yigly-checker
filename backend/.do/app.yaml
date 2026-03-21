@@ -1,0 +1,159 @@
+spec:
+  name: yigly-checker-backend
+  services:
+    - name: api
+      # Docker configuration
+      dockerfile_path: Dockerfile
+      source_dir: backend
+      build_command: npm run build
+      run_command: node dist/server.js
+
+      # Git configuration
+      github:
+        repo: codingwithtashi/YiglyChecker
+        branch: development
+        deploy_on_push: true
+
+      # Environment
+      environment_slug: node-js
+      envs:
+        # Node.js environment
+        - key: NODE_ENV
+          value: production
+        - key: PORT
+          value: "8080"
+
+        # Firebase Configuration (from DO App Platform environment variables)
+        - key: FIREBASE_PROJECT_ID
+          value: yigly-checker-fbsvc-89fb51d44d
+        - key: FIREBASE_CLIENT_EMAIL
+          value: firebase-adminsdk-xxxxx@yigly-checker-fbsvc.iam.gserviceaccount.com
+        - key: FIREBASE_PRIVATE_KEY
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+
+        # JWT Configuration
+        - key: JWT_SECRET
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+        - key: JWT_ACCESS_EXPIRY
+          value: 1h
+        - key: JWT_REFRESH_EXPIRY
+          value: 30d
+
+        # Admin Secret
+        - key: ADMIN_SECRET
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+
+        # AI Provider Configuration
+        - key: AI_PROVIDER
+          value: gemini
+        - key: GEMINI_API_KEY
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+        - key: GEMINI_MODEL
+          value: gemini-2.5-flash-lite
+        - key: OPENAI_API_KEY
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+        - key: OPENAI_MODEL
+          value: gpt-4o
+        - key: ANTHROPIC_API_KEY
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+        - key: ANTHROPIC_MODEL
+          value: claude-opus-4-6
+        - key: AI_FALLBACK_ENABLED
+          value: "true"
+
+        # Rate Limiting
+        - key: RATE_LIMIT_WINDOW_MS
+          value: "60000"
+        - key: RATE_LIMIT_MAX_REQUESTS
+          value: "60"
+        - key: SSE_RATE_LIMIT_MAX
+          value: "5"
+        - key: USER_RATE_LIMIT_MAX
+          value: "20"
+        - key: USER_DAILY_QUOTA
+          value: "50"
+
+        # CORS
+        - key: CORS_ORIGINS
+          value: "*"
+
+        # Redis Cache (using DO Managed Redis or Upstash)
+        - key: REDIS_URL
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+
+        # New Relic (optional - can be disabled)
+        - key: NEW_RELIC_ENABLED
+          value: "true"
+        - key: NEW_RELIC_LICENSE_KEY
+          type: SECRET
+          value: UPDATE_THIS_IN_DO_CONSOLE
+        - key: NEW_RELIC_APP_NAME
+          value: yigly-checker-backend-do
+        - key: NEW_RELIC_ACCOUNT_ID
+          value: UPDATE_THIS_IN_DO_CONSOLE
+
+      # Instance configuration
+      instance_count: 1
+      instance_size_slug: basic-xxs # 512MB RAM, 1 vCPU (~$5/month)
+      http_port: 8080
+
+      # Scaling (optional - can be enabled later)
+      # autoscaling:
+      #   min_instance_count: 0
+      #   max_instance_count: 10
+      #   cpu_threshold: 70
+
+      # Health check
+      health_check:
+        http_path: /health
+        initial_delay_seconds: 30
+        period_seconds: 10
+        timeout_seconds: 5
+        success_threshold: 1
+        failure_threshold: 3
+
+      # Routes
+      routes:
+        - path: /api
+
+  # Optional: Databases (uncomment if you want to add DO databases later)
+  # databases:
+  #   - name: yigly-checker-redis
+  #     engine: REDIS
+  #     version: "7"
+  #     size: db-s-dev-database # 512MB (~$15/month)
+  #     production: false
+
+  # Optional: Workers (for background jobs)
+  # workers:
+  #   - name: worker
+  #     dockerfile_path: Dockerfile
+  #     run_command: node dist/worker.js
+  #     instance_count: 1
+  #     instance_size_slug: basic-xxs
+
+  # Region (choose one closest to your users)
+  region: nyc # New York (closest to Toronto, Canada)
+  # Other options: ams, sfo, fra, blr, sgp, syd, tor
+
+  # Alert configuration
+  alerts:
+    - rule: DEPLOYMENT_FAILED
+    - rule: DOMAIN_FAILED
+      # Uncomment to enable CPU alerts
+    # - rule: CPU_UTILIZATION
+    #   operator: GREATER_THAN
+    #   value: 80
+    #   window: FIVE_MINUTES
+    # Uncomment to enable memory alerts
+    # - rule: MEMORY_UTILIZATION
+    #   operator: GREATER_THAN
+    #   value: 80
+    #   window: FIVE_MINUTES

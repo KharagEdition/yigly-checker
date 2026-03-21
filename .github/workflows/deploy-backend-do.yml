@@ -1,0 +1,56 @@
+name: Deploy Backend to DigitalOcean
+
+on:
+  push:
+    branches:
+      - development
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend-do.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+env:
+  APP_NAME: yigly-checker-backend
+  APP_SPEC_PATH: .do/app.yaml
+
+jobs:
+  deploy:
+    name: Deploy to DigitalOcean App Platform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to DigitalOcean
+        uses: digitalocean/app-platform/deploy-action@v1
+        with:
+          app_name: ${{ env.APP_NAME }}
+          app_spec_path: ${{ env.APP_SPEC_PATH }}
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Get Deployment URL
+        id: deployment-info
+        run: |
+          # DigitalOcean App Platform URLs follow this format
+          echo "app_url=https://${{ env.APP_NAME }}.ondigitalocean.app" >> $GITHUB_OUTPUT
+          echo "Deployed to: https://${{ env.APP_NAME }}.ondigitalocean.app"
+
+      - name: Deployment Summary
+        run: |
+          echo "## 🚀 Deployment Successful" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**App:** ${{ env.APP_NAME }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** ${{ github.event.inputs.environment || 'production' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**URL:** https://${{ env.APP_NAME }}.ondigitalocean.app" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
