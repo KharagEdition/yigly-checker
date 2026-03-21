@@ -1,6 +1,5 @@
-spec:
-  name: yigly-checker-backend
-  services:
+name: yigly-checker-backend
+services:
     - name: api
       # Docker configuration
       dockerfile_path: Dockerfile
