@@ -17,7 +17,7 @@ services:
     routes:
       - path: /api
 
-    env_vars:
+    environment_vars:
       - name: NODE_ENV
         value: production
       - name: PORT
