@@ -21,7 +21,7 @@ on:
 
 env:
   APP_NAME: yigly-checker-backend
-  APP_SPEC_PATH: .do/app.yaml
+  APP_SPEC_PATH: backend/.do/app.yaml
 
 jobs:
   deploy:
@@ -39,24 +39,28 @@ jobs:
       - name: Deploy to DigitalOcean App Platform
         run: |
           # Check if app exists
-          if doctl apps list --format Name | grep -q "^${{ env.APP_NAME }}$"; then
+          APP_LIST=$(doctl apps list --format ID,Spec.Name)
+          if echo "$APP_LIST" | grep -q "${{ env.APP_NAME }}"; then
             echo "App exists, updating..."
-            doctl apps update $(doctl apps list --format ID,Name | grep "${{ env.APP_NAME }}" | awk '{print $1}') \
-              --spec ${{ env.APP_SPEC_PATH }}
+            APP_ID=$(echo "$APP_LIST" | grep "${{ env.APP_NAME }}" | awk '{print $1}')
+            doctl apps update $APP_ID --spec ${{ env.APP_SPEC_PATH }}
           else
             echo "App doesn't exist, creating..."
-            doctl apps create ${{ env.APP_SPEC_PATH }}
+            doctl apps create --spec ${{ env.APP_SPEC_PATH }}
           fi
 
       - name: Get Deployment Info
         id: deployment-info
         run: |
-          # Get app ID
-          APP_ID=$(doctl apps list --format ID,Name | grep "${{ env.APP_NAME }}" | awk '{print $1}')
-          echo "app_id=$APP_ID" >> $GITHUB_OUTPUT
+          # Wait for app to be ready
+          sleep 10
 
-          # Get app URL
-          APP_URL=$(doctl apps get $APP_ID --format DefaultIngress --no-header)
+          # Get app info
+          APP_INFO=$(doctl apps list --format ID,Spec.Name,ActiveDeployment.LiveURL)
+          APP_ID=$(echo "$APP_INFO" | grep "${{ env.APP_NAME }}" | awk '{print $1}')
+          APP_URL=$(echo "$APP_INFO" | grep "${{ env.APP_NAME }}" | awk '{print $3}')
+
+          echo "app_id=$APP_ID" >> $GITHUB_OUTPUT
           echo "app_url=$APP_URL" >> $GITHUB_OUTPUT
 
           echo "App ID: $APP_ID"

@@ -8,12 +8,6 @@ spec:
       build_command: npm run build
       run_command: node dist/server.js
 
-      # Git configuration
-      github:
-        repo: codingwithtashi/YiglyChecker
-        branch: development
-        deploy_on_push: true
-
       # Environment
       environment_slug: node-js
       envs:
