@@ -17,7 +17,7 @@
  */
 export function calcAiTimeout(textLength: number, toneVariations = 1): number {
   let base: number;
-  if (textLength <= 100)       base = 8_000;
+  if (textLength <= 100)       base = 10_000;
   else if (textLength <= 500)  base = 12_000;
   else if (textLength <= 1500) base = 18_000;
   else                         base = 25_000;

@@ -79,7 +79,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
 
 /** Default model for each task (task-based routing) */
 export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
-  grammar: 'gpt-4o-mini',           // User tested at ~3s, fast and accurate
+  grammar: 'gemini-2.5-flash-lite', // Switched to Gemini for better performance
   tone: 'gpt-4o-mini',              // Consistent speed with grammar
   translation: 'gpt-4o-mini',       // User tested at ~3s
   content: 'gemini-2.5-flash-lite', // Keep for content generation (good for longer text)

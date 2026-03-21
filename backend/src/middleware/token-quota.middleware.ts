@@ -21,6 +21,17 @@ import {
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
+/** In-memory cache for quota status checks to reduce Firestore reads */
+interface QuotaCacheEntry {
+  allowed: boolean;
+  timestamp: number;
+}
+
+const quotaCache = new Map<string, QuotaCacheEntry>();
+
+/** Cache TTL in milliseconds (5 seconds) */
+const QUOTA_CACHE_TTL = 5_000;
+
 /** Extended Request type with reservation data */
 declare global {
   namespace Express {
@@ -81,11 +92,38 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
         estimated_system_tokens: estimatedSystemTokens,
       });
 
+      // Check cache for recent quota status to reduce Firestore reads
+      const cacheKey = `${uid}:${options.task}:${estimatedUserTokens}`;
+      const cached = quotaCache.get(cacheKey);
+      const now = Date.now();
+
+      if (cached && (now - cached.timestamp) < QUOTA_CACHE_TTL) {
+        if (!cached.allowed) {
+          logger.debug('Quota check blocked by cache', {
+            request_id: req.id,
+            uid,
+            task: options.task,
+            cache_age_ms: now - cached.timestamp,
+          });
+          return next(
+            new AppError(
+              'TOKEN_QUOTA_EXCEEDED',
+              'Daily token limit reached. Please try again tomorrow or upgrade your plan.',
+              429,
+            ),
+          );
+        }
+        // Cache says allowed, skip Firestore check and proceed to reservation
+      }
+
       // Check and reserve user tokens only
       const { allowed, reservation, status } = await tokenQuotaRepository.checkAndReserve(
         uid,
         estimatedUserTokens,
       );
+
+      // Update cache with result
+      quotaCache.set(cacheKey, { allowed, timestamp: Date.now() });
 
       if (!allowed) {
         logger.warn('User token quota exceeded', {

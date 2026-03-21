@@ -115,7 +115,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   tokenLimits: {
     tiers: {
-      free: { dailyTokens: 500, maxRequestTokens: 500 },
+      free: { dailyTokens: 5000, maxRequestTokens: 5000 },
       paid: { dailyTokens: 999999999, maxRequestTokens: 65536 }, // Effectively unlimited
     },
     defaultTier: 'free',
