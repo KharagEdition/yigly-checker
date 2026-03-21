@@ -39,12 +39,22 @@ jobs:
           docker push registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }}
           docker push registry.digitalocean.com/yiglychecker/yiglychecker-api:latest
 
+      - name: Verify image in registry
+        run: |
+          echo "Verifying image tag ${{ steps.commit.outputs.sha_short }} exists in registry..."
+          doctl registry repository list-manifests yiglychecker-api | grep ${{ steps.commit.outputs.sha_short }}
+          if [ $? -ne 0 ]; then
+            echo "ERROR: Image tag ${{ steps.commit.outputs.sha_short }} not found in registry!"
+            exit 1
+          fi
+          echo "Image tag verified successfully!"
+
       - name: Update app.yaml with new image tag
         run: |
           sed -i 's/tag: latest/tag: ${{ steps.commit.outputs.sha_short }}/' .do/app.yaml
 
       - name: Deploy to App Platform
-        run: doctl apps update --spec .do/app.yaml
+        run: doctl apps create --spec .do/app.yaml 2>/dev/null || doctl apps update --spec .do/app.yaml
 
       - name: Deployment summary
         run: |
