@@ -63,6 +63,7 @@ jobs:
           echo "📦 Deploying new image tag ${{ github.sha }} to app ${APP_ID}..."
 
           # Use DigitalOcean API to update ONLY the image tag (preserves environment variables)
+          echo "🔄 Updating image spec..."
           curl -X PATCH "https://api.digitalocean.com/v2/apps/${APP_ID}" \
             -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
             -H "Content-Type: application/json" \
@@ -78,10 +79,21 @@ jobs:
                   }
                 }]
               }
-            }'
+            }' \
+            --silent --show-error --fail
 
+          # Trigger actual deployment
           echo ""
-          echo "✅ Image deployed successfully!"
+          echo "🚀 Triggering deployment..."
+          DEPLOYMENT_RESPONSE=$(curl -X POST "https://api.digitalocean.com/v2/apps/${APP_ID}/deployments" \
+            -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --silent --show-error)
+
+          DEPLOYMENT_ID=$(echo "$DEPLOYMENT_RESPONSE" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+          echo "📋 Deployment ID: ${DEPLOYMENT_ID}"
+          echo ""
+          echo "✅ Image deployed and deployment triggered!"
           echo ""
           echo "🔧 Environment variables are preserved in DigitalOcean dashboard."
 
