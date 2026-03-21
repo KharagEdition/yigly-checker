@@ -23,8 +23,16 @@ jobs:
           docker build -t registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }} .
           docker tag registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }} registry.digitalocean.com/yiglychecker/yiglychecker-api:latest
 
-      - name: Login to DigitalOcean Container Registry
-        run: docker login -u ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }} -p ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }} registry.digitalocean.com
+      - name: Install doctl
+        run: |
+          curl -sL https://github.com/digitalocean/doctl/releases/latest/download/doctl-$(uname -s)-$(uname -m).tar.gz | tar xz
+          sudo mv doctl /usr/local/bin
+
+      - name: Authenticate with DigitalOcean
+        run: doctl auth init --access-token ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Login to DOCR
+        run: doctl registry login --expiry-seconds 1200
 
       - name: Push to DOCR
         run: |
@@ -34,14 +42,6 @@ jobs:
       - name: Update app.yaml with new image tag
         run: |
           sed -i 's/tag: latest/tag: ${{ steps.commit.outputs.sha_short }}/' .do/app.yaml
-
-      - name: Install doctl
-        run: |
-          curl -sL https://github.com/digitalocean/doctl/releases/latest/download/doctl-$(uname -s)-$(uname -m).tar.gz | tar xz
-          sudo mv doctl /usr/local/bin
-
-      - name: Authenticate with DigitalOcean
-        run: doctl auth init --access-token ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
       - name: Deploy to App Platform
         run: doctl apps update --spec .do/app.yaml
