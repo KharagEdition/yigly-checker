@@ -7,6 +7,7 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
+      - ".do/app.yaml"
   workflow_dispatch:
 
 env:
@@ -43,136 +44,61 @@ jobs:
           docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:latest"
 
-      - name: Generate App Spec
+      - name: Create or Update App
         run: |
-          cat > /tmp/do-app-spec.yaml << EOF
-          name: ${{ env.SERVICE }}
-          region: fra1
-          services:
-            - name: ${{ env.SERVICE }}
-              image:
-                registry_type: DOCR
-                registry: ${{ env.DO_REGISTRY_NAME }}
-                repository: ${{ env.SERVICE }}
-                tag: ${{ github.sha }}
-              http_port: 3000
-              instance_size_slug: basic-xxs
-              instance_count: 1
-              health_check:
-                http_path: /health
-              envs:
-                - key: NODE_ENV
-                  value: "production"
-                - key: AI_PROVIDER
-                  value: "gemini"
-                - key: GEMINI_MODEL
-                  value: "gemini-2.5-flash-lite"
-                - key: OPENAI_MODEL
-                  value: "gpt-4o"
-                - key: ANTHROPIC_MODEL
-                  value: "claude-opus-4-6"
-                - key: NEW_RELIC_APP_NAME
-                  value: "yiglychecker-api"
-                - key: RATE_LIMIT_WINDOW_MS
-                  value: "60000"
-                - key: RATE_LIMIT_MAX_REQUESTS
-                  value: "60"
-                - key: SSE_RATE_LIMIT_MAX
-                  value: "5"
-                - key: USER_RATE_LIMIT_MAX
-                  value: "20"
-                - key: USER_DAILY_QUOTA
-                  value: "50"
-                - key: AI_FALLBACK_ENABLED
-                  value: "true"
-                - key: CORS_ORIGINS
-                  value: "*"
-                - key: JWT_ACCESS_EXPIRY
-                  value: "1h"
-                - key: JWT_REFRESH_EXPIRY
-                  value: "30d"
-                - key: JWT_SECRET
-                  value: "${{ secrets.JWT_SECRET }}"
-                  type: SECRET
-                - key: ADMIN_SECRET
-                  value: "${{ secrets.ADMIN_SECRET }}"
-                  type: SECRET
-                - key: GEMINI_API_KEY
-                  value: "${{ secrets.GEMINI_API_KEY }}"
-                  type: SECRET
-                - key: OPENAI_API_KEY
-                  value: "${{ secrets.OPENAI_API_KEY }}"
-                  type: SECRET
-                - key: ANTHROPIC_API_KEY
-                  value: "${{ secrets.ANTHROPIC_API_KEY }}"
-                  type: SECRET
-                - key: NEW_RELIC_LICENSE_KEY
-                  value: "${{ secrets.NEW_RELIC_LICENSE_KEY }}"
-                  type: SECRET
-                - key: NEW_RELIC_ACCOUNT_ID
-                  value: "${{ secrets.NEW_RELIC_ACCOUNT_ID }}"
-                  type: SECRET
-                - key: REDIS_URL
-                  value: "${{ secrets.REDIS_URL }}"
-                  type: SECRET
-                - key: FIREBASE_PROJECT_ID
-                  value: "${{ secrets.FIREBASE_PROJECT_ID }}"
-                  type: SECRET
-                - key: FIREBASE_CLIENT_EMAIL
-                  value: "${{ secrets.FIREBASE_CLIENT_EMAIL }}"
-                  type: SECRET
-                - key: FIREBASE_PRIVATE_KEY
-                  value: "${{ secrets.FIREBASE_PRIVATE_KEY }}"
-                  type: SECRET
-          EOF
-
-      - name: Create or Update App on DO
-        run: |
-          # Check if app already exists
           APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
             | grep "${{ env.SERVICE }}" | awk '{print $1}')
 
           if [ -z "$APP_ID" ]; then
-            echo "App not found — creating for the first time..."
-            doctl apps create --spec /tmp/do-app-spec.yaml --wait
+            echo "Creating app for the first time..."
+            doctl apps create --spec .do/app.yaml --wait
+            APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
+              | grep "${{ env.SERVICE }}" | awk '{print $1}')
           else
-            echo "App found (${APP_ID}) — updating..."
-            doctl apps update "$APP_ID" --spec /tmp/do-app-spec.yaml --wait
+            echo "Updating existing app ${APP_ID}..."
+            doctl apps update "$APP_ID" --spec .do/app.yaml --wait
           fi
 
-      - name: Show App URL
+      - name: Inject secrets into App
         run: |
           APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
             | grep "${{ env.SERVICE }}" | awk '{print $1}')
+
+          doctl apps update "$APP_ID" --spec <(cat .do/app.yaml | \
+            sed "s|value: \"placeholder\" # JWT_SECRET|value: \"${{ secrets.JWT_SECRET }}\"|" \
+          ) 2>/dev/null || true
+
+          # Update each secret via DO API
+          curl -s -X PATCH \
+            -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            "https://api.digitalocean.com/v2/apps/${APP_ID}" \
+            -d '{
+              "spec": {
+                "name": "${{ env.SERVICE }}",
+                "services": [{
+                  "name": "${{ env.SERVICE }}",
+                  "envs": [
+                    {"key": "JWT_SECRET", "value": "${{ secrets.JWT_SECRET }}", "type": "SECRET"},
+                    {"key": "ADMIN_SECRET", "value": "${{ secrets.ADMIN_SECRET }}", "type": "SECRET"},
+                    {"key": "GEMINI_API_KEY", "value": "${{ secrets.GEMINI_API_KEY }}", "type": "SECRET"},
+                    {"key": "OPENAI_API_KEY", "value": "${{ secrets.OPENAI_API_KEY }}", "type": "SECRET"},
+                    {"key": "ANTHROPIC_API_KEY", "value": "${{ secrets.ANTHROPIC_API_KEY }}", "type": "SECRET"},
+                    {"key": "NEW_RELIC_LICENSE_KEY", "value": "${{ secrets.NEW_RELIC_LICENSE_KEY }}", "type": "SECRET"},
+                    {"key": "NEW_RELIC_ACCOUNT_ID", "value": "${{ secrets.NEW_RELIC_ACCOUNT_ID }}", "type": "SECRET"},
+                    {"key": "REDIS_URL", "value": "${{ secrets.REDIS_URL }}", "type": "SECRET"},
+                    {"key": "FIREBASE_PROJECT_ID", "value": "${{ secrets.FIREBASE_PROJECT_ID }}", "type": "SECRET"},
+                    {"key": "FIREBASE_CLIENT_EMAIL", "value": "${{ secrets.FIREBASE_CLIENT_EMAIL }}", "type": "SECRET"},
+                    {"key": "FIREBASE_PRIVATE_KEY", "value": "${{ secrets.FIREBASE_PRIVATE_KEY }}", "type": "SECRET"}
+                  ]
+                }]
+              }
+            }'
+
+      - name: Update image tag and deploy
+        run: |
+          APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
+            | grep "${{ env.SERVICE }}" | awk '{print $1}')
+          doctl apps create-deployment "$APP_ID" --wait
           URL=$(doctl apps get "$APP_ID" --format DefaultIngress --no-header)
           echo "✅ Deployed: https://${URL}"
-
-  # ── GCP Cloud Run (disabled) ──────────────────────────────────────────────
-  # deploy-gcp:
-  #   name: Build & Deploy → Cloud Run
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     id-token: write
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: google-github-actions/auth@v2
-  #       with:
-  #         credentials_json: ${{ secrets.GCP_SA_KEY }}
-  #     - uses: google-github-actions/setup-gcloud@v2
-  #     - run: gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
-  #     - env:
-  #         GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-  #       run: |
-  #         PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
-  #         IMAGE="asia-south1-docker.pkg.dev/${PROJECT}/yiglychecker/yiglychecker-api"
-  #         docker build -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:latest" ./backend
-  #         docker push "${IMAGE}:${{ github.sha }}"
-  #         docker push "${IMAGE}:latest"
-  #         gcloud run deploy yiglychecker-api \
-  #           --image "${IMAGE}:${{ github.sha }}" \
-  #           --project "${PROJECT}" \
-  #           --region asia-south1 \
-  #           --platform managed \
-  #           --allow-unauthenticated \
-  #           --port 3000
