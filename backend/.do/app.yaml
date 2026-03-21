@@ -1,5 +1,5 @@
 name: yiglychecker-api
-region: fra1
+region: nyc3
 
 services:
   - name: yiglychecker-api
