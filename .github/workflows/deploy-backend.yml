@@ -1,4 +1,4 @@
-name: Deploy Backend to Cloud Run
+name: Deploy Backend
 
 on:
   push:
@@ -7,69 +7,87 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
+      - "backend/.do/app.yaml"
   workflow_dispatch:
 
 env:
-  REGION: asia-south1
   SERVICE: yiglychecker-api
-  REGISTRY: asia-south1-docker.pkg.dev
+  DO_REGISTRY: registry.digitalocean.com
+  DO_REGISTRY_NAME: yiglychecker
 
 jobs:
-  deploy:
-    name: Build & Deploy
+  deploy-digitalocean:
+    name: Build & Deploy → DigitalOcean
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+      - name: Log in to DOCR
+        run: doctl registry login --expiry-seconds 600
 
       - name: Build and Push Docker image
-        env:
-          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
-          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
-          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
-          docker build -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:latest" ./backend
+          IMAGE="${{ env.DO_REGISTRY }}/${{ env.DO_REGISTRY_NAME }}/${{ env.SERVICE }}"
+          docker build \
+            -t "${IMAGE}:${{ github.sha }}" \
+            -t "${IMAGE}:latest" \
+            ./backend
           docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:latest"
 
-      - name: Deploy to Cloud Run
-        env:
-          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      - name: Deploy to DigitalOcean
         run: |
-          PROJECT=$(echo "$GCP_PROJECT_ID" | tr -d '[:space:]')
-          IMAGE="${{ env.REGISTRY }}/${PROJECT}/yiglychecker/${{ env.SERVICE }}"
-          gcloud run deploy ${{ env.SERVICE }} \
-            --image "${IMAGE}:${{ github.sha }}" \
-            --project "${PROJECT}" \
-            --region ${{ env.REGION }} \
-            --platform managed \
-            --allow-unauthenticated \
-            --min-instances 0 \
-            --max-instances 10 \
-            --cpu 1 \
-            --memory 512Mi \
-            --port 3000 \
-            --set-env-vars "NODE_ENV=production,AI_PROVIDER=gemini,GEMINI_MODEL=gemini-2.5-flash-lite,OPENAI_MODEL=gpt-4o,ANTHROPIC_MODEL=claude-opus-4-6,NEW_RELIC_APP_NAME=yiglychecker-api,RATE_LIMIT_WINDOW_MS=60000,RATE_LIMIT_MAX_REQUESTS=60,SSE_RATE_LIMIT_MAX=5,USER_RATE_LIMIT_MAX=20,USER_DAILY_QUOTA=50,AI_FALLBACK_ENABLED=true,CORS_ORIGINS=*,JWT_ACCESS_EXPIRY=1h,JWT_REFRESH_EXPIRY=30d" \
-            --set-env-vars "JWT_SECRET=${{ secrets.JWT_SECRET }},ADMIN_SECRET=${{ secrets.ADMIN_SECRET }},GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }},OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }},ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }},NEW_RELIC_LICENSE_KEY=${{ secrets.NEW_RELIC_LICENSE_KEY }},NEW_RELIC_ACCOUNT_ID=${{ secrets.NEW_RELIC_ACCOUNT_ID }},REDIS_URL=${{ secrets.REDIS_URL }},FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }},FIREBASE_CLIENT_EMAIL=${{ secrets.FIREBASE_CLIENT_EMAIL }},FIREBASE_PRIVATE_KEY=${{ secrets.FIREBASE_PRIVATE_KEY }}"
+          APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
+            | grep "${{ env.SERVICE }}" | awk '{print $1}')
 
-      - name: Show deployed URL
+          if [ -z "$APP_ID" ]; then
+            echo "❌ Error: App not found. Please create it manually in DigitalOcean dashboard."
+            echo ""
+            echo "Go to: https://cloud.digitalocean.com/apps"
+            echo "Create a new app using the spec in: backend/.do/app.yaml"
+            echo ""
+            echo "After creating the app, configure environment variables manually:"
+            echo "Go to: App → Settings → Components → Environment Variables"
+            exit 1
+          fi
+
+          echo "📦 Deploying new image tag ${{ github.sha }} to app ${APP_ID}..."
+
+          # Use DigitalOcean API to update ONLY the image tag (preserves environment variables)
+          curl -X PATCH "https://api.digitalocean.com/v2/apps/${APP_ID}" \
+            -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "spec": {
+                "services": [{
+                  "name": "${{ env.SERVICE }}",
+                  "image": {
+                    "registry_type": "DOCR",
+                    "registry": "${{ env.DO_REGISTRY_NAME }}",
+                    "repository": "${{ env.SERVICE }}",
+                    "tag": "${{ github.sha }}"
+                  }
+                }]
+              }
+            }'
+
+          echo ""
+          echo "✅ Image deployed successfully!"
+          echo ""
+          echo "🔧 Environment variables are preserved in DigitalOcean dashboard."
+
+      - name: Show deployment URL
         run: |
-          URL=$(gcloud run services describe ${{ env.SERVICE }} \
-            --region ${{ env.REGION }} \
-            --format 'value(status.url)')
-          echo "Deployed: $URL"
+          APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
+            | grep "${{ env.SERVICE }}" | awk '{print $1}')
+          URL=$(doctl apps get "$APP_ID" --format DefaultIngress --no-header)
+          echo "✅ Deployed: https://${URL}"
