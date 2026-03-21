@@ -8,8 +8,6 @@ services:
   - name: api
     dockerfile_path: Dockerfile
     source_dir: backend
-    build_command: npm run build
-    run_command: node dist/server.js
 
     github:
       repo: codingwithtashi/YiglyChecker
