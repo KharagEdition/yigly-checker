@@ -1,96 +1,84 @@
 name: yigly-checker-backend
 region: nyc
-alerts:
-  - rule: DEPLOYMENT_FAILED
-  - rule: DOMAIN_FAILED
 
 services:
   - name: api
-    dockerfile_path: Dockerfile
-    source_dir: backend
-
     github:
       repo: codingwithtashi/YiglyChecker
       branch: development
-
-    environment_slug: node-js
-    envs:
-      - key: NODE_ENV
-        value: production
-      - key: PORT
-        value: "8080"
-      - key: FIREBASE_PROJECT_ID
-        value: yigly-checker-fbsvc-89fb51d44d
-      - key: FIREBASE_CLIENT_EMAIL
-        value: firebase-adminsdk-xxxxx@yigly-checker-fbsvc.iam.gserviceaccount.com
-      - key: FIREBASE_PRIVATE_KEY
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: JWT_SECRET
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: JWT_ACCESS_EXPIRY
-        value: 1h
-      - key: JWT_REFRESH_EXPIRY
-        value: 30d
-      - key: ADMIN_SECRET
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: AI_PROVIDER
-        value: gemini
-      - key: GEMINI_API_KEY
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: GEMINI_MODEL
-        value: gemini-2.5-flash-lite
-      - key: OPENAI_API_KEY
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: OPENAI_MODEL
-        value: gpt-4o
-      - key: ANTHROPIC_API_KEY
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: ANTHROPIC_MODEL
-        value: claude-opus-4-6
-      - key: AI_FALLBACK_ENABLED
-        value: "true"
-      - key: RATE_LIMIT_WINDOW_MS
-        value: "60000"
-      - key: RATE_LIMIT_MAX_REQUESTS
-        value: "60"
-      - key: SSE_RATE_LIMIT_MAX
-        value: "5"
-      - key: USER_RATE_LIMIT_MAX
-        value: "20"
-      - key: USER_DAILY_QUOTA
-        value: "50"
-      - key: CORS_ORIGINS
-        value: "*"
-      - key: REDIS_URL
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: NEW_RELIC_ENABLED
-        value: "true"
-      - key: NEW_RELIC_LICENSE_KEY
-        type: SECRET
-        value: UPDATE_THIS_IN_DO_CONSOLE
-      - key: NEW_RELIC_APP_NAME
-        value: yigly-checker-backend-do
-      - key: NEW_RELIC_ACCOUNT_ID
-        value: UPDATE_THIS_IN_DO_CONSOLE
-
+    dockerfile_path: backend/Dockerfile
     instance_count: 1
     instance_size_slug: basic-xxs
-    http_port: 8080
+    http_port: 3000
 
     health_check:
       http_path: /health
-      initial_delay_seconds: 30
-      period_seconds: 10
-      timeout_seconds: 5
-      success_threshold: 1
-      failure_threshold: 3
 
     routes:
       - path: /api
+
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "3000"
+      - name: FIREBASE_PROJECT_ID
+        value: yigly-checker-fbsvc-89fb51d44d
+      - name: FIREBASE_CLIENT_EMAIL
+        value: firebase-adminsdk-xxxxx@yigly-checker-fbsvc.iam.gserviceaccount.com
+      - name: FIREBASE_PRIVATE_KEY
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: JWT_SECRET
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: JWT_ACCESS_EXPIRY
+        value: 1h
+      - name: JWT_REFRESH_EXPIRY
+        value: 30d
+      - name: ADMIN_SECRET
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: AI_PROVIDER
+        value: gemini
+      - name: GEMINI_API_KEY
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - name: OPENAI_API_KEY
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: OPENAI_MODEL
+        value: gpt-4o
+      - name: ANTHROPIC_API_KEY
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: ANTHROPIC_MODEL
+        value: claude-opus-4-6
+      - name: AI_FALLBACK_ENABLED
+        value: "true"
+      - name: RATE_LIMIT_WINDOW_MS
+        value: "60000"
+      - name: RATE_LIMIT_MAX_REQUESTS
+        value: "60"
+      - name: SSE_RATE_LIMIT_MAX
+        value: "5"
+      - name: USER_RATE_LIMIT_MAX
+        value: "20"
+      - name: USER_DAILY_QUOTA
+        value: "50"
+      - name: CORS_ORIGINS
+        value: "*"
+      - name: REDIS_URL
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: NEW_RELIC_ENABLED
+        value: "true"
+      - name: NEW_RELIC_LICENSE_KEY
+        type: SECRET
+        value: UPDATE_THIS_IN_DO_CONSOLE
+      - name: NEW_RELIC_APP_NAME
+        value: yigly-checker-backend-do
+      - name: NEW_RELIC_ACCOUNT_ID
+        value: UPDATE_THIS_IN_DO_CONSOLE
