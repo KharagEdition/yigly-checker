@@ -31,19 +31,36 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Deploy to DigitalOcean
-        uses: digitalocean/app-platform/deploy-action@v1
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
         with:
-          app_name: ${{ env.APP_NAME }}
-          app_spec_path: ${{ env.APP_SPEC_PATH }}
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      - name: Get Deployment URL
+      - name: Deploy to DigitalOcean App Platform
+        run: |
+          # Check if app exists
+          if doctl apps list --format Name | grep -q "^${{ env.APP_NAME }}$"; then
+            echo "App exists, updating..."
+            doctl apps update $(doctl apps list --format ID,Name | grep "${{ env.APP_NAME }}" | awk '{print $1}') \
+              --spec ${{ env.APP_SPEC_PATH }}
+          else
+            echo "App doesn't exist, creating..."
+            doctl apps create ${{ env.APP_SPEC_PATH }}
+          fi
+
+      - name: Get Deployment Info
         id: deployment-info
         run: |
-          # DigitalOcean App Platform URLs follow this format
-          echo "app_url=https://${{ env.APP_NAME }}.ondigitalocean.app" >> $GITHUB_OUTPUT
-          echo "Deployed to: https://${{ env.APP_NAME }}.ondigitalocean.app"
+          # Get app ID
+          APP_ID=$(doctl apps list --format ID,Name | grep "${{ env.APP_NAME }}" | awk '{print $1}')
+          echo "app_id=$APP_ID" >> $GITHUB_OUTPUT
+
+          # Get app URL
+          APP_URL=$(doctl apps get $APP_ID --format DefaultIngress --no-header)
+          echo "app_url=$APP_URL" >> $GITHUB_OUTPUT
+
+          echo "App ID: $APP_ID"
+          echo "App URL: $APP_URL"
 
       - name: Deployment Summary
         run: |
@@ -51,6 +68,6 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**App:** ${{ env.APP_NAME }}" >> $GITHUB_STEP_SUMMARY
           echo "**Environment:** ${{ github.event.inputs.environment || 'production' }}" >> $GITHUB_STEP_SUMMARY
-          echo "**URL:** https://${{ env.APP_NAME }}.ondigitalocean.app" >> $GITHUB_STEP_SUMMARY
+          echo "**URL:** ${{ steps.deployment-info.outputs.app_url }}" >> $GITHUB_STEP_SUMMARY
           echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
           echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
