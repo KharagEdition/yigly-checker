@@ -11,6 +11,10 @@ services:
     build_command: npm run build
     run_command: node dist/server.js
 
+    github:
+      repo: codingwithtashi/YiglyChecker
+      branch: development
+
     environment_slug: node-js
     envs:
       - key: NODE_ENV
