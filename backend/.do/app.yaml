@@ -140,13 +140,3 @@ services:
   alerts:
     - rule: DEPLOYMENT_FAILED
     - rule: DOMAIN_FAILED
-      # Uncomment to enable CPU alerts
-    # - rule: CPU_UTILIZATION
-    #   operator: GREATER_THAN
-    #   value: 80
-    #   window: FIVE_MINUTES
-    # Uncomment to enable memory alerts
-    # - rule: MEMORY_UTILIZATION
-    #   operator: GREATER_THAN
-    #   value: 80
-    #   window: FIVE_MINUTES
