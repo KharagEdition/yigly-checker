@@ -1,0 +1,53 @@
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches:
+      - development  # Deploy on development branch pushes
+  workflow_dispatch:  # Allow manual trigger from GitHub UI
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract git commit SHA
+        id: commit
+        run: echo "sha_short=$(git rev-parse --short=7 HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Build Docker image
+        run: |
+          docker build -t registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }} .
+          docker tag registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }} registry.digitalocean.com/yiglychecker/yiglychecker-api:latest
+
+      - name: Login to DigitalOcean Container Registry
+        run: docker login -u ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }} -p ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }} registry.digitalocean.com
+
+      - name: Push to DOCR
+        run: |
+          docker push registry.digitalocean.com/yiglychecker/yiglychecker-api:${{ steps.commit.outputs.sha_short }}
+          docker push registry.digitalocean.com/yiglychecker/yiglychecker-api:latest
+
+      - name: Update app.yaml with new image tag
+        run: |
+          sed -i 's/tag: latest/tag: ${{ steps.commit.outputs.sha_short }}/' .do/app.yaml
+
+      - name: Install doctl
+        run: |
+          curl -sL https://github.com/digitalocean/doctl/releases/latest/download/doctl-$(uname -s)-$(uname -m).tar.gz | tar xz
+          sudo mv doctl /usr/local/bin
+
+      - name: Authenticate with DigitalOcean
+        run: doctl auth init --access-token ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Deploy to App Platform
+        run: doctl apps update --spec .do/app.yaml
+
+      - name: Deployment summary
+        run: |
+          echo "✅ Deployment completed successfully!"
+          echo "Image tag: ${{ steps.commit.outputs.sha_short }}"
+          echo "Registry: registry.digitalocean.com/yiglychecker/yiglychecker-api"
