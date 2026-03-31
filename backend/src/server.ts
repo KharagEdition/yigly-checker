@@ -1,9 +1,9 @@
 /**
  * Server entry point.
  *
- * IMPORTANT: Load order is critical:
- *   1. dotenv  — must set env vars before anything else
- *   2. newrelic — must instrument Node.js internals before any app modules load
+ * Load order is critical:
+ *   1. dotenv  — must populate env vars before anything else imports them
+ *   2. newrelic — must instrument Node.js internals before any app code loads
  *   3. Everything else
  */
 
@@ -13,29 +13,31 @@ require('dotenv').config();
 require('newrelic');
 
 import http from 'http';
+
 import app from './app';
 import { env } from './config/env';
-import logger from './utils/logger';
-import { initCache, closeCache } from './utils/cache';
-import { initAiProvider } from './providers/ai/ai.factory';
 import { firestoreDb } from './config/firebase';
+import { initAiProvider } from './providers/ai/ai.factory';
 import { configRepository } from './repositories/config.repository';
+import { initCache, closeCache } from './utils/cache';
+import logger from './utils/logger';
 
-// Eagerly initialize Firebase on startup so connection errors surface immediately
+// Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
 
-const PORT = parseInt(env.PORT, 10);
+// ─── Server ────────────────────────────────────────────────────────────────────
 
+const PORT = parseInt(env.PORT, 10);
 const server = http.createServer(app);
 
 server.listen(PORT, async () => {
-  logger.info(`🚀  YiglyChecker API running`, {
-    port: PORT,
+  logger.info('🚀  YiglyChecker API running', {
     environment: env.NODE_ENV,
+    port: PORT,
     aiProvider: env.AI_PROVIDER,
   });
 
-  // 1. Initialize Firebase config
+  // 1. Firebase remote config
   try {
     await configRepository.initialize();
     logger.info('Configuration system ready');
@@ -43,43 +45,39 @@ server.listen(PORT, async () => {
     logger.error('Failed to initialize configuration', { error: (err as Error).message });
   }
 
-  // 2. Initialize AI provider and budget
+  // 2. AI provider + budget
   try {
     await initAiProvider();
+    logger.info('AI provider ready');
   } catch (err) {
-    logger.warn('AI provider initialization failed, continuing anyway', {
+    logger.warn('AI provider initialization failed — continuing without it', {
       error: (err as Error).message,
     });
   }
 
-  // 3. Initialize Redis cache (non-blocking)
+  // 3. Redis cache (non-blocking — app functions without it)
   try {
     await initCache();
     logger.info('Cache system ready');
   } catch (err) {
-    logger.warn('Cache initialization failed, continuing without cache', {
+    logger.warn('Cache initialization failed — continuing without cache', {
       error: (err as Error).message,
     });
   }
 });
 
-// ─── Graceful Shutdown ────────────────────────────────────────────────────────
+// ─── Graceful Shutdown ─────────────────────────────────────────────────────────
 
-const shutdown = async (signal: string) => {
+const shutdown = async (signal: string): Promise<void> => {
   logger.info(`${signal} received — shutting down gracefully`);
 
-  // Stop accepting new connections
+  // Stop accepting new connections, then drain existing ones
   server.close(async () => {
     logger.info('HTTP server closed');
 
-    // Close connections
     try {
-      await Promise.all([
-        closeCache(),
-        firestoreDb.terminate(),
-        // Firebase Auth doesn't have a delete method in newer versions
-      ]);
-      logger.info('All connections closed gracefully');
+      await Promise.all([closeCache(), firestoreDb.terminate()]);
+      logger.info('All connections closed');
       process.exit(0);
     } catch (err) {
       logger.error('Error during shutdown', { error: (err as Error).message });
@@ -87,15 +85,15 @@ const shutdown = async (signal: string) => {
     }
   });
 
-  // Force-exit if server doesn't close within 10s
+  // Force-kill if graceful close takes too long
   setTimeout(() => {
-    logger.error('Forcing shutdown after timeout');
+    logger.error('Shutdown timeout exceeded — forcing exit');
     process.exit(1);
-  }, 10_000);
+  }, 10_000).unref();
 };
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection', { reason });

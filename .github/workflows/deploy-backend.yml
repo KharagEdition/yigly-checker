@@ -92,8 +92,45 @@ jobs:
 
           DEPLOYMENT_ID=$(echo "$DEPLOYMENT_RESPONSE" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
           echo "📋 Deployment ID: ${DEPLOYMENT_ID}"
+
+          # Wait for deployment to complete (poll for up to 10 minutes)
           echo ""
-          echo "✅ Image deployed and deployment triggered!"
+          echo "⏳ Waiting for deployment to complete..."
+          TIMEOUT=600  # 10 minutes
+          ELAPSED=0
+          while [ $ELAPSED -lt $TIMEOUT ]; do
+            STATUS=$(curl -s "https://api.digitalocean.com/v2/apps/${APP_ID}/deployments/${DEPLOYMENT_ID}" \
+              -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
+              | grep -o '"phase":"[^"]*"' | head -1 | cut -d'"' -f4)
+
+            echo "  Status: ${STATUS}"
+
+            if [ "$STATUS" = "ACTIVE" ]; then
+              echo ""
+              echo "✅ Deployment completed successfully!"
+              break
+            elif [ "$STATUS" = "FAILED" ] || [ "$STATUS" = "ERROR" ]; then
+              echo ""
+              echo "❌ Deployment failed!"
+              echo "Check: https://cloud.digitalocean.com/apps/${APP_ID}/deployments"
+              exit 1
+            elif [ "$STATUS" = "CANCELED" ]; then
+              echo ""
+              echo "⚠️ Deployment was canceled"
+              exit 1
+            fi
+
+            sleep 10
+            ELAPSED=$((ELAPSED + 10))
+          done
+
+          if [ $ELAPSED -ge $TIMEOUT ]; then
+            echo ""
+            echo "⏰ Deployment timed out after 10 minutes"
+            echo "Check: https://cloud.digitalocean.com/apps/${APP_ID}/deployments"
+            exit 1
+          fi
+
           echo ""
           echo "🔧 Environment variables are preserved in DigitalOcean dashboard."
 
