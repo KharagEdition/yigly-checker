@@ -2,7 +2,7 @@
  * Server entry point.
  *
  * Load order is critical:
- *   1. dotenv  — must populate env vars before anything else imports them
+ *   1. dotenv — must populate env vars before anything else imports them
  *   2. newrelic — must instrument Node.js internals before any app code loads
  *   3. Everything else
  */
@@ -25,50 +25,65 @@ import logger from './utils/logger';
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
 
-// ─── Server ────────────────────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────────
 
 const PORT = parseInt(env.PORT, 10);
+const SHUTDOWN_TIMEOUT = 10_000;
+
+// ─── Server ───────────────────────────────────────────────────────────────────────
+
 const server = http.createServer(app);
 
-server.listen(PORT, async () => {
-  logger.info('🚀  YiglyChecker API running', {
-    environment: env.NODE_ENV,
-    port: PORT,
-    aiProvider: env.AI_PROVIDER,
-  });
+// ─── Service Initialization ───────────────────────────────────────────────────────
 
-  // 1. Firebase remote config
-  try {
-    await configRepository.initialize();
-    logger.info('Configuration system ready');
-  } catch (err) {
-    logger.error('Failed to initialize configuration', { error: (err as Error).message });
+interface InitTask {
+  name: string;
+  fn: () => Promise<void>;
+  required: boolean;
+}
+
+async function initializeServices(): Promise<void> {
+  const initTasks: InitTask[] = [
+    {
+      name: 'Configuration',
+      fn: async () => {
+        await configRepository.initialize();
+      },
+      required: false,
+    },
+    {
+      name: 'AI Provider',
+      fn: async () => {
+        await initAiProvider();
+      },
+      required: false,
+    },
+    {
+      name: 'Cache',
+      fn: async () => {
+        await initCache();
+      },
+      required: false,
+    },
+  ];
+
+  for (const task of initTasks) {
+    try {
+      await task.fn();
+      logger.info(`${task.name} ready`);
+    } catch (err) {
+      const error = err as Error;
+      const logLevel = task.required ? 'error' : 'warn';
+      logger[logLevel](`${task.name} initialization failed`, {
+        error: error.message,
+      });
+    }
   }
+}
 
-  // 2. AI provider + budget
-  try {
-    await initAiProvider();
-    logger.info('AI provider ready');
-  } catch (err) {
-    logger.warn('AI provider initialization failed — continuing without it', {
-      error: (err as Error).message,
-    });
-  }
+// ─── Graceful Shutdown ───────────────────────────────────────────────────────────
 
-  // 3. Redis cache (non-blocking — app functions without it)
-  try {
-    await initCache();
-    logger.info('Cache system ready');
-  } catch (err) {
-    logger.warn('Cache initialization failed — continuing without cache', {
-      error: (err as Error).message,
-    });
-  }
-});
-
-// ─── Graceful Shutdown ─────────────────────────────────────────────────────────
-
-const shutdown = async (signal: string): Promise<void> => {
+async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received — shutting down gracefully`);
 
   // Stop accepting new connections, then drain existing ones
@@ -89,11 +104,10 @@ const shutdown = async (signal: string): Promise<void> => {
   setTimeout(() => {
     logger.error('Shutdown timeout exceeded — forcing exit');
     process.exit(1);
-  }, 10_000).unref();
-};
+  }, SHUTDOWN_TIMEOUT).unref();
+}
 
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+// ─── Error Handlers ──────────────────────────────────────────────────────────────
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection', { reason });
@@ -101,6 +115,26 @@ process.on('unhandledRejection', (reason) => {
 
 process.on('uncaughtException', (err) => {
   logger.error('Uncaught exception', { error: err.message, stack: err.stack });
+  process.exit(1);
+});
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+// ─── Start Server ─────────────────────────────────────────────────────────────────
+
+server.listen(PORT, async () => {
+  logger.info('YiglyChecker API running', {
+    environment: env.NODE_ENV,
+    port: PORT,
+    aiProvider: env.AI_PROVIDER,
+  });
+
+  await initializeServices();
+});
+
+server.on('error', (err: Error) => {
+  logger.error('Server error', { error: err.message });
   process.exit(1);
 });
 

@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import fs from 'fs';
 import path from 'path';
 import { env } from './env';
 
@@ -7,12 +8,14 @@ function initFirebase(): admin.app.App {
     return admin.app();
   }
 
-  // Option A: local dev — load from service account JSON file
+  // Option A: local dev — load from service account JSON file (only if file exists)
   if (env.FIREBASE_SERVICE_ACCOUNT_PATH) {
     const absolutePath = path.resolve(process.cwd(), env.FIREBASE_SERVICE_ACCOUNT_PATH);
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const serviceAccount = require(absolutePath) as admin.ServiceAccount;
-    return admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    if (fs.existsSync(absolutePath)) {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const serviceAccount = require(absolutePath) as admin.ServiceAccount;
+      return admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    }
   }
 
   // Option B: production — use individual env vars
