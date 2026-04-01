@@ -7,13 +7,13 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
-      - "backend/.do/app.yaml"
   workflow_dispatch:
 
 env:
   SERVICE: yiglychecker-api
   DO_REGISTRY: registry.digitalocean.com
   DO_REGISTRY_NAME: yiglychecker
+  APP_ID: 3caa6509-444c-4663-9963-51b6f211a690
 
 jobs:
   deploy-digitalocean:
@@ -38,72 +38,27 @@ jobs:
         run: |
           IMAGE="${{ env.DO_REGISTRY }}/${{ env.DO_REGISTRY_NAME }}/${{ env.SERVICE }}"
           docker build \
-            -t "${IMAGE}:${{ github.sha }}" \
             -t "${IMAGE}:latest" \
             ./backend
-          docker push "${IMAGE}:${{ github.sha }}"
           docker push "${IMAGE}:latest"
 
-      - name: Deploy to DigitalOcean
+      - name: Deploy to DigitalOcean App Platform
         run: |
-          APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
-            | grep "${{ env.SERVICE }}" | awk '{print $1}')
+          echo "🚀 Triggering deployment for app ${{ env.APP_ID }}..."
+          doctl apps create-deployment ${{ env.APP_ID }}
 
-          if [ -z "$APP_ID" ]; then
-            echo "❌ Error: App not found. Please create it manually in DigitalOcean dashboard."
-            echo ""
-            echo "Go to: https://cloud.digitalocean.com/apps"
-            echo "Create a new app using the spec in: backend/.do/app.yaml"
-            echo ""
-            echo "After creating the app, configure environment variables manually:"
-            echo "Go to: App → Settings → Components → Environment Variables"
-            exit 1
-          fi
-
-          echo "📦 Deploying new image tag ${{ github.sha }} to app ${APP_ID}..."
-
-          # Use DigitalOcean API to update ONLY the image tag (preserves environment variables)
-          echo "🔄 Updating image spec..."
-          curl -X PATCH "https://api.digitalocean.com/v2/apps/${APP_ID}" \
-            -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "spec": {
-                "services": [{
-                  "name": "${{ env.SERVICE }}",
-                  "image": {
-                    "registry_type": "DOCR",
-                    "registry": "${{ env.DO_REGISTRY_NAME }}",
-                    "repository": "${{ env.SERVICE }}",
-                    "tag": "${{ github.sha }}"
-                  }
-                }]
-              }
-            }' \
-            --silent --show-error --fail
-
-          # Trigger actual deployment
-          echo ""
-          echo "🚀 Triggering deployment..."
-          DEPLOYMENT_RESPONSE=$(curl -X POST "https://api.digitalocean.com/v2/apps/${APP_ID}/deployments" \
-            -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            --silent --show-error)
-
-          DEPLOYMENT_ID=$(echo "$DEPLOYMENT_RESPONSE" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
-          echo "📋 Deployment ID: ${DEPLOYMENT_ID}"
-
-          # Wait for deployment to complete (poll for up to 10 minutes)
-          echo ""
+      - name: Wait for deployment
+        run: |
           echo "⏳ Waiting for deployment to complete..."
-          TIMEOUT=600  # 10 minutes
+          TIMEOUT=600
           ELAPSED=0
           while [ $ELAPSED -lt $TIMEOUT ]; do
-            STATUS=$(curl -s "https://api.digitalocean.com/v2/apps/${APP_ID}/deployments/${DEPLOYMENT_ID}" \
-              -H "Authorization: Bearer ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" \
-              | grep -o '"phase":"[^"]*"' | head -1 | cut -d'"' -f4)
+            DEPLOYMENT=$(doctl apps list-deployments ${{ env.APP_ID }} --format ID,Phase,Progress --no-header | head -1)
+            DEPLOYMENT_ID=$(echo "$DEPLOYMENT" | awk '{print $1}')
+            STATUS=$(echo "$DEPLOYMENT" | awk '{print $2}')
+            PROGRESS=$(echo "$DEPLOYMENT" | awk '{print $3}')
 
-            echo "  Status: ${STATUS}"
+            echo "  [$PROGRESS] Status: ${STATUS}"
 
             if [ "$STATUS" = "ACTIVE" ]; then
               echo ""
@@ -112,7 +67,6 @@ jobs:
             elif [ "$STATUS" = "FAILED" ] || [ "$STATUS" = "ERROR" ]; then
               echo ""
               echo "❌ Deployment failed!"
-              echo "Check: https://cloud.digitalocean.com/apps/${APP_ID}/deployments"
               exit 1
             elif [ "$STATUS" = "CANCELED" ]; then
               echo ""
@@ -120,23 +74,17 @@ jobs:
               exit 1
             fi
 
-            sleep 10
-            ELAPSED=$((ELAPSED + 10))
+            sleep 15
+            ELAPSED=$((ELAPSED + 15))
           done
 
           if [ $ELAPSED -ge $TIMEOUT ]; then
             echo ""
             echo "⏰ Deployment timed out after 10 minutes"
-            echo "Check: https://cloud.digitalocean.com/apps/${APP_ID}/deployments"
             exit 1
           fi
 
-          echo ""
-          echo "🔧 Environment variables are preserved in DigitalOcean dashboard."
-
       - name: Show deployment URL
         run: |
-          APP_ID=$(doctl apps list --format ID,Spec.Name --no-header \
-            | grep "${{ env.SERVICE }}" | awk '{print $1}')
-          URL=$(doctl apps get "$APP_ID" --format DefaultIngress --no-header)
+          URL=$(doctl apps get ${{ env.APP_ID }} --format DefaultIngress --no-header)
           echo "✅ Deployed: https://${URL}"
