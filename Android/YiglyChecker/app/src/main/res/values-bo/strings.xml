@@ -147,14 +147,18 @@
     <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
     <string name="version_format">པར་གཞི། %s</string>
 
-    <!-- Quota Card -->
-    <string name="quota_api_usage">API བེད་སྤྱོད།</string>
-    <string name="quota_remaining_format">%2$d ལས་ %1$d ལྷག་འདུག</string>
-    <string name="quota_used_format">%d བེད་སྤྱོད།</string>
+    <!-- Quota Card - Token Based -->
+    <string name="quota_token_usage">གྲངས་རྟགས་བེད་སྤྱོད།</string>
+    <string name="quota_tier_free">� gratuito</string>
+    <string name="quota_tier_paid">སྤུས་རྟགས།</string>
+    <string name="quota_tier_unlimited">ཚད་བཀག་མེད་པ།</string>
+    <string name="quota_remaining_format">%1$d/%2$d གྲངས་རྟགས།</string>
+    <string name="quota_unlimited">ཚད་བཀག་མེད་པ།</string>
     <string name="quota_resets_format">སླར་གསོ། %s</string>
     <string name="quota_refresh">སྐྱར་བཟོ།</string>
-    <string name="quota_exceeded_message">ཚད་ལས་བརྒལ་སོང་། ཡང་སླར་གསོ་གར་སྒུག་རོགས།</string>
-    <string name="quota_low_message">ལྷག་ཚད་ཉུང་ཆུང་། མར་ཕབ་དབང་སྣང་བྱ་རོགས།</string>
+    <string name="quota_exceeded_message">ཉིན་ལྟ཰་ཚད་ཟིན་སོང་། ཚད་བཀག་མེད་པའི་འཛུལ་སྤྱོད་གསར་བཅོས་གནང་།</string>
+    <string name="quota_low_message">གྲངས་རྟགས་ཉུང་ཆུང་འདུག གསར་བཅོས་གནང་རོགས།</string>
+    <string name="quota_unlimited_message">ཚད་བཀག་མེད་པའི་འཛུལ་སྤྱོད་འཁྲིག་འདུག</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">བརྡ་ཐོ།</string>
@@ -230,6 +234,8 @@
     <string name="suggestion_label">བསམ་འཆར།:</string>
     <string name="ignore">སྣང་མེད།</string>
     <string name="apply">བེད་སྤྱོད།</string>
+    <string name="retry">བསྐྱར་ཚོད་ལྟ།</string>
+    <string name="grammar_check_error">ཅ་ལག་བྱུང་སོང་། བསྐྱར་ཚོད་ལྟ་གནང་རོགས།</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">གྲོགས་ཕན་ལྕོགས་ལྡན།</string>
@@ -240,5 +246,19 @@
     <string name="permission_step_accessibility_desc">ཡིག་འགྱུར་ངོས་འཛིན་དང་བསམ་འཆར་སྤྲོད།</string>
     <string name="permission_dialog_privacy">ཁྱེད་ཀྱི་གསང་བ་གལ་ཆེ། ང་ཚོས་བརྡ་སྤྲོད་ཞིབ་བཤེར་ཆེད་ཡིག་ཆ་ཙམ་ལྟ་བ་ཡིན།</string>
     <string name="grant_permissions">ཆོག་མཆན་སྤྲོད།</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">AI བརྒྱུད་བཟོ་བ།</string>
+    <string name="generate_content_desc">སྟོང་ནས་ནང་དོན་བཟོ་བའམ་ཡང་ན་ཁྱེད་ཀྱི་ཡིག་ཆ་རྒྱབ་གཞིར་བཟོ་བ།</string>
+    <string name="content_generation_title">AI ནང་དོན་བཟོ་བྱེད།</string>
+    <string name="context_label">རྒྱབ་གཞི།</string>
+    <string name="context_hint">ཁྱེད་ཀྱི་ཡིག་ཆ་ད་ལྟ་ཡོད་པ། (གདམ་ཁ་རེད།)</string>
+    <string name="instruction_label">ཁྱེད་ཅི་ཞིག་བཟོ་འདོད།</string>
+    <string name="instruction_hint">དཔེར་ན། ལས་ཀའི་ནད་གཞིའི་ངལ་གསོའི་འཕྲིན་ཡིག་ཅིག་འབྲི་རོགས།</string>
+    <string name="generate_button">བཟོ་བ།</string>
+    <string name="regenerate_button">བསྐྱར་བཟོ།</string>
+    <string name="insert_button">བཅོས་བསྒྱུར་འཇུག་པ།</string>
+    <string name="generating_content">བཟོ་བཞིན་འདུག…</string>
+    <string name="generated_content_label">བཟོས་ཟིན་པའི་ནང་དོན།</string>
 
 </resources>

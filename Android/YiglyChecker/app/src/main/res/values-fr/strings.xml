@@ -146,14 +146,18 @@
     <string name="logout_confirm_message">Êtes-vous sûr de vouloir vous déconnecter ?</string>
     <string name="version_format">Version %s</string>
 
-    <!-- Quota Card -->
-    <string name="quota_api_usage">Utilisation API</string>
-    <string name="quota_remaining_format">%1$d sur %2$d restants</string>
-    <string name="quota_used_format">%d utilisés</string>
+    <!-- Quota Card - Token Based -->
+    <string name="quota_token_usage">Utilisation de Jetons</string>
+    <string name="quota_tier_free">Gratuit</string>
+    <string name="quota_tier_paid">Premium</string>
+    <string name="quota_tier_unlimited">Illimité</string>
+    <string name="quota_remaining_format">%1$d/%2$d jetons</string>
+    <string name="quota_unlimited">Illimité</string>
     <string name="quota_resets_format">Réinitialisation %s</string>
     <string name="quota_refresh">Actualiser</string>
-    <string name="quota_exceeded_message">Quota dépassé. Veuillez attendre la réinitialisation ou mettre à niveau.</string>
-    <string name="quota_low_message">Quota faible. Envisagez de mettre à niveau.</string>
+    <string name="quota_exceeded_message">Limite quotidienne atteinte. Mettez à niveau pour un accès illimité.</string>
+    <string name="quota_low_message">Jetons faibles. Envisagez de mettre à niveau.</string>
+    <string name="quota_unlimited_message">Accès illimité actif</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>
@@ -229,6 +233,8 @@
     <string name="suggestion_label">Suggestion :</string>
     <string name="ignore">Ignorer</string>
     <string name="apply">Appliquer</string>
+    <string name="retry">Réessayer</string>
+    <string name="grammar_check_error">Une erreur est survenue. Veuillez réessayer.</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">Activer l\'Assistance Tactile</string>
@@ -239,5 +245,19 @@
     <string name="permission_step_accessibility_desc">Détecte les changements de texte et fournit des suggestions</string>
     <string name="permission_dialog_privacy">Votre confidentialité est importante. Nous ne lisons que le texte pour fournir des suggestions grammaticales.</string>
     <string name="grant_permissions">Accorder les Autorisations</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">Générer avec l\'IA</string>
+    <string name="generate_content_desc">Créer du contenu à partir de zéro ou en utilisant votre texte comme contexte</string>
+    <string name="content_generation_title">Générateur de Contenu IA</string>
+    <string name="context_label">Contexte</string>
+    <string name="context_hint">Votre texte existant (facultatif)</string>
+    <string name="instruction_label">Que souhaitez-vous créer ?</string>
+    <string name="instruction_hint">ex: Écrire une lettre de congé maladie professionnelle</string>
+    <string name="generate_button">Générer</string>
+    <string name="regenerate_button">Régénérer</string>
+    <string name="insert_button">Insérer pour Remplacer</string>
+    <string name="generating_content">Génération…</string>
+    <string name="generated_content_label">Contenu Généré</string>
 
 </resources>

@@ -146,14 +146,18 @@
     <string name="logout_confirm_message">क्या आप वाकई लॉगआउट करना चाहते हैं?</string>
     <string name="version_format">संस्करण %s</string>
 
-    <!-- Quota Card -->
-    <string name="quota_api_usage">API उपयोग</string>
-    <string name="quota_remaining_format">%2$d में से %1$d शेष</string>
-    <string name="quota_used_format">%d उपयोग किया</string>
+    <!-- Quota Card - Token Based -->
+    <string name="quota_token_usage">टोकन उपयोग</string>
+    <string name="quota_tier_free">मुफ्त</string>
+    <string name="quota_tier_paid">प्रीमियम</string>
+    <string name="quota_tier_unlimited">असीमित</string>
+    <string name="quota_remaining_format">%1$d/%2$d टोकन</string>
+    <string name="quota_unlimited">असीमित</string>
     <string name="quota_resets_format">रीसेट %s</string>
     <string name="quota_refresh">ताज़ा करें</string>
-    <string name="quota_exceeded_message">कोटा समाप्त हो गया। रीसेट का इंतज़ार करें या अपग्रेड करें।</string>
-    <string name="quota_low_message">कोटा कम हो रहा है। अपग्रेड पर विचार करें।</string>
+    <string name="quota_exceeded_message">दैनिक सीमा पूरी हो गई। असीमित पहुंच के लिए अपग्रेड करें।</string>
+    <string name="quota_low_message">टोकन कम हो रहे हैं। अपग्रेड पर विचार करें।</string>
+    <string name="quota_unlimited_message">असीमित पहुंच सक्रिय</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">सूचनाएं</string>
@@ -229,6 +233,8 @@
     <string name="suggestion_label">सुझाव:</string>
     <string name="ignore">नजरअंदाज करें</string>
     <string name="apply">लागू करें</string>
+    <string name="retry">पुनः प्रयास करें</string>
+    <string name="grammar_check_error">कुछ गलत हो गया। कृपया पुनः प्रयास करें।</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">सहायक सक्षम करें</string>
@@ -239,5 +245,19 @@
     <string name="permission_step_accessibility_desc">पाठ परिवर्तन का पता लगाता है और सुझाव देता है</string>
     <string name="permission_dialog_privacy">आपकी गोपनीयता महत्वपूर्ण है। हम व्याकरण सुझाव प्रदान करने के लिए केवल पाठ पढ़ते हैं।</string>
     <string name="grant_permissions">अनुमतियाँ दें</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">AI से जनरेट करें</string>
+    <string name="generate_content_desc">शून्य से सामग्री बनाएं या अपने पाठ को संदर्भ के रूप में उपयोग करें</string>
+    <string name="content_generation_title">AI सामग्री जनरेटर</string>
+    <string name="context_label">संदर्भ</string>
+    <string name="context_hint">आपका मौजूदा पाठ (वैकल्पिक)</string>
+    <string name="instruction_label">आप क्या बनाना चाहेंगे?</string>
+    <string name="instruction_hint">उदा।, एक पेशेवर बीमारी की छुट्टी का पत्र लिखें</string>
+    <string name="generate_button">जनरेट करें</string>
+    <string name="regenerate_button">पुनः जनरेट करें</string>
+    <string name="insert_button">बदलने के लिए डालें</string>
+    <string name="generating_content">जनरेट हो रहा है…</string>
+    <string name="generated_content_label">जनरेट की गई सामग्री</string>
 
 </resources>
