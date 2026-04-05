@@ -102,7 +102,7 @@ fun LoginScreen(
                     // App Logo
                     Image(
                         painter = painterResource(id = R.drawable.ic_launcher),
-                        contentDescription = "YiglyChecker Logo",
+                        contentDescription = "Articula Logo",
                         modifier = Modifier
                             .size(72.dp)
                             .clip(RoundedCornerShape(16.dp))
@@ -112,7 +112,7 @@ fun LoginScreen(
 
                     // App Name
                     Text(
-                        text = "YiglyChecker",
+                        text = "Articula",
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,

@@ -111,7 +111,7 @@ fun HelpSupportScreen(onBackClick: () -> Unit) {
                             onClick = {
                                 val intent = Intent(Intent.ACTION_SENDTO).apply {
                                     data = Uri.parse("mailto:$SUPPORT_EMAIL")
-                                    putExtra(Intent.EXTRA_SUBJECT, "YiglyChecker Support")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Articula Support")
                                 }
                                 try {
                                     context.startActivity(intent)

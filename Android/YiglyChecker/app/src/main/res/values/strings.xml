@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YiglyChecker</string>
+    <string name="app_name">Articula</string>
     <string name="accessibility_service_description">
-        YiglyChecker helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
+        Articula helps you write better by providing intelligent grammar, spelling, and translation assistance across all your apps.
         \n\nHow it works:\n
         • Reads text from fields you\'re actively typing in\n
         • Sends selected text to secure AI servers for enhancement\n
@@ -14,14 +14,14 @@
         • \n\nYour writing assistant is ready to help!
     </string>
     <string name="permission_overlay_title">Display Over Other Apps</string>
-    <string name="permission_overlay_message">Allow YiglyChecker to display the writing assistant over other apps</string>
+    <string name="permission_overlay_message">Allow Articula to display the writing assistant over other apps</string>
     <string name="permission_accessibility_title">Accessibility Service</string>
     <string name="permission_accessibility_message">Enable accessibility to detect text changes and provide suggestions</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
 
     <!-- Accessibility Consent Dialog -->
     <string name="consent_dialog_title">Enable Writing Assistant</string>
-    <string name="consent_dialog_message">Yigly Checker uses accessibility services to help you write better across all apps. Our AI-powered assistant provides grammar checks, tone adjustments, and translations to enhance your writing.</string>
+    <string name="consent_dialog_message">Articula uses accessibility services to help you write better across all apps. Our AI-powered assistant provides grammar checks, tone adjustments, and translations to enhance your writing.</string>
     <string name="consent_section_title">Features you\'ll enjoy:</string>
     <string name="consent_item_read">• Instant grammar and spelling corrections</string>
     <string name="consent_item_grammar">• Smart tone adjustments for any context</string>
@@ -30,7 +30,7 @@
     <string name="consent_item_not_collect">• Only processes text you select to enhance</string>
     <string name="consent_item_not_transmit">• Secure AI processing with end-to-end encryption</string>
     <string name="consent_item_not_passwords">• Never accesses passwords or sensitive fields</string>
-    <string name="consent_agreement_notice">By tapping \"Agree\", you consent to use Yigly Checker\'s writing assistant. You can disable this service anytime in your device settings.</string>
+    <string name="consent_agreement_notice">By tapping \"Agree\", you consent to use Articula\'s writing assistant. You can disable this service anytime in your device settings.</string>
     <string name="consent_button_decline">Not Now</string>
     <string name="consent_button_accept">Agree &amp; Enable</string>
 
@@ -70,7 +70,7 @@
     <string name="time_months_ago">%dmo ago</string>
 
     <!-- Home Screen -->
-    <string name="app_title">YiglyChecker</string>
+    <string name="app_title">Articula</string>
     <string name="profile">Profile</string>
     <string name="new_document">New Document</string>
 
@@ -109,7 +109,7 @@
     <!-- Permission Setup Dialog -->
     <string name="setup_complete">Setup Complete!</string>
     <string name="permission_setup">Permission Setup</string>
-    <string name="grant_permissions_message">Please grant the following permissions to use YiglyChecker:</string>
+    <string name="grant_permissions_message">Please grant the following permissions to use Articula:</string>
     <string name="all_permissions_granted_message">All permissions have been granted successfully!</string>
     <string name="enable_display_over_apps">1. Enable Display Over Apps</string>
     <string name="enable_accessibility">Enable Accessibility</string>
@@ -193,7 +193,7 @@
     <string name="help_coming_soon">More help resources coming soon</string>
     <string name="faq_title">Frequently Asked Questions</string>
     <string name="faq_q1">How does grammar checking work?</string>
-    <string name="faq_a1">YiglyChecker uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
+    <string name="faq_a1">Articula uses AI to detect grammar, spelling, and style issues in your text and suggests improvements.</string>
     <string name="faq_q2">Is my data safe?</string>
     <string name="faq_a2">Your text is processed securely. We do not store your personal documents.</string>
     <string name="faq_q3">What languages are supported?</string>

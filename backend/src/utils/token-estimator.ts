@@ -25,7 +25,7 @@ const CHAR_TO_TOKEN_RATIOS = {
 
 /** Output token multipliers by task type */
 const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
-  grammar: 0.5,    // Corrections are concise
+  grammar: 1.5,    // More accurate estimation for corrections
   tone: 1.5,       // Rewrites may expand text
   translation: 1.0, // Roughly equal length
   content: 0.8,    // Depends on maxLength, usually shorter
@@ -34,7 +34,7 @@ const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
 
 /** System prompt token estimates per task */
 const SYSTEM_PROMPT_TOKENS: Record<EstimateTask, number> = {
-  grammar: 525,    // ~58 lines, Tibetan + English rules
+  grammar: 300,    // Simplified prompt for better performance
   tone: 225,       // ~31 lines
   translation: 275, // ~36 lines
   content: 350,    // ~42 lines
@@ -130,7 +130,7 @@ export function estimateOutputTokens(
   const estimated = Math.ceil(inputTokens * multiplier);
 
   // Ensure minimum output for response
-  return Math.max(50, estimated);
+  return Math.max(100, estimated);
 }
 
 /**

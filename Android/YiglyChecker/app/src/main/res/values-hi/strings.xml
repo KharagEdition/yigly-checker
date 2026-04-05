@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YiglyChecker</string>
+    <string name="app_name">Articula</string>
     <string name="accessibility_service_description">
-        YiglyChecker आपको बेहतर लिखने में मदद करता है और सभी ऐप्स में बुद्धिमान व्याकरण, वर्तनी और अनुवाद सहायता प्रदान करता है।
+        Articula आपको बेहतर लिखने में मदद करता है और सभी ऐप्स में बुद्धिमान व्याकरण, वर्तनी और अनुवाद सहायता प्रदान करता है।
         \n\nयह कैसे काम करता है:\n
         • उन फ़ील्ड से टेक्स्ट पढ़ता है जिनमें आप सक्रिय रूप से टाइप कर रहे हैं\n
         • बेहतर बनाने के लिए चयनित टेक्स्ट को सुरक्षित AI सर्वर पर भेजता है\n
@@ -14,14 +14,14 @@
         • \n\nआपका लेखन सहायक मदद के लिए तैयार है!
     </string>
     <string name="permission_overlay_title">अन्य ऐप्स पर प्रदर्शित करें</string>
-    <string name="permission_overlay_message">YiglyChecker को अन्य ऐप्स पर लेखन सहायक प्रदर्शित करने की अनुमति दें</string>
+    <string name="permission_overlay_message">Articula को अन्य ऐप्स पर लेखन सहायक प्रदर्शित करने की अनुमति दें</string>
     <string name="permission_accessibility_title">एक्सेसिबिलिटी सेवा</string>
     <string name="permission_accessibility_message">पाठ परिवर्तन का पता लगाने और सुझाव प्रदान करने के लिए एक्सेसिबिलिटी सक्षम करें</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
 
     <!-- Accessibility Consent Dialog -->
     <string name="consent_dialog_title">लेखन सहायक सक्षम करें</string>
-    <string name="consent_dialog_message">यिग्ली चेकर आपको सभी ऐप्स में बेहतर लिखने में मदद करने के लिए एक्सेसिबिलिटी सेवाओं का उपयोग करता है। हमारे AI-संचालित सहायक आपके लेखन को बेहतर बनाने के लिए व्याकरण जांच, टोन समायोजन और अनुवाद प्रदान करता है।</string>
+    <string name="consent_dialog_message">Articula आपको सभी ऐप्स में बेहतर लिखने में मदद करने के लिए एक्सेसिबिलिटी सेवाओं का उपयोग करता है। हमारे AI-संचालित सहायक आपके लेखन को बेहतर बनाने के लिए व्याकरण जांच, टोन समायोजन और अनुवाद प्रदान करता है।</string>
     <string name="consent_section_title">सुविधाएं जो आपको मिलेंगी:</string>
     <string name="consent_item_read">• तत्काल व्याकरण और वर्तनी सुधार</string>
     <string name="consent_item_grammar">• किसी भी संदर्भ के लिए स्मार्ट टोन समायोजन</string>
@@ -30,7 +30,7 @@
     <string name="consent_item_not_collect">• केवल वह टेक्स्ट संसाधित करता है जिसे आप बेहतर बनाने के लिए चुनते हैं</string>
     <string name="consent_item_not_transmit">• एंड-टू-एंड एन्क्रिप्शन के साथ सुरक्षित AI प्रसंस्करण</string>
     <string name="consent_item_not_passwords">• पासवर्ड या संवेदनशील फ़ील्ड तक कभी नहीं पहुंचता</string>
-    <string name="consent_agreement_notice">\"सहमत\" टैप करके, आप यिग्ली चेकर के लेखन सहायक का उपयोग करने के लिए सहमत होते हैं। आप इस सेवा को किसी भी समय अपने डिवाइस सेटिंग्स में अक्षम कर सकते हैं।</string>
+    <string name="consent_agreement_notice">\"सहमत\" टैप करके, आप Articula के लेखन सहायक का उपयोग करने के लिए सहमत होते हैं। आप इस सेवा को किसी भी समय अपने डिवाइस सेटिंग्स में अक्षम कर सकते हैं।</string>
     <string name="consent_button_decline">अभी नहीं</string>
     <string name="consent_button_accept">सहमत और सक्षम करें</string>
 
@@ -70,7 +70,7 @@
     <string name="time_months_ago">%d महीने पहले</string>
 
     <!-- Home Screen -->
-    <string name="app_title">YiglyChecker</string>
+    <string name="app_title">Articula</string>
     <string name="profile">प्रोफ़ाइल</string>
     <string name="new_document">नया दस्तावेज़</string>
 
@@ -109,7 +109,7 @@
     <!-- Permission Setup Dialog -->
     <string name="setup_complete">सेटअप पूर्ण!</string>
     <string name="permission_setup">अनुमति सेटअप</string>
-    <string name="grant_permissions_message">YiglyChecker उपयोग करने के लिए निम्नलिखित अनुमतियाँ दें:</string>
+    <string name="grant_permissions_message">Articula उपयोग करने के लिए निम्नलिखित अनुमतियाँ दें:</string>
     <string name="all_permissions_granted_message">सभी अनुमतियाँ सफलतापूर्वक दी गई!</string>
     <string name="enable_display_over_apps">1. अन्य ऐप्स के ऊपर प्रदर्शन सक्षम करें</string>
     <string name="enable_accessibility">एक्सेसिबिलिटी सक्षम करें</string>
@@ -146,14 +146,18 @@
     <string name="logout_confirm_message">क्या आप वाकई लॉगआउट करना चाहते हैं?</string>
     <string name="version_format">संस्करण %s</string>
 
-    <!-- Quota Card -->
-    <string name="quota_api_usage">API उपयोग</string>
-    <string name="quota_remaining_format">%2$d में से %1$d शेष</string>
-    <string name="quota_used_format">%d उपयोग किया</string>
+    <!-- Quota Card - Token Based -->
+    <string name="quota_token_usage">टोकन उपयोग</string>
+    <string name="quota_tier_free">मुफ्त</string>
+    <string name="quota_tier_paid">प्रीमियम</string>
+    <string name="quota_tier_unlimited">असीमित</string>
+    <string name="quota_remaining_format">%1$d/%2$d टोकन</string>
+    <string name="quota_unlimited">असीमित</string>
     <string name="quota_resets_format">रीसेट %s</string>
     <string name="quota_refresh">ताज़ा करें</string>
-    <string name="quota_exceeded_message">कोटा समाप्त हो गया। रीसेट का इंतज़ार करें या अपग्रेड करें।</string>
-    <string name="quota_low_message">कोटा कम हो रहा है। अपग्रेड पर विचार करें।</string>
+    <string name="quota_exceeded_message">दैनिक सीमा पूरी हो गई। असीमित पहुंच के लिए अपग्रेड करें।</string>
+    <string name="quota_low_message">टोकन कम हो रहे हैं। अपग्रेड पर विचार करें।</string>
+    <string name="quota_unlimited_message">असीमित पहुंच सक्रिय</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">सूचनाएं</string>
@@ -184,7 +188,7 @@
     <string name="help_coming_soon">अधिक सहायता संसाधन जल्द आ रहे हैं</string>
     <string name="faq_title">अक्सर पूछे जाने वाले प्रश्न</string>
     <string name="faq_q1">व्याकरण जांच कैसे काम करती है?</string>
-    <string name="faq_a1">YiglyChecker AI का उपयोग करके आपके टेक्स्ट में व्याकरण, वर्तनी और शैली की समस्याओं का पता लगाता है।</string>
+    <string name="faq_a1">Articula AI का उपयोग करके आपके टेक्स्ट में व्याकरण, वर्तनी और शैली की समस्याओं का पता लगाता है।</string>
     <string name="faq_q2">क्या मेरा डेटा सुरक्षित है?</string>
     <string name="faq_a2">आपके टेक्स्ट को सुरक्षित रूप से संसाधित किया जाता है। हम आपके दस्तावेज़ संग्रहीत नहीं करते।</string>
     <string name="faq_q3">कौन सी भाषाएं समर्थित हैं?</string>
@@ -229,6 +233,8 @@
     <string name="suggestion_label">सुझाव:</string>
     <string name="ignore">नजरअंदाज करें</string>
     <string name="apply">लागू करें</string>
+    <string name="retry">पुनः प्रयास करें</string>
+    <string name="grammar_check_error">कुछ गलत हो गया। कृपया पुनः प्रयास करें।</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">सहायक सक्षम करें</string>
@@ -239,5 +245,19 @@
     <string name="permission_step_accessibility_desc">पाठ परिवर्तन का पता लगाता है और सुझाव देता है</string>
     <string name="permission_dialog_privacy">आपकी गोपनीयता महत्वपूर्ण है। हम व्याकरण सुझाव प्रदान करने के लिए केवल पाठ पढ़ते हैं।</string>
     <string name="grant_permissions">अनुमतियाँ दें</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">AI से जनरेट करें</string>
+    <string name="generate_content_desc">शून्य से सामग्री बनाएं या अपने पाठ को संदर्भ के रूप में उपयोग करें</string>
+    <string name="content_generation_title">AI सामग्री जनरेटर</string>
+    <string name="context_label">संदर्भ</string>
+    <string name="context_hint">आपका मौजूदा पाठ (वैकल्पिक)</string>
+    <string name="instruction_label">आप क्या बनाना चाहेंगे?</string>
+    <string name="instruction_hint">उदा।, एक पेशेवर बीमारी की छुट्टी का पत्र लिखें</string>
+    <string name="generate_button">जनरेट करें</string>
+    <string name="regenerate_button">पुनः जनरेट करें</string>
+    <string name="insert_button">बदलने के लिए डालें</string>
+    <string name="generating_content">जनरेट हो रहा है…</string>
+    <string name="generated_content_label">जनरेट की गई सामग्री</string>
 
 </resources>

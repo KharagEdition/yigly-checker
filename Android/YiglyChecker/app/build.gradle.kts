@@ -16,8 +16,8 @@ android {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.24"
+        versionCode = 28
+        versionName = "1.28"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -41,7 +41,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/\""
+                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
             )
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
@@ -55,7 +55,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://jacques-nondeviating-overlavishly.ngrok-free.dev/v1/\""
+                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
             )
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true

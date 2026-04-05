@@ -1,14 +1,35 @@
+# Dependencies
 node_modules
+npm-debug.log*
+
+# Build output
 dist
+
+# Environment files (should be injected at runtime)
 .env
 .env.*
+!.env.example
+
+# Logs
 *.log
+logs
+
+# Testing
 coverage
-tests
-.github
+.nyc_output
+
+# Git
 .git
-*.json
-!package.json
-!package-lock.json
-!tsconfig.json
-README.md
+.github
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Misc
+.DS_Store
+*.md
+!README.md
+tests

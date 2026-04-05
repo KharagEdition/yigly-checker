@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YiglyChecker</string>
+    <string name="app_name">Articula</string>
     <string name="accessibility_service_description">
-        YiglyChecker vous aide à mieux écrire en fournissant une assistance intelligente pour la grammaire, l\'orthographe et la traduction dans toutes vos applications.
+        Articula vous aide à mieux écrire en fournissant une assistance intelligente pour la grammaire, l\'orthographe et la traduction dans toutes vos applications.
         \n\nFonctionnement :\n
         • Lit le texte des champs que vous êtes en train de remplir\n
         • Envoie le texte sélectionné à des serveurs IA sécurisés pour l\'améliorer\n
@@ -14,14 +14,14 @@
         • \n\nVotre assistant d\'écriture est prêt à vous aider !
     </string>
     <string name="permission_overlay_title">Affichage par-dessus d\'autres applications</string>
-    <string name="permission_overlay_message">Autoriser YiglyChecker à afficher l\'assistant d\'écriture par-dessus d\'autres applications</string>
+    <string name="permission_overlay_message">Autoriser Articula à afficher l\'assistant d\'écriture par-dessus d\'autres applications</string>
     <string name="permission_accessibility_title">Service d\'accessibilité</string>
     <string name="permission_accessibility_message">Activer l\'accessibilité pour détecter les changements de texte et fournir des suggestions</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
 
     <!-- Accessibility Consent Dialog -->
     <string name="consent_dialog_title">Activer l\'Assistant d\'Écriture</string>
-    <string name="consent_dialog_message">Yigly Checker utilise les services d\'accessibilité pour vous aider à mieux écrire dans toutes les applications. Notre assistant alimenté par l\'IA fournit des vérifications grammaticales, des ajustements de ton et des traductions pour améliorer votre écriture.</string>
+    <string name="consent_dialog_message">Articula utilise les services d\'accessibilité pour vous aider à mieux écrire dans toutes les applications. Notre assistant alimenté par l\'IA fournit des vérifications grammaticales, des ajustements de ton et des traductions pour améliorer votre écriture.</string>
     <string name="consent_section_title">Fonctionnalités que vous apprécierez :</string>
     <string name="consent_item_read">• Corrections grammaticales et orthographiques instantanées</string>
     <string name="consent_item_grammar">• Ajustements intelligents de ton pour tout contexte</string>
@@ -30,7 +30,7 @@
     <string name="consent_item_not_collect">• Traite uniquement le texte que vous sélectionnez pour améliorer</string>
     <string name="consent_item_not_transmit">• Traitement IA sécurisé avec chiffrement de bout en bout</string>
     <string name="consent_item_not_passwords">• N\'accède jamais aux mots de passe ou champs sensibles</string>
-    <string name="consent_agreement_notice">En tapant « Accepter », vous consentez à utiliser l\'assistant d\'écriture de Yigly Checker. Vous pouvez désactiver ce service à tout moment dans les paramètres de votre appareil.</string>
+    <string name="consent_agreement_notice">En tapant « Accepter », vous consentez à utiliser l\'assistant d\'écriture de Articula. Vous pouvez désactiver ce service à tout moment dans les paramètres de votre appareil.</string>
     <string name="consent_button_decline">Pas maintenant</string>
     <string name="consent_button_accept">Accepter et Activer</string>
 
@@ -70,7 +70,7 @@
     <string name="time_months_ago">Il y a %d mois</string>
 
     <!-- Home Screen -->
-    <string name="app_title">YiglyChecker</string>
+    <string name="app_title">Articula</string>
     <string name="profile">Profil</string>
     <string name="new_document">Nouveau Document</string>
 
@@ -109,7 +109,7 @@
     <!-- Permission Setup Dialog -->
     <string name="setup_complete">Configuration Terminée !</string>
     <string name="permission_setup">Configuration des Autorisations</string>
-    <string name="grant_permissions_message">Veuillez accorder les autorisations suivantes pour utiliser YiglyChecker :</string>
+    <string name="grant_permissions_message">Veuillez accorder les autorisations suivantes pour utiliser Articula :</string>
     <string name="all_permissions_granted_message">Toutes les autorisations ont été accordées avec succès !</string>
     <string name="enable_display_over_apps">1. Activer l\'Affichage par-dessus d\'Autres Applications</string>
     <string name="enable_accessibility">Activer l\'Accessibilité</string>
@@ -146,14 +146,18 @@
     <string name="logout_confirm_message">Êtes-vous sûr de vouloir vous déconnecter ?</string>
     <string name="version_format">Version %s</string>
 
-    <!-- Quota Card -->
-    <string name="quota_api_usage">Utilisation API</string>
-    <string name="quota_remaining_format">%1$d sur %2$d restants</string>
-    <string name="quota_used_format">%d utilisés</string>
+    <!-- Quota Card - Token Based -->
+    <string name="quota_token_usage">Utilisation de Jetons</string>
+    <string name="quota_tier_free">Gratuit</string>
+    <string name="quota_tier_paid">Premium</string>
+    <string name="quota_tier_unlimited">Illimité</string>
+    <string name="quota_remaining_format">%1$d/%2$d jetons</string>
+    <string name="quota_unlimited">Illimité</string>
     <string name="quota_resets_format">Réinitialisation %s</string>
     <string name="quota_refresh">Actualiser</string>
-    <string name="quota_exceeded_message">Quota dépassé. Veuillez attendre la réinitialisation ou mettre à niveau.</string>
-    <string name="quota_low_message">Quota faible. Envisagez de mettre à niveau.</string>
+    <string name="quota_exceeded_message">Limite quotidienne atteinte. Mettez à niveau pour un accès illimité.</string>
+    <string name="quota_low_message">Jetons faibles. Envisagez de mettre à niveau.</string>
+    <string name="quota_unlimited_message">Accès illimité actif</string>
 
     <!-- Notification Settings -->
     <string name="notification_settings_title">Notifications</string>
@@ -187,7 +191,7 @@
     <string name="help_coming_soon">Plus de ressources d\'aide à venir</string>
     <string name="faq_title">Questions Fréquentes</string>
     <string name="faq_q1">Comment fonctionne la vérification grammaticale ?</string>
-    <string name="faq_a1">YiglyChecker utilise l\'IA pour détecter les erreurs de grammaire, d\'orthographe et de style dans votre texte et suggère des améliorations.</string>
+    <string name="faq_a1">Articula utilise l\'IA pour détecter les erreurs de grammaire, d\'orthographe et de style dans votre texte et suggère des améliorations.</string>
     <string name="faq_q2">Mes données sont-elles en sécurité ?</string>
     <string name="faq_a2">Votre texte est traité de manière sécurisée. Nous ne stockons pas vos documents personnels.</string>
     <string name="faq_q3">Quelles langues sont prises en charge ?</string>
@@ -229,6 +233,8 @@
     <string name="suggestion_label">Suggestion :</string>
     <string name="ignore">Ignorer</string>
     <string name="apply">Appliquer</string>
+    <string name="retry">Réessayer</string>
+    <string name="grammar_check_error">Une erreur est survenue. Veuillez réessayer.</string>
 
     <!-- Permission Request Dialog -->
     <string name="enable_assistive_touch">Activer l\'Assistance Tactile</string>
@@ -239,5 +245,19 @@
     <string name="permission_step_accessibility_desc">Détecte les changements de texte et fournit des suggestions</string>
     <string name="permission_dialog_privacy">Votre confidentialité est importante. Nous ne lisons que le texte pour fournir des suggestions grammaticales.</string>
     <string name="grant_permissions">Accorder les Autorisations</string>
+
+    <!-- Content Generation -->
+    <string name="generate_content">Générer avec l\'IA</string>
+    <string name="generate_content_desc">Créer du contenu à partir de zéro ou en utilisant votre texte comme contexte</string>
+    <string name="content_generation_title">Générateur de Contenu IA</string>
+    <string name="context_label">Contexte</string>
+    <string name="context_hint">Votre texte existant (facultatif)</string>
+    <string name="instruction_label">Que souhaitez-vous créer ?</string>
+    <string name="instruction_hint">ex: Écrire une lettre de congé maladie professionnelle</string>
+    <string name="generate_button">Générer</string>
+    <string name="regenerate_button">Régénérer</string>
+    <string name="insert_button">Insérer pour Remplacer</string>
+    <string name="generating_content">Génération…</string>
+    <string name="generated_content_label">Contenu Généré</string>
 
 </resources>

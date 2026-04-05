@@ -106,7 +106,7 @@ private val DarkColorScheme = darkColorScheme(
 )
  
 @Composable
-fun YiglyCheckerTheme(
+fun ArticulaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {

@@ -10,7 +10,7 @@ import com.kharagedition.yiglychecker.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Main activity for the YiglyChecker app.
+ * Main activity for the Articula app.
  *
  * Applies locale context at activity level to ensure localized
  * resources are loaded correctly after language changes.
