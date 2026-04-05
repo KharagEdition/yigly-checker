@@ -154,7 +154,7 @@ object ResponseValidator {
  * Logger utility for debugging
  */
 object AppLogger {
-    private const val TAG = "YiglyChecker"
+    private const val TAG = "Articula"
 
     fun d(message: String) {
         android.util.Log.d(TAG, message)
