@@ -12,7 +12,7 @@ import dagger.hilt.android.HiltAndroidApp
  * language changes work throughout the app, including in release builds.
  */
 @HiltAndroidApp
-class YiglyCheckerApplication : Application() {
+class ArticulaApplication : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.applyLocaleContext(base))
