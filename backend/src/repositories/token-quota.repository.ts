@@ -72,11 +72,10 @@ export const tokenQuotaRepository = {
     const doc = await firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid).get();
     const dailyData = doc.data()?.daily?.[key];
 
-    // Use userTokens if available (what user is actually charged), otherwise fallback to input+output
-    const userTokens = dailyData?.userTokens ?? 0;
+    // inputTokens and outputTokens are user-only (system prompt excluded)
     const inputTokens = dailyData?.inputTokens ?? 0;
     const outputTokens = dailyData?.outputTokens ?? 0;
-    const totalTokens = dailyData?.totalTokens ?? userTokens;
+    const totalTokens = dailyData?.totalTokens ?? (inputTokens + outputTokens);
 
     const remainingDailyTokens = Math.max(0, limits.dailyTokens - totalTokens);
 
@@ -245,8 +244,7 @@ export const tokenQuotaRepository = {
       const data = doc.data();
       const dayData = data?.daily?.[key];
 
-      // Use userTokens if available (what user is actually charged), otherwise fallback to totalTokens
-      const currentTotal = dayData?.totalTokens ?? dayData?.userTokens ?? 0;
+      const currentTotal = dayData?.totalTokens ?? 0;
       const currentInput = dayData?.inputTokens ?? 0;
       const currentOutput = dayData?.outputTokens ?? 0;
 
@@ -270,11 +268,11 @@ export const tokenQuotaRepository = {
       t.set(docRef, {
         daily: {
           [key]: {
-            // Preserve existing inputTokens/outputTokens, only update totalTokens
+            // Preserve existing inputTokens/outputTokens, only bump totalTokens
+            // requestCount is tracked in recordUsage (completed requests only)
             inputTokens: currentInput,
             outputTokens: currentOutput,
             totalTokens: updatedTotal,
-            requestCount: (dayData?.requestCount ?? 0) + 1,
             lastUpdated: new Date().toISOString(),
           },
         },
@@ -317,21 +315,24 @@ export const tokenQuotaRepository = {
 
   /**
    * Record actual token usage after AI call completes.
-   * Corrects the difference between estimated and actual tokens.
+   * Corrects the difference between estimated and actual user tokens.
    *
-   * This is a fire-and-forget operation - errors are logged but don't block.
+   * IMPORTANT: inputTokens and outputTokens must be USER-ONLY values
+   * (system prompt already subtracted by UsageTrackingAiProvider).
+   *
+   * This is a fire-and-forget operation — errors are logged but don't block.
    *
    * @param uid - User ID
    * @param dateKey - Date key from reservation (e.g., "2026-03-05")
-   * @param inputTokens - Actual input tokens used
-   * @param outputTokens - Actual output tokens used
+   * @param userInputTokens - Actual user input tokens (system prompt excluded)
+   * @param outputTokens - Actual AI output tokens
    * @param estimatedTokens - Originally estimated tokens (for correction)
-   * @param systemTokens - System prompt tokens (not charged to user)
+   * @param systemTokens - System prompt tokens (for analytics only, not charged)
    */
   async recordUsage(
     uid: string,
     dateKey: string,
-    inputTokens: number,
+    userInputTokens: number,
     outputTokens: number,
     estimatedTokens: number,
     systemTokens = 0,
@@ -339,39 +340,32 @@ export const tokenQuotaRepository = {
     try {
       const docRef = firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid);
 
-      // Only count user tokens for quota (input minus system + output)
-      // System tokens are infrastructure cost, not charged to user
-      const userTokens = (inputTokens - systemTokens) + outputTokens;
-      const actualTotal = userTokens;
-      const correction = actualTotal - estimatedTokens;
+      // User tokens = user input + output (system prompt NOT included)
+      const actualUserTokens = userInputTokens + outputTokens;
+      const correction = actualUserTokens - estimatedTokens;
 
       await firestoreDb.runTransaction(async (t) => {
         const doc = await t.get(docRef);
         const data = doc.data();
         const dayData = data?.daily?.[dateKey];
 
-        const currentInput = dayData?.inputTokens ?? 0;
-        const currentOutput = dayData?.outputTokens ?? 0;
-        const currentTotal = dayData?.totalTokens ?? (currentInput + currentOutput);
+        const currentTotal = dayData?.totalTokens ?? 0;
 
         // Apply correction: if we over-estimated, subtract; if under-estimated, add
         const correctedTotal = Math.max(0, currentTotal + correction);
 
-        // Calculate the net increase for inputTokens and outputTokens
-        // These track the FULL cost including system prompts for analytics
-        const inputIncrease = inputTokens - currentInput;
-        const outputIncrease = outputTokens - currentOutput;
-
         t.set(docRef, {
           daily: {
             [dateKey]: {
-              inputTokens: admin.firestore.FieldValue.increment(inputIncrease),
-              outputTokens: admin.firestore.FieldValue.increment(outputIncrease),
+              // Accumulate user-only input tokens across requests
+              inputTokens: admin.firestore.FieldValue.increment(userInputTokens),
+              // Accumulate output tokens across requests
+              outputTokens: admin.firestore.FieldValue.increment(outputTokens),
+              // Corrected cumulative total (user input + output only)
               totalTokens: correctedTotal,
-              userTokens,      // What user is charged (for this request)
-              systemTokens,    // Infrastructure cost (for this request)
-              totalTokensFull: inputTokens + outputTokens,  // Full cost for analytics (this request)
-              requestCount: (dayData?.requestCount ?? 0) + 1,
+              // Accumulate system tokens for analytics (not charged to user)
+              systemTokens: admin.firestore.FieldValue.increment(systemTokens),
+              requestCount: admin.firestore.FieldValue.increment(1),
               lastUpdated: new Date().toISOString(),
             },
           },
@@ -381,19 +375,18 @@ export const tokenQuotaRepository = {
       logger.debug('Token usage recorded', {
         uid,
         dateKey,
-        inputTokens,
-        outputTokens,
-        userTokens,
-        systemTokens,
-        totalTokensFull: inputTokens + outputTokens,
-        estimatedTokens,
+        user_input_tokens: userInputTokens,
+        output_tokens: outputTokens,
+        system_tokens: systemTokens,
+        actual_user_tokens: actualUserTokens,
+        estimated_tokens: estimatedTokens,
         correction,
       });
     } catch (err) {
       logger.error('Failed to record token usage', {
         uid,
         dateKey,
-        inputTokens,
+        userInputTokens,
         outputTokens,
         estimatedTokens,
         err: (err as Error).message,

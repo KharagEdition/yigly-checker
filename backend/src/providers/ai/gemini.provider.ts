@@ -23,8 +23,8 @@ export class GeminiProvider implements AiProvider {
     this.model = new ChatGoogleGenerativeAI({
       model: modelName,
       apiKey: env.GEMINI_API_KEY,
-      temperature: 0.2,
-      maxOutputTokens: 4096,
+      temperature: 0.1,
+      maxOutputTokens: 2048,
     });
   }
 

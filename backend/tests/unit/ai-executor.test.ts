@@ -36,28 +36,28 @@ describe('getAiModelInfo()', () => {
   });
 
   describe('with task parameter (task-based routing)', () => {
-    it('returns gpt-4o-mini and openai provider for grammar task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for grammar task', () => {
       const info = getAiModelInfo('grammar');
-      expect(info.model).toBe('gpt-4o-mini');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-4o-mini and openai provider for tone task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for tone task', () => {
       const info = getAiModelInfo('tone');
-      expect(info.model).toBe('gpt-4o-mini');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-4o-mini and openai provider for translation task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for translation task', () => {
       const info = getAiModelInfo('translation');
-      expect(info.model).toBe('gpt-4o-mini');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
 
-    it('returns gpt-4o-mini and openai provider for general task', () => {
+    it('returns gemini-2.5-flash-lite and gemini provider for general task', () => {
       const info = getAiModelInfo('general');
-      expect(info.model).toBe('gpt-4o-mini');
-      expect(info.provider).toBe('openai');
+      expect(info.model).toBe('gemini-2.5-flash-lite');
+      expect(info.provider).toBe('gemini');
     });
   });
 

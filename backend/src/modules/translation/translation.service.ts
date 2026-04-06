@@ -5,44 +5,13 @@ import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
+import { detectGibberish } from '../../utils/gibberish-detector';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { TRANSLATION_SYSTEM_PROMPT, TRANSLATION_HUMAN_TEMPLATE } from './translation.prompt';
 import type { TranslationDto } from './translation.schema';
 import type { TranslationAiResponse, AiMeta } from '../../types';
-
-/** Minimum ratio of alphabetic characters to detect meaningful text */
-const MIN_ALPHA_RATIO = 0.3;
-
-/** Common keyboard patterns that suggest gibberish */
-const KEYBOARD_PATTERNS = [
-  'qwerty', 'asdfgh', 'zxcvbn', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm',
-  '12345', 'abcd', 'xyz',
-];
-
-/** Check if text appears to be gibberish or too short to process meaningfully */
-function detectGibberish(text: string): boolean {
-  const normalized = text.toLowerCase().trim();
-
-  // Too short to be meaningful
-  if (normalized.length < 3) return true;
-
-  // Check for common keyboard patterns
-  for (const pattern of KEYBOARD_PATTERNS) {
-    if (normalized.includes(pattern)) return true;
-  }
-
-  // Check if it's all the same character repeated (e.g., "aaaa", "11111")
-  if (/^(.)\1{3,}$/.test(normalized)) return true;
-
-  // Count alphabetic characters (including Tibetan range)
-  const alphaChars = normalized.replace(/[^a-zA-Z\u0F00-\u0FFF]/g, '').length;
-  const alphaRatio = alphaChars / normalized.length;
-
-  // If less than 30% alphabetic, likely gibberish or random characters
-  return alphaRatio < MIN_ALPHA_RATIO;
-}
 
 export interface TranslationResult {
   original: string;
@@ -53,7 +22,7 @@ export interface TranslationResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<TranslationAiResponse & { notes?: string | null }>();
+const parser = new JsonOutputParser<TranslationAiResponse>();
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', TRANSLATION_SYSTEM_PROMPT],
@@ -152,10 +121,10 @@ export const translationService = {
     const { model, provider } = getAiModelInfo('translation');
 
     return {
-      original: result.parsed.original_text,
+      original: sanitizedText,
       translated: result.parsed.translated_text,
-      sourceLang: result.parsed.source_language ?? sourceLang,
-      targetLang: result.parsed.target_language ?? dto.targetLang,
+      sourceLang,
+      targetLang: dto.targetLang,
       notes: result.parsed.notes ?? null,
       meta: {
         model,
