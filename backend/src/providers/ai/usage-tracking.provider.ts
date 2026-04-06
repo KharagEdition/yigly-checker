@@ -3,7 +3,7 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import type { AiProvider } from './ai.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { calculateCostUsd } from './ai.pricing';
-import { estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
+import { estimateInputTokens, estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
 import logger from '../../utils/logger';
 import { env } from '../../config/env';
 
@@ -21,33 +21,56 @@ export interface UsageTrackingOptions {
   estimatedTokens?: number;
   /** AI task type for system prompt estimation */
   task?: EstimateTask;
-  /** Callback invoked with actual token usage after AI call completes */
+  /** Callback invoked with actual token usage after AI call completes.
+   *  inputTokens/outputTokens are USER-ONLY (system prompt excluded). */
   onTokenUsage?: (usage: {
-    inputTokens: number;
-    outputTokens: number;
-    totalTokens: number;
-    userTokens: number;      // User content only (input - system + output)
-    systemTokens: number;    // System prompt portion
+    inputTokens: number;   // User input only (system prompt subtracted)
+    outputTokens: number;  // AI output tokens
+    totalTokens: number;   // inputTokens + outputTokens (user-only total)
+    systemTokens: number;  // System prompt tokens (for analytics, NOT charged)
   }) => void | Promise<void>;
+}
+
+/**
+ * Extract the system prompt token count from the actual messages.
+ *
+ * Uses the same `estimateInputTokens()` heuristic on the real system message
+ * content, which is far more accurate than the hardcoded per-task estimates.
+ * Falls back to the hardcoded estimate if no system message is found.
+ */
+function measureSystemTokens(messages: BaseMessage[], fallbackTask: EstimateTask): number {
+  const systemMsg = messages.find(m => m._getType() === 'system');
+  if (systemMsg) {
+    const content = String(systemMsg.content);
+    return estimateInputTokens(content);
+  }
+  // Fallback to hardcoded estimate if no system message found
+  return estimateSystemPromptTokens(fallbackTask);
 }
 
 /**
  * Decorator that wraps any AiProvider with budget enforcement and usage tracking.
  *
+ * Token accounting:
+ *   - The API reports total input tokens (system + user combined).
+ *   - We measure system prompt tokens from the actual message content.
+ *   - User input tokens = API input − system tokens.
+ *   - User is only charged: userInput + output (no system prompt).
+ *   - Server-wide analytics track full cost (system + user).
+ *
  * Flow for every invoke() / stream() call:
  *   1. assertBudgetNotExceeded  — throws 429 if limit is reached
- *   2. Call the underlying model
- *   3. Extract token counts from the response metadata
- *   4. Persist incremental usage to Firestore (fire-and-forget)
- *   5. Invoke onTokenUsage callback for user-level quota tracking (if provided)
- *
- * Adding a new provider to the factory automatically gives it budget tracking
- * with no changes required here.
+ *   2. Measure system prompt tokens from the messages
+ *   3. Call the underlying model
+ *   4. Extract token counts from the response metadata
+ *   5. Compute user-only tokens (input − system + output)
+ *   6. Persist incremental usage to Firestore (fire-and-forget)
+ *   7. Invoke onTokenUsage callback with user-only tokens
  */
 export class UsageTrackingAiProvider implements AiProvider {
   public readonly model: BaseChatModel;
 
-  // Track current task for system prompt estimation
+  // Track current task for fallback system prompt estimation
   private currentTask: EstimateTask = 'general';
 
   constructor(
@@ -58,7 +81,6 @@ export class UsageTrackingAiProvider implements AiProvider {
   ) {
     this.model = inner.model;
 
-    // Store task if provided
     if (options?.task) {
       this.currentTask = options.task;
     }
@@ -73,30 +95,26 @@ export class UsageTrackingAiProvider implements AiProvider {
 
   /** Record token usage and invoke callback if provided */
   private async recordTokenUsage(
-    inputTokens: number,
+    apiInputTokens: number,
     outputTokens: number,
+    systemTokens: number,
     requestId: string,
   ): Promise<void> {
-    const totalTokens = inputTokens + outputTokens;
+    // User input = total API input minus system prompt
+    const userInputTokens = Math.max(0, apiInputTokens - systemTokens);
+    const userTokens = userInputTokens + outputTokens;
 
-    // Calculate system tokens from task
-    const systemTokens = estimateSystemPromptTokens(this.currentTask);
+    const costUsd = calculateCostUsd(this.modelName, apiInputTokens, outputTokens);
 
-    // User tokens = (input minus system) + output
-    // This ensures users only pay for their content, not our prompts
-    const userTokens = (inputTokens - systemTokens) + outputTokens;
-
-    const costUsd = calculateCostUsd(this.modelName, inputTokens, outputTokens);
-
-    // Record server-wide AI usage (full cost for billing)
+    // Record server-wide AI usage (full cost for billing/analytics)
     aiUsageRepository
       .recordUsage(
         this.providerName,
         this.modelName,
-        inputTokens,
+        apiInputTokens,
         outputTokens,
         costUsd,
-        systemTokens  // NEW: Track system tokens separately for analytics
+        systemTokens,
       )
       .catch(err => logger.error('Failed to record AI usage', {
         request_id: requestId,
@@ -106,15 +124,14 @@ export class UsageTrackingAiProvider implements AiProvider {
         stack: env.NODE_ENV === 'development' ? (err as Error).stack : undefined,
       }));
 
-    // Invoke user-level token usage callback if provided
+    // Invoke user-level token usage callback with USER-ONLY tokens
     if (this.options?.onTokenUsage) {
       try {
         await this.options.onTokenUsage({
-          inputTokens,
-          outputTokens,
-          totalTokens,
-          userTokens,    // Only deduct user tokens from quota
-          systemTokens,
+          inputTokens: userInputTokens,   // User input only (system subtracted)
+          outputTokens,                    // AI output
+          totalTokens: userTokens,         // User-only total
+          systemTokens,                    // For analytics (not charged)
         });
       } catch (err) {
         logger.error('Failed to invoke token usage callback', {
@@ -131,11 +148,11 @@ export class UsageTrackingAiProvider implements AiProvider {
       model: this.modelName,
       task: this.currentTask,
       uid: this.options?.uid,
-      input_tokens: inputTokens,
+      api_input_tokens: apiInputTokens,
       output_tokens: outputTokens,
-      user_tokens: userTokens,     // NEW
-      system_tokens: systemTokens,  // NEW
-      total_tokens: totalTokens,
+      system_tokens: systemTokens,
+      user_input_tokens: userInputTokens,
+      user_tokens: userTokens,
       cost_usd: costUsd.toFixed(6),
     });
   }
@@ -152,20 +169,24 @@ export class UsageTrackingAiProvider implements AiProvider {
 
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
 
+    // Measure system tokens from actual message content (not hardcoded estimate)
+    const systemTokens = measureSystemTokens(messages, this.currentTask);
+
     logger.debug('Budget check passed, invoking model', {
       request_id: requestId,
       provider: this.providerName,
       model: this.modelName,
+      system_tokens: systemTokens,
     });
 
     const response = await this.inner.model.invoke(messages);
     const content = String(response.content);
 
-    const inputTokens = response.usage_metadata?.input_tokens ?? 0;
+    const apiInputTokens = response.usage_metadata?.input_tokens ?? 0;
     const outputTokens = response.usage_metadata?.output_tokens ?? 0;
 
     // Fire-and-forget: record usage but don't block the response
-    this.recordTokenUsage(inputTokens, outputTokens, requestId).catch(err => {
+    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId).catch(err => {
       logger.error('Failed to record token usage', { request_id: requestId, error: (err as Error).message });
     });
 
@@ -184,17 +205,20 @@ export class UsageTrackingAiProvider implements AiProvider {
 
     await aiUsageRepository.assertBudgetNotExceeded(this.providerName);
 
+    // Measure system tokens from actual message content
+    const systemTokens = measureSystemTokens(messages, this.currentTask);
+
     logger.debug('Budget check passed, streaming model', {
       request_id: requestId,
       provider: this.providerName,
       model: this.modelName,
+      system_tokens: systemTokens,
     });
 
     const stream = await this.inner.model.stream(messages);
 
     // Token counts are aggregated on the final chunk for Gemini (and most providers).
-    // We keep overwriting so the last non-null value wins.
-    let inputTokens = 0;
+    let apiInputTokens = 0;
     let outputTokens = 0;
 
     for await (const chunk of stream) {
@@ -202,13 +226,13 @@ export class UsageTrackingAiProvider implements AiProvider {
       if (text) yield text;
 
       if (chunk.usage_metadata) {
-        inputTokens = chunk.usage_metadata.input_tokens ?? inputTokens;
+        apiInputTokens = chunk.usage_metadata.input_tokens ?? apiInputTokens;
         outputTokens = chunk.usage_metadata.output_tokens ?? outputTokens;
       }
     }
 
     // Fire-and-forget: record usage but don't block the stream completion
-    this.recordTokenUsage(inputTokens, outputTokens, requestId).catch(err => {
+    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId).catch(err => {
       logger.error('Failed to record token usage (stream)', { request_id: requestId, error: (err as Error).message });
     });
   }

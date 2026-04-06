@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { contentService } from './content.service';
 import type { ContentGenerateDto } from './content.schema';
-import { env } from '../../config/env';
+import { getAiModelInfo } from '../../utils/ai-executor';
 import logger from '../../utils/logger';
 
 function sseEvent(res: Response, event: string, data: object): void {
@@ -41,11 +41,12 @@ export const contentController = {
         sseEvent(res, 'chunk', { text: chunk });
       }
 
+      const { model, provider } = getAiModelInfo('content');
       sseEvent(res, 'done', {
         fullText,
         meta: {
-          model: env.GEMINI_MODEL,
-          provider: env.AI_PROVIDER,
+          model,
+          provider,
           processingTimeMs: Date.now() - startTime,
           characterCount: fullText.length,
         },

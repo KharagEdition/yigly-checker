@@ -72,12 +72,12 @@ describe('TASK_MODEL_DEFAULTS', () => {
     });
   });
 
-  it('uses optimized models per task for best speed/quality balance', () => {
-    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gpt-4o-mini'); // User tested at ~3s, fast and accurate
-    expect(TASK_MODEL_DEFAULTS.translation).toBe('gpt-4o-mini'); // User tested at ~3s
-    expect(TASK_MODEL_DEFAULTS.tone).toBe('gpt-4o-mini'); // Consistent with grammar
-    expect(TASK_MODEL_DEFAULTS.content).toBe('gemini-2.5-flash-lite'); // Good for longer text
-    expect(TASK_MODEL_DEFAULTS.general).toBe('gpt-4o-mini'); // User tested at ~3s
+  it('routes all tasks to gemini-2.5-flash-lite for lowest latency and cost', () => {
+    expect(TASK_MODEL_DEFAULTS.grammar).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.translation).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.tone).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.content).toBe('gemini-2.5-flash-lite');
+    expect(TASK_MODEL_DEFAULTS.general).toBe('gemini-2.5-flash-lite');
   });
 });
 
@@ -85,11 +85,11 @@ describe('TASK_MODEL_DEFAULTS', () => {
 
 describe('getModelForTask()', () => {
   it('returns correct model for each task', () => {
-    expect(getModelForTask('grammar')).toBe('gpt-4o-mini');
-    expect(getModelForTask('tone')).toBe('gpt-4o-mini');
-    expect(getModelForTask('translation')).toBe('gpt-4o-mini');
+    expect(getModelForTask('grammar')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('tone')).toBe('gemini-2.5-flash-lite');
+    expect(getModelForTask('translation')).toBe('gemini-2.5-flash-lite');
     expect(getModelForTask('content')).toBe('gemini-2.5-flash-lite');
-    expect(getModelForTask('general')).toBe('gpt-4o-mini');
+    expect(getModelForTask('general')).toBe('gemini-2.5-flash-lite');
   });
 
   it('returns a valid model ID that exists in registry', () => {
