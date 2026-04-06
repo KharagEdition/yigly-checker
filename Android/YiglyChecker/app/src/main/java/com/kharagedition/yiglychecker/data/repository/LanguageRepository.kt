@@ -22,6 +22,27 @@ object LanguageRepository {
             nativeName = "Français",
             flag = "",
             direction = TextDirection.LTR
+        ),
+        Language(
+            code = "hindi",
+            name = "Hindi",
+            nativeName = "हिन्दी",
+            flag = "🇮🇳",
+            direction = TextDirection.LTR
+        ),
+        Language(
+            code = "spanish",
+            name = "Spanish",
+            nativeName = "Español",
+            flag = "🇪🇸",
+            direction = TextDirection.LTR
+        ),
+        Language(
+            code = "chinese",
+            name = "Chinese",
+            nativeName = "中文",
+            flag = "🇨🇳",
+            direction = TextDirection.LTR
         )
     )
 

@@ -343,7 +343,7 @@ fun GrammarCheckView(
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = stringResource(R.string.current_text),
+                                    text = stringResource(R.string.corrected_text),
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
@@ -356,7 +356,7 @@ fun GrammarCheckView(
                                     color = MaterialTheme.colorScheme.surface
                                 ) {
                                     Text(
-                                        text = currentWorkingText,
+                                        text = correctedText ?: currentWorkingText,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(16.dp)

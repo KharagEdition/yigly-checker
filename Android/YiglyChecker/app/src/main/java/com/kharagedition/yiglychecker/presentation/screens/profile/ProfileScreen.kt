@@ -475,17 +475,17 @@ private fun QuotaCard(
     quota: UserQuota,
     onRefreshClick: () -> Unit
 ) {
-    val usagePercentage = quota.getUsagePercentage().coerceIn(0, 100)
+    val remainingPercentage = quota.getRemainingPercentage().coerceIn(0, 100)
     val isUnlimited = quota.isUnlimited()
 
-    // When quota is exceeded, show full usage (limit/limit with 100%)
+    // When quota is exceeded, show full usage (limit/limit with 0% remaining)
     // Otherwise show remaining tokens
     val displayTokens = if (quota.isExceeded) {
         quota.limitTokens to quota.limitTokens
     } else {
         quota.remainingTokens to quota.limitTokens
     }
-    val displayPercentage = if (quota.isExceeded) 100 else usagePercentage
+    val displayPercentage = if (quota.isExceeded) 0 else remainingPercentage
 
     val quotaColor = when {
         isUnlimited -> MaterialTheme.colorScheme.primary

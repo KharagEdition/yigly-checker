@@ -217,6 +217,7 @@
     <string name="all_clear">དཀའ་ངལ་མེད།</string>
     <string name="no_grammar_issues">བརྡ་སྤྲོད་ཀྱི་དཀའ་ངལ་མེད།</string>
     <string name="current_text">ད་ལྟོའི་ཡིག་ཆ།</string>
+    <string name="corrected_text">ལེགས་བཅོས་ཡིག་ཆ།</string>
     <string name="fix_all">ཆ་ཚང་བཅོས། (%s)</string>
     <string name="issue_of">དཀའ་ངལ་ %1$s ནས་ %2$s</string>
     <string name="found_label">ཐོན་སོང་།</string>

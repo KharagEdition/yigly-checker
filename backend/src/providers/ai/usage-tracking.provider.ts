@@ -3,7 +3,7 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import type { AiProvider } from './ai.provider';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { calculateCostUsd } from './ai.pricing';
-import { estimateInputTokens, estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
+import { estimateSystemPromptTokens, type EstimateTask } from '../../utils/token-estimator';
 import logger from '../../utils/logger';
 import { env } from '../../config/env';
 
@@ -34,18 +34,26 @@ export interface UsageTrackingOptions {
 /**
  * Extract the system prompt token count from the actual messages.
  *
- * Uses the same `estimateInputTokens()` heuristic on the real system message
- * content, which is far more accurate than the hardcoded per-task estimates.
- * Falls back to the hardcoded estimate if no system message is found.
+ * Counts Latin, Tibetan, and CJK characters separately using their respective
+ * chars-per-token ratios. This avoids the trap where a few Tibetan example
+ * characters in an otherwise-English prompt cause the whole text to be estimated
+ * at 2 chars/token instead of 4, tripling the estimate.
+ *
+ * Falls back to the hardcoded task estimate if no system message is found.
  */
 function measureSystemTokens(messages: BaseMessage[], fallbackTask: EstimateTask): number {
   const systemMsg = messages.find(m => m._getType() === 'system');
-  if (systemMsg) {
-    const content = String(systemMsg.content);
-    return estimateInputTokens(content);
+  if (!systemMsg) {
+    return estimateSystemPromptTokens(fallbackTask);
   }
-  // Fallback to hardcoded estimate if no system message found
-  return estimateSystemPromptTokens(fallbackTask);
+
+  const content = String(systemMsg.content);
+  const tibetanChars = (content.match(/[\u0F00-\u0FFF]/g) ?? []).length;
+  const cjkChars    = (content.match(/[\u4E00-\u9FFF\u3400-\u4DBF]/g) ?? []).length;
+  const otherChars  = content.length - tibetanChars - cjkChars;
+
+  // Latin/punctuation at 4 chars/token, Tibetan/CJK at 2 chars/token
+  return Math.max(1, Math.ceil(otherChars / 4 + (tibetanChars + cjkChars) / 2));
 }
 
 /**

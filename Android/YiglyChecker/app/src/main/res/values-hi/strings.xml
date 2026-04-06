@@ -216,6 +216,7 @@
     <string name="all_clear">सब ठीक है!</string>
     <string name="no_grammar_issues">कोई व्याकरण समस्या नहीं मिली।</string>
     <string name="current_text">वर्तमान टेक्स्ट</string>
+    <string name="corrected_text">सुधरा हुआ टेक्स्ट</string>
     <string name="fix_all">सभी ठीक करें (%s)</string>
     <string name="issue_of">समस्या %1$s / %2$s</string>
     <string name="found_label">मिला</string>
