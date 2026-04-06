@@ -218,6 +218,7 @@
     <string name="all_clear">All clear!</string>
     <string name="no_grammar_issues">No grammar issues found.</string>
     <string name="current_text">Current Text</string>
+    <string name="corrected_text">Corrected Text</string>
     <string name="fix_all">Fix All (%s)</string>
     <string name="issue_of">Issue %1$s of %2$s</string>
     <string name="found_label">Found</string>
