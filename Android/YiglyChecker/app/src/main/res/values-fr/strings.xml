@@ -216,6 +216,7 @@
     <string name="all_clear">Tout est bon !</string>
     <string name="no_grammar_issues">Aucun problème de grammaire trouvé.</string>
     <string name="current_text">Texte Actuel</string>
+    <string name="corrected_text">Texte Corrigé</string>
     <string name="fix_all">Tout Corriger (%s)</string>
     <string name="issue_of">Problème %1$s sur %2$s</string>
     <string name="found_label">Trouvé</string>

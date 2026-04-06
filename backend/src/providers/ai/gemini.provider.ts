@@ -24,7 +24,7 @@ export class GeminiProvider implements AiProvider {
       model: modelName,
       apiKey: env.GEMINI_API_KEY,
       temperature: 0.1,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,  // Translation to Tibetan/Chinese can be dense — keep at 4096
     });
   }
 
