@@ -56,12 +56,16 @@ export interface GrammarCorrectionAi {
 }
 
 export interface GrammarAiResponse {
-  original_text: string;
-  language: string;
+  /** @deprecated Removed from prompt to save tokens — use sanitizedText instead */
+  original_text?: string;
+  /** @deprecated Removed from prompt — use detectedLang instead */
+  language?: string;
   is_correct: boolean;
   corrections: GrammarCorrectionAi[];
   fixed_text: string;
-  suggestions: string[];
+  /** @deprecated Removed from prompt to save output tokens */
+  suggestions?: string[];
+  honorific_register?: string;
 }
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────
@@ -69,8 +73,11 @@ export interface GrammarAiResponse {
 export type ToneType = 'formal' | 'simple' | 'standard' | 'longer' | 'shorter' | 'academic' | 'funny';
 
 export interface ToneAiResponse {
-  original_text: string;
-  tone: ToneType;
+  /** @deprecated Removed from prompt — use sanitizedText instead */
+  original_text?: string;
+  /** @deprecated Removed from prompt — use dto.tone instead */
+  tone?: ToneType;
+  /** @deprecated Removed from prompt — detect server-side */
   language?: string;
   variations: string[];
 }
@@ -78,10 +85,14 @@ export interface ToneAiResponse {
 // ─── Translation ──────────────────────────────────────────────────────────────
 
 export interface TranslationAiResponse {
-  original_text: string;
+  /** @deprecated Removed from prompt — use sanitizedText instead */
+  original_text?: string;
   translated_text: string;
-  source_language: string;
-  target_language: string;
+  /** @deprecated Removed from prompt — use sourceLang instead */
+  source_language?: string;
+  /** @deprecated Removed from prompt — use dto.targetLang instead */
+  target_language?: string;
+  notes?: string | null;
 }
 
 // ─── AI Provider ─────────────────────────────────────────────────────────────

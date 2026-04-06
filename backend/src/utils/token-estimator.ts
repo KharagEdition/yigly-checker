@@ -32,12 +32,12 @@ const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
   general: 1.0,    // General purpose
 };
 
-/** System prompt token estimates per task */
+/** System prompt token estimates per task (updated for slimmer prompts) */
 const SYSTEM_PROMPT_TOKENS: Record<EstimateTask, number> = {
-  grammar: 300,    // Simplified prompt for better performance
-  tone: 225,       // ~31 lines
-  translation: 275, // ~36 lines
-  content: 350,    // ~42 lines
+  grammar: 250,    // Slimmed prompt — removed echo fields
+  tone: 175,       // Slimmed prompt — only returns variations array
+  translation: 200, // Slimmed prompt — only returns translated_text + notes
+  content: 350,    // Content prompt unchanged (streams)
   general: 200,    // Minimal system prompt for general tasks
 };
 

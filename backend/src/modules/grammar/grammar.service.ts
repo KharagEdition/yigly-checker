@@ -10,7 +10,7 @@ import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
-import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup, GrammarCorrectionAi } from '../../types';
+import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
 
 /** Minimum confidence threshold for corrections. If average confidence is below this,
  * the system will ask the user to clarify their input instead of providing uncertain corrections. */
@@ -67,7 +67,7 @@ function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGro
   }));
 }
 
-function normalizeCorrections(aiCorrections: GrammarCorrectionAi[]): GrammarCorrection[] {
+function normalizeCorrections(aiCorrections: GrammarAiResponse['corrections']): GrammarCorrection[] {
   return aiCorrections.map((correction) => ({
     error_type: correction.error_type,
     original: correction.original,
@@ -76,7 +76,7 @@ function normalizeCorrections(aiCorrections: GrammarCorrectionAi[]): GrammarCorr
     end_index: correction.end_index,
     explanation: correction.explanation,
     confidence: correction.confidence ?? 0.8,
-    group_id: correction.group_id,
+    group_id: correction.group_id ?? correction.original.toLowerCase().trim().replace(/\s+/g, ''),
   }));
 }
 
@@ -148,12 +148,8 @@ export const grammarService = {
       });
     });
 
-    // Process corrections
-    let corrections = normalizeCorrections(result.parsed.corrections ?? []);
-    corrections = corrections.map((correction) => ({
-      ...correction,
-      group_id: correction.group_id || correction.original.toLowerCase().trim().replace(/\s+/g, ''),
-    }));
+    // Process corrections (group_id is now assigned in normalizeCorrections)
+    const corrections = normalizeCorrections(result.parsed.corrections ?? []);
 
     // Check if AI is confident enough (avoid returning uncertain corrections for gibberish)
     if (corrections.length > 0) {
@@ -190,11 +186,11 @@ export const grammarService = {
     const { model, provider } = getAiModelInfo('grammar');
 
     return {
-      original: result.parsed.original_text,
+      original: sanitizedText,
       corrected: result.parsed.fixed_text,
       isCorrect: result.parsed.is_correct,
-      language: result.parsed.language ?? detectedLang,
-      honorificRegister: (result.parsed as GrammarAiResponse & { honorific_register?: string }).honorific_register ?? 'unknown',
+      language: detectedLang,
+      honorificRegister: result.parsed.honorific_register ?? 'unknown',
       corrections,
       correctionGroups,
       suggestions: result.parsed.suggestions ?? [],

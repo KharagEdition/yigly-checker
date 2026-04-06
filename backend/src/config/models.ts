@@ -77,13 +77,14 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   },
 };
 
-/** Default model for each task (task-based routing) */
+/** Default model for each task (task-based routing).
+ *  All routed to gemini-2.5-flash-lite for lowest latency + cost. */
 export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
-  grammar: 'gemini-2.5-flash-lite', // Switched to Gemini for better performance
-  tone: 'gpt-4o-mini',              // Consistent speed with grammar
-  translation: 'gpt-4o-mini',       // User tested at ~3s
-  content: 'gemini-2.5-flash-lite', // Keep for content generation (good for longer text)
-  general: 'gpt-4o-mini',           // User tested at ~3s
+  grammar: 'gemini-2.5-flash-lite',
+  tone: 'gemini-2.5-flash-lite',
+  translation: 'gemini-2.5-flash-lite',
+  content: 'gemini-2.5-flash-lite',
+  general: 'gemini-2.5-flash-lite',
 };
 
 /**
