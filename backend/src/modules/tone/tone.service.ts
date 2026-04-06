@@ -55,11 +55,12 @@ export const toneService = {
     // Detect language server-side (no longer relying on AI echo)
     const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
 
-    // Build cache key params
+    // Build cache key params — include language so same text in different langs never collides
     const cacheParams = {
       text: sanitizedText,
       tone: dto.tone,
       variations: dto.variations,
+      language: detectedLang,
     };
 
     // Execute with caching and concurrency control
@@ -67,11 +68,12 @@ export const toneService = {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
 
-        // Build messages
+        // Build messages — pass detected language explicitly so the model cannot guess wrong
         const messages = await promptTemplate.formatMessages({
           text: sanitizedText,
           tone: dto.tone,
           variations: String(dto.variations),
+          language: detectedLang,
         });
 
         // Execute AI call with token tracking if provided

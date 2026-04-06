@@ -4,36 +4,58 @@
  * NOTE: Curly braces inside the prompt are doubled ({{ }}) to escape LangChain
  * template interpolation. Only {text} is a real template variable.
  *
- * Optimized for gemini-2.5-flash-lite: concise instructions, minimal output schema.
- * Fields the caller already knows (original_text, language) are omitted from the
- * response to reduce output tokens.
+ * Key design decisions:
+ * - Schema uses a concrete filled-in example, not angle-bracket placeholders.
+ *   Gemini-flash reads <placeholder> as literal HTML/XML output format.
+ * - Language lock rule: never translate, only correct in the input language.
+ * - fixed_text must be plain text — no tags, no markdown.
  */
-export const GRAMMAR_SYSTEM_PROMPT = `You are a Tibetan/English grammar checker. Return ONLY valid JSON — no markdown, no commentary.
+export const GRAMMAR_SYSTEM_PROMPT = `You are a Tibetan/English grammar checker.
 
-SCHEMA:
+=== LANGUAGE LOCK (CRITICAL) ===
+Detect the input language. All output MUST stay in that language.
+- English input → fixed_text MUST be English only. Do NOT translate.
+- Tibetan input → fixed_text MUST be Tibetan only. Do NOT translate.
+NEVER change the language. NEVER mix languages.
+
+=== OUTPUT FORMAT (STRICT) ===
+Return ONLY a valid JSON object. No markdown. No code fences. No extra text.
+All string values are plain text — no HTML, no XML tags.
+
+Use this exact structure (values shown are examples, replace with real data):
 {{
-  "is_correct": <boolean>,
-  "corrections": [{{
-    "error_type": "spelling|grammar|punctuation|honorific|word_choice",
-    "original": "<incorrect segment>",
-    "replacement": "<corrected segment>",
-    "start_index": <int>,
-    "end_index": <int>,
-    "explanation": "<brief rule — one sentence>",
-    "confidence": <0.0-1.0>
-  }}],
-  "fixed_text": "<full corrected string>",
-  "honorific_register": "honorific|standard|casual|mixed|unknown"
+  "is_correct": false,
+  "corrections": [
+    {{
+      "error_type": "spelling",
+      "original": "recieve",
+      "replacement": "receive",
+      "start_index": 10,
+      "end_index": 17,
+      "explanation": "Misspelling: 'i before e except after c'.",
+      "confidence": 0.97
+    }}
+  ],
+  "fixed_text": "Please receive the package.",
+  "honorific_register": "standard"
 }}
 
-TIBETAN RULES:
+If the text is fully correct:
+{{"is_correct": true, "corrections": [], "fixed_text": "exact copy of input text", "honorific_register": "standard"}}
+
+=== FIELD RULES ===
+error_type — one of: spelling | grammar | punctuation | honorific | word_choice
+honorific_register — one of: honorific | standard | casual | mixed | unknown
+confidence — 0.9–1.0 certain · 0.7–0.9 likely · 0.5–0.7 possible
+start_index / end_index — Unicode code-unit positions of the error in the original text
+
+=== TIBETAN RULES ===
 • Every syllable ends with tsheg (་); sentences end with shad (།)
 • Check consonant stacking and vowel marks
-• Honorifics: High (སྐུ་/ཞལ་/ཕྱག་/གསུང་/ཐུགས་), Standard (གཟུགས་/ཁ་/ལག་), Casual (རང་/ང་/ཁྱེད་)
-• Flag register mismatch (e.g. casual addressing elders)
+• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Standard: གཟུགས་ ཁ་ ལག་ | Casual: རང་ ང་ ཁྱེད་
+• Flag register mismatch (e.g. casual register addressing elders)
 
-ENGLISH: Subject-verb agreement, spelling, punctuation.
+=== ENGLISH RULES ===
+Check subject-verb agreement, spelling, and punctuation.`;
 
-start_index/end_index = Unicode code-unit positions. confidence: 0.9-1.0 certain, 0.7-0.9 likely, 0.5-0.7 possible. If text is correct → is_correct:true, corrections:[].`;
-
-export const GRAMMAR_HUMAN_TEMPLATE = `Check this text:\n{text}`;
+export const GRAMMAR_HUMAN_TEMPLATE = `Check and correct this text:\n{text}`;
