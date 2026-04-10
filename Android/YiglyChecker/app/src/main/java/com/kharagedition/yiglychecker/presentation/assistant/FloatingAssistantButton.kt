@@ -108,7 +108,8 @@ object SheetHeight {
  */
 @Composable
 fun FloatingAssistantButton(isOnLeftSide: Boolean = false) {
-    val animSpec = tween<Float>(durationMillis = ANIMATION_DURATION_MS, easing = FastOutSlowInEasing)
+    val animSpec =
+        tween<Float>(durationMillis = ANIMATION_DURATION_MS, easing = FastOutSlowInEasing)
 
     val bottomStartRadius by animateFloatAsState(
         targetValue = if (isOnLeftSide) SHARP_CORNER_RADIUS else ROUND_CORNER_RADIUS,
@@ -225,11 +226,14 @@ fun AssistantBottomSheet(
         isExpandedByDrag -> SheetHeight.FULL_EXPANDED
         uiState.selectedOption == AssistantOption.GRAMMAR &&
                 uiState.grammarIssues.isNotEmpty() -> SheetHeight.GRAMMAR_ISSUES
+
         uiState.selectedOption == AssistantOption.GRAMMAR &&
                 uiState.correctedText != null && uiState.grammarIssues.isEmpty() -> SheetHeight.GRAMMAR_ALL_CLEAR
+
         uiState.suggestions.isNotEmpty() -> SheetHeight.TONE_SUGGESTIONS
         uiState.selectedOption == AssistantOption.TRANSLATE &&
                 uiState.translatedText != null -> SheetHeight.TRANSLATION_RESULT
+
         uiState.selectedOption == AssistantOption.GENERATE -> SheetHeight.CONTENT_GENERATION
         else -> SheetHeight.DEFAULT
     }
@@ -279,7 +283,9 @@ fun AssistantBottomSheet(
                             onDragEnd = {
                                 when {
                                     dragOffset < DRAG_UP_THRESHOLD -> isExpandedByDrag = true
-                                    dragOffset > DRAG_COLLAPSE_THRESHOLD && isExpandedByDrag -> isExpandedByDrag = false
+                                    dragOffset > DRAG_COLLAPSE_THRESHOLD && isExpandedByDrag -> isExpandedByDrag =
+                                        false
+
                                     dragOffset > DRAG_DISMISS_THRESHOLD && !isExpandedByDrag -> animateClose()
                                 }
                                 dragOffset = 0f
@@ -314,6 +320,7 @@ fun AssistantBottomSheet(
                                     onOptionSelected = { viewModel.selectMainOption(it) }
                                 )
                             }
+
                             uiState.selectedOption == AssistantOption.GRAMMAR -> {
                                 GrammarCheckView(
                                     originalText = uiState.inputText,
@@ -338,6 +345,7 @@ fun AssistantBottomSheet(
                                     errorMessage = uiState.error
                                 )
                             }
+
                             uiState.selectedOption == AssistantOption.TRANSLATE -> {
                                 TranslationView(
                                     originalText = uiState.inputText,
@@ -356,6 +364,7 @@ fun AssistantBottomSheet(
                                     onBack = { viewModel.clearSuggestions() }
                                 )
                             }
+
                             uiState.selectedOption == AssistantOption.GENERATE -> {
                                 ContentGenerationView(
                                     state = uiState.contentGenerationState,
@@ -377,6 +386,7 @@ fun AssistantBottomSheet(
                                     onSetKeepOpen = onSetKeepOpen
                                 )
                             }
+
                             uiState.showToneOptions -> {
                                 ToneOptionsView(
                                     toneOptions = viewModel.getToneOptions(),
@@ -521,13 +531,13 @@ private fun MainOptionsView(
         }
 
         // Generate with AI - First (always enabled)
-        OptionCard(
-            icon = Icons.Default.AutoAwesome,
-            title = stringResource(R.string.generate_content),
-            description = stringResource(R.string.generate_content_desc),
-            isEnabled = true,
-            onClick = { onOptionSelected(AssistantOption.GENERATE) }
-        )
+        /* OptionCard(
+             icon = Icons.Default.AutoAwesome,
+             title = stringResource(R.string.generate_content),
+             description = stringResource(R.string.generate_content_desc),
+             isEnabled = true,
+             onClick = { onOptionSelected(AssistantOption.GENERATE) }
+         )*/
 
         // Grammar Check
         OptionCard(
