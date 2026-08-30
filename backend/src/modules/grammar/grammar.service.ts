@@ -5,16 +5,15 @@ import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
+import { detectGibberish } from '../../utils/gibberish-detector';
+import { computeCorrections } from '../../utils/grammar-diff';
+import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
-
-/** Minimum confidence threshold for corrections. If average confidence is below this,
- * the system will ask the user to clarify their input instead of providing uncertain corrections. */
-const MIN_CONFIDENCE_THRESHOLD = 0.55;
 
 export interface GrammarCheckResult {
   original: string;
@@ -67,19 +66,6 @@ function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGro
   }));
 }
 
-function normalizeCorrections(aiCorrections: GrammarAiResponse['corrections']): GrammarCorrection[] {
-  return aiCorrections.map((correction) => ({
-    error_type: correction.error_type,
-    original: correction.original,
-    replacement: correction.replacement,
-    start_index: correction.start_index,
-    end_index: correction.end_index,
-    explanation: correction.explanation,
-    confidence: correction.confidence ?? 0.8,
-    group_id: correction.group_id ?? correction.original.toLowerCase().trim().replace(/\s+/g, ''),
-  }));
-}
-
 export const grammarService = {
   async check(
     dto: GrammarCheckDto,
@@ -89,8 +75,46 @@ export const grammarService = {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
+    // Reject gibberish / unintelligible input up-front — saves the AI call.
+    // (Previously this relied on per-correction confidence from the model;
+    //  detection is now local and consistent with tone/translation.)
+    if (detectGibberish(sanitizedText)) {
+      logger.info('Rejected unintelligible grammar input', { request_id: requestId });
+      throw new AppError(
+        'UNINTELLIGIBLE_INPUT',
+        'Could not understand the input. Please check your text and try again with clearer language.',
+        400,
+      );
+    }
+
     // Detect language if auto
     const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
+
+    // ── Hybrid (PROTOTYPE, English-only, opt-in) ──
+    // Try the deterministic LanguageTool engine first. If it resolves the text
+    // we return WITHOUT an LLM call. Tibetan has no rule engine, so it always
+    // uses the LLM path below.
+    if (isLanguageToolEnabled() && detectedLang === 'en') {
+      const ltStart = Date.now();
+      const lt = await tryLanguageTool(sanitizedText, 'en-US');
+      if (lt && lt.corrections.length > 0) {
+        logger.info('Grammar resolved via LanguageTool (no LLM call)', {
+          request_id: requestId,
+          correction_count: lt.corrections.length,
+        });
+        return {
+          original: sanitizedText,
+          corrected: lt.fixedText,
+          isCorrect: false,
+          language: detectedLang,
+          honorificRegister: 'unknown',
+          corrections: lt.corrections,
+          correctionGroups: createCorrectionGroups(lt.corrections),
+          suggestions: [],
+          meta: { model: 'languagetool', provider: 'languagetool', processingTimeMs: Date.now() - ltStart },
+        };
+      }
+    }
 
     // Build cache key params
     const cacheParams = {
@@ -137,10 +161,10 @@ export const grammarService = {
         const cleaned = cleanAiJsonResponse(rawResponse);
         const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId);
 
-        logger.info('Grammar check completed', {
+        logger.info('Grammar AI call completed', {
           request_id: requestId,
           language: detectedLang,
-          issue_count: parsed.corrections?.length ?? 0,
+          fixed_text_length: parsed.fixed_text?.length ?? 0,
           elapsed_ms: processingTimeMs,
         });
 
@@ -148,52 +172,36 @@ export const grammarService = {
       });
     });
 
-    // Process corrections (group_id is now assigned in normalizeCorrections)
-    const corrections = normalizeCorrections(result.parsed.corrections ?? []);
+    const fixedText = result.parsed.fixed_text ?? sanitizedText;
 
-    // Check if AI is confident enough (avoid returning uncertain corrections for gibberish)
-    if (corrections.length > 0) {
-      const avgConfidence = corrections.reduce((sum, c) => sum + c.confidence, 0) / corrections.length;
-      const hasLowConfidenceCorrections = corrections.some(c => c.confidence < MIN_CONFIDENCE_THRESHOLD);
+    // Reconstruct corrections by diffing original against the model's output.
+    // This replaces the verbose per-error array the model used to emit, which
+    // was the dominant output-token cost. Offsets index into sanitizedText.
+    const corrections = computeCorrections(sanitizedText, fixedText, detectedLang);
 
-      // If there are corrections but low average confidence, likely gibberish/unintelligible
-      if (avgConfidence < MIN_CONFIDENCE_THRESHOLD) {
-        logger.info('Low confidence response - likely unintelligible input', {
-          request_id: requestId,
-          avg_confidence: avgConfidence,
-          correction_count: corrections.length,
-        });
-
-        throw new AppError(
-          'UNINTELLIGIBLE_INPUT',
-          'Could not understand the input. Please check your text and try again with clearer language.',
-          400
-        );
-      }
-
-      // Log warning if some corrections have low confidence but still proceed
-      if (hasLowConfidenceCorrections) {
-        logger.warn('Some corrections have low confidence', {
-          request_id: requestId,
-          avg_confidence: avgConfidence,
-        });
-      }
-    }
+    // isCorrect is derived: no diff means the text was already correct.
+    const isCorrect = corrections.length === 0;
 
     const correctionGroups = createCorrectionGroups(corrections);
+
+    logger.info('Grammar corrections computed', {
+      request_id: requestId,
+      language: detectedLang,
+      correction_count: corrections.length,
+    });
 
     // Get model info from task-based routing
     const { model, provider } = getAiModelInfo('grammar');
 
     return {
       original: sanitizedText,
-      corrected: result.parsed.fixed_text,
-      isCorrect: result.parsed.is_correct,
+      corrected: fixedText,
+      isCorrect,
       language: detectedLang,
       honorificRegister: result.parsed.honorific_register ?? 'unknown',
       corrections,
       correctionGroups,
-      suggestions: result.parsed.suggestions ?? [],
+      suggestions: [],
       meta: {
         model,
         provider,

@@ -70,22 +70,13 @@ jest.mock('../../src/config/env', () => ({
   },
 }));
 
+// Token-optimized model output: only fixed_text + honorific_register.
+// The corrections array is now reconstructed server-side from the diff.
+const TIBETAN_ORIGINAL = 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།';
+const TIBETAN_FIXED = 'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།';
+
 const MOCK_GRAMMAR_RESPONSE = JSON.stringify({
-  original_text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
-  language: 'bo',
-  is_correct: false,
-  corrections: [
-    {
-      error_type: 'punctuation',
-      original: 'རང',
-      replacement: 'རང་',
-      start_index: 5,
-      end_index: 7,
-      explanation: "Missing tsheg (་) after syllable 'rang'.",
-    },
-  ],
-  fixed_text: 'ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།',
-  suggestions: ['ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ། (Honorific)'],
+  fixed_text: TIBETAN_FIXED,
   honorific_register: 'honorific',
 });
 
@@ -97,17 +88,20 @@ describe('grammarService.check()', () => {
 
   it('returns a structured grammar result for Tibetan text', async () => {
     const result = await grammarService.check({
-      text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།',
+      text: TIBETAN_ORIGINAL,
       language: 'auto',
     });
 
-    expect(result.original).toBe('ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།');
+    expect(result.original).toBe(TIBETAN_ORIGINAL);
+    expect(result.corrected).toBe(TIBETAN_FIXED);
     expect(result.language).toBe('bo');
     expect(result.isCorrect).toBe(false);
-    expect(result.corrections).toHaveLength(1);
-    expect(result.corrections[0].error_type).toBe('punctuation');
-    expect(result.corrections[0].start_index).toBe(5);
-    expect(result.corrections[0].end_index).toBe(7);
+    // Corrections are derived from the diff — at least one for the fixes above.
+    expect(result.corrections.length).toBeGreaterThanOrEqual(1);
+    // Every correction must index back into the original text exactly.
+    for (const c of result.corrections) {
+      expect(TIBETAN_ORIGINAL.slice(c.start_index, c.end_index)).toBe(c.original);
+    }
     expect(result.honorificRegister).toBe('honorific');
     expect(result.meta.provider).toBeDefined();
     expect(result.meta.processingTimeMs).toBeGreaterThanOrEqual(0);
@@ -115,12 +109,7 @@ describe('grammarService.check()', () => {
 
   it('returns isCorrect=true and empty corrections for correct text', async () => {
     const correctResponse = JSON.stringify({
-      original_text: 'Hello',
-      language: 'en',
-      is_correct: true,
-      corrections: [],
       fixed_text: 'Hello',
-      suggestions: [],
       honorific_register: 'unknown',
     });
     mockInvoke.mockResolvedValueOnce(correctResponse);
@@ -128,6 +117,29 @@ describe('grammarService.check()', () => {
     const result = await grammarService.check({ text: 'Hello', language: 'en' });
     expect(result.isCorrect).toBe(true);
     expect(result.corrections).toHaveLength(0);
+  });
+
+  it('derives English corrections from the diff with correct offsets', async () => {
+    mockInvoke.mockResolvedValueOnce(JSON.stringify({
+      fixed_text: 'hello world',
+      honorific_register: 'unknown',
+    }));
+
+    const result = await grammarService.check({ text: 'helllo world', language: 'en' });
+    expect(result.isCorrect).toBe(false);
+    expect(result.corrections).toHaveLength(1);
+    const [c] = result.corrections;
+    expect(c.original).toBe('helllo');
+    expect(c.replacement).toBe('hello');
+    expect(c.error_type).toBe('spelling');
+    expect('helllo world'.slice(c.start_index, c.end_index)).toBe('helllo');
+  });
+
+  it('rejects gibberish input before calling the AI provider', async () => {
+    await expect(
+      grammarService.check({ text: 'aaaaaa', language: 'auto' }),
+    ).rejects.toMatchObject({ code: 'UNINTELLIGIBLE_INPUT', statusCode: 400 });
+    expect(mockInvoke).not.toHaveBeenCalled();
   });
 
   it('throws AppError when provider rejects', async () => {
@@ -177,8 +189,9 @@ describe('grammarService.check()', () => {
     const withFences = `\`\`\`json\n${MOCK_GRAMMAR_RESPONSE}\n\`\`\``;
     mockInvoke.mockResolvedValueOnce(withFences);
 
-    const result = await grammarService.check({ text: 'test', language: 'auto' });
-    expect(result.corrections).toHaveLength(1);
+    const result = await grammarService.check({ text: TIBETAN_ORIGINAL, language: 'auto' });
+    expect(result.corrected).toBe(TIBETAN_FIXED);
+    expect(result.corrections.length).toBeGreaterThanOrEqual(1);
   });
 
   it('calls AI provider once per check request', async () => {

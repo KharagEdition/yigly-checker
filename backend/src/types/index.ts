@@ -55,17 +55,28 @@ export interface GrammarCorrectionAi {
   group_id?: string;         // AI may not always provide this
 }
 
+/**
+ * Token-optimized grammar response from the model.
+ *
+ * The model now returns ONLY `fixed_text` (+ honorific_register). The
+ * per-error `corrections[]` array is reconstructed server-side by diffing the
+ * original text against `fixed_text` (see utils/grammar-diff.ts), which removes
+ * the largest output-token cost in the grammar feature.
+ */
 export interface GrammarAiResponse {
-  /** @deprecated Removed from prompt to save tokens — use sanitizedText instead */
-  original_text?: string;
-  /** @deprecated Removed from prompt — use detectedLang instead */
-  language?: string;
-  is_correct: boolean;
-  corrections: GrammarCorrectionAi[];
   fixed_text: string;
-  /** @deprecated Removed from prompt to save output tokens */
-  suggestions?: string[];
+  /** Tibetan honorific register; cannot be derived from a diff. */
   honorific_register?: string;
+  /** @deprecated Removed from prompt — derived from diff (corrections.length === 0). */
+  is_correct?: boolean;
+  /** @deprecated Removed from prompt — corrections are now computed server-side. */
+  corrections?: GrammarCorrectionAi[];
+  /** @deprecated Removed from prompt to save tokens. */
+  original_text?: string;
+  /** @deprecated Removed from prompt — use detectedLang instead. */
+  language?: string;
+  /** @deprecated Removed from prompt to save output tokens. */
+  suggestions?: string[];
 }
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────

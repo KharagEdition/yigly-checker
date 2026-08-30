@@ -48,6 +48,12 @@ const envSchema = z.object({
 
   // AI Fallback — enable/disable fallback to backup model on primary failure
   AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),
+
+  // LanguageTool hybrid (PROTOTYPE) — deterministic English pre-check.
+  // When enabled, English grammar requests are first checked by a LanguageTool
+  // server; only text it cannot fully resolve falls through to the LLM.
+  LANGUAGETOOL_ENABLED: z.string().transform(val => val === 'true').default('false'),
+  LANGUAGETOOL_API_URL: z.string().default('https://api.languagetool.org'),
 });
 
 const parsed = envSchema.safeParse(process.env);
