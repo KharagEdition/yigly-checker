@@ -53,7 +53,7 @@ interface YiglyCheckerApi {
         @Body request: ToneAdjustmentRequest
     ): Response<ApiResponse<ToneAdjustmentResponse>>
 
-    @POST("grammar/check")
+    @POST("grammar/check-v2")
     suspend fun checkGrammar(
         @Body request: GrammarCheckRequest
     ): Response<ApiResponse<GrammarCheckResponse>>

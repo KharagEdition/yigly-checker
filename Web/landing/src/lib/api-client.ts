@@ -220,7 +220,7 @@ class ApiClient {
 
   // Grammar
   async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse> {
-    return this.request("/v1/grammar/check", {
+    return this.request("/v1/grammar/check-v2", {
       method: "POST",
       body: JSON.stringify(data),
     });

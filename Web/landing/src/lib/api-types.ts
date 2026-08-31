@@ -54,13 +54,24 @@ export interface Correction {
   group_id?: string;
 }
 
+/** v2 analyze response — superset of v1 (same corrections + engine + summary). */
 export interface GrammarCheckResponse {
-  original_text: string;
+  original: string;
+  corrected: string;
+  isCorrect: boolean;
   language: string;
-  is_correct: boolean;
+  honorificRegister?: string;
   corrections: Correction[];
-  fixed_text: string;
+  correctionGroups?: unknown[];
   suggestions: string[];
+  meta?: { model?: string; provider?: string; processingTimeMs?: number };
+  /** Which backend engine produced the result (v2 only). */
+  engine?: "languagetool" | "llm+diff";
+  /** Correction counts by error type (v2 only). */
+  summary?: {
+    total: number;
+    byType: Record<Correction["error_type"], number>;
+  };
 }
 
 // --------------------------------------------
