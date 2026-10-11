@@ -4,7 +4,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import {
   Download,
   Copy,
@@ -21,13 +21,12 @@ import NavBar from "../component/NavBar";
 import Footer from "../component/Footer";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { QuotaIndicator } from "@/components/QuotaIndicator";
-import { CorrectionCard } from "@/components/CorrectionCard";
+import { CorrectionCard, type UiCorrection } from "@/components/CorrectionCard";
 import { ToneSelectorCompact } from "@/components/ToneSelector";
 import { StreamingText } from "@/components/StreamingText";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Correction, ToneType } from "@/lib/api-types";
+import type { ContentStyle as ApiContentStyle, ToneType } from "@/lib/api-types";
 import { apiClient, estimateTokens } from "@/lib/api-client";
-import type { Correction, ToneType } from "@/lib/api-types";
 
 // --------------------------------------------
 // Type Definitions
@@ -41,7 +40,7 @@ interface TextAreaStyle {
 type ActiveFeature = "grammar" | "tone" | "translate" | "generate";
 
 interface ContentStyle {
-  value: string;
+  value: ApiContentStyle;
   label: string;
   icon: string;
   description: string;
@@ -78,7 +77,7 @@ const CONTENT_STYLES: ContentStyle[] = [
 // --------------------------------------------
 
 export default function WritingPage() {
-  const { isAuthenticated, signIn, tier, tokensRemaining, refreshQuota, isSigningIn } =
+  const { isAuthenticated, signIn, tier, tokensRemaining, refreshQuota, deductQuota, isSigningIn } =
     useAuth();
 
   // Text state
@@ -91,7 +90,7 @@ export default function WritingPage() {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   // Grammar state
-  const [corrections, setCorrections] = useState<Correction[]>([]);
+  const [corrections, setCorrections] = useState<UiCorrection[]>([]);
   const [stats, setStats] = useState<{
     correctness: number;
     clarity: number;
@@ -115,7 +114,7 @@ export default function WritingPage() {
 
   // Content generation state
   const [contentPrompt, setContentPrompt] = useState<string>("");
-  const [contentStyle, setContentStyle] = useState<string>("standard");
+  const [contentStyle, setContentStyle] = useState<ApiContentStyle>("standard");
   const [contentMaxLength, setContentMaxLength] = useState<number>(500);
   const [generatedContent, setGeneratedContent] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
@@ -151,13 +150,16 @@ export default function WritingPage() {
         language: sourceLanguage,
       });
 
-      // Map backend Correction type to frontend Correction type
-      const formattedCorrections: Correction[] = result.corrections.map(
+      // The API trims the text before checking, so its offsets are relative
+      // to the trimmed text; shift them back onto the editor's text.
+      const lead = text.length - text.trimStart().length;
+      const formattedCorrections: UiCorrection[] = result.corrections.map(
         (corr, index) => ({
           id: index + 1,
           type: corr.error_type || "grammar",
           severity: "medium",
-          wordIndex: corr.start_index,
+          start: corr.start_index + lead,
+          end: corr.end_index + lead,
           original: corr.original,
           suggestion: corr.replacement,
           explanation: corr.explanation,
@@ -306,7 +308,7 @@ export default function WritingPage() {
       const result = await apiClient.generateContent({
         prompt: contentPrompt,
         language: sourceLanguage !== "auto" ? sourceLanguage : undefined,
-        style: contentStyle as any,
+        style: contentStyle,
         maxLength: contentMaxLength,
       });
 
@@ -325,7 +327,7 @@ export default function WritingPage() {
       toast.error(error instanceof Error ? error.message : "Content generation failed");
       setIsStreaming(false);
     }
-  }, [contentPrompt, contentStyle, contentMaxLength, sourceLanguage, tier, tokensRemaining, refreshQuota]);
+  }, [contentPrompt, contentStyle, contentMaxLength, sourceLanguage, tier, tokensRemaining, deductQuota]);
 
   const stopGeneration = useCallback(() => {
     setIsStreaming(false);
@@ -336,16 +338,28 @@ export default function WritingPage() {
   // Helper Functions
   // --------------------------------------------
 
-  const applySuggestion = (correction: Correction): void => {
-    const words = text.split(/\s+/);
-    const zeroBasedIndex = correction.wordIndex - 1;
-
-    if (zeroBasedIndex >= 0 && zeroBasedIndex < words.length) {
-      words[zeroBasedIndex] = correction.suggestion;
-      setText(words.join(" "));
-      setCorrections((prev) => prev.filter((c) => c.id !== correction.id));
-      toast.success("Correction applied!");
+  const applySuggestion = (correction: UiCorrection): void => {
+    // Use the API offsets when they still point at the original span; fall back
+    // to the first occurrence if the text was edited after checking.
+    let start = correction.start;
+    if (text.slice(start, correction.end) !== correction.original) {
+      start = text.indexOf(correction.original);
+      if (start < 0 || correction.original === "") {
+        toast.error("Couldn't find that text anymore — please re-check.");
+        return;
+      }
     }
+    const end = start + correction.original.length;
+    const delta = correction.suggestion.length - correction.original.length;
+
+    setText(text.slice(0, start) + correction.suggestion + text.slice(end));
+    // Remove the applied correction and shift offsets of the ones after it.
+    setCorrections((prev) =>
+      prev
+        .filter((c) => c.id !== correction.id)
+        .map((c) => (c.start >= end ? { ...c, start: c.start + delta, end: c.end + delta } : c)),
+    );
+    toast.success("Correction applied!");
   };
 
   const applyToneSample = (sample: string): void => {

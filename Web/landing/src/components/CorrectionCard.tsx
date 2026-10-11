@@ -7,10 +7,22 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Check } from "lucide-react";
-import type { Correction } from "@/lib/api-types";
+
+/** Correction as displayed/applied in the editor (mapped from the API's Correction). */
+export interface UiCorrection {
+  id: number;
+  type: string;
+  severity: string;
+  /** Character offsets into the checked text (end exclusive). */
+  start: number;
+  end: number;
+  original: string;
+  suggestion: string;
+  explanation: string;
+}
 
 interface CorrectionCardProps {
-  correction: Correction;
+  correction: UiCorrection;
   onApply: () => void;
   onIgnore: () => void;
   index?: number;
@@ -103,8 +115,8 @@ export function CorrectionCard({
 interface CorrectionGroupProps {
   type: string;
   severity: string;
-  corrections: Correction[];
-  onApply: (correction: Correction) => void;
+  corrections: UiCorrection[];
+  onApply: (correction: UiCorrection) => void;
   onIgnore: (id: number) => void;
 }
 

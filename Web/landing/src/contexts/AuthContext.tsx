@@ -111,7 +111,7 @@ function clearAuthState(
 
 function fetchQuotaInBackground(
   setQuota: (quota: QuotaResponse | null) => void,
-  setUser: (user: User | null) => void
+  setUser: React.Dispatch<React.SetStateAction<User | null>>
 ) {
   apiClient.getQuota()
     .then((quotaData) => {

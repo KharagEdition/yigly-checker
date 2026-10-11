@@ -1,11 +1,8 @@
 // API Client - Centralized API Communication
 // Handles authentication, token refresh, and API requests
 
+import { API_BASE_URL } from "./config";
 import { getAccessToken, clearTokens } from "./auth";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  " https://jacques-nondeviating-overlavishly.ngrok-free.dev";
 
 // Storage keys
 const STORAGE_KEYS = {

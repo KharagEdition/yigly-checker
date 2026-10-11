@@ -3,6 +3,7 @@
 // Fixed version with verification
 // ============================================
 
+import { API_BASE_URL } from "./config";
 import {
   User,
   signInWithRedirect,
@@ -16,13 +17,8 @@ import type {
   LoginRequest,
   LoginResponse,
   RefreshTokenRequest,
-  RefreshTokenResponse,
 } from "./api-types";
 
-// API base URL from environment variable
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://yiglychecker-api-730775765637.asia-south1.run.app";
 
 // Storage keys
 const ACCESS_TOKEN_KEY = "yigly_access_token";
