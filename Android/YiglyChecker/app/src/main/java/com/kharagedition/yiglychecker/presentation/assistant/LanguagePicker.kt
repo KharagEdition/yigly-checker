@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
@@ -54,7 +56,12 @@ fun LanguagePicker(
     val results = remember(query) { LanguageRepository.search(query) }
     val suggested = remember { LanguageRepository.getSuggestedLanguages() }
 
-    Column(modifier) {
+    // Fill the sheet (it is at most 86% of the screen; the handle, tabs and padding take ~130dp) so the
+    // whole list is visible and scrolls, instead of a short strip under "All languages".
+    val screenHeight = LocalConfiguration.current.screenHeightDp
+    val height = (screenHeight * 0.86f - 130f).coerceAtLeast(300f).dp
+
+    Column(modifier.height(height)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
                 Icon(
@@ -99,7 +106,7 @@ fun LanguagePicker(
             )
         }
 
-        LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f)) {
             if (!searching) {
                 item { GroupLabel(stringResource(R.string.a_suggested)) }
                 items(suggested, key = { "s-" + it.code }) { LanguageRow(it, it.code == selected?.code, onSelect) }
