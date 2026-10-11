@@ -90,7 +90,15 @@ data class ToneOption(
 
 sealed class ApiResult<out T> {
     data class Success<T>(val data: T) : ApiResult<T>()
-    data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>()
+    /**
+     * @param code HTTP status code, when there was a response.
+     * @param errorCode The API's own error code (for example `PREMIUM_REQUIRED`), when it sent one.
+     */
+    data class Error(
+        val message: String,
+        val code: Int? = null,
+        val errorCode: String? = null
+    ) : ApiResult<Nothing>()
     data object Loading : ApiResult<Nothing>()
 }
 

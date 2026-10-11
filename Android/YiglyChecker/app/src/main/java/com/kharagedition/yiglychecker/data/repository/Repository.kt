@@ -4,6 +4,7 @@ import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -51,6 +52,10 @@ interface UserRepository {
 interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
+
+    /** Premium. [voice] is natural, scholar, storyteller or concise. */
+    suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse>
+
     suspend fun translate(
         text: String,
         targetLanguage: String,

@@ -6,6 +6,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
@@ -35,6 +37,11 @@ class AssistantRepositoryImpl @Inject constructor(
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
         withContext(Dispatchers.IO) {
             executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto")) }
+        }
+
+    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice)) }
         }
 
     override suspend fun translate(
@@ -107,13 +114,27 @@ class AssistantRepositoryImpl @Inject constructor(
                     ApiResult.Error("Empty response data", response.code())
                 }
             } else {
+                val errorBody = response.errorBody()?.string()
                 ApiResult.Error(
-                    message = parseErrorBody(response.errorBody()?.string()),
-                    code = response.code()
+                    message = parseErrorBody(errorBody),
+                    code = response.code(),
+                    errorCode = parseErrorCode(errorBody)
                 )
             }
         } catch (e: Exception) {
             ApiResult.Error(message = e.localizedMessage ?: "Network error occurred")
+        }
+    }
+
+    /** The API's own error code, for example `PREMIUM_REQUIRED`. */
+    private fun parseErrorCode(errorBody: String?): String? {
+        if (errorBody == null) return null
+        return try {
+            val errorJson = gson.fromJson(errorBody, Map::class.java)
+            @Suppress("UNCHECKED_CAST")
+            (errorJson["error"] as? Map<String, Any>)?.get("code") as? String
+        } catch (e: Exception) {
+            null
         }
     }
 

@@ -39,7 +39,7 @@ import com.kharagedition.yiglychecker.presentation.assistant.FloatingAssistantBu
 import com.kharagedition.yiglychecker.service.utils.ButtonDefaults
 import com.kharagedition.yiglychecker.service.utils.PreferenceKeys
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
-import com.kharagedition.yiglychecker.ui.theme.ArticulaTheme
+import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
 import com.kharagedition.yiglychecker.utils.withAppLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -169,7 +169,7 @@ class FloatingButtonManager(
                 }
 
                 setContent {
-                    ArticulaTheme {
+                    YiglyTheme {
                         FloatingAssistantButton(isOnLeftSide = isOnLeftSide.value)
                     }
                 }

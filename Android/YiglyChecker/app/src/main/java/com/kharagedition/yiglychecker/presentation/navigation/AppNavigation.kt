@@ -25,7 +25,7 @@ import com.kharagedition.yiglychecker.presentation.screens.profile.ProfileScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.appsettings.AppSettingsScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.help.HelpSupportScreen
 import com.kharagedition.yiglychecker.presentation.screens.profile.notifications.NotificationSettingsScreen
-import com.kharagedition.yiglychecker.ui.theme.ArticulaTheme
+import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
@@ -49,7 +49,7 @@ fun AppNavigation() {
         ThemeMode.DARK -> true
     }
 
-    ArticulaTheme(darkTheme = isDarkTheme) {
+    YiglyTheme(darkTheme = isDarkTheme) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background

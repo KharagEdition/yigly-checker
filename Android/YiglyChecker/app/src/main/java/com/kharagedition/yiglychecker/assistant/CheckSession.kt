@@ -1,0 +1,260 @@
+package com.kharagedition.yiglychecker.assistant
+
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.domain.model.ApiResult
+import com.kharagedition.yiglychecker.domain.model.IssueType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class CheckStatus { IDLE, CHECKING, READY, ERROR }
+
+data class SessionState(
+    /** The text in the field the user is writing in. */
+    val text: String = "",
+    val status: CheckStatus = CheckStatus.IDLE,
+    val issues: List<ReviewIssue> = emptyList(),
+    /** Honorific register the model detected (for example `honorific`), if any. */
+    val honorific: String? = null,
+    val error: String? = null,
+    /** The API's own error code, for example `QUOTA_EXCEEDED`. */
+    val errorCode: String? = null,
+    /** The text the current [issues] belong to; null until a check has finished. */
+    val checkedText: String? = null,
+    /** Text before the last replacement. Non-null while an Undo is on offer. */
+    val undoText: String? = null
+) {
+    /** A finished check found nothing to fix. */
+    val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
+}
+
+/**
+ * Holds the text being checked and the fixes found for it. Pure Kotlin (no Android types) so the
+ * floating assistant, the in-app editor and the tutorial all use the same logic and it is unit-tested.
+ *
+ * Writing the fixed text back into a field is the caller's job: [accept], [acceptAll] and [undo]
+ * return the new full text, and the session already treats that text as current.
+ */
+class CheckSession(
+    private val repository: AssistantRepository,
+    private val scope: CoroutineScope,
+    private val debounceMillis: Long = 1_500,
+    private val minChars: Int = 6
+) {
+    private val _state = MutableStateFlow(SessionState())
+    val state: StateFlow<SessionState> = _state.asStateFlow()
+
+    /** Check automatically a moment after typing stops. Off: only when [check] is called. */
+    @Volatile
+    var autoCheck: Boolean = false
+
+    private var job: Job? = null
+
+    /** Fixes the user dismissed, so a re-check of similar text does not bring them back. */
+    private val dismissed = mutableSetOf<String>()
+
+    // ── Text coming from the field ───────────────────────────────────────
+
+    /** The user typed or switched field. Ignored when the text did not change. */
+    fun setText(text: String) {
+        if (text == _state.value.text) return
+        job?.cancel()
+        _state.value = SessionState(text = text)
+        if (autoCheck && text.trim().length >= minChars) {
+            job = scope.launch {
+                delay(debounceMillis)
+                runCheck(text)
+            }
+        }
+    }
+
+    /** Runs a check now (for example when the pill is tapped). No-op when already up to date. */
+    fun check() {
+        val s = _state.value
+        if (s.text.isBlank() || s.status == CheckStatus.CHECKING) return
+        if (s.status == CheckStatus.READY && s.checkedText == s.text) return
+        job?.cancel()
+        job = scope.launch { runCheck(s.text) }
+    }
+
+    /** Forgets the current text and results (field lost focus or keyboard closed). */
+    fun reset() {
+        job?.cancel()
+        dismissed.clear()
+        _state.value = SessionState()
+    }
+
+    private suspend fun runCheck(text: String) {
+        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null) }
+        when (val result = repository.checkGrammar(text)) {
+            is ApiResult.Success -> {
+                if (_state.value.text != text) return // typed again while waiting
+                val response = result.data
+                _state.update {
+                    it.copy(
+                        status = CheckStatus.READY,
+                        issues = response.toIssues().filterNot { issue -> issue.key() in dismissed },
+                        honorific = response.honorificRegister,
+                        checkedText = text
+                    )
+                }
+            }
+            is ApiResult.Error -> {
+                if (_state.value.text != text) return
+                _state.update {
+                    it.copy(
+                        status = CheckStatus.ERROR,
+                        issues = emptyList(),
+                        error = result.message,
+                        errorCode = result.errorCode
+                    )
+                }
+            }
+            ApiResult.Loading -> Unit
+        }
+    }
+
+    // ── Acting on fixes ──────────────────────────────────────────────────
+
+    /** Applies one fix. Returns the new full text, or null if that spot no longer matches. */
+    fun accept(id: Int): String? {
+        val s = _state.value
+        val issue = s.issues.firstOrNull { it.id == id } ?: return null
+        val range = locate(issue, s.text) ?: run {
+            // The text moved under us; drop the stale fix instead of corrupting the field.
+            _state.update { it.copy(issues = it.issues.filterNot { i -> i.id == id }) }
+            return null
+        }
+        val newText = s.text.replaceRange(range.first, range.last + 1, issue.replacement)
+        val shift = issue.replacement.length - (range.last + 1 - range.first)
+        val remaining = s.issues.filterNot { it.id == id }.map {
+            if (it.start >= issue.end) it.copy(start = it.start + shift, end = it.end + shift) else it
+        }
+        _state.value = s.copy(
+            text = newText,
+            issues = remaining,
+            checkedText = newText,
+            undoText = s.text,
+            status = CheckStatus.READY
+        )
+        return newText
+    }
+
+    /** Applies every fix at once. Returns the new full text, or null if nothing could be applied. */
+    fun acceptAll(): String? {
+        val s = _state.value
+        if (s.issues.isEmpty()) return null
+        val newText = applyAll(s.text, s.issues) ?: return null
+        val unapplied = s.issues.filter { locate(it, s.text) == null }
+        _state.value = s.copy(
+            text = newText,
+            issues = unapplied,
+            checkedText = newText,
+            undoText = s.text,
+            status = CheckStatus.READY
+        )
+        return newText
+    }
+
+    /** The text with every fix applied, without changing anything. Null when there are no fixes. */
+    fun previewAllApplied(): String? {
+        val s = _state.value
+        if (s.issues.isEmpty()) return null
+        return applyAll(s.text, s.issues)
+    }
+
+    fun dismiss(id: Int) {
+        _state.update { s ->
+            val issue = s.issues.firstOrNull { it.id == id }
+            if (issue != null) dismissed.add(issue.key())
+            s.copy(issues = s.issues.filterNot { it.id == id })
+        }
+    }
+
+    /** Replaces the whole text with a rewrite or translation. Returns [newText]. */
+    fun replaceWholeText(newText: String): String {
+        val s = _state.value
+        job?.cancel()
+        _state.value = SessionState(text = newText, undoText = s.text)
+        maybeScheduleAutoCheck(newText)
+        return newText
+    }
+
+    /** Puts back the text from before the last replacement. Returns it, or null if none. */
+    fun undo(): String? {
+        val previous = _state.value.undoText ?: return null
+        job?.cancel()
+        _state.value = SessionState(text = previous)
+        maybeScheduleAutoCheck(previous)
+        return previous
+    }
+
+    /** The Undo offer ran out. */
+    fun clearUndo() {
+        _state.update { it.copy(undoText = null) }
+    }
+
+    private fun maybeScheduleAutoCheck(text: String) {
+        if (autoCheck && text.trim().length >= minChars) {
+            job = scope.launch {
+                delay(debounceMillis)
+                runCheck(text)
+            }
+        }
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+
+    private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
+        corrections
+            .filter { it.replacement != it.original }
+            .mapIndexed { index, c ->
+                ReviewIssue(
+                    id = index,
+                    type = IssueType.fromErrorType(c.errorType),
+                    start = c.startIndex,
+                    end = c.endIndex,
+                    original = c.original,
+                    replacement = c.replacement,
+                    explanation = c.explanation,
+                    confidence = c.confidence
+                )
+            }
+
+    private fun ReviewIssue.key() = "$original→$replacement"
+
+    /**
+     * Where the fix really is in [text]. The API checks a cleaned copy of the text, so its offsets can
+     * be slightly off; if the expected span does not match, search near it. Null when it is gone.
+     */
+    private fun locate(issue: ReviewIssue, text: String): IntRange? {
+        val s = issue.start
+        val e = issue.end
+        if (s in 0..e && e <= text.length && text.substring(s, e) == issue.original) {
+            return s until e
+        }
+        if (issue.original.isEmpty()) return null
+        val from = (s - 40).coerceAtLeast(0)
+        val found = text.indexOf(issue.original, from)
+        if (found < 0 || found > s + 40) return null
+        return found until (found + issue.original.length)
+    }
+
+    private fun applyAll(text: String, issues: List<ReviewIssue>): String? {
+        var result = text
+        var applied = 0
+        // Back to front so earlier offsets stay valid while later spans change length.
+        for (issue in issues.sortedByDescending { it.start }) {
+            val range = locate(issue, text) ?: continue
+            result = result.replaceRange(range.first, range.last + 1, issue.replacement)
+            applied++
+        }
+        return if (applied > 0) result else null
+    }
+}

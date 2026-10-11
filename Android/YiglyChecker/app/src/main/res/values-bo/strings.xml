@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Articula</string>
+    <string name="app_name">Yigly Checker</string>
     <string name="accessibility_service_description">
-        Articula གིས་ཁྱེད་ཀྱིས་གློག་ཀླད་ཀྱི་ཉེར་སྤྱོད་གང་རུང་ནང་དུ་ཡིག་འགོད་སྐབས་དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་ཞུ་དག་བྱེད།
+        Yigly Checker གིས་ཁྱེད་ཀྱིས་གློག་ཀླད་ཀྱི་ཉེར་སྤྱོད་གང་རུང་ནང་དུ་ཡིག་འགོད་སྐབས་དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་ཞུ་དག་བྱེད།
         \n\nཞབས་ཞུ་འདིས།:\n
         • ཡིག་ཚང་ནང་བརྡ་སྤྲོད་དང་ཡི་གེའི་ནོར་བ་གཟིགས་རྟོག\n
         • བློ་རིག་ལྡན་པའི་AI སརྟེན་ལ་ཡིག་འགྲོས་སྤྲོད་བཅོས་པ་ལེགས་ཡརིང་ལེགས་བཟོ་བསྟན་པར་བཅོས།\n
@@ -13,14 +13,14 @@
         • ཐོག་ལྟོས་གི་བདེ་རིམ་གྱིས་བསྒྲིལ་གྱིས་སྲུང་བ་སྲིལ་མི་བྱེད།\n
         • \n\nཁྱེད་ཀྱི་རྩོམ་ཡིག་རོགས་སྐྱོབ་འདི་གི་མི་ཉམ་རེད་ཡོངས།</string>
     <string name="permission_overlay_title">གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་འཆར་བ།</string>
-    <string name="permission_overlay_message">Articula ལ་གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་རྩོམ་ཡིག་རོགས་ཕན་འཆར་བའི་ཆོག་མཆན་སྤྲོད།</string>
+    <string name="permission_overlay_message">Yigly Checker ལ་གཞན་གྱི་ཉེར་སྤྱོད་ཀྱི་སྟེང་དུ་རྩོམ་ཡིག་རོགས་ཕན་འཆར་བའི་ཆོག་མཆན་སྤྲོད།</string>
     <string name="permission_accessibility_title">མཐུན་རྐྱེན་ཞབས་ཞུ།</string>
     <string name="permission_accessibility_message">ཡིག་འགྱུར་ངོས་འཛིན་དང་འདེམས་བྱང་ལྟར་སྟོན་ཆེད་མཐུན་རྐྱེན་ལས་ཀ་ལྕོགས་ལྡན་བཟོ།</string>
     <string name="default_web_client_id">730775765637-ahh90rce35v5248vdl2r0ge018ti0if0.apps.googleusercontent.com</string>
 
     <!-- Accessibility Consent Dialog -->
     <string name="consent_dialog_title">རྩོམ་ཡིག་རོགས་ལྕོགས་ལྡན།</string>
-    <string name="consent_dialog_message">Articula གིས་མཐུན་རྐྱེན་ཞབས་ཞུ་བེད་སྤྱོད་ཀྱིས་གློག་ཀླད་གང་རུང་ནང་དུ་ཁྱེད་ཀྱི་ཡིག་འབྲི་ལེགས་བཟོ་བརུ་རོགས་བྱེད། ང་ཚོའི་AI-ལྡན་པའི་རོགས་ཕན་གིས་བརྡ་སྤྲོད་ཞིབ་བཤེར། སྒྲ་གདངས་འགྱུར་དང་སྐད་བསྒྱུར་བྱེད་བཅོས།</string>
+    <string name="consent_dialog_message">Yigly Checker གིས་མཐུན་རྐྱེན་ཞབས་ཞུ་བེད་སྤྱོད་ཀྱིས་གློག་ཀླད་གང་རུང་ནང་དུ་ཁྱེད་ཀྱི་ཡིག་འབྲི་ལེགས་བཟོ་བརུ་རོགས་བྱེད། ང་ཚོའི་AI-ལྡན་པའི་རོགས་ཕན་གིས་བརྡ་སྤྲོད་ཞིབ་བཤེར། སྒྲ་གདངས་འགྱུར་དང་སྐད་བསྒྱུར་བྱེད་བཅོས།</string>
     <string name="consent_section_title">ཁྱེད་ཀྱི་ཐོབ་ལྟ་བ་རྣམ་ཐོབ:</string>
     <string name="consent_item_read">• དུས་ཐོག་ཏུ་བརྡ་སྤྲོད་དང་ཡིག་སྲུབ་ཞུ་དག</string>
     <string name="consent_item_grammar">• གནས་སའི་སྒྲིབ་དང་གདམ་དམ་ལ་གཟིགས་པར་བདེང་ལེགས་བཟོ་བརུ་རོགས།</string>
@@ -29,7 +29,7 @@
     <string name="consent_item_not_collect">• ཁྱེད་ཀྱིས་གདམ་དམ་ལ་བཅོས་བཟོ་བརུ་རོགས་མི་བཙག་པར་ལེགས་བཟོ་བཅོས།</string>
     <string name="consent_item_not_transmit">• གསང་བ་སྲིད་བྱུས་ལ་AI ལས་ཀ་བྱེད་མཐའ་འབྲིལ་བཅོས།</string>
     <string name="consent_item_not_passwords">• གསང་བའི་དང་གཞི་མའི་གནས་ཚུལ་ལ་མི་བལྟ་མི་བྱེད།</string>
-    <string name="consent_agreement_notice">�ཁྱེད་ཀྱིས་\"མགྲ་བ་\"མནན་ནན་གནང་ལེན་པར་ Articula གི་རྩོམ་ཡིག་རོགས་ལྕོགས་ལྡན་ལ་མཆན་འཇོག་པ། ཁྱེད་ཀྱིས་སྒྲིག་འཇུག་གི་སྐབས་ནང་དུ་ཞབས་ཞུ་འདི་གནས་མེད་པ་གིས་གནས་མོར་སླར་གསོག་པར་འགྱུར་རོགས།</string>
+    <string name="consent_agreement_notice">�ཁྱེད་ཀྱིས་\"མགྲ་བ་\"མནན་ནན་གནང་ལེན་པར་ Yigly Checker གི་རྩོམ་ཡིག་རོགས་ལྕོགས་ལྡན་ལ་མཆན་འཇོག་པ། ཁྱེད་ཀྱིས་སྒྲིག་འཇུག་གི་སྐབས་ནང་དུ་ཞབས་ཞུ་འདི་གནས་མེད་པ་གིས་གནས་མོར་སླར་གསོག་པར་འགྱུར་རོགས།</string>
     <string name="consent_button_decline">ད་ལྟ་མིན།</string>
     <string name="consent_button_accept">མགྲ་བ་དང་ལྕོགས་ལྡན།</string>
 
@@ -69,7 +69,7 @@
     <string name="time_months_ago">ཟླ་བ་ %d སྔོན།</string>
 
     <!-- Home Screen -->
-    <string name="app_title">Articula</string>
+    <string name="app_title">Yigly Checker</string>
     <string name="profile">སྒེར་དོན།</string>
     <string name="new_document">ཡིག་ཚགས་གསར་བ།</string>
 
@@ -108,7 +108,7 @@
     <!-- Permission Setup Dialog -->
     <string name="setup_complete">སྒྲིག་འཇུག་ཚར་བ།</string>
     <string name="permission_setup">ཆོག་མཆན་སྒྲིག་འཇུག</string>
-    <string name="grant_permissions_message">Articula བེད་སྤྱོད་ཆེད་འོག་གི་ཆོག་མཆན་རྣམས་སྤྲོད་རོགས།:</string>
+    <string name="grant_permissions_message">Yigly Checker བེད་སྤྱོད་ཆེད་འོག་གི་ཆོག་མཆན་རྣམས་སྤྲོད་རོགས།:</string>
     <string name="all_permissions_granted_message">ཆོག་མཆན་ཡོངས་རྫོགས་ལེགས་གྲུབ་ཐུབ་ཡོད།</string>
     <string name="enable_display_over_apps">༡. ཉེར་སྤྱོད་གཞན་གྱི་སྟེང་དུ་འཆར་བ་ལྕོགས་ལྡན།</string>
     <string name="enable_accessibility">མཐུན་རྐྱེན་ལྕོགས་ལྡན།</string>
@@ -192,7 +192,7 @@
     <string name="help_coming_soon">རོགས་རམ་གྱི་ཐབས་ལམ་གཞན་མ་འོངས་པར་སླེབས།</string>
     <string name="faq_title">སྐད་ཆ་འདྲི་ལན།</string>
     <string name="faq_q1">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།</string>
-    <string name="faq_a1">Articula གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
+    <string name="faq_a1">Yigly Checker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
     <string name="faq_q2">ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།</string>
     <string name="faq_a2">ཁྱེད་ཀྱི་ཡིག་ཆ་བདེ་འཇགས་ངང་ཀློག་པ་ཡིན། ང་ཚོས་ཁྱེད་ཀྱི་ཡིག་ཚགས་གསོག་ཉར་མི་བྱེད།</string>
     <string name="faq_q3">སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག</string>

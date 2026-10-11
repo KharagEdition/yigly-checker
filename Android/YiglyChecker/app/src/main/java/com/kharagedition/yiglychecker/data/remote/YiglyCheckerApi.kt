@@ -8,6 +8,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginResponseData
@@ -52,6 +54,11 @@ interface YiglyCheckerApi {
     suspend fun adjustTone(
         @Body request: ToneAdjustmentRequest
     ): Response<ApiResponse<ToneAdjustmentResponse>>
+
+    @POST("humanize")
+    suspend fun humanize(
+        @Body request: HumanizeRequest
+    ): Response<ApiResponse<HumanizeResponse>>
 
     @POST("grammar/check-v2")
     suspend fun checkGrammar(

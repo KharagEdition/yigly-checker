@@ -1,0 +1,84 @@
+package com.kharagedition.yiglychecker.assistant
+
+import com.kharagedition.yiglychecker.data.remote.SseEvent
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.GrammarCorrection
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
+import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.domain.model.ApiResult
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+
+/** Hand-rolled fake: set the lambdas a test cares about, and count the calls. */
+class FakeAssistantRepository : AssistantRepository {
+    var grammar: (String) -> ApiResult<GrammarCheckResponse> = { text ->
+        ApiResult.Success(GrammarCheckResponse(original = text, corrected = text))
+    }
+    var tone: (String, String) -> ApiResult<ToneAdjustmentResponse> = { text, t ->
+        ApiResult.Success(ToneAdjustmentResponse(original = text, tone = t, variations = listOf("$t-1", "$t-2", "$t-3")))
+    }
+    var humanizeResult: (String, String) -> ApiResult<HumanizeResponse> = { text, v ->
+        ApiResult.Success(HumanizeResponse(original = text, humanized = "human($v):$text", voice = v))
+    }
+    var translation: (String, String, String) -> ApiResult<TranslateResponse> = { text, target, source ->
+        ApiResult.Success(TranslateResponse(original = text, translated = "$source>$target:$text"))
+    }
+
+    /** Simulated network time, so tests can type again while a check is in flight. */
+    var latency = 0L
+
+    var grammarCalls = 0
+    var toneCalls = 0
+    var humanizeCalls = 0
+    var translateCalls = 0
+
+    override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> {
+        grammarCalls++
+        if (latency > 0) delay(latency)
+        return grammar(text)
+    }
+
+    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> {
+        toneCalls++
+        if (latency > 0) delay(latency)
+        return this.tone(text, tone)
+    }
+
+    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> {
+        humanizeCalls++
+        if (latency > 0) delay(latency)
+        return humanizeResult(text, voice)
+    }
+
+    override suspend fun translate(
+        text: String,
+        targetLanguage: String,
+        sourceLanguage: String
+    ): ApiResult<TranslateResponse> {
+        translateCalls++
+        if (latency > 0) delay(latency)
+        return translation(text, targetLanguage, sourceLanguage)
+    }
+
+    override suspend fun generateContent(prompt: String, context: String?, maxLength: Int): Flow<SseEvent> = emptyFlow()
+
+    companion object {
+        /** A correction replacing [original] at [start] with [replacement]. */
+        fun fix(start: Int, original: String, replacement: String, type: String = "spelling") =
+            GrammarCorrection(
+                errorType = type,
+                original = original,
+                replacement = replacement,
+                startIndex = start,
+                endIndex = start + original.length,
+                explanation = "why $original",
+                confidence = 0.9
+            )
+
+        fun response(text: String, vararg fixes: GrammarCorrection) =
+            ApiResult.Success(GrammarCheckResponse(original = text, corrected = text, corrections = fixes.toList()))
+    }
+}

@@ -1,0 +1,264 @@
+package com.kharagedition.yiglychecker.assistant
+
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.data.repository.Language
+import com.kharagedition.yiglychecker.data.repository.LanguageRepository
+import com.kharagedition.yiglychecker.domain.model.ApiResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class AssistantTab { REVIEW, REWRITE, TRANSLATE }
+
+/** What the Rewrite tab produces. [IMPROVE] applies the grammar fixes; the rest change the tone. */
+enum class RewriteMode(val apiTone: String?, val isPremium: Boolean = false) {
+    IMPROVE(null),
+    FORMAL("formal"),
+    SIMPLE("simple"),
+    SHORTER("shorter"),
+    LONGER("longer"),
+    ACADEMIC("academic"),
+    FUNNY("funny"),
+    HUMANIZE(null, isPremium = true)
+}
+
+/** Voices for the Humanizer. The first is the default. */
+enum class HumanizeVoice(val api: String) {
+    NATURAL("natural"),
+    SCHOLAR("scholar"),
+    STORYTELLER("storyteller"),
+    CONCISE("concise")
+}
+
+data class RewriteState(
+    val mode: RewriteMode = RewriteMode.IMPROVE,
+    val voice: HumanizeVoice = HumanizeVoice.NATURAL,
+    val loading: Boolean = false,
+    /** Versions to choose from; the tone endpoint returns up to three. */
+    val results: List<String> = emptyList(),
+    val index: Int = 0,
+    val error: String? = null,
+    /** The Humanizer was refused because the account is on the free plan. */
+    val premiumRequired: Boolean = false
+) {
+    val current: String? get() = results.getOrNull(index)
+}
+
+data class TranslateState(
+    val source: Language? = null,
+    val target: Language? = null,
+    val loading: Boolean = false,
+    val result: String? = null,
+    val error: String? = null
+)
+
+/**
+ * Everything behind the assistant sheet: which tab is open and the Rewrite and Translate results.
+ * Grammar fixes live in [session]. Like [CheckSession] this is pure Kotlin and unit-tested.
+ *
+ * [isPaid] is asked when the Humanizer is chosen so a free account sees the upgrade message without
+ * spending a request.
+ */
+class AssistantController(
+    private val repository: AssistantRepository,
+    val session: CheckSession,
+    private val scope: CoroutineScope,
+    private val isPaid: () -> Boolean = { true }
+) {
+    private val _tab = MutableStateFlow(AssistantTab.REVIEW)
+    val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
+
+    private val _rewrite = MutableStateFlow(RewriteState())
+    val rewrite: StateFlow<RewriteState> = _rewrite.asStateFlow()
+
+    private val _translate = MutableStateFlow(TranslateState())
+    val translate: StateFlow<TranslateState> = _translate.asStateFlow()
+
+    private var rewriteJob: Job? = null
+    private var translateJob: Job? = null
+
+    /** Languages offered besides the pair in use. */
+    val languages: List<Language> get() = LanguageRepository.getSupportedLanguages()
+
+    // ── Tabs ─────────────────────────────────────────────────────────────
+
+    fun openTab(tab: AssistantTab) {
+        _tab.value = tab
+        when (tab) {
+            AssistantTab.REVIEW -> session.check()
+            AssistantTab.REWRITE -> refreshRewrite()
+            AssistantTab.TRANSLATE -> ensureTranslation()
+        }
+    }
+
+    /** The sheet was opened (or the field changed while it was open): start from the Review tab. */
+    fun onSheetOpened(startTab: AssistantTab = AssistantTab.REVIEW) {
+        _rewrite.value = RewriteState()
+        _translate.value = TranslateState()
+        openTab(startTab)
+    }
+
+    /** The field text changed: results for the old text no longer apply. */
+    fun onTextChanged() {
+        rewriteJob?.cancel()
+        translateJob?.cancel()
+        _rewrite.update { RewriteState(mode = it.mode, voice = it.voice) }
+        _translate.update { TranslateState(source = it.source, target = it.target) }
+    }
+
+    // ── Rewrite ──────────────────────────────────────────────────────────
+
+    fun selectRewriteMode(mode: RewriteMode) {
+        _rewrite.update { RewriteState(mode = mode, voice = it.voice) }
+        refreshRewrite()
+    }
+
+    fun selectVoice(voice: HumanizeVoice) {
+        _rewrite.update { RewriteState(mode = RewriteMode.HUMANIZE, voice = voice) }
+        refreshRewrite()
+    }
+
+    /** Cycles through the versions the tone endpoint returned. */
+    fun nextVersion() {
+        _rewrite.update { r ->
+            if (r.results.size < 2) r else r.copy(index = (r.index + 1) % r.results.size)
+        }
+    }
+
+    fun retryRewrite() = refreshRewrite()
+
+    private fun refreshRewrite() {
+        val text = session.state.value.text
+        val mode = _rewrite.value.mode
+        rewriteJob?.cancel()
+        if (text.isBlank()) return
+
+        when (mode) {
+            RewriteMode.IMPROVE -> {
+                // Same fixes as the Review tab, shown as one improved text. Needs a finished check.
+                session.check()
+                rewriteJob = scope.launch {
+                    session.state.collect { s ->
+                        when (s.status) {
+                            CheckStatus.READY -> {
+                                val improved = session.previewAllApplied() ?: s.text
+                                _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null) }
+                            }
+                            CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error) }
+                            else -> _rewrite.update { it.copy(loading = true, error = null) }
+                        }
+                    }
+                }
+            }
+
+            RewriteMode.HUMANIZE -> {
+                if (!isPaid()) {
+                    _rewrite.update { it.copy(premiumRequired = true, loading = false) }
+                    return
+                }
+                val voice = _rewrite.value.voice
+                rewriteJob = scope.launch {
+                    _rewrite.update { it.copy(loading = true, error = null, premiumRequired = false) }
+                    when (val r = repository.humanize(text, voice.api)) {
+                        is ApiResult.Success -> _rewrite.update {
+                            it.copy(loading = false, results = listOf(r.data.humanized), index = 0)
+                        }
+                        is ApiResult.Error -> _rewrite.update {
+                            if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true)
+                            else it.copy(loading = false, error = r.message)
+                        }
+                        ApiResult.Loading -> Unit
+                    }
+                }
+            }
+
+            else -> {
+                val tone = mode.apiTone ?: return
+                rewriteJob = scope.launch {
+                    _rewrite.update { it.copy(loading = true, error = null) }
+                    when (val r = repository.adjustTone(text, tone)) {
+                        is ApiResult.Success -> _rewrite.update {
+                            it.copy(loading = false, results = r.data.variations, index = 0)
+                        }
+                        is ApiResult.Error -> _rewrite.update { it.copy(loading = false, error = r.message) }
+                        ApiResult.Loading -> Unit
+                    }
+                }
+            }
+        }
+    }
+
+    /** Puts the shown rewrite into the field. Returns the new text, or null if there is none. */
+    fun useRewrite(): String? {
+        val text = _rewrite.value.current ?: return null
+        return session.replaceWholeText(text).also { onTextChanged() }
+    }
+
+    // ── Translate ────────────────────────────────────────────────────────
+
+    /** Tibetan text translates to English; anything else to Tibetan. */
+    private fun defaultPair(text: String): Pair<Language, Language> {
+        val tibetan = LanguageRepository.getLanguageByCode("tibetan")!!
+        val english = LanguageRepository.getLanguageByCode("english")!!
+        return if (text.any { it.code in 0x0F00..0x0FFF }) tibetan to english else english to tibetan
+    }
+
+    private fun ensureTranslation() {
+        val text = session.state.value.text
+        if (text.isBlank()) return
+        val t = _translate.value
+        val (source, target) =
+            if (t.source != null && t.target != null) t.source to t.target else defaultPair(text)
+        if (t.result != null && t.source == source && t.target == target) return
+        runTranslation(source, target)
+    }
+
+    fun swapLanguages() {
+        val t = _translate.value
+        val source = t.source ?: return
+        val target = t.target ?: return
+        // Translating back: the result becomes the text to translate.
+        val result = t.result
+        if (result != null) {
+            session.replaceWholeText(result)
+            session.clearUndo()
+        }
+        runTranslation(target, source)
+    }
+
+    fun selectTarget(language: Language) {
+        val source = _translate.value.source ?: defaultPair(session.state.value.text).first
+        if (language.code == source.code) return
+        runTranslation(source, language)
+    }
+
+    fun retryTranslation() {
+        val t = _translate.value
+        val source = t.source ?: return
+        val target = t.target ?: return
+        runTranslation(source, target)
+    }
+
+    private fun runTranslation(source: Language, target: Language) {
+        val text = session.state.value.text
+        translateJob?.cancel()
+        translateJob = scope.launch {
+            _translate.value = TranslateState(source = source, target = target, loading = true)
+            when (val r = repository.translate(text, target.code, source.code)) {
+                is ApiResult.Success -> _translate.update { it.copy(loading = false, result = r.data.translated) }
+                is ApiResult.Error -> _translate.update { it.copy(loading = false, error = r.message) }
+                ApiResult.Loading -> Unit
+            }
+        }
+    }
+
+    /** Puts the translation into the field. Returns the new text, or null if there is none. */
+    fun useTranslation(): String? {
+        val text = _translate.value.result ?: return null
+        return session.replaceWholeText(text).also { onTextChanged() }
+    }
+}
