@@ -31,7 +31,8 @@ interface DocumentRepository {
     fun getDocumentsFlow(): Flow<List<Document>>
     suspend fun getDocuments(): List<Document>
     suspend fun getDocument(id: String): Document?
-    suspend fun saveDocument(document: Document): Result<Boolean>
+    /** Creates or updates; returns the document's id (new for a created one). */
+    suspend fun saveDocument(document: Document): Result<String>
     suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
     suspend fun incrementCorrections(id: String, count: Int = 1): Result<Boolean>

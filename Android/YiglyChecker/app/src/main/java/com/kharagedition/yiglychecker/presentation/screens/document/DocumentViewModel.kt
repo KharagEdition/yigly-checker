@@ -129,8 +129,13 @@ class DocumentViewModel @Inject constructor(
             try {
                 val result = documentRepository.saveDocument(_state.value.document)
                 result.fold(
-                    onSuccess = {
-                        _state.value = _state.value.copy(isSaving = false, saveSuccess = true, hasUnsavedChanges = false)
+                    onSuccess = { id ->
+                        // A new draft now has an id: the next save updates it instead of creating another.
+                        val saved = _state.value.document
+                        _state.value = _state.value.copy(
+                            document = if (saved.id.isEmpty() && id.isNotEmpty()) saved.copy(id = id) else saved,
+                            isSaving = false, saveSuccess = true, hasUnsavedChanges = false
+                        )
                         onSaved()
                     },
                     onFailure = { exception ->

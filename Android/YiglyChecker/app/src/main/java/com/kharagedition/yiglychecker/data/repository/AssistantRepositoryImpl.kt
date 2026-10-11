@@ -98,7 +98,7 @@ class AssistantRepositoryImpl @Inject constructor(
                 emit(SseEvent.Error(errorMsg ?: "HTTP ${response.code()}"))
             }
         } catch (e: Exception) {
-            emit(SseEvent.Error(e.localizedMessage ?: "Network error"))
+            emit(SseEvent.Error(friendlyMessage(e)))
         }
     }.flowOn(Dispatchers.IO)
 
@@ -122,7 +122,7 @@ class AssistantRepositoryImpl @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            ApiResult.Error(message = e.localizedMessage ?: "Network error occurred")
+            ApiResult.Error(message = friendlyMessage(e))
         }
     }
 
@@ -150,5 +150,13 @@ class AssistantRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             if (errorBody.length > 100) "API error occurred" else errorBody
         }
+    }
+
+    /** A person-readable reason for a failed request; the raw exception text names hosts and sockets. */
+    private fun friendlyMessage(e: Exception): String = when (e) {
+        is java.net.UnknownHostException, is java.net.ConnectException ->
+            "Can't reach Yigly. Check your internet connection and try again."
+        is java.net.SocketTimeoutException -> "Yigly took too long to answer. Try again."
+        else -> e.localizedMessage ?: "Something went wrong. Try again."
     }
 }

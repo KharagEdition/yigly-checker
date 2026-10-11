@@ -56,7 +56,7 @@ class DocumentRepositoryImpl @Inject constructor(
 
     // ─── Write operations ─────────────────────────────────────────────────────
 
-    override suspend fun saveDocument(document: Document): Result<Boolean> {
+    override suspend fun saveDocument(document: Document): Result<String> {
         return try {
             if (document.id.isEmpty()) {
                 // Create new document
@@ -68,7 +68,7 @@ class DocumentRepositoryImpl @Inject constructor(
                 )
                 if (response.isSuccessful && response.body()?.success == true) {
                     prefs.cachedDocuments = null // Invalidate cache — list will refresh on next load
-                    Result.success(true)
+                    Result.success(response.body()?.data?.document?.id.orEmpty())
                 } else {
                     Result.failure(Exception("Failed to create document: ${response.code()}"))
                 }
@@ -83,7 +83,7 @@ class DocumentRepositoryImpl @Inject constructor(
                 )
                 if (response.isSuccessful) {
                     prefs.cachedDocuments = null // Invalidate cache
-                    Result.success(true)
+                    Result.success(document.id)
                 } else {
                     Result.failure(Exception("Failed to update document: ${response.code()}"))
                 }
