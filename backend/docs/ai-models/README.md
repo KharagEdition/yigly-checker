@@ -15,6 +15,7 @@ languages this product serves have completely different evidence bases available
 |---|---|---|
 | [`english-models-benchmark.md`](./english-models-benchmark.md) | Cheaper/better models for **English** grammar/writing tasks, with real published benchmarks and OpenRouter pricing | Research complete, ready for a go/no-go decision |
 | [`tibetan-models.md`](./tibetan-models.md) | Benchmarking plan for **Tibetan** — this product's primary language | Blocked on sourcing a real labeled Tibetan dataset; planned as the next phase |
+| [`free-tier-key-pool.md`](./free-tier-key-pool.md) | Legitimate multi-provider free-tier signup + rotation/failover design for running eval traffic at $0 cost | Design only, not implemented — explicitly rejects multi-account-per-provider farming as a ToS violation |
 
 ## Current baseline (what we're comparing against)
 
