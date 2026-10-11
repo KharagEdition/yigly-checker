@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -53,6 +54,14 @@ object AppModule {
         gson: Gson
     ): AppPreferences {
         return AppPreferences(context, gson)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOverlayPreferences(
+        @ApplicationContext context: Context
+    ): OverlayPreferences {
+        return OverlayPreferences(context)
     }
 
     @Provides

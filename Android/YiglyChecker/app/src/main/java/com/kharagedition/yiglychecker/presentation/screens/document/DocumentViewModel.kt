@@ -3,8 +3,15 @@ package com.kharagedition.yiglychecker.presentation.screens.document
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.domain.model.Document
+import com.kharagedition.yiglychecker.domain.model.QuotaTier
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,48 +25,84 @@ data class DocumentState(
     val isSaving: Boolean = false,
     val error: String? = null,
     val saveSuccess: Boolean = false,
-    val hasUnsavedChanges: Boolean = false
+    val hasUnsavedChanges: Boolean = false,
+    /** The assistant sheet is open on this tab; null when closed. */
+    val sheetTab: AssistantTab? = null
 )
 
 @HiltViewModel
 class DocumentViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
+    assistantRepository: AssistantRepository,
+    appPreferences: AppPreferences,
+    overlayPreferences: OverlayPreferences,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val documentId: String? = savedStateHandle["documentId"]
 
+    /** Tool picked on Home ("check", "tone", "translate", "rewrite"): opens the sheet once the text is loaded. */
+    private val initialTool: String? = savedStateHandle["tool"]
+
     private val _state = MutableStateFlow(DocumentState())
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
+    /** The same checker the floating assistant uses, running on this document. */
+    val session = CheckSession(assistantRepository, viewModelScope).also {
+        it.autoCheck = overlayPreferences.read().checkWhileTyping
+    }
+    val controller = AssistantController(
+        repository = assistantRepository,
+        session = session,
+        scope = viewModelScope,
+        isPaid = { appPreferences.cachedQuota?.tier == QuotaTier.PAID }
+    )
+
     init {
-        documentId?.let { loadDocument(it) }
+        if (documentId.isNullOrBlank()) {
+            openInitialTool()
+        } else {
+            loadDocument(documentId)
+        }
     }
 
     private fun loadDocument(id: String) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-
             try {
                 val document = documentRepository.getDocument(id)
                 if (document != null) {
-                    _state.value = _state.value.copy(
-                        document = document,
-                        isLoading = false
-                    )
+                    _state.value = _state.value.copy(document = document, isLoading = false)
+                    session.setText(document.content)
+                    openInitialTool()
                 } else {
-                    _state.value = _state.value.copy(
-                        isLoading = false,
-                        error = "Document not found"
-                    )
+                    _state.value = _state.value.copy(isLoading = false, error = "Document not found")
                 }
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to load document"
-                )
+                _state.value = _state.value.copy(isLoading = false, error = e.message ?: "Failed to load document")
             }
         }
+    }
+
+    private fun openInitialTool() {
+        val tab = when (initialTool) {
+            "check" -> AssistantTab.REVIEW
+            "tone", "rewrite" -> AssistantTab.REWRITE
+            "translate" -> AssistantTab.TRANSLATE
+            else -> return
+        }
+        // A new draft has no text yet: the sheet would only say "write something first".
+        if (_state.value.document.content.isNotBlank()) openSheet(tab)
+    }
+
+    fun openSheet(tab: AssistantTab) {
+        controller.onSheetOpened(tab)
+        if (tab == AssistantTab.REVIEW) session.check()
+        _state.value = _state.value.copy(sheetTab = tab)
+    }
+
+    fun closeSheet() {
+        _state.value = _state.value.copy(sheetTab = null)
     }
 
     fun updateTitle(title: String) {
@@ -71,6 +114,8 @@ class DocumentViewModel @Inject constructor(
     }
 
     fun updateContent(content: String) {
+        if (content != _state.value.document.content) controller.onTextChanged()
+        session.setText(content)
         _state.value = _state.value.copy(
             document = _state.value.document.copy(content = content),
             hasUnsavedChanges = true,
@@ -78,33 +123,22 @@ class DocumentViewModel @Inject constructor(
         )
     }
 
-    fun saveDocument() {
+    fun saveDocument(onSaved: () -> Unit = {}) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isSaving = true, error = null)
-
             try {
                 val result = documentRepository.saveDocument(_state.value.document)
-
                 result.fold(
                     onSuccess = {
-                        _state.value = _state.value.copy(
-                            isSaving = false,
-                            saveSuccess = true,
-                            hasUnsavedChanges = false
-                        )
+                        _state.value = _state.value.copy(isSaving = false, saveSuccess = true, hasUnsavedChanges = false)
+                        onSaved()
                     },
                     onFailure = { exception ->
-                        _state.value = _state.value.copy(
-                            isSaving = false,
-                            error = exception.message ?: "Failed to save document"
-                        )
+                        _state.value = _state.value.copy(isSaving = false, error = exception.message ?: "Failed to save document")
                     }
                 )
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isSaving = false,
-                    error = e.message ?: "An error occurred"
-                )
+                _state.value = _state.value.copy(isSaving = false, error = e.message ?: "An error occurred")
             }
         }
     }

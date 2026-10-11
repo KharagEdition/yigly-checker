@@ -2,13 +2,20 @@ package com.kharagedition.yiglychecker.presentation.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.kharagedition.yiglychecker.data.local.OverlaySettings
+import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
+import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.domain.model.Document
-import com.kharagedition.yiglychecker.domain.model.UserStats
+import com.kharagedition.yiglychecker.domain.model.UserQuota
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -17,47 +24,61 @@ data class HomeState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val deleteSuccess: Boolean = false,
-    val userStats: UserStats? = null,
-    val isLoadingStats: Boolean = false
+    /** First name for the greeting; null until known. */
+    val firstName: String? = null,
+    val photoUrl: String? = null,
+    val quota: UserQuota? = null
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val documentRepository: DocumentRepository
+    private val documentRepository: DocumentRepository,
+    private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
+    private val appPreferences: AppPreferences,
+    private val overlayPreferences: OverlayPreferences
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(HomeState())
+    private val _state = MutableStateFlow(HomeState(quota = appPreferences.cachedQuota))
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
+    /** The floating assistant's settings; the switch on Home changes the same value as Settings. */
+    val overlaySettings: StateFlow<OverlaySettings> = overlayPreferences.changes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), overlayPreferences.read())
+
     init {
+        loadUser()
         observeDocuments()
+        loadQuota()
     }
 
-    /**
-     * Computes stats from the local document list using the same logic as the backend
-     * /user/stats endpoint — always in sync, no extra API call needed.
-     */
-    private fun computeStats(documents: List<Document>): UserStats {
-        return UserStats(
-            documentCount = documents.size,
-            totalWords = documents.sumOf { doc ->
-                if (doc.content.trim().isEmpty()) 0
-                else doc.content.trim().split("\\s+".toRegex()).size
-            },
-            totalCorrections = documents.sumOf { it.corrections }
-        )
+    private fun loadUser() {
+        authRepository.getCurrentUser()?.let { user ->
+            val first = user.displayName?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() }
+            _state.value = _state.value.copy(firstName = first, photoUrl = user.photoUrl?.toString())
+        }
     }
 
     private fun observeDocuments() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoadingStats = true)
+            _state.value = _state.value.copy(isLoading = true)
             documentRepository.getDocumentsFlow().collect { documents ->
                 _state.value = _state.value.copy(
-                    documents = documents,
-                    isLoading = false,
-                    userStats = computeStats(documents),
-                    isLoadingStats = false
+                    documents = documents.sortedByDescending { it.lastEdited },
+                    isLoading = false
                 )
+            }
+        }
+    }
+
+    fun loadQuota() {
+        viewModelScope.launch {
+            try {
+                val quota = userRepository.getUserQuota()
+                appPreferences.cachedQuota = quota
+                _state.value = _state.value.copy(quota = quota)
+            } catch (_: Exception) {
+                // Keep showing the cached quota.
             }
         }
     }
@@ -67,43 +88,31 @@ class HomeViewModel @Inject constructor(
             _state.value = _state.value.copy(isLoading = true)
             try {
                 val documents = documentRepository.getDocuments()
-                _state.value = _state.value.copy(
-                    documents = documents,
-                    isLoading = false,
-                    userStats = computeStats(documents)
-                )
+                _state.value = _state.value.copy(documents = documents.sortedByDescending { it.lastEdited }, isLoading = false)
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to load documents"
-                )
+                _state.value = _state.value.copy(isLoading = false, error = e.message ?: "Failed to load documents")
             }
         }
+    }
+
+    fun setAssistantEnabled(enabled: Boolean) {
+        overlayPreferences.update { it.copy(assistantEnabled = enabled) }
     }
 
     fun deleteDocument(documentId: String) {
         viewModelScope.launch {
             try {
-                val result = documentRepository.deleteDocument(documentId)
-                result.fold(
+                documentRepository.deleteDocument(documentId).fold(
                     onSuccess = {
-                        val updatedDocs = _state.value.documents.filter { it.id != documentId }
                         _state.value = _state.value.copy(
                             deleteSuccess = true,
-                            documents = updatedDocs,
-                            userStats = computeStats(updatedDocs)
+                            documents = _state.value.documents.filter { it.id != documentId }
                         )
                     },
-                    onFailure = { exception ->
-                        _state.value = _state.value.copy(
-                            error = exception.message ?: "Failed to delete document"
-                        )
-                    }
+                    onFailure = { _state.value = _state.value.copy(error = it.message ?: "Failed to delete document") }
                 )
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    error = e.message ?: "An error occurred"
-                )
+                _state.value = _state.value.copy(error = e.message ?: "An error occurred")
             }
         }
     }
