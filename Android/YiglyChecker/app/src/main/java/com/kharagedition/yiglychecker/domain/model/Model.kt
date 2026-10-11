@@ -285,15 +285,3 @@ enum class QuotaTier {
         }
     }
 }
-
-/**
- * State for AI content generation feature.
- * Allows generating content from scratch or using existing text as context.
- */
-data class ContentGenerationState(
-    val contextText: String = "",
-    val instruction: String = "",
-    val generatedText: String = "",
-    val isGenerating: Boolean = false,
-    val error: String? = null
-)

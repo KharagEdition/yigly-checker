@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: a plain text field to try the floating assistant on. -->
+        <activity
+            android:name=".DemoFieldActivity"
+            android:exported="true"
+            android:label="Yigly test field"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

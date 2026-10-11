@@ -59,8 +59,10 @@ data class ExtraColors(
     val successContainer: Color,
     val warning: Color,
     val insert: Color,
-    /** Floating pill and sheet surface; a touch lighter than `surface` in dark mode. */
-    val card: Color
+    /** Floating pill and cards; a touch lighter than `surface` in dark mode. */
+    val card: Color,
+    /** The assistant bottom sheet. */
+    val sheet: Color
 )
 
 private val LightExtra = ExtraColors(
@@ -68,7 +70,8 @@ private val LightExtra = ExtraColors(
     successContainer = YiglyPalette.LightSuccessSubtle,
     warning = YiglyPalette.LightWarning,
     insert = YiglyPalette.LightInsert,
-    card = YiglyPalette.LightCard
+    card = YiglyPalette.LightCard,
+    sheet = Color(0xFFFFFFFF)
 )
 
 private val DarkExtra = ExtraColors(
@@ -76,7 +79,8 @@ private val DarkExtra = ExtraColors(
     successContainer = YiglyPalette.DarkSuccessSubtle,
     warning = YiglyPalette.DarkWarning,
     insert = YiglyPalette.DarkInsert,
-    card = YiglyPalette.DarkCard
+    card = YiglyPalette.DarkCard,
+    sheet = Color(0xFF1E1F23)
 )
 
 private val LocalExtraColors = staticCompositionLocalOf { LightExtra }
@@ -156,6 +160,14 @@ private val DarkColorScheme: ColorScheme = darkColorScheme(
     errorContainer = YiglyPalette.DarkErrorSubtle,
     onErrorContainer = YiglyPalette.DarkError
 )
+
+/** Light or dark, from the user's choice in Settings (System follows the device). */
+@Composable
+fun isDarkFor(mode: com.kharagedition.yiglychecker.data.local.ThemeMode): Boolean = when (mode) {
+    com.kharagedition.yiglychecker.data.local.ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    com.kharagedition.yiglychecker.data.local.ThemeMode.LIGHT -> false
+    com.kharagedition.yiglychecker.data.local.ThemeMode.DARK -> true
+}
 
 @Composable
 fun YiglyTheme(

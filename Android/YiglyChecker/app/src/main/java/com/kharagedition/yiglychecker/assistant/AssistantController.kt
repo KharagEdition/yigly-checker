@@ -81,6 +81,9 @@ class AssistantController(
     private var rewriteJob: Job? = null
     private var translateJob: Job? = null
 
+    /** Whether the account is on the paid plan (the Humanizer needs it). */
+    fun isPaidUser(): Boolean = isPaid()
+
     /** Languages offered besides the pair in use. */
     val languages: List<Language> get() = LanguageRepository.getSupportedLanguages()
 

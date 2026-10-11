@@ -24,6 +24,9 @@ class NodeTextHandler {
         Log.d(ServiceConstants.TAG, "📝 Captured text: '$cachedText'")
     }
 
+    /** The text last read from the focused field (placeholder text already removed). */
+    fun currentText(): String = cachedText
+
     /**
      * Update only the cached text without changing the node reference
      */

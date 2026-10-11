@@ -19,4 +19,26 @@ data class ReviewIssue(
     val confidence: Double = 0.0
 ) {
     val delta: Int get() = replacement.length - (end - start)
+
+    /**
+     * The whole word (or Tibetan syllable) around the change, before and after. The API reports the
+     * smallest change, so `dont` to `don't` arrives as just an apostrophe; people read the whole word.
+     */
+    fun wordChange(text: String): WordChange {
+        val s = start.coerceIn(0, text.length)
+        val e = end.coerceIn(s, text.length)
+        var ws = s
+        while (ws > 0 && !isWordBoundary(text[ws - 1])) ws--
+        var we = e
+        while (we < text.length && !isWordBoundary(text[we])) we++
+        val before = text.substring(ws, we)
+        val after = before.replaceRange(s - ws, e - ws, replacement)
+        return WordChange(before = before, after = after, start = ws, end = we)
+    }
+
+    private fun isWordBoundary(c: Char): Boolean =
+        c.isWhitespace() || c in "་།༎,.;:!?()[]{}\"“”‘’"
 }
+
+/** [before] and [after] are the word around a change; [start] and [end] place [before] in the text. */
+data class WordChange(val before: String, val after: String, val start: Int, val end: Int)
