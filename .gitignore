@@ -5,3 +5,6 @@ Android/.DS_Store
 Android/.DS_Store
 backend/CLAUDE.md
 Web/landing/CLAUDE.md
+
+# Android Kotlin compiler error logs
+.kotlin/

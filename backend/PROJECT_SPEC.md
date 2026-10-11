@@ -4,6 +4,10 @@
 > **Version**: 1.0.0
 > **Last Updated**: 2026-03-06
 
+> **Deployment note (2026-10)**: The CI workflow (`.github/workflows/deploy-backend.yml`) and `backend/.do/app.yaml` deploy to **DigitalOcean App Platform** (nyc3). The Cloud Run references below (sections 3, 13 and the ops commands) describe the earlier setup and may be outdated — verify before relying on them.
+>
+> **Grammar endpoints**: the Android app uses `POST /v1/grammar/check-v2` (adds `engine` + `summary`); `/v1/grammar/check` is the v1 contract.
+
 ---
 
 ## Table of Contents

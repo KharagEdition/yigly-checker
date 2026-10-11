@@ -1057,6 +1057,65 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
       },
     },
 
+    '/v1/grammar/check-v2': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Check text for grammar errors (v2, richer response)',
+        description:
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). This is the endpoint the Android app uses. Counts against the daily token quota of the user.',
+        operationId: 'grammarCheckV2',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
+                  language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Grammar analysis complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'She dont know.',
+                    corrected: "She doesn't know.",
+                    isCorrect: false,
+                    language: 'en',
+                    honorificRegister: 'unknown',
+                    corrections: [],
+                    correctionGroups: [],
+                    suggestions: [],
+                    engine: 'llm+diff',
+                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Input was unintelligible (`UNINTELLIGIBLE_INPUT`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
     // ─── Tone ─────────────────────────────────────────────────────────────────
     '/v1/tone/adjust': {
       post: {

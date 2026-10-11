@@ -5,6 +5,13 @@ import { env } from '../../config/env';
 import { getModelForTask, getProviderForModel, MODEL_REGISTRY, type AiTask } from '../../config/models';
 import logger from '../../utils/logger';
 
+/**
+ * Minimal constructor shape for lazily-required providers. Typing the require()
+ * results this way (instead of `typeof import(...)`) stops ts-jest from deeply
+ * instantiating LangChain's generics (TS2589) when the full app is imported.
+ */
+type ProviderCtor = new (modelId?: string) => AiProvider;
+
 let _defaultInstance: AiProvider | null = null;
 let _initialized = false;
 
@@ -52,17 +59,17 @@ function createProviderForModel(
 
     switch (providerName) {
       case 'gemini': {
-        const { GeminiProvider } = require('./gemini.provider') as typeof import('./gemini.provider');
+        const { GeminiProvider } = require('./gemini.provider') as { GeminiProvider: ProviderCtor };
         inner = new GeminiProvider(modelId);
         break;
       }
       case 'openai': {
-        const { OpenAiProvider } = require('./openai.provider') as typeof import('./openai.provider');
+        const { OpenAiProvider } = require('./openai.provider') as { OpenAiProvider: ProviderCtor };
         inner = new OpenAiProvider(modelId);
         break;
       }
       case 'anthropic': {
-        const { AnthropicProvider } = require('./anthropic.provider') as typeof import('./anthropic.provider');
+        const { AnthropicProvider } = require('./anthropic.provider') as { AnthropicProvider: ProviderCtor };
         inner = new AnthropicProvider(modelId);
         break;
       }
@@ -110,19 +117,19 @@ export function getAiProvider(): AiProvider {
 
   switch (env.AI_PROVIDER) {
     case 'gemini': {
-      const { GeminiProvider } = require('./gemini.provider') as typeof import('./gemini.provider');
+      const { GeminiProvider } = require('./gemini.provider') as { GeminiProvider: ProviderCtor };
       inner = new GeminiProvider();
       modelName = env.GEMINI_MODEL;
       break;
     }
     case 'openai': {
-      const { OpenAiProvider } = require('./openai.provider') as typeof import('./openai.provider');
+      const { OpenAiProvider } = require('./openai.provider') as { OpenAiProvider: ProviderCtor };
       inner = new OpenAiProvider();
       modelName = env.OPENAI_MODEL;
       break;
     }
     case 'anthropic': {
-      const { AnthropicProvider } = require('./anthropic.provider') as typeof import('./anthropic.provider');
+      const { AnthropicProvider } = require('./anthropic.provider') as { AnthropicProvider: ProviderCtor };
       inner = new AnthropicProvider();
       modelName = env.ANTHROPIC_MODEL;
       break;
