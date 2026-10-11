@@ -64,6 +64,7 @@ const PLANS: Plan[] = [
       "Complete Spell Check",
       "Unlimited Documents",
       "10,000 Words Per Check",
+      "Humanizer Agent",
       "Style Enhancement",
       "All Dialects Support",
       "Web & Mobile Access",

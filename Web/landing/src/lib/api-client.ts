@@ -231,6 +231,14 @@ class ApiClient {
     });
   }
 
+  // Humanize (Premium)
+  async humanize(data: HumanizeRequest): Promise<HumanizeResponse> {
+    return this.request("/v1/humanize", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
   // Translation
   async translate(data: TranslateRequest): Promise<TranslateResponse> {
     return this.request("/v1/translation/translate", {
@@ -268,6 +276,8 @@ import type {
   GrammarCheckResponse,
   ToneAdjustRequest,
   ToneAdjustResponse,
+  HumanizeRequest,
+  HumanizeResponse,
   TranslateRequest,
   TranslateResponse,
   ContentGenerateRequest,

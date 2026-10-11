@@ -95,7 +95,7 @@ const FEATURES = [
     title: "Humanizer agent",
     description: "Give your writing a natural, personal voice.",
     tint: "--tint-rose",
-    badge: "Coming soon",
+    badge: "Premium",
     preview: (
       <>
         <div className="flex items-center justify-between mb-3">
