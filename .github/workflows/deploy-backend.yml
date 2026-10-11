@@ -7,6 +7,10 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
 
 env:
@@ -16,8 +20,44 @@ env:
   APP_ID: 3caa6509-444c-4663-9963-51b6f211a690
 
 jobs:
+  test:
+    name: Typecheck, Lint & Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # Unit tests only — eval/benchmark suites call real AI providers.
+      - name: Unit tests
+        run: npm test -- tests/unit
+
   deploy-digitalocean:
     name: Build & Deploy → DigitalOcean
+    needs: test
+    # PRs are tested but never deployed
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
