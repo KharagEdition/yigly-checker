@@ -18,6 +18,7 @@ jest.mock('../../src/repositories/token-quota.repository', () => ({
       status: { used: { totalTokens: 0 }, limits: { dailyTokens: 1000 }, tier: 'free' },
     }),
     recordUsage: jest.fn().mockResolvedValue(undefined),
+    getUserTier: jest.fn().mockResolvedValue('free'),
   },
 }));
 jest.mock('../../src/utils/ai-executor', () => ({
@@ -31,6 +32,8 @@ jest.mock('../../src/utils/ai-executor', () => ({
 import request from 'supertest';
 import app from '../../src/app';
 import { createTokenPair } from '../../src/utils/jwt';
+import { tokenQuotaRepository } from '../../src/repositories/token-quota.repository';
+import { executeAiCall } from '../../src/utils/ai-executor';
 
 const bearer = () =>
   `Bearer ${createTokenPair({ uid: 'u1', email: 'a@b.c', name: 'A', picture: '' }).accessToken}`;
@@ -42,11 +45,41 @@ describe('app smoke', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  it('POST /v1/humanize refuses free users without calling the AI', async () => {
+    (executeAiCall as jest.Mock).mockClear();
+    const res = await request(app)
+      .post('/v1/humanize')
+      .set('Authorization', bearer())
+      .send({ text: 'Moreover, this plays a pivotal role in our work.', voice: 'natural' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('PREMIUM_REQUIRED');
+    expect(executeAiCall).not.toHaveBeenCalled();
+  });
+
+  it('POST /v1/humanize rewrites text for Premium users', async () => {
+    (tokenQuotaRepository.getUserTier as jest.Mock).mockResolvedValueOnce('paid');
+    (executeAiCall as jest.Mock).mockResolvedValueOnce('{"text":"This matters to our work."}');
+    const res = await request(app)
+      .post('/v1/humanize')
+      .set('Authorization', bearer())
+      .send({ text: 'Moreover, this plays a pivotal role in our work.', voice: 'concise' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ humanized: 'This matters to our work.', voice: 'concise', language: 'en' });
+  });
+
+  it('POST /v1/humanize validates the custom voice sample', async () => {
+    const res = await request(app)
+      .post('/v1/humanize')
+      .set('Authorization', bearer())
+      .send({ text: 'Some text to rewrite here.', voice: 'custom' });
+    expect(res.status).toBe(422);
+  });
+
   it('GET /docs.json lists grammar endpoints', async () => {
     const res = await request(app).get('/docs.json');
     expect(res.status).toBe(200);
     expect(Object.keys(res.body.paths)).toEqual(
-      expect.arrayContaining(['/v1/grammar/check', '/v1/grammar/check-v2']),
+      expect.arrayContaining(['/v1/grammar/check', '/v1/grammar/check-v2', '/v1/humanize']),
     );
   });
 

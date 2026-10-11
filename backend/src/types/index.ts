@@ -79,6 +79,13 @@ export interface GrammarAiResponse {
   suggestions?: string[];
 }
 
+// ─── Humanize ───────────────────────────────────────────────────────────────────
+
+export interface HumanizeAiResponse {
+  /** The rewritten text. */
+  text?: string;
+}
+
 // ─── Tone ─────────────────────────────────────────────────────────────────────
 
 export type ToneType = 'formal' | 'simple' | 'standard' | 'longer' | 'shorter' | 'academic' | 'funny';

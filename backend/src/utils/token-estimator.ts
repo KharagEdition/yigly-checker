@@ -13,7 +13,7 @@
 import { configRepository } from '../repositories/config.repository';
 
 /** Supported task types for token estimation */
-export type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content' | 'general';
+export type EstimateTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'general';
 
 /** Character-to-token ratios for different scripts */
 const CHAR_TO_TOKEN_RATIOS = {
@@ -27,6 +27,7 @@ const CHAR_TO_TOKEN_RATIOS = {
 const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
   grammar: 1.5,    // More accurate estimation for corrections
   tone: 1.5,       // Rewrites may expand text
+  humanize: 1.2,   // One rewrite, roughly the same length
   translation: 1.0, // Roughly equal length
   content: 0.8,    // Depends on maxLength, usually shorter
   general: 1.0,    // General purpose
@@ -36,6 +37,7 @@ const OUTPUT_MULTIPLIERS: Record<EstimateTask, number> = {
 const SYSTEM_PROMPT_TOKENS: Record<EstimateTask, number> = {
   grammar: 250,    // Slimmed prompt — removed echo fields
   tone: 175,       // Slimmed prompt — only returns variations array
+  humanize: 650,   // Longer rule set (patterns to remove + voice)
   translation: 200, // Slimmed prompt — only returns translated_text + notes
   content: 350,    // Content prompt unchanged (streams)
   general: 200,    // Minimal system prompt for general tasks

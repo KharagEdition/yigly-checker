@@ -64,7 +64,7 @@ describe('MODEL_REGISTRY', () => {
 
 describe('TASK_MODEL_DEFAULTS', () => {
   it('has defaults for all supported tasks', () => {
-    const expectedTasks: AiTask[] = ['grammar', 'tone', 'translation', 'content', 'general'];
+    const expectedTasks: AiTask[] = ['grammar', 'tone', 'humanize', 'translation', 'content', 'general'];
     expectedTasks.forEach(task => {
       expect(TASK_MODEL_DEFAULTS[task]).toBeDefined();
       // Ensure the default model exists in the registry

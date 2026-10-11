@@ -1117,6 +1117,65 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
     },
 
     // ─── Tone ─────────────────────────────────────────────────────────────────
+    '/v1/humanize': {
+      post: {
+        tags: ['✍️ Humanize'],
+        summary: 'Rewrite text to sound natural, in a chosen voice (Premium)',
+        description:
+          'Rewrites text so it reads as if a person wrote it: removes stock phrasing, filler connectors, staged contrasts and similar patterns, without changing meaning or facts.\n\n**Voices:** `natural`, `scholar`, `storyteller`, `concise`, or `custom` with a `voiceSample` (50–1500 characters) whose style is imitated.\n\n**Premium only:** free-tier users get 403 `PREMIUM_REQUIRED`. Counts against the daily token quota.',
+        operationId: 'humanize',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000, example: 'Moreover, this tool plays a pivotal role in helping writers navigate the complex landscape of Tibetan grammar.' },
+                  voice: { type: 'string', enum: ['natural', 'scholar', 'storyteller', 'concise', 'custom'], default: 'natural' },
+                  voiceSample: { type: 'string', minLength: 50, maxLength: 1500, description: 'Required when voice is `custom`. A sample of your own writing.' },
+                  language: { type: 'string', default: 'auto', example: 'en' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Rewritten text',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'Moreover, this tool plays a pivotal role in helping writers navigate the complex landscape of Tibetan grammar.',
+                    humanized: 'This tool helps writers find their way through Tibetan grammar.',
+                    voice: 'natural',
+                    language: 'en',
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 900 },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Input was unintelligible (`UNINTELLIGIBLE_INPUT`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Not on the Premium plan (`PREMIUM_REQUIRED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
     '/v1/tone/adjust': {
       post: {
         tags: ['🎨 Tone'],
