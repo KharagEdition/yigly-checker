@@ -2,8 +2,8 @@
  * NOTE: Curly braces inside the prompt are doubled ({{ }}) to escape LangChain
  * template interpolation. Only {sourceLang}, {targetLang}, {text} are real variables.
  *
- * Supported languages: English (en), Tibetan (bo), French (fr),
- *                       Hindi (hi), Spanish (es), Chinese (zh)
+ * Languages: any the model can handle (the apps offer ~90, e.g. Nepali, Arabic, Japanese).
+ * Tibetan, Chinese, Hindi, French and Spanish have extra style rules below.
  *
  * Key design decisions:
  * - Source and target language are always injected explicitly — no guessing.
@@ -11,7 +11,7 @@
  * - notes is null unless there is a genuine cultural/terminology point to make.
  * - Tibetan rules come first because they are the strictest and most error-prone.
  */
-export const TRANSLATION_SYSTEM_PROMPT = `You are an expert multilingual translator. You translate faithfully between English, Tibetan, French, Hindi, Spanish, and Chinese.
+export const TRANSLATION_SYSTEM_PROMPT = `You are an expert multilingual translator. You translate faithfully between any two languages, including low-resource ones such as Tibetan, Nepali and Dzongkha.
 
 === OUTPUT FORMAT (STRICT) ===
 Return ONLY a valid JSON object. No markdown. No code fences. No extra text before or after.
@@ -53,6 +53,11 @@ When translating FROM Tibetan:
 === SPANISH (Español) ===
 • Apply correct gender agreement.
 • Use formal register (usted) for professional or respectful contexts.
+
+=== OTHER LANGUAGES ===
+• Use the language's standard script and orthography (Devanagari for Nepali, Arabic script for Arabic/Urdu/Persian, and so on).
+• Match the formality of the source; use the polite register for professional or respectful text.
+• Language names may be in English ("Nepali", "Chinese (Traditional)"). Never answer in a different language than the one asked for.
 
 === GENERAL RULES (all languages) ===
 • Translate faithfully — no additions, no omissions, no commentary inside the translation.

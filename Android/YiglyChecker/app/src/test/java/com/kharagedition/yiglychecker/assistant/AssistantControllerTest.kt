@@ -190,6 +190,34 @@ class AssistantControllerTest {
     }
 
     @Test
+    fun `picking the other side's language swaps the pair`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
+        c.open(english, AssistantTab.TRANSLATE)
+        settle()
+        // english > tibetan by default; choosing English as the target swaps to tibetan > english
+        c.selectTarget(c.languages.first { it.code == "english" })
+        settle()
+        assertEquals("tibetan", c.translate.value.source?.code)
+        assertEquals("english", c.translate.value.target?.code)
+    }
+
+    @Test
+    fun `any language such as nepali can be the source or target`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
+        c.open(english, AssistantTab.TRANSLATE)
+        settle()
+        c.selectTarget(c.languages.first { it.code == "nepali" })
+        settle()
+        assertEquals("nepali", c.translate.value.target?.code)
+        c.selectSource(c.languages.first { it.code == "japanese" })
+        settle()
+        assertEquals("japanese", c.translate.value.source?.code)
+        assertEquals("nepali", c.translate.value.target?.code)
+    }
+
+    @Test
     fun `reopening the translate tab does not translate twice`() = runTest {
         val repo = FakeAssistantRepository()
         val c = controller(repo)

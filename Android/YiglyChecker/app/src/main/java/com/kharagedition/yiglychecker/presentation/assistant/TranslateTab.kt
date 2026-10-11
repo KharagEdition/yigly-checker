@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -76,8 +77,28 @@ fun TranslateTab(
         }
     }
 
+    var picking by remember { mutableStateOf<PickerFor?>(null) }
+    val pickingNow = picking
+    if (pickingNow != null) {
+        LanguagePicker(
+            title = stringResource(if (pickingNow == PickerFor.SOURCE) R.string.a_translate_from else R.string.a_translate_to),
+            selected = if (pickingNow == PickerFor.SOURCE) translate.source else translate.target,
+            onSelect = {
+                if (pickingNow == PickerFor.SOURCE) controller.selectSource(it) else controller.selectTarget(it)
+                picking = null
+            },
+            onBack = { picking = null }
+        )
+        return
+    }
+
     Column {
-        LanguagePair(translate, onSwap = controller::swapLanguages)
+        LanguagePair(
+            translate,
+            onSwap = controller::swapLanguages,
+            onPickSource = { picking = PickerFor.SOURCE },
+            onPickTarget = { picking = PickerFor.TARGET }
+        )
         Spacer(Modifier.height(16.dp))
 
         Box(
@@ -97,32 +118,6 @@ fun TranslateTab(
                 )
                 ResultBox(translate, onRetry = controller::retryTranslation)
             }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = stringResource(R.string.a_other_languages),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            controller.languages
-                .filter { it.code != translate.source?.code && it.code != translate.target?.code }
-                .forEach { language ->
-                    Surface(
-                        onClick = { controller.selectTarget(language) },
-                        shape = RoundedCornerShape(999.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Text(
-                            text = language.name,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
-                        )
-                    }
-                }
         }
 
         Spacer(Modifier.height(16.dp))
@@ -157,14 +152,16 @@ fun TranslateTab(
     }
 }
 
+private enum class PickerFor { SOURCE, TARGET }
+
 @Composable
-private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit) {
+private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSource: () -> Unit, onPickTarget: () -> Unit) {
     // The swap arrow turns half a turn each time it is used.
     var turns by remember { mutableStateOf(0) }
     val rotation by animateFloatAsState(turns * 180f, tween(300), label = "swapTurn")
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LanguageChip(translate.source?.name.orEmpty(), Modifier.weight(1f))
+        LanguageChip(translate.source?.name.orEmpty(), Modifier.weight(1f), onPickSource)
         IconButton(
             onClick = { turns++; onSwap() },
             modifier = Modifier
@@ -178,20 +175,33 @@ private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit) {
                 modifier = Modifier.graphicsLayer { rotationZ = rotation }
             )
         }
-        LanguageChip(translate.target?.name.orEmpty(), Modifier.weight(1f))
+        LanguageChip(translate.target?.name.orEmpty(), Modifier.weight(1f), onPickTarget)
     }
 }
 
 @Composable
-private fun LanguageChip(name: String, modifier: Modifier) {
+private fun LanguageChip(name: String, modifier: Modifier, onClick: () -> Unit) {
     Surface(
+        onClick = onClick,
         modifier = modifier.height(46.dp),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.extra.sheet,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                name,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

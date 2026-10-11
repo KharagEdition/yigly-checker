@@ -233,10 +233,23 @@ class AssistantController(
         runTranslation(target, source)
     }
 
-    fun selectTarget(language: Language) {
-        val source = _translate.value.source ?: defaultPair(session.state.value.text).first
+    /** Picks the language to translate from. Choosing the current target swaps the pair. */
+    fun selectSource(language: Language) {
+        val (source, target) = currentPair()
         if (language.code == source.code) return
-        runTranslation(source, language)
+        runTranslation(language, if (language.code == target.code) source else target)
+    }
+
+    /** Picks the language to translate to. Choosing the current source swaps the pair. */
+    fun selectTarget(language: Language) {
+        val (source, target) = currentPair()
+        if (language.code == target.code) return
+        runTranslation(if (language.code == source.code) target else source, language)
+    }
+
+    private fun currentPair(): Pair<Language, Language> {
+        val t = _translate.value
+        return if (t.source != null && t.target != null) t.source to t.target else defaultPair(session.state.value.text)
     }
 
     fun retryTranslation() {

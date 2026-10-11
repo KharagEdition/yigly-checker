@@ -82,4 +82,11 @@
     <string name="a_translating">Translating…</string>
     <string name="a_translate_error">Couldn\'t translate your text</string>
     <string name="a_replace_text">Replace my text</string>
+    <string name="a_translate_from">Translate from</string>
+    <string name="a_translate_to">Translate to</string>
+    <string name="a_search_languages">Search languages</string>
+    <string name="a_suggested">Suggested</string>
+    <string name="a_all_languages">All languages</string>
+    <string name="a_no_languages">No languages found</string>
+    <string name="a_back">Back</string>
 </resources>
