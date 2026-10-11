@@ -16,7 +16,6 @@ export class AppError extends Error {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function errorMiddleware(err: Error, req: Request, res: Response, _next: NextFunction): void {
   const requestId = (req as Request & { id?: string }).id || 'unknown';
   const isDevelopment = env.NODE_ENV === 'development';

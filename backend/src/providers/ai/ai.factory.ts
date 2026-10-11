@@ -59,16 +59,19 @@ function createProviderForModel(
 
     switch (providerName) {
       case 'gemini': {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
         const { GeminiProvider } = require('./gemini.provider') as { GeminiProvider: ProviderCtor };
         inner = new GeminiProvider(modelId);
         break;
       }
       case 'openai': {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
         const { OpenAiProvider } = require('./openai.provider') as { OpenAiProvider: ProviderCtor };
         inner = new OpenAiProvider(modelId);
         break;
       }
       case 'anthropic': {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
         const { AnthropicProvider } = require('./anthropic.provider') as { AnthropicProvider: ProviderCtor };
         inner = new AnthropicProvider(modelId);
         break;
@@ -117,18 +120,21 @@ export function getAiProvider(): AiProvider {
 
   switch (env.AI_PROVIDER) {
     case 'gemini': {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
       const { GeminiProvider } = require('./gemini.provider') as { GeminiProvider: ProviderCtor };
       inner = new GeminiProvider();
       modelName = env.GEMINI_MODEL;
       break;
     }
     case 'openai': {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
       const { OpenAiProvider } = require('./openai.provider') as { OpenAiProvider: ProviderCtor };
       inner = new OpenAiProvider();
       modelName = env.OPENAI_MODEL;
       break;
     }
     case 'anthropic': {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
       const { AnthropicProvider } = require('./anthropic.provider') as { AnthropicProvider: ProviderCtor };
       inner = new AnthropicProvider();
       modelName = env.ANTHROPIC_MODEL;
