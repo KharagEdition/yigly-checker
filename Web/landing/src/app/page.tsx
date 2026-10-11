@@ -9,6 +9,9 @@ import TryDemo from "./component/TryDemo";
 import FaqSection from "./component/FaqSection";
 import Testimonial from "./component/Testimonial";
 import NavBar from "./component/NavBar";
+import FeatureShowcase from "./component/FeatureShowcase";
+import MobileAppSection from "./component/MobileAppSection";
+import PricingSection from "./component/PricingSection";
 import Link from "next/link";
 
 export default function Home() {
@@ -127,7 +130,7 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/writing"
-                  className="inline-flex items-center justify-center px-6 py-3 bg-primary text-white text-base font-medium rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors shadow-sm"
+                  className="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary text-base font-medium rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors shadow-sm"
                 >
                   Start Writing Free
                   <svg
@@ -255,107 +258,7 @@ export default function Home() {
               corrections to style enhancement.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                title: "Grammar Correction",
-                description:
-                  "Detect and correct grammatical errors specific to Tibetan language structure.",
-                icon: (
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                ),
-              },
-              {
-                title: "Cultural Sensitivity",
-                description:
-                  "Ensure your writing respects Tibetan cultural nuances and traditional forms.",
-                icon: (
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                ),
-              },
-              {
-                title: "Dialect Support",
-                description:
-                  "Switch between different Tibetan dialects and regional writing styles.",
-                icon: (
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-                    />
-                  </svg>
-                ),
-              },
-              {
-                title: "AI Powered",
-                description:
-                  "Advanced AI understands Tibetan syntax at a deep level for accurate corrections.",
-                icon: (
-                  <svg
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                ),
-              },
-            ].map((feature, idx) => (
-              <motion.div
-                key={idx}
-                className="bg-surface-elevated border border-border rounded-lg p-6 hover:border-border-strong hover:shadow-md transition-all group"
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary-subtle text-primary mb-4 group-hover:scale-110 transition-transform">
-                  {feature.icon}
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-foreground-secondary leading-relaxed">
-                  {feature.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
+          <FeatureShowcase />
         </div>
       </motion.section>
 
@@ -402,7 +305,7 @@ export default function Home() {
                 key={idx}
                 className="flex flex-col items-center text-center relative"
               >
-                <div className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold mb-6 shadow-md">
+                <div className="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center text-xl font-bold mb-6 shadow-md">
                   {step.step}
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-3">
@@ -522,6 +425,9 @@ export default function Home() {
         </div>
       </motion.section>
 
+      {/* Mobile App */}
+      <MobileAppSection />
+
       {/* Testimonials */}
       <Testimonial />
 
@@ -534,139 +440,7 @@ export default function Home() {
         variants={fadeInUp}
         className="py-20 md:py-28 bg-surface"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-              Choose Your Plan
-            </h2>
-            <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-              Flexible pricing for individuals, educators, and organizations.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: "Free",
-                price: "0",
-                description:
-                  "Basic grammar and spelling check for casual users.",
-                features: [
-                  "Basic Grammar Checking",
-                  "Standard Spell Check",
-                  "5 Documents Per Day",
-                  "1,000 Words Per Check",
-                  "Web Access Only",
-                ],
-              },
-              {
-                name: "Premium",
-                price: "9.99",
-                description:
-                  "Advanced features for serious writers and students.",
-                featured: true,
-                features: [
-                  "Advanced Grammar Checking",
-                  "Complete Spell Check",
-                  "Unlimited Documents",
-                  "10,000 Words Per Check",
-                  "Style Enhancement",
-                  "All Dialects Support",
-                  "Web & Mobile Access",
-                  "Priority Support",
-                ],
-              },
-              {
-                name: "Enterprise",
-                price: "Custom",
-                description: "Custom solutions for organizations and schools.",
-                features: [
-                  "Everything in Premium",
-                  "Custom Dictionary",
-                  "API Access",
-                  "Team Management",
-                  "Advanced Analytics",
-                  "Dedicated Support",
-                  "Custom Deployment",
-                ],
-              },
-            ].map((plan, idx) => (
-              <motion.div
-                key={idx}
-                className={`bg-surface-elevated border rounded-xl overflow-hidden transition-all ${
-                  plan.featured
-                    ? "border-primary shadow-lg md:scale-105 relative"
-                    : "border-border hover:border-border-strong hover:shadow-md"
-                }`}
-                whileHover={{ y: plan.featured ? 0 : -4 }}
-                transition={{ duration: 0.2 }}
-              >
-                {plan.featured && (
-                  <div className="absolute top-0 right-0 bg-primary text-white text-xs font-semibold px-3 py-1 rounded-bl-lg">
-                    POPULAR
-                  </div>
-                )}
-                <div className="p-8 border-b border-border">
-                  <h3 className="text-2xl font-bold text-foreground mb-2">
-                    {plan.name}
-                  </h3>
-                  <div className="flex items-baseline mb-4">
-                    {plan.price === "Custom" ? (
-                      <span className="text-3xl font-bold text-foreground">
-                        {plan.price}
-                      </span>
-                    ) : (
-                      <>
-                        <span className="text-4xl font-bold text-foreground">
-                          ${plan.price}
-                        </span>
-                        {plan.price !== "0" && (
-                          <span className="text-foreground-secondary ml-2">
-                            /month
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  <p className="text-foreground-secondary text-sm leading-relaxed">
-                    {plan.description}
-                  </p>
-                </div>
-                <div className="p-8">
-                  <ul className="space-y-4 mb-8">
-                    {plan.features.map((feature, fIdx) => (
-                      <li key={fIdx} className="flex items-start">
-                        <svg
-                          className="h-5 w-5 text-success mr-3 mt-0.5 flex-shrink-0"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                        <span className="text-foreground-secondary text-sm">
-                          {feature}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={plan.price === "Custom" ? "#contact" : "/writing"}
-                    className={`block w-full py-3 px-4 rounded-lg text-center font-medium transition-all ${
-                      plan.featured
-                        ? "bg-primary text-white hover:bg-primary-hover active:bg-primary-active shadow-sm"
-                        : "bg-surface border border-border text-foreground hover:bg-surface-hover hover:border-border-strong"
-                    }`}
-                  >
-                    {plan.price === "Custom" ? "Contact Sales" : "Get Started"}
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+        <PricingSection />
       </motion.section>
 
       {/* FAQ Section */}
@@ -680,19 +454,6 @@ export default function Home() {
 
       {/* Footer */}
       <Footer />
-
-      {/* Tibetan Font */}
-      <style jsx global>{`
-        @font-face {
-          font-family: "Tibetan";
-          src: url("https://www.thlib.org/tools/scripts/tibetan-machine-uni.ttf")
-            format("truetype");
-          font-display: swap;
-        }
-        .font-tibetan {
-          font-family: "Tibetan", sans-serif;
-        }
-      `}</style>
     </div>
   );
 }

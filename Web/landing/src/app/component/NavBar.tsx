@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { AuthButton } from "@/components/AuthButton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -30,42 +31,50 @@ export default function NavBar() {
           </div>
 
           <div className="hidden md:flex items-center space-x-1">
-            <a
-              href="#features"
+            <Link
+              href="/#features"
               className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               Features
-            </a>
-            <a
-              href="#how-it-works"
+            </Link>
+            <Link
+              href="/#how-it-works"
               className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               How It Works
-            </a>
-            <a
-              href="#pricing"
+            </Link>
+            <Link
+              href="/#pricing"
               className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               Pricing
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              href="/#mobile"
+              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+            >
+              Mobile App
+            </Link>
+            <Link
+              href="/#contact"
               className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               Contact
-            </a>
+            </Link>
             <Link
               href="/writing"
               className="ml-2 px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               Writing
             </Link>
+            <ThemeToggle className="ml-1" />
             <div className="ml-2">
               <AuthButton />
             </div>
           </div>
 
           <div className="md:hidden flex items-center gap-2">
+            <ThemeToggle />
             <div className="md:hidden">
               <AuthButton variant="compact" />
             </div>
@@ -109,37 +118,44 @@ export default function NavBar() {
           className="md:hidden bg-surface-elevated border-t border-border"
         >
           <div className="px-4 py-3 space-y-1">
-            <a
-              href="#features"
+            <Link
+              href="/#features"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
               Features
-            </a>
-            <a
-              href="#how-it-works"
+            </Link>
+            <Link
+              href="/#how-it-works"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
               How It Works
-            </a>
-            <a
-              href="#pricing"
+            </Link>
+            <Link
+              href="/#pricing"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
               Pricing
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              href="/#mobile"
+              className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Mobile App
+            </Link>
+            <Link
+              href="/#contact"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
               Contact
-            </a>
+            </Link>
             <Link
               href="/writing"
-              className="block px-4 py-2 text-base font-medium bg-primary text-white hover:bg-primary-hover rounded-md transition-colors text-center mt-2"
+              className="block px-4 py-2 text-base font-medium bg-primary text-on-primary hover:bg-primary-hover rounded-md transition-colors text-center mt-2"
               onClick={() => setIsMenuOpen(false)}
             >
               Writing Assistant

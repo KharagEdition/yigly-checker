@@ -93,7 +93,7 @@ export function CorrectionCard({
           <div className="flex gap-2">
             <button
               onClick={onApply}
-              className="px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors flex items-center gap-1"
+              className="px-3 py-1.5 text-xs bg-primary text-on-primary rounded-md hover:bg-primary-hover font-medium transition-colors flex items-center gap-1"
             >
               <Check size={14} />
               Apply Fix
@@ -168,7 +168,7 @@ export function CorrectionGroup({
             <div className="flex gap-2">
               <button
                 onClick={() => onApply(correction)}
-                className="px-2 py-1 text-xs bg-primary text-white rounded hover:bg-primary-hover"
+                className="px-2 py-1 text-xs bg-primary text-on-primary rounded hover:bg-primary-hover"
               >
                 Apply
               </button>

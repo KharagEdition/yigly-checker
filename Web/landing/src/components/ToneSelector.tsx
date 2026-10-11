@@ -82,7 +82,7 @@ export function ToneSelector({
           onClick={() => onToneSelect(option.value)}
           className={`flex flex-col items-center gap-2 p-3 rounded-lg text-sm transition-all ${
             selectedTone === option.value
-              ? "bg-primary text-white shadow-md"
+              ? "bg-primary text-on-primary shadow-md"
               : "bg-background border border-border text-foreground hover:bg-surface-hover hover:border-border-strong"
           }`}
         >
@@ -91,7 +91,7 @@ export function ToneSelector({
           <span
             className={`text-xs text-center leading-tight ${
               selectedTone === option.value
-                ? "text-white/80"
+                ? "text-on-primary/80"
                 : "text-foreground-tertiary"
             }`}
           >
@@ -123,7 +123,7 @@ export function ToneSelectorCompact({
           onClick={() => onToneSelect(option.value)}
           className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
             selectedTone === option.value
-              ? "bg-primary text-white shadow-sm"
+              ? "bg-primary text-on-primary shadow-sm"
               : "bg-background border border-border text-foreground hover:bg-surface-hover"
           }`}
         >

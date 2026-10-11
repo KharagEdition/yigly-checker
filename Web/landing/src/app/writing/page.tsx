@@ -528,7 +528,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("grammar")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "grammar"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -539,7 +539,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("tone")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "tone"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -550,7 +550,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("translate")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "translate"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -561,7 +561,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("generate")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "generate"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -573,7 +573,7 @@ export default function WritingPage() {
                   <button
                     onClick={executeFeature}
                     disabled={isProcessing || isStreaming}
-                    className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
+                    className="px-6 py-2.5 bg-primary text-on-primary rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
                   >
                     {isProcessing || isStreaming ? (
                       <>
@@ -770,7 +770,7 @@ export default function WritingPage() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => applyToneSample(sample)}
-                              className="flex-1 px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors"
+                              className="flex-1 px-3 py-1.5 text-xs bg-primary text-on-primary rounded-md hover:bg-primary-hover font-medium transition-colors"
                             >
                               Use This
                             </button>
@@ -875,7 +875,7 @@ export default function WritingPage() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => setText(translatedText)}
-                            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover font-medium transition-colors"
+                            className="flex-1 px-4 py-2.5 bg-primary text-on-primary rounded-lg hover:bg-primary-hover font-medium transition-colors"
                           >
                             Use Translation
                           </button>
@@ -925,7 +925,7 @@ export default function WritingPage() {
                               onClick={() => setContentStyle(style.value)}
                               className={`flex flex-col items-center gap-1 p-2 rounded-lg text-xs transition-all ${
                                 contentStyle === style.value
-                                  ? "bg-primary text-white"
+                                  ? "bg-primary text-on-primary"
                                   : "bg-background border border-border text-foreground hover:bg-surface-hover"
                               }`}
                             >

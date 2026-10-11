@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const TryDemo = () => {
   return (
-    <section className="py-20 md:py-28 bg-primary relative overflow-hidden">
+    <section className="py-20 md:py-28 bg-[#1155cc] relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div
@@ -28,7 +28,7 @@ const TryDemo = () => {
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
             <Link
               href="/writing"
-              className="inline-flex items-center justify-center px-8 py-4 bg-white text-primary rounded-lg hover:bg-white/95 active:bg-white/90 transition-all font-semibold text-lg shadow-lg hover:shadow-xl group"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#1155cc] rounded-lg hover:bg-white/95 active:bg-white/90 transition-all font-semibold text-lg shadow-lg hover:shadow-xl group"
             >
               Try Yigly Checker Free
               <svg
