@@ -1,90 +1,76 @@
-# YiglyCheckers
+# YiglyChecker
 
-YiglyChecker is a smart writing assistant for Android that helps users write better English (and other languages) by correcting grammar, adjusting tone, and translating text. It's designed to be fast and easy to use — paste or type text, get suggested improvements, and apply them with one tap.
+YiglyChecker is a Grammarly-style writing assistant built **Tibetan-first** (བོད་ཡིག), with English and other languages as well. It corrects grammar, spelling and punctuation, adjusts tone, translates, and generates content. Tibetan support includes tsheg (་) placement, syllable structure and honorific register.
 
-## Key features
+## Repository layout
 
-- Grammar correction: Fix common grammar, punctuation, and spelling mistakes with clear explanations and suggested edits.
-- Tone adjustment: Rewrite sentences to match different tones (e.g., professional, casual, friendly, concise) while preserving meaning.
-- Translation: Translate text between multiple languages while keeping context and tone intact.
-- Sentence rewriting & suggestions: Get alternate phrasings and synonyms to improve clarity and style.
-- In-app preview: See suggested changes inline before applying them.
+| Path | What it is |
+|---|---|
+| `backend/` | REST + SSE API (Node 20, Express, TypeScript). Holds all AI logic. See [`backend/PROJECT_SPEC.md`](backend/PROJECT_SPEC.md). |
+| `Android/YiglyChecker/` | Android app (Kotlin, Jetpack Compose). The main product. |
+| `Web/landing/` | Marketing site plus a `/writing` web editor (Next.js 15, Firebase Auth). |
+| `iOS/` | Placeholder, not started. |
 
-## How it works (user-facing)
+## How it works
 
-1. Enter or paste text in the editor.
-2. Select the operation you want: Grammar, Tone, or Translate.
-3. Review suggested edits and tap to accept or reject each suggestion.
-4. Copy the improved text back to your clipboard or share it to another app.
+**Android.** Besides the in-app screens, an **Accessibility Service** watches text fields in other apps and shows a floating button while you type. Tapping it sends the field's text to the API and shows the corrections in a bottom sheet, which can write the fixed text back into the field. The service needs the accessibility and "display over other apps" permissions.
 
-## Supported languages
+**Backend request pipeline** (e.g. `POST /v1/grammar/check-v2`):
 
-YiglyChecker supports English corrections and translations for a broad set of languages. Supported language list and specific language pairs may vary depending on the integrated language models or translation engines. Check the app settings for the current list.
+1. **Auth.** Google sign-in through Firebase. The backend verifies the Firebase ID token and issues its own JWT access/refresh pair.
+2. **Guards.** In order: JWT check, account blocklist, per-user rate limit, Zod validation, then a daily **token-quota reservation**. The reservation is corrected with real usage after the AI call.
+3. **Grammar engine.**
+   1. Sanitize the input and reject gibberish locally.
+   2. Detect the language.
+   3. Optionally pre-check English with LanguageTool.
+   4. Otherwise call the LLM, with a Redis cache and a concurrency limit. The model returns only the fixed text, and the server **diffs** it against the original to rebuild per-error corrections with character offsets.
+4. **Providers.** Gemini by default; OpenAI and Anthropic can be swapped in per task via `backend/src/config/models.ts`.
 
-## Privacy & security
+Other endpoints: tone adjustment, translation, streaming content generation, documents, user quota/stats, and `/admin/*` (protected by an `X-Admin-Key` header). Interactive API docs are served at `/docs`.
 
-- Your text is processed to generate suggestions. Depending on the configuration and available local models, processing may occur on-device or on a backend service.
-- Do not paste highly sensitive personal or financial information unless you understand where the text is being processed. You can review and change processing or telemetry settings inside the app.
-- We recommend adding a clear privacy policy for production use and disclosing any external services (APIs) used for language processing.
+## Local development
 
-## Quick start (users)
-
-- Install the app from the Play Store (when published) or sideload a debug build from this repository.
-- Paste or type your text and choose an action.
-- Accept or tweak suggestions, then copy or share the result.
-
-## Developer setup (build from source)
-
-Prerequisites:
-
-- JDK 11+ and Android SDK
-- Android Studio (recommended)
-
-To open and build the app:
-
-1. Open the `Android/YiglyChecker` folder in Android Studio.
-2. Let Gradle sync and install any required SDK components.
-3. Build and run on a device or emulator.
-
-From the command line (macOS / zsh):
+### Backend
 
 ```bash
-# Build a debug APK
-./gradlew :app:assembleDebug
-
-# Install the debug APK on a connected device
-./gradlew :app:installDebug
+cd backend
+cp .env.example .env   # set JWT_SECRET, Firebase credentials, and an AI key
+npm install
+npm run dev            # http://localhost:3000, docs at /docs
 ```
 
-Notes:
+In `NODE_ENV=development`, `POST /dev/token` issues a test JWT without Firebase.
 
-- The repository already contains a `google-services.json` in `app/` for Google services configuration. Replace it if you need different credentials.
-- If translation or advanced language processing requires API keys (third-party services), configure them securely and avoid committing secrets to the repo.
+```bash
+npm run typecheck && npm run lint && npm test -- tests/unit
+```
 
-## Configuration
+`npm run eval` and `npm run benchmark` call real AI providers and need API keys.
 
-- Look for any feature flags, API keys, or model settings under `app/src/main/res/` or in Gradle properties. Keep sensitive values out of source control and use environment-specific config or Android's resource overlays.
+### Web
 
-## Contributing
+```bash
+cd Web/landing
+npm install
+npm run dev            # http://localhost:3000 (start the backend on another port, or point at prod)
+```
 
-Contributions are welcome. A suggested workflow:
+Set the `NEXT_PUBLIC_FIREBASE_*` variables. Set `NEXT_PUBLIC_API_BASE_URL` to use a backend other than production.
 
-1. Fork the repository.
-2. Create a feature branch with a clear name.
-3. Add tests for new behavior where appropriate.
-4. Open a pull request describing your changes.
+### Android
 
-Please follow the existing code style and include a short summary of your changes in the PR.
+Open `Android/YiglyChecker` in Android Studio (JDK 17+, Android SDK; minSdk 26). The API base URL is set per build type in `app/build.gradle.kts`. UI strings are localized in English, Tibetan (`values-bo`), French and Hindi.
 
-## Troubleshooting
+```bash
+./gradlew :app:assembleDebug
+```
 
-- If Gradle sync fails, open the project in Android Studio and install suggested SDK components.
-- If you see missing API keys or translation features not working, check the app configuration and `google-services.json`.
+## Deployment
 
-## License
+- **API:** each push to `main` that touches `backend/` runs typecheck, lint and unit tests, then builds a Docker image and deploys it to **DigitalOcean App Platform** (`.github/workflows/deploy-backend.yml`). Pull requests get the checks only.
+- **Web:** Netlify builds `Web/landing` (`netlify.toml`).
+- **Android:** built and released from Android Studio.
 
-This project is provided under the MIT License — add a `LICENSE` file to the repo to make the license explicit.
+## Privacy
 
----
-
-If you want, I can also add a short privacy policy template, example configuration for API keys, or a Play Store release checklist. Tell me which you'd like next.
+User text is sent to the backend and to the configured AI provider to produce suggestions. It is not processed on-device. Do not paste sensitive personal or financial information.
