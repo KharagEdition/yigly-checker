@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Head from "next/head";
 import { motion, useAnimation } from "framer-motion";
 import { useInView } from "react-intersection-observer";
@@ -12,6 +12,7 @@ import NavBar from "./component/NavBar";
 import FeatureShowcase from "./component/FeatureShowcase";
 import MobileAppSection from "./component/MobileAppSection";
 import PricingSection from "./component/PricingSection";
+import HeroProofreadDemo from "./component/HeroProofreadDemo";
 import Link from "next/link";
 
 export default function Home() {
@@ -65,33 +66,6 @@ export default function Home() {
     howItWorksControls,
     pricingControls,
   ]);
-
-  const [displayText, setDisplayText] = useState("");
-  const fullText = "འདི་ནི་བོད་ཡིག་བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན།";
-  const [correctedText, setCorrectedText] = useState("");
-  const correctedFullText =
-    "འདི་ནི་བོད་ཡིག་བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན།";
-
-  useEffect(() => {
-    if (displayText.length < fullText.length) {
-      const timeoutId = setTimeout(() => {
-        setDisplayText(fullText.slice(0, displayText.length + 1));
-      }, 100);
-      return () => clearTimeout(timeoutId);
-    } else {
-      setTimeout(() => {
-        let index = 0;
-        const interval = setInterval(() => {
-          if (index <= correctedFullText.length) {
-            setCorrectedText(correctedFullText.slice(0, index));
-            index++;
-          } else {
-            clearInterval(interval);
-          }
-        }, 100);
-      }, 800);
-    }
-  }, [displayText]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -174,20 +148,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="p-6">
-                  <div className="bg-background border border-border-subtle rounded-lg p-4 font-tibetan text-lg min-h-[140px]">
-                    <p className="text-foreground leading-relaxed">
-                      {displayText}
-                      <span className="inline-block w-0.5 h-5 bg-primary animate-pulse ml-0.5 align-middle"></span>
-                    </p>
-                    {correctedText && (
-                      <>
-                        <div className="my-4 border-t border-border-subtle"></div>
-                        <p className="text-success leading-relaxed">
-                          {correctedText}
-                        </p>
-                      </>
-                    )}
-                  </div>
+                  <HeroProofreadDemo />
                 </div>
               </motion.div>
               <motion.div
