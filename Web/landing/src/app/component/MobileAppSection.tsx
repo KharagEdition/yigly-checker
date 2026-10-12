@@ -7,6 +7,7 @@
 import React from "react";
 import { Smartphone } from "lucide-react";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
+import MobileAssistantDemo from "./MobileAssistantDemo";
 
 function StoreButton({ href, top, bottom }: { href: string; top: string; bottom: string }) {
   return (
@@ -20,49 +21,6 @@ function StoreButton({ href, top, bottom }: { href: string; top: string; bottom:
         <span className="text-base font-semibold">{bottom}</span>
       </span>
     </a>
-  );
-}
-
-function PhonePreview() {
-  return (
-    <div className="relative mx-auto w-[300px]" aria-hidden="true">
-      <div className="rounded-[2.5rem] border-[10px] border-foreground bg-surface-elevated shadow-xl overflow-hidden">
-        {/* Compose screen */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <span className="text-lg text-foreground-secondary">Compose</span>
-          <span className="w-5 h-5 rounded bg-border-strong" />
-        </div>
-        <div className="px-5 pt-6 pb-24 min-h-[190px]">
-          <p className="font-tibetan text-2xl leading-loose text-foreground">
-            <span className="bg-error-subtle rounded px-0.5">ང་</span>ཡིག་ཆ་ཞིག་བྲིས་སོང་།
-          </p>
-        </div>
-        {/* Keyboard */}
-        <div className="bg-surface border-t border-border px-2 pt-3 pb-4 space-y-2">
-          {[10, 9, 7].map((count, row) => (
-            <div key={row} className="flex justify-center gap-1.5">
-              {Array.from({ length: count }).map((_, i) => (
-                <span key={i} className="w-6 h-8 rounded-md bg-surface-elevated border border-border" />
-              ))}
-            </div>
-          ))}
-          <div className="flex justify-center">
-            <span className="w-40 h-8 rounded-md bg-surface-elevated border border-border" />
-          </div>
-        </div>
-      </div>
-
-      {/* Floating suggestion pill */}
-      <div className="absolute -left-2 sm:-left-10 top-[150px] flex items-center gap-3 pl-2 pr-5 py-2 rounded-full bg-surface-elevated border-2 border-primary shadow-lg">
-        <span className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center text-sm font-bold">
-          YC
-        </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-xs text-foreground-secondary">Check grammar</span>
-          <span className="font-tibetan text-xl font-semibold text-primary">ངས་</span>
-        </span>
-      </div>
-    </div>
   );
 }
 
@@ -87,7 +45,7 @@ export default function MobileAppSection() {
               <StoreButton href={PLAY_STORE_URL} top="Get it on" bottom="Google Play" />
             </div>
           </div>
-          <PhonePreview />
+          <MobileAssistantDemo />
         </div>
       </div>
     </section>

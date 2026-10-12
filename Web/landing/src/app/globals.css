@@ -382,6 +382,19 @@ body {
   }
 }
 
+/* Pill badge pop (mobile assistant demo) */
+@keyframes pill-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes shimmer {
   0% {
     background-position: -1000px 0;
