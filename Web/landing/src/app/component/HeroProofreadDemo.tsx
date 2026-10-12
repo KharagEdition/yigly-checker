@@ -1,49 +1,79 @@
 "use client";
 
 // ============================================
-// HeroProofreadDemo - Looping "type → check → fix" animation for the hero editor
+// HeroProofreadDemo - Looping "type → check → fix" animation for the hero editor,
+// cycling through Tibetan and English examples
 // ============================================
 
 import React, { useEffect, useMemo, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { graphemes, usePrefersReducedMotion } from "@/lib/demo-animation";
 
 type Segment =
   | { kind: "text"; text: string }
   | { kind: "error"; wrong: string; right: string; label: string };
 
-/** Two sentences, each with one common mistake (missing tsheg, missing ergative). */
-const SEGMENTS: Segment[] = [
-  { kind: "text", text: "འདི་ནི་" },
-  { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "Punctuation" },
-  { kind: "text", text: "བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན། " },
-  { kind: "error", wrong: "ང་", right: "ངས་", label: "Grammar" },
-  { kind: "text", text: "ཡིག་ཆ་ཞིག་བྲིས་སོང་།" },
+interface Scenario {
+  language: string;
+  tibetan: boolean;
+  segments: Segment[];
+}
+
+// Tibetan samples need a native speaker's review before launch.
+const SCENARIOS: Scenario[] = [
+  {
+    language: "Tibetan",
+    tibetan: true,
+    segments: [
+      { kind: "text", text: "འདི་ནི་" },
+      { kind: "error", wrong: "བོདཡིག་", right: "བོད་ཡིག་", label: "Punctuation" },
+      { kind: "text", text: "བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན། " },
+      { kind: "error", wrong: "ང་", right: "ངས་", label: "Grammar" },
+      { kind: "text", text: "ཡིག་ཆ་ཞིག་བྲིས་སོང་།" },
+    ],
+  },
+  {
+    language: "English",
+    tibetan: false,
+    segments: [
+      { kind: "error", wrong: "Their", right: "They're", label: "Grammar" },
+      { kind: "text", text: " going to the meeting " },
+      { kind: "error", wrong: "tomorow", right: "tomorrow", label: "Spelling" },
+      { kind: "text", text: " and will bring " },
+      { kind: "error", wrong: "there", right: "their", label: "Grammar" },
+      { kind: "text", text: " notes." },
+    ],
+  },
+  {
+    language: "Tibetan",
+    tibetan: true,
+    segments: [
+      { kind: "error", wrong: "ཁྱེདརང་", right: "ཁྱེད་རང་", label: "Punctuation" },
+      { kind: "text", text: "ག་པར་" },
+      { kind: "error", wrong: "འགྲོ་གི་", right: "ཕེབས་ཀྱི་", label: "Honorific" },
+      { kind: "text", text: "ཡོད།" },
+    ],
+  },
 ];
 
-const ERROR_COUNT = SEGMENTS.filter((s) => s.kind === "error").length;
-
-const TYPE_MS = 30; // per grapheme
-const CHECK_MS = 700;
-const FLAG_MS = 900;
-const FIX_MS = 700; // between fixes
-const HOLD_MS = 2600;
+const TYPE_MS = 28; // per grapheme
+const CHECK_MS = 650;
+const FLAG_MS = 850;
+const FIX_MS = 650; // between fixes
+const HOLD_MS = 2200;
 
 type Phase = "typing" | "checking" | "flagged" | "fixing" | "done";
 
-/** Split into grapheme clusters so stacked Tibetan letters appear whole. */
-function graphemes(text: string): string[] {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const seg = new Intl.Segmenter("bo", { granularity: "grapheme" });
-    return Array.from(seg.segment(text), (s) => s.segment);
-  }
-  return Array.from(text);
-}
-
 export default function HeroProofreadDemo() {
+  const reducedMotion = usePrefersReducedMotion();
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  const scenario = SCENARIOS[scenarioIndex];
+  const errorCount = scenario.segments.filter((s) => s.kind === "error").length;
+
   // The text as first typed (with the mistakes), split for typing.
   const typedUnits = useMemo(
-    () => SEGMENTS.map((s) => graphemes(s.kind === "text" ? s.text : s.wrong)),
-    [],
+    () => scenario.segments.map((s) => graphemes(s.kind === "text" ? s.text : s.wrong)),
+    [scenario],
   );
   const totalUnits = typedUnits.reduce((n, u) => n + u.length, 0);
 
@@ -51,17 +81,15 @@ export default function HeroProofreadDemo() {
   const [typed, setTyped] = useState(0);
   const [fixed, setFixed] = useState(0);
 
-  // Reduced motion: show the finished state, no loop.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(totalUnits);
-      setFixed(ERROR_COUNT);
+    if (reducedMotion) {
+      // Show the first example, finished, and stop.
+      setScenarioIndex(0);
+      setTyped(Number.MAX_SAFE_INTEGER);
+      setFixed(Number.MAX_SAFE_INTEGER);
       setPhase("done");
+      return;
     }
-  }, [totalUnits]);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let timer: ReturnType<typeof setTimeout>;
     if (phase === "typing") {
@@ -75,26 +103,28 @@ export default function HeroProofreadDemo() {
       timer = setTimeout(() => setPhase("fixing"), FLAG_MS);
     } else if (phase === "fixing") {
       timer =
-        fixed < ERROR_COUNT
+        fixed < errorCount
           ? setTimeout(() => setFixed((f) => f + 1), FIX_MS)
           : setTimeout(() => setPhase("done"), 300);
     } else {
       timer = setTimeout(() => {
+        setScenarioIndex((i) => (i + 1) % SCENARIOS.length);
         setTyped(0);
         setFixed(0);
         setPhase("typing");
       }, HOLD_MS);
     }
     return () => clearTimeout(timer);
-  }, [phase, typed, fixed, totalUnits]);
+  }, [phase, typed, fixed, totalUnits, errorCount, reducedMotion]);
 
   const showFlags = phase === "flagged" || phase === "fixing" || phase === "done";
-  const issuesLeft = showFlags ? ERROR_COUNT - fixed : 0;
+  const fixedCount = Math.min(fixed, errorCount);
+  const issuesLeft = showFlags ? errorCount - fixedCount : 0;
 
   // Render segments up to the typed position.
   let remaining = typed;
   let errorIndex = 0;
-  const rendered = SEGMENTS.map((seg, i) => {
+  const rendered = scenario.segments.map((seg, i) => {
     const units = typedUnits[i];
     const shown = Math.max(0, Math.min(units.length, remaining));
     remaining -= shown;
@@ -104,13 +134,12 @@ export default function HeroProofreadDemo() {
     if (seg.kind === "text") return <span key={i}>{partial}</span>;
 
     const thisError = errorIndex++;
-    const isFixed = thisError < fixed;
     if (!showFlags || shown < units.length) return <span key={i}>{partial}</span>;
 
-    if (isFixed) {
+    if (thisError < fixedCount) {
       return (
-        <span key={i} className="relative inline-block">
-          <span className="line-through decoration-error/70 text-error/60 text-[0.8em] mr-0.5 align-baseline">
+        <span key={i}>
+          <span className="line-through decoration-error/70 text-error/60 text-[0.8em] mr-0.5">
             {seg.wrong}
           </span>
           <span className="text-success font-semibold bg-success-subtle rounded px-0.5 animate-fade-in">
@@ -129,12 +158,23 @@ export default function HeroProofreadDemo() {
     );
   });
 
-  const errors = SEGMENTS.filter((s): s is Extract<Segment, { kind: "error" }> => s.kind === "error");
+  const errors = scenario.segments.filter(
+    (s): s is Extract<Segment, { kind: "error" }> => s.kind === "error",
+  );
 
   return (
     <div>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-medium text-foreground-tertiary">Example {scenarioIndex + 1} of {SCENARIOS.length}</span>
+        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary">
+          {scenario.language}
+        </span>
+      </div>
+
       <div
-        className="bg-background border border-border-subtle rounded-lg p-4 font-tibetan text-xl min-h-[150px]"
+        className={`bg-background border border-border-subtle rounded-lg p-4 min-h-[150px] ${
+          scenario.tibetan ? "font-tibetan text-xl" : "text-lg"
+        }`}
         aria-hidden="true"
       >
         <p className="text-foreground leading-loose">
@@ -158,16 +198,16 @@ export default function HeroProofreadDemo() {
           <div className="flex flex-wrap gap-2 animate-fade-in">
             {errors.map((e, i) => (
               <span
-                key={e.label}
+                key={`${e.label}-${i}`}
                 className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-medium border transition-all ${
-                  i < fixed
+                  i < fixedCount
                     ? "bg-success-subtle text-success border-success/30"
                     : "bg-error-subtle text-error border-error/30"
                 }`}
               >
-                {i < fixed && <CheckCircle2 size={14} />}
+                {i < fixedCount && <CheckCircle2 size={14} />}
                 {e.label}
-                <span className="font-tibetan text-sm">
+                <span className={scenario.tibetan ? "font-tibetan text-sm" : ""}>
                   {e.wrong} → {e.right}
                 </span>
               </span>
@@ -181,7 +221,7 @@ export default function HeroProofreadDemo() {
         {phase === "done" && (
           <div className="flex items-center gap-2 text-sm font-medium text-success animate-fade-in">
             <CheckCircle2 size={18} />
-            No issues found — {ERROR_COUNT} fixes applied
+            No issues found — {errorCount} {errorCount === 1 ? "fix" : "fixes"} applied
           </div>
         )}
       </div>
