@@ -70,6 +70,8 @@ jobs:
 
     steps:
       - name: Check GitHub settings
+        # Runs before Checkout, so the job-level working-directory (Android/YiglyChecker) does not exist yet.
+        working-directory: ${{ github.workspace }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -190,4 +192,6 @@ jobs:
 
       - name: Remove keystore & service account
         if: always()
+        # Must also run when Checkout failed, so it cannot rely on the job-level working-directory.
+        working-directory: ${{ github.workspace }}
         run: rm -f "$ANDROID_KEYSTORE_PATH" "$PLAY_SA_JSON"
