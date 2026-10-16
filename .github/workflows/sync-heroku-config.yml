@@ -1,0 +1,72 @@
+name: Sync Heroku Config
+
+# Copies production config from GitHub secrets to Heroku config vars.
+# Run manually before the first deploy and whenever a secret changes.
+# Setting config vars restarts the app.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync config vars → Heroku
+    runs-on: ubuntu-latest
+    env:
+      HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+      REDIS_URL: ${{ secrets.REDIS_URL }}
+      NEW_RELIC_LICENSE_KEY: ${{ secrets.NEW_RELIC_LICENSE_KEY }}
+      NEW_RELIC_ACCOUNT_ID: ${{ secrets.NEW_RELIC_ACCOUNT_ID }}
+
+    steps:
+      - name: Push config vars
+        run: |
+          set -euo pipefail
+          [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
+          [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
+
+          BODY="$RUNNER_TEMP/config.json"
+          RESPONSE="$RUNNER_TEMP/response.json"
+          trap 'rm -f "$BODY" "$RESPONSE"' EXIT
+
+          # Values are read from env inside jq so they never appear on a command line.
+          jq -n --argjson keys '[
+              "JWT_SECRET", "ADMIN_SECRET",
+              "GEMINI_API_KEY", "OPENAI_API_KEY", "OPENAI_MODEL",
+              "FIREBASE_PROJECT_ID", "FIREBASE_CLIENT_EMAIL", "FIREBASE_PRIVATE_KEY",
+              "REDIS_URL", "NEW_RELIC_LICENSE_KEY", "NEW_RELIC_ACCOUNT_ID"
+            ]' '
+            { NODE_ENV: "production", AI_PROVIDER: "gemini", NEW_RELIC_APP_NAME: "yiglychecker-api" }
+            + (reduce $keys[] as $k ({}; . + { ($k): (env[$k] // "") }))
+            | with_entries(select(.value != ""))' > "$BODY"
+
+          for k in JWT_SECRET GEMINI_API_KEY FIREBASE_PROJECT_ID FIREBASE_CLIENT_EMAIL FIREBASE_PRIVATE_KEY; do
+            jq -e --arg k "$k" 'has($k)' "$BODY" > /dev/null || { echo "::error::Required secret $k is missing"; exit 1; }
+          done
+
+          echo "Setting: $(jq -c keys "$BODY")"
+          CODE=$(curl -sS -o "$RESPONSE" -w '%{http_code}' -X PATCH \
+            "https://api.heroku.com/apps/$HEROKU_APP/config-vars" \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H "Accept: application/vnd.heroku+json; version=3" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$BODY")
+
+          if [ "$CODE" != "200" ]; then
+            jq -r '"\(.id): \(.message)"' "$RESPONSE" || true
+            exit 1
+          fi
+
+          # The response contains values — print key names only.
+          echo "✅ Heroku config now has: $(jq -c keys "$RESPONSE")"
