@@ -30,6 +30,9 @@ jobs:
       NEW_RELIC_ACCOUNT_ID: ${{ secrets.NEW_RELIC_ACCOUNT_ID }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Push config vars
         run: |
           set -euo pipefail
@@ -51,9 +54,8 @@ jobs:
             + (reduce $keys[] as $k ({}; . + { ($k): (env[$k] // "") }))
             | with_entries(select(.value != ""))' > "$BODY"
 
-          for k in JWT_SECRET GEMINI_API_KEY FIREBASE_PROJECT_ID FIREBASE_CLIENT_EMAIL FIREBASE_PRIVATE_KEY; do
-            jq -e --arg k "$k" 'has($k)' "$BODY" > /dev/null || { echo "::error::Required secret $k is missing"; exit 1; }
-          done
+          # Same checks the app runs at startup — never push a config that would crash it.
+          bash .github/scripts/heroku.sh check-config "$BODY"
 
           echo "Setting: $(jq -c keys "$BODY")"
           CODE=$(curl -sS -o "$RESPONSE" -w '%{http_code}' -X PATCH \
@@ -70,3 +72,6 @@ jobs:
 
           # The response contains values — print key names only.
           echo "✅ Heroku config now has: $(jq -c keys "$RESPONSE")"
+
+      - name: Verify Heroku config
+        run: bash .github/scripts/heroku.sh preflight

@@ -1,12 +1,7 @@
 name: Deploy Backend
 
+# Manual deploy: Actions → Deploy Backend → Run workflow (pick the branch to deploy).
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
 
 concurrency:
@@ -19,7 +14,6 @@ permissions:
 env:
   HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
   IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
-  HEROKU_API: https://api.heroku.com
 
 jobs:
   test:
@@ -53,18 +47,22 @@ jobs:
     name: Build & Deploy → Heroku
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
 
     steps:
-      - name: Check configuration
+      - name: Check GitHub settings
         run: |
           [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
           [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Fails before anything is built or changed if the app or its config vars aren't ready.
+      - name: Preflight (Heroku app & config vars)
+        run: bash .github/scripts/heroku.sh preflight
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -94,95 +92,24 @@ jobs:
       - name: Resolve image ID
         id: image
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -euo pipefail
-          RAW=$(docker buildx imagetools inspect "${IMAGE}@${DIGEST}" --raw)
-          MEDIA_TYPE=$(jq -r .mediaType <<<"$RAW")
-          CONFIG_DIGEST=$(jq -r .config.digest <<<"$RAW")
-          if [ "$MEDIA_TYPE" != "application/vnd.docker.distribution.manifest.v2+json" ]; then
-            echo "::error::Unsupported manifest type for Heroku: $MEDIA_TYPE"
-            exit 1
-          fi
-          echo "Image ID: $CONFIG_DIGEST"
-          echo "id=$CONFIG_DIGEST" >> "$GITHUB_OUTPUT"
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: echo "id=$(bash .github/scripts/heroku.sh image-id)" >> "$GITHUB_OUTPUT"
+
+      # Runs the pushed image on the runner with the app's real Heroku config vars,
+      # so a bad config or credential fails here instead of taking production down.
+      - name: Boot test with production config
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: bash .github/scripts/heroku.sh boot-test
 
       - name: Release on Heroku
         env:
           IMAGE_ID: ${{ steps.image.outputs.id }}
-        run: |
-          set -euo pipefail
-          AUTH=(-H "Authorization: Bearer $HEROKU_API_KEY" -H "Accept: application/vnd.heroku+json; version=3")
-          latest_release() {
-            curl -fsS "${AUTH[@]}" -H "Range: version ..; order=desc, max=1;" "$HEROKU_API/apps/$HEROKU_APP/releases"
-          }
+        run: bash .github/scripts/heroku.sh release
 
-          PREV=$(latest_release | jq -r '.[0].version // 0')
-          echo "🚀 Releasing $IMAGE_ID (previous release v$PREV)..."
-
-          curl --fail-with-body -sS -X PATCH "$HEROKU_API/apps/$HEROKU_APP/formation" \
-            -H "Authorization: Bearer $HEROKU_API_KEY" \
-            -H "Content-Type: application/json" \
-            -H "Accept: application/vnd.heroku+json; version=3.docker-releases" \
-            -d "$(jq -nc --arg id "$IMAGE_ID" '{updates: [{type: "web", docker_image: $id}]}')" \
-            > /dev/null
-
-          VERSION=$PREV
-          STATUS=none
-          for _ in $(seq 1 36); do
-            RELEASE=$(latest_release)
-            VERSION=$(jq -r '.[0].version' <<<"$RELEASE")
-            STATUS=$(jq -r '.[0].status' <<<"$RELEASE")
-            if [ "$VERSION" -gt "$PREV" ]; then
-              echo "  v$VERSION: $STATUS"
-              [ "$STATUS" = "succeeded" ] && break
-              [ "$STATUS" = "pending" ] || { echo "::error::Release v$VERSION $STATUS"; exit 1; }
-            fi
-            sleep 5
-          done
-
-          if [ "$VERSION" -le "$PREV" ] || [ "$STATUS" != "succeeded" ]; then
-            echo "::error::Release not confirmed within 3 minutes"
-            exit 1
-          fi
-          echo "✅ Release v$VERSION succeeded"
-
-      # Cost guardrail: exactly one Eco web dyno (requires the Eco plan on the account).
+      # Cost guardrail: exactly one Eco web dyno.
       - name: Ensure web dyno is 1 × Eco
-        run: |
-          set -euo pipefail
-          AUTH=(-H "Authorization: Bearer $HEROKU_API_KEY" -H "Accept: application/vnd.heroku+json; version=3")
-          FORMATION=$(curl -fsS "${AUTH[@]}" "$HEROKU_API/apps/$HEROKU_APP/formation/web")
-          QUANTITY=$(jq -r .quantity <<<"$FORMATION")
-          SIZE=$(jq -r '(.dyno_size.name // .size) | ascii_downcase' <<<"$FORMATION")
-          echo "web: quantity=$QUANTITY size=$SIZE"
-          if [ "$QUANTITY" != "1" ] || [ "$SIZE" != "eco" ]; then
-            echo "Scaling web to 1 × eco..."
-            curl --fail-with-body -sS -X PATCH "${AUTH[@]}" \
-              -H "Content-Type: application/json" \
-              -d '{"quantity": 1, "dyno_size": {"name": "eco"}}' \
-              "$HEROKU_API/apps/$HEROKU_APP/formation/web" | jq -c '{quantity, size}'
-          fi
+        run: bash .github/scripts/heroku.sh ensure-eco
 
       - name: Smoke test /health
-        run: |
-          set -euo pipefail
-          WEB_URL=$(curl -fsS -H "Authorization: Bearer $HEROKU_API_KEY" \
-            -H "Accept: application/vnd.heroku+json; version=3" \
-            "$HEROKU_API/apps/$HEROKU_APP" | jq -r .web_url)
-          URL="${WEB_URL%/}/health"
-
-          # Eco has no preboot: give the old dyno time to stop and the new one to boot.
-          sleep 15
-          for i in $(seq 1 18); do
-            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "$URL" || true)
-            echo "  [$i] $URL → $CODE"
-            if [ "$CODE" = "200" ]; then
-              echo "✅ Deployed: ${WEB_URL%/}"
-              exit 0
-            fi
-            sleep 10
-          done
-
-          echo "::error::Health check failed — check the app logs in the Heroku dashboard"
-          exit 1
+        run: bash .github/scripts/heroku.sh smoke-test

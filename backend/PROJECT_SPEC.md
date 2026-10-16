@@ -720,24 +720,24 @@ CMD ["node", "dist/server.js"]
 ### GitHub Actions CI/CD
 
 ```yaml
-# .github/workflows/deploy-backend.yml
+# .github/workflows/deploy-backend.yml — manual: Actions → Deploy Backend → Run workflow
 on:
-  push:
-    branches: [main]
-    paths: ["backend/**"]
   workflow_dispatch:
 
 jobs:
   test:
     - npm ci, typecheck, unit tests
   deploy:            # needs: test
+    - Preflight: API key, app, stack and required config vars
     - Build image (linux/amd64, Docker v2 manifest, no provenance)
     - Push to registry.heroku.com/<app>/web
+    - Boot test: run the image on the runner with the app's Heroku config vars
     - Release via Heroku Platform API (PATCH /apps/<app>/formation)
     - Ensure web = 1 × Eco (cost guardrail)
-    - Smoke test GET /health
+    - Smoke test GET /health and check the dyno stays up
 ```
 
+The Heroku API steps live in `.github/scripts/heroku.sh` and can be run locally.
 Required GitHub settings: secret `HEROKU_API_KEY`, repository variable `HEROKU_APP_NAME`.
 
 ### Heroku Configuration
