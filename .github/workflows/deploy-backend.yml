@@ -94,7 +94,7 @@ jobs:
       # no OCI media types, no provenance/SBOM attestations, single platform.
       - name: Build and push image
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./backend
           platforms: linux/amd64
