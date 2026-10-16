@@ -1,90 +1,115 @@
 name: Deploy Backend
 
+# Manual deploy: Actions → Deploy Backend → Run workflow (pick the branch to deploy).
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
 
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 env:
-  SERVICE: yiglychecker-api
-  DO_REGISTRY: registry.digitalocean.com
-  DO_REGISTRY_NAME: yiglychecker
-  APP_ID: 3caa6509-444c-4663-9963-51b6f211a690
+  HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
+  IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
 
 jobs:
-  deploy-digitalocean:
-    name: Build & Deploy → DigitalOcean
+  test:
+    name: Typecheck & Unit Tests
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install doctl
-        uses: digitalocean/action-doctl@v2
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Log in to DOCR
-        run: doctl registry login --expiry-seconds 600
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build and Push Docker image
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test -- --ci tests/unit
+
+  deploy:
+    name: Build & Deploy → Heroku
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+
+    steps:
+      - name: Check GitHub settings
         run: |
-          IMAGE="${{ env.DO_REGISTRY }}/${{ env.DO_REGISTRY_NAME }}/${{ env.SERVICE }}"
-          docker build \
-            -t "${IMAGE}:latest" \
-            ./backend
-          docker push "${IMAGE}:latest"
+          [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
+          [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
 
-      - name: Deploy to DigitalOcean App Platform
-        run: |
-          echo "🚀 Triggering deployment for app ${{ env.APP_ID }}..."
-          doctl apps create-deployment ${{ env.APP_ID }}
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Wait for deployment
-        run: |
-          echo "⏳ Waiting for deployment to complete..."
-          TIMEOUT=600
-          ELAPSED=0
-          while [ $ELAPSED -lt $TIMEOUT ]; do
-            DEPLOYMENT=$(doctl apps list-deployments ${{ env.APP_ID }} --format ID,Phase,Progress --no-header | head -1)
-            DEPLOYMENT_ID=$(echo "$DEPLOYMENT" | awk '{print $1}')
-            STATUS=$(echo "$DEPLOYMENT" | awk '{print $2}')
-            PROGRESS=$(echo "$DEPLOYMENT" | awk '{print $3}')
+      # Fails before anything is built or changed if the app or its config vars aren't ready.
+      - name: Preflight (Heroku app & config vars)
+        run: bash .github/scripts/heroku.sh preflight
 
-            echo "  [$PROGRESS] Status: ${STATUS}"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-            if [ "$STATUS" = "ACTIVE" ]; then
-              echo ""
-              echo "✅ Deployment completed successfully!"
-              break
-            elif [ "$STATUS" = "FAILED" ] || [ "$STATUS" = "ERROR" ]; then
-              echo ""
-              echo "❌ Deployment failed!"
-              exit 1
-            elif [ "$STATUS" = "CANCELED" ]; then
-              echo ""
-              echo "⚠️ Deployment was canceled"
-              exit 1
-            fi
+      - name: Log in to Heroku Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: registry.heroku.com
+          username: _
+          password: ${{ secrets.HEROKU_API_KEY }}
 
-            sleep 15
-            ELAPSED=$((ELAPSED + 15))
-          done
+      # Heroku's registry only accepts Docker v2 schema 2 manifests:
+      # no OCI media types, no provenance/SBOM attestations, single platform.
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          outputs: type=registry,oci-mediatypes=false
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
 
-          if [ $ELAPSED -ge $TIMEOUT ]; then
-            echo ""
-            echo "⏰ Deployment timed out after 10 minutes"
-            exit 1
-          fi
+      - name: Resolve image ID
+        id: image
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: echo "id=$(bash .github/scripts/heroku.sh image-id)" >> "$GITHUB_OUTPUT"
 
-      - name: Show deployment URL
-        run: |
-          URL=$(doctl apps get ${{ env.APP_ID }} --format DefaultIngress --no-header)
-          echo "✅ Deployed: https://${URL}"
+      # Runs the pushed image on the runner with the app's real Heroku config vars,
+      # so a bad config or credential fails here instead of taking production down.
+      - name: Boot test with production config
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: bash .github/scripts/heroku.sh boot-test
+
+      - name: Release on Heroku
+        env:
+          IMAGE_ID: ${{ steps.image.outputs.id }}
+        run: bash .github/scripts/heroku.sh release
+
+      # Cost guardrail: exactly one Eco web dyno.
+      - name: Ensure web dyno is 1 × Eco
+        run: bash .github/scripts/heroku.sh ensure-eco
+
+      - name: Smoke test /health
+        run: bash .github/scripts/heroku.sh smoke-test

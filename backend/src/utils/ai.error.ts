@@ -14,6 +14,7 @@
  *  > 1500 chars → 25 s   (hard cap)
  *
  * toneVariations: each extra variant adds 2 s (tone service only).
+ * Total is capped at 25 s so we answer before Heroku's 30 s router timeout (H12).
  */
 export function calcAiTimeout(textLength: number, toneVariations = 1): number {
   let base: number;
@@ -23,7 +24,7 @@ export function calcAiTimeout(textLength: number, toneVariations = 1): number {
   else                         base = 25_000;
 
   const variationExtra = (toneVariations - 1) * 2_000;
-  return Math.min(base + variationExtra, 30_000);
+  return Math.min(base + variationExtra, 25_000);
 }
 
 /**

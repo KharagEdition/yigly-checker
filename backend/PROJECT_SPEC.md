@@ -1,6 +1,6 @@
 # YiglyChecker Backend — Project Specification
 
-> **Status**: Production — Deployed on Google Cloud Run (asia-south1)
+> **Status**: Production — Deployed on Heroku (us region, Eco dyno, Docker container stack)
 > **Version**: 1.0.0
 > **Last Updated**: 2026-03-06
 
@@ -72,7 +72,7 @@ YiglyChecker is a Grammarly-style mobile writing assistant with a primary focus 
 | **Security** | Helmet 8.x, cors, express-rate-limit | Security headers, CORS, rate limiting |
 | **API Docs** | Swagger UI (OpenAPI 3.0) | Interactive API documentation |
 | **Testing** | Jest, Supertest | Unit and integration tests |
-| **Deployment** | Docker, Cloud Run, GitHub Actions | CI/CD pipeline |
+| **Deployment** | Docker, Heroku (container stack), GitHub Actions | CI/CD pipeline |
 | **Logging** | Winston + New Relic enricher | Structured JSON logging |
 
 ---
@@ -92,7 +92,7 @@ YiglyChecker is a Grammarly-style mobile writing assistant with a primary focus 
           │   HTTPS / SSE    │                  │
           ▼                  ▼                  ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                         CLOUD RUN (asia-south1)                             │
+│                         HEROKU (region us, Eco)                             │
 │  ┌──────────────────────────────────────────────────────────────────────┐  │
 │  │                         EXPRESS.JS API                               │  │
 │  │                                                                       │  │
@@ -143,7 +143,7 @@ Request → Request ID → Proxy Trust → Security Headers → CORS
 | Order | Middleware | Purpose |
 |-------|------------|---------|
 | 1 | `requestIdMiddleware` | Generate unique request ID for tracing |
-| 2 | `trust proxy` | Identify real client IP behind Cloud Run |
+| 2 | `trust proxy` | Identify real client IP behind the Heroku router |
 | 3 | `helmet` | Security headers (CSP, HSTS, etc.) |
 | 4 | `cors` | Cross-origin resource sharing |
 | 5 | `express.json` | Body parsing (1MB limit) |
@@ -338,7 +338,7 @@ interface JwtPayload {
 
 ## 6. API Endpoints
 
-**Base URL**: `https://yiglychecker-api-730775765637.asia-south1.run.app`
+**Base URL**: `https://yiglychecker-api-db06ea020fe1.herokuapp.com`
 **API Prefix**: `/v1`
 **Documentation**: `/docs` (Swagger UI)
 
@@ -720,50 +720,55 @@ CMD ["node", "dist/server.js"]
 ### GitHub Actions CI/CD
 
 ```yaml
-# .github/workflows/deploy-backend.yml
+# .github/workflows/deploy-backend.yml — manual: Actions → Deploy Backend → Run workflow
 on:
-  push:
-    branches: [main]
-    paths: ["backend/**"]
-
-env:
-  REGION: asia-south1
-  SERVICE: yiglychecker-api
+  workflow_dispatch:
 
 jobs:
-  deploy:
-    - Checkout code
-    - Authenticate to GCP
-    - Build & push Docker image
-    - Deploy to Cloud Run (0-10 instances, 512Mi, 1 CPU)
+  test:
+    - npm ci, typecheck, unit tests
+  deploy:            # needs: test
+    - Preflight: API key, app, stack and required config vars
+    - Build image (linux/amd64, Docker v2 manifest, no provenance)
+    - Push to registry.heroku.com/<app>/web
+    - Boot test: run the image on the runner with the app's Heroku config vars
+    - Release via Heroku Platform API (PATCH /apps/<app>/formation)
+    - Ensure web = 1 × Eco (cost guardrail)
+    - Smoke test GET /health and check the dyno stays up
 ```
 
-### Cloud Run Configuration
+The Heroku API steps live in `.github/scripts/heroku.sh` and can be run locally.
+Required GitHub settings: secret `HEROKU_API_KEY`, repository variable `HEROKU_APP_NAME`.
+
+### Heroku Configuration
 
 | Setting | Value |
 |---------|-------|
-| Region | asia-south1 |
-| Min Instances | 0 (scale to zero) |
-| Max Instances | 10 |
-| CPU | 1 |
-| Memory | 512Mi |
-| Port | 3000 |
-| Authentication | Allow unauthenticated (app handles auth) |
+| Stack | `container` (Docker) |
+| Region | us (Common Runtime) |
+| Dyno | 1 × Eco (sleeps after 30 min idle) |
+| Memory | 512MB |
+| Port | `$PORT` (injected by Heroku) |
+| Router timeout | 30 s to first byte (AI calls capped at 25 s) |
+| Add-ons | None — Redis is Upstash, DB is Firestore |
 
 ### Environment Variables (Production)
 
-All secrets are stored in GitHub Secrets and injected during deployment:
+Secrets live in GitHub Secrets and are copied to Heroku config vars by the manual
+`.github/workflows/sync-heroku-config.yml` workflow (run it after changing a secret):
 - `JWT_SECRET`
 - `ADMIN_SECRET`
 - `GEMINI_API_KEY`
 - `OPENAI_API_KEY`
-- `ANTHROPIC_API_KEY`
+- `OPENAI_MODEL`
 - `NEW_RELIC_LICENSE_KEY`
 - `NEW_RELIC_ACCOUNT_ID`
 - `REDIS_URL`
 - `FIREBASE_PROJECT_ID`
 - `FIREBASE_CLIENT_EMAIL`
 - `FIREBASE_PRIVATE_KEY`
+
+The workflow also sets `NODE_ENV=production`, `AI_PROVIDER=gemini` and `NEW_RELIC_APP_NAME=yiglychecker-api`.
 
 ---
 
@@ -865,8 +870,8 @@ All secrets are stored in GitHub Secrets and injected during deployment:
 
 - **CI/CD Pipeline**: GitHub Actions for automated deployment
 - **Docker Multi-stage Build**: Optimized production images
-- **Zero-Downtime Deployments**: Cloud Run handles rolling updates
-- **Scalability**: Auto-scales from 0 to 10 instances
+- **Heroku Container Stack**: Image built in CI, released via the Platform API
+- **Cost-Capped Hosting**: Single Eco dyno, enforced on every deploy
 
 ---
 
@@ -925,9 +930,10 @@ npm run test:coverage    # Run tests with coverage
 docker build -t yiglychecker-api .
 docker run -p 3000:3000 yiglychecker-api
 
-# Deployment
-gcloud run services describe yiglychecker-api --region=asia-south1
-gcloud logs tail yiglychecker-api --region=asia-south1
+# Deployment (Heroku CLI)
+heroku ps -a <app>          # Dyno status
+heroku logs --tail -a <app> # Stream logs
+heroku config -a <app>      # List config vars
 ```
 
 ### Environment Variables Reference
