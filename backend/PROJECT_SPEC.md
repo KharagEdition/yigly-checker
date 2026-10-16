@@ -720,9 +720,16 @@ CMD ["node", "dist/server.js"]
 ### GitHub Actions CI/CD
 
 ```yaml
-# .github/workflows/deploy-backend.yml — manual: Actions → Deploy Backend → Run workflow
+# .github/workflows/deploy-backend.yml
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/deploy-backend.yml", ".github/scripts/heroku.sh"]
+  workflow_dispatch:          # manual: Actions → Deploy Backend → Run workflow
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: true    # a newer deploy cancels one still running
 
 jobs:
   test:

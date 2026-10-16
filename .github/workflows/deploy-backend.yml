@@ -1,12 +1,21 @@
 name: Deploy Backend
 
+# Deploys automatically on every push to main that changes the backend or this pipeline.
 # Manual deploy: Actions → Deploy Backend → Run workflow (pick the branch to deploy).
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+      - ".github/scripts/heroku.sh"
   workflow_dispatch:
 
+# A newer deploy cancels one that's still running, so the latest commit always wins.
 concurrency:
   group: deploy-backend
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
