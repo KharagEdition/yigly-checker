@@ -41,7 +41,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
+                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
             )
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
@@ -55,7 +55,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
+                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
             )
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true

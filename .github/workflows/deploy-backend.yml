@@ -9,82 +9,180 @@ on:
       - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
 
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 env:
-  SERVICE: yiglychecker-api
-  DO_REGISTRY: registry.digitalocean.com
-  DO_REGISTRY_NAME: yiglychecker
-  APP_ID: 3caa6509-444c-4663-9963-51b6f211a690
+  HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
+  IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
+  HEROKU_API: https://api.heroku.com
 
 jobs:
-  deploy-digitalocean:
-    name: Build & Deploy → DigitalOcean
+  test:
+    name: Typecheck & Unit Tests
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install doctl
-        uses: digitalocean/action-doctl@v2
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Log in to DOCR
-        run: doctl registry login --expiry-seconds 600
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build and Push Docker image
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test -- --ci tests/unit
+
+  deploy:
+    name: Build & Deploy → Heroku
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+
+    steps:
+      - name: Check configuration
         run: |
-          IMAGE="${{ env.DO_REGISTRY }}/${{ env.DO_REGISTRY_NAME }}/${{ env.SERVICE }}"
-          docker build \
-            -t "${IMAGE}:latest" \
-            ./backend
-          docker push "${IMAGE}:latest"
+          [ -n "$HEROKU_APP" ] || { echo "::error::Repository variable HEROKU_APP_NAME is not set"; exit 1; }
+          [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
 
-      - name: Deploy to DigitalOcean App Platform
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Heroku Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: registry.heroku.com
+          username: _
+          password: ${{ secrets.HEROKU_API_KEY }}
+
+      # Heroku's registry only accepts Docker v2 schema 2 manifests:
+      # no OCI media types, no provenance/SBOM attestations, single platform.
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          outputs: type=registry,oci-mediatypes=false
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Resolve image ID
+        id: image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          echo "🚀 Triggering deployment for app ${{ env.APP_ID }}..."
-          doctl apps create-deployment ${{ env.APP_ID }}
-
-      - name: Wait for deployment
-        run: |
-          echo "⏳ Waiting for deployment to complete..."
-          TIMEOUT=600
-          ELAPSED=0
-          while [ $ELAPSED -lt $TIMEOUT ]; do
-            DEPLOYMENT=$(doctl apps list-deployments ${{ env.APP_ID }} --format ID,Phase,Progress --no-header | head -1)
-            DEPLOYMENT_ID=$(echo "$DEPLOYMENT" | awk '{print $1}')
-            STATUS=$(echo "$DEPLOYMENT" | awk '{print $2}')
-            PROGRESS=$(echo "$DEPLOYMENT" | awk '{print $3}')
-
-            echo "  [$PROGRESS] Status: ${STATUS}"
-
-            if [ "$STATUS" = "ACTIVE" ]; then
-              echo ""
-              echo "✅ Deployment completed successfully!"
-              break
-            elif [ "$STATUS" = "FAILED" ] || [ "$STATUS" = "ERROR" ]; then
-              echo ""
-              echo "❌ Deployment failed!"
-              exit 1
-            elif [ "$STATUS" = "CANCELED" ]; then
-              echo ""
-              echo "⚠️ Deployment was canceled"
-              exit 1
-            fi
-
-            sleep 15
-            ELAPSED=$((ELAPSED + 15))
-          done
-
-          if [ $ELAPSED -ge $TIMEOUT ]; then
-            echo ""
-            echo "⏰ Deployment timed out after 10 minutes"
+          set -euo pipefail
+          RAW=$(docker buildx imagetools inspect "${IMAGE}@${DIGEST}" --raw)
+          MEDIA_TYPE=$(jq -r .mediaType <<<"$RAW")
+          CONFIG_DIGEST=$(jq -r .config.digest <<<"$RAW")
+          if [ "$MEDIA_TYPE" != "application/vnd.docker.distribution.manifest.v2+json" ]; then
+            echo "::error::Unsupported manifest type for Heroku: $MEDIA_TYPE"
             exit 1
           fi
+          echo "Image ID: $CONFIG_DIGEST"
+          echo "id=$CONFIG_DIGEST" >> "$GITHUB_OUTPUT"
 
-      - name: Show deployment URL
+      - name: Release on Heroku
+        env:
+          IMAGE_ID: ${{ steps.image.outputs.id }}
         run: |
-          URL=$(doctl apps get ${{ env.APP_ID }} --format DefaultIngress --no-header)
-          echo "✅ Deployed: https://${URL}"
+          set -euo pipefail
+          AUTH=(-H "Authorization: Bearer $HEROKU_API_KEY" -H "Accept: application/vnd.heroku+json; version=3")
+          latest_release() {
+            curl -fsS "${AUTH[@]}" -H "Range: version ..; order=desc, max=1;" "$HEROKU_API/apps/$HEROKU_APP/releases"
+          }
+
+          PREV=$(latest_release | jq -r '.[0].version // 0')
+          echo "🚀 Releasing $IMAGE_ID (previous release v$PREV)..."
+
+          curl --fail-with-body -sS -X PATCH "$HEROKU_API/apps/$HEROKU_APP/formation" \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/vnd.heroku+json; version=3.docker-releases" \
+            -d "$(jq -nc --arg id "$IMAGE_ID" '{updates: [{type: "web", docker_image: $id}]}')" \
+            > /dev/null
+
+          VERSION=$PREV
+          STATUS=none
+          for _ in $(seq 1 36); do
+            RELEASE=$(latest_release)
+            VERSION=$(jq -r '.[0].version' <<<"$RELEASE")
+            STATUS=$(jq -r '.[0].status' <<<"$RELEASE")
+            if [ "$VERSION" -gt "$PREV" ]; then
+              echo "  v$VERSION: $STATUS"
+              [ "$STATUS" = "succeeded" ] && break
+              [ "$STATUS" = "pending" ] || { echo "::error::Release v$VERSION $STATUS"; exit 1; }
+            fi
+            sleep 5
+          done
+
+          if [ "$VERSION" -le "$PREV" ] || [ "$STATUS" != "succeeded" ]; then
+            echo "::error::Release not confirmed within 3 minutes"
+            exit 1
+          fi
+          echo "✅ Release v$VERSION succeeded"
+
+      # Cost guardrail: exactly one Eco web dyno (requires the Eco plan on the account).
+      - name: Ensure web dyno is 1 × Eco
+        run: |
+          set -euo pipefail
+          AUTH=(-H "Authorization: Bearer $HEROKU_API_KEY" -H "Accept: application/vnd.heroku+json; version=3")
+          FORMATION=$(curl -fsS "${AUTH[@]}" "$HEROKU_API/apps/$HEROKU_APP/formation/web")
+          QUANTITY=$(jq -r .quantity <<<"$FORMATION")
+          SIZE=$(jq -r '(.dyno_size.name // .size) | ascii_downcase' <<<"$FORMATION")
+          echo "web: quantity=$QUANTITY size=$SIZE"
+          if [ "$QUANTITY" != "1" ] || [ "$SIZE" != "eco" ]; then
+            echo "Scaling web to 1 × eco..."
+            curl --fail-with-body -sS -X PATCH "${AUTH[@]}" \
+              -H "Content-Type: application/json" \
+              -d '{"quantity": 1, "dyno_size": {"name": "eco"}}' \
+              "$HEROKU_API/apps/$HEROKU_APP/formation/web" | jq -c '{quantity, size}'
+          fi
+
+      - name: Smoke test /health
+        run: |
+          set -euo pipefail
+          WEB_URL=$(curl -fsS -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H "Accept: application/vnd.heroku+json; version=3" \
+            "$HEROKU_API/apps/$HEROKU_APP" | jq -r .web_url)
+          URL="${WEB_URL%/}/health"
+
+          # Eco has no preboot: give the old dyno time to stop and the new one to boot.
+          sleep 15
+          for i in $(seq 1 18); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "$URL" || true)
+            echo "  [$i] $URL → $CODE"
+            if [ "$CODE" = "200" ]; then
+              echo "✅ Deployed: ${WEB_URL%/}"
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "::error::Health check failed — check the app logs in the Heroku dashboard"
+          exit 1

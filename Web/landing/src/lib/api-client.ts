@@ -5,7 +5,7 @@ import { getAccessToken, clearTokens } from "./auth";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  " https://jacques-nondeviating-overlavishly.ngrok-free.dev";
+  "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
 
 // Storage keys
 const STORAGE_KEYS = {
