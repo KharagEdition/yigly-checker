@@ -8,6 +8,7 @@
 #   image-id    Print the config digest of IMAGE_REF (must be a Docker v2 manifest)
 #   boot-test   Run IMAGE_REF locally with the app's Heroku config; fail if it doesn't boot cleanly
 #   release     Release IMAGE_ID to the web process and wait for the release to succeed
+#               (no-op when web already runs that image, e.g. a commit that only touched tests or docs)
 #   ensure-eco  Make sure web runs exactly 1 Eco dyno (scales to 0 if Eco isn't available)
 #   smoke-test  Wait for <web_url>/health to return 200 and the web dyno to stay up
 #
@@ -180,10 +181,24 @@ cmd_boot_test() {
   echo "✅ Boot test passed"
 }
 
+# Image ID the web process currently runs (empty if none).
+current_web_image() {
+  api GET "/apps/$HEROKU_APP/formation/web" "" docker-releases | jq -r '.docker_image // empty'
+}
+
 cmd_release() {
   : "${IMAGE_ID:?IMAGE_ID (sha256:...) is required}"
-  local prev version status release
+  local prev version status release current
   prev=$(latest_release | jq -r '.[0].version // 0')
+
+  # Heroku only creates a release when the image changes. If web already runs this exact image
+  # (the commit touched nothing inside the Docker build context), there is nothing to release.
+  current=$(current_web_image || true)
+  if [ "$current" = "$IMAGE_ID" ]; then
+    echo "::notice::web already runs $IMAGE_ID (release v$prev) — nothing to release"
+    return 0
+  fi
+
   echo "Releasing $IMAGE_ID (current release v$prev)..."
 
   api PATCH "/apps/$HEROKU_APP/formation" \
@@ -204,6 +219,11 @@ cmd_release() {
     sleep 5
   done
   if [ "$version" -le "$prev" ] || [ "$status" != "succeeded" ]; then
+    # Safety net: a 2xx PATCH that produced no new release can only mean the image was already live.
+    if [ "$version" -le "$prev" ] && [ "$(current_web_image || true)" = "$IMAGE_ID" ]; then
+      warn "Heroku created no new release: web already runs $IMAGE_ID"
+      return 0
+    fi
     fail "Release not confirmed within 3 minutes"
   fi
   echo "✅ Release v$version succeeded"

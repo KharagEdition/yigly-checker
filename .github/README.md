@@ -1,0 +1,55 @@
+# CI/CD
+
+Three independent GitHub Actions workflows. Each runs automatically on a push to `main` that touches its own folder, and each can be run by hand. A push that touches nothing in a folder does not deploy that area; a push that touches all three deploys all three.
+
+| Workflow | Auto trigger: push to `main` touching… | Target | Manual inputs |
+|---|---|---|---|
+| **Deploy Android** (`workflows/deploy-android.yml`) | `Android/YiglyChecker/**`, the workflow, `scripts/play.sh` | Google Play, **internal testing** track | `track` (internal / alpha / beta), `version_code`, `version_name`, `changes_not_sent_for_review` |
+| **Deploy Web** (`workflows/deploy-web.yml`) | `Web/landing/**`, `netlify.toml`, the workflow | Netlify project `yiglychecker` | `prod` (untick for a draft deploy with a preview URL) |
+| **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys the chosen branch |
+| **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars | none |
+
+## Manual deploy
+
+GitHub → **Actions** → pick the workflow → **Run workflow** → choose the branch and any inputs → **Run workflow**. The button only appears once the workflow file exists on `main`.
+
+## Secrets and variables
+
+Settings → Secrets and variables → Actions. Variables hold values that end up in the browser anyway; secrets hold everything else.
+
+| Name | Kind | Used by | Where it comes from |
+|---|---|---|---|
+| `HEROKU_API_KEY` | secret | backend | Heroku → Account settings → API key |
+| `HEROKU_APP_NAME` | variable | backend | `yiglychecker-api` |
+| `JWT_SECRET`, `ADMIN_SECRET`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `REDIS_URL`, `NEW_RELIC_LICENSE_KEY`, `NEW_RELIC_ACCOUNT_ID` | secrets | Sync Heroku Config | backend production config (see `backend/.env.example`) |
+| `NETLIFY_AUTH_TOKEN` | secret | web | Netlify → User settings → Applications → Personal access tokens |
+| `NETLIFY_SITE_ID` | secret | web | Netlify → Project configuration → General → Project details → Project ID |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | variables | web | Firebase console → Project settings → General → Your apps → Web app → SDK config |
+| `NEXT_PUBLIC_API_BASE_URL` | variable | web | Backend URL, e.g. `https://yiglychecker-api-db06ea020fe1.herokuapp.com` (the site has the same default built in) |
+| `ANDROID_KEYSTORE_BASE64` | secret | android | The upload keystore, base64-encoded (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes('path\to\upload.jks'))`) |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | secrets | android | Store password and key alias of that keystore (`keytool -list -keystore upload.jks` shows the alias) |
+| `ANDROID_KEY_PASSWORD` | secret (optional) | android | Only if the key password differs from the store password; PKCS12 keystores use one password for both |
+| `PLAY_SERVICE_ACCOUNT_JSON` | secret | android | The service-account key file, see below (`gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json`) |
+| `PLAY_UPLOAD_KEY_SHA1` | variable (optional) | android | Play Console → App integrity → Upload key certificate → SHA-1. When set, a wrong keystore fails the run before building. |
+
+## One-time setup
+
+**Google Play service account.** Google Cloud Console → a project (the Firebase project is fine) → APIs & Services → enable *Google Play Android Developer API* → IAM & Admin → Service accounts → create one (no roles) → Keys → Add key → JSON. Then Play Console → Users and permissions → Invite new users → the service account's email → App permissions → add the app → tick *Release to testing tracks* (not *Release to production*) → Invite. Permissions can take a few minutes to propagate.
+
+**Netlify.** Project configuration → Build & deploy → Continuous deployment → Build status → **Stop builds**, so pushes don't also trigger Netlify's own builder. CLI deploys keep working. Don't lock auto-publishing, or a production deploy silently becomes a draft.
+
+**GitHub.** Settings → Actions → General → Workflow permissions → *Read repository contents*, and untick *Allow GitHub Actions to create and approve pull requests*.
+
+**Local release builds (optional).** Create `Android/YiglyChecker/keystore.properties` (gitignored) with `storeFile=`, `storePassword=`, `keyAlias=`, `keyPassword=`. Without it, or the `ANDROID_KEYSTORE_*` environment variables, Gradle falls back to the debug keystore and prints a warning; such a bundle is rejected by Play.
+
+## How it works
+
+- **Android versionCode** is taken from Play: the highest code across all bundles and tracks, plus one (`scripts/play.sh next-version-code`). Manual runs can override it. `versionName` stays in `app/build.gradle.kts`. The bundle's signature is checked against the keystore before upload, and the AAB, `mapping.txt` and native debug symbols are kept as a workflow artifact for 30 days. CI only writes to testing tracks; promote to production in the Play Console.
+- **Web** builds with the Netlify CLI on the runner (`netlify build` runs `next build` and the Next.js runtime plugin from `netlify.toml`), then `netlify deploy --no-build`. Firebase config comes from the repository variables above, not from Netlify.
+- **Backend** builds the Docker image, boot-tests it with the real Heroku config, releases it, and smoke-tests `/health`. A commit that doesn't change the image (tests, docs, workflow edits) builds an identical digest; the release step then does nothing and the smoke test re-checks the live app.
+
+## Rollback
+
+- **Backend:** Heroku dashboard → Activity → *Roll back to here* (or `heroku releases:rollback`), or re-run an older green *Deploy Backend* run. Image tags are mutable, so there is no per-commit tag to redeploy.
+- **Web:** Netlify → Deploys → pick an earlier deploy → *Publish deploy* (instant), or re-run an older green *Deploy Web* run.
+- **Android:** uploads can't be deleted. Push or dispatch a newer build to the track, or halt the release in the Play Console.
