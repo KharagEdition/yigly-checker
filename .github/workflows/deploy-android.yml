@@ -62,11 +62,11 @@ jobs:
         working-directory: Android/YiglyChecker
     env:
       # Read by app/build.gradle.kts (signingConfigs.release). Values never appear on a command line.
-      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+      # ANDROID_KEYSTORE_PATH and PLAY_SA_JSON are exported from $RUNNER_TEMP by the first step below
+      # (the runner context is not available in job-level env).
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      PLAY_SA_JSON: ${{ runner.temp }}/play-service-account.json
 
     steps:
       - name: Check GitHub settings
@@ -101,6 +101,9 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           umask 077
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          PLAY_SA_JSON="$RUNNER_TEMP/play-service-account.json"
+          { echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"; echo "PLAY_SA_JSON=$PLAY_SA_JSON"; } >> "$GITHUB_ENV"
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$PLAY_SA_JSON"
           jq -e '.client_email and .private_key' "$PLAY_SA_JSON" > /dev/null \
             || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not a service-account key file"; exit 1; }
