@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Google Play helpers used by .github/workflows/deploy-android.yml. Talks to the Play Developer API
+# directly with a service-account key (no gcloud, no fastlane).
+#
+# Usage: bash .github/scripts/play.sh <command>
+#   check-key          Print the upload keystore's certificate SHA-1; fail if EXPECTED_SHA1 is set and differs
+#   next-version-code  Print the highest versionCode Play knows for PACKAGE_NAME, plus one
+#
+# Env: check-key         ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, [EXPECTED_SHA1]
+#      next-version-code PLAY_SA_JSON (path to the service-account key file), PACKAGE_NAME
+# Secret values are never printed.
+
+set -euo pipefail
+
+API="https://androidpublisher.googleapis.com/androidpublisher/v3"
+TOKEN=""
+
+fail() { echo "::error::$*"; exit 1; }
+b64url() { base64 -w0 | tr '+/' '-_' | tr -d '='; }
+
+# Service-account JWT bearer flow → short-lived access token in $TOKEN.
+get_token() {
+  local now header claims unsigned sig response
+  now=$(date +%s)
+  header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+  claims=$(jq -nc --arg iss "$(jq -r .client_email "$PLAY_SA_JSON")" --argjson iat "$now" --argjson exp "$((now + 600))" \
+    '{iss: $iss, scope: "https://www.googleapis.com/auth/androidpublisher",
+      aud: "https://oauth2.googleapis.com/token", iat: $iat, exp: $exp}' | b64url)
+  unsigned="$header.$claims"
+  sig=$(printf '%s' "$unsigned" | openssl dgst -sha256 -sign <(jq -r .private_key "$PLAY_SA_JSON") | b64url)
+  response=$(curl -sS https://oauth2.googleapis.com/token \
+    -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer -d "assertion=$unsigned.$sig")
+  TOKEN=$(jq -r '.access_token // empty' <<<"$response")
+  [ -n "$TOKEN" ] || fail "Could not get an access token for the Play service account: $(jq -r '.error_description // .error // "no response"' <<<"$response")"
+}
+
+# play_api METHOD PATH [JSON_BODY] — response body on stdout; on an HTTP error prints Play's message and returns 1.
+play_api() {
+  local method=$1 path=$2 body=${3:-} out code
+  local args=(-sS -X "$method" "$API$path" -H "Authorization: Bearer $TOKEN")
+  [ -n "$body" ] && args+=(-H "Content-Type: application/json" -d "$body")
+  out=$(mktemp)
+  code=$(curl "${args[@]}" -o "$out" -w '%{http_code}')
+  if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+    cat "$out"; rm -f "$out"; return 0
+  fi
+  echo "::error::Play API $method $path → HTTP $code: $(jq -r '.error.message // .' "$out" 2>/dev/null | head -c 400)" >&2
+  rm -f "$out"
+  return 1
+}
+
+delete_edit() { play_api DELETE "/applications/$PACKAGE_NAME/edits/$1" > /dev/null 2>&1 || true; }
+
+cmd_next_version_code() {
+  : "${PLAY_SA_JSON:?PLAY_SA_JSON is required}"
+  : "${PACKAGE_NAME:?PACKAGE_NAME is required}"
+  [ -s "$PLAY_SA_JSON" ] || fail "Service-account key file not found: $PLAY_SA_JSON"
+  get_token
+
+  local edit_id bundles tracks max
+  edit_id=$(play_api POST "/applications/$PACKAGE_NAME/edits" '{}' | jq -r '.id // empty') \
+    || fail "Could not open a Play edit for $PACKAGE_NAME — is the service account invited to the app in Play Console (Users and permissions)?"
+  [ -n "$edit_id" ] || fail "Play edit has no id"
+
+  # Highest versionCode across every retained bundle and every track release. A new upload must beat it.
+  bundles=$(play_api GET "/applications/$PACKAGE_NAME/edits/$edit_id/bundles") || { delete_edit "$edit_id"; fail "Could not list bundles"; }
+  tracks=$(play_api GET "/applications/$PACKAGE_NAME/edits/$edit_id/tracks") || { delete_edit "$edit_id"; fail "Could not list tracks"; }
+  delete_edit "$edit_id"
+
+  max=$(jq -n --argjson b "$bundles" --argjson t "$tracks" \
+    '[($b.bundles // [])[].versionCode, (($t.tracks // [])[].releases // [])[].versionCodes[]?] | map(tonumber) | max // 0')
+  {
+    echo "Play bundles: $(jq -c '[.bundles[]?.versionCode] | sort' <<<"$bundles")"
+    echo "Play tracks:  $(jq -c '[.tracks[]? | {track, codes: [.releases[]?.versionCodes[]?]}]' <<<"$tracks")"
+    echo "Highest versionCode on Play: $max"
+  } >&2
+  # Production is at 30; anything lower means the API answered for the wrong app or with no data.
+  [ "$max" -ge 30 ] || fail "Play reports highest versionCode $max (expected >= 30) — wrong package or missing permissions?"
+  echo $((max + 1))
+}
+
+cmd_check_key() {
+  : "${ANDROID_KEYSTORE_PATH:?ANDROID_KEYSTORE_PATH is required}"
+  : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is required}"
+  : "${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS is required}"
+  local sha1
+  # -storepass:env keeps the password off the command line.
+  sha1=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+    -alias "$ANDROID_KEY_ALIAS" 2>/dev/null | awk '/SHA1:/ {print $2; exit}') || true
+  [ -n "$sha1" ] || fail "Could not read alias '$ANDROID_KEY_ALIAS' from the keystore (wrong store password or alias?)"
+  echo "Upload key certificate SHA-1: $sha1"
+  [ -n "${GITHUB_OUTPUT:-}" ] && echo "sha1=$sha1" >> "$GITHUB_OUTPUT"
+  if [ -n "${EXPECTED_SHA1:-}" ]; then
+    [ "${sha1^^}" = "${EXPECTED_SHA1^^}" ] \
+      || fail "Keystore SHA-1 $sha1 does not match PLAY_UPLOAD_KEY_SHA1 ($EXPECTED_SHA1) — this is not the upload key registered with Play"
+    echo "✅ Matches PLAY_UPLOAD_KEY_SHA1"
+  else
+    echo "::warning::Repository variable PLAY_UPLOAD_KEY_SHA1 is not set. Compare the SHA-1 above with Play Console → App integrity → Upload key certificate, then set the variable so this check can fail fast."
+  fi
+}
+
+case "${1:-}" in
+  check-key)         cmd_check_key ;;
+  next-version-code) cmd_next_version_code ;;
+  *) echo "Usage: $0 {check-key|next-version-code}" >&2; exit 2 ;;
+esac

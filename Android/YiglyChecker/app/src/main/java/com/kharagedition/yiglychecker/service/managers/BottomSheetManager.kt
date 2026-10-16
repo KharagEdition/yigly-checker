@@ -12,7 +12,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantBottomSheet
 import com.kharagedition.yiglychecker.service.utils.ServiceConstants
-import com.kharagedition.yiglychecker.ui.theme.ArticulaTheme
+import com.kharagedition.yiglychecker.ui.theme.YiglyCheckerTheme
 import com.kharagedition.yiglychecker.utils.withAppLocale
 
 /**
@@ -94,7 +94,7 @@ class BottomSheetManager(
                 }
 
                 setContent {
-                    ArticulaTheme {
+                    YiglyCheckerTheme {
                         AssistantBottomSheet(
                             inputText = text,
                             repository = repository,

@@ -1,6 +1,8 @@
 name: Deploy Backend
 
 # Deploys automatically on every push to main that changes the backend or this pipeline.
+# A commit that leaves the Docker image unchanged (tests, docs, this file) still runs, but the
+# release step is a no-op and the smoke test just re-checks the live app.
 # Manual deploy: Actions → Deploy Backend → Run workflow (pick the branch to deploy).
 on:
   push:
@@ -11,11 +13,6 @@ on:
       - ".github/workflows/deploy-backend.yml"
       - ".github/scripts/heroku.sh"
   workflow_dispatch:
-
-# A newer deploy cancels one that's still running, so the latest commit always wins.
-concurrency:
-  group: deploy-backend
-  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,16 +25,21 @@ jobs:
   test:
     name: Typecheck & Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newer push cancels tests that are still running; the deploy job below is never cancelled.
+    concurrency:
+      group: backend-test-${{ github.ref }}
+      cancel-in-progress: true
     defaults:
       run:
         working-directory: backend
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -57,6 +59,11 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # One backend deploy at a time, never cancelled mid-release. GitHub keeps only the newest
+    # pending run, so the latest commit still wins.
+    concurrency:
+      group: backend-deploy
+      cancel-in-progress: false
     env:
       HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
 
@@ -67,7 +74,7 @@ jobs:
           [ -n "$HEROKU_API_KEY" ] || { echo "::error::Secret HEROKU_API_KEY is not set"; exit 1; }
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Fails before anything is built or changed if the app or its config vars aren't ready.
       - name: Preflight (Heroku app & config vars)

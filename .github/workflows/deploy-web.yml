@@ -1,0 +1,152 @@
+name: Deploy Web
+
+# Deploys the landing site (Web/landing) to Netlify on every push to main that changes it or this
+# pipeline. Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy →
+# Build status → Stop builds), so only this workflow publishes.
+# Manual deploy: Actions → Deploy Web → Run workflow (pick the branch; untick "prod" for a draft
+# deploy that prints a preview URL and leaves the live site untouched).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Web/landing/**"
+      - "netlify.toml"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+    inputs:
+      prod:
+        description: "Publish to production (untick for a draft deploy with a preview URL)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  NETLIFY_CLI: netlify-cli@27
+  # Pushes always publish; manual runs publish unless "prod" is unticked.
+  PUBLISH: ${{ github.event_name == 'push' || inputs.prod == true }}
+  CONTEXT: ${{ (github.event_name == 'push' || inputs.prod == true) && 'production' || 'deploy-preview' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newer push cancels a lint that's still running; the deploy job below is never cancelled.
+    concurrency:
+      group: web-lint-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: Web/landing
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: Web/landing/.nvmrc
+          cache: npm
+          cache-dependency-path: Web/landing/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  deploy:
+    name: Build & Deploy → Netlify
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
+    # run, so the latest commit still wins.
+    concurrency:
+      group: web-deploy
+      cancel-in-progress: false
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      # Public browser config, inlined by `next build` (repository variables, not secrets).
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+
+    steps:
+      - name: Check GitHub settings
+        run: |
+          missing=0
+          for s in NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID; do
+            [ -n "${!s}" ] || { echo "::error::Secret $s is not set"; missing=1; }
+          done
+          for v in NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN NEXT_PUBLIC_FIREBASE_PROJECT_ID \
+                   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID NEXT_PUBLIC_FIREBASE_APP_ID; do
+            [ -n "${!v}" ] || { echo "::error::Repository variable $v is not set"; missing=1; }
+          done
+          [ "$missing" = 0 ]
+          [ -n "$NEXT_PUBLIC_API_BASE_URL" ] || echo "::notice::NEXT_PUBLIC_API_BASE_URL is not set; the site falls back to its built-in API URL"
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: Web/landing/.nvmrc
+          cache: npm
+          cache-dependency-path: Web/landing/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Web/landing
+        run: npm ci
+
+      # The CLI runs from the repo root so netlify.toml (base = Web/landing, Next.js plugin) applies.
+      - name: Preflight (resolved Netlify config)
+        run: npx --yes "$NETLIFY_CLI" build --dry --context "$CONTEXT"
+
+      # Runs the netlify.toml build on this runner: `next build` plus @netlify/plugin-nextjs, which
+      # turns the Next.js server output into Netlify functions. A failed build never reaches Netlify.
+      - name: Build
+        run: npx --yes "$NETLIFY_CLI" build --context "$CONTEXT"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          set -euo pipefail
+          prod=()
+          if [ "$PUBLISH" = "true" ]; then prod=(--prod); fi
+          npx --yes "$NETLIFY_CLI" deploy --no-build --context "$CONTEXT" "${prod[@]}" --json \
+            --message "GitHub ${GITHUB_SHA::7} (${GITHUB_EVENT_NAME})" > "$RUNNER_TEMP/deploy.json"
+          jq -r 'del(.logs)' "$RUNNER_TEMP/deploy.json"
+          deploy_url=$(jq -r '.deploy_url // empty' "$RUNNER_TEMP/deploy.json")
+          site_url=$(jq -r '.url // empty' "$RUNNER_TEMP/deploy.json")
+          [ -n "$deploy_url" ] || { echo "::error::Netlify did not return a deploy URL"; exit 1; }
+          if [ "$PUBLISH" = "true" ] && [ -n "$site_url" ]; then url=$site_url; else url=$deploy_url; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          code=000
+          for i in $(seq 1 6); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -L "$URL" || true)
+            echo "  [$i] $URL → $code"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          [ "$code" = "200" ] || { echo "::error::Site did not return 200"; exit 1; }
+          {
+            echo "### ✅ Web deployed to Netlify ($([ "$PUBLISH" = "true" ] && echo production || echo draft))"
+            echo "- URL: $URL"
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
