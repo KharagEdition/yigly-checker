@@ -100,7 +100,7 @@ export function QuotaIndicator({
       await refreshQuota();
       toastDismiss(loadingToastId);
       toastSuccess("Quota updated successfully");
-    } catch (error) {
+    } catch {
       toastDismiss(loadingToastId);
       toastError("Failed to refresh quota. Please try again.");
     } finally {

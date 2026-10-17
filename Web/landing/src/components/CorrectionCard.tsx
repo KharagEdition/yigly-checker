@@ -9,8 +9,19 @@ import { motion } from "framer-motion";
 import { AlertTriangle, Check } from "lucide-react";
 import type { Correction } from "@/lib/api-types";
 
+/** A backend Correction mapped into the shape this component renders. */
+export interface UICorrection {
+  id: number;
+  type: Correction["error_type"];
+  severity: "low" | "medium" | "high";
+  wordIndex: number;
+  original: string;
+  suggestion: string;
+  explanation: string;
+}
+
 interface CorrectionCardProps {
-  correction: Correction;
+  correction: UICorrection;
   onApply: () => void;
   onIgnore: () => void;
   index?: number;
@@ -103,8 +114,8 @@ export function CorrectionCard({
 interface CorrectionGroupProps {
   type: string;
   severity: string;
-  corrections: Correction[];
-  onApply: (correction: Correction) => void;
+  corrections: UICorrection[];
+  onApply: (correction: UICorrection) => void;
   onIgnore: (id: number) => void;
 }
 
