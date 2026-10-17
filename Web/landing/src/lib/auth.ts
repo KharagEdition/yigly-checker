@@ -16,7 +16,6 @@ import type {
   LoginRequest,
   LoginResponse,
   RefreshTokenRequest,
-  RefreshTokenResponse,
 } from "./api-types";
 
 // API base URL from environment variable
