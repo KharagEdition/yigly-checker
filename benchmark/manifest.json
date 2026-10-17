@@ -1,0 +1,15 @@
+{
+  "name": "yigly-checker-benchmark",
+  "version": "0.1.0",
+  "description": "Test sets for Yigly Checker's grammar, translation, tone and humanize features in English and Tibetan.",
+  "datasets": [
+    { "file": "data/grammar/en.jsonl", "task": "grammar", "language": "en", "count": 110, "with_errors": 100, "clean_controls": 10 },
+    { "file": "data/grammar/bo.jsonl", "task": "grammar", "language": "bo", "count": 220, "with_errors": 200, "clean_controls": 20 },
+    { "file": "data/translation/en-bo.jsonl", "task": "translation", "source_lang": "en", "target_lang": "bo", "count": 100 },
+    { "file": "data/translation/bo-en.jsonl", "task": "translation", "source_lang": "bo", "target_lang": "en", "count": 100 },
+    { "file": "data/tone/en.jsonl", "task": "tone", "language": "en", "count": 100 },
+    { "file": "data/tone/bo.jsonl", "task": "tone", "language": "bo", "count": 100 },
+    { "file": "data/humanize/en.jsonl", "task": "humanize", "language": "en", "count": 100 },
+    { "file": "data/humanize/bo.jsonl", "task": "humanize", "language": "bo", "count": 100 }
+  ]
+}
