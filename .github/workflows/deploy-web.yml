@@ -5,6 +5,8 @@ name: Deploy Web
 # Build status → Stop builds), so only this workflow publishes.
 # Manual deploy: Actions → Deploy Web → Run workflow (pick the branch; untick "prod" for a draft
 # deploy that prints a preview URL and leaves the live site untouched).
+# Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
+# CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
 on:
   push:
     branches:
@@ -32,6 +34,7 @@ env:
 jobs:
   lint:
     name: Lint
+    if: github.repository == 'KharagEdition/yigly-checker'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # A newer push cancels a lint that's still running; the deploy job below is never cancelled.
@@ -62,6 +65,7 @@ jobs:
   deploy:
     name: Build & Deploy → Netlify
     needs: lint
+    if: github.repository == 'KharagEdition/yigly-checker'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
@@ -79,6 +83,7 @@ jobs:
       NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
       NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
       NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      # The Heroku backend (yiglychecker-api). The site's built-in fallback is the same URL.
       NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
 
     steps:
@@ -113,18 +118,19 @@ jobs:
       - name: Preflight (resolved Netlify config)
         run: npx --yes "$NETLIFY_CLI" build --dry --context "$CONTEXT"
 
-      # Runs the netlify.toml build on this runner: `next build` plus @netlify/plugin-nextjs, which
-      # turns the Next.js server output into Netlify functions. A failed build never reaches Netlify.
-      - name: Build
-        run: npx --yes "$NETLIFY_CLI" build --context "$CONTEXT"
-
-      - name: Deploy
+      # Build and upload must be ONE `netlify deploy` (it builds by default). @netlify/plugin-nextjs
+      # swaps the static files into the publish folder (.next) in onPostBuild and swaps them back in
+      # onEnd; `netlify deploy` uploads between the two. A separate `netlify build` followed by
+      # `deploy --no-build` would upload the un-swapped folder, and CLI 27 also rejects --context
+      # without a build. A failed build stops before anything is uploaded.
+      # --json keeps stdout parseable; --verbose copies the build log to stderr so it shows here.
+      - name: Build & Deploy
         id: deploy
         run: |
           set -euo pipefail
           prod=()
           if [ "$PUBLISH" = "true" ]; then prod=(--prod); fi
-          npx --yes "$NETLIFY_CLI" deploy --no-build --context "$CONTEXT" "${prod[@]}" --json \
+          npx --yes "$NETLIFY_CLI" deploy --context "$CONTEXT" "${prod[@]}" --json --verbose \
             --message "GitHub ${GITHUB_SHA::7} (${GITHUB_EVENT_NAME})" > "$RUNNER_TEMP/deploy.json"
           jq -r 'del(.logs)' "$RUNNER_TEMP/deploy.json"
           deploy_url=$(jq -r '.deploy_url // empty' "$RUNNER_TEMP/deploy.json")
@@ -133,20 +139,28 @@ jobs:
           if [ "$PUBLISH" = "true" ] && [ -n "$site_url" ]; then url=$site_url; else url=$deploy_url; fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
+      # Checks the page AND one of its /_next/static scripts: a deploy of the wrong folder still
+      # serves HTML (from the server function) but 404s every script.
       - name: Smoke test
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           code=000
           for i in $(seq 1 6); do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -L "$URL" || true)
+            code=$(curl -sS -o "$RUNNER_TEMP/home.html" -w '%{http_code}' --max-time 30 -L "$URL" || true)
             echo "  [$i] $URL → $code"
             [ "$code" = "200" ] && break
             sleep 10
           done
           [ "$code" = "200" ] || { echo "::error::Site did not return 200"; exit 1; }
+          asset=$(grep -oE '/_next/static/[^"]+\.js' "$RUNNER_TEMP/home.html" | head -1 || true)
+          [ -n "$asset" ] || { echo "::error::The page references no /_next/static script"; exit 1; }
+          acode=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "${URL%/}$asset" || true)
+          echo "  ${URL%/}$asset → $acode"
+          [ "$acode" = "200" ] || { echo "::error::Static asset returned $acode, so the wrong folder was deployed"; exit 1; }
           {
             echo "### ✅ Web deployed to Netlify ($([ "$PUBLISH" = "true" ] && echo production || echo draft))"
             echo "- URL: $URL"
+            echo "- API: ${NEXT_PUBLIC_API_BASE_URL:-built-in fallback}"
             echo "- Commit: \`$GITHUB_SHA\`"
           } >> "$GITHUB_STEP_SUMMARY"
