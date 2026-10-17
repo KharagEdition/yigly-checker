@@ -12,6 +12,8 @@
  * - Meaning preservation outranks style: no new facts, no dropped claims.
  * - The user's text and voice sample are fenced and declared to be content,
  *   never instructions (prompt-injection guard).
+ * - Output is plain text, not JSON: there is a single field, and live testing
+ *   showed gemini-flash-lite often ignores a JSON wrapper for prose rewrites.
  */
 import type { HumanizeVoice } from './humanize.schema';
 
@@ -58,9 +60,9 @@ These make writing sound machine-made. Rewrite every one you find:
 Stay within about 15% of the original length, unless the voice says otherwise.
 
 === OUTPUT FORMAT (STRICT) ===
-Return ONLY a valid JSON object. No markdown. No code fences. No text before or after.
-{{"text": "The rewritten text."}}
-Use \\n for paragraph breaks inside the string.`;
+Return ONLY the rewritten text, exactly as it should appear.
+No preamble such as "Here is…", no quotes around it, no markdown, no code fences, no notes or explanations.
+Keep the original paragraph breaks.`;
 
 export const HUMANIZE_HUMAN_TEMPLATE = `Language: {language}
 Voice: {voice} — {voice_instructions}

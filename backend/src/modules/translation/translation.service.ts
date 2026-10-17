@@ -6,6 +6,7 @@ import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
+import { languageName } from '../../utils/language-names';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
@@ -56,6 +57,23 @@ export const translationService = {
     // Detect source language
     const sourceLang = dto.sourceLang === 'auto' ? detectLanguage(sanitizedText) : dto.sourceLang;
 
+    // Clear names for the prompt ("bo", "tibetan" -> "Tibetan")
+    const sourceName = languageName(sourceLang);
+    const targetName = languageName(dto.targetLang);
+
+    // Same language: nothing to translate, and no AI call to pay for.
+    if (sourceName === targetName) {
+      const { model, provider } = getAiModelInfo('translation');
+      return {
+        original: sanitizedText,
+        translated: sanitizedText,
+        sourceLang,
+        targetLang: dto.targetLang,
+        notes: null,
+        meta: { model, provider, processingTimeMs: 0 },
+      };
+    }
+
     // Build cache key params
     const cacheParams = {
       text: sanitizedText,
@@ -71,8 +89,8 @@ export const translationService = {
         // Build messages
         const messages = await promptTemplate.formatMessages({
           text: sanitizedText,
-          sourceLang,
-          targetLang: dto.targetLang,
+          sourceLang: sourceName,
+          targetLang: targetName,
         });
 
         // Execute AI call with token tracking if provided

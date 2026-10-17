@@ -2,7 +2,7 @@
  * Humanize service unit tests — AI provider is mocked.
  */
 
-import { humanizeService } from '../../src/modules/humanize/humanize.service';
+import { humanizeService, extractRewrite } from '../../src/modules/humanize/humanize.service';
 import { humanizeSchema } from '../../src/modules/humanize/humanize.schema';
 
 const mockInvoke = jest.fn();
@@ -131,11 +131,10 @@ describe('humanizeService.humanize()', () => {
     ).rejects.toMatchObject({ code: 'AI_INVALID_RESPONSE', statusCode: 502 });
   });
 
-  it('throws AI_PROVIDER_ERROR on a non-JSON response', async () => {
-    mockInvoke.mockResolvedValueOnce('Sure! Here is a more human version.');
-    await expect(
-      humanizeService.humanize({ text: INPUT, voice: 'natural', language: 'auto' }),
-    ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR' });
+  it('accepts a plain-text reply (the format the prompt asks for)', async () => {
+    mockInvoke.mockResolvedValueOnce(OUTPUT);
+    const result = await humanizeService.humanize({ text: INPUT, voice: 'natural', language: 'auto' });
+    expect(result.humanized).toBe(OUTPUT);
   });
 
   it('rejects gibberish before calling the AI', async () => {
@@ -143,6 +142,19 @@ describe('humanizeService.humanize()', () => {
       humanizeService.humanize({ text: 'asdkjh qwpoei zxmnbv', voice: 'natural', language: 'auto' }),
     ).rejects.toMatchObject({ code: 'UNINTELLIGIBLE_INPUT', statusCode: 400 });
     expect(mockInvoke).not.toHaveBeenCalled();
+  });
+});
+
+describe('extractRewrite', () => {
+  it.each([
+    ['plain text', OUTPUT, OUTPUT],
+    ['JSON form', JSON.stringify({ text: OUTPUT }), OUTPUT],
+    ['code fence', '```\n' + OUTPUT + '\n```', OUTPUT],
+    ['wrapping quotes', `"${OUTPUT}"`, OUTPUT],
+    ['chatty preamble', `Here is the rewritten text:\n\n${OUTPUT}`, OUTPUT],
+    ['paragraph breaks kept', 'First part.\n\nSecond part.', 'First part.\n\nSecond part.'],
+  ])('handles %s', (_label, raw, expected) => {
+    expect(extractRewrite(raw)).toBe(expected);
   });
 });
 

@@ -1,6 +1,5 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
-import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
+import { executeAiCall, getAiModelInfo } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
@@ -16,7 +15,7 @@ import {
   buildVoiceBlock,
 } from './humanize.prompt';
 import type { HumanizeDto } from './humanize.schema';
-import type { HumanizeAiResponse, AiMeta } from '../../types';
+import type { AiMeta } from '../../types';
 
 export interface HumanizeResult {
   original: string;
@@ -26,7 +25,33 @@ export interface HumanizeResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<HumanizeAiResponse>();
+/**
+ * The model is asked for plain text. Be lenient anyway: accept the older
+ * {"text": "..."} JSON form, and strip code fences, wrapping quotes and a
+ * chatty "Here is the rewrite:" first line.
+ */
+export function extractRewrite(raw: string): string {
+  let text = raw.trim();
+
+  const fenced = text.match(/^```[a-z]*\s*\n([\s\S]*?)\n?```$/i);
+  if (fenced) text = fenced[1].trim();
+
+  if (text.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(text) as { text?: unknown };
+      if (typeof parsed.text === 'string') text = parsed.text.trim();
+    } catch {
+      // Not JSON after all; use it as plain text.
+    }
+  }
+
+  text = text.replace(/^(?:here(?:'s| is)|sure|certainly)[^\n]*:\s*\n+/i, '').trim();
+
+  const quoted = text.match(/^["“](.*)["”]$/s);
+  if (quoted) text = quoted[1].trim();
+
+  return text;
+}
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', HUMANIZE_SYSTEM_PROMPT],
@@ -104,11 +129,10 @@ export const humanizeService = {
 
         const processingTimeMs = Date.now() - startTime;
 
-        const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'humanize', requestId);
+        const text = extractRewrite(rawResponse);
 
         // An empty rewrite is a model failure; don't cache it as a result.
-        if (!parsed.text || !parsed.text.trim()) {
+        if (!text) {
           throw new AppError('AI_INVALID_RESPONSE', 'The AI returned an empty rewrite. Please try again.', 502);
         }
 
@@ -117,11 +141,11 @@ export const humanizeService = {
           voice: dto.voice,
           language: detectedLang,
           input_length: sanitizedText.length,
-          output_length: parsed.text.length,
+          output_length: text.length,
           elapsed_ms: processingTimeMs,
         });
 
-        return { parsed, processingTimeMs };
+        return { text, processingTimeMs };
       });
     });
 
@@ -129,7 +153,7 @@ export const humanizeService = {
 
     return {
       original: sanitizedText,
-      humanized: (result.parsed.text ?? '').trim(),
+      humanized: result.text,
       voice: dto.voice,
       language: detectedLang,
       meta: {

@@ -62,6 +62,9 @@ When translating FROM Tibetan:
 === GENERAL RULES (all languages) ===
 • Translate faithfully — no additions, no omissions, no commentary inside the translation.
 • Preserve original formatting: line breaks, bullet points, paragraph breaks.
-• If the source and target language are the same, return the text unchanged.`;
+• ALWAYS translate. Even a greeting, a short phrase or a single word must be written in the target language and its script — never return the input unchanged.`;
 
-export const TRANSLATION_HUMAN_TEMPLATE = `Translate from {sourceLang} to {targetLang}:\n{text}`;
+export const TRANSLATION_HUMAN_TEMPLATE = `Translate the text below from {sourceLang} into {targetLang}. Write the translation in {targetLang} only.
+
+Text:
+{text}`;

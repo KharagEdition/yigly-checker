@@ -4,17 +4,17 @@
  * so every rewrite is printed side by side for review.
  *
  * Calls the live AI provider (costs tokens), so it is opt-in and not part of CI:
- *   GEMINI_API_KEY=... npm run eval:humanize
- * (or put the key in backend/.env). Skipped when no real key is set.
+ *   npm run eval:humanize
+ * Needs backend/.env with the AI key and Firebase credentials. Skipped when no
+ * real AI key is set.
  */
 
 import dotenv from 'dotenv';
 import path from 'path';
 
+// Uses the real .env: the AI budget check reads Firestore, so it needs real
+// Firebase credentials as well as the AI key. No user quota is charged.
 dotenv.config({ path: path.resolve(__dirname, '../../.env'), override: true });
-
-// The service records token usage through Firestore; the eval has no account.
-jest.mock('../../src/config/firebase', () => ({ firestoreDb: {}, firebaseAuth: {}, firebaseMessaging: {} }));
 
 import { humanizeService } from '../../src/modules/humanize/humanize.service';
 import { detectLanguage } from '../../src/utils/language.detector';
@@ -140,7 +140,8 @@ const stockWordsIn = (s: string) =>
   it('keeps a sensible length (concise may shrink more)', () => {
     for (const { c, out } of results) {
       const ratio = out.length / c.text.length;
-      const min = c.voice === 'concise' ? 0.3 : 0.6;
+      // Concise is meant to shrink; a terse custom sample can too.
+      const min = c.voice === 'concise' ? 0.3 : 0.5;
       expect({ id: c.id, ok: ratio >= min && ratio <= 1.4 }).toEqual({ id: c.id, ok: true });
     }
   });
