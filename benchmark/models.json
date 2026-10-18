@@ -1,0 +1,27 @@
+{
+  "_comment": "Models under test. provider: gemini|openai|anthropic call the vendor's own API with its own key (vendor models only); openrouter is for Chinese and open-source models only. price = USD per 1M tokens (input/output), used when the provider does not report cost. maxConcurrent caps parallel requests per model.",
+  "defaults": { "maxConcurrent": 8, "temperature": 0.1, "maxOutputTokens": 4096, "timeoutMs": 90000 },
+  "models": [
+    { "id": "gemini-2.5-flash-lite", "provider": "gemini", "maker": "Google", "note": "CURRENT PRODUCTION MODEL", "price": { "in": 0.1, "out": 0.4 } },
+    { "id": "gemini-3.5-flash-lite", "provider": "gemini", "maker": "Google", "note": "newer lite", "price": { "in": 0.3, "out": 2.5 } },
+    { "id": "gemini-3.8-flash", "provider": "gemini", "maker": "Google", "note": "newest flash", "price": { "in": 0.825, "out": 4.125 } },
+
+    { "id": "gpt-5-nano", "provider": "openai", "maker": "OpenAI", "note": "app's OPENAI_MODEL", "price": { "in": 0.05, "out": 0.4 } },
+    { "id": "gpt-5.4-mini", "provider": "openai", "maker": "OpenAI", "note": "mid-size", "price": { "in": 0.75, "out": 4.5 } },
+
+    { "id": "claude-haiku-5-5", "provider": "anthropic", "maker": "Anthropic", "note": "cheap Claude", "price": { "in": 0.1, "out": 0.5 } },
+    { "id": "claude-sonnet-5-5", "provider": "anthropic", "maker": "Anthropic", "note": "strong Claude", "price": { "in": 2, "out": 10 }, "maxConcurrent": 4 },
+
+    { "id": "z-ai/glm-5.2", "provider": "openrouter", "maker": "Zhipu", "note": "shootout winner", "price": { "in": 0.62, "out": 2.42 } },
+    { "id": "deepseek/deepseek-v4.1-flash", "provider": "openrouter", "maker": "DeepSeek", "note": "best value", "price": { "in": 0.065, "out": 0.144 } },
+    { "id": "deepseek/deepseek-v4-pro", "provider": "openrouter", "maker": "DeepSeek", "note": "best BO grammar", "price": { "in": 0.209, "out": 0.418 } },
+    { "id": "qwen/qwen3.7-plus", "provider": "openrouter", "maker": "Alibaba", "note": "best EN->BO", "price": { "in": 0.32, "out": 1.28 } },
+    { "id": "qwen/qwen3.8-flash", "provider": "openrouter", "maker": "Alibaba", "note": "fast Qwen, good grammar", "price": { "in": 0.15, "out": 0.47 } },
+    { "id": "moonshotai/kimi-k2.6", "provider": "openrouter", "maker": "Moonshot", "note": "Kimi", "price": { "in": 0.65, "out": 3.41 } },
+    { "id": "bytedance-seed/seed-2-1-turbo", "provider": "openrouter", "maker": "ByteDance", "note": "Seed", "price": { "in": 0.5, "out": 2.5 } },
+    { "id": "xiaomi/mimo-v2.6-flash", "provider": "openrouter", "maker": "Xiaomi", "note": "cheap", "price": { "in": 0.14, "out": 0.28 } },
+    { "id": "tencent/hy3", "provider": "openrouter", "maker": "Tencent", "note": "Hunyuan general", "price": { "in": 0.132, "out": 0.528 } },
+    { "id": "google/gemma-4-26b-a4b-it", "provider": "openrouter", "maker": "Google (open weights)", "note": "open-weight, fast", "price": { "in": 0.068, "out": 0.225 } },
+    { "id": "tencent/hy-mt2-7b", "provider": "openrouter", "maker": "Tencent", "note": "translation-only model", "tasks": ["translation"], "promptStyle": "hy-mt", "price": { "in": 0.074, "out": 0.295 } }
+  ]
+}

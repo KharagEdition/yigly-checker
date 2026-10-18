@@ -9,31 +9,32 @@ Test sets for measuring how well Yigly Checker's four AI features work, in **Eng
 
 The goal is to compare models and prompt versions on the same fixed data, so a change can be shown to make things better or worse, not just feel better.
 
-> **Status: data only.** No benchmark run has been done yet. Runs will happen once the candidate models are chosen.
+> **Status: pipeline ready, data being extended to the 30/40/30 length mix.** A full run has not been done yet. See `FLOW.md` for how a run works, `RUBRICS.md` for how outputs are scored, and the checklist below for what must be true before a run counts.
 
 ## What's here
 
 ```
 benchmark/
 ├── README.md            this file
-├── SCHEMA.md            the exact format of every test case (read this before editing data)
+├── FLOW.md              how a run works: workers, retries, resume, files, judging, report
+├── RUBRICS.md           every scoring criterion, weight and anchor, per task
+├── SCHEMA.md            the exact format of every test case (read before editing data)
 ├── manifest.json        list of datasets and their expected sizes
-├── data/
-│   ├── grammar/
-│   │   ├── en.jsonl     110 cases: 100 with errors + 10 already-correct controls
-│   │   └── bo.jsonl     220 cases: 200 with errors + 20 already-correct controls
-│   ├── translation/
-│   │   ├── en-bo.jsonl  100 English → Tibetan
-│   │   └── bo-en.jsonl  100 Tibetan → English
-│   ├── tone/
-│   │   ├── en.jsonl     100 (all 7 tones)
-│   │   └── bo.jsonl     100 (all 7 tones)
-│   └── humanize/
-│       ├── en.jsonl     100 (all 5 voices, incl. "My voice" samples)
-│       └── bo.jsonl     100 (all 5 voices)
+├── models.json          models under test, provider routing, prices, concurrency caps
+├── data/                test cases (JSONL; one case per line)
+│   ├── grammar/{en,bo}.jsonl
+│   ├── translation/{en-bo,bo-en}.jsonl
+│   ├── tone/{en,bo}.jsonl
+│   └── humanize/{en,bo}.jsonl
 ├── scripts/
-│   └── validate.mjs     checks every file against SCHEMA.md
-└── results/             benchmark run outputs go here (one folder per run)
+│   ├── validate.mjs     checks every data file against SCHEMA.md
+│   ├── run.mjs          runs cases × models with a worker pool (resumable)
+│   ├── score.mjs        automatic rubric criteria + the blind judge queue
+│   ├── report.mjs       merges scores and judgments into report.md / summary.json
+│   ├── test-metrics.mjs unit checks for the metrics
+│   ├── model-shootout.mjs  the earlier quick comparison (kept for reference)
+│   └── lib/             shared code: providers, prompts, parsing, metrics, data loading
+└── results/<run>/       one folder per run: manifest, outputs, scores, judge-queue, judgments, report
 ```
 
 **930 test cases in total.** Each line of a `.jsonl` file is one case.
@@ -85,20 +86,38 @@ The particle-agreement grammar cases were generated from the standard rules and 
 - **Dates:** a month written without ཕྱི་ could be read as a Tibetan lunar month; affected cases have notes.
 - **English grammar:** two minor judgement calls are worth a look: `grammar-en-048` ("many homeworks" → "a lot of homework") and `grammar-en-103` (comma before "but").
 
-## How a benchmark run will work (planned)
+## Length mix
 
-1. Send every `input` to the feature (the backend API, or a model with the app's prompt), recording the output, model, prompt version and time taken.
-2. Save outputs to `results/<date>-<model>/<task>-<lang>.jsonl`, one line per case id.
-3. Score them:
+Real users paste anything from one sentence to several paragraphs, so every dataset is being extended to roughly **30% short (< 100 characters), 40% medium (100–400), 30% long (> 400)**. Existing cases keep their ids; new cases are appended. The report always breaks scores down by length bucket, because long texts are where checkers slip.
 
-| Task | Automatic metrics | Judged (human or LLM judge) |
-|---|---|---|
-| Grammar | Exact match with `expected`; error detection precision / recall / F1 (each listed fix found and applied); false-positive rate on clean controls | Explanation quality |
-| Translation | chrF against `reference`; `must_preserve` items kept; output in the right script | Adequacy and fluency (1–5) |
-| Tone | `must_preserve` kept; same language as input | Tone match and meaning preserved, against `criteria` |
-| Humanize | AI patterns from `ai_patterns` gone (e.g. stock words); `must_preserve` kept; same language | Naturalness, voice match, nothing invented |
+## Running a benchmark
 
-4. Break results down by language, difficulty, error subtype / tone / voice, to see exactly where a model is weak.
+The full flow is in `FLOW.md`; the short version:
+
+```bash
+node benchmark/scripts/validate.mjs                                  # data is well-formed
+node benchmark/scripts/test-metrics.mjs                              # metrics behave
+node benchmark/scripts/run.mjs --run <name> --dry-run                # plan + cost estimate, no calls
+node benchmark/scripts/run.mjs --run <name> --workers 40             # run (resumable)
+node benchmark/scripts/score.mjs --run <name>                        # automatic criteria + judge queue
+# Claude (in the session) judges results/<name>/judge-queue/*.jsonl -> judgments/claude-session/
+node benchmark/scripts/report.mjs --run <name>                       # report.md + summary.json
+```
+
+- **Models:** `models.json`. Google, OpenAI and Anthropic models are called on their own APIs with their own keys; **all Chinese and open-source models go through OpenRouter** (`OpenRouter_API_KEY`). OpenRouter is never used for Google/OpenAI/Anthropic models.
+- **Prompts:** the app's real prompts from `backend/src/modules/*/*.prompt.ts`, recorded by hash in each run's manifest.
+- **Parallelism:** a shared worker pool (`--workers`, 30–50 is fine) with a per-model concurrency cap, retries with backoff, and append-as-you-go output files; a stopped run continues with the same command.
+- **Judging:** no API key. Claude in the session reads the blind, shuffled judge queue and writes scores with reasons (see `RUBRICS.md` §6). A native reviewer's judgments can sit beside them in `judgments/<name>/`.
+
+## Before a run counts (checklist)
+
+1. `validate.mjs` passes and `manifest.json` counts match the data files.
+2. `test-metrics.mjs` passes.
+3. Each model in `models.json` answers a 1-case smoke run (`--limit 1`) without format errors; fix prompt/parse issues before spending on a full run.
+4. `--dry-run` cost estimate is acceptable and the OpenRouter key has credit (`/api/v1/key` shows `limit_remaining`).
+5. Prompt hashes in the manifest are the ones you intend to measure (change prompts, then start a new run).
+6. For Tibetan scores to be more than provisional: native-speaker review of the cases (`review_status: reviewed`) and `--reviewed-only` runs.
+7. Keep benchmark sentences out of prompts, few-shot examples and fine-tuning data.
 
 ## Adding or changing cases
 
