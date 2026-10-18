@@ -17,6 +17,13 @@ async function fetchJson(url, init, signal) {
 }
 
 export async function callGemini({ key, model, system, user, temperature, maxOutputTokens, signal, noThinking = true }) {
+  // Gemma on the Gemini API has no system instruction: send it at the top of the user turn instead.
+  if (system && /^gemma/i.test(model)) {
+    user = `${system}
+
+${user}`;
+    system = null;
+  }
   const { r, j, ms } = await fetchJson(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     {
@@ -84,14 +91,15 @@ export async function callAnthropic({ key, model, system, user, temperature, max
   return { ok: true, ms, text: j.content?.map((c) => c.text ?? '').join('') ?? '', in_tokens: j.usage?.input_tokens ?? null, out_tokens: j.usage?.output_tokens ?? null, reasoning_tokens: 0, cached_tokens: j.usage?.cache_read_input_tokens ?? 0, cost_usd: null, provider_route: 'anthropic' };
 }
 
-export async function callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning = false, routing = null }) {
+export async function callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, reasoningEffort = null, routing = null }) {
   const body = {
     model,
     messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: user }],
     temperature,
     max_tokens: maxOutputTokens,
     usage: { include: true },
-    ...(allowReasoning ? {} : { reasoning: { enabled: false } }),
+    // Thinking off by default; models that cannot switch it off run at the lowest effort, kept in its own field.
+    reasoning: reasoningEffort ? { effort: reasoningEffort } : { enabled: false },
     // Optional OpenRouter provider preferences from models.json (e.g. pin a provider or a quantization).
     ...(routing ? { provider: routing } : {}),
   };
@@ -102,8 +110,8 @@ export async function callOpenRouter({ key, model, system, user, temperature, ma
   );
   if (!r.ok || !j || j.error) {
     const msg = j?.error?.message || `HTTP ${r.status}`;
-    // Some models can't switch reasoning off; retry once with the default.
-    if (!allowReasoning && /reason/i.test(msg)) return callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning: true, routing });
+    // Some models can't switch reasoning off ("Reasoning is mandatory"): retry at the lowest effort.
+    if (!reasoningEffort && /reason/i.test(msg)) return callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, reasoningEffort: 'minimal', routing });
     return { ok: false, ms, status: r.status, error: msg };
   }
   // usage.cost is what OpenRouter actually billed, reasoning included; provider is the host that served it.
@@ -128,5 +136,6 @@ export function assertRouting(model) {
 export function transient(res) {
   if (!res || res.ok) return false;
   if (res.status === 429 || (res.status >= 500 && res.status < 600)) return true;
+  if (res.status === 200) return true; // a 200 with a broken or error body: the host failed mid-reply
   return /rate limit|overloaded|timeout|timed out|temporarily|provider returned error|ECONNRESET|fetch failed/i.test(res.error || '');
 }

@@ -115,7 +115,7 @@ node benchmark/scripts/score.mjs --run <name>                        # automatic
 node benchmark/scripts/report.mjs --run <name>                       # report.md + summary.json
 ```
 
-- **Models:** `models.json`. Google, OpenAI and Anthropic models are called on their own APIs with their own keys; **all Chinese and open-source models go through OpenRouter** (`OpenRouter_API_KEY`). OpenRouter is never used for Google/OpenAI/Anthropic models.
+- **Models:** `models.json`, 45 models (4 Gemini, 6 OpenAI, 2 Claude, 33 Chinese and open-source models on OpenRouter). Every model answered a test on all 8 datasets (`results/new-models-smoke/`). A full run is about 110,000 calls, roughly $55. Google, OpenAI and Anthropic models are called on their own APIs with their own keys; **all Chinese and open-source models go through OpenRouter** (`OpenRouter_API_KEY`). OpenRouter is never used for Google/OpenAI/Anthropic models.
 - **Prompts:** the app's real prompts from `backend/src/modules/*/*.prompt.ts`, recorded by hash in each run's manifest.
 - **Parallelism:** a shared worker pool (`--workers`, 30–50 is fine) with a per-model concurrency cap, retries with backoff, and append-as-you-go output files; a stopped run continues with the same command.
 - **Judging:** no API key. Claude in the session reads the blind, shuffled judge queue and writes scores with reasons (see `RUBRICS.md` §6). A native reviewer's judgments can sit beside them in `judgments/<name>/`.
