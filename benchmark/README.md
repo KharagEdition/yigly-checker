@@ -9,7 +9,7 @@ Test sets for measuring how well Yigly Checker's four AI features work, in **Eng
 
 The goal is to compare models and prompt versions on the same fixed data, so a change can be shown to make things better or worse, not just feel better.
 
-> **Status: pipeline ready, data being extended to the 30/40/30 length mix.** A full run has not been done yet. See `FLOW.md` for how a run works, `RUBRICS.md` for how outputs are scored, and the checklist below for what must be true before a run counts.
+> **Status: pipeline and data ready (2,600 cases, 30/40/30 length mix overall).** A full run has not been done yet. See `FLOW.md` for how a run works, `RUBRICS.md` for how outputs are scored, and the checklist below for what must be true before a run counts.
 
 ## What's here
 
@@ -37,9 +37,20 @@ benchmark/
 └── results/<run>/       one folder per run: manifest, outputs, scores, judge-queue, judgments, report
 ```
 
-**930 test cases in total.** Each line of a `.jsonl` file is one case.
+**2,600 test cases in total.** Each line of a `.jsonl` file is one case.
 
-### Tibetan grammar set (200 error cases)
+| Dataset | Cases | Short / medium / long |
+|---|---|---|
+| grammar/en | 354 | 106 / 142 / 106 |
+| grammar/bo | 734 | 220 / 292 / 222 |
+| translation/en-bo | 270 | 81 / 108 / 81 |
+| translation/bo-en | 284 | 85 / 114 / 85 |
+| tone/en | 174 | 52 / 70 / 52 |
+| tone/bo | 194 | 44 / 62 / 88 |
+| humanize/en | 230 | 69 / 92 / 69 |
+| humanize/bo | 360 | 140 / 94 / 126 |
+
+### Tibetan grammar set (667 error cases, 67 clean controls)
 
 Built around the mistakes Tibetan writers actually make, with each correction following standard grammar rules:
 
@@ -88,7 +99,7 @@ The particle-agreement grammar cases were generated from the standard rules and 
 
 ## Length mix
 
-Real users paste anything from one sentence to several paragraphs, so every dataset is being extended to roughly **30% short (< 100 characters), 40% medium (100–400), 30% long (> 400)**. Existing cases keep their ids; new cases are appended. The report always breaks scores down by length bucket, because long texts are where checkers slip.
+Real users paste anything from one sentence to several paragraphs, so the data targets roughly **30% short (< 100 characters), 40% medium (100–400), 30% long (> 400, up to ~1,500)**. Grammar and translation hit it exactly; Tibetan tone and humanize lean towards long texts. The original cases kept their ids and the new ones were appended. `manifest.json` records each file's mix. The report always breaks scores down by length bucket, because long texts are where checkers slip.
 
 ## Running a benchmark
 

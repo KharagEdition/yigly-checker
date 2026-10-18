@@ -1,15 +1,69 @@
 {
   "name": "yigly-checker-benchmark",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Test sets for Yigly Checker's grammar, translation, tone and humanize features in English and Tibetan.",
   "datasets": [
-    { "file": "data/grammar/en.jsonl", "task": "grammar", "language": "en", "count": 110, "with_errors": 100, "clean_controls": 10 },
-    { "file": "data/grammar/bo.jsonl", "task": "grammar", "language": "bo", "count": 220, "with_errors": 200, "clean_controls": 20 },
-    { "file": "data/translation/en-bo.jsonl", "task": "translation", "source_lang": "en", "target_lang": "bo", "count": 100 },
-    { "file": "data/translation/bo-en.jsonl", "task": "translation", "source_lang": "bo", "target_lang": "en", "count": 100 },
-    { "file": "data/tone/en.jsonl", "task": "tone", "language": "en", "count": 100 },
-    { "file": "data/tone/bo.jsonl", "task": "tone", "language": "bo", "count": 100 },
-    { "file": "data/humanize/en.jsonl", "task": "humanize", "language": "en", "count": 100 },
-    { "file": "data/humanize/bo.jsonl", "task": "humanize", "language": "bo", "count": 100 }
+    {
+      "file": "data/grammar/en.jsonl",
+      "task": "grammar",
+      "language": "en",
+      "count": 354,
+      "with_errors": 322,
+      "clean_controls": 32,
+      "length_mix": { "short": 106, "medium": 142, "long": 106 }
+    },
+    {
+      "file": "data/grammar/bo.jsonl",
+      "task": "grammar",
+      "language": "bo",
+      "count": 734,
+      "with_errors": 667,
+      "clean_controls": 67,
+      "length_mix": { "short": 220, "medium": 292, "long": 222 }
+    },
+    {
+      "file": "data/translation/en-bo.jsonl",
+      "task": "translation",
+      "source_lang": "en",
+      "target_lang": "bo",
+      "count": 270,
+      "length_mix": { "short": 81, "medium": 108, "long": 81 }
+    },
+    {
+      "file": "data/translation/bo-en.jsonl",
+      "task": "translation",
+      "source_lang": "bo",
+      "target_lang": "en",
+      "count": 284,
+      "length_mix": { "short": 85, "medium": 114, "long": 85 }
+    },
+    {
+      "file": "data/tone/en.jsonl",
+      "task": "tone",
+      "language": "en",
+      "count": 174,
+      "length_mix": { "short": 52, "medium": 70, "long": 52 }
+    },
+    {
+      "file": "data/tone/bo.jsonl",
+      "task": "tone",
+      "language": "bo",
+      "count": 194,
+      "length_mix": { "short": 44, "medium": 62, "long": 88 }
+    },
+    {
+      "file": "data/humanize/en.jsonl",
+      "task": "humanize",
+      "language": "en",
+      "count": 230,
+      "length_mix": { "short": 69, "medium": 92, "long": 69 }
+    },
+    {
+      "file": "data/humanize/bo.jsonl",
+      "task": "humanize",
+      "language": "bo",
+      "count": 360,
+      "length_mix": { "short": 140, "medium": 94, "long": 126 }
+    }
   ]
 }
