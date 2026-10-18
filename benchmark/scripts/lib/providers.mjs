@@ -39,7 +39,10 @@ export async function callGemini({ key, model, system, user, temperature, maxOut
   }
   const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') ?? '';
   const u = j.usageMetadata ?? {};
-  return { ok: true, ms, text, in_tokens: u.promptTokenCount ?? null, out_tokens: u.candidatesTokenCount ?? null, cost_usd: null, provider_route: 'google' };
+  // Thinking tokens are billed as output but reported separately from candidatesTokenCount.
+  const thoughts = u.thoughtsTokenCount ?? 0;
+  const out = u.candidatesTokenCount == null ? null : u.candidatesTokenCount + thoughts;
+  return { ok: true, ms, text, in_tokens: u.promptTokenCount ?? null, out_tokens: out, reasoning_tokens: thoughts, cached_tokens: u.cachedContentTokenCount ?? 0, cost_usd: null, provider_route: 'google' };
 }
 
 export async function callOpenAI({ key, model, system, user, temperature, maxOutputTokens, signal, effort = 'minimal' }) {
@@ -56,7 +59,9 @@ export async function callOpenAI({ key, model, system, user, temperature, maxOut
     if (effort === 'minimal' && /reasoning_effort/.test(msg)) return callOpenAI({ key, model, system, user, temperature, maxOutputTokens, signal, effort: /'none'/.test(msg) ? 'none' : null });
     return { ok: false, ms, status: r.status, error: msg };
   }
-  return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: j.usage?.prompt_tokens ?? null, out_tokens: j.usage?.completion_tokens ?? null, cost_usd: null, provider_route: 'openai' };
+  // completion_tokens already includes reasoning tokens; the split is reported for visibility.
+  const u = j.usage ?? {};
+  return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: u.prompt_tokens ?? null, out_tokens: u.completion_tokens ?? null, reasoning_tokens: u.completion_tokens_details?.reasoning_tokens ?? 0, cached_tokens: u.prompt_tokens_details?.cached_tokens ?? 0, cost_usd: null, provider_route: 'openai' };
 }
 
 export async function callAnthropic({ key, model, system, user, temperature, maxOutputTokens, signal, sendTemperature = true }) {
@@ -75,10 +80,11 @@ export async function callAnthropic({ key, model, system, user, temperature, max
     if (sendTemperature && /temperature/i.test(msg)) return callAnthropic({ key, model, system, user, temperature, maxOutputTokens, signal, sendTemperature: false });
     return { ok: false, ms, status: r.status, error: msg };
   }
-  return { ok: true, ms, text: j.content?.map((c) => c.text ?? '').join('') ?? '', in_tokens: j.usage?.input_tokens ?? null, out_tokens: j.usage?.output_tokens ?? null, cost_usd: null, provider_route: 'anthropic' };
+  // Extended thinking is not requested, so output_tokens is all answer text.
+  return { ok: true, ms, text: j.content?.map((c) => c.text ?? '').join('') ?? '', in_tokens: j.usage?.input_tokens ?? null, out_tokens: j.usage?.output_tokens ?? null, reasoning_tokens: 0, cached_tokens: j.usage?.cache_read_input_tokens ?? 0, cost_usd: null, provider_route: 'anthropic' };
 }
 
-export async function callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning = false }) {
+export async function callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning = false, routing = null }) {
   const body = {
     model,
     messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: user }],
@@ -86,6 +92,8 @@ export async function callOpenRouter({ key, model, system, user, temperature, ma
     max_tokens: maxOutputTokens,
     usage: { include: true },
     ...(allowReasoning ? {} : { reasoning: { enabled: false } }),
+    // Optional OpenRouter provider preferences from models.json (e.g. pin a provider or a quantization).
+    ...(routing ? { provider: routing } : {}),
   };
   const { r, j, ms } = await fetchJson(
     'https://openrouter.ai/api/v1/chat/completions',
@@ -95,10 +103,12 @@ export async function callOpenRouter({ key, model, system, user, temperature, ma
   if (!r.ok || !j || j.error) {
     const msg = j?.error?.message || `HTTP ${r.status}`;
     // Some models can't switch reasoning off; retry once with the default.
-    if (!allowReasoning && /reason/i.test(msg)) return callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning: true });
+    if (!allowReasoning && /reason/i.test(msg)) return callOpenRouter({ key, model, system, user, temperature, maxOutputTokens, signal, allowReasoning: true, routing });
     return { ok: false, ms, status: r.status, error: msg };
   }
-  return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: j.usage?.prompt_tokens ?? null, out_tokens: j.usage?.completion_tokens ?? null, cost_usd: j.usage?.cost ?? null, provider_route: j.provider ?? 'openrouter' };
+  // usage.cost is what OpenRouter actually billed, reasoning included; provider is the host that served it.
+  const u = j.usage ?? {};
+  return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: u.prompt_tokens ?? null, out_tokens: u.completion_tokens ?? null, reasoning_tokens: u.completion_tokens_details?.reasoning_tokens ?? 0, cached_tokens: u.prompt_tokens_details?.cached_tokens ?? 0, cost_usd: u.cost ?? null, provider_route: j.provider ?? 'openrouter' };
 }
 
 export const CALLERS = { gemini: callGemini, openai: callOpenAI, anthropic: callAnthropic, openrouter: callOpenRouter };

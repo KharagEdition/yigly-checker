@@ -137,6 +137,22 @@ for (const m of models) {
   entry.speed = { median_ms: median(ok.map((r) => r.ms)), p90_ms: pct(ok.map((r) => r.ms), 0.9), first_try_rate: ok.length ? ok.filter((r) => r.attempts === 1).length / ok.length : null };
   const costs = mr.map((r) => r.cost_usd).filter((c) => typeof c === 'number');
   entry.cost = { total_usd: costs.reduce((s, v) => s + v, 0), per_1k_requests_usd: costs.length ? (1000 * costs.reduce((s, v) => s + v, 0)) / costs.length : null, n: costs.length };
+  // Measured usage, to compare with what the host lists (public-stats.json).
+  const num = (k) => ok.map((r) => r[k]).filter((v) => typeof v === 'number');
+  const inT = num('in_tokens').reduce((s, v) => s + v, 0);
+  const outT = num('out_tokens').reduce((s, v) => s + v, 0);
+  const provCost = mr.filter((r) => r.cost_source === 'provider');
+  entry.usage = {
+    avg_in_tokens: num('in_tokens').length ? inT / num('in_tokens').length : null,
+    avg_out_tokens: num('out_tokens').length ? outT / num('out_tokens').length : null,
+    reasoning_share: outT ? num('reasoning_tokens').reduce((s, v) => s + v, 0) / outT : null,
+    median_out_tokens_per_s: median(num('out_tokens_per_s')),
+    // Effective $ per 1M tokens actually billed (provider-reported cost only).
+    effective_usd_per_1m_tokens: provCost.length ? (1e6 * provCost.reduce((s, r) => s + r.cost_usd, 0)) / provCost.reduce((s, r) => s + (r.in_tokens ?? 0) + (r.out_tokens ?? 0), 0) : null,
+    billed_vs_list: provCost.length ? provCost.reduce((s, r) => s + r.cost_usd, 0) / Math.max(1e-12, provCost.reduce((s, r) => s + (r.list_price_usd ?? 0), 0)) : null,
+    cost_source: provCost.length === mr.filter((r) => r.cost_usd != null).length ? 'provider' : provCost.length ? 'mixed' : 'list_price',
+    hosts: Object.fromEntries([...new Set(ok.map((r) => r.provider_route))].map((h) => [h, ok.filter((r) => r.provider_route === h).length])),
+  };
   summary.models[m] = entry;
 }
 writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
@@ -167,6 +183,21 @@ for (const ds of datasets) {
   if (flagged.length) L.push('', 'Flags: ' + flagged.map(({ m, d }) => `${m}: ${Object.entries(d.flags).map(([k, v]) => `${k}×${v}`).join(', ')}`).join('; '));
   L.push('');
 }
+// ---------- listed vs measured ----------
+const pub = existsSync(join(dir, 'public-stats.json')) ? JSON.parse(readFileSync(join(dir, 'public-stats.json'), 'utf8')).models : {};
+const f2 = (v) => (v === null || v === undefined || !isFinite(v) ? '–' : Number(v).toFixed(2));
+L.push('## Speed and cost: listed vs measured', '');
+L.push('Listed = the price the host publishes (OpenRouter: cheapest / median across its hosts; vendors: models.json). Measured = what this run saw. Latency is the full response time (the app does not stream). "Billed ÷ list" > 1 means a request cost more than the list price predicts, e.g. hidden reasoning tokens or a pricier host.', '');
+L.push('| Model | Listed $/1M in · out | Hosts (quant.) | Avg tokens in · out | Reasoning share | Median out tok/s | Median s | p90 s | Retried | $ / 1k req | Billed ÷ list | Served by |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
+for (const e of ranked) {
+  const p = pub[e.m] ?? {};
+  const listed = p.price_in_min !== undefined ? `${f2(p.price_in_min)}–${f2(p.price_in_median)} · ${f2(p.price_out_min)}–${f2(p.price_out_median)}` : p.price_in !== undefined ? `${f2(p.price_in)} · ${f2(p.price_out)}` : '–';
+  const hosts = p.hosts ? `${p.hosts} (${p.quantizations.filter(Boolean).join(', ')})` : '1 (vendor)';
+  const u = e.usage ?? {};
+  const served = Object.entries(u.hosts ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h, n]) => `${h} ${n}`).join(', ');
+  L.push(`| ${e.m} | ${listed} | ${hosts} | ${f1(u.avg_in_tokens)} · ${f1(u.avg_out_tokens)} | ${u.reasoning_share == null ? '–' : (100 * u.reasoning_share).toFixed(0) + '%'} | ${f1(u.median_out_tokens_per_s)} | ${f1(e.speed.median_ms / 1000)} | ${f1(e.speed.p90_ms / 1000)} | ${e.speed.first_try_rate == null ? '–' : (100 * (1 - e.speed.first_try_rate)).toFixed(0) + '%'} | ${f2(e.cost.per_1k_requests_usd)} (${u.cost_source ?? '?'}) | ${f2(u.billed_vs_list)} | ${served} |`);
+}
+L.push('');
 L.push('## Weakest criterion per model', '');
 for (const e of ranked) {
   const all = Object.values(e.datasets).flatMap((d) => Object.entries(d.criteria).map(([k, v]) => [k, v.mean]));

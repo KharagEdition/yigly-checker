@@ -49,9 +49,19 @@ How a benchmark run works, end to end: the same test cases, the same prompts, ev
 ```json
 {"model":"z-ai/glm-5.2","case":"grammar-bo-014","task":"grammar","ok":true,
  "output":"…raw model text…","parsed":{"fixed_text":"…","honorific_register":"standard"},
- "ms":912,"attempts":1,"in_tokens":610,"out_tokens":41,"cost_usd":0.00031,
- "provider_route":"Zhipu","finished_at":"2026-10-18T09:12:44Z"}
+ "ms":912,"attempts":1,"in_tokens":610,"out_tokens":41,"reasoning_tokens":0,
+ "cached_tokens":0,"out_tokens_per_s":44.9,"cost_usd":0.00031,"cost_source":"provider",
+ "list_price_usd":0.00048,"provider_route":"CoreWeave","finished_at":"2026-10-18T09:12:44Z"}
 ```
+
+**Speed and cost are measured, not taken from price lists.**
+- `ms` is the full response time. The app does not stream, so this is what a user waits for.
+- `out_tokens` includes any reasoning or "thinking" tokens. They are billed as output, and Gemini reports them separately.
+- `reasoning_tokens` shows how many of those there were.
+- `cost_usd` is what OpenRouter actually billed (`cost_source: "provider"`). For vendor APIs it is the reported tokens × the `models.json` list price (`"list_price"`); check those prices against the vendor's billing page.
+- `provider_route` is the host that served the request. OpenRouter spreads one model over many hosts at different prices and quantizations (fp4, fp8, bf16), so a model can vary by host; set `openrouterProvider` on a model in `models.json` to pin a host or quantization.
+
+At the start of a run, `public-stats.json` snapshots what each model's hosts publicly list: prices across hosts, quantizations and uptime. The report puts it next to the measured numbers ("Speed and cost: listed vs measured").
 
 `output` is always the raw text; `parsed` is the app's own parsing applied (grammar/translation JSON, tone variations, humanize plain text), so a model that breaks the output format is visible as a parse failure, which the rubric penalises.
 

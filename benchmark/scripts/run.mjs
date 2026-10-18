@@ -17,6 +17,7 @@ import { loadPrompts, buildMessages, hyMtMessages } from './lib/prompts.mjs';
 import { parseOutput } from './lib/parse.mjs';
 import { CALLERS, assertRouting, transient } from './lib/providers.mjs';
 import { readJsonl, appendJsonl } from './lib/jsonl.mjs';
+import { publicStats } from './lib/public-stats.mjs';
 
 // ---------- args ----------
 const args = process.argv.slice(2);
@@ -110,6 +111,9 @@ const manifest = {
   datasets: datasets.map((d) => ({ key: d.key, task: d.task, count: d.cases.length, case_ids: d.cases.map((c) => c.id) })),
 };
 writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
+// What the hosts publicly list right now (price, hosts, uptime), for the report's listed-vs-measured table.
+const statsFile = join(dir, 'public-stats.json');
+if (!existsSync(statsFile)) writeFileSync(statsFile, JSON.stringify(await publicStats(models), null, 2));
 
 // ---------- one job ----------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -122,7 +126,7 @@ async function runJob({ m, ds, c }) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), m.timeoutMs);
     try {
-      res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: msgs.system, user: msgs.user, temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal });
+      res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: msgs.system, user: msgs.user, temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal, routing: m.openrouterProvider ?? null });
     } catch (e) {
       res = { ok: false, ms: m.timeoutMs, status: 0, error: e.name === 'AbortError' ? 'timeout' : e.message };
     } finally {
@@ -149,7 +153,12 @@ async function runJob({ m, ds, c }) {
     attempts,
     in_tokens: res.in_tokens ?? null,
     out_tokens: res.out_tokens ?? null,
+    reasoning_tokens: res.reasoning_tokens ?? null,
+    cached_tokens: res.cached_tokens ?? null,
+    out_tokens_per_s: res.ok && res.out_tokens && res.ms ? +(res.out_tokens / (res.ms / 1000)).toFixed(1) : null,
     cost_usd: res.cost_usd ?? price,
+    cost_source: res.cost_usd != null ? 'provider' : price != null ? 'list_price' : null,
+    list_price_usd: price,
     provider_route: res.provider_route ?? null,
     finished_at: new Date().toISOString(),
   };
