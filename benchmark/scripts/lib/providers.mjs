@@ -16,7 +16,7 @@ async function fetchJson(url, init, signal) {
   return { r, j, ms };
 }
 
-export async function callGemini({ key, model, system, user, temperature, maxOutputTokens, signal }) {
+export async function callGemini({ key, model, system, user, temperature, maxOutputTokens, signal, noThinking = true }) {
   const { r, j, ms } = await fetchJson(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     {
@@ -25,40 +25,56 @@ export async function callGemini({ key, model, system, user, temperature, maxOut
       body: JSON.stringify({
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature, maxOutputTokens, thinkingConfig: { thinkingBudget: 0 } },
+        // Thinking is switched off where the model allows it (the app does not use thinking).
+        generationConfig: { temperature, maxOutputTokens, ...(noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
       }),
     },
     signal,
   );
-  if (!r.ok || !j || j.error) return { ok: false, ms, status: r.status, error: j?.error?.message || `HTTP ${r.status}` };
+  if (!r.ok || !j || j.error) {
+    const msg = j?.error?.message || `HTTP ${r.status}`;
+    // Some Gemini models cannot disable thinking ("invalid argument"): retry with the default.
+    if (noThinking && r.status === 400 && /invalid argument|thinking/i.test(msg)) return callGemini({ key, model, system, user, temperature, maxOutputTokens, signal, noThinking: false });
+    return { ok: false, ms, status: r.status, error: msg };
+  }
   const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') ?? '';
   const u = j.usageMetadata ?? {};
   return { ok: true, ms, text, in_tokens: u.promptTokenCount ?? null, out_tokens: u.candidatesTokenCount ?? null, cost_usd: null, provider_route: 'google' };
 }
 
-export async function callOpenAI({ key, model, system, user, temperature, maxOutputTokens, signal }) {
+export async function callOpenAI({ key, model, system, user, temperature, maxOutputTokens, signal, effort = 'minimal' }) {
   const o1Style = /^(gpt-5|o\d)/.test(model); // no custom temperature, max_completion_tokens
   const body = {
     model,
     messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: user }],
-    ...(o1Style ? { max_completion_tokens: maxOutputTokens, reasoning_effort: 'minimal' } : { temperature, max_tokens: maxOutputTokens }),
+    ...(o1Style ? { max_completion_tokens: maxOutputTokens, ...(effort ? { reasoning_effort: effort } : {}) } : { temperature, max_tokens: maxOutputTokens }),
   };
   const { r, j, ms } = await fetchJson('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) }, signal);
-  if (!r.ok || !j || j.error) return { ok: false, ms, status: r.status, error: j?.error?.message || `HTTP ${r.status}` };
+  if (!r.ok || !j || j.error) {
+    const msg = j?.error?.message || `HTTP ${r.status}`;
+    // Newer models name the lowest reasoning level differently ('none'); older ones use 'minimal'.
+    if (effort === 'minimal' && /reasoning_effort/.test(msg)) return callOpenAI({ key, model, system, user, temperature, maxOutputTokens, signal, effort: /'none'/.test(msg) ? 'none' : null });
+    return { ok: false, ms, status: r.status, error: msg };
+  }
   return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: j.usage?.prompt_tokens ?? null, out_tokens: j.usage?.completion_tokens ?? null, cost_usd: null, provider_route: 'openai' };
 }
 
-export async function callAnthropic({ key, model, system, user, temperature, maxOutputTokens, signal }) {
+export async function callAnthropic({ key, model, system, user, temperature, maxOutputTokens, signal, sendTemperature = true }) {
   const { r, j, ms } = await fetchJson(
     'https://api.anthropic.com/v1/messages',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: maxOutputTokens, temperature, ...(system ? { system } : {}), messages: [{ role: 'user', content: user }] }),
+      body: JSON.stringify({ model, max_tokens: maxOutputTokens, ...(sendTemperature ? { temperature } : {}), ...(system ? { system } : {}), messages: [{ role: 'user', content: user }] }),
     },
     signal,
   );
-  if (!r.ok || !j || j.error) return { ok: false, ms, status: r.status, error: j?.error?.message || `HTTP ${r.status}` };
+  if (!r.ok || !j || j.error) {
+    const msg = j?.error?.message || `HTTP ${r.status}`;
+    // Claude 5.x models reject `temperature` (deprecated): retry without it.
+    if (sendTemperature && /temperature/i.test(msg)) return callAnthropic({ key, model, system, user, temperature, maxOutputTokens, signal, sendTemperature: false });
+    return { ok: false, ms, status: r.status, error: msg };
+  }
   return { ok: true, ms, text: j.content?.map((c) => c.text ?? '').join('') ?? '', in_tokens: j.usage?.input_tokens ?? null, out_tokens: j.usage?.output_tokens ?? null, cost_usd: null, provider_route: 'anthropic' };
 }
 
