@@ -1,5 +1,5 @@
 {
-  "_comment": "Models under test. provider: gemini|openai|anthropic call the vendor's own API with its own key (vendor models only); openrouter is for Chinese and open-source models only. price = USD per 1M tokens (input/output), used when the provider does not report cost. maxConcurrent caps parallel requests per model.",
+  "_comment": "Models under test. provider: gemini|openai|anthropic call the vendor's own API with its own key (vendor models only); openrouter is for Chinese and open-source models only. price = USD per 1M tokens (input/output), used when the provider does not report cost. maxConcurrent caps parallel requests per model. openrouterProvider pins the OpenRouter host(s) so every request of a model is served the same way (maker's own host where possible, fp8 or better).",
   "defaults": { "maxConcurrent": 8, "temperature": 0.1, "maxOutputTokens": 4096, "timeoutMs": 90000 },
   "models": [
     { "id": "gemini-2.5-flash-lite", "provider": "gemini", "maker": "Google", "note": "CURRENT PRODUCTION MODEL", "price": { "in": 0.1, "out": 0.4 } },
@@ -12,16 +12,16 @@
     { "id": "claude-haiku-5-5", "provider": "anthropic", "maker": "Anthropic", "note": "cheap Claude", "price": { "in": 0.1, "out": 0.5 } },
     { "id": "claude-sonnet-5-5", "provider": "anthropic", "maker": "Anthropic", "note": "strong Claude", "price": { "in": 2, "out": 10 }, "maxConcurrent": 4 },
 
-    { "id": "z-ai/glm-5.2", "provider": "openrouter", "maker": "Zhipu", "note": "shootout winner", "price": { "in": 0.62, "out": 2.42 } },
-    { "id": "deepseek/deepseek-v4.1-flash", "provider": "openrouter", "maker": "DeepSeek", "note": "best value", "price": { "in": 0.065, "out": 0.144 } },
-    { "id": "deepseek/deepseek-v4-pro", "provider": "openrouter", "maker": "DeepSeek", "note": "best BO grammar", "price": { "in": 0.209, "out": 0.418 } },
-    { "id": "qwen/qwen3.7-plus", "provider": "openrouter", "maker": "Alibaba", "note": "best EN->BO", "price": { "in": 0.32, "out": 1.28 } },
-    { "id": "qwen/qwen3.8-flash", "provider": "openrouter", "maker": "Alibaba", "note": "fast Qwen, good grammar", "price": { "in": 0.15, "out": 0.47 } },
-    { "id": "moonshotai/kimi-k2.6", "provider": "openrouter", "maker": "Moonshot", "note": "Kimi", "price": { "in": 0.65, "out": 3.41 } },
-    { "id": "bytedance-seed/seed-2-1-turbo", "provider": "openrouter", "maker": "ByteDance", "note": "Seed", "price": { "in": 0.5, "out": 2.5 } },
-    { "id": "xiaomi/mimo-v2.6-flash", "provider": "openrouter", "maker": "Xiaomi", "note": "cheap", "price": { "in": 0.14, "out": 0.28 } },
-    { "id": "tencent/hy3", "provider": "openrouter", "maker": "Tencent", "note": "Hunyuan general", "price": { "in": 0.132, "out": 0.528 } },
-    { "id": "google/gemma-4-26b-a4b-it", "provider": "openrouter", "maker": "Google (open weights)", "note": "open-weight, fast", "price": { "in": 0.068, "out": 0.225 } },
-    { "id": "tencent/hy-mt2-7b", "provider": "openrouter", "maker": "Tencent", "note": "translation-only model", "tasks": ["translation"], "promptStyle": "hy-mt", "price": { "in": 0.074, "out": 0.295 } }
+    { "id": "z-ai/glm-5.2", "provider": "openrouter", "maker": "Zhipu", "note": "shootout winner", "price": { "in": 1.4, "out": 4.4 }, "openrouterProvider": {"order": ["z-ai/fp8", "siliconflow/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (Z.ai, fp8)" },
+    { "id": "deepseek/deepseek-v4.1-flash", "provider": "openrouter", "maker": "DeepSeek", "note": "best value", "price": { "in": 0.14, "out": 0.42 }, "openrouterProvider": {"order": ["deepinfra/fp8", "novita/fp8"], "allow_fallbacks": false}, "host_note": "DeepSeek has no own host here; DeepInfra fp8" },
+    { "id": "deepseek/deepseek-v4-pro", "provider": "openrouter", "maker": "DeepSeek", "note": "best BO grammar", "price": { "in": 0.209, "out": 0.418 }, "openrouterProvider": {"order": ["streamlake/fp8", "baidu/fp8"], "allow_fallbacks": false}, "host_note": "DeepSeek has no own host here; StreamLake fp8" },
+    { "id": "qwen/qwen3.7-plus", "provider": "openrouter", "maker": "Alibaba", "note": "best EN->BO", "price": { "in": 0.32, "out": 1.28 }, "openrouterProvider": {"order": ["alibaba"], "allow_fallbacks": false}, "host_note": "maker's own host (Alibaba, only host)" },
+    { "id": "qwen/qwen3.8-flash", "provider": "openrouter", "maker": "Alibaba", "note": "fast Qwen, good grammar", "price": { "in": 0.15, "out": 0.47 }, "openrouterProvider": {"order": ["alibaba"], "allow_fallbacks": false}, "host_note": "maker's own host (Alibaba, only host)" },
+    { "id": "moonshotai/kimi-k2.6", "provider": "openrouter", "maker": "Moonshot", "note": "Kimi", "price": { "in": 0.95, "out": 4.0 }, "openrouterProvider": {"order": ["moonshotai/int4", "siliconflow/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (Moonshot; Kimi is trained for int4)" },
+    { "id": "bytedance-seed/seed-2-1-turbo", "provider": "openrouter", "maker": "ByteDance", "note": "Seed", "price": { "in": 0.5, "out": 2.5 }, "openrouterProvider": {"order": ["seed/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (only host)" },
+    { "id": "xiaomi/mimo-v2.6-flash", "provider": "openrouter", "maker": "Xiaomi", "note": "cheap", "price": { "in": 0.14, "out": 0.28 }, "openrouterProvider": {"order": ["xiaomi/fp8", "deepinfra/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (Xiaomi, fp8)" },
+    { "id": "tencent/hy3", "provider": "openrouter", "maker": "Tencent", "note": "Hunyuan general", "price": { "in": 0.083, "out": 0.33 }, "openrouterProvider": {"order": ["tencent/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (Tencent, fp8)" },
+    { "id": "google/gemma-4-26b-a4b-it", "provider": "openrouter", "maker": "Google (open weights)", "note": "open-weight, fast", "price": { "in": 0.15, "out": 0.6 }, "openrouterProvider": {"order": ["google-vertex/global", "coreweave/bf16"], "allow_fallbacks": false}, "host_note": "maker's own host (Google Vertex), bf16 fallback" },
+    { "id": "tencent/hy-mt2-7b", "provider": "openrouter", "maker": "Tencent", "note": "translation-only model", "tasks": ["translation"], "promptStyle": "hy-mt", "price": { "in": 0.074, "out": 0.295 }, "openrouterProvider": {"order": ["tencent/fp8"], "allow_fallbacks": false}, "host_note": "maker's own host (only host)" }
   ]
 }

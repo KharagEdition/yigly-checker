@@ -97,6 +97,7 @@ const pct = (a, p) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length
 const f1 = (v) => (v === null || v === undefined ? '–' : Number(v).toFixed(1));
 
 const models = [...new Set(rows.map((r) => r.model))];
+const pubPrice = (id) => manifest.models.find((x) => x.id === id)?.price ?? null;
 const datasets = [...new Set(rows.map((r) => r.dataset))];
 const summary = { run: RUN, judge: judgeName, generated_at: new Date().toISOString(), models: {} };
 
@@ -145,7 +146,16 @@ for (const m of models) {
   entry.usage = {
     avg_in_tokens: num('in_tokens').length ? inT / num('in_tokens').length : null,
     avg_out_tokens: num('out_tokens').length ? outT / num('out_tokens').length : null,
+    avg_answer_tokens: num('answer_tokens').length ? num('answer_tokens').reduce((s, v) => s + v, 0) / num('answer_tokens').length : null,
+    avg_reasoning_tokens: num('reasoning_tokens').length ? num('reasoning_tokens').reduce((s, v) => s + v, 0) / num('reasoning_tokens').length : null,
     reasoning_share: outT ? num('reasoning_tokens').reduce((s, v) => s + v, 0) / outT : null,
+    // Share of the bill spent on reasoning: reasoning tokens at the output price over the whole request (list prices).
+    reasoning_cost_share: (() => {
+      const p = pubPrice(m);
+      if (!p) return null;
+      const all = ok.reduce((s, r) => s + (r.in_tokens ?? 0) * p.in + (r.out_tokens ?? 0) * p.out, 0);
+      return all ? ok.reduce((s, r) => s + (r.reasoning_tokens ?? 0) * p.out, 0) / all : null;
+    })(),
     median_out_tokens_per_s: median(num('out_tokens_per_s')),
     // Effective $ per 1M tokens actually billed (provider-reported cost only).
     effective_usd_per_1m_tokens: provCost.length ? (1e6 * provCost.reduce((s, r) => s + r.cost_usd, 0)) / provCost.reduce((s, r) => s + (r.in_tokens ?? 0) + (r.out_tokens ?? 0), 0) : null,
@@ -188,14 +198,15 @@ const pub = existsSync(join(dir, 'public-stats.json')) ? JSON.parse(readFileSync
 const f2 = (v) => (v === null || v === undefined || !isFinite(v) ? '–' : Number(v).toFixed(2));
 L.push('## Speed and cost: listed vs measured', '');
 L.push('Listed = the price the host publishes (OpenRouter: cheapest / median across its hosts; vendors: models.json). Measured = what this run saw. Latency is the full response time (the app does not stream). "Billed ÷ list" > 1 means a request cost more than the list price predicts, e.g. hidden reasoning tokens or a pricier host.', '');
-L.push('| Model | Listed $/1M in · out | Hosts (quant.) | Avg tokens in · out | Reasoning share | Median out tok/s | Median s | p90 s | Retried | $ / 1k req | Billed ÷ list | Served by |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
+L.push('Tokens are averages per request. Output total = answer + reasoning; both are billed at the output rate. "$ on reasoning" is the share of the bill spent on reasoning tokens.', '');
+L.push('| Model | Listed $/1M in · out | Hosts (quant.) | Avg in | Output total | Answer | Reasoning | $ on reasoning | Median out tok/s | Median s | p90 s | Retried | $ / 1k req | Billed ÷ list | Served by |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const e of ranked) {
   const p = pub[e.m] ?? {};
   const listed = p.price_in_min !== undefined ? `${f2(p.price_in_min)}–${f2(p.price_in_median)} · ${f2(p.price_out_min)}–${f2(p.price_out_median)}` : p.price_in !== undefined ? `${f2(p.price_in)} · ${f2(p.price_out)}` : '–';
   const hosts = p.hosts ? `${p.hosts} (${p.quantizations.filter(Boolean).join(', ')})` : '1 (vendor)';
   const u = e.usage ?? {};
   const served = Object.entries(u.hosts ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h, n]) => `${h} ${n}`).join(', ');
-  L.push(`| ${e.m} | ${listed} | ${hosts} | ${f1(u.avg_in_tokens)} · ${f1(u.avg_out_tokens)} | ${u.reasoning_share == null ? '–' : (100 * u.reasoning_share).toFixed(0) + '%'} | ${f1(u.median_out_tokens_per_s)} | ${f1(e.speed.median_ms / 1000)} | ${f1(e.speed.p90_ms / 1000)} | ${e.speed.first_try_rate == null ? '–' : (100 * (1 - e.speed.first_try_rate)).toFixed(0) + '%'} | ${f2(e.cost.per_1k_requests_usd)} (${u.cost_source ?? '?'}) | ${f2(u.billed_vs_list)} | ${served} |`);
+  L.push(`| ${e.m} | ${listed} | ${hosts} | ${f1(u.avg_in_tokens)} | ${f1(u.avg_out_tokens)} | ${f1(u.avg_answer_tokens)} | ${f1(u.avg_reasoning_tokens)} | ${u.reasoning_cost_share == null ? '–' : (100 * u.reasoning_cost_share).toFixed(0) + '%'} | ${f1(u.median_out_tokens_per_s)} | ${f1(e.speed.median_ms / 1000)} | ${f1(e.speed.p90_ms / 1000)} | ${e.speed.first_try_rate == null ? '–' : (100 * (1 - e.speed.first_try_rate)).toFixed(0) + '%'} | ${f2(e.cost.per_1k_requests_usd)} (${u.cost_source ?? '?'}) | ${f2(u.billed_vs_list)} | ${served} |`);
 }
 L.push('');
 L.push('## Weakest criterion per model', '');

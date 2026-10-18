@@ -89,7 +89,7 @@ for (const md of modelDirs) {
       const c = byId.get(row.case);
       if (!c) continue;
       const a = autoScore(c, row);
-      scored.push({ model: row.model, case: c.id, dataset: c._dataset, task: c.task, bucket: c._bucket, review_status: c.review_status, ok: !!row.parsed, scores: a.scores, flags: a.flags, total_cap: a.total_cap, ms: row.ms, attempts: row.attempts, cost_usd: row.cost_usd, cost_source: row.cost_source ?? null, list_price_usd: row.list_price_usd ?? null, in_tokens: row.in_tokens ?? null, out_tokens: row.out_tokens ?? null, reasoning_tokens: row.reasoning_tokens ?? null, out_tokens_per_s: row.out_tokens_per_s ?? null, provider_route: row.provider_route ?? null });
+      scored.push({ model: row.model, case: c.id, dataset: c._dataset, task: c.task, bucket: c._bucket, review_status: c.review_status, ok: !!row.parsed, scores: a.scores, flags: a.flags, total_cap: a.total_cap, ms: row.ms, attempts: row.attempts, cost_usd: row.cost_usd, cost_source: row.cost_source ?? null, list_price_usd: row.list_price_usd ?? null, in_tokens: row.in_tokens ?? null, out_tokens: row.out_tokens ?? null, reasoning_tokens: row.reasoning_tokens ?? null, answer_tokens: row.answer_tokens ?? (row.out_tokens == null ? null : row.out_tokens - (row.reasoning_tokens ?? 0)), out_tokens_per_s: row.out_tokens_per_s ?? null, provider_route: row.provider_route ?? null });
     }
   }
 }

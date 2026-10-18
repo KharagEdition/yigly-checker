@@ -153,7 +153,9 @@ async function runJob({ m, ds, c }) {
     attempts,
     in_tokens: res.in_tokens ?? null,
     out_tokens: res.out_tokens ?? null,
+    // out_tokens = total billed output = answer_tokens + reasoning_tokens.
     reasoning_tokens: res.reasoning_tokens ?? null,
+    answer_tokens: res.out_tokens == null ? null : res.out_tokens - (res.reasoning_tokens ?? 0),
     cached_tokens: res.cached_tokens ?? null,
     out_tokens_per_s: res.ok && res.out_tokens && res.ms ? +(res.out_tokens / (res.ms / 1000)).toFixed(1) : null,
     cost_usd: res.cost_usd ?? price,
