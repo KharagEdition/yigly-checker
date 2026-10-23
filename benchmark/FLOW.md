@@ -17,6 +17,9 @@ How a benchmark run works, end to end: the same test cases, the same prompts, ev
                                           │
                                           ▼
                               results/<run>/report.md + summary.json
+                                          │
+                                          ▼
+                              charts.mjs ──► results/<run>/charts.html
 ```
 
 ## 1. Inputs
@@ -36,7 +39,8 @@ How a benchmark run works, end to end: the same test cases, the same prompts, ev
 ## 2. Run (`scripts/run.mjs`)
 
 1. **Plan.** Load the selected cases and models; build the job list = cases × models. Each job has a deterministic id `<model>/<case-id>`.
-2. **Resume.** If `results/<run>/outputs/<model>/<dataset>.jsonl` already has a line for a job, skip it. A crashed or stopped run is continued by running the same command again.
+2. **Resume.** If `results/<run>/outputs/<model>/<dataset>.jsonl` already has a line for a job, skip it. A crashed or stopped run is continued by running the same command again. Add `--retry-failed` to re-run only the jobs whose API call failed (rate limit, quota, timeout); answers that came back in a broken format are kept, since that is the model's own result.
+   Jobs are queued round-robin across models, so every model is in flight at once.
 3. **Worker pool.** `--workers N` (default 32) workers pull jobs from one shared queue. Three rules keep providers happy:
    - **Per-model concurrency cap** (`maxConcurrent` in `models.json`, default 8): a slow or rate-limited model can't hog the pool, and a model's latency isn't distorted by hammering it.
    - **Retries with backoff** on HTTP 429/5xx/timeouts: up to 5 attempts, waits 2s · 2ⁿ (+ jitter). The final attempt's latency is what gets recorded; the attempt count is recorded too.
@@ -84,6 +88,14 @@ Combines automatic scores and judgments into:
 - `summary.json`: per model × dataset, every criterion's mean, the rubric total, the length-bucket breakdown (short/medium/long), speed (median and p90 ms), cost, failure counts, number of judged vs unjudged cases.
 - `report.md`: a ranking table per task, a per-length-bucket table, the biggest per-model weaknesses (lowest criterion), and a "not comparable" note when models have different numbers of judged cases.
 
+It then runs `charts.mjs`, which draws `charts.html` from `summary.json`: a self-contained page (open it in any browser) with:
+- headline tiles: best, cheapest, fastest, and the production model's rank
+- quality vs cost and quality vs speed, with the best-value models highlighted
+- the quality ranking
+- a heatmap of every criterion, and quality by text length
+- typical vs slow answer times, and cost per 1,000 requests
+- a sortable table of every number
+
 Unjudged criteria are reported as "pending", never silently treated as zero. Scores on `review_status: unreviewed` cases are reported with a flag; the README explains that Tibetan scores are provisional until native review.
 
 ## 5. Reproducing and comparing runs
@@ -112,6 +124,9 @@ node benchmark/scripts/score.mjs --run 2026-10-20-full
 
 # (Claude judges in the session, writing judgments/claude-session/*.jsonl)
 
-# Report
+# Re-run only the calls that failed (rate limits etc.)
+node benchmark/scripts/run.mjs --run 2026-10-20-full --workers 20 --retry-failed
+
+# Report (+ charts.html)
 node benchmark/scripts/report.mjs --run 2026-10-20-full
 ```

@@ -5,6 +5,8 @@
 
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { runDir } from './lib/paths.mjs';
 import { readJsonl } from './lib/jsonl.mjs';
 
@@ -219,3 +221,5 @@ for (const e of ranked) {
 writeFileSync(join(dir, 'report.md'), L.join('\n') + '\n');
 console.log(L.slice(0, 6 + ranked.length).join('\n'));
 console.log(`\nwrote ${join(dir, 'report.md')} and summary.json`);
+// Charts page (charts.html) from the same summary.
+execFileSync(process.execPath, [fileURLToPath(new URL('./charts.mjs', import.meta.url)), '--run', RUN], { stdio: 'inherit' });

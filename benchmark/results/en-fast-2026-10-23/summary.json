@@ -1,0 +1,2122 @@
+{
+  "run": "en-fast-2026-10-23",
+  "judge": "claude-session",
+  "generated_at": "2026-10-23T16:07:09.432Z",
+  "models": {
+    "bytedance-seed/seed-1.6-flash": {
+      "overall": {
+        "quality": 80.09036386593199,
+        "judged_cases": 0,
+        "pending_cases": 721,
+        "failed": 37,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 74.0324145962733,
+          "criteria": {
+            "G1": {
+              "mean": 54.57627118644068,
+              "n": 295
+            },
+            "G2": {
+              "mean": 83.0813559322034,
+              "n": 295
+            },
+            "G3": {
+              "mean": 96.55932203389831,
+              "n": 295
+            },
+            "G4": {
+              "mean": 78.125,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 327
+            },
+            "G7": {
+              "mean": 99.02372881355932,
+              "n": 295
+            }
+          },
+          "false_positive_rate": 0.21875,
+          "failed": 27,
+          "n": 354,
+          "flags": {
+            "format_failure": 27
+          }
+        },
+        "humanize-en": {
+          "quality": 85.51521739130435,
+          "criteria": {
+            "H2": {
+              "mean": 85.64878048780488,
+              "n": 205
+            },
+            "H4": {
+              "mean": 88.03478260869565,
+              "n": 230
+            },
+            "H6": {
+              "mean": 96.95652173913044,
+              "n": 230
+            },
+            "H7": {
+              "mean": 76.73913043478261,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {
+            "language_lock_failure": 7
+          }
+        },
+        "tone-en": {
+          "quality": 84.13026819923371,
+          "criteria": {
+            "N3": {
+              "mean": 80.14634146341463,
+              "n": 164
+            },
+            "N5": {
+              "mean": 100,
+              "n": 164
+            },
+            "N6": {
+              "mean": 95.1219512195122,
+              "n": 164
+            }
+          },
+          "failed": 10,
+          "n": 174,
+          "flags": {
+            "format_failure": 10
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 88.68863636363639,
+          "n": 220,
+          "median_ms": 586
+        },
+        "medium": {
+          "quality": 83.03712514417533,
+          "n": 289,
+          "median_ms": 587.5
+        },
+        "long": {
+          "quality": 67.44873271889401,
+          "n": 217,
+          "median_ms": 591
+        }
+      },
+      "speed": {
+        "median_ms": 588,
+        "p90_ms": 745,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.07062397500000002,
+        "per_1k_requests_usd": 0.09317147097625332,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 721.2011095700416,
+        "avg_out_tokens": 124.52149791955617,
+        "avg_answer_tokens": 124.52149791955617,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 106.6,
+        "effective_usd_per_1m_tokens": 0.10982793503379254,
+        "billed_vs_list": 1.0000000000000002,
+        "cost_source": "provider",
+        "hosts": {
+          "Seed": 721
+        }
+      }
+    },
+    "bytedance-seed/seed-2.0-mini": {
+      "overall": {
+        "quality": 87.7923266758493,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 82.59646739130434,
+          "criteria": {
+            "G1": {
+              "mean": 58.38509316770186,
+              "n": 322
+            },
+            "G2": {
+              "mean": 84.67701863354037,
+              "n": 322
+            },
+            "G3": {
+              "mean": 97.40683229813665,
+              "n": 322
+            },
+            "G4": {
+              "mean": 84.375,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.34472049689441,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.15625,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 92.84565217391304,
+          "criteria": {
+            "H2": {
+              "mean": 91.90243902439025,
+              "n": 205
+            },
+            "H4": {
+              "mean": 93.20869565217392,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 90.43478260869566,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 90.72796934865899,
+          "criteria": {
+            "N3": {
+              "mean": 84.42528735632185,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 91.0919540229885,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 94.8214015151516,
+          "n": 220,
+          "median_ms": 672
+        },
+        "medium": {
+          "quality": 87.6033016147636,
+          "n": 289,
+          "median_ms": 684
+        },
+        "long": {
+          "quality": 80.91781874039937,
+          "n": 217,
+          "median_ms": 675
+        }
+      },
+      "speed": {
+        "median_ms": 679,
+        "p90_ms": 965,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.0816183,
+        "per_1k_requests_usd": 0.10767585751978892,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 736.0250659630607,
+        "avg_out_tokens": 85.18337730870712,
+        "avg_answer_tokens": 85.18337730870712,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 83.25,
+        "effective_usd_per_1m_tokens": 0.13111879012202882,
+        "billed_vs_list": 1,
+        "cost_source": "provider",
+        "hosts": {
+          "Seed": 758
+        }
+      }
+    },
+    "deepseek/deepseek-v4-flash": {
+      "overall": {
+        "quality": 87.7982093663911,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 83.40683229813665,
+          "criteria": {
+            "G1": {
+              "mean": 58.38509316770186,
+              "n": 322
+            },
+            "G2": {
+              "mean": 87.1055900621118,
+              "n": 322
+            },
+            "G3": {
+              "mean": 98.4472049689441,
+              "n": 322
+            },
+            "G4": {
+              "mean": 87.5,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.40993788819875,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.125,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 92.01521739130435,
+          "criteria": {
+            "H2": {
+              "mean": 93.85853658536585,
+              "n": 205
+            },
+            "H4": {
+              "mean": 88.24782608695652,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 86.95652173913044,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 90.35057471264368,
+          "criteria": {
+            "N3": {
+              "mean": 83,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 93.10344827586206,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 93.7316287878789,
+          "n": 220,
+          "median_ms": 381
+        },
+        "medium": {
+          "quality": 88.19586216839677,
+          "n": 289,
+          "median_ms": 382
+        },
+        "long": {
+          "quality": 81.25316820276498,
+          "n": 217,
+          "median_ms": 385
+        }
+      },
+      "speed": {
+        "median_ms": 383,
+        "p90_ms": 686,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.033753226000000004,
+        "per_1k_requests_usd": 0.04452932189973616,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 654.1306068601583,
+        "avg_out_tokens": 80.9353562005277,
+        "avg_answer_tokens": 80.9353562005277,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 131.75,
+        "effective_usd_per_1m_tokens": 0.06057867475501633,
+        "billed_vs_list": 0.6063351022255133,
+        "cost_source": "provider",
+        "hosts": {
+          "DeepInfra": 756,
+          "SiliconFlow": 2
+        }
+      }
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "overall": {
+        "quality": 91.34808310376485,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 85.82104037267081,
+          "criteria": {
+            "G1": {
+              "mean": 64.90683229813665,
+              "n": 322
+            },
+            "G2": {
+              "mean": 88.09937888198758,
+              "n": 322
+            },
+            "G3": {
+              "mean": 99.01242236024845,
+              "n": 322
+            },
+            "G4": {
+              "mean": 96.875,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.58385093167702,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.03125,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 96.02608695652174,
+          "criteria": {
+            "H2": {
+              "mean": 99.00975609756098,
+              "n": 205
+            },
+            "H4": {
+              "mean": 92.6086956521739,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 90.8695652173913,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 95.3927203065134,
+          "criteria": {
+            "N3": {
+              "mean": 92.70114942528735,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 94.25287356321839,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 97.09526515151525,
+          "n": 220,
+          "median_ms": 688
+        },
+        "medium": {
+          "quality": 91.34155132641293,
+          "n": 289,
+          "median_ms": 677
+        },
+        "long": {
+          "quality": 85.53014592933948,
+          "n": 217,
+          "median_ms": 685
+        }
+      },
+      "speed": {
+        "median_ms": 682.5,
+        "p90_ms": 1203,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.039826611999999983,
+        "per_1k_requests_usd": 0.0525417044854881,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 655.1306068601583,
+        "avg_out_tokens": 81.1688654353562,
+        "avg_answer_tokens": 81.1688654353562,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 78.1,
+        "effective_usd_per_1m_tokens": 0.07135914999596855,
+        "billed_vs_list": 0.41763003786149344,
+        "cost_source": "provider",
+        "hosts": {
+          "DeepInfra": 758
+        }
+      }
+    },
+    "deepseek/deepseek-v4.1-flash-1017": {
+      "overall": {
+        "quality": 91.16919191919189,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 84.91459627329192,
+          "criteria": {
+            "G1": {
+              "mean": 62.732919254658384,
+              "n": 322
+            },
+            "G2": {
+              "mean": 87.19875776397515,
+              "n": 322
+            },
+            "G3": {
+              "mean": 99.03105590062111,
+              "n": 322
+            },
+            "G4": {
+              "mean": 96.875,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.54037267080746,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.03125,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 95.9695652173913,
+          "criteria": {
+            "H2": {
+              "mean": 97.60487804878049,
+              "n": 205
+            },
+            "H4": {
+              "mean": 94.01739130434783,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 92.17391304347827,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 96.39846743295018,
+          "criteria": {
+            "N3": {
+              "mean": 93.85057471264368,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 96.83908045977012,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 97.4043560606061,
+          "n": 220,
+          "median_ms": 1331
+        },
+        "medium": {
+          "quality": 90.40354671280278,
+          "n": 289,
+          "median_ms": 1334
+        },
+        "long": {
+          "quality": 85.86751152073732,
+          "n": 217,
+          "median_ms": 1315
+        }
+      },
+      "speed": {
+        "median_ms": 1326,
+        "p90_ms": 1894,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.042536835639999986,
+        "per_1k_requests_usd": 0.056117197414248005,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 655.1306068601583,
+        "avg_out_tokens": 80.26912928759894,
+        "avg_answer_tokens": 80.26912928759894,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 41.15,
+        "effective_usd_per_1m_tokens": 0.07630842745226778,
+        "billed_vs_list": 0.6391340324703638,
+        "cost_source": "provider",
+        "hosts": {
+          "DeepInfra": 746,
+          "Novita": 12
+        }
+      }
+    },
+    "gemini-2.5-flash-lite": {
+      "overall": {
+        "quality": 86.20520546372809,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 80.69739906832298,
+          "criteria": {
+            "G1": {
+              "mean": 51.5527950310559,
+              "n": 322
+            },
+            "G2": {
+              "mean": 85.4472049689441,
+              "n": 322
+            },
+            "G3": {
+              "mean": 97.71739130434783,
+              "n": 322
+            },
+            "G4": {
+              "mean": 84.375,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.22670807453416,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.15625,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 94.26413043478261,
+          "criteria": {
+            "H2": {
+              "mean": 96.78536585365853,
+              "n": 205
+            },
+            "H4": {
+              "mean": 90.0695652173913,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 90.8695652173913,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 85.74521072796934,
+          "criteria": {
+            "N3": {
+              "mean": 74.45977011494253,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 91.0919540229885,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 94.46420454545463,
+          "n": 220,
+          "median_ms": 928
+        },
+        "medium": {
+          "quality": 86.01131776239912,
+          "n": 289,
+          "median_ms": 1061
+        },
+        "long": {
+          "quality": 78.09024577572964,
+          "n": 217,
+          "median_ms": 1320
+        }
+      },
+      "speed": {
+        "median_ms": 1100.5,
+        "p90_ms": 1539,
+        "first_try_rate": 0.9274406332453826
+      },
+      "cost": {
+        "total_usd": 0.07506450000000009,
+        "per_1k_requests_usd": 0.09902968337730883,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 652.2335092348285,
+        "avg_out_tokens": 84.51583113456465,
+        "avg_answer_tokens": 84.51583113456465,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 52.849999999999994,
+        "effective_usd_per_1m_tokens": null,
+        "billed_vs_list": null,
+        "cost_source": "list_price",
+        "hosts": {
+          "google": 758
+        }
+      }
+    },
+    "gemini-3.1-flash-lite": {
+      "overall": {
+        "quality": 87.1293331037648,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 82.24010093167702,
+          "criteria": {
+            "G1": {
+              "mean": 54.96894409937888,
+              "n": 322
+            },
+            "G2": {
+              "mean": 86.7111801242236,
+              "n": 322
+            },
+            "G3": {
+              "mean": 98.4192546583851,
+              "n": 322
+            },
+            "G4": {
+              "mean": 56.25,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.4472049689441,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.4375,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 93.59239130434783,
+          "criteria": {
+            "H2": {
+              "mean": 96.69268292682926,
+              "n": 205
+            },
+            "H4": {
+              "mean": 87.33043478260869,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 90.65217391304348,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 87.63409961685824,
+          "criteria": {
+            "N3": {
+              "mean": 78.9080459770115,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 89.08045977011494,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 93.8098484848486,
+          "n": 220,
+          "median_ms": 862
+        },
+        "medium": {
+          "quality": 87.73947520184548,
+          "n": 289,
+          "median_ms": 919.5
+        },
+        "long": {
+          "quality": 79.5438748079877,
+          "n": 217,
+          "median_ms": 1110
+        }
+      },
+      "speed": {
+        "median_ms": 950.5,
+        "p90_ms": 1328,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.2127597499999999,
+        "per_1k_requests_usd": 0.280685686015831,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 652.2335092348285,
+        "avg_out_tokens": 78.41820580474933,
+        "avg_answer_tokens": 78.41820580474933,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 59.7,
+        "effective_usd_per_1m_tokens": null,
+        "billed_vs_list": null,
+        "cost_source": "list_price",
+        "hosts": {
+          "google": 758
+        }
+      }
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "overall": {
+        "quality": 88.14956382001826,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 82.2919254658385,
+          "criteria": {
+            "G1": {
+              "mean": 54.34782608695652,
+              "n": 322
+            },
+            "G2": {
+              "mean": 87.9223602484472,
+              "n": 322
+            },
+            "G3": {
+              "mean": 98.14906832298136,
+              "n": 322
+            },
+            "G4": {
+              "mean": 68.75,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.3975155279503,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.3125,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 95.88152173913043,
+          "criteria": {
+            "H2": {
+              "mean": 97.59512195121951,
+              "n": 205
+            },
+            "H4": {
+              "mean": 92.05217391304348,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 94.56521739130434,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 88.76915708812261,
+          "criteria": {
+            "N3": {
+              "mean": 80.60344827586206,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 90.80459770114942,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 95.16287878787891,
+          "n": 220,
+          "median_ms": 1012
+        },
+        "medium": {
+          "quality": 88.82900807381779,
+          "n": 289,
+          "median_ms": 957.5
+        },
+        "long": {
+          "quality": 80.13440860215053,
+          "n": 217,
+          "median_ms": 1105
+        }
+      },
+      "speed": {
+        "median_ms": 982.5,
+        "p90_ms": 2725,
+        "first_try_rate": 0.8614775725593667
+      },
+      "cost": {
+        "total_usd": 0.09724415,
+        "per_1k_requests_usd": 0.12829043535620052,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 669.2335092348285,
+        "avg_out_tokens": 82.32849604221636,
+        "avg_answer_tokens": 82.32849604221636,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 47.75,
+        "effective_usd_per_1m_tokens": 0.17069840472963957,
+        "billed_vs_list": 0.8565136607834509,
+        "cost_source": "provider",
+        "hosts": {
+          "Google": 546,
+          "CoreWeave": 212
+        }
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "overall": {
+        "quality": 88.64129935720838,
+        "judged_cases": 0,
+        "pending_cases": 758,
+        "failed": 0,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 82.99611801242236,
+          "criteria": {
+            "G1": {
+              "mean": 56.83229813664596,
+              "n": 322
+            },
+            "G2": {
+              "mean": 87.30124223602485,
+              "n": 322
+            },
+            "G3": {
+              "mean": 98.54658385093168,
+              "n": 322
+            },
+            "G4": {
+              "mean": 71.875,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.46583850931677,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.28125,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 95.21739130434783,
+          "criteria": {
+            "H2": {
+              "mean": 97.02439024390245,
+              "n": 205
+            },
+            "H4": {
+              "mean": 90.84782608695652,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 93.47826086956522,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 90.39559386973178,
+          "criteria": {
+            "N3": {
+              "mean": 82.70689655172414,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 94.25287356321839,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 95.16287878787887,
+          "n": 220,
+          "median_ms": 998
+        },
+        "medium": {
+          "quality": 89.0184544405998,
+          "n": 289,
+          "median_ms": 944.5
+        },
+        "long": {
+          "quality": 81.52726574500768,
+          "n": 217,
+          "median_ms": 960
+        }
+      },
+      "speed": {
+        "median_ms": 965,
+        "p90_ms": 1844,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.06413475,
+        "per_1k_requests_usd": 0.08461048812664909,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 669.2348284960423,
+        "avg_out_tokens": 81.11477572559367,
+        "avg_answer_tokens": 81.11477572559367,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 51.2,
+        "effective_usd_per_1m_tokens": 0.11276142167679096,
+        "billed_vs_list": 0.6369778320719869,
+        "cost_source": "provider",
+        "hosts": {
+          "Parasail": 757,
+          "DeepInfra": 1
+        }
+      }
+    },
+    "inclusionai/ling-3.0-flash": {
+      "overall": {
+        "quality": 87.48688590449949,
+        "judged_cases": 0,
+        "pending_cases": 754,
+        "failed": 4,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 81.94739906832298,
+          "criteria": {
+            "G1": {
+              "mean": 55.27950310559006,
+              "n": 322
+            },
+            "G2": {
+              "mean": 85.43478260869566,
+              "n": 322
+            },
+            "G3": {
+              "mean": 98.09627329192547,
+              "n": 322
+            },
+            "G4": {
+              "mean": 90.625,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.36645962732919,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.09375,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 93.325,
+          "criteria": {
+            "H2": {
+              "mean": 91.78048780487805,
+              "n": 205
+            },
+            "H4": {
+              "mean": 94.58260869565217,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 90.8695652173913,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 90.02107279693486,
+          "criteria": {
+            "N3": {
+              "mean": 85.84705882352941,
+              "n": 170
+            },
+            "N5": {
+              "mean": 100,
+              "n": 170
+            },
+            "N6": {
+              "mean": 95.29411764705883,
+              "n": 170
+            }
+          },
+          "failed": 4,
+          "n": 174,
+          "flags": {
+            "format_failure": 4
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 94.84791666666672,
+          "n": 220,
+          "median_ms": 1148
+        },
+        "medium": {
+          "quality": 86.77184256055365,
+          "n": 289,
+          "median_ms": 1139
+        },
+        "long": {
+          "quality": 80.97638248847926,
+          "n": 217,
+          "median_ms": 1116
+        }
+      },
+      "speed": {
+        "median_ms": 1134,
+        "p90_ms": 1692,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.008792404199999998,
+        "per_1k_requests_usd": 0.011599477836411607,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 739.6883289124669,
+        "avg_out_tokens": 82.14190981432361,
+        "avg_answer_tokens": 82.14190981432361,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 58,
+        "effective_usd_per_1m_tokens": 0.014120782710224083,
+        "billed_vs_list": 0.1959623667920572,
+        "cost_source": "provider",
+        "hosts": {
+          "Novita": 734,
+          "DeepInfra": 20
+        }
+      }
+    },
+    "inclusionai/ling-3.1-flash": {
+      "overall": {
+        "quality": 88.81115128558301,
+        "judged_cases": 0,
+        "pending_cases": 755,
+        "failed": 3,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 80.90003881987577,
+          "criteria": {
+            "G1": {
+              "mean": 54.54545454545455,
+              "n": 319
+            },
+            "G2": {
+              "mean": 85.79310344827586,
+              "n": 319
+            },
+            "G3": {
+              "mean": 97.32601880877743,
+              "n": 319
+            },
+            "G4": {
+              "mean": 87.5,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 351
+            },
+            "G7": {
+              "mean": 99.34796238244515,
+              "n": 319
+            }
+          },
+          "false_positive_rate": 0.125,
+          "failed": 3,
+          "n": 354,
+          "flags": {
+            "format_failure": 3
+          }
+        },
+        "humanize-en": {
+          "quality": 95.85326086956522,
+          "criteria": {
+            "H2": {
+              "mean": 97.9219512195122,
+              "n": 205
+            },
+            "H4": {
+              "mean": 94.72608695652174,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 88.26086956521739,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 94.14272030651341,
+          "criteria": {
+            "N3": {
+              "mean": 91.0632183908046,
+              "n": 174
+            },
+            "N5": {
+              "mean": 100,
+              "n": 174
+            },
+            "N6": {
+              "mean": 91.66666666666667,
+              "n": 174
+            }
+          },
+          "failed": 0,
+          "n": 174,
+          "flags": {}
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 93.92083333333345,
+          "n": 220,
+          "median_ms": 1220
+        },
+        "medium": {
+          "quality": 88.34472318339103,
+          "n": 289,
+          "median_ms": 1280.5
+        },
+        "long": {
+          "quality": 84.25201612903226,
+          "n": 217,
+          "median_ms": 1238
+        }
+      },
+      "speed": {
+        "median_ms": 1247,
+        "p90_ms": 1576,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.033111435000000015,
+        "per_1k_requests_usd": 0.043682631926121394,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 739.7390728476821,
+        "avg_out_tokens": 103.23708609271523,
+        "avg_answer_tokens": 103.23708609271523,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 58.9,
+        "effective_usd_per_1m_tokens": 0.05175432687122627,
+        "billed_vs_list": 0.5524310877924443,
+        "cost_source": "provider",
+        "hosts": {
+          "Novita": 755
+        }
+      }
+    },
+    "meta-llama/llama-4-maverick": {
+      "overall": {
+        "quality": 84.79433539944898,
+        "judged_cases": 0,
+        "pending_cases": 735,
+        "failed": 23,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 77.60927795031056,
+          "criteria": {
+            "G1": {
+              "mean": 50.96153846153846,
+              "n": 312
+            },
+            "G2": {
+              "mean": 83.83653846153847,
+              "n": 312
+            },
+            "G3": {
+              "mean": 97.61858974358974,
+              "n": 312
+            },
+            "G4": {
+              "mean": 56.25,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 344
+            },
+            "G7": {
+              "mean": 99.26923076923077,
+              "n": 312
+            }
+          },
+          "false_positive_rate": 0.4375,
+          "failed": 10,
+          "n": 354,
+          "flags": {
+            "format_failure": 10
+          }
+        },
+        "humanize-en": {
+          "quality": 94.41521739130435,
+          "criteria": {
+            "H2": {
+              "mean": 95.21951219512195,
+              "n": 205
+            },
+            "H4": {
+              "mean": 95.20434782608696,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 86.08695652173913,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 85.3735632183908,
+          "criteria": {
+            "N3": {
+              "mean": 86.3975155279503,
+              "n": 161
+            },
+            "N5": {
+              "mean": 100,
+              "n": 161
+            },
+            "N6": {
+              "mean": 94.40993788819875,
+              "n": 161
+            }
+          },
+          "failed": 13,
+          "n": 174,
+          "flags": {
+            "format_failure": 13
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 92.3520833333334,
+          "n": 220,
+          "median_ms": 818
+        },
+        "medium": {
+          "quality": 85.96914648212227,
+          "n": 289,
+          "median_ms": 810
+        },
+        "long": {
+          "quality": 75.56749231950845,
+          "n": 217,
+          "median_ms": 847
+        }
+      },
+      "speed": {
+        "median_ms": 818,
+        "p90_ms": 1023,
+        "first_try_rate": 0.9564625850340136
+      },
+      "cost": {
+        "total_usd": 0.15697357000000023,
+        "per_1k_requests_usd": 0.20708914248021137,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 658.1482993197279,
+        "avg_out_tokens": 77.17278911564625,
+        "avg_answer_tokens": 77.17278911564625,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 64.9,
+        "effective_usd_per_1m_tokens": 0.28203185160830185,
+        "billed_vs_list": 0.8479886024107584,
+        "cost_source": "provider",
+        "hosts": {
+          "Parasail": 735
+        }
+      }
+    },
+    "nvidia/nemotron-3.5-lightning": {
+      "overall": {
+        "quality": 83.00249655647377,
+        "judged_cases": 0,
+        "pending_cases": 755,
+        "failed": 3,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 76.34646739130434,
+          "criteria": {
+            "G1": {
+              "mean": 49.0625,
+              "n": 320
+            },
+            "G2": {
+              "mean": 75.7375,
+              "n": 320
+            },
+            "G3": {
+              "mean": 94.459375,
+              "n": 320
+            },
+            "G4": {
+              "mean": 96.875,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 352
+            },
+            "G7": {
+              "mean": 98.76875,
+              "n": 320
+            }
+          },
+          "false_positive_rate": 0.03125,
+          "failed": 2,
+          "n": 354,
+          "flags": {
+            "format_failure": 2
+          }
+        },
+        "humanize-en": {
+          "quality": 86.12065217391304,
+          "criteria": {
+            "H2": {
+              "mean": 83.90731707317073,
+              "n": 205
+            },
+            "H4": {
+              "mean": 85.23478260869565,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 82.3913043478261,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 91.19827586206894,
+          "criteria": {
+            "N3": {
+              "mean": 85.47398843930635,
+              "n": 173
+            },
+            "N5": {
+              "mean": 100,
+              "n": 173
+            },
+            "N6": {
+              "mean": 93.9306358381503,
+              "n": 173
+            }
+          },
+          "failed": 1,
+          "n": 174,
+          "flags": {
+            "format_failure": 1
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 89.89318181818184,
+          "n": 220,
+          "median_ms": 366
+        },
+        "medium": {
+          "quality": 83.8661332179931,
+          "n": 289,
+          "median_ms": 367
+        },
+        "long": {
+          "quality": 74.8663594470046,
+          "n": 217,
+          "median_ms": 364
+        }
+      },
+      "speed": {
+        "median_ms": 366,
+        "p90_ms": 817,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.04267851999999995,
+        "per_1k_requests_usd": 0.05630411609498674,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 723.8490066225165,
+        "avg_out_tokens": 80.36688741721855,
+        "avg_answer_tokens": 80.36688741721855,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 143.3,
+        "effective_usd_per_1m_tokens": 0.07002654800463351,
+        "billed_vs_list": 1,
+        "cost_source": "provider",
+        "hosts": {
+          "DeepInfra": 755
+        }
+      }
+    },
+    "qwen/qwen3-235b-a22b-2507": {
+      "overall": {
+        "quality": 62.46926229508194,
+        "judged_cases": 0,
+        "pending_cases": 577,
+        "failed": 181,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 52.266768292682926,
+          "criteria": {
+            "G1": {
+              "mean": 54.54545454545455,
+              "n": 209
+            },
+            "G2": {
+              "mean": 88.70334928229666,
+              "n": 209
+            },
+            "G3": {
+              "mean": 95.47368421052632,
+              "n": 209
+            },
+            "G4": {
+              "mean": 65.38461538461539,
+              "n": 26
+            },
+            "G6": {
+              "mean": 100,
+              "n": 235
+            },
+            "G7": {
+              "mean": 99.22966507177034,
+              "n": 209
+            }
+          },
+          "false_positive_rate": 0.34615384615384615,
+          "failed": 119,
+          "n": 354,
+          "flags": {
+            "format_failure": 119
+          }
+        },
+        "humanize-en": {
+          "quality": 78.40869565217392,
+          "criteria": {
+            "H2": {
+              "mean": 93.16,
+              "n": 200
+            },
+            "H4": {
+              "mean": 60.25333333333333,
+              "n": 225
+            },
+            "H6": {
+              "mean": 98.66666666666667,
+              "n": 225
+            },
+            "H7": {
+              "mean": 64,
+              "n": 225
+            }
+          },
+          "failed": 5,
+          "n": 230,
+          "flags": {
+            "format_failure": 5,
+            "language_lock_failure": 3
+          }
+        },
+        "tone-en": {
+          "quality": 60.632183908045974,
+          "criteria": {
+            "N3": {
+              "mean": 81.62393162393163,
+              "n": 117
+            },
+            "N5": {
+              "mean": 100,
+              "n": 117
+            },
+            "N6": {
+              "mean": 96.15384615384616,
+              "n": 117
+            }
+          },
+          "failed": 57,
+          "n": 174,
+          "flags": {
+            "format_failure": 57
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 68.86123680241325,
+          "n": 221,
+          "median_ms": 962
+        },
+        "medium": {
+          "quality": 61.8331906392694,
+          "n": 292,
+          "median_ms": 910
+        },
+        "long": {
+          "quality": 56.867009132420094,
+          "n": 219,
+          "median_ms": 919
+        }
+      },
+      "speed": {
+        "median_ms": 965,
+        "p90_ms": 1683,
+        "first_try_rate": 0.9376083188908145
+      },
+      "cost": {
+        "total_usd": 0.08633740000000009,
+        "per_1k_requests_usd": 0.11390158311345658,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 718.3396880415944,
+        "avg_out_tokens": 93.1109185441941,
+        "avg_answer_tokens": 93.1109185441941,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 62.9,
+        "effective_usd_per_1m_tokens": 0.14927117029424647,
+        "billed_vs_list": 0.6864027580324819,
+        "cost_source": "provider",
+        "hosts": {
+          "Parasail": 364,
+          "DeepInfra": 213
+        }
+      }
+    },
+    "qwen/qwen3.6-35b-a3b": {
+      "overall": {
+        "quality": 86.48969811753896,
+        "judged_cases": 0,
+        "pending_cases": 754,
+        "failed": 4,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 81.31191770186335,
+          "criteria": {
+            "G1": {
+              "mean": 53.72670807453416,
+              "n": 322
+            },
+            "G2": {
+              "mean": 85.7080745341615,
+              "n": 322
+            },
+            "G3": {
+              "mean": 97.00931677018633,
+              "n": 322
+            },
+            "G4": {
+              "mean": 81.25,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.24844720496894,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.1875,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 91.87934782608696,
+          "criteria": {
+            "H2": {
+              "mean": 96.65853658536585,
+              "n": 205
+            },
+            "H4": {
+              "mean": 83.58260869565217,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 85,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 88.94731800766284,
+          "criteria": {
+            "N3": {
+              "mean": 84.04117647058824,
+              "n": 170
+            },
+            "N5": {
+              "mean": 100,
+              "n": 170
+            },
+            "N6": {
+              "mean": 94.11764705882354,
+              "n": 170
+            }
+          },
+          "failed": 4,
+          "n": 174,
+          "flags": {
+            "format_failure": 4
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 94.04545454545462,
+          "n": 220,
+          "median_ms": 861
+        },
+        "medium": {
+          "quality": 86.6897347174164,
+          "n": 289,
+          "median_ms": 877
+        },
+        "long": {
+          "quality": 78.56307603686636,
+          "n": 217,
+          "median_ms": 906
+        }
+      },
+      "speed": {
+        "median_ms": 880.5,
+        "p90_ms": 1287,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.11341240000000005,
+        "per_1k_requests_usd": 0.1496205804749341,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 701.6299734748011,
+        "avg_out_tokens": 83.81432360742706,
+        "avg_answer_tokens": 83.81432360742706,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 63.650000000000006,
+        "effective_usd_per_1m_tokens": 0.19072800014799152,
+        "billed_vs_list": 0.7922967001376592,
+        "cost_source": "provider",
+        "hosts": {
+          "Parasail": 754
+        }
+      }
+    },
+    "qwen/qwen3.7-flash": {
+      "overall": {
+        "quality": 86.72816230486677,
+        "judged_cases": 0,
+        "pending_cases": 757,
+        "failed": 1,
+        "total_cases": 758
+      },
+      "datasets": {
+        "grammar-en": {
+          "quality": 81.20593944099379,
+          "criteria": {
+            "G1": {
+              "mean": 54.6583850931677,
+              "n": 322
+            },
+            "G2": {
+              "mean": 84.4223602484472,
+              "n": 322
+            },
+            "G3": {
+              "mean": 96.6304347826087,
+              "n": 322
+            },
+            "G4": {
+              "mean": 84.375,
+              "n": 32
+            },
+            "G6": {
+              "mean": 100,
+              "n": 354
+            },
+            "G7": {
+              "mean": 99.2111801242236,
+              "n": 322
+            }
+          },
+          "false_positive_rate": 0.15625,
+          "failed": 0,
+          "n": 354,
+          "flags": {}
+        },
+        "humanize-en": {
+          "quality": 91.91956521739131,
+          "criteria": {
+            "H2": {
+              "mean": 95.4390243902439,
+              "n": 205
+            },
+            "H4": {
+              "mean": 84.72173913043478,
+              "n": 230
+            },
+            "H6": {
+              "mean": 100,
+              "n": 230
+            },
+            "H7": {
+              "mean": 87.6086956521739,
+              "n": 230
+            }
+          },
+          "failed": 0,
+          "n": 230,
+          "flags": {}
+        },
+        "tone-en": {
+          "quality": 90.08524904214559,
+          "criteria": {
+            "N3": {
+              "mean": 83.42774566473989,
+              "n": 173
+            },
+            "N5": {
+              "mean": 100,
+              "n": 173
+            },
+            "N6": {
+              "mean": 93.35260115606937,
+              "n": 173
+            }
+          },
+          "failed": 1,
+          "n": 174,
+          "flags": {
+            "format_failure": 1
+          }
+        }
+      },
+      "by_bucket": {
+        "short": {
+          "quality": 93.72916666666674,
+          "n": 220,
+          "median_ms": 525
+        },
+        "medium": {
+          "quality": 86.23767301038065,
+          "n": 289,
+          "median_ms": 519.5
+        },
+        "long": {
+          "quality": 80.28360215053762,
+          "n": 217,
+          "median_ms": 519
+        }
+      },
+      "speed": {
+        "median_ms": 520,
+        "p90_ms": 713,
+        "first_try_rate": 1
+      },
+      "cost": {
+        "total_usd": 0.017599560000000004,
+        "per_1k_requests_usd": 0.023218416886543542,
+        "n": 758
+      },
+      "usage": {
+        "avg_in_tokens": 701.0396301188904,
+        "avg_out_tokens": 82.73712021136063,
+        "avg_answer_tokens": 82.73712021136063,
+        "avg_reasoning_tokens": 0,
+        "reasoning_share": 0,
+        "reasoning_cost_share": null,
+        "median_out_tokens_per_s": 103.5,
+        "effective_usd_per_1m_tokens": 0.029637570601489333,
+        "billed_vs_list": 0.7308338191838705,
+        "cost_source": "provider",
+        "hosts": {
+          "Alibaba": 757
+        }
+      }
+    }
+  }
+}
