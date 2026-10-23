@@ -5,7 +5,9 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
   "https://yiglychecker-api-p7ljj.ondigitalocean.app";
 
-// App store listings. Set NEXT_PUBLIC_APP_STORE_URL / NEXT_PUBLIC_PLAY_STORE_URL;
-// until then the buttons point back at the mobile section.
+// App store listings. The Play listing is live; set NEXT_PUBLIC_APP_STORE_URL once
+// the iOS app is listed (until then that button points back at the mobile section).
 export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || "#mobile";
-export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim() || "#mobile";
+export const PLAY_STORE_URL =
+  process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim() ||
+  "https://play.google.com/store/apps/details?id=com.kharagedition.yiglychecker";

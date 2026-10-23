@@ -1,36 +1,11 @@
 "use client";
 import { useState } from "react";
+import { HOME_FAQS } from "@/data/faq";
 
 const FaqSection = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs = [
-    {
-      question: "How accurate is Yigly Checker's grammar checker?",
-      answer:
-        "Yigly Checker's grammar checking is highly accurate, built on extensive linguistic research and machine learning models trained specifically on Tibetan language texts. Our accuracy rates exceed 95% for common grammatical errors.",
-    },
-    {
-      question: "Which Tibetan dialects does Yigly Checker support?",
-      answer:
-        "Yigly Checker currently supports Central Tibetan (Ü-Tsang), Amdo Tibetan, and Kham Tibetan dialects. We're constantly expanding our dialect support based on user feedback.",
-    },
-    {
-      question: "Can I use Yigly Checker offline?",
-      answer:
-        "Premium and Enterprise users can download our desktop application which includes offline functionality for basic grammar and spell checking. Full features require an internet connection.",
-    },
-    {
-      question: "Is there a special discount for students and educators?",
-      answer:
-        "Yes! We offer a 50% discount for verified students and educators. Contact our support team with your academic credentials to apply for the discount.",
-    },
-    {
-      question: "How does Yigly Checker handle specialized terminology?",
-      answer:
-        "Premium and Enterprise users can create custom dictionaries to include specialized terminology relevant to their field, such as medical, legal, or technical terms in Tibetan.",
-    },
-  ];
+  const faqs = HOME_FAQS;
 
   const toggleFaq = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);

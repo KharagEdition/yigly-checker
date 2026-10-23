@@ -1,0 +1,113 @@
+# Yigly Checker — SEO plan
+
+Goal: when anyone, anywhere, searches for a Tibetan writing tool (grammar, spelling,
+translation, honorifics, humanizer, app), they find **yiglychecker.com** and the
+**Android app**.
+
+Files in this folder:
+- `PLAN.md` — this plan
+- `keyword-map.csv` — 201 target searches, each mapped to one page (54 pages)
+- `CHANGELOG.md` — what changed and why, dated
+
+## Principles
+
+1. **One page per search intent, not per keyword.** A page targets a cluster of
+   related searches (spellings, synonyms, Tibetan script, Wylie).
+2. **No doorway pages.** No per-country/city pages ("Tibetan translator in Canada")
+   and no near-identical templated pages. Google's spam policies ("scaled content
+   abuse", "doorway pages") can demote the whole site. Regional searches are served
+   by the global pages (see the `Regional` rows in the keyword map).
+3. **Every page earns its place**: a working tool, or a genuinely useful guide, plus
+   honest copy. Programmatic pages (language pairs) only ship with a working tool and
+   native-checked example sentences.
+4. **Every claim must be true.** FAQ answers and structured data are quoted directly
+   by Google and AI answer engines. No invented stats, ratings, reviews or customers.
+5. **Tibetan content is native-reviewed** before it goes live.
+6. **Every page links to the app** (Play Store) **and the web editor** (`/writing`).
+
+## Phases
+
+| # | Phase | Pages | Status |
+|---|---|---|---|
+| 1 | Technical foundation | — | **Done** (see CHANGELOG) — needs launch steps below |
+| 2 | Core tool pages + free try | 11 | Next |
+| 3 | Language-pair translation pages | ≤ 20 | After phase 2 |
+| 4 | "Learn Tibetan writing" guides | ~16 | Ongoing |
+| 5 | Tibetan-language (`/bo/`) versions + hreflang | ~8 | When a native reviewer is available |
+| 6 | Off-site (stores, directories, community, video) | — | Start now, ongoing |
+| 7 | Measure and expand from Search Console data | — | Monthly |
+
+### Phase 1 — technical foundation (done)
+- Site settings in `Web/landing/src/lib/site.ts` (domain, names, links).
+- Titles (≤ 60 chars), descriptions (≤ 160), canonical URLs, Open Graph + Twitter
+  cards with a generated 1200×630 image (`src/app/opengraph-image.tsx`).
+- `sitemap.xml`, `robots.txt` (open to search and AI crawlers), web manifest, icons.
+- JSON-LD on every page: Organization (Kharag Edition), WebSite, WebApplication,
+  MobileApplication (Android; iOS added automatically once `NEXT_PUBLIC_APP_STORE_URL`
+  is set). FAQPage on the home page.
+- `public/llms.txt` for AI assistants.
+- Home page served by a server page (so metadata works); hero visible on first paint.
+- Removed fake "Trusted by LOGO 1–5" placeholders and dead `#` footer links.
+- FAQ rewritten to accurate answers (see CHANGELOG for removed claims).
+
+**Launch steps (manual, needs you):**
+1. Point `yiglychecker.com` at Netlify and make it the primary domain (it does not
+   resolve today). Redirect `www` and the Netlify subdomain to it.
+2. Google Search Console: add the domain, set `GOOGLE_SITE_VERIFICATION` in Netlify
+   (or verify by DNS), submit `https://yiglychecker.com/sitemap.xml`.
+3. Bing Webmaster Tools (also feeds ChatGPT search / Copilot): import from Search
+   Console or set `BING_SITE_VERIFICATION`.
+4. Set `NEXT_PUBLIC_APP_STORE_URL` once the iOS app is listed.
+
+### Phase 2 — core tool pages (11)
+`/tibetan-grammar-checker`, `/tibetan-spell-checker`, `/english-to-tibetan-translation`,
+`/tibetan-to-english-translation`, `/tibetan-humanizer`, `/tibetan-honorific-converter`,
+`/tibetan-paraphrasing-tool`, `/tibetan-ai-writer`, `/tibetan-grammar-app`,
+`/grammarly-alternative-for-tibetan` (+ the home page for brand searches).
+
+Each page, built from one data file + one template (like the Dr Khedup site):
+- H1 with the main keyword; a short honest intro; **a working tool** (free try, below);
+- "How it works", examples (native-checked for Tibetan), limits stated plainly;
+- 4–6 FAQs (FAQPage schema), BreadcrumbList schema;
+- links to the app, the editor and 3–5 related pages; unique title and description.
+
+**Free try (decided: yes, rate-limited).** Backend: a public endpoint for short
+checks without sign-in (e.g. ≤ 300 characters, a few checks per visitor per day,
+IP rate limit, cached), then "sign in for more". Needed before phase 2 ships.
+
+### Phase 3 — language-pair pages (≤ 20)
+Tibetan ↔ Hindi, Nepali, Chinese, Dzongkha, French, German, Japanese, Korean,
+Spanish, Italian. Only with a working translator for the pair and native-checked
+examples; start with the pairs Search Console shows demand for.
+
+### Phase 4 — "Learn Tibetan writing" guides (`/learn/...`)
+Alphabet, tsheg and shad, grammar rules, ergative particles, honorific word list,
+typing Tibetan on Android / iPhone / Windows / Mac, Wylie, common spelling mistakes,
+formal letters, Losar greetings, Tashi Delek, numbers, your name in Tibetan, verb
+tenses. These build authority and are what AI answer engines cite. Each links to the
+relevant tool page. Native review required.
+
+### Phase 5 — Tibetan-language pages (`/bo/...`)
+Tibetan versions of the core pages with `hreflang` (`en`, `bo`, `x-default`), so
+searches typed in Tibetan script (see the `Tibetan-script searches` rows) find us.
+
+### Phase 6 — off-site
+- Google Play listing: title/short description with "Tibetan grammar checker" and
+  "translator"; screenshots with captions; link to the website. App Store once live.
+- Directories: Product Hunt, AlternativeTo (as a Grammarly alternative for Tibetan),
+  AI-tool directories, LibreOffice/Tibetan-NLP resource lists where relevant.
+- Community: Tibetan schools and teachers, Tibetan news sites (Phayul, Tibet Sun),
+  diaspora groups — through genuine use and announcements, not link buying.
+- Short YouTube demos (how to check Tibetan grammar, how to use the Android button).
+- Consistent name everywhere: "Yigly Checker" by Kharag Edition.
+
+### Phase 7 — measure and expand
+Monthly: Search Console queries and pages, Bing data, Play Console search terms.
+Add or improve pages where impressions already exist. Never add pages without demand
+or without real content.
+
+## Rejected on purpose
+- Per-country / per-city pages (doorway pages).
+- Hundreds of near-identical keyword pages (scaled content abuse).
+- Fake reviews, ratings, user counts or customer logos (also in structured data).
+- Keyword stuffing of misspellings ("tibetian") — cover them naturally at most.
