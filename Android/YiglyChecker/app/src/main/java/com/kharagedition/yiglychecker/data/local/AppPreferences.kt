@@ -36,6 +36,8 @@ class AppPreferences(context: Context, private val gson: Gson) {
         private const val KEY_CACHED_QUOTA = "cached_quota"
         private const val KEY_CACHED_DOCUMENTS = "cached_documents"
         private const val KEY_CACHED_USER_STATS = "cached_user_stats"
+        private const val KEY_SETUP_COMPLETED = "setup_completed"
+        private const val KEY_TUTORIAL_SEEN = "tutorial_seen"
     }
 
     private fun loadThemeMode(): ThemeMode =
@@ -63,6 +65,16 @@ class AppPreferences(context: Context, private val gson: Gson) {
             }
         }
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
+
+    /** The user went through (or skipped) the setup checklist. */
+    var setupCompleted: Boolean
+        get() = prefs.getBoolean(KEY_SETUP_COMPLETED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SETUP_COMPLETED, value).apply()
+
+    /** The user finished (or skipped) the "Try it here" tutorial. */
+    var tutorialSeen: Boolean
+        get() = prefs.getBoolean(KEY_TUTORIAL_SEEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, value).apply()
 
     var notificationsEnabled: Boolean
         get() = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)

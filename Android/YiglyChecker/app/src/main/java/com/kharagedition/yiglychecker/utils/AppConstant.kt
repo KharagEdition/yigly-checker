@@ -13,6 +13,10 @@ class AppConstant {
         const val KharagEditionWebsite =
             "https://kharagedition.com"
 
+        /** Where "See plans" sends people. Point this at the pricing section of the Yigly website. */
+        const val PricingUrl =
+            "https://kharagedition.com"
+
         // Environment Configuration
         val BASE_URL: String get() = BuildConfig.BASE_URL
         val ENV: String get() = BuildConfig.ENV

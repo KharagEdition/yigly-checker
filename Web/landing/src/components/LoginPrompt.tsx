@@ -79,7 +79,7 @@ export function LoginPrompt({
           <button
             onClick={onSignIn}
             disabled={isLoading}
-            className="w-full px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center justify-center gap-2"
+            className="w-full px-6 py-3 bg-primary text-on-primary rounded-xl hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -126,7 +126,7 @@ export function LoginPromptCompact({
       <button
         onClick={onSignIn}
         disabled={isLoading}
-        className="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover disabled:opacity-50 transition-colors font-medium flex items-center justify-center gap-2"
+        className="w-full px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary-hover disabled:opacity-50 transition-colors font-medium flex items-center justify-center gap-2"
       >
         {isLoading ? (
           <>

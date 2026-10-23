@@ -1,120 +1,188 @@
 package com.kharagedition.yiglychecker.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Brand Colors - Change these to adjust the entire app's color scheme
-object BrandColors {
-    // Primary brand color (Grammarly-inspired green, but adjustable)
-    val Primary = Color(0xFF00A86B)
-    val PrimaryVariant = Color(0xFF008C5A)
-    val PrimaryLight = Color(0xFF33B882)
+/**
+ * Yigly Checker palette. One blue accent (the same blue as the website), plain neutral grounds,
+ * and a calm light and dark version. Values match the approved mobile design.
+ */
+object YiglyPalette {
+    // Light
+    val LightBackground = Color(0xFFFFFFFF)
+    val LightSurface = Color(0xFFF5F6F8)
+    val LightCard = Color(0xFFFFFFFF)
+    val LightInk = Color(0xFF17191C)
+    val LightMute = Color(0xFF5F6368)
+    val LightLine = Color(0xFFE6E8EB)
+    val LightAccent = Color(0xFF1155CC)
+    val LightAccentSubtle = Color(0xFFE8F0FE)
+    val LightOnAccent = Color(0xFFFFFFFF)
+    val LightError = Color(0xFFC5221F)
+    val LightErrorSubtle = Color(0xFFFCE8E6)
+    val LightSuccess = Color(0xFF1E8E3E)
+    val LightSuccessSubtle = Color(0xFFE6F4EA)
+    val LightWarning = Color(0xFFE37400)
+    val LightInsert = Color(0xFFCEEAD6)
 
-    // Neutral colors for professional look
-    val Neutral900 = Color(0xFF0F0F0F)
-    val Neutral800 = Color(0xFF1A1A1A)
-    val Neutral700 = Color(0xFF2E2E2E)
-    val Neutral600 = Color(0xFF3D3D3D)
-    val Neutral500 = Color(0xFF6B6B6B)
-    val Neutral400 = Color(0xFF9E9E9E)
-    val Neutral300 = Color(0xFFC4C4C4)
-    val Neutral200 = Color(0xFFE0E0E0)
-    val Neutral100 = Color(0xFFF5F5F5)
-    val Neutral50 = Color(0xFFFAFAFA)
-
-    // Semantic colors
-    val Error = Color(0xFFDC2626)
-    val ErrorLight = Color(0xFFFEE2E2)
-    val Success = Color(0xFF16A34A)
-    val Warning = Color(0xFFF59E0B)
+    // Dark
+    val DarkBackground = Color(0xFF121316)
+    val DarkSurface = Color(0xFF1C1D21)
+    val DarkCard = Color(0xFF24262B)
+    val DarkInk = Color(0xFFECEDEF)
+    val DarkMute = Color(0xFFA3A7AE)
+    val DarkLine = Color(0xFF34373D)
+    val DarkAccent = Color(0xFF8AB4F8)
+    val DarkAccentSubtle = Color(0xFF1A2A44)
+    val DarkOnAccent = Color(0xFF0B1D36)
+    val DarkError = Color(0xFFF28B82)
+    val DarkErrorSubtle = Color(0xFF3A2321)
+    val DarkSuccess = Color(0xFF81C995)
+    val DarkSuccessSubtle = Color(0xFF1E3A28)
+    val DarkWarning = Color(0xFFFDD663)
+    val DarkInsert = Color(0xFF1E4D3A)
 }
 
-private val LightColorScheme = lightColorScheme(
-    // Primary colors
-    primary = BrandColors.Primary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE6F7F0),
-    onPrimaryContainer = BrandColors.PrimaryVariant,
+/** Colors Material3 has no slot for: success, warning, and the highlight behind an inserted fix. */
+@Immutable
+data class ExtraColors(
+    val success: Color,
+    val successContainer: Color,
+    val warning: Color,
+    val insert: Color,
+    /** Floating pill and cards; a touch lighter than `surface` in dark mode. */
+    val card: Color,
+    /** The assistant bottom sheet. */
+    val sheet: Color
+)
 
-    // Secondary colors (subtle, professional)
-    secondary = BrandColors.Neutral700,
+private val LightExtra = ExtraColors(
+    success = YiglyPalette.LightSuccess,
+    successContainer = YiglyPalette.LightSuccessSubtle,
+    warning = YiglyPalette.LightWarning,
+    insert = YiglyPalette.LightInsert,
+    card = YiglyPalette.LightCard,
+    sheet = Color(0xFFFFFFFF)
+)
+
+private val DarkExtra = ExtraColors(
+    success = YiglyPalette.DarkSuccess,
+    successContainer = YiglyPalette.DarkSuccessSubtle,
+    warning = YiglyPalette.DarkWarning,
+    insert = YiglyPalette.DarkInsert,
+    card = YiglyPalette.DarkCard,
+    sheet = Color(0xFF1E1F23)
+)
+
+private val LocalExtraColors = staticCompositionLocalOf { LightExtra }
+
+/** `MaterialTheme.extra.success`, `MaterialTheme.extra.warning`, … */
+val MaterialTheme.extra: ExtraColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalExtraColors.current
+
+private val LightColorScheme: ColorScheme = lightColorScheme(
+    primary = YiglyPalette.LightAccent,
+    onPrimary = YiglyPalette.LightOnAccent,
+    primaryContainer = YiglyPalette.LightAccentSubtle,
+    onPrimaryContainer = Color(0xFF0D47A1),
+
+    secondary = YiglyPalette.LightMute,
     onSecondary = Color.White,
-    secondaryContainer = BrandColors.Neutral100,
-    onSecondaryContainer = BrandColors.Neutral900,
+    secondaryContainer = YiglyPalette.LightSurface,
+    onSecondaryContainer = YiglyPalette.LightInk,
 
-    // Tertiary
-    tertiary = BrandColors.Neutral600,
+    tertiary = YiglyPalette.LightWarning,
     onTertiary = Color.White,
 
-    // Background & Surface
-    background = Color.White,
-    onBackground = BrandColors.Neutral900,
-    surface = Color.White,
-    onSurface = BrandColors.Neutral900,
-    surfaceVariant = BrandColors.Neutral50,
-    onSurfaceVariant = BrandColors.Neutral700,
+    background = YiglyPalette.LightBackground,
+    onBackground = YiglyPalette.LightInk,
+    surface = YiglyPalette.LightBackground,
+    onSurface = YiglyPalette.LightInk,
+    surfaceVariant = YiglyPalette.LightSurface,
+    onSurfaceVariant = YiglyPalette.LightMute,
+    surfaceContainerLowest = YiglyPalette.LightBackground,
+    surfaceContainerLow = YiglyPalette.LightSurface,
+    surfaceContainer = YiglyPalette.LightSurface,
+    surfaceContainerHigh = YiglyPalette.LightSurface,
+    surfaceContainerHighest = YiglyPalette.LightSurface,
 
-    // Outline & borders
-    outline = BrandColors.Neutral200,
-    outlineVariant = BrandColors.Neutral100,
+    outline = YiglyPalette.LightLine,
+    outlineVariant = YiglyPalette.LightLine,
 
-    // Error
-    error = BrandColors.Error,
+    error = YiglyPalette.LightError,
     onError = Color.White,
-    errorContainer = BrandColors.ErrorLight,
-    onErrorContainer = BrandColors.Error,
+    errorContainer = YiglyPalette.LightErrorSubtle,
+    onErrorContainer = YiglyPalette.LightError
 )
 
-private val DarkColorScheme = darkColorScheme(
-    // Primary colors
-    primary = BrandColors.Primary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF004D32),
-    onPrimaryContainer = BrandColors.PrimaryLight,
+private val DarkColorScheme: ColorScheme = darkColorScheme(
+    primary = YiglyPalette.DarkAccent,
+    onPrimary = YiglyPalette.DarkOnAccent,
+    primaryContainer = YiglyPalette.DarkAccentSubtle,
+    onPrimaryContainer = YiglyPalette.DarkAccent,
 
-    // Secondary colors
-    secondary = BrandColors.Neutral300,
-    onSecondary = BrandColors.Neutral900,
-    secondaryContainer = BrandColors.Neutral700,
-    onSecondaryContainer = BrandColors.Neutral100,
+    secondary = YiglyPalette.DarkMute,
+    onSecondary = YiglyPalette.DarkBackground,
+    secondaryContainer = YiglyPalette.DarkCard,
+    onSecondaryContainer = YiglyPalette.DarkInk,
 
-    // Tertiary
-    tertiary = BrandColors.Neutral400,
-    onTertiary = BrandColors.Neutral900,
+    tertiary = YiglyPalette.DarkWarning,
+    onTertiary = YiglyPalette.DarkBackground,
 
-    // Background & Surface
-    background = BrandColors.Neutral900,
-    onBackground = BrandColors.Neutral100,
-    surface = BrandColors.Neutral800,
-    onSurface = BrandColors.Neutral100,
-    surfaceVariant = BrandColors.Neutral700,
-    onSurfaceVariant = BrandColors.Neutral300,
+    background = YiglyPalette.DarkBackground,
+    onBackground = YiglyPalette.DarkInk,
+    surface = YiglyPalette.DarkBackground,
+    onSurface = YiglyPalette.DarkInk,
+    surfaceVariant = YiglyPalette.DarkSurface,
+    onSurfaceVariant = YiglyPalette.DarkMute,
+    surfaceContainerLowest = YiglyPalette.DarkBackground,
+    surfaceContainerLow = YiglyPalette.DarkSurface,
+    surfaceContainer = YiglyPalette.DarkSurface,
+    surfaceContainerHigh = YiglyPalette.DarkCard,
+    surfaceContainerHighest = YiglyPalette.DarkCard,
 
-    // Outline & borders
-    outline = BrandColors.Neutral600,
-    outlineVariant = BrandColors.Neutral700,
+    outline = YiglyPalette.DarkLine,
+    outlineVariant = YiglyPalette.DarkLine,
 
-    // Error
-    error = Color(0xFFEF4444),
-    onError = Color.White,
-    errorContainer = Color(0xFF7F1D1D),
-    onErrorContainer = Color(0xFFFECACA),
+    error = YiglyPalette.DarkError,
+    onError = YiglyPalette.DarkBackground,
+    errorContainer = YiglyPalette.DarkErrorSubtle,
+    onErrorContainer = YiglyPalette.DarkError
 )
- 
+
+/** Light or dark, from the user's choice in Settings (System follows the device). */
 @Composable
-fun YiglyCheckerTheme(
+fun isDarkFor(mode: com.kharagedition.yiglychecker.data.local.ThemeMode): Boolean = when (mode) {
+    com.kharagedition.yiglychecker.data.local.ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    com.kharagedition.yiglychecker.data.local.ThemeMode.LIGHT -> false
+    com.kharagedition.yiglychecker.data.local.ThemeMode.DARK -> true
+}
+
+@Composable
+fun YiglyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val extra = if (darkTheme) DarkExtra else LightExtra
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalExtraColors provides extra) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = YiglyShapes,
+            content = content
+        )
+    }
 }

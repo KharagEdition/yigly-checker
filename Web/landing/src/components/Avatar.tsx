@@ -63,7 +63,7 @@ export function Avatar({
         className={`${config.container} rounded-full bg-primary flex items-center justify-center ${className}`}
         aria-label={alt}
       >
-        <User size={config.icon} className="text-white" />
+        <User size={config.icon} className="text-on-primary" />
       </div>
     );
   }

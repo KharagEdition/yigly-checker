@@ -70,7 +70,7 @@ export function StreamingText({
           {onApply && (
             <button
               onClick={onApply}
-              className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover font-medium transition-colors"
+              className="flex-1 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary-hover font-medium transition-colors"
             >
               Use This Content
             </button>

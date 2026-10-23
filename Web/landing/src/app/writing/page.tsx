@@ -15,17 +15,20 @@ import {
   Sparkles,
   CheckCircle2,
   StopCircle,
+  Feather,
+  Crown,
 } from "lucide-react";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import NavBar from "../component/NavBar";
 import Footer from "../component/Footer";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { QuotaIndicator } from "@/components/QuotaIndicator";
-import { CorrectionCard, type UICorrection } from "@/components/CorrectionCard";
+import { CorrectionCard, type UiCorrection } from "@/components/CorrectionCard";
 import { ToneSelectorCompact } from "@/components/ToneSelector";
 import { StreamingText } from "@/components/StreamingText";
 import { useAuth } from "@/contexts/AuthContext";
-import type { ToneType, ContentStyle as ContentStyleValue } from "@/lib/api-types";
+import type { ContentStyle as ApiContentStyle, HumanizeVoice, ToneType } from "@/lib/api-types";
 import { apiClient, estimateTokens } from "@/lib/api-client";
 
 // --------------------------------------------
@@ -37,10 +40,10 @@ interface TextAreaStyle {
   fontFamily: string;
 }
 
-type ActiveFeature = "grammar" | "tone" | "translate" | "generate";
+type ActiveFeature = "grammar" | "tone" | "humanize" | "translate" | "generate";
 
-interface ContentStyleOption {
-  value: ContentStyleValue;
+interface ContentStyle {
+  value: ApiContentStyle;
   label: string;
   icon: string;
   description: string;
@@ -64,13 +67,25 @@ const LANGUAGE_OPTIONS = [
   { value: "arabic", label: "Arabic" },
 ];
 
-const CONTENT_STYLES: ContentStyleOption[] = [
+const CONTENT_STYLES: ContentStyle[] = [
   { value: "standard", label: "Standard", icon: "📝", description: "Balanced and clear" },
   { value: "formal", label: "Formal", icon: "👔", description: "Professional tone" },
   { value: "simple", label: "Simple", icon: "✨", description: "Easy to understand" },
   { value: "academic", label: "Academic", icon: "🎓", description: "Scholarly style" },
   { value: "creative", label: "Creative", icon: "🎨", description: "Engaging and unique" },
 ];
+
+const HUMANIZE_VOICES: { value: HumanizeVoice; label: string; description: string }[] = [
+  { value: "natural", label: "Natural", description: "Warm · Everyday" },
+  { value: "scholar", label: "Scholar", description: "Precise · Formal" },
+  { value: "storyteller", label: "Storyteller", description: "Vivid · Flowing" },
+  { value: "concise", label: "Concise", description: "Short · Direct" },
+  { value: "custom", label: "My voice", description: "From your sample" },
+];
+
+/** Must match the backend's limits for a usable style sample. */
+const MIN_VOICE_SAMPLE_LENGTH = 50;
+const MAX_VOICE_SAMPLE_LENGTH = 1500;
 
 // --------------------------------------------
 // Main Component
@@ -90,7 +105,7 @@ export default function WritingPage() {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   // Grammar state
-  const [corrections, setCorrections] = useState<UICorrection[]>([]);
+  const [corrections, setCorrections] = useState<UiCorrection[]>([]);
   const [stats, setStats] = useState<{
     correctness: number;
     clarity: number;
@@ -107,6 +122,12 @@ export default function WritingPage() {
   const [selectedTone, setSelectedTone] = useState<ToneType>("formal");
   const [toneSamples, setToneSamples] = useState<string[]>([]);
 
+  // Humanize state (Premium)
+  const [humanizeVoice, setHumanizeVoice] = useState<HumanizeVoice>("natural");
+  const [voiceSample, setVoiceSample] = useState<string>("");
+  const [humanizedText, setHumanizedText] = useState<string>("");
+  const isPremium = tier === "paid";
+
   // Translation state
   const [targetLanguage, setTargetLanguage] = useState<string>("spanish");
   const [translatedText, setTranslatedText] = useState<string>("");
@@ -114,7 +135,7 @@ export default function WritingPage() {
 
   // Content generation state
   const [contentPrompt, setContentPrompt] = useState<string>("");
-  const [contentStyle, setContentStyle] = useState<ContentStyleValue>("standard");
+  const [contentStyle, setContentStyle] = useState<ApiContentStyle>("standard");
   const [contentMaxLength, setContentMaxLength] = useState<number>(500);
   const [generatedContent, setGeneratedContent] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
@@ -150,13 +171,16 @@ export default function WritingPage() {
         language: sourceLanguage,
       });
 
-      // Map the backend Correction into the shape CorrectionCard renders
-      const formattedCorrections: UICorrection[] = result.corrections.map(
+      // The API trims the text before checking, so its offsets are relative
+      // to the trimmed text; shift them back onto the editor's text.
+      const lead = text.length - text.trimStart().length;
+      const formattedCorrections: UiCorrection[] = result.corrections.map(
         (corr, index) => ({
           id: index + 1,
           type: corr.error_type || "grammar",
           severity: "medium",
-          wordIndex: corr.start_index,
+          start: corr.start_index + lead,
+          end: corr.end_index + lead,
           original: corr.original,
           suggestion: corr.replacement,
           explanation: corr.explanation,
@@ -229,6 +253,39 @@ export default function WritingPage() {
       console.error("Tone adjustment error:", error);
       toast.error(error instanceof Error ? error.message : "Tone adjustment failed");
       setToneSamples([]);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const humanizeText = async (): Promise<void> => {
+    if (!text.trim()) return;
+
+    if (!isPremium) {
+      toast.error("The Humanizer is available on the Premium plan.");
+      return;
+    }
+    if (humanizeVoice === "custom" && voiceSample.trim().length < MIN_VOICE_SAMPLE_LENGTH) {
+      toast.error(`Add a writing sample of at least ${MIN_VOICE_SAMPLE_LENGTH} characters for "My voice".`);
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const result = await apiClient.humanize({
+        text,
+        voice: humanizeVoice,
+        voiceSample: humanizeVoice === "custom" ? voiceSample.trim() : undefined,
+        // Always let the server detect the language: the editor's language picker
+        // defaults to English, and the rewrite is locked to the given language.
+        language: "auto",
+      });
+      setHumanizedText(result.humanized || "");
+      toast.success("Rewrite ready.");
+    } catch (error) {
+      console.error("Humanize error:", error);
+      toast.error(error instanceof Error ? error.message : "Humanize failed");
+      setHumanizedText("");
     } finally {
       setIsProcessing(false);
     }
@@ -335,16 +392,28 @@ export default function WritingPage() {
   // Helper Functions
   // --------------------------------------------
 
-  const applySuggestion = (correction: UICorrection): void => {
-    const words = text.split(/\s+/);
-    const zeroBasedIndex = correction.wordIndex - 1;
-
-    if (zeroBasedIndex >= 0 && zeroBasedIndex < words.length) {
-      words[zeroBasedIndex] = correction.suggestion;
-      setText(words.join(" "));
-      setCorrections((prev) => prev.filter((c) => c.id !== correction.id));
-      toast.success("Correction applied!");
+  const applySuggestion = (correction: UiCorrection): void => {
+    // Use the API offsets when they still point at the original span; fall back
+    // to the first occurrence if the text was edited after checking.
+    let start = correction.start;
+    if (text.slice(start, correction.end) !== correction.original) {
+      start = text.indexOf(correction.original);
+      if (start < 0 || correction.original === "") {
+        toast.error("Couldn't find that text anymore — please re-check.");
+        return;
+      }
     }
+    const end = start + correction.original.length;
+    const delta = correction.suggestion.length - correction.original.length;
+
+    setText(text.slice(0, start) + correction.suggestion + text.slice(end));
+    // Remove the applied correction and shift offsets of the ones after it.
+    setCorrections((prev) =>
+      prev
+        .filter((c) => c.id !== correction.id)
+        .map((c) => (c.start >= end ? { ...c, start: c.start + delta, end: c.end + delta } : c)),
+    );
+    toast.success("Correction applied!");
   };
 
   const applyToneSample = (sample: string): void => {
@@ -378,6 +447,9 @@ export default function WritingPage() {
         break;
       case "tone":
         adjustTone();
+        break;
+      case "humanize":
+        humanizeText();
         break;
       case "translate":
         translateText();
@@ -513,7 +585,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("grammar")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "grammar"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -524,7 +596,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("tone")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "tone"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -532,10 +604,22 @@ export default function WritingPage() {
                       Tone
                     </button>
                     <button
+                      onClick={() => setActiveFeature("humanize")}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        activeFeature === "humanize"
+                          ? "bg-primary text-on-primary shadow-sm"
+                          : "bg-background border border-border text-foreground hover:bg-surface-hover"
+                      }`}
+                    >
+                      <Feather size={16} />
+                      Humanize
+                      {!isPremium && <Crown size={14} className="text-warning" aria-label="Premium" />}
+                    </button>
+                    <button
                       onClick={() => setActiveFeature("translate")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "translate"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -546,7 +630,7 @@ export default function WritingPage() {
                       onClick={() => setActiveFeature("generate")}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeFeature === "generate"
-                          ? "bg-primary text-white shadow-sm"
+                          ? "bg-primary text-on-primary shadow-sm"
                           : "bg-background border border-border text-foreground hover:bg-surface-hover"
                       }`}
                     >
@@ -558,7 +642,7 @@ export default function WritingPage() {
                   <button
                     onClick={executeFeature}
                     disabled={isProcessing || isStreaming}
-                    className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
+                    className="px-6 py-2.5 bg-primary text-on-primary rounded-lg hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm flex items-center gap-2"
                   >
                     {isProcessing || isStreaming ? (
                       <>
@@ -568,7 +652,11 @@ export default function WritingPage() {
                     ) : (
                       <>
                         <Sparkles size={16} />
-                        {activeFeature === "generate" ? "Generate" : "Analyze"}
+                        {activeFeature === "generate"
+                          ? "Generate"
+                          : activeFeature === "humanize"
+                          ? "Humanize"
+                          : "Analyze"}
                       </>
                     )}
                   </button>
@@ -595,6 +683,12 @@ export default function WritingPage() {
                     <>
                       <Wand2 size={20} />
                       Tone Variations
+                    </>
+                  )}
+                  {activeFeature === "humanize" && (
+                    <>
+                      <Feather size={20} />
+                      Humanizer
                     </>
                   )}
                   {activeFeature === "translate" && (
@@ -755,7 +849,7 @@ export default function WritingPage() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => applyToneSample(sample)}
-                              className="flex-1 px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors"
+                              className="flex-1 px-3 py-1.5 text-xs bg-primary text-on-primary rounded-md hover:bg-primary-hover font-medium transition-colors"
                             >
                               Use This
                             </button>
@@ -772,6 +866,127 @@ export default function WritingPage() {
                         </div>
                       ))}
                     </div>
+                  </>
+                )}
+
+                {/* -------------------------------- */}
+                {/* Humanize Results (Premium) */}
+                {/* -------------------------------- */}
+                {!isProcessing && activeFeature === "humanize" && !isPremium && (
+                  <div className="text-center py-12">
+                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-warning-subtle mb-4">
+                      <Crown size={30} className="text-warning" />
+                    </div>
+                    <p className="font-semibold text-foreground mb-2">A Premium feature</p>
+                    <p className="text-sm text-foreground-secondary mb-6">
+                      Give your writing a natural, personal voice with the Humanizer.
+                    </p>
+                    <Link
+                      href="/#pricing"
+                      className="inline-block px-5 py-2.5 bg-primary text-on-primary rounded-lg hover:bg-primary-hover font-medium text-sm transition-colors"
+                    >
+                      See Premium plans
+                    </Link>
+                  </div>
+                )}
+
+                {!isProcessing && activeFeature === "humanize" && isPremium && (
+                  <>
+                    <div className="mb-6">
+                      <p className="block text-sm font-medium text-foreground mb-3">Choose a voice</p>
+                      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Voice">
+                        {HUMANIZE_VOICES.map((voice) => (
+                          <button
+                            key={voice.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={humanizeVoice === voice.value}
+                            onClick={() => setHumanizeVoice(voice.value)}
+                            className={`text-left px-3 py-2 rounded-lg border transition-all ${
+                              humanizeVoice === voice.value
+                                ? "border-primary bg-primary-subtle"
+                                : "border-border bg-background hover:border-border-strong"
+                            } ${voice.value === "custom" ? "col-span-2" : ""}`}
+                          >
+                            <span className="block text-sm font-medium text-foreground">{voice.label}</span>
+                            <span className="block text-xs text-foreground-tertiary">{voice.description}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {humanizeVoice === "custom" && (
+                      <div className="mb-6">
+                        <label htmlFor="voice-sample" className="block text-sm font-medium text-foreground mb-2">
+                          Your writing sample
+                        </label>
+                        <textarea
+                          id="voice-sample"
+                          value={voiceSample}
+                          onChange={(e) => setVoiceSample(e.target.value.slice(0, MAX_VOICE_SAMPLE_LENGTH))}
+                          placeholder="Paste a few sentences you wrote yourself. The Humanizer copies the style, not the content."
+                          className="w-full h-28 px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary resize-none"
+                        />
+                        <p
+                          className={`text-xs mt-1 ${
+                            voiceSample.trim().length < MIN_VOICE_SAMPLE_LENGTH
+                              ? "text-foreground-tertiary"
+                              : "text-success"
+                          }`}
+                        >
+                          {voiceSample.trim().length} / {MAX_VOICE_SAMPLE_LENGTH} characters (at least{" "}
+                          {MIN_VOICE_SAMPLE_LENGTH})
+                        </p>
+                      </div>
+                    )}
+
+                    {!humanizedText && (
+                      <div className="text-center py-10">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-subtle mb-4">
+                          <Feather size={30} className="text-primary" />
+                        </div>
+                        <p className="font-medium text-foreground mb-2">Make it sound like you</p>
+                        <p className="text-sm text-foreground-secondary">
+                          Pick a voice and press Humanize
+                        </p>
+                      </div>
+                    )}
+
+                    {humanizedText && (
+                      <div className="bg-background border border-border rounded-lg p-4">
+                        <span className="block text-xs font-semibold text-foreground-tertiary uppercase tracking-wide mb-3">
+                          Humanized text
+                        </span>
+                        <p
+                          className="text-sm text-foreground mb-4 leading-relaxed whitespace-pre-line"
+                          style={{ fontFamily: textAreaStyle.fontFamily }}
+                        >
+                          {humanizedText}
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => {
+                              setText(humanizedText);
+                              setHumanizedText("");
+                              toast.success("Rewrite applied!");
+                            }}
+                            className="flex-1 px-3 py-1.5 text-xs bg-primary text-on-primary rounded-md hover:bg-primary-hover font-medium transition-colors"
+                          >
+                            Use This
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(humanizedText);
+                              toast.success("Copied to clipboard!");
+                            }}
+                            aria-label="Copy rewrite"
+                            className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-secondary rounded-md hover:bg-surface-hover font-medium transition-all"
+                          >
+                            <Copy size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
 
@@ -860,7 +1075,7 @@ export default function WritingPage() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => setText(translatedText)}
-                            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover font-medium transition-colors"
+                            className="flex-1 px-4 py-2.5 bg-primary text-on-primary rounded-lg hover:bg-primary-hover font-medium transition-colors"
                           >
                             Use Translation
                           </button>
@@ -910,7 +1125,7 @@ export default function WritingPage() {
                               onClick={() => setContentStyle(style.value)}
                               className={`flex flex-col items-center gap-1 p-2 rounded-lg text-xs transition-all ${
                                 contentStyle === style.value
-                                  ? "bg-primary text-white"
+                                  ? "bg-primary text-on-primary"
                                   : "bg-background border border-border text-foreground hover:bg-surface-hover"
                               }`}
                             >

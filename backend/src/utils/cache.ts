@@ -42,8 +42,18 @@ const CACHE_TTL: Record<string, number> = {
   content: 21600,      // 6 hours
 };
 
+/** Give up on Redis at startup after this long and run without the cache. */
+const CONNECT_TIMEOUT_MS = 5_000;
+/** Log repeated Redis errors at most this often. */
+const ERROR_LOG_INTERVAL_MS = 60_000;
+let lastErrorLogAt = 0;
+
 /**
- * Initialize Redis connection (called once on startup)
+ * Initialize Redis connection (called once on startup).
+ *
+ * If Redis can't be reached within CONNECT_TIMEOUT_MS the cache is disabled
+ * for this process: the client is closed (no endless reconnect loop) and every
+ * AI call runs uncached instead of waiting on Redis.
  */
 export async function initCache(): Promise<void> {
   if (!env.REDIS_URL) {
@@ -53,6 +63,7 @@ export async function initCache(): Promise<void> {
 
   if (redisClient) return;
 
+  let client: RedisClient | null = null;
   try {
     // Trim whitespace and detect Upstash
     let redisUrl = env.REDIS_URL.trim();
@@ -63,31 +74,57 @@ export async function initCache(): Promise<void> {
       redisUrl = redisUrl.replace('redis://', 'rediss://');
     }
 
-    // Create client with proper socket configuration
-    if (isUpstash) {
-      redisClient = createClient({
-        url: redisUrl,
-        socket: { tls: true },
-      }) as RedisClient;
-    } else {
-      redisClient = createClient({ url: redisUrl }) as RedisClient;
-    }
+    client = createClient({
+      url: redisUrl,
+      // Fail commands immediately while disconnected instead of queueing them;
+      // a queued GET would block the AI request until Redis came back.
+      disableOfflineQueue: true,
+      socket: {
+        ...(isUpstash ? { tls: true as const } : {}),
+        connectTimeout: CONNECT_TIMEOUT_MS,
+        // Back off between reconnects after an outage (max 30s).
+        reconnectStrategy: (retries: number) => Math.min(retries * 1_000, 30_000),
+      },
+    }) as RedisClient;
 
-    redisClient.on('error', (err) => {
-      logger.error('Redis client error', { error: err.message });
+    client.on('error', (err) => {
       metrics.errors++;
+      const now = Date.now();
+      if (now - lastErrorLogAt >= ERROR_LOG_INTERVAL_MS) {
+        lastErrorLogAt = now;
+        logger.error('Redis client error', { error: err.message });
+      }
     });
 
-    await redisClient.connect();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      client.connect(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`could not connect within ${CONNECT_TIMEOUT_MS}ms`)),
+          CONNECT_TIMEOUT_MS,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
+
+    redisClient = client;
     logger.info('Redis cache initialized', {
       provider: isUpstash ? 'upstash' : 'redis',
       tls_enabled: isUpstash,
     });
   } catch (err) {
-    logger.error('Failed to initialize Redis cache', { error: (err as Error).message });
-    // Don't throw - allow app to start without cache (graceful degradation)
+    logger.error('Failed to initialize Redis cache - running without cache', {
+      error: (err as Error).message,
+    });
+    // Stop the reconnect loop; don't throw (graceful degradation).
+    if (client) await client.disconnect().catch(() => {});
     redisClient = null;
   }
+}
+
+/** The client, only while it can serve commands right now. */
+function readyClient(): RedisClient | null {
+  return redisClient?.isReady ? redisClient : null;
 }
 
 /**
@@ -127,13 +164,14 @@ export function generateCacheKey(service: string, params: Record<string, unknown
  * Get cached value with metrics tracking.
  */
 export async function cacheGet<T>(key: string): Promise<T | null> {
-  if (!redisClient) {
+  const client = readyClient();
+  if (!client) {
     metrics.misses++;
     return null;
   }
 
   try {
-    const data = await redisClient.get(key);
+    const data = await client.get(key);
     if (!data) {
       metrics.misses++;
       return null;
@@ -157,11 +195,12 @@ export async function cacheSet(
   value: unknown,
   service?: string
 ): Promise<void> {
-  if (!redisClient) return;
+  const client = readyClient();
+  if (!client) return;
 
   try {
     const ttl = service ? CACHE_TTL[service] ?? 21600 : 21600;
-    await redisClient.setEx(key, ttl, JSON.stringify(value));
+    await client.setEx(key, ttl, JSON.stringify(value));
   } catch (err) {
     logger.warn('Cache set failed', { key, error: (err as Error).message });
     metrics.errors++;
@@ -172,10 +211,11 @@ export async function cacheSet(
  * Delete cached value.
  */
 export async function cacheDel(key: string): Promise<void> {
-  if (!redisClient) return;
+  const client = readyClient();
+  if (!client) return;
 
   try {
-    await redisClient.del(key);
+    await client.del(key);
   } catch (err) {
     logger.warn('Cache delete failed', { key, error: (err as Error).message });
     metrics.errors++;
@@ -186,7 +226,7 @@ export async function cacheDel(key: string): Promise<void> {
  * Check if cache is available.
  */
 export function isCacheAvailable(): boolean {
-  return redisClient?.isOpen ?? false;
+  return redisClient?.isReady ?? false;
 }
 
 /**

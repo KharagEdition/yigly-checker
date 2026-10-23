@@ -74,7 +74,7 @@ export function AuthButton({
       <button
         onClick={handleSignIn}
         disabled={isProcessing}
-        className={`px-5 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-2 ${className}`}
+        className={`px-5 py-2 bg-primary text-on-primary text-sm font-medium rounded-md hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-2 ${className}`}
       >
         {isProcessing ? (
           <>
@@ -220,7 +220,7 @@ export function AuthButton({
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-all"
+        className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary-hover transition-all"
       >
         <Avatar src={user?.picture} alt={user?.name || "User"} size="md" />
         <span className="text-sm font-medium">{user?.name?.split(" ")[0]}</span>
@@ -236,12 +236,12 @@ export function AuthButton({
             className="absolute right-0 mt-2 w-64 bg-surface-elevated border border-border rounded-xl shadow-lg overflow-hidden z-50"
           >
             {/* User info header */}
-            <div className="p-4 bg-gradient-to-r from-primary to-primary-hover text-white">
+            <div className="p-4 bg-gradient-to-r from-primary to-primary-hover text-on-primary">
               <div className="flex items-center gap-3">
                 <Avatar src={user?.picture} alt={user?.name || "User"} size="xl" className="border-2 border-white/20" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">{user?.name}</p>
-                  <p className="text-xs text-white/70 truncate">{user?.email}</p>
+                  <p className="text-xs text-on-primary/70 truncate">{user?.email}</p>
                 </div>
               </div>
             </div>

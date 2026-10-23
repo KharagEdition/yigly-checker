@@ -1,0 +1,833 @@
+{
+  "date": "2026-10-18",
+  "perTask": 15,
+  "tasks": [
+    {
+      "key": "en-bo",
+      "cases": [
+        "translation-en-bo-001",
+        "translation-en-bo-015",
+        "translation-en-bo-030",
+        "translation-en-bo-045",
+        "translation-en-bo-059",
+        "translation-en-bo-074",
+        "translation-en-bo-004",
+        "translation-en-bo-018",
+        "translation-en-bo-033",
+        "translation-en-bo-048",
+        "translation-en-bo-063",
+        "translation-en-bo-078",
+        "translation-en-bo-007",
+        "translation-en-bo-035",
+        "translation-en-bo-064"
+      ]
+    },
+    {
+      "key": "bo-en",
+      "cases": [
+        "translation-bo-en-001",
+        "translation-bo-en-015",
+        "translation-bo-en-025",
+        "translation-bo-en-044",
+        "translation-bo-en-058",
+        "translation-bo-en-075",
+        "translation-bo-en-004",
+        "translation-bo-en-018",
+        "translation-bo-en-034",
+        "translation-bo-en-047",
+        "translation-bo-en-062",
+        "translation-bo-en-077",
+        "translation-bo-en-007",
+        "translation-bo-en-043",
+        "translation-bo-en-070"
+      ]
+    },
+    {
+      "key": "bo-grammar",
+      "cases": [
+        "grammar-bo-001",
+        "grammar-bo-034",
+        "grammar-bo-091",
+        "grammar-bo-120",
+        "grammar-bo-150",
+        "grammar-bo-189",
+        "grammar-bo-002",
+        "grammar-bo-038",
+        "grammar-bo-063",
+        "grammar-bo-102",
+        "grammar-bo-148",
+        "grammar-bo-181",
+        "grammar-bo-007",
+        "grammar-bo-068",
+        "grammar-bo-138"
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "model": "gemini-2.5-flash-lite",
+      "maker": "Google",
+      "why": "CURRENT PRODUCTION MODEL",
+      "via": "gemini",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 952.3966999999993,
+      "tokPerSec": 24.88925413240811,
+      "costUsd": null,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 40.01333333333333,
+        "script": 0.9333333333333333,
+        "medianMs": 1210.2349000000013
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 76.12000000000002,
+        "script": 1,
+        "medianMs": 943.4150000000009
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 88.40666666666665,
+        "script": 1,
+        "medianMs": 892.2952000000005,
+        "exact": 6
+      }
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "maker": "Google",
+      "why": "newer Gemini lite",
+      "via": "gemini",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1074.6808999999994,
+      "tokPerSec": 20.877690517466874,
+      "costUsd": null,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 46.66666666666667,
+        "script": 0.9866666666666667,
+        "medianMs": 1238.5771000000004
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 80.83333333333334,
+        "script": 1,
+        "medianMs": 1071.1414000000004
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 90.10666666666667,
+        "script": 1,
+        "medianMs": 991.9561000000031,
+        "exact": 7
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-flash",
+      "maker": "Alibaba",
+      "why": "fast Qwen",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1682.176999999996,
+      "tokPerSec": 18.50319837522447,
+      "costUsd": 0.0020213700000000006,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 41.89333333333334,
+        "script": 1,
+        "medianMs": 4112.5345
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 71.64666666666666,
+        "script": 1,
+        "medianMs": 1276.9979000000021
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 91.83333333333333,
+        "script": 1,
+        "medianMs": 1636.7805999999982,
+        "exact": 10
+      }
+    },
+    {
+      "model": "qwen/qwen3.7-flash",
+      "maker": "Alibaba",
+      "why": "cheapest Qwen",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1377.6863999999987,
+      "tokPerSec": 29.75335636455619,
+      "costUsd": 0.0006204549999999999,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 39.06666666666668,
+        "script": 1,
+        "medianMs": 3260.6669
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 67.86666666666667,
+        "script": 1,
+        "medianMs": 1051.2863999999972
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 89.51333333333334,
+        "script": 1,
+        "medianMs": 1313.005600000004,
+        "exact": 6
+      }
+    },
+    {
+      "model": "qwen/qwen3.7-plus",
+      "maker": "Alibaba",
+      "why": "stronger Qwen",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 2222.104299999992,
+      "tokPerSec": 18.026762418819708,
+      "costUsd": 0.00503904,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 51.5,
+        "script": 1,
+        "medianMs": 3025.4719000000005
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 77.40666666666667,
+        "script": 1,
+        "medianMs": 1652.6843999999983
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 92.53999999999999,
+        "script": 1,
+        "medianMs": 2110.6965000000055,
+        "exact": 9
+      }
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "maker": "DeepSeek",
+      "why": "cheap, fast",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1158.0246000000002,
+      "tokPerSec": 28.216715048164698,
+      "costUsd": 0.002423832899999999,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 47.96666666666667,
+        "script": 1,
+        "medianMs": 1790.6317999999992
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 76.14666666666668,
+        "script": 1,
+        "medianMs": 1031.1045000000013
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 91.55333333333333,
+        "script": 1,
+        "medianMs": 1128.2332000000024,
+        "exact": 8
+      }
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro",
+      "maker": "DeepSeek",
+      "why": "stronger DeepSeek",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1496.8151000000007,
+      "tokPerSec": 21.687986301454785,
+      "costUsd": 0.0040383585,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 47.43333333333333,
+        "script": 1,
+        "medianMs": 1943.8216
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 77.4,
+        "script": 1,
+        "medianMs": 1169.862199999996
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 92.13333333333334,
+        "script": 1,
+        "medianMs": 1309.2924000000057,
+        "exact": 10
+      }
+    },
+    {
+      "model": "moonshotai/kimi-k2.6",
+      "maker": "Moonshot",
+      "why": "Kimi",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1277.126900000003,
+      "tokPerSec": 22.70721883628004,
+      "costUsd": 0.00807668495,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 45.87333333333334,
+        "script": 1,
+        "medianMs": 1627.5581999999995
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 76.52000000000001,
+        "script": 1,
+        "medianMs": 887.877999999997
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 91.34666666666666,
+        "script": 1,
+        "medianMs": 1277.126900000003,
+        "exact": 7
+      }
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "maker": "Zhipu",
+      "why": "cheap GLM",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 5900.501399999999,
+      "tokPerSec": 130.3162339111693,
+      "costUsd": 0.014516198960000002,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 40.06666666666667,
+        "script": 0.7333333333333333,
+        "medianMs": 6851.753400000001
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 77.56,
+        "script": 1,
+        "medianMs": 2684.0155999999843
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 63.086666666666666,
+        "script": 0.6666666666666666,
+        "medianMs": 6366.220000000001,
+        "exact": 7
+      }
+    },
+    {
+      "model": "z-ai/glm-5.2",
+      "maker": "Zhipu",
+      "why": "stronger GLM",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 913.7246999999998,
+      "tokPerSec": 28.014988641478443,
+      "costUsd": 0.007408137,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 45.81333333333335,
+        "script": 0.996,
+        "medianMs": 1536.2594000000008
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 83.85999999999999,
+        "script": 1,
+        "medianMs": 786.1250999999975
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 93.68,
+        "script": 1,
+        "medianMs": 832.005999999994,
+        "exact": 9
+      }
+    },
+    {
+      "model": "minimax/minimax-m3",
+      "maker": "MiniMax",
+      "why": "MiniMax",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 2213.7843999999895,
+      "tokPerSec": 41.827238792138736,
+      "costUsd": 0.019064809999999998,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 29.326666666666668,
+        "script": 0.8666666666666667,
+        "medianMs": 3802.8883
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 68.41333333333334,
+        "script": 1,
+        "medianMs": 1785.9824999999837
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 90.36666666666665,
+        "script": 1,
+        "medianMs": 2079.984300000011,
+        "exact": 6
+      }
+    },
+    {
+      "model": "bytedance-seed/seed-2.0-mini",
+      "maker": "ByteDance",
+      "why": "cheap Seed",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 717.5552000000025,
+      "tokPerSec": 80.13398402128354,
+      "costUsd": 0.0034688000000000006,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 30.446666666666673,
+        "script": 0.9380000000000001,
+        "medianMs": 1993.8087
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 75.96666666666667,
+        "script": 1,
+        "medianMs": 480.81760000000213
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 88.66000000000001,
+        "script": 1,
+        "medianMs": 717.5552000000025,
+        "exact": 5
+      }
+    },
+    {
+      "model": "bytedance-seed/seed-2-1-turbo",
+      "maker": "ByteDance",
+      "why": "stronger Seed",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 2147.5813000000053,
+      "tokPerSec": 20.53129320169055,
+      "costUsd": 0.015287000000000002,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 47.419999999999995,
+        "script": 1,
+        "medianMs": 3463.6477000000014
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 78.26666666666667,
+        "script": 1,
+        "medianMs": 1506.4072000000015
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 91.43333333333332,
+        "script": 1,
+        "medianMs": 2091.2214999999997,
+        "exact": 8
+      }
+    },
+    {
+      "model": "tencent/hy-mt2-30b-a3b",
+      "maker": "Tencent",
+      "why": "translation model, lists Tibetan",
+      "via": "openrouter",
+      "success": "30/30",
+      "errors": [],
+      "medianMs": 672.9176999999997,
+      "tokPerSec": 45.09686356099813,
+      "costUsd": 0.0006109119999999999,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 33.153333333333336,
+        "script": 0.8,
+        "medianMs": 1050.3101000000006
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 62.39999999999999,
+        "script": 0.9973333333333334,
+        "medianMs": 579.188900000001
+      },
+      "bo-grammar": {
+        "ok": 0,
+        "of": 0,
+        "chrf": null,
+        "script": null,
+        "medianMs": null,
+        "exact": 0
+      }
+    },
+    {
+      "model": "tencent/hy-mt2-7b",
+      "maker": "Tencent",
+      "why": "small translation model",
+      "via": "openrouter",
+      "success": "30/30",
+      "errors": [],
+      "medianMs": 699.6500500000002,
+      "tokPerSec": 40.06730538779046,
+      "costUsd": 0.000597282,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 41.55333333333333,
+        "script": 0.9973333333333334,
+        "medianMs": 951.0169000000005
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 61.07333333333333,
+        "script": 1,
+        "medianMs": 584.7670999999973
+      },
+      "bo-grammar": {
+        "ok": 0,
+        "of": 0,
+        "chrf": null,
+        "script": null,
+        "medianMs": null,
+        "exact": 0
+      }
+    },
+    {
+      "model": "tencent/hy3",
+      "maker": "Tencent",
+      "why": "Hunyuan general",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 2371.2657999999974,
+      "tokPerSec": 16.372129646657125,
+      "costUsd": 0.0018784240000000003,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 47.5,
+        "script": 1,
+        "medianMs": 2986.4112000000023
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 73.74666666666666,
+        "script": 1,
+        "medianMs": 2076.699900000007
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 93.44666666666667,
+        "script": 1,
+        "medianMs": 2128.5590999999986,
+        "exact": 9
+      }
+    },
+    {
+      "model": "stepfun/step-3.5-flash",
+      "maker": "StepFun",
+      "why": "cheap, fast",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 6490.996899999998,
+      "tokPerSec": 60.257508453793804,
+      "costUsd": 0.0113238,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 28.353333333333335,
+        "script": 0.8,
+        "medianMs": 6098.659899999999
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 54.62000000000001,
+        "script": 1,
+        "medianMs": 4735.260500000004
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 5.739999999999999,
+        "script": 0.06666666666666667,
+        "medianMs": 20638.36930000002,
+        "exact": 0
+      }
+    },
+    {
+      "model": "xiaomi/mimo-v2.6-flash",
+      "maker": "Xiaomi",
+      "why": "cheap, fast",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 1706.4135999999999,
+      "tokPerSec": 21.718103743134485,
+      "costUsd": 0.0013499904800000004,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 46.3,
+        "script": 1,
+        "medianMs": 3286.7295000000013
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 75.47333333333333,
+        "script": 1,
+        "medianMs": 1193.0956000000006
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 90.71333333333332,
+        "script": 1,
+        "medianMs": 1596.1401999999944,
+        "exact": 7
+      }
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "maker": "Anthropic",
+      "why": "cheap Claude",
+      "via": "openrouter",
+      "success": "0/45",
+      "errors": [
+        "The request is prohibited due to a violation of provider Terms Of Service."
+      ],
+      "medianMs": null,
+      "tokPerSec": null,
+      "costUsd": null,
+      "en-bo": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null
+      },
+      "bo-en": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null
+      },
+      "bo-grammar": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null,
+        "exact": 0
+      }
+    },
+    {
+      "model": "openai/gpt-5.6-luna",
+      "maker": "OpenAI",
+      "why": "cheap GPT",
+      "via": "openrouter",
+      "success": "0/45",
+      "errors": [
+        "The request is prohibited due to a violation of provider Terms Of Service."
+      ],
+      "medianMs": null,
+      "tokPerSec": null,
+      "costUsd": null,
+      "en-bo": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null
+      },
+      "bo-en": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null
+      },
+      "bo-grammar": {
+        "ok": 0,
+        "of": 15,
+        "chrf": null,
+        "script": null,
+        "medianMs": null,
+        "exact": 0
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "maker": "OpenAI",
+      "why": "open-weight, fast hosts",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 11051.013600000064,
+      "tokPerSec": 71.85242322950828,
+      "costUsd": 0.008364775999999999,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 14.166666666666666,
+        "script": 0.4666666666666667,
+        "medianMs": 18499.9595
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 51.82666666666667,
+        "script": 1,
+        "medianMs": 4925.266699999978
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 70.02666666666667,
+        "script": 0.9333333333333333,
+        "medianMs": 11329.724200000055,
+        "exact": 0
+      }
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "maker": "Google",
+      "why": "open-weight Gemma",
+      "via": "openrouter",
+      "success": "45/45",
+      "errors": [],
+      "medianMs": 826.6995000000024,
+      "tokPerSec": 28.810891531142282,
+      "costUsd": 0.0007199889999999998,
+      "en-bo": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 40.27333333333333,
+        "script": 0.9600000000000002,
+        "medianMs": 1135.9098000000004
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 74.07333333333332,
+        "script": 1,
+        "medianMs": 661.9236000000019
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 87.47333333333333,
+        "script": 1,
+        "medianMs": 740.6577000000034,
+        "exact": 5
+      }
+    },
+    {
+      "model": "mistralai/mistral-small-2603",
+      "maker": "Mistral",
+      "why": "cheap Mistral",
+      "via": "openrouter",
+      "success": "44/45",
+      "errors": [
+        "Provider returned error"
+      ],
+      "medianMs": 1127.712750000006,
+      "tokPerSec": 61.059317294262414,
+      "costUsd": 0.00416367,
+      "en-bo": {
+        "ok": 14,
+        "of": 15,
+        "chrf": 33.99285714285715,
+        "script": 1,
+        "medianMs": 2392.421899999992
+      },
+      "bo-en": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 53.93333333333333,
+        "script": 1,
+        "medianMs": 592.8021000000008
+      },
+      "bo-grammar": {
+        "ok": 15,
+        "of": 15,
+        "chrf": 83.54,
+        "script": 1,
+        "medianMs": 1161.7128000000084,
+        "exact": 3
+      }
+    }
+  ]
+}

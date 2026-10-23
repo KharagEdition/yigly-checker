@@ -3,11 +3,13 @@ package com.kharagedition.yiglychecker.service
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -16,18 +18,47 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.MainActivity
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.assistant.PillContent
+import com.kharagedition.yiglychecker.assistant.PillState
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.kharagedition.yiglychecker.data.local.OverlaySettings
+import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
+import com.kharagedition.yiglychecker.domain.model.QuotaTier
 import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
 import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
 import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
 import com.kharagedition.yiglychecker.service.managers.NodeTextHandler
 import com.kharagedition.yiglychecker.service.utils.RepositoryFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
+/**
+ * Runs while the accessibility service is on. Watches the text field you are typing in, keeps a
+ * [CheckSession] for it, and shows the floating pill and the assistant sheet over the other app.
+ *
+ * Yigly stays off in: password fields, apps you blocked, and (in release builds) its own screens.
+ */
 class GrammarAccessibilityService : AccessibilityService(),
     LifecycleOwner,
     ViewModelStoreOwner,
     SavedStateRegistryOwner {
 
-    // Lifecycle components
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val store = ViewModelStore()
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
@@ -36,19 +67,39 @@ class GrammarAccessibilityService : AccessibilityService(),
     override val viewModelStore: ViewModelStore get() = store
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
-    // Managers
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     private lateinit var windowManager: WindowManager
     private lateinit var prefs: SharedPreferences
-    private lateinit var repository: com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+    private lateinit var overlayPrefs: OverlayPreferences
+    private lateinit var appPrefs: AppPreferences
     private lateinit var keyboardDetector: KeyboardDetector
     private lateinit var floatingButtonManager: FloatingButtonManager
     private lateinit var bottomSheetManager: BottomSheetManager
     private lateinit var nodeTextHandler: NodeTextHandler
+    private lateinit var session: CheckSession
+    private lateinit var controller: AssistantController
+    private lateinit var pillState: PillState
+
+    private val settings = MutableStateFlow(OverlaySettings())
+    private val settingsFlow: StateFlow<OverlaySettings> get() = settings.asStateFlow()
+
+    /** Package of the app whose text field has focus (not the keyboard app). */
+    private var currentPackage: String? = null
+
+    /** False in password fields. */
+    private var fieldAllowed = true
+
+    /** The pill was dropped on the X: stay hidden until the keyboard closes. */
+    private var hiddenForSession = false
 
     companion object {
         private const val TAG = "GrammarService"
         private const val PREFS_NAME = "yigly_checker_prefs"
-        const val KEY_SHOW_FLOATING_ASSISTANT = "show_floating_assistant"
+
+        /** Extra on the intent that opens the app, naming the screen to show. */
+        const val EXTRA_DESTINATION = "destination"
+        const val DESTINATION_ACCOUNT = "account"
 
         var isRunning = false
             private set
@@ -58,16 +109,30 @@ class GrammarAccessibilityService : AccessibilityService(),
         super.onCreate()
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
-
         initializeComponents()
-        Log.d(TAG, " Service created")
     }
 
     private fun initializeComponents() {
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        overlayPrefs = OverlayPreferences(prefs)
+        appPrefs = AppPreferences(applicationContext, Gson())
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        repository = RepositoryFactory.create(this)
         nodeTextHandler = NodeTextHandler()
+
+        // Debug builds can answer with canned results, so the assistant can be tried without signing in.
+        val repository: AssistantRepository =
+            if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) DemoAssistantRepository()
+            else RepositoryFactory.create(this)
+
+        settings.value = overlayPrefs.read()
+        session = CheckSession(repository, serviceScope).also { it.autoCheck = settings.value.checkWhileTyping }
+        controller = AssistantController(
+            repository = repository,
+            session = session,
+            scope = serviceScope,
+            isPaid = { appPrefs.cachedQuota?.tier == QuotaTier.PAID }
+        )
+        pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 
         keyboardDetector = KeyboardDetector(
             service = this,
@@ -80,15 +145,29 @@ class GrammarAccessibilityService : AccessibilityService(),
             windowManager = windowManager,
             lifecycleOwner = this,
             prefs = prefs,
-            onButtonClicked = ::handleButtonClicked
+            pillContent = pillState.content,
+            settings = settingsFlow,
+            themeMode = { appPrefs.themeMode },
+            onClicked = ::handlePillClicked,
+            onDroppedOnX = ::handleDroppedOnX
         )
 
         bottomSheetManager = BottomSheetManager(
             context = this,
             windowManager = windowManager,
             lifecycleOwner = this,
-            repository = repository
+            controller = controller,
+            themeMode = { appPrefs.themeMode }
         )
+
+        // Settings changed in the app reach the pill straight away.
+        serviceScope.launch {
+            overlayPrefs.changes.collect {
+                settings.value = it
+                session.autoCheck = it.checkWhileTyping
+                refreshPill()
+            }
+        }
     }
 
     override fun onServiceConnected() {
@@ -106,95 +185,135 @@ class GrammarAccessibilityService : AccessibilityService(),
                     AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             notificationTimeout = 100
         }
-
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        Log.d(TAG, " Service connected")
     }
+
+    // ── Events ───────────────────────────────────────────────────────────
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
-
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_FOCUSED -> handleViewFocused(event)
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> handleTextChanged(event)
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> keyboardDetector.scheduleCheck()
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> keyboardDetector.scheduleCheck()
         }
     }
 
     private fun handleViewFocused(event: AccessibilityEvent) {
         val source = event.source ?: return
-
         if (isEditableField(source)) {
-            Log.d(TAG, "📝 Editable field focused")
-            nodeTextHandler.updateFocusedNode(source)
+            currentPackage = source.packageName?.toString()
+            fieldAllowed = !source.isPassword
+            if (fieldAllowed) {
+                nodeTextHandler.updateFocusedNode(source)
+                session.setText(nodeTextHandler.currentText())
+            } else {
+                // Never read or send anything typed in a password field.
+                nodeTextHandler.cleanup()
+                session.reset()
+            }
             keyboardDetector.scheduleCheck()
+            refreshPill()
         } else {
-            Log.d(TAG, "🔍 Non-editable field focused")
             keyboardDetector.checkIfShouldHide()
         }
-
         source.recycle()
     }
 
     private fun handleTextChanged(event: AccessibilityEvent) {
         val source = event.source ?: return
-
-        if (isEditableField(source)) {
-            // Update cached text whenever user types in an editable field
-            nodeTextHandler.updateCachedText(source.text?.toString() ?: "")
-            Log.d(TAG, "✍️ Text changed, updated cache")
+        if (isEditableField(source) && !source.isPassword) {
+            val text = source.text?.toString() ?: ""
+            nodeTextHandler.updateCachedText(text)
+            // Our own write-backs arrive here too; the session ignores text it already has.
+            session.setText(text)
+            controller.onTextChanged()
         }
-
         source.recycle()
     }
 
-    private fun isEditableField(node: AccessibilityNodeInfo): Boolean {
-        return node.isEditable ||
+    private fun isEditableField(node: AccessibilityNodeInfo): Boolean =
+        node.isEditable ||
                 node.className?.contains("EditText") == true ||
                 node.className?.contains("TextInputEditText") == true
-    }
 
-    private fun handleKeyboardShown() {
-        Log.d(TAG, "⌨️  Keyboard SHOWN")
-        val showFloating = prefs.getBoolean(KEY_SHOW_FLOATING_ASSISTANT, true)
-        if (showFloating && !bottomSheetManager.isVisible()) {
-            floatingButtonManager.show()
-        }
-    }
+    // ── Keyboard ─────────────────────────────────────────────────────────
+
+    private fun handleKeyboardShown() = refreshPill()
 
     private fun handleKeyboardHidden() {
-        Log.d(TAG, "⌨️ ❌ Keyboard HIDDEN")
         floatingButtonManager.hide()
         bottomSheetManager.hide()
         nodeTextHandler.cleanup()
-        // Reset dismiss preference so FAB reappears next keyboard session
-        prefs.edit().putBoolean(KEY_SHOW_FLOATING_ASSISTANT, true).apply()
+        session.reset()
+        controller.onTextChanged()
+        hiddenForSession = false
+        fieldAllowed = true
     }
 
-    private fun handleButtonClicked() {
-        Log.d(TAG, "🔘 Button clicked")
-        floatingButtonManager.hide()
+    /** Shows or hides the pill according to the settings and where the user is typing. */
+    private fun refreshPill() {
+        val s = settings.value
+        val pkg = currentPackage
+        val allowed = s.assistantEnabled &&
+                keyboardDetector.isVisible() &&
+                fieldAllowed &&
+                !hiddenForSession &&
+                !bottomSheetManager.isVisible() &&
+                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.blockedPackages))
 
-        val text = nodeTextHandler.getText(rootInActiveWindow)
+        if (allowed) floatingButtonManager.show() else floatingButtonManager.hide()
+    }
+
+    // ── Pill and sheet ───────────────────────────────────────────────────
+
+    private fun handlePillClicked() {
+        // The pill says Undo: put the old text back instead of opening the sheet.
+        if (pillState.content.value is PillContent.Undo) {
+            session.undo()?.let(::writeToField)
+            return
+        }
+
+        session.setText(nodeTextHandler.getText(rootInActiveWindow))
+        floatingButtonManager.hide()
+        controller.onSheetOpened(AssistantTab.REVIEW)
         bottomSheetManager.show(
-            text = text,
-            onClose = {
-                if (keyboardDetector.isVisible()) {
-                    floatingButtonManager.show()
-                }
-            },
-            onTextReplaced = { newText ->
-                nodeTextHandler.replaceText(newText, rootInActiveWindow)
-            },
-            onSetKeepOpen = { keep ->
-                // Callback from UI to control sheet behavior on keyboard hide
+            onWriteText = ::writeToField,
+            onUpgrade = ::openPlans,
+            onClosed = ::refreshPill
+        )
+    }
+
+    private fun writeToField(text: String) {
+        nodeTextHandler.replaceText(text, rootInActiveWindow)
+    }
+
+    private fun handleDroppedOnX() {
+        val pkg = currentPackage
+        if (pkg != null && pkg != packageName) {
+            overlayPrefs.block(pkg)
+            val label = try {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            } catch (_: Exception) {
+                pkg
             }
+            Toast.makeText(this, getString(R.string.a_pill_blocked_toast, label), Toast.LENGTH_LONG).show()
+        }
+        hiddenForSession = true
+        refreshPill()
+    }
+
+    private fun openPlans() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(EXTRA_DESTINATION, DESTINATION_ACCOUNT)
         )
     }
 
     override fun onInterrupt() {
-        Log.d(TAG, "⚠️ Service interrupted")
+        Log.d(TAG, "Service interrupted")
     }
 
     override fun onDestroy() {
@@ -204,7 +323,8 @@ class GrammarAccessibilityService : AccessibilityService(),
         floatingButtonManager.hide()
         bottomSheetManager.hide()
         nodeTextHandler.cleanup()
+        pillState.stop()
+        serviceScope.cancel()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
-        Log.d(TAG, "❌ Service destroyed")
     }
 }

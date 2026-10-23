@@ -7,21 +7,22 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Check } from "lucide-react";
-import type { Correction } from "@/lib/api-types";
 
-/** A backend Correction mapped into the shape this component renders. */
-export interface UICorrection {
+/** Correction as displayed/applied in the editor (mapped from the API's Correction). */
+export interface UiCorrection {
   id: number;
-  type: Correction["error_type"];
-  severity: "low" | "medium" | "high";
-  wordIndex: number;
+  type: string;
+  severity: string;
+  /** Character offsets into the checked text (end exclusive). */
+  start: number;
+  end: number;
   original: string;
   suggestion: string;
   explanation: string;
 }
 
 interface CorrectionCardProps {
-  correction: UICorrection;
+  correction: UiCorrection;
   onApply: () => void;
   onIgnore: () => void;
   index?: number;
@@ -92,7 +93,7 @@ export function CorrectionCard({
           <div className="flex gap-2">
             <button
               onClick={onApply}
-              className="px-3 py-1.5 text-xs bg-primary text-white rounded-md hover:bg-primary-hover font-medium transition-colors flex items-center gap-1"
+              className="px-3 py-1.5 text-xs bg-primary text-on-primary rounded-md hover:bg-primary-hover font-medium transition-colors flex items-center gap-1"
             >
               <Check size={14} />
               Apply Fix
@@ -114,8 +115,8 @@ export function CorrectionCard({
 interface CorrectionGroupProps {
   type: string;
   severity: string;
-  corrections: UICorrection[];
-  onApply: (correction: UICorrection) => void;
+  corrections: UiCorrection[];
+  onApply: (correction: UiCorrection) => void;
   onIgnore: (id: number) => void;
 }
 
@@ -167,7 +168,7 @@ export function CorrectionGroup({
             <div className="flex gap-2">
               <button
                 onClick={() => onApply(correction)}
-                className="px-2 py-1 text-xs bg-primary text-white rounded hover:bg-primary-hover"
+                className="px-2 py-1 text-xs bg-primary text-on-primary rounded hover:bg-primary-hover"
               >
                 Apply
               </button>

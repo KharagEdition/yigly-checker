@@ -4,6 +4,7 @@ import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseUser
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.TranslateResponse
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -30,7 +31,8 @@ interface DocumentRepository {
     fun getDocumentsFlow(): Flow<List<Document>>
     suspend fun getDocuments(): List<Document>
     suspend fun getDocument(id: String): Document?
-    suspend fun saveDocument(document: Document): Result<Boolean>
+    /** Creates or updates; returns the document's id (new for a created one). */
+    suspend fun saveDocument(document: Document): Result<String>
     suspend fun updateDocument(document: Document): Result<Boolean>
     suspend fun deleteDocument(id: String): Result<Boolean>
     suspend fun incrementCorrections(id: String, count: Int = 1): Result<Boolean>
@@ -51,6 +53,10 @@ interface UserRepository {
 interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
+
+    /** Premium. [voice] is natural, scholar, storyteller or concise. */
+    suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse>
+
     suspend fun translate(
         text: String,
         targetLanguage: String,

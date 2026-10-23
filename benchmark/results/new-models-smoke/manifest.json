@@ -1,0 +1,139 @@
+{
+  "run": "new-models-smoke",
+  "started_at": "2026-10-18T18:37:53.066Z",
+  "updated_at": "2026-10-18T18:59:50.664Z",
+  "git_commit": "3abd06a",
+  "prompt_hashes": {
+    "grammar": "80ff806156c6",
+    "translation": "bc20c96fd2eb",
+    "tone": "2fe1f73a6ef6",
+    "humanize": "a51b0964dcf9"
+  },
+  "settings": {
+    "workers": 24,
+    "seed": 42,
+    "max_attempts": 5,
+    "defaults": {
+      "maxConcurrent": 8,
+      "temperature": 0.1,
+      "maxOutputTokens": 4096,
+      "timeoutMs": 90000
+    }
+  },
+  "models": [
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "gemini",
+      "maker": "Google",
+      "note": "newest flash",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "mid-size",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "maker": "Anthropic",
+      "note": "strong Claude",
+      "maxConcurrent": 4,
+      "tasks": "all"
+    }
+  ],
+  "datasets": [
+    {
+      "key": "grammar-en",
+      "task": "grammar",
+      "count": 3,
+      "case_ids": [
+        "grammar-en-035",
+        "grammar-en-127",
+        "grammar-en-322"
+      ]
+    },
+    {
+      "key": "grammar-bo",
+      "task": "grammar",
+      "count": 3,
+      "case_ids": [
+        "grammar-bo-058",
+        "grammar-bo-464",
+        "grammar-bo-519"
+      ]
+    },
+    {
+      "key": "translation-en-bo",
+      "task": "translation",
+      "count": 3,
+      "case_ids": [
+        "translation-en-bo-051",
+        "translation-en-bo-166",
+        "translation-en-bo-259"
+      ]
+    },
+    {
+      "key": "translation-bo-en",
+      "task": "translation",
+      "count": 3,
+      "case_ids": [
+        "translation-bo-en-056",
+        "translation-bo-en-196",
+        "translation-bo-en-242"
+      ]
+    },
+    {
+      "key": "tone-en",
+      "task": "tone",
+      "count": 3,
+      "case_ids": [
+        "tone-en-022",
+        "tone-en-100",
+        "tone-en-168"
+      ]
+    },
+    {
+      "key": "tone-bo",
+      "task": "tone",
+      "count": 3,
+      "case_ids": [
+        "tone-bo-046",
+        "tone-bo-033",
+        "tone-bo-115"
+      ]
+    },
+    {
+      "key": "humanize-en",
+      "task": "humanize",
+      "count": 3,
+      "case_ids": [
+        "humanize-en-110",
+        "humanize-en-072",
+        "humanize-en-202"
+      ]
+    },
+    {
+      "key": "humanize-bo",
+      "task": "humanize",
+      "count": 3,
+      "case_ids": [
+        "humanize-bo-122",
+        "humanize-bo-085",
+        "humanize-bo-186"
+      ]
+    }
+  ],
+  "totals": {
+    "jobs_planned": 72,
+    "jobs_this_session": 72,
+    "ok": 71,
+    "failed": 1,
+    "cost_usd_this_session": 0.3534,
+    "wall_seconds": 53
+  }
+}

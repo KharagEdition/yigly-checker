@@ -87,6 +87,27 @@ export interface ToneAdjustRequest {
   variations?: number;
 }
 
+// --------------------------------------------
+// Humanize Types (Premium)
+// --------------------------------------------
+
+export type HumanizeVoice = "natural" | "scholar" | "storyteller" | "concise" | "custom";
+
+export interface HumanizeRequest {
+  text: string;
+  voice: HumanizeVoice;
+  /** Required for the custom voice: 50–1500 characters of the user's own writing. */
+  voiceSample?: string;
+  language?: string;
+}
+
+export interface HumanizeResponse {
+  original: string;
+  humanized: string;
+  voice: HumanizeVoice;
+  language: string;
+}
+
 export interface ToneAdjustResponse {
   original_text: string;
   tone: string;

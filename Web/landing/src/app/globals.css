@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ============================================
    PROFESSIONAL THEME SYSTEM
    Inspired by Grammarly's clean, minimal design
@@ -28,6 +30,7 @@
   --primary-hover: #0d47a1;
   --primary-active: #0a3d91;
   --primary-subtle: #e8f0fe;
+  --on-primary: #ffffff;
 
   /* ===== Semantic Colors ===== */
   --success: #1e8e3e;
@@ -61,8 +64,10 @@
   --scrim: rgba(0, 0, 0, 0.32);
 }
 
+/* Dark theme: follows the system unless the user picked a theme (data-theme on <html>,
+   set before paint by the script in layout.tsx and toggled by ThemeToggle). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     /* ===== Surface Colors ===== */
     --background: #0f0f0f;
     --surface: #1a1a1a;
@@ -85,6 +90,7 @@
     --primary-hover: #aecbfa;
     --primary-active: #c2d7fb;
     --primary-subtle: #1a2e4a;
+    --on-primary: #0b1d36;
 
     /* ===== Semantic Colors ===== */
     --success: #81c995;
@@ -119,6 +125,63 @@
   }
 }
 
+:root[data-theme="dark"] {
+  /* ===== Surface Colors ===== */
+  --background: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface-elevated: #222222;
+  --surface-hover: #2a2a2a;
+
+  /* ===== Text Colors ===== */
+  --foreground: #e8e8e8;
+  --foreground-secondary: #b3b3b3;
+  --foreground-tertiary: #8a8a8a;
+  --foreground-disabled: #5f5f5f;
+
+  /* ===== Border Colors ===== */
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --border-subtle: #1f1f1f;
+
+  /* ===== Brand Colors ===== */
+  --primary: #8ab4f8;
+  --primary-hover: #aecbfa;
+  --primary-active: #c2d7fb;
+  --primary-subtle: #1a2e4a;
+  --on-primary: #0b1d36;
+
+  /* ===== Semantic Colors ===== */
+  --success: #81c995;
+  --success-subtle: #1e3a28;
+  --warning: #fdd663;
+  --warning-subtle: #3a2f1a;
+  --error: #f28b82;
+  --error-subtle: #3a2321;
+  --info: #8ab4f8;
+  --info-subtle: #1a2e4a;
+
+  /* ===== Interactive States ===== */
+  --interactive-hover: rgba(255, 255, 255, 0.08);
+  --interactive-active: rgba(255, 255, 255, 0.12);
+  --interactive-disabled: rgba(255, 255, 255, 0.12);
+
+  /* ===== Shadows ===== */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px 0 rgba(0, 0, 0, 0.4),
+    0 4px 8px 3px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 2px 6px 2px rgba(0, 0, 0, 0.4),
+    0 8px 16px 4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 4px 12px 4px rgba(0, 0, 0, 0.4),
+    0 12px 24px 8px rgba(0, 0, 0, 0.3);
+
+  /* ===== Focus Ring ===== */
+  --focus-ring: 0 0 0 3px rgba(138, 180, 248, 0.3);
+
+  /* ===== Overlays ===== */
+  --overlay: rgba(0, 0, 0, 0.7);
+  --scrim: rgba(0, 0, 0, 0.6);
+  }
+
 /* ============================================
    THEME TOKENS FOR TAILWIND
    ============================================ */
@@ -146,6 +209,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
   --color-primary-subtle: var(--primary-subtle);
+  --color-on-primary: var(--on-primary);
 
   /* Semantic Colors */
   --color-success: var(--success);
@@ -186,8 +250,11 @@
    BASE STYLES
    ============================================ */
 
-* {
-  border-color: var(--border);
+/* In the base layer so border-color utilities (border-primary, …) can override it. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {
@@ -240,6 +307,10 @@ body {
   color: var(--foreground);
 }
 
+.font-tibetan {
+  font-family: var(--font-tibetan), serif;
+}
+
 /* ============================================
    UTILITY CLASSES
    ============================================ */
@@ -251,9 +322,40 @@ body {
 }
 
 @media (prefers-color-scheme: dark) {
-  .glass-effect {
+  :root:not([data-theme="light"]) .glass-effect {
     background: rgba(0, 0, 0, 0.2);
   }
+}
+
+:root[data-theme="dark"] .glass-effect {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   FEATURE CARD TINTS (preview panels)
+   ============================================ */
+
+:root {
+  --tint-teal: linear-gradient(135deg, #d7efec 0%, #eaf6f4 100%);
+  --tint-violet: linear-gradient(135deg, #e3e1fb 0%, #f0eefe 100%);
+  --tint-lime: linear-gradient(135deg, #eef6d6 0%, #f6faea 100%);
+  --tint-rose: linear-gradient(135deg, #f8e0ea 0%, #fcf0f5 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tint-teal: linear-gradient(135deg, #12302d 0%, #172523 100%);
+    --tint-violet: linear-gradient(135deg, #24224a 0%, #1c1b33 100%);
+    --tint-lime: linear-gradient(135deg, #263015 0%, #1e2414 100%);
+    --tint-rose: linear-gradient(135deg, #3a1c28 0%, #2a1820 100%);
+  }
+}
+
+:root[data-theme="dark"] {
+  --tint-teal: linear-gradient(135deg, #12302d 0%, #172523 100%);
+  --tint-violet: linear-gradient(135deg, #24224a 0%, #1c1b33 100%);
+  --tint-lime: linear-gradient(135deg, #263015 0%, #1e2414 100%);
+  --tint-rose: linear-gradient(135deg, #3a1c28 0%, #2a1820 100%);
 }
 
 /* ============================================
@@ -277,6 +379,19 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Pill badge pop (mobile assistant demo) */
+@keyframes pill-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

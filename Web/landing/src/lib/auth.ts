@@ -3,6 +3,7 @@
 // Fixed version with verification
 // ============================================
 
+import { API_BASE_URL } from "./config";
 import {
   User,
   signInWithPopup,
@@ -17,10 +18,6 @@ import type {
   RefreshTokenRequest,
 } from "./api-types";
 
-// API base URL from environment variable
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
 
 // Storage keys
 const ACCESS_TOKEN_KEY = "yigly_access_token";

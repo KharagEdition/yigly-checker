@@ -182,6 +182,7 @@ export function createTokenQuotaMiddleware(options: TokenQuotaMiddlewareOptions)
  */
 export const grammarTokenQuota = () => createTokenQuotaMiddleware({ task: 'grammar' });
 export const toneTokenQuota = () => createTokenQuotaMiddleware({ task: 'tone' });
+export const humanizeTokenQuota = () => createTokenQuotaMiddleware({ task: 'humanize' });
 export const translationTokenQuota = () => createTokenQuotaMiddleware({ task: 'translation' });
 export const contentTokenQuota = () => createTokenQuotaMiddleware({ task: 'content' });
 

@@ -248,7 +248,7 @@ const ContactUs = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
+                  className="w-full bg-primary text-on-primary py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
                 >
                   Send Message
                 </button>

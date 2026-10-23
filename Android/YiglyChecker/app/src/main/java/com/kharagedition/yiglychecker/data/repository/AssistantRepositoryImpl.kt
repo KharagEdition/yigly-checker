@@ -6,6 +6,8 @@ import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeRequest
+import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest
 import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
@@ -35,6 +37,11 @@ class AssistantRepositoryImpl @Inject constructor(
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
         withContext(Dispatchers.IO) {
             executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto")) }
+        }
+
+    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> =
+        withContext(Dispatchers.IO) {
+            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice)) }
         }
 
     override suspend fun translate(
@@ -91,7 +98,7 @@ class AssistantRepositoryImpl @Inject constructor(
                 emit(SseEvent.Error(errorMsg ?: "HTTP ${response.code()}"))
             }
         } catch (e: Exception) {
-            emit(SseEvent.Error(e.localizedMessage ?: "Network error"))
+            emit(SseEvent.Error(friendlyMessage(e)))
         }
     }.flowOn(Dispatchers.IO)
 
@@ -107,13 +114,27 @@ class AssistantRepositoryImpl @Inject constructor(
                     ApiResult.Error("Empty response data", response.code())
                 }
             } else {
+                val errorBody = response.errorBody()?.string()
                 ApiResult.Error(
-                    message = parseErrorBody(response.errorBody()?.string()),
-                    code = response.code()
+                    message = parseErrorBody(errorBody),
+                    code = response.code(),
+                    errorCode = parseErrorCode(errorBody)
                 )
             }
         } catch (e: Exception) {
-            ApiResult.Error(message = e.localizedMessage ?: "Network error occurred")
+            ApiResult.Error(message = friendlyMessage(e))
+        }
+    }
+
+    /** The API's own error code, for example `PREMIUM_REQUIRED`. */
+    private fun parseErrorCode(errorBody: String?): String? {
+        if (errorBody == null) return null
+        return try {
+            val errorJson = gson.fromJson(errorBody, Map::class.java)
+            @Suppress("UNCHECKED_CAST")
+            (errorJson["error"] as? Map<String, Any>)?.get("code") as? String
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -129,5 +150,13 @@ class AssistantRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             if (errorBody.length > 100) "API error occurred" else errorBody
         }
+    }
+
+    /** A person-readable reason for a failed request; the raw exception text names hosts and sockets. */
+    private fun friendlyMessage(e: Exception): String = when (e) {
+        is java.net.UnknownHostException, is java.net.ConnectException ->
+            "Can't reach Yigly. Check your internet connection and try again."
+        is java.net.SocketTimeoutException -> "Yigly took too long to answer. Try again."
+        else -> e.localizedMessage ?: "Something went wrong. Try again."
     }
 }

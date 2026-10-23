@@ -1,11 +1,8 @@
 // API Client - Centralized API Communication
 // Handles authentication, token refresh, and API requests
 
+import { API_BASE_URL } from "./config";
 import { getAccessToken, clearTokens } from "./auth";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
 
 // Storage keys
 const STORAGE_KEYS = {
@@ -234,6 +231,14 @@ class ApiClient {
     });
   }
 
+  // Humanize (Premium)
+  async humanize(data: HumanizeRequest): Promise<HumanizeResponse> {
+    return this.request("/v1/humanize", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
   // Translation
   async translate(data: TranslateRequest): Promise<TranslateResponse> {
     return this.request("/v1/translation/translate", {
@@ -271,6 +276,8 @@ import type {
   GrammarCheckResponse,
   ToneAdjustRequest,
   ToneAdjustResponse,
+  HumanizeRequest,
+  HumanizeResponse,
   TranslateRequest,
   TranslateResponse,
   ContentGenerateRequest,
