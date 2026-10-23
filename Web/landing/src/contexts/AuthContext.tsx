@@ -3,7 +3,7 @@
 
 "use client";
 
-import { createContext, useContext, useState, useEffect, useRef, ReactNode, useMemo } from "react";
+import { createContext, useContext, useState, useEffect, useRef, useMemo, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { User as FirebaseUser } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -111,7 +111,7 @@ function clearAuthState(
 
 function fetchQuotaInBackground(
   setQuota: (quota: QuotaResponse | null) => void,
-  setUser: React.Dispatch<React.SetStateAction<User | null>>
+  setUser: Dispatch<SetStateAction<User | null>>
 ) {
   apiClient.getQuota()
     .then((quotaData) => {

@@ -1,8 +1,12 @@
 # Yigly Checker — SEO plan
 
 Goal: when anyone, anywhere, searches for a Tibetan writing tool (grammar, spelling,
-translation, honorifics, humanizer, app), they find **yiglychecker.com** and the
+translation, honorifics, humanizer, app), they find the **website** and the
 **Android app**.
+
+Live domain today: **https://yiglychecker.kharagedition.com** (all canonicals, the
+sitemap and structured data use it). `yiglychecker.com` does not resolve yet; when it
+does, set `NEXT_PUBLIC_SITE_URL=https://yiglychecker.com` and 301-redirect the old host.
 
 Files in this folder:
 - `PLAN.md` — this plan
@@ -51,10 +55,10 @@ Files in this folder:
 - FAQ rewritten to accurate answers (see CHANGELOG for removed claims).
 
 **Launch steps (manual, needs you):**
-1. Point `yiglychecker.com` at Netlify and make it the primary domain (it does not
-   resolve today). Redirect `www` and the Netlify subdomain to it.
+1. Optional: connect `yiglychecker.com` to Netlify, set `NEXT_PUBLIC_SITE_URL` to it and
+   301-redirect `yiglychecker.kharagedition.com` to it. Until then the subdomain is canonical.
 2. Google Search Console: add the domain, set `GOOGLE_SITE_VERIFICATION` in Netlify
-   (or verify by DNS), submit `https://yiglychecker.com/sitemap.xml`.
+   (or verify by DNS), submit `https://yiglychecker.kharagedition.com/sitemap.xml`.
 3. Bing Webmaster Tools (also feeds ChatGPT search / Copilot): import from Search
    Console or set `BING_SITE_VERIFICATION`.
 4. Set `NEXT_PUBLIC_APP_STORE_URL` once the iOS app is listed.

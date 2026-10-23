@@ -3,7 +3,7 @@
 ## 2026-10-23 — Phase 1: technical foundation
 
 **Added**
-- `src/lib/site.ts`: domain (`https://yiglychecker.com`, override with `NEXT_PUBLIC_SITE_URL`),
+- `src/lib/site.ts`: domain (`https://yiglychecker.kharagedition.com`, the live site; override with `NEXT_PUBLIC_SITE_URL`),
   names, publisher, legal links.
 - Root metadata (`src/app/layout.tsx`): `metadataBase`, title template, description,
   canonical, Open Graph, Twitter card, robots, Search Console / Bing verification via

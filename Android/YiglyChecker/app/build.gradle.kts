@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,16 +10,39 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Release signing. Priority: ANDROID_KEYSTORE_* environment variables (CI) → untracked
+// keystore.properties next to settings.gradle.kts (local release builds) → the debug keystore with a
+// warning, so Android Studio builds keep working. A debug-signed bundle can never be uploaded to Play.
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(envVar: String, propKey: String): String? =
+    providers.environmentVariable(envVar).orNull?.takeIf { it.isNotBlank() }
+        ?: keystoreProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("ANDROID_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
+// PKCS12 keystores (the Android Studio default) use one password for store and key, so this one is optional.
+val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword") ?: releaseStorePassword
+val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
+    releaseKeyAlias != null && releaseKeyPassword != null
+
 android {
     namespace = "com.kharagedition.yiglychecker"
     compileSdk = 36
+    // Pinned to the NDK preinstalled on GitHub's ubuntu-latest runners (used by ndk.debugSymbolLevel below).
+    ndkVersion = "27.3.13750724"
 
     defaultConfig {
         applicationId = "com.kharagedition.yiglychecker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.30"
+        // CI passes -PversionCode=<n> (and optionally -PversionName=<s>); the defaults keep local builds as before.
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(30)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.30")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -26,13 +51,23 @@ android {
         }
     }
 
-    // Signing config for release builds using debug keystore for testing
     signingConfigs {
         create("release") {
-            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            if (hasReleaseSigning) {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            } else {
+                logger.warn(
+                    "WARNING: release signing is not configured (set the ANDROID_KEYSTORE_* environment " +
+                        "variables or create keystore.properties). Using the debug keystore - do NOT upload this build."
+                )
+                storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
 
@@ -41,7 +76,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
+                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
             )
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
@@ -55,7 +90,7 @@ android {
             buildConfigField(
                 "String",
                 "BASE_URL",
-                "\"https://yiglychecker-api-p7ljj.ondigitalocean.app/v1/\""
+                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
             )
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true

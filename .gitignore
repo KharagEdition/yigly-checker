@@ -6,5 +6,8 @@ Android/.DS_Store
 backend/CLAUDE.md
 Web/landing/CLAUDE.md
 
+# macOS Finder files
+.DS_Store
+
 # Android Kotlin compiler error logs
 .kotlin/

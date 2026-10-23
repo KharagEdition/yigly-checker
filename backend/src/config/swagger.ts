@@ -292,12 +292,8 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
       description: 'Local development',
     },
     {
-      url: 'https://yiglychecker-api-p7ljj.ondigitalocean.app',
-      description: 'Production (DigitalOcean)',
-    },
-    {
-      url: 'https://api.yiglychecker.kharagedition.com',
-      description: 'Production (Custom Domain)',
+      url: 'https://yiglychecker-api-db06ea020fe1.herokuapp.com',
+      description: 'Production (Heroku)',
     },
   ],
 

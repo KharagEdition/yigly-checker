@@ -136,11 +136,13 @@ describe('calcAiTimeout()', () => {
     expect(calcAiTimeout(5000)).toBe(25_000);
   });
 
-  it('adds 2 s per extra tone variation, capped at 30 s', () => {
+  it('adds 2 s per extra tone variation, capped at 25 s (below Heroku 30 s router timeout)', () => {
     // base 10 s + 2 extra variations × 2 s = 14 s
     expect(calcAiTimeout(50, 3)).toBe(14_000);
-    // base 25 s + many variations → capped at 30 s
-    expect(calcAiTimeout(5000, 10)).toBe(30_000);
+    // base 18 s + 5 extra variations × 2 s = 28 s → capped at 25 s
+    expect(calcAiTimeout(1000, 6)).toBe(25_000);
+    // base 25 s + many variations → capped at 25 s
+    expect(calcAiTimeout(5000, 10)).toBe(25_000);
   });
 
   it('1 variation adds no extra time', () => {

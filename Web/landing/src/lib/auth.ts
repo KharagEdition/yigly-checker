@@ -6,13 +6,12 @@
 import { API_BASE_URL } from "./config";
 import {
   User,
-  signInWithRedirect,
   signInWithPopup,
   signOut as firebaseSignOut,
   getIdToken,
   getRedirectResult,
 } from "firebase/auth";
-import { auth, getGoogleProvider, isDevelopment } from "./firebase";
+import { auth, getGoogleProvider } from "./firebase";
 import type {
   LoginRequest,
   LoginResponse,
@@ -161,11 +160,10 @@ let signInInProgress = false;
 
 /**
  * Sign in with Google
- * - Uses popup for local development (more reliable)
- * - Uses redirect for production (avoids COOP/COEP popup issues)
+ * - Uses a popup everywhere; redirect sign-in breaks on browsers that partition third-party storage
  */
 export const signInWithGoogle = async (): Promise<{ success: boolean; user?: User }> => {
-  console.log("[Auth] Starting Google sign-in, isDevelopment:", isDevelopment());
+  console.log("[Auth] Starting Google sign-in");
 
   // Prevent multiple simultaneous sign-in attempts
   if (signInInProgress) {
@@ -178,24 +176,21 @@ export const signInWithGoogle = async (): Promise<{ success: boolean; user?: Use
   try {
     const provider = getGoogleProvider();
 
-    // Use popup for local development - it's more reliable
-    if (isDevelopment()) {
-      console.log("[Auth] Using popup-based auth (development mode)");
-      const result = await signInWithPopup(auth, provider);
+    // Always use a popup, in production too. The redirect flow sends the user through the
+    // auth domain (yigly-checker.firebaseapp.com), which is a different site from
+    // yiglychecker.kharagedition.com. Browsers that partition third-party storage (current
+    // Chrome, Safari, Firefox) lose the sign-in result on the way back, so users return
+    // signed out. Firebase lists switching to signInWithPopup as a fix:
+    // https://firebase.google.com/docs/auth/web/redirect-best-practices
+    console.log("[Auth] Using popup-based auth");
+    const result = await signInWithPopup(auth, provider);
 
-      if (result.user) {
-        console.log("[Auth] Popup auth successful, user:", result.user.email);
-        return { success: true, user: result.user };
-      }
-
-      return { success: false };
-    } else {
-      // Use redirect for production
-      console.log("[Auth] Using redirect-based auth (production mode)");
-      await signInWithRedirect(auth, provider);
-      // The redirect will cause a page reload, so we won't reach here
-      return { success: true };
+    if (result.user) {
+      console.log("[Auth] Popup auth successful, user:", result.user.email);
+      return { success: true, user: result.user };
     }
+
+    return { success: false };
   } catch (error: unknown) {
     console.error("[Auth] Error initiating Google sign-in:", error);
 

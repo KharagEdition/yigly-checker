@@ -1,7 +1,9 @@
 // Site identity used by metadata, sitemap, robots, structured data and llms.txt.
 // One place to change the domain or store links.
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://yiglychecker.com").replace(/\/$/, "");
+// The live site. When yiglychecker.com is connected, set NEXT_PUBLIC_SITE_URL to it (and
+// redirect the old host there) — canonicals must never point at a domain that doesn't resolve.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://yiglychecker.kharagedition.com").replace(/\/$/, "");
 
 export const SITE_NAME = "Yigly Checker";
 
@@ -23,7 +25,7 @@ export const TERMS_URL = "https://kharagedition.github.io/term-and-condition/yig
 
 export const ANDROID_PACKAGE = "com.kharagedition.yiglychecker";
 
-/** Absolute URL for a site path ("/writing" -> "https://yiglychecker.com/writing"). */
+/** Absolute URL for a site path ("/writing" -> "<SITE_URL>/writing"). */
 export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
