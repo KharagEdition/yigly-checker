@@ -1,0 +1,231 @@
+"use client";
+
+// ============================================
+// FreeTryWidget - the live tool on each tool page (no sign-in, short text)
+// ============================================
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, Copy, Sparkles } from "lucide-react";
+import {
+  freeTry,
+  FreeTryError,
+  FREE_TRY_MAX_CHARS,
+  type TryGrammarResult,
+  type TryTranslateResult,
+  type TryToneResult,
+} from "@/lib/free-try";
+import type { ToolWidget } from "@/data/tools";
+
+const TIBETAN = /[ༀ-࿿]/;
+
+type Result =
+  | { kind: "grammar"; data: TryGrammarResult }
+  | { kind: "translate"; data: TryTranslateResult }
+  | { kind: "tone"; data: TryToneResult };
+
+function textClass(text: string): string {
+  return TIBETAN.test(text) ? "font-tibetan text-xl leading-loose" : "text-base leading-relaxed";
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-surface hover:bg-surface-hover text-foreground-secondary"
+    >
+      <Copy size={14} />
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+/** "add ་", "remove …" or "old → new"; Tibetan isn't struck through (hard to read). */
+function CorrectionChange({ original, replacement }: { original: string; replacement: string }) {
+  const strike = TIBETAN.test(original) ? "" : "line-through";
+  if (!original) {
+    return (
+      <>
+        <span className="text-foreground-tertiary">add</span>
+        <span className={`${textClass(replacement)} text-success font-semibold`}>{replacement}</span>
+      </>
+    );
+  }
+  if (!replacement) {
+    return (
+      <>
+        <span className="text-foreground-tertiary">remove</span>
+        <span className={`${textClass(original)} text-error`}>{original}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className={`${textClass(original)} text-error ${strike}`}>{original}</span>
+      <span className="text-foreground-tertiary">→</span>
+      <span className={`${textClass(replacement)} text-success font-semibold`}>{replacement}</span>
+    </>
+  );
+}
+
+export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, { kind: "none" }> }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState<FreeTryError | null>(null);
+
+  const actionLabel =
+    widget.kind === "grammar" ? "Check" : widget.kind === "translate" ? "Translate" : widget.actionLabel;
+
+  const run = async () => {
+    const input = text.trim();
+    if (!input || busy) return;
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      if (widget.kind === "grammar") {
+        setResult({ kind: "grammar", data: await freeTry.grammar(input) });
+      } else if (widget.kind === "translate") {
+        setResult({ kind: "translate", data: await freeTry.translate(input, widget.source, widget.target) });
+      } else {
+        setResult({ kind: "tone", data: await freeTry.tone(input, widget.tone) });
+      }
+    } catch (e) {
+      setError(e instanceof FreeTryError ? e : new FreeTryError("ERROR", "Something went wrong. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const limitReached = error?.code === "FREE_TRY_LIMIT" || error?.code === "FREE_TRY_BUSY";
+
+  return (
+    <div className="bg-surface-elevated border border-border rounded-2xl shadow-lg overflow-hidden">
+      <div className="p-5 md:p-6">
+        <label htmlFor="free-try-input" className="sr-only">
+          Your text
+        </label>
+        <textarea
+          id="free-try-input"
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, FREE_TRY_MAX_CHARS))}
+          placeholder={widget.placeholder}
+          rows={4}
+          className={`w-full resize-none bg-background border border-border rounded-xl p-4 text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary ${textClass(text)}`}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+          <div className="flex items-center gap-3 text-xs text-foreground-tertiary">
+            <span>
+              {text.length} / {FREE_TRY_MAX_CHARS}
+            </span>
+            <button
+              type="button"
+              onClick={() => setText(widget.sample)}
+              className="text-primary font-medium hover:underline"
+            >
+              Insert example
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={run}
+            disabled={busy || !text.trim()}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary font-medium hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {busy ? (
+              <span className="h-4 w-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Sparkles size={16} />
+            )}
+            {busy ? "Working…" : actionLabel}
+          </button>
+        </div>
+      </div>
+
+      {(result || error) && (
+        <div className="border-t border-border bg-surface p-5 md:p-6" aria-live="polite">
+          {error && (
+            <div>
+              <p className="text-sm text-foreground mb-3">{error.message}</p>
+              {limitReached && (
+                <Link
+                  href="/writing"
+                  className="inline-block px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-hover"
+                >
+                  Sign in free to continue
+                </Link>
+              )}
+            </div>
+          )}
+
+          {result?.kind === "grammar" && (
+            <div>
+              {result.data.corrections.length === 0 ? (
+                <p className="flex items-center gap-2 text-success font-medium">
+                  <CheckCircle2 size={18} /> No issues found.
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">
+                    Corrected text
+                  </p>
+                  <p className={`text-foreground mb-4 ${textClass(result.data.corrected)}`}>{result.data.corrected}</p>
+                  <ul className="space-y-2 mb-4">
+                    {result.data.corrections.map((c, i) => (
+                      <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="px-2 py-0.5 rounded bg-primary-subtle text-primary text-xs font-medium capitalize">
+                          {c.type.replace("_", " ")}
+                        </span>
+                        <CorrectionChange original={c.original} replacement={c.replacement} />
+                      </li>
+                    ))}
+                  </ul>
+                  <CopyButton text={result.data.corrected} />
+                </>
+              )}
+            </div>
+          )}
+
+          {result?.kind === "translate" && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">Translation</p>
+              <p className={`text-foreground mb-4 ${textClass(result.data.translated)}`}>{result.data.translated}</p>
+              <CopyButton text={result.data.translated} />
+            </div>
+          )}
+
+          {result?.kind === "tone" && (
+            <div className="space-y-3">
+              {result.data.variations.map((v, i) => (
+                <div key={i} className="bg-background border border-border rounded-xl p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">
+                    Version {i + 1}
+                  </p>
+                  <p className={`text-foreground mb-3 ${textClass(v)}`}>{v}</p>
+                  <CopyButton text={v} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {result && (
+            <p className="text-xs text-foreground-tertiary mt-4">
+              AI suggestions can be wrong — review before you use them.{" "}
+              <Link href="/writing" className="text-primary hover:underline">
+                Open the full editor
+              </Link>{" "}
+              for longer text and more tools.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

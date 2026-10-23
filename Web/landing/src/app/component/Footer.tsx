@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
+import { TOOLS } from "@/data/tools";
 
 // Only real destinations: footer links are internal links search engines follow.
 const PRODUCT_LINKS = [
@@ -21,7 +22,7 @@ const Footer = () => {
   return (
     <footer className="bg-surface border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center mb-6 group">
@@ -43,6 +44,22 @@ const Footer = () => {
             <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
               {SUPPORT_EMAIL}
             </a>
+          </div>
+
+          {/* Tools Column */}
+          <div>
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+              Free tools
+            </h3>
+            <ul className="space-y-3">
+              {TOOLS.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/${t.slug}`} className={linkClass}>
+                    {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Product Column */}

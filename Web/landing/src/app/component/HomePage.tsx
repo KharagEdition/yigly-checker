@@ -14,6 +14,7 @@ import PricingSection from "./PricingSection";
 import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
 import Link from "next/link";
+import { TOOLS } from "@/data/tools";
 
 export default function HomePage() {
   // Nav menu state was moved into NavBar component
@@ -224,6 +225,32 @@ export default function HomePage() {
       >
         <PricingSection />
       </motion.section>
+
+      {/* Free tools (internal links to the tool pages) */}
+      <section id="tools" className="py-20 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
+              Free Tibetan writing tools
+            </h2>
+            <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
+              Most have a free quick check — no sign-in needed.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {TOOLS.map((t) => (
+              <Link
+                key={t.slug}
+                href={`/${t.slug}`}
+                className="border border-border rounded-xl p-4 bg-surface-elevated hover:border-primary hover:shadow-md transition-all"
+              >
+                <span className="block font-semibold text-foreground">{t.name}</span>
+                <span className="block text-sm text-foreground-secondary mt-1 line-clamp-3">{t.metaDescription}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* FAQ Section */}
       <FaqSection />
