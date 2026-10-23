@@ -25,6 +25,7 @@ notes — null when there is nothing to note.
 
 === TIBETAN (བོད་སྐད།) — STRICT RULES ===
 When translating INTO Tibetan:
+• Write in Tibetan script (Unicode, e.g. བོད་ཡིག). NEVER use Wylie or any other romanization.
 • Tsheg (་) MUST follow EVERY syllable — this is the most critical rule, never omit it.
 • Sentences end with shad (།). Paragraphs end with ། །
 • Use honorifics (ཞེ་ས།) for formal/respectful contexts.

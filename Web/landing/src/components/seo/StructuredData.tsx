@@ -91,6 +91,24 @@ export function SiteStructuredData() {
   return <JsonLd data={{ "@context": "https://schema.org", "@graph": graph }} />;
 }
 
+/** BreadcrumbList for a page's visible breadcrumb trail. */
+export function BreadcrumbStructuredData({ items }: { items: { name: string; path: string }[] }) {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: items.map((item, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: item.name,
+          item: absoluteUrl(item.path),
+        })),
+      }}
+    />
+  );
+}
+
 /** FAQPage for a visible FAQ list (must match what the page shows). */
 export function FaqStructuredData({ faqs }: { faqs: FaqItem[] }) {
   return (

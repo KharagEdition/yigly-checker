@@ -1,5 +1,29 @@
 # SEO changelog
 
+## 2026-10-23 — Phase 2: tool pages + free try
+
+**Added**
+- Backend `POST /v1/try/{grammar,translate,tone}` (`backend/src/modules/try/`): public, no sign-in;
+  max 300 characters; 5 calls per visitor (IP) per day (`TRY_DAILY_LIMIT_PER_IP`) and a site-wide
+  cap of 1,000 per UTC day (`TRY_DAILY_GLOBAL_LIMIT`) so AI cost stays bounded.
+- 10 tool pages from one template (`src/app/[tool]/page.tsx`) and one data file (`src/data/tools.ts`):
+  `/tibetan-grammar-checker`, `/tibetan-spell-checker`, `/english-to-tibetan-translation`,
+  `/tibetan-to-english-translation`, `/tibetan-honorific-converter`, `/tibetan-paraphrasing-tool`,
+  `/tibetan-humanizer` (Premium, no free try), `/tibetan-ai-writer` (sign-in), `/tibetan-grammar-app`,
+  `/grammarly-alternative-for-tibetan`. Each: unique title (≤ 60) and description (≤ 160), one H1,
+  canonical, a live free-try widget where possible, highlights, steps, examples, FAQ (FAQPage schema),
+  breadcrumb (BreadcrumbList schema), related links, app + editor CTA.
+- Internal links: home "Free Tibetan writing tools" section, footer "Free tools" column, sitemap
+  (12 URLs), llms.txt "Tools" list.
+
+**Fixed (found by testing the pages against the real model)**
+- English → Tibetan translation sometimes returned Wylie romanization: prompt now requires Tibetan
+  script, and the service retries once if a Tibetan translation has no Tibetan characters.
+
+**Known quality limits (model, not page code)**
+- With `gemini-2.5-flash-lite`, the Tibetan grammar check can miss errors (e.g. the ང → ངས example)
+  and over-edit; the paraphraser can drift in meaning. A stronger model for these tasks is a cost decision.
+
 ## 2026-10-23 — Phase 1: technical foundation
 
 **Added**
