@@ -16,6 +16,7 @@ import contentRouter from './modules/content/content.router';
 import documentRouter from './modules/document/document.router';
 import grammarRouter from './modules/grammar/grammar.router';
 import humanizeRouter from './modules/humanize/humanize.router';
+import tryRouter from './modules/try/try.router';
 import toneRouter from './modules/tone/tone.router';
 import translationRouter from './modules/translation/translation.router';
 import userRouter from './modules/user/user.router';
@@ -138,6 +139,7 @@ app.use('/v1/content', contentRouter);
 app.use('/v1/documents', documentRouter);
 app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);
+app.use('/v1/try', tryRouter); // public free try for the website's tool pages
 app.use('/v1/tone', toneRouter);
 app.use('/v1/translation', translationRouter);
 app.use('/v1/user', userRouter);

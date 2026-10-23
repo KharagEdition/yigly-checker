@@ -37,6 +37,10 @@ const envSchema = z.object({
   USER_RATE_LIMIT_MAX: z.string().default('20'),  // per-uid, per window
   USER_DAILY_QUOTA: z.string().default('50'),      // AI calls per user per day
 
+  // Free try (public tool pages, no sign-in): per-visitor and site-wide daily caps
+  TRY_DAILY_LIMIT_PER_IP: z.string().default('5'),
+  TRY_DAILY_GLOBAL_LIMIT: z.string().default('1000'),
+
   // CORS
   CORS_ORIGINS: z.string().default('*'),
 
