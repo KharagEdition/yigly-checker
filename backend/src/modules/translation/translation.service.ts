@@ -1,4 +1,5 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { HumanMessage } from '@langchain/core/messages';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
@@ -24,6 +25,8 @@ export interface TranslationResult {
 }
 
 const parser = new JsonOutputParser<TranslationAiResponse>();
+
+const TIBETAN_SCRIPT = /[\u0F00-\u0FFF]/;
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', TRANSLATION_SYSTEM_PROMPT],
@@ -86,43 +89,58 @@ export const translationService = {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
 
-        // Build messages
-        const messages = await promptTemplate.formatMessages({
-          text: sanitizedText,
-          sourceLang: sourceName,
-          targetLang: targetName,
-        });
+        // One model call. `extra` is appended as a follow-up instruction for the retry below.
+        const callModel = async (extra?: string) => {
+          const messages = await promptTemplate.formatMessages({
+            text: sanitizedText,
+            sourceLang: sourceName,
+            targetLang: targetName,
+          });
+          if (extra) messages.push(new HumanMessage(extra));
 
-        // Execute AI call with token tracking if provided
-        const rawResponse = await executeAiCall({
-          service: 'translation',
-          messages,
-          textLength: sanitizedText.length,
-          task: 'translation',
-          requestId,
-          usageOptions: tokenTracking ? {
-            uid: tokenTracking.uid,
-            reservationId: tokenTracking.reservationId,
-            dateKey: tokenTracking.dateKey,
-            estimatedTokens: tokenTracking.estimatedTokens,
-            onTokenUsage: async (usage) => {
-              await tokenQuotaRepository.recordUsage(
-                tokenTracking.uid,
-                tokenTracking.dateKey,
-                usage.inputTokens,
-                usage.outputTokens,
-                tokenTracking.estimatedTokens,
-                usage.systemTokens,
-              );
-            },
-          } : undefined,
-        });
+          const rawResponse = await executeAiCall({
+            service: 'translation',
+            messages,
+            textLength: sanitizedText.length,
+            task: 'translation',
+            requestId,
+            usageOptions: tokenTracking ? {
+              uid: tokenTracking.uid,
+              reservationId: tokenTracking.reservationId,
+              dateKey: tokenTracking.dateKey,
+              estimatedTokens: tokenTracking.estimatedTokens,
+              onTokenUsage: async (usage) => {
+                await tokenQuotaRepository.recordUsage(
+                  tokenTracking.uid,
+                  tokenTracking.dateKey,
+                  usage.inputTokens,
+                  usage.outputTokens,
+                  tokenTracking.estimatedTokens,
+                  usage.systemTokens,
+                );
+              },
+            } : undefined,
+          });
+
+          const cleaned = cleanAiJsonResponse(rawResponse);
+          return parseAiJson(parser, cleaned, 'translation', requestId);
+        };
+
+        let parsed = await callModel();
+
+        // The model sometimes answers Tibetan requests in Wylie romanization.
+        // Retry once with an explicit instruction rather than return unusable text.
+        if (targetName === 'Tibetan' && !TIBETAN_SCRIPT.test(parsed.translated_text ?? '')) {
+          logger.warn('Tibetan translation came back without Tibetan script; retrying once', {
+            request_id: requestId,
+          });
+          parsed = await callModel(
+            'Your answer was not written in Tibetan script. Write the translation in Tibetan script ' +
+              '(Unicode, like བོད་ཡིག) — not Wylie or any other romanization. Use the same JSON format.',
+          );
+        }
 
         const processingTimeMs = Date.now() - startTime;
-
-        // Clean and parse response
-        const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'translation', requestId);
 
         logger.info('Translation completed', {
           request_id: requestId,

@@ -157,4 +157,12 @@ describe('translationService.translate()', () => {
     expect(result.translated).toBe('Good morning');
     expect(mockInvoke).not.toHaveBeenCalled();
   });
+  it('retries once when a Tibetan translation comes back romanized', async () => {
+    mockInvoke
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: "bka' drin che", notes: null }))
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: 'བཀའ་དྲིན་ཆེ།', notes: null }));
+    const result = await translationService.translate({ text: 'Thank you', sourceLang: 'en', targetLang: 'bo' });
+    expect(result.translated).toBe('བཀའ་དྲིན་ཆེ།');
+    expect(mockInvoke).toHaveBeenCalledTimes(2);
+  });
 });
