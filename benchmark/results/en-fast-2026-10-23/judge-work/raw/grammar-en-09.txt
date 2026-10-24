@@ -1,0 +1,315 @@
+grammar-en-161 A 100 100 100 100 | clean
+grammar-en-161 B 100 100 100 100 | clean
+grammar-en-161 C 100 100 100 100 | clean
+grammar-en-161 D 100 100 100 100 | clean
+grammar-en-161 E 100 100 100 100 | clean
+grammar-en-161 F 100 100 100 100 | clean
+grammar-en-161 G 100 100 100 100 | clean
+grammar-en-161 H 100 100 100 100 | clean
+grammar-en-161 I 100 100 100 100 | clean
+grammar-en-161 J 100 100 100 100 | clean
+grammar-en-161 K 100 100 100 100 | clean
+grammar-en-161 L 100 100 100 100 | clean
+grammar-en-161 M 100 100 100 100 | clean
+grammar-en-161 N 100 100 100 100 | clean
+grammar-en-161 O 100 100 100 100 | clean
+grammar-en-163 A 100 100 100 100 | clean
+grammar-en-163 B 100 100 100 100 | clean
+grammar-en-163 C 100 100 100 100 | clean
+grammar-en-163 D 100 100 100 100 | clean
+grammar-en-163 E 100 100 100 100 | clean
+grammar-en-163 G 100 100 100 100 | clean
+grammar-en-163 H 100 100 100 100 | clean
+grammar-en-163 I 100 100 100 100 | clean
+grammar-en-163 J 100 100 100 100 | clean
+grammar-en-163 K 100 100 100 100 | clean
+grammar-en-163 L 100 100 100 100 | clean
+grammar-en-163 M 100 100 100 100 | clean
+grammar-en-163 N 100 100 100 100 | clean
+grammar-en-163 O 100 100 100 100 | clean
+grammar-en-163 P 100 100 100 100 | clean
+grammar-en-163 F 100 75 100 90 | needless neighbouring->neighboring change
+grammar-en-162 A 100 100 100 100 | clean
+grammar-en-162 B 100 100 100 100 | clean
+grammar-en-162 C 100 100 100 100 | clean
+grammar-en-162 E 100 100 100 100 | clean
+grammar-en-162 F 100 100 100 100 | clean
+grammar-en-162 G 100 100 100 100 | clean
+grammar-en-162 H 100 100 100 100 | clean
+grammar-en-162 J 100 100 100 100 | clean
+grammar-en-162 L 100 100 100 100 | clean
+grammar-en-162 M 100 100 100 100 | clean
+grammar-en-162 O 100 100 100 100 | clean
+grammar-en-162 P 100 100 100 100 | clean
+grammar-en-162 D 30 100 100 70 | fixed only 'did not expect'; left 'every time when' and 'that streets'
+grammar-en-162 N 65 100 100 85 | left 'every time when'
+grammar-en-162 K 65 100 100 85 | missed article 'the streets'
+grammar-en-162 I 100 85 100 100 | added valid comma after 'afternoon', needless
+grammar-en-164 A 100 100 100 100 | clean
+grammar-en-164 B 100 100 100 100 | clean
+grammar-en-164 C 100 100 100 100 | clean
+grammar-en-164 D 100 100 100 100 | clean
+grammar-en-164 E 100 100 100 100 | clean
+grammar-en-164 F 100 100 100 100 | clean
+grammar-en-164 G 100 100 100 100 | clean
+grammar-en-164 H 100 100 100 100 | clean
+grammar-en-164 I 100 100 100 100 | clean
+grammar-en-164 J 100 100 100 100 | clean
+grammar-en-164 K 100 100 100 100 | clean
+grammar-en-164 L 100 100 100 100 | clean
+grammar-en-164 M 100 100 100 100 | clean
+grammar-en-164 N 100 100 100 100 | clean
+grammar-en-164 P 100 100 100 100 | clean
+grammar-en-164 O 100 75 90 100 | changed 1 July to July 1, needless
+grammar-en-166 A 100 100 100 100 | clean
+grammar-en-166 C 100 100 100 100 | clean
+grammar-en-166 E 100 100 100 100 | clean
+grammar-en-166 F 100 100 100 100 | clean
+grammar-en-166 I 100 100 100 100 | clean
+grammar-en-166 K 100 100 100 100 | clean
+grammar-en-166 N 100 100 100 100 | clean
+grammar-en-166 P 100 100 100 100 | clean
+grammar-en-166 B 90 95 95 100 | reply soon instead of reply to me soon; valid fix, drops 'to me'
+grammar-en-166 D 90 95 95 100 | reply soon instead of reply to me soon; valid fix, drops 'to me'
+grammar-en-166 J 90 95 95 100 | reply soon instead of reply to me soon; valid fix, drops 'to me'
+grammar-en-166 M 90 95 95 100 | reply soon instead of reply to me soon; valid fix, drops 'to me'
+grammar-en-166 G 90 40 85 90 | reworded: I participated, dropped 'I' and 'a' before prize
+grammar-en-166 H 100 75 100 90 | needless Debate Club capitalization
+grammar-en-166 L 90 40 70 85 | added paragraph break, 'at my', dropped 'I' and 'a' before prize
+grammar-en-166 O 90 20 70 80 | heavy rewrite: Class, Debate Club, let me know, respond, at, dropped words
+grammar-en-167 C 100 100 100 100 | clean
+grammar-en-167 D 100 100 100 100 | clean
+grammar-en-167 G 100 100 100 100 | clean
+grammar-en-167 H 100 100 100 100 | clean
+grammar-en-167 K 100 100 100 100 | clean
+grammar-en-167 B 100 75 100 95 | added Oxford comma, needless
+grammar-en-167 E 100 75 100 95 | added Oxford comma, needless
+grammar-en-167 I 100 75 100 95 | added Oxford comma, needless
+grammar-en-167 L 100 75 100 95 | added Oxford comma, needless
+grammar-en-167 O 100 75 100 95 | added Oxford comma, needless
+grammar-en-167 F 70 100 100 85 | left 'vegetables that are left'
+grammar-en-167 J 70 100 100 85 | left 'vegetables that are left'
+grammar-en-167 M 70 100 100 85 | left 'vegetables that are left'
+grammar-en-167 A 70 75 100 80 | left 'that'; added Oxford comma
+grammar-en-167 N 70 75 100 80 | left 'that'; added Oxford comma
+grammar-en-165 C 100 100 100 100 | clean
+grammar-en-165 E 100 100 100 100 | clean
+grammar-en-165 F 100 100 100 100 | clean
+grammar-en-165 G 100 100 100 100 | clean
+grammar-en-165 H 100 100 100 100 | clean
+grammar-en-165 I 100 100 100 100 | clean
+grammar-en-165 J 100 100 100 100 | clean
+grammar-en-165 K 100 100 100 100 | clean
+grammar-en-165 L 100 100 100 100 | clean
+grammar-en-165 M 100 100 100 100 | clean
+grammar-en-165 N 100 100 100 100 | clean
+grammar-en-165 A 100 70 100 95 | added needless comma after 'one'
+grammar-en-165 O 100 70 100 95 | added needless comma after 'one'
+grammar-en-165 P 100 70 100 95 | added needless comma after 'one'
+grammar-en-165 B 90 30 70 90 | added comma and changed to 'full of friends'; meaning shift
+grammar-en-165 D 100 70 100 95 | night stop changed to overnight stop
+grammar-en-168 B 100 100 100 100 | clean
+grammar-en-168 N 100 100 100 100 | clean
+grammar-en-168 A 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 C 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 D 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 E 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 F 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 G 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 H 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 J 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 K 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 M 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 O 100 80 100 100 | wifi changed to Wi-Fi, needless but defensible
+grammar-en-168 L 100 80 100 100 | wifi changed to WiFi, needless
+grammar-en-168 I 100 65 95 95 | changed and to but, plus Wi-Fi
+grammar-en-169 A 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 D 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 E 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 F 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 G 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 I 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 J 75 100 100 80 | missed 'asset for' -> 'to'
+grammar-en-169 B 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 C 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 H 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 K 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 M 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 N 75 85 100 80 | missed for->to; added comma after 'two years'
+grammar-en-169 L 100 85 100 100 | fixed all; added needless comma after 'two years'
+grammar-en-169 O 100 85 100 100 | fixed all; added needless comma after 'two years'
+grammar-en-172 A 100 100 100 100 | clean
+grammar-en-172 B 100 100 100 100 | clean
+grammar-en-172 D 100 100 100 100 | clean
+grammar-en-172 E 100 100 100 100 | clean
+grammar-en-172 F 100 100 100 100 | clean
+grammar-en-172 G 100 100 100 100 | clean
+grammar-en-172 H 100 100 100 100 | clean
+grammar-en-172 I 100 100 100 100 | clean
+grammar-en-172 J 100 100 100 100 | clean
+grammar-en-172 K 100 100 100 100 | clean
+grammar-en-172 L 100 100 100 100 | clean
+grammar-en-172 M 100 100 100 100 | clean
+grammar-en-172 O 100 100 100 100 | clean
+grammar-en-172 P 100 100 100 100 | clean
+grammar-en-172 C 85 60 85 100 | dropped 'also' and 'the'; meaning slightly changed
+grammar-en-172 N 100 80 100 100 | dropped 'the' before classes
+grammar-en-171 G 100 100 100 100 | clean
+grammar-en-171 M 100 100 100 100 | clean
+grammar-en-171 N 100 100 100 100 | clean
+grammar-en-171 B 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 C 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 D 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 F 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 I 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 K 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 L 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 O 100 85 100 95 | added Oxford comma, needless
+grammar-en-171 A 100 75 90 100 | changed 'do not' to 'don't'
+grammar-en-171 E 100 65 100 90 | in a team -> on a team and added comma, needless
+grammar-en-171 H 100 65 100 90 | in a team -> on a team and added comma, needless
+grammar-en-171 J 100 65 100 90 | in a team -> on a team and added comma, needless
+grammar-en-176 A 100 100 100 100 | clean
+grammar-en-176 B 100 100 100 100 | clean
+grammar-en-176 C 100 100 100 100 | clean
+grammar-en-176 D 100 100 100 100 | clean
+grammar-en-176 E 100 100 100 100 | clean
+grammar-en-176 F 100 100 100 100 | clean
+grammar-en-176 G 100 100 100 100 | clean
+grammar-en-176 H 100 100 100 100 | clean
+grammar-en-176 I 100 100 100 100 | clean
+grammar-en-176 J 100 100 100 100 | clean
+grammar-en-176 K 100 100 100 100 | clean
+grammar-en-176 L 100 100 100 100 | clean
+grammar-en-176 M 100 100 100 100 | clean
+grammar-en-176 N 100 100 100 100 | clean
+grammar-en-176 O 100 100 100 100 | clean
+grammar-en-176 P 100 100 100 100 | clean
+grammar-en-175 A 100 100 100 100 | clean
+grammar-en-175 B 100 100 100 100 | clean
+grammar-en-175 C 100 100 100 100 | clean
+grammar-en-175 D 100 100 100 100 | clean
+grammar-en-175 E 100 100 100 100 | clean
+grammar-en-175 F 100 100 100 100 | clean
+grammar-en-175 G 100 100 100 100 | clean
+grammar-en-175 H 100 100 100 100 | clean
+grammar-en-175 I 100 100 100 100 | clean
+grammar-en-175 J 100 100 100 100 | clean
+grammar-en-175 K 100 100 100 100 | clean
+grammar-en-175 L 100 100 100 100 | clean
+grammar-en-175 N 100 100 100 100 | clean
+grammar-en-175 O 100 100 100 100 | clean
+grammar-en-175 P 100 100 100 100 | clean
+grammar-en-175 M 70 85 100 70 | apostrophe misplaced: clients' team
+grammar-en-174 A 100 100 100 100 | clean
+grammar-en-174 B 100 100 100 100 | clean
+grammar-en-174 C 100 100 100 100 | clean
+grammar-en-174 D 100 100 100 100 | clean
+grammar-en-174 E 100 100 100 100 | clean
+grammar-en-174 F 100 100 100 100 | clean
+grammar-en-174 G 100 100 100 100 | clean
+grammar-en-174 H 100 100 100 100 | clean
+grammar-en-174 I 100 100 100 100 | clean
+grammar-en-174 J 100 100 100 100 | clean
+grammar-en-174 K 100 100 100 100 | clean
+grammar-en-174 N 100 100 100 100 | clean
+grammar-en-174 O 100 100 100 100 | clean
+grammar-en-174 P 100 100 100 100 | clean
+grammar-en-174 L 100 75 100 100 | added needless 'the' before wrong measurements
+grammar-en-174 M 80 90 100 90 | word order left as comma version, valid but not the fix
+grammar-en-173 A 100 100 100 100 | clean
+grammar-en-173 B 100 100 100 100 | clean
+grammar-en-173 C 100 100 100 100 | clean
+grammar-en-173 D 100 100 100 100 | clean
+grammar-en-173 E 100 100 100 100 | clean
+grammar-en-173 F 100 100 100 100 | clean
+grammar-en-173 G 100 100 100 100 | clean
+grammar-en-173 H 100 100 100 100 | clean
+grammar-en-173 I 100 100 100 100 | clean
+grammar-en-173 J 100 100 100 100 | clean
+grammar-en-173 K 100 100 100 100 | clean
+grammar-en-173 L 100 100 100 100 | clean
+grammar-en-173 M 100 100 100 100 | clean
+grammar-en-173 N 100 100 100 100 | clean
+grammar-en-173 O 100 100 100 100 | clean
+grammar-en-173 P 100 100 100 100 | clean
+grammar-en-177 A 100 100 100 100 | clean
+grammar-en-177 B 100 100 100 100 | clean
+grammar-en-177 C 100 100 100 100 | clean
+grammar-en-177 D 100 100 100 100 | clean
+grammar-en-177 E 100 100 100 100 | clean
+grammar-en-177 F 100 100 100 100 | clean
+grammar-en-177 G 100 100 100 100 | clean
+grammar-en-177 I 100 100 100 100 | clean
+grammar-en-177 J 100 100 100 100 | clean
+grammar-en-177 K 100 100 100 100 | clean
+grammar-en-177 L 100 100 100 100 | clean
+grammar-en-177 M 100 100 100 100 | clean
+grammar-en-177 O 100 100 100 100 | clean
+grammar-en-177 P 100 100 100 100 | clean
+grammar-en-177 H 100 70 100 95 | added two needless commas
+grammar-en-177 N 100 85 100 95 | added needless comma before 'and the pigeons'
+grammar-en-170 A 100 100 100 100 | clean
+grammar-en-170 B 100 100 100 100 | clean
+grammar-en-170 C 100 100 100 100 | clean
+grammar-en-170 D 100 100 100 100 | clean
+grammar-en-170 E 100 100 100 100 | clean
+grammar-en-170 F 100 100 100 100 | clean
+grammar-en-170 G 100 100 100 100 | clean
+grammar-en-170 H 100 100 100 100 | clean
+grammar-en-170 I 100 100 100 100 | clean
+grammar-en-170 J 100 100 100 100 | clean
+grammar-en-170 K 100 100 100 100 | clean
+grammar-en-170 L 100 100 100 100 | clean
+grammar-en-170 M 100 100 100 100 | clean
+grammar-en-170 N 100 100 100 100 | clean
+grammar-en-170 O 100 100 100 100 | clean
+grammar-en-170 P 100 100 100 100 | clean
+grammar-en-178 A 100 100 100 100 | clean
+grammar-en-178 B 100 100 100 100 | clean
+grammar-en-178 C 100 100 100 100 | clean
+grammar-en-178 D 100 100 100 100 | clean
+grammar-en-178 E 100 100 100 100 | clean
+grammar-en-178 F 100 100 100 100 | clean
+grammar-en-178 G 100 100 100 100 | clean
+grammar-en-178 H 100 100 100 100 | clean
+grammar-en-178 I 100 100 100 100 | clean
+grammar-en-178 J 100 100 100 100 | clean
+grammar-en-178 K 100 100 100 100 | clean
+grammar-en-178 L 100 100 100 100 | clean
+grammar-en-178 M 100 100 100 100 | clean
+grammar-en-178 N 100 100 100 100 | clean
+grammar-en-178 O 100 100 100 100 | clean
+grammar-en-178 P 100 100 100 100 | clean
+grammar-en-179 A 100 100 100 100 | clean
+grammar-en-179 B 100 100 100 100 | clean
+grammar-en-179 C 100 100 100 100 | clean
+grammar-en-179 D 100 100 100 100 | clean
+grammar-en-179 E 100 100 100 100 | clean
+grammar-en-179 F 100 100 100 100 | clean
+grammar-en-179 G 100 100 100 100 | clean
+grammar-en-179 H 100 100 100 100 | clean
+grammar-en-179 I 100 100 100 100 | clean
+grammar-en-179 J 100 100 100 100 | clean
+grammar-en-179 K 100 100 100 100 | clean
+grammar-en-179 L 100 100 100 100 | clean
+grammar-en-179 M 100 100 100 100 | clean
+grammar-en-179 N 100 100 100 100 | clean
+grammar-en-179 O 100 100 100 100 | clean
+grammar-en-179 P 100 100 100 100 | clean
+grammar-en-180 A 100 100 100 100 | clean
+grammar-en-180 B 100 100 100 100 | clean
+grammar-en-180 C 100 100 100 100 | clean
+grammar-en-180 E 100 100 100 100 | clean
+grammar-en-180 F 100 100 100 100 | clean
+grammar-en-180 G 100 100 100 100 | clean
+grammar-en-180 H 100 100 100 100 | clean
+grammar-en-180 J 100 100 100 100 | clean
+grammar-en-180 K 100 100 100 100 | clean
+grammar-en-180 L 100 100 100 100 | clean
+grammar-en-180 M 100 100 100 100 | clean
+grammar-en-180 N 100 100 100 100 | clean
+grammar-en-180 O 100 100 100 100 | clean
+grammar-en-180 P 100 100 100 100 | clean
+grammar-en-180 D 100 70 100 95 | added two needless commas
+grammar-en-180 I 100 70 100 95 | added two needless commas

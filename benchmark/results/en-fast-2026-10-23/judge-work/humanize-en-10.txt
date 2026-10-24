@@ -1,0 +1,2874 @@
+JUDGE CHUNK humanize-en-10: 20 cases (humanize-en-185 to humanize-en-202), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-185 | humanize | long text | 16 answers
+INPUT:
+Composting at home is a simple yet powerful way to reduce waste. Additionally, food scraps make up roughly 30% of household garbage, so diverting them makes a real difference. It's not just about the environment — it's about creating nutrient-rich soil for your garden. Moreover, all you need is a bin, some brown material like dry leaves, and a bit of patience. Overall, composting is a win-win for everyone.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, staged_contrast, dramatic_dash, inflated_significance, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Composting at home is an easy way to throw away less. Food scraps are about 30% of what goes in the bin, so keeping them out matters. And you end up with good, rich soil for the garden. You need a bin, some dry leaves or other brown material, and a bit of patience.
+
+MUST KEEP VERBATIM: "30%"
+
+----- ANSWER A
+Starting a compost pile at home is a simple way to cut down on your trash. Since food scraps make up about 30% of what we throw away, keeping them out of the bin really helps. You're doing more than just helping the planet, though; you're making great, nutrient-rich soil for your garden. All you really need is a bin, some brown stuff like dry leaves, and a little patience. It's a good move for your yard and for the environment.
+
+----- ANSWER B
+Composting at home is a simple, powerful way to cut down on waste. Food scraps make up about 30% of household trash, so keeping them out of the bin really helps. It’s not just good for the planet; it gives your garden rich, healthy soil. You don’t need much to get started—just a bin, some dry leaves or other brown material, and a little patience. It’s a win-win for everyone.
+
+----- ANSWER C
+Composting at home is a simple way to cut down on waste. Food scraps make up about 30% of household garbage, so keeping them out of the trash really helps. It also gives you nutrient-rich soil for your garden. All you need is a bin, some brown material like dry leaves, and a bit of patience.
+
+----- ANSWER D
+Composting at home is a simple way to reduce waste. Food scraps make up about 30% of household garbage, so diverting them really helps. It's about creating nutrient-rich soil for your garden, which is great for the environment too. You just need a bin, some brown material like dry leaves, and a bit of patience. That's it – composting is a win-win.
+
+----- ANSWER E
+Home composting is an easy, effective way to cut down on waste. Food scraps make up about 30% of household trash, so keeping them out of landfills makes a real impact. It’s not just good for the planet — it gives you nutrient-packed soil for your garden. All you need is a bin, some brown stuff like dry leaves, and a little patience. Composting works out well for everyone involved.
+
+----- ANSWER F
+Composting at home is an easy way to cut down on waste. Since food scraps make up about 30% of our trash, keeping them out of the bin really helps. You end up with great soil for your garden, too. You just need a bin, some dry leaves or similar brown material, and a little patience. It’s a simple habit that works out well for everyone.
+
+----- ANSWER G
+Composting at home is a simple way to cut down on waste. Food scraps make up about 30% of what we throw away, so keeping them out of the trash really adds up. And it's not just about the environment — you get rich, healthy soil for your garden. All you really need is a bin, some dry leaves or other brown stuff, and a little patience. Composting is one of those things that just works for everyone.
+
+----- ANSWER H
+Composting at home is a simple way to cut waste. Food scraps make up about 30% of household garbage, so keeping them out of the bin really matters. It’s not just good for the planet — it’s about making nutrient-rich soil for your garden. You only need a bin, some dry leaves, and a little patience. It’s a win-win all around.
+
+----- ANSWER I
+Composting at home is a simple way to cut down on waste. Food scraps make up about 30% of what we throw away, so keeping them out of the bin really helps. It’s not just for the planet, either. You get rich soil for your garden. You just need a bin, some dry leaves, and a little patience. It’s a good deal for everyone.
+
+----- ANSWER J
+Composting at home is a simple but powerful way to cut down on waste. Food scraps make up about 30% of what we throw away, so keeping them out of the trash can really help. It’s not just good for the planet; it’s also about making soil that’s full of nutrients for your garden. All you need is a bin, some brown stuff like dry leaves, and a little patience. Composting is a win for everyone.
+
+----- ANSWER K
+Composting at home is a simple way to cut down on waste. Since food scraps make up about 30% of what we throw away, keeping them out of the trash makes a real difference. It helps the environment and gives you great, nutrient-rich soil for your garden. All you need is a bin, some dry leaves or other brown material, and a little patience. It's a win for everyone.
+
+----- ANSWER L
+Composting at home is an easy way to cut down on waste. Food scraps make up about 30% of household garbage, so keeping them out of the bin really adds up. And you get something back: rich soil for your garden. All you need is a bin, some brown material like dry leaves, and a little patience.
+
+----- ANSWER M
+Composting at home is one of the easiest ways to cut down on waste. Food scraps make up about 30% of what a household throws out, so keeping them out of the trash really adds up. And you get something out of it too: rich soil for your garden. All you need is a bin, some brown material like dry leaves, and a little patience.
+
+----- ANSWER N
+Composting at home is a simple way to cut down on waste. Food scraps make up roughly 30% of household garbage, so keeping them out of the bin makes a real difference. And it's not just good for the environment; you end up with nutrient-rich soil for your garden. All you need is a bin, some brown material like dry leaves, and a bit of patience. It's a win-win.
+
+----- ANSWER O
+Composting at home is an easy way to cut down on waste, and it actually makes a big difference. Food scraps take up about 30% of what we throw out, so just setting those aside helps a lot. And it’s not just good for the planet — you end up with rich, healthy soil that your garden will love. All you really need is a bin, some dry stuff like leaves, and a little patience. Honestly, it’s one of those rare things that’s good for you and good for the earth.
+
+----- ANSWER P
+You know, composting at home is a really easy but effective way to cut down on trash. Food scraps are about 30% of what we throw out, so keeping them out of the bin makes a big difference. And it's not just good for the planet; you end up with great soil for your garden too. All you really need is a bin, some dry stuff like leaves, and a little time. It just seems like a good idea all around.
+
+=== END CASE humanize-en-185
+
+=== CASE humanize-en-187 | humanize | long text | 16 answers
+INPUT:
+Overall, Hoi An is a charming town that captivates every visitor. Its lantern-lit streets, ancient temples, and bustling markets create a truly magical atmosphere. Moreover, the town's 400-year-old Japanese Bridge is a must-see attraction. Experts say the best time to visit is during the monthly Full Moon Festival, when the electric lights are switched off. It's not just a place — it's an experience that stays with you forever.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, inflated_significance, reflexive_triad, vague_authority, staged_contrast, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Hoi An gets under your skin. Lanterns hang over the streets after dark, the old temples sit between the shops, and the markets never seem to go quiet. The 400-year-old Japanese Bridge is worth crossing at least once. Come during the monthly Full Moon Festival if you can, when the electric lights go off; that is when the town is at its best, and it will follow you home.
+
+MUST KEEP VERBATIM: "Hoi An", "400-year-old", "Japanese Bridge", "Full Moon Festival"
+
+----- ANSWER A
+lanterns glow like fireflies along the narrow streets of Hoi An, their light spilling over ancient temples and shimmering on the river. The air hums with the chatter of the markets, where silk flutters and spices scent the breeze. At the heart of it all stands the Japanese Bridge, its wooden beams weathered by four centuries, arching quietly over the water. When the moon rises full each month, the town dims its electric lights and lets the lanterns take over — a hush falls, and the world softens into gold. In that glow, Hoi An doesn’t just welcome you. It holds you.
+
+----- ANSWER B
+Hoi An is a town that weaves a spell around every visitor. Lanterns cast a soft glow on its streets, ancient temples stand tall, and bustling markets pulse with life, conjuring a magical atmosphere. The 400-year-old Japanese Bridge is a highlight, a must-see that draws you in. During the monthly Full Moon Festival, the town transforms further, its electric lights extinguished, leaving only the gentle lantern glow. The memory of Hoi An stays with you, a lasting impression of a place that is as much an experience as it is a destination.
+
+----- ANSWER C
+Hoi An is a charming town that holds visitors. Its streets lit by lanterns, old temples, and busy markets make a magical feel. The town's 400-year-old Japanese Bridge is a must-see. The best time to visit is during the monthly Full Moon Festival, when electric lights are turned off. It's a place that becomes an experience, staying with you long after.
+
+----- ANSWER D
+Hoi An holds visitors in its grip. Lanterns glow along the streets while ancient temples stand watch over bustling markets, weaving a magical atmosphere. The Japanese Bridge, four centuries old, anchors this scene as a must-see sight. During the monthly Full Moon Festival, electric lights are switched off, revealing the town’s true character. It is not merely a place to visit; it is an experience that lingers long after you leave.
+
+----- ANSWER E
+Hoi An charms everyone who walks its streets. Lanterns glow above the paths, ancient temples stand quiet, and markets hum with activity. The Japanese Bridge, built four centuries ago, remains a centerpiece of the town. Visit during the monthly Full Moon Festival, when the town turns off its electric lights, to see the streets as they once were. This place leaves a lasting impression.
+
+----- ANSWER F
+Hoi An holds visitors in its grip from the moment they arrive. Lanterns glow along the streets, casting light on ancient temples and markets that hum with activity. The air feels charged, almost magical. The Japanese Bridge, standing for four hundred years, demands a stop. When the monthly Full Moon Festival arrives, the electric lights go dark, and the town reveals its true character. This is not merely a place to see. It is a memory that lingers long after you leave.
+
+----- ANSWER G
+Hoi An casts its spell on everyone who walks through it. Lantern light spills over the streets, old temples stand quiet, and the markets hum with movement, all of it adding up to something close to magic. The Japanese Bridge, four hundred years old, draws visitors on its own. The best moment to come is the monthly Full Moon Festival, when the electric lights go out. It is not only a place; it is an experience that stays with you forever.
+
+----- ANSWER H
+Hoi An charms every visitor with its lantern-lit streets, ancient temples, and bustling markets. The town moves in a slow, golden rhythm. At its heart stands the 400-year-old Japanese Bridge, a must-see landmark. The best time to visit is during the monthly Full Moon Festival, when the electric lights fade and the river glows with lantern light. It is an experience that stays with you long after you leave.
+
+----- ANSWER I
+Hoi An draws people in with its lantern-lit streets, ancient temples, and busy markets. The town's 400-year-old Japanese Bridge stands as a central landmark for anyone passing through. If you visit during the monthly Full Moon Festival, the electric lights go out, leaving the town to glow in a different way. The experience lingers long after you leave.
+
+----- ANSWER J
+Hoi An is a charming town that captivates every visitor. Its lantern-lit streets, ancient temples, and bustling markets create a truly magical atmosphere. The town's 400-year-old Japanese Bridge is a must-see attraction. Experts say the best time to visit is during the monthly Full Moon Festival, when the electric lights are switched off. It is an experience that stays with you forever.
+
+----- ANSWER K
+Hoi An has a way of holding on to everyone who walks through it. Lanterns light the streets after dark, old temples stand quietly between the shops, and the markets keep their own loud rhythm. The Japanese Bridge, four hundred years old, is worth the stop. Come during the Full Moon Festival, held once a month, when the electric lights go off. The town stays with you long after you leave.
+
+----- ANSWER L
+Hoi An captures everyone who wanders in. Lanterns glow along the streets, leading past ancient temples and through the noise of bustling markets. The Japanese Bridge stands as a centerpiece, weathered by four hundred years of history. The town is best seen during the monthly Full Moon Festival, when the electric lights go dark. It is an experience that lingers long after you leave.
+
+----- ANSWER M
+Hoi An is a charming town, and it holds every visitor. Lantern-lit streets, ancient temples, bustling markets: together they make an atmosphere that feels magical. The town's 400-year-old Japanese Bridge is a must-see. The best time to visit is during the monthly Full Moon Festival, when the electric lights are switched off. It is an experience that stays with you forever.
+
+----- ANSWER N
+Hoi An has a way of catching you off guard. Lanterns glow along the narrow streets, casting warm light on ancient temple walls and the hum of the market. The Japanese Bridge, four centuries old, stands quietly at the heart of it all. Come during the Full Moon Festival, when the electric lights go out and the town glows by candle and paper lantern alone. It doesn't just show you something — it leaves a mark.
+
+----- ANSWER O
+Hoi An is a charming town that draws every visitor in. Lantern-lit streets wind past ancient temples, and bustling markets fill the air with life, making for a truly magical atmosphere. Its 400-year-old Japanese Bridge is an attraction no one should miss. The best time to visit is during the monthly Full Moon Festival, when all electric lights are switched off. This is not just a place — it is an experience that stays with you forever.
+
+----- ANSWER P
+Hoi An draws you in. Lanterns glow along its streets, ancient temples stand watch, and markets hum with life, weaving a spellbinding scene. Walk across the 400-year-old Japanese Bridge, a sight you won't forget. The Full Moon Festival, when the town dims its electric lights, is when many find Hoi An at its most enchanting. This place becomes a memory that travels with you long after you leave.
+
+=== END CASE humanize-en-187
+
+=== CASE humanize-en-182 | humanize | long text | 16 answers
+INPUT:
+When Pema first arrived in Delhi in 2009, she had only 500 rupees and a dream. Moreover, she worked tirelessly at a small restaurant for six years, saving every coin. It wasn't easy — far from it. However, her unwavering determination, resilience, and grit eventually paid off. In 2015, she opened her own momo stall near Majnu-ka-Tilla. Today, it stands as a testament to what perseverance can achieve.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, dramatic_dash, reflexive_triad, inflated_significance, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Pema came to Delhi in 2009 with 500 rupees in her pocket and a plan that was mostly hope. She found work in a small restaurant and, for six years, kept every coin she could. None of it was easy. But she did not stop, and in 2015 she opened a momo stall of her own near Majnu-ka-Tilla.
+
+MUST KEEP VERBATIM: "Pema", "Delhi", "2009", "500 rupees", "2015", "Majnu-ka-Tilla"
+
+----- ANSWER A
+When Pema first arrived in Delhi in 2009, she had 500 rupees and a dream. For six years she worked at a small restaurant, saving every coin. It wasn't easy, not by a long way. But her determination held. In 2015 she opened her own momo stall near Majnu-ka-Tilla. It is still there today.
+
+----- ANSWER B
+When Pema stepped into Delhi in 2009, she carried just 500 rupees and a dream that burned quiet but steady. She found work in a cramped restaurant, her hands moving through steam and spice, day after day, year after year. For six years, she saved every coin, slipping them into a hidden place like seeds buried for rain. It was not easy—her back ached, the days stretched long, and the city never paused. But she kept going, one foot in front of the other, shaped by determination, hardened by resilience, sharpened by grit. Then, in 2015, she set up a small stall near Majnu-ka-Tilla, the scent of steaming momos curling into the air. Now, customers line up as dusk falls, and the glow of her lanterns flickers like a promise kept.
+
+----- ANSWER C
+In 2009, Pema stepped into Delhi with 500 rupees clutched in her hand and a dream burning within her. For six long years, she toiled at a small restaurant, every coin she earned carefully saved. The path was far from easy, but her spirit remained unbroken. As the years passed, her determination and grit slowly forged a new path. By 2015, she had gathered enough strength to open her own momo stall near Majnu-ka-Tilla, a thriving testament to the power of perseverance.
+
+----- ANSWER D
+Pema stepped into Delhi in 2009 with nothing but a dream and 500 rupees in her pocket. For six years, she worked long hours at a small restaurant, tucking away every coin she earned. The years were hard. But she kept going, driven by a quiet, stubborn grit. By 2015, she finally opened her own momo stall near Majnu-ka-Tilla. It is there now, a living piece of evidence that persistence works.
+
+----- ANSWER E
+Pema arrived in Delhi in 2009 with 500 rupees and a dream. For six years, she worked at a small restaurant, saving every coin she could. The work was hard. But her determination and grit paid off when she opened her own momo stall near Majnu-ka-Tilla in 2015. Her stall shows what she achieved through those years of persistence.
+
+----- ANSWER F
+Pema stepped off the bus in Delhi in 2009, 500 rupees in her pocket and a dream in her chest. She took a job at a tiny restaurant, wiping tables and stirring dal from dawn till dark, tucking every spare coin into a cloth pouch hidden under her bed. The first winter, the kitchen was so cold her hands shook as she rolled dumplings. She went without tea for weeks to send 200 rupees home to her sister’s school fees. Six years passed, each day a step closer to the stall she’d imagined. In 2015, she rented a corner spot near Majnu-ka-Tilla, bought a cast-iron pot, and set up a sign that read *Pema’s Momo Magic*. Now, steam curls from her stall every morning, and regulars laugh as she heaps extra cilantro on their plates. The money she sends home pays for her nephew’s books. She never talks about the hard parts, but the way her hands move when she shapes dough—quick, sure, like she’s weaving a story—says it all.
+
+----- ANSWER G
+When Pema first arrived in Delhi in 2009, she had only 500 rupees and a dream. For six years, she worked nonstop at a small restaurant, saving every coin she earned. It was never easy. Her steady drive, ability to keep going through hard times, and strength finally paid off. In 2015, she opened her own momo stall near Majnu-ka-Tilla. It shows what hard work can do.
+
+----- ANSWER H
+Pema stepped into Delhi in 2009 with five hundred rupees and a dream. For six years she worked without pause at a small restaurant, hoarding every coin. The road was hard. But her grit held firm. By 2015 she opened a momo stall near Majnu-ka-Tilla. Her stall now shows what perseverance can build.
+
+----- ANSWER I
+Pema arrived in Delhi in 2009 with five hundred rupees and a dream. She worked tirelessly at a small restaurant for six years, saving every coin. It was hard, as hard as it gets. Yet her determination, resilience, and grit finally paid off. In 2015 she opened her own momo stall near Majnu-ka-Tilla. Today the stall stands there, a living story of what perseverance can achieve.
+
+----- ANSWER J
+Pema arrived in Delhi in 2009 with nothing but a dream and 500 rupees. For six years, she worked at a small restaurant, saving every coin she earned. The work was hard, but she kept going. In 2015, that persistence led her to open her own momo stall near Majnu-ka-Tilla. Now, the stall remains there, a result of her long years of effort.
+
+----- ANSWER K
+Pema stepped into Delhi in 2009 with five hundred rupees and a dream. For six years, she worked without rest at a small restaurant, hoarding every coin. The path was hard, but her grit held firm. By 2015, she opened a momo stall near Majnu-ka-Tilla. It stands as proof of what perseverance can achieve.
+
+----- ANSWER L
+When Pema first arrived in Delhi in 2009, she had 500 rupees and a dream. She worked at a small restaurant for six years, saving every coin. It wasn't easy, far from it. Her determination and grit paid off. In 2015, she opened her own momo stall near Majnu-ka-Tilla. Today it stands as proof of what perseverance can achieve.
+
+----- ANSWER M
+Pema came to Delhi in 2009 with five hundred rupees and a dream. She worked at a small restaurant for six years, saving every coin she could. It was hard. But she kept going. In 2015, she opened her own momo stall near Majnu-ka-Tilla. Today, that stall is still there.
+
+----- ANSWER N
+Pema reached Delhi in 2009 with 500 rupees in her pocket and a dream in her head. For six years she worked at a small restaurant, putting away every coin she earned. The days were hard, and the work heavier. Still, she kept at it, and in 2015 her patience turned into a momo stall of her own near Majnu-ka-Tilla. It stands there now, proof of how far persistence can carry a person.
+
+----- ANSWER O
+When Pema arrived in Delhi in 2009, she had 500 rupees and a dream. She worked at a small restaurant for six years, saving every coin. The work was hard, and the years stretched long. But she kept at it, day after day. In 2015, she opened her own momo stall near Majnu-ka-Tilla. Now, the stall stands as proof of what steady effort can build.
+
+----- ANSWER P
+Pema landed in Delhi in 2009 with just 500 rupees and a dream. For six years, she poured her energy into a small restaurant, saving every coin. It was a hard road, but her steady resolve, her ability to bounce back, and her sheer grit carried her through. By 2015, she had her own momo stall, set up near Majnu-ka-Tilla. That stall now tells the story of what happens when you simply refuse to give up.
+
+=== END CASE humanize-en-182
+
+=== CASE humanize-en-090 | humanize | long text | 16 answers
+INPUT:
+The digitization of Tibetan manuscripts represents a monumental leap forward in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many of which are centuries old. Moreover, these digital archives are not merely repositories; they are vibrant gateways to knowledge for scholars worldwide. It is widely recognized that such initiatives are crucial. In conclusion, this endeavor ensures that Tibet's literary legacy will endure for generations.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, stock_vocabulary, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Digitizing Tibetan manuscripts is a major step for their preservation. Since 2010, the project has scanned over 12,000 texts, many of them centuries old, and the resulting archives make them accessible to scholars around the world.
+
+MUST KEEP VERBATIM: "2010", "12,000 texts"
+
+----- ANSWER A
+The digitization of Tibetan manuscripts marks a significant advance in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many dating back centuries. These digital archives serve as more than repositories; they provide scholars worldwide with access to valuable knowledge. Such initiatives are widely acknowledged as essential for preserving cultural heritage. This endeavor ensures Tibet's literary legacy will be preserved for future generations.
+
+----- ANSWER B
+The digitization of Tibetan manuscripts marks a significant advance in cultural preservation. Since 2010, the project has scanned more than 12,000 texts, many of which are centuries old. These digital archives serve as accessible resources for scholars globally. This initiative ensures that Tibet's literary legacy will endure for generations.
+
+----- ANSWER C
+The digitization of Tibetan manuscripts constitutes a significant advancement in cultural preservation. Since 2010, the project has digitized more than 12,000 texts, many of which date back several centuries. These digital archives serve not only as storage systems but also as accessible resources for scholars globally. Such initiatives are acknowledged as essential for the long-term conservation of textual heritage. This effort contributes to the sustained transmission of Tibet’s literary tradition across generations.
+
+----- ANSWER D
+Since 2010, the digitization of Tibetan manuscripts has advanced cultural preservation significantly. Over 12,000 texts, some dating back centuries, have been scanned. These digital archives provide scholars globally with access to knowledge. Such initiatives are important for ensuring Tibet's literary legacy endures.
+
+----- ANSWER E
+The digitization of Tibetan manuscripts has advanced the preservation of these materials considerably. Since 2010, the project has scanned over 12,000 texts, many of them centuries old. The resulting archives do more than store images; they give scholars worldwide access to works that were previously difficult to consult. Such access supports continued study of the corpus. The project has thereby secured Tibet's literary legacy for future generations.
+
+----- ANSWER F
+The digitization of Tibetan manuscripts marks a significant advancement in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many of which are centuries old. These digital archives serve as gateways to knowledge for scholars worldwide. Such initiatives are essential to safeguarding this heritage. This endeavor ensures that Tibet's literary legacy will endure for generations.
+
+----- ANSWER G
+The digitization of Tibetan manuscripts marks a significant advance in cultural preservation. Since 2010, the project has scanned more than 12,000 texts, many of them centuries old. These digital archives are not only repositories but also points of access to knowledge for scholars worldwide. Such initiatives are widely recognized as important. The project ensures that Tibet's literary legacy will endure for generations.
+
+----- ANSWER H
+Digitizing Tibetan manuscripts advances cultural preservation significantly. Since 2010, this project has scanned more than 12,000 texts, many of which date back several centuries. These digital archives function as accessible resources for scholars globally. Such initiatives provide a necessary means to ensure the endurance of Tibet's literary legacy for future generations.
+
+----- ANSWER I
+The digitization of Tibetan manuscripts marks a substantial advance in cultural preservation. Since 2010, the project has scanned more than 12,000 texts, many of them centuries old. These digital archives are not only repositories but also points of access for scholars worldwide. Such initiatives are widely regarded as essential. This work ensures that Tibet's literary legacy will endure for generations.
+
+----- ANSWER J
+བོད་སྐད་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་གནས་ཀྱིས་བསྡུར་བའི་རིག་ག
+
+----- ANSWER K
+The digitization of Tibetan manuscripts significantly advances cultural preservation. Since 2010, the project has scanned more than 12,000 texts, including many that date back several centuries. These digital archives provide scholars worldwide with direct access to primary sources. This work ensures the long-term survival of Tibet's literary legacy.
+
+----- ANSWER L
+The digitization of Tibetan manuscripts marks a significant advance in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many of them centuries old. These digital archives function not simply as repositories but as accessible resources for scholars around the world. Such initiatives are widely regarded as essential. This effort secures the endurance of Tibet’s literary heritage for future generations.
+
+----- ANSWER M
+The digitization of Tibetan manuscripts marks a significant advance in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many of which are centuries old. These digital archives function as gateways to knowledge for scholars worldwide. Such initiatives are widely recognized as crucial. This endeavor ensures that Tibet's literary legacy will endure for generations.
+
+----- ANSWER N
+The digitization of Tibetan manuscripts has significantly advanced the preservation of the culture. Since 2010, the project has scanned more than 12,000 texts, including many from previous centuries. These digital archives provide scholars worldwide with direct access to the primary material. Such initiatives secure the longevity of Tibet's literary legacy.
+
+----- ANSWER O
+The digitization of Tibetan manuscripts is a major advance in cultural preservation. Since 2010, the project has scanned over 12,000 texts, many of which are centuries old. These digital archives are not just storage spaces; they are access points for knowledge for scholars around the world. Such efforts are widely seen as important. This work ensures Tibet’s literary legacy will last for generations.
+
+----- ANSWER P
+The digitization of Tibetan manuscripts constitutes a significant advance in cultural preservation. Since 2010, the project has scanned more than 12,000 texts, many dating back centuries. These digital archives serve as accessible resources for scholars globally. This initiative ensures that Tibet’s literary legacy endures.
+
+=== END CASE humanize-en-090
+
+=== CASE humanize-en-189 | humanize | long text | 16 answers
+INPUT:
+We're excited to announce the launch of Nimbus 3.0! This release is packed with powerful features designed to elevate your productivity. Moreover, the new dark mode, offline sync, and smart search make Nimbus faster, smarter, and more intuitive than ever. It's not just an update — it's a complete reimagining. Additionally, existing users can upgrade for free until December 31. Thank you for being part of our journey!
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The thing about long walks is that the first bit is always the worst. Shoes feel wrong, the pack sits oddly, and you wonder why you bothered. Then an hour in, something settles. You stop noticing the walking and start noticing the walk.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, reflexive_triad, staged_contrast, dramatic_dash, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Nimbus 3.0 is out. The first thing you'll notice is dark mode. Then offline sync, which means your notes come with you when the signal doesn't. And smart search. It's a bigger change than the number suggests, and it's quicker and easier to use for it. If you already use Nimbus, the upgrade is free until December 31.
+
+MUST KEEP VERBATIM: "Nimbus 3.0", "dark mode", "offline sync", "smart search", "December 31"
+
+----- ANSWER A
+Nimbus 3.0 is out. Dark mode, offline sync and smart search are all in, and the app runs faster than it did. Existing users can upgrade free until December 31. Thanks for sticking with us.
+
+----- ANSWER B
+Nimbus 3.0 is out. The new dark mode, offline sync, and smart search make it faster and more intuitive. It's a complete reimagining, not just an update. Existing users can upgrade for free until December 31. Thanks for being part of this.
+
+----- ANSWER C
+Nimbus 3.0 is here. We built this version to help you get more done, and the changes go deep. With dark mode, offline sync, and a smarter search, the app feels quicker and easier to use. This is a total rethink of how things work. If you already use Nimbus, you can upgrade for free until December 31. Thanks for sticking with us.
+
+----- ANSWER D
+The first thing about Nimbus 3.0 is that it shows up with a lot of new features meant to make your work easier. The dark mode, offline sync, and smart search are the big ones. They make the app faster and more intuitive. Existing users can upgrade for free until December 31.
+
+----- ANSWER E
+Nimbus 3.0 is here. This latest version has some big changes that should make it more useful. The new dark mode, offline sync, and smart search are a good start. After a while, using Nimbus starts to feel more natural. Existing users can upgrade for free until December 31. We appreciate your being part of this.
+
+----- ANSWER F
+The thing about long walks is that the first bit is always the worst. Shoes feel wrong, the pack sits oddly, and you wonder why you bothered. Then an hour in, something settles. You stop noticing the walking and start noticing the walk.
+
+We’re excited to launch Nimbus 3.0. This release has powerful features to boost your productivity. The new dark mode, offline sync, and smart search make Nimbus faster, smarter, and more intuitive than ever. This update is a complete reimagining. Existing users can upgrade for free until December 31. Thank you for being part of our journey!
+
+----- ANSWER G
+the
+
+first
+
+time
+
+you
+
+fire
+
+up
+
+Nimbus
+
+3.0,
+
+it
+
+feels
+
+different.
+
+No
+
+fanfare,
+
+no
+
+bells.
+
+Just
+
+the
+
+dark
+
+mode
+
+kicking
+
+in,
+
+the
+
+sync
+
+already
+
+working
+
+in
+
+the
+
+background,
+
+search
+
+knowing
+
+what
+
+you
+
+meant
+
+before
+
+you
+
+typed
+
+it.
+
+It’s
+
+not
+
+about
+
+new
+
+features.
+
+It’s
+
+about
+
+not
+
+having
+
+to
+
+think.
+
+The
+
+upgrade?
+
+Free
+
+until
+
+the
+
+year
+
+ends.
+
+No
+
+speech.
+
+Just
+
+the
+
+quiet
+
+hum
+
+of
+
+something
+
+that
+
+finally
+
+fits.
+
+----- ANSWER H
+The thing about Nimbus 3.0 is that the first bit is always the worst. The update feels heavy, the interface shifts oddly, and you wonder why you bothered. Then an hour in, something settles. You stop noticing the changes and start noticing the work.
+
+We’re launching Nimbus 3.0. It’s packed with features to help you get things done. The new dark mode, offline sync, and smart search make it faster and easier to use. It’s a complete reimagining. Existing users can upgrade for free until December 31. Thanks for sticking with us.
+
+----- ANSWER I
+The thing about Nimbus 3.0 is that the first impression is always the worst. The new dark mode, offline sync, and smart search feel unfamiliar at first. Then an hour in, something settles. You stop noticing the features and start noticing the work.
+
+----- ANSWER J
+Nimbus 3.0 is out. The first thing you'll notice is dark mode, then offline sync, then smart search. Together they make the app faster and easier to use than before. This isn't a patch on the old version. It's a rebuild. If you're already a user, you can upgrade free until December 31. Thanks for sticking with us.
+
+----- ANSWER K
+Nimbus 3.0 is here. We've added a few things to help you get more done, like dark mode, offline sync, and a smarter search. It feels less like a simple update and more like we started over from scratch. If you already use Nimbus, you can upgrade for free until December 31. Thanks for sticking with us.
+
+----- ANSWER L
+We’re excited to announce Nimbus 3.0 is here. This release has strong features meant to help you work better. The new dark mode, offline sync, and smart search make Nimbus faster, smarter, and more intuitive than before. It’s not just an update—it’s a full reimagining. Existing users can upgrade for free until December 31. Thanks for being part of our journey!
+
+----- ANSWER M
+The first part of a long walk is always the worst. Shoes feel wrong, the pack sits oddly, and you wonder why you bothered. Then an hour in, something settles. You stop noticing the walking and start noticing the walk.
+
+We’re launching Nimbus 3.0. It’s got new features to help you work faster. Dark mode, offline sync, and smart search are in there. They make the app quicker and easier to use. This isn’t just an update. It’s a fresh look at how the tool works. Current users can upgrade for free until December 31. Thanks for sticking with us.
+
+----- ANSWER N
+Nimbus 3.0 is here. We rebuilt the experience from the ground up to help you get more done. The update brings dark mode, offline sync, and smart search, making the whole system feel faster and more intuitive. If you already use Nimbus, you can upgrade for free through December 31.
+
+----- ANSWER O
+Nimbus 3.0 is out. The release adds dark mode, offline sync and smart search, and the app is faster and easier to use than before. Existing users can upgrade for free until December 31. Thanks for sticking with us.
+
+----- ANSWER P
+Nimbus 3.0 is here. We've added strong features to help you get more done. The new dark mode, offline sync, and smart search mean Nimbus is now faster, smarter, and easier to use. This is a full reimagining. Existing users can upgrade for free until December 31. Thanks for being with us.
+
+=== END CASE humanize-en-189
+
+=== CASE humanize-en-190 | humanize | long text | 16 answers
+INPUT:
+Fermented foods like kimchi, kefir, and sauerkraut have gained significant popularity in recent years. Moreover, they are rich in probiotics, which play a crucial role in gut health. It's worth noting that a healthy gut microbiome is linked to improved digestion, immunity, and even mood. Additionally, incorporating just one serving per day can yield noticeable benefits. In short, your gut will thank you.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary, inflated_significance, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+A lot of people have started eating fermented foods in the last few years: kimchi, kefir, sauerkraut. They're full of probiotics, which your gut needs. A gut that's in good shape digests better and fights off illness better, and it even seems to affect your mood. One serving a day is enough to notice a difference.
+
+MUST KEEP VERBATIM: "kimchi", "kefir", "sauerkraut", "probiotics"
+
+----- ANSWER A
+Fermented foods like kimchi, kefir, and sauerkraut are really popular these days, and it's easy to see why. They're packed with probiotics, which are great for your gut health. A healthy gut is connected to better digestion, a stronger immune system, and even a better mood. If you add just one serving a day to your routine, you might start to notice some benefits. Your gut will appreciate it.
+
+----- ANSWER B
+Fermented foods like kimchi, kefir, and sauerkraut have become pretty popular lately. They’re packed with probiotics, which are really good for your gut. A healthy gut microbiome is linked to better digestion, stronger immunity, and even a better mood. You don’t need much, either—just one serving a day can make a noticeable difference. Your gut will thank you.
+
+----- ANSWER C
+Fermented foods like kimchi, kefir, and sauerkraut have become popular in recent years. They're rich in probiotics, which help keep your gut healthy. A healthy gut microbiome is linked to better digestion, immunity, and even mood. Adding just one serving a day can make a real difference. Your gut will thank you.
+
+----- ANSWER D
+Fermented foods like kimchi, kefir, and sauerkraut have gotten more popular lately. They're rich in probiotics, which are great for gut health. A healthy gut microbiome is linked to better digestion, stronger immunity, and even a better mood. Just one serving a day can make a noticeable difference. Your gut will thank you.
+
+----- ANSWER E
+Fermented foods like kimchi, kefir, and sauerkraut have gotten really popular lately. They’re full of probiotics, which help with gut health. A healthy gut microbiome is connected to better digestion, stronger immunity, and even better mood. Adding just one serving a day can make a real difference. Your gut will definitely appreciate it.
+
+----- ANSWER F
+Fermented foods like kimchi, kefir, and sauerkraut have gotten really popular lately. They’re packed with probiotics, which are good for your gut health. A healthy gut microbiome ties to better digestion, stronger immunity, and even better mood. Adding just one serving a day brings clear, noticeable perks. Your gut will appreciate it.
+
+----- ANSWER G
+Fermented foods like kimchi, kefir, and sauerkraut have become really popular lately. They’re packed with probiotics, which are great for your gut health. A healthy microbiome helps with digestion, immunity, and even your mood. You’ll likely notice a difference if you just have one serving a day. Your gut will thank you.
+
+----- ANSWER H
+Fermented foods like kimchi, kefir, and sauerkraut have become pretty popular lately. They’re packed with probiotics, which are great for your gut. A healthy gut microbiome helps with digestion, immunity, and even your mood. Just one serving a day can make a noticeable difference. Your gut will thank you.
+
+----- ANSWER I
+Foods like kimchi, kefir, and sauerkraut have become a lot more popular lately. They're packed with probiotics that help keep your gut healthy. Having a good balance of microbes in your digestive system can help with digestion, your immune system, and even your mood. You might notice a difference just by having one serving every day.
+
+----- ANSWER J
+Fermented foods like kimchi, kefir, and sauerkraut have become a lot more popular lately. They're full of probiotics, which do a lot for your gut. A healthy gut microbiome is tied to better digestion, stronger immunity, and even mood. And you don't need much, just one serving a day can make a real difference. Your gut will thank you.
+
+----- ANSWER K
+Fermented foods like kimchi, kefir, and sauerkraut have gotten pretty popular lately. They're packed with probiotics, which are great for your gut. A healthy gut microbiome can help with digestion, your immune system, and even your mood. Just one serving a day can make a real difference. Your gut will thank you.
+
+----- ANSWER L
+you’ve probably noticed how fermented foods like kimchi, kefir, and sauerkraut have become so popular lately. that’s because they’re full of probiotics, the good stuff that really helps your gut stay healthy. and since your gut plays a big part in how well you digest food, how strong your immunity is, and even how you feel emotionally, it all adds up. even adding just one serving a day can make a real difference. honestly, your gut will thank you for it.
+
+----- ANSWER M
+Fermented foods like kimchi, kefir, and sauerkraut have gotten pretty popular lately. They're full of probiotics, which do a lot for your gut. A healthy gut microbiome is tied to better digestion, a stronger immune system, and even your mood. And you don't need much—one serving a day can make a difference.
+
+----- ANSWER N
+Foods like kimchi, kefir, and sauerkraut have become really popular lately. They're full of probiotics that help keep your gut healthy. When your microbiome is in good shape, it helps with your digestion, your immune system, and even your mood. You can see a real difference just by having one serving a day. Your gut will thank you.
+
+----- ANSWER O
+Fermented foods like kimchi, kefir, and sauerkraut have gotten pretty popular in recent years. They're rich in probiotics, which do a lot for your gut health. A healthy gut microbiome is linked to better digestion, immunity, and even mood. And you don't need much: one serving a day can make a noticeable difference. Your gut will thank you.
+
+----- ANSWER P
+You know, foods like kimchi, kefir, and sauerkraut have become really popular lately. They're packed with probiotics, which are super important for keeping your gut healthy. And a healthy gut is connected to better digestion, a stronger immune system, and even a better mood. Honestly, just having one serving a day can make a real difference. Your gut will definitely appreciate it.
+
+=== END CASE humanize-en-190
+
+=== CASE humanize-en-188 | humanize | long text | 16 answers
+INPUT:
+Dear team, I hope this message finds you well. I wanted to take a moment to share some important updates. Firstly, our quarterly review meeting has been rescheduled to Friday, September 19, at 10 a.m. Additionally, please remember to submit your expense reports by September 15. Furthermore, the new parking policy takes effect on October 1. Thank you so much for your continued dedication and hard work. Best regards.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Three updates. The quarterly review is now Friday, September 19, at 10 a.m. Expense reports are due September 15. The new parking policy starts October 1.
+
+MUST KEEP VERBATIM: "September 19", "10 a.m.", "September 15", "October 1"
+
+----- ANSWER A
+Team,
+
+The quarterly review is Friday, September 19, at 10 a.m.
+
+Submit expense reports by September 15.
+
+The new parking policy starts October 1.
+
+Thanks for your hard work.
+
+----- ANSWER B
+Team, the quarterly review meeting moves to Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy starts October 1. Thanks for your hard work.
+
+----- ANSWER C
+Team,
+
+The quarterly review is rescheduled for Friday, September 19, at 10 a.m. Please submit your expense reports by September 15. The new parking policy begins October 1.
+
+Thanks for your hard work.
+
+----- ANSWER D
+The quarterly review meeting is rescheduled to Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy takes effect October 1.
+
+----- ANSWER E
+Dear team,
+
+Quarterly review is rescheduled to Friday, September 19, 10 a.m. Submit expense reports by September 15. The new parking policy takes effect October 1.
+
+Thank you for your work.
+Best regards.
+
+----- ANSWER F
+Team,
+
+The quarterly review meeting is now Friday, September 19, at 10 a.m. Submit your expense reports by September 15. The new parking policy starts October 1.
+
+Thank you for your hard work.
+
+Best regards.
+
+----- ANSWER G
+to
+
+the
+
+new
+
+parking
+
+policy
+
+on
+
+October
+
+1.
+
+Submit
+
+expense
+
+reports
+
+by
+
+September
+
+15.
+
+Quarterly
+
+review:
+
+Friday,
+
+September
+
+19,
+
+10
+
+a.m.
+
+Thank
+
+you.
+
+----- ANSWER H
+Dear team,
+
+Our quarterly review meeting is now Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy takes effect October 1.
+
+Thank you for your work.
+
+Best regards.
+
+----- ANSWER I
+Team,
+
+Our quarterly review is now Friday, September 19, at 10 a.m. Please submit your expense reports by September 15. The new parking policy begins October 1. Thanks for your work.
+
+----- ANSWER J
+Team,
+
+The quarterly review moves to Friday, September 19, 10 a.m. Submit expense reports by September 15. The new parking policy starts October 1.
+
+Thanks.
+
+----- ANSWER K
+Team,  
+Quarterly review rescheduled to Fri, Sept 19, 10 a.m.  
+Submit expense reports by Sept 15.  
+New parking policy starts Oct 1.  
+Thanks for your work.  
+Best.  
+
+
+**Breakdown of cuts**:  
+- Greeting ("I hope this message finds you well") and closing ("Thank you so much for your continued dedication and hard work") removed as non-essential.  
+- Redundant phrases ("take a moment to share some important updates," "please remember," "furthermore") trimmed.  
+- Dates simplified (e.g., "Friday, September 19" → "Fri, Sept 19").  
+- "Best regards" shortened to "Best."  
+- Sentences split into shorter, punchier statements.  
+
+Result: 60% shorter, concise, and direct, with all critical info retained.
+
+----- ANSWER L
+Team,
+
+The quarterly review is now Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy starts October 1.
+
+Thanks for your work.
+
+Best regards
+
+----- ANSWER M
+Quarterly review moved to Friday, September 19, at 10 a.m. Submit expense reports by September 15. New parking policy starts October 1.
+
+----- ANSWER N
+Dear team, 
+Our quarterly review meeting is now on Friday, September 19, at 10 a.m. 
+Please submit your expense reports by September 15. 
+The new parking policy starts on October 1. 
+Thank you for your hard work. 
+Best regards.
+
+----- ANSWER O
+Team,
+
+Our quarterly review meeting is now Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy starts October 1.
+
+Best regards.
+
+----- ANSWER P
+Team,
+
+Here are updates.
+
+The quarterly review is now Friday, September 19, at 10 a.m. Submit expense reports by September 15. The new parking policy starts October 1.
+
+Thank you for your work.
+
+=== END CASE humanize-en-188
+
+=== CASE humanize-en-193 | humanize | long text | 16 answers
+INPUT:
+This quarter has been nothing short of transformative for our organization. Revenue grew by 22% year over year, reaching $3.4 million. Moreover, we successfully launched in 3 new markets, including Nepal and Bhutan. It is important to note that customer retention improved to 91%, a truly remarkable achievement. Additionally, we welcomed 18 new team members. Overall, we are well-positioned for continued growth.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Revenue grew 22% year over year to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Retention rose to 91%. We added 18 new team members.
+
+MUST KEEP VERBATIM: "22%", "$3.4 million", "3 new markets", "Nepal", "Bhutan", "91%", "18 new team members"
+
+----- ANSWER A
+Revenue grew 22% year-over-year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention improved to 91%. We added 18 new team members. We are well-positioned for continued growth.
+
+----- ANSWER B
+Our organization transformed this quarter. Revenue grew 22% year over year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention rose to 91%. We also hired 18 new team members. We are positioned for continued growth.
+
+----- ANSWER C
+Revenue grew 22% year over year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention hit 91%. We added 18 team members. We are positioned for continued growth.
+
+----- ANSWER D
+Revenue grew 22% year over year to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention improved to 91%. We added 18 new team members. Our organization is now well-positioned for continued growth.
+
+----- ANSWER E
+Our revenue grew 22% this quarter to $3.4 million. We entered three new markets, including Nepal and Bhutan. Customer retention reached 91%, and we added 18 new team members. We are ready for further growth.
+
+----- ANSWER F
+Revenue grew 22% year over year to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention rose to 91%. We hired 18 people. We are set up to keep growing.
+
+----- ANSWER G
+This quarter transformed our organization. Revenue grew 22% year over year, hitting $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention improved to 91%, a strong achievement. We welcomed 18 new team members. We’re well-positioned for continued growth.
+
+----- ANSWER H
+This quarter transformed our organization. Revenue rose 22% year over year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention hit 91%, a strong result. We added 18 new team members. We are well positioned for continued growth.
+
+----- ANSWER I
+Revenue grew 22% year over year, to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention reached 91%. We hired 18 new team members. This positions us for continued growth.
+
+----- ANSWER J
+Revenue grew 22% year over year to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention improved to 91%. We also hired 18 new team members. We are well-positioned for continued growth.
+
+----- ANSWER K
+Revenue rose 22% to $3.4 million. We entered three new markets, including Nepal and Bhutan. Customer retention hit 91%. We hired 18 people. The company is ready for more growth.
+
+----- ANSWER L
+Revenue grew 22% to $3.4 million.  
+We launched in three new markets, including Nepal and Bhutan.  
+Customer retention rose to 91%.  
+We added 18 new team members.  
+We’re ready for growth.
+
+----- ANSWER M
+Revenue grew 22% year over year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention rose to 91%. We added 18 team members.
+
+----- ANSWER N
+This quarter transformed our organization. Revenue rose 22% to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention hit 91%. We added 18 new team members. We are positioned for continued growth.
+
+----- ANSWER O
+Revenue grew 22% year over year to $3.4 million. We launched in three new markets, including Nepal and Bhutan. Customer retention rose to 91%, and we hired 18 new team members. We are positioned for continued growth.
+
+----- ANSWER P
+Revenue grew 22% year over year to $3.4 million. We launched in 3 new markets, including Nepal and Bhutan. Customer retention improved to 91%. We welcomed 18 new team members. We are positioned for continued growth.
+
+=== END CASE humanize-en-193
+
+=== CASE humanize-en-192 | humanize | long text | 16 answers
+INPUT:
+Every Sunday, my grandmother would wake at dawn to prepare her legendary thenthuk. Moreover, the kitchen would fill with the aroma of ginger, garlic, and simmering bone broth. She never measured anything — it was all instinct, honed over 60 years. Additionally, she always made enough for the whole neighborhood. It wasn't just soup; it was love in a bowl. Ultimately, those mornings taught me that food is about connection, not perfection.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, reflexive_triad, dramatic_dash, inflated_significance, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Sundays, my grandmother was up before the light, already at work on her thenthuk. By the time the rest of us came down, the kitchen smelled of ginger and garlic and a broth that had been going for hours. She never measured. Her hands knew the amounts after 60 years, and whatever she felt for us went into that pot, along with enough for the whole neighbourhood. Those mornings were never really about the soup.
+
+MUST KEEP VERBATIM: "thenthuk", "60 years"
+
+----- ANSWER A
+Every Sunday, my grandmother rose at dawn to make her legendary thenthuk. Soon the kitchen filled with the smell of ginger, garlic, and bone broth left to simmer. She measured nothing, working by instinct sharpened over 60 years, and always cooked enough for the whole neighborhood. People called it love in a bowl, and those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER B
+Every Sunday, my grandmother rose before the sun. The kitchen filled with the scent of ginger, garlic, and broth simmering on the stove. She never measured a thing — sixty years of cooking lived in her hands. And there was always enough for the whole neighborhood. Thenthuk, she said, was love in a bowl. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER C
+Sunday mornings began before the sun stretched over the roof. My grandmother rose, and the kitchen filled with the scent of ginger, garlic, and a pot that had simmered for hours. She never measured — sixty years of instinct stirred the broth instead. She always made enough for the whole neighborhood. It was not just soup; it was love in a bowl. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER D
+Every Sunday, my grandmother woke at dawn to make her thenthuk. The kitchen filled with ginger, garlic, and bone broth simmering on the stove. She never measured a thing. Sixty years had taught her hands what a recipe could not. She always made enough for the whole neighborhood. Soup, yes, but love in a bowl too. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER E
+Every Sunday, my grandmother woke at dawn to make her legendary thenthuk. The kitchen filled with ginger, garlic, and the smell of bone broth simmering. She never measured a thing — it was all instinct, sixty years of it. And she always made enough for the whole neighborhood. That soup was love in a bowl. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER F
+Every Sunday, my grandmother rose before dawn to stir her legendary thenthuk. The kitchen soon filled with the scent of ginger, garlic, and bone broth simmering on the stove. She never measured a thing; her hands moved with an instinct honed over sixty years. She always cooked enough to share with the whole neighborhood. It was more than soup; it was love served in a bowl. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER G
+Every Sunday, dawn broke to the scent of ginger and garlic sizzling in the kitchen, where my grandmother was already stirring her legendary thenthuk. As the simmering bone broth filled the air, the aroma wrapped around our neighborhood like a warm blanket. With a practiced hand, she mixed and added ingredients, never measuring, her instincts guiding her after 60 years of making it. She cooked for more than just our family; the pot was always big enough for the whole neighborhood to gather round. It wasn't just soup — it was a bowl of love. Those Sunday mornings taught me that food is about connection, not perfection.
+
+----- ANSWER H
+My grandmother woke at dawn every Sunday to make her thenthuk. The kitchen filled with the scent of ginger, garlic, and bone broth simmering on the stove. She never used a measuring cup, relying instead on an instinct built over sixty years. She always cooked enough to feed the entire neighborhood. It was love in a bowl. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER I
+Every Sunday, my grandmother rose with the dawn to begin her legendary thenthuk. The kitchen soon filled with the scent of ginger, garlic, and bone broth simmering slowly. She never measured a thing; her hands knew by instinct, guided by sixty years of practice. She always made enough for the entire neighborhood. It was more than soup—it was love served in a bowl. Those mornings taught me that food connects us, rather than striving for perfection.
+
+----- ANSWER J
+Every Sunday, my grandmother woke at dawn to make her famous thenthuk. The kitchen filled with the scent of ginger, garlic, and slow-simmered bone broth. She never measured anything; every choice came from instinct, sharpened over sixty years. She always made enough to feed the whole neighborhood. This was no ordinary soup — it was love in a bowl. Those Sunday mornings taught me that food is about connection, not perfection.
+
+----- ANSWER K
+Every Sunday, my grandmother rose with the dawn to prepare her legendary thenthuk. The kitchen filled with the scent of ginger, garlic, and simmering bone broth. She never used measurements, relying instead on an instinct honed over sixty years. She always made enough to feed the entire neighborhood. It was more than soup; it was love in a bowl. Those mornings taught me that food is about connection rather than perfection.
+
+----- ANSWER L
+Every Sunday, my grandmother woke at dawn to make her thenthuk. The kitchen filled with the smell of ginger, garlic, and broth simmering on the stove. She never used a measuring cup—just her hands, shaped by 60 years of doing this. She always made extra, enough for the whole street. It wasn’t just soup. It was love, thick and warm in a bowl. Those mornings showed me: food is about who you share it with, not how it looks.
+
+----- ANSWER M
+Every Sunday, my grandmother woke at dawn to make her thenthuk. The kitchen filled with the smell of ginger, garlic, and bone broth simmering on the stove. She never measured anything. Sixty years had taught her hands what to do. She always made enough for the whole neighborhood. Soup, yes, but love in a bowl too. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER N
+the
+
+dawn
+
+light
+
+still
+
+soft
+
+and
+
+blue
+
+my
+
+grandmother
+
+rose
+
+without
+
+alarm
+
+her
+
+hands
+
+already
+
+moving
+
+through
+
+the
+
+ritual
+
+of
+
+thenthuk
+
+the
+
+knife
+
+tapped
+
+a
+
+steady
+
+rhythm
+
+on
+
+the
+
+cutting
+
+board
+
+as
+
+she
+
+sliced
+
+ginger
+
+and
+
+garlic
+
+into
+
+thin
+
+coins
+
+the
+
+scent
+
+rose
+
+warm
+
+and
+
+sharp
+
+winding
+
+through
+
+the
+
+steam
+
+of
+
+bone
+
+broth
+
+bubbling
+
+in
+
+the
+
+old
+
+pot
+
+she
+
+never
+
+used
+
+measuring
+
+cups
+
+or
+
+scales
+
+just
+
+a
+
+pinch
+
+here
+
+a
+
+pour
+
+there
+
+her
+
+fingers
+
+remembering
+
+what
+
+her
+
+mother
+
+once
+
+knew
+
+the
+
+dough
+
+she
+
+kneaded
+
+on
+
+the
+
+flour
+
+dusted
+
+table
+
+turned
+
+elastic
+
+beneath
+
+her
+
+palms
+
+then
+
+torn
+
+into
+
+jagged
+
+noodles
+
+that
+
+tumbled
+
+into
+
+the
+
+boil
+
+by
+
+midmorning
+
+the
+
+aroma
+
+had
+
+drawn
+
+neighbors
+
+down
+
+the
+
+lane
+
+each
+
+carrying
+
+a
+
+bowl
+
+or
+
+two
+
+to
+
+fill
+
+she
+
+never
+
+counted
+
+the
+
+servings
+
+only
+
+stirred
+
+and
+
+smiled
+
+and
+
+served
+
+again
+
+and
+
+again
+
+in
+
+that
+
+kitchen
+
+warmth
+
+wasn’t
+
+just
+
+in
+
+the
+
+steam
+
+it
+
+was
+
+in
+
+the
+
+passing
+
+of
+
+bowls
+
+the
+
+laughter
+
+over
+
+spoons
+
+the
+
+quiet
+
+nod
+
+between
+
+old
+
+friends
+
+i
+
+watched
+
+and
+
+learned
+
+how
+
+a
+
+simple
+
+pot
+
+of
+
+soup
+
+could
+
+hold
+
+more
+
+than
+
+noodles
+
+and
+
+broth
+
+it
+
+held
+
+the
+
+shape
+
+of
+
+care
+
+the
+
+weight
+
+of
+
+belonging
+
+and
+
+i
+
+came
+
+to
+
+know
+
+that
+
+perfection
+
+was
+
+not
+
+the
+
+goal
+
+but
+
+the
+
+gathering
+
+the
+
+sharing
+
+the
+
+hands
+
+that
+
+stirred
+
+and
+
+fed
+
+without
+
+asking
+
+for
+
+thanks
+
+----- ANSWER O
+Every Sunday, my grandmother woke at dawn to prepare her thenthuk. The kitchen filled with the sharp scent of ginger, garlic, and simmering bone broth. She never measured her ingredients, relying instead on an instinct honed over sixty years. She always made enough to feed the whole neighborhood. That soup was a way of showing love. Those mornings taught me that food is about connection, not perfection.
+
+----- ANSWER P
+Each Sunday, before the sun had fully climbed, my grandmother would rise to make her famous thenthuk. The kitchen would fill with the scent of ginger, garlic, and broth bubbling on the stove. She measured nothing; her hands moved by instinct, guided by sixty years of practice. She always made enough to share with everyone on the block. It was more than soup; it was a bowl of pure affection. Those mornings showed me that sharing a meal is about bringing people together, not about getting it just right.
+
+=== END CASE humanize-en-192
+
+=== CASE humanize-en-194 | humanize | long text | 16 answers
+INPUT:
+In today's rapidly changing world, the importance of urban green spaces cannot be overstated. Moreover, parks, community gardens, and tree-lined streets play a pivotal role in enhancing the quality of urban life. Studies show that access to green space can reduce stress levels by up to 20%. Furthermore, trees act as natural air filters, removing pollutants and lowering temperatures by as much as 5 degrees Celsius. It's not just about aesthetics — it's about public health. Additionally, green spaces foster a sense of community, bringing people together across generations. In conclusion, investing in urban greenery is investing in the well-being of future generations.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the sea wall, which the council keeps promising to repair. The gulls do not seem to mind either way. They have taken up residence in the gaps. I find I'm on their side.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary, reflexive_triad, vague_authority, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+I've been thinking about green space in cities, and why it matters more than people let on. Parks, community gardens, streets with trees down both sides: these change how a city feels to live in. Being near green space can cut stress by up to 20%. Trees filter the air and bring the temperature down by as much as 5 degrees Celsius, which is a health matter, not a decorative one. And a park is where neighbours of every age end up meeting each other. Plant for the children who'll be sitting under the trees later.
+
+MUST KEEP VERBATIM: "20%", "5 degrees Celsius"
+
+----- ANSWER A
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the sea wall, which the council keeps promising to repair. The gulls do not seem to mind either way. They have taken up residence in the gaps. I find I'm on their side.
+
+----- ANSWER B
+Cities are changing fast, and we need more green spaces. Parks, community gardens, and streets lined with trees make urban life better. Being near greenery can cut stress levels by 20%. Trees also clean the air and can drop local temperatures by as much as 5 degrees Celsius. This is a matter of public health, not just how a city looks. These spaces bring people together and help build a sense of community. Putting money into urban greenery is an investment in the well-being of the people who will live here next.
+
+----- ANSWER C
+I keep a note of these things partly because I forget them. The claim about urban green spaces is that they matter more than most budgets suggest. Parks, community gardens and tree-lined streets all do something for daily life in a town. One figure I have seen puts the drop in stress from access to green space at up to 20%. Trees work as air filters and can bring temperatures down by as much as 5 degrees Celsius. The point is not really how the streets look. It is a question of public health. Green spaces also give people of different ages a reason to meet. Spending on urban greenery is, on that reading, spending on the health of those who come after us.
+
+----- ANSWER D
+I keep coming back to the same subject: the trees on our street, and the small park at the end of it. Cities need these places more than they admit. A park, a community garden, a row of trees along a pavement, they do more for a neighbourhood than most things the council spends money on. Access to green space can cut stress by up to 20%. Trees filter the air and bring the temperature down by as much as 5 degrees Celsius. That is not decoration. It is public health. And a garden or a park gives people somewhere to meet, old and young together, which is harder to find every year. Money spent on green space is money spent on the people who will live here after us.
+
+----- ANSWER E
+Cities change quickly, and we need green spaces. Parks and community gardens make living in a city better. Access to these areas can lower stress by 20%. Trees filter the air and can drop the temperature by 5 degrees Celsius. This is a matter of public health, not just looks. These spaces also bring different generations together. Investing in greenery is an investment in the people who will live here later.
+
+----- ANSWER F
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the sea wall, which the council keeps promising to repair. The gulls do not seem to mind either way. They have taken up residence in the gaps. I find I'm on their side.
+
+Urban green spaces matter more than most people realize. Parks, community gardens, and tree-lined streets make life in the city better. Research shows being around greenery can lower stress by up to 20%. Trees also clean the air and cool streets down by as much as 5 degrees. It isn't just about looking nice — it's about staying healthy. These spaces bring people together across ages, too. Putting money into city greenery is putting money into the well-being of those who come after us.
+
+----- ANSWER G
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been urban green spaces, which people often overlook. Parks, community gardens, and tree-lined streets make city life better. Access to green space can cut stress by up to 20 percent. Trees also clean the air, removing pollutants and cooling areas by up to 5 degrees Celsius. This is not just about how places look — it is about public health. Green spaces also bring people together, across all ages. Investing in urban greenery means investing in the well-being of future generations.
+
+----- ANSWER H
+Cities change fast, and we need green spaces more than ever. Parks, gardens, and tree-lined streets make life in the city better. Access to these spots can cut stress by 20 percent. Trees filter the air and cool the streets by 5 degrees Celsius. This is about public health, not just how a neighborhood looks. These spaces bring people of all ages together. When we put money into urban greenery, we are looking out for the people who will live here next.
+
+----- ANSWER I
+I write about urban green spaces because they matter, and if anyone else finds it useful that's a bonus. The council keeps promising to fix up the local park, but the importance of green spaces goes beyond just our own town. Parks, community gardens, and tree-lined streets make a big difference to city life. Being around green spaces can lower stress levels by up to 20%. Trees also help clean the air and can bring temperatures down by as much as 5 degrees Celsius. They're not just nice to look at; they're good for our health. Green spaces also bring people together, which is no small thing. Investing in them is a good idea.
+
+----- ANSWER J
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the sea wall, which the council keeps promising to repair. The gulls do not seem to mind either way. They have taken up residence in the gaps. I find I'm on their side.
+
+In a world that changes fast, urban green spaces matter a lot. Parks, community gardens, and tree-lined streets make city life better. Access to green space can cut stress by up to 20%. Trees also clean the air, taking out pollutants and cooling things down by as much as 5 degrees. It's not just about looks — it's about health. Green spaces bring people together, across ages, and make communities feel connected. Investing in urban greenery is investing in how well future generations will do.
+
+----- ANSWER K
+I keep coming back to the idea of urban green spaces. Parks, community gardens, the trees along a street — they matter more than we give them credit for. Access to a patch of green can cut stress by as much as twenty percent. Trees pull pollutants out of the air and drop the temperature by five degrees. That is not decoration. That is public health. And green spaces do something else: they bring people together, across ages and backgrounds. So when a city puts money into greenery, it is putting money into the people who will live there long after we are gone.
+
+----- ANSWER L
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the empty lot on 7th, the one the city says they’ll turn into a park “soon.” The dandelions don’t care. They’ve taken over the cracks in the asphalt. I find I'm on their side.  
+
+The council talks about green space like it’s a new idea, something they might get to one day. But people already use the weedy patches, the forgotten corners, the strips between sidewalks and buildings. They sit on milk crates under scraggly trees, they grow tomatoes in buckets, they walk the same routes every evening just to be outside. I’ve seen it.  
+
+There’s data, sure — stress drops, air cools, numbers go down — but you don’t need a study to know how it feels to stand under a tree when the sun’s beating down. Or how a single row of flowers can make a block feel like it hasn’t given up.  
+
+It’s not about making things pretty. It’s about letting people breathe. And when they plant those trees, if they ever do, I hope they leave room for the gulls.
+
+----- ANSWER M
+The council keeps promising to fix the sea wall. The gulls don’t seem to care either way. They’ve made homes in the cracks. I find I’m on their side.
+
+Parks, community gardens, and tree-lined streets matter for city life. Access to green space cuts stress by 20 percent. Trees filter air and drop temperatures five degrees. It’s about health, not just looks. Green spaces bring people together across ages. Investing in greenery is investing in future well-being.
+
+----- ANSWER N
+I write this down mostly to get it straight. The city keeps paving over what little green it has, and I keep coming back to the same point: parks, community gardens, streets with trees down them, these are not decoration. Access to green space can bring stress down by as much as 20%. Trees filter the air and cool it by up to 5 degrees Celsius. That is public health, whatever else it is. The gardens also put people in the same place, old and young together, which is harder to measure and no less real. Spend the money on the greenery. The next lot will need it.
+
+----- ANSWER O
+I write these notes mostly for myself, and if anyone else reads them that is a bonus. Lately the subject has been the sea wall, which the council keeps promising to repair. The gulls do not seem to mind either way. They have taken up residence in the gaps. I find I'm on their side.
+
+----- ANSWER P
+The sea wall needs fixing, the council says. The gulls don't care. They've moved into the cracks. I'm with the gulls.
+
+Urban green spaces matter a lot. Parks, gardens, and streets with trees make city life better. Being near green space can lower stress by a fifth. Trees also clean the air and can cool things down by 5 degrees Celsius. This is about health, not just looks. Green spaces help people connect, young and old. Putting money into city greenery means looking after people for years to come.
+
+=== END CASE humanize-en-194
+
+=== CASE humanize-en-196 | humanize | long text | 16 answers
+INPUT:
+Sleep is arguably the most underrated pillar of human health. Experts say that adults require between 7 and 9 hours per night for optimal functioning. Moreover, during deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. It is important to note that chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Furthermore, exposure to blue light from screens suppresses melatonin production, delaying sleep onset. Not only does this affect sleep quality, but it also disrupts circadian rhythms. In short, prioritizing sleep is not a luxury — it is a biological necessity.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, inflated_significance, filler_connector, reflexive_triad, staged_contrast, summary_ending, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Sleep receives less attention than its importance to health warrants. Adults need between 7 and 9 hours a night to function well. In deep sleep the brain consolidates memories and, through the glymphatic system, clears metabolic waste. Prolonged sleep deprivation is associated with obesity, cardiovascular disease and weaker immune function. Blue light from screens suppresses melatonin, which delays the onset of sleep and, over time, shifts circadian rhythms as well.
+
+MUST KEEP VERBATIM: "7 and 9 hours", "glymphatic system", "melatonin", "circadian rhythms"
+
+----- ANSWER A
+Sleep is among the most underrated pillars of human health. Adults require between 7 and 9 hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Sleep is not a luxury but a biological necessity.
+
+----- ANSWER B
+Sleep is among the most underrated pillars of human health. Adults require between 7 and 9 hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Sleep is not a luxury but a biological necessity.
+
+----- ANSWER C
+Sleep is among the most undervalued components of human health. Adults require between 7 and 9 hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset, and this affects sleep quality while also disrupting circadian rhythms. Prioritizing sleep is therefore a biological necessity rather than a luxury.
+
+----- ANSWER D
+Sleep is a fundamental component of human health, often underemphasized in public discourse. Research indicates that adults require seven to nine hours of sleep per night to maintain optimal cognitive and physiological function. During deep sleep stages, particularly slow-wave sleep, the brain engages in memory consolidation and activates the glymphatic system, which facilitates the clearance of metabolic byproducts such as beta-amyloid. Persistent sleep deficiency has been associated with increased risks of obesity, cardiovascular disorders, and diminished immune responsiveness. Exposure to blue light emitted by electronic screens inhibits melatonin secretion, thereby delaying the onset of sleep and perturbing the circadian timing system. These disruptions collectively impair both sleep architecture and long-term health outcomes. Thus, sufficient sleep is not merely beneficial but essential for biological regulation and overall well-being.
+
+----- ANSWER E
+Sleep is the most underrated pillar of human health. Adults require between 7 and 9 hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Prioritizing sleep is a biological necessity.
+
+----- ANSWER F
+Sleep is a critical component of human health. Adults require seven to nine hours of sleep per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste via the glymphatic system. Chronic sleep deprivation correlates with obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This disruption affects sleep quality and circadian rhythms. Sleep is a biological necessity.
+
+----- ANSWER G
+Sleep is the most underrated pillar of human health. Adults require between 7 and 9 hours of sleep per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation is linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Prioritizing sleep is a biological necessity, not a luxury.
+
+----- ANSWER H
+Sleep is a fundamental component of human health. Adults require seven to nine hours of sleep per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste via the glymphatic system. Chronic sleep deprivation is associated with obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, which delays sleep onset. This disruption affects sleep quality and alters circadian rhythms. Sleep is a biological necessity.
+
+----- ANSWER I
+Sleep may be the most undervalued component of human health. Adults need seven to nine hours of sleep each night for optimal function. In deep sleep, the brain consolidates memories and removes metabolic waste via the glymphatic system. Chronic sleep deprivation is associated with obesity, cardiovascular disease, and weakened immune function. Blue light from screens suppresses melatonin production, which delays the onset of sleep. This disrupts both sleep quality and circadian rhythms. Prioritizing sleep is not a luxury but a biological necessity.
+
+----- ANSWER J
+Adults need 7 to 9 hours of sleep per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation is linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset and disrupting circadian rhythms. Prioritizing sleep is a biological necessity.
+
+----- ANSWER K
+Sleep is frequently overlooked as a fundamental component of human health. Adults generally require seven to nine hours of sleep per night to maintain optimal physiological and cognitive function. During deep sleep, the brain consolidates memories and utilizes the glymphatic system to clear metabolic waste. Chronic sleep deprivation is associated with obesity, cardiovascular disease, and impaired immune function. Additionally, exposure to blue light from digital screens suppresses melatonin production, which delays sleep onset and disrupts circadian rhythms. Sleep is a biological necessity.
+
+----- ANSWER L
+Sleep is a fundamental requirement for human health. Adults generally need seven to nine hours of sleep per night to function optimally. During deep sleep, the brain consolidates memories and the glymphatic system clears metabolic waste. Chronic sleep deprivation is associated with obesity, cardiovascular disease, and impaired immune function. Blue light from screens suppresses melatonin production, which delays the onset of sleep and disrupts circadian rhythms. Prioritizing sleep is a biological necessity.
+
+----- ANSWER M
+Sleep is a fundamental component of human health. Adults require seven to nine hours of rest each night to maintain optimal physiological function. During deep sleep, the brain consolidates memories and utilizes the glymphatic system to clear metabolic waste. Chronic sleep deprivation correlates with obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production and delays sleep onset. This interference degrades sleep quality and disrupts circadian rhythms. Prioritizing sleep is a biological necessity.
+
+----- ANSWER N
+Sleep is among the most undervalued pillars of human health. Adults require between 7 and 9 hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Prioritizing sleep is a biological necessity.
+
+----- ANSWER O
+Sleep is a fundamental pillar of human health. Adults require between seven and nine hours per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste through the glymphatic system. Chronic sleep deprivation has been linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset. This affects sleep quality and disrupts circadian rhythms. Prioritizing sleep is a biological necessity, not a luxury.
+
+----- ANSWER P
+Adults require between 7 and 9 hours of sleep per night for optimal functioning. During deep sleep, the brain consolidates memories and clears metabolic waste via the glymphatic system. Chronic sleep deprivation is linked to obesity, cardiovascular disease, and impaired immune function. Exposure to blue light from screens suppresses melatonin production, delaying sleep onset and disrupting circadian rhythms. Prioritizing sleep is a biological necessity.
+
+=== END CASE humanize-en-196
+
+=== CASE humanize-en-195 | humanize | long text | 16 answers
+INPUT:
+Learning Tibetan can seem daunting at first, but with the right approach, it's entirely achievable. First and foremost, it's crucial to master the 30 consonants and 4 vowel marks of the alphabet. Moreover, understanding the concept of stacked letters, where consonants are written above or below one another, is essential for reading. It's worth noting that pronunciation varies significantly between Lhasa, Kham, and Amdo dialects. Additionally, consistent daily practice, even just 15 minutes, yields far better results than occasional marathon sessions. Furthermore, immersing yourself in Tibetan music, films, and conversations accelerates your progress. Ultimately, patience and persistence are the keys to success.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Tibetan looks hard when you start, but you can get there. Begin with the alphabet: 30 consonants and 4 vowel marks. Then get comfortable with stacked letters, where one consonant sits above or below another, because you can't read without them. Keep in mind that pronunciation differs a lot between the Lhasa, Kham and Amdo dialects. Practise a little every day, even 15 minutes; it beats a long session once in a while. And listen to Tibetan music, watch films, talk to people whenever you can. It all adds up faster than you'd think.
+
+MUST KEEP VERBATIM: "30 consonants", "4 vowel marks", "Lhasa", "Kham", "Amdo", "15 minutes"
+
+----- ANSWER A
+Learning Tibetan might feel like a lot at first, but you can definitely do it if you take it step by step. Start by getting comfortable with the 30 consonants and four vowel marks. You’ll also need to learn how stacked letters work, where consonants sit above or below each other, since that’s how you’ll read. Keep in mind that the way people speak changes quite a bit depending on whether they’re from Lhasa, Kham, or Amdo.
+
+Try to practice for 15 minutes every day rather than cramming for hours once in a while. It really helps to listen to Tibetan music, watch films, or just chat with people whenever you can. Just stay patient and keep at it.
+
+----- ANSWER B
+Learning Tibetan can seem tough at first, but it's definitely doable with the right approach. To start, you need to get the hang of the 30 consonants and 4 vowel marks in the alphabet. You also need to understand how stacked letters work, where consonants are written on top of or below each other, to be able to read. Pronunciation is different in Lhasa, Kham, and Amdo dialects, so that's something to keep in mind. Practicing every day, even just for 15 minutes, works way better than doing a lot all at once occasionally. Listening to Tibetan music, watching Tibetan films, and having conversations with people in Tibetan will also help you learn faster. With patience and persistence, you'll get there.
+
+----- ANSWER C
+Learning Tibetan can feel overwhelming at first, but with the right approach, it's completely doable. Start by getting comfortable with the 30 consonants and 4 vowel marks of the alphabet. Stacked letters, where consonants sit above or below one another, are essential to reading. Pronunciation also shifts quite a bit between the Lhasa, Kham, and Amdo dialects. Even just 15 minutes of daily practice beats occasional long sessions by a wide margin. Surrounding yourself with Tibetan music, films, and conversations helps you pick things up faster. In the end, patience and persistence are what carry you through.
+
+----- ANSWER D
+Learning Tibetan might feel a bit overwhelming when you start, but you can definitely do it if you take it one step at a time. Start by getting a handle on the 30 consonants and 4 vowel marks. You'll also need to get used to how letters stack on top of each other, since that's how the reading works. Keep in mind that the way people speak varies quite a bit between the Lhasa, Kham, and Amdo dialects.
+
+Practicing for just 15 minutes every day works much better than trying to cram everything into a few long sessions. It also helps to dive into Tibetan music, movies, and actual conversations to speed things up. Just be patient with yourself and keep at it.
+
+----- ANSWER E
+Learning Tibetan can feel like a lot at first, but it's totally doable with the right approach. Start by getting the 30 consonants and 4 vowel marks down—that's your foundation. You'll also need to get used to stacked letters, where consonants sit above or below each other to change the sound. Just keep in mind that pronunciation shifts quite a bit between Lhasa, Kham, and Amdo dialects. The good news is, a little bit every day beats a once-a-week marathon—even 15 minutes daily makes a real difference. And don't underestimate immersion; listening to Tibetan music, watching films, and chatting with people speeds things up no end. At the end of the day, just be patient and keep at it. That's the secret.
+
+----- ANSWER F
+Learning Tibetan might feel a bit overwhelming at the start, but you can definitely do it if you take it step by step. You'll want to start by getting comfortable with the 30 consonants and the 4 vowel marks in the alphabet. Once you have those down, you'll need to get used to stacked letters, which is when consonants are written on top of or underneath each other. Keep in mind that how people speak changes quite a bit depending on whether they're from Lhasa, Kham, or Amdo. It's much better to practice for just 15 minutes every day than to try and cram everything in once in a while. Listening to Tibetan music, watching films, or just being around the language will also help you pick things up faster. Just be patient and keep at it.
+
+----- ANSWER G
+Learning Tibetan can feel overwhelming at first, but with the right way to go about it, it’s totally doable. Start by mastering the 30 consonants and 4 vowel marks of the alphabet first. You also need to get how stacked letters work—when consonants sit above or below each other—to be able to read. Pronunciation changes a lot between the Lhasa, Kham, and Amdo dialects, by the way. Practicing every day, even just 15 minutes, works way better than cramming for hours once in a while. Listening to Tibetan music, watching their films, and talking with people who speak it will help you pick it up faster. Sticking with it and being patient is what gets you there.
+
+----- ANSWER H
+Learning Tibetan can feel overwhelming at first, but with the right approach, it's totally doable. Start by getting comfortable with the 30 consonants and 4 vowel marks. You'll also need to understand stacked letters — where consonants sit above or below each other — since that's key to reading. Pronunciation varies a lot between Lhasa, Kham, and Amdo dialects, so keep that in mind. A little daily practice, even just 15 minutes, works way better than cramming for hours once a week. And if you can, listen to Tibetan music, watch films, or find people to talk with — that really speeds things up. Patience and persistence go a long way.
+
+----- ANSWER I
+Learning Tibetan can feel like a lot at the start, but it's doable if you go about it the right way. The first thing to get down is the alphabet: 30 consonants and 4 vowel marks. You'll also need to understand stacked letters, where one consonant sits above or below another, since you can't read without them. Pronunciation shifts quite a bit between Lhasa, Kham, and Amdo dialects, so keep that in mind. Practicing a little every day, even just 15 minutes, works much better than one long session now and then. And it helps to surround yourself with the language, through music, films, and conversations. Mostly, it comes down to patience and sticking with it.
+
+----- ANSWER J
+Learning Tibetan can seem daunting at first, but with the right approach it's entirely doable. Start with the alphabet: the 30 consonants and 4 vowel marks. You'll also need to get comfortable with stacked letters, where consonants are written above or below one another, since you can't read without them. Pronunciation varies a lot between the Lhasa, Kham, and Amdo dialects, so keep that in mind. Practicing a little every day, even just 15 minutes, works far better than the occasional marathon session. Tibetan music, films, and conversations help too, and they speed things up. Mostly it comes down to patience and sticking with it.
+
+----- ANSWER K
+Learning Tibetan might feel overwhelming at first, but it’s totally doable if you go about it the right way. Start by getting comfortable with the 30 consonants and the four vowel marks. You’ll also need to get used to stacked letters, where consonants sit on top of or below each other, since that’s how you read. Keep in mind that pronunciation changes a lot depending on whether you’re listening to Lhasa, Kham, or Amdo speakers. Practicing for just 15 minutes every day works better than long, sporadic sessions. Listening to Tibetan music, watching films, and chatting with people will help you pick it up faster. It just takes patience and sticking with it.
+
+----- ANSWER L
+Learning Tibetan might feel overwhelming at first, but with the right steps, it’s definitely doable. Start by getting comfortable with the alphabet—there are 30 consonants and 4 vowel marks to learn. Once you’ve got those down, pay attention to how letters stack, with consonants piled above or below each other. That’s a big part of being able to read fluently.  
+
+It’s also good to know that how words sound can vary a lot depending on whether it’s Lhasa, Kham, or Amdo Tibetan. Don’t worry too much about getting it perfect right away—just keep practicing, even if it’s only 15 minutes a day. That kind of steady effort works way better than long, rare study sessions.  
+
+Listening to Tibetan music, watching films, or catching bits of conversation helps too. It keeps the language alive and familiar. Mostly, just be patient with yourself and keep going. That’s what really makes the difference.
+
+----- ANSWER M
+Learning Tibetan might feel overwhelming at first, but it’s totally doable if you go about it the right way. Start by getting comfortable with the 30 consonants and four vowel marks. You’ll also need to get used to stacked letters—those are when consonants sit on top of or below each other—which is key for reading. Just keep in mind that pronunciation changes a lot depending on whether you’re looking at Lhasa, Kham, or Amdo dialects.
+
+Try to practice every day, even if it’s just for 15 minutes. That steady rhythm works better than cramming once in a while. Listening to Tibetan music, watching films, and chatting with people will speed things up, too. It really comes down to patience and sticking with it.
+
+----- ANSWER N
+Learning Tibetan might feel tough at first, but it’s totally doable with the right way. Start by getting the 30 consonants and 4 vowel marks down. You also need to get stacked letters—where consonants sit above or below each other—because that’s how you read. Pronunciation can be different in Lhasa, Kham, and Amdo, so keep that in mind. Practicing a little every day, even 15 minutes, works better than cramming now and then. And listening to Tibetan music, watching films, or talking to people in Tibetan will speed things up. Most of all, be patient and keep at it.
+
+----- ANSWER O
+Learning Tibetan can feel like a lot at first, but it's really doable once you find an approach that works for you. Start with the basics: the alphabet has 30 consonants and 4 vowel marks, and you'll want to get comfortable with those. You'll also need to get used to stacked letters, where consonants sit above or below each other, since that's how a lot of reading works.
+
+One thing worth knowing early on is that pronunciation differs quite a bit between the Lhasa, Kham, and Amdo dialects, so it helps to pick one and stick with it for a while. And honestly, a little practice every day beats the occasional long cram session, even if it's only 15 minutes. Listening to Tibetan music, watching films, and joining in conversations all speed things up more than you'd expect. Mostly, it just takes patience and a willingness to keep going.
+
+----- ANSWER P
+Tibetan can feel like a lot at first, but it's totally doable if you go about it the right way. The first thing you'll want to do is get a handle on the alphabet – the 30 consonants and 4 vowels. Then, you'll need to understand how stacked letters work, where consonants sit on top of or below each other; that's key for reading. Just so you know, people pronounce things quite differently in Lhasa, Kham, and Amdo. And honestly, practicing a little bit every day, even just 15 minutes, works way better than trying to cram it all in once in a while. Listening to Tibetan music, watching movies, or chatting with people will really speed things up, too. The main thing is to stick with it and not give up.
+
+=== END CASE humanize-en-195
+
+=== CASE humanize-en-197 | humanize | long text | 16 answers
+INPUT:
+Embarking on the Annapurna Circuit is a journey that will stay with you forever. Over 160 to 230 kilometers, depending on your route, the trail winds through lush subtropical valleys, ancient Buddhist villages, and stark alpine deserts. Moreover, crossing the Thorong La pass at 5,416 meters is a truly humbling experience. It's not just a trek — it's a pilgrimage of the soul. Additionally, the warm hospitality of teahouse owners along the way makes every evening feel like coming home. Experts recommend allowing 15 to 20 days to complete the circuit safely. Ultimately, the Annapurna Circuit is more than a destination; it's a transformation.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, reflexive_triad, filler_connector, staged_contrast, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The Annapurna Circuit runs somewhere between 160 to 230 kilometers, depending on the route you take, and it does not let go of you once you've walked it. You start low, in green subtropical valleys, climb past old Buddhist villages, and come out at last on the bare high desert where almost nothing grows. Then comes Thorong La, 5,416 meters up, and the thin air makes you feel very small. At night the teahouse owners feed you and fuss over you until the place feels like your own kitchen. Give yourself 15 to 20 days to do it safely. You will not come back the same.
+
+MUST KEEP VERBATIM: "Annapurna Circuit", "160 to 230 kilometers", "Thorong La", "5,416 meters", "15 to 20 days"
+
+----- ANSWER A
+Starting the Annapurna Circuit, you’ll carry it with you long after the end. The trail stretches 160 to 230 kilometers, depending on the path, weaving through green subtropical valleys, old Buddhist villages, and harsh alpine deserts. Crossing the Thorong La pass at 5,416 meters, you’ll feel small, in a way that changes you. It’s not a walk—it’s a soul’s journey. The teahouse owners along the way are warm, and each evening, you’ll step into a place that feels like home. People say you need 15 to 20 days to do it safely. The Annapurna Circuit isn’t just a place to reach; it’s a change that happens as you go.
+
+----- ANSWER B
+The Annapurna Circuit stays with you long after you finish it. The trail stretches 160 to 230 kilometers, bending through green subtropical valleys, old Buddhist villages, and bare alpine deserts. At 5,416 meters, the Thorong La pass humbles you. It is a trek that feels like a pilgrimage of the soul. Teahouse owners along the way welcome you warmly, and every evening settles into something like coming home. Most people take 15 to 20 days to walk the full circuit safely. The journey changes you from the inside out.
+
+----- ANSWER C
+The Annapurna Circuit leaves a permanent mark on anyone who walks it. The trail stretches between 160 and 230 kilometers, winding through subtropical valleys and ancient Buddhist villages before opening into stark alpine deserts. At 5,416 meters, the crossing of Thorong La pass brings a deep sense of humility. This is a pilgrimage of the soul. In the evenings, the warmth of teahouse owners makes every stop feel like coming home. It takes 15 to 20 days to complete the circuit safely. The journey is a transformation.
+
+----- ANSWER D
+The Annapurna Circuit stays with you long after you leave it. The trail runs 160 to 230 kilometers, depending on the route you take, and it moves through lush subtropical valleys, past ancient Buddhist villages, and out into stark alpine deserts. At Thorong La pass, 5,416 meters up, the crossing humbles you. This is more than a trek; it is a pilgrimage of the soul. Along the way, teahouse owners welcome you so warmly that every evening feels like coming home. Experts suggest taking 15 to 20 days to finish the circuit safely. The Annapurna Circuit is not a place you reach so much as a change you go through.
+
+----- ANSWER E
+The Annapurna Circuit unfolds like a timeless tale, etching itself into your memory forever. As you traverse 160 to 230 kilometers of winding trail, the landscape shifts from lush subtropical valleys to ancient Buddhist villages, and finally, to the stark beauty of alpine deserts. The journey culminates at the Thorong La pass, 5,416 meters above sea level, where the air is thin and the experience is humbling. This is no ordinary trek; it's a soul-stirring pilgrimage. Along the way, the warmth of teahouse owners wraps every evening in a sense of homecoming. To savor the journey and complete the circuit safely, 15 to 20 days are recommended. The Annapurna Circuit is a transformation that stays with you long after you've left its trails behind.
+
+----- ANSWER F
+The Annapurna Circuit stays with you long after the trail ends. Over 160 to 230 kilometers, depending on the route, the path winds through lush subtropical valleys, ancient Buddhist villages, and stark alpine deserts. Crossing the Thorong La pass at 5,416 meters is a humbling experience. It is a pilgrimage of the soul. Along the way, teahouse owners welcome you with warm hospitality, making every evening feel like coming home. Allow fifteen to twenty days to complete the circuit safely. More than a destination, it is a transformation.
+
+----- ANSWER G
+The Annapurna Circuit stays with you long after the walking ends. Depending on the path you take, the trail stretches between 160 and 230 kilometers, winding through green subtropical valleys, old Buddhist villages, and the barren stretches of alpine desert. At 5,416 meters, the climb to the Thorong La pass humbles the spirit. This trek feels like a pilgrimage. Along the way, the warmth of teahouse owners makes each evening feel like returning home. To finish the circuit safely, plan for 15 to 20 days. The journey is a transformation.
+
+----- ANSWER H
+The Annapurna Circuit stays with you. Over 160 to 230 kilometers, depending on the route, the trail moves through lush subtropical valleys, past ancient Buddhist villages, and into stark alpine deserts. Crossing Thorong La pass at 5,416 meters humbles you. It is a pilgrimage of the soul. The warm hospitality of teahouse owners makes every evening feel like coming home. Allow 15 to 20 days to complete the circuit safely. The Annapurna Circuit is not a destination. It is a transformation.
+
+----- ANSWER I
+The Annapurna Circuit is a journey that stays with you long after it ends. Stretching 160 to 230 kilometers, depending on your chosen route, the trail twists through thick subtropical valleys, old Buddhist villages, and bare alpine deserts. Crossing Thorong La pass at 5,416 meters brings a quiet, humbling weight. This is not just a trek — it is a pilgrimage for the soul. The warm welcome from teahouse owners each night makes every stop feel like coming home. Most people need 15 to 20 days to finish the circuit safely. The Annapurna Circuit is more than a place to visit; it changes you.
+
+----- ANSWER J
+The Annapurna Circuit stays with you. The trail runs 160 to 230 kilometers, depending on your route, winding through lush subtropical valleys, past ancient Buddhist villages, and up into stark alpine desert. At 5,416 meters, Thorong La is a humbling crossing. This is a pilgrimage as much as a trek. Each evening, teahouse owners along the way take you in with a warmth that feels like coming home. Allow 15 to 20 days to complete the circuit safely. The Annapurna Circuit is not a place you arrive at and leave behind. It changes you.
+
+----- ANSWER K
+The Annapurna Circuit stays with you long after you leave. You walk 160 to 230 kilometers, the path twisting through lush subtropical valleys, past ancient Buddhist villages, and into stark alpine deserts. Crossing the Thorong La pass at 5,416 meters humbles you. It is a pilgrimage of the soul. Teahouse owners offer warm hospitality, making every evening feel like coming home. Experts suggest taking 15 to 20 days to complete the circuit safely. The journey transforms you.
+
+----- ANSWER L
+The Annapurna Circuit stays with you long after you finish it. The trail runs 160 to 230 kilometers, depending on your route, winding through lush subtropical valleys, past ancient Buddhist villages, and up into stark alpine deserts. Crossing the Thorong La pass at 5,416 meters is a humbling experience. This is a pilgrimage of the soul as much as a trek. In the evenings, the warm hospitality of teahouse owners makes every stop feel like coming home. Allow 15 to 20 days to complete the circuit safely. The Annapurna Circuit is more than a destination; it changes you.
+
+----- ANSWER M
+The Annapurna Circuit stays with you long after you return. Over 160 to 230 kilometers, the trail winds through lush subtropical valleys, ancient Buddhist villages, and stark alpine deserts. Reaching the Thorong La pass at 5,416 meters humbles anyone who stands there. This trek feels like a pilgrimage.
+
+Teahouse owners welcome you with a warmth that makes every evening feel like coming home. Plan for 15 to 20 days to complete the circuit safely. You leave the trail changed by the journey.
+
+----- ANSWER N
+The Annapurna Circuit stays with you long after the trail ends. Depending on your path, you will walk between 160 and 230 kilometers through lush subtropical valleys, ancient Buddhist villages, and stark alpine deserts. Crossing Thorong La pass at 5,416 meters humbles you. Teahouse owners offer warm hospitality that makes every evening feel like coming home. Experts suggest taking 15 to 20 days to complete the circuit safely. This journey is more than a destination; it is a transformation.
+
+----- ANSWER O
+the
+
+Annapurna
+
+Circuit
+
+unfolds
+
+beneath
+
+your
+
+feet
+
+like
+
+a
+
+living
+
+scroll
+
+of
+
+earth
+
+and
+
+sky
+
+.
+
+You
+
+walk
+
+for
+
+days
+
+through
+
+green
+
+valleys
+
+where
+
+banana
+
+leaves
+
+brush
+
+the
+
+path
+
+and
+
+the
+
+air
+
+hangs
+
+thick
+
+with
+
+mist
+
+.
+
+Villages
+
+appear
+
+in
+
+the
+
+distance
+
+—
+
+stone
+
+houses
+
+crowned
+
+with
+
+prayer
+
+flags
+
+that
+
+snap
+
+in
+
+the
+
+wind
+
+.
+
+The
+
+trail
+
+climbs
+
+.
+
+The
+
+trees
+
+thin
+
+.
+
+The
+
+valleys
+
+widen
+
+into
+
+barren
+
+sweeps
+
+of
+
+rock
+
+and
+
+snow
+
+.
+
+Then
+
+comes
+
+Thorong
+
+La
+
+—
+
+a
+
+notch
+
+in
+
+the
+
+sky
+
+at
+
+5,416
+
+meters
+
+.
+
+You
+
+step
+
+across
+
+the
+
+pass
+
+and
+
+the
+
+world
+
+falls
+
+away
+
+on
+
+both
+
+sides
+
+.
+
+There
+
+is
+
+no
+
+sound
+
+but
+
+your
+
+breath
+
+and
+
+the
+
+cold
+
+light
+
+of
+
+the
+
+sun
+
+.
+
+Each
+
+evening
+
+a
+
+teahouse
+
+awaits
+
+—
+
+a
+
+low
+
+door
+
+opening
+
+into
+
+warmth
+
+and
+
+steam
+
+.
+
+Owners
+
+pour
+
+tea
+
+with
+
+smiles
+
+that
+
+need
+
+no
+
+translation
+
+.
+
+You
+
+sit
+
+on
+
+a
+
+wooden
+
+bench
+
+and
+
+feel
+
+the
+
+day
+
+settle
+
+into
+
+your
+
+bones
+
+.
+
+Fifteen
+
+days
+
+.
+
+Twenty
+
+.
+
+Time
+
+stretches
+
+and
+
+bends
+
+with
+
+every
+
+step
+
+.
+
+This
+
+is
+
+not
+
+just
+
+a
+
+path
+
+through
+
+mountains
+
+.
+
+It
+
+is
+
+a
+
+slow
+
+turning
+
+of
+
+the
+
+soul
+
+.
+
+----- ANSWER P
+The Annapurna Circuit calls you to walk a path that will live in your memory always. For 160 to 230 kilometers, your route will twist through green valleys, past old villages where monks chant, and across empty lands high in the mountains. You will climb Thorong La pass, 5,416 meters above the world, and feel a deep sense of awe. This is not simply a walk; it is a journey for the spirit. Each night, the teahouse owners welcome you with open hearts, and the evening feels like coming home. To walk this path safely, most suggest setting aside 15 to 20 days. The Annapurna Circuit offers more than a place to go; it changes who you are.
+
+=== END CASE humanize-en-197
+
+=== CASE humanize-en-200 | humanize | long text | 16 answers
+INPUT:
+Password managers have become an indispensable tool in today's digital landscape. Moreover, with the average person juggling over 100 online accounts, remembering unique passwords for each is virtually impossible. It's worth noting that reusing passwords is one of the most common and dangerous security mistakes. A password manager generates, stores, and autofills strong credentials, making your digital life seamless and secure. Furthermore, many offer features like breach alerts and two-factor authentication. Experts recommend choosing one with end-to-end encryption. In conclusion, a password manager is a small investment with an enormous payoff.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector, reflexive_triad, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+You probably need a password manager. Most of us now have over 100 online accounts, and nobody can remember a different password for each one. So people reuse them, which is one of the most common ways accounts get broken into. A password manager makes strong passwords for you, keeps them, and fills them in when you log in. Many also warn you when a site you use has been breached, and support two-factor authentication. Pick one with end-to-end encryption.
+
+MUST KEEP VERBATIM: "100 online accounts", "two-factor authentication", "end-to-end encryption"
+
+----- ANSWER A
+Password managers are a must-have these days. Most of us juggle more than 100 online accounts, so remembering a unique password for each one is basically impossible. Reusing passwords is also one of the biggest security risks we take. A good manager generates strong credentials, stores them safely, and autofills them for you. This keeps your digital life secure without the hassle. Many also offer handy extras like breach alerts and two-factor authentication. Experts suggest picking one with end-to-end encryption. It’s a small investment that pays off big time.
+
+----- ANSWER B
+A password manager is worth having. Most of us have over 100 online accounts, and there's no way to remember a different password for each one. Reusing passwords is one of the most common and risky security mistakes people make.
+
+A password manager creates strong passwords, keeps them safe, and fills them in for you. Many also send breach alerts and support two-factor authentication. Look for one with end-to-end encryption. It's a small effort that pays off a lot.
+
+----- ANSWER C
+you’ve
+
+got
+
+so
+
+many
+
+online
+
+accounts
+
+these
+
+days
+
+that
+
+keeping
+
+track
+
+of
+
+all
+
+your
+
+passwords
+
+feels
+
+impossible
+
+—
+
+most
+
+of
+
+us
+
+have
+
+over
+
+a
+
+hundred.
+
+trying
+
+to
+
+remember
+
+them
+
+all
+
+just
+
+doesn’t
+
+work,
+
+and
+
+reusing
+
+the
+
+same
+
+few
+
+passwords
+
+is
+
+a
+
+real
+
+risk.
+
+that’s
+
+where
+
+a
+
+password
+
+manager
+
+helps.
+
+it
+
+creates
+
+strong,
+
+unique
+
+passwords
+
+for
+
+each
+
+site,
+
+saves
+
+them
+
+safely,
+
+and
+
+fills
+
+them
+
+in
+
+automatically.
+
+a
+
+lot
+
+of
+
+them
+
+also
+
+warn
+
+you
+
+if
+
+there’s
+
+been
+
+a
+
+data
+
+breach
+
+or
+
+let
+
+you
+
+set
+
+up
+
+two-factor
+
+authentication.
+
+just
+
+make
+
+sure
+
+it
+
+uses
+
+end-to-end
+
+encryption.
+
+it’s
+
+a
+
+small
+
+thing
+
+to
+
+set
+
+up,
+
+but
+
+it
+
+makes
+
+your
+
+online
+
+life
+
+much
+
+safer.
+
+----- ANSWER D
+Password managers have become an essential tool these days. The average person juggles over 100 online accounts, and remembering a unique password for each one is basically impossible. Reusing passwords is one of the most common security mistakes, and one of the most dangerous. A password manager generates strong credentials, stores them, and fills them in for you, which makes your digital life a lot easier and a lot safer. Many also offer breach alerts and two-factor authentication. Look for one with end-to-end encryption. It's a small investment with an enormous payoff.
+
+----- ANSWER E
+Password managers are a lifesaver when you’re juggling over a hundred online accounts. It’s easy to reuse passwords, but that’s one of the riskiest moves you can make. A good manager generates strong credentials, autofills them, and watches for breaches. Look for one with end-to-end encryption, and you’ve got a solid safety net for not much money.
+
+----- ANSWER F
+Password managers have become a tool most of us can't do without. The average person now juggles over 100 online accounts, and remembering a unique password for each one is basically impossible. Reusing passwords is one of the most common security mistakes, and one of the most dangerous. A password manager generates strong passwords, stores them, and fills them in for you, which makes your online life a lot easier and a lot safer. Many of them also warn you when your data shows up in a breach and support two-factor authentication. Look for one with end-to-end encryption. It's a small investment with a big payoff.
+
+----- ANSWER G
+Password managers have become a must-have tool. With the average person handling over 100 online accounts, remembering a unique password for each just isn’t possible. Reusing passwords is one of the most common and risky security mistakes. A password manager makes, stores, and fills in strong passwords, keeping your digital life smooth and safe. Many also have things like alerts if your info is in a data breach and two-factor authentication. Choose one with end-to-end encryption. A password manager is a small cost for a big benefit.
+
+----- ANSWER H
+Password managers are pretty much a necessity now. Most of us have over 100 online accounts, and trying to remember a unique password for every single one is just impossible. The problem is that reusing the same password is one of the easiest ways to get hacked.
+
+A password manager handles the hard part by creating, storing, and filling in strong passwords for you. Many of them also let you know if your data has been leaked or help you set up two-factor authentication. Just make sure you pick one that uses end-to-end encryption. It's a small change that makes a huge difference in keeping your stuff safe.
+
+----- ANSWER I
+You know, password managers are really a must-have these days. Most of us have a hundred or more online accounts, and there's just no way to remember a different password for every single one. And honestly, reusing passwords is one of the easiest and riskiest things we do. A password manager can create, save, and even fill in strong passwords for you, which makes managing your online life so much simpler and safer. Lots of them also give you alerts if your info shows up in a data breach, or help with two-factor authentication. The experts suggest picking one that uses end-to-end encryption. It's a small thing to set up, but it really pays off in a big way.
+
+----- ANSWER J
+We're all juggling a lot of online accounts these days - over 100 on average - and it's basically impossible to remember a different password for each one. Reusing passwords is a big security risk, but a password manager can help. It generates and stores strong passwords, and autofills them for you, making things easy and secure. Many password managers also offer useful features like alerts if there's been a security breach, and two-factor authentication. When you're choosing one, look for end-to-end encryption - that's what the experts recommend. It's a simple step that makes a big difference.
+
+----- ANSWER K
+Password managers are something almost everyone needs these days. Most of us have over 100 online accounts, so trying to remember a unique password for each is basically impossible. Reusing passwords is one of the most common and risky security mistakes you can make. A password manager creates, saves, and automatically fills in strong passwords, keeping your digital life easy and safe. Many also have extra features like alerts if your info is leaked and two-factor authentication. Pick one that uses end-to-end encryption, experts say. A password manager is a small thing to set up, but it makes a huge difference.
+
+----- ANSWER L
+Password managers are pretty much essential these days. Most of us juggle over 100 online accounts, so trying to remember a unique password for each one is basically impossible. Reusing the same password is one of the biggest security risks you can take. A password manager handles the heavy lifting by generating, storing, and autofilling strong credentials, which keeps your digital life secure. Many also offer helpful extras like breach alerts and two-factor authentication. Experts suggest picking one with end-to-end encryption. It’s a small investment that pays off big time.
+
+----- ANSWER M
+Password managers are really helpful these days. Most of us have over 100 online accounts, so trying to remember a unique password for each one just isn't realistic. Reusing the same password everywhere is a common mistake, and it’s a dangerous one. 
+
+A password manager creates, saves, and fills in strong passwords for you, which makes things much easier and safer. Many of them also include extras like breach alerts and two-factor authentication. It’s best to pick one that uses end-to-end encryption. It’s a small step that makes a big difference for your security.
+
+----- ANSWER N
+Password managers are a huge help these days. Most people have over 100 online accounts, so trying to remember a different, unique password for every single one is pretty much impossible. Reusing the same password is one of the most common ways people get hacked, which is a big security risk. A password manager handles the hard work by creating, storing, and automatically filling in strong passwords for you. Many of them also send alerts if your data is leaked and support two-factor authentication. You should look for one that uses end-to-end encryption to keep things safe. It's a simple tool that makes a massive difference in your digital security.
+
+----- ANSWER O
+These days, a password manager is pretty much essential. The average person has over a hundred online accounts, and there's no way you're remembering a different password for each one. Reusing passwords is one of the most common security mistakes out there, and it's a risky one. A password manager can generate, store, and autofill strong passwords for you, which makes things a lot easier and safer. Many of them also come with extras like breach alerts and two-factor authentication. Just make sure you pick one that uses end-to-end encryption. It's a small thing to set up, and it makes a huge difference.
+
+----- ANSWER P
+Password managers have become a must-have in our digital lives. Most people now have over 100 online accounts, and remembering a unique password for each one is practically impossible. Reusing passwords is one of the most common and dangerous security mistakes. A password manager generates, stores, and autofills strong credentials, which makes your digital life a lot easier and safer. Many also come with breach alerts and two-factor authentication. Look for one with end-to-end encryption. A password manager is a small investment that pays off in a big way.
+
+=== END CASE humanize-en-200
+
+=== CASE humanize-en-198 | humanize | long text | 16 answers
+INPUT:
+Welcome to Himalayan Roasters! Founded in 2016 by two friends with a shared passion for exceptional coffee, we have grown into a beloved local institution. Our beans are sourced directly from smallholder farms in Ilam, Nepal, ensuring fair prices for farmers and unparalleled freshness for you. Moreover, we roast in small batches every Tuesday and Friday to guarantee peak flavor. It's not just coffee — it's a connection between you and the farmers who grow it. Additionally, our café on Thamel Street offers a cozy, welcoming, and inspiring space for work or conversation. Furthermore, 5% of every purchase supports education programs in rural Nepal. Thank you for being part of our story!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, inflated_significance, filler_connector, staged_contrast, dramatic_dash, reflexive_triad, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Himalayan Roasters was started in 2016 by two friends who cared about good coffee. We buy beans directly from smallholder farms in Ilam, Nepal, so farmers get a fair price and you get fresh coffee. We roast small batches every Tuesday and Friday. Our café on Thamel Street is a comfortable place to work or talk. 5% of every purchase funds education programs in rural Nepal.
+
+MUST KEEP VERBATIM: "Himalayan Roasters", "2016", "Ilam", "Nepal", "Tuesday and Friday", "Thamel Street", "5%"
+
+----- ANSWER A
+Himalayan Roasters was founded in 2016 by two friends who share a passion for great coffee. We source beans directly from smallholder farms in Ilam, Nepal, ensuring fair prices for farmers and fresh coffee for you. We roast in small batches every Tuesday and Friday for peak flavor. Our café on Thamel Street is a cozy space for work or conversation. 5% of every purchase supports education programs in rural Nepal.
+
+----- ANSWER B
+Himalayan Roasters started in 2016, when two friends who cared about good coffee opened a shop. We buy beans straight from smallholder farms in Ilam, Nepal, so farmers get fair prices and you get fresh coffee. We roast in small batches every Tuesday and Friday. Our café on Thamel Street is a quiet spot to work or talk. Five percent of every purchase funds education programs in rural Nepal. Thanks for being part of it.
+
+----- ANSWER C
+Himalayan Roasters began in 2016, founded by two friends who love exceptional coffee. We source beans directly from smallholder farms in Ilam, Nepal, to ensure fair pay for farmers and freshness for our customers. We roast in small batches every Tuesday and Friday for peak flavor.
+
+Our Thamel Street café is a quiet space for work or conversation. We donate 5% of every purchase to education programs in rural Nepal. Thank you for being part of our story.
+
+----- ANSWER D
+Himalayan Roasters started in 2016. Two friends founded it to share a love for great coffee. We are now a local staple.
+
+We buy beans directly from small farms in Ilam, Nepal. This pays farmers fairly and keeps the coffee fresh. We roast small batches on Tuesdays and Fridays.
+
+Our café on Thamel Street is cozy. It works well for work or chat. Five percent of sales fund education in rural Nepal.
+
+----- ANSWER E
+Welcome to Himalayan Roasters! Founded in 2016 by two friends who love great coffee, we have become a local favorite. We source beans directly from smallholder farms in Ilam, Nepal, paying fair prices and delivering freshness. We roast in small batches every Tuesday and Friday for peak flavor. Our Thamel Street café offers a cozy space for work or conversation. 5% of every purchase supports education programs in rural Nepal. Thank you for being part of our story.
+
+----- ANSWER F
+Welcome to Himalayan Roasters. Two friends who love good coffee started us in 2016. We've become a local favorite. We buy beans straight from smallholder farms in Ilam, Nepal, so farmers get fair prices and you get fresh coffee. We roast in small batches every Tuesday and Friday for peak flavor. This is coffee that connects you to the farmers who grow it. Our café on Thamel Street is a quiet spot for work or conversation. Five percent of every purchase funds education programs in rural Nepal. Thanks for being part of our story.
+
+----- ANSWER G
+Himalayan Roasters started in 2016 with two friends and a love of good coffee. We buy beans straight from smallholder farms in Ilam, Nepal, so farmers get fair prices and you get fresh coffee. We roast in small batches every Tuesday and Friday for peak flavor. Our café on Thamel Street is a cozy space for work or conversation. And 5% of every purchase funds education programs in rural Nepal. Thanks for being part of our story.
+
+----- ANSWER H
+Himalayan Roasters began in 2016 when two friends started roasting coffee. We source beans directly from small farms in Ilam, Nepal, to ensure fair pay and fresh coffee. We roast in small batches every Tuesday and Friday for the best flavor. Our café on Thamel Street provides a quiet space for work or conversation. We donate 5% of all sales to education programs in rural Nepal. Thank you for your support.
+
+----- ANSWER I
+Himalayan Roasters was founded in 2016 by two coffee-loving friends, and has become a local favorite. We source beans directly from smallholder farms in Ilam, Nepal, paying farmers fair prices and keeping our coffee extra fresh. We roast small batches every Tuesday and Friday for peak flavor. This is more than coffee — it links you to the farmers who grow it. Our Thamel Street café is a warm space for working or talking. We give 5% of every purchase to rural Nepali education programs. Thank you for being part of our story!
+
+----- ANSWER J
+Welcome to Himalayan Roasters! Founded in 2016 by two friends who love exceptional coffee, we are a local institution. Our beans come from smallholder farms in Ilam, Nepal, ensuring fair prices and freshness. We roast in small batches every Tuesday and Friday for peak flavor. It is a connection between you and the farmers who grow it. Our café on Thamel Street offers a cozy space for work or conversation. Five percent of every purchase supports education programs in rural Nepal. Thank you for being part of our story.
+
+----- ANSWER K
+Welcome to Himalayan Roasters. Two friends started it in 2016, driven by a love for great coffee. Now we're a local favorite. We buy beans directly from small farms in Ilam, Nepal, paying fair prices and keeping them fresh. We roast in small batches every Tuesday and Friday for peak flavor. This coffee connects you to the farmers who grow it. Our café on Thamel Street is a cozy space for work or conversation. Five percent of every purchase funds education in rural Nepal. Thank you for being part of our story.
+
+----- ANSWER L
+Himalayan Roasters began in 2016 with two friends who loved great coffee. We source beans directly from small farms in Ilam, Nepal, paying fair prices and ensuring freshness. We roast in small batches every Tuesday and Friday for peak flavor. Each cup connects you to the farmer who grew it. Our café on Thamel Street is warm and welcoming—ideal for work or conversation. Five percent of every sale funds education in rural Nepal. Thanks for being part of this.
+
+----- ANSWER M
+Two friends founded Himalayan Roasters in 2016. We source beans directly from smallholder farms in Ilam, Nepal, to ensure fair pay for farmers and fresh coffee for you. We roast in small batches every Tuesday and Friday to maintain flavor. Our Thamel Street café provides a comfortable space for work or conversation. Every purchase supports rural Nepalese education programs with a 5% donation. Thank you for supporting us.
+
+----- ANSWER N
+Himalayan Roasters started in 2016. Two friends founded it. We source beans from small farms in Ilam, Nepal. This pays farmers fairly. It keeps coffee fresh. We roast small batches on Tuesdays and Fridays. Our Thamel Street café is a cozy place to work or talk. Five percent of sales fund rural education. Thanks for joining us.
+
+----- ANSWER O
+Welcome to Himalayan Roasters! Founded in 2016 by two friends who love great coffee, we’re a local favorite. We get beans directly from smallholder farms in Ilam, Nepal. That means farmers get fair prices, and you get fresh coffee. We roast in small batches every Tuesday and Friday for the best flavor. It’s coffee that connects you to the farmers who grow it. Our Thamel Street café is a cozy, welcoming place to work or chat. Five percent of every purchase helps rural Nepal’s education programs. Thanks for being part of our story!
+
+----- ANSWER P
+Himalayan Roasters started in 2016. Two friends founded it, sharing a love for great coffee. We are now a local favorite. We buy beans directly from small farms in Ilam, Nepal. This ensures farmers get fair prices and you get fresh coffee. We roast beans in small batches every Tuesday and Friday for best flavor. Our coffee connects you to the farmers. Our café on Thamel Street is a cozy place to work or talk. We give 5% of every purchase to education programs in rural Nepal. Thank you for your support.
+
+=== END CASE humanize-en-198
+
+=== CASE humanize-en-199 | humanize | long text | 16 answers
+INPUT:
+Hi everyone! I hope this email finds you well. I wanted to take a moment to share some truly exciting news with all of you. After months of hard work, dedication, and countless late nights, I have officially completed my master's degree in Environmental Science at the University of Edinburgh! Moreover, I've accepted a position as a research assistant at a marine conservation lab in Plymouth, starting in September. It's not just a job — it's a dream come true. Additionally, I'll be moving at the end of August, so please do reach out if you're ever in the area. Thank you all for your unwavering support throughout this journey. I couldn't have done it without you!
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Mum's cardigan is finally finished, after a winter of putting it down and picking it back up. The sleeves are not quite the same length. I have decided this is a feature. She says she loves it, which is what mothers say, but she has worn it twice already, which is the real review.
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, inflated_significance, reflexive_triad, filler_connector, staged_contrast, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Hello all. Some news, finally. The master's is done: Environmental Science, University of Edinburgh, finished after more late nights than I'd like to count. And I've got a job out of it, a research assistant post at a marine conservation lab in Plymouth, starting in September. I keep saying it out loud to check it's real. I move at the end of August, so if you're ever down that way, come and find me. Thank you for putting up with me through all of this. I mean that.
+
+MUST KEEP VERBATIM: "Environmental Science", "University of Edinburgh", "Plymouth", "September", "August"
+
+----- ANSWER A
+I finished my master’s degree in Environmental Science at the University of Edinburgh after months of late nights. I also accepted a research assistant position at a marine conservation lab in Plymouth starting in September. This is the work I have wanted to do for a long time. I am moving at the end of August, so let me know if you are ever in the area. Thank you for the support while I worked toward this. I appreciate it.
+
+----- ANSWER B
+I've finished my master's in Environmental Science at the University of Edinburgh after a lot of hard work. I've also taken a job as a research assistant at a marine conservation lab in Plymouth, starting in September. It's a great opportunity. I'll be moving at the end of August, so if you're ever near Plymouth, let's catch up. Thanks to everyone who's supported me along the way — it made all the difference.
+
+----- ANSWER C
+Hi everyone. Some news: I've finished my master's in Environmental Science at the University of Edinburgh. It took months of hard work and a lot of late nights. I've also accepted a research assistant position at a marine conservation lab in Plymouth, starting in September. It's a job I've wanted for a long time. I'm moving at the end of August, so get in touch if you're ever in the area. Thank you for all your support. I couldn't have done it without you.
+
+----- ANSWER D
+Hi everyone. I hope this email finds you well.
+
+I wanted to share some news with you. After months of hard work, dedication, and countless late nights, I have officially completed my master's degree in Environmental Science at the University of Edinburgh. I have also accepted a position as a research assistant at a marine conservation lab in Plymouth, starting in September. It is a dream come true.
+
+I will be moving at the end of August, so please reach out if you are ever in the area. Thank you all for your support throughout this journey. I could not have done it without you.
+
+----- ANSWER E
+My master’s degree in Environmental Science from the University of Edinburgh is finally done. It took months of hard work, dedication, and plenty of late nights. I’ve also accepted a job as a research assistant at a marine conservation lab in Plymouth. I start in September. Mum would say she loves it, but wearing it twice already counts as the real review. This is what I wanted to do. I’ll be moving at the end of August. If you’re ever in the area, please get in touch. Thank you for sticking with me through all of this.
+
+----- ANSWER F
+Hi everyone. I have finished my master's degree in Environmental Science at the University of Edinburgh, after months of late nights and work. I have also taken a research assistant role at a marine conservation lab in Plymouth, starting in September. I will be moving at the end of August, so let me know if you are ever nearby. Thank you for sticking with me through all of it.
+
+----- ANSWER G
+Hi everyone. Some news: I've finished my master's in Environmental Science at the University of Edinburgh. It took months of work and a lot of late nights. I've also taken a job as a research assistant at a marine conservation lab in Plymouth, starting in September. I move at the end of August, so get in touch if you're ever nearby. Thank you for all your support. I couldn't have done it without you.
+
+----- ANSWER H
+I finished my master’s in Environmental Science at the University of Edinburgh. It took months of late nights and hard work, but it’s done. And I’ve accepted a research assistant job at a marine conservation lab in Plymouth, starting in September. That part is a dream come true. I’ll be moving at the end of August, so if you’re ever down that way, let me know. Thank you for sticking with me through all of this. I couldn’t have done it without you.
+
+----- ANSWER I
+Hey folks, hope you’re doing okay. I wanted to tell you something I’m really excited about. I’ve been working on my master’s in Environmental Science at Edinburgh for months—late nights, hard work, all that. And now it’s done. Oh, and I got a job as a research assistant at a marine conservation lab in Plymouth, starting in September. That’s the part I’ve been dreaming about. I’m moving at the end of August, so if you’re around then, let me know. Thanks for sticking with me through this. I couldn’t have done it without you.
+
+----- ANSWER J
+My master’s in Environmental Science at Edinburgh is done. It took months of late nights and steady work. I’ve also taken a job as a research assistant at a marine conservation lab in Plymouth. I start in September. It’s the kind of job I wanted. I’m moving at the end of August. Say hello if you’re ever in the area. Thanks for sticking with me through it all.
+
+----- ANSWER K
+I’ve finally finished my master’s in Environmental Science at the University of Edinburgh. Months of work, most of it quiet and unglamorous, and now it’s done. I’ve taken a research assistant role at a marine conservation lab in Plymouth, starting in September. It feels like the first real step. I’ll be moving at the end of August. If you’re ever near, get in touch.  
+
+Thanks for all the quiet encouragement along the way. It meant more than I said.
+
+----- ANSWER L
+I've finally finished my master's in Environmental Science at the University of Edinburgh. It took a few months of late nights and a lot of hard work to get there. I've also accepted a job as a research assistant at a marine conservation lab in Plymouth, starting in September. It is exactly what I wanted to do. I'll be moving at the end of August, so let me know if you are ever in the area. Thank you all for the support; I couldn't have done it without you.
+
+----- ANSWER M
+I have some news to share. After months of late nights and a lot of hard work, I have finished my master's degree in Environmental Science at the University of Edinburgh. I have also accepted a position as a research assistant at a marine conservation lab in Plymouth, starting this September. It is exactly what I have been hoping to do. I will be moving at the end of August, so please let me know if you are ever in the area. Thank you for all the support along the way. I really could not have done it without you.
+
+----- ANSWER N
+I've finished my master's in Environmental Science at the University of Edinburgh, after months of late nights and false starts. I've also taken a job as a research assistant at a marine conservation lab in Plymouth, starting in September. It's the work I wanted, and I happen to be moving at the end of August, so do get in touch if you're ever that way. Thank you for the support along the way. I couldn't have done it without you.
+
+----- ANSWER O
+Hi everyone! I hope this email finds you well. I wanted to share some exciting news with you all. After months of hard work, and countless late nights, I’ve finished my master’s degree in Environmental Science at the University of Edinburgh. I also accepted a research assistant position at a marine conservation lab in Plymouth, starting in September. It’s a job I’ve wanted for a long time. I’ll be moving at the end of August, so reach out if you’re ever in the area. Thank you all for your support through this whole journey. I couldn’t have done it without you!
+
+----- ANSWER P
+My master's degree in Environmental Science from the University of Edinburgh is finished. It took months of work, dedication, and late nights. I'll be starting as a research assistant at a marine conservation lab in Plymouth in September. This is a dream job. I'm moving at the end of August. Let me know if you're ever in the area. Thank you for all your support. I couldn't have done it without you.
+
+=== END CASE humanize-en-199
+
+=== CASE humanize-en-201 | humanize | long text | 16 answers
+INPUT:
+The Gesar epic stands as a towering monument of Central Asian oral literature. Furthermore, with over 120 volumes and an estimated 20 million words, it is widely regarded as the longest epic in the world. It is important to note that the epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Moreover, professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. Not only does the epic serve as entertainment, but it also encodes a rich tapestry of moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. In summary, Gesar remains a living testament to the enduring power of storytelling.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, stock_vocabulary, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The Gesar epic is the major work of Central Asian oral literature. Running to over 120 volumes and an estimated 20 million words, it is generally held to be the longest epic in the world. It recounts the exploits of King Gesar of Ling, who defeats demons and restores order. Professional bards, the drungpa, have carried the tale across Tibet, Mongolia and Bhutan for centuries, and through it a body of moral, religious and historical knowledge has passed from one generation to the next. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage.
+
+MUST KEEP VERBATIM: "Gesar", "120 volumes", "20 million words", "King Gesar of Ling", "drungpa", "Tibet", "Mongolia", "Bhutan", "2009", "UNESCO"
+
+----- ANSWER A
+The Gesar epic is a major work of Central Asian oral literature. With more than 120 volumes and an estimated 20 million words, it is the longest epic in the world. The narrative recounts the exploits of King Gesar of Ling, who defeats demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic provides entertainment while encoding moral, religious, and historical knowledge. UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage in 2009. Gesar remains a living testament to the enduring power of storytelling.
+
+----- ANSWER B
+The Gesar epic is a major work of Central Asian oral literature. It comprises over 120 volumes and an estimated 20 million words, making it widely considered the longest epic in the world. The narrative recounts the exploits of King Gesar of Ling, a hero who defeats demons and restores order. For centuries, professional bards called drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan. The epic is not merely entertainment; it encodes moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains a living example of the enduring power of storytelling.
+
+----- ANSWER C
+The Gesar epic is a primary work of Central Asian oral literature. With more than 120 volumes and approximately 20 million words, it is considered the longest epic in the world. The narrative details the deeds of King Gesar of Ling, a hero who defeats demons to restore order. For centuries, professional bards called drungpa have transmitted these stories throughout Tibet, Mongolia, and Bhutan. The epic functions as both entertainment and a repository of moral, religious, and historical knowledge. UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage in 2009.
+
+----- ANSWER D
+The Gesar epic is a significant work of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is considered the world's longest epic. The epic narrates the deeds of King Gesar of Ling, a hero who defeats demons and re-establishes order. Professional bards called drungpa have passed down the story through Tibet, Mongolia, and Bhutan for centuries. The epic functions as both entertainment and a repository of moral, religious, and historical knowledge. In 2009, UNESCO recognized the Gesar tradition as Intangible Cultural Heritage. Gesar continues to demonstrate the lasting influence of narrative.
+
+----- ANSWER E
+The Gesar epic is a major work of Central Asian oral literature. Comprising more than 120 volumes and approximately 20 million words, it is recognized as the longest epic in the world. The narrative centers on the deeds of King Gesar of Ling, a heroic figure who defeats demonic forces and reestablishes order. For centuries, professional reciters known as drungpa have preserved and transmitted the epic across Tibet, Mongolia, and Bhutan. The epic functions not only as a form of narrative art but also conveys moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on the Representative List of the Intangible Cultural Heritage of Humanity. The epic continues to be a living tradition, reflecting the enduring significance of oral storytelling.
+
+----- ANSWER F
+The Gesar epic is a major work of Central Asian oral literature. It has over 120 volumes and an estimated 20 million words, widely considered the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who defeats demons and restores order. Professional bards called drungpa have passed the tale through Tibet, Mongolia, and Bhutan for centuries. The epic provides entertainment and also holds moral, religious, and historical knowledge. In 2009, UNESCO added the Gesar tradition to its list of Intangible Cultural Heritage. Gesar remains a living example of storytelling's lasting power.
+
+----- ANSWER G
+The Gesar epic stands as a towering monument of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is widely regarded as the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic encodes a rich tapestry of moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains a living testament to the enduring power of storytelling.
+
+----- ANSWER H
+The Gesar epic is a towering monument of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is widely regarded as the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic serves as entertainment, and also encodes moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains a living testament to the enduring power of storytelling.
+
+----- ANSWER I
+The Gesar epic is a major work of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is widely regarded as the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic serves as entertainment, and it also encodes moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains a living example of the enduring power of storytelling.
+
+----- ANSWER J
+The Gesar epic is a primary work of Central Asian oral literature. Comprising over 120 volumes and approximately 20 million words, it is the longest epic in the world. The narrative follows King Gesar of Ling, a hero who defeats demons to restore order. Professional bards, or drungpa, have transmitted these tales across Tibet, Mongolia, and Bhutan for centuries. Beyond its function as entertainment, the epic preserves moral, religious, and historical knowledge. UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage in 2009. The epic continues to demonstrate the persistence of oral storytelling.
+
+----- ANSWER K
+The Gesar epic is a monumental work of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is considered the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who defeats demons and restores order. For centuries, professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan. The epic serves both as entertainment and as a repository of moral, religious, and historical knowledge. In 2009, UNESCO recognized the Gesar tradition as a Masterpiece of Intangible Cultural Heritage. The Gesar epic continues to demonstrate the lasting impact of oral storytelling traditions.
+
+----- ANSWER L
+The Gesar epic is a major work of Central Asian oral literature. It runs to more than 120 volumes and an estimated 20 million words, and is widely regarded as the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic entertains, but it also encodes moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains evidence of the continuing force of storytelling.
+
+----- ANSWER M
+The Gesar epic is a central pillar of Central Asian oral literature. Comprising more than 120 volumes and approximately 20 million words, it is considered the longest epic in existence. The narrative follows the deeds of King Gesar of Ling, a figure who defeats demons to restore social and cosmic order. For centuries, professional bards called drungpa have transmitted these stories throughout Tibet, Mongolia, and Bhutan. Beyond its role in entertainment, the epic preserves moral, religious, and historical knowledge. In 2009, UNESCO recognized the Gesar tradition by inscribing it on the Representative List of the Intangible Cultural Heritage of Humanity.
+
+----- ANSWER N
+The Gesar epic is a major work of Central Asian oral literature. With more than 120 volumes and an estimated 20 million words, it is the longest epic in the world. The narrative recounts the exploits of King Gesar of Ling, a hero who defeats demons and restores order. Professional bards, known as drungpa, have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic provides entertainment and encodes moral, religious, and historical knowledge. UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage in 2009. The tradition remains a living example of the enduring power of storytelling.
+
+----- ANSWER O
+The Gesar epic is a major work of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is generally considered the longest epic in the world. It recounts the exploits of King Gesar of Ling, a hero who defeats demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic serves as entertainment, and it also carries moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar endures as a living tradition of storytelling.
+
+----- ANSWER P
+The Gesar epic is a major work of Central Asian oral literature. With over 120 volumes and an estimated 20 million words, it is widely regarded as the longest epic in the world. The epic recounts the exploits of King Gesar of Ling, a hero who vanquishes demons and restores order. Professional bards known as drungpa have transmitted the tale across Tibet, Mongolia, and Bhutan for centuries. The epic functions as entertainment and also encodes moral, religious, and historical knowledge. In 2009, UNESCO inscribed the Gesar tradition on its list of Intangible Cultural Heritage. Gesar remains a living record of the enduring power of storytelling.
+
+=== END CASE humanize-en-201
+
+=== CASE humanize-en-203 | humanize | long text | 16 answers
+INPUT:
+Our annual literacy program report highlights a year of remarkable progress. In 2024, we reached 4,200 children across 36 rural schools in Ladakh. Moreover, reading proficiency among participating students improved by an average of 31%, a truly outstanding result. It is important to note that we trained 85 local teachers in phonics-based instruction. Furthermore, we distributed 12,000 books in Ladakhi, Hindi, and English. Experts note that mother-tongue instruction significantly boosts early learning outcomes. Additionally, parental engagement sessions were attended by over 1,500 families. Overall, these results underscore the transformative power of community-driven education.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, vague_authority, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+In 2024 the literacy program reached 4,200 children in 36 rural schools in Ladakh. Reading proficiency rose by an average of 31%. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi and English, since children learn to read faster in their mother tongue. Over 1,500 families attended parent sessions.
+
+MUST KEEP VERBATIM: "2024", "4,200 children", "36 rural schools", "Ladakh", "31%", "85 local teachers", "12,000 books", "Ladakhi", "Hindi", "English", "1,500 families"
+
+----- ANSWER A
+Our 2024 literacy report shows strong progress. We reached 4,200 children in 36 Ladakh schools. Reading skills rose 31% on average. We trained 85 teachers in phonics. We gave out 12,000 books in Ladakhi, Hindi, and English. Mother-tongue learning helps early development. Over 1,500 families joined parent sessions. Community education works.
+
+----- ANSWER B
+Our 2024 literacy report shows remarkable progress. We reached 4,200 children across 36 rural schools in Ladakh. Reading proficiency improved by an average of 31%. We trained 85 local teachers in phonics-based instruction. We distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction significantly boosts early learning outcomes. Parental engagement sessions were attended by over 1,500 families. Community-driven education transforms outcomes.
+
+----- ANSWER C
+In 2024, our literacy program reached 4,200 children in 36 rural Ladakh schools. Reading proficiency among students improved by 31%. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction boosted early learning outcomes. Over 1,500 families attended parental engagement sessions. These results show community-driven education can drive significant progress.
+
+----- ANSWER D
+Our 2024 literacy report covers a year of progress. We reached 4,200 children in 36 rural schools across Ladakh. Reading proficiency among participating students rose 31% on average. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction significantly boosts early learning outcomes. Over 1,500 families attended parental engagement sessions. These results show the value of community-driven education.
+
+----- ANSWER E
+Our annual literacy program report shows a year of progress. In 2024, we reached 4,200 children in 36 rural Ladakh schools. Reading proficiency among participants improved by 31% on average, an outstanding result. We trained 85 local teachers in phonics-based instruction. We distributed 12,000 books in Ladakhi, Hindi, English. Mother-tongue instruction boosts early learning outcomes. Parental engagement sessions were attended by over 1,500 families. These results show community-driven education transforms learning.
+
+----- ANSWER F
+Our 2024 literacy report shows strong progress. We reached 4,200 children in 36 Ladakh schools. Reading skills rose by 31%. We trained 85 teachers in phonics. We gave out 12,000 books in Ladakhi, Hindi, and English. Mother-tongue learning helps early development. Over 1,500 families joined parent sessions. Community education drives these results.
+
+----- ANSWER G
+Our 2024 literacy report shows significant progress. We reached 4,200 children in 36 rural Ladakh schools. Student reading proficiency rose by an average of 31%. We trained 85 local teachers in phonics and distributed 12,000 books in Ladakhi, Hindi, and English. Teaching in a student's mother tongue improves early learning. Over 1,500 families also attended our parental engagement sessions.
+
+----- ANSWER H
+Our annual literacy program report shows strong progress in 2024. We reached 4,200 children at 36 rural Ladakh schools. Participating students’ reading proficiency rose an average 31%. We trained 85 local teachers in phonics-based instruction, and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction improves early learning outcomes. Over 1,500 families joined parental engagement sessions. These results show community-driven education works.
+
+----- ANSWER I
+Our annual literacy report shows a year of progress. In 2024, we reached 4,200 children in 36 rural schools in Ladakh. Reading proficiency rose by an average of 31%. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction improves early learning. More than 1,500 families attended parental engagement sessions.
+
+----- ANSWER J
+In 2024, our literacy program reached 4,200 children in 36 Ladakh schools. Student reading skills improved by 31%. We trained 85 local teachers in phonics. We gave out 12,000 books in Ladakhi, Hindi, and English. Mother-tongue teaching improves early learning. Over 1,500 families attended parental engagement sessions. Community education makes a difference.
+
+----- ANSWER K
+Our annual literacy report shows a year of progress. In 2024, we reached 4,200 children in 36 rural schools in Ladakh. Reading proficiency among participating students rose by an average of 31%. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction boosts early learning. More than 1,500 families attended parental engagement sessions.
+
+----- ANSWER L
+Our annual literacy report shows real progress. In 2024, we reached 4,200 children at 36 rural schools in Ladakh. Reading proficiency among participating students improved by 31%. We trained 85 local teachers in phonics-based instruction and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction boosts early learning. Over 1,500 families attended parental engagement sessions. These results show the power of community-driven education.
+
+----- ANSWER M
+In 2024, we reached 4,200 children in 36 rural Ladakh schools. Student reading skills rose by 31%. We trained 85 local teachers in phonics and distributed 12,000 books in Ladakhi, Hindi, and English. Over 1,500 families joined parental engagement sessions. Mother-tongue instruction improves early learning. Community-driven education delivers results.
+
+----- ANSWER N
+Our 2024 literacy report shows significant progress. We reached 4,200 children in 36 rural Ladakh schools. Participating students improved their reading proficiency by an average of 31%. We trained 85 local teachers in phonics and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction boosts early learning. Over 1,500 families attended parental engagement sessions. These results show the impact of community-driven education.
+
+----- ANSWER O
+In 2024, our literacy program reached 4,200 children in 36 rural Ladakh schools. Student reading proficiency rose by 31%. We trained 85 local teachers in phonics and distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction improves early learning. Over 1,500 families attended our engagement sessions. Community-driven education works.
+
+----- ANSWER P
+Our annual literacy program report shows strong progress. In 2024, we reached 4,200 children across 36 rural schools in Ladakh. Reading proficiency among participating students improved by an average of 31%. We trained 85 local teachers in phonics-based instruction. We distributed 12,000 books in Ladakhi, Hindi, and English. Mother-tongue instruction boosts early learning outcomes. Parental engagement sessions were attended by over 1,500 families.
+
+=== END CASE humanize-en-203
+
+=== CASE humanize-en-204 | humanize | long text | 16 answers
+INPUT:
+There's something truly magical about baking sourdough bread from scratch. Moreover, the process begins with a starter — a living culture of wild yeast and bacteria that takes about 7 days to establish. It's worth noting that patience is absolutely essential, as the dough requires 12 to 24 hours of slow fermentation. Furthermore, this extended process not only develops complex flavors but also makes the bread easier to digest. Additionally, the crackling crust and open, airy crumb are the hallmarks of a well-made loaf. Experts suggest baking in a Dutch oven at 250°C for the best results. In conclusion, sourdough is not just bread; it's a labor of love.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The bike has a new chain and a new attitude. Took it up the hill behind the school yesterday and it didn't complain once, which is more than I can say for my legs. Going again soon if the weather holds. It probably won't. Going anyway.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, dramatic_dash, staged_contrast, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Sourdough from scratch is a bit of a wonder. You start with a starter, which is wild yeast and bacteria you keep alive in a jar, and that takes about 7 days to get going. Then you wait some more: the dough needs 12 to 24 hours of slow fermentation. The waiting is where the flavour comes from, and it makes the bread kinder on the stomach too. A good loaf has a crust that crackles and a crumb full of holes. Bake it in a Dutch oven at 250°C. It takes patience. Worth it.
+
+MUST KEEP VERBATIM: "7 days", "12 to 24 hours", "Dutch oven", "250°C"
+
+----- ANSWER A
+Sourdough starts with a starter, a living culture of wild yeast and bacteria that takes about 7 days to get going. Then you wait. The dough needs 12 to 24 hours to ferment slowly, and that long rise builds the flavor and makes the bread easier to digest. A good loaf has a crackling crust and an open, airy crumb. Bake it in a Dutch oven at 250°C. It's a lot of waiting for a piece of bread, but it's worth it.
+
+----- ANSWER B
+Baking sourdough bread from scratch is a special thing. It starts with a starter, a mix of wild yeast and bacteria that takes around 7 days to get going. You need to be patient, as the dough has to ferment slowly over 12 to 24 hours. This slow process gives the bread its complex flavors and makes it easier to digest. The result is a loaf with a crackling crust and a light, airy inside. For the best results, bake it in a Dutch oven at 250°C. It's a lot of work, but that's what makes it so satisfying.
+
+----- ANSWER C
+The bike has a new chain and a new attitude. Took it up the hill behind the school yesterday and it didn't complain once, which is more than I can say for my legs. Going again soon if the weather holds. It probably won't. Going anyway.
+
+----- ANSWER D
+Baking sourdough bread from scratch has a magic all its own. The process starts with a starter, a living mix of wild yeast and bacteria that takes about seven days to get going. Patience is key— the dough needs 12 to 24 hours of slow fermentation. This long process builds complex flavors and makes the bread easier to digest. A crackling crust and an open, airy crumb are what a good loaf looks like. Baking in a Dutch oven at 250°C gives the best results. Sourdough isn't just bread; it's a labor of love.
+
+----- ANSWER E
+Baking sourdough from scratch feels like magic every time. It starts with a starter—wild yeast and bacteria living in flour and water, coming to life over about a week. You have to wait, sometimes a full day, for the dough to rise. That slow wait does the work: flavor builds, the bread gets easier to digest. The crust cracks when it cools. The inside is soft, full of holes. Bake it in a Dutch oven at 250°C. That’s what works. It’s not just bread. It’s patience. It’s love. It’s worth it.
+
+----- ANSWER F
+Baking sourdough from scratch feels like magic. You start with a starter, a living culture of wild yeast and bacteria that takes about a week to get going. You need patience, too, since the dough needs 12 to 24 hours to ferment. This slow process builds flavor and makes the bread easier to digest. A good loaf has a crackling crust and an airy crumb. Bake it in a Dutch oven at 250°C for the best results. It takes a lot of work, but it's worth it.
+
+----- ANSWER G
+There's something truly magical about baking sourdough bread from scratch. The process begins with a starter — a living culture of wild yeast and bacteria that takes about 7 days to establish. Patience is absolutely essential, as the dough requires 12 to 24 hours of slow fermentation. This extended process not only develops complex flavors but also makes the bread easier to digest. The crackling crust and open, airy crumb are the hallmarks of a well-made loaf. Baking in a Dutch oven at 250°C gives the best results. Sourdough is not just bread; it's a labor of love.
+
+----- ANSWER H
+Making sourdough from scratch feels pretty magical. It starts with a starter, a living mix of wild yeast and bacteria you build over about a week. You need to be patient; the dough needs 12 to 24 hours to ferment slowly. This long ferment gives the bread its deep flavor and makes it easier to digest. A good loaf has a crackling crust and an open, airy inside. Baking it in a Dutch oven at 250°C gives the best results, people say. Sourdough is more than just bread; it's a labor of love.
+
+----- ANSWER I
+Baking sourdough from scratch is a strange kind of magic. It starts with a starter — a living culture of wild yeast and bacteria that takes about a week to establish. Patience is essential; the dough needs twelve to twenty-four hours of slow fermentation. That long wait develops complex flavors and makes the bread easier to digest. The crackling crust and open, airy crumb are the signs of a good loaf. Bake it in a Dutch oven at 250°C for the best results. Sourdough is a labor of love.
+
+----- ANSWER J
+There’s something magical about baking sourdough from scratch. You start with a starter, a living culture of wild yeast and bacteria that takes about seven days to establish. Patience is essential because the dough needs twelve to twenty-four hours for slow fermentation. That long wait develops complex flavors and makes the bread easier to digest. A well-made loaf has a crackling crust and an open, airy crumb. Experts say you get the best results baking in a Dutch oven at 250°C. Sourdough isn’t just bread; it’s a labor of love.
+
+----- ANSWER K
+Baking sourdough bread from scratch feels special. The process starts with a starter — a living mix of wild yeast and bacteria that takes about seven days to get going. You need patience, because the dough needs 12 to 24 hours to ferment slowly. This long process builds deep, complex flavors and makes the bread easier to digest too. A good loaf has a crisp, crackly crust and an open, light crumb. For the best results, bake it in a Dutch oven at 250°C. Sourdough is more than just bread; it’s something you make with care.
+
+----- ANSWER L
+Baking sourdough from scratch feels like a small bit of magic. It starts with a starter, a living culture of wild yeast and bacteria that takes about 7 days to establish. Patience matters here, because the dough needs 12 to 24 hours of slow fermentation. That long wait builds complex flavors and makes the bread easier to digest. A good loaf has a crackling crust and an open, airy crumb. One suggestion: bake it in a Dutch oven at 250°C. Sourdough is not just bread. It is a labor of love.
+
+----- ANSWER M
+Baking sourdough from scratch is something else. It starts with a starter, which is just wild yeast and bacteria that takes about a week to get going. You need patience. The dough sits for 12 to 24 hours to ferment. That slow crawl is what gives it the flavor and makes it easier on the stomach. A good loaf has a crackling crust and an airy middle. Use a Dutch oven at 250°C if you want it right. It's a lot of work, but it's worth it.
+
+----- ANSWER N
+Baking sourdough from scratch is a slow business, and that's most of the appeal. It starts with a starter, a living culture of wild yeast and bacteria that takes about 7 days to get going. Then the dough needs 12 to 24 hours to ferment. That long ferment builds the flavor and makes the bread easier to digest. A good loaf has a crackling crust and an open, airy crumb. Bake it in a Dutch oven at 250°C for the best results. Sourdough takes time, and that's the point.
+
+----- ANSWER O
+Baking sourdough from scratch feels like magic. It starts with a starter, a living mix of wild yeast and bacteria that takes about a week to get going. You have to be patient, though. The dough needs 12 to 24 hours of slow fermentation to develop those deep flavors and make it easier on your stomach. A good loaf should have a crackling crust and an airy crumb. For the best results, bake it in a Dutch oven at 250°C. It's a lot of work, but it's worth it.
+
+----- ANSWER P
+Baking sourdough bread from scratch has a certain magic to it. The process starts with a starter, a living culture of wild yeast and bacteria that takes about 7 days to establish. Patience is essential, since the dough needs 12 to 24 hours of slow fermentation. This long fermentation develops complex flavors and makes the bread easier to digest. A crackling crust and an open, airy crumb mark a well-made loaf. A Dutch oven at 250°C gives the best results. Sourdough is bread, but it is also a labor of love.
+
+=== END CASE humanize-en-204
+
+=== CASE humanize-en-202 | humanize | long text | 16 answers
+INPUT:
+The Sundarbans, the largest mangrove forest in the world, is a truly extraordinary ecosystem. Spanning roughly 10,000 square kilometers across India and Bangladesh, it serves as a critical buffer against cyclones and rising seas. Moreover, it is home to the elusive Bengal tiger, with an estimated 100 individuals roaming its tidal islands. It's not just a forest — it's a living, breathing fortress. However, experts warn that rising sea levels threaten to submerge large portions of it within decades. Additionally, local communities depend on the forest for fishing, honey collection, and timber. Ultimately, the fate of the Sundarbans is intertwined with the fate of millions.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, dramatic_dash, vague_authority, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The Sundarbans is the largest mangrove forest on earth, about 10,000 square kilometers of tidal islands spread across India and Bangladesh. When cyclones come in, the mangroves take the blow first, and they hold back the rising sea the same way. Somewhere in the channels, maybe 100 Bengal tigers move between the islands, rarely seen. But the sea is climbing, and within decades it may swallow much of the forest. The people on its edges fish its waters, gather its honey and cut its timber, and what happens to the trees will happen to them.
+
+MUST KEEP VERBATIM: "Sundarbans", "10,000 square kilometers", "India", "Bangladesh", "Bengal tiger", "100"
+
+----- ANSWER A
+The Sundarbans, the world's largest mangrove forest, sprawls across 10,000 square kilometers of India and Bangladesh, a vast and intricate web of tidal islands and waterways. As a bulwark against the fury of cyclones and the relentless rise of the seas, it stands firm, its tangled roots and branches a natural fortress. Within this labyrinthine landscape, around 100 Bengal tigers roam, elusive and majestic. The forest pulses with life, its rhythms governed by the tides. Yet, the rising seas threaten to engulf large swaths of it, a prospect that looms like a shadow over the decades to come. For the local communities who call its fringes home, the Sundarbans is a lifeline, providing fish, honey, and timber. The fate of this extraordinary ecosystem is inextricably linked with the fate of the millions who depend on it.
+
+----- ANSWER B
+The Sundarbans is the largest mangrove forest in the world, and it is an extraordinary ecosystem. It spreads across roughly 10,000 square kilometers of India and Bangladesh, standing between the coast and the cyclones and rising seas that push in from the bay. Bengal tigers move through its tidal islands, around a hundred of them, hard to catch sight of. This is a forest that works like a fortress, living and breathing. Yet rising sea levels threaten to pull large portions of it under within decades, experts warn. Around it, local communities draw their living from the water and the trees, fishing, gathering honey, cutting timber. What happens to the Sundarbans is bound up with what happens to millions of people.
+
+----- ANSWER C
+The Sundarbans stretch across India and Bangladesh, a vast expanse of mangroves covering some 10,000 square kilometers. This forest acts as a shield, breaking the force of cyclones and holding back the rising tide. Within these tidal islands, about 100 Bengal tigers roam through the salt-soaked brush. 
+
+The water is climbing, and the sea may swallow large parts of this land within a few decades. For the people living on its edges, the forest is a source of life, providing fish, honey, and timber. The survival of the Sundarbans is tied to the survival of millions.
+
+----- ANSWER D
+The Sundarbans, the world’s biggest mangrove forest, is a wild, working place. It stretches about 10,000 square kilometers across India and Bangladesh. It soaks up cyclones and holds back the sea from creeping in. In its tidal islands, a hundred or so Bengal tigers move quiet and sure. It’s not just trees — it’s a living, breathing wall. But sea levels are rising. In a few decades, much of it could be under water. Nearby people fish in its waters, collect honey from its trees, and cut wood for their homes. The Sundarbans’ life is tied to millions of lives.
+
+----- ANSWER E
+The Sundarbans is the largest mangrove forest on earth, sprawling across ten thousand square kilometers of India and Bangladesh. It breaks the force of cyclones and holds back the rising sea. Some hundred Bengal tigers move through its tidal islands, hidden in the salt and mud. The forest is a living fortress. But sea levels are climbing, and scientists say large parts of it could drown within decades. Local people fish here, collect honey, cut timber. The Sundarbans and the millions who live beside it will rise or fall together.
+
+----- ANSWER F
+The Sundarbans is the largest mangrove forest in the world, and it is unlike anywhere else on earth. It spreads across roughly 10,000 square kilometers of India and Bangladesh, and it holds back cyclones and rising seas. Bengal tigers live here too, about 100 of them, moving through the tidal islands where few people ever see them. The forest itself is a fortress, and it is alive. Sea levels are rising, and experts warn that within decades they could swallow large parts of it. People who live nearby depend on the forest for fishing, for honey, for timber. Their lives and the fate of the Sundarbans are tied together, and so are the lives of millions.
+
+----- ANSWER G
+The Sundarbans stretches across ten thousand square kilometers of India and Bangladesh, the world’s largest mangrove forest. Its tangled roots hold back cyclones and rising seas, forming a living fortress against the tide. Bengal tigers move through its tidal islands, roughly one hundred of them slipping unseen through the green shadows. Yet the water climbs higher each year, threatening to swallow large parts of this land within decades. People here fish, gather honey, and cut timber from the same woods that shelter the tigers. The survival of the Sundarbans is bound up with the lives of millions who call it home.
+
+----- ANSWER H
+The Sundarbans, a vast mangrove forest stretching across India and Bangladesh, is a place of wonder. This immense green expanse, covering about 10,000 square kilometers, stands as a shield against the fury of cyclones and the slow creep of rising waters. Here, in this wild place, about a hundred Bengal tigers move unseen across the tidal islands. It is more than just trees; it is a living bulwark. Yet, the waters are rising, and scientists say much of this forest could disappear within a few decades. For the people living nearby, the forest offers its bounty: fish from its waters, honey from its trees, and wood for their homes. The future of the Sundarbans is tied to the future of countless lives.
+
+----- ANSWER I
+The Sundarbans stretches across ten thousand square kilometers of India and Bangladesh, the world’s largest mangrove forest. It stands as a living fortress, its dense roots holding back cyclones and rising seas. Tidal islands ripple through the water, hiding the elusive Bengal tiger; roughly one hundred of these ghosts roam the wetlands. But the water is creeping higher. Experts warn that within decades, large swaths of this green shield may vanish beneath the tide. For the people on the edge, the forest is life itself—providing fish, honey, and timber. The fate of these trees and the fate of millions are bound together, rising and falling as one.
+
+----- ANSWER J
+The Sundarbans, the world’s largest mangrove forest, is an extraordinary ecosystem. It stretches across roughly 10,000 square kilometers of India and Bangladesh, acting as a vital shield against cyclones and rising seas. It is home to the elusive Bengal tiger, with an estimated 100 individuals roaming its tidal islands. This is not just a forest — it is a living, breathing fortress. Rising sea levels threaten to submerge large swathes of it within decades, experts warn. Local communities rely on the forest for fishing, honey collection, and timber. The fate of the Sundarbans is tied to the fate of millions.
+
+----- ANSWER K
+the
+
+Sundarbans
+
+spreads
+
+like
+
+a
+
+vast
+
+green
+
+web
+
+across
+
+the
+
+delta
+
+of
+
+rivers
+
+where
+
+India
+
+meets
+
+Bangladesh
+
+ten
+
+thousand
+
+square
+
+kilometers
+
+of
+
+twisted
+
+mangrove
+
+roots
+
+rising
+
+from
+
+the
+
+tides
+
+a
+
+labyrinth
+
+of
+
+waterways
+
+and
+
+mudflats
+
+that
+
+breathe
+
+with
+
+the
+
+sea
+
+this
+
+is
+
+no
+
+quiet
+
+wood
+
+but
+
+a
+
+living
+
+fortress
+
+holding
+
+back
+
+the
+
+storm
+
+waves
+
+with
+
+every
+
+tangle
+
+of
+
+branch
+
+and
+
+root
+
+here
+
+in
+
+the
+
+shifting
+
+islands
+
+tigers
+
+move
+
+silent
+
+on
+
+paw
+
+soft
+
+earth
+
+a
+
+hundred
+
+ghosts
+
+of
+
+the
+
+mangroves
+
+their
+
+stripes
+
+blending
+
+with
+
+the
+
+dappled
+
+light
+
+fishermen
+
+row
+
+narrow
+
+boats
+
+through
+
+the
+
+creeks
+
+nets
+
+in
+
+hand
+
+honey
+
+collectors
+
+dare
+
+the
+
+thick
+
+forests
+
+in
+
+spring
+
+timber
+
+rafts
+
+drift
+
+downstream
+
+carried
+
+by
+
+the
+
+current
+
+but
+
+the
+
+sea
+
+is
+
+rising
+
+slow
+
+relentless
+
+and
+
+the
+
+land
+
+sinks
+
+inch
+
+by
+
+inch
+
+the
+
+water
+
+creeps
+
+higher
+
+each
+
+year
+
+drowning
+
+the
+
+roots
+
+the
+
+tigers
+
+the
+
+huts
+
+the
+
+harvests
+
+what
+
+happens
+
+here
+
+in
+
+this
+
+breathing
+
+forest
+
+echoes
+
+in
+
+the
+
+lives
+
+of
+
+millions
+
+----- ANSWER L
+The Sundarbans stretches across 10,000 square kilometers of India and Bangladesh, forming the largest mangrove forest on earth. This tangle of trees acts as a shield against cyclones and the encroaching sea. Within its tidal islands, about 100 Bengal tigers move through the shadows. The forest is a living fortress, yet rising waters threaten to swallow much of it in the coming decades. People living nearby rely on these woods for fish, honey, and timber. The future of the forest and the millions who depend on it are bound together.
+
+----- ANSWER M
+The Sundarbans stretches across 10,000 square kilometers of India and Bangladesh, forming the world's largest mangrove forest. This ecosystem acts as a shield, buffering the land against rising seas and the force of cyclones. Within its tidal islands, an estimated 100 Bengal tigers roam through the thicket. The forest functions as a living fortress, yet rising sea levels threaten to submerge vast sections of it in just a few decades. Local communities rely on these woods for timber, honey, and fishing. The fate of the Sundarbans is tied to the lives of millions.
+
+----- ANSWER N
+The Sundarbans stretch across a thousand tides, a vast mangrove sea spanning India and Bangladesh. Here, the forest is not just timber and root, but a living, breathing fortress that stands between the land and the storm. Beneath the canopy, a hundred Bengal tigers move like ghosts through tidal islands, their presence a quiet pulse in the quiet water. Yet the same waters that sustain life are rising, threatening to swallow the shore within a few decades. For the villages along the edge, the forest is still the source of fish, honey, and wood—livelihoods woven into the daily tide. And so the fate of this extraordinary place hangs in the balance, tied to the lives of millions who call it home.
+
+----- ANSWER O
+The Sundarbans is the largest mangrove forest in the world, and it is an extraordinary ecosystem. It stretches across roughly 10,000 square kilometers of India and Bangladesh, where it holds back cyclones and rising seas. Bengal tigers live here too, about 100 of them, moving through the tidal islands. This is a living fortress. Rising sea levels, though, could submerge large portions of it within decades. Local communities depend on the forest for fishing, honey collection, and timber. The fate of the Sundarbans is tied to the fate of millions.
+
+----- ANSWER P
+The Sundarbans, the largest mangrove forest in the world, stretches across roughly 10,000 square kilometers where India meets Bangladesh. Tidal islands weave through its waterways, and the forest stands as a buffer against cyclones and rising seas. Bengal tigers move quietly through the undergrowth, with an estimated hundred of them roaming these islands. The forest feeds local communities who fish its waters, collect honey from its trees, and gather timber from its banks. Yet experts warn that rising seas could swallow large portions of it within decades. The fate of the Sundarbans and the fate of millions are tied together.
+
+=== END CASE humanize-en-202

@@ -1,0 +1,1913 @@
+JUDGE CHUNK humanize-en-02: 20 cases (humanize-en-023 to humanize-en-042), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-023 | humanize | medium text | 16 answers
+INPUT:
+Language serves as a cornerstone of cultural identity. Furthermore, it is a vital vessel for transmitting knowledge across generations.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Language is central to cultural identity, and it is a principal means by which knowledge passes from one generation to the next.
+
+----- ANSWER A
+Language is fundamental to cultural identity. It also carries knowledge from one generation to the next.
+
+----- ANSWER B
+Language is a foundation of cultural identity and a means by which knowledge passes from one generation to the next.
+
+----- ANSWER C
+Language forms the foundation of cultural identity. It is also essential for passing knowledge from one generation to the next.
+
+----- ANSWER D
+Language is a cornerstone of cultural identity. It also transmits knowledge across generations.
+
+----- ANSWER E
+Language is fundamental to cultural identity and a key means of transmitting knowledge across generations.
+
+----- ANSWER F
+Language constitutes a foundation of cultural identity and functions as a primary mechanism for the intergenerational transmission of knowledge.
+
+----- ANSWER G
+Language underpins cultural identity and carries knowledge across generations.
+
+----- ANSWER H
+Language stands as a cornerstone of cultural identity and a vital vessel for transmitting knowledge across generations.
+
+----- ANSWER I
+Language anchors cultural identity and carries knowledge across generations.
+
+----- ANSWER J
+Language defines cultural identity and provides the means to transmit knowledge between generations.
+
+----- ANSWER K
+Language constitutes a fundamental element of cultural identity and functions as the primary medium for the transmission of knowledge between generations.
+
+----- ANSWER L
+Language defines cultural identity. It also functions as the primary medium for transmitting knowledge across generations.
+
+----- ANSWER M
+Language constitutes a foundational element of cultural identity and functions as a primary mechanism for the intergenerational transmission of knowledge.
+
+----- ANSWER N
+Language serves as a cornerstone of cultural identity. It is a vital vessel for transmitting knowledge across generations.
+
+----- ANSWER O
+Language is central to cultural identity, and it carries knowledge from one generation to the next.
+
+----- ANSWER P
+of
+
+cultural
+
+identity
+
+and
+
+an
+
+essential
+
+means
+
+for
+
+passing
+
+on
+
+knowledge
+
+from
+
+one
+
+generation
+
+to
+
+the
+
+next
+
+=== END CASE humanize-en-023
+
+=== CASE humanize-en-020 | humanize | medium text | 16 answers
+INPUT:
+As the first light of Losar dawned over the village, a palpable sense of joy filled the air. Families gathered — laughing, feasting, and praying — in a vibrant celebration of renewal. It was not merely a new year; it was a rebirth of the spirit. The children, dressed in new chubas, ran from house to house. Indeed, Losar is a testament to the resilience of Tibetan culture.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, dramatic_dash, stock_vocabulary, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Dawn came up over the village on the first morning of Losar, and you could feel the happiness in it. Families crowded together to eat, laugh and pray, and the year started fresh. Children in new chubas ran from one house to the next.
+
+MUST KEEP VERBATIM: "Losar", "chubas"
+
+----- ANSWER A
+The first light of Losar broke over the village, and joy slipped into every breath. Families gathered—laughing, feasting, praying—in a celebration of renewal that felt less like a date on a calendar and more like a spirit waking up. It was a rebirth, not just a new year. Children in fresh chubas darted from house to house, their laughter chasing the morning. Losar stands as a reminder that culture, like the first light, always finds a way forward.
+
+----- ANSWER B
+The first light of Losar broke over the village, bringing a heavy sense of joy with it. Families gathered to feast, pray, and laugh, marking a season of renewal. This was more than a new year; it was a rebirth of the spirit. Children in new chubas ran from house to house, and through them, the resilience of Tibetan culture lived on.
+
+----- ANSWER C
+The first light of Losar crept over the village, and the air felt thick with joy. Families came together—laughing, feasting, praying—a celebration of starting over. This wasn't just a new year; it was a rebirth of the spirit. Children in fresh chubas darted from house to house. Losar shows how Tibetan culture holds on.
+
+----- ANSWER D
+The first light of Losar broke over the village, bringing a joy that seemed to hang in the air. Families gathered together, laughing, feasting, and praying in a celebration of renewal. This was more than a new year; it was a rebirth of the spirit. Children in new chubas ran from house to house. The festival stood as proof of Tibetan culture’s resilience.
+
+----- ANSWER E
+As Losar's first light crept over the village, joy spilled into the air. Families came together, their laughter and prayers mingling with the scent of feasting, in a kaleidoscope of celebration that marked renewal. This was no ordinary new year; it was a rebirth that stirred the spirit. Children, wrapped in the vibrant colors of new chubas, darted from house to house, their energy infectious. The village pulsed with the rhythm of Losar, a living embodiment of Tibetan culture's enduring vitality.
+
+----- ANSWER F
+First light came over the village, and Losar morning lifted the air with joy. Families gathered to laugh, feast, and pray, celebrating renewal together. This was more than a new year; it was a rebirth of the spirit. Children in new chubas ran from house to house. Losar shows how Tibetan culture endures.
+
+----- ANSWER G
+As the first light of Losar broke over the village, joy hung thick in the air. Families gathered, laughing, feasting, and praying, to mark this bright celebration of new beginnings. This was more than a new year; it was a fresh start for the spirit. Children in new chubas ran from house to house. Losar shows how Tibetan culture has stayed strong through the years.
+
+----- ANSWER H
+Losar dawned over the village, and joy came with the light. Families gathered to laugh, to feast, to pray, and the day felt new in every way. Not just a new year: a rebirth of the spirit. Children in new chubas ran from house to house. Losar holds. Tibetan culture holds.
+
+----- ANSWER I
+The first light of Losar broke over the village, and joy filled the air. Families gathered, laughing and feasting and praying, to mark a renewal of the spirit. Children in new chubas ran from house to house. Losar is a testament to the resilience of Tibetan culture.
+
+----- ANSWER J
+When Losar’s first light touched the village, a bright joy spread through the air. Families came together, their laughter and prayers weaving through the feasts, a lively marking of a fresh start. This was more than a new year; it was the spirit breathing anew. Children, bright in their new chubas, darted from one home to another. Losar truly shows how Tibetan culture endures.
+
+----- ANSWER K
+First light came over the village, and Losar began. Joy was in the air, plain to feel. Families gathered, laughing, feasting, praying, and the celebration of renewal was bright around them. This was a new year, and a rebirth of the spirit too. Children in new chubas ran from house to house. Losar stands as proof of the resilience of Tibetan culture.
+
+----- ANSWER L
+First light of Losar broke over the village, and joy settled into the air. Families gathered, laughing, feasting, and praying in a celebration of renewal. It was more than a new year; it was a rebirth of the spirit. Children in new chubas ran from house to house. Losar stands as a testament to the resilience of Tibetan culture.
+
+----- ANSWER M
+The first light of Losar broke over the village, bringing a sudden, sharp joy to the air. Families crowded together to laugh and feast, their prayers rising in a celebration of renewal. This was a rebirth of the spirit. Children in fresh chubas darted from house to house. In these moments, the resilience of Tibetan culture lived.
+
+----- ANSWER N
+The first light of Losar seeped over the village, and joy hung thick in the air like warm butter. Families huddled close, laughing as they passed plates of tsampa and butter tea, their prayers rising soft as smoke. This wasn’t just a new year. It was the spirit breathing again. The kids, in bright new chubas that flared when they ran, darted from door to door, their voices high as larks. Losar, simple as that, was how Tibetan culture held on—tough, warm, unbroken.
+
+----- ANSWER O
+The first light of Losar touched the village, and joy stirred in the air. Families gathered to laugh, feast, and pray, marking the renewal of the season. This was a rebirth of the spirit. Children in new chubas darted from house to house. Losar shows how the Tibetan culture endures.
+
+----- ANSWER P
+The first light of Losar spilled gold over the village rooftops, painting the snow-dusted eaves in soft fire. Laughter rose with the smoke from chimneys, curling into the crisp sky as families spilled into courtyards, arms wide in greeting. Tables groaned under steaming dishes, butter lamps flickered beside prayer beads, and voices wove chants into the morning air. Children darted through alleyways, their new chubas flaring like bright wings, boots tapping quick rhythms on frozen earth. Joy didn’t just fill the day—it moved through it, breath by breath, step by step. This was no simple turning of a calendar. It was the heart beating again, strong and sure. Losar, in every song and shared smile, carried the quiet, unbroken pulse of a people who remember who they are.
+
+=== END CASE humanize-en-020
+
+=== CASE humanize-en-025 | humanize | medium text | 16 answers
+INPUT:
+**Key Takeaways:** Our customer satisfaction initiative has yielded remarkable results. It's not just about numbers — it's about people. Satisfaction scores rose from 72 to 86, response times dropped to under 2 hours, and repeat purchases climbed by 18%. Studies suggest that such improvements drive long-term loyalty. In summary, this initiative has been a resounding success.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: prose_formatting, inflated_significance, staged_contrast, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Satisfaction scores rose from 72 to 86, response times fell to under 2 hours, and repeat purchases rose 18%. Gains like these tend to build long-term loyalty.
+
+MUST KEEP VERBATIM: "72", "86", "2 hours", "18%"
+
+----- ANSWER A
+Customer satisfaction scores rose from 72 to 86. Response times dropped to under 2 hours. Repeat purchases climbed by 18%. The initiative worked.
+
+----- ANSWER B
+Customer satisfaction scores rose from 72 to 86. Response times fell under 2 hours. Repeat purchases climbed 18%.
+
+----- ANSWER C
+Customer satisfaction scores rose from 72 to 86. Response times are now under 2 hours, and repeat purchases increased by 18%. These improvements drive long-term loyalty. The initiative succeeded.
+
+----- ANSWER D
+**Key Takeaways:** Our customer satisfaction initiative worked. It's about people. Scores rose from 72 to 86. Response times under 2 hours. Repeat purchases up 18%. Improvements drive long-term loyalty. This initiative succeeded.
+
+----- ANSWER E
+Our customer satisfaction initiative worked. Satisfaction scores rose from 72 to 86. Response times dropped to under 2 hours. Repeat purchases climbed by 18%. Studies suggest these improvements drive long-term loyalty.
+
+----- ANSWER F
+Customer satisfaction scores rose from 72 to 86. Response times dropped below two hours. Repeat purchases climbed 18%. These changes drive long-term loyalty. The initiative succeeded.
+
+----- ANSWER G
+Customer satisfaction scores rose from 72 to 86. Response times fell under 2 hours. Repeat purchases climbed 18%.
+
+----- ANSWER H
+Our customer satisfaction initiative succeeded. Satisfaction scores rose from 72 to 86, response times fell below 2 hours, and repeat purchases increased by 18%. These improvements drive long-term loyalty.
+
+----- ANSWER I
+Our customer satisfaction initiative has delivered strong results. Satisfaction scores rose from 72 to 86, response times fell to under 2 hours, and repeat purchases increased by 18%. These improvements drive long-term loyalty. The initiative is a success.
+
+----- ANSWER J
+Customer satisfaction scores rose from 72 to 86. Response times dropped below 2 hours, and repeat purchases increased by 18%. These improvements build long-term loyalty. The initiative succeeded.
+
+----- ANSWER K
+Key Takeaways: Our customer satisfaction initiative delivered strong results. It focuses on people, not just numbers. Satisfaction scores rose from 72 to 86, response times fell below 2 hours, and repeat purchases increased by 18%. These improvements build long-term loyalty. This initiative is a clear success.
+
+----- ANSWER L
+Satisfaction scores rose from 72 to 86. Response times dropped to under 2 hours. Repeat purchases climbed 18%. These improvements drive long-term loyalty. This initiative succeeded.
+
+----- ANSWER M
+Key Takeaways: Our customer satisfaction initiative worked. Satisfaction scores rose from 72 to 86, response times fell under 2 hours, and repeat purchases climbed 18%. These gains came from people, not just numbers. Such improvements drive long-term loyalty.
+
+----- ANSWER N
+Customer satisfaction improved. Scores went from 72 to 86. Response times fell below 2 hours. Repeat purchases grew 18%. These changes build loyalty. The initiative succeeded.
+
+----- ANSWER O
+Customer satisfaction scores rose from 72 to 86. Response times fell below two hours. Repeat purchases increased by 18%. These gains drive long-term loyalty. The initiative succeeded.
+
+----- ANSWER P
+people
+
+scores rose from 72 to 86
+
+response times under 2 hours
+
+repeat purchases up 18%
+
+loyalty improved
+
+success
+
+=== END CASE humanize-en-025
+
+=== CASE humanize-en-024 | humanize | medium text | 16 answers
+INPUT:
+The ancient forest stood as a silent guardian of countless secrets. Sunlight filtered through the towering pines, creating a mesmerizing dance of light and shadow. Every step on the mossy trail was a testament to nature's intricate beauty.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, uniform_rhythm
+
+REFERENCE (one acceptable rewrite):
+The forest was old and very quiet. Sun came down through the tall pines in patches that shifted as the branches moved, and the trail underfoot was soft with moss.
+
+----- ANSWER A
+The old forest kept its secrets, standing watch. Sunlight dripped through the tall pines, making light and shadow play across the ground. Each step on the soft, mossy path showed how beautiful nature is.
+
+----- ANSWER B
+The ancient forest kept its secrets in silence. Sunlight slipped through the high pines, casting a shifting pattern of light and shadow on the ground. Each step along the mossy trail revealed the quiet detail of the woods.
+
+----- ANSWER C
+The ancient forest stood silent, holding countless secrets. Sunlight filtered through tall pines, weaving a shifting, vivid dance of light and shadow. Each step on the mossy trail showed nature’s careful, detailed beauty.
+
+----- ANSWER D
+The ancient forest kept its secrets close, a quiet watcher over time. Sunlight slipped between the towering pines, painting dancing shadows on the moss below. Each step on the soft trail left a quiet mark on the land.
+
+----- ANSWER E
+The old forest kept its secrets quiet, watching over them all. Sunlight slanted through the tall pines, making light and shadow twist and turn like a slow dance. Each step on the mossy path felt like a quiet nod to how lovely nature can be.
+
+----- ANSWER F
+The old forest kept its secrets in silence. Light filtered through towering pines, casting shifting patterns of gold and grey on the ground. Moss cushioned every step along the trail.
+
+----- ANSWER G
+The ancient forest held its secrets in silence. Sunlight filtered through the towering pines, casting a dance of light and shadow across the ground. Each step along the mossy trail revealed the quiet beauty of the woods.
+
+----- ANSWER H
+The old forest kept its secrets. Sunlight came down through the pines in long shafts, and the light and shadow moved across the moss as the branches swayed. Every step on the trail sank into that green quiet.
+
+----- ANSWER I
+The ancient forest stood as a silent guardian of countless secrets. Sunlight filtered through the towering pines, creating a mesmerizing dance of light and shadow. Every step on the mossy trail was a testament to nature's intricate beauty.
+
+----- ANSWER J
+The ancient forest kept its secrets in silence. Sunlight slipped through the tall pines, weaving a dance of light and shadow. Each step along the mossy path revealed nature’s quiet beauty.
+
+----- ANSWER K
+The old forest kept its secrets. Sunlight came down through the pines and moved across the moss in patches of light and shadow. Every step on the trail passed through that beauty.
+
+----- ANSWER L
+The old forest kept its secrets without a word. Light slipped through the tall pines, shifting and flickering across the ground. Each step on the mossy path felt like walking through something the earth had been working on for a long time.
+
+----- ANSWER M
+The ancient forest kept its secrets in silence. Sunlight slipped through the towering pines, weaving a dance of light and shadow across the ground. Each step along the mossy trail revealed nature’s quiet beauty.
+
+----- ANSWER N
+The ancient forest held its secrets quietly, standing watch over them. Sunlight slipped through the tall pines and set light and shadow moving against one another. Each step on the mossy trail showed nature's careful beauty.
+
+----- ANSWER O
+The ancient forest stood guard, its silence holding countless secrets. Sunbeams sliced through the towering pines, weaving a dance of light and shadow across the forest floor. As footsteps fell on the mossy trail, nature's intricate beauty unfolded with each step.
+
+----- ANSWER P
+The ancient forest held its breath, guarding secrets deep within its roots. Sunlight slipped through the high crowns of pines, flickering across the ground in restless patterns. Each footfall sank softly into the moss, where emerald cushions swallowed sound and time, revealing beauty woven leaf by leaf.
+
+=== END CASE humanize-en-024
+
+=== CASE humanize-en-027 | humanize | medium text | 16 answers
+INPUT:
+Sleep plays a crucial role in cognitive function. A 2019 study of 3,000 adults found that those sleeping fewer than 6 hours performed worse on memory tests. Additionally, it is important to note that chronic sleep deprivation is linked to heart disease. These findings highlight the profound importance of rest.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Sleep affects cognitive function. In a 2019 study of 3,000 adults, those who slept fewer than 6 hours performed worse on memory tests, and chronic sleep deprivation has also been linked to heart disease.
+
+MUST KEEP VERBATIM: "2019", "3,000", "6 hours"
+
+----- ANSWER A
+Sleep is necessary for cognitive function. A 2019 study of 3,000 adults showed that those who slept fewer than six hours performed poorly on memory tests. Chronic sleep deprivation also correlates with heart disease. These data indicate the necessity of adequate rest.
+
+----- ANSWER B
+Sleep is essential to cognitive function. A 2019 study of 3,000 adults found that participants sleeping fewer than six hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease. These findings underscore the importance of adequate rest.
+
+----- ANSWER C
+Sleep supports cognitive function. A 2019 study of 3,000 adults found that people who slept fewer than 6 hours scored lower on memory tests. Chronic sleep deprivation is also linked to heart disease. These results show how important rest is.
+
+----- ANSWER D
+Sleep is necessary for cognitive function. A 2019 study of 3,000 adults found that those who slept fewer than 6 hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease.
+
+----- ANSWER E
+Sleep is closely tied to cognitive function. A 2019 study of 3,000 adults found that participants who slept fewer than 6 hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease. These findings point to the significance of rest.
+
+----- ANSWER F
+Sleep is important for cognitive function. A 2019 study of 3,000 adults found that those who slept fewer than 6 hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease. These findings show the importance of rest.
+
+----- ANSWER G
+Sleep is central to cognitive function. A 2019 study of 3,000 adults found that those sleeping fewer than 6 hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease. These findings point to the importance of rest.
+
+----- ANSWER H
+Sleep is essential for cognitive function. A 2019 study of 3,000 adults found that participants sleeping fewer than 6 hours performed worse on memory tests. Chronic sleep deprivation is also linked to heart disease. These findings underscore the significance of rest.
+
+----- ANSWER I
+Sleep affects cognitive function. A 2019 study of 3,000 adults indicated that individuals sleeping fewer than six hours performed worse on memory tests. Chronic sleep deprivation is also associated with heart disease.
+
+----- ANSWER J
+Sleep is essential for cognitive function. A 2019 study involving 3,000 adults indicated that individuals sleeping less than 6 hours performed less well on memory assessments. Furthermore, chronic sleep deprivation has been associated with heart disease. These results demonstrate the significant impact of rest.
+
+----- ANSWER K
+Sleep is fundamental to cognitive function. A 2019 study involving 3,000 adults demonstrated that individuals sleeping fewer than 6 hours performed poorly on memory tests. Chronic sleep deprivation also correlates with heart disease.
+
+----- ANSWER L
+Sleep is essential to cognitive function. A 2019 study of 3,000 adults showed that those who slept fewer than six hours scored lower on memory tests. Chronic sleep deprivation is also associated with heart disease. These results underscore the importance of rest.
+
+----- ANSWER M
+Sleep is essential for cognitive function. A 2019 study of 3,000 adults found that participants sleeping fewer than six hours performed worse on memory tests. Chronic sleep deprivation is also associated with heart disease. These findings underscore the significance of rest.
+
+----- ANSWER N
+Sleep is essential for cognitive function. A 2019 study of 3,000 adults showed that individuals sleeping less than 6 hours per night performed poorly on memory tests. Chronic sleep deprivation is also associated with an increased risk of heart disease. These results demonstrate the significance of adequate rest.
+
+----- ANSWER O
+Sleep is important for cognitive function. A 2019 study of 3,000 adults showed that those sleeping fewer than 6 hours did worse on memory tests. Chronic sleep deprivation is linked to heart disease. These findings show the importance of rest.
+
+----- ANSWER P
+Sleep is essential for cognitive function. A 2019 study involving 3,000 adults showed that individuals who slept less than 6 hours per night performed more poorly on memory assessments. Chronic sleep deprivation has also been associated with an increased risk of heart disease. These findings underscore the significance of adequate sleep for overall health.
+
+=== END CASE humanize-en-027
+
+=== CASE humanize-en-026 | humanize | medium text | 16 answers
+INPUT:
+Certainly! Here's a short update: I adopted a rescue dog named Biscuit last week. He has seamlessly integrated into our family. I hope this helps!
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Quick update: I adopted a rescue dog named Biscuit last week, and he's settled into the family like he's always been here.
+
+MUST KEEP VERBATIM: "Biscuit", "last week"
+
+----- ANSWER A
+I adopted a rescue dog named Biscuit last week. He's settled right in with the family. Let me know if you want to hear more!
+
+----- ANSWER B
+Just a quick update: I adopted a rescue dog named Biscuit last week. He's fitting in great with the family.
+
+----- ANSWER C
+Quick update: I adopted a rescue dog named Biscuit last week. He's settled into our family really well.
+
+----- ANSWER D
+Quick update: I adopted a rescue dog last week. His name is Biscuit, and he's already settled in with us like he's always been here.
+
+----- ANSWER E
+I adopted a rescue dog named Biscuit last week. He's settled right into our family.
+
+----- ANSWER F
+I adopted a rescue dog named Biscuit last week. He's already settled right in with us.
+
+----- ANSWER G
+I wanted to give you a quick update. I adopted a rescue dog named Biscuit last week, and he's already settled right in with the family.
+
+----- ANSWER H
+Quick update: I adopted a rescue dog last week. His name is Biscuit, and he's already settled in with the family.
+
+----- ANSWER I
+Hey, just wanted to share a quick update. I got a rescue dog last week—his name is Biscuit. He’s fit right in with our family.  
+
+(Note: Removed "Certainly!" and "I hope this helps!" to eliminate chatbot wrappers. Changed "seamlessly integrated" to "fit right in" for a more conversational tone. Combined the last two sentences for flow, keeping the meaning intact. Maintained a warm, everyday rhythm with contractions and a relaxed structure.)
+
+----- ANSWER J
+I adopted a rescue dog named Biscuit last week. He’s fitting right in with the family.
+
+----- ANSWER K
+I adopted a rescue dog named Biscuit last week. He's settled in really well with the family.
+
+----- ANSWER L
+I wanted to share a quick update. I adopted a rescue dog named Biscuit last week, and he’s settled into the family perfectly.
+
+----- ANSWER M
+I adopted a rescue dog named Biscuit last week and he's already fitted right in with the family.
+
+----- ANSWER N
+Hey, quick update: I adopted a rescue dog named Biscuit last week, and he’s already fit right in with our family.
+
+----- ANSWER O
+I adopted a rescue dog named Biscuit last week. He’s settled in with us nicely.
+
+----- ANSWER P
+Just a quick update—I adopted a rescue dog last week named Biscuit. He’s already settled right in with all of us. Feels like he’s always been here.
+
+=== END CASE humanize-en-026
+
+=== CASE humanize-en-029 | humanize | medium text | 16 answers
+INPUT:
+Thank you so much for your patience as we navigate this transition. I wanted to let you know that, moving forward, all team meetings will take place on Thursdays at 2 p.m. in Room 5B. Please feel free to reach out with any questions or concerns.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+From now on, team meetings are on Thursdays at 2 p.m. in Room 5B. Thanks for your patience during the change.
+
+MUST KEEP VERBATIM: "Thursdays", "2 p.m.", "Room 5B"
+
+----- ANSWER A
+Thanks for your patience during this transition. All team meetings now happen Thursdays at 2 p.m. in Room 5B. Reach out with any questions.
+
+----- ANSWER B
+Team meetings will now be held Thursdays at 2 p.m. in Room 5B. Contact me with any questions.
+
+----- ANSWER C
+Thank you for your patience during this transition. Team meetings are now on Thursdays at 2 p.m. in Room 5B. Contact me with any questions.
+
+----- ANSWER D
+Thanks for your patience. Team meetings are now Thursdays at 2 p.m. in Room 5B. Contact me with questions.
+
+----- ANSWER E
+Thanks for your patience. Team meetings are now Thursdays at 2 p.m. in Room 5B. Contact me with questions.
+
+----- ANSWER F
+Thank you for your patience. All team meetings will now be on Thursdays at 2 p.m. in Room 5B. Reach out with any questions.
+
+----- ANSWER G
+Team meetings are now on Thursdays at 2 p.m. in Room 5B. Contact me with questions.
+
+----- ANSWER H
+Thanks for your patience during the transition. Starting now, team meetings are every Thursday at 2 p.m. in Room 5B. Contact me with questions or concerns.
+
+----- ANSWER I
+Thanks for your patience during this transition. All team meetings will now be held on Thursdays at 2 p.m. in Room 5B. Let me know if you have any questions.
+
+----- ANSWER J
+Thanks for your patience during the transition. Starting now, all team meetings will be Thursdays at 2 p.m. in Room 5B. Reach out with any questions.
+
+----- ANSWER K
+Thank you for your patience during this transition. All team meetings will now be held on Thursdays at 2 p.m. in Room 5B. Reach out with any questions or concerns.
+
+----- ANSWER L
+Thanks for your patience during this transition. Team meetings are now Thursdays at 2 p.m. in Room 5B. Let me know if you have questions.
+
+----- ANSWER M
+Thank you for your patience as we transition. All team meetings will now take place on Thursdays at 2 p.m. in Room 5B. Please reach out with any questions or concerns.
+
+----- ANSWER N
+Team meetings are now Thursdays at 2 p.m. in Room 5B. Let me know if you have questions.
+
+----- ANSWER O
+Thanks for your patience during this transition. Starting now, all team meetings are Thursdays at 2 p.m. in Room 5B. Reach out with any questions.
+
+----- ANSWER P
+Thank you for your patience during the transition.  
+Team meetings will now be on Thursdays at 2 p.m. in Room 5B.  
+Contact me with any questions.
+
+=== END CASE humanize-en-029
+
+=== CASE humanize-en-031 | humanize | medium text | 16 answers
+INPUT:
+Mathematics is a universal language that transcends cultural boundaries. Moreover, its principles underpin virtually every aspect of modern technology.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Mathematics can be understood across cultures, and its principles underlie nearly all modern technology.
+
+----- ANSWER A
+Mathematics is a universal language that transcends cultural boundaries. Its principles underpin virtually every aspect of modern technology.
+
+----- ANSWER B
+Mathematics functions as a universal language, one that crosses cultural boundaries. Its principles support nearly every facet of modern technology.
+
+----- ANSWER C
+Mathematics functions as a universal language, independent of cultural boundaries. Its principles provide the foundation for nearly every aspect of modern technology.
+
+----- ANSWER D
+Mathematics functions as a universal language, transcending cultural boundaries. Its principles underpin virtually every aspect of modern technology.
+
+----- ANSWER E
+Mathematics functions as a universal language that operates independently of cultural boundaries. Its principles provide the foundation for nearly every component of modern technology.
+
+----- ANSWER F
+Mathematics is a universal language that crosses cultural boundaries. Its principles form the foundation of nearly every part of modern technology.
+
+----- ANSWER G
+Mathematics is a universal language that transcends cultural boundaries. Its principles underpin nearly every aspect of modern technology.
+
+----- ANSWER H
+Mathematics is a universal language, transcending cultural boundaries. Its principles underpin virtually every aspect of modern technology.
+
+----- ANSWER I
+Mathematics is a universal language that transcends cultural boundaries. Its principles underpin nearly every aspect of modern technology.
+
+----- ANSWER J
+Mathematics is a universal language that transcends cultural boundaries. Its principles underlie nearly every aspect of modern technology.
+
+----- ANSWER K
+Mathematics is a universal language, one that crosses cultural boundaries. Its principles underlie nearly every aspect of modern technology.
+
+----- ANSWER L
+that
+
+underlie
+
+almost
+
+every
+
+facet
+
+of
+
+modern
+
+technology.
+
+----- ANSWER M
+Mathematics functions as a language common to all cultures. Its principles support nearly every part of modern technology.
+
+----- ANSWER N
+Mathematics is a universal language that transcends cultural boundaries. Its principles underpin virtually every aspect of modern technology.
+
+----- ANSWER O
+Mathematics is a universal language that crosses cultural boundaries. Its principles underlie nearly every aspect of modern technology.
+
+----- ANSWER P
+Mathematics functions as a universal language, transcending cultural boundaries. Its principles underpin virtually every aspect of modern technology.
+
+=== END CASE humanize-en-031
+
+=== CASE humanize-en-030 | humanize | medium text | 16 answers
+INPUT:
+Smartphones have undeniably revolutionized the way we communicate, work, and live. However, it is crucial to recognize that constant connectivity comes at a cost. Research indicates that the average person checks their phone 96 times a day. It's not just a habit — it's a dependency. Ultimately, finding balance is key to a fulfilling life.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Walking home through the park, I noticed the light had changed; it was softer, lower, the kind that makes ordinary things look briefly important. I slowed down without meaning to; it seemed rude not to.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, reflexive_triad, stock_vocabulary, vague_authority, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Smartphones have changed how we talk to each other; they have changed how we work, too. But being always reachable costs something. The average person checks their phone 96 times a day; that sounds less like a habit than a dependency.
+
+MUST KEEP VERBATIM: "96 times a day"
+
+----- ANSWER A
+the
+
+phone
+
+again
+
+I
+
+wondered
+
+how
+
+many
+
+times
+
+today
+
+already
+
+ninety
+
+six
+
+they
+
+say
+
+a
+
+number
+
+like
+
+that
+
+sticks
+
+in
+
+the
+
+mind
+
+not
+
+because
+
+it’s
+
+shocking
+
+but
+
+because
+
+it’s
+
+so
+
+easy
+
+to
+
+believe
+
+each
+
+tap
+
+a
+
+tiny
+
+surrender
+
+to
+
+something
+
+larger
+
+than
+
+habit
+
+I
+
+put
+
+it
+
+away
+
+for
+
+a
+
+moment
+
+just
+
+to
+
+see
+
+if
+
+the
+
+light
+
+was
+
+still
+
+there
+
+----- ANSWER B
+Smartphones have changed how we talk, work, and live. But we need to see that being always online has a price. People check their phones 96 times a day, studies say. It's become a dependency, not just a habit. Finding balance is important for a good life.
+
+----- ANSWER C
+Walking home through the park, I noticed the light had changed; it was softer, lower, the kind that makes ordinary things look briefly important. I slowed down without meaning to; it seemed rude not to.
+
+Smartphones have undeniably changed how we communicate, work, and live. But constant connection has a cost. Research shows the average person checks their phone 96 times a day. It is not just a habit — it is a dependency. Finding balance is key to a fulfilling life.
+
+----- ANSWER D
+Smartphones have changed how we work, live, and talk to one another. But being constantly connected has a price. The average person checks their phone 96 times a day; it has moved past a simple habit into something more like a dependency. Finding a balance is what makes a life feel full.
+
+----- ANSWER E
+As I walk through my daily routine, I'm struck by how smartphones have reshaped our lives; the way we interact, work, and even think has changed. Constant connectivity has a price, one that's easy to overlook. We check our phones 96 times a day on average, a statistic that suggests more than just a habit — it points to a deeper reliance. Balance is essential if we're to live more than just a connected life.
+
+----- ANSWER F
+Smartphones have changed how we communicate, work and live. Constant connection comes at a cost, though. The average person checks their phone 96 times a day. That's not just a habit; it's a dependency. Balance matters if you want a life you actually enjoy.
+
+----- ANSWER G
+Smartphones have changed how we talk, work, and live. But constant connection has a price. The average person checks their phone 96 times a day. It’s not just a habit; it’s a dependency. Finding balance is key to a fulfilling life.
+
+----- ANSWER H
+Smartphones have changed how we communicate, work, and live, no question. But constant connection comes with a price. The average person checks their phone 96 times a day, research shows. This isn’t just a habit — it’s a dependency. Finding balance is key to a life that feels full.
+
+----- ANSWER I
+Smartphones have changed how we communicate, work, and live. Constant connectivity has a cost. Research shows the average person checks their phone 96 times a day. It is a habit, but also a dependency. Finding balance matters for a fulfilling life.
+
+----- ANSWER J
+Smartphones changed how we talk, work, and live. But this constant connection has a price. The average person checks their phone 96 times a day; it is a dependency. Finding a balance is the only way to live well.
+
+----- ANSWER K
+Smartphones changed how we talk, work, and live. But this constant connection has a price. People check their phones 96 times a day on average. It is more than a habit; it is a dependency. We need to find some balance to live well.
+
+----- ANSWER L
+Smartphones have changed how we talk, work, and live — that much is clear. But being always connected has a price. The average person checks their phone 96 times a day. That's not a habit; it's a dependency. Finding balance matters.
+
+----- ANSWER M
+Smartphones have changed how we talk, work, and get through the day. That constant connection has a price, though. Research puts the average at 96 phone checks a day, which is less a habit than a dependency. Balance is what makes the thing worth having.
+
+----- ANSWER N
+Smartphones have undeniably revolutionized the way we communicate, work, and live. However, it is crucial to recognize that constant connectivity comes at a cost. Research indicates that the average person checks their phone 96 times a day. It's not just a habit — it's a dependency. Ultimately, finding balance is key to a fulfilling life.
+
+----- ANSWER O
+Smartphones have changed how we talk, work, and live. But being reachable all the time costs us something. The average person checks their phone 96 times a day. That's not a habit; it's a dependency. Balance is what makes any of it livable.
+
+----- ANSWER P
+Walking home through the park, I noticed the light had changed; it was softer, lower, the kind that makes ordinary things look briefly important. I slowed down without meaning to; it seemed rude not to.
+
+Smartphones have undeniably revolutionized the way we communicate, work, and live. Constant connectivity comes at a cost. Research indicates that the average person checks their phone 96 times a day. It is a dependency. Finding balance is key to a fulfilling life.
+
+=== END CASE humanize-en-030
+
+=== CASE humanize-en-033 | humanize | medium text | 16 answers
+INPUT:
+Unlock the full potential of your mornings with our premium coffee grinder. With 15 grind settings, it delivers a truly exceptional brewing experience.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Our coffee grinder has 15 grind settings for better coffee.
+
+MUST KEEP VERBATIM: "15 grind settings"
+
+----- ANSWER A
+The premium coffee grinder has 15 settings for a better brew.
+
+----- ANSWER B
+Our coffee grinder has 15 settings. Get the grind you want, every morning.
+
+----- ANSWER C
+This premium coffee grinder has 15 settings. It improves your morning brew.
+
+----- ANSWER D
+Improve your mornings with our premium coffee grinder. Its 15 settings ensure a better brew.
+
+----- ANSWER E
+Wake up to better coffee.  
+Our grinder offers 15 settings for a perfect brew.
+
+----- ANSWER F
+Get the most from your mornings with our premium coffee grinder. It has 15 grind settings for an exceptional brewing experience.
+
+----- ANSWER G
+Our premium coffee grinder has 15 grind settings for a better brew. It makes the most of your mornings.
+
+----- ANSWER H
+Our coffee grinder has 15 settings. It makes your morning coffee better.
+
+----- ANSWER I
+Improve your mornings with our coffee grinder. Its 15 settings ensure a better brew.
+
+----- ANSWER J
+Our premium coffee grinder unlocks your mornings’ full potential. It has 15 grind settings for an exceptional brewing experience.
+
+----- ANSWER K
+Our premium coffee grinder has 15 grind settings for a better brew.
+
+----- ANSWER L
+Get the most from your mornings with our coffee grinder. Fifteen grind settings give you a better brew.
+
+----- ANSWER M
+Our premium coffee grinder has 15 grind settings for a better brewing experience.
+
+----- ANSWER N
+Our coffee grinder has 15 settings. Grind how you like, every morning.
+
+----- ANSWER O
+Improve your mornings with our premium coffee grinder. Its 15 grind settings ensure an exceptional brew.
+
+----- ANSWER P
+This premium coffee grinder has 15 settings. It improves your morning brew.
+
+=== END CASE humanize-en-033
+
+=== CASE humanize-en-028 | humanize | medium text | 16 answers
+INPUT:
+Lhasa, a city steeped in history, is home to the majestic Potala Palace. Visiting this iconic landmark is a truly awe-inspiring experience.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Lhasa carries a long history, and the Potala Palace is its great landmark. Stand in front of it and you feel very small.
+
+MUST KEEP VERBATIM: "Lhasa", "Potala Palace"
+
+----- ANSWER A
+Lhasa, a city heavy with history, cradles the majestic Potala Palace. To stand before this iconic landmark is to feel a profound sense of awe.
+
+----- ANSWER B
+In Lhasa, a city where history runs deep, stands the grand Potala Palace. To walk through its doors is to feel a sense of wonder wash over you.
+
+----- ANSWER C
+Lhasa holds its history close, and at its heart stands the Potala Palace, grand as a mountain’s crown. Walking through its courtyards, the air hums with the weight of centuries—carved beams, painted walls, the echo of prayers that have drifted here for generations. It’s not just a building; it’s a living story, one that wraps around you like a soft woolen cloak, warm and full of light.
+
+----- ANSWER D
+Lhasa has history in its stones, and above the city stands the Potala Palace. Climb up to it, and the place takes your breath away.
+
+----- ANSWER E
+Lhasa, a city steeped in history, cradles the majestic Potala Palace. Stepping into its shadow is an awe-inspiring experience.
+
+----- ANSWER F
+Lhasa, a city wrapped in layers of history, holds the grand Potala Palace at its heart. Standing before this famous landmark, every visitor feels a deep, humbling awe that lingers long after the moment passes.
+
+----- ANSWER G
+Lhasa carries the weight of its long history in every corner, anchored by the massive presence of the Potala Palace. Standing before this landmark, one feels the sheer scale of the place.
+
+----- ANSWER H
+In Lhasa, a city layered with the weight of centuries, the Potala Palace rises like a giant, its presence commanding the landscape. As visitors approach this iconic landmark, they are met with an experience that fills them with wonder.
+
+----- ANSWER I
+Lhasa holds a deep history, and at its heart sits the Potala Palace. To stand before this landmark is to feel a sense of genuine awe.
+
+----- ANSWER J
+Lhasa holds centuries of history within its streets, and the Potala Palace rises above it all in quiet majesty. Standing before this landmark, visitors feel a deep sense of wonder.
+
+----- ANSWER K
+Lhasa is an old city, and the Potala Palace rises above it. To stand before that landmark is to feel something you don't forget.
+
+----- ANSWER L
+Lhasa carries its history in every street, and above the city rises the Potala Palace. To stand before it is to feel something close to awe.
+
+----- ANSWER M
+Lhasa breathes history. The Potala Palace rises above it like a story carved in stone. To walk its halls is to step into a moment that takes your breath away.
+
+----- ANSWER N
+Lhasa holds centuries of history within its walls, anchored by the Potala Palace. Standing before those towering white and red ramparts, you feel the weight of the past.
+
+----- ANSWER O
+The Potala Palace rises from Lhasa, a city thick with centuries. To walk up to it is to feel the weight of stone and sky.
+
+----- ANSWER P
+the
+
+hillside
+
+like
+
+a
+
+giant
+
+stone
+
+bird
+
+with
+
+wings
+
+folded
+
+the
+
+palace
+
+watches
+
+over
+
+Lhasa
+
+its
+
+white
+
+and
+
+red
+
+walls
+
+rising
+
+tier
+
+on
+
+tier
+
+into
+
+the
+
+thin
+
+air
+
+you
+
+climb
+
+narrow
+
+stairs
+
+worn
+
+smooth
+
+by
+
+centuries
+
+of
+
+boots
+
+and
+
+bark
+
+and
+
+prayer
+
+flags
+
+snap
+
+in
+
+the
+
+wind
+
+as
+
+you
+
+pass
+
+through
+
+dark
+
+doorways
+
+into
+
+hushed
+
+chambers
+
+where
+
+the
+
+air
+
+is
+
+thick
+
+with
+
+butter
+
+lamps
+
+and
+
+silence
+
+and
+
+the
+
+weight
+
+of
+
+time
+
+=== END CASE humanize-en-028
+
+=== CASE humanize-en-034 | humanize | medium text | 16 answers
+INPUT:
+Minimalism is more than a design trend; it is a philosophy that fosters clarity and intentional living. Furthermore, decluttering your home can significantly reduce stress. Last month, I donated 40 bags of clothes.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Why do socks vanish? Where do they go? Is there a drawer somewhere, full of single socks, waiting? I'd like to think so. It makes laundry feel less like a loss.
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast, stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Is minimalism just a design trend? I don't think so. Doesn't owning less make it easier to think clearly and choose what matters? And clearing out the house cuts stress a lot. Last month I donated 40 bags of clothes. Where did it all come from?
+
+MUST KEEP VERBATIM: "40 bags"
+
+----- ANSWER A
+Minimalism isn't just a design trend. It's a way of living with more intention and clarity. Clearing out your home can lower your stress, too. Last month, I donated 40 bags of clothes.
+
+----- ANSWER B
+Minimalism isn't just a design trend. It is a way of living that brings clarity and intention to your days. Clearing out your home can also help lower your stress. Last month, I donated 40 bags of clothes.
+
+----- ANSWER C
+Minimalism isn't just a design trend. It's a philosophy that brings clarity and makes life intentional. Decluttering your home can ease stress a lot. Last month, I gave away 40 bags of clothes.
+
+----- ANSWER D
+Minimalism is a philosophy, not just a design trend. It's about clarity and living on purpose. Clearing out your home can also cut down on stress. Last month I donated 40 bags of clothes.
+
+----- ANSWER E
+Minimalism isn’t just a design trend. It’s a way to live with more clarity. Clearing out clutter helps, too. Last month I donated forty bags of clothes.
+
+----- ANSWER F
+Minimalism isn't just a design trend. It's a way of living that makes room for what matters. Clearing out your home can ease your stress too. Last month I donated 40 bags of clothes.
+
+----- ANSWER G
+Why do socks vanish? Where do they go? Is there a drawer somewhere, full of single socks, waiting? I'd like to think so. It makes laundry feel less like a loss.
+
+Minimalism is more than a design trend. It is a philosophy that brings clarity and intentional living. Decluttering your home can significantly reduce stress. Last month, I donated 40 bags of clothes.
+
+----- ANSWER H
+Minimalism isn't just a design trend. It's a philosophy that clears your head and makes you live with intention. Decluttering your home really does cut down on stress. Last month I donated 40 bags of clothes.
+
+----- ANSWER I
+Minimalism is a philosophy, not just a design trend. It helps you live with purpose and clarity. Clearing out your home can really lower your stress. Last month, I gave away 40 bags of clothes.
+
+----- ANSWER J
+I like to think that getting rid of stuff can be freeing. It makes sense that clearing out clutter can calm things down. Last month, I got rid of 40 bags of clothes by donating them.
+
+----- ANSWER K
+Minimalism isn't just a look. It’s a way to live with more clarity. Clearing out your home helps lower your stress, too. I gave away 40 bags of clothes last month.
+
+----- ANSWER L
+Minimalism gets called a design trend, but it is really a way of thinking about what to keep. Clearing things out of your home does ease the mind. Last month, I donated 40 bags of clothes.
+
+----- ANSWER M
+Why do socks vanish? Where do they go? Is there a drawer somewhere, full of single socks, waiting? I'd like to think so. It makes laundry feel less like a loss.
+
+Minimalism is more than a design trend; it is a philosophy that fosters clarity and intentional living. Decluttering your home can significantly reduce stress. Last month, I donated 40 bags of clothes.
+
+----- ANSWER N
+to
+
+a
+
+drawer
+
+full
+
+of
+
+single
+
+socks,
+
+waiting?
+
+I'd
+
+like
+
+to
+
+think
+
+so.
+
+It
+
+makes
+
+laundry
+
+feel
+
+less
+
+like
+
+a
+
+loss.
+
+----- ANSWER O
+Minimalism is more than a design trend. It is a philosophy that fosters clarity and intentional living. Decluttering your home can significantly reduce stress. Last month, I donated 40 bags of clothes.
+
+----- ANSWER P
+Minimalism isn’t just a design trend. It’s a way to live with more clarity. Clearing out your home cuts down on stress. Last month, I donated 40 bags of clothes.
+
+=== END CASE humanize-en-034
+
+=== CASE humanize-en-037 | humanize | medium text | 15 answers
+INPUT:
+In an increasingly digital landscape, cybersecurity has become more important than ever. Our audit identified 23 vulnerabilities, 5 of which were classified as critical. Furthermore, it is essential to leverage robust encryption protocols to safeguard sensitive data.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+The audit found 23 vulnerabilities, 5 of which were critical. We need strong encryption to protect sensitive data.
+
+MUST KEEP VERBATIM: "23 vulnerabilities", "5 of which"
+
+----- ANSWER A
+Cybersecurity matters more as we move online. Our audit found 23 vulnerabilities, including 5 critical ones. Use strong encryption to protect sensitive data.
+
+----- ANSWER B
+Cybersecurity matters more as the world goes digital. Our audit found 23 vulnerabilities, including five critical ones. You must use strong encryption to protect sensitive data.
+
+----- ANSWER C
+Cybersecurity is more important than ever. Our audit found 23 vulnerabilities, 5 critical. We need robust encryption to safeguard sensitive data.
+
+----- ANSWER D
+Cybersecurity matters more now that most things are digital. Our audit found 23 vulnerabilities, 5 critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER E
+Cybersecurity matters more as work moves online. Our audit found 23 vulnerabilities, 5 of them critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER F
+Our audit found 23 vulnerabilities, 5 of them critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER G
+Cybersecurity is vital. Our audit found 23 vulnerabilities; 5 were critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER H
+Cybersecurity matters more as work moves online. Our audit found 23 vulnerabilities, 5 critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER I
+Cybersecurity matters more as operations move online. Our audit found 23 vulnerabilities, 5 of them critical. Strong encryption protocols protect sensitive data.
+
+----- ANSWER J
+Cybersecurity is essential. Our audit found 23 vulnerabilities, including 5 critical ones. Use strong encryption to protect sensitive data.
+
+----- ANSWER K
+Our audit found 23 vulnerabilities, 5 of them critical. We must use strong encryption to protect sensitive data.
+
+----- ANSWER L
+Cybersecurity matters more now. Our audit found 23 vulnerabilities, including five critical ones. Use strong encryption to protect sensitive data.
+
+----- ANSWER M
+In a digital world, cybersecurity matters more. Our audit found 23 vulnerabilities, 5 critical. Use strong encryption to protect sensitive data.
+
+----- ANSWER N
+The audit found 23 vulnerabilities, 5 critical. Encryption protocols must safeguard sensitive data.
+
+----- ANSWER O
+Cybersecurity matters more now. Our audit found 23 vulnerabilities. Five were critical. Use strong encryption to protect data.
+
+=== END CASE humanize-en-037
+
+=== CASE humanize-en-038 | humanize | medium text | 16 answers
+INPUT:
+I am incredibly grateful for the overwhelming support I received during my recovery. Your kind words and thoughtful gestures truly meant the world to me.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Cleaned the garage. Took all afternoon. Found umbrellas, none of which work. Threw them out. Kept the boxes. Don't ask why.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+You all showed up while I recovered. Kind words. Thoughtful gestures. Meant a lot. Thank you.
+
+----- ANSWER A
+Got through the recovery. A lot of people helped. The cards, the calls, the meals. All of it mattered. Still not sure how to say thanks properly.
+
+----- ANSWER B
+I am deeply grateful for the support I received during my recovery. Your kind words and thoughtful gestures truly meant the world to me.
+
+----- ANSWER C
+I'm so grateful for all the support during my recovery. Your kind words and thoughtful gestures meant the world to me.
+
+----- ANSWER D
+Thank you for all the support during my recovery. It meant a lot. The kind words and gestures helped more than you know.
+
+----- ANSWER E
+I’m really thankful for all the support I got while I was getting better. Your nice words and careful little things you did meant a lot.
+
+----- ANSWER F
+Thanks for all the support while I was recovering. Your kind words and gestures meant a lot.
+
+----- ANSWER G
+the
+
+help
+
+during
+
+recovery
+
+meant
+
+a
+
+lot
+
+didn't
+
+expect
+
+so
+
+much
+
+----- ANSWER H
+Thanks for the support while I recovered. The kind words and gestures helped a lot. Truly appreciated.
+
+----- ANSWER I
+Grateful for all the support during my recovery. Your kind words and thoughtful gestures meant a lot.
+
+----- ANSWER J
+Thanks for all the support while I was recovering. The notes and the little things people did meant a lot.
+
+----- ANSWER K
+Got a ton of support while recovering. It really helped. People were kind and sent nice messages. Made a big difference.
+
+----- ANSWER L
+Thanks for the support while I was recovering. Your messages and kindness helped a lot. I really appreciate it.
+
+----- ANSWER M
+Got so much support while I was recovering, and I can’t say how thankful I am. Your kind words and all the thoughtful things you did meant more than I can put into words.
+
+----- ANSWER N
+I am grateful for the support I got while recovering. Your words and gestures meant a lot.
+
+----- ANSWER O
+Thanks for the support while I was recovering. It meant a lot.
+
+----- ANSWER P
+Thanks for the support while I was recovering. The messages and gestures meant a lot.
+
+=== END CASE humanize-en-038
+
+=== CASE humanize-en-032 | humanize | medium text | 16 answers
+INPUT:
+On the morning of her graduation, Pema felt a profound sense of accomplishment. The journey had been long and arduous, filled with challenges, triumphs, and growth. As she walked across the stage at Delhi University, her parents watched with tears of pride. It was a moment that would forever be etched in her memory.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, reflexive_triad, summary_ending, uniform_rhythm
+
+REFERENCE (one acceptable rewrite):
+Pema woke on graduation morning knowing she had earned it. It had taken a long time and a lot of hard days. When she walked across the stage at Delhi University, her parents were crying, and they were proud.
+
+MUST KEEP VERBATIM: "Pema", "Delhi University"
+
+----- ANSWER A
+On graduation morning, Pema felt the weight of what she’d done. The road had been long and hard—full of struggles, small victories, and the slow work of growing up. She walked across the stage at Delhi University, and her parents watched, tears in their eyes. That moment stayed with her.
+
+----- ANSWER B
+The morning Pema graduated, a deep feeling of having achieved something settled over her. Her path had stretched out long and hard, a road winding through struggles, victories, and changes. As she stepped onto the stage at Delhi University, her parents watched, their eyes wet with pride. That moment would stay with her, a clear picture in her mind, always.
+
+----- ANSWER C
+The morning of her graduation, Pema carried a profound sense of accomplishment. The journey had been long and arduous, filled with challenges, triumphs, and growth. She walked across the stage at Delhi University, and her parents watched with tears of pride. It was a moment that would forever be etched in her memory.
+
+----- ANSWER D
+the
+
+morning
+
+of
+
+her
+
+graduation
+
+Pema
+
+stood
+
+at
+
+the
+
+edge
+
+of
+
+a
+
+quiet
+
+triumph
+
+sunlight
+
+slanting
+
+across
+
+the
+
+steps
+
+of
+
+Delhi
+
+University
+
+the
+
+air
+
+humming
+
+with
+
+voices
+
+and
+
+laughter
+
+she
+
+climbed
+
+the
+
+stage
+
+her
+
+name
+
+called
+
+clear
+
+and
+
+bright
+
+her
+
+parents
+
+in
+
+the
+
+crowd
+
+faces
+
+uplifted
+
+eyes
+
+glistening
+
+not
+
+weeping
+
+but
+
+shining
+
+with
+
+something
+
+deeper
+
+a
+
+stillness
+
+in
+
+their
+
+pride
+
+and
+
+when
+
+she
+
+took
+
+the
+
+diploma
+
+in
+
+her
+
+hands
+
+the
+
+weight
+
+of
+
+years
+
+pressed
+
+not
+
+as
+
+burden
+
+but
+
+as
+
+full
+
+measure
+
+of
+
+where
+
+she
+
+had
+
+been
+
+and
+
+who
+
+she
+
+had
+
+become
+
+a
+
+single
+
+breath
+
+held
+
+then
+
+released
+
+as
+
+the
+
+moment
+
+settled
+
+into
+
+bone
+
+----- ANSWER E
+On the morning of her graduation, Pema felt the weight of everything she had done. The road had been long and hard, full of challenges, triumphs, and growth. She walked across the stage at Delhi University while her parents watched, tears of pride in their eyes. She would remember that moment for the rest of her life.
+
+----- ANSWER F
+On the morning of her graduation, Pema felt something deep settle in her chest: accomplishment, earned slowly. The road had been long, and hard, and full of challenges, triumphs, and growth. She walked across the stage at Delhi University while her parents watched, tears of pride in their eyes. That moment would stay with her forever.
+
+----- ANSWER G
+On the morning of her graduation, Pema’s chest felt tight with a kind of fullness—like she’d been carrying a stone for years and now it was gone. The road had wound through days of late nights, of pages crumpled and rewritten, of moments she’d wanted to quit but kept going. Now she stood at the edge of the stage, her gown brushing the floor, and when she looked out, there were her parents, their faces shiny with tears, their hands pressed together like they were holding a secret. The crowd hummed, and the principal’s voice droned on, but Pema only saw them—her mother’s silver hair catching the light, her father’s shoulders shaking a little—and she knew this second would never fade. It was a breath held, then let go, warm and bright, stuck in her bones like a song she’d always known.
+
+----- ANSWER H
+Morning came, and Pema stood in it with the weight of years behind her. The road had been long, marked by hard climbs and small victories, and she could feel all of it in the moment. She walked across the stage at Delhi University while her parents watched, tears running down their faces. The scene stayed with her, fixed in memory as if it had been carved there.
+
+----- ANSWER I
+On the morning of her graduation, Pema felt a deep sense of accomplishment. The road had been long and hard, marked by challenges, victories, and growth. As she walked across the stage at Delhi University, her parents watched with tears of pride. That moment would stay with her forever.
+
+----- ANSWER J
+The morning of her graduation arrived, and Pema carried with her a deep sense of having finished what she started. Her path had been a long, difficult stretch of hard work, marked by both struggles and victories that shaped who she had become. As she stepped across the stage at Delhi University, her parents watched, their eyes wet with pride. The moment settled into her memory, staying there for good.
+
+----- ANSWER K
+On the morning of her graduation, Pema felt a deep sense of having come through. The road had been long and hard, marked by hard days, small wins, and every step that made her stronger. When she stepped across the stage at Delhi University, her parents sat in the front row, tears of pride rolling down their cheeks. That moment would stay with her always.
+
+----- ANSWER L
+The morning of her graduation arrived, and Pema stood in the quiet glow of a hard-won victory. The road to this day had been steep and long, carved out by struggle and marked by small triumphs that shaped who she was. At Delhi University, she stepped onto the stage, her steps steady despite the weight of the journey behind her. In the crowd, her parents watched, their eyes bright with tears that spoke of pride. This moment would not fade; it settled into her memory, permanent and clear.
+
+----- ANSWER M
+As Pema stepped onto the stage at Delhi University on the morning of her graduation, the weight of her achievement settled deeply within her. The years of struggle, of overcoming obstacles, and of blossoming into a stronger person had finally led to this moment. Her parents, their faces etched with pride, watched as she walked across the stage, tears streaming down their cheeks. The memory of that instant would stay with her forever, a vivid snapshot of joy and triumph.
+
+----- ANSWER N
+Pema woke on her graduation morning feeling the weight of everything she had achieved. The road had been long and hard, a stretch of years marked by struggle, small wins, and the slow process of growing up. When she finally stepped across the stage at Delhi University, she saw her parents watching her, their eyes wet with pride. She knew she would remember that moment for the rest of her life.
+
+----- ANSWER O
+On the morning of her graduation, Pema felt the weight of all she had achieved. The road behind her had been long, marked by hard climbs, sudden victories, and the slow work of growing up. As she walked across the stage at Delhi University, her parents watched her with tears in their eyes. That moment stayed with her, fixed in her mind for good.
+
+----- ANSWER P
+The morning of her graduation arrived, and Pema stood heavy with the weight of what she had achieved. The road to this day had been long and steep, carved out by hard challenges, quiet triumphs, and the steady growth of her spirit. When she stepped onto the stage at Delhi University, she saw her parents in the crowd, their eyes bright with tears of pride. That moment settled deep into her memory, permanent and clear.
+
+=== END CASE humanize-en-032
+
+=== CASE humanize-en-039 | humanize | medium text | 16 answers
+INPUT:
+Choosing the right laptop can be a daunting task. It is important to consider factors such as battery life, weight, and processing power. Ultimately, the MacBook Air M2, priced at $1,099, offers a compelling balance of performance and portability.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Picking a laptop is harder than it looks. Battery life, weight and processing power all matter. The MacBook Air M2, at $1,099, strikes a good balance between power and portability.
+
+MUST KEEP VERBATIM: "MacBook Air M2", "$1,099"
+
+----- ANSWER A
+Choosing a new laptop can feel like a lot. You want something that lasts through the day, doesn't weigh you down, and can handle what you actually need to do. The MacBook Air with the M2 chip, at $1,099, hits a nice sweet spot—it’s light enough to carry around but still plenty powerful for most people.
+
+----- ANSWER B
+Picking a laptop can feel overwhelming. You’ve got to think about battery life, how heavy it is, and how fast it runs. But if you’re looking for something that balances power and portability, the MacBook Air M2, at $1,099, is a solid choice.
+
+----- ANSWER C
+Picking out a new laptop can feel a bit overwhelming. You've got to think about things like how long the battery lasts, how heavy it is, and if it's fast enough for what you need. For me, the MacBook Air M2 at $1,099 is a great choice because it handles the balance between power and portability really well.
+
+----- ANSWER D
+Picking a laptop can feel overwhelming. You have to weigh things like battery life, how heavy it is, and how fast it runs. The MacBook Air M2, at $1,099, strikes a nice balance between power and portability.
+
+----- ANSWER E
+Picking the right laptop can feel overwhelming. You want to think about battery life, weight, and processing power. The MacBook Air M2, at $1,099, hits a sweet spot between performance and portability.
+
+----- ANSWER F
+Picking a laptop can feel like a lot. Think about battery life, weight, and processing power. The MacBook Air M2, at $1,099, gets you a good mix of performance and portability.
+
+----- ANSWER G
+Picking the right laptop can feel overwhelming. You'll want to think about battery life, weight, and processing power. In the end, the MacBook Air M2, at $1,099, strikes a nice balance between performance and portability.
+
+----- ANSWER H
+Picking out a new laptop can feel like a lot of work. You really have to think about things like battery life, how much it weighs, and how fast it runs. If you're looking for a good mix of power and portability, the MacBook Air M2 is a solid choice at $1,099.
+
+----- ANSWER I
+Picking the right laptop can be tough. You want to think about things like how long the battery lasts, how heavy it is, and how fast it works. The MacBook Air M2, which costs $1,099, is a good choice because it gets the balance right between being powerful and easy to carry around.
+
+----- ANSWER J
+Picking out a new laptop can feel pretty overwhelming. You have to think about things like how long the battery lasts, how heavy it is, and how fast it runs. For $1,099, the MacBook Air M2 hits a nice middle ground between being powerful and easy to carry around.
+
+----- ANSWER K
+Picking a laptop can feel overwhelming. Think about things like battery life, weight, and processing power. The MacBook Air M2, at $1,099, gets the balance of performance and portability just about right.
+
+----- ANSWER L
+Picking a laptop can feel overwhelming. You want to think about battery life, how heavy it is, and how fast it runs. The MacBook Air M2, at $1,099, strikes a nice balance between power and being easy to carry around.
+
+----- ANSWER M
+Picking the right laptop can feel overwhelming. You’ll want to think about things like how long the battery lasts, how heavy it is, and how fast it runs. The MacBook Air M2, which costs $1,099, strikes a really good balance between power and being easy to carry around.
+
+----- ANSWER N
+Picking out a new laptop can feel like a lot, can't it? You've got to think about things like how long the battery lasts, how heavy it is, and how zippy the processor is. For what it's worth, the MacBook Air M2, which costs $1,099, really hits a sweet spot between being powerful and easy to carry around.
+
+----- ANSWER O
+Picking the right laptop can feel overwhelming. You need to think about things like how long the battery lasts, how heavy it is, and how powerful the processor is. The MacBook Air M2, though, costs $1,099 and does a good job of balancing performance and being easy to carry around.
+
+----- ANSWER P
+Picking the right laptop can feel pretty overwhelming. You’ve got to weigh things like battery life, how heavy it is, and how much power it packs. That said, the MacBook Air M2 at $1,099 hits a nice sweet spot between performance and portability.
+
+=== END CASE humanize-en-039
+
+=== CASE humanize-en-041 | humanize | medium text | 16 answers
+INPUT:
+Don't miss out on our exclusive summer sale! Enjoy up to 50% off on a curated selection of products, designed to elevate your everyday style.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Summer sale: up to 50% off selected products.
+
+MUST KEEP VERBATIM: "50%"
+
+----- ANSWER A
+Summer sale: up to 50% off selected products.
+
+----- ANSWER B
+Don't miss the summer sale! Up to 50% off curated products. Elevate everyday style.
+
+----- ANSWER C
+Our summer sale is on. Get up to 50% off selected products for your everyday style.
+
+----- ANSWER D
+Our summer sale is here. Get up to 50% off selected items to update your daily style.
+
+----- ANSWER E
+Our summer sale is here. Get up to 50% off selected products to update your style.
+
+----- ANSWER F
+Shop our summer sale. Get up to 50% off select styles.
+
+----- ANSWER G
+Our summer sale is live. Get up to 50% off a curated selection of products.
+
+----- ANSWER H
+Summer sale: up to 50% off selected products.
+
+----- ANSWER I
+Summer sale. Up to 50% off curated items.
+
+----- ANSWER J
+Summer sale: up to 50% off select products.
+
+----- ANSWER K
+Summer sale: up to 50% off select products. Enhance your style.
+
+----- ANSWER L
+Our summer sale is here. Save up to 50% on select items to update your style.
+
+----- ANSWER M
+Don't miss our summer sale. Up to 50% off curated products designed to elevate everyday style.
+
+----- ANSWER N
+Don't miss our exclusive summer sale. Get up to 50% off a curated selection of products to upgrade your everyday style.
+
+----- ANSWER O
+Shop our summer sale now. Up to 50% off select items.
+
+----- ANSWER P
+Summer sale. Up to 50% off curated items.
+
+=== END CASE humanize-en-041
+
+=== CASE humanize-en-040 | humanize | long text | 16 answers
+INPUT:
+Thangka painting is a profound and intricate art form that has captivated audiences for centuries. Rooted in Buddhist tradition, these scroll paintings serve as visual aids for meditation, teaching, and devotion. Moreover, the meticulous process — which can take up to six months — reflects an unwavering commitment to spiritual excellence. Scholars agree that thangkas are a testament to Tibet's rich artistic heritage. In essence, they are not merely paintings; they are windows into the sacred.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, dramatic_dash, vague_authority, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Thangka painting is a demanding art with centuries of history. These scroll paintings, rooted in Buddhist tradition, are used as aids in meditation, teaching and devotion. A single work can take up to six months to complete, and the care involved is itself a form of religious practice. Thangkas hold a central place in Tibetan art.
+
+MUST KEEP VERBATIM: "Thangka", "six months", "Buddhist"
+
+----- ANSWER A
+Thangka painting is an art form that has drawn audiences for centuries. Rooted in Buddhist tradition, these scroll paintings act as visual tools for meditation, teaching, and devotion. The meticulous process, which can take up to six months, shows a steady commitment to spiritual care. Thangkas stand as a key example of Tibet’s artistic heritage. They are more than just paintings; they offer a view into the sacred.
+
+----- ANSWER B
+Thangka painting is an intricate art form that has engaged viewers for centuries. Rooted in Buddhist tradition, these scroll paintings function as visual aids for meditation, instruction, and devotion. The process requires meticulous attention and may take up to six months, reflecting a commitment to spiritual precision. Scholars regard thangkas as evidence of Tibet’s artistic heritage. They are not merely paintings; they provide access to the sacred.
+
+----- ANSWER C
+Thangka painting is a complex art form rooted in Buddhist tradition, used as visual aids for meditation, teaching, and devotion. The process of creating a thangka is meticulous and can take up to six months, reflecting a commitment to spiritual excellence. Thangkas are considered a significant part of Tibet's artistic heritage. They provide insight into the sacred through their detailed imagery.
+
+----- ANSWER D
+Thangka painting is a precise and intricate art form that has engaged audiences for centuries. Rooted in Buddhist tradition, these scroll paintings function as visual aids for meditation, teaching, and devotion. The meticulous process, which can take up to six months, reflects a sustained commitment to spiritual excellence. Scholars recognize thangkas as evidence of Tibet's rich artistic heritage. They are not merely paintings but windows into the sacred.
+
+----- ANSWER E
+པར་བྱེད་པའི་རྟེན་ཅིག་ཏུ་སྤྱོད་དོ། །
+
+རྒྱུན་དུ་སྐྱེས་པའི་རྣམ་པ་ཡིན་ནོ། །
+
+དེ་ལྟར་དུས་རིང་པོ་ལ་བརྟེན་ནས་བོད་ཀྱི་སྒྲ་མཐུན་གྱི་རྣམ་དཔྱད་ལ་རྒྱབ་འཇོག་པར་བྱེད་དོ། །
+
+དེ་ལྟར་མི་མཐུན་པའི་སྒྲོན་མེ་ཡིན་ནོ། །
+
+----- ANSWER F
+Thangka painting is an intricate art form that has held audiences for centuries. Rooted in Buddhist tradition, these scroll paintings serve as visual aids for meditation, teaching, and devotion. The meticulous process, which can take up to six months, reflects a sustained commitment to spiritual discipline. Thangkas are a testament to Tibet's artistic heritage. They are not merely paintings; they are windows into the sacred.
+
+----- ANSWER G
+Thangka painting is an art form with deep roots in Buddhist tradition, used for centuries as a visual aid in meditation, teaching, and devotion. The creation of a thangka is a meticulous process, often taking as long as six months, which demonstrates a dedicated commitment to spiritual practice. Thangkas are a significant part of Tibet's artistic heritage, offering insight into sacred subjects.
+
+----- ANSWER H
+Thangka painting is a complex art form rooted in Buddhist tradition. These scroll paintings function as visual aids for meditation, instruction, and devotion. The production process is meticulous and can last up to six months, reflecting a commitment to spiritual discipline. Thangkas represent a significant part of Tibet's artistic heritage and serve as visual expressions of sacred subjects.
+
+----- ANSWER I
+Thangka painting is an intricate art form that has held the attention of audiences for centuries. Rooted in Buddhist tradition, these scroll paintings serve as aids to meditation, teaching, and devotion. The process is meticulous and can take up to six months, which reflects a sustained commitment to spiritual practice. Thangkas are a testament to Tibet's artistic heritage. They are not merely paintings; they are windows into the sacred.
+
+----- ANSWER J
+Thangka painting is a detailed and demanding art form with a long history in Buddhist practice. These scroll paintings function as visual supports for meditation, instruction, and devotion. The careful process of creating one can take as long as six months, reflecting a sustained dedication to spiritual precision. Scholars regard thangkas as an important part of Tibet’s artistic tradition. They are not simply paintings; they offer a view into the sacred.
+
+----- ANSWER K
+Thangka painting is a disciplined art form rooted in Buddhist tradition. These scroll paintings function as visual tools for meditation, instruction, and devotion. The production process can take up to six months, reflecting a commitment to spiritual precision. These works document the artistic heritage of Tibet and provide a visual means of accessing the sacred.
+
+----- ANSWER L
+Thangka painting is a precise and demanding art form with a centuries-long history. Rooted in Buddhist tradition, these scroll paintings function as visual supports for meditation, instruction, and devotion. The process is meticulous and may extend to six months, reflecting a sustained commitment to spiritual rigor. Scholars regard thangkas as evidence of Tibet's extensive artistic heritage. They are more than paintings: they offer a view into the sacred.
+
+----- ANSWER M
+Thangka painting is an intricate art form rooted in Buddhist tradition. These scroll paintings serve as visual aids for meditation, teaching, and devotion. The meticulous process, which may take up to six months, reflects an unwavering commitment to spiritual excellence. Thangkas stand as a testament to Tibet's artistic heritage. They are windows into the sacred.
+
+----- ANSWER N
+Thangka painting is a precise art form with a history spanning centuries. Rooted in Buddhist tradition, these scroll paintings function as visual aids for meditation, instruction, and devotion. The production process, which may require up to six months, demonstrates a commitment to spiritual discipline. These works represent a significant component of Tibet's artistic heritage, serving as conduits for sacred contemplation.
+
+----- ANSWER O
+Thangka painting is a deep and detailed art form that has held people's attention for many years. These scroll paintings, based in Buddhist tradition, act as visual tools for meditation, teaching, and devotion. The careful process, which can take as long as six months, shows a strong dedication to spiritual quality. Thangkas are a sign of Tibet's rich artistic past. They are not just paintings; they are openings to the sacred.
+
+----- ANSWER P
+Thangka painting is an intricate art form that has engaged viewers for centuries. Grounded in Buddhist tradition, these scroll paintings function as visual supports for meditation, instruction, and devotion. The process is meticulous, often requiring up to six months, and demonstrates a sustained commitment to spiritual precision. Scholars regard thangkas as evidence of Tibet’s artistic heritage. They are not simply paintings; they provide access to the sacred.
+
+=== END CASE humanize-en-040
+
+=== CASE humanize-en-036 | humanize | medium text | 16 answers
+INPUT:
+Butter tea, a beloved staple of Tibetan cuisine, is crafted from tea leaves, yak butter, and salt. It offers warmth and comfort in the harsh mountain climate.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Tibetans drink butter tea every day, made from tea leaves, yak butter and salt. In the cold of the mountains, a bowl of it warms you right through.
+
+MUST KEEP VERBATIM: "yak butter", "salt"
+
+----- ANSWER A
+Butter tea holds a cherished place in Tibetan cooking, brewed from tea leaves, yak butter, and salt. In the harsh mountain climate, it brings warmth and comfort.
+
+----- ANSWER B
+Tea leaves, yak butter, and salt come together to make butter tea. In the biting cold of the mountains, this staple of Tibetan life brings warmth and comfort.
+
+----- ANSWER C
+From tea leaves, yak butter, and salt, they make butter tea. It’s a beloved drink in Tibet, warming and comforting against the biting mountain air.
+
+----- ANSWER D
+Butter tea, a favorite part of Tibetan food, is made from tea leaves, yak butter, and salt. It wraps you in warmth and comfort when the mountain air turns harsh and cold.
+
+----- ANSWER E
+Butter tea is a staple of Tibetan cooking, and it is simple to make: tea leaves, yak butter, and salt. In the mountains, where the cold bites hard, a cup of it brings warmth and comfort.
+
+----- ANSWER F
+Butter tea is a staple of Tibetan life, churned from tea leaves, rich yak butter, and salt. In the biting cold of the high mountains, a warm cup brings comfort.
+
+----- ANSWER G
+Tea leaves, yak butter, and salt come together to make butter tea, a staple of the Tibetan diet. It brings warmth and comfort against the harsh mountain climate.
+
+----- ANSWER H
+Butter tea, a cherished staple of Tibetan cuisine, is stirred from tea leaves, yak butter, and salt. It brings warmth and comfort to the harsh mountain climate.
+
+----- ANSWER I
+Butter tea is a staple of Tibetan cuisine. It is made from tea leaves, yak butter, and salt. In the harsh mountain climate, it brings warmth and comfort.
+
+----- ANSWER J
+Butter tea steams in a wooden bowl, dark and rich, brewed from strong tea leaves, a slab of yak butter melting into its depths, a pinch of salt stirred in. It flows through the high valleys, carried in thermoses and clay pots, a golden warmth pressed into cupped hands. In the biting cold, where wind scours the stone slopes and the air thins, one sip spreads heat through the chest, steady and sure, like a fire kindled deep in the bones.
+
+----- ANSWER K
+The tea leaves steep, the yak butter melts, the salt blends in—one warm cup, hands cupped, steam rising against the cold mountain air.
+
+----- ANSWER L
+Butter tea comes from tea leaves, yak butter, and salt. It warms you in the high mountain cold.
+
+----- ANSWER M
+Butter tea, a staple of Tibetan food, is made with tea leaves, yak butter, and salt. It brings warmth and comfort in the cold mountain air.  
+
+The tea steeps slow, leaves unfurling like green hands in a pot. Then the butter, churned from summer’s milk, is added—thick, golden, melting into the dark brew. A pinch of salt, sharp as a stone, cuts the richness. Stir it slow, the spoon clinking against the pot, and the liquid turns smooth, the color of wet earth. Pour it into a wooden bowl, the steam curling up to fog your glasses. Sip, and it warms your chest, seeps into your bones like a quiet song. In the mountains, where the wind bites and the days are short, this is more than a drink. It’s a hug, held in a bowl.
+
+----- ANSWER N
+Butter tea is a staple of Tibetan cuisine, and people love it. It's made from tea leaves, yak butter, and salt. In the harsh mountain climate, it brings warmth and comfort.
+
+----- ANSWER O
+In the rugged mountains, a soothing cup of butter tea warms the hands and heart. Made from tea leaves, rich yak butter, and a pinch of salt, this cherished Tibetan drink brings comfort to a harsh climate.
+
+----- ANSWER P
+Butter tea, a cherished staple of Tibetan cuisine, is stirred from tea leaves, yak butter, and salt. It brings warmth and comfort to the harsh mountain climate.
+
+=== END CASE humanize-en-036
+
+=== CASE humanize-en-042 | humanize | medium text | 16 answers
+INPUT:
+I wanted to take a moment to express my heartfelt gratitude for your invaluable mentorship over the past two years. Your guidance has been instrumental in shaping my professional growth. Moreover, your patience and wisdom have truly inspired me.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Here's the thing about sourdough: you can't rush it. You feed it, you wait, you watch. If you get impatient, it knows. So you make a cup of tea and you let it do its slow work.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Here's the thing about the past two years: you didn't have to mentor me, and you did. You guided me, you were patient, you shared what you knew. I've grown because of it. So, thank you.
+
+MUST KEEP VERBATIM: "two years"
+
+----- ANSWER A
+I wanted to thank you for your mentorship these past two years. Your guidance shaped my professional growth. Your patience and wisdom inspired me.
+
+----- ANSWER B
+I want to say thank you for the mentorship you've given me these past two years. Your guidance shaped the way I work. And your patience, your willingness to wait for me to get there, taught me as much as anything.
+
+----- ANSWER C
+I wanted to say thank you for mentoring me these last two years. Your guidance really shaped how I've grown professionally. You were patient and wise, and that inspired me.
+
+----- ANSWER D
+you
+
+don’t
+
+say
+
+much
+
+about
+
+it
+
+but
+
+I’ve
+
+learned
+
+to
+
+watch
+
+how
+
+you
+
+move
+
+through
+
+a
+
+problem
+
+how
+
+you
+
+wait
+
+two
+
+years
+
+is
+
+a
+
+long
+
+time
+
+to
+
+sit
+
+with
+
+someone
+
+else’s
+
+mistakes
+
+and
+
+still
+
+hand
+
+them
+
+the
+
+next
+
+tool
+
+----- ANSWER E
+I wanted to say thank you for everything you've taught me over the last two years. Your mentorship has shaped how I work and how I see my career. I've learned so much from your patience and your perspective.
+
+----- ANSWER F
+I want to say thank you for mentoring me these past two years. Your guidance has shaped how I work. And your patience and wisdom have stuck with me.
+
+----- ANSWER G
+I wanted to thank you for mentoring me these past two years. Your advice helped me grow in my work, and I have learned a lot from your patience and wisdom.
+
+----- ANSWER H
+Here's the thing about mentorship: you can't rush it. You learn, you wait, you watch. If you get impatient, it shows. So you make a cup of tea and you let it do its slow work.
+
+----- ANSWER I
+I wanted to say thank you for your mentorship over the past two years. Your guidance has shaped my professional growth. Your patience and wisdom have inspired me.
+
+----- ANSWER J
+I wanted to take a moment to thank you for your mentorship over the past two years. Your guidance helped shape my professional growth. Your patience and wisdom have truly inspired me.
+
+----- ANSWER K
+I want to thank you for your mentorship over the past two years. Your guidance helped shape my professional growth. Your patience and wisdom inspired me.
+
+----- ANSWER L
+I wanted to say thank you for your mentorship over the past two years. Your guidance shaped my professional growth in ways I can't quite put into words. And your patience and wisdom — they've inspired me more than you probably know.
+
+----- ANSWER M
+I wanted to take a moment to say thank you for the help you’ve given me over the past two years. Your advice has made a real difference in how I’ve grown at work. And your patience and wisdom have really stuck with me.
+
+----- ANSWER N
+I've been thinking about my time with you, and I want to thank you for being such a great mentor over the past two years. Your guidance has really helped me grow as a professional. You've been patient and wise, and that's made a big difference to me.
+
+----- ANSWER O
+Two years now, and I still don't know how you do it. You never once made me feel stupid for asking. You just waited, and then you said the thing that made it click. That's a rare kind of patience. Thank you for all of it.
+
+----- ANSWER P
+I want to thank you for your mentorship over the last two years. It helped me grow in my work. Your patience and wisdom really inspired me.
+
+=== END CASE humanize-en-042

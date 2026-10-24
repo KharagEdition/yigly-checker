@@ -1,0 +1,1204 @@
+JUDGE CHUNK grammar-en-07: 20 cases (grammar-en-117 to grammar-en-141), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-117 | grammar | medium text | 16 answers
+INPUT:
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible of testing. Nobody has no objections.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/comma] "by next week and Rahul" -> "by next week, and Rahul"
+  2. [grammar/preposition] "responsible of" -> "responsible for"
+  3. [grammar/double_negative] "has no objections" -> "has any objections"
+
+ANSWER KEY (the fully corrected text):
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER A
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER B
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER C
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER D
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER E
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER F
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible for testing. Nobody has no objections.
+
+----- ANSWER G
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible for testing. Nobody has objections.
+
+----- ANSWER H
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER I
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER J
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam prepares the final designs by next week and Rahul is responsible for testing. Nobody has objections.
+
+----- ANSWER K
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER L
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER M
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER N
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER O
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week and Rahul is responsible for testing. Nobody has any objections.
+
+----- ANSWER P
+Meeting notes, 3 March: The team agreed to launch the new website on 15 April. Sonam will prepare the final designs by next week, and Rahul is responsible for testing. Nobody has any objections.
+
+=== END CASE grammar-en-117
+
+=== CASE grammar-en-124 | grammar | medium text | 16 answers
+INPUT:
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates eated all of them.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/comma] "half of them and my" -> "half of them, and my"
+  2. [punctuation/comma] "battlefield, still," -> "battlefield. Still,"
+  3. [grammar/irregular_verb] "roommates eated" -> "roommates ate"
+
+ANSWER KEY (the fully corrected text):
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER A
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+
+----- ANSWER B
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER C
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield. Still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER D
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER E
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER F
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER G
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER H
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them and my kitchen looked like a battlefield, still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER I
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+
+----- ANSWER J
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER K
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER L
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+----- ANSWER M
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+
+----- ANSWER N
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+
+----- ANSWER O
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield. Still, they tasted fine, and my roommates ate all of them.
+
+----- ANSWER P
+Last weekend I tried to cook momos. The dough was too sticky, the filling fell out of half of them, and my kitchen looked like a battlefield; still, they tasted fine and my roommates ate all of them.
+
+=== END CASE grammar-en-124
+
+=== CASE grammar-en-119 | grammar | medium text | 15 answers
+INPUT:
+Dear teacher, I could not come to the class yesterday because I had fever. Can you please explain me what homeworks we have to do? I will submit it until Friday. Thank you for you're understanding.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [grammar/article] "had fever" -> "had a fever"
+  2. [grammar/missing_word] "explain me" -> "explain to me"
+  3. [grammar/plural_form] "what homeworks" -> "what homework"
+  4. [grammar/preposition] "until Friday" -> "by Friday"
+  5. [spelling/homophone] "you're understanding" -> "your understanding"
+
+ANSWER KEY (the fully corrected text):
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER A
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER B
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER C
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER D
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER E
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER F
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER G
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER H
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER I
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER J
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER K
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER L
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER M
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER N
+Dear teacher, I could not come to the class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+----- ANSWER O
+Dear teacher, I could not come to class yesterday because I had a fever. Can you please explain to me what homework we have to do? I will submit it by Friday. Thank you for your understanding.
+
+=== END CASE grammar-en-119
+
+=== CASE grammar-en-125 | grammar | medium text | 15 answers
+INPUT:
+My grandmother not like to use her new phone. She says the screen is too small and the letters are to tiny, so she still calls everyone from the old landline in the kitchen.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_word] "grandmother not like" -> "grandmother does not like"
+  2. [spelling/homophone] "are to tiny" -> "are too tiny"
+
+ANSWER KEY (the fully corrected text):
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER A
+My grandmother doesn't like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER B
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER C
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER D
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER E
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER F
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER G
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER H
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER I
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER J
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER K
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER L
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER M
+My grandmother doesn't like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER N
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+----- ANSWER O
+My grandmother does not like to use her new phone. She says the screen is too small and the letters are too tiny, so she still calls everyone from the old landline in the kitchen.
+
+=== END CASE grammar-en-125
+
+=== CASE grammar-en-120 | grammar | medium text | 15 answers
+INPUT:
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in january, and the first school will open it's doors in 2028.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "january" -> "January"
+  2. [spelling/homophone] "it's doors" -> "its doors"
+
+ANSWER KEY (the fully corrected text):
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER A
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER B
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER C
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER D
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER E
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER F
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER G
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER H
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER I
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER J
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER K
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER L
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER M
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER N
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+----- ANSWER O
+The city council has approved a plan to build three new schools in the eastern districts. Construction is expected to begin in January, and the first school will open its doors in 2028.
+
+=== END CASE grammar-en-120
+
+=== CASE grammar-en-127 | grammar | medium text | 15 answers
+INPUT:
+Hi Priya, thanks for sending the slides. I have went through them and made a few comments in the shared folder. Could we discuss about them tomorrow morning before the client call?
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "have went" -> "have gone"
+  2. [grammar/extra_word] "discuss about them" -> "discuss them"
+
+ANSWER KEY (the fully corrected text):
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER A
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER B
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER C
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER D
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER E
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER F
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER G
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER H
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER I
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER J
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER K
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER L
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER M
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER N
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+----- ANSWER O
+Hi Priya, thanks for sending the slides. I have gone through them and made a few comments in the shared folder. Could we discuss them tomorrow morning before the client call?
+
+=== END CASE grammar-en-127
+
+=== CASE grammar-en-128 | grammar | medium text | 16 answers
+INPUT:
+Reading books is more better than watching television because it makes you to think. When you read, you have to imagine the characters yourself, which is a excellent exercise for the brain.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/comparative_superlative] "more better" -> "better"
+  2. [grammar/extra_word] "makes you to think" -> "makes you think"
+  3. [grammar/article] "a excellent" -> "an excellent"
+
+ANSWER KEY (the fully corrected text):
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER A
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER B
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER C
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER D
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER E
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER F
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER G
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER H
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER I
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER J
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER K
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER L
+Reading books is much better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER M
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER N
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER O
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+----- ANSWER P
+Reading books is better than watching television because it makes you think. When you read, you have to imagine the characters yourself, which is an excellent exercise for the brain.
+
+=== END CASE grammar-en-128
+
+=== CASE grammar-en-126 | grammar | medium text | 16 answers
+INPUT:
+Losar is the biggest festival for tibetan people. Beforehand, every family cleans the house and cooks food special. On day one we wake early, wearing new clothes and go to the temple for praying.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/capitalization] "tibetan" -> "Tibetan"
+  2. [grammar/word_order] "cooks food special" -> "cooks special food"
+  3. [grammar/verb_tense] "wearing new" -> "wear new"
+  4. [grammar/preposition] "for praying" -> "to pray"
+
+ANSWER KEY (the fully corrected text):
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes and go to the temple to pray.
+
+----- ANSWER A
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER B
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER C
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER D
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER E
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes and go to the temple for prayer.
+
+----- ANSWER F
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple for praying.
+
+----- ANSWER G
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On the first day we wake early, wear new clothes, and go to the temple for praying.
+
+----- ANSWER H
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER I
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER J
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER K
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake early, wear new clothes, and go to the temple for praying.
+
+----- ANSWER L
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wearing new clothes and go to the temple for prayer.
+
+----- ANSWER M
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER N
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wearing new clothes and go to the temple for praying.
+
+----- ANSWER O
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one we wake early, wear new clothes, and go to the temple to pray.
+
+----- ANSWER P
+Losar is the biggest festival for Tibetan people. Beforehand, every family cleans the house and cooks special food. On day one, we wake up early, wear new clothes, and go to the temple to pray.
+
+=== END CASE grammar-en-126
+
+=== CASE grammar-en-130 | grammar | medium text | 16 answers
+INPUT:
+Sorry I missed your call I was in the metro and their was no signal. Do you still want to meet at the cafe near the station? I can be at six there if that works for you.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/run_on] "your call I was" -> "your call. I was"
+  2. [spelling/homophone] "their was" -> "there was"
+  3. [grammar/word_order] "be at six there" -> "be there at six"
+
+ANSWER KEY (the fully corrected text):
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER A
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER B
+Sorry I missed your call, I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER C
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER D
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER E
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER F
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER G
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER H
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER I
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER J
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER K
+Sorry I missed your call I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be at six there if that works for you.
+
+----- ANSWER L
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER M
+Sorry I missed your call. I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER N
+Sorry I missed your call I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be at six there if that works for you.
+
+----- ANSWER O
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+----- ANSWER P
+Sorry I missed your call; I was in the metro and there was no signal. Do you still want to meet at the cafe near the station? I can be there at six if that works for you.
+
+=== END CASE grammar-en-130
+
+=== CASE grammar-en-131 | grammar | medium text | 16 answers
+INPUT:
+I am agree with the plan, but we need more informations on costs before we start. Somebody needs ask the supplier for a new quote. Also, the deadline is to close, so we should warn the client.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/extra_word] "I am agree" -> "I agree"
+  2. [grammar/plural_form] "more informations" -> "more information"
+  3. [grammar/missing_word] "needs ask the" -> "needs to ask the"
+  4. [spelling/homophone] "to close," -> "too close,"
+
+ANSWER KEY (the fully corrected text):
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER A
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is approaching, so we should warn the client.
+
+----- ANSWER B
+I agree with the plan, but we need more information on costs before we start. Someone needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER C
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER D
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER E
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is to close, so we should warn the client.
+
+----- ANSWER F
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER G
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER H
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER I
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER J
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER K
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER L
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER M
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER N
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER O
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+----- ANSWER P
+I agree with the plan, but we need more information on costs before we start. Somebody needs to ask the supplier for a new quote. Also, the deadline is too close, so we should warn the client.
+
+=== END CASE grammar-en-131
+
+=== CASE grammar-en-129 | grammar | medium text | 15 answers
+INPUT:
+The hotel was clean and the staff were friendly, however the room was much smaller than it looked in the photos. If your planning to stay more than two nights, ask for a room on the upper floor.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/comma] "friendly, however the" -> "friendly. However, the"
+  2. [spelling/homophone] "your planning" -> "you're planning"
+
+ANSWER KEY (the fully corrected text):
+The hotel was clean and the staff were friendly. However, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER A
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER B
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER C
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER D
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER E
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER F
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER G
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER H
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on an upper floor.
+
+----- ANSWER I
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER J
+The hotel was clean and the staff were friendly, however the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER K
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER L
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER M
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER N
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+----- ANSWER O
+The hotel was clean and the staff were friendly; however, the room was much smaller than it looked in the photos. If you're planning to stay more than two nights, ask for a room on the upper floor.
+
+=== END CASE grammar-en-129
+
+=== CASE grammar-en-133 | grammar | medium text | 16 answers
+INPUT:
+When the lights went out, the whole building became quite. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally comed back.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [word_choice/confused_words] "became quite" -> "became quiet"
+  2. [grammar/irregular_verb] "finally comed back" -> "finally came back"
+
+ANSWER KEY (the fully corrected text):
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER A
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER B
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER C
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER D
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER E
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER F
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER G
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER H
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER I
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER J
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER K
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER L
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER M
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER N
+When the lights went out, the whole building became quite dark. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER O
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+----- ANSWER P
+When the lights went out, the whole building became quiet. We sat in the dark for almost an hour, telling stories and laughing, until the electricity finally came back.
+
+=== END CASE grammar-en-133
+
+=== CASE grammar-en-132 | grammar | medium text | 15 answers
+INPUT:
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER B
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER C
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER D
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER E
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER F
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER G
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER H
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER I
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER J
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER K
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER L
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER M
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER N
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+----- ANSWER O
+Thank you for waiting while we reviewed the contract. Our legal team has approved the changes, and the signed copy will be sent to you by courier on Monday. Please call me if anything is unclear.
+
+=== END CASE grammar-en-132
+
+=== CASE grammar-en-134 | grammar | medium text | 16 answers
+INPUT:
+Doctors in the region are warning that the number of flu cases has since last month doubled. They advice everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/word_order] "has since last month doubled" -> "has doubled since last month"
+  2. [word_choice/confused_words] "They advice" -> "They advise"
+  3. [punctuation/comma] "vaccinated, and to stay" -> "vaccinated and to stay"
+
+ANSWER KEY (the fully corrected text):
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated and to stay at home if they have symptoms.
+
+----- ANSWER A
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER B
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER C
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER D
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER E
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER F
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER G
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER H
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER I
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER J
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER K
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER L
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER M
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER N
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated and to stay at home if they have symptoms.
+
+----- ANSWER O
+Doctors in the region are warning that the number of flu cases has doubled since last month. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+----- ANSWER P
+Doctors in the region are warning that the number of flu cases has since last month doubled. They advise everyone over sixty to get vaccinated, and to stay at home if they have symptoms.
+
+=== END CASE grammar-en-134
+
+=== CASE grammar-en-135 | grammar | medium text | 15 answers
+INPUT:
+Our science teacher gave us a project about the water cycle. Me and my partner have to build a model that shows how rain formed, and we must present it to the class next week.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/pronoun_case] "Me and my partner" -> "My partner and I"
+  2. [grammar/missing_word] "how rain formed" -> "how rain is formed"
+
+ANSWER KEY (the fully corrected text):
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER A
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER B
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER C
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER D
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER E
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER F
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER G
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER H
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain is formed, and we must present it to the class next week.
+
+----- ANSWER I
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER J
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER K
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER L
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER M
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER N
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+----- ANSWER O
+Our science teacher gave us a project about the water cycle. My partner and I have to build a model that shows how rain forms, and we must present it to the class next week.
+
+=== END CASE grammar-en-135
+
+=== CASE grammar-en-136 | grammar | medium text | 15 answers
+INPUT:
+last year I goed to Lhasa with my uncle. We stay in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget nothing of it.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [punctuation/capitalization] "last year" -> "Last year"
+  2. [grammar/irregular_verb] "I goed to" -> "I went to"
+  3. [grammar/verb_tense] "We stay in" -> "We stayed in"
+  4. [punctuation/capitalization] "Jokhang temple" -> "Jokhang Temple"
+  5. [grammar/double_negative] "never forget nothing of" -> "never forget any of"
+
+ANSWER KEY (the fully corrected text):
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+
+----- ANSWER A
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+
+----- ANSWER B
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER C
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER D
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything about it.
+
+----- ANSWER E
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+
+----- ANSWER F
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything about it.
+
+----- ANSWER G
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER H
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything about it.
+
+----- ANSWER I
+last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER J
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything about it.
+
+----- ANSWER K
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER L
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER M
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything about it.
+
+----- ANSWER N
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget anything of it.
+
+----- ANSWER O
+Last year I went to Lhasa with my uncle. We stayed in a guesthouse near the Jokhang Temple, and every morning we walked the Barkhor. The altitude made me tired, but I will never forget any of it.
+
+=== END CASE grammar-en-136
+
+=== CASE grammar-en-137 | grammar | medium text | 15 answers
+INPUT:
+Please find attach the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applies after that date. Let us know if you need the invoice in a different format.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/verb_tense] "find attach the" -> "find attached the"
+  2. [grammar/extra_word] "2% is applies" -> "2% applies"
+
+ANSWER KEY (the fully corrected text):
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% applies after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER A
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER B
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER C
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER D
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER E
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER F
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% applies after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER G
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER H
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER I
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER J
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% applies after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER K
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER L
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER M
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% is applied after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER N
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% applies after that date. Let us know if you need the invoice in a different format.
+
+----- ANSWER O
+Please find attached the invoice for the month of September. The payment is due in 30 days, and a late fee of 2% applies after that date. Let us know if you need the invoice in a different format.
+
+=== END CASE grammar-en-137
+
+=== CASE grammar-en-138 | grammar | medium text | 15 answers
+INPUT:
+Does anyone knows a good app for practising Tibetan vocabulary? I tried two apps last month but the both of them were full of ads. I am willing to pay for a good one if it has a audio for every word.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/subject_verb_agreement] "anyone knows" -> "anyone know"
+  2. [grammar/extra_word] "the both of them" -> "both of them"
+  3. [grammar/article] "has a audio" -> "has audio"
+
+ANSWER KEY (the fully corrected text):
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER A
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER B
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER C
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER D
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER E
+Does anyone know a good app for practicing Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER F
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER G
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER H
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER I
+Does anyone know a good app for practicing Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER J
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER K
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER L
+Does anyone know a good app for practicing Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER M
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER N
+Does anyone know a good app for practising Tibetan vocabulary? I tried two apps last month but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+----- ANSWER O
+Does anyone know a good app for practicing Tibetan vocabulary? I tried two apps last month, but both of them were full of ads. I am willing to pay for a good one if it has audio for every word.
+
+=== END CASE grammar-en-138
+
+=== CASE grammar-en-139 | grammar | medium text | 16 answers
+INPUT:
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly dissapearing, and less people know how to make the old tools.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/spelling] "dissapearing" -> "disappearing"
+  2. [word_choice/confused_words] "less people" -> "fewer people"
+
+ANSWER KEY (the fully corrected text):
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER A
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER B
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER C
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER D
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER E
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER F
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER G
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER H
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER I
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER J
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER K
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER L
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER M
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER N
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER O
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+----- ANSWER P
+Many young people in my town leave for the cities after school. As a result, the old crafts, like weaving and wood carving, are slowly disappearing, and fewer people know how to make the old tools.
+
+=== END CASE grammar-en-139
+
+=== CASE grammar-en-141 | grammar | medium text | 16 answers
+INPUT:
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day again it snows. Nobody knows what to wear in the morning it is very confusing.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/word_order] "again it snows" -> "it snows again"
+  2. [punctuation/run_on] "morning it is very" -> "morning. It is very"
+
+ANSWER KEY (the fully corrected text):
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning. It is very confusing.
+
+----- ANSWER A
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER B
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER C
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER D
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER E
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER F
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER G
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER H
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER I
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day again it snows. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER J
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER K
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day again it snows. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER L
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER M
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER N
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+----- ANSWER O
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear; in the morning, it is very confusing.
+
+----- ANSWER P
+The weather has been strange this spring. One day it is warm enough for T-shirts, and the next day it snows again. Nobody knows what to wear in the morning; it is very confusing.
+
+=== END CASE grammar-en-141

@@ -1,0 +1,218 @@
+tone-en-162 A 85 50 75 75 | neutral but says landlord added the floor; adds rupees; drops yesterday
+tone-en-162 B 65 55 75 65 | opens "incredibly frustrated"; drops rent, two visits, documents detail
+tone-en-162 C 80 95 90 85 | complete and mostly neutral; a little emotive near the end
+tone-en-162 D 55 90 85 65 | "Hey everyone", "really angry"; adds rupees
+tone-en-162 E 78 85 85 80 | neutral, drops only-job point; "devastating" emotive
+tone-en-162 F 82 92 88 85 | neutral and complete; slight emotive line; adds rupees
+tone-en-162 G 10 95 85 20 | still starts "Guys, I need to vent"; nearly the input
+tone-en-162 H 55 90 88 65 | keeps "I need to vent" and "incredibly frustrated"; INR
+tone-en-162 I 35 95 85 40 | "need to vent", "furious", contractions; barely changed
+tone-en-162 J 85 88 88 85 | neutral and formal; drops only-job point; INR
+tone-en-162 K 85 92 85 85 | neutral; clumsy "never had approved for extension"; adds rupees
+tone-en-162 L 35 95 90 40 | "I need to vent", "so angry"; casual
+tone-en-162 M 85 95 88 88 | neutral, complete; some emotion words
+tone-en-162 N 90 88 90 85 | neutral help request; drops yesterday and only-job
+tone-en-162 O 60 88 85 65 | "Hey everyone", heartbreaking, "really need help"; adds legitimate business
+tone-en-162 P 88 92 85 88 | formal neutral and complete; INR
+tone-en-163 A 82 90 78 85 | scholarly but keeps the "unexpected" framing; a little overwrought
+tone-en-163 B 85 65 80 85 | drops small trials; claims research "validated" formulas
+tone-en-163 C 80 88 88 88 | academic and complete; "validate" slightly strong
+tone-en-163 D 88 90 90 90 | concise, hedged, complete
+tone-en-163 E 82 90 88 85 | good; keeps "unexpected" framing; "credible" slight
+tone-en-163 F 85 60 85 75 | invents "statistically significant"
+tone-en-163 G 88 62 88 80 | invents "statistically significant"; says several formulations
+tone-en-163 H 82 78 85 78 | adds Tibetan term nyes pa; keeps "unexpected finding"
+tone-en-163 I 90 68 88 85 | adds radial pulse; says efficacy validated
+tone-en-163 J 90 80 85 85 | adds Sowa Rigpa; efficacy claimed; uroanalysis clunky
+tone-en-163 K 70 65 80 70 | wrong Tibetan term rtsa gsum; informal "dramatic measures"
+tone-en-163 L 92 88 92 90 | very scholarly; hedged; nyes pa added but correct
+tone-en-163 M 90 72 85 85 | drops morning urine and small trials
+tone-en-163 N 88 75 88 85 | claims efficacy in treating; small trials lost
+tone-en-163 O 88 75 88 85 | claims efficacy; small trials lost
+tone-en-160 A 85 92 90 88 | witty, keeps all rules; teases mildly
+tone-en-160 B 72 70 80 75 | no reserving rule; suspension becomes kick out
+tone-en-160 C 75 55 85 75 | drops peak hour times; 14 days becomes two weeks
+tone-en-160 D 40 85 85 65 | barely funny; invents donated
+tone-en-160 E 80 90 88 85 | funny, complete
+tone-en-160 F 90 95 92 90 | funny and complete
+tone-en-160 G 65 50 80 70 | drops peak times, towels and reserving rule
+tone-en-160 H 88 97 92 90 | funny and complete
+tone-en-160 I 50 35 75 50 | drops many rules; invents donation
+tone-en-160 J 70 40 75 60 | drops times, reserving, 14 days; membership joke
+tone-en-160 K 78 88 75 78 | complete; invents paperweight; grammar slip "a art"
+tone-en-160 L 82 85 88 85 | funny; 14 days becomes two weeks
+tone-en-160 M 65 35 75 55 | drops times, 30 min, 14 days; changes rules
+tone-en-160 N 70 65 65 70 | drops times and reserving; towel joke garbled
+tone-en-160 O 70 55 75 65 | drops times; two weeks; towel rule garbled
+tone-en-164 A 88 82 90 88 | long and warm; adds reusable bag
+tone-en-164 B 65 95 90 85 | only mildly longer; accurate
+tone-en-164 C 85 85 92 90 | good expansion; generations-old invented
+tone-en-164 D 85 85 92 90 | good expansion; generations tradition added
+tone-en-164 E 78 85 70 78 | fragment opening; adds durability
+tone-en-164 F 40 88 88 80 | barely longer than input; drops very warm
+tone-en-164 G 90 78 90 88 | long; adds traditional looms, centuries-old, durability
+tone-en-164 H 75 65 85 75 | plural blankets; sustainable bag invented
+tone-en-164 I 85 65 88 80 | invents preserving traditions, sustainability
+tone-en-164 J 85 68 90 82 | invents sustainability commitment
+tone-en-164 K 78 85 88 82 | modest expansion; accurate
+tone-en-164 L 80 90 90 85 | modest expansion; accurate
+tone-en-164 M 78 85 88 82 | modest expansion; durability added
+tone-en-164 N 85 55 88 78 | invents no chemical dyes, ethically crafted, business days
+tone-en-164 O 85 55 88 78 | invents eco-friendly, no artificial dyes, business days
+tone-en-164 P 82 82 90 85 | good; durability added
+tone-en-166 A 90 95 92 95 | formal, paragraphs, sign-off
+tone-en-166 B 90 95 92 80 | formal; one block; no signature
+tone-en-166 C 75 93 88 78 | "no pressure" and "hotel night" casual; no signature
+tone-en-166 D 85 90 90 80 | formal; book appreciation weakened; no signature
+tone-en-166 E 92 70 85 65 | never names Karma; reimbursement changes offer
+tone-en-166 F 88 92 90 80 | formal; no signature
+tone-en-166 G 92 70 90 70 | book becomes research; Karma missing
+tone-en-166 H 92 92 92 82 | formal; no signature
+tone-en-166 I 82 92 88 80 | slightly warm; no signature
+tone-en-166 J 90 88 92 85 | formal; adds reserved venue and local hotel
+tone-en-166 K 75 92 88 75 | hotel night, "Thank you!" casual
+tone-en-166 L 88 95 90 82 | formal; no signature
+tone-en-166 M 92 75 90 68 | adds invaluable insights; Karma missing
+tone-en-166 N 88 95 92 82 | formal; no signature
+tone-en-166 O 92 95 92 95 | formal with signature
+tone-en-165 A 85 65 88 85 | compact; drops 12, 40 min, 150 amount
+tone-en-165 B 78 40 85 80 | drops cost, 12, 40 min, single room
+tone-en-165 C 90 88 82 85 | very compact; drops 40 minutes; telegraphic
+tone-en-165 D 65 98 90 80 | all kept but still anecdotal
+tone-en-165 E 58 98 92 80 | little shorter; keeps anecdotes
+tone-en-165 F 52 98 92 80 | little shorter; keeps asides
+tone-en-165 G 88 70 82 85 | cost "for 12 people" misread; drops 40 min
+tone-en-165 H 50 98 92 78 | near-verbatim; barely shorter
+tone-en-165 I 62 90 90 80 | moderately shorter; keeps roommate
+tone-en-165 J 88 55 85 82 | drops 150, 40 min, meals; 12 misread
+tone-en-165 K 80 65 88 82 | drops single, 40 min
+tone-en-165 L 52 98 92 80 | little shorter; keeps asides
+tone-en-165 M 85 90 88 85 | compact, nearly all facts
+tone-en-165 N 0 100 95 40 | identical to input; not shortened
+tone-en-165 O 85 40 70 60 | too telegraphic; drops Bristol, 12 detail, prices
+tone-en-165 P 85 62 85 82 | drops 12, 40 min, meals
+tone-en-168 A 90 55 85 85 | simple; drops 15 March, tags, return, recycling list
+tone-en-168 B 72 90 90 85 | complete but long formal sentences; city website
+tone-en-168 C 85 68 88 85 | drops 15 March, tagging; plastic bottles
+tone-en-168 D 80 97 92 90 | complete; sentences fairly long
+tone-en-168 E 88 45 88 80 | drops list, 25 kg, tag, 15 March
+tone-en-168 F 85 82 88 85 | good; drops 15 March
+tone-en-168 G 90 88 92 92 | simple and complete; drops 15 March
+tone-en-168 H 85 45 85 78 | merges recycling with trash; drops details
+tone-en-168 I 85 70 88 82 | drops 15 March, tag, list
+tone-en-168 J 90 80 90 88 | simple; drops 15 March and list
+tone-en-168 K 85 70 88 82 | drops 15 March, tag; calendar date shifted
+tone-en-168 L 88 90 93 92 | near reference; drops 15 March
+tone-en-168 M 70 85 70 70 | awkward opening "People are told"
+tone-en-168 N 70 70 85 75 | formal "Residents should note"; drops list
+tone-en-168 O 88 62 88 80 | drops 15 March, tag, list
+tone-en-168 P 85 68 82 82 | drops 15 March, tag; plastic bottles
+tone-en-170 A 55 90 65 70 | awkward passive; imperative, not hedged
+tone-en-170 B 85 92 80 88 | academic, hedged, complete
+tone-en-170 C 80 82 75 82 | traumatic overclaim; long sentence
+tone-en-170 D 85 62 85 78 | drops age 9 or 10 and errors-without-drama
+tone-en-170 E 90 88 90 90 | scholarly, complete
+tone-en-170 F 88 90 90 90 | good, hedged
+tone-en-170 G 85 92 85 85 | academic; afflicted slightly odd
+tone-en-170 H 90 85 88 88 | good; adds longitudinal
+tone-en-170 I 72 90 88 80 | first-person "I have observed"
+tone-en-170 J 60 88 82 78 | plain vocabulary; weak academic register
+tone-en-170 K 78 75 85 82 | invents publicly corrected
+tone-en-170 L 70 88 88 78 | first-person; freeze softened
+tone-en-170 M 90 90 88 90 | scholarly, complete
+tone-en-170 N 88 82 85 88 | adds primary; good register
+tone-en-170 O 88 85 85 88 | concise scholarly; slightly compressed
+tone-en-172 A 90 95 90 92 | short, complete
+tone-en-172 B 90 75 90 85 | drops momos and cake
+tone-en-172 C 80 95 90 92 | complete but less cut
+tone-en-172 D 88 70 90 70 | drops momos, cake, signature
+tone-en-172 E 90 80 85 82 | drops momos; casual no gifts just you
+tone-en-172 F 90 55 88 60 | drops food, games, signature
+tone-en-172 G 80 97 92 92 | complete, a little long
+tone-en-172 H 88 80 92 88 | drops momos and cake
+tone-en-172 I 85 92 85 78 | label format Date/Location
+tone-en-172 J 90 95 90 92 | complete, concise
+tone-en-172 K 78 78 90 88 | drops momos, cake; adds laughter
+tone-en-172 L 88 55 88 62 | drops food detail, signature, Sunday
+tone-en-172 M 80 80 90 90 | drops momos and cake
+tone-en-172 N 78 95 92 92 | complete; less trimmed
+tone-en-172 O 90 78 88 88 | drops momos and cake
+tone-en-167 A 78 97 92 90 | witty and complete
+tone-en-167 B 62 93 85 80 | slangy; mild humor
+tone-en-167 C 80 92 90 85 | funny; complete
+tone-en-167 D 92 97 92 92 | funniest; all details kept
+tone-en-167 E 30 90 90 75 | almost no humor; drops Time Off step
+tone-en-167 F 70 20 75 45 | drops most details; invents printer
+tone-en-167 G 80 88 88 82 | funny; misses details
+tone-en-167 H 90 93 85 85 | funny; complete
+tone-en-167 I 65 55 80 70 | drops staff ID, room, times
+tone-en-167 J 70 75 85 50 | emojis; invents snacks
+tone-en-167 K 85 93 90 88 | funny; complete
+tone-en-167 L 82 85 88 80 | funny; mocks the tech-challenged; drops details
+tone-en-167 M 55 93 85 78 | slangy; weak humor
+tone-en-167 N 78 97 92 92 | mild humor; complete
+tone-en-167 O 80 55 85 65 | drops staff ID, room, times; changes Christmas
+tone-en-167 P 82 88 88 85 | funny; mostly complete
+tone-en-169 A 20 92 88 30 | keeps jokes, Dave, exclamations
+tone-en-169 B 78 80 90 80 | neutral; Leeds dropped; greeting exclamation
+tone-en-169 C 88 70 88 88 | neutral; Leeds dropped; over budget misstated
+tone-en-169 D 70 68 82 72 | exclamations; Leeds dropped; water bill year misstated
+tone-en-169 E 90 93 88 90 | neutral and complete
+tone-en-169 F 20 90 88 30 | keeps Dave, jokes, exclamations
+tone-en-169 G 82 82 88 85 | neutral; slug joke remains; water bill year wrong
+tone-en-169 H 0 100 95 0 | identical to input
+tone-en-169 I 90 78 92 90 | neutral; "over budget" misstated
+tone-en-169 J 40 90 88 50 | Dave, exciting news, exclamation, jokes
+tone-en-169 K 0 100 95 0 | identical to input
+tone-en-169 L 35 88 85 45 | Dave, bribery biscuits, Greetings
+tone-en-169 M 50 88 85 55 | Dave kept; exclamation
+tone-en-169 N 80 82 88 80 | neutral; Leeds kept; greeting exclamation; caveat dropped
+tone-en-169 O 65 75 88 70 | exclamations; Leeds dropped
+tone-en-169 P 92 92 92 92 | neutral, paragraphs, complete
+tone-en-174 A 85 50 88 80 | drops dates, rate, cap
+tone-en-174 B 82 75 82 78 | adds permanently; odd membership joke
+tone-en-174 C 88 92 90 90 | funny and complete
+tone-en-174 D 70 50 80 70 | drops dates, rate; ageist grandma joke
+tone-en-174 E 40 95 92 85 | accurate but barely funny
+tone-en-174 F 80 90 85 82 | funny; weird sweater joke
+tone-en-174 G 62 90 80 82 | weak humor; clumsy opening
+tone-en-174 H 85 97 92 92 | funny and complete
+tone-en-174 I 70 85 88 85 | mild humor; drops author
+tone-en-174 J 70 30 85 55 | drops titles, dates, rate, options
+tone-en-174 K 80 62 88 78 | drops dates and cap
+tone-en-174 L 70 95 90 88 | accurate; warning-shot line; mild humor
+tone-en-174 M 78 88 80 80 | funny; debt and lock-out wording
+tone-en-174 N 85 60 85 80 | drops dates and cap
+tone-en-174 O 85 82 85 82 | funny; drops cap
+tone-en-174 P 50 62 88 78 | little humor; drops dates
+tone-en-171 A 92 95 92 90 | formal and complete
+tone-en-171 B 85 95 92 90 | complete
+tone-en-171 C 88 70 90 85 | invents strong participation and growing interest
+tone-en-171 D 85 95 90 90 | complete
+tone-en-171 E 85 95 88 88 | complete
+tone-en-171 F 40 97 88 85 | barely longer
+tone-en-171 G 88 90 78 85 | clumsy Yangzom clause
+tone-en-171 H 85 82 90 85 | invents board and recording secretary
+tone-en-171 I 82 80 92 88 | adds net loss, effective immediately
+tone-en-171 J 80 90 90 88 | Chairman assumption; fine
+tone-en-171 K 40 90 88 82 | barely longer
+tone-en-171 L 85 93 90 90 | complete
+tone-en-171 M 40 95 85 80 | barely longer; numbered list
+tone-en-171 N 78 93 88 88 | structured; small addition
+tone-en-171 O 88 55 90 82 | invents reason for lunch move; growing students
+tone-en-173 A 92 92 92 95 | formal and complete
+tone-en-173 B 70 98 88 75 | keeps awkward and "between us"; one block
+tone-en-173 C 88 95 88 75 | formal; one block; Yours faithfully
+tone-en-173 D 90 92 90 82 | formal, complete; one block
+tone-en-173 E 90 97 93 95 | formal, complete, paragraphs
+tone-en-173 F 90 80 88 78 | drops 30 minutes and within reason
+tone-en-173 G 90 93 90 80 | formal; one block; adds leadership
+tone-en-173 H 85 95 90 78 | slightly chatty opening
+tone-en-173 I 90 55 88 78 | drops mother's health, 30 minutes, dashboards
+tone-en-173 J 92 93 90 95 | formal and complete
+tone-en-173 K 90 92 90 93 | formal; reasons vague
+tone-en-173 L 88 80 88 82 | drops 30 min, Marcus reason
+tone-en-173 M 88 88 80 72 | odd "Ms. Sandra"; adds in person
+tone-en-173 N 88 95 90 82 | formal; one block
+tone-en-173 O 82 78 85 62 | changes effective date; no signature
+tone-en-173 P 92 92 93 95 | formal, numbered handover

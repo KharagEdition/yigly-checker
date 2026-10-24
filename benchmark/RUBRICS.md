@@ -1,6 +1,6 @@
 # Scoring rubrics
 
-How every output is scored. One test case gets several scores, each on a named criterion, then a weighted total per task. Automatic criteria are computed by `scripts/score.mjs`; judged criteria are scored by Claude in the session (no API key), reading blind, shuffled outputs.
+How every output is scored. Each answer gets **three scores**: an automatic score (computed by code), a judge score (Claude reading the answer, no API key) and a combined score that decides the ranking. The automatic criteria are computed by `scripts/score.mjs`; the judge criteria are in `JUDGE_GUIDE.md`; `scripts/report.mjs` joins them.
 
 Conventions used throughout:
 
@@ -10,6 +10,39 @@ Conventions used throughout:
 - A **language-lock failure** (output in the wrong language/script) caps the case total at 20, whatever the other scores: the output is useless to the user even if it is otherwise good.
 - Judged scores use a 5-point anchor scale mapped to 0/25/50/75/100. Anchors are written below so two judges, or the same judge on two days, land on the same number.
 - Judges also write a one-sentence reason per score; it is kept with the judgment.
+
+## 0. The three scores
+
+| Score | What it is | Who computes it | Strength | Weakness |
+|---|---|---|---|---|
+| **Auto** | Weighted checks a program can make: exact match with the answer key, errors found, wrong edits, facts kept, AI phrases removed, length, script and orthography | `score.mjs` | Objective, repeatable, free, covers every answer | Blind to meaning, tone, naturalness; calls a valid alternative fix "wrong" |
+| **Judge** | Claude reads each answer next to the input and the answer key and scores a set of criteria (below), blind to the model | Claude, following `JUDGE_GUIDE.md` | Understands context, accepts valid alternatives, hears tone and naturalness | Needs reading time; can drift, so identical rules and blind labels are used |
+| **Combined** | **70% Judge + 30% Auto** | `report.mjs` | Context first, but anchored by hard checks | |
+
+Rules that apply to all three:
+
+- A **format failure** (unparsable or empty answer) is 0 on all three; the judge never sees it.
+- A **wrong-language answer** caps all three at 20.
+- Only judged answers enter Judge and Combined. Until every answer is judged, the report says so and Auto is the only complete score.
+- **Overall** (the chart across all tasks) is the plain average of the three task scores (grammar, tone, humanize), so a task with more cases does not count more.
+
+### Auto score: criteria and weights (re-normalised over the criteria a case has)
+
+| Task | Criteria |
+|---|---|
+| Grammar | G1 exact fix 25, G2 errors found 20, G3 no wrong edits 15, G6 language and orthography 10, G7 minimal edit 10. A clean control uses G4 (text left untouched, 85) and G6 instead. |
+| Tone | N3 facts kept 15, N5 language lock 10, N6 length fit 5 |
+| Humanize | H2 AI phrases removed 20, H4 facts kept 10, H6 language lock 5, H7 length 5 |
+
+### Judge score: criteria and weights (details and anchors in `JUDGE_GUIDE.md`)
+
+| Task | Criteria |
+|---|---|
+| Grammar | JG1 errors fixed 35, JG2 no harm 25, JG3 meaning and voice kept 20, JG4 final text quality 20 |
+| Tone | JT1 tone match 35, JT2 meaning and facts 25, JT3 fluency 20, JT4 fit for purpose 20 |
+| Humanize | JH1 naturalness 30, JH2 AI patterns removed 20, JH3 meaning and facts 25, JH4 voice match 15, JH5 restraint 10 |
+
+The tables in sections 1, 3 and 4 below describe the automatic checks in detail. Their rows marked **judge** (G5, G8, N1, N2, N4, H1, H3, H5) are **retired**: the judge criteria above replace them.
 
 ---
 
@@ -86,14 +119,14 @@ The report shows a **quality ÷ cost** and **quality ÷ latency** line so trade-
 
 ---
 
-## 6. Judging protocol (Claude in the session)
+## 6. Judging protocol
 
-1. Open `results/<run>/judge-queue/<dataset>.jsonl`. Each line = one case: `input`, `reference`/`expected`/`criteria`, the task's rubric name, and `candidates`: shuffled outputs labelled A, B, C… without model names.
-2. For each candidate, score every judged criterion for that task with the anchors above, and write a one-sentence reason.
-3. Score candidates **relative to the anchors, not to each other**: two outputs may both get 100.
-4. Do not look up which model produced which label; the mapping is applied by `report.mjs` afterwards.
-5. Tibetan: judge grammar/orthography/register strictly by the rules used to build the data; where unsure of a native usage, say so in the reason and score the middle anchor rather than guessing high or low. Those reasons are collected for the native reviewer.
-6. Write `results/<run>/judgments/claude-session/<dataset>.jsonl`, one line per case per label: `{"case":"…","label":"B","scores":{"T1":75,"T2":100,"T6":75},"reasons":{"T1":"…"}}`.
-7. Judge in slices (e.g. 25 cases at a time); the file is append-only and the report accepts partial judgments (unjudged = pending).
+The full brief is `JUDGE_GUIDE.md`. In short:
 
-A `judgments/<name>/` folder per judge means a native reviewer's scores can sit beside Claude's and the report can show both, or agreement between them.
+1. `score.mjs` writes the blind queue (`judge-queue/<dataset>.jsonl` and `mapping.json`). **The mapping is frozen once judging starts.**
+2. `judge-prep.mjs` cuts the queue into chunks of 20 cases (`judge-work/<dataset>-NN.txt`) with model names and automatic scores removed.
+3. Judges (Claude, several in parallel, same guide) score every answer on every judge criterion and write one line per answer to `judge-work/raw/<chunk>.txt`.
+4. `judge-ingest.mjs` checks every case and label is complete, then writes `judgments/claude-session/<dataset>.jsonl`.
+5. `report.mjs` maps labels back to models and computes Auto, Judge and Combined.
+
+A second judge folder (`judgments/<name>/`) lets a native reviewer's scores sit beside Claude's, and a repeated chunk measures how much the judge agrees with itself.

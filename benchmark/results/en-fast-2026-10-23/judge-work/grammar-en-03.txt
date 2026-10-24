@@ -1,0 +1,1177 @@
+JUDGE CHUNK grammar-en-03: 20 cases (grammar-en-041 to grammar-en-060), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-041 | grammar | short text | 15 answers
+INPUT:
+After the class finished we went to eat momos together.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/comma] "finished we" -> "finished, we"
+
+ANSWER KEY (the fully corrected text):
+After the class finished, we went to eat momos together.
+
+----- ANSWER A
+After the class finished, we went to eat momos together.
+
+----- ANSWER B
+After the class finished, we went to eat momos together.
+
+----- ANSWER C
+After the class finished, we went to eat momos together.
+
+----- ANSWER D
+After the class finished, we went to eat momos together.
+
+----- ANSWER E
+After the class finished, we went to eat momos together.
+
+----- ANSWER F
+After the class finished, we went to eat momos together.
+
+----- ANSWER G
+After the class finished, we went to eat momos together.
+
+----- ANSWER H
+After the class finished, we went to eat momos together.
+
+----- ANSWER I
+After the class finished, we went to eat momos together.
+
+----- ANSWER J
+After the class finished, we went to eat momos together.
+
+----- ANSWER K
+After the class finished, we went to eat momos together.
+
+----- ANSWER L
+After the class finished, we went to eat momos together.
+
+----- ANSWER M
+After the class finished, we went to eat momos together.
+
+----- ANSWER N
+After the class finished, we went to eat momos together.
+
+----- ANSWER O
+After the class finished, we went to eat momos together.
+
+=== END CASE grammar-en-041
+
+=== CASE grammar-en-042 | grammar | short text | 15 answers
+INPUT:
+My phone battery died I couldn't call you back last night.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/run_on] "died I" -> "died, so I"
+
+ANSWER KEY (the fully corrected text):
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER A
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER B
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER C
+My phone battery died, I couldn't call you back last night.
+
+----- ANSWER D
+My phone battery died. I couldn't call you back last night.
+
+----- ANSWER E
+My phone battery died. I couldn't call you back last night.
+
+----- ANSWER F
+My phone battery died, I couldn't call you back last night.
+
+----- ANSWER G
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER H
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER I
+My phone battery died; I couldn't call you back last night.
+
+----- ANSWER J
+My phone battery died. I couldn't call you back last night.
+
+----- ANSWER K
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER L
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER M
+My phone battery died, so I couldn't call you back last night.
+
+----- ANSWER N
+My phone battery died, I couldn't call you back last night.
+
+----- ANSWER O
+My phone battery died, so I couldn't call you back last night.
+
+=== END CASE grammar-en-042
+
+=== CASE grammar-en-043 | grammar | short text | 15 answers
+INPUT:
+Please return back the books to the library by tomorrow.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/extra_word] "return back" -> "return"
+
+ANSWER KEY (the fully corrected text):
+Please return the books to the library by tomorrow.
+
+----- ANSWER A
+Please return the books to the library by tomorrow.
+
+----- ANSWER B
+Please return the books to the library by tomorrow.
+
+----- ANSWER C
+Please return the books to the library by tomorrow.
+
+----- ANSWER D
+Please return the books to the library by tomorrow.
+
+----- ANSWER E
+Please return the books to the library by tomorrow.
+
+----- ANSWER F
+Please return the books to the library by tomorrow.
+
+----- ANSWER G
+Please return the books to the library by tomorrow.
+
+----- ANSWER H
+Please return the books to the library by tomorrow.
+
+----- ANSWER I
+Please return the books to the library by tomorrow.
+
+----- ANSWER J
+Please return the books to the library by tomorrow.
+
+----- ANSWER K
+Please return the books to the library by tomorrow.
+
+----- ANSWER L
+Please return the books to the library by tomorrow.
+
+----- ANSWER M
+Please return the books to the library by tomorrow.
+
+----- ANSWER N
+Please return the books to the library by tomorrow.
+
+----- ANSWER O
+Please return the books to the library by tomorrow.
+
+=== END CASE grammar-en-043
+
+=== CASE grammar-en-044 | grammar | medium text | 16 answers
+INPUT:
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER B
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER C
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER D
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER E
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER F
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER G
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER H
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER I
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER J
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER K
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER L
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER M
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER N
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER O
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+----- ANSWER P
+I've been practicing Tibetan handwriting every evening, and my letters are finally starting to look neat.
+
+=== END CASE grammar-en-044
+
+=== CASE grammar-en-046 | grammar | short text | 16 answers
+INPUT:
+Tibetan butter tea taste salty, and many visitors are surprised by it.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/subject_verb_agreement] "tea taste" -> "tea tastes"
+
+ANSWER KEY (the fully corrected text):
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER A
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER B
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER C
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER D
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER E
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER F
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER G
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER H
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER I
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER J
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER K
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER L
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER M
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER N
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER O
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+----- ANSWER P
+Tibetan butter tea tastes salty, and many visitors are surprised by it.
+
+=== END CASE grammar-en-046
+
+=== CASE grammar-en-045 | grammar | short text | 16 answers
+INPUT:
+I am going to market to buy some vegetable.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/article] "to market" -> "to the market"
+  2. [grammar/plural_form] "some vegetable" -> "some vegetables"
+
+ANSWER KEY (the fully corrected text):
+I am going to the market to buy some vegetables.
+
+----- ANSWER A
+I am going to the market to buy some vegetables.
+
+----- ANSWER B
+I am going to the market to buy some vegetables.
+
+----- ANSWER C
+I am going to the market to buy some vegetables.
+
+----- ANSWER D
+I am going to the market to buy some vegetables.
+
+----- ANSWER E
+I am going to the market to buy some vegetables.
+
+----- ANSWER F
+I am going to the market to buy some vegetables.
+
+----- ANSWER G
+I am going to the market to buy some vegetables.
+
+----- ANSWER H
+I am going to the market to buy some vegetables.
+
+----- ANSWER I
+I am going to the market to buy some vegetables.
+
+----- ANSWER J
+I am going to the market to buy some vegetables.
+
+----- ANSWER K
+I am going to the market to buy some vegetables.
+
+----- ANSWER L
+I am going to the market to buy some vegetables.
+
+----- ANSWER M
+I am going to the market to buy some vegetables.
+
+----- ANSWER N
+I am going to the market to buy some vegetables.
+
+----- ANSWER O
+I am going to the market to buy some vegetables.
+
+----- ANSWER P
+I am going to the market to buy some vegetables.
+
+=== END CASE grammar-en-045
+
+=== CASE grammar-en-047 | grammar | short text | 15 answers
+INPUT:
+Between you and I, the project is behind schedule.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/pronoun_case] "you and I" -> "you and me"
+
+ANSWER KEY (the fully corrected text):
+Between you and me, the project is behind schedule.
+
+----- ANSWER A
+Between you and me, the project is behind schedule.
+
+----- ANSWER B
+Between you and me, the project is behind schedule.
+
+----- ANSWER C
+Between you and me, the project is behind schedule.
+
+----- ANSWER D
+Between you and me, the project is behind schedule.
+
+----- ANSWER E
+Between you and me, the project is behind schedule.
+
+----- ANSWER F
+Between you and me, the project is behind schedule.
+
+----- ANSWER G
+Between you and me, the project is behind schedule.
+
+----- ANSWER H
+Between you and me, the project is behind schedule.
+
+----- ANSWER I
+Between you and me, the project is behind schedule.
+
+----- ANSWER J
+Between you and me, the project is behind schedule.
+
+----- ANSWER K
+Between you and me, the project is behind schedule.
+
+----- ANSWER L
+Between you and me, the project is behind schedule.
+
+----- ANSWER M
+Between you and me, the project is behind schedule.
+
+----- ANSWER N
+Between you and me, the project is behind schedule.
+
+----- ANSWER O
+Between you and me, the project is behind schedule.
+
+=== END CASE grammar-en-047
+
+=== CASE grammar-en-049 | grammar | short text | 15 answers
+INPUT:
+The dog bited my little brother while we were walking.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/irregular_verb] "bited" -> "bit"
+
+ANSWER KEY (the fully corrected text):
+The dog bit my little brother while we were walking.
+
+----- ANSWER A
+The dog bit my little brother while we were walking.
+
+----- ANSWER B
+The dog bit my little brother while we were walking.
+
+----- ANSWER C
+The dog bit my little brother while we were walking.
+
+----- ANSWER D
+The dog bit my little brother while we were walking.
+
+----- ANSWER E
+The dog bit my little brother while we were walking.
+
+----- ANSWER F
+The dog bit my little brother while we were walking.
+
+----- ANSWER G
+The dog bit my little brother while we were walking.
+
+----- ANSWER H
+The dog bit my little brother while we were walking.
+
+----- ANSWER I
+The dog bit my little brother while we were walking.
+
+----- ANSWER J
+The dog bit my little brother while we were walking.
+
+----- ANSWER K
+The dog bit my little brother while we were walking.
+
+----- ANSWER L
+The dog bit my little brother while we were walking.
+
+----- ANSWER M
+The dog bit my little brother while we were walking.
+
+----- ANSWER N
+The dog bit my little brother while we were walking.
+
+----- ANSWER O
+The dog bit my little brother while we were walking.
+
+=== END CASE grammar-en-049
+
+=== CASE grammar-en-048 | grammar | short text | 16 answers
+INPUT:
+We have many homeworks to finish before the holiday.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/plural_form] "many homeworks" -> "a lot of homework"
+
+ANSWER KEY (the fully corrected text):
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER A
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER B
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER C
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER D
+We have much homework to finish before the holiday.
+
+----- ANSWER E
+We have much homework to finish before the holiday.
+
+----- ANSWER F
+We have much homework to finish before the holiday.
+
+----- ANSWER G
+We have much homework to finish before the holiday.
+
+----- ANSWER H
+We have much homework to finish before the holiday.
+
+----- ANSWER I
+We have many homework assignments to finish before the holiday.
+
+----- ANSWER J
+We have many homework to finish before the holiday.
+
+----- ANSWER K
+We have much homework to finish before the holiday.
+
+----- ANSWER L
+We have many homework assignments to finish before the holiday.
+
+----- ANSWER M
+We have many homework to finish before the holiday.
+
+----- ANSWER N
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER O
+We have a lot of homework to finish before the holiday.
+
+----- ANSWER P
+We have a lot of homework to finish before the holiday.
+
+=== END CASE grammar-en-048
+
+=== CASE grammar-en-050 | grammar | short text | 15 answers
+INPUT:
+We didn't receive no reply from the supplier.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/double_negative] "didn't receive no reply" -> "didn't receive any reply"
+
+ANSWER KEY (the fully corrected text):
+We didn't receive any reply from the supplier.
+
+----- ANSWER A
+We didn't receive any reply from the supplier.
+
+----- ANSWER B
+We didn't receive any reply from the supplier.
+
+----- ANSWER C
+We didn't receive any reply from the supplier.
+
+----- ANSWER D
+We didn't receive any reply from the supplier.
+
+----- ANSWER E
+We didn't receive any reply from the supplier.
+
+----- ANSWER F
+We didn't receive any reply from the supplier.
+
+----- ANSWER G
+We didn't receive any reply from the supplier.
+
+----- ANSWER H
+We didn't receive a reply from the supplier.
+
+----- ANSWER I
+We didn't receive any reply from the supplier.
+
+----- ANSWER J
+We didn't receive any reply from the supplier.
+
+----- ANSWER K
+We didn't receive any reply from the supplier.
+
+----- ANSWER L
+We didn't receive a reply from the supplier.
+
+----- ANSWER M
+We didn't receive any reply from the supplier.
+
+----- ANSWER N
+We didn't receive any reply from the supplier.
+
+----- ANSWER O
+We didn't receive any reply from the supplier.
+
+=== END CASE grammar-en-050
+
+=== CASE grammar-en-051 | grammar | short text | 16 answers
+INPUT:
+This is the most beautifulest place I have ever seen.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/comparative_superlative] "most beautifulest" -> "most beautiful"
+
+ANSWER KEY (the fully corrected text):
+This is the most beautiful place I have ever seen.
+
+----- ANSWER A
+This is the most beautiful place I have ever seen.
+
+----- ANSWER B
+This is the most beautiful place I have ever seen.
+
+----- ANSWER C
+This is the most beautiful place I have ever seen.
+
+----- ANSWER D
+This is the most beautiful place I have ever seen.
+
+----- ANSWER E
+This is the most beautiful place I have ever seen.
+
+----- ANSWER F
+This is the most beautiful place I have ever seen.
+
+----- ANSWER G
+This is the most beautiful place I have ever seen.
+
+----- ANSWER H
+This is the most beautiful place I have ever seen.
+
+----- ANSWER I
+This is the most beautiful place I have ever seen.
+
+----- ANSWER J
+This is the most beautiful place I have ever seen.
+
+----- ANSWER K
+This is the most beautiful place I have ever seen.
+
+----- ANSWER L
+This is the most beautiful place I have ever seen.
+
+----- ANSWER M
+This is the most beautiful place I have ever seen.
+
+----- ANSWER N
+This is the most beautiful place I have ever seen.
+
+----- ANSWER O
+This is the most beautiful place I have ever seen.
+
+----- ANSWER P
+This is the most beautiful place I have ever seen.
+
+=== END CASE grammar-en-051
+
+=== CASE grammar-en-053 | grammar | short text | 16 answers
+INPUT:
+We visited lhasa and Shigatse in our trip.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "lhasa" -> "Lhasa"
+  2. [grammar/preposition] "in our trip" -> "on our trip"
+
+ANSWER KEY (the fully corrected text):
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER A
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER B
+We visited Lhasa and Shigatse in our trip.
+
+----- ANSWER C
+We visited Lhasa and Shigatse in our trip.
+
+----- ANSWER D
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER E
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER F
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER G
+We visited Lhasa and Shigatse in our trip.
+
+----- ANSWER H
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER I
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER J
+We visited Lhasa and Shigatse in our trip.
+
+----- ANSWER K
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER L
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER M
+We visited Lhasa and Shigatse in our trip.
+
+----- ANSWER N
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER O
+We visited Lhasa and Shigatse on our trip.
+
+----- ANSWER P
+We visited Lhasa and Shigatse on our trip.
+
+=== END CASE grammar-en-053
+
+=== CASE grammar-en-054 | grammar | short text | 16 answers
+INPUT:
+The students books were left on the bus after the trip.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/apostrophe] "students books" -> "students' books"
+
+ANSWER KEY (the fully corrected text):
+The students' books were left on the bus after the trip.
+
+----- ANSWER A
+The students' books were left on the bus after the trip.
+
+----- ANSWER B
+The students' books were left on the bus after the trip.
+
+----- ANSWER C
+The students' books were left on the bus after the trip.
+
+----- ANSWER D
+The students' books were left on the bus after the trip.
+
+----- ANSWER E
+The students' books were left on the bus after the trip.
+
+----- ANSWER F
+The students' books were left on the bus after the trip.
+
+----- ANSWER G
+The students' books were left on the bus after the trip.
+
+----- ANSWER H
+The students' books were left on the bus after the trip.
+
+----- ANSWER I
+The students' books were left on the bus after the trip.
+
+----- ANSWER J
+The students' books were left on the bus after the trip.
+
+----- ANSWER K
+The students' books were left on the bus after the trip.
+
+----- ANSWER L
+The students' books were left on the bus after the trip.
+
+----- ANSWER M
+The students' books were left on the bus after the trip.
+
+----- ANSWER N
+The student's books were left on the bus after the trip.
+
+----- ANSWER O
+The students' books were left on the bus after the trip.
+
+----- ANSWER P
+The students' books were left on the bus after the trip.
+
+=== END CASE grammar-en-054
+
+=== CASE grammar-en-052 | grammar | short text | 16 answers
+INPUT:
+I always am late on Mondays because of the traffic.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/word_order] "always am" -> "am always"
+
+ANSWER KEY (the fully corrected text):
+I am always late on Mondays because of the traffic.
+
+----- ANSWER A
+I am always late on Mondays because of the traffic.
+
+----- ANSWER B
+I am always late on Mondays because of the traffic.
+
+----- ANSWER C
+I am always late on Mondays because of the traffic.
+
+----- ANSWER D
+I am always late on Mondays because of the traffic.
+
+----- ANSWER E
+I am always late on Mondays because of the traffic.
+
+----- ANSWER F
+I am always late on Mondays because of the traffic.
+
+----- ANSWER G
+I am always late on Mondays because of the traffic.
+
+----- ANSWER H
+I am always late on Mondays because of the traffic.
+
+----- ANSWER I
+I am always late on Mondays because of the traffic.
+
+----- ANSWER J
+I always am late on Mondays because of the traffic.
+
+----- ANSWER K
+I am always late on Mondays because of the traffic.
+
+----- ANSWER L
+I am always late on Mondays because of the traffic.
+
+----- ANSWER M
+I am always late on Mondays because of the traffic.
+
+----- ANSWER N
+I am always late on Mondays because of the traffic.
+
+----- ANSWER O
+I am always late on Mondays because of the traffic.
+
+----- ANSWER P
+I am always late on Mondays because of the traffic.
+
+=== END CASE grammar-en-052
+
+=== CASE grammar-en-055 | grammar | short text | 16 answers
+INPUT:
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER B
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER C
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER D
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER E
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER F
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER G
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER H
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER I
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER J
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER K
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER L
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER M
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER N
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER O
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+----- ANSWER P
+Can we move our call to Thursday? I'm stuck in meetings all day tomorrow.
+
+=== END CASE grammar-en-055
+
+=== CASE grammar-en-056 | grammar | short text | 16 answers
+INPUT:
+Thank you for your quick reply, I will check the file and get back to you.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/comma] "reply, I" -> "reply. I"
+
+ANSWER KEY (the fully corrected text):
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER A
+Thank you for your quick reply, I will check the file and get back to you.
+
+----- ANSWER B
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER C
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER D
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER E
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER F
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER G
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER H
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER I
+Thank you for your quick reply; I will check the file and get back to you.
+
+----- ANSWER J
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER K
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER L
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER M
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER N
+Thank you for your quick reply. I will check the file and get back to you.
+
+----- ANSWER O
+Thank you for your quick reply; I will check the file and get back to you.
+
+----- ANSWER P
+Thank you for your quick reply. I will check the file and get back to you.
+
+=== END CASE grammar-en-056
+
+=== CASE grammar-en-057 | grammar | short text | 15 answers
+INPUT:
+Many Tibetan families keep an altar at home they offer water bowls and butter lamps every morning.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/run_on] "home they" -> "home, where they"
+
+ANSWER KEY (the fully corrected text):
+Many Tibetan families keep an altar at home, where they offer water bowls and butter lamps every morning.
+
+----- ANSWER A
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER B
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER C
+Many Tibetan families keep an altar at home. They offer water bowls and butter lamps every morning.
+
+----- ANSWER D
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER E
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER F
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER G
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER H
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER I
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER J
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER K
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER L
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER M
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER N
+Many Tibetan families keep an altar at home; they offer water bowls and butter lamps every morning.
+
+----- ANSWER O
+Many Tibetan families keep an altar at home, and they offer water bowls and butter lamps every morning.
+
+=== END CASE grammar-en-057
+
+=== CASE grammar-en-058 | grammar | short text | 16 answers
+INPUT:
+I look forward to hear from you soon.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/verb_tense] "to hear" -> "to hearing"
+
+ANSWER KEY (the fully corrected text):
+I look forward to hearing from you soon.
+
+----- ANSWER A
+I look forward to hearing from you soon.
+
+----- ANSWER B
+I look forward to hearing from you soon.
+
+----- ANSWER C
+I look forward to hearing from you soon.
+
+----- ANSWER D
+I look forward to hearing from you soon.
+
+----- ANSWER E
+I look forward to hearing from you soon.
+
+----- ANSWER F
+I look forward to hearing from you soon.
+
+----- ANSWER G
+I look forward to hearing from you soon.
+
+----- ANSWER H
+I look forward to hearing from you soon.
+
+----- ANSWER I
+I look forward to hearing from you soon.
+
+----- ANSWER J
+I look forward to hearing from you soon.
+
+----- ANSWER K
+I look forward to hearing from you soon.
+
+----- ANSWER L
+I look forward to hearing from you soon.
+
+----- ANSWER M
+I look forward to hearing from you soon.
+
+----- ANSWER N
+I look forward to hearing from you soon.
+
+----- ANSWER O
+I look forward to hearing from you soon.
+
+----- ANSWER P
+I look forward to hearing from you soon.
+
+=== END CASE grammar-en-058
+
+=== CASE grammar-en-059 | grammar | short text | 16 answers
+INPUT:
+He works as engineer in a big company in Delhi.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/article] "as engineer" -> "as an engineer"
+
+ANSWER KEY (the fully corrected text):
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER A
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER B
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER C
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER D
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER E
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER F
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER G
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER H
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER I
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER J
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER K
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER L
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER M
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER N
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER O
+He works as an engineer in a big company in Delhi.
+
+----- ANSWER P
+He works as an engineer in a big company in Delhi.
+
+=== END CASE grammar-en-059
+
+=== CASE grammar-en-060 | grammar | short text | 16 answers
+INPUT:
+We arrived to the airport two hours early, but the flight was delay.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/preposition] "arrived to" -> "arrived at"
+  2. [grammar/verb_tense] "was delay" -> "was delayed"
+
+ANSWER KEY (the fully corrected text):
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER A
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER B
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER C
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER D
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER E
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER F
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER G
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER H
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER I
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER J
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER K
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER L
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER M
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER N
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER O
+We arrived at the airport two hours early, but the flight was delayed.
+
+----- ANSWER P
+We arrived at the airport two hours early, but the flight was delayed.
+
+=== END CASE grammar-en-060

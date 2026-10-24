@@ -1,0 +1,312 @@
+tone-en-104 A 85 72 95 82 | Simple but drops that coverage ends from that date; 'September 30' order
+tone-en-104 B 90 95 95 90 | Clean plain; 'Please note:' slight stiffness
+tone-en-104 C 85 90 92 90 | Plain; 'premium' mild jargon, slight meaning shift (ends on date)
+tone-en-104 D 90 90 95 90 | Plain, keeps both points; 'premium' mild
+tone-en-104 E 92 90 95 90 | Plain; September 30 order not verbatim
+tone-en-104 F 90 88 95 90 | Plain; premium wording
+tone-en-104 G 93 95 95 92 | Clean, plain, keeps both consequences
+tone-en-104 H 88 88 95 90 | Plain; 'balance' instead of premium
+tone-en-104 I 85 80 95 90 | Drops explicit coverage stops from date; turns into advice
+tone-en-104 J 80 90 80 85 | 'outstanding premium' jargon, 'starting that date' clumsy
+tone-en-104 K 85 80 95 90 | Plain; consequence vague
+tone-en-104 L 90 88 95 90 | Plain, clear
+tone-en-104 M 92 90 95 90 | Plain, concise
+tone-en-104 N 92 88 95 88 | Single plain sentence; drops explicit coverage end phrasing
+tone-en-104 O 92 92 95 92 | Clean
+tone-en-104 P 82 90 88 88 | Passive 'if payment is not made' slightly legal
+tone-en-105 A 70 70 80 75 | Scholarly but unhedged 'markedly superior'; nieces only vaguely 'familial contexts'
+tone-en-105 B 65 50 70 70 | Overclaims 'neurocognitive advantages', invents controlled studies
+tone-en-105 C 60 55 80 75 | 'consistently supports', 'superior' unhedged; drops nieces
+tone-en-105 D 80 85 90 85 | Good, nieces kept, keeps 'two languages'; modest hedging
+tone-en-105 E 60 45 80 75 | Invents longitudinal studies, 'consistently demonstrates', 'significantly'
+tone-en-105 F 80 75 90 80 | Hedged and concise; drops studies/nieces detail
+tone-en-105 G 72 72 90 80 | 'significantly higher' overclaims; no nieces
+tone-en-105 H 82 82 92 85 | Hedged, correlation wording, nice; nieces vague
+tone-en-105 I 85 88 92 88 | Good scholarly, hedged, studies mentioned
+tone-en-105 J 72 90 90 78 | First person 'I' less academic; otherwise fine
+tone-en-105 K 80 85 90 85 | Scholarly, hedged; nieces vague
+tone-en-105 L 70 85 85 80 | Unhedged 'exhibit'; nieces kept
+tone-en-105 M 62 65 85 75 | 'consistently indicates', 'rigorous' overclaims, no nieces
+tone-en-105 N 75 90 90 80 | Hedged 'appear' but first person 'my nieces'
+tone-en-105 O 80 85 85 80 | Hedged, includes nieces; clunky semicolon
+tone-en-103 A 85 95 92 92 | Funny, keeps all points
+tone-en-103 B 88 95 92 90 | Zombie/Trashville humour works
+tone-en-103 C 85 88 88 85 | Funny but long; extra Tupperware bits
+tone-en-103 D 70 75 60 75 | Garbled 'toast (or whatever's in there...)', '5 PM' not verbatim
+tone-en-103 E 88 95 92 92 | Great bin in sky, clear
+tone-en-103 F 88 95 92 92 | Fridge roulette, keeps all
+tone-en-103 G 78 85 85 80 | 'yeeted', '5 PM'; fine otherwise
+tone-en-103 H 85 92 92 90 | Light humour, clear
+tone-en-103 I 75 65 85 80 | Implies only unlabeled items are tossed; meaning shift
+tone-en-103 J 82 90 88 88 | Funny, keeps points; 'food hoarders'
+tone-en-103 K 85 92 90 88 | Funny, complete
+tone-en-103 L 70 60 85 80 | Says only unlabeled/unwanted tossed; thin humour
+tone-en-103 M 85 92 90 88 | Funny, complete
+tone-en-103 N 85 92 90 88 | Funny, complete
+tone-en-103 O 85 92 90 88 | Funny, complete
+tone-en-106 A 70 75 85 70 | Too formal 'cordially', invents large batch; 7:00 PM
+tone-en-106 B 93 95 95 95 | Warm, fuller, keeps all
+tone-en-106 C 92 95 95 92 | Warm, complete
+tone-en-106 D 70 90 90 85 | Only slightly longer, stiff
+tone-en-106 E 82 80 90 85 | Invents large batch, 7:00 PM; warm
+tone-en-106 F 85 92 92 90 | Fuller, warm
+tone-en-106 G 70 70 80 75 | Bloated, 'delicious homemade', extra side dish invented
+tone-en-106 H 85 90 92 88 | Warm, fuller; 7:00 PM
+tone-en-106 I 85 88 92 88 | Fuller, 7:00 PM, headcount
+tone-en-106 J 60 35 85 70 | Invents Tibetan special recipe and snacks for kids
+tone-en-106 K 88 92 92 88 | Warm, fuller
+tone-en-106 L 85 90 90 88 | Warm, fuller; 7 PM
+tone-en-106 M 70 90 90 85 | Modest expansion, stiff
+tone-en-106 N 70 90 85 80 | Short, formal 'residence', RSVP
+tone-en-106 O 60 90 90 80 | Barely longer than input
+tone-en-108 A 88 85 92 90 | Formal; rudeness softened to unprofessional; 'five days'
+tone-en-108 B 93 95 95 95 | Formal, all points
+tone-en-108 C 82 95 85 85 | Formal but 'extremely impolite', 'return of funds' odd
+tone-en-108 D 90 95 92 92 | Formal, clean
+tone-en-108 E 88 88 92 90 | Formal; rudeness only 'unprofessional'
+tone-en-108 F 88 92 92 90 | Terse but formal
+tone-en-108 G 85 88 88 85 | Formal; 'returning the item' shift
+tone-en-108 H 92 95 95 92 | Formal, clean
+tone-en-108 I 78 75 85 85 | Rudeness softened, adds incorrect denial and demand for immediate reimbursement
+tone-en-108 J 90 92 92 92 | Formal, clean
+tone-en-108 K 92 95 95 92 | Formal, clean
+tone-en-108 L 90 92 92 92 | Formal, clean
+tone-en-108 M 85 90 92 90 | Formal; 'insist' slightly harsh
+tone-en-108 N 88 88 92 90 | Formal; rude only 'unprofessional'
+tone-en-108 O 82 90 90 85 | Brief; 'rude' plain, 'unsatisfactory'
+tone-en-107 A 70 70 85 80 | Neutral but drops count of calls
+tone-en-107 B 25 90 85 60 | Keeps 'Ugh', 'like', 'something'
+tone-en-107 C 88 92 95 92 | Neutral, clean
+tone-en-107 D 92 95 95 95 | Clean
+tone-en-107 E 65 95 90 85 | Casual 'So', 'or something like that'
+tone-en-107 F 88 92 92 90 | Neutral, terse
+tone-en-107 G 85 90 92 88 | Adds 'frustrated', otherwise fine
+tone-en-107 H 90 92 95 92 | Clean
+tone-en-107 I 88 90 92 90 | Clean
+tone-en-107 J 65 95 88 85 | Casual 'or something?', 'in here'
+tone-en-107 K 90 92 95 92 | Clean
+tone-en-107 L 85 95 92 92 | 'or something similar' slightly casual
+tone-en-107 M 90 95 95 95 | Clean
+tone-en-107 N 90 92 95 92 | Clean
+tone-en-107 O 88 92 95 92 | Clean
+tone-en-107 P 65 95 90 85 | Keeps 'or something?'
+tone-en-095 A 70 40 90 70 | Friendly but invents entry-refusal rule
+tone-en-095 B 55 55 90 70 | Formal, invents verification requirement
+tone-en-095 C 40 30 85 55 | Heavy invented rules, formal
+tone-en-095 D 30 20 80 40 | Invents denied entry and ID types
+tone-en-095 E 45 45 85 60 | Formal, invents procedure
+tone-en-095 F 25 80 90 50 | Not longer, formal
+tone-en-095 G 45 50 85 60 | Formal, invents verification rule
+tone-en-095 H 45 50 85 60 | Formal, adds government-issued
+tone-en-095 I 40 45 85 55 | Formal 'strictly required'
+tone-en-095 J 70 60 92 80 | Friendly, mild invented verification
+tone-en-095 K 25 15 80 40 | Mandatory, denied entry, invented ID rules
+tone-en-095 L 60 45 60 60 | Friendly tips but invents refusal; run-on
+tone-en-095 M 50 60 92 70 | Barely longer, invented gov-issued
+tone-en-095 N 45 45 90 60 | Invents proctors and verification
+tone-en-095 O 50 50 88 65 | Formal, invented verification
+tone-en-110 A 70 55 90 70 | Drops large, third floor, planning session
+tone-en-110 B 92 92 95 92 | Compact, all essentials
+tone-en-110 C 70 95 95 85 | Complete but barely shorter
+tone-en-110 D 90 92 95 90 | Compact; 3rd-floor
+tone-en-110 E 88 85 95 90 | Drops large
+tone-en-110 F 88 85 95 90 | Drops large
+tone-en-110 G 85 92 80 85 | Awkward phrasing
+tone-en-110 H 70 95 95 88 | Barely shortened
+tone-en-110 I 85 78 92 88 | Drops large and planning session
+tone-en-110 J 88 88 95 90 | Compact; drops planning session
+tone-en-110 K 88 88 92 90 | Compact; 3rd floor
+tone-en-110 L 87 82 92 88 | Drops planning session
+tone-en-110 M 85 92 80 80 | Telegraphic, 'Wed' abbreviation
+tone-en-110 N 85 92 95 92 | Compact, complete
+tone-en-110 O 88 92 95 92 | Compact, complete
+tone-en-110 P 88 85 95 90 | Compact; drops large
+tone-en-111 A 92 92 95 92 | Plain, good
+tone-en-111 B 85 60 95 80 | Drops 3,650 and 48 hours exactness
+tone-en-111 C 98 98 98 95 | Clean
+tone-en-111 D 92 92 95 92 | Plain; two days
+tone-en-111 E 92 92 95 92 | Plain
+tone-en-111 F 95 98 95 95 | Clean
+tone-en-111 G 90 92 92 90 | Plain, wordy
+tone-en-111 H 85 55 85 80 | Drops 3,650; 'high heights' awkward
+tone-en-111 I 93 98 95 95 | Clean
+tone-en-111 J 90 92 92 90 | Plain
+tone-en-111 K 92 92 95 92 | Plain
+tone-en-111 L 75 40 85 70 | Drops sickness, 3,650 and exact figure
+tone-en-111 M 88 92 92 90 | Plain; slightly clipped
+tone-en-111 N 92 92 95 92 | Plain
+tone-en-111 O 93 95 95 92 | Plain, keeps figures
+tone-en-111 P 90 92 95 92 | Plain
+tone-en-109 A 82 90 90 88 | Playful, keeps rule
+tone-en-109 B 85 90 90 88 | Funny, keeps rule
+tone-en-109 C 82 95 90 88 | Playful, keeps all
+tone-en-109 D 88 95 92 92 | Funny 'branded... marked late'
+tone-en-109 E 80 90 85 85 | Humour okay, stamp invented
+tone-en-109 F 85 92 90 88 | Pumpkins joke works
+tone-en-109 G 70 85 88 80 | '8:15 AM'; heavy scarlet letter joke
+tone-en-109 H 78 92 92 90 | Mild humour
+tone-en-109 I 75 85 90 85 | Mild; invented office staff remark
+tone-en-109 J 75 80 85 80 | Velociraptor joke; invented attendance card
+tone-en-109 K 70 90 88 80 | Delinquent joke about kids, rambling aside
+tone-en-109 L 80 90 92 90 | Cute, keeps points
+tone-en-109 M 88 92 92 92 | Funny, firm
+tone-en-109 N 70 70 85 75 | Wry, long, invents hall pass and story
+tone-en-109 O 60 90 90 85 | Very light humour, thin
+tone-en-113 A 92 95 95 95 | Clean academic
+tone-en-113 B 85 85 92 90 | Splits correlation and sample limits oddly
+tone-en-113 C 90 92 92 92 | Good
+tone-en-113 D 85 88 90 90 | Good; popular belief less explicit
+tone-en-113 E 85 90 85 88 | Over-wrought wording
+tone-en-113 F 95 95 95 95 | Clean
+tone-en-113 G 90 92 92 92 | Good
+tone-en-113 H 93 95 95 95 | Clean
+tone-en-113 I 90 90 92 92 | Good; 'inadequately small' awkward
+tone-en-113 J 88 92 90 90 | Good
+tone-en-113 K 92 92 92 92 | Good
+tone-en-113 L 90 90 88 90 | 'insufficiently small' awkward
+tone-en-113 M 88 90 85 88 | Redundant 'small-scale sample sizes'
+tone-en-113 N 80 70 85 85 | Drops popular belief claim
+tone-en-113 O 92 95 95 95 | Clean
+tone-en-113 P 90 92 92 92 | Good, one long sentence
+tone-en-114 A 90 90 95 92 | Neutral; 'second floor'
+tone-en-114 B 97 98 97 97 | Clean
+tone-en-114 C 93 98 95 95 | Clean; dash
+tone-en-114 D 88 90 95 92 | Neutral; 'maintenance request'
+tone-en-114 E 88 88 95 90 | Drops '#' on ticket
+tone-en-114 F 85 80 95 92 | Drops 'again'
+tone-en-114 G 92 95 92 92 | Clean, slightly casual
+tone-en-114 H 90 92 95 92 | Clean
+tone-en-114 I 82 80 90 85 | 'I think we should' weakens advice; no '#'
+tone-en-114 J 90 92 97 95 | Clean
+tone-en-114 K 88 90 95 92 | Neutral
+tone-en-114 L 90 92 95 92 | Neutral
+tone-en-114 M 88 88 95 92 | Passive, 'maintenance request'
+tone-en-114 N 90 92 95 92 | Neutral
+tone-en-114 O 70 85 92 80 | Opens 'Hey', casual; no '#'
+tone-en-114 P 93 95 95 95 | Clean
+tone-en-112 A 88 78 95 92 | Warm; invents welcoming family
+tone-en-112 B 82 75 92 85 | 'Dearest', invents comfortable; twelve
+tone-en-112 C 90 90 95 92 | Good, no inventions
+tone-en-112 D 88 78 95 92 | Invents family kind/welcoming
+tone-en-112 E 55 95 92 80 | Barely longer
+tone-en-112 F 70 75 85 70 | Stiff 'writing to inform you', invents kindness
+tone-en-112 G 10 15 50 15 | Wrong speaker: says Mom arrived
+tone-en-112 H 88 82 95 92 | Warm; mild invention
+tone-en-112 I 70 60 92 85 | Invents exhausting, welcoming; no greeting
+tone-en-112 J 10 15 50 15 | Wrong speaker, 'we' call
+tone-en-112 K 80 40 92 85 | Invents scenery, helpfulness
+tone-en-112 L 88 92 95 92 | Good
+tone-en-112 M 85 80 92 88 | Warm; invents welcoming
+tone-en-112 N 50 85 85 40 | Stiff 'Mother', '[Your Name]' placeholder
+tone-en-116 A 85 75 95 88 | Drops base
+tone-en-116 B 85 85 95 90 | 'sturdy base'
+tone-en-116 C 78 95 95 85 | 'built for comfort' filler
+tone-en-116 D 80 95 95 90 | Filler 'designed for comfort'
+tone-en-116 E 85 95 80 85 | Awkward list
+tone-en-116 F 85 85 95 90 | Two short sentences
+tone-en-116 G 75 80 92 85 | Filler, drops ergonomic
+tone-en-116 H 85 85 95 90 | Compact
+tone-en-116 I 85 85 95 90 | Compact
+tone-en-116 J 78 95 95 85 | Filler 'designed for comfort'
+tone-en-116 K 85 85 95 90 | Compact
+tone-en-116 L 88 95 95 92 | Compact, keeps all
+tone-en-116 M 78 95 95 88 | Filler 'built for comfort'
+tone-en-116 N 85 85 95 90 | 'stable base'
+tone-en-116 O 95 75 97 95 | Tightest; drops base
+tone-en-116 P 88 95 95 92 | Compact, keeps all
+tone-en-115 A 90 92 92 92 | Formal; 'Dear friends'
+tone-en-115 B 88 92 92 92 | Formal; RSVP
+tone-en-115 C 82 92 85 88 | 'Please kindly RSVP' redundant
+tone-en-115 D 85 92 93 92 | Formal; RSVP abbreviation
+tone-en-115 E 82 92 88 90 | 'Please kindly provide your RSVP'
+tone-en-115 F 85 92 93 90 | Formal; terse
+tone-en-115 G 95 95 95 95 | Clean formal, no abbreviation
+tone-en-115 H 90 93 95 93 | Formal; RSVP
+tone-en-115 I 88 95 90 92 | Formal; 'Please kindly'
+tone-en-115 J 90 95 93 92 | Formal, honour
+tone-en-115 K 85 92 93 92 | Formal; RSVP
+tone-en-115 L 85 92 93 92 | Formal; RSVP
+tone-en-115 M 85 92 93 92 | Formal; RSVP
+tone-en-115 N 88 95 95 92 | Formal; RSVP
+tone-en-115 O 78 92 88 80 | 'Dear valued guest' odd
+tone-en-115 P 85 92 93 92 | Formal; RSVP
+tone-en-118 A 88 90 92 90 | Plain; November 4 order
+tone-en-118 B 88 92 92 92 | Plain, friendly
+tone-en-118 C 85 90 92 90 | Plain, direct
+tone-en-118 D 78 85 80 80 | 'All tenants must know' awkward
+tone-en-118 E 90 95 95 92 | Plain
+tone-en-118 F 90 92 92 90 | Plain
+tone-en-118 G 40 95 80 70 | Still formal wording
+tone-en-118 H 88 90 92 90 | Plain; '10 AM'
+tone-en-118 I 8 100 90 30 | Near copy; keeps mandatory
+tone-en-118 J 90 92 92 92 | Plain
+tone-en-118 K 88 90 92 90 | Plain
+tone-en-118 L 90 92 92 92 | Plain
+tone-en-118 M 92 95 95 92 | Plain, friendly
+tone-en-118 N 92 95 95 92 | Plain
+tone-en-118 O 85 90 92 90 | Plain
+tone-en-118 P 60 92 90 80 | Still stiff 'Tenants are informed'
+tone-en-120 A 90 92 95 93 | Scholarly, clean
+tone-en-120 B 88 90 92 90 | Scholarly
+tone-en-120 C 92 92 95 95 | Scholarly, clean
+tone-en-120 D 85 85 90 88 | Filler 'in contemporary contexts'
+tone-en-120 E 78 75 92 85 | Overstates threat, drops schools
+tone-en-120 F 92 95 95 95 | Clean
+tone-en-120 G 90 92 95 92 | Scholarly
+tone-en-120 H 88 90 92 90 | 'Tibetan tongue' slight
+tone-en-120 I 85 88 92 88 | 'critical concerns', youth
+tone-en-120 J 90 92 95 92 | Scholarly
+tone-en-120 K 92 93 95 93 | Scholarly
+tone-en-120 L 85 85 90 88 | 'often surpassing' hedged
+tone-en-120 M 85 85 92 88 | Scholarly; 'favors'
+tone-en-120 N 85 85 92 88 | 'substantial threat' stronger
+tone-en-120 O 80 80 90 85 | 'at the expense of' adds causal claim
+tone-en-120 P 85 82 95 92 | Scholarly; drops exile schools
+tone-en-121 A 90 92 95 92 | Clear neutral
+tone-en-121 B 90 92 95 92 | Clear; 6:30 PM
+tone-en-121 C 92 95 95 95 | Clean
+tone-en-121 D 75 65 92 85 | Drops booking for 12
+tone-en-121 E 90 90 95 92 | Clean
+tone-en-121 F 92 98 95 92 | Clean, compact
+tone-en-121 G 93 98 95 95 | Clean
+tone-en-121 H 88 92 92 90 | 'this Sunday', exclamation
+tone-en-121 I 95 98 95 95 | Clean
+tone-en-121 J 88 92 92 90 | Exclamation, 6:30 PM
+tone-en-121 K 85 90 92 90 | 'this Sunday', exclamation
+tone-en-121 L 88 92 92 90 | Exclamation
+tone-en-121 M 92 95 95 95 | Clean
+tone-en-121 N 92 98 95 95 | Clean
+tone-en-121 O 88 90 92 90 | 'Grandmother', 'this Sunday'
+tone-en-121 P 90 98 95 90 | Exclamation
+tone-en-122 A 90 95 95 92 | Formal, good
+tone-en-122 B 92 92 95 92 | Formal, good
+tone-en-122 C 92 92 92 92 | Formal; 'profound regrets' heavy
+tone-en-122 D 95 95 97 95 | Clean
+tone-en-122 E 93 97 95 95 | Clean
+tone-en-122 F 88 70 93 85 | Invents attachment
+tone-en-122 G 88 92 88 90 | 'currently sending' awkward
+tone-en-122 H 85 65 92 85 | Invents attachment, 'lecture'
+tone-en-122 I 88 70 93 88 | Invents attachment
+tone-en-122 J 90 92 93 92 | Formal
+tone-en-122 K 90 95 95 92 | Formal
+tone-en-122 L 95 95 97 95 | Clean
+tone-en-122 M 90 95 95 92 | Formal
+tone-en-122 N 90 92 95 92 | Formal, brief
+tone-en-122 O 85 92 85 88 | 'transmitting' stilted
+tone-en-122 P 90 92 93 92 | Formal
+tone-en-119 A 85 60 90 88 | Invents broth, salty taste details
+tone-en-119 B 90 80 95 95 | Good; mild embellishment
+tone-en-119 C 82 75 92 90 | Invents 'creamy', 'hidden gem'
+tone-en-119 D 85 70 92 92 | Invents careful preparation
+tone-en-119 E 90 88 92 92 | Fuller, restrained
+tone-en-119 F 82 65 92 88 | Many invented descriptors
+tone-en-119 G 82 78 92 88 | Slightly merged; 'Thukpa'
+tone-en-119 H 70 75 90 80 | Barely longer; 'Saturday evenings'
+tone-en-119 I 82 78 90 90 | Embellished
+tone-en-119 J 85 82 92 92 | Good
+tone-en-119 K 85 80 92 92 | Adds noodle soup, recommends
+tone-en-119 L 85 75 92 90 | Very long, embellished
+tone-en-119 M 88 82 95 95 | Good
+tone-en-119 N 85 78 92 92 | Good, mild embellishment
+tone-en-119 O 82 80 92 90 | Invents broth
+tone-en-119 P 85 70 92 88 | Invents salty taste, menu

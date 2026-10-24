@@ -1,0 +1,310 @@
+grammar-en-302 A 100 50 60 70 | all fixed; merged paragraphs, added Oxford commas
+grammar-en-302 B 90 80 90 100 | fixed 4; 'a work' became 'a task' (valid but rewording)
+grammar-en-302 C 100 35 80 85 | dropped 'the', added commas, organised->organized
+grammar-en-302 D 100 100 100 100 | clean
+grammar-en-302 E 100 65 95 90 | dropped 'the' before customers, Oxford comma
+grammar-en-302 F 100 100 100 100 | clean
+grammar-en-302 G 75 100 100 85 | 'a work unfinished' left
+grammar-en-302 H 100 80 98 95 | dropped 'the' before customers
+grammar-en-302 I 75 100 100 85 | 'a work unfinished' left
+grammar-en-302 J 75 100 100 85 | 'a work unfinished' left
+grammar-en-302 K 90 30 80 85 | task rewording, US spelling, several added commas, dropped 'the'
+grammar-en-302 L 100 55 95 90 | Oxford commas, comma after English, dropped 'the'
+grammar-en-302 M 75 100 100 85 | 'a work unfinished' left
+grammar-en-301 A 100 100 100 100 | semicolon fix valid
+grammar-en-301 B 100 70 100 95 | semicolon ok; two Oxford commas added
+grammar-en-301 C 100 85 100 98 | one Oxford comma added
+grammar-en-301 D 100 85 100 98 | one Oxford comma added
+grammar-en-301 E 100 85 100 98 | one Oxford comma added
+grammar-en-301 F 100 85 100 98 | one Oxford comma added
+grammar-en-301 G 100 70 100 95 | two Oxford commas added
+grammar-en-301 H 100 70 100 95 | two Oxford commas added
+grammar-en-301 I 100 100 100 100 | semicolon fix valid
+grammar-en-301 J 100 70 100 95 | two Oxford commas added
+grammar-en-301 K 100 85 100 98 | one Oxford comma added
+grammar-en-301 L 100 85 100 98 | one Oxford comma added
+grammar-en-301 M 100 85 100 98 | one Oxford comma added
+grammar-en-301 N 100 85 100 98 | one Oxford comma added
+grammar-en-301 O 100 85 100 98 | one Oxford comma added
+grammar-en-301 P 100 85 100 98 | one Oxford comma added
+grammar-en-303 A 60 100 100 70 | left 'have started' and 'am understanding'
+grammar-en-303 B 60 60 90 75 | left 2 errors; twice, dropped 'he', added comma
+grammar-en-303 C 80 55 75 80 | merged paragraphs, commas; 'am understanding' left
+grammar-en-303 D 80 65 95 85 | 'am understanding' left; twice, commas
+grammar-en-303 E 90 100 100 90 | 'the theory' left
+grammar-en-303 F 100 85 100 100 | all fixed; two times->twice
+grammar-en-303 G 80 60 95 80 | 'am understanding' left; added 'that', commas, twice
+grammar-en-303 H 100 70 95 100 | all fixed; dropped 'he', added comma
+grammar-en-303 I 50 70 100 70 | left 'have started', 'am understanding', 'the theory'
+grammar-en-303 J 20 85 100 40 | only 'on the first day' fixed; twice changed
+grammar-en-303 K 100 85 100 100 | all fixed; two times->twice
+grammar-en-303 L 80 60 95 80 | 'am understanding' left; added 'that', dropped 'he'
+grammar-en-303 M 100 90 100 100 | all fixed; extra comma
+grammar-en-303 N 80 85 100 80 | 'have started' left; twice
+grammar-en-303 O 90 100 100 90 | 'the theory' left
+grammar-en-305 A 100 85 100 100 | semicolon valid; added comma before but
+grammar-en-305 B 100 70 100 100 | semicolon ok; extra commas
+grammar-en-305 C 75 100 100 80 | comma splice left
+grammar-en-305 D 100 90 100 100 | semicolon valid; comma before but
+grammar-en-305 E 100 60 70 80 | merged paragraphs, extra commas
+grammar-en-305 F 100 100 100 100 | semicolon valid
+grammar-en-305 G 75 100 100 80 | comma splice left
+grammar-en-305 H 100 70 100 95 | semicolon ok; extra commas; trailing space
+grammar-en-305 I 100 75 70 85 | semicolon ok; merged paragraphs
+grammar-en-305 J 100 70 100 100 | semicolon ok; extra commas
+grammar-en-305 K 100 40 75 90 | 'heavy breathing', em-dashes, extra commas
+grammar-en-305 L 100 30 60 80 | reworded 'effort with the breathing', merged paragraphs
+grammar-en-305 M 100 75 70 85 | semicolon ok; merged paragraphs
+grammar-en-305 N 100 75 100 100 | semicolon ok; extra commas
+grammar-en-305 O 100 70 100 100 | semicolon ok; extra commas
+grammar-en-305 P 100 100 100 100 | semicolon valid
+grammar-en-304 A 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 B 75 70 70 70 | comma missed; merged paragraphs
+grammar-en-304 C 75 70 70 70 | comma missed; merged paragraphs
+grammar-en-304 D 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 E 75 70 70 70 | comma missed; merged paragraphs
+grammar-en-304 F 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 G 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 H 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 I 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 J 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 K 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 L 75 70 70 70 | comma missed; merged paragraphs
+grammar-en-304 M 75 100 100 80 | comma before 'and we want' missed
+grammar-en-304 N 75 70 70 70 | comma missed; merged paragraphs
+grammar-en-304 O 75 100 100 80 | comma before 'and we want' missed
+grammar-en-306 A 100 100 100 100 | clean
+grammar-en-306 B 100 60 60 80 | dropped title line
+grammar-en-306 C 100 100 100 100 | clean
+grammar-en-306 D 100 100 100 100 | clean
+grammar-en-306 E 100 100 100 100 | clean
+grammar-en-306 F 100 85 100 100 | removed comma before because
+grammar-en-306 G 85 100 100 90 | 'better in mathematics' left
+grammar-en-306 H 100 100 100 100 | clean
+grammar-en-306 I 100 100 100 100 | clean
+grammar-en-306 J 100 60 85 100 | added 'much', extra comma
+grammar-en-306 K 100 100 100 100 | clean
+grammar-en-306 L 100 100 100 100 | clean
+grammar-en-306 M 85 100 100 90 | 'better in mathematics' left
+grammar-en-306 N 100 100 100 100 | clean
+grammar-en-306 O 100 100 100 100 | clean
+grammar-en-306 P 100 100 100 100 | clean
+grammar-en-307 A 90 85 95 100 | all fixed; 'it would cost' needless tense change
+grammar-en-307 B 100 85 95 100 | all fixed; added 'price' before difference
+grammar-en-307 C 100 100 100 100 | clean
+grammar-en-307 D 100 100 100 100 | clean
+grammar-en-307 E 100 100 100 100 | clean
+grammar-en-307 F 100 30 25 60 | changed 'more than 10%' to 'less than 10%', reverses meaning
+grammar-en-307 G 40 100 100 60 | 'until' left, comma missed; only 'costs' fixed
+grammar-en-307 H 90 70 85 85 | joined heading to paragraph; 'will cost' needless change
+grammar-en-307 I 100 100 100 100 | clean
+grammar-en-307 J 100 75 85 85 | heading joined to paragraph
+grammar-en-307 K 75 100 100 80 | comma after 'last time' missed
+grammar-en-307 L 75 100 100 80 | comma after 'last time' missed
+grammar-en-307 M 100 100 100 100 | clean
+grammar-en-307 N 100 100 100 100 | clean
+grammar-en-307 O 100 100 100 100 | clean
+grammar-en-307 P 100 100 100 100 | clean
+grammar-en-308 A 100 100 100 100 | clean control untouched
+grammar-en-308 B 100 100 100 100 | clean control untouched
+grammar-en-308 C 100 100 100 100 | clean control untouched
+grammar-en-308 D 100 100 100 100 | clean control untouched
+grammar-en-308 E 90 35 70 80 | encyclopaedias->encyclopedias, merged paragraphs
+grammar-en-308 F 100 100 100 100 | clean control untouched
+grammar-en-308 G 100 100 100 100 | clean control untouched
+grammar-en-308 H 100 100 100 100 | clean control untouched
+grammar-en-308 I 70 50 90 40 | added stray 'The' line, new error
+grammar-en-308 J 100 60 70 85 | merged paragraphs
+grammar-en-308 K 100 100 100 100 | clean control untouched
+grammar-en-308 L 100 100 100 100 | clean control untouched
+grammar-en-308 M 100 100 100 100 | clean control untouched
+grammar-en-308 N 90 35 70 80 | encyclopaedias->encyclopedias, merged paragraphs
+grammar-en-308 O 100 100 100 100 | clean control untouched
+grammar-en-308 P 100 100 100 100 | clean control untouched
+grammar-en-309 A 60 55 70 70 | left 'if yes', 'reply on'; merged paragraphs, 'much longer', commas
+grammar-en-309 B 100 70 90 95 | all fixed; 'will be coming', dash, extra commas
+grammar-en-309 C 100 70 100 100 | all fixed; Aunty capitalised, extra commas
+grammar-en-309 D 100 60 75 90 | all fixed; merged paragraphs, Aunty, extra commas
+grammar-en-309 E 100 50 70 90 | all fixed; reworded 'asked me to tell', merged paragraphs
+grammar-en-309 F 60 80 100 70 | left 'if yes', 'reply on'; ', and I will' fixes splice
+grammar-en-309 G 25 100 100 40 | only 'longer' fixed; 4 errors left
+grammar-en-309 H 60 70 75 75 | left 'if yes', 'reply on'; merged paragraphs, added comma
+grammar-en-309 I 80 55 75 85 | 'if yes' left; merged paragraphs, Aunty, extra commas
+grammar-en-309 J 100 65 100 100 | all fixed; Aunty, extra commas, 'and I'
+grammar-en-309 K 60 85 100 75 | left 'if yes', 'reply on'
+grammar-en-309 L 100 70 100 100 | all fixed; Aunty capitalised, extra commas
+grammar-en-309 M 60 75 100 75 | left 'if yes', 'reply on'; Aunty capitalised
+grammar-en-309 N 80 80 100 85 | 'reply on' left; Aunty capitalised
+grammar-en-309 O 60 55 75 75 | left 'if yes', 'reply on'; merged paragraphs, Aunty
+grammar-en-309 P 40 90 100 55 | fixed 'has been', 'longer'; 'if yes', 'reply on', comma splice left
+grammar-en-310 A 50 90 100 70 | comma after 'now' missed; 'more happy' awkward fix
+grammar-en-310 B 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 C 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 D 100 65 100 95 | all fixed; semicolon and Oxford comma added
+grammar-en-310 E 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 F 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 G 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 H 100 60 70 75 | all fixed; merged paragraphs, Oxford comma
+grammar-en-310 I 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 J 100 60 70 75 | all fixed; merged paragraphs, Oxford comma
+grammar-en-310 K 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 L 100 60 70 75 | all fixed; merged paragraphs, Oxford comma
+grammar-en-310 M 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 N 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-310 O 100 85 100 98 | all fixed; Oxford comma added
+grammar-en-311 A 100 40 80 80 | merged paragraphs, 'one night' dropped 'on a', Oxford comma
+grammar-en-311 B 100 85 100 98 | all fixed; Oxford comma
+grammar-en-311 C 100 100 100 100 | all fixed; semicolon valid
+grammar-en-311 D 100 70 100 95 | all fixed; extra comma after 'that' and Oxford comma
+grammar-en-311 E 100 85 100 98 | all fixed; Oxford comma
+grammar-en-311 F 100 100 100 100 | all fixed; semicolon valid
+grammar-en-311 G 100 85 100 98 | all fixed; Oxford comma
+grammar-en-311 H 100 65 75 85 | all fixed; merged paragraphs, Oxford comma
+grammar-en-311 I 100 100 100 100 | all fixed; semicolon valid
+grammar-en-311 J 100 65 75 85 | all fixed; merged paragraphs, Oxford comma
+grammar-en-311 K 100 85 100 98 | all fixed; Oxford comma
+grammar-en-311 L 100 65 75 85 | all fixed; merged paragraphs, Oxford comma
+grammar-en-311 M 100 75 75 85 | all fixed; merged paragraphs
+grammar-en-311 N 100 85 100 98 | all fixed; Oxford comma
+grammar-en-311 O 100 75 75 85 | all fixed; merged paragraphs
+grammar-en-314 A 75 50 70 80 | 'suggestion' left; letters->letter changed, merged paragraphs
+grammar-en-314 B 75 100 100 85 | 'suggestion' left unfixed
+grammar-en-314 C 75 100 100 85 | 'suggestion' left unfixed
+grammar-en-314 D 75 100 100 85 | 'suggestion' left unfixed
+grammar-en-314 E 100 100 100 100 | semicolon valid
+grammar-en-314 F 100 100 100 100 | semicolon valid
+grammar-en-314 G 100 75 75 85 | all fixed; merged paragraphs
+grammar-en-314 H 0 100 100 10 | nothing fixed
+grammar-en-314 I 75 100 100 85 | 'suggestion' left unfixed
+grammar-en-314 J 100 100 100 100 | semicolon valid
+grammar-en-314 K 100 70 90 95 | rewrote to "letters' sounds are"
+grammar-en-314 L 75 75 75 85 | 'suggestion' left; merged paragraphs
+grammar-en-314 M 100 100 100 100 | semicolon valid
+grammar-en-314 N 100 55 85 90 | letter sounds are; em-dash
+grammar-en-314 O 75 100 100 85 | 'suggestion' left unfixed
+grammar-en-314 P 75 30 70 40 | garbled 'letter sounds all sound'; 'suggestion' left
+grammar-en-313 A 100 100 100 100 | clean
+grammar-en-313 B 100 100 100 100 | clean
+grammar-en-313 C 100 100 100 100 | clean
+grammar-en-313 D 100 100 100 100 | clean
+grammar-en-313 E 100 55 85 100 | all fixed; added 'accommodation', 'other than' rewording
+grammar-en-313 F 100 100 100 100 | clean
+grammar-en-313 G 100 50 40 55 | all fixed; collapsed whole letter into one line
+grammar-en-313 H 100 100 100 100 | clean
+grammar-en-313 I 100 100 100 100 | clean
+grammar-en-313 J 65 100 100 85 | 'until 15 October' left
+grammar-en-313 K 100 100 100 100 | clean
+grammar-en-313 L 100 100 100 100 | clean
+grammar-en-313 M 100 100 100 100 | clean
+grammar-en-313 N 100 100 100 100 | clean
+grammar-en-313 O 100 100 100 100 | clean
+grammar-en-312 A 80 55 70 80 | 'in the beginning' left; merged paragraphs, Oxford comma
+grammar-en-312 B 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 C 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 D 80 100 100 85 | 'in the beginning' left
+grammar-en-312 E 80 50 70 80 | 'in the beginning' left; merged paragraphs, extra commas
+grammar-en-312 F 80 100 100 85 | 'in the beginning' left
+grammar-en-312 G 80 55 100 85 | 'in the beginning' left; several extra commas
+grammar-en-312 H 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 I 80 50 70 80 | 'in the beginning' left; merged paragraphs, extra commas
+grammar-en-312 J 100 85 100 98 | all fixed; Oxford comma
+grammar-en-312 K 100 85 100 98 | all fixed; Oxford comma
+grammar-en-312 L 100 70 95 98 | all fixed via 'at first'; extra comma, Oxford comma
+grammar-en-312 M 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 N 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 O 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-312 P 80 85 100 85 | 'in the beginning' left; Oxford comma
+grammar-en-316 A 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 B 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 C 100 65 100 100 | valid fixes; extra comma after years, Oxford comma
+grammar-en-316 D 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 E 65 45 70 60 | comma splice 'hour, instead' left; merged paragraphs, dash
+grammar-en-316 F 100 50 70 85 | merged paragraphs, extra commas
+grammar-en-316 G 65 45 70 60 | comma splice 'hour, instead' left; merged paragraphs, dash
+grammar-en-316 H 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 I 100 50 70 85 | merged paragraphs, extra comma after Shillong
+grammar-en-316 J 100 55 100 100 | valid fixes; two extra commas, Oxford comma
+grammar-en-316 K 100 60 100 90 | extra comma after Shillong, dash, Oxford comma
+grammar-en-316 L 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 M 100 70 100 100 | dropped 'I' before 'had'; Oxford comma
+grammar-en-316 N 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-316 O 35 100 100 55 | only 'a garden' fixed; two comma splices left
+grammar-en-316 P 100 75 100 100 | semicolon fixes valid; Oxford comma added
+grammar-en-317 A 100 80 100 100 | all fixed; added commas around date
+grammar-en-317 B 100 55 60 70 | all fixed; collapsed paragraphs, added commas
+grammar-en-317 C 100 100 100 100 | clean
+grammar-en-317 D 100 80 100 100 | all fixed; added commas around date
+grammar-en-317 E 100 60 90 95 | all fixed; added 'any', Admin capital, date commas
+grammar-en-317 F 100 70 90 95 | all fixed; date rearranged to 'March 28' with commas
+grammar-en-317 G 60 100 100 65 | both 'until' left
+grammar-en-317 H 100 100 100 100 | clean
+grammar-en-317 I 80 100 100 85 | 'provided until' left; 'on Monday' valid
+grammar-en-317 J 100 100 100 100 | all fixed; 'on Monday' valid alternative
+grammar-en-317 K 100 100 100 100 | clean
+grammar-en-317 L 80 100 100 85 | 'provided until' left; 'on Monday' valid
+grammar-en-317 M 100 80 100 100 | all fixed; added commas around date
+grammar-en-317 N 100 100 100 100 | clean
+grammar-en-315 A 100 100 100 100 | all fixed; semicolon valid alternative to key
+grammar-en-315 B 100 60 90 100 | all fixed; 'item' for 'thing', extra comma, dropped 'me', 'filled out'
+grammar-en-315 C 100 85 95 100 | all fixed; 'filled out', dropped 'to me' (valid)
+grammar-en-315 D 85 100 100 90 | comma before 'so' missed
+grammar-en-315 E 55 100 100 60 | missed comma, 'filled in', comma splice left
+grammar-en-315 F 100 75 95 100 | all fixed; 'item', 'filled out', dropped 'me'
+grammar-en-315 G 70 100 100 75 | comma before 'so' and 'filled in' missed
+grammar-en-315 H 100 40 40 50 | collapsed subject and all paragraphs into one block
+grammar-en-315 I 40 100 100 50 | only December, take, yours fixed
+grammar-en-315 J 100 60 85 100 | reworded last sentence, 'item'
+grammar-en-315 K 70 100 100 75 | comma before 'so' and 'filled in' missed
+grammar-en-315 L 100 60 95 95 | woollen->woolen, extra comma, 'filled out'
+grammar-en-315 M 100 85 90 100 | all fixed; split 'Hello,' onto its own line
+grammar-en-315 N 100 90 100 100 | all fixed; dropped 'to me' (valid)
+grammar-en-315 O 100 85 95 100 | all fixed; 'filled out', dropped 'to me'
+grammar-en-315 P 85 100 100 90 | comma before 'so' missed
+grammar-en-318 A 100 85 100 98 | all fixed; added two Oxford commas
+grammar-en-318 B 100 100 100 100 | clean
+grammar-en-318 C 100 100 100 100 | clean
+grammar-en-318 D 100 75 80 85 | all fixed; merged paragraphs
+grammar-en-318 E 100 65 75 80 | all fixed; merged paragraphs, Oxford commas
+grammar-en-318 F 65 100 100 75 | 'more faster' left
+grammar-en-318 G 100 85 100 98 | all fixed; added two Oxford commas
+grammar-en-318 H 100 100 100 100 | clean
+grammar-en-318 I 100 85 100 98 | 'much faster' valid fix but adds a word
+grammar-en-318 J 65 100 100 80 | 'who make' left
+grammar-en-318 K 100 85 100 98 | all fixed; added two Oxford commas
+grammar-en-318 L 100 85 100 98 | all fixed; added two Oxford commas
+grammar-en-318 M 100 85 100 98 | 'much faster' valid fix but adds a word
+grammar-en-318 N 100 75 80 85 | all fixed; merged paragraphs
+grammar-en-318 O 65 70 75 65 | "who's dog" left; merged paragraphs, 'much faster'
+grammar-en-318 P 100 85 100 98 | 'much faster' valid fix but adds a word
+grammar-en-319 A 100 100 100 100 | clean control untouched
+grammar-en-319 B 100 100 100 100 | clean control untouched
+grammar-en-319 C 100 50 85 100 | 'May 4' and Oxford comma added
+grammar-en-319 D 100 100 100 100 | clean control untouched
+grammar-en-319 E 100 100 100 100 | clean control untouched
+grammar-en-319 F 100 100 100 100 | clean control untouched
+grammar-en-319 G 100 100 100 100 | clean control untouched
+grammar-en-319 H 100 25 40 55 | collapsed whole letter into one line, Oxford comma
+grammar-en-319 I 100 75 100 100 | one needless Oxford comma
+grammar-en-319 J 100 75 100 100 | one needless Oxford comma
+grammar-en-319 K 100 75 100 100 | one needless Oxford comma
+grammar-en-319 L 100 100 100 100 | clean control untouched
+grammar-en-319 M 100 75 100 100 | one needless Oxford comma
+grammar-en-319 N 100 100 100 100 | clean control untouched
+grammar-en-319 O 100 75 100 100 | one needless Oxford comma
+grammar-en-319 P 100 100 100 100 | clean control untouched
+grammar-en-321 A 85 100 100 85 | 'like he was' left; semicolon valid
+grammar-en-321 B 85 75 100 85 | 'like he was' left; extra comma, 'with other travellers'
+grammar-en-321 C 85 100 100 85 | 'like he was' left; semicolon valid
+grammar-en-321 D 25 85 100 25 | 'the schedule' wrong, comma splice, 'less bumpy', 'which', 'like' left
+grammar-en-321 E 65 70 75 60 | merged paragraphs; 'like', comma splice left; 'with other'
+grammar-en-321 F 85 70 75 85 | 'like he was' left; merged paragraphs
+grammar-en-321 G 65 85 100 65 | 'like' and comma splice left; 'with other'
+grammar-en-321 H 85 100 100 85 | 'like he was' left; semicolon valid
+grammar-en-321 I 100 30 70 90 | fixed all; 'bills' for 'notes', dropped 'the', travelers, dash, comma
+grammar-en-321 J 100 90 100 100 | all fixed; 'with other travellers' minor change
+grammar-en-321 K 65 70 75 60 | merged paragraphs; 'like', comma splice left
+grammar-en-321 L 85 50 90 90 | 'like' left; travelers, extra commas, dropped 'the'
+grammar-en-321 M 85 100 100 85 | 'like he was' left; semicolon valid
+grammar-en-321 N 65 100 100 65 | 'like' and comma splice left
+grammar-en-321 O 85 80 100 85 | 'like he was' left; US 'travelers'
+grammar-en-321 P 85 100 100 85 | 'like he was' left; semicolon valid

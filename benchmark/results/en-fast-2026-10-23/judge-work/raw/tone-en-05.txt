@@ -1,0 +1,307 @@
+tone-en-082 A 90 80 95 92 | short, drops "annual", date reformatted to June 10-14 not verbatim
+tone-en-082 B 78 82 95 90 | "by management" kept, less short; date reformatted
+tone-en-082 C 88 90 95 92 | concise; date reformatted to June 10 to 14
+tone-en-082 D 92 100 100 100 | short, verbatim date, drops "application" formality
+tone-en-082 E 90 92 95 92 | very short; en dash form of date, not verbatim
+tone-en-082 F 80 85 95 92 | date reformatted, "has been approved" slightly longer
+tone-en-082 G 40 90 90 80 | two sentences, barely shorter, redundant
+tone-en-082 H 95 100 100 100 | short, verbatim date
+tone-en-082 I 90 90 95 92 | short; date reordered not verbatim
+tone-en-082 K 90 90 95 92 | short; date reordered not verbatim
+tone-en-082 J 82 88 95 92 | date en dash, "request" kept, slightly longer
+tone-en-082 L 82 80 95 90 | drops annual; date reformatted
+tone-en-082 M 95 100 100 100 | short, verbatim date
+tone-en-082 N 82 88 95 92 | en dash date, slightly longer
+tone-en-082 O 82 85 95 90 | hyphen date not verbatim, request kept
+tone-en-081 A 80 95 95 90 | warm, longer; no name at start but fine; generic
+tone-en-081 B 90 85 95 92 | warm, longer; "good health, success" is generic add-on
+tone-en-081 C 92 90 95 95 | warm longer, "dear Pema", no invented facts
+tone-en-081 D 62 95 95 90 | only modestly longer
+tone-en-081 E 92 88 95 92 | clearly longer, warm; somewhat padded
+tone-en-081 F 82 95 95 92 | warm, moderately longer
+tone-en-081 G 90 88 95 92 | longer, warm, generic wishes
+tone-en-081 H 80 92 90 90 | one long sentence, slightly clunky ending
+tone-en-081 I 85 90 95 92 | longer, warm; "family and friends" assumed
+tone-en-081 J 92 90 95 95 | warm, natural, longer
+tone-en-081 K 85 65 95 90 | invents "accomplished this past year"
+tone-en-081 L 75 95 95 92 | warm but only modestly longer
+tone-en-081 M 82 92 95 92 | warm, adds success and prosperity
+tone-en-081 N 82 88 95 92 | warm, "wonderful surprises" slightly invented
+tone-en-081 O 92 90 95 95 | warm, clearly longer, natural
+tone-en-081 P 80 95 95 92 | warm, moderately longer
+tone-en-083 A 92 92 95 95 | academic, keeps benefit and variation
+tone-en-083 B 85 60 90 88 | invents moderating dispositional/contextual factors and evidence
+tone-en-083 C 88 80 95 92 | academic; "empirical research indicates" mild invention
+tone-en-083 D 88 92 92 92 | good; "individual subjects" slightly odd
+tone-en-083 E 90 82 93 92 | academic; "empirical evidence suggests" mild claim; heterogeneous
+tone-en-083 F 90 88 95 92 | academic hedged; "correlation" slightly strong
+tone-en-083 G 90 92 95 95 | keeps likely and variation
+tone-en-083 H 95 95 97 97 | concise, hedged, faithful
+tone-en-083 I 92 85 95 93 | "empirical evidence suggests" added; otherwise good
+tone-en-083 J 92 90 95 95 | good, loses "likely" hedge slightly
+tone-en-083 K 93 92 97 96 | clean
+tone-en-083 L 75 70 80 80 | "has been shown to potentially" muddled; populations, happiness shift
+tone-en-083 M 78 72 80 80 | "significant correlation" overclaims; awkward "appreciative reflections"
+tone-en-083 N 92 85 96 95 | good; "empirical evidence indicates" mild claim
+tone-en-083 O 90 90 92 92 | academic; "systematic" added
+tone-en-083 P 93 92 96 95 | clean
+tone-en-085 A 92 100 100 98 | concise formal
+tone-en-085 B 95 95 98 98 | formal; "unexpected technical failure" fine
+tone-en-085 C 90 95 95 95 | formal; slightly wordy
+tone-en-085 D 88 95 88 90 | formal but stilted "ceased to function"
+tone-en-085 E 95 95 98 98 | formal and polite
+tone-en-085 F 95 95 98 98 | identical to E, formal
+tone-en-085 G 85 88 92 92 | "sincerest" and "critical failure" overstated
+tone-en-085 H 92 100 100 98 | concise formal
+tone-en-085 I 92 100 100 98 | formal
+tone-en-085 J 92 88 95 95 | adds "prevented me from completing", mild extra
+tone-en-085 K 92 95 98 98 | formal
+tone-en-085 L 95 100 100 98 | formal
+tone-en-085 M 92 92 95 95 | formal, "caused by" slight shift
+tone-en-085 N 95 100 100 98 | formal
+tone-en-085 O 93 95 98 98 | formal
+tone-en-085 P 95 100 98 98 | formal
+tone-en-086 A 85 85 95 95 | plain; "poor" and "everyone" shift slightly
+tone-en-086 B 55 90 90 90 | keeps "underserved", "educational resources", not plain
+tone-en-086 C 65 100 98 95 | simple structure but "underserved/educational resources" remain
+tone-en-086 D 75 70 95 90 | "poor", "school supplies" narrows meaning
+tone-en-086 E 60 55 85 80 | loses communities, repeats "need", vague
+tone-en-086 F 55 90 85 85 | still jargon, "fairly" awkward
+tone-en-086 G 55 65 80 75 | "school stuff" too casual, "poor"
+tone-en-086 H 85 90 90 88 | plain, a bit long
+tone-en-086 I 62 95 95 92 | "underserved", "educational resources" remain
+tone-en-086 J 78 75 95 92 | plain; drops communities and fairness
+tone-en-086 K 60 90 95 92 | "underserved", "educational resources" remain
+tone-en-086 L 80 60 92 88 | plain but loses communities and fair access
+tone-en-086 M 85 80 95 92 | plain; "same opportunities" shifts meaning a bit
+tone-en-086 N 60 95 95 92 | "underserved/educational resources" remain
+tone-en-086 O 90 92 95 95 | plain and faithful
+tone-en-086 P 60 90 95 92 | jargon words remain
+tone-en-087 A 55 95 98 95 | drops humbly only; keeps "at your earliest convenience"
+tone-en-087 B 55 95 98 95 | same, keeps earliest convenience
+tone-en-087 C 55 95 98 95 | same, keeps earliest convenience
+tone-en-087 D 55 95 98 95 | same, keeps earliest convenience
+tone-en-087 E 58 90 98 80 | drops greeting, keeps earliest convenience
+tone-en-087 F 40 92 98 92 | "kindly" added, earliest convenience kept
+tone-en-087 G 85 92 98 95 | drops both humbly and earliest convenience
+tone-en-087 H 55 95 98 95 | keeps earliest convenience
+tone-en-087 I 40 92 98 92 | "kindly" added, earliest convenience kept
+tone-en-087 J 55 95 98 95 | keeps earliest convenience
+tone-en-087 K 70 80 98 92 | "as soon as possible" adds urgency
+tone-en-087 L 55 90 98 80 | drops greeting, "academic" added
+tone-en-087 M 40 92 98 92 | "kindly", earliest convenience kept
+tone-en-087 N 55 95 98 95 | keeps earliest convenience
+tone-en-087 O 70 75 95 75 | direct but drops greeting, adds urgency
+tone-en-087 P 35 92 98 92 | "respectfully" added, more formal not standard
+tone-en-089 A 88 70 95 92 | drops "last night"
+tone-en-089 B 92 98 98 95 | short, keeps all
+tone-en-089 C 90 98 98 95 | short, keeps all
+tone-en-089 D 95 98 98 95 | short, keeps all
+tone-en-089 E 85 100 98 95 | shorter but little cut; fine
+tone-en-089 F 85 100 98 95 | same as E
+tone-en-089 G 88 98 97 95 | "attending", "meant the world" ok
+tone-en-089 H 95 98 98 95 | tight, keeps all
+tone-en-089 I 90 98 92 92 | comma splice
+tone-en-089 J 97 98 98 95 | tightest, faithful
+tone-en-089 K 95 98 98 95 | tight
+tone-en-089 L 90 98 98 95 | short, fine
+tone-en-089 M 85 98 98 95 | padded with "so much", "truly"
+tone-en-089 N 97 98 98 95 | tightest
+tone-en-089 O 97 98 98 95 | tightest
+tone-en-089 P 85 90 98 95 | padded, drops "to me" fine; "so much" "truly"
+tone-en-088 A 80 85 90 85 | longer, formal; no empathy, "scheduled itinerary" slight add
+tone-en-088 B 78 88 95 88 | longer; invents "minimum required"; no empathy
+tone-en-088 C 88 82 95 92 | longer, empathic "difficult decision"; minimum assumed
+tone-en-088 D 65 55 80 80 | invents cost reasons, awkward "due to the fact"
+tone-en-088 E 60 55 85 80 | "fell far below", invented, cold
+tone-en-088 F 90 85 95 95 | empathy, apology, longer; minimum assumed
+tone-en-088 G 88 55 92 90 | invents promotion efforts and financial reasons
+tone-en-088 H 20 5 80 20 | invents refunds, policy advice, not a notice
+tone-en-088 I 60 85 95 85 | modestly longer, no empathy
+tone-en-088 J 92 85 95 95 | empathic, longer; "viable" fine, adds hope
+tone-en-088 K 70 40 90 80 | invents safety and cost reasons
+tone-en-088 L 60 85 95 85 | modestly longer, no empathy
+tone-en-088 M 40 98 98 80 | barely longer, no empathy
+tone-en-088 N 0 85 95 70 | shorter than input
+tone-en-088 O 88 90 95 92 | longer, "unfortunately", fine
+tone-en-090 A 92 92 95 95 | academic, faithful
+tone-en-090 B 95 95 95 95 | academic, faithful
+tone-en-090 C 88 88 95 92 | academic; drops "keep going up" persistence
+tone-en-090 D 88 95 95 95 | academic but less jargon
+tone-en-090 E 95 95 95 95 | academic, faithful
+tone-en-090 F 85 95 98 95 | lighter academic, faithful
+tone-en-090 G 85 95 98 95 | plainer academic
+tone-en-090 H 88 92 88 88 | heavy "diminution", "commands" slightly overwrought
+tone-en-090 I 95 95 97 97 | academic, "real" purchasing power
+tone-en-090 J 92 95 95 95 | academic, good
+tone-en-090 K 85 70 85 85 | "aggregate consumption capacity" drifts from meaning
+tone-en-090 L 85 72 82 85 | "real value of holdings", drifted
+tone-en-090 M 92 95 95 95 | academic, good
+tone-en-090 N 90 92 92 92 | good, "enabling" odd
+tone-en-090 O 90 92 90 90 | overwrought but faithful
+tone-en-091 A 70 90 90 85 | humour mild, still "thrilled to announce"
+tone-en-091 B 90 98 98 92 | funny, keeps time
+tone-en-091 C 72 60 92 85 | LOTR comparison factually wrong, long
+tone-en-091 D 60 85 85 80 | weak joke, "after" time slightly changed
+tone-en-091 E 85 95 95 92 | funny, light
+tone-en-091 F 75 98 92 88 | mildly funny, "low-key"
+tone-en-091 G 85 92 92 88 | funny; "ask me after I have eaten a cow" odd but ok
+tone-en-091 H 70 98 95 90 | gentle humour, no pride
+tone-en-091 I 60 98 90 85 | thin joke
+tone-en-091 J 78 85 95 90 | funny, "two movies" fine, "one very long argument"
+tone-en-091 K 78 98 95 90 | funny enough
+tone-en-091 L 90 98 98 95 | funny, proud, legs filing divorce
+tone-en-091 M 82 98 98 92 | dry humour
+tone-en-091 N 78 98 92 90 | light humour; repeated "hey"
+tone-en-091 O 82 98 95 92 | funny, proud
+tone-en-093 A 95 98 98 98 | clean, keeps all
+tone-en-093 B 90 98 98 95 | clean, "works best after" ok
+tone-en-093 C 92 92 98 98 | drops "preferably", firm after meals
+tone-en-093 D 95 98 98 98 | clean
+tone-en-093 E 92 98 98 98 | clean
+tone-en-093 F 90 92 98 98 | drops preference, "after eating" firm
+tone-en-093 G 90 95 95 92 | good, one sentence
+tone-en-093 H 92 98 98 98 | clean, "medication" less plain
+tone-en-093 I 98 98 98 98 | clean
+tone-en-093 J 95 95 98 98 | clean, "using it"
+tone-en-093 K 40 25 90 85 | drops "by mouth", "with meals" changes after
+tone-en-093 L 95 98 98 98 | clean
+tone-en-093 M 95 92 98 98 | clean, "bad" dropped, fine
+tone-en-093 N 90 92 98 98 | drops preference
+tone-en-093 O 95 98 98 98 | clean
+tone-en-093 P 95 95 98 98 | clean, "side effects"
+tone-en-094 A 65 95 95 92 | still "absolutely thrilled", exclamation
+tone-en-094 B 78 95 98 95 | "thrilled" slightly effusive
+tone-en-094 C 95 98 98 98 | neutral, clear
+tone-en-094 D 92 98 98 98 | neutral
+tone-en-094 E 92 98 98 98 | neutral, "career" added
+tone-en-094 F 82 95 98 95 | "new position", exclamation
+tone-en-094 G 65 95 95 92 | "absolutely thrilled" not neutral
+tone-en-094 H 10 92 85 50 | keeps emojis, casual
+tone-en-094 I 68 95 95 92 | "absolutely thrilled", "embrace"
+tone-en-094 J 15 92 85 50 | keeps emojis, absolutely thrilled
+tone-en-094 K 85 95 98 95 | neutral, "very excited"
+tone-en-094 L 85 95 90 92 | neutral, terse "A new chapter begins."
+tone-en-094 M 92 98 98 98 | neutral
+tone-en-094 N 65 70 90 88 | "joined" changes accepted, hype
+tone-en-094 O 95 98 98 98 | neutral
+tone-en-094 P 80 85 95 92 | "new role", "exciting", "journey" additions
+tone-en-096 A 95 98 98 98 | short, faithful
+tone-en-096 B 55 95 98 92 | two sentences, not one short reminder
+tone-en-096 C 85 98 92 92 | redundant "strictly...only"
+tone-en-096 D 95 98 98 98 | clean
+tone-en-096 E 85 85 95 92 | "guests" swap ok, short
+tone-en-096 F 55 88 95 90 | two sentences, adds personal vehicles
+tone-en-096 G 95 98 98 98 | clean
+tone-en-096 H 40 70 60 55 | garbled, longer
+tone-en-096 I 50 95 98 92 | longer, not condensed
+tone-en-096 J 70 35 85 70 | "do not park here" changes meaning
+tone-en-096 K 55 95 98 92 | two sentences, longer
+tone-en-096 L 95 98 98 98 | clean
+tone-en-096 M 60 92 95 90 | adds residents clause, longer
+tone-en-096 N 62 92 95 92 | adds residents clause
+tone-en-097 A 85 100 98 95 | academic but plain
+tone-en-097 B 85 70 95 92 | adds cardiac event risk claims
+tone-en-097 C 90 95 98 95 | academic hedged
+tone-en-097 D 70 55 80 80 | invents myocardial efficiency, systemic circulation
+tone-en-097 E 95 98 98 98 | clean
+tone-en-097 F 90 85 95 92 | adds "overall cardiac health" padding
+tone-en-097 G 80 70 90 88 | adds risk of pathologies, "cardioprotective"
+tone-en-097 H 95 98 98 98 | clean
+tone-en-097 I 95 98 98 98 | clean
+tone-en-097 J 92 98 98 97 | clean
+tone-en-097 K 80 40 92 85 | invents coronary artery disease, risk factors
+tone-en-097 L 88 85 95 92 | adds maintenance and improvement
+tone-en-097 M 70 85 85 85 | less academic, "positive impact" "well-being of heart"
+tone-en-097 N 85 72 95 90 | adds risk of pathology
+tone-en-097 O 85 80 90 90 | adds mitigation of pathologies
+tone-en-100 A 90 98 98 98 | simple, "each session"
+tone-en-100 B 90 98 98 98 | simple
+tone-en-100 C 92 98 98 98 | simple
+tone-en-100 D 95 100 98 98 | simple
+tone-en-100 E 30 85 90 70 | still stiff "Participants are encouraged"
+tone-en-100 F 95 100 98 98 | simple
+tone-en-100 G 85 80 98 92 | drops "conference", "meetings" shift
+tone-en-100 H 92 98 98 98 | simple
+tone-en-100 I 90 98 98 98 | simple
+tone-en-100 J 90 90 98 95 | two sentences, "talks" shift
+tone-en-100 K 92 98 98 98 | simple
+tone-en-100 L 92 98 98 98 | simple
+tone-en-100 M 92 98 98 98 | simple
+tone-en-100 N 82 98 98 98 | "review" slightly stiff
+tone-en-100 O 92 98 98 98 | simple
+tone-en-098 A 82 85 92 88 | funny; invents "no burgers", a bit long
+tone-en-098 B 85 85 92 85 | funny; adds crumbs promise, long
+tone-en-098 C 55 98 95 90 | mild humour
+tone-en-098 D 78 98 95 92 | cute spa day humour
+tone-en-098 E 88 98 98 95 | good wit
+tone-en-098 F 88 98 98 95 | good wit
+tone-en-098 G 85 98 95 92 | funny
+tone-en-098 H 75 98 95 92 | light humour
+tone-en-098 I 85 92 95 92 | funny, "mystery stains" added
+tone-en-098 J 55 92 80 78 | confusing punchline
+tone-en-098 K 70 70 92 85 | invents "see you the day after"
+tone-en-098 L 78 98 95 92 | mild humour
+tone-en-098 M 85 85 90 88 | funny; "sneak in" and sandwiches strike add-on
+tone-en-098 N 68 98 95 92 | mild pun
+tone-en-099 A 92 92 98 98 | formal; "AM" assumed
+tone-en-099 B 92 92 98 98 | formal; "AM" assumed
+tone-en-099 C 90 95 98 95 | formal, concise
+tone-en-099 D 92 92 98 98 | formal; "AM" assumed
+tone-en-099 E 90 95 95 95 | formal; "11 o'clock" good
+tone-en-099 F 95 98 98 98 | formal, no assumed AM
+tone-en-099 G 92 92 98 98 | formal; "AM" assumed
+tone-en-099 H 92 92 98 98 | formal; "AM" assumed
+tone-en-099 I 90 85 98 95 | "department" swap, AM assumed
+tone-en-099 J 93 98 98 98 | formal
+tone-en-099 K 88 92 95 95 | "11 AM" abbreviation
+tone-en-099 L 90 92 92 95 | formal; semicolon, AM assumed
+tone-en-099 M 85 92 98 95 | formal but terse; AM assumed
+tone-en-099 N 95 98 98 98 | formal
+tone-en-099 O 92 98 98 98 | formal
+tone-en-099 P 90 98 98 95 | formal, concise
+tone-en-092 A 95 95 98 98 | formal, faithful
+tone-en-092 B 95 98 98 98 | formal, faithful
+tone-en-092 C 92 92 95 95 | formal, "additional period" wordy
+tone-en-092 D 88 80 95 92 | Monday presented as completion, not extension
+tone-en-092 E 95 90 98 97 | formal; "brief" added
+tone-en-092 F 95 95 98 98 | formal
+tone-en-092 G 95 98 98 98 | formal
+tone-en-092 H 95 98 98 98 | formal
+tone-en-092 I 95 95 98 98 | formal
+tone-en-092 J 90 92 95 90 | extra pleasantries "hope this finds you well"
+tone-en-092 K 95 98 98 98 | formal
+tone-en-092 L 92 85 98 95 | adds unable to complete detail
+tone-en-092 M 95 98 98 98 | formal
+tone-en-092 N 95 98 98 98 | formal
+tone-en-101 A 95 98 98 98 | formal, faithful
+tone-en-101 B 95 98 98 98 | formal, "regarding his passport" ok
+tone-en-101 C 85 80 95 90 | "matter" vague, drops appointment, curt request
+tone-en-101 D 90 90 95 95 | formal; "complete passport application" slight add
+tone-en-101 E 90 90 95 90 | formal; drops "me", okay
+tone-en-101 F 92 92 98 95 | formal; "this coming" added
+tone-en-101 G 92 95 98 78 | "[Your Name]" placeholder
+tone-en-101 H 90 88 98 92 | drops "younger", "this coming"
+tone-en-101 I 85 92 85 90 | clumsy "for the purpose of handling"
+tone-en-101 J 90 88 98 92 | drops "younger", "this coming"
+tone-en-101 K 95 98 98 98 | formal, faithful
+tone-en-101 L 95 98 98 98 | formal, faithful
+tone-en-101 M 90 90 95 95 | "formalities" vague
+tone-en-101 N 92 92 95 95 | "passport processing" ok
+tone-en-101 O 92 95 98 78 | "[Your Name]" placeholder
+tone-en-101 P 85 90 92 90 | drops opening "I am writing", "passport-related matters"
+tone-en-102 A 82 92 95 92 | short; June 21 not verbatim; drops "running"
+tone-en-102 B 75 98 95 88 | keeps thanks, not much shorter, en dash
+tone-en-102 C 82 95 95 92 | short; June 21 not verbatim
+tone-en-102 D 82 92 95 92 | short; June 21 not verbatim
+tone-en-102 E 78 98 95 90 | keeps thanks; wordy
+tone-en-102 F 75 98 95 88 | keeps thanks, en dash
+tone-en-102 G 78 98 95 88 | keeps thanks
+tone-en-102 H 80 88 95 90 | "this Saturday", June 21 not verbatim
+tone-en-102 I 90 95 95 92 | very short; June 21 not verbatim
+tone-en-102 J 92 95 95 95 | short, verbatim date
+tone-en-102 K 75 98 95 88 | keeps thanks, longer
+tone-en-102 L 92 95 98 95 | short, verbatim
+tone-en-102 M 80 90 82 80 | telegraphic, June 21, missing "the"
+tone-en-102 N 75 90 75 70 | "Sat", telegraphic, abbreviations
+tone-en-102 O 78 98 98 92 | keeps thanks, longer

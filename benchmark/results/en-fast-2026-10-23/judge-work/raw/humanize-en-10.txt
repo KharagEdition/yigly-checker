@@ -1,0 +1,320 @@
+humanize-en-185 A 70 50 85 75 80 | staged contrast "more than just... though;" left, soft ending
+humanize-en-185 B 65 35 90 70 85 | "not just good for the planet;" kept, win-win ending, dash
+humanize-en-185 C 85 95 85 85 70 | clean, drops staged contrast and ending; a bit short
+humanize-en-185 D 65 55 90 75 85 | "That's it – win-win" summary ending remains
+humanize-en-185 E 60 30 80 70 85 | staged contrast with dash, summary ending, added landfills
+humanize-en-185 F 80 80 85 80 90 | good; soft summary line at end
+humanize-en-185 G 65 35 85 75 85 | staged contrast with dash, summary ending
+humanize-en-185 H 55 25 85 70 85 | staged contrast, dash and win-win all remain
+humanize-en-185 I 70 55 85 75 85 | softened staged contrast, "good deal for everyone" ending
+humanize-en-185 J 55 30 90 70 90 | kept "simple but powerful", not just; win for everyone
+humanize-en-185 K 78 70 90 80 90 | good; "win for everyone" ending trace
+humanize-en-185 L 90 95 85 90 70 | clean and natural; slightly short
+humanize-en-185 M 88 95 88 90 72 | clean natural; slightly short
+humanize-en-185 N 70 45 90 75 90 | "not just... ;" staged and win-win remain
+humanize-en-185 O 70 40 65 70 70 | added claims (rare thing, big difference), staged, dash, summary
+humanize-en-185 P 60 40 75 60 65 | "You know," filler, staged contrast, "a little time" shifts meaning
+humanize-en-187 A 70 55 0 80 30 | invented fireflies, silk, spices, river; dropped Full Moon Festival and 400-year-old
+humanize-en-187 B 55 45 70 60 85 | "as much an experience as a destination" staged; stock spell phrases; minor additions
+humanize-en-187 C 35 55 75 30 85 | awkward "holds visitors", "make a magical feel"
+humanize-en-187 D 60 45 75 65 85 | "not merely a place... an experience" staged; invented true character
+humanize-en-187 E 70 75 55 60 85 | invented "streets as they once were", "built" claim; flat
+humanize-en-187 F 60 45 75 65 90 | staged "not merely a place. It is a memory", "almost magical"
+humanize-en-187 G 60 45 85 65 90 | "not only a place; it is an experience" staged remains
+humanize-en-187 H 70 75 55 65 85 | invented river glowing, golden rhythm; ending trace
+humanize-en-187 I 75 85 80 40 65 | plain, weak storyteller voice, shortened
+humanize-en-187 J 20 20 90 10 90 | nearly the input; Experts say, triad, inflated remain
+humanize-en-187 K 88 90 80 85 90 | vivid and varied; small additions (after dark)
+humanize-en-187 L 70 70 80 70 90 | decent; "captures everyone", ending cliche
+humanize-en-187 M 45 40 90 35 90 | barely rewritten; triad and inflated kept
+humanize-en-187 N 70 40 25 75 80 | invented candles/paper lanterns, dropped monthly; staged dash ending
+humanize-en-187 O 35 25 90 25 90 | nearly input; "not just a place — it is an experience" kept
+humanize-en-187 P 65 55 70 70 85 | "many find" vague authority; stock "spellbinding", "enchanting"
+humanize-en-182 A 80 90 90 55 90 | restrained and natural; storyteller flavour thin
+humanize-en-182 B 55 35 0 75 10 | heavy invention (hidden savings, lanterns, queues); triad kept
+humanize-en-182 C 45 30 55 55 70 | stock vocab, "testament", "thriving" invented
+humanize-en-182 D 70 65 85 65 85 | good; "living piece of evidence" summary trace
+humanize-en-182 E 65 70 85 40 85 | flat, summary ending stays; weak storyteller
+humanize-en-182 F 70 70 0 70 5 | big inventions (sister, cilantro, sign); also markdown italics
+humanize-en-182 G 40 55 85 40 90 | clumsy triad paraphrase; summary ending
+humanize-en-182 H 65 65 85 60 85 | decent; summary ending remains
+humanize-en-182 I 50 35 90 50 90 | triad kept, "as hard as it gets", testament-style ending
+humanize-en-182 J 60 65 85 45 85 | flat; "a result of her long years of effort" summary
+humanize-en-182 K 60 55 85 60 85 | "stands as proof" summary remains
+humanize-en-182 L 60 60 90 45 90 | "far from it" kept, proof ending
+humanize-en-182 M 80 95 85 55 75 | clean, plain; somewhat short
+humanize-en-182 N 85 75 85 80 90 | good voice; proof ending trace
+humanize-en-182 O 75 65 88 60 90 | natural; "stands as proof" ending
+humanize-en-182 P 55 40 75 60 85 | triad paraphrased, summary ending
+humanize-en-090 A 65 55 90 75 90 | vague "widely acknowledged", summary ending, staged remains
+humanize-en-090 B 75 80 85 75 70 | clean but short; summary "ensures" remains
+humanize-en-090 C 60 60 80 85 85 | "acknowledged as essential" and ending remain; changed to digitized
+humanize-en-090 D 70 80 85 75 70 | good scholar tone; short
+humanize-en-090 E 80 75 55 90 85 | added invented claims (previously hard to consult); good voice
+humanize-en-090 F 40 35 90 55 95 | mostly input; gateways, essential, endeavor ensures
+humanize-en-090 G 55 40 90 70 95 | staged not-only-but-also and vague "widely recognized" remain
+humanize-en-090 H 55 70 80 70 70 | clunky final sentence; shortened
+humanize-en-090 I 55 40 90 70 95 | staged and vague authority remain
+humanize-en-090 J 0 0 0 0 0 | Tibetan garbage, wrong language
+humanize-en-090 K 75 80 60 80 70 | added "primary sources" claim; concise
+humanize-en-090 L 55 40 90 75 95 | staged "not simply" and "widely regarded" remain
+humanize-en-090 M 35 25 90 55 95 | near input; crucial, gateways, endeavor remain
+humanize-en-090 N 70 80 60 70 70 | added "primary material"; cuts details
+humanize-en-090 O 50 40 88 55 95 | staged "not just storage; they are", vague authority
+humanize-en-090 P 75 75 85 80 70 | clean but shortened; mild summary ending
+humanize-en-189 A 70 90 90 55 60 | clean plain; dropped reimagining, heavily cut
+humanize-en-189 B 60 55 90 45 85 | "complete reimagining, not just an update" staged remains
+humanize-en-189 C 70 75 85 55 85 | decent; "total rethink" slightly inflated
+humanize-en-189 D 40 80 85 45 70 | awkward "first thing about Nimbus 3.0" mimic
+humanize-en-189 E 55 75 45 50 80 | invented "starts to feel more natural" claim
+humanize-en-189 F 10 15 40 0 0 | pastes sample then near-input announcement
+humanize-en-189 G 15 30 0 20 0 | word-per-line, invented content
+humanize-en-189 H 25 40 25 10 40 | copies sample content, changes meaning, adds invented claims
+humanize-en-189 I 35 60 20 10 40 | sample pattern copied, drops free upgrade and deadline
+humanize-en-189 J 85 75 85 70 90 | good rhythm; "isn't a patch, it's a rebuild" staged trace
+humanize-en-189 K 80 85 85 60 85 | natural; little sample style
+humanize-en-189 L 20 15 90 10 95 | essentially the input; wrapper and patterns remain
+humanize-en-189 M 35 45 50 20 40 | pastes sample-based opener irrelevant; staged remains
+humanize-en-189 N 75 80 85 50 80 | smooth; "ground up" claim fine
+humanize-en-189 O 75 90 90 55 65 | clean and short
+humanize-en-189 P 35 35 90 25 90 | near input; strong features, triad, reimagining
+humanize-en-190 A 75 65 88 75 90 | natural; "Your gut will appreciate it" ending remains
+humanize-en-190 B 75 65 90 75 90 | natural; dash and summary line remain
+humanize-en-190 C 72 65 90 65 90 | clean; summary ending kept
+humanize-en-190 D 75 65 90 70 90 | clean; summary ending kept
+humanize-en-190 E 72 60 90 70 90 | "definitely appreciate" ending
+humanize-en-190 F 62 60 88 70 90 | "ties to", "clear, noticeable perks" awkward
+humanize-en-190 G 78 65 85 75 90 | natural; thank-you ending
+humanize-en-190 H 78 65 90 75 90 | natural; thank-you ending
+humanize-en-190 I 82 90 80 80 85 | good; ending removed; microbes paraphrase
+humanize-en-190 J 75 65 90 75 90 | comma splice; thank-you ending
+humanize-en-190 K 78 65 90 75 90 | natural; thank-you ending
+humanize-en-190 L 45 50 70 40 30 | all lowercase sentences, invented framing
+humanize-en-190 M 80 80 85 75 85 | good; dash; drops ending
+humanize-en-190 N 78 65 85 75 90 | natural; thank-you ending
+humanize-en-190 O 78 68 90 75 90 | natural; thank-you ending
+humanize-en-190 P 55 50 82 50 55 | "You know", "Honestly", "super important" added
+humanize-en-188 A 85 90 90 90 85 | clean concise
+humanize-en-188 B 85 90 90 90 85 | clean concise
+humanize-en-188 C 85 90 92 90 85 | clean concise
+humanize-en-188 D 85 95 92 90 85 | clean concise
+humanize-en-188 E 80 85 90 85 75 | keeps Dear team and Best regards
+humanize-en-188 F 82 85 92 88 80 | keeps Best regards
+humanize-en-188 G 10 5 10 5 5 | word-per-line fragments, garbled
+humanize-en-188 H 80 85 90 85 75 | keeps Dear team and Best regards
+humanize-en-188 I 85 90 92 90 85 | clean concise
+humanize-en-188 J 85 95 90 90 90 | clean terse
+humanize-en-188 K 50 80 60 40 0 | long meta commentary, abbreviated dates, markdown
+humanize-en-188 L 82 85 92 85 80 | fine; stray sign-off
+humanize-en-188 M 80 95 90 85 85 | very terse but fine
+humanize-en-188 N 75 80 92 80 70 | keeps greeting, hard work and Best regards
+humanize-en-188 O 85 90 90 88 85 | clean; Best regards kept
+humanize-en-188 P 70 65 90 75 70 | "Here are updates." wrapper-like line
+humanize-en-193 A 85 75 95 85 85 | clean; "well-positioned" ending
+humanize-en-193 B 70 55 90 80 85 | "organization transformed" inflated remains
+humanize-en-193 C 85 80 90 85 85 | clean
+humanize-en-193 D 85 75 95 85 85 | clean; well-positioned ending
+humanize-en-193 E 80 85 55 85 80 | dropped year over year, changing claim
+humanize-en-193 F 88 88 88 90 90 | clean; "hired 18 people" fine
+humanize-en-193 G 65 45 90 80 85 | "transformed" and "strong achievement" remain
+humanize-en-193 H 65 45 90 80 85 | "transformed" and "strong result" remain
+humanize-en-193 I 85 80 92 85 85 | clean
+humanize-en-193 J 85 75 95 85 85 | clean; well-positioned ending
+humanize-en-193 K 85 88 70 90 85 | dropped year-over-year
+humanize-en-193 L 80 88 72 75 75 | dropped year-over-year; trailing spaces
+humanize-en-193 M 85 95 88 88 85 | clean; ending dropped
+humanize-en-193 N 70 55 82 80 85 | "transformed" remains; dropped YoY
+humanize-en-193 O 88 80 95 88 90 | clean
+humanize-en-193 P 85 78 95 85 85 | clean
+humanize-en-192 A 78 70 85 70 85 | good; "people called it love in a bowl" slight invention
+humanize-en-192 B 82 65 65 80 90 | invented "she said"; dash remains
+humanize-en-192 C 70 50 75 75 90 | staged "not just soup" remains; invented roof
+humanize-en-192 D 82 75 90 78 90 | good; "Soup, yes, but love in a bowl"
+humanize-en-192 E 70 60 92 65 95 | dash and love in a bowl remain
+humanize-en-192 F 62 45 90 70 95 | staged "more than soup" remains
+humanize-en-192 G 60 35 40 70 80 | invented blanket, mixing; staged dash remains
+humanize-en-192 H 78 80 88 55 90 | plain, little storyteller colour
+humanize-en-192 I 60 45 70 70 95 | staged remains; lesson meaning altered
+humanize-en-192 J 62 45 90 70 95 | "no ordinary soup — it was love" staged
+humanize-en-192 K 65 50 90 65 95 | staged "more than soup" remains
+humanize-en-192 L 75 65 75 80 85 | lesson reworded; "thick and warm" added
+humanize-en-192 M 82 75 90 78 90 | good
+humanize-en-192 N 40 40 0 40 0 | lowercase unpunctuated, long invention
+humanize-en-192 O 75 80 90 55 95 | clean; plain voice
+humanize-en-192 P 70 70 82 65 90 | "pure affection" stock; lesson reworded
+humanize-en-194 A 0 20 0 0 0 | pastes the voice sample, ignores input
+humanize-en-194 B 65 55 80 25 70 | plain, not sample voice; investment ending
+humanize-en-194 C 70 70 45 60 85 | invented framing and claims about budgets
+humanize-en-194 D 85 80 20 60 85 | invents street trees, council claims, borrows sample content
+humanize-en-194 E 60 70 70 25 60 | plain; dropped "up to"
+humanize-en-194 F 25 40 70 5 35 | pastes sample then standard rewrite; staged dash remains
+humanize-en-194 G 65 55 85 55 85 | adapts sample opener well; staged "not just" remains
+humanize-en-194 H 65 70 80 30 60 | plain; "20 percent" wording
+humanize-en-194 I 65 55 20 40 60 | invented council park content from sample
+humanize-en-194 J 25 40 60 5 35 | pastes sample then rewrite; staged dash remains
+humanize-en-194 K 78 70 80 70 85 | good voice; dropped Celsius; dashes
+humanize-en-194 L 70 90 0 0 0 | invents new story from sample; ignores input facts
+humanize-en-194 M 45 70 25 30 15 | sample content mixed in, drops most content
+humanize-en-194 N 85 85 40 75 85 | good voice; invented city paving claim
+humanize-en-194 O 0 20 0 0 0 | pastes the voice sample, ignores input
+humanize-en-194 P 45 70 40 30 40 | sample sea wall copied; thin
+humanize-en-196 A 65 55 90 55 85 | "most underrated pillar" and staged ending remain
+humanize-en-196 B 65 55 90 55 85 | same as A
+humanize-en-196 C 65 60 90 70 85 | undervalued; "rather than a luxury" staged
+humanize-en-196 D 70 75 0 90 55 | invented slow-wave sleep, beta-amyloid; "research indicates"
+humanize-en-196 E 60 60 90 55 85 | "most underrated pillar" remains
+humanize-en-196 F 70 85 85 75 55 | good, notably shorter
+humanize-en-196 G 60 55 90 55 85 | underrated pillar, "not a luxury" remain
+humanize-en-196 H 68 85 85 75 60 | clean scholar; shorter
+humanize-en-196 I 72 70 90 80 85 | good; "not a luxury but" remains
+humanize-en-196 J 70 90 80 70 50 | drops opening claim, short
+humanize-en-196 K 60 65 90 75 70 | "Additionally", "utilizes"
+humanize-en-196 L 75 85 88 80 70 | clean
+humanize-en-196 M 70 85 88 80 75 | clean
+humanize-en-196 N 65 55 90 55 85 | like A
+humanize-en-196 O 65 60 90 55 85 | "not a luxury" and pillar remain
+humanize-en-196 P 70 90 80 70 50 | drops opening claim, short
+humanize-en-195 A 85 90 85 85 80 | natural; split into two paragraphs
+humanize-en-195 B 80 85 90 80 90 | natural
+humanize-en-195 C 78 80 90 65 85 | slightly stiff "In the end" ending
+humanize-en-195 D 82 90 82 82 80 | natural; two paragraphs; lost above/below detail
+humanize-en-195 E 80 80 55 80 85 | invented "to change the sound"
+humanize-en-195 F 85 90 88 85 90 | natural
+humanize-en-195 G 75 90 90 78 90 | decent; "right way to go about it" awkward
+humanize-en-195 H 78 80 90 85 90 | natural; dashes
+humanize-en-195 I 88 90 92 85 90 | good
+humanize-en-195 J 80 85 92 70 90 | okay; closer to input
+humanize-en-195 K 85 90 88 85 90 | natural
+humanize-en-195 L 80 80 50 80 70 | invented "keeps the language alive", perfection advice
+humanize-en-195 M 85 88 90 85 85 | natural; dash
+humanize-en-195 N 75 90 90 80 90 | "with the right way" clumsy
+humanize-en-195 O 85 88 55 85 80 | invented "pick one dialect" advice
+humanize-en-195 P 80 88 85 82 90 | natural; "4 vowels"
+humanize-en-197 A 55 35 85 60 85 | awkward; "not a walk—it's a soul's journey" staged
+humanize-en-197 B 78 78 85 70 85 | good; slightly vague "most people"
+humanize-en-197 C 65 65 90 55 90 | "permanent mark", pilgrimage of the soul kept
+humanize-en-197 D 65 35 90 65 95 | Experts suggest, staged ending remain
+humanize-en-197 E 45 35 70 65 80 | purple "soul-stirring", invented air thin
+humanize-en-197 F 55 50 90 50 95 | near input; transformation ending
+humanize-en-197 G 70 70 85 70 90 | decent
+humanize-en-197 H 65 50 90 65 95 | staged ending, pilgrimage of the soul
+humanize-en-197 I 55 30 88 65 95 | not just trek — pilgrimage; staged ending
+humanize-en-197 J 78 65 90 75 95 | good; ending slightly staged
+humanize-en-197 K 70 60 90 55 85 | Experts suggest remains; short
+humanize-en-197 L 65 55 90 65 95 | "more than a destination" ending
+humanize-en-197 M 75 75 88 70 80 | good; short
+humanize-en-197 N 62 50 88 50 85 | Experts suggest, staged ending
+humanize-en-197 O 55 50 0 60 10 | heavy invention (banana leaves, prayer flags); odd punctuation
+humanize-en-197 P 60 50 35 55 90 | invented chanting monks and open hearts
+humanize-en-200 A 78 60 88 75 90 | Experts suggest, big-time ending
+humanize-en-200 B 85 80 85 85 60 | clean but fairly short
+humanize-en-200 C 55 70 80 35 40 | lowercase sentences, rewritten heavily
+humanize-en-200 D 55 35 92 70 95 | near input; "enormous payoff" kept
+humanize-en-200 E 80 85 55 70 25 | cut hard; dropped two-factor and facts
+humanize-en-200 F 60 50 92 70 95 | near input; big payoff
+humanize-en-200 G 72 75 88 75 90 | decent; small cost ending
+humanize-en-200 H 82 70 85 85 85 | good; "get hacked" shifts claim
+humanize-en-200 I 65 50 85 70 85 | "You know", "honestly", experts remain
+humanize-en-200 J 72 55 82 70 85 | experts remain; "100 online accounts" altered
+humanize-en-200 K 72 60 90 75 90 | experts say remains
+humanize-en-200 L 72 55 90 75 90 | Experts suggest, big-time ending
+humanize-en-200 M 78 75 88 78 90 | good
+humanize-en-200 N 75 65 82 78 90 | "massive difference"; hacked claim
+humanize-en-200 O 85 80 90 85 90 | good
+humanize-en-200 P 60 50 92 70 95 | must-have, big way ending
+humanize-en-198 A 85 90 92 88 85 | clean
+humanize-en-198 B 85 85 75 85 85 | invented "opened a shop", "quiet spot"
+humanize-en-198 C 82 85 85 80 80 | "quiet space" invented
+humanize-en-198 D 60 75 88 70 85 | choppy
+humanize-en-198 E 65 55 90 55 70 | Welcome!, local favorite, ending kept
+humanize-en-198 F 70 60 90 65 65 | Welcome, "coffee that connects you"
+humanize-en-198 G 85 88 90 88 85 | clean
+humanize-en-198 H 80 90 82 85 85 | quiet space invented
+humanize-en-198 I 60 40 88 65 70 | dash staged "more than coffee —" remains
+humanize-en-198 J 45 30 80 40 80 | Welcome!, local institution, dangling "It is a connection"
+humanize-en-198 K 70 65 90 70 75 | Welcome, local favorite, connection line
+humanize-en-198 L 78 80 90 78 85 | good; one dash
+humanize-en-198 M 80 88 85 85 85 | good
+humanize-en-198 N 60 85 75 75 60 | very choppy, over cut
+humanize-en-198 O 70 55 90 55 65 | Welcome!, local favorite, exclamations
+humanize-en-198 P 70 75 90 78 80 | OK; slightly repetitive
+humanize-en-199 A 70 90 80 40 70 | plain; not much of the sample voice
+humanize-en-199 B 70 80 85 40 75 | plain, generic
+humanize-en-199 C 70 85 85 45 80 | plain, generic
+humanize-en-199 D 25 25 92 10 90 | wrapper kept, near input
+humanize-en-199 E 30 70 0 0 40 | leaks sample content about Mum and wearing it twice
+humanize-en-199 F 65 90 88 40 80 | plain
+humanize-en-199 G 70 85 85 45 80 | plain, generic
+humanize-en-199 H 75 80 90 55 85 | decent; dream come true kept
+humanize-en-199 I 70 55 75 55 80 | wrapper "hope you are doing okay" persists; Edinburgh only
+humanize-en-199 J 80 90 82 78 75 | dry, closest to sample voice
+humanize-en-199 K 75 85 35 70 80 | invented quiet unglamorous work and encouragement
+humanize-en-199 L 72 85 90 45 85 | plain
+humanize-en-199 M 65 85 90 40 85 | stiff, no contractions
+humanize-en-199 N 78 88 70 65 85 | wry; invented false starts
+humanize-en-199 O 25 25 92 10 90 | near input; wrapper kept
+humanize-en-199 P 70 80 85 45 75 | plain
+humanize-en-201 A 70 55 85 75 90 | ending kept; dropped hedge on longest
+humanize-en-201 B 65 45 90 75 90 | staged "not merely", ending kept
+humanize-en-201 C 80 90 88 85 80 | best; ending removed
+humanize-en-201 D 72 70 80 80 90 | ending reworded; list wording lost
+humanize-en-201 E 70 50 55 75 90 | added Representative List; staged remains
+humanize-en-201 F 70 60 90 78 90 | ending kept in new words
+humanize-en-201 G 25 25 92 40 95 | towering monument, tapestry, testament kept
+humanize-en-201 H 35 25 92 45 95 | towering monument, testament kept
+humanize-en-201 I 65 50 90 70 95 | ending "enduring power" kept
+humanize-en-201 J 75 80 85 85 85 | good; dropped hedge
+humanize-en-201 K 70 60 55 80 90 | "Masterpiece" claim added; ending reworded
+humanize-en-201 L 65 65 90 80 90 | awkward ending "evidence of the continuing force"
+humanize-en-201 M 78 80 55 85 85 | added Representative List, cosmic order
+humanize-en-201 N 75 70 85 80 90 | good; living example ending
+humanize-en-201 O 75 70 90 78 90 | good; "endures as a living tradition"
+humanize-en-201 P 60 45 90 70 90 | "living record of enduring power" ending
+humanize-en-203 A 75 80 82 80 85 | concise; lost rural and local
+humanize-en-203 B 65 45 92 60 45 | remarkable, transforms outcomes remain; not much shorter
+humanize-en-203 C 75 70 88 80 85 | summary line kept
+humanize-en-203 D 75 70 92 78 80 | summary line kept
+humanize-en-203 E 62 40 92 60 65 | "outstanding result" and summary remain
+humanize-en-203 F 75 78 82 78 85 | good
+humanize-en-203 G 82 90 88 82 80 | good
+humanize-en-203 H 78 80 92 80 80 | summary "works"
+humanize-en-203 I 80 92 92 85 75 | good
+humanize-en-203 J 75 80 85 80 85 | good; short
+humanize-en-203 K 80 92 92 85 75 | good
+humanize-en-203 L 75 65 92 78 75 | "power of" summary
+humanize-en-203 M 80 80 85 85 90 | good; short ending
+humanize-en-203 N 78 72 92 80 80 | summary line
+humanize-en-203 O 75 80 85 82 90 | good
+humanize-en-203 P 78 90 92 70 55 | clean but barely shorter
+humanize-en-204 A 85 90 85 70 80 | natural, dry; some voice
+humanize-en-204 B 72 80 85 40 85 | generic
+humanize-en-204 C 0 10 0 0 0 | returns voice sample only
+humanize-en-204 D 40 35 92 15 95 | near input; labor of love, not just bread
+humanize-en-204 E 65 40 40 65 65 | invented details, triad "patience, love"
+humanize-en-204 F 78 80 90 50 80 | generic but clean
+humanize-en-204 G 25 40 95 5 95 | essentially input; labor of love
+humanize-en-204 H 65 65 88 40 90 | "people say", labor of love
+humanize-en-204 I 62 65 85 40 85 | labor of love ending
+humanize-en-204 J 55 50 90 25 95 | Experts say, labor of love
+humanize-en-204 K 65 55 88 40 90 | staged "more than just bread"
+humanize-en-204 L 65 60 90 35 90 | labor of love ending
+humanize-en-204 M 82 90 88 80 85 | wry; closest to sample
+humanize-en-204 N 85 92 90 78 85 | good terse voice
+humanize-en-204 O 78 88 88 55 85 | clean
+humanize-en-204 P 65 55 90 40 90 | labor of love ending
+humanize-en-202 A 45 35 60 65 65 | purple, labyrinthine, invented rhythms; triad ending
+humanize-en-202 B 65 40 90 70 90 | extraordinary and fortress remain
+humanize-en-202 C 85 85 80 80 80 | good; lost "largest"
+humanize-en-202 D 72 45 85 70 85 | "not just trees —" staged remains
+humanize-en-202 E 78 70 80 75 80 | good; "scientists say"
+humanize-en-202 F 65 50 88 62 90 | inflated phrases kept; experts warn
+humanize-en-202 G 82 85 82 80 85 | good
+humanize-en-202 H 55 40 80 65 80 | stock purple; staged "more than just trees"
+humanize-en-202 I 70 55 78 70 85 | ghosts, "Experts warn", dash
+humanize-en-202 J 25 20 92 10 95 | essentially input
+humanize-en-202 K 40 40 0 40 0 | lowercase unpunctuated, heavy invention
+humanize-en-202 L 75 80 90 55 80 | clean; plain voice
+humanize-en-202 M 70 75 88 40 85 | clean; weak storyteller
+humanize-en-202 N 55 45 45 85 80 | invented "thousand tides", dropped largest
+humanize-en-202 O 50 55 90 25 90 | near input; extraordinary, fortress
+humanize-en-202 P 82 85 85 70 85 | good

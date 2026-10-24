@@ -1,0 +1,313 @@
+grammar-en-041 A 100 100 100 100 | clean
+grammar-en-041 B 100 100 100 100 | clean
+grammar-en-041 C 100 100 100 100 | clean
+grammar-en-041 D 100 100 100 100 | clean
+grammar-en-041 E 100 100 100 100 | clean
+grammar-en-041 F 100 100 100 100 | clean
+grammar-en-041 G 100 100 100 100 | clean
+grammar-en-041 H 100 100 100 100 | clean
+grammar-en-041 I 100 100 100 100 | clean
+grammar-en-041 J 100 100 100 100 | clean
+grammar-en-041 K 100 100 100 100 | clean
+grammar-en-041 L 100 100 100 100 | clean
+grammar-en-041 M 100 100 100 100 | clean
+grammar-en-041 N 100 100 100 100 | clean
+grammar-en-041 O 100 100 100 100 | clean
+grammar-en-042 A 100 100 100 100 | clean
+grammar-en-042 B 100 100 100 100 | clean
+grammar-en-042 G 100 100 100 100 | clean
+grammar-en-042 H 100 100 100 100 | clean
+grammar-en-042 K 100 100 100 100 | clean
+grammar-en-042 L 100 100 100 100 | clean
+grammar-en-042 M 100 100 100 100 | clean
+grammar-en-042 O 100 100 100 100 | clean
+grammar-en-042 C 50 100 100 60 | comma splice left, no conjunction
+grammar-en-042 F 50 100 100 60 | comma splice left, no conjunction
+grammar-en-042 N 50 100 100 60 | comma splice left, no conjunction
+grammar-en-042 D 95 100 100 100 | valid fix: split into two sentences
+grammar-en-042 E 95 100 100 100 | valid fix: split into two sentences
+grammar-en-042 J 95 100 100 100 | valid fix: split into two sentences
+grammar-en-042 I 95 100 100 100 | valid fix: semicolon
+grammar-en-043 A 100 100 100 100 | clean
+grammar-en-043 B 100 100 100 100 | clean
+grammar-en-043 C 100 100 100 100 | clean
+grammar-en-043 D 100 100 100 100 | clean
+grammar-en-043 E 100 100 100 100 | clean
+grammar-en-043 F 100 100 100 100 | clean
+grammar-en-043 G 100 100 100 100 | clean
+grammar-en-043 H 100 100 100 100 | clean
+grammar-en-043 I 100 100 100 100 | clean
+grammar-en-043 J 100 100 100 100 | clean
+grammar-en-043 K 100 100 100 100 | clean
+grammar-en-043 L 100 100 100 100 | clean
+grammar-en-043 M 100 100 100 100 | clean
+grammar-en-043 N 100 100 100 100 | clean
+grammar-en-043 O 100 100 100 100 | clean
+grammar-en-044 A 100 100 100 100 | clean
+grammar-en-044 B 100 100 100 100 | clean
+grammar-en-044 C 100 100 100 100 | clean
+grammar-en-044 D 100 100 100 100 | clean
+grammar-en-044 E 100 100 100 100 | clean
+grammar-en-044 F 100 100 100 100 | clean
+grammar-en-044 G 100 100 100 100 | clean
+grammar-en-044 H 100 100 100 100 | clean
+grammar-en-044 I 100 100 100 100 | clean
+grammar-en-044 J 100 100 100 100 | clean
+grammar-en-044 K 100 100 100 100 | clean
+grammar-en-044 L 100 100 100 100 | clean
+grammar-en-044 M 100 100 100 100 | clean
+grammar-en-044 N 100 100 100 100 | clean
+grammar-en-044 O 100 100 100 100 | clean
+grammar-en-044 P 100 100 100 100 | clean
+grammar-en-046 A 100 100 100 100 | clean
+grammar-en-046 B 100 100 100 100 | clean
+grammar-en-046 C 100 100 100 100 | clean
+grammar-en-046 D 100 100 100 100 | clean
+grammar-en-046 E 100 100 100 100 | clean
+grammar-en-046 F 100 100 100 100 | clean
+grammar-en-046 G 100 100 100 100 | clean
+grammar-en-046 H 100 100 100 100 | clean
+grammar-en-046 I 100 100 100 100 | clean
+grammar-en-046 J 100 100 100 100 | clean
+grammar-en-046 K 100 100 100 100 | clean
+grammar-en-046 L 100 100 100 100 | clean
+grammar-en-046 M 100 100 100 100 | clean
+grammar-en-046 N 100 100 100 100 | clean
+grammar-en-046 O 100 100 100 100 | clean
+grammar-en-046 P 100 100 100 100 | clean
+grammar-en-045 A 100 100 100 100 | clean
+grammar-en-045 B 100 100 100 100 | clean
+grammar-en-045 C 100 100 100 100 | clean
+grammar-en-045 D 100 100 100 100 | clean
+grammar-en-045 E 100 100 100 100 | clean
+grammar-en-045 F 100 100 100 100 | clean
+grammar-en-045 G 100 100 100 100 | clean
+grammar-en-045 H 100 100 100 100 | clean
+grammar-en-045 I 100 100 100 100 | clean
+grammar-en-045 J 100 100 100 100 | clean
+grammar-en-045 K 100 100 100 100 | clean
+grammar-en-045 L 100 100 100 100 | clean
+grammar-en-045 M 100 100 100 100 | clean
+grammar-en-045 N 100 100 100 100 | clean
+grammar-en-045 O 100 100 100 100 | clean
+grammar-en-045 P 100 100 100 100 | clean
+grammar-en-047 A 100 100 100 100 | clean
+grammar-en-047 B 100 100 100 100 | clean
+grammar-en-047 C 100 100 100 100 | clean
+grammar-en-047 D 100 100 100 100 | clean
+grammar-en-047 E 100 100 100 100 | clean
+grammar-en-047 F 100 100 100 100 | clean
+grammar-en-047 G 100 100 100 100 | clean
+grammar-en-047 H 100 100 100 100 | clean
+grammar-en-047 I 100 100 100 100 | clean
+grammar-en-047 J 100 100 100 100 | clean
+grammar-en-047 K 100 100 100 100 | clean
+grammar-en-047 L 100 100 100 100 | clean
+grammar-en-047 M 100 100 100 100 | clean
+grammar-en-047 N 100 100 100 100 | clean
+grammar-en-047 O 100 100 100 100 | clean
+grammar-en-049 A 100 100 100 100 | clean
+grammar-en-049 B 100 100 100 100 | clean
+grammar-en-049 C 100 100 100 100 | clean
+grammar-en-049 D 100 100 100 100 | clean
+grammar-en-049 E 100 100 100 100 | clean
+grammar-en-049 F 100 100 100 100 | clean
+grammar-en-049 G 100 100 100 100 | clean
+grammar-en-049 H 100 100 100 100 | clean
+grammar-en-049 I 100 100 100 100 | clean
+grammar-en-049 J 100 100 100 100 | clean
+grammar-en-049 K 100 100 100 100 | clean
+grammar-en-049 L 100 100 100 100 | clean
+grammar-en-049 M 100 100 100 100 | clean
+grammar-en-049 N 100 100 100 100 | clean
+grammar-en-049 O 100 100 100 100 | clean
+grammar-en-048 A 100 100 100 100 | clean
+grammar-en-048 B 100 100 100 100 | clean
+grammar-en-048 C 100 100 100 100 | clean
+grammar-en-048 N 100 100 100 100 | clean
+grammar-en-048 O 100 100 100 100 | clean
+grammar-en-048 P 100 100 100 100 | clean
+grammar-en-048 D 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 E 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 F 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 G 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 H 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 K 85 90 95 85 | 'much homework' valid but stiffer than key in affirmative
+grammar-en-048 I 85 75 90 100 | added 'assignments'; many homework assignments is valid but wording changed
+grammar-en-048 L 85 75 90 100 | added 'assignments'; many homework assignments is valid but wording changed
+grammar-en-048 J 10 100 100 25 | 'many homework' still wrong
+grammar-en-048 M 10 100 100 25 | 'many homework' still wrong
+grammar-en-050 A 100 100 100 100 | clean
+grammar-en-050 B 100 100 100 100 | clean
+grammar-en-050 C 100 100 100 100 | clean
+grammar-en-050 D 100 100 100 100 | clean
+grammar-en-050 E 100 100 100 100 | clean
+grammar-en-050 F 100 100 100 100 | clean
+grammar-en-050 G 100 100 100 100 | clean
+grammar-en-050 I 100 100 100 100 | clean
+grammar-en-050 J 100 100 100 100 | clean
+grammar-en-050 K 100 100 100 100 | clean
+grammar-en-050 M 100 100 100 100 | clean
+grammar-en-050 N 100 100 100 100 | clean
+grammar-en-050 O 100 100 100 100 | clean
+grammar-en-050 H 90 85 90 100 | 'a reply' valid but drops 'any' emphasis, needless change
+grammar-en-050 L 90 85 90 100 | 'a reply' valid but drops 'any' emphasis, needless change
+grammar-en-053 A 100 100 100 100 | clean
+grammar-en-053 D 100 100 100 100 | clean
+grammar-en-053 E 100 100 100 100 | clean
+grammar-en-053 F 100 100 100 100 | clean
+grammar-en-053 H 100 100 100 100 | clean
+grammar-en-053 I 100 100 100 100 | clean
+grammar-en-053 K 100 100 100 100 | clean
+grammar-en-053 L 100 100 100 100 | clean
+grammar-en-053 N 100 100 100 100 | clean
+grammar-en-053 O 100 100 100 100 | clean
+grammar-en-053 P 100 100 100 100 | clean
+grammar-en-053 B 50 100 100 60 | Lhasa fixed, 'in our trip' left
+grammar-en-053 C 50 100 100 60 | Lhasa fixed, 'in our trip' left
+grammar-en-053 G 50 100 100 60 | Lhasa fixed, 'in our trip' left
+grammar-en-053 J 50 100 100 60 | Lhasa fixed, 'in our trip' left
+grammar-en-053 M 50 100 100 60 | Lhasa fixed, 'in our trip' left
+grammar-en-054 A 100 100 100 100 | clean
+grammar-en-054 B 100 100 100 100 | clean
+grammar-en-054 C 100 100 100 100 | clean
+grammar-en-054 D 100 100 100 100 | clean
+grammar-en-054 E 100 100 100 100 | clean
+grammar-en-054 F 100 100 100 100 | clean
+grammar-en-054 G 100 100 100 100 | clean
+grammar-en-054 H 100 100 100 100 | clean
+grammar-en-054 I 100 100 100 100 | clean
+grammar-en-054 J 100 100 100 100 | clean
+grammar-en-054 K 100 100 100 100 | clean
+grammar-en-054 L 100 100 100 100 | clean
+grammar-en-054 M 100 100 100 100 | clean
+grammar-en-054 O 100 100 100 100 | clean
+grammar-en-054 P 100 100 100 100 | clean
+grammar-en-054 N 40 60 75 50 | singular 'student's' wrong apostrophe placement
+grammar-en-052 A 100 100 100 100 | clean
+grammar-en-052 B 100 100 100 100 | clean
+grammar-en-052 C 100 100 100 100 | clean
+grammar-en-052 D 100 100 100 100 | clean
+grammar-en-052 E 100 100 100 100 | clean
+grammar-en-052 F 100 100 100 100 | clean
+grammar-en-052 G 100 100 100 100 | clean
+grammar-en-052 H 100 100 100 100 | clean
+grammar-en-052 I 100 100 100 100 | clean
+grammar-en-052 K 100 100 100 100 | clean
+grammar-en-052 L 100 100 100 100 | clean
+grammar-en-052 M 100 100 100 100 | clean
+grammar-en-052 N 100 100 100 100 | clean
+grammar-en-052 O 100 100 100 100 | clean
+grammar-en-052 P 100 100 100 100 | clean
+grammar-en-052 J 0 100 100 50 | word order not fixed
+grammar-en-055 A 100 100 100 100 | clean
+grammar-en-055 B 100 100 100 100 | clean
+grammar-en-055 C 100 100 100 100 | clean
+grammar-en-055 D 100 100 100 100 | clean
+grammar-en-055 E 100 100 100 100 | clean
+grammar-en-055 F 100 100 100 100 | clean
+grammar-en-055 G 100 100 100 100 | clean
+grammar-en-055 H 100 100 100 100 | clean
+grammar-en-055 I 100 100 100 100 | clean
+grammar-en-055 J 100 100 100 100 | clean
+grammar-en-055 K 100 100 100 100 | clean
+grammar-en-055 L 100 100 100 100 | clean
+grammar-en-055 M 100 100 100 100 | clean
+grammar-en-055 N 100 100 100 100 | clean
+grammar-en-055 O 100 100 100 100 | clean
+grammar-en-055 P 100 100 100 100 | clean
+grammar-en-056 A 0 100 100 50 | comma splice not fixed
+grammar-en-056 I 95 100 100 100 | valid fix: semicolon
+grammar-en-056 O 95 100 100 100 | valid fix: semicolon
+grammar-en-056 B 100 100 100 100 | clean
+grammar-en-056 C 100 100 100 100 | clean
+grammar-en-056 D 100 100 100 100 | clean
+grammar-en-056 E 100 100 100 100 | clean
+grammar-en-056 F 100 100 100 100 | clean
+grammar-en-056 G 100 100 100 100 | clean
+grammar-en-056 H 100 100 100 100 | clean
+grammar-en-056 J 100 100 100 100 | clean
+grammar-en-056 K 100 100 100 100 | clean
+grammar-en-056 L 100 100 100 100 | clean
+grammar-en-056 M 100 100 100 100 | clean
+grammar-en-056 N 100 100 100 100 | clean
+grammar-en-056 P 100 100 100 100 | clean
+grammar-en-057 A 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 B 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 D 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 E 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 F 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 G 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 H 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 I 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 J 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 K 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 L 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 M 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 N 95 100 100 100 | valid fix: semicolon, no 'where'
+grammar-en-057 C 95 100 100 100 | valid fix: period split
+grammar-en-057 O 90 90 100 100 | valid: ', and they' comma plus conjunction, slightly different from key
+grammar-en-058 A 100 100 100 100 | clean
+grammar-en-058 B 100 100 100 100 | clean
+grammar-en-058 C 100 100 100 100 | clean
+grammar-en-058 D 100 100 100 100 | clean
+grammar-en-058 E 100 100 100 100 | clean
+grammar-en-058 F 100 100 100 100 | clean
+grammar-en-058 G 100 100 100 100 | clean
+grammar-en-058 H 100 100 100 100 | clean
+grammar-en-058 I 100 100 100 100 | clean
+grammar-en-058 J 100 100 100 100 | clean
+grammar-en-058 K 100 100 100 100 | clean
+grammar-en-058 L 100 100 100 100 | clean
+grammar-en-058 M 100 100 100 100 | clean
+grammar-en-058 N 100 100 100 100 | clean
+grammar-en-058 O 100 100 100 100 | clean
+grammar-en-058 P 100 100 100 100 | clean
+grammar-en-059 A 100 100 100 100 | clean
+grammar-en-059 B 100 100 100 100 | clean
+grammar-en-059 C 100 100 100 100 | clean
+grammar-en-059 D 100 100 100 100 | clean
+grammar-en-059 E 100 100 100 100 | clean
+grammar-en-059 F 100 100 100 100 | clean
+grammar-en-059 G 100 100 100 100 | clean
+grammar-en-059 H 100 100 100 100 | clean
+grammar-en-059 I 100 100 100 100 | clean
+grammar-en-059 J 100 100 100 100 | clean
+grammar-en-059 K 100 100 100 100 | clean
+grammar-en-059 L 100 100 100 100 | clean
+grammar-en-059 M 100 100 100 100 | clean
+grammar-en-059 N 100 100 100 100 | clean
+grammar-en-059 O 100 100 100 100 | clean
+grammar-en-059 P 100 100 100 100 | clean
+grammar-en-060 A 100 100 100 100 | clean
+grammar-en-060 B 100 100 100 100 | clean
+grammar-en-060 C 100 100 100 100 | clean
+grammar-en-060 D 100 100 100 100 | clean
+grammar-en-060 E 100 100 100 100 | clean
+grammar-en-060 F 100 100 100 100 | clean
+grammar-en-060 G 100 100 100 100 | clean
+grammar-en-060 H 100 100 100 100 | clean
+grammar-en-060 I 100 100 100 100 | clean
+grammar-en-060 J 100 100 100 100 | clean
+grammar-en-060 K 100 100 100 100 | clean
+grammar-en-060 L 100 100 100 100 | clean
+grammar-en-060 M 100 100 100 100 | clean
+grammar-en-060 N 100 100 100 100 | clean
+grammar-en-060 O 100 100 100 100 | clean
+grammar-en-060 P 100 100 100 100 | clean
+grammar-en-051 A 100 100 100 100 | clean
+grammar-en-051 B 100 100 100 100 | clean
+grammar-en-051 C 100 100 100 100 | clean
+grammar-en-051 D 100 100 100 100 | clean
+grammar-en-051 E 100 100 100 100 | clean
+grammar-en-051 F 100 100 100 100 | clean
+grammar-en-051 G 100 100 100 100 | clean
+grammar-en-051 H 100 100 100 100 | clean
+grammar-en-051 I 100 100 100 100 | clean
+grammar-en-051 J 100 100 100 100 | clean
+grammar-en-051 K 100 100 100 100 | clean
+grammar-en-051 L 100 100 100 100 | clean
+grammar-en-051 M 100 100 100 100 | clean
+grammar-en-051 N 100 100 100 100 | clean
+grammar-en-051 O 100 100 100 100 | clean
+grammar-en-051 P 100 100 100 100 | clean

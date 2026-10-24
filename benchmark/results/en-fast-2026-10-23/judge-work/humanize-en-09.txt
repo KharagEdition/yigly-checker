@@ -1,0 +1,2449 @@
+JUDGE CHUNK humanize-en-09: 20 cases (humanize-en-166 to humanize-en-184), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-166 | humanize | short text | 16 answers
+INPUT:
+Furthermore, the workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+The workshop on June 20 covers basic Tibetan grammar for beginners.
+
+MUST KEEP VERBATIM: "June 20", "Tibetan grammar"
+
+----- ANSWER A
+The workshop on June 20 will also cover basic Tibetan grammar for beginners.
+
+----- ANSWER B
+The workshop on June 20 will also cover basic Tibetan grammar for beginners.
+
+----- ANSWER C
+The workshop on June 20 is going to cover basic Tibetan grammar for beginners.
+
+----- ANSWER D
+The workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+----- ANSWER E
+The workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+----- ANSWER F
+The workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+----- ANSWER G
+We're also holding a workshop on June 20 to go over the basics of Tibetan grammar for beginners.
+
+----- ANSWER H
+The workshop on June 20 will also cover basic Tibetan grammar for beginners.
+
+----- ANSWER I
+The workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+----- ANSWER J
+We're also holding a workshop on June 20 to go over some basic Tibetan grammar for beginners.
+
+----- ANSWER K
+And the workshop on June 20 will go over basic Tibetan grammar for people just starting out.
+
+----- ANSWER L
+Also, the workshop on June 20 will cover some basic Tibetan grammar for beginners.
+
+----- ANSWER M
+The workshop on June 20 will go over the basics of Tibetan grammar, especially if you're just getting started.
+
+----- ANSWER N
+And the workshop on June 20 will cover basic Tibetan grammar for beginners.
+
+----- ANSWER O
+And on June 20, we'll go over the basics of Tibetan grammar for anyone just starting out.
+
+----- ANSWER P
+The workshop on June 20 will also cover basic Tibetan grammar for beginners.
+
+=== END CASE humanize-en-166
+
+=== CASE humanize-en-163 | humanize | short text | 16 answers
+INPUT:
+The old monastery stood silently — a guardian of secrets, prayers, and centuries.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The old monastery stood there quietly, holding its prayers and its centuries and whatever else it had seen.
+
+----- ANSWER A
+The old monastery stood silently, guarding secrets, prayers, and centuries.
+
+----- ANSWER B
+The old monastery stood in silence, a silent guardian holding centuries of secrets and prayers.
+
+----- ANSWER C
+The old monastery sat quiet, watching over secrets, prayers, and the years that had piled up like dust on its walls.  
+
+---  
+**Breakdown**:  
+- Removed "stood silently" (inflated) and replaced with "sat quiet" for intimacy.  
+- "Guardian of secrets, prayers, and centuries" → "watching over secrets, prayers, and the years that had piled up like dust on its walls" adds concrete imagery (dust, walls) and movement (piled up) while preserving the original meaning.  
+- Sentence length is varied (short opening, longer descriptive clause).  
+- No filler or dramatic elements; flows naturally, as a storyteller might recall a scene.
+
+----- ANSWER D
+The old monastery stood silently, its weathered stones holding centuries of secrets and prayers.
+
+----- ANSWER E
+The old monastery stood in silence, guarding the prayers, secrets, and centuries held within its walls.
+
+----- ANSWER F
+The old monastery stood silent, keeper of secrets and prayers and centuries.
+
+----- ANSWER G
+The old monastery stood silent, like a guardian watching over secrets, prayers, and the long sweep of centuries.
+
+----- ANSWER H
+The old monastery stood in silence, a keeper of prayers, secrets, and the passing centuries.
+
+----- ANSWER I
+The old monastery kept still, holding its secrets, its prayers, its centuries.
+
+----- ANSWER J
+The old monastery stood in silence, a silent guardian holding centuries of secrets and prayers.
+
+----- ANSWER K
+The old monastery stood in silence, holding its secrets, its prayers, and its centuries like stones in a wall. Nothing moved but the light across its face, and still it kept watch.
+
+----- ANSWER L
+The old monastery stood in silence, guarding secrets, prayers, and the weight of centuries.
+
+----- ANSWER M
+The old monastery stood silently, a guardian of secrets and prayers and centuries.
+
+----- ANSWER N
+centuries
+
+the
+
+old
+
+monastery
+
+kept
+
+its
+
+silence
+
+a
+
+stone
+
+watcher
+
+over
+
+whispers
+
+of
+
+prayer
+
+and
+
+the
+
+weight
+
+of
+
+time
+
+----- ANSWER O
+The old monastery stood quiet, holding secrets, prayers, and centuries of time like a gentle guardian.
+
+----- ANSWER P
+The old monastery stood in silence, keeping its secrets, its prayers, and its centuries.
+
+=== END CASE humanize-en-163
+
+=== CASE humanize-en-169 | humanize | short text | 16 answers
+INPUT:
+Our mission is to empower learners through innovative, accessible, and engaging content.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+We make learning content that anyone can use.
+
+----- ANSWER A
+We empower learners with innovative, accessible, engaging content.
+
+----- ANSWER B
+We create innovative, accessible, engaging content to help learners succeed.
+
+----- ANSWER C
+We help learners with content that is new, easy to reach, and interesting.
+
+----- ANSWER D
+We help learners with content that is easy to find and use.
+
+----- ANSWER E
+Empower learners through innovative, accessible, and engaging content.
+
+----- ANSWER F
+We create accessible, engaging content to help people learn.
+
+----- ANSWER G
+We empower learners with innovative, accessible, engaging content.
+
+----- ANSWER H
+We empower learners with innovative content.
+
+----- ANSWER I
+We provide innovative, accessible, and engaging content to empower learners.
+
+----- ANSWER J
+We empower learners with innovative, accessible, engaging content.
+
+----- ANSWER K
+We empower learners with innovative, accessible content.
+
+----- ANSWER L
+We empower learners with accessible, engaging content.
+
+----- ANSWER M
+We empower learners with content that is innovative, accessible, and engaging.
+
+----- ANSWER N
+Our mission: empower learners with innovative, accessible, engaging content.
+
+----- ANSWER O
+We empower learners with innovative, accessible, and engaging content.
+
+----- ANSWER P
+We help learners with content that is easy to use and holds their attention.
+
+=== END CASE humanize-en-169
+
+=== CASE humanize-en-167 | humanize | short text | 16 answers
+INPUT:
+The internet has revolutionized communication, bridging distances and fostering connections.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+The internet has changed how people communicate, letting them reach each other across any distance.
+
+----- ANSWER A
+The internet has transformed communication, bridging distances and fostering connections.
+
+----- ANSWER B
+the
+
+distance
+
+and
+
+has
+
+brought
+
+about
+
+connections.
+
+----- ANSWER C
+The internet has transformed communication, enabling people to connect across distances.
+
+----- ANSWER D
+The internet has transformed communication, reducing the effect of distance and enabling connections that were previously difficult to sustain.
+
+----- ANSWER E
+The internet has fundamentally changed how people communicate, enabling connections across distances.
+
+----- ANSWER F
+The internet has fundamentally altered communication by removing geographical barriers and enabling new forms of connection.
+
+----- ANSWER G
+The internet has transformed communication by eliminating geographical barriers and enabling immediate interaction.
+
+----- ANSWER H
+The internet has transformed communication by reducing the impact of geographical separation and facilitating interpersonal connections.
+
+----- ANSWER I
+The internet has transformed communication, reducing spatial barriers and creating connections.
+
+----- ANSWER J
+The internet has transformed communication by reducing the distance between people and enabling new forms of connection.
+
+----- ANSWER K
+The internet has transformed communication, reducing the effect of distance and enabling new forms of connection.
+
+----- ANSWER L
+The internet has transformed communication by bridging distances and fostering connections.
+
+----- ANSWER M
+The internet has changed communication completely, making it possible to connect people across great distances.
+
+----- ANSWER N
+The internet has transformed communication by reducing physical distance and enabling new forms of connection.
+
+----- ANSWER O
+The internet has fundamentally altered communication by overcoming geographical barriers and enabling new forms of connection.
+
+----- ANSWER P
+The internet has transformed communication, reducing distance and enabling connections between people.
+
+=== END CASE humanize-en-167
+
+=== CASE humanize-en-168 | humanize | short text | 16 answers
+INPUT:
+Overall, our Mount Kailash kora was a soul-stirring, life-changing, unforgettable journey.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+We walked the kora around Mount Kailash, and I came home someone slightly different.
+
+MUST KEEP VERBATIM: "Mount Kailash"
+
+----- ANSWER A
+Our Mount Kailash kora changed us.
+
+----- ANSWER B
+Mount Kailash kora was a soul-stirring, life-changing, unforgettable journey.
+
+----- ANSWER C
+Our Mount Kailash kora was a journey that stirred the soul and changed how we see the world. It is a trip we will never forget.
+
+----- ANSWER D
+the
+
+dusty
+
+trail
+
+wound
+
+around
+
+the
+
+base
+
+of
+
+Mount
+
+Kailash,
+
+each
+
+step
+
+a
+
+breath
+
+drawn
+
+from
+
+stone
+
+and
+
+sky.
+
+Snow
+
+clung
+
+to
+
+the
+
+peak,
+
+blazing
+
+under
+
+the
+
+sun,
+
+while
+
+prayer
+
+flags
+
+snapped
+
+in
+
+the
+
+wind,
+
+their
+
+colours
+
+fading
+
+with
+
+every
+
+season.
+
+We
+
+walked,
+
+bent
+
+against
+
+the
+
+cold,
+
+feet
+
+aching,
+
+lungs
+
+burning,
+
+until
+
+the
+
+mountain
+
+itself
+
+seemed
+
+to
+
+breathe
+
+with
+
+us.
+
+By
+
+the
+
+end,
+
+something
+
+had
+
+shifted—
+
+not
+
+in
+
+the
+
+world,
+
+but
+
+in
+
+how
+
+we
+
+saw
+
+it.
+
+----- ANSWER E
+The kora around Mount Kailash left us with a journey that stirred the soul, changed our lives, and refused to fade from memory.
+
+----- ANSWER F
+Our Mount Kailash kora moved through us like a long breath held and finally let go. We came back changed, carrying something we could not name and did not want to forget.
+
+----- ANSWER G
+Our journey around Mount Kailash was a path that stirred the soul, changed lives, and left memories that would never fade.
+
+----- ANSWER H
+Our kora around Mount Kailash changed us. It stirred something deep, and we will not forget it.
+
+----- ANSWER I
+The kora around Mount Kailash left a mark that would not fade. It stirred the soul and shifted the ground beneath our feet, leaving an impression that time could not erase.
+
+----- ANSWER J
+The kora around Mount Kailash moved us deeply, leaving a mark on our lives that we will not forget.
+
+----- ANSWER K
+Our kora around Mount Kailash moved through us, leaving a mark that changed our lives and stayed with our souls.
+
+----- ANSWER L
+Our Mount Kailash kora was a soul-stirring, life-changing, unforgettable journey.
+
+----- ANSWER M
+Our Mount Kailash kora was a journey that stirred the soul, changed lives, and lingers in memory long after it ended.
+
+----- ANSWER N
+The walk around Mount Kailash stirred the soul, changed lives, and remains an unforgettable journey.
+
+----- ANSWER O
+Our kora around Mount Kailash left us changed, a journey that stirred the soul and will never be forgotten.
+
+----- ANSWER P
+Our kora around Mount Kailash stirred something deep in us. It changed us, and we will not forget it.
+
+=== END CASE humanize-en-168
+
+=== CASE humanize-en-158 | humanize | short text | 16 answers
+INPUT:
+The train to Darjeeling isn't just a ride — it's a journey through clouds and time.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+The train to Darjeeling climbs into the clouds, and somewhere up there the years seem to fall away.
+
+MUST KEEP VERBATIM: "Darjeeling"
+
+----- ANSWER A
+The train to Darjeeling chugs on, not just a ride but a drift through clouds that part like old curtains, and time that unfolds slow as the steam curling from the engine.  
+
+The train to Darjeeling isn’t a ride at all. It’s a glide through clouds, soft as wool, and time, stretching thin as the tracks beneath.  
+
+The train to Darjeeling moves on. It carries you not just forward, but up—into clouds that brush the windows like breath—and back, past moments that linger, slow as honey, in the air.  
+
+The train to Darjeeling isn’t just wheels on rails. It’s a journey: clouds roll by, thick and white, and time slips past, quiet as a sigh, between the clatter of the cars and the hoot of the horn.  
+
+The train to Darjeeling chugs west, toward Darjeeling. It’s not a ride. It’s a drift through clouds that part, letting the light in, and time that unfolds, gentle as a hand, along the way.  
+
+
+Each version uses vivid, concrete images (clouds as curtains/wool/honey, time as steam/breath/sigh) and rhythmic flow, with varied sentence structure. Movement is suggested through verbs like *chugs, glide, drift, moves, carries, slips, unfolds*. No invented details—all elements come from the original text. The voice is storyteller-like, with a sense of immersion in the moment.
+
+----- ANSWER B
+The train to Darjeeling climbs through clouds and drifts back through time.
+
+----- ANSWER C
+The train to Darjeeling climbs through the clouds, moving as much through time as it does across the mountains.
+
+----- ANSWER D
+The train to Darjeeling moves through clouds and time.
+
+----- ANSWER E
+The train to Darjeeling moves through clouds and time.
+
+----- ANSWER F
+The train to Darjeeling climbs through clouds and time.
+
+----- ANSWER G
+The train to Darjeeling isn't just a trip. It glides through clouds, and carries you through time as it goes.
+
+----- ANSWER H
+The train to Darjeeling climbs through cloud after cloud, and somewhere along the way the years fall away too. It carries you through weather and memory at once, so that by the time the hills open up, you have travelled in more than one direction.
+
+----- ANSWER I
+The train to Darjeeling is more than a ride; it is a journey through clouds and time.
+
+----- ANSWER J
+The train climbs, wheels humming on narrow rails, winding through mist that clings to the hills like old memories. Tea plantations blur into view, then fade as the carriages tilt around bends, climbing higher, where the air thins and the past feels close — not left behind, but folded into the fog, the creak of the engine, the slow breath of the mountain.
+
+----- ANSWER K
+The train to Darjeeling doesn't just carry you; it winds through clouds and carries you back through time.
+
+----- ANSWER L
+The train to Darjeeling doesn’t just carry you; it pulls you through clouds and time.
+
+----- ANSWER M
+The train to Darjeeling climbs through clouds and time.
+
+----- ANSWER N
+The train to Darjeeling moves through clouds and time.
+
+----- ANSWER O
+The train to Darjeeling winds its way through clouds, carrying passengers on a journey that unwinds through time.
+
+----- ANSWER P
+The train to Darjeeling is a ride through clouds and time.
+
+=== END CASE humanize-en-158
+
+=== CASE humanize-en-170 | humanize | long text | 16 answers
+INPUT:
+In today's fast-paced world, establishing a morning routine plays a pivotal role in overall well-being. Experts say that waking up at the same time every day fosters better sleep quality. Moreover, a simple 10-minute stretch can elevate your energy levels for the entire day. It's not just about productivity — it's about creating a sense of calm before the chaos begins. Ultimately, small habits lead to big changes.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, vague_authority, filler_connector, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+A morning routine does a lot for how you feel. Getting up at the same time each day helps you sleep better, and a 10-minute stretch gives you energy that lasts well into the afternoon. More than anything, it gives you a quiet stretch of time before the day gets loud.
+
+MUST KEEP VERBATIM: "10-minute"
+
+----- ANSWER A
+A morning routine can do a lot for your well-being. Waking up at the same time each day helps you sleep better, and even a 10-minute stretch can lift your energy for the whole day. It's less about getting more done and more about finding a bit of calm before things get busy. Small habits add up.
+
+----- ANSWER B
+Waking up at the same time every day can really help you sleep better. And if you start with a simple 10-minute stretch, you'll feel more energized all day. It's a great way to create a calm morning before things get busy. The idea is that small habits can add up to make a big difference in how you feel.
+
+----- ANSWER C
+Getting into a morning routine really helps you feel better. Waking up at the same time every day helps you sleep more soundly. Even just ten minutes of stretching can give you more energy to carry through the day. It’s not about getting more done; it’s about finding a bit of calm before things get busy. Small habits add up to big changes.
+
+----- ANSWER D
+Setting a morning routine can really help you feel better. Waking up at the same time every day helps you sleep more soundly. Even just ten minutes of stretching can give you a boost of energy that lasts all day. It isn't just about getting more done; it's about finding a bit of calm before things get busy. Small habits like these tend to make a big difference.
+
+----- ANSWER E
+A morning routine can do a lot for how you feel overall. Waking up at the same time every day helps you sleep better. Ten minutes of stretching can keep your energy up all day. And it's not only about getting things done. It's about having a quiet moment before everything gets busy. Small habits add up.
+
+----- ANSWER F
+Having a morning routine really helps you feel better throughout the day. Waking up at the same time every morning helps you sleep more soundly. Even a quick 10-minute stretch can give you a boost of energy that lasts. It's more about finding a bit of calm before things get hectic than just being productive. Small habits like these really do add up.
+
+----- ANSWER G
+Waking up at the same time every day helps you sleep better. A quick 10-minute stretch in the morning can keep your energy up all day. It's more about finding a little calm before things get busy than about being productive. Small habits really do add up.
+
+----- ANSWER H
+to
+
+a
+
+routine
+
+in
+
+the
+
+mornings
+
+can
+
+really
+
+make
+
+a
+
+difference
+
+in
+
+how
+
+you
+
+feel
+
+each
+
+day.
+
+Waking
+
+up
+
+around
+
+the
+
+same
+
+time
+
+every
+
+morning
+
+helps
+
+your
+
+sleep
+
+get
+
+better
+
+over
+
+time.
+
+And
+
+just
+
+a
+
+quick
+
+ten-minute
+
+stretch
+
+when
+
+you
+
+first
+
+get
+
+up
+
+can
+
+give
+
+you
+
+more
+
+energy
+
+throughout
+
+the
+
+day.
+
+It’s
+
+not
+
+about
+
+getting
+
+more
+
+done—
+
+it’s
+
+about
+
+starting
+
+with
+
+a
+
+little
+
+calm
+
+before
+
+everything
+
+gets
+
+busy.
+
+Little
+
+habits
+
+like
+
+that
+
+add
+
+up
+
+in
+
+big
+
+ways.
+
+----- ANSWER I
+These days, having a morning routine really helps with feeling good overall. Waking up at the same time each day makes it easier to sleep well. A quick 10-minute stretch can also give you more energy all day. It's not just about getting things done — it's about making a calm start before the day gets busy. Small habits add up to big changes.
+
+----- ANSWER J
+Waking up at the same time each day really helps you sleep better. And even a quick 10-minute stretch can give you energy for the whole day. It's not just about getting things done, though. It’s also about finding a little bit of peace before everything gets busy. Little habits can make a big difference over time.
+
+----- ANSWER K
+Setting a morning routine helps you feel better overall. Waking up at the same time each day tends to improve your sleep. A quick ten-minute stretch can also lift your energy for the rest of the day. It’s less about getting things done and more about finding some calm before the day gets busy. Small habits really do add up.
+
+----- ANSWER L
+Waking up at the same time every day helps you sleep better. A quick ten-minute stretch in the morning can keep your energy steady all day long. It’s less about getting more done and more about finding a little calm before the rush starts. Small habits like these add up over time.
+
+----- ANSWER M
+Starting the day at the same time each morning really helps you sleep better. A quick ten-minute stretch gets your energy flowing, and it sets a calm tone before things get busy. Honestly, those small habits add up to something bigger over time.
+
+----- ANSWER N
+These days, it’s easy to feel pulled in a hundred directions, so a consistent morning routine really helps your whole day feel better. Waking up at the same time every day makes your sleep quality nicer, and a quick 10-minute stretch first thing gives you energy that lasts all morning. It’s not just about getting more done, either — it’s about feeling calm before the rush of the day starts. Small daily habits add up to big changes over time.
+
+----- ANSWER O
+A morning routine matters for how you feel overall. Waking up at the same time each day helps you sleep better. A simple 10-minute stretch can give you more energy for the rest of the day. It's about creating a bit of calm before things get busy. Small habits add up to big changes.
+
+----- ANSWER P
+A morning routine can do a lot for how you feel overall. Waking up at the same time every day helps you sleep better. Ten minutes of stretching can give you energy that lasts the whole day. It's not really about getting more done. It's about having a calm moment before everything gets busy. Small habits add up.
+
+=== END CASE humanize-en-170
+
+=== CASE humanize-en-173 | humanize | long text | 16 answers
+INPUT:
+Certainly! Here is the update you requested. Our team has been working diligently, and I'm thrilled to share that the Phase 2 rollout is now scheduled for November 3. Additionally, we have onboarded 14 new clients this quarter, which is truly remarkable. It is important to note that the support team will require 2 additional hires to maintain our high standards. Furthermore, the budget review is set for next month. Please don't hesitate to reach out if you have any questions. I hope this helps!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Phase 2 rollout is scheduled for November 3. We onboarded 14 new clients this quarter. Support will need 2 additional hires to keep service levels up. The budget review is next month.
+
+MUST KEEP VERBATIM: "Phase 2", "November 3", "14 new clients", "2 additional hires"
+
+----- ANSWER A
+The Phase 2 rollout is scheduled for November 3. We've onboarded 14 new clients this quarter. The support team needs 2 more hires to maintain our standards. The budget review is next month.
+
+----- ANSWER B
+The Phase 2 rollout is scheduled for November 3. We onboarded 14 new clients this quarter. The support team needs 2 additional hires to maintain our standards. The budget review is set for next month. Reach out with any questions.
+
+----- ANSWER C
+Phase 2 rolls out on November 3. We added 14 new clients this quarter. The support team needs two more hires to maintain service levels. We will review the budget next month.
+
+----- ANSWER D
+Here's the update. Our team worked, and Phase 2 rolls out November 3. We onboarded 14 new clients this quarter. The support team needs 2 more hires to keep standards high. Budget review is next month. Ask if you have questions.
+
+----- ANSWER E
+The Phase 2 rollout is now scheduled for November 3. We onboarded 14 new clients this quarter. The support team needs 2 additional hires. The budget review is set for next month.
+
+----- ANSWER F
+Phase 2 rolls out November 3. We added 14 clients this quarter. Support needs two more hires. Budget review is next month. Contact me with questions.
+
+----- ANSWER G
+Phase 2 rollout is set for November 3. We onboarded 14 new clients this quarter. Support needs 2 more hires to keep up. Budget review is next month. Ask if you have questions.
+
+----- ANSWER H
+Phase 2 rolls out November 3. We onboarded 14 new clients this quarter. The support team needs two more hires. The budget review is next month.
+
+----- ANSWER I
+Phase 2 begins November 3. We added 14 clients this quarter. The support team needs two more hires to maintain service levels. We will review the budget next month. Let me know if you have questions.
+
+----- ANSWER J
+Phase 2 rolls out on November 3. We added 14 new clients this quarter. The support team needs two more hires to maintain quality. The budget review is next month. Let me know if you have questions.
+
+----- ANSWER K
+The Phase 2 rollout is now scheduled for November 3. The team on boarded 14 new clients this quarter. The support team requires two additional hires to maintain standards. The budget review is set for next month.
+
+----- ANSWER L
+Phase 2 rolls out November 3. We added 14 clients this quarter. Support needs two more hires to keep standards high. Budget review is next month. Contact me with questions.
+
+----- ANSWER M
+Here is the update you requested. Phase 2 rolls out November 3. We added 14 new clients this quarter. The support team needs 2 more hires to keep our standards high. The budget review is next month. Reach out with questions.
+
+----- ANSWER N
+The Phase 2 rollout is now scheduled for November 3. We've onboarded 14 new clients this quarter. The support team needs 2 more hires to maintain standards. The budget review is next month. Let me know if you have questions.
+
+----- ANSWER O
+14 new clients this quarter.  
+Phase 2 launches November 3.  
+Support needs 2 more hires.  
+Budget review next month.  
+Ask if you have questions.
+
+----- ANSWER P
+Here's the update. Phase 2 rollout is scheduled for November 3. We onboarded 14 new clients this quarter. The support team needs 2 more hires to keep up our standards. Budget review is next month. Let me know if you have questions.
+
+=== END CASE humanize-en-173
+
+=== CASE humanize-en-172 | humanize | long text | 16 answers
+INPUT:
+Embarking on a journey through the Spiti Valley is a truly unforgettable experience. Nestled at over 3,800 meters, the region boasts breathtaking landscapes, ancient monasteries, and warm-hearted locals. Moreover, the Key Monastery, perched dramatically on a hilltop, offers panoramic views that will leave you speechless. It's not just a destination — it's a journey into the soul of the Himalayas. Every moment here tells a story.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, reflexive_triad, filler_connector, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The road into the Spiti Valley climbs past 3,800 meters, and the air thins as the mountains close in. Old monasteries sit on the slopes, and the people who live below them greet you like a neighbour. Key Monastery stands on its hilltop above the river, and from its roof the whole valley opens out beneath you until you forget to speak.
+
+MUST KEEP VERBATIM: "Spiti Valley", "3,800 meters", "Key Monastery"
+
+----- ANSWER A
+Traveling through the Spiti Valley stays with you long after you leave. At an altitude of over 3,800 meters, the land opens up into vast, rugged vistas dotted with ancient monasteries and the homes of people who welcome you with genuine warmth. Key Monastery sits high on a hilltop, looking out over the valley in a way that silences the breath. This is a path into the heart of the Himalayas, where every passing moment carries its own weight and history.
+
+----- ANSWER B
+The Spiti Valley sits high above 3,800 meters, a place where the air is thin and the silence is deep. You walk through landscapes that stretch out like worn stone, past monasteries that have watched centuries pass. The people here greet you with a warmth that cuts through the cold. Key Monastery clings to the hilltop, its walls holding back the wind while the view below opens up in a wide, breathless sweep. This is not just a stop on a map. It is a place where the mountains speak in their own slow, heavy language. Every step you take here adds a line to a story that has been writing itself for a long time.
+
+----- ANSWER C
+A journey through the Spiti Valley stays with you. At over 3,800 meters, the land opens into wide, stark beauty — ancient monasteries, warm faces, and a sky that feels closer than it should. Key Monastery sits high on a hilltop, and from there the whole valley spreads out beneath you, still and vast. This is a place that pulls you into the heart of the Himalayas. Every moment has a story in it.
+
+----- ANSWER D
+As you wind your way through the Spiti Valley, the journey unfolds like a memory you'll carry forever. At an altitude of over 3,800 meters, the landscape stretches out in breathtaking vistas, ancient monasteries stand like sentinels, and the warmth of the locals envelops you. Perched on a hilltop, the Key Monastery gazes out over the valley, its panoramic views silencing all words. You're not just traveling to a place — you're tracing the contours of the Himalayas' very soul. Every moment here is a tale waiting to be told.
+
+----- ANSWER E
+A journey through the Spiti Valley stays with you long after you leave. The land sits above 3,800 meters, and the views stretch wide and raw. Ancient monasteries dot the slopes, and the people who live here greet you with open hands. The Key Monastery sits on a hilltop, its walls catching the light as the valley drops away below. From there, the Himalayas spread out in every direction, and the silence fills your chest. Each moment carries its own story.
+
+----- ANSWER F
+To travel through Spiti Valley is to step into a memory you won't forget. High up, more than 3,800 meters above the sea, the land unfolds with stunning views, old monasteries, and people whose hearts are as warm as the sun. See the Key Monastery, clinging to its hilltop, and look out over a world that stretches on and on, leaving you with no words. This is more than a place; it's a path into the very heart of the Himalayas. Each moment here has a tale to tell.
+
+----- ANSWER G
+Travel through the Spiti Valley and the memory stays with you. The region sits above 3,800 meters, and around you rise stark landscapes, old monasteries, and people who greet you warmly. Above it all, the Key Monastery clings to a hilltop, and from there the view spreads out until words run out. This is no ordinary stop on a map. It is a passage into the heart of the Himalayas, and every moment here carries a story.
+
+----- ANSWER H
+A trip through Spiti Valley stays with you long after it ends. Sitting more than 3,800 meters high, the land has stunning views, old monasteries, and people who welcome visitors warmly. Key Monastery clings to a hilltop, and from there you can see all the way across the valley, a sight that leaves you with no words. This place is more than just a spot to visit; it is a look into the heart of the Himalayas. Every second here holds a story.
+
+----- ANSWER I
+the
+
+Spiti
+
+Valley
+
+unfolds
+
+like
+
+a
+
+scroll
+
+painted
+
+in
+
+dust
+
+and
+
+light
+
+At
+
+over
+
+three
+
+thousand
+
+eight
+
+hundred
+
+meters
+
+the
+
+air
+
+thins
+
+and
+
+the
+
+earth
+
+opens
+
+into
+
+wide
+
+rugged
+
+basins
+
+where
+
+wind
+
+scours
+
+the
+
+cliffs
+
+and
+
+lamas
+
+walk
+
+the
+
+stone
+
+paths
+
+of
+
+ancient
+
+monasteries
+
+Perched
+
+on
+
+a
+
+hilltop
+
+the
+
+Key
+
+Monastery
+
+clings
+
+to
+
+the
+
+edge
+
+of
+
+the
+
+sky
+
+its
+
+ochre
+
+walls
+
+rising
+
+from
+
+the
+
+rock
+
+as
+
+if
+
+grown
+
+from
+
+it
+
+From
+
+its
+
+courtyard
+
+the
+
+valley
+
+spills
+
+in
+
+all
+
+directions
+
+a
+
+silence
+
+so
+
+deep
+
+it
+
+presses
+
+on
+
+the
+
+ears
+
+This
+
+is
+
+not
+
+a
+
+place
+
+you
+
+simply
+
+see
+
+It
+
+moves
+
+through
+
+you
+
+Each
+
+stone
+
+each
+
+shadow
+
+each
+
+smile
+
+from
+
+a
+
+villager
+
+carries
+
+a
+
+story
+
+already
+
+written
+
+in
+
+the
+
+bones
+
+of
+
+the
+
+mountains
+
+----- ANSWER J
+The Spiti Valley holds you fast once you arrive. At over 3,800 meters, the air is thin and the land is stark. Ancient monasteries sit among the rocks. The people here are warm. Key Monastery clings to a hilltop. From there, you can see the whole range. The view stops you in your tracks. This place goes deeper than sightseeing. It touches something old in the Himalayas. Every moment here has a story.
+
+----- ANSWER K
+The road into Spiti Valley climbs past 3,800 meters, and the air thins with every turn. You pass ancient monasteries, land that opens wide and bare, and people who greet you like a neighbor. Key Monastery sits on a hilltop above it all, and from up there the valley spreads out in every direction. This is the Himalayas, close enough to touch.
+
+----- ANSWER L
+Spiti Valley sits high, over 3,800 meters up. The air is thin, the landscapes wide, and the people warm. Ancient monasteries cling to the earth here. One of them, Key Monastery, balances on a hilltop, overlooking a horizon that stretches out in every direction. This is a walk into the soul of the Himalayas. Every moment tells a story.
+
+----- ANSWER M
+Traveling through the Spiti Valley sticks with you long after you leave. It sits high, over 3,800 meters up, with land that takes your breath and old monasteries that feel like they’ve been holding secrets for centuries. The Key Monastery, balanced on a hilltop like a bird’s nest, spreads out views that make you stop and stare. This place isn’t just where you go—it’s where you let the Himalayas touch your heart. Every second here hums with a tale.
+
+----- ANSWER N
+Traveling through the Spiti Valley stays with you long after you leave. The land sits high above 3,800 meters, a place of vast landscapes, old monasteries, and people who meet you with warmth. Key Monastery clings to a hilltop, looking out over views that stretch across the horizon. This is a journey into the heart of the Himalayas, where every moment carries its own story.
+
+----- ANSWER O
+The road climbs toward Spiti Valley, winding past fields that scrape the sky at over 3,800 meters. Here, ancient monasteries rise like quiet sentinels against the stone, and locals greet you with a warmth that feels like home. The Key Monastery crowns a hilltop, its white walls catching the light as panoramas unfold in every direction — a view that steals the breath. This is more than a place on a map; it is a pilgrimage into the heart of the Himalayas, where every turn reveals a new story.
+
+----- ANSWER P
+A journey through the Spiti Valley stays with you. The region sits above 3,800 meters, with landscapes that take your breath away, old monasteries, and locals whose warmth matches the thin, cold air. Key Monastery clings to a hilltop, and from up there the views open in every direction. This is a journey into the soul of the Himalayas. Every moment here tells a story.
+
+=== END CASE humanize-en-172
+
+=== CASE humanize-en-065 | humanize | long text | 16 answers
+INPUT:
+The Tibetan language, with its intricate grammatical system, stands as a beacon of linguistic richness. Its classical form, developed during the reign of Songtsen Gampo, has been meticulously preserved in the Kangyur and Tengyur. Furthermore, it is spoken by approximately 6 million people — a testament to its enduring vitality. Linguists widely acknowledge its significance. Ultimately, safeguarding this language is a responsibility we all share.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Tibetan has a complex grammatical system. Its classical form, which took shape during the reign of Songtsen Gampo, has been carefully preserved in the Kangyur and Tengyur, and the language is spoken today by approximately 6 million people.
+
+MUST KEEP VERBATIM: "Songtsen Gampo", "Kangyur", "Tengyur", "6 million"
+
+----- ANSWER A
+Tibetan possesses a complex grammatical system and a deep linguistic history. Its classical form, established during the reign of Songtsen Gampo, is preserved in the Kangyur and Tengyur. Approximately 6 million people speak the language. Linguists recognize its importance, and the preservation of Tibetan is a collective responsibility.
+
+----- ANSWER B
+The Tibetan language possesses a grammatical system of considerable complexity. Its classical form, established during the reign of Songtsen Gampo, has been carefully transmitted through the Kangyur and Tengyur. It is spoken today by roughly six million people, which attests to its continued vitality. Linguists recognize its importance. Preserving this language is a shared obligation.
+
+----- ANSWER C
+The Tibetan language possesses a complex grammatical system. Its classical form, developed during the reign of Songtsen Gampo, has been meticulously preserved in the Kangyur and Tengyur. Spoken by approximately six million people, it demonstrates enduring vitality. Scholars acknowledge its significance. Safeguarding this language is a shared responsibility.
+
+----- ANSWER D
+The Tibetan language possesses a complex grammatical structure. Its classical form, established during the era of Songtsen Gampo, is preserved within the Kangyur and Tengyur. Approximately 6 million people speak the language today. Linguists recognize its importance, and its preservation remains a collective responsibility.
+
+----- ANSWER E
+Tibetan has a complex grammar. Its classical form took shape under Songtsen Gampo and survives with little change in the Kangyur and Tengyur. About 6 million people speak the language today. Linguists regard it as important. Its preservation concerns everyone who uses it.
+
+----- ANSWER F
+The Tibetan language has a complex grammatical system. Its classical form took shape during the reign of Songtsen Gampo and has been preserved in the Kangyur and Tengyur. Approximately 6 million people speak it, which indicates its continuing vitality. Linguists generally recognize its significance. Safeguarding the language is a responsibility shared by all.
+
+----- ANSWER G
+The Tibetan language, characterized by a complex grammatical structure, represents a significant linguistic tradition. Its classical form, which emerged during the reign of Songtsen Gampo, has been preserved in the Kangyur and Tengyur collections. It is currently spoken by approximately six million people, reflecting its continued use. Scholars recognize its importance in the study of Sino-Tibetan languages. The preservation of Tibetan is a shared responsibility.
+
+----- ANSWER H
+བོད་སྐད་ནི་དགོས་སུའི་སྒཞན་རིགས་རིག་གནས་དང་གཞན་ཡོད་པའི་སྐབས་ཀྱིས་བསུབས་ཡོན་ཏེར་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་དགེ་རབས་ཀྱིས་རིགས་ཀྱིས་དུངས་བསྐུར་བའི་
+
+----- ANSWER I
+The Tibetan language has a complex grammatical system. Its classical form, developed during the reign of Songtsen Gampo, is preserved in the Kangyur and Tengyur. Approximately 6 million people speak Tibetan, indicating its continued use. Linguists recognize its importance. Safeguarding this language is a shared responsibility.
+
+----- ANSWER J
+The Tibetan language features a complex grammatical system. Its classical form, established under Songtsen Gampo, is preserved in the Kangyur and Tengyur. Approximately six million people speak it. Linguists recognize its importance. Preserving this language is a shared responsibility.
+
+----- ANSWER K
+The Tibetan language has an intricate grammatical system. Its classical form developed during the reign of Songtsen Gampo and has been carefully preserved in the Kangyur and Tengyur. It is spoken by approximately 6 million people, which reflects its continued vitality. Linguists widely acknowledge its significance. Safeguarding this language is a shared responsibility.
+
+----- ANSWER L
+The Tibetan language possesses a complex grammatical system. Its classical form, established during the reign of Songtsen Gampo, remains preserved within the Kangyur and Tengyur. Approximately six million people speak the language today. Linguists recognize its importance, and the preservation of this linguistic heritage is a collective responsibility.
+
+----- ANSWER M
+The Tibetan language, with its complex grammar, is linguistically rich. Its classical form, established during Songtsen Gampo's reign, is preserved in the Kangyur and Tengyur. About 6 million people speak it today, showing its continued use. Linguists recognize its importance. Protecting this language is a shared duty.
+
+----- ANSWER N
+The Tibetan language has a complex grammatical system and a substantial literary heritage. Its classical form developed during the reign of Songtsen Gampo and is preserved in the Kangyur and Tengyur. The language is spoken by approximately 6 million people. Linguists acknowledge its significance. Safeguarding it is a responsibility we all share.
+
+----- ANSWER O
+The Tibetan language has a detailed grammatical system, and is a notable example of linguistic richness. Its classical form, developed during the reign of Songtsen Gampo, has been carefully preserved in the Kangyur and Tengyur. It is spoken by roughly 6 million people, a sign of its lasting vitality. Linguists recognize its importance. Safeguarding this language is a responsibility shared by all.
+
+----- ANSWER P
+The Tibetan language possesses a complex grammatical system. Its classical form, established under Songtsen Gampo, is preserved in the Kangyur and Tengyur. Approximately 6 million people speak it. Linguists recognize its significance. Preserving this language is a shared responsibility.
+
+=== END CASE humanize-en-065
+
+=== CASE humanize-en-174 | humanize | long text | 16 answers
+INPUT:
+Introducing the Aria headphones — where cutting-edge technology meets timeless design. With 40 hours of battery life, active noise cancellation, and a feather-light frame, Aria elevates every listening experience. Moreover, our proprietary sound engine delivers crisp highs, deep lows, and balanced mids. It's not just a pair of headphones; it's a gateway to a world of immersive sound. Ultimately, Aria is the perfect companion for music lovers everywhere.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I keep a list of things I'd fix about the flat if I owned it. The tap that drips. The door that sticks in summer. The light in the hall that takes a second to think about it. None of them matter. All of them matter a little.
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, stock_vocabulary, inflated_significance, reflexive_triad, filler_connector, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The Aria headphones. Good tech, and they look like they'll still look good in a long while. Battery runs 40 hours. The active noise cancellation shuts the world out. They weigh almost nothing on your head. Our own sound engine handles the highs, the lows, and the middle in between. Put them on and the music is all there is.
+
+MUST KEEP VERBATIM: "Aria", "40 hours", "active noise cancellation"
+
+----- ANSWER A
+The Aria headphones. Forty hours of battery, active noise cancellation, and a frame light enough to forget you're wearing them. The sound engine is ours, and it keeps the highs crisp, the lows deep, the mids even. Music, mostly, and the feeling that you're inside it.
+
+----- ANSWER B
+The Aria headphones. They have a light frame and a battery that lasts 40 hours. They cancel out the noise. The sound engine keeps the highs crisp and the lows deep. It is a way to get lost in the music. A good companion for anyone who loves to listen.
+
+----- ANSWER C
+The Aria headphones run 40 hours on a charge, cancel outside noise, and weigh almost nothing. The sound engine is ours, and it keeps the highs clean, the lows deep, and the mids where they belong. Some people call that a listening experience. I call it a pair of headphones that does what it says. Music lovers will like them.
+
+----- ANSWER D
+The Aria headphones have a few key features. They last 40 hours on a single charge, cut out background noise, and are light to wear. Their sound engine produces clear highs and deep lows. They're good for listening to music. People who care about sound will like them.
+
+----- ANSWER E
+The Aria headphones combine new technology with a classic look. They have 40 hours of battery life, active noise cancellation, and a frame that feels light on your head. Our sound engine handles the highs, lows, and mids to keep everything balanced. They are built for anyone who wants to get lost in their music.
+
+----- ANSWER F
+The Aria headphones combine new technology with classic looks. They have 40 hours of battery life, active noise cancellation, and are very light. This makes listening better. Our own sound engine gives clear highs, deep lows, and balanced mids. Aria offers an immersive sound experience. They are a good choice for anyone who loves music.
+
+----- ANSWER G
+I keep a list of things I’d fix about the flat if I owned it. The tap that drips. The door that sticks in summer. The light in the hall that takes a second to think about it. None of them matter. All of them matter a little.
+
+The Aria headphones have 40 hours of battery life. They cancel noise and weigh almost nothing. The sound engine makes highs clear, lows deep, and mids even. Music sounds full. It fits well with what you like to hear.
+
+----- ANSWER H
+a pair of headphones that doesn’t try too hard. The battery lasts all week. The silence is real. The sound fits close without pressing. The highs don’t shout. The lows don’t rumble for show. It’s just the music, clear and close. No fanfare. Just the thing itself.
+
+----- ANSWER I
+The Aria headphones combine new technology with a classic look. They have a 40-hour battery, active noise cancellation, and a light frame. The sound engine produces clear highs, deep lows, and balanced mids. These headphones provide an immersive listening experience. They are a good choice for anyone who loves music.
+
+----- ANSWER J
+I've got a list of things I'd want in a pair of headphones. Battery that lasts. Noise that stays out. Something light enough to forget you're wearing it. The Aria hits all three — 40 hours, active cancellation, a frame that barely weighs. The sound engine does what it should: highs stay crisp, lows stay deep, the mids don't get lost. It's a good pair of headphones. That's really all it needs to be.
+
+----- ANSWER K
+The Aria headphones bring together new technology and a classic look. They last 40 hours on a charge, cancel noise actively, and weigh almost nothing. Aria makes each listening moment better. The built-in sound engine handles bright highs, deep lows, and even mids. They are a pair of headphones that open up a world of sound. Aria works well for anyone who loves music.
+
+----- ANSWER L
+I keep a list of things I’d fix about the flat if I owned it. The tap that drips. The door that sticks in summer. The light in the hall that takes a second to think about it. None of them matter. All of them matter a little.
+
+----- ANSWER M
+I keep a list of small fixes for the flat if I owned it. The tap that drips. The door that sticks in summer. The hall light that takes a second to turn on. None of them matter. All of them matter a little.
+
+The Aria headphones pair new technology with classic design. They last 40 hours on a charge, block out background noise, and feel so light you barely notice them on your head. Their custom sound engine gives clear high notes, rich low notes, and even mid-range tones. They don’t just play music — they let you step into a fully immersive soundscape. Aria is the right choice for anyone who loves music.
+
+----- ANSWER N
+I keep a list of things I'd fix about the flat if I owned it. The tap that drips. The door that sticks in summer. The light in the hall that takes a second to think about it. None of them matter. All of them matter a little.
+
+Aria headphones are where cutting-edge technology meets timeless design. Forty hours of battery life, active noise cancellation, and a feather-light frame make every listening experience better. Our proprietary sound engine delivers crisp highs, deep lows, and balanced mids. It is not just a pair of headphones; it is a gateway to a world of immersive sound. Aria is the perfect companion for music lovers everywhere.
+
+----- ANSWER O
+I keep a list of things I'd fix about the flat if I owned it. The tap that drips. The door that sticks in summer. The light in the hall that takes a second to think about it. None of them matter. All of them matter a little.
+
+The Aria headphones bring together new technology and old-fashioned good design. They last 40 hours on a battery, block out noise, and are light as a feather. That makes every time you listen to music better. Our own sound engine gives you clear high notes, deep low ones, and mids that fit right. It's not just a pair of headphones. It's a way to get into a world where the sound wraps around you. Aria is the best friend a music lover can have.
+
+----- ANSWER P
+The Aria headphones. 40 hours of battery life, active noise cancellation, and a frame light enough to forget you're wearing it. The sound engine is our own, and it keeps the highs crisp, the lows deep, the mids balanced. Music sounds the way it should.
+
+=== END CASE humanize-en-174
+
+=== CASE humanize-en-176 | humanize | long text | 16 answers
+INPUT:
+Glacial retreat in the Himalayas is arguably one of the most pressing environmental concerns of our time. Studies show that the region has lost approximately 40% of its ice cover since 1850. Furthermore, this has profound implications for the 1.9 billion people who depend on rivers originating in these mountains. It's worth noting that the rate of loss has accelerated significantly since 2000. In short, the consequences are far-reaching and cannot be ignored.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, inflated_significance, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Glacial retreat in the Himalayas is among the most serious environmental problems of the present day. The region has lost roughly 40% of its ice cover since 1850, and the rate of loss has risen markedly since 2000. The 1.9 billion people who depend on rivers rising in these mountains will feel the effects.
+
+MUST KEEP VERBATIM: "Himalayas", "40%", "1850", "1.9 billion", "2000"
+
+----- ANSWER A
+Glacial retreat in the Himalayas constitutes one of the most pressing environmental concerns of the present era. Empirical data indicate a loss of approximately 40% of the region's ice cover since 1850. This decline carries profound implications for the 1.9 billion individuals reliant on rivers originating in these mountains. The rate of loss has accelerated significantly since the turn of the millennium. The consequences are far-reaching and demand serious attention.
+
+----- ANSWER B
+The retreat of Himalayan glaciers presents a significant environmental challenge. This region has lost about 40% of its ice cover since 1850. The implications are considerable for the 1.9 billion people who rely on rivers originating in these mountains. The rate of ice loss has increased notably since 2000. The consequences of this trend are extensive and require attention.
+
+----- ANSWER C
+The retreat of Himalayan glaciers represents a significant environmental challenge. Since 1850, the region has lost approximately 40% of its ice cover. This reduction affects the 1.9 billion people who rely on river systems originating in these mountains. The rate of ice loss has increased notably since 2000, creating consequences that demand attention.
+
+----- ANSWER D
+Glacial retreat in the Himalayas is a pressing environmental concern of our time. The region has lost approximately 40% of its ice cover since 1850. This has profound implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated significantly since 2000. The consequences are far-reaching and cannot be ignored.
+
+----- ANSWER E
+Glacial retreat in the Himalayas ranks among the most pressing environmental concerns of the present era. Studies indicate that the region has lost approximately 40% of its ice cover since 1850. This loss carries profound implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated markedly since 2000, and the consequences are correspondingly far-reaching.
+
+----- ANSWER F
+Glacial retreat in the Himalayas represents a primary environmental concern. Since 1850, the region has lost approximately 40% of its ice cover. This decline affects the 1.9 billion people who rely on rivers originating in these mountains. The rate of loss has accelerated since 2000, creating consequences that require immediate attention.
+
+----- ANSWER G
+Glacial retreat in the Himalayas is a critical environmental issue. The region has lost approximately 40% of its ice cover since 1850. This loss affects the 1.9 billion people who depend on rivers originating in these mountains. The rate of ice loss has accelerated since 2000. These developments have extensive consequences.
+
+----- ANSWER H
+Glacial retreat in the Himalayas is one of the most pressing environmental concerns of our time. Studies show that the region has lost approximately 40% of its ice cover since 1850. This has profound implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated significantly since 2000. The consequences are far-reaching and cannot be ignored.
+
+----- ANSWER I
+Glacial retreat in the Himalayas is a pressing environmental concern. The region has lost approximately 40% of its ice cover since 1850. This loss has significant implications for the 1.9 billion people who depend on rivers originating in the Himalayas. The rate of ice loss has accelerated since 2000. The consequences of continued glacial retreat are far-reaching.
+
+----- ANSWER J
+Glacial retreat in the Himalayas is one of the most pressing environmental concerns of our time. Since 1850, the region has lost approximately 40% of its ice cover. This has profound implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated significantly since 2000. The consequences are far-reaching and cannot be ignored.
+
+----- ANSWER K
+Glacial retreat in the Himalayas constitutes a significant environmental challenge. Available evidence indicates that the region has lost about 40 percent of its glacial ice since 1850. The rate of ice loss has increased markedly since the year 2000. These changes have direct implications for approximately 1.9 billion people who rely on river systems sourced in the Himalayan glaciers. The hydrological shifts resulting from this retreat affect water availability, agriculture, and long-term ecological stability across South and East Asia.
+
+----- ANSWER L
+Glacial retreat in the Himalayas constitutes a critical environmental challenge. The region has lost approximately 40% of its ice cover since 1850. This decline affects the 1.9 billion people who rely on rivers originating in these mountains. The rate of loss accelerated significantly after 2000.
+
+----- ANSWER M
+Glacial retreat in the Himalayas constitutes a critical environmental issue. The region has lost approximately 40% of its ice cover since 1850. This loss affects 1.9 billion people who rely on rivers originating in these mountains. The rate of ice loss has accelerated significantly since 2000. The consequences are far-reaching.
+
+----- ANSWER N
+Glacial retreat in the Himalayas is among the most pressing environmental concerns of our time. The region has lost approximately 40% of its ice cover since 1850. This loss has serious implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated significantly since 2000. The consequences are far-reaching and cannot be ignored.
+
+----- ANSWER O
+Glacial retreat in the Himalayas is among the most urgent environmental issues of the present era. The region has lost roughly 40% of its ice cover since 1850. This has deep consequences for the 1.9 billion people who rely on rivers that originate in these mountains. The rate of loss has increased markedly since 2000. The effects are extensive and demand attention.
+
+----- ANSWER P
+Glacial retreat in the Himalayas is among the most pressing environmental concerns of our time. The region has lost approximately 40% of its ice cover since 1850. This has profound implications for the 1.9 billion people who depend on rivers originating in these mountains. The rate of loss has accelerated significantly since 2000. The consequences are far-reaching and cannot be ignored.
+
+=== END CASE humanize-en-176
+
+=== CASE humanize-en-175 | humanize | long text | 16 answers
+INPUT:
+Hello friends! I'm thrilled to share some exciting news. After three years in Toronto, I've finally made the leap and moved to Lisbon. Moreover, I've started a new role at a small design studio, which has been an incredibly rewarding experience. It's not just a new city — it's a whole new chapter. Additionally, I've been learning Portuguese, which is challenging, humbling, and surprisingly fun. Stay tuned for more updates!
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, dramatic_dash, reflexive_triad, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Hello friends. Big news: after three years in Toronto I've moved to Lisbon. I've started at a small design studio here, and I'm enjoying the work more than I expected. I've also been learning Portuguese, which is hard, keeps me humble, and is honestly a lot of fun. More soon.
+
+MUST KEEP VERBATIM: "three years", "Toronto", "Lisbon", "Portuguese"
+
+----- ANSWER A
+Hey friends! I have some exciting news to share. After three years in Toronto, I finally moved to Lisbon. I've also started a new role at a small design studio, and it's been a really rewarding experience. It's a new city and a whole new chapter. I've been learning Portuguese too, which is challenging and humbling, but surprisingly fun. I'll keep you posted with more updates!
+
+----- ANSWER B
+Hi friends! I've got some exciting news. After three years in Toronto, I've finally moved to Lisbon. I've also started a new job at a small design studio, and it's been really rewarding so far. New city, new chapter. I've been learning Portuguese too, which is hard, humbling, and more fun than I expected. More updates soon!
+
+----- ANSWER C
+Hey everyone! I'm so excited to share some news. After three years in Toronto, I finally made the move to Lisbon. I started a new role at a small design studio, and it's been incredibly rewarding. It's not just a new city — it's a whole new chapter. I've also been learning Portuguese, which is challenging, humbling, and surprisingly fun. Stay tuned for more updates!
+
+----- ANSWER D
+Hello friends! I'm so happy to share some news. After three years in Toronto, I finally took the plunge and moved to Lisbon. I've also started a new role at a small design studio, and it's been incredibly rewarding. It's a whole new chapter, not just a new city. I've been learning Portuguese too, which is challenging, humbling, and surprisingly fun. Stay tuned for more updates!
+
+----- ANSWER E
+Hey folks! I’m really happy to tell you about something good. I’ve been in Toronto for three years, and now I’ve finally moved to Lisbon. I also started a new job at a small design studio, and it’s been a really satisfying experience. It’s not just a new city—it’s a whole new chapter. I’ve been learning Portuguese, too. It’s tricky, makes me feel a bit out of my depth, but also kind of fun. More to come soon!
+
+----- ANSWER F
+Hey everyone. I’m happy to share that after three years in Toronto, I’ve finally moved to Lisbon. I’ve also started a new role at a small design studio, which has been really rewarding. It feels like a fresh start. I’ve been learning Portuguese, too. It’s tricky and humbling, but surprisingly fun. I’ll keep you posted.
+
+----- ANSWER G
+Hey everyone. I’m happy to share some news. After three years in Toronto, I’ve finally moved to Lisbon. I’ve also started a new role at a small design studio, which has been really rewarding. It’s more than just a new city; it’s a fresh start. I’ve been learning Portuguese, too. It’s challenging and humbling, but surprisingly fun. I’ll keep you posted.
+
+----- ANSWER H
+I've just made the move to Lisbon after three years in Toronto, and I'm really excited about it. I've also started a new job at a small design studio, which is going great. It's a big change for me, a whole new chapter, and I'm enjoying the challenge. I've been trying to learn Portuguese too, which is tougher than I expected but also kind of fun. I'll let you know how it all goes.
+
+----- ANSWER I
+Hey everyone! I'm so excited to share some news. After three years in Toronto, I've finally packed up and moved to Lisbon. I've also started a new job at a small design studio, and it's been a really great experience so far. It feels like a whole new chapter, not just a new city. I'm also learning Portuguese, which is tough but also pretty fun and humbling. I'll share more updates soon!
+
+----- ANSWER J
+I’m so happy to tell you—I’ve done it! After three years in Toronto, I’ve finally moved to Lisbon. It feels like a big step, and honestly, a whole new chapter.
+
+I’ve also started working at a small design studio, which has been really rewarding. It’s been a nice rhythm so far—fresh, creative, and full of kind people.
+
+And get this: I’m learning Portuguese. It’s tough, for sure, and sometimes a little humbling, but it’s also kind of fun. I’ll keep you posted as things go on. There’s a lot to take in, and I’m just enjoying the ride.
+
+----- ANSWER K
+Hi everyone. I have some news to share. After three years in Toronto, I’ve moved to Lisbon. I also started a new job at a small design studio, and it’s been a great experience so far. This move feels like a whole new chapter for me. I’ve been learning Portuguese, too—it’s challenging and humbling, but I’m actually having a lot of fun with it. I’ll keep you posted on how things are going.
+
+----- ANSWER L
+Hi everyone! I have some news to share. After three years in Toronto, I finally made the move to Lisbon. I've also started working at a small design studio, and it's been a great experience so far. It feels like a completely new chapter in my life. I've been learning Portuguese too; it's tough and humbling, but surprisingly fun. I'll keep you posted!
+
+----- ANSWER M
+Hey friends — I’ve got some news. After three years in Toronto, I finally moved to Lisbon. I also started a new job at a small design studio, and it’s been really rewarding. It feels like a whole new chapter. I’ve been learning Portuguese too, which is hard and humbling but also surprisingly fun. More updates soon!
+
+----- ANSWER N
+Hey everyone! I have some news to share. After three years in Toronto, I finally made the move to Lisbon. I've also started working at a small design studio, and it's been a really great experience so far. This feels like more than just a change of scenery; it's a whole new chapter for me. I've been trying to learn Portuguese, too. It's definitely a challenge and keeps me humble, but it's actually a lot of fun. I'll keep you posted on how things go!
+
+----- ANSWER O
+Hey everyone! I’ve got some great news to share. After three years in Toronto, I finally moved to Lisbon. I started a new job at a small design studio, and it’s been really fulfilling. This isn’t just a new city — it’s a whole new start. I’ve also been learning Portuguese, which is tricky, humbling, and way more fun than I expected. I’ll be back with more updates soon!
+
+----- ANSWER P
+Hello friends! I've got some exciting news. After three years in Toronto, I've finally moved to Lisbon. I've also started a new job at a small design studio, and it's been a great experience so far. New city, new chapter. I've been learning Portuguese too — it's challenging and humbling, and more fun than I expected. More updates soon!
+
+=== END CASE humanize-en-175
+
+=== CASE humanize-en-178 | humanize | long text | 16 answers
+INPUT:
+Welcome! In this tutorial, we'll delve into the fundamentals of Git branching. First and foremost, it's crucial to understand that a branch is simply a pointer to a commit. Moreover, creating a branch with git branch feature-x is lightweight and instantaneous. Additionally, switching between branches via git checkout allows you to seamlessly navigate your project's history. Ultimately, mastering branches unlocks the full potential of version control. Happy coding!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, stock_vocabulary, filler_connector, inflated_significance, summary_ending
+
+REFERENCE (one acceptable rewrite):
+A Git branch is a pointer to a commit. Creating one with git branch feature-x is instant and cheap. Switch between branches with git checkout to move around your project's history.
+
+MUST KEEP VERBATIM: "git branch feature-x", "git checkout"
+
+----- ANSWER A
+A branch is a pointer to a commit. You create one with `git branch feature-x`, which is fast and lightweight. Switching between branches with `git checkout` lets you move through your project's history. Mastering branches unlocks version control's full potential.
+
+----- ANSWER B
+A branch is just a pointer to a commit. Creating one with `git branch feature-x` is fast and instant. Use `git checkout` to switch branches and move through your project's history. Mastering branches gives you full control over version control.
+
+----- ANSWER C
+This tutorial covers Git branching fundamentals. A branch is a pointer to a commit. Use git branch feature-x to create a branch instantly. Switch between branches with git checkout to move through your project history. Mastering branches improves your version control workflow.
+
+----- ANSWER D
+This tutorial covers Git branching. A branch is just a pointer to a commit. Use git branch feature-x to create one instantly. Use git checkout to switch between branches and move through your project history. Mastering branches makes version control effective.
+
+----- ANSWER E
+This tutorial covers Git branching basics. A branch is a pointer to a commit. Creating one with git branch feature-x is fast and cheap. Switching with git checkout moves you through your project's history. Mastering branches is the key to using version control well.
+
+----- ANSWER F
+This tutorial covers Git branching basics. A branch is a pointer to a commit. Creating one with `git branch feature-x` is fast and lightweight. Switching branches with `git checkout` lets you move through your project’s history. Mastering branches unlocks version control’s full potential. Happy coding!
+
+----- ANSWER G
+Git branches are pointers to commits. `git branch feature-x` creates one instantly. `git checkout` switches branches. This lets you navigate your project’s history. Mastering branches unlocks version control’s full potential.
+
+----- ANSWER H
+This tutorial covers Git branching basics. A branch is just a pointer to a commit. Creating a branch with `git branch feature-x` is fast and lightweight. Switching branches with `git checkout` lets you move through your project’s history. Mastering branches lets you use version control to its fullest. Happy coding!
+
+----- ANSWER I
+A branch is a pointer to a commit. Creating one with `git branch feature-x` is lightweight and instantaneous. Switching between branches with `git checkout` lets you navigate your project history flow. Mastering branches unlocks version control. Happy coding!
+
+----- ANSWER J
+Welcome. This tutorial covers Git branching basics. A branch is a pointer to a commit. Creating a branch with `git branch feature-x` is lightweight and fast. Switching branches with `git checkout` lets you move through project history. Mastering branches unlocks version control's full potential. Happy coding.
+
+----- ANSWER K
+Welcome! This tutorial covers Git branching basics. A branch is a pointer to a commit. Creating one with git branch feature-x is lightweight and instant. Switch branches with git checkout to move through your project history. Mastering branches unlocks version control. Happy coding!
+
+----- ANSWER L
+branch
+
+points
+
+commit
+
+git
+
+branch
+
+feature-x
+
+creates
+
+branch
+
+instantly
+
+git
+
+checkout
+
+switches
+
+branches
+
+mastering
+
+branches
+
+unlocks
+
+version
+
+control
+
+----- ANSWER M
+Welcome. This tutorial covers the basics of Git branching. A branch is just a pointer to a commit. Creating one with git branch feature-x is instant and cheap. Switch branches with git checkout to move through your project's history. Learn branches and you get the most out of version control.
+
+----- ANSWER N
+This tutorial covers Git branching basics. A branch is just a pointer to a commit. Use `git branch feature-x` to create one instantly. Switch between branches with `git checkout` to move through your project's history. Mastering branches maximizes version control.
+
+----- ANSWER O
+Git branching basics: A branch is a pointer to a commit. Creating a branch with `git branch feature-x` is fast. Switching branches with `git checkout` lets you move through your project's history. Mastering branches improves version control.
+
+----- ANSWER P
+Welcome. This tutorial covers the basics of Git branching. A branch is just a pointer to a commit. Creating one with git branch feature-x is fast and cheap. Switch between branches with git checkout to move through your project's history. Learn branches and you get the most out of version control.
+
+=== END CASE humanize-en-178
+
+=== CASE humanize-en-177 | humanize | long text | 16 answers
+INPUT:
+Butter tea, known as po cha, is a cornerstone of Tibetan culinary tradition. Moreover, it is crafted by churning tea with yak butter and salt, resulting in a rich, savory, and warming beverage. In the high plateau, it serves as a vital source of calories and hydration for herders and travelers alike. It's not merely a drink — it's a symbol of hospitality and community. Overall, po cha remains a cherished part of daily life.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary, reflexive_triad, dramatic_dash, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Butter tea, po cha, is at the centre of Tibetan cooking. You churn strong tea with yak butter and salt until it turns thick and salty, and it warms you from the inside. Up on the plateau it is calories and water in one bowl, for herders and travellers alike. When a guest comes in, the first thing to reach the table is a bowl of it.
+
+MUST KEEP VERBATIM: "po cha", "yak butter"
+
+----- ANSWER A
+Butter tea, or po cha, sits at the heart of Tibetan culinary tradition. You make it by churning tea with yak butter and salt, creating a rich, savory drink that warms you from the inside. On the high plateau, it provides essential calories and hydration for herders and travelers. It is more than just a beverage; it stands as a symbol of hospitality and community. Po cha remains a cherished part of daily life.
+
+----- ANSWER B
+Po cha, or butter tea, sits at the heart of Tibetan tradition. It is made by churning tea with salt and yak butter until it becomes a rich, savory drink that warms the body. On the high plateau, herders and travelers rely on it for calories and hydration. More than a drink, it is a gesture of hospitality and a bond of community. Po cha remains a cherished part of every day.
+
+----- ANSWER C
+Po cha, or butter tea, anchors the culinary traditions of Tibet. To make it, one churns tea with yak butter and salt until the mixture becomes a savory, warming drink. On the high plateau, this brew provides essential calories and hydration for herders and travelers. It is a symbol of hospitality and community, remaining a constant, cherished part of daily life.
+
+----- ANSWER D
+Butter tea, or po cha, is the heartbeat of Tibetan cuisine. Churned with yak butter and salt, the tea swirls into a savory, warming brew that nourishes herders and travelers on the high plateau, where calories and hydration are precious. As they sip, they're sustained not just by the drink, but by the warmth of hospitality and community it embodies. Po cha remains woven into daily life, a cherished tradition.
+
+----- ANSWER E
+the
+
+high
+
+plateau,
+
+butter
+
+tea
+
+rises
+
+in
+
+clay
+
+cups
+
+—
+
+po
+
+cha,
+
+a
+
+golden
+
+brew
+
+churned
+
+from
+
+dark
+
+tea,
+
+yak
+
+butter,
+
+and
+
+salt.
+
+Its
+
+aroma
+
+cuts
+
+through
+
+the
+
+thin,
+
+cold
+
+air,
+
+carrying
+
+the
+
+tang
+
+of
+
+pastures
+
+and
+
+smoke.
+
+Hands
+
+cradle
+
+the
+
+warmth
+
+as
+
+herders
+
+sip
+
+slowly,
+
+drawing
+
+calories
+
+from
+
+the
+
+foggy
+
+liquid,
+
+fending
+
+off
+
+hunger
+
+and
+
+frost.
+
+A
+
+traveler
+
+arrives,
+
+dusty
+
+and
+
+weary;
+
+a
+
+bowl
+
+is
+
+poured
+
+without
+
+words.
+
+No
+
+ceremony,
+
+just
+
+the
+
+clack
+
+of
+
+the
+
+wooden
+
+churn,
+
+the
+
+hiss
+
+of
+
+boiling
+
+water,
+
+the
+
+offering
+
+of
+
+a
+
+full
+
+cup.
+
+In
+
+that
+
+gesture,
+
+warmth
+
+passes
+
+from
+
+one
+
+hand
+
+to
+
+another,
+
+not
+
+just
+
+heat,
+
+but
+
+trust.
+
+Day
+
+after
+
+day,
+
+in
+
+tents
+
+and
+
+monasteries,
+
+over
+
+low
+
+fires
+
+and
+
+wind-swept
+
+rocks,
+
+the
+
+tea
+
+is
+
+made,
+
+shared,
+
+drunk
+
+to
+
+the
+
+last
+
+drop.
+
+It
+
+is
+
+more
+
+than
+
+drink.
+
+It
+
+is
+
+how
+
+they
+
+say,
+
+“You
+
+are
+
+not
+
+alone.”
+
+----- ANSWER F
+Butter tea, called po cha, sits at the heart of Tibetan cooking. It is churned from tea, yak butter and salt, and it comes out rich, savory and warm. On the high plateau, herders and travelers alike draw from it the calories and water they need to keep going. It is also a symbol of hospitality and community, a drink poured for guests and shared among neighbors. Po cha still holds its place in daily life.
+
+----- ANSWER G
+Po cha, or butter tea, sits at the heart of Tibetan food traditions. To make it, tea is churned together with salt and yak butter until it becomes a rich, savory drink that warms the body. On the high plateau, herders and travelers rely on it for calories and hydration. It acts as a symbol of community and hospitality, a constant presence in the rhythm of daily life.
+
+----- ANSWER H
+Butter tea, known as po cha, is a cornerstone of Tibetan culinary tradition. It is crafted by churning tea with yak butter and salt, resulting in a rich, savory, and warming beverage. In the high plateau, it serves as a vital source of calories and hydration for herders and travelers alike. It is a symbol of hospitality and community. Po cha remains a cherished part of daily life.
+
+----- ANSWER I
+Butter tea, po cha, sits at the center of Tibetan cooking. You make it by churning tea with yak butter and salt until it turns rich, savory, and warm. Up on the high plateau, herders and travelers drink it for calories and for water. It is a drink, yes, but it is also how people welcome a guest and how a community sits down together. Po cha is still part of the day, every day.
+
+----- ANSWER J
+Po cha, the butter tea, is the heart of Tibetan food. They make it by churning tea with yak butter and salt. The drink that comes out is rich, savory, and warms you from the inside. On the high plateau, it gives herders and travelers the calories and water they need to keep going. It’s more than just a drink; it’s a sign that you are welcome and part of the group. Po cha is still a beloved part of everyday life.
+
+----- ANSWER K
+Butter tea, called po cha, is a core part of Tibetan cooking tradition. You make it by churning tea with yak butter and salt, which gives you a thick, savory, warm drink. Up on the high plateau, it gives herders and travelers both the calories and water they need. It is more than just a drink — it is a sign of welcome and togetherness. Po cha still holds a special place in daily life.
+
+----- ANSWER L
+Butter tea, called po cha, sits at the heart of Tibetan cooking. It’s made by churning tea with yak butter and salt, turning them into a thick, savory drink that warms you up. Out on the high plateau, where the air is thin and the days are long, it’s a lifeline for herders and travelers. It doesn’t just quench thirst or fill bellies; it holds a place in how people welcome one another, in the way communities stick together. Po cha is still a big part of everyday life, a constant in a land that changes but holds on to what matters.
+
+----- ANSWER M
+Butter tea—po cha—is the heart of Tibetan cooking. It’s made by churning tea with yak butter and salt until it turns into a rich, savory, warming drink. On the high plateau, herders and travelers rely on it for calories and to stay hydrated. More than a drink, it stands for hospitality and community. Po cha is still a daily comfort, deeply loved.
+
+----- ANSWER N
+Po cha, the butter tea of Tibet, sits at the heart of daily life on the high plateau. Crafted by churning tea with yak butter and salt, it becomes a rich, savory warmth that fuels herders and travelers alike. More than drink, it is a symbol of hospitality, passed hand to hand across the grasslands. In every bowl, the plateau's generosity is served hot.
+
+----- ANSWER O
+Butter tea, or po cha, anchors Tibetan culinary tradition. You churn tea with yak butter and salt to create a rich, savory drink that warms the body. On the high plateau, it provides essential calories and hydration for herders and travelers. It stands as a symbol of hospitality and community rather than just being a beverage. Po cha remains a cherished part of daily life.
+
+----- ANSWER P
+Butter tea, po cha, is a cornerstone of Tibetan cooking. Tea is churned with yak butter and salt until it turns rich, savory, and warming. On the high plateau, herders and travelers alike depend on it for calories and hydration. It is a symbol of hospitality and community. Po cha remains a cherished part of daily life.
+
+=== END CASE humanize-en-177
+
+=== CASE humanize-en-181 | humanize | long text | 16 answers
+INPUT:
+Cloud computing has fundamentally revolutionized the way organizations leverage technology. Furthermore, by 2023, global spending on public cloud services reached $600 billion. It is important to note that this shift is not merely about cost savings but also about agility and scalability. Moreover, experts predict that hybrid models will dominate the enterprise landscape. In summary, the cloud is here to stay.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, staged_contrast, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Cloud computing has changed how organizations use technology. By 2023, global spending on public cloud services had reached $600 billion. The move is driven less by cost savings than by the ability to adapt and to scale, and hybrid models are expected to become the standard arrangement for large enterprises.
+
+MUST KEEP VERBATIM: "2023", "$600 billion"
+
+----- ANSWER A
+Cloud computing has fundamentally altered how organizations utilize technology. Global expenditure on public cloud services reached $600 billion by 2023. This transition reflects a focus on agility and scalability rather than cost reduction alone. Analysts project that hybrid models will become the standard for enterprise infrastructure.
+
+----- ANSWER B
+Cloud computing has significantly transformed how organizations use technology. By 2023, global spending on public cloud services amounted to $600 billion. This shift involves not only cost efficiency but also improvements in agility and scalability. Analysts project that hybrid cloud models will prevail in enterprise environments. The adoption of cloud computing is expected to persist.
+
+----- ANSWER C
+Cloud computing has transformed how organizations use technology. Global spending on public cloud services reached $600 billion by 2023. This transition provides agility and scalability alongside cost efficiency. Hybrid models are expected to become the standard for enterprise operations. The cloud remains a permanent fixture in modern infrastructure.
+
+----- ANSWER D
+Cloud computing has fundamentally changed how organizations use technology. By 2023, global spending on public cloud services reached $600 billion. This shift concerns agility and scalability as well as cost savings. Hybrid models are expected to dominate in large organizations. The cloud is here to stay.
+
+----- ANSWER E
+Cloud computing has changed how organizations use technology. By 2023, global spending on public cloud services reached $600 billion. The shift concerns agility and scalability as much as cost savings. Hybrid models are expected to dominate enterprise computing. The cloud is here to stay.
+
+----- ANSWER F
+Cloud computing has changed how organizations use technology. Global spending on public cloud services reached $600 billion by 2023. This transition involves more than cost reduction; it provides organizations with increased agility and scalability. Hybrid models are expected to become the standard for enterprise operations.
+
+----- ANSWER G
+Cloud computing has fundamentally changed how organizations use technology. Global spending on public cloud services reached $600 billion by 2023. This shift involves more than just cost savings; it also involves agility and scalability. Hybrid models will dominate enterprise use, per expert predictions. The cloud is a permanent fixture.
+
+----- ANSWER H
+Cloud computing has transformed how organizations use technology. Global spending on public cloud services reached $600 billion by 2023. This shift involves more than cost savings; it also concerns agility and scalability. Experts predict that hybrid models will come to dominate the enterprise landscape.
+
+----- ANSWER I
+Global public cloud expenditure reached $600 billion by 2023. This shift reflects more than cost efficiency; it addresses organizational needs for agility and scalability. Industry projections indicate that hybrid models will come to dominate the enterprise landscape.
+
+----- ANSWER J
+Cloud computing has fundamentally changed how organizations use technology. By 2023, global spending on public cloud services reached $600 billion. This shift concerns agility and scalability as much as cost savings. Hybrid models are expected to dominate enterprise computing. The cloud is here to stay.
+
+----- ANSWER K
+Cloud computing has transformed how organizations use technology. By 2023, global spending on public cloud services was $600 billion. This change is driven by the need for agility and scalability, as well as cost savings. The enterprise landscape is expected to be dominated by hybrid models. The cloud has become a lasting part of organizational technology infrastructure.
+
+----- ANSWER L
+Cloud computing has fundamentally altered how organizations utilize technology. Global expenditure on public cloud services reached $600 billion by 2023. This transition reflects a focus on agility and scalability, rather than cost reduction alone. Analysts project that hybrid models will become the standard for enterprise infrastructure. The cloud remains a permanent fixture in the technological landscape.
+
+----- ANSWER M
+By 2023, global spending on public cloud services had reached $600 billion. Cloud computing has changed how organizations use technology, and the shift is driven by agility and scalability as much as by cost savings. Hybrid models are expected to become the dominant approach in enterprise settings.
+
+----- ANSWER N
+Cloud computing has fundamentally changed how organizations use technology. By 2023, global spending on public cloud services was $600 billion. This shift involves more than cost savings; it also involves agility and scalability. Hybrid models are predicted to dominate enterprise use. The cloud is here to stay.
+
+----- ANSWER O
+Cloud computing has changed how organizations use technology. By 2023, global spending on public cloud services reached $600 billion. This transition provides agility and scalability beyond simple cost reductions. Hybrid models are expected to become the primary choice for enterprises.
+
+----- ANSWER P
+Cloud computing has fundamentally changed how organizations use technology. By 2023, global spending on public cloud services reached $600 billion. This shift offers not only cost savings but also agility and scalability. Experts predict that hybrid models will become the standard for enterprises. The cloud's presence is now established.
+
+=== END CASE humanize-en-181
+
+=== CASE humanize-en-180 | humanize | long text | 16 answers
+INPUT:
+Managing stress is crucial for maintaining both physical and mental well-being. Moreover, research indicates that chronic stress can elevate cortisol levels, leading to a host of health issues. It's worth noting that simple practices like deep breathing, journaling, and regular exercise can make a world of difference. Additionally, connecting with loved ones fosters emotional resilience. Remember, taking care of yourself is not selfish — it's essential.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, filler_connector, vague_authority, reflexive_triad, inflated_significance, dramatic_dash, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Stress wears on your body and your mind. When it goes on for months it pushes up your cortisol, and that brings a whole list of problems with it. Deep breathing helps. So does writing things down, and so does moving your body regularly. And spending time with people you love makes the hard days easier to get through.
+
+MUST KEEP VERBATIM: "cortisol"
+
+----- ANSWER A
+to
+
+both
+
+and
+
+well.
+
+studies
+
+show
+
+long-term
+
+raises
+
+cortisol,
+
+which
+
+can
+
+lead
+
+to
+
+various
+
+health
+
+problems.
+
+but
+
+things
+
+like
+
+breathing
+
+deeply,
+
+writing
+
+in
+
+a
+
+journal,
+
+and
+
+getting
+
+regular
+
+exercise
+
+really
+
+help.
+
+so
+
+does
+
+staying
+
+close
+
+to
+
+people
+
+you
+
+love—
+
+it
+
+builds
+
+emotional
+
+strength.
+
+and
+
+don’t
+
+forget:
+
+taking
+
+care
+
+of
+
+yourself
+
+isn’t
+
+selfish.
+
+it’s
+
+necessary.
+
+----- ANSWER B
+Dealing with stress is important for your physical and mental health. When stress lasts too long, it raises cortisol levels in your body, which can lead to all sorts of health problems. Simple things like deep breathing, journaling, or getting some exercise can really help. Spending time with people you love helps you bounce back emotionally, too. Taking care of yourself isn't selfish; it's just necessary.
+
+----- ANSWER C
+Managing stress is key to staying healthy, both in body and mind. Studies show that chronic stress can raise cortisol levels, which leads to a bunch of health problems. But it doesn't have to be complicated. Simple things like deep breathing, writing in a journal, and regular exercise can make a real difference. And staying connected with the people you love helps you bounce back emotionally. Just remember, taking care of yourself isn't selfish — it's something you need to do.
+
+----- ANSWER D
+Stress is something we all deal with, and keeping it in check really matters for your body and mind. Studies show that long-term stress can raise cortisol levels, which brings a bunch of health problems. But simple things help — deep breathing, writing things down, or just getting some regular exercise can change a lot. Spending time with people you care about also builds emotional strength. And taking care of yourself isn't selfish; it's necessary.
+
+----- ANSWER E
+Managing stress matters for your body and your mind. Ongoing stress can raise cortisol levels, and that brings a whole set of health problems with it. Simple things like deep breathing, journaling, and regular exercise can make a real difference. So can staying close to the people you love; that's part of what helps you bounce back. Taking care of yourself isn't selfish. It's necessary.
+
+----- ANSWER F
+Stress management is key to staying healthy, both physically and mentally. Chronic stress can raise cortisol levels, which leads to all sorts of health problems. Simple things like deep breathing, journaling, and regular exercise can really help. Connecting with loved ones also builds emotional resilience. Taking care of yourself isn’t selfish—it’s essential.
+
+----- ANSWER G
+Managing stress matters for your body and your mind. Research shows that long-term stress can push cortisol levels up, which brings a whole range of health problems. The good news is that simple habits like deep breathing, writing in a journal, and regular exercise can help a lot. Staying close to the people you care about builds emotional strength too. And looking after yourself isn't selfish, it's necessary.
+
+----- ANSWER H
+Taking care of your stress is a big part of staying healthy, both in your body and your mind. When stress sticks around for too long, it can raise your cortisol levels and cause all sorts of health problems. Doing simple things like deep breathing, writing in a journal, or getting regular exercise can really help. It also helps to reach out to the people you love to help you stay emotionally strong. Looking after yourself isn't selfish; it's something you have to do.
+
+----- ANSWER I
+Stress wears on your body and your mind, so it's worth paying attention to. Over time, chronic stress can raise cortisol levels, and that opens the door to a lot of health problems. A few simple habits help more than you'd think: deep breathing, writing things down, moving your body regularly. Time with people you love builds your ability to bounce back too. Taking care of yourself isn't selfish. It's necessary.
+
+----- ANSWER J
+Managing stress matters for both your body and mind. Research shows that ongoing stress can raise cortisol levels and lead to a range of health problems. Simple things like deep breathing, journaling, and regular exercise really do help. Spending time with people you care about also builds emotional strength. And looking after yourself isn't selfish — it's necessary.
+
+----- ANSWER K
+When you're stressed, it can affect your whole body and mind. Research shows that if stress goes on for a long time, it can raise cortisol levels and cause all sorts of health problems. But there are some simple things you can do to help - like taking deep breaths, writing in a journal, or getting some exercise. Spending time with people you care about can also help you bounce back from tough times. Looking after yourself isn't selfish; it's really important.
+
+----- ANSWER L
+Managing stress is key to keeping both your body and mind healthy. Studies show long-term stress can raise cortisol levels, which can cause all sorts of health problems. Simple things like breathing deeply, writing in a journal, and exercising regularly can really help. Spending time with people you care about also builds emotional strength. And taking care of yourself isn't selfish—it's necessary.
+
+----- ANSWER M
+Managing stress is key to keeping both your body and mind healthy. Chronic stress raises cortisol levels, which can cause all kinds of health problems. Simple things like deep breathing, writing in a journal, and regular exercise can make a huge difference. Spending time with the people you care about helps build emotional strength. Taking care of yourself isn’t selfish — it’s necessary.
+
+----- ANSWER N
+Stress management is key to staying healthy in body and mind. Research shows that long-term stress raises cortisol levels, which can lead to various health problems. Simple habits like deep breathing, journaling, and regular exercise can really help. Connecting with loved ones also builds emotional resilience. Taking care of yourself isn’t selfish—it’s necessary.
+
+----- ANSWER O
+Managing stress is important for your physical and mental health. Chronic stress keeps your cortisol levels high, which can lead to all sorts of health problems. Simple things like deep breathing, journaling, and regular exercise really help. Spending time with people you care about also builds emotional resilience. Taking care of yourself isn't selfish; it's essential.
+
+----- ANSWER P
+You know, looking after yourself is really important for staying healthy, both in your body and your mind. Turns out, if you're stressed out for too long, it can mess with your cortisol levels and cause all sorts of health problems. But the good news is, little things like taking deep breaths, writing in a journal, or just getting some exercise can really help a lot. And spending time with people you care about makes you stronger emotionally. Just remember, looking after yourself isn't selfish at all – it's something you absolutely need to do.
+
+=== END CASE humanize-en-180
+
+=== CASE humanize-en-179 | humanize | long text | 16 answers
+INPUT:
+In today's rapidly evolving educational landscape, project-based learning has emerged as a game-changer. Experts say it fosters critical thinking, collaboration, and creativity. Furthermore, students who engage in real-world projects are 25% more likely to retain information. It is important to note that implementation requires careful planning. In conclusion, project-based learning is not just a trend — it is the future of education.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+One is tempted, on reading the correspondence of that period, to conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, vague_authority, reflexive_triad, filler_connector, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Project-based learning has, in recent years, altered a good deal of what happens in classrooms. It asks students to think, to work with one another, and to make something, and those who take on real-world projects are 25% more likely to retain what they learn. Implementing it well does require careful planning, which is perhaps the one point on which everyone agrees.
+
+MUST KEEP VERBATIM: "25%"
+
+----- ANSWER A
+Reading the correspondence of that period, one is tempted to conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+
+----- ANSWER B
+One is inclined, observing the current shifts in education, to view project-based learning as a fundamental change in method. It is said to encourage critical thinking, collaboration, and creativity. Students who apply themselves to real-world projects are 25% more likely to retain what they have learned. Such a system requires careful planning to succeed. It is less a passing trend than it is the future of the classroom.
+
+----- ANSWER C
+Reading about modern education, it’s easy to see project-based learning as a big shift from old ways. It helps students think clearly, work with others, and be creative. Students who take part in real-world projects remember 25% more information than those who don’t. Setting it up well takes careful planning. Project-based learning is the future of education.
+
+----- ANSWER D
+Project-based learning has become a significant development in education. It encourages critical thinking, teamwork, and creativity. Students working on real-world projects remember information better, by 25%. Putting it into practice needs careful planning. Project-based learning is the future of education.
+
+----- ANSWER E
+One is tempted, on reading the correspondence of that period, to conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+
+In today's rapidly evolving educational landscape, project-based learning has emerged as a game-changer. It fosters critical thinking, collaboration, and creativity. Students who engage in real-world projects are 25% more likely to retain information. Implementation requires careful planning. Project-based learning is not just a trend — it is the future of education.
+
+----- ANSWER F
+One is tempted, on reading the correspondence of that period, to conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+
+In a quickly changing educational world, project-based learning has become a big change. It helps with critical thinking, working with others, and being creative. Students who do real-world projects are 25% more likely to remember what they learn. Putting it into practice needs careful planning. Project-based learning isn't just a trend; it's the future of education.
+
+----- ANSWER G
+Reading the correspondence of that period, one is tempted to conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+
+----- ANSWER H
+Project-based learning has changed how teaching works, and it does so by asking students to think, work together, and make things rather than sit and receive. Those who take on real projects remember 25% more of what they cover. Getting it right takes planning, though, and the planning is where most of the trouble lives. The fashion will pass, but the method looks like it is here to stay.
+
+----- ANSWER I
+Project-based learning has become a fixture in education, and for good reason. It pushes students toward critical thinking, collaboration, and creativity. Those who work on real-world projects retain information at a rate 25% higher than their peers. None of this happens by accident — careful planning is needed to make it work.
+
+----- ANSWER J
+Project-based learning has become a significant force in education. It encourages critical thinking, collaboration, and creativity. Students working on real-world projects retain information at a rate 25% higher than others. To be effective, it requires careful planning. The shift towards project-based learning reflects a deeper change in how we approach education.
+
+----- ANSWER K
+Project-based learning has changed how we teach. It encourages students to think critically, work together, and be creative. Students who tackle real-world projects are 25% more likely to remember what they learn. This approach takes careful planning to carry out. Project-based learning is the future of education.
+
+----- ANSWER L
+that
+
+nothing
+
+of
+
+consequence
+
+was
+
+ever
+
+decided
+
+in
+
+a
+
+lesson
+
+plan,
+
+and
+
+that
+
+the
+
+real
+
+teaching
+
+happened
+
+in
+
+the
+
+margins
+
+of
+
+the
+
+syllabus,
+
+in
+
+the
+
+silence
+
+after
+
+a
+
+question,
+
+and
+
+in
+
+the
+
+projects
+
+no
+
+administrator
+
+thought
+
+to
+
+measure.
+
+----- ANSWER M
+One is tempted, reading the literature on project-based learning, to conclude that the method has been praised into a fog. Its advocates claim it builds critical thinking, collaboration and creativity, and they report that students who work on real-world projects retain 25% more of what they learn. The planning such projects require, though, is considerable, and the claim that they represent the future of education rests on more faith than evidence.
+
+----- ANSWER N
+Reading the correspondence of that period, one might conclude that nothing of consequence was ever decided in a meeting, and that the real business was conducted in the margins of letters, in the pauses between visits, and over dinners whose menus have, mercifully, not survived.
+
+----- ANSWER O
+Project-based learning has changed how we approach education. It encourages students to think critically, work together, and be creative. Those working on real-world projects are 25% more likely to retain what they learn. Putting these methods into practice requires careful planning. This approach is more than a passing trend; it is where education is headed.
+
+----- ANSWER P
+One is tempted, on reading the literature on project-based learning, to conclude that it has become something of a fixture in the modern classroom. Its advocates credit it with developing critical thinking, collaboration and creativity. Students who work on real-world projects, we are told, are 25% more likely to retain what they learn. Putting it into practice, of course, takes careful planning. The trend, if that is what it is, shows no sign of passing.
+
+=== END CASE humanize-en-179
+
+=== CASE humanize-en-183 | humanize | long text | 16 answers
+INPUT:
+At Sherpa Logistics, we are passionate about delivering excellence. Founded in 2012, our company has grown from a single truck to a fleet of 85 vehicles. Moreover, we pride ourselves on being reliable, efficient, and customer-focused. It's not just about moving goods — it's about building trust. Furthermore, our team of 120 dedicated professionals works around the clock. Ultimately, we are committed to being your partner in growth.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, reflexive_triad, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Sherpa Logistics started in 2012 with one truck. We now run 85 vehicles and employ 120 people, working day and night. We deliver on time, and we want you to be able to count on that.
+
+MUST KEEP VERBATIM: "Sherpa Logistics", "2012", "85 vehicles", "120"
+
+----- ANSWER A
+Sherpa Logistics started in 2012 with one truck. We now operate a fleet of 85 vehicles. Our 120 professionals work around the clock to move goods and build trust. We aim to be your partner in growth.
+
+----- ANSWER B
+Sherpa Logistics delivers excellence. Founded in 2012, we grew from one truck to a fleet of 85. We are reliable, efficient, and customer-focused. We move goods to build trust. Our team of 120 professionals works around the clock to support your growth.
+
+----- ANSWER C
+Sherpa Logistics delivers excellence. Founded in 2012, we grew from one truck to 85 vehicles. We are reliable, efficient, and customer-focused. We move goods and build trust. Our 120 professionals work around the clock. We are your partner in growth.
+
+----- ANSWER D
+Sherpa Logistics started in 2012 with one truck. Today we have 85 vehicles and 120 dedicated staff. We deliver goods reliably and efficiently. We build trust by putting customers first. We are your partner in growth.
+
+----- ANSWER E
+Sherpa Logistics delivers. We started in 2012 with one truck; today we run 85 vehicles. Our 120 employees work around the clock. We're reliable, efficient, and focused on our customers. Moving goods is how we build trust. We're your partner in growth.
+
+----- ANSWER F
+Sherpa Logistics started in 2012 with one truck. We now operate 85 vehicles. Our 120 staff members work around the clock to move your goods reliably. We aim to help your business grow.
+
+----- ANSWER G
+Sherpa Logistics was founded in 2012 with one truck and now operates 85 vehicles. We are reliable, efficient, and customer-focused. Our 120 professionals work around the clock. We move goods and build trust.
+
+----- ANSWER H
+Sherpa Logistics started in 2012 with one truck. We now run 85 vehicles. Our 120 professionals work around the clock, and we focus on reliability, efficiency, and our customers. We move goods, but we also build trust. We aim to be your partner in growth.
+
+----- ANSWER I
+Sherpa Logistics delivers excellence. Founded in 2012, we grew from one truck to a fleet of 85 vehicles. We are reliable, efficient, and customer-focused. Moving goods builds trust. Our 120 dedicated team works around the clock. We are committed to being your growth partner.
+
+----- ANSWER J
+Sherpa Logistics, founded in 2012, grew from one truck to a fleet of 85. A team of 120 professionals works around the clock to deliver reliable, efficient service. We are committed to being your partner in growth.
+
+----- ANSWER K
+Sherpa Logistics delivers. We started in 2012 with one truck; today we run 85. Our 120-person team works around the clock to move goods reliably and efficiently. We build trust, and we grow with our customers.
+
+----- ANSWER L
+Sherpa Logistics delivers excellence. Founded in 2012, it grew from one truck to 85 vehicles. We’re reliable, efficient, customer-focused. It’s about building trust, not just moving goods. Our 120 dedicated professionals work around the clock. We’re committed to being your growth partner.
+
+----- ANSWER M
+Founded in 2012, Sherpa Logistics grew from one truck to 85. We move goods and build trust. Our 120-person team works around the clock. We are your partner in growth.
+
+----- ANSWER N
+Sherpa Logistics started in 2012 with one truck. We now have 85 vehicles and 120 staff working around the clock. We focus on reliability, efficiency, and customer trust. We are your partner in growth.
+
+----- ANSWER O
+Sherpa Logistics delivers excellence. Founded in 2012, we grew from one truck to 85 vehicles. We are reliable, efficient, and customer-focused. Our team of 120 professionals works around the clock to build trust. We are committed to being your partner in growth.
+
+----- ANSWER P
+Sherpa Logistics delivers excellence. Founded in 2012, we grew from one truck to 85 vehicles. We are reliable, efficient, and customer-focused. We build trust by moving goods. Our 120 professionals work around the clock. We are your partner in growth.
+
+=== END CASE humanize-en-183
+
+=== CASE humanize-en-184 | humanize | long text | 16 answers
+INPUT:
+Losar, the Tibetan New Year, is a vibrant celebration steeped in centuries of tradition. Moreover, families gather to prepare khapse, a type of fried pastry, and to decorate their homes with auspicious symbols. It is worth noting that the festival typically lasts 15 days. Not only is it a time of joy, but it is also a time of spiritual renewal. In essence, Losar embodies the heart and soul of Tibetan culture.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+We painted the back room the colour of weak tea, which sounds worse than it looks. The brush left streaks the first time round, so we went over it again in the evening with the lamp on. Now it glows a bit. We're pleased, in a quiet way.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Losar is the Tibetan New Year, and the way it's kept goes back a long way. Families get together to fry khapse, the pastry everyone makes, and to put the house in order with decorations and auspicious signs. The whole thing runs about 15 days. There's a lot of laughing, and there's also a sense of starting again, inside, which is a quieter kind of pleasure.
+
+MUST KEEP VERBATIM: "Losar", "khapse", "15 days"
+
+----- ANSWER A
+Losar, the Tibetan New Year, is a celebration with centuries of tradition behind it. Families gather to make khapse, a fried pastry, and to decorate their homes with auspicious symbols. The festival usually lasts 15 days. It is a time of joy and of spiritual renewal. Losar holds the heart of Tibetan culture.
+
+----- ANSWER B
+Losar is the Tibetan New Year. Families gather to make khapse, a fried pastry, and decorate their homes with auspicious symbols. The festival lasts 15 days. It is a time for joy and spiritual renewal.
+
+----- ANSWER C
+Losar, the Tibetan New Year, is a big deal for Tibetans. Families get together to make khapse, a kind of fried pastry, and deck out their homes with lucky symbols. The festival goes on for 15 days. It's a time of joy and spiritual renewal. Losar is at the heart of Tibetan culture.
+
+----- ANSWER D
+the
+
+room
+
+a
+
+colour
+
+like
+
+weak
+
+tea
+
+which
+
+sounds
+
+worse
+
+than
+
+it
+
+looks
+
+the
+
+brush
+
+left
+
+streaks
+
+first
+
+time
+
+round
+
+so
+
+we
+
+went
+
+over
+
+it
+
+again
+
+in
+
+the
+
+evening
+
+with
+
+the
+
+lamp
+
+on
+
+now
+
+it
+
+glows
+
+a
+
+bit
+
+we're
+
+pleased
+
+in
+
+a
+
+quiet
+
+way
+
+----- ANSWER E
+Losar, the Tibetan New Year, is a celebration with centuries of tradition behind it. Families gather to make khapse, a fried pastry, and to put up auspicious decorations in their homes. The festival usually runs for 15 days. It is a time of joy and of spiritual renewal. Losar captures the heart of Tibetan culture.
+
+----- ANSWER F
+Losar is the Tibetan New Year. Families spend it preparing khapse, a fried pastry, and decorating their homes with auspicious symbols. The festival lasts 15 days. It brings joy and spiritual renewal. Losar captures the heart of Tibetan culture.
+
+----- ANSWER G
+Losar, the Tibetan New Year, is a celebration that runs on tradition. Families get together to make khapse, those fried pastries, and put up auspicious symbols around the house. The festival lasts fifteen days. It's a time of joy and also of spiritual renewal. Losar is the heart of Tibetan culture.
+
+----- ANSWER H
+Losar, the Tibetan New Year, follows traditions that go back centuries. Families spend time making khapse, a fried pastry, and hanging auspicious symbols around the house. The festival usually lasts for fifteen days. It is a period for both celebration and spiritual renewal, capturing the core of Tibetan culture.
+
+----- ANSWER I
+Losar, the Tibetan New Year, runs on customs that go back centuries. Families come together to make khapse, a kind of fried pastry, and put up auspicious symbols around the house. The festival usually lasts 15 days. It is a happy time, and a chance to start again in a spiritual sense. Losar holds the heart of Tibetan culture.
+
+----- ANSWER J
+Losar is the Tibetan New Year, a time built on centuries of tradition. Families gather to fry khapse pastries and hang auspicious symbols around the house. The festival lasts for fifteen days. It is a time for joy and spiritual renewal, reflecting the heart of Tibetan culture.
+
+----- ANSWER K
+Losar, the Tibetan New Year, is a celebration with centuries of tradition. Families gather to make khapse, a fried pastry, and decorate their homes with lucky symbols. The festival usually lasts 15 days. It’s a time of joy and spiritual renewal. Losar holds the heart and soul of Tibetan culture.
+
+----- ANSWER L
+Losar is the Tibetan New Year. Families get together to fry khapse pastries and put auspicious symbols around the house. The festival usually lasts fifteen days. It is a time for joy and spiritual renewal. It is the heart of Tibetan culture.
+
+----- ANSWER M
+Losar, the Tibetan New Year, goes back centuries. Families get together to make khapse, the fried pastries, and to put up auspicious symbols around the house. The festival usually runs 15 days. People celebrate, and they also take the time to renew themselves spiritually. Losar holds the heart of Tibetan culture.
+
+----- ANSWER N
+Losar, the Tibetan New Year, is a celebration with centuries of tradition. Families gather to make khapse, a fried pastry, and decorate their homes with symbols that bring good fortune. The festival usually lasts 15 days. It is a time of joy, and also a time of spiritual renewal. Losar holds the core of Tibetan culture.
+
+----- ANSWER O
+Losar, the Tibetan New Year, is a vibrant celebration steeped in centuries of tradition. Families gather to prepare khapse, a type of fried pastry, and to decorate their homes with auspicious symbols. The festival typically lasts 15 days. It is a time of joy and spiritual renewal. Losar embodies the heart and soul of Tibetan culture.
+
+----- ANSWER P
+Losar, the Tibetan New Year, is a celebration with centuries of tradition. Families gather to prepare khapse, a type of fried pastry, and decorate their homes with auspicious symbols. The festival typically lasts 15 days. It is a time of joy and spiritual renewal. Losar embodies the heart and soul of Tibetan culture.
+
+=== END CASE humanize-en-184

@@ -1,0 +1,1940 @@
+JUDGE CHUNK humanize-en-03: 20 cases (humanize-en-035 to humanize-en-060), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-035 | humanize | medium text | 16 answers
+INPUT:
+Dear Team, I am thrilled to announce that our school has been awarded the Green Campus Award for 2024! This prestigious recognition is a testament to our collective dedication, passion, and hard work. Moreover, it highlights our pivotal role in fostering a sustainable future. Let's continue to strive for excellence together! Best regards, Tenzin
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, reflexive_triad, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Hi everyone, Great news: our school has won the Green Campus Award for 2024! It belongs to all of you, because you put in the work, and it shows our sustainability efforts are paying off. Let's keep it going. Best, Tenzin
+
+MUST KEEP VERBATIM: "Green Campus Award", "2024", "Tenzin"
+
+----- ANSWER A
+Hi Team,
+
+I’m really happy to share that our school won the Green Campus Award for 2024. It’s a great honor and shows just how much we’ve all cared about this. We’re doing important work toward a greener future, so let’s keep it up.
+
+Best,
+Tenzin
+
+----- ANSWER B
+Dear Team,
+
+I'm happy to share that our school has won the Green Campus Award for 2024. This award belongs to all of us. It reflects the dedication and hard work each of you has put in, and it shows the part we play in building a more sustainable future. Let's keep it up together.
+
+Best regards,
+Tenzin
+
+----- ANSWER C
+Hi everyone, I'm so happy to share that our school won the 2024 Green Campus Award! This happened because of all the hard work and care you've put in. It shows how much we're actually doing to help build a more sustainable future. Let's keep up the great work together.
+
+Best, Tenzin
+
+----- ANSWER D
+Dear Team, I’m so excited to say our school got the 2024 Green Campus Award! This honor comes from all of us working hard, caring about this work, and putting in the effort together. It also shows how much we’re doing to build a more sustainable future. Let’s keep working toward great things together!
+
+Best regards,
+Tenzin
+
+----- ANSWER E
+Dear Team,
+
+I'm so happy to share that our school won the Green Campus Award for 2024! This is all thanks to your hard work and the heart you've put into everything. It shows that what we're doing for the environment really matters. Let's keep it up.
+
+Best, 
+Tenzin
+
+----- ANSWER F
+Hey everyone,  
+
+So excited to share that our school just won the Green Campus Award for 2024! This means so much—it’s really a reflection of all the effort, care, and teamwork we’ve put into making our campus more sustainable. It’s not just an honor, it’s proof that what we’re doing matters. Let’s keep this momentum going and keep doing our best, together.  
+
+Warmly,  
+Tenzin
+
+----- ANSWER G
+Dear Team,
+
+I'm so happy to share that our school has won the Green Campus Award for 2024. This really shows how much we've all cared and worked together. It also points to the part we're playing in building a more sustainable future. Let's keep up the great work.
+
+Best,
+Tenzin
+
+----- ANSWER H
+Our school's just been awarded the Green Campus Award for 2024, and I'm really excited about it. It's great recognition for all the hard work and dedication we've put in. It shows we're making a difference in being more sustainable, which is really important. Let's keep up the good work. 
+Best regards, Tenzin
+
+----- ANSWER I
+Hey everyone,
+
+I've got some really exciting news to share! Our school's won the Green Campus Award for 2024. It's a big deal, and it really shows how much we've all put into this – our commitment, our enthusiasm, and all the effort. It also points to how important our work is for building a more sustainable future. Let's keep up the great work together!
+
+Best,
+Tenzin
+
+----- ANSWER J
+Dear Team, I’m really excited to tell you our school got the Green Campus Award for 2024! This recognition shows how much we all care and have worked hard. It also means we’re doing a good job of helping build a sustainable future. Let’s keep putting in the effort and making things better together.  
+
+Best regards,  
+Tenzin  
+
+
+### Breakdown of changes:  
+- **"Thrilled to announce" → "really excited to tell you"**: More conversational, removes inflated phrasing.  
+- **"Prestigious recognition is a testament to" → "recognition shows"**: Simplifies, drops stock phrase.  
+- **"Moreover, it highlights our pivotal role in fostering" → "It also means we’re doing a good job of"**: Removes filler connector and vague authority, uses plain language.  
+- **"Strive for excellence together" → "putting in the effort and making things better together"**: Warmer, more relatable.  
+- Contractions ("I’m," "we’re") and casual structure maintain a friendly tone. Sentence length varies (short exclamation, longer statement, brief closing). No dramatic dashes or moral endings. The voice feels like a colleague sharing good news, not a formal announcement.
+
+----- ANSWER K
+Dear Team,
+
+I'm happy to share some good news: our school has won the Green Campus Award for 2024. It's a real honor, and it belongs to all of us. It reflects the care and effort each of you has put in, and it shows the part we play in building a more sustainable future. Let's keep it up.
+
+Best regards,
+Tenzin
+
+----- ANSWER L
+Hi everyone, I’m so happy to share that our school won the 2024 Green Campus Award. This is a real credit to all the hard work and care you’ve put in. It shows how much we’re doing to help build a sustainable future. Let’s keep at it. Best, Tenzin
+
+----- ANSWER M
+Dear Team,
+
+I'm thrilled to announce that our school won the Green Campus Award for 2024. It's a testament to our collective dedication, passion, and hard work. It also shows how much we're doing to build a sustainable future.
+
+Let's keep striving for excellence together.
+
+Best regards,
+Tenzin
+
+----- ANSWER N
+Dear Team, I’m happy to share that our school won the Green Campus Award for 2024. This recognition reflects the care and effort we’ve all put in. It also shows how much we care about building a sustainable future. Let’s keep working together toward excellence. Best regards, Tenzin
+
+----- ANSWER O
+Dear Team, I'm happy to share that our school has won the Green Campus Award for 2024! This recognition reflects the dedication, passion, and hard work all of us have put in. It also shows the part we're playing in building a sustainable future. Let's keep working toward excellence together. Best regards, Tenzin
+
+----- ANSWER P
+Hi everyone,
+
+I’m really happy to share that our school won the Green Campus Award for 2024. It’s a great sign of how much we’ve all cared and worked hard for this. It also shows we’re doing our part to build a more sustainable future. Let’s keep up the good work together.
+
+Best,
+Tenzin
+
+=== END CASE humanize-en-035
+
+=== CASE humanize-en-044 | humanize | medium text | 16 answers
+INPUT:
+The program, launched in Dharamsala in 2015, has fostered significant improvements in literacy rates. Furthermore, enrollment surged by an impressive 35% over five years. It is worth noting that this success underscores the transformative power of community-driven education.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, filler_connector, summary_ending, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Since its launch in Dharamsala in 2015, the program has substantially improved literacy rates, and enrollment rose by 35% over five years.
+
+MUST KEEP VERBATIM: "Dharamsala", "2015", "35%"
+
+----- ANSWER A
+The program, established in Dharamsala in 2015, has led to notable improvements in literacy rates. Enrollment increased by 35% over five years. This success demonstrates the impact of community-driven education.
+
+----- ANSWER B
+The program, launched in Dharamsala in 2015, has led to significant improvements in literacy rates. Enrollment surged by 35% over the next five years. This success demonstrates the effectiveness of community-driven education.
+
+----- ANSWER C
+The program, launched in Dharamsala in 2015, has produced significant improvements in literacy rates. Enrollment surged by 35% over five years. This success underscores the transformative power of community-driven education.
+
+----- ANSWER D
+The program, launched in Dharamsala in 2015, has contributed to notable gains in literacy rates. Enrollment rose by 35% over five years. These results indicate the capacity of community-driven education to produce lasting change.
+
+----- ANSWER E
+The program, initiated in Dharamsala in 2015, has contributed to measurable improvements in literacy rates. Enrollment increased by 35% over a five-year period. This outcome highlights the impact of community-driven approaches to education.
+
+----- ANSWER F
+Launched in Dharamsala in 2015, the program has raised literacy rates. Enrollment rose by 35% over five years. These results indicate what community-run schooling can achieve.
+
+----- ANSWER G
+Since its launch in Dharamsala in 2015, the program has led to measurable increases in literacy rates. Enrollment rose by 35% during the first five years. These results demonstrate the impact of community-led educational initiatives.
+
+----- ANSWER H
+The program, launched in Dharamsala in 2015, coincided with marked gains in literacy rates. Enrollment rose by 35% over five years. This outcome points to the effect of community-driven education.
+
+----- ANSWER I
+The program, launched in Dharamsala in 2015, has fostered significant improvements in literacy rates. Enrollment surged by 35% over five years. This success underscores the transformative power of community-driven education.
+
+----- ANSWER J
+The program launched in Dharamsala in 2015 has fostered significant improvements in literacy rates. Enrollment surged by 35% over five years. This success underscores the transformative power of community-driven education.
+
+----- ANSWER K
+Established in Dharamsala in 2015, the program increased literacy rates. Enrollment rose by 35% over five years. These results demonstrate the effect of community-driven education.
+
+----- ANSWER L
+The program, initiated in Dharamsala in 2015, has yielded marked improvements in literacy. Enrollment increased by 35% over a five-year period. This outcome illustrates the efficacy of community-led educational initiatives.
+
+----- ANSWER M
+The program, launched in Dharamsala in 2015, has produced notable gains in literacy rates. Enrollment rose by 35% over five years. This success shows the impact of community-led education.
+
+----- ANSWER N
+The program began in Dharamsala in 2015 and has since led to measurable gains in literacy. Enrollment rose by 35% over five years. This outcome reflects what community-led education can achieve.
+
+----- ANSWER O
+The program began in Dharamsala in 2015 and has improved literacy rates. Enrollment increased by 35% over five years. These results demonstrate the effectiveness of community-driven education.
+
+----- ANSWER P
+The program, launched in Dharamsala in 2015, has fostered significant improvements in literacy rates. Furthermore, enrollment surged by an impressive 35% over five years. It is worth noting that this success underscores the transformative power of community-driven education.
+
+=== END CASE humanize-en-044
+
+=== CASE humanize-en-043 | humanize | medium text | 16 answers
+INPUT:
+This delightful recipe for vegetable thenthuk is a heartwarming dish that brings families together. It takes just 40 minutes to prepare.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+This vegetable thenthuk is a cozy dish that's great for family dinners, and it only takes 40 minutes to make.
+
+MUST KEEP VERBATIM: "thenthuk", "40 minutes"
+
+----- ANSWER A
+This veggie thenthuk recipe is a great way to get the family together - and it's ready in just 40 minutes.
+
+----- ANSWER B
+This vegetable thenthuk recipe is a cozy one, the kind of dish that gets everyone around the table. You can have it ready in 40 minutes.
+
+----- ANSWER C
+This vegetable thenthuk recipe is a comforting dish that brings families together. It takes about 40 minutes to make.
+
+----- ANSWER D
+This vegetable thenthuk recipe is a real comfort dish—the kind that brings everyone to the table. And it only takes about 40 minutes to make.
+
+----- ANSWER E
+together. It only takes 40 minutes to make.
+
+----- ANSWER F
+This vegetable thenthuk recipe is a real comfort food that's great for sharing with family. It only takes about 40 minutes to make.
+
+----- ANSWER G
+This vegetable thenthuk recipe is a real treat, and it’s the kind of meal that brings everyone to the table. You can have it ready in about 40 minutes.
+
+----- ANSWER H
+This vegetable thenthuk recipe is a lovely way to bring the family together. It only takes 40 minutes to make.
+
+----- ANSWER I
+This nice vegetable thenthuk recipe is a cozy dish that brings families together. It only takes 40 minutes to make.
+
+----- ANSWER J
+This vegetable thenthuk recipe is a really nice dish that's perfect for getting the family together. You can have it ready in about 40 minutes.
+
+----- ANSWER K
+This vegetable thenthuk is a heartwarming dish that brings families together. It takes just 40 minutes to prepare.
+
+----- ANSWER L
+This vegetable thenthuk recipe makes a warm, comforting dish that's great for bringing the family to the table. And it only takes 40 minutes to prepare.
+
+----- ANSWER M
+This nice vegetable thenthuk recipe is a cozy dish that brings families together. It only takes 40 minutes to make.
+
+----- ANSWER N
+This vegetable thenthuk recipe is such a cozy meal, perfect for sharing with the family. You can have it ready in about 40 minutes.
+
+----- ANSWER O
+This vegetable thenthuk recipe is a warm, comforting dish that brings families together. It takes just 40 minutes to prepare.
+
+----- ANSWER P
+This vegetable thenthuk recipe is a lovely way to bring the family together. It only takes 40 minutes to make.
+
+=== END CASE humanize-en-043
+
+=== CASE humanize-en-048 | humanize | medium text | 16 answers
+INPUT:
+Recycling plays a vital role in environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Recycling contributes directly to environmental conservation; in 2022, the city recycled 38% of its municipal waste.
+
+MUST KEEP VERBATIM: "2022", "38%"
+
+----- ANSWER A
+Recycling is important for environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER B
+Recycling contributes to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER C
+Recycling contributes to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER D
+Recycling contributes to environmental conservation. In 2022, the city recycled 38 percent of its municipal waste.
+
+----- ANSWER E
+Recycling contributes to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER F
+Recycling is essential to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER G
+Recycling supports environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER H
+Recycling contributes to environmental conservation. In 2022, the city recycled 38 percent of its municipal waste.
+
+----- ANSWER I
+Recycling contributes materially to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER J
+Recycling contributes to environmental conservation. In 2022, the city processed 38% of its municipal waste through recycling programs.
+
+----- ANSWER K
+Recycling is a primary method of environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER L
+In 2022, the city recycled 38% of its municipal waste, a measurable contribution to environmental conservation.
+
+----- ANSWER M
+Recycling contributes materially to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+----- ANSWER N
+38% of the city's municipal waste was recycled in 2022.
+
+----- ANSWER O
+The city recycled 38% of its municipal waste in 2022, contributing to environmental conservation through recycling.
+
+----- ANSWER P
+Recycling is essential to environmental conservation. In 2022, the city recycled 38% of its municipal waste.
+
+=== END CASE humanize-en-048
+
+=== CASE humanize-en-046 | humanize | medium text | 16 answers
+INPUT:
+Experience unparalleled comfort with our ergonomic office chair. Its innovative design supports your posture throughout the day.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I tried yoga. I am not bendy. The instructor said 'just breathe,' which I was already doing, thanks. Somehow I left more tired than I came, and also a little smug.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Our office chair is ergonomic, which means it holds your back up so you don't have to. It supports your posture all day, which is more than I can manage on my own.
+
+----- ANSWER A
+Our office chair is comfortable. The shape supports your back all day.
+
+----- ANSWER B
+This office chair is designed for comfort. Its shape helps you sit up straight all day.
+
+----- ANSWER C
+This office chair is comfortable. The design keeps your back in a good position while you work.
+
+----- ANSWER D
+I sat in the ergonomic office chair. It was surprisingly comfortable. The design was meant to help my posture, and it seemed to work.
+
+----- ANSWER E
+I got an ergonomic office chair. It holds up my posture all day, which is more than my last chair managed. The design is meant to keep you comfortable, and mostly it does.
+
+----- ANSWER F
+Our office chair is comfortable. The design keeps your back in a good position all day.
+
+----- ANSWER G
+I tried this office chair. I am not used to sitting properly for long stretches. The sales rep said it supports good posture, which is exactly what I needed. Somehow I spent the whole day sitting here and didn’t feel sore at all, and also a little surprised.
+
+----- ANSWER H
+Our office chair is made for comfort. It has an ergonomic design that helps with posture all day.
+
+----- ANSWER I
+to
+
+sit
+
+in
+
+this
+
+chair.
+
+It
+
+holds
+
+your
+
+back
+
+up
+
+like
+
+it
+
+believes
+
+in
+
+you.
+
+You
+
+won’t
+
+slump.
+
+You’ll
+
+just
+
+sit
+
+there,
+
+smug
+
+as
+
+hell,
+
+while
+
+your
+
+spine
+
+does
+
+exactly
+
+what
+
+it’s
+
+meant
+
+to.
+
+----- ANSWER J
+I tried an ergonomic office chair. It’s supposed to be comfortable. The design claims to support your posture all day long.
+
+----- ANSWER K
+I tried a yoga class. I am not bendy. The instructor said 'just breathe,' which I was already doing, thanks. Somehow I left more tired than I came, and also a little smug.
+
+Experience unparalleled comfort with our ergonomic office chair. Its innovative design supports your posture throughout the day.
+
+----- ANSWER L
+I tried the chair. My back stopped complaining by Tuesday. It does not look like much, but it holds you up all day without asking for anything back.
+
+----- ANSWER M
+I tried this ergonomic office chair. It's comfortable. The design supports your posture all day, which is nice. I sat in it and felt slightly better about my back.
+
+----- ANSWER N
+Our ergonomic office chair is actually comfortable. The design helps you keep your posture right all day long.
+
+----- ANSWER O
+I tried this ergonomic office chair. It's actually comfortable. The design supports my posture all day, which is a nice change.
+
+----- ANSWER P
+I tried the ergonomic office chair. It’s supposed to be comfortable. The design claims to support your posture all day.
+
+=== END CASE humanize-en-046
+
+=== CASE humanize-en-045 | humanize | medium text | 16 answers
+INPUT:
+The train journey from Jammu to Srinagar was nothing short of magical. As we wound through the mountains, the landscape transformed — lush valleys, snow-capped peaks, and shimmering rivers unfolded before our eyes. It wasn't just a trip; it was a pilgrimage of the soul. My daughter, age 7, pressed her face against the window for hours. Truly, some journeys change you forever.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, dramatic_dash, reflexive_triad, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The train from Jammu to Srinagar wound up into the mountains, and outside the window the green valleys gave way to snowy peaks. My daughter, age 7, kept her face pressed to the glass for hours. It felt like more than a trip.
+
+MUST KEEP VERBATIM: "Jammu", "Srinagar", "age 7"
+
+----- ANSWER A
+The train from Jammu to Srinagar wound through the mountains, and the land kept changing outside the window. Green valleys, peaks holding snow, rivers catching the light. My daughter, seven years old, pressed her face to the glass and stayed there for hours. Some journeys stay with you.
+
+----- ANSWER B
+The train from Jammu to Srinagar wound through the mountains, and the land kept changing as we moved. Green valleys opened up, snow-capped peaks rose ahead, and rivers flashed in the sun. My daughter, seven years old, kept her face pressed to the window for hours. Some journeys change you forever.
+
+----- ANSWER C
+The train ride from Jammu to Srinagar felt like magic. We wound through the mountains, and the world outside shifted: lush valleys opened up, snow-capped peaks rose against the sky, and rivers shimmered in the light. My seven-year-old daughter pressed her face against the glass for hours, watching it all pass by. It was more than a trip; it was a pilgrimage of the soul. Some journeys change you forever.
+
+----- ANSWER D
+As the train wound its way from Jammu to Srinagar, the mountains unfolded like a canvas of breathtaking beauty. Lush valleys stretched out, snow-capped peaks rose high, and shimmering rivers glinted in the light, a mesmerizing spectacle that played out before our eyes. The journey was more than just a trip; it was a soul-stirring passage. My 7-year-old daughter was entranced, her face pressed against the windowpane for hours, drinking in the ever-changing view. And as the landscape flowed by, it left an indelible mark, a reminder that some journeys forever alter the path ahead.
+
+----- ANSWER E
+the
+
+train
+
+climbed
+
+from
+
+Jammu
+
+toward
+
+Srinagar,
+
+the
+
+world
+
+outside
+
+shifted
+
+like
+
+a
+
+dream
+
+unfolding.
+
+Green
+
+valleys
+
+dipped
+
+and
+
+rose,
+
+rivers
+
+caught
+
+the
+
+light
+
+and
+
+flashed
+
+silver,
+
+and
+
+peaks
+
+wore
+
+snow
+
+like
+
+crowns.
+
+My
+
+daughter,
+
+seven
+
+years
+
+old,
+
+pressed
+
+her
+
+nose
+
+to
+
+the
+
+glass,
+
+her
+
+breath
+
+fogging
+
+the
+
+window
+
+in
+
+soft
+
+puffs.
+
+Hour
+
+after
+
+hour,
+
+she
+
+watched
+
+without
+
+speaking.
+
+In
+
+that
+
+quiet,
+
+the
+
+mountains
+
+spoke
+
+for
+
+her.
+
+Some
+
+trips
+
+don’t
+
+just
+
+move
+
+you
+
+across
+
+land—
+
+they
+
+move
+
+something
+
+inside.
+
+----- ANSWER F
+The train ride from Jammu to Srinagar felt like a dream. We wound through the mountains as the view shifted from lush valleys to snow-capped peaks and rivers that caught the light. My seven-year-old daughter kept her face pressed against the glass for hours, watching it all go by. This was more than a trip; it was a journey that leaves a mark on you.
+
+----- ANSWER G
+The train chugged from Jammu toward Srinagar, and magic seeped in slow. We curved through mountains, and the world shifted—green valleys unfurled, snow-capped peaks loomed, rivers sparkled like broken glass. It wasn’t a ride. It was a pull, soft as breath, on something deep. My seven-year-old pressed her nose to the window, cheeks squished, for hours. Some trips don’t just move you. They settle in, like sunlight through a window, and stay.
+
+----- ANSWER H
+The train from Jammu to Srinagar moved through the mountains like a story unfolding. Valleys grew greener as we climbed, and snow-capped peaks stood bright against the sky. Rivers caught the light and shimmered as we passed them. My seven-year-old daughter kept her face pressed to the window, watching the world go by for hours. The journey changed something in us that will not go back to the way it was.
+
+----- ANSWER I
+The train climbed from Jammu toward Srinagar. Outside the glass, the world shifted. Lush valleys opened up, snow-capped peaks rose high, and rivers shimmered in the light. My seven-year-old daughter spent hours with her face pressed against the window, watching it all. It felt less like a trip and more like a pilgrimage of the soul. Some journeys leave you changed.
+
+----- ANSWER J
+The train from Jammu to Srinagar was magical. We wound through the mountains, and the landscape kept changing: lush valleys, snow-capped peaks, rivers shining in the light. My daughter, seven years old, pressed her face against the window for hours. Some journeys change you forever.
+
+----- ANSWER K
+The train ride from Jammu to Srinagar felt like stepping into a dream. We twisted and turned through the mountains, and the world outside shifted. Green valleys opened up, then mountains wore caps of snow, and rivers gleamed as they passed. This was more than just travel; it was a journey for the spirit. My seven-year-old daughter kept her face glued to the glass for hours. Some trips, you know, they stay with you always.
+
+----- ANSWER L
+The train from Jammu to Srinagar climbed into the mountains, and the world outside the window kept changing. Lush valleys gave way to snow-capped peaks, and rivers caught the light and shimmered. My daughter, seven years old, pressed her face against the glass for hours, not saying a word. Some journeys change you. This one did.
+
+----- ANSWER M
+The train ride from Jammu to Srinagar felt like something out of a dream. We curved through the mountains, and the world outside shifted steadily: green valleys rolled by, snow-capped peaks rose sharp against the sky, and rivers glinted like silver as they flowed past. My seven-year-old daughter pressed her small face to the window for hour after hour, never tiring of the view. This trip wasn’t just a way to get from one place to another. It was a quiet, deep shift inside us. Some journeys leave their mark on you, forever.
+
+----- ANSWER N
+The train wound through the mountains, andes, and the world shifted outside the glass. Lush valleys gave way to snow-capped peaks, and rivers sparkled in the sunlight. It was more than a trip; it was a pilgrimage for the soul. My daughter, seven years old, pressed her face to the window for hours, drinking in every turn. Some journeys stay with you long after the tracks end.
+
+----- ANSWER O
+The train wound its way from Jammu toward Srinagar, moving through a landscape that changed with every mile. Lush valleys gave way to snow-capped peaks, and shimmering rivers appeared through the mountain passes. My seven-year-old daughter spent hours with her face pressed against the glass, watching it all unfold. It felt less like a simple trip and more like a pilgrimage of the soul. Some journeys change you forever.
+
+----- ANSWER P
+The train ride from Jammu to Srinagar felt like magic. We wound through the mountains, and the view shifted from lush valleys to snow-capped peaks and shimmering rivers. It was more than a trip; it was a pilgrimage for the soul. My seven-year-old daughter pressed her face against the window for hours. Some journeys change you forever.
+
+=== END CASE humanize-en-045
+
+=== CASE humanize-en-047 | humanize | medium text | 16 answers
+INPUT:
+I am excited to share that after much consideration, I have decided to relocate to Toronto in August. This decision was not easy; however, it represents a pivotal step in my personal and professional journey. Furthermore, I look forward to embracing new opportunities.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Big news: I'm moving to Toronto in August. It wasn't an easy decision, but it feels like the right step for my life and my work, and I'm looking forward to what's next.
+
+MUST KEEP VERBATIM: "Toronto", "August"
+
+----- ANSWER A
+I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like the right next step for me, both personally and professionally. I’m really looking forward to seeing what comes next.
+
+----- ANSWER B
+I wanted to let you know that after thinking it over, I've decided to move to Toronto in August. It wasn't an easy choice to make, but it feels like the right move for me and my career. I'm really looking forward to seeing what opportunities are waiting for me there.
+
+----- ANSWER C
+I'm really looking forward to sharing that I've decided to move to Toronto in August. It wasn't an easy decision, but it feels like an important next step for me, both personally and professionally. I'm excited to see what new opportunities come my way.
+
+----- ANSWER D
+I’m excited to share that after a lot of thought, I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like an important step forward in my personal and professional life. I’m also looking forward to seeing what new opportunities come my way.
+
+----- ANSWER E
+I’m really excited to share that I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like the right next step for me, both personally and professionally. I’m looking forward to what’s ahead and all the new opportunities it might bring.
+
+----- ANSWER F
+I'm really excited to share that I've decided to move to Toronto this August. It wasn't an easy choice, but it feels like the right next step for me, both personally and for my career. I'm looking forward to seeing what new things come my way.
+
+----- ANSWER G
+I’m excited to tell you that after thinking it over a lot, I’ve decided to move to Toronto in August. This wasn’t an easy choice, but it’s a big step for my personal life and my career. I’m really looking forward to all the new chances there.
+
+----- ANSWER H
+I've got some news: after a lot of thinking, I've decided to move to Toronto in August. It wasn't an easy decision, but it feels like the right step for me, both personally and professionally. I'm looking forward to what comes next.
+
+----- ANSWER I
+I've decided to move to Toronto this August. It wasn't an easy choice to make, but I feel like it's the right next step for my life and my career. I'm really looking forward to seeing what new opportunities come my way.
+
+----- ANSWER J
+I've been thinking a lot about this, and I've decided to move to Toronto in August. It wasn't an easy choice, but it feels like the right next step for me, personally and professionally. I'm really looking forward to what comes next.
+
+----- ANSWER K
+I’m really excited to tell you I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like a big step forward for me—both personally and at work. I’m looking forward to all the new things that will come from it.
+
+----- ANSWER L
+I’m excited to share that after thinking it over, I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like the right step for my life and my career. I’m really looking forward to seeing what new opportunities come my way.
+
+----- ANSWER M
+I’m happy to share that after thinking it over for a while, I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like a big step forward for me, both personally and professionally. I’m looking forward to seeing what comes next.
+
+----- ANSWER N
+I've got some news: after thinking it over for a long time, I've decided to move to Toronto in August. It wasn't an easy call to make, but it feels like the right step for me, both personally and for work. I'm looking forward to what's ahead.
+
+----- ANSWER O
+I'm happy to share that after a lot of thought, I've decided to move to Toronto in August. It wasn't an easy choice, but it feels like an important step for me, both personally and at work. And I'm looking forward to what comes next.
+
+----- ANSWER P
+I’m excited to share that I’ve decided to move to Toronto in August. It wasn’t an easy choice, but it feels like the right next step for me, both personally and professionally. I’m really looking forward to seeing what new opportunities come my way.
+
+=== END CASE humanize-en-047
+
+=== CASE humanize-en-050 | humanize | long text | 16 answers
+INPUT:
+In today's competitive marketplace, it is imperative for businesses to harness the power of data. Our analysis of 500 small businesses reveals that those using analytics tools saw 23% higher profits. Additionally, they reported improved decision-making, streamlined operations, and enhanced customer engagement. Industry leaders agree that data is the new oil. In conclusion, investing in analytics is no longer optional — it's essential.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, reflexive_triad, vague_authority, summary_ending, staged_contrast, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Of the 500 small businesses we analyzed, those using analytics tools earned 23% higher profits. They also reported better decisions, smoother operations and more engaged customers.
+
+MUST KEEP VERBATIM: "500 small businesses", "23%"
+
+----- ANSWER A
+We analyzed 500 small businesses. Those using analytics tools saw 23% higher profits. They also made better decisions, streamlined operations, and engaged customers more effectively. Data is essential for business success.
+
+----- ANSWER B
+Data drives profit. Our analysis of 500 small businesses shows analytics tools boosted profits by 23%. Users also made better decisions, ran smoother operations, and engaged customers more effectively. Data is the new oil. Investing in analytics is essential.
+
+----- ANSWER C
+Businesses must use data to compete. Our analysis of 500 small businesses shows that those using analytics tools earned 23% more profit. These companies also improved their decision-making, operations, and customer engagement. Investing in analytics is now essential.
+
+----- ANSWER D
+Businesses need data to compete. Our study of 500 small businesses found that those using analytics tools made 23% higher profits. They also made better decisions, ran leaner operations, and engaged customers more. Data is the new oil. Investing in analytics is essential.
+
+----- ANSWER E
+In competitive markets, businesses must use data. Analyzing 500 small businesses shows those with analytics tools had 23% higher profits. They also made better decisions, ran operations more smoothly, and engaged customers better. Industry leaders say data is the new oil. Investing in analytics is essential, not optional.
+
+----- ANSWER F
+Businesses must use data. Our analysis of 500 small businesses shows analytics users earned 23% more profit. They also made better decisions, ran operations more smoothly, and engaged customers more effectively. Leaders call data the new oil. Investing in analytics is essential.
+
+----- ANSWER G
+Businesses need to use their data. We studied 500 small businesses: those using analytics tools made 23% higher profits. They also reported better decisions, leaner operations, and stronger customer engagement. Investing in analytics is essential.
+
+----- ANSWER H
+23% higher profits. Better decisions. Smoother operations. Stronger customer engagement. Data drives results. Investing in analytics is essential.
+
+----- ANSWER I
+Businesses must use data to compete. Our analysis of 500 small businesses shows that those using analytics tools earned 23% higher profits. These companies also made better decisions, streamlined operations, and engaged customers more effectively. Data is a vital resource. Investing in analytics is essential.
+
+----- ANSWER J
+Businesses must use data to compete. Our analysis of 500 small businesses found that those using analytics tools had 23% higher profits, made better decisions, streamlined operations, and improved customer engagement. Industry leaders call data the new oil. Investing in analytics is now essential.
+
+----- ANSWER K
+Businesses need data. Our analysis of 500 small businesses found that those using analytics tools saw 23% higher profits. They also reported better decisions, smoother operations, and stronger customer engagement. Industry leaders call data the new oil. Investing in analytics is no longer optional. It is essential.
+
+----- ANSWER L
+Businesses must use data to compete. We analyzed 500 small businesses and found that those using analytics tools increased profits by 23%. These companies also made better decisions, streamlined operations, and engaged customers more effectively. Analytics is now a requirement for success.
+
+----- ANSWER M
+Businesses must use data to compete. Our analysis of 500 small businesses shows those using analytics tools earned 23% higher profits. They also reported better decision-making, smoother operations, and stronger customer engagement. Industry leaders call data the new oil. Investing in analytics is now essential, not optional.
+
+----- ANSWER N
+Our analysis of 500 small businesses shows that those using analytics tools saw 23% higher profits. They also reported better decision-making, streamlined operations, and stronger customer engagement. Industry leaders call data the new oil. Investing in analytics is now essential.
+
+----- ANSWER O
+Businesses must harness data to compete. A study of 500 small businesses found analytics users saw 23% higher profits. They also reported better decisions, streamlined operations, and stronger customer engagement. Industry leaders call data the new oil. Investing in analytics is essential.
+
+----- ANSWER P
+We analyzed 500 small businesses. Those using analytics tools saw 23% higher profits. They also made better decisions, streamlined operations, and engaged customers more effectively. Industry leaders call data the new oil. Investing in analytics is essential.
+
+=== END CASE humanize-en-050
+
+=== CASE humanize-en-052 | humanize | medium text | 16 answers
+INPUT:
+Artificial intelligence is reshaping the landscape of healthcare. Moreover, machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. It is not merely a tool; it is a revolution in diagnostics.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+Artificial intelligence is changing healthcare in measurable ways. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy, a substantial advance in diagnostics.
+
+MUST KEEP VERBATIM: "diabetic retinopathy", "94%"
+
+----- ANSWER A
+Artificial intelligence is transforming healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy, fundamentally altering diagnostic processes.
+
+----- ANSWER B
+Artificial intelligence is changing healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. It is not merely a tool; it is a revolution in diagnostics.
+
+----- ANSWER C
+of
+
+healthcare.
+
+Machine
+
+learning
+
+algorithms
+
+can
+
+detect
+
+diabetic
+
+retinopathy
+
+with
+
+94%
+
+accuracy.
+
+This
+
+represents
+
+a
+
+transformative
+
+advance
+
+in
+
+diagnostic
+
+capability.
+
+----- ANSWER D
+Artificial intelligence is changing healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. This is a revolution in diagnostics, not merely a tool.
+
+----- ANSWER E
+Artificial intelligence is reshaping healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. This represents a significant advancement in diagnostic capability.
+
+----- ANSWER F
+Artificial intelligence is altering healthcare practices. Machine learning algorithms can detect diabetic retinopathy with 94% accuracy, representing a significant shift in diagnostic capabilities.
+
+----- ANSWER G
+Artificial intelligence is reshaping the landscape of healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. This represents a revolution in diagnostics.
+
+----- ANSWER H
+Artificial intelligence is changing healthcare. Machine learning algorithms now detect diabetic retinopathy with 94% accuracy. This technology represents a significant shift in diagnostic methods.
+
+----- ANSWER I
+Artificial intelligence is transforming healthcare. Machine learning algorithms can detect diabetic retinopathy with 94% accuracy. This represents a significant advancement in diagnostic capabilities.
+
+----- ANSWER J
+Artificial intelligence is changing healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. This is a revolution in diagnostics, not merely a tool.
+
+----- ANSWER K
+Artificial intelligence is changing healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. This represents a significant advance in diagnostics.
+
+----- ANSWER L
+Artificial intelligence is altering medical practice. Machine learning algorithms now detect diabetic retinopathy with 94% accuracy. This constitutes a change in diagnostic method, not simply an additional instrument.
+
+----- ANSWER M
+Machine learning algorithms now detect diabetic retinopathy with 94% accuracy. This marks a significant shift in diagnostic practice, not simply an incremental improvement.
+
+----- ANSWER N
+Artificial intelligence is transforming healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy, marking a significant shift in diagnostic capabilities.
+
+----- ANSWER O
+Artificial intelligence is reshaping healthcare. Machine learning algorithms can now detect diabetic retinopathy with 94% accuracy. It is a revolution in diagnostics.
+
+----- ANSWER P
+Artificial intelligence is transforming healthcare. Machine learning algorithms now detect diabetic retinopathy with 94% accuracy. This capability represents a significant shift in diagnostic practice.
+
+=== END CASE humanize-en-052
+
+=== CASE humanize-en-049 | humanize | medium text | 16 answers
+INPUT:
+The bustling night market of Taipei is a sensory paradise. Moreover, the tantalizing aromas of stinky tofu and grilled squid fill the air. It is a vibrant tapestry of sights, sounds, and flavors that captivates every visitor.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary, reflexive_triad
+
+REFERENCE (one acceptable rewrite):
+The night market in Taipei is crowded and loud, and the smell of stinky tofu and grilled squid hangs over everything. Nobody walks through it without stopping to look.
+
+MUST KEEP VERBATIM: "Taipei", "stinky tofu", "grilled squid"
+
+----- ANSWER A
+Taipei’s night market hums with life, a sensory feast. The air thickens with the scent of stinky tofu and grilled squid curling over hot grills. Sights, sounds, and flavors weave together, holding every visitor in their grip.
+
+----- ANSWER B
+Taipei’s night market hums with life, a place where the air hangs heavy with the sharp scent of stinky tofu and the savory smoke of grilled squid. Sights, sounds, and flavors collide here, pulling every visitor into the thick of the crowd.
+
+----- ANSWER C
+The night market in Taipei hums with life. Stinky tofu sizzles on a griddle, its pungent scent mixing with the smoky smell of grilled squid. Lights flicker from paper lanterns, and vendors call out in quick, cheerful voices. A child tugs at her mother’s sleeve, pointing at a pile of glistening mangoes. Some sip tea from small cups, others crunch on peanuts. It all weaves together—sights, smells, sounds—so tightly that even the most hurried visitor pauses, drawn in.
+
+----- ANSWER D
+The night market in Taipei hums with life. The smell of stinky tofu and grilled squid drifts through the air. Bright lights and loud voices mix with the taste of street food, pulling visitors into the crowd.
+
+----- ANSWER E
+Taipei's night markets pulse with life. The scent of grilled squid and stinky tofu drifts through the air, pulling visitors into a rush of sights, sounds, and flavors.
+
+----- ANSWER F
+the
+
+air
+
+thick
+
+with
+
+the
+
+sharp
+
+bite
+
+of
+
+stinky
+
+tofu
+
+and
+
+the
+
+sizzle
+
+of
+
+grilled
+
+squid
+
+on
+
+hot
+
+grills
+
+the
+
+night
+
+market
+
+in
+
+taipei
+
+pulses
+
+with
+
+life
+
+lanterns
+
+glow
+
+warm
+
+and
+
+golden
+
+above
+
+crowded
+
+lanes
+
+voices
+
+rise
+
+and
+
+fall
+
+with
+
+laughter
+
+and
+
+bargaining
+
+every
+
+step
+
+a
+
+new
+
+burst
+
+of
+
+color
+
+taste
+
+sound
+
+the
+
+city
+
+breathes
+
+in
+
+one
+
+long
+
+unbroken
+
+rhythm
+
+----- ANSWER G
+The night market in Taipei is alive. The air is thick with the sharp tang of stinky tofu and the smoky sweetness of grilled squid. Everywhere you look, there’s something to catch your eye, something to hear, something to taste.
+
+----- ANSWER H
+Taipei's night market hums late into the evening. The smell of stinky tofu and grilled squid drifts through the crowd. Lights, voices, and flavors pull every visitor in.
+
+----- ANSWER I
+The night market of Taipei pulses with life, a whirlwind of sensations that sweeps up every visitor. The air is thick with the pungent smells of stinky tofu sizzling on grills and squid charring on skewers. Sights, sounds, and flavors swirl together in a mesmerizing dance.
+
+----- ANSWER J
+Taipei’s busy night market wraps around you like a living, breathing place. The sharp, mouthwatering smells of stinky tofu and grilled squid hang thick in the air. Every visitor gets pulled in by the mix of bright lights, chatter, and bold tastes that fill every corner.
+
+----- ANSWER K
+Taipei's night market hums with life, a feast for the senses. The air hangs thick with the sharp scent of stinky tofu and the smoky perfume of grilled squid. Everywhere you look, listen, and taste, a captivating energy unfolds.
+
+----- ANSWER L
+Taipei's night market hums and crowds under the lights. The smell of stinky tofu and grilled squid drifts through the air. Sights, sounds, and flavors crowd in from every side, and few visitors walk away untouched.
+
+----- ANSWER M
+Taipei's night market hums and shoves and never quite settles. The smell of stinky tofu drifts over the crowd, then grilled squid, then both at once. Everywhere you turn there is something to see, something sizzling, something calling out, and it pulls you in.
+
+----- ANSWER N
+Taipei's night market hums with life. The air thickens with the scent of grilled squid and stinky tofu. Sights, sounds, and flavors collide, pulling every visitor into the crowd.
+
+----- ANSWER O
+The night market of Taipei glows with scent and sound. Stinky tofu and grilled squid drift through the air, drawing every passerby into a vivid swirl of flavor and light.
+
+----- ANSWER P
+Taipei’s night market hums with life, a sensory feast where the sharp scent of stinky tofu and the smoky aroma of grilled squid drift through the air. It is a place where sights, sounds, and flavors weave together, holding every visitor in their grip.
+
+=== END CASE humanize-en-049
+
+=== CASE humanize-en-054 | humanize | medium text | 16 answers
+INPUT:
+I hope you're doing well! I just wanted to follow up on my previous email regarding the contract renewal. As mentioned, the deadline is Friday, May 9. It would be greatly appreciated if you could kindly review and sign the document at your earliest convenience. Thank you so much!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Following up on the contract renewal: please review and sign it by Friday, May 9. Thanks.
+
+MUST KEEP VERBATIM: "Friday, May 9"
+
+----- ANSWER A
+Hope you’re well. Following up on my earlier email about contract renewal. The deadline is Friday, May 9. Please review and sign the document as soon as you can. Thanks!
+
+----- ANSWER B
+Please review and sign the contract renewal by Friday, May 9.
+
+----- ANSWER C
+Doing well? Following up on the contract renewal email. Deadline is Friday, May 9. Review and sign the document at your earliest convenience. Thank you.
+
+----- ANSWER D
+I am following up on my previous email about the contract renewal. The deadline is Friday, May 9. Please review and sign the document as soon as possible.
+
+----- ANSWER E
+I am following up on my earlier email about the contract renewal. The deadline is Friday, May 9. Please review and sign the document when you can. Thank you.
+
+----- ANSWER F
+I'm following up on the contract renewal. The deadline is Friday, May 9. Please review and sign the document when you can. Thank you.
+
+----- ANSWER G
+Deadline: May 9.  
+Please review and sign the contract.  
+
+Thank you.
+
+----- ANSWER H
+Please sign the contract renewal by Friday, May 9. Let me know if you have any questions.
+
+----- ANSWER I
+Following up on my last email about the contract renewal. The deadline is Friday, May 9. Please review and sign the document when you can. Thank you.
+
+----- ANSWER J
+I am following up on my previous email about the contract renewal. The deadline is Friday, May 9. Please review and sign the document at your earliest convenience.
+
+----- ANSWER K
+Following up on my earlier email about the contract renewal. The deadline is Friday, May 9. Please review and sign the document when you can. Thank you.
+
+----- ANSWER L
+Following up on the contract renewal. The deadline is Friday, May 9. Please review and sign the document. Thank you.
+
+----- ANSWER M
+Following up on the contract renewal. The deadline is Friday, May 9. Please review and sign.
+
+----- ANSWER N
+The contract renewal deadline is Friday, May 9. Please review and sign the document soon. Thank you.
+
+----- ANSWER O
+Following up on the contract renewal. The deadline is Friday, May 9. Please review and sign when you can. Thanks.
+
+----- ANSWER P
+Following up on the contract renewal. The deadline is Friday, May 9. Please review and sign.
+
+=== END CASE humanize-en-054
+
+=== CASE humanize-en-056 | humanize | medium text | 16 answers
+INPUT:
+Regular physical activity is undeniably essential for overall well-being. The WHO recommends 150 minutes of moderate exercise per week.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Regular physical activity is important for health; the WHO recommends 150 minutes of moderate exercise per week.
+
+MUST KEEP VERBATIM: "WHO", "150 minutes"
+
+----- ANSWER A
+Regular physical activity is essential to general health. The WHO recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER B
+Regular physical activity is essential for overall well-being. The WHO recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER C
+Consistent physical activity is necessary for general health. The World Health Organization recommends 150 minutes of moderate exercise each week.
+
+----- ANSWER D
+Physical activity is essential for well-being. The World Health Organization recommends 150 minutes of moderate exercise weekly.
+
+----- ANSWER E
+Regular physical activity is essential for overall well-being. The World Health Organization recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER F
+Regular physical activity is essential to health. The WHO recommends 150 minutes of moderate exercise each week.
+
+----- ANSWER G
+Consistent physical activity is necessary for maintaining general health. The World Health Organization recommends 150 minutes of moderate-intensity exercise each week.
+
+----- ANSWER H
+Physical activity is essential for maintaining overall health. The World Health Organization recommends accumulating at least 150 minutes of moderate-intensity aerobic physical activity per week for adults.
+
+----- ANSWER I
+The World Health Organization recommends 150 minutes of moderate physical activity per week, a guideline grounded in evidence that regular exercise is fundamental to maintaining health.
+
+----- ANSWER J
+Regular physical activity is essential for overall well-being. The World Health Organization recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER K
+Regular physical activity is essential for overall well-being. The World Health Organization recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER L
+Regular physical activity is indispensable for maintaining overall health. The World Health Organization recommends a minimum of 150 minutes of moderate exercise per week.
+
+----- ANSWER M
+Regular physical activity is essential to overall well-being. The WHO recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER N
+Regular physical activity is essential for overall well-being. The World Health Organization recommends 150 minutes of moderate exercise per week.
+
+----- ANSWER O
+Consistent physical activity is necessary for health. The World Health Organization advises a minimum of 150 minutes of moderate exercise each week.
+
+----- ANSWER P
+Regular physical activity is indispensable for general well-being. The World Health Organization recommends 150 minutes of moderate exercise per week.
+
+=== END CASE humanize-en-056
+
+=== CASE humanize-en-051 | humanize | medium text | 16 answers
+INPUT:
+Today marks a truly special day as my sister Lhamo celebrates her 30th birthday. Her kindness and unwavering support have been a constant source of inspiration.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+It's my sister Lhamo's 30th birthday today! She's always been kind and always had my back, and I look up to her for it.
+
+MUST KEEP VERBATIM: "Lhamo", "30th birthday"
+
+----- ANSWER A
+Today's a special day: my sister Lhamo turns 30. Her kindness and steady support have inspired me for as long as I can remember.
+
+----- ANSWER B
+Today’s a special one—my sister Lhamo is turning 30. She’s always so kind and steady, and I’ve never stopped being inspired by her.
+
+----- ANSWER C
+Today is a really special day — my sister Lhamo is turning 30. Her kindness and steady support have always been a source of inspiration for me.
+
+----- ANSWER D
+Today is a really special day because my sister Lhamo is turning 30. She's always been so kind and supportive, and I've always looked up to her for that.
+
+----- ANSWER E
+Today is a special day — my sister Lhamo turns 30. Her kindness and the way she always supports me have inspired me more than I can say.
+
+----- ANSWER F
+Today is a special day—my sister Lhamo turns thirty. Her kindness and steady support have been a constant source of inspiration for me.
+
+----- ANSWER G
+Today is a special day: my sister Lhamo turns 30. Her kindness and steady support have inspired me all along.
+
+----- ANSWER H
+It's my sister Lhamo's 30th birthday today, and that's really something to celebrate. She's always been kind and supportive, and that's been a big inspiration to me.
+
+----- ANSWER I
+Today is a special day because my sister Lhamo is turning 30. Her kindness and the way she’s always there for me have really inspired me over the years.
+
+----- ANSWER J
+Today’s a really special day—my sister Lhamo’s turning 30. She’s so kind, and she’s always there to back me up. That’s the kind of thing that sticks with you, you know?  
+
+(Note: The original text is already quite natural, but adjustments were made to sound more conversational. "Truly special" was softened to "really special," "unwavering support" to "always there to back me up," and "constant source of inspiration" to "the kind of thing that sticks with you, you know?" to maintain warmth and everyday tone. Sentence length is varied, and contractions are used.)  
+
+However, strictly adhering to the "plain words" and "relaxed rhythm" without overcomplicating, the most natural rewrite would be:  
+
+Today marks a special day—my sister Lhamo is celebrating her 30th birthday. Her kindness and steady support have always been a source of inspiration.  
+
+This keeps the core meaning, uses everyday language, and maintains a warm, conversational flow.
+
+----- ANSWER K
+It's a big day today because my sister Lhamo is turning 30. She's always been so kind and supportive, and I really look up to her for that.
+
+----- ANSWER L
+Today’s Lhamo’s 30th birthday. She’s always been so kind and steady, and I don’t know what I’d do without her support.
+
+----- ANSWER M
+Today’s my sister Lhamo’s 30th birthday, and it’s such a special day. She’s always been so kind, and her steady support has been something I’ve always looked up to.
+
+----- ANSWER N
+Today's a really special day – my sister Lhamo's turning 30! She's always been so kind and supportive, and honestly, that's been a huge inspiration to me.
+
+----- ANSWER O
+Today’s a special day—my sister Lhamo is turning 30. Her kindness and steady support have always inspired me.
+
+----- ANSWER P
+Today’s a special day—my sister Lhamo is turning 30. Her kindness and steady support have always inspired me.
+
+=== END CASE humanize-en-051
+
+=== CASE humanize-en-058 | humanize | medium text | 16 answers
+INPUT:
+Our cutting-edge wireless earbuds deliver an immersive audio experience like never before. Enjoy up to 8 hours of playback on a single charge.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Wireless earbuds with up to 8 hours of playback per charge.
+
+MUST KEEP VERBATIM: "8 hours"
+
+----- ANSWER A
+These wireless earbuds deliver immersive audio. You get 8 hours of playback per charge.
+
+----- ANSWER B
+These wireless earbuds provide immersive audio. One charge lasts up to 8 hours.
+
+----- ANSWER C
+Our wireless earbuds give you immersive sound. Up to 8 hours of playback per charge.
+
+----- ANSWER D
+The wireless earbuds deliver an immersive audio experience. Enjoy up to 8 hours of playback on a single charge.
+
+----- ANSWER E
+earbuds
+
+play
+
+hours
+
+----- ANSWER F
+Wireless earbuds with 8 hours of playback per charge.
+
+----- ANSWER G
+These wireless earbuds deliver immersive audio. They play up to 8 hours on a single charge.
+
+----- ANSWER H
+These wireless earbuds provide high-quality sound. One charge lasts eight hours.
+
+----- ANSWER I
+Our wireless earbuds deliver immersive audio. A single charge gives up to 8 hours of playback.
+
+----- ANSWER J
+Our wireless earbuds deliver immersive audio. Up to 8 hours of playback on one charge.
+
+----- ANSWER K
+Our wireless earbuds provide immersive audio. They last up to 8 hours on a single charge.
+
+----- ANSWER L
+Our wireless earbuds deliver immersive sound. They play up to 8 hours on one charge.
+
+----- ANSWER M
+These wireless earbuds offer immersive sound. They play for 8 hours on one charge.
+
+----- ANSWER N
+These wireless earbuds give you clear, immersive sound. A single charge lasts up to 8 hours.
+
+----- ANSWER O
+Our wireless earbuds provide immersive audio. Get 8 hours of playback on one charge.
+
+----- ANSWER P
+These wireless earbuds deliver immersive audio. They last 8 hours on a single charge.
+
+=== END CASE humanize-en-058
+
+=== CASE humanize-en-055 | humanize | medium text | 16 answers
+INPUT:
+Plastic pollution is one of the most pressing environmental crises of our era. Every year, over 8 million tons of plastic enter our oceans, threatening marine life, ecosystems, and human health. Experts warn that by 2050, there could be more plastic than fish in the sea. It's not just an environmental issue — it's a moral imperative. Together, we can make a difference.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Morning in the hills smells of juniper smoke and wet stone. The light comes slowly, as if it has somewhere better to be, and the birds start before anyone else is ready.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, reflexive_triad, vague_authority, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Every year more than 8 million tons of plastic drift into the oceans. It harms the creatures that live there, and in the end it reaches us. By 2050 the sea may hold more plastic than fish, and that weight sits on all of our hands.
+
+MUST KEEP VERBATIM: "8 million tons", "2050"
+
+----- ANSWER A
+Plastic drifts into the ocean by the millions of tons each year—eight, they say. It tangles in currents, chokes birds, slips into the bellies of fish. By 2050, there might be more of it in the sea than all the fish left swimming. This isn’t just about nature. It’s about what we choose to carry.
+
+----- ANSWER B
+Plastic waste is a big problem now. Each year, more than 8 million tons of plastic end up in the sea. This harms sea animals, their homes, and us. Some people think that by 2050, the sea might hold more plastic than fish. We have to do something about it. We can all help change this.
+
+----- ANSWER C
+Morning in the hills smells of juniper smoke and wet stone. The light comes slowly, as if it has somewhere better to be, and the birds start before anyone else is ready.
+
+Plastic pollution is one of the most pressing environmental crises of our era. Every year, over 8 million tons of plastic enter our oceans, threatening marine life, ecosystems, and human health. Experts warn that by 2050, there could be more plastic than fish in the sea. It's not just an environmental issue — it's a moral imperative. Together, we can make a difference.
+
+----- ANSWER D
+Plastic pollution is a crisis of our time. Every year, more than 8 million tons of it drift into the oceans, where it settles into the water and threatens the fish and the people who rely on them. There is a warning that by 2050, the plastic will outnumber the fish in the sea. This is a matter of conscience. We can change this.
+
+----- ANSWER E
+Plastic pollution is one of the most pressing environmental crises of our era. Every year, over 8 million tons of plastic enter our oceans, threatening marine life, ecosystems, and human health. Experts warn that by 2050, there could be more plastic than fish in the sea. It is a moral imperative. Together, we can make a difference.
+
+----- ANSWER F
+Plastic pollution is a major environmental problem today. Each year, more than 8 million tons of plastic end up in the oceans. This harms marine life, whole ecosystems, and people's health. By 2050, there could be more plastic than fish in the sea. It's not just an environmental thing — it's a duty to do what's right. We can all help change this.
+
+----- ANSWER G
+Plastic waste is choking the planet. More than 8 million tons of it wash into the oceans every year, poisoning marine life and eventually finding its way into our own bodies. If things continue this way, the sea will hold more plastic than fish by 2050. This is a failure of our own making, and we have to fix it.
+
+----- ANSWER H
+Plastic is everywhere now, and it's choking the oceans. Every year more than 8 million tons of it ends up in the sea, killing marine life and poisoning ecosystems and people. By 2050 there could be more plastic than fish. That's not just an environmental problem. It's a moral one. We can still change this.
+
+----- ANSWER I
+Morning in the hills smells of juniper smoke and wet stone. The light comes slowly, as if it has somewhere better to be, and the birds start before anyone else is ready.
+
+Plastic pollution is one of the most pressing environmental crises of our era. Every year, over 8 million tons of plastic enter our oceans, threatening marine life, ecosystems, and human health. Experts warn that by 2050, there could be more plastic than fish in the sea. It's not just an environmental issue — it's a moral imperative. Together, we can make a difference.
+
+----- ANSWER J
+The air is thick with plastic waste, a problem that grips our world today. More than 8 million tons of plastic pour into the oceans every year, harming the life within them, the delicate balance of ecosystems, and our own well-being. By 2050, the sea may hold more plastic than fish, a stark warning from those who track these changes. We face a choice: to let this happen, or to act.
+
+----- ANSWER K
+Plastic pollution is a defining crisis of our time. Every year, more than 8 million tons of plastic flow into the oceans, harming marine life, ecosystems, and people. By 2050, there could be more plastic in the sea than fish. This is a moral issue as much as an environmental one, and we can change the outcome.
+
+----- ANSWER L
+Every year, more than 8 million tons of plastic reach the ocean, endangering marine life, ecosystems, and human health. By 2050, there could be more plastic in the sea than fish. This is a moral question as much as an environmental one, and acting together is the only way forward.
+
+----- ANSWER M
+Plastic pollution is one of the worst environmental crises we face. Every year, more than 8 million tons of plastic end up in the oceans, and it harms marine life, ecosystems, and human health. By 2050, some researchers say, there could be more plastic in the sea than fish. This is a moral problem as much as an environmental one. Together, we can make a difference.
+
+----- ANSWER N
+Plastic pollution is one of the most urgent environmental crises of our time. Each year, more than 8 million tons of plastic flows into our oceans, endangering marine life, ecosystems, and human health. By 2050, there could be more plastic than fish in the sea, experts note. This is not just an environmental problem — it is a moral responsibility. We can make a difference together.
+
+----- ANSWER O
+Plastic pollution is one of the worst environmental crises we face. Every year, more than 8 million tons of plastic end up in the oceans, where it harms marine life, ecosystems and human health. By 2050, there could be more plastic in the sea than fish. We can still change that.
+
+----- ANSWER P
+Morning in the hills smells of juniper smoke and wet stone. The light comes slowly, as if it has somewhere better to be, and the birds start before anyone else is ready.
+
+Plastic pollution is one of the most pressing environmental crises of our era. Every year, over 8 million tons of plastic enter our oceans, threatening marine life, ecosystems, and human health. Experts warn that by 2050, there could be more plastic than fish in the sea. It is a moral imperative. Together, we can make a difference.
+
+=== END CASE humanize-en-055
+
+=== CASE humanize-en-057 | humanize | medium text | 16 answers
+INPUT:
+Nestled amidst the towering Himalayas, the region of Ladakh offers a tranquil escape from the chaos of modern life. Its ancient monasteries, such as Hemis, stand as timeless sentinels of faith. Furthermore, the crystal-clear skies at night reveal a breathtaking tapestry of stars.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+High in the Himalayas, Ladakh is quiet in a way cities never are. Old monasteries like Hemis have stood there for centuries, and on clear nights the sky is thick with stars.
+
+MUST KEEP VERBATIM: "Ladakh", "Hemis"
+
+----- ANSWER A
+High in the Himalayas, Ladakh unfolds like a quiet dream, far from the rush of today. Ancient monasteries, Hemis among them, watch over the land like old guardians of belief. When night falls, the sky above is a clean, clear mirror, showing a stunning spread of stars.
+
+----- ANSWER B
+Ladakh lies tucked away among the towering peaks of the Himalayas, a quiet refuge from the noise of the modern world. Ancient monasteries like Hemis keep watch over the land, steady and silent in their faith. When night falls, the skies clear to reveal a deep scatter of stars.
+
+----- ANSWER C
+Ladakh sits quiet and deep within the towering Himalayas, far from the noise of modern life. Ancient monasteries like Hemis watch over the valley like timeless sentinels. At night, the sky clears to reveal a dense field of stars.
+
+----- ANSWER D
+High in the Himalayas, Ladakh is a quiet place to get away from the noise of modern life. Its old monasteries, Hemis among them, have kept watch over the faith for centuries. At night the sky is clear, and the stars come out in numbers you rarely see.
+
+----- ANSWER E
+Nestled in the towering Himalayas, Ladakh offers a quiet escape from the rush of modern life. Its ancient monasteries, like Hemis, stand as timeless sentinels of faith. At night, the crystal-clear skies reveal a breathtaking tapestry of stars.
+
+----- ANSWER F
+Towering Himalayas cradle Ladakh, a quiet place where the rush of modern life fades. Hemis and other old monasteries watch over the land, steady as faith itself. At night, the sky is so clear stars spill across it like a scattered blanket.
+
+----- ANSWER G
+Nestled amidst the towering Himalayas, the region of Ladakh offers a tranquil escape from the chaos of modern life. Its ancient monasteries, such as Hemis, stand as timeless sentinels of faith. Furthermore, the crystal-clear skies at night reveal a breathtaking tapestry of stars.
+
+----- ANSWER H
+Ladakh lies high among the towering Himalayas, a quiet place to step away from the noise of modern life. Ancient monasteries like Hemis keep watch over the valleys, holding their faith through long years. And when night falls, the clear skies open to a breathtaking field of stars.
+
+----- ANSWER I
+Tucked between the towering Himalayas, Ladakh is a quiet break from the rush of modern life. Its old monasteries, like Hemis, have stood for ages as signs of faith. At night, the clear skies spread out to show stars in every direction, bright and endless.
+
+----- ANSWER J
+Tucked between the jagged peaks of the Himalayas, Ladakh unfolds in silence, a stillness untouched by the rush of the modern world. Stone monasteries, old as the wind, cling to the cliffs—Hemis rising like a watchful guardian, its prayer flags fluttering with whispered devotion. When night falls, the sky clears to a depth unseen, and stars spill across the dark, sharp and bright as shattered ice.
+
+----- ANSWER K
+In the Himalayas' towering shadow, Ladakh lies serene, a refuge from the world's din. Ancient monasteries like Hemis stand watch, steadfast guardians of a timeless faith. At night, the crystal-clear skies unfurl a vast, star-filled canvas above, breathtaking in its beauty.
+
+----- ANSWER L
+High in the Himalayas, Ladakh sits quiet. Its old monasteries—Hemis among them—hold their ground like stone prayers. At night, the sky clears and the stars come out, thick and close.
+
+----- ANSWER M
+High in the Himalayas, Ladakh is a quiet escape from the noise of modern life. Its old monasteries, Hemis among them, have watched over the faith for centuries. At night the sky clears, and the stars come out in numbers you rarely see.
+
+----- ANSWER N
+High in the Himalayas, Ladakh offers a quiet retreat from the noise of modern life. Ancient monasteries like Hemis watch over the land, silent keepers of faith. When night falls, the clear sky opens to show a vast field of stars.
+
+----- ANSWER O
+High in the Himalayas, Ladakh offers a quiet retreat from the noise of the modern world. Ancient monasteries like Hemis stand watch over the land, silent witnesses to centuries of faith. When night falls, the clear skies open up to reveal a vast expanse of stars.
+
+----- ANSWER P
+Ladakh sits quiet and still in the shadow of the towering Himalayas, far from the noise of the modern world. Ancient monasteries like Hemis watch over the land, steady and old. At night, the sky clears to show a dense field of stars.
+
+=== END CASE humanize-en-057
+
+=== CASE humanize-en-059 | humanize | medium text | 16 answers
+INPUT:
+I am pleased to inform everyone that the kitchen renovation has been successfully completed. Moreover, the new appliances have been seamlessly installed. It is worth noting that the break room will reopen on Monday.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Quick note: the printer's fixed. Turns out it was the paper tray all along. Thanks for your patience, everyone. Coffee's on me.
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Quick note: the kitchen renovation's done and the new appliances are in. Break room reopens Monday.
+
+MUST KEEP VERBATIM: "Monday"
+
+----- ANSWER A
+The kitchen renovation is done. The new appliances are in, and the break room opens back up on Monday.
+
+----- ANSWER B
+the
+
+kitchen
+
+renovation's
+
+done.
+
+New
+
+appliances
+
+are
+
+in.
+
+Break
+
+room
+
+reopens
+
+Monday.
+
+Thanks
+
+for
+
+your
+
+patience,
+
+everyone.
+
+Coffee's
+
+on
+
+me.
+
+----- ANSWER C
+The kitchen renovation is done. The new appliances are installed and ready to go. We’ll reopen the break room on Monday.
+
+----- ANSWER D
+Quick update: the kitchen renovation's done. New appliances are in and working. Break room opens Monday.
+
+----- ANSWER E
+Heads up: the kitchen renovation is done. The new appliances are all set up too. Just so you know, the break room will be back open on Monday.
+
+----- ANSWER F
+Quick update: the kitchen renovation is done. The new appliances are in. The break room opens Monday.
+
+----- ANSWER G
+Quick update: the kitchen renovation is done. The new appliances are all in. The break room reopens on Monday.
+
+----- ANSWER H
+Quick update: the kitchen renovation's done. New appliances are in and working. Break room reopens Monday.
+
+----- ANSWER I
+I’m glad to say the kitchen renovation is done. The new appliances are installed too. The break room reopens on Monday.
+
+----- ANSWER J
+Quick update: the kitchen renovation is done. The new appliances are in and working. The break room reopens Monday.
+
+----- ANSWER K
+The kitchen renovation is done. All the new appliances are installed and ready to go. The break room will reopen this Monday.
+
+----- ANSWER L
+The kitchen renovation is done. The new appliances are in, and the break room reopens on Monday.
+
+----- ANSWER M
+The kitchen renovation is done. The new appliances are in. The break room opens Monday.
+
+----- ANSWER N
+The kitchen renovation is done. The new appliances are in and working. The break room reopens Monday. Thanks for your patience.
+
+----- ANSWER O
+Quick note: the kitchen renovation is done. New appliances are in and working. The break room reopens Monday.
+
+----- ANSWER P
+The kitchen renovation is done. The new appliances are installed. The break room reopens Monday.
+
+=== END CASE humanize-en-059
+
+=== CASE humanize-en-061 | humanize | medium text | 16 answers
+INPUT:
+Freshly baked bread offers an unparalleled sensory experience. Its golden crust and soft interior create a symphony of textures.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Bread fresh from the oven: the golden crust cracks under your fingers, and inside it's soft and warm.
+
+----- ANSWER A
+Golden crust and soft interior meet in a warm, yielding bite. The scent of yeast and toast drifts through the air, and each slice pulls apart with a gentle stretch, releasing steam that curls upward like a quiet breath.
+
+----- ANSWER B
+Freshly baked bread wraps you in a one-of-a-kind sensory moment. Its crisp, golden crust gives way to a pillowy, soft inside, all the while weaving together two very different textures into something that feels perfectly whole.
+
+----- ANSWER C
+The smell of bread, just out of the oven, fills the air. Its crust, the color of gold, gives way to a soft inside, a dance of textures on the tongue.
+
+----- ANSWER D
+The scent of freshly baked bread fills the air. A golden crust gives way to a soft interior, offering a sudden shift in texture.
+
+----- ANSWER E
+The bread is still warm from the oven. Golden crust gives way to a soft interior, creating a symphony of textures that you can almost hear.
+
+----- ANSWER F
+Freshly baked bread is a feast for the senses. The golden crust crackles, giving way to a soft, warm center that feels perfect in every bite.
+
+----- ANSWER G
+The first crack of the crust gives way to a soft, warm interior.
+
+----- ANSWER H
+The bread emerges warm from the oven, its crust glowing amber, crackling faintly as it cools. Fingers press gently into its belly, meeting a yielding softness that springs back like breath. Each bite unfolds in contrast—the outer snap giving way to clouds within, a dance of crisp and tender, heat and comfort, all rising on the scent of flour kissed by fire.
+
+----- ANSWER I
+Freshly baked bread brings a sensory experience like no other. Its crust glows gold, and inside, the bread is soft.
+
+----- ANSWER J
+Freshly baked bread gives you something no other food quite does. The crust is golden, the inside soft, and between the two you get a whole range of textures at once.
+
+----- ANSWER K
+Freshly baked bread fills the kitchen with warmth. Its golden crust crackles softly when broken, giving way to a tender, cloud-like interior.
+
+----- ANSWER L
+Fresh bread from the oven hits you before you reach the table. The crust comes out golden, and under it the crumb sits soft. Break a piece open and the two textures meet in your hands.
+
+----- ANSWER M
+Freshly baked bread gives you something no other food quite does. The crust is golden and crackles under your fingers; inside, it's soft and giving.
+
+----- ANSWER N
+The smell of bread straight from the oven hits first. A golden crust snaps under the touch, giving way to a center that is soft and warm.
+
+----- ANSWER O
+The warmth of freshly baked bread wafts up, carrying with it a sensory treat. As you bite in, the golden crust gives way to a soft interior, a harmony of textures unfolding on your tongue.
+
+----- ANSWER P
+The bread comes out of the oven warm, its golden crust giving way to a soft interior that offers a sensory experience unlike any other.
+
+=== END CASE humanize-en-061
+
+=== CASE humanize-en-063 | humanize | medium text | 16 answers
+INPUT:
+Thrilled to share that our community garden has blossomed into a vibrant hub of connection and growth this spring!
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+When I was small, the whole street smelled of bread in the mornings. I didn't know then how lucky that was. I just knew I liked walking slowly past the bakery, pretending I wasn't hungry.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The community garden really came into its own this spring. People come for the plants and stay to talk, and I like walking past it slowly just to see who's there.
+
+MUST KEEP VERBATIM: "this spring"
+
+----- ANSWER A
+Our community garden has come alive this spring, and I am happy to share that.
+
+----- ANSWER B
+Our community garden is full of life this spring. It has become a place where people meet and things grow.
+
+----- ANSWER C
+Our community garden has come alive this spring. People stop to talk over the fence, and the beds are full of new growth. I'm glad to share it.
+
+----- ANSWER D
+Our community garden has really come alive this spring, becoming a place where people actually gather and grow things together.
+
+----- ANSWER E
+This spring, our community garden has really taken off. It's become a lively place where people connect and things grow.
+
+----- ANSWER F
+This spring, our community garden has grown into a place where people connect and things grow. I’m glad to tell you about it.
+
+----- ANSWER G
+Our community garden has really come alive this spring. More people are showing up, planting things, talking to each other. I'm glad to see it.
+
+----- ANSWER H
+I’m happy to say our community garden has grown into a busy place where people connect and grow this spring.
+
+----- ANSWER I
+Our community garden has really come alive this spring. It's become a place where people actually gather and things grow.
+
+----- ANSWER J
+Our community garden is really thriving this spring, and it's become a great place for people to connect.
+
+----- ANSWER K
+When I was small, the whole street smelled of bread in the mornings. I didn't know then how lucky that was. I just knew I liked walking slowly past the bakery, pretending I wasn't hungry.
+
+Our garden has grown into a busy spot for the neighborhood this spring. I did not expect it to become such a place of connection and growth. I am happy to share it.
+
+----- ANSWER L
+I'm thrilled to share that our community garden has really come to life this spring. It's become a place where people connect and things grow.
+
+----- ANSWER M
+Our community garden has grown a lot this spring, and it's become a place where people actually run into each other and talk.
+
+----- ANSWER N
+the
+
+garden
+
+started
+
+small
+
+this
+
+year
+
+no
+
+one
+
+knew
+
+if
+
+anything
+
+would
+
+take
+
+but
+
+now
+
+the
+
+dirt’s
+
+alive
+
+with
+
+more
+
+than
+
+just
+
+plants
+
+----- ANSWER O
+The community garden is full of life this spring. It’s become a place where people connect and grow.
+
+----- ANSWER P
+The community garden is full of life this spring.
+
+=== END CASE humanize-en-063
+
+=== CASE humanize-en-060 | humanize | long text | 16 answers
+INPUT:
+Learning Tibetan is not just about mastering a new language; it's about unlocking a gateway to a profound cultural heritage. With 30 consonants and 4 vowel signs, the script may seem daunting at first. However, with dedication, perseverance, and the right resources, anyone can embark on this rewarding journey. Many learners report that the Yigly Checker app has been a game-changer. In conclusion, the effort is truly worth it.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast, stock_vocabulary, inflated_significance, reflexive_triad, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Learning Tibetan also opens the door to a deep cultural tradition. The script has 30 consonants and 4 vowel signs, which can look like a lot at first, but if you stick with it and find good resources, you'll get there. The Yigly Checker app has helped a lot of learners.
+
+MUST KEEP VERBATIM: "30 consonants", "4 vowel signs", "Yigly Checker"
+
+----- ANSWER A
+you
+
+start
+
+learning
+
+Tibetan
+
+it’s
+
+not
+
+just
+
+about
+
+picking
+
+up
+
+a
+
+new
+
+language—
+
+it’s
+
+like
+
+finding
+
+a
+
+door
+
+to
+
+a
+
+whole
+
+rich
+
+culture.
+
+the
+
+alphabet
+
+might
+
+look
+
+tough
+
+at
+
+first
+
+with
+
+30
+
+consonants
+
+and
+
+4
+
+vowel
+
+signs
+
+but
+
+stick
+
+with
+
+it
+
+and
+
+you’ll
+
+be
+
+surprised
+
+how
+
+it
+
+starts
+
+to
+
+click.
+
+a
+
+lot
+
+of
+
+people
+
+say
+
+the
+
+yigly
+
+checker
+
+app
+
+really
+
+helped
+
+them
+
+get
+
+over
+
+the
+
+hump.
+
+in
+
+the
+
+end
+
+it’s
+
+worth
+
+every
+
+minute.
+
+----- ANSWER B
+Learning Tibetan isn’t just about picking up a new language—it’s about opening a door to a deep, rich cultural heritage. The script has 30 consonants and 4 vowel signs, which might feel tricky at first. But if you stick with it, keep going, and find good tools, anyone can take on this satisfying journey. A lot of people who learn say the Yigly Checker app has made a big difference. The work really is worth it.
+
+----- ANSWER C
+Learning Tibetan opens up a whole new cultural world. The script has 30 consonants and 4 vowel signs, which can look a bit intimidating when you first start. But if you stick with it and find the right tools, you can definitely make progress. A lot of people find the Yigly Checker app really helpful for this. It takes some work, but it’s worth the effort.
+
+----- ANSWER D
+Learning Tibetan is more than just picking up a new language; it's a way to connect with a deep and beautiful culture. The script might look a bit intimidating at first, with its 30 consonants and 4 vowel signs, but you can definitely learn it if you stick with it and use the right tools. A lot of people find that the Yigly Checker app makes a huge difference in their progress. All the hard work really pays off in the end.
+
+----- ANSWER E
+Learning Tibetan is more than just picking up a new language; it's a way to really connect with a deep cultural heritage. The script has 30 consonants and 4 vowel signs, which can feel a bit overwhelming when you first start. But if you stick with it and find the right tools, anyone can do it. A lot of people find that the Yigly Checker app makes a huge difference. It's definitely worth the effort.
+
+----- ANSWER F
+Learning Tibetan is more than just picking up a new language. It's like opening a door to a really rich culture. The writing system, with its 30 consonants and 4 vowel signs, might look a bit intimidating when you first see it. But if you stick with it and have good materials, anyone can really enjoy learning it. A lot of people say the Yigly Checker app has made a huge difference for them. It's definitely worth the effort.
+
+----- ANSWER G
+Learning Tibetan is more than just picking up a new language - it opens up a rich cultural heritage. The script can look tricky at first with its 30 consonants and 4 vowel signs, but if you're willing to put in the work and have the right tools, you can get there. Lots of people have found the Yiglig Checker app really helpful. It's definitely worth the effort.
+
+----- ANSWER H
+Learning Tibetan isn't just about picking up a new language. It opens a door to a deep cultural heritage. The script has 30 consonants and 4 vowel signs, and it can look daunting at first. But with some dedication, patience, and the right resources, anyone can get started. A lot of learners say the Yigly Checker app has made a real difference for them. The effort is worth it.
+
+----- ANSWER I
+Learning Tibetan isn’t just about picking up a new language. It opens you up to a deep cultural heritage. The script has 30 consonants and 4 vowel signs, which can feel overwhelming at first. But with some dedication and the right tools, anyone can make progress. Many people find the Yigly Checker app really helpful. It’s definitely worth the effort.
+
+----- ANSWER J
+Learning Tibetan is about more than just picking up a new language. It opens a door to a deep cultural heritage. The script has 30 consonants and 4 vowel signs, which can feel overwhelming at first. But with steady effort and the right resources, anyone can take this on. A lot of learners say the Yigly Checker app has made a real difference. The work is worth it.
+
+----- ANSWER K
+Learning Tibetan isn’t just about picking up a new language—it’s a way into a deep, rich cultural heritage. The script has 30 consonants and 4 vowel signs, so it might feel overwhelming at first. But if you stick with it, keep at it, and use good resources, anyone can take on this worthwhile path. Lots of learners say the Yigly Checker app made a huge difference. The effort really pays off.
+
+----- ANSWER L
+Learning Tibetan is more than picking up a new language — it opens a door to a deep cultural tradition. The script has 30 consonants and 4 vowel signs, which can look intimidating at first. But with time, patience, and good tools, anyone can learn it. A lot of people say the Yigly Checker app has made a real difference for them. And honestly, the effort pays off.
+
+----- ANSWER M
+Learning Tibetan isn't only about picking up a new language. It opens a door to a culture with a deep history behind it. The script has 30 consonants and 4 vowel signs, and it can look intimidating at first. But with some patience, steady practice, and the right resources, anyone can get started. A lot of learners say the Yigly Checker app has made a real difference for them. The effort pays off.
+
+----- ANSWER N
+Learning Tibetan isn't just about picking up a new language; it's about opening the door to a deep cultural heritage. The script has 30 consonants and 4 vowel signs, so it can feel overwhelming at first. But with some dedication, perseverance, and the right tools, anyone can start this rewarding journey. A lot of learners say the Yigly Checker app has been a total game-changer. Honestly, the effort is worth it.
+
+----- ANSWER O
+Learning Tibetan isn't only about picking up a new language. It opens a door into a deep cultural heritage. The script can look intimidating at first, with its 30 consonants and 4 vowel signs. But with steady effort and the right resources, anyone can get into it. Plenty of learners say the Yigly Checker app made a real difference for them. The work is worth it in the end.
+
+----- ANSWER P
+Learning Tibetan isn’t just about picking up a new language. It opens a door to a deep cultural heritage. The script has 30 consonants and 4 vowel signs, which can feel overwhelming at first. But with some dedication and the right tools, anyone can make progress. Many people find the Yigly Checker app really helpful. It’s definitely worth the effort.
+
+=== END CASE humanize-en-060

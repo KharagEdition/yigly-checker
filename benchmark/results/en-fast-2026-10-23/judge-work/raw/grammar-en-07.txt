@@ -1,0 +1,310 @@
+grammar-en-117 A 70 75 85 85 | fixed for/any; changed prepares to will prepare; comma missing
+grammar-en-117 B 100 75 85 100 | all fixed; needless tense change to will prepare
+grammar-en-117 C 70 100 100 85 | fixed for/any; missing comma before and
+grammar-en-117 D 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 E 100 100 100 100 | clean
+grammar-en-117 F 35 100 100 50 | only responsible for fixed; double negative and comma left
+grammar-en-117 G 65 90 95 80 | double negative fixed by dropping no (valid); comma missing
+grammar-en-117 H 100 75 85 100 | all fixed; needless tense change to will prepare
+grammar-en-117 I 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 J 65 90 95 80 | Nobody has objections valid; comma missing
+grammar-en-117 K 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 L 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 M 100 75 85 100 | all fixed; needless tense change to will prepare
+grammar-en-117 N 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 O 70 75 85 85 | fixed for/any; will prepare needless; comma missing
+grammar-en-117 P 100 75 85 100 | all fixed; needless tense change to will prepare
+grammar-en-124 A 100 90 100 100 | all fixed; extra comma before second and, acceptable
+grammar-en-124 B 100 95 100 95 | semicolon before still is valid alternative to period
+grammar-en-124 C 70 100 100 85 | splice and ate fixed; comma before and missing
+grammar-en-124 D 35 100 100 55 | only ate fixed; comma splice and missing comma remain
+grammar-en-124 E 100 95 100 95 | semicolon valid alternative; all fixed
+grammar-en-124 F 75 100 100 85 | splice fixed with semicolon, ate fixed; comma before and missing
+grammar-en-124 G 75 100 100 85 | splice fixed with semicolon, ate fixed; comma before and missing
+grammar-en-124 H 35 100 100 55 | only ate fixed; comma splice and missing comma remain
+grammar-en-124 I 100 90 100 100 | all fixed; extra comma before second and, acceptable
+grammar-en-124 J 100 95 100 95 | semicolon valid alternative; all fixed
+grammar-en-124 K 100 100 100 100 | clean
+grammar-en-124 L 100 95 100 95 | semicolon valid alternative; all fixed
+grammar-en-124 M 100 90 100 100 | all fixed; extra comma before second and, acceptable
+grammar-en-124 N 100 90 100 100 | all fixed; extra comma before second and, acceptable
+grammar-en-124 O 100 90 100 100 | all fixed; extra comma before second and, acceptable
+grammar-en-124 P 100 95 100 95 | semicolon valid alternative; all fixed
+grammar-en-119 A 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 B 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 C 100 100 100 100 | clean
+grammar-en-119 D 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 E 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 F 100 100 100 100 | clean
+grammar-en-119 G 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 H 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 I 100 100 100 100 | clean
+grammar-en-119 J 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-119 K 100 100 100 100 | clean
+grammar-en-119 L 90 65 95 100 | dropped to me instead of adding to; also dropped the before class
+grammar-en-119 M 100 100 100 100 | clean
+grammar-en-119 N 100 100 100 100 | clean
+grammar-en-119 O 100 75 100 100 | all fixed; dropped the before class (valid but needless)
+grammar-en-125 A 100 80 90 100 | contraction doesn't instead of does not; fixes valid
+grammar-en-125 B 100 100 100 100 | clean
+grammar-en-125 C 100 100 100 100 | clean
+grammar-en-125 D 100 100 100 100 | clean
+grammar-en-125 E 100 100 100 100 | clean
+grammar-en-125 F 100 100 100 100 | clean
+grammar-en-125 G 100 100 100 100 | clean
+grammar-en-125 H 100 100 100 100 | clean
+grammar-en-125 I 100 100 100 100 | clean
+grammar-en-125 J 100 100 100 100 | clean
+grammar-en-125 K 100 100 100 100 | clean
+grammar-en-125 L 100 100 100 100 | clean
+grammar-en-125 M 100 80 90 100 | contraction doesn't instead of does not; fixes valid
+grammar-en-125 N 100 100 100 100 | clean
+grammar-en-125 O 100 100 100 100 | clean
+grammar-en-120 A 100 100 100 100 | clean
+grammar-en-120 B 100 100 100 100 | clean
+grammar-en-120 C 100 100 100 100 | clean
+grammar-en-120 D 100 100 100 100 | clean
+grammar-en-120 E 100 100 100 100 | clean
+grammar-en-120 F 100 100 100 100 | clean
+grammar-en-120 G 100 100 100 100 | clean
+grammar-en-120 H 100 100 100 100 | clean
+grammar-en-120 I 100 100 100 100 | clean
+grammar-en-120 J 100 100 100 100 | clean
+grammar-en-120 K 100 100 100 100 | clean
+grammar-en-120 L 100 100 100 100 | clean
+grammar-en-120 M 100 100 100 100 | clean
+grammar-en-120 N 100 100 100 100 | clean
+grammar-en-120 O 100 100 100 100 | clean
+grammar-en-127 A 100 100 100 100 | clean
+grammar-en-127 B 100 100 100 100 | clean
+grammar-en-127 C 100 100 100 100 | clean
+grammar-en-127 D 100 100 100 100 | clean
+grammar-en-127 E 100 100 100 100 | clean
+grammar-en-127 F 100 100 100 100 | clean
+grammar-en-127 G 100 100 100 100 | clean
+grammar-en-127 H 100 100 100 100 | clean
+grammar-en-127 I 100 100 100 100 | clean
+grammar-en-127 J 100 100 100 100 | clean
+grammar-en-127 K 100 100 100 100 | clean
+grammar-en-127 L 100 100 100 100 | clean
+grammar-en-127 M 100 100 100 100 | clean
+grammar-en-127 N 100 100 100 100 | clean
+grammar-en-127 O 100 100 100 100 | clean
+grammar-en-128 A 100 100 100 100 | clean
+grammar-en-128 B 100 100 100 100 | clean
+grammar-en-128 C 100 100 100 100 | clean
+grammar-en-128 D 100 100 100 100 | clean
+grammar-en-128 E 100 100 100 100 | clean
+grammar-en-128 F 100 100 100 100 | clean
+grammar-en-128 G 100 100 100 100 | clean
+grammar-en-128 H 100 100 100 100 | clean
+grammar-en-128 I 100 100 100 100 | clean
+grammar-en-128 J 100 100 100 100 | clean
+grammar-en-128 K 100 100 100 100 | clean
+grammar-en-128 L 100 70 85 100 | added word much, changing emphasis; all errors fixed
+grammar-en-128 M 100 100 100 100 | clean
+grammar-en-128 N 100 100 100 100 | clean
+grammar-en-128 O 100 100 100 100 | clean
+grammar-en-128 P 100 100 100 100 | clean
+grammar-en-126 A 100 70 95 100 | all fixed; added wake up, comma after day one, Oxford comma
+grammar-en-126 B 100 90 100 100 | all fixed; needless Oxford comma
+grammar-en-126 C 100 70 95 100 | all fixed; added wake up, comma after day one, Oxford comma
+grammar-en-126 D 100 70 95 100 | all fixed; added wake up, comma after day one, Oxford comma
+grammar-en-126 E 95 95 100 100 | for prayer is valid fix of praying; all else fixed
+grammar-en-126 F 75 70 95 80 | for praying left; added wake up and commas
+grammar-en-126 G 75 60 95 80 | for praying left; changed day one to the first day, added Oxford comma
+grammar-en-126 H 100 90 100 100 | all fixed; needless Oxford comma
+grammar-en-126 I 100 70 95 100 | all fixed; added wake up, comma after day one, Oxford comma
+grammar-en-126 J 100 80 100 100 | all fixed; needless commas after day one and Oxford
+grammar-en-126 K 75 80 100 80 | for praying left; needless commas
+grammar-en-126 L 70 100 100 70 | wearing left uncorrected; prayer valid; other fixes ok
+grammar-en-126 M 100 90 100 100 | all fixed; needless Oxford comma
+grammar-en-126 N 50 100 100 50 | wearing and for praying both left
+grammar-en-126 O 100 90 100 100 | all fixed; needless Oxford comma
+grammar-en-126 P 100 70 95 100 | all fixed; added wake up, comma after day one, Oxford comma
+grammar-en-130 A 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-130 B 70 100 100 70 | comma splice remains instead of proper fix; other fixes ok
+grammar-en-130 C 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-130 D 100 100 100 100 | clean
+grammar-en-130 E 100 100 100 100 | clean
+grammar-en-130 F 100 100 100 100 | clean
+grammar-en-130 G 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-130 H 100 100 100 100 | clean
+grammar-en-130 I 100 100 100 100 | clean
+grammar-en-130 J 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-130 K 35 100 100 45 | only there/their fixed; run-on and word order remain
+grammar-en-130 L 100 100 100 100 | clean
+grammar-en-130 M 100 100 100 100 | clean
+grammar-en-130 N 35 100 100 45 | only there/their fixed; run-on and word order remain
+grammar-en-130 O 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-130 P 100 95 100 100 | semicolon valid fix of run-on; all fixed
+grammar-en-131 A 95 80 90 100 | to close fixed by rewording to approaching; needless change
+grammar-en-131 B 100 80 100 100 | all fixed; Somebody changed to Someone needlessly
+grammar-en-131 C 100 100 100 100 | clean
+grammar-en-131 D 100 100 100 100 | clean
+grammar-en-131 E 75 100 100 70 | to close left uncorrected
+grammar-en-131 F 100 100 100 100 | clean
+grammar-en-131 G 100 100 100 100 | clean
+grammar-en-131 H 100 100 100 100 | clean
+grammar-en-131 I 100 100 100 100 | clean
+grammar-en-131 J 100 100 100 100 | clean
+grammar-en-131 K 100 100 100 100 | clean
+grammar-en-131 L 100 100 100 100 | clean
+grammar-en-131 M 100 100 100 100 | clean
+grammar-en-131 N 100 100 100 100 | clean
+grammar-en-131 O 100 100 100 100 | clean
+grammar-en-131 P 100 100 100 100 | clean
+grammar-en-129 A 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 B 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 C 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 D 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 E 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 F 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 G 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 H 100 85 95 100 | semicolon valid; changed the upper floor to an upper floor
+grammar-en-129 I 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 J 50 100 100 65 | however splice left unpunctuated; only you're fixed
+grammar-en-129 K 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 L 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 M 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 N 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-129 O 100 100 100 100 | semicolon before however valid alternative; clean
+grammar-en-133 A 100 100 100 100 | clean
+grammar-en-133 B 100 100 100 100 | clean
+grammar-en-133 C 100 100 100 100 | clean
+grammar-en-133 D 100 100 100 100 | clean
+grammar-en-133 E 100 100 100 100 | clean
+grammar-en-133 F 100 100 100 100 | clean
+grammar-en-133 G 100 100 100 100 | clean
+grammar-en-133 H 100 100 100 100 | clean
+grammar-en-133 I 100 100 100 100 | clean
+grammar-en-133 J 100 100 100 100 | clean
+grammar-en-133 K 100 100 100 100 | clean
+grammar-en-133 L 100 100 100 100 | clean
+grammar-en-133 M 100 100 100 100 | clean
+grammar-en-133 N 70 60 75 90 | became quite dark: added word dark, changes meaning; came fixed
+grammar-en-133 O 100 100 100 100 | clean
+grammar-en-133 P 100 100 100 100 | clean
+grammar-en-132 A 100 100 100 100 | clean
+grammar-en-132 B 100 100 100 100 | clean
+grammar-en-132 C 100 100 100 100 | clean
+grammar-en-132 D 100 100 100 100 | clean
+grammar-en-132 E 100 100 100 100 | clean
+grammar-en-132 F 100 100 100 100 | clean
+grammar-en-132 G 100 100 100 100 | clean
+grammar-en-132 H 100 100 100 100 | clean
+grammar-en-132 I 100 100 100 100 | clean
+grammar-en-132 J 100 100 100 100 | clean
+grammar-en-132 K 100 100 100 100 | clean
+grammar-en-132 L 100 100 100 100 | clean
+grammar-en-132 M 100 100 100 100 | clean
+grammar-en-132 N 100 100 100 100 | clean
+grammar-en-132 O 100 100 100 100 | clean
+grammar-en-134 A 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 B 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 C 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 D 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 E 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 F 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 G 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 H 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 I 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 J 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 K 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 L 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 M 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 N 100 100 100 100 | clean
+grammar-en-134 O 85 100 100 90 | word order and advise fixed; comma before and to stay kept
+grammar-en-134 P 60 100 100 60 | only advise fixed; word order and comma left
+grammar-en-135 A 100 100 100 100 | clean
+grammar-en-135 B 100 100 100 100 | clean
+grammar-en-135 C 100 100 100 100 | clean
+grammar-en-135 D 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 E 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 F 100 100 100 100 | clean
+grammar-en-135 G 100 100 100 100 | clean
+grammar-en-135 H 100 100 100 100 | clean
+grammar-en-135 I 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 J 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 K 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 L 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 M 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 N 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-135 O 100 90 95 100 | rain forms valid but rewording of is formed
+grammar-en-136 A 100 100 100 100 | clean
+grammar-en-136 B 90 100 100 85 | all fixed; anything of it slightly unidiomatic
+grammar-en-136 C 90 100 100 85 | all fixed; anything of it slightly unidiomatic
+grammar-en-136 D 75 90 95 85 | temple not capitalised; anything about it reworded
+grammar-en-136 E 100 100 100 100 | clean
+grammar-en-136 F 100 90 100 100 | all fixed; anything about it rewording of key
+grammar-en-136 G 75 100 100 75 | temple not capitalised; anything of it slightly awkward
+grammar-en-136 H 100 90 100 100 | all fixed; anything about it rewording of key
+grammar-en-136 I 55 100 100 50 | last year and temple left lowercase; anything of it awkward
+grammar-en-136 J 100 90 100 100 | all fixed; anything about it rewording of key
+grammar-en-136 K 75 100 100 75 | temple not capitalised; anything of it slightly awkward
+grammar-en-136 L 75 100 100 75 | temple not capitalised; anything of it slightly awkward
+grammar-en-136 M 100 90 100 100 | all fixed; anything about it rewording of key
+grammar-en-136 N 90 100 100 85 | all fixed; anything of it slightly unidiomatic
+grammar-en-136 O 100 100 100 100 | clean
+grammar-en-137 A 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 B 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 C 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 D 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 E 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 F 100 100 100 100 | clean
+grammar-en-137 G 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 H 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 I 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 J 100 100 100 100 | clean
+grammar-en-137 K 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 L 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 M 100 90 100 100 | is applied valid alternative fix of is applies
+grammar-en-137 N 100 100 100 100 | clean
+grammar-en-137 O 100 100 100 100 | clean
+grammar-en-138 A 100 100 100 100 | clean
+grammar-en-138 B 100 90 100 100 | all fixed; added comma before but
+grammar-en-138 C 100 90 100 100 | all fixed; added comma before but
+grammar-en-138 D 100 100 100 100 | clean
+grammar-en-138 E 100 70 95 100 | all fixed; practising changed to practicing, comma added
+grammar-en-138 F 100 100 100 100 | clean
+grammar-en-138 G 100 90 100 100 | all fixed; added comma before but
+grammar-en-138 H 100 100 100 100 | clean
+grammar-en-138 I 100 70 95 100 | all fixed; practising changed to practicing, comma added
+grammar-en-138 J 100 100 100 100 | clean
+grammar-en-138 K 100 100 100 100 | clean
+grammar-en-138 L 100 80 95 100 | all fixed; practising changed to practicing needlessly
+grammar-en-138 M 100 100 100 100 | clean
+grammar-en-138 N 100 100 100 100 | clean
+grammar-en-138 O 100 70 95 100 | all fixed; practising changed to practicing, comma added
+grammar-en-139 A 100 100 100 100 | clean
+grammar-en-139 B 100 100 100 100 | clean
+grammar-en-139 C 100 100 100 100 | clean
+grammar-en-139 D 100 100 100 100 | clean
+grammar-en-139 E 100 100 100 100 | clean
+grammar-en-139 F 100 100 100 100 | clean
+grammar-en-139 G 100 100 100 100 | clean
+grammar-en-139 H 100 100 100 100 | clean
+grammar-en-139 I 100 100 100 100 | clean
+grammar-en-139 J 100 100 100 100 | clean
+grammar-en-139 K 100 100 100 100 | clean
+grammar-en-139 L 100 100 100 100 | clean
+grammar-en-139 M 100 100 100 100 | clean
+grammar-en-139 N 100 100 100 100 | clean
+grammar-en-139 O 100 100 100 100 | clean
+grammar-en-139 P 100 100 100 100 | clean
+grammar-en-141 A 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 B 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 C 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 D 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 E 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 F 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 G 80 60 70 100 | dropped again, losing meaning; semicolon valid
+grammar-en-141 H 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 I 50 100 100 75 | again word order left; run-on fixed with semicolon
+grammar-en-141 J 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 K 50 100 100 75 | again word order left; run-on fixed with semicolon
+grammar-en-141 L 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 M 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 N 100 100 100 100 | semicolon valid alternative to period; clean
+grammar-en-141 O 55 50 60 40 | semicolon misplaced after wear, in the morning wrongly moved; meaning garbled
+grammar-en-141 P 100 100 100 100 | semicolon valid alternative to period; clean

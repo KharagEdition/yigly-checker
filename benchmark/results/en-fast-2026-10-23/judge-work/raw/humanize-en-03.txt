@@ -1,0 +1,320 @@
+humanize-en-035 A 85 90 80 90 85 | natural, clean; drops hard-work point
+humanize-en-035 B 78 80 92 80 90 | faithful; keeps dedication and hard work pair, slightly stiff
+humanize-en-035 C 85 90 90 88 88 | clean, warm
+humanize-en-035 D 60 50 85 75 80 | triad persists, exclamation, stilted 'caring about this work'
+humanize-en-035 E 85 92 85 88 92 | clean natural
+humanize-en-035 F 50 25 70 70 60 | dash, triad, staged 'not just an honor', added teamwork, Warmly
+humanize-en-035 G 82 88 85 85 92 | clean, slightly vague
+humanize-en-035 H 70 80 80 80 65 | greeting dropped, sign-off squashed, 'really important' filler
+humanize-en-035 I 60 45 85 75 70 | triad kept, 'big deal', dash, summary-ish ending
+humanize-en-035 J 70 40 85 80 10 | body fine but long bold bullet breakdown wrapper appended
+humanize-en-035 K 82 88 92 80 90 | good; slightly formal
+humanize-en-035 L 88 92 90 88 92 | clean natural
+humanize-en-035 M 10 10 95 40 85 | nearly unchanged: thrilled, testament, triad, excellence
+humanize-en-035 N 78 80 92 70 92 | fine, 'toward excellence' leftover
+humanize-en-035 O 55 45 95 70 90 | triad and excellence kept
+humanize-en-035 P 82 90 90 85 88 | clean
+humanize-en-044 A 88 92 80 88 95 | clean scholarly; 'age' fine
+humanize-en-044 B 80 85 85 85 92 | 'surged' kept; 'next five years' slight addition
+humanize-en-044 C 55 40 95 60 90 | surged, underscores transformative power kept
+humanize-en-044 D 85 90 70 88 90 | 'lasting change' invented nuance
+humanize-en-044 E 85 92 90 92 92 | clean
+humanize-en-044 F 80 90 72 80 60 | dropped 'significant', 'community-run' shifts meaning, much shorter
+humanize-en-044 G 85 92 82 90 92 | 'first five years' assumption
+humanize-en-044 H 78 92 75 88 90 | 'coincided' weakens causal claim
+humanize-en-044 I 25 25 100 40 95 | only connectors removed; stock words remain
+humanize-en-044 J 25 25 100 40 95 | same as I
+humanize-en-044 K 80 92 85 85 70 | dropped 'significant', quite short
+humanize-en-044 L 85 92 90 92 92 | clean
+humanize-en-044 M 85 92 92 85 92 | clean
+humanize-en-044 N 82 92 85 85 85 | good
+humanize-en-044 O 82 92 82 82 80 | dropped 'significant'
+humanize-en-044 P 0 0 100 10 50 | unchanged input
+humanize-en-043 A 85 85 88 88 92 | 'veggie', hyphen as dash; fine
+humanize-en-043 B 90 90 90 90 92 | clean natural
+humanize-en-043 C 55 50 95 70 95 | 'brings families together' retained
+humanize-en-043 D 78 75 90 80 90 | dash, 'real comfort dish'
+humanize-en-043 E 10 30 40 10 30 | truncated fragment
+humanize-en-043 F 82 90 88 85 92 | clean
+humanize-en-043 G 80 85 88 85 92 | fine
+humanize-en-043 H 82 80 88 85 92 | 'lovely way' ok
+humanize-en-043 I 55 60 92 75 92 | stilted 'nice vegetable thenthuk recipe'
+humanize-en-043 J 80 85 88 85 92 | fine
+humanize-en-043 K 0 0 100 10 50 | unchanged input
+humanize-en-043 L 75 70 90 80 90 | okay, slightly wordy
+humanize-en-043 M 55 60 92 75 92 | same stilted 'nice'
+humanize-en-043 N 85 90 88 88 92 | good
+humanize-en-043 O 40 50 95 60 92 | mostly input kept
+humanize-en-043 P 82 80 88 85 92 | same as H
+humanize-en-048 A 80 90 95 70 95 | 'important' plain for scholar
+humanize-en-048 B 90 95 100 92 100 | clean
+humanize-en-048 C 90 95 100 92 100 | clean
+humanize-en-048 D 85 95 75 88 85 | '38 percent' not verbatim
+humanize-en-048 E 90 95 100 92 100 | clean
+humanize-en-048 F 65 60 100 75 95 | 'essential' stock kept
+humanize-en-048 G 88 95 100 88 100 | clean
+humanize-en-048 H 85 95 75 88 85 | '38 percent' not verbatim
+humanize-en-048 I 85 95 95 92 100 | 'materially' slight stretch
+humanize-en-048 J 70 90 55 80 85 | 'processed...through programs' changes meaning
+humanize-en-048 K 70 90 50 80 95 | 'primary method' overclaims
+humanize-en-048 L 85 92 92 92 90 | good merge
+humanize-en-048 M 85 95 95 92 100 | same as I
+humanize-en-048 N 60 90 50 70 60 | dropped recycling-conservation claim
+humanize-en-048 O 70 90 88 80 85 | redundant 'recycled...through recycling'
+humanize-en-048 P 65 60 100 75 95 | 'essential' kept
+humanize-en-046 A 55 95 90 40 80 | flat, no voice
+humanize-en-046 B 50 90 90 35 80 | flat, no voice
+humanize-en-046 C 50 95 88 40 80 | flat
+humanize-en-046 D 70 95 60 70 80 | first-person invented experience
+humanize-en-046 E 85 95 40 85 85 | good wry voice; invents last chair
+humanize-en-046 F 50 95 90 40 80 | flat
+humanize-en-046 G 50 90 0 10 60 | copies sample content, invents sales rep
+humanize-en-046 H 45 90 90 35 85 | flat
+humanize-en-046 I 25 80 50 40 10 | one word per line, truncated start, 'smug' copied
+humanize-en-046 J 75 95 80 80 92 | wry, short; 'claims' shifts meaning
+humanize-en-046 K 0 0 0 0 0 | sample pasted plus original unchanged
+humanize-en-046 L 80 95 0 85 80 | good voice but invents 'by Tuesday'
+humanize-en-046 M 65 95 55 65 80 | invented back feeling; mild voice
+humanize-en-046 N 55 95 88 45 90 | plain, little voice
+humanize-en-046 O 70 95 65 70 85 | first-person invented 'nice change'
+humanize-en-046 P 72 95 80 78 92 | dry, close to J
+humanize-en-045 A 85 80 80 85 90 | vivid, restrained; 'age 7' changed; mild closing
+humanize-en-045 B 78 65 82 82 90 | triad and 'change you forever' kept
+humanize-en-045 C 50 30 82 65 90 | pilgrimage, staged contrast, ending kept
+humanize-en-045 D 25 20 55 60 45 | purple, invented imagery, long, patterns added
+humanize-en-045 E 25 25 35 50 10 | one word per line, invented, dash
+humanize-en-045 F 50 40 85 60 90 | staged contrast kept, cliche
+humanize-en-045 G 45 30 60 70 70 | staged contrast, dash, invented details
+humanize-en-045 H 70 70 70 78 88 | like a story unfolding; invented ending claim
+humanize-en-045 I 65 50 85 75 92 | 'pilgrimage of the soul' kept
+humanize-en-045 J 70 55 85 70 95 | 'magical', 'change you forever' kept
+humanize-en-045 K 45 35 80 55 85 | 'you know', staged contrast, odd
+humanize-en-045 L 85 80 78 85 92 | good; small invented 'not saying a word'
+humanize-en-045 M 50 40 75 70 60 | staged contrast, wordy, invented 'small face'
+humanize-en-045 N 25 40 35 50 85 | Jammu/Srinagar dropped, 'andes' garble
+humanize-en-045 O 65 50 85 75 92 | pilgrimage kept
+humanize-en-045 P 50 25 90 50 95 | magic, staged contrast, forever all kept
+humanize-en-047 A 90 95 90 85 92 | clean
+humanize-en-047 B 82 90 90 85 90 | good
+humanize-en-047 C 55 85 88 70 90 | awkward 'looking forward to sharing'
+humanize-en-047 D 80 85 92 80 92 | 'important step' mild
+humanize-en-047 E 88 92 92 85 92 | clean
+humanize-en-047 F 88 92 88 85 92 | 'this August' slight
+humanize-en-047 G 75 90 85 80 90 | 'new chances there' odd
+humanize-en-047 H 90 95 95 90 92 | clean
+humanize-en-047 I 90 95 90 85 92 | clean
+humanize-en-047 J 90 95 92 88 92 | clean
+humanize-en-047 K 70 75 88 78 90 | dash, vague 'new things that will come from it'
+humanize-en-047 L 88 92 92 85 92 | clean
+humanize-en-047 M 88 92 92 85 92 | clean
+humanize-en-047 N 90 95 92 90 92 | clean natural
+humanize-en-047 O 85 90 92 85 92 | fine
+humanize-en-047 P 85 90 92 85 92 | fine
+humanize-en-050 A 80 70 88 80 88 | tight; triad and 'essential' ending remain
+humanize-en-050 B 70 60 65 70 85 | 'boosted' causal, 'Data drives profit' slogan, triad
+humanize-en-050 C 70 60 85 75 90 | triad, essential ending
+humanize-en-050 D 65 50 80 75 90 | triad, new oil cliche
+humanize-en-050 E 55 35 88 65 85 | industry leaders, 'essential, not optional'
+humanize-en-050 F 65 50 88 72 88 | 'Leaders call', triad
+humanize-en-050 G 78 70 88 80 90 | decent; triad kept
+humanize-en-050 H 50 60 40 60 60 | fragments, drops 500 small businesses
+humanize-en-050 I 65 50 88 70 85 | 'vital resource', triad
+humanize-en-050 J 65 45 88 70 90 | industry leaders, triad
+humanize-en-050 K 60 30 88 65 78 | staged 'no longer optional', industry leaders
+humanize-en-050 L 72 65 70 78 90 | 'increased profits' causal; triad
+humanize-en-050 M 55 30 88 65 80 | industry leaders, 'not optional'
+humanize-en-050 N 60 40 92 68 78 | industry leaders, triad kept
+humanize-en-050 O 60 40 88 70 88 | 'harness', industry leaders
+humanize-en-050 P 68 50 88 75 88 | like A plus oil/industry leaders
+humanize-en-052 A 78 80 90 82 90 | clean concise
+humanize-en-052 B 55 20 100 40 95 | staged contrast and revolution kept
+humanize-en-052 C 20 50 55 30 10 | one word per line, first sentence lost, 'transformative'
+humanize-en-052 D 55 25 100 60 95 | revolution, staged contrast kept
+humanize-en-052 E 82 75 92 88 92 | decent
+humanize-en-052 F 82 85 88 88 90 | good
+humanize-en-052 G 40 30 95 50 95 | reshaping landscape and revolution kept
+humanize-en-052 H 85 90 92 90 95 | clean
+humanize-en-052 I 82 82 92 88 92 | fine
+humanize-en-052 J 55 25 100 60 95 | same as D
+humanize-en-052 K 85 88 95 90 95 | clean
+humanize-en-052 L 70 55 82 85 85 | staged contrast reworded, 'medical practice' shift
+humanize-en-052 M 62 45 70 80 80 | dropped AI sentence, staged contrast kept
+humanize-en-052 N 82 85 92 88 92 | good
+humanize-en-052 O 60 55 95 70 95 | 'revolution' and reshaping kept
+humanize-en-052 P 85 88 92 90 95 | good
+humanize-en-049 A 65 50 90 80 88 | triad and 'sensory feast' kept
+humanize-en-049 B 65 50 85 80 85 | triad kept, 'collide'
+humanize-en-049 C 55 60 0 60 15 | invents child, mangoes, lanterns, peanuts; long
+humanize-en-049 D 82 88 80 75 70 | clean, short; minor added loud voices
+humanize-en-049 E 70 60 85 70 70 | triad kept, plural markets
+humanize-en-049 F 20 70 0 40 10 | one word per line, invents lanterns, bargaining
+humanize-en-049 G 70 45 85 80 90 | 'something to see/hear/taste' triad
+humanize-en-049 H 72 65 82 70 70 | triad of lights voices flavors
+humanize-en-049 I 45 35 80 70 85 | whirlwind, mesmerizing, triad
+humanize-en-049 J 65 70 85 75 85 | 'living breathing' cliche, okay
+humanize-en-049 K 50 30 85 75 85 | feast for senses, captivating, triad
+humanize-en-049 L 65 55 85 78 90 | triad kept
+humanize-en-049 M 85 65 82 92 88 | vivid original; mild triad
+humanize-en-049 N 70 55 85 72 70 | triad kept, terse
+humanize-en-049 O 60 70 85 70 70 | 'vivid swirl', terse
+humanize-en-049 P 60 45 88 75 92 | sensory feast, triad kept
+humanize-en-054 A 80 70 95 80 90 | keeps 'Hope you're well'
+humanize-en-054 B 85 95 82 85 70 | very short, loses follow-up framing
+humanize-en-054 C 65 60 90 75 85 | 'Doing well?' and 'earliest convenience' kept
+humanize-en-054 D 78 92 92 80 88 | fine
+humanize-en-054 E 82 95 95 85 90 | good
+humanize-en-054 F 82 95 92 85 90 | good
+humanize-en-054 G 60 95 50 65 60 | drops Friday (verbatim), clipped
+humanize-en-054 H 65 60 80 70 80 | adds 'let me know' wrapper line
+humanize-en-054 I 85 95 95 88 92 | good
+humanize-en-054 J 72 80 95 78 90 | 'earliest convenience' kept
+humanize-en-054 K 85 95 95 88 92 | good
+humanize-en-054 L 85 95 92 88 92 | good
+humanize-en-054 M 85 95 92 90 95 | good
+humanize-en-054 N 80 95 85 82 92 | drops follow-up context
+humanize-en-054 O 88 95 95 90 95 | good
+humanize-en-054 P 85 95 92 90 95 | good
+humanize-en-056 A 82 90 95 85 95 | fine
+humanize-en-056 B 85 92 100 85 100 | clean
+humanize-en-056 C 85 92 85 90 92 | WHO expanded
+humanize-en-056 D 80 92 82 85 92 | WHO expanded, dropped Regular
+humanize-en-056 E 82 92 85 88 95 | WHO expanded
+humanize-en-056 F 85 92 98 85 100 | clean
+humanize-en-056 G 82 92 80 90 90 | WHO expanded, adds moderate-intensity
+humanize-en-056 H 70 90 30 85 50 | adds 'at least', aerobic, for adults
+humanize-en-056 I 75 85 60 88 75 | restructured, adds evidence claim
+humanize-en-056 J 82 92 85 88 95 | WHO expanded
+humanize-en-056 K 82 92 85 88 95 | WHO expanded
+humanize-en-056 L 75 85 70 88 90 | 'indispensable', adds 'minimum'
+humanize-en-056 M 85 92 100 85 100 | clean
+humanize-en-056 N 82 92 85 88 95 | WHO expanded
+humanize-en-056 O 80 88 70 90 90 | 'minimum', WHO expanded
+humanize-en-056 P 78 85 85 88 92 | 'indispensable', WHO expanded
+humanize-en-051 A 80 88 78 82 92 | invented 'as long as I can remember'; 30th birthday lost
+humanize-en-051 B 78 85 80 85 92 | dash, 'turning 30'
+humanize-en-051 C 65 70 85 75 92 | 'source of inspiration' kept
+humanize-en-051 D 88 92 85 88 92 | natural
+humanize-en-051 E 80 88 80 85 92 | fine
+humanize-en-051 F 60 60 82 70 92 | 'thirty', 'constant source of inspiration' kept
+humanize-en-051 G 75 85 75 78 90 | terse
+humanize-en-051 H 85 90 95 88 92 | keeps 30th birthday
+humanize-en-051 I 82 88 85 85 92 | good
+humanize-en-051 J 50 40 70 60 5 | multiple versions and notes wrapper
+humanize-en-051 K 88 92 85 88 92 | natural
+humanize-en-051 L 82 92 70 85 92 | changes inspiration to dependence
+humanize-en-051 M 85 92 90 85 92 | good
+humanize-en-051 N 85 90 85 88 92 | good
+humanize-en-051 O 72 80 80 78 92 | dash, stiff
+humanize-en-051 P 72 80 80 78 92 | same as O
+humanize-en-058 A 75 92 82 82 85 | 'up to' dropped
+humanize-en-058 B 85 95 95 85 90 | good
+humanize-en-058 C 82 92 95 80 92 | good
+humanize-en-058 D 20 30 100 30 40 | barely changed; Enjoy, experience
+humanize-en-058 E 5 50 10 10 10 | fragment, drops 8 hours
+humanize-en-058 F 85 98 80 90 100 | tight; 'up to' dropped
+humanize-en-058 G 85 95 95 85 92 | good
+humanize-en-058 H 78 92 65 80 90 | 'eight hours', changed sound claim
+humanize-en-058 I 80 92 95 82 90 | good
+humanize-en-058 J 85 92 95 85 92 | good
+humanize-en-058 K 85 95 95 85 92 | good
+humanize-en-058 L 85 95 92 85 92 | good
+humanize-en-058 M 80 95 82 82 92 | 'up to' dropped
+humanize-en-058 N 78 92 92 82 90 | 'clear' added
+humanize-en-058 O 78 92 82 80 92 | 'up to' dropped
+humanize-en-058 P 80 95 82 82 92 | 'up to' dropped
+humanize-en-055 A 70 45 25 75 80 | drops '8 million', 'they say', invents birds, staged contrast
+humanize-en-055 B 55 60 85 35 85 | flat, vague 'some people think', no voice
+humanize-en-055 C 0 0 0 0 0 | sample pasted plus original unchanged
+humanize-en-055 D 65 70 85 60 90 | decent, 'There is a warning' vague
+humanize-en-055 E 10 20 95 10 92 | near-unchanged, experts and imperative kept
+humanize-en-055 F 45 45 88 35 90 | dash, staged contrast kept
+humanize-en-055 G 60 75 65 45 85 | new claims 'bodies', dramatic, wrong voice
+humanize-en-055 H 65 50 70 55 85 | 'killing', staged contrast kept
+humanize-en-055 I 0 0 0 0 0 | sample pasted plus original unchanged
+humanize-en-055 J 50 40 60 55 70 | 'those who track', triad, invented air image
+humanize-en-055 K 70 65 85 40 90 | 'defining crisis'; little voice
+humanize-en-055 L 65 60 80 40 90 | dropped opening, 'only way forward' ending
+humanize-en-055 M 62 55 85 35 90 | 'some researchers say' vague
+humanize-en-055 N 50 30 88 25 92 | experts, dash, staged contrast
+humanize-en-055 O 70 80 75 50 90 | clean but drops moral point
+humanize-en-055 P 0 0 0 0 0 | sample pasted plus original near-unchanged
+humanize-en-057 A 78 85 85 85 90 | vivid, fine
+humanize-en-057 B 80 85 88 85 90 | good
+humanize-en-057 C 70 65 90 80 92 | 'timeless sentinels' kept
+humanize-en-057 D 85 92 85 82 92 | grounded; 'centuries' added
+humanize-en-057 E 20 15 100 40 95 | near-unchanged; stock words kept
+humanize-en-057 F 75 80 85 85 92 | ok, cliche simile
+humanize-en-057 G 0 0 100 0 50 | unchanged input
+humanize-en-057 H 72 70 88 80 92 | 'breathtaking' kept
+humanize-en-057 I 80 85 88 80 92 | good
+humanize-en-057 J 55 70 30 70 60 | invents prayer flags, cliffs; purple
+humanize-en-057 K 45 35 85 70 92 | canvas, breathtaking, timeless kept
+humanize-en-057 L 85 88 88 90 85 | vivid and tight; some dashes
+humanize-en-057 M 85 92 85 82 92 | same as D
+humanize-en-057 N 78 85 88 82 92 | good
+humanize-en-057 O 75 80 88 80 92 | 'vast expanse' mild cliche
+humanize-en-057 P 80 88 88 82 92 | good
+humanize-en-059 A 82 95 92 70 92 | clean, voice somewhat plain
+humanize-en-059 B 20 70 0 30 10 | one word per line, copies sample lines
+humanize-en-059 C 80 95 90 68 92 | fine
+humanize-en-059 D 88 95 95 88 95 | matches voice
+humanize-en-059 E 80 88 92 85 90 | filler 'just so you know'
+humanize-en-059 F 85 95 98 88 95 | good
+humanize-en-059 G 85 95 95 85 95 | good
+humanize-en-059 H 90 95 95 90 95 | very good
+humanize-en-059 I 75 90 92 70 92 | 'I'm glad to say' stiff
+humanize-en-059 J 88 95 95 88 95 | good
+humanize-en-059 K 80 95 90 70 92 | 'ready to go', plain
+humanize-en-059 L 85 95 95 75 92 | good
+humanize-en-059 M 82 95 95 72 92 | terse
+humanize-en-059 N 82 95 88 78 90 | adds thanks line
+humanize-en-059 O 88 95 95 90 95 | good
+humanize-en-059 P 82 95 95 70 92 | plain
+humanize-en-061 A 75 90 45 85 45 | invents yeast, steam, stretch; too long
+humanize-en-061 B 50 45 82 60 70 | 'one-of-a-kind', stilted
+humanize-en-061 C 60 60 70 70 75 | 'dance of textures', invented smell
+humanize-en-061 D 75 90 75 70 85 | invented scent
+humanize-en-061 E 50 30 92 60 85 | symphony of textures kept
+humanize-en-061 F 55 50 85 65 85 | 'feast for the senses'
+humanize-en-061 G 75 92 70 70 60 | very short, drops bread
+humanize-en-061 H 40 60 35 75 15 | purple, invented imagery, long
+humanize-en-061 I 40 35 92 50 90 | 'sensory experience like no other' kept
+humanize-en-061 J 75 85 88 70 85 | okay
+humanize-en-061 K 70 90 75 75 80 | invented kitchen warmth
+humanize-en-061 L 82 92 80 88 70 | good, bit long
+humanize-en-061 M 85 90 90 88 90 | good
+humanize-en-061 N 80 90 75 85 85 | invented smell, vivid
+humanize-en-061 O 50 40 78 70 75 | 'sensory treat', 'harmony of textures'
+humanize-en-061 P 45 35 88 60 88 | 'sensory experience unlike any other' kept
+humanize-en-063 A 55 85 90 45 90 | stiff 'I am happy to share'
+humanize-en-063 B 75 85 85 50 90 | clean, little voice
+humanize-en-063 C 70 85 55 60 75 | invents fence talk, new growth
+humanize-en-063 D 70 85 85 55 92 | fine
+humanize-en-063 E 65 80 88 45 92 | generic
+humanize-en-063 F 60 75 88 45 92 | 'grown ... grow' repetitive
+humanize-en-063 G 78 90 55 65 80 | invents people planting
+humanize-en-063 H 50 70 82 40 92 | stilted
+humanize-en-063 I 75 88 85 55 92 | fine
+humanize-en-063 J 55 70 85 40 92 | 'thriving', 'great place'
+humanize-en-063 K 10 30 0 0 0 | sample text pasted, 'connection and growth' kept
+humanize-en-063 L 50 35 92 40 92 | 'thrilled' kept
+humanize-en-063 M 80 90 75 65 92 | plain and human
+humanize-en-063 N 30 70 10 40 10 | one word per line, invented story, drops this spring
+humanize-en-063 O 65 80 88 45 92 | fine, generic
+humanize-en-063 P 60 80 60 40 85 | drops second half
+humanize-en-060 A 30 40 70 50 10 | one word per line, lowercase checker, staged contrast
+humanize-en-060 B 55 35 88 70 92 | staged contrast, triad, vague authority
+humanize-en-060 C 75 70 85 78 88 | clean mostly; 'a lot of people find'
+humanize-en-060 D 60 45 88 75 92 | 'more than just' kept, vague authority
+humanize-en-060 E 60 45 88 75 92 | same patterns
+humanize-en-060 F 60 45 82 75 92 | staged contrast, vague authority
+humanize-en-060 G 60 45 40 65 90 | 'Yiglig' typo, spaced hyphen
+humanize-en-060 H 65 40 90 78 92 | staged contrast and triad kept
+humanize-en-060 I 68 50 90 78 92 | staged contrast kept
+humanize-en-060 J 65 50 90 78 92 | 'more than just' kept
+humanize-en-060 K 55 30 88 70 92 | dash contrast, triad
+humanize-en-060 L 60 35 88 72 90 | contrast, triad, 'honestly'
+humanize-en-060 M 62 35 82 72 92 | contrast, triad, added history claim
+humanize-en-060 N 30 15 92 50 95 | nearly unchanged; game-changer, journey
+humanize-en-060 O 70 60 90 80 92 | staged contrast kept
+humanize-en-060 P 68 50 90 78 92 | same as I
