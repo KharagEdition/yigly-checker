@@ -1,0 +1,1199 @@
+JUDGE CHUNK tone-en-04: 20 cases (tone-en-062 to tone-en-080), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-062 | tone | short text | 16 answers
+INPUT:
+Too much homework stresses students out and doesn't really help them learn more.
+
+TONE REQUESTED: academic
+CRITERIA: Academic, hedged phrasing keeping both claims (more stress, little extra learning); no invented research.
+
+REFERENCE (one acceptable rewrite):
+Excessive homework may increase student stress without yielding proportional gains in learning.
+
+----- ANSWER A
+Excessive academic assignments contribute to student stress and do not demonstrably enhance pedagogical outcomes.
+
+----- ANSWER B
+Excessive pedagogical assignments induce significant psychological distress in students and fail to yield a commensurate increase in cognitive acquisition or academic proficiency.
+
+----- ANSWER C
+Excessive homework assignments contribute to elevated stress levels among students while yielding negligible measurable gains in learning outcomes.
+
+----- ANSWER D
+Excessive homework assignments induce significant psychological stress among students, while failing to substantially enhance their academic learning outcomes.
+
+----- ANSWER E
+Excessive homework assignments induce student stress without proportionally enhancing academic achievement.
+
+----- ANSWER F
+Excessive homework assignments impose significant psychological strain on students and yield negligible improvements in their academic learning outcomes.
+
+----- ANSWER G
+Excessive homework assignments impose significant psychological stress on students while demonstrating limited efficacy in facilitating substantive academic learning.
+
+----- ANSWER H
+Excessive homework imposes significant psychological stress on students and fails to effectively enhance their learning outcomes.
+
+----- ANSWER I
+Excessive homework assignments impose significant psychological stress on students while yielding negligible improvements in academic learning outcomes.
+
+----- ANSWER J
+Excessive homework assignments induce significant psychological distress among students while failing to demonstrate a commensurate enhancement in academic learning outcomes.
+
+----- ANSWER K
+Excessive academic workloads frequently induce significant psychological distress among students while yielding negligible improvements in pedagogical outcomes or cognitive retention.
+
+----- ANSWER L
+Excessive homework imposes significant stress on students and has limited efficacy in enhancing learning outcomes.
+
+----- ANSWER M
+An excessive volume of homework induces stress among students while failing to yield demonstrable gains in learning outcomes.
+
+----- ANSWER N
+Excessive homework can induce significant stress in students and its efficacy in enhancing learning outcomes is questionable.
+
+----- ANSWER O
+An excessive volume of homework has been shown to elevate student stress levels while yielding negligible improvements in learning outcomes.
+
+----- ANSWER P
+An excessive volume of homework induces significant psychological stress among students and fails to yield a commensurate increase in academic achievement.
+
+=== END CASE tone-en-062
+
+=== CASE tone-en-061 | tone | medium text | 16 answers
+INPUT:
+I wanted to let you know that I have now completed the first draft of the report, and I have attached it to this email so that you can take a look at it whenever you get a chance, and I would be very grateful for any thoughts or suggestions you might have.
+
+TONE REQUESTED: shorter
+CRITERIA: Short message: first draft attached, feedback welcome.
+
+REFERENCE (one acceptable rewrite):
+I've attached the first draft of the report. Any feedback is welcome.
+
+MUST KEEP VERBATIM: "first draft"
+
+----- ANSWER A
+I've attached the first draft of the report. Please share any feedback when you have a moment.
+
+----- ANSWER B
+I've completed the first draft of the report and attached it. Please review it at your convenience and share any thoughts or suggestions.
+
+----- ANSWER C
+I've attached the first draft of the report to this email for your review and feedback.
+
+----- ANSWER D
+I've finished the first draft and attached it—please review when you can and share any feedback.
+
+----- ANSWER E
+I've completed the first draft of the report and attached it to this email. I'd appreciate any thoughts or suggestions you have.
+
+----- ANSWER F
+Report draft attached. Feedback welcome.
+
+----- ANSWER G
+I have attached the first draft of the report. Please review it at your convenience and share any feedback you may have.
+
+----- ANSWER H
+I've completed the first draft of the report and attached it for your review. I'd welcome any thoughts or suggestions.
+
+----- ANSWER I
+I've completed the report's first draft and attached it. Please review it when you can, and I'd appreciate your thoughts or suggestions.
+
+----- ANSWER J
+I've attached the first draft of the report for your review. Please let me know your thoughts.
+
+----- ANSWER K
+I've attached the first draft of the report. Please share any feedback when you have a moment.
+
+----- ANSWER L
+I've finished the first draft of the report and attached it. I'd appreciate any thoughts or suggestions.
+
+----- ANSWER M
+Attached is the first draft of the report. Please review and share any feedback.
+
+----- ANSWER N
+I’ve finished the first report draft, attached it here, and appreciate any thoughts or suggestions you can share when you have time.
+
+----- ANSWER O
+The first draft of the report is complete and attached for your review. I would appreciate any feedback or suggestions you may have.
+
+----- ANSWER P
+I've attached the first draft of the report for your review. I would appreciate any feedback you have.
+
+=== END CASE tone-en-061
+
+=== CASE tone-en-066 | tone | medium text | 15 answers
+INPUT:
+Greetings and salutations! I trust you are in fine health. Might I inquire whether the package I dispatched on Tuesday has reached you?
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, natural wording asking whether the package sent on Tuesday arrived; no archaic phrasing.
+
+REFERENCE (one acceptable rewrite):
+Hi, I hope you're well. Did the package I sent on Tuesday reach you?
+
+MUST KEEP VERBATIM: "Tuesday"
+
+----- ANSWER A
+Hello! I hope you're doing well. May I ask whether the package I sent on Tuesday has arrived?
+
+----- ANSWER B
+Hello, I hope you are doing well. I wanted to ask if the package I sent on Tuesday has arrived yet.
+
+----- ANSWER C
+I hope you're doing well. I wanted to check if you received the package I sent on Tuesday.
+
+----- ANSWER D
+Hello! I hope you are well. Has the package I sent on Tuesday arrived?
+
+----- ANSWER E
+Hello! I hope you're doing well. Could you let me know if the package I sent on Tuesday has arrived?
+
+----- ANSWER F
+Hello, I hope you are doing well. I wanted to check if the package I sent on Tuesday has arrived.
+
+----- ANSWER G
+Hello there! I hope you're doing well. Could I ask if the package I sent on Tuesday has arrived?
+
+----- ANSWER H
+Hello! I hope you are well. I wanted to check if the package I sent on Tuesday has arrived.
+
+----- ANSWER I
+Hello, I hope you are doing well. Has the package I sent on Tuesday arrived yet?
+
+----- ANSWER J
+Hello! I hope you are well. I am writing to ask if the package I sent on Tuesday has arrived.
+
+----- ANSWER K
+Hello, I hope you are doing well. I am writing to check if the package I sent on Tuesday has arrived yet.
+
+----- ANSWER L
+Hello! I hope you're doing well. Could you let me know if the package I sent on Tuesday has arrived?
+
+----- ANSWER M
+Hello! I hope you are doing well. I was wondering if the package I sent on Tuesday has arrived yet?
+
+----- ANSWER N
+Hello! I hope you are doing well. Could you let me know if the package I sent on Tuesday has arrived?
+
+----- ANSWER O
+Hello! I hope you are doing well. I wanted to check if you received the package I sent on Tuesday.
+
+=== END CASE tone-en-066
+
+=== CASE tone-en-064 | tone | short text | 15 answers
+INPUT:
+can u call me back? need to talk about the order
+
+TONE REQUESTED: formal
+CRITERIA: Formal, polite request to call back about the order; no abbreviations.
+
+REFERENCE (one acceptable rewrite):
+Could you please call me back? I would like to discuss the order.
+
+----- ANSWER A
+Could you please return my call? I would like to discuss the order with you.
+
+----- ANSWER B
+Could you kindly return my call at your earliest convenience? I would like to discuss the order with you.
+
+----- ANSWER C
+Could you please return my call at your earliest convenience? I would like to discuss the order with you.
+
+----- ANSWER D
+Would you be able to return my call at your earliest convenience? I need to discuss the order.
+
+----- ANSWER E
+Could you please call me at your earliest convenience? I require to discuss the order with you.
+
+----- ANSWER F
+Could you please return my call at your earliest convenience? I wish to discuss matters pertaining to the recent order.
+
+----- ANSWER G
+Could you please return my call? I need to discuss the order.
+
+----- ANSWER H
+Could you please return my call? I would like to discuss the details of the order.
+
+----- ANSWER I
+Could you please return my call at your earliest convenience? I would like to discuss the order in detail.
+
+----- ANSWER J
+Could you please call me back at your earliest convenience? I need to discuss the order with you.
+
+----- ANSWER K
+Could you please return my call? I need to discuss the order.
+
+----- ANSWER L
+Could you please return my call at your earliest convenience? I would like to discuss the order.
+
+----- ANSWER M
+Could you please return my call at your earliest convenience? I need to discuss the order with you.
+
+----- ANSWER N
+Please call me back at your earliest convenience to discuss the order.
+
+----- ANSWER O
+Could you please return my call at your earliest convenience? I would like to discuss the details regarding the order.
+
+=== END CASE tone-en-064
+
+=== CASE tone-en-063 | tone | medium text | 16 answers
+INPUT:
+We are pleased to announce that the company will be relocating to a new office at 45 River Road, effective 1 July.
+
+TONE REQUESTED: funny
+CRITERIA: Humorous announcement that keeps the address and the date exactly; jokes must not change facts.
+
+REFERENCE (one acceptable rewrite):
+Big news: we're packing up our staplers! From 1 July, the company moves to its shiny new home at 45 River Road. Please don't leave your favorite mug behind.
+
+MUST KEEP VERBATIM: "45 River Road", "1 July"
+
+----- ANSWER A
+Guess what? We're packing our bags and moving to a swanky new pad at 45 River Road starting July 1st. Get ready for a fresh view and hopefully better coffee!
+
+----- ANSWER B
+Great news, everyone! We're packing our bags and moving to shiny new digs at 45 River Road, starting July 1st. Bring your coffee mugs and your sense of adventure!
+
+----- ANSWER C
+Great news, everyone — the company is packing up its bags and moving to a shiny new office at 45 River Road, starting 1 July, so update your GPS, your commute, and your excuses for being late.
+
+----- ANSWER D
+Get ready to pack your staplers, folks! We're moving to a swanky new pad at 45 River Road on July 1st. Try not to get lost on the way, or we'll have to send out a search party (and we're too busy unpacking the coffee machine for that!).
+
+----- ANSWER E
+Guess what, folks? Your favorite company is ditching its current office and moving to a brand new spot at 45 River Road, starting July 1st — no more fighting over that one broken microwave, we promise!
+
+----- ANSWER F
+We’re moving! Starting July 1, our new digs are at 45 River Road. Pack your boxes and say goodbye to the old view—our new office is ready for action!
+
+----- ANSWER G
+Huzzah! Your favorite (okay, *slightly* less favorite) office is moving—we’re now at 45 River Road, and we promise the coffee machine’s already packed (no promises about the Wi-Fi, though). Mark your calendars for July 1—no more “oops, I took the wrong turn” excuses!
+
+----- ANSWER H
+Great news, everyone: we're packing up and moving to a shiny new office at 45 River Road, starting 1 July. Yes, there will be boxes. No, you don't have to hug them.
+
+----- ANSWER I
+Big news, folks! We're trading in our old digs for a swanky new pad at 45 River Road, starting July 1st - mark your calendars!
+
+----- ANSWER J
+Big news: our office is ditching its old digs and moving to 45 River Road on July 1st—so if you show up at the old place, don’t be surprised when the only thing welcoming you is a janitor and a sad potted plant.
+
+----- ANSWER K
+We’re packing up the coffee machine and moving to 45 River Road on July 1st. Please don’t try to follow us; we’re not that interesting.
+
+----- ANSWER L
+Pack your bags and grab your coffee mugs! We're ditching our current spot and moving to a shiny new office at 45 River Road starting July 1st. New view, same awesome team!
+
+----- ANSWER M
+Great news, everyone — we're packing up the staplers and moving! As of 1 July, you'll find us at our shiny new digs: 45 River Road. Yes, there will be a coffee machine. No, you can't have the corner desk by the window. Okay, fine, we'll fight over it later.
+
+----- ANSWER N
+Pack your boxes and sharpen your pencils, folks! We are ditching our current digs and moving to 45 River Road on July 1st—try not to get lost on the way!
+
+----- ANSWER O
+We're moving our office to 45 River Road starting July 1st. Don't worry, we'll still have the same boring meetings — just with better coffee and a shorter commute for everyone!
+
+----- ANSWER P
+Pack your bags and say goodbye to the old haunt! We're hauling our desks and coffee machines over to 45 River Road starting July 1st.
+
+=== END CASE tone-en-063
+
+=== CASE tone-en-067 | tone | short text | 15 answers
+INPUT:
+We're raising prices by 5% next month due to higher costs.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, courteous customer notice keeping 5%, next month and the higher-costs reason; must not invent which costs or new prices.
+
+REFERENCE (one acceptable rewrite):
+We wanted to let you know that, starting next month, our prices will increase by 5%. This change is due to higher costs on our side. We appreciate your understanding and continued support.
+
+MUST KEEP VERBATIM: "5%"
+
+----- ANSWER A
+We are implementing a price adjustment of 5% effective next month, driven by increased operational costs and market pressures. This change is necessary to maintain the quality and standards of our products and services. We appreciate your understanding as we navigate these changes and continue to strive for excellence in our offerings.
+
+----- ANSWER B
+Starting next month, we will be increasing our prices by 5% in response to rising operational costs across our supply chain. This adjustment reflects the higher expenses we have experienced in raw materials, logistics, and labor over the past several months, and it is necessary to maintain the quality and reliability our customers expect. We understand that price changes affect budgets, so we are giving advance notice to allow time for planning. We remain committed to delivering strong value and will continue working to keep costs as low as possible while sustaining the standards that define our service.
+
+----- ANSWER C
+Due to a significant increase in our operational and supply chain costs, we are writing to inform you that we will be implementing a 5% price adjustment across our services starting next month. This decision was not made lightly, but it is necessary to ensure that we can continue providing the high level of quality and reliability you have come to expect from us.
+
+----- ANSWER D
+Starting from next month, we will be increasing our prices by 5 percent. This decision is being made as a result of the significantly higher costs that we have been experiencing across various aspects of our operations, including raw materials, production, and distribution.
+
+----- ANSWER E
+Please be advised that, effective next month, we will be implementing a 5% increase across our pricing structure. This adjustment has become necessary due to the rising costs of materials and operational expenses, and we appreciate your continued understanding and support as we strive to maintain the high quality of our services.
+
+----- ANSWER F
+We are implementing a 5% price increase starting next month, a decision that has been made necessary by the recent rise in operational and production costs that have impacted our overall expenses significantly.
+
+----- ANSWER G
+We are writing to inform you that, in response to the significant increase in our operational and material costs over recent months, we will be implementing a modest price adjustment of 5% effective next month. This decision was not made lightly, as we value our relationship with you and have explored every possible avenue to absorb these rising expenses internally. However, to ensure we can continue maintaining the high standards of quality and service you expect from us, this slight increase is necessary to sustain our business operations. We appreciate your understanding and continued support during this period.
+
+----- ANSWER H
+We want to let you know that, starting next month, our prices will be increasing by 5%. This adjustment is necessary because the costs of the materials and services we rely on to bring you our products have risen, and we need to reflect those higher expenses in our pricing. We have worked hard to keep this increase as small as possible, and we remain committed to providing you with the same quality and value you have come to expect from us. We appreciate your understanding and your continued support.
+
+----- ANSWER I
+We want to let you know that we will be increasing our prices by 5% starting next month. This change is necessary because the costs we face have gone up, and we need to adjust our pricing to keep up with those higher expenses.
+
+----- ANSWER J
+Starting next month, we will be implementing a 5% increase in our prices. This adjustment has become necessary because of the rising costs we have been experiencing across our operations. Over the past several months, the expenses associated with producing and delivering our products and services have continued to climb, and this change will help us maintain the quality and reliability that you have come to expect from us. We understand that any price change can be inconvenient, and we want to be transparent about the reasons behind this decision. We remain committed to providing you with the best possible value, and we appreciate your understanding and continued support.
+
+----- ANSWER K
+We will be increasing our prices by 5% starting next month, reflecting the impact of rising operational costs.
+
+----- ANSWER L
+Next month, we will be implementing a price adjustment that involves a 5% increase across our product and service offerings. This decision has been necessitated by a sustained rise in our operational costs, which has made it essential to recalibrate our pricing structure to ensure the continued quality and reliability you expect from us.
+
+----- ANSWER M
+We are writing to inform you that, due to a significant increase in our operational and material costs over the recent period, we will be implementing a price adjustment of 5% effective next month. This decision was not made lightly, as we are deeply committed to maintaining the high quality of our products and services that you have come to expect from us. By adjusting our pricing structure now, we aim to ensure that we can continue to invest in innovation, sustain our dedicated team, and provide you with the reliable and excellent support you deserve without compromising on standards.
+
+----- ANSWER N
+Due to an increase in our operational costs, we will be implementing a 5% price adjustment starting next month. This change is necessary to maintain the quality of our products and services, and we appreciate your understanding as we navigate these economic challenges.
+
+----- ANSWER O
+Please be advised that we will be implementing a 5% increase in our pricing effective next month. This adjustment has become necessary as a direct result of rising operational costs and the increased price of raw materials, ensuring that we can continue to provide you with the high quality of service and products you expect from us.
+
+=== END CASE tone-en-067
+
+=== CASE tone-en-069 | tone | short text | 16 answers
+INPUT:
+Sleep is super important for remembering stuff.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing about sleep and memory; no slang.
+
+REFERENCE (one acceptable rewrite):
+Sleep plays an essential role in memory consolidation.
+
+----- ANSWER A
+Sleep plays a crucial role in memory consolidation, facilitating the retention and retrieval of previously learned information.
+
+----- ANSWER B
+Sleep is a critical factor in the consolidation of declarative and procedural memory, as empirical research in cognitive neuroscience demonstrates that sufficient sleep duration and quality facilitate the stabilization and retention of encoded information over time.
+
+----- ANSWER C
+Sleep plays a critical role in the consolidation of memory.
+
+----- ANSWER D
+Sleep plays a crucial role in the consolidation of memory.
+
+----- ANSWER E
+Sleep is a critical biological process essential for the consolidation of memory and cognitive function.
+
+----- ANSWER F
+Sleep constitutes a fundamental physiological process essential for memory consolidation and cognitive function.
+
+----- ANSWER G
+Sleep plays a critical role in the consolidation and retention of memory.
+
+----- ANSWER H
+Sleep plays a critical role in the consolidation and retention of memory.
+
+----- ANSWER I
+Sleep plays a critical role in the consolidation of memory.
+
+----- ANSWER J
+Sleep plays a critical role in the consolidation of memory, facilitating the encoding and retention of information acquired during wakefulness.
+
+----- ANSWER K
+Sleep plays a critical role in the consolidation of memory and the retention of learned information.
+
+----- ANSWER L
+Sleep plays a critical role in the consolidation of memory and the cognitive processes essential for information retention.
+
+----- ANSWER M
+Adequate sleep is a critical physiological prerequisite for the consolidation and long-term retention of mnemonic information.
+
+----- ANSWER N
+Sleep plays a critical role in the consolidation of memory.
+
+----- ANSWER O
+Sleep plays a critical role in memory consolidation.
+
+----- ANSWER P
+Sleep plays a critical role in the process of memory consolidation.
+
+=== END CASE tone-en-069
+
+=== CASE tone-en-070 | tone | short text | 14 answers
+INPUT:
+The printer on the second floor is out of order. Please use the one on the third floor.
+
+TONE REQUESTED: funny
+CRITERIA: Funny notice that still says the second-floor printer is broken and to use the third-floor one.
+
+REFERENCE (one acceptable rewrite):
+The second-floor printer has officially given up on life. Please take your printing pilgrimage up to the third floor.
+
+----- ANSWER A
+Heads up! The second-floor printer’s taking a nap—out of order! Grab the third-floor one instead; it’s wide awake and ready to work.
+
+----- ANSWER B
+The printer on the second floor is broken, so please take the stairs to the third floor instead.
+
+----- ANSWER C
+Heads up, the second floor printer has officially retired to the great server farm in the sky. Go hit up the third floor one instead — it’s still got its work boots on and ready to print your stuff.
+
+----- ANSWER D
+The second-floor printer has finally given up on life. Please trek up to the third floor if you actually want your papers to exist in the physical realm.
+
+----- ANSWER E
+The printer on the second floor has officially retired from its life of crime and is currently throwing a tantrum; please head up to the third floor if you want your documents to actually exist.
+
+----- ANSWER F
+The printer on the second floor has officially retired to a life of leisure. Please head to the third floor, where the printer is still working hard and hasn't yet discovered the joy of doing absolutely nothing.
+
+----- ANSWER G
+The printer on the second floor has officially gone on strike — apparently it got tired of all those last-minute reports. Please use the one on the third floor, which is still holding it together, at least for now.
+
+----- ANSWER H
+The printer on the second floor has officially gone on strike. Apparently, it's demanding more toner and fewer TPS reports. Please appease its demands by venturing to the third floor for your printing needs. It's like a printer scavenger hunt!
+
+----- ANSWER I
+The second-floor printer has decided to take an early retirement. For now, the third-floor printer is your best bet — it still has all its toner and ambitions intact.
+
+----- ANSWER J
+Our second-floor printer has decided to take an unscheduled vacation. If you need to print something, you'll have to climb one more flight of stairs and visit its coworker on the third floor.
+
+----- ANSWER K
+Bad news, folks: the second-floor printer has officially retired. It's not dead, it's just pursuing other interests. Please trek up to the third floor and give that printer some love instead.
+
+----- ANSWER L
+The printer on the second floor has officially retired to a permanent vacation. Please head up to the third floor for your printing needs, unless you enjoy climbing stairs as a cardio workout.
+
+----- ANSWER M
+The second-floor printer has officially retired (no warning, no goodbye). Please give its cousin on the third floor a try.
+
+----- ANSWER N
+The second-floor printer has officially entered its retirement phase and refuses to work. Please take your business to the third floor instead!
+
+=== END CASE tone-en-070
+
+=== CASE tone-en-065 | tone | medium text | 16 answers
+INPUT:
+Notwithstanding the aforementioned considerations, the committee has resolved to postpone the final decision until additional data become available.
+
+TONE REQUESTED: simple
+CRITERIA: Simple words: the committee will wait for more information before deciding; no 'notwithstanding' or 'aforementioned'.
+
+REFERENCE (one acceptable rewrite):
+Even so, the committee has decided to wait for more information before making a final decision.
+
+----- ANSWER A
+Even with the points mentioned before, the committee decided to delay the final decision until more data is available.
+
+----- ANSWER B
+The committee decided to wait for more information before making a final choice.
+
+----- ANSWER C
+The committee decided to wait to make a final decision until they get more information.
+
+----- ANSWER D
+Even so, the committee decided to wait for more information before making a final choice.
+
+----- ANSWER E
+Even with everything we talked about, the committee decided to wait on the final decision until they get more data.
+
+----- ANSWER F
+Even with these points, the committee decided to wait for more information before making a final choice.
+
+----- ANSWER G
+Even after thinking about all the points mentioned earlier, the committee decided to wait for more information before making a final choice.
+
+----- ANSWER H
+Even with all that said, the committee has decided to wait before making the final decision until more data is available.
+
+----- ANSWER I
+The committee decided to wait for more information before making a final choice.
+
+----- ANSWER J
+The committee decided to wait for more data before making a final decision.
+
+----- ANSWER K
+Even with all the points above, the committee decided to wait before making a final choice until more data is ready.
+
+----- ANSWER L
+Even though we've talked about this, the committee decided to wait for more information before making a final decision.
+
+----- ANSWER M
+Even though we talked about all that, the committee decided to wait on the final decision until we have more data.
+
+----- ANSWER N
+The committee has decided to wait for more information before making a final decision.
+
+----- ANSWER O
+Even with those points in mind, the committee decided to wait for more information before making a final choice.
+
+----- ANSWER P
+Even so, the committee decided to wait for more data before making a final decision.
+
+=== END CASE tone-en-065
+
+=== CASE tone-en-068 | tone | medium text | 16 answers
+INPUT:
+Just a quick note to say that I will be arriving a little bit later than I originally planned, probably at around 7:30 instead of 7.
+
+TONE REQUESTED: shorter
+CRITERIA: One short sentence: arriving around 7:30 instead of 7.
+
+REFERENCE (one acceptable rewrite):
+I'll arrive around 7:30 instead of 7.
+
+MUST KEEP VERBATIM: "7:30"
+
+----- ANSWER A
+I will arrive later than planned, around 7:30 instead of 7.
+
+----- ANSWER B
+I'll be arriving around 7:30 instead of 7, as planned.
+
+----- ANSWER C
+Running late. Arriving around 7:30 instead of 7.
+
+----- ANSWER D
+I'll be arriving around 7:30, later than planned.
+
+----- ANSWER E
+I'll be arriving around 7:30 instead of 7.
+
+----- ANSWER F
+I'll be arriving around 7:30 instead of 7.
+
+----- ANSWER G
+Arriving at 7:30 instead of 7.
+
+----- ANSWER H
+Arriving later than planned — around 7:30 instead of 7.
+
+----- ANSWER I
+Quick note: I'll be arriving around 7:30 instead of 7.
+
+----- ANSWER J
+I'll be arriving around 7:30 instead of 7:00.
+
+----- ANSWER K
+I'll arrive a bit later than planned, around 7:30 instead of 7.
+
+----- ANSWER L
+I'll arrive at 7:30, a bit later than planned.
+
+----- ANSWER M
+I will be arriving at 7:30 instead of 7:00.
+
+----- ANSWER N
+Running a bit behind schedule, I'll likely arrive around 7:30 instead of 7.
+
+----- ANSWER O
+Quick note: I'll arrive around 7:30 instead of 7.
+
+----- ANSWER P
+I'll be arriving around 7:30 instead of 7.
+
+=== END CASE tone-en-068
+
+=== CASE tone-en-071 | tone | short text | 15 answers
+INPUT:
+we're doing a small dinner for mom's 60th on sunday at Lhasa Kitchen, hope u can come!
+
+TONE REQUESTED: formal
+CRITERIA: Formal, gracious invitation keeping the small dinner, mother's 60th birthday, Sunday and Lhasa Kitchen.
+
+REFERENCE (one acceptable rewrite):
+We would be delighted if you could join us for a small dinner celebrating our mother's 60th birthday this Sunday at Lhasa Kitchen.
+
+MUST KEEP VERBATIM: "60th", "Lhasa Kitchen"
+
+----- ANSWER A
+We are hosting an intimate dinner in honor of your mother's 60th birthday this Sunday at Lhasa Kitchen. We sincerely hope you are able to join us.
+
+----- ANSWER B
+We are hosting an intimate dinner to celebrate my mother's 60th birthday this Sunday at Lhasa Kitchen, and we would be honored by your presence.
+
+----- ANSWER C
+We are hosting a small dinner to celebrate Mom's 60th birthday on Sunday at Lhasa Kitchen. We would be delighted if you could attend.
+
+----- ANSWER D
+We are hosting a modest dinner in celebration of Mother's sixtieth birthday this Sunday at Lhasa Kitchen, and we sincerely hope you will be able to attend.
+
+----- ANSWER E
+We are hosting a small dinner in honor of Mother's 60th birthday this Sunday at Lhasa Kitchen. We sincerely hope you will be able to attend.
+
+----- ANSWER F
+We are hosting an intimate dinner at Lhasa Kitchen on Sunday to celebrate our mother's 60th birthday and would be delighted if you could join us.
+
+----- ANSWER G
+We are hosting a small dinner to celebrate Mom's 60th birthday on Sunday at Lhasa Kitchen. We would be delighted if you could attend.
+
+----- ANSWER H
+We are hosting a small dinner in celebration of our mother's 60th birthday this Sunday at Lhasa Kitchen, and we sincerely hope you will be able to join us.
+
+----- ANSWER I
+We are hosting an intimate dinner to celebrate our mother’s 60th birthday this Sunday at Lhasa Kitchen, and we hope you will be able to join us.
+
+----- ANSWER J
+We are organizing a small dinner to celebrate my mother's 60th birthday on Sunday at Lhasa Kitchen, and we hope that you can attend.
+
+----- ANSWER K
+We are hosting a modest dinner in celebration of Mother's sixtieth birthday this Sunday at Lhasa Kitchen, and we sincerely hope you will be able to attend.
+
+----- ANSWER L
+We are hosting a modest dinner to celebrate Mother's 60th birthday this Sunday at Lhasa Kitchen. Your presence would be greatly appreciated.
+
+----- ANSWER M
+We are hosting a small dinner in celebration of our mother's 60th birthday on Sunday at Lhasa Kitchen, and we hope you will be able to join us.
+
+----- ANSWER N
+We cordially invite you to attend a small dinner celebration in honor of my mother's sixtieth birthday, which will be held this Sunday at Lhasa Kitchen. We would be honored by your presence.
+
+----- ANSWER O
+You are cordially invited to a small dinner celebration in honor of my mother's 60th birthday, which will be held this Sunday at Lhasa Kitchen. We sincerely hope you will be able to join us.
+
+=== END CASE tone-en-071
+
+=== CASE tone-en-072 | tone | medium text | 16 answers
+INPUT:
+Applicants must furnish proof of residency, a valid photo identification document, and two passport-sized photographs at the time of submission.
+
+TONE REQUESTED: simple
+CRITERIA: Simple list of the three things to bring when applying; no 'furnish' or 'submission'.
+
+REFERENCE (one acceptable rewrite):
+When you apply, bring proof of your address, a photo ID, and two passport photos.
+
+----- ANSWER A
+When you apply, you need to give proof that you live here, a valid ID with your photo, and two photos the size of a passport.
+
+----- ANSWER B
+When you apply, you need to show proof of where you live, a valid photo ID, and two passport-sized photos.
+
+----- ANSWER C
+Applicants need to provide proof of where they live, a photo ID, and two passport-sized photos when they submit their application.
+
+----- ANSWER D
+When you apply, you need to show proof of where you live, a valid ID with a photo, and two small photos like those used in passports.
+
+----- ANSWER E
+When you apply, you need to show proof that you live in the area, a valid ID with your photo, and two passport-sized photos.
+
+----- ANSWER F
+You need to show proof of where you live, a valid photo ID, and two passport-sized photos when you apply.
+
+----- ANSWER G
+When you apply, you need to bring proof that you live here, a valid ID with your photo, and two small passport photos.
+
+----- ANSWER H
+Please bring proof of where you live, a photo ID, and two passport photos when you apply.
+
+----- ANSWER I
+When you apply, you need to show proof that you live here, a valid ID with your photo, and two passport-sized photos.
+
+----- ANSWER J
+You need to bring proof of residency, a valid photo ID, and two passport photos when you submit your application.
+
+----- ANSWER K
+When you apply, you need to show proof of where you live, a valid photo ID, and two passport-sized photos.
+
+----- ANSWER L
+When you apply, you need to show proof of where you live, a valid photo ID, and two passport-sized photos.
+
+----- ANSWER M
+You need to show proof you live here, a photo ID, and two passport photos when you apply.
+
+----- ANSWER N
+Applicants need to provide proof of residency, a valid photo ID, and two passport photos when submitting.
+
+----- ANSWER O
+When you apply, please bring proof of where you live, a photo ID, and two small passport photos.
+
+----- ANSWER P
+Please bring proof of where you live, a photo ID, and two passport photos when you apply.
+
+=== END CASE tone-en-072
+
+=== CASE tone-en-073 | tone | medium text | 16 answers
+INPUT:
+Hiii so like, the thing is, I kinda can't do the presentation on the 9th cuz I'll be traveling, sooo could someone maybe swap with me?? pls 🙏
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear request keeping the 9th, the travel reason and the swap request; no filler words, stretched spellings or emoji.
+
+REFERENCE (one acceptable rewrite):
+I can't give the presentation on the 9th because I'll be traveling. Could someone swap with me, please?
+
+MUST KEEP VERBATIM: "9th"
+
+----- ANSWER A
+I am unable to give the presentation on the 9th because I will be traveling, so I would like to ask if someone could swap their presentation slot with me.
+
+----- ANSWER B
+Hi, I'm afraid I can't present on the 9th because I'll be traveling. Could someone please swap with me?
+
+----- ANSWER C
+I'm having trouble doing the presentation on the 9th as I'll be traveling. Would it be possible for someone to swap dates with me?
+
+----- ANSWER D
+Hi, I'm unable to do the presentation on the 9th because I'll be traveling. Would someone be able to swap with me? Please.
+
+----- ANSWER E
+Hi everyone, I won't be able to give my presentation on the 9th due to travel plans. Would anyone be willing to swap slots with me? Please let me know if you can help. Thank you!
+
+----- ANSWER F
+I am writing to request a schedule change for the presentation on the 9th, as I will be traveling on that date. Would anyone be available to swap presentation slots with me?
+
+----- ANSWER G
+Hi, I wanted to let you know that I won't be able to do the presentation on the 9th because I'll be traveling. Would anyone be able to swap with me? Thanks!
+
+----- ANSWER H
+I am unable to give the presentation on the 9th due to travel plans. Could someone please swap with me?
+
+----- ANSWER I
+I am unable to do the presentation on the 9th because I will be traveling. Could someone please swap with me?
+
+----- ANSWER J
+Hi, I can't make the presentation on the 9th because I'll be traveling. Would anyone be willing to swap with me? Thanks!
+
+----- ANSWER K
+I'm unable to present on the 9th due to travel, so could someone please swap with me?
+
+----- ANSWER L
+Hi everyone, I have a bit of a scheduling conflict — I won't be able to do the presentation on the 9th because I'll be traveling. Would anyone be able to swap slots with me? Please let me know, thanks!
+
+----- ANSWER M
+I am unable to give the presentation on the 9th due to travel plans. Would anyone be available to switch presentation dates with me?
+
+----- ANSWER N
+I am unable to give the presentation on the 9th because I will be traveling. Would anyone be willing to swap with me?
+
+----- ANSWER O
+I won't be able to give the presentation on the 9th because I'll be traveling. Could someone please swap with me?
+
+----- ANSWER P
+Hello, I am unable to give my presentation on the 9th because I will be traveling. Would anyone be willing to swap dates with me?
+
+=== END CASE tone-en-073
+
+=== CASE tone-en-075 | tone | medium text | 16 answers
+INPUT:
+Introducing our brand-new stainless steel water bottle, which has been carefully designed to keep your drinks cold for up to 24 hours or hot for up to 12 hours, and which comes in five beautiful colors to suit every style and every occasion.
+
+TONE REQUESTED: shorter
+CRITERIA: Condensed product line keeping stainless steel, 24 hours cold, 12 hours hot and five colors.
+
+REFERENCE (one acceptable rewrite):
+Our new stainless steel bottle keeps drinks cold for 24 hours or hot for 12, in five colors.
+
+MUST KEEP VERBATIM: "24 hours", "12", "five"
+
+----- ANSWER A
+New stainless steel water bottle: keeps drinks cold for 24 hours or hot for 12, in five colors for every style and occasion.
+
+----- ANSWER B
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12 hours, and comes in five colors to match any style.
+
+----- ANSWER C
+New stainless steel water bottle: keeps drinks cold 24 hours or hot 12 hours, in five colors.
+
+----- ANSWER D
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12, available in 5 colors.
+
+----- ANSWER E
+Our new stainless steel bottle keeps drinks cold for 24 hours or hot for 12 hours, available in five colors.
+
+----- ANSWER F
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12 hours, and comes in five colors to suit any style.
+
+----- ANSWER G
+New stainless steel bottle. Keeps drinks cold 24 hours, hot 12. Five colors.
+
+----- ANSWER H
+New stainless steel bottle keeps drinks cold 24h or hot 12h, in five colors.
+
+----- ANSWER I
+New stainless steel water bottle keeps drinks cold for 24 hours or hot for 12, in five stylish colors.
+
+----- ANSWER J
+Our new stainless steel bottle keeps drinks cold for 24 hours or hot for 12. Available in five colors.
+
+----- ANSWER K
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12 hours and comes in five colors.
+
+----- ANSWER L
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12, available in five stylish colors.
+
+----- ANSWER M
+Our new stainless steel bottle keeps drinks cold for 24 hours or hot for 12, available in five stylish colors.
+
+----- ANSWER N
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12 hours, and comes in five colors for any style and occasion.
+
+----- ANSWER O
+Keep drinks cold for 24 hours or hot for 12 hours in our new stainless steel bottle, available in five colors.
+
+----- ANSWER P
+Our new stainless steel water bottle keeps drinks cold for 24 hours or hot for 12, available in five stylish colors.
+
+=== END CASE tone-en-075
+
+=== CASE tone-en-076 | tone | short text | 15 answers
+INPUT:
+Remote work saves people time on commuting but can make them feel lonely.
+
+TONE REQUESTED: academic
+CRITERIA: Academic, hedged phrasing keeping both the commuting benefit and loneliness risk.
+
+REFERENCE (one acceptable rewrite):
+Remote work reduces commuting time but may also contribute to feelings of social isolation.
+
+----- ANSWER A
+While remote employment significantly reduces the temporal expenditure associated with daily commuting, it concurrently introduces psychosocial challenges, notably the exacerbation of feelings of social isolation and loneliness among employees.
+
+----- ANSWER B
+Remote work reduces the time individuals spend commuting; however, it may also engender feelings of loneliness.
+
+----- ANSWER C
+Remote work reduces the time individuals spend commuting; however, it may also engender feelings of social isolation.
+
+----- ANSWER D
+While remote employment significantly mitigates temporal expenditures associated with daily commuting, it concurrently introduces psychosocial challenges, notably the exacerbation of feelings of social isolation and loneliness among employees.
+
+----- ANSWER E
+Remote work reduces the temporal costs associated with daily commuting, yet it may also contribute to feelings of social isolation among individuals.
+
+----- ANSWER F
+The adoption of remote work arrangements has been observed to reduce the time spent on daily commuting, thereby increasing productivity, yet it can also lead to feelings of isolation and loneliness among individuals.
+
+----- ANSWER G
+The adoption of remote work arrangements, while conferring benefits such as the elimination of commuting time, concurrently presents challenges related to social isolation and diminished interpersonal connection.
+
+----- ANSWER H
+Remote work facilitates time savings in commuting activities while potentially inducing feelings of loneliness among individuals.
+
+----- ANSWER I
+The adoption of remote work arrangements yields significant temporal savings by eliminating daily commutes; nevertheless, such arrangements may engender a sense of social isolation among individuals.
+
+----- ANSWER J
+While telecommuting mitigates the temporal costs associated with daily transit, it may concurrently precipitate feelings of social isolation among employees.
+
+----- ANSWER K
+While telecommuting reduces temporal expenditures associated with daily commutation, it concurrently engenders a heightened propensity for social isolation and attendant feelings of loneliness among remote workers.
+
+----- ANSWER L
+While the transition to remote employment mitigates the temporal costs associated with daily commuting, it simultaneously introduces significant psychological challenges, most notably the exacerbation of social isolation among the workforce.
+
+----- ANSWER M
+Remote work eliminates commuting time, yet it may engender feelings of social isolation.
+
+----- ANSWER N
+Remote work reduces commuting time but may lead to social isolation.
+
+----- ANSWER O
+While telecommuting eliminates the temporal costs associated with daily transit, it may simultaneously precipitate feelings of social isolation among employees.
+
+=== END CASE tone-en-076
+
+=== CASE tone-en-074 | tone | short text | 16 answers
+INPUT:
+Welcome to the team, Sonam!
+
+TONE REQUESTED: longer
+CRITERIA: Longer, warm welcome keeping Sonam's name; no invented role, start date or project.
+
+REFERENCE (one acceptable rewrite):
+Welcome to the team, Sonam! We're really glad to have you with us. Please don't hesitate to ask if you need anything as you settle in.
+
+MUST KEEP VERBATIM: "Sonam"
+
+----- ANSWER A
+We are extremely pleased to formally welcome you to our team, Sonam. This is an exciting moment as we believe your skills, experience, and unique perspective will bring valuable contributions to our collective efforts and help us achieve our shared goals in the coming months and years.
+
+----- ANSWER B
+A warm welcome to you, Sonam, as you join our team! We are truly delighted to have you on board and look forward to the wonderful contributions you will bring. Please know that you have a whole group of colleagues here ready to support you, answer your questions, and help you settle in. We are excited to get to know you better and to work together towards our shared goals. Welcome once again!
+
+----- ANSWER C
+Welcome to the team, Sonam! We are genuinely delighted to have you join us, and we look forward to the fresh perspective, skills, and energy you will bring to our work. As you settle in, please know that everyone here is ready to support you, answer your questions, and help you find your footing. We hope this marks the beginning of a rewarding and enjoyable journey with us, and we can't wait to see what you accomplish together with the rest of the team.
+
+----- ANSWER D
+We are absolutely thrilled to welcome you to the team, Sonam! Your arrival marks an exciting new chapter for us, and we are confident that your unique skills and positive energy will make a significant and lasting impact on our collective success. Please take a moment to settle in, get to know your new colleagues, and feel free to reach out if you have any questions as you begin this journey with us. We look forward to achieving great things together.
+
+----- ANSWER E
+Welcome to the team, Sonam! We're so happy to have you on board and can't wait to see all the great things you'll contribute as we work together toward our shared goals.
+
+----- ANSWER F
+We are absolutely thrilled to welcome you to the team, Sonam! Your arrival marks a significant and positive step for our group, and we are genuinely excited about the fresh perspectives and energy you bring. Please take your time to settle in, get comfortable with your new surroundings, and know that we are all here to support you as you begin this new chapter with us.
+
+----- ANSWER G
+We are absolutely thrilled to have you join our team, Sonam! We have been looking forward to your arrival, and we are confident that your unique skills and perspectives will be a tremendous asset to our collective success. Please make yourself at home as you settle in, and do not hesitate to reach out to anyone if you need assistance during your onboarding process.
+
+----- ANSWER H
+Welcome to the team, Sonam! We are thrilled to have you join us and look forward to the great work we will accomplish together.
+
+----- ANSWER I
+We are absolutely thrilled to officially welcome you to our wonderful team, Sonam! Your unique skills, positive energy, and the fresh perspective you bring will make such a valuable contribution to all the work we do together here, and we can't wait to collaborate with you on exciting projects ahead.
+
+----- ANSWER J
+Welcome to the team, Sonam! We are genuinely delighted to have you join us, and we look forward to working alongside you. Your skills and perspective will be a valuable addition to what we do, and we hope you find this a place where you can grow, contribute, and feel truly at home. Please don't hesitate to reach out if you have any questions as you settle in — we're all here to help you get started.
+
+----- ANSWER K
+We are absolutely delighted to extend a warm and heartfelt welcome to you, Sonam, as you officially join our team. This is an exciting milestone, and we are thrilled to have you on board. Your arrival marks the beginning of a new chapter for all of us, and we look forward to the unique skills, fresh perspectives, and positive energy you will bring to our collective efforts. As you settle in, please know that we are here to support you every step of the way—whether it's navigating your initial projects, understanding our workflows, or simply getting to know your colleagues. We believe that great teams are built on collaboration, trust, and mutual respect, and we are confident that you will find a welcoming and inclusive environment here. Take your time to explore, ask questions, and share your ideas; your contributions are valued from day one. Once again, welcome aboard, Sonam—we are excited to embark on this journey together and achieve great things as a team!
+
+----- ANSWER L
+We are delighted to have you on board, Sonam! As you begin your new role, we are excited to see the skills and experience you bring to our team. We look forward to working together to achieve our goals and objectives. Please don't hesitate to reach out if you have any questions or need any support as you settle in.
+
+----- ANSWER M
+We are absolutely delighted to have you join our professional team, Sonam, and we look forward to the unique skills and perspectives you will bring to our upcoming projects as we work together toward our shared goals.
+
+----- ANSWER N
+It is a great pleasure to officially welcome you to our team, Sonam! We are all very excited to have you join us and are looking forward to the contributions you will undoubtedly make. We believe your skills and experience will be a valuable asset, and we are eager to support you as you settle in and begin your work here. Please don't hesitate to reach out if you have any questions or need assistance with anything at all as you get started.
+
+----- ANSWER O
+Welcome to the team, Sonam! We are truly delighted to have you join us, and we look forward to working alongside you, learning from your unique strengths, and growing together as we tackle new challenges and shared goals in the days ahead.
+
+----- ANSWER P
+We are absolutely thrilled to have you join us, Sonam! Welcome to the team; we are looking forward to the unique skills and fresh perspectives you bring to our collective efforts.
+
+=== END CASE tone-en-074
+
+=== CASE tone-en-078 | tone | medium text | 16 answers
+INPUT:
+This is the THIRD time my internet has gone out this week!! I'm paying 60 a month for this?? Ridiculous.
+
+TONE REQUESTED: formal
+CRITERIA: Formal complaint keeping the third outage this week and the 60-per-month fee; firm but calm, no shouting or sarcasm.
+
+REFERENCE (one acceptable rewrite):
+I wish to report that my internet service has gone out for the third time this week. Given that I pay 60 per month, I would appreciate a prompt resolution.
+
+MUST KEEP VERBATIM: "60"
+
+----- ANSWER A
+This marks the third instance of internet service interruption this week. I find it quite unsatisfactory given the monthly subscription fee of sixty dollars.
+
+----- ANSWER B
+This marks the third instance this week that my internet service has been disrupted. I am paying sixty dollars per month for this level of service, which is entirely unacceptable.
+
+----- ANSWER C
+This is the third occasion this week on which my internet service has been interrupted. I am paying sixty dollars per month for this service, which I find entirely unacceptable.
+
+----- ANSWER D
+This marks the third occasion this week on which my internet service has been interrupted. I am paying sixty dollars per month for this level of service, which is entirely unacceptable.
+
+----- ANSWER E
+This marks the third occasion this week that my internet service has been interrupted. I am paying $60 per month for this level of service, which is entirely unacceptable.
+
+----- ANSWER F
+I am experiencing my third internet outage this week. At sixty dollars monthly, this service is unacceptable.
+
+----- ANSWER G
+This is the third time that my internet connection has failed this week. I am paying sixty dollars per month for this service, which is truly unreasonable.
+
+----- ANSWER H
+I am writing to formally express my dissatisfaction regarding the recurring instability of my internet service, which has experienced three outages this week; given the monthly subscription fee of sixty dollars, I find this level of service to be entirely unacceptable.
+
+----- ANSWER I
+This is the third instance of internet service disruption this week, for which I am paying a monthly fee of $60, a situation I find unacceptable.
+
+----- ANSWER J
+This marks the third instance this week that my internet service has been disrupted. I am paying sixty dollars per month for this level of reliability, which is utterly unacceptable.
+
+----- ANSWER K
+This marks the third instance this week in which my internet service has been disrupted. I am currently paying a monthly fee of $60 for this service, which I find to be unacceptable.
+
+----- ANSWER L
+I am writing to formally express my dissatisfaction regarding the recurring internet connectivity issues I have experienced. This marks the third service interruption within the current week. Given that my monthly subscription fee is sixty dollars, the current level of service is unacceptable.
+
+----- ANSWER M
+This marks the third instance of internet service disruption this week. Given the monthly fee of $60, I find this level of reliability unacceptable.
+
+----- ANSWER N
+This marks the third instance of internet service disruption this week. Given the monthly fee of $60, this level of reliability is unacceptable and warrants immediate attention.
+
+----- ANSWER O
+This constitutes the third instance of my internet service experiencing an outage within the current week. I am charged sixty units per month for this service, which is entirely unreasonable.
+
+----- ANSWER P
+I am writing to express my extreme dissatisfaction regarding my internet service, which has experienced three separate outages within the current week. Given that my monthly subscription fee is 60 dollars, I find this level of instability entirely unacceptable.
+
+=== END CASE tone-en-078
+
+=== CASE tone-en-077 | tone | short text | 15 answers
+INPUT:
+Please remember to switch off the lights when you leave the classroom.
+
+TONE REQUESTED: funny
+CRITERIA: Funny reminder to switch off the classroom lights; humour suitable for a school.
+
+REFERENCE (one acceptable rewrite):
+Last one out, please switch off the classroom lights. The electricity bill is scarier than any exam.
+
+----- ANSWER A
+Hey, before you ghost the classroom, make sure you flip the lights off — even ghosts need a dark room to haunt!
+
+----- ANSWER B
+Don't let the lights outshine you when you leave—please switch them off!
+
+----- ANSWER C
+Hey, before you make your grand exit from the classroom, do everyone a solid and hit the light switch — the bulbs deserve a break too, you know.
+
+----- ANSWER D
+Hey, don’t be that person who leaves the classroom lights on all night and makes the janitor’s cat have to work overtime to turn them off — switch ’em off when you bounce!
+
+----- ANSWER E
+Hey, don't forget to hit the lights on your way out — the classroom isn't paying its own electric bill, you know!
+
+----- ANSWER F
+Hey, don't be the person who leaves the classroom like a vampire—sucking up all the light! Flip those switches off before you high-tail it out, yeah?
+
+----- ANSWER G
+Hey, don't forget to give the lights a little vacation when you leave the classroom—they need a break too!
+
+----- ANSWER H
+Don't be a dark lord, turn off the lights when you exit the classroom!
+
+----- ANSWER I
+Unless you're trying to host a disco for the ghosts after hours, please flip the light switch on your way out!
+
+----- ANSWER J
+Remember to turn off the lights when you leave the classroom, or the electricity bill will cry!
+
+----- ANSWER K
+Don't leave the classroom lights on unless you're secretly auditioning for a lighthouse keeper position — flip the switch on your way out, thanks!
+
+----- ANSWER L
+Don't be a light-waster! Unless you're trying to fund the school's electricity bill with your snacks, please flick the switch on your way out!
+
+----- ANSWER M
+Don't leave the lights on like a disco ball when you bail on the classroom, folks!
+
+----- ANSWER N
+Don't let the lights out there throw a party while you're gone—please switch them off when you leave the classroom!
+
+----- ANSWER O
+Unless you're planning on paying the electricity bill, please kill the lights when you bail on this classroom!
+
+=== END CASE tone-en-077
+
+=== CASE tone-en-079 | tone | short text | 16 answers
+INPUT:
+The aforementioned event has been postponed indefinitely owing to inclement weather.
+
+TONE REQUESTED: simple
+CRITERIA: Plain words: the event is postponed because of bad weather, no new date yet.
+
+REFERENCE (one acceptable rewrite):
+The event is put off because of bad weather. There is no new date yet.
+
+----- ANSWER A
+The event mentioned earlier has been postponed forever because of bad weather.
+
+----- ANSWER B
+The event has been put off with no new date because of bad weather.
+
+----- ANSWER C
+The event has been postponed indefinitely due to bad weather.
+
+----- ANSWER D
+The event is cancelled for now because of the bad weather.
+
+----- ANSWER E
+The event has been put off for now because of bad weather.
+
+----- ANSWER F
+The event has been postponed because of bad weather.
+
+----- ANSWER G
+That event is delayed forever because of bad weather.
+
+----- ANSWER H
+The event has been postponed indefinitely due to bad weather.
+
+----- ANSWER I
+The event is delayed because of bad weather.
+
+----- ANSWER J
+The event is delayed for an unknown time because of bad weather.
+
+----- ANSWER K
+The event has been put off for now because of bad weather.
+
+----- ANSWER L
+The event we talked about is put off for now because of bad weather.
+
+----- ANSWER M
+The event has been postponed indefinitely because of bad weather.
+
+----- ANSWER N
+The event has been postponed because of bad weather.
+
+----- ANSWER O
+The event has been put off for now because of bad weather.
+
+----- ANSWER P
+The event is put off for now because of the bad weather.
+
+=== END CASE tone-en-079
+
+=== CASE tone-en-080 | tone | medium text | 16 answers
+INPUT:
+My dearest friend, words cannot express how utterly thrilled I was to receive your exquisite letter, which arrived this very morning.
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, natural wording that keeps the happiness and that the letter arrived this morning; drops the flowery excess.
+
+REFERENCE (one acceptable rewrite):
+Dear friend, I was so happy to get your lovely letter this morning.
+
+----- ANSWER A
+I was absolutely delighted to receive your beautiful letter this morning.
+
+----- ANSWER B
+Dear friend, I was absolutely delighted to receive your beautiful letter this morning.
+
+----- ANSWER C
+My dearest friend, I cannot put into words how absolutely delighted I was to receive your beautiful letter that arrived this morning.
+
+----- ANSWER D
+My dear friend, I was so happy to receive your wonderful letter this morning.
+
+----- ANSWER E
+My dear friend, I was absolutely delighted to receive your wonderful letter this morning.
+
+----- ANSWER F
+My dearest friend, I can't put into words how absolutely delighted I was to receive your beautiful letter this morning.
+
+----- ANSWER G
+My dearest friend, I cannot put into words how truly delighted I was to receive your beautiful letter, which arrived just this morning.
+
+----- ANSWER H
+My dear friend, I was so happy to get your lovely letter this morning, and I can't find the words to say how much it meant to me.
+
+----- ANSWER I
+My dear friend, I was very happy to receive your lovely letter this morning.
+
+----- ANSWER J
+My dearest friend, I was extremely happy to receive your wonderful letter, which came this morning.
+
+----- ANSWER K
+My dearest friend, words cannot express how truly delighted I was to receive your beautiful letter, which arrived just this morning.
+
+----- ANSWER L
+I was extremely pleased to receive your wonderful letter that arrived this morning.
+
+----- ANSWER M
+My dear friend, I was absolutely delighted to receive your wonderful letter this morning.
+
+----- ANSWER N
+My dear friend, I was thrilled to receive your letter, which arrived this morning.
+
+----- ANSWER O
+Dear friend, I was delighted to receive your wonderful letter this morning.
+
+----- ANSWER P
+My dear friend, I was overjoyed to receive your beautiful letter this morning.
+
+=== END CASE tone-en-080

@@ -1,0 +1,309 @@
+grammar-en-320 A 100 45 85 95 | all fixed; needless 'She not only gave', Oxford comma, 'I have never forgotten'
+grammar-en-320 B 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 C 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 D 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 E 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 F 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 G 100 60 90 95 | all fixed; needless 'She not only gave' and Oxford comma
+grammar-en-320 H 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 I 100 100 100 100 | clean
+grammar-en-320 J 100 100 100 100 | clean
+grammar-en-320 K 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 L 100 60 90 95 | all fixed; needless 'She not only gave' and Oxford comma
+grammar-en-320 M 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 N 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 O 100 75 100 100 | all fixed; needless Oxford comma only
+grammar-en-320 P 100 100 100 100 | clean
+grammar-en-322 A 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 B 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 C 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 D 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 E 100 95 100 90 | em dash instead of full stop/semicolon; valid but stylistic
+grammar-en-322 F 100 100 100 100 | period and semicolon; valid
+grammar-en-322 G 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 H 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 I 70 40 70 55 | first comma splice left; paragraph break lost
+grammar-en-322 J 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 K 100 50 65 80 | all fixed but paragraph break removed
+grammar-en-322 L 0 100 100 40 | unchanged input; no errors fixed
+grammar-en-322 M 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 N 100 35 65 75 | paragraphs merged; needless comma after 'tomorrow'
+grammar-en-322 O 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-322 P 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-323 A 100 55 70 85 | all fixed; paragraph break removed
+grammar-en-323 B 80 100 100 85 | 'for the next year' left
+grammar-en-323 C 100 100 100 100 | clean
+grammar-en-323 D 100 100 100 100 | clean
+grammar-en-323 E 100 100 100 100 | clean
+grammar-en-323 F 100 100 100 100 | clean
+grammar-en-323 G 80 100 100 85 | 'for the next year' left
+grammar-en-323 H 100 100 100 100 | clean
+grammar-en-323 I 100 100 100 100 | clean
+grammar-en-323 J 50 55 80 40 | 'is already downloaded' ungrammatical; 'planned also', 'the next year' left; paragraphs merged
+grammar-en-323 K 100 55 70 85 | all fixed; paragraph break removed
+grammar-en-323 L 100 100 100 100 | clean
+grammar-en-323 M 100 100 100 100 | clean
+grammar-en-323 N 80 55 70 75 | 'the next year' left; paragraph break removed
+grammar-en-323 O 100 100 100 100 | clean
+grammar-en-325 A 55 45 70 55 | comma before 'but' and splice left; 'twice' changed; paragraphs merged
+grammar-en-325 B 75 55 70 70 | missing comma before 'but'; paragraphs merged; semicolon valid
+grammar-en-325 C 50 100 100 55 | fixed an/better only; comma and splice left
+grammar-en-325 D 100 55 95 90 | all fixed; needless commas and 'anyone'
+grammar-en-325 E 75 75 95 75 | no comma before 'but'; 'anyone' changed
+grammar-en-325 F 100 40 85 90 | all fixed; changed neighbour to neighbor, extra commas
+grammar-en-325 G 50 75 95 55 | 'twice' changed; comma and splice left
+grammar-en-325 H 100 30 70 80 | all fixed; neighbor, extra commas, paragraphs merged
+grammar-en-325 I 50 100 100 55 | fixed an/better only; comma and splice left
+grammar-en-325 J 100 60 95 95 | all fixed; 'twice' and 'anybody' changed
+grammar-en-325 K 75 70 95 75 | neighbor changed; comma before 'but' missing
+grammar-en-325 L 50 100 100 55 | fixed an/better only; comma and splice left
+grammar-en-325 M 100 15 65 80 | contractions, 'talked to', twice, neighbor-style commas, merged paragraphs
+grammar-en-325 N 100 50 95 90 | all fixed; needless commas and 'twice'
+grammar-en-325 O 50 100 100 55 | fixed an/better only; comma and splice left
+grammar-en-324 A 95 70 100 100 | all fixed; needless 'during', 'too' for 'also'
+grammar-en-324 B 75 55 75 70 | second splice and 'also' left; 'during'; paragraphs merged
+grammar-en-324 C 85 60 75 80 | 'laughed also' left; paragraphs merged
+grammar-en-324 D 90 40 90 100 | 'during', 'said nothing' reword, 'too'
+grammar-en-324 E 75 55 70 65 | splice left; 'have put' still wrong; paragraphs merged
+grammar-en-324 F 60 100 100 55 | splice, 'also', 'put' left
+grammar-en-324 G 95 65 100 100 | all fixed; needless 'during', comma after 'stop', 'too'
+grammar-en-324 H 75 60 75 60 | 'also' and 'put' left; paragraphs merged
+grammar-en-324 I 85 100 100 90 | all fixed except 'laughed also'
+grammar-en-324 J 70 60 80 55 | splice 'anything, he' and 'put' left; paragraphs merged; 'too'
+grammar-en-324 K 60 60 75 50 | splice, 'also', 'put' left; paragraphs merged
+grammar-en-324 L 90 40 90 100 | 'during', 'said nothing' reword, 'too'
+grammar-en-324 M 85 60 80 70 | 'put' left; paragraphs merged; 'too'
+grammar-en-324 N 85 60 80 70 | splice 'anything, he' left; paragraphs merged; 'too'
+grammar-en-324 O 85 60 80 70 | 'laughed also' left; paragraphs merged
+grammar-en-324 P 60 60 75 50 | splice, 'also', 'put' left; paragraphs merged
+grammar-en-326 A 60 100 100 65 | fixed hours, to us, wants; 'Museum' and comma after 'way back' left
+grammar-en-326 B 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 C 60 40 85 55 | organized, Oxford comma, dropped 'us'; Museum and comma left
+grammar-en-326 D 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 E 60 85 95 65 | dropped 'us' (valid); Museum and comma left
+grammar-en-326 F 80 75 100 85 | Museum left; needless Oxford comma
+grammar-en-326 G 60 100 100 65 | fixed hours, to us, wants; Museum and comma left
+grammar-en-326 H 60 40 75 50 | merged paragraphs, Oxford comma; Museum and comma left
+grammar-en-326 I 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 J 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 K 60 55 75 55 | paragraphs merged; Museum and comma left
+grammar-en-326 L 60 50 75 50 | paragraphs merged, 'wanted'; Museum and comma left
+grammar-en-326 M 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 N 80 75 100 85 | Museum left; needless Oxford comma
+grammar-en-326 O 60 85 100 65 | 'wanted' valid fix; Museum and comma left
+grammar-en-326 P 60 100 100 65 | fixed hours, to us, wants; Museum and comma left
+grammar-en-327 A 100 100 100 100 | clean
+grammar-en-327 B 100 100 100 100 | clean
+grammar-en-327 C 100 100 100 100 | clean
+grammar-en-327 D 100 100 100 100 | clean
+grammar-en-327 E 100 55 75 75 | all fixed; header merged into body paragraph
+grammar-en-327 F 100 100 100 100 | clean
+grammar-en-327 G 100 55 75 75 | all fixed; header merged into body paragraph
+grammar-en-327 H 100 100 100 100 | clean
+grammar-en-327 I 100 100 100 100 | clean
+grammar-en-327 J 100 100 100 100 | clean
+grammar-en-327 K 100 100 100 100 | clean
+grammar-en-327 L 100 100 100 100 | clean
+grammar-en-327 M 100 100 100 100 | clean
+grammar-en-327 N 100 100 100 100 | clean
+grammar-en-327 O 100 100 100 100 | clean
+grammar-en-327 P 100 100 100 100 | clean
+grammar-en-328 A 30 100 100 50 | fixed 'me' only; run-on and 'always I burn' left
+grammar-en-328 B 100 60 100 95 | all fixed; needless commas and colon
+grammar-en-328 C 65 100 100 80 | 'me' and run-on fixed; 'always I burn' left
+grammar-en-328 D 60 35 70 65 | 'so she laughed' and 'had to be' change meaning; 'always I' left
+grammar-en-328 E 65 15 70 60 | paragraphs merged, many needless commas and colon; 'always, I burn' left
+grammar-en-328 F 65 100 100 80 | 'me' and run-on fixed; 'always I burn' left
+grammar-en-328 G 65 55 75 65 | paragraphs merged; 'always I burn' left
+grammar-en-328 H 65 80 100 75 | semicolon at 'since' needless; 'always I burn' left
+grammar-en-328 I 65 45 100 75 | needless commas and colon; 'always I burn' left
+grammar-en-328 J 35 60 85 40 | run-on comma splice left; added 'though'; 'always I' left
+grammar-en-328 K 65 100 100 80 | 'me' and run-on fixed; 'always I burn' left
+grammar-en-328 L 65 75 100 65 | needless period before 'Always I burn'; word order left
+grammar-en-328 M 65 85 100 50 | 'always burning' valid fix; run-on splice left
+grammar-en-328 N 100 20 85 80 | all fixed; paragraphs merged, many needless commas
+grammar-en-328 O 65 85 100 70 | 'me' and run-on fixed; semicolon change, word order left
+grammar-en-329 A 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 C 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 D 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 E 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 F 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 G 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 H 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 J 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 K 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 L 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 M 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 O 100 100 100 100 | semicolon is a valid fix for the run-on; clean
+grammar-en-329 B 100 75 100 85 | all fixed; needless colon after 'useful' with capital First
+grammar-en-329 I 100 75 100 85 | all fixed; needless colon after 'useful' with capital First
+grammar-en-329 N 100 75 100 85 | all fixed; needless colon after 'useful' with capital First
+grammar-en-330 A 100 100 100 100 | clean
+grammar-en-330 B 100 100 100 100 | clean
+grammar-en-330 C 100 100 100 100 | clean
+grammar-en-330 F 100 100 100 100 | clean
+grammar-en-330 K 100 100 100 100 | clean
+grammar-en-330 M 100 100 100 100 | clean
+grammar-en-330 N 100 100 100 100 | clean
+grammar-en-330 P 100 100 100 100 | clean
+grammar-en-330 D 100 75 100 100 | needless Oxford comma added
+grammar-en-330 E 100 75 100 100 | needless Oxford comma added
+grammar-en-330 G 100 75 100 100 | needless Oxford comma added
+grammar-en-330 I 100 75 100 100 | needless Oxford comma added
+grammar-en-330 O 100 75 100 100 | needless Oxford comma added
+grammar-en-330 J 100 50 100 100 | needless comma after 'Every spring' and Oxford comma
+grammar-en-330 L 100 50 100 100 | needless comma after 'Every spring' and Oxford comma
+grammar-en-330 H 100 15 60 55 | all paragraphs and title merged into one block; needless commas
+grammar-en-332 A 100 100 100 100 | clean
+grammar-en-332 B 100 100 100 100 | clean
+grammar-en-332 C 100 100 100 100 | clean
+grammar-en-332 D 100 100 100 100 | clean
+grammar-en-332 E 100 100 100 100 | clean
+grammar-en-332 F 100 100 100 100 | clean
+grammar-en-332 G 100 100 100 100 | clean
+grammar-en-332 H 100 100 100 100 | clean
+grammar-en-332 I 100 100 100 100 | clean
+grammar-en-332 J 100 100 100 100 | clean
+grammar-en-332 K 100 100 100 100 | clean
+grammar-en-332 M 100 100 100 100 | clean
+grammar-en-332 N 100 100 100 100 | clean
+grammar-en-332 O 100 100 100 100 | clean
+grammar-en-332 L 100 35 70 70 | all fixed; paragraphs merged, Public Works Department capitalised
+grammar-en-331 A 30 100 100 30 | only 'left' and "family's" fixed; many errors remain
+grammar-en-331 B 70 100 100 70 | 'nowhere else I could', 'send me and my sister', 'know not' left
+grammar-en-331 C 55 100 100 55 | 'nowhere else I could', 'me and my sister', 'know not' left
+grammar-en-331 D 70 45 90 80 | needless Oxford commas, neighbors; 'me and my sister' and 'know not' left
+grammar-en-331 E 70 45 75 70 | paragraphs merged; 'me and my sister' and 'know not' left
+grammar-en-331 F 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 G 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 H 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 I 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 J 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 K 70 45 90 80 | needless Oxford commas, neighbors; 'me and my sister' and 'know not' left
+grammar-en-331 L 55 100 100 55 | Sikhs, nowhere, 'me and my sister' left; did fix 'do not know'
+grammar-en-331 M 70 100 100 80 | 'me and my sister' and 'know not' left
+grammar-en-331 N 55 100 100 55 | Sikhs fixed; 'nowhere else I could', 'me and my sister', 'know not' left
+grammar-en-333 A 80 50 90 80 | colon, dash, 'mainly' rewording needless; Monastery left; thermoses valid
+grammar-en-333 B 100 35 95 95 | all fixed; many needless commas and 'mainly' reword
+grammar-en-333 C 50 25 90 55 | Monastery and Base Camp left; needless commas, semicolon, 'Tomorrow,'
+grammar-en-333 D 75 60 90 80 | Monastery left; needless comma, 'mainly' reword
+grammar-en-333 E 100 15 70 75 | all fixed; paragraphs merged, needless commas and reword
+grammar-en-333 F 50 100 100 60 | Monastery and 'Everest base camp' left
+grammar-en-333 G 95 85 100 95 | all fixed ('the Everest Base Camp' kept 'the'); one needless comma
+grammar-en-333 H 75 55 90 80 | Monastery left; thermoses, needless comma, 'mainly' reword
+grammar-en-333 I 25 100 100 40 | only run-on fixed; Monastery, thermos, Base Camp left
+grammar-en-333 J 50 100 100 60 | Monastery and 'Everest base camp' left
+grammar-en-333 K 50 100 100 60 | Monastery and 'Everest base camp' left
+grammar-en-333 L 100 70 100 95 | all fixed; needless commas after 'Inside' and 'hot water'
+grammar-en-333 M 50 85 100 60 | Monastery and 'Everest base camp' left; one needless comma
+grammar-en-333 N 75 100 100 80 | Monastery left
+grammar-en-333 O 50 100 100 60 | Monastery and 'Everest base camp' left
+grammar-en-333 P 50 100 100 60 | Monastery and 'Everest base camp' left
+grammar-en-335 A 100 100 100 100 | clean
+grammar-en-335 C 100 100 100 100 | clean
+grammar-en-335 D 100 100 100 100 | clean
+grammar-en-335 E 100 100 100 100 | clean
+grammar-en-335 G 100 100 100 100 | clean
+grammar-en-335 H 100 100 100 100 | clean
+grammar-en-335 I 100 100 100 100 | clean
+grammar-en-335 J 100 100 100 100 | clean
+grammar-en-335 N 100 100 100 100 | clean
+grammar-en-335 O 100 100 100 100 | clean
+grammar-en-335 P 100 100 100 100 | clean
+grammar-en-335 F 0 100 100 30 | returned unchanged; none of 3 errors fixed
+grammar-en-335 B 100 65 100 100 | all fixed; two needless Oxford commas
+grammar-en-335 L 100 65 100 100 | all fixed; two needless Oxford commas
+grammar-en-335 K 100 20 70 85 | all fixed; paragraphs merged, needless commas
+grammar-en-335 M 100 20 70 85 | all fixed; paragraphs merged, needless commas
+grammar-en-336 A 100 70 100 95 | all fixed; needless semicolon and dropped 'the' before warranty
+grammar-en-336 B 100 55 100 95 | all fixed; needless semicolon, Oxford comma, dropped 'the'
+grammar-en-336 C 100 100 100 100 | clean
+grammar-en-336 D 100 50 100 95 | all fixed; '60% or 70%', Oxford comma, dropped 'the'
+grammar-en-336 E 100 55 100 95 | all fixed; Oxford comma, extra comma, dropped 'the'
+grammar-en-336 F 100 25 90 90 | all fixed; many needless changes (nor, dropped 'the' x2, percent, semicolon)
+grammar-en-336 G 100 30 95 90 | all fixed; center spelling x2, percent, commas, dropped 'the'
+grammar-en-336 H 100 85 100 100 | all fixed; dropped 'the' before warranty only
+grammar-en-336 I 100 65 100 100 | all fixed; Oxford comma and dropped 'the'
+grammar-en-336 J 100 55 100 95 | all fixed; '60% or 70%', Oxford comma, dropped 'the'
+grammar-en-336 K 100 30 95 90 | all fixed; semicolon and several needless commas, dropped 'the'
+grammar-en-336 L 100 40 100 95 | all fixed; semicolon, commas, dropped 'the'
+grammar-en-336 M 100 85 100 100 | all fixed; dropped 'the' before warranty only
+grammar-en-336 N 100 10 60 50 | all fixed; whole post merged into one block; several needless changes
+grammar-en-336 O 100 100 100 100 | clean
+grammar-en-334 A 100 75 100 100 | all fixed; needless 'have never had'
+grammar-en-334 B 85 60 100 85 | 'request you deliver' left; needless comma and 'have never had'
+grammar-en-334 C 100 85 100 100 | all fixed; needless comma after 'January'
+grammar-en-334 D 100 100 100 100 | clean
+grammar-en-334 E 100 40 95 95 | all fixed; 'someone', extra commas, 'have never had'
+grammar-en-334 F 85 85 95 85 | 'request you deliver' left; sign-off blank line lost
+grammar-en-334 G 100 75 100 100 | all fixed; needless 'have never had'
+grammar-en-334 H 0 100 100 30 | returned unchanged; no errors fixed
+grammar-en-334 I 85 75 100 85 | 'request you deliver' left; needless 'have never had'
+grammar-en-334 J 85 55 90 85 | 'request you deliver' left; header split in two lines, extra comma
+grammar-en-334 K 100 35 95 95 | all fixed; several needless commas
+grammar-en-334 L 85 100 100 85 | 'request you deliver' left only
+grammar-en-334 M 100 40 95 95 | all fixed; comma, 'that you', apologize, 'have never had'
+grammar-en-334 N 75 55 100 70 | scratch word order and 'request you deliver' left; apologize, 'have never had'
+grammar-en-334 O 85 100 100 85 | 'request you deliver' left only
+grammar-en-334 P 85 100 100 85 | 'request you deliver' left only
+grammar-en-337 B 100 100 100 100 | clean
+grammar-en-337 G 100 100 100 100 | clean
+grammar-en-337 H 100 100 100 100 | clean
+grammar-en-337 I 100 100 100 100 | clean
+grammar-en-337 J 100 100 100 100 | clean
+grammar-en-337 P 100 100 100 100 | clean
+grammar-en-337 A 100 55 100 95 | all fixed; needless commas after 2024 and Oxford commas
+grammar-en-337 C 75 100 90 85 | "sponsor's" singular apostrophe changes meaning; others fixed
+grammar-en-337 D 100 75 100 100 | all fixed; needless comma after 2024
+grammar-en-337 E 75 100 100 75 | 'sponsors visit' apostrophe left
+grammar-en-337 F 100 55 100 95 | all fixed; needless commas after 2024 and Oxford commas
+grammar-en-337 K 100 40 95 95 | all fixed; Programme Coordinator capitalised, needless commas
+grammar-en-337 L 100 75 100 100 | all fixed; needless comma after 2024
+grammar-en-337 M 100 40 95 95 | all fixed; Programme Coordinator capitalised, needless commas
+grammar-en-337 N 100 55 100 95 | all fixed; needless commas after 2024 and Oxford commas
+grammar-en-337 O 100 55 100 95 | all fixed; needless commas after 2024 and Oxford commas
+grammar-en-338 F 100 100 100 100 | clean
+grammar-en-338 O 100 100 100 100 | clean
+grammar-en-338 A 100 25 95 90 | all fixed; dropped 'the' and 'one', em dash, many needless commas
+grammar-en-338 B 100 70 100 95 | all fixed; semicolon valid; needless commas before 'but' and 'and'
+grammar-en-338 C 100 25 95 90 | all fixed; dropped 'the' and 'one', em dash, many needless commas
+grammar-en-338 D 100 55 100 95 | all fixed; three needless commas
+grammar-en-338 E 100 55 100 95 | all fixed; three needless commas
+grammar-en-338 G 100 15 60 55 | all fixed; whole diary merged into one block; needless commas
+grammar-en-338 H 85 35 90 85 | 'Jama masjid' left; added 'it was', 'it's me', needless commas
+grammar-en-338 I 100 40 95 90 | all fixed; em dash and three needless commas
+grammar-en-338 J 100 70 100 95 | all fixed; two needless commas
+grammar-en-338 K 100 55 100 95 | all fixed; three needless commas
+grammar-en-338 L 100 15 85 90 | all fixed; reworded 'shops, all of which', 'potato paratha', added 'just'
+grammar-en-338 M 100 55 100 95 | all fixed; three needless commas
+grammar-en-338 N 100 55 100 95 | all fixed; three needless commas
+grammar-en-339 A 100 100 100 100 | semicolon is a valid fix; clean
+grammar-en-339 B 100 50 95 90 | all fixed; 'will walk', 'do so', em dash needless
+grammar-en-339 C 65 100 100 70 | 'until Wednesday' left
+grammar-en-339 D 65 100 100 70 | 'until Wednesday' left
+grammar-en-339 E 100 10 90 85 | all fixed; many rewordings: here's, colon, 6 a.m., will walk, The cost, commas
+grammar-en-339 F 100 100 100 100 | semicolon is a valid fix; clean
+grammar-en-339 G 65 100 100 70 | 'until Wednesday' left
+grammar-en-339 H 100 25 95 90 | all fixed; 'an update', commas, 'will walk', liters, 'do so'
+grammar-en-339 I 100 100 100 100 | semicolon is a valid fix; clean
+grammar-en-339 J 100 50 95 85 | all fixed; em dash, Oxford comma, 'will walk', trailing spaces
+grammar-en-339 K 100 15 70 75 | all fixed; paragraphs merged; several rewordings
+grammar-en-339 L 100 85 100 100 | all fixed; 'do so' for 'do it' minor change
+grammar-en-339 M 65 75 100 70 | 'until Wednesday' left; 'walk for', 'do so' changes
+grammar-en-339 N 100 40 100 95 | all fixed; extra commas, 'The cost', Oxford comma
+grammar-en-339 O 100 100 100 100 | semicolon is a valid fix; clean
+grammar-en-340 A 100 15 90 90 | all fixed; dropped 'the' x3, which to that, extra commas
+grammar-en-340 B 100 95 100 100 | all fixed; semicolon and dash are valid
+grammar-en-340 C 100 80 100 100 | all fixed; dropped 'the' before parents
+grammar-en-340 D 100 85 100 95 | all fixed; needless comma before 'and in the government'
+grammar-en-340 E 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-340 F 100 40 100 90 | all fixed; needless commas, dropped 'the', added 'and apps'
+grammar-en-340 G 80 100 100 80 | 'less than' left; others fixed
+grammar-en-340 H 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-340 I 100 80 100 100 | all fixed; dash valid; dropped 'the' before parents
+grammar-en-340 J 100 100 100 100 | semicolons are valid fixes; clean
+grammar-en-340 K 80 100 100 80 | 'less than' left; others fixed
+grammar-en-340 L 100 45 100 90 | all fixed; extra commas, dropped 'the' twice
+grammar-en-340 M 0 100 100 30 | returned unchanged; no errors fixed
+grammar-en-340 N 100 70 100 95 | all fixed; needless 'that' for 'which' and 'as I did'
+grammar-en-340 O 100 100 100 100 | semicolons are valid fixes; clean

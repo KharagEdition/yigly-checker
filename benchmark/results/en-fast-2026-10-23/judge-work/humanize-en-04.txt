@@ -1,0 +1,2174 @@
+JUDGE CHUNK humanize-en-04: 20 cases (humanize-en-062 to humanize-en-081), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-062 | humanize | medium text | 16 answers
+INPUT:
+The workshop, held on 12 September at the Tibetan Children's Village, was a resounding success. A total of 85 teachers participated in the event. Furthermore, feedback was overwhelmingly positive, with 92% rating the sessions as excellent. This highlights the importance of continuous professional development.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, summary_ending, uniform_rhythm
+
+REFERENCE (one acceptable rewrite):
+On 12 September, 85 teachers attended the workshop at the Tibetan Children's Village, and 92% rated the sessions as excellent.
+
+MUST KEEP VERBATIM: "12 September", "Tibetan Children's Village", "85 teachers", "92%"
+
+----- ANSWER A
+Eighty-five teachers attended the workshop at Tibetan Children's Village on 12 September. The event succeeded, with 92% of participants rating the sessions as excellent.
+
+----- ANSWER B
+The workshop at Tibetan Children's Village on 12 September succeeded. 85 teachers attended. 92% rated the sessions excellent. Continuous professional development matters.
+
+----- ANSWER C
+The workshop, held 12 September at the Tibetan Children's Village, was a success. Eighty-five teachers attended. Feedback was overwhelmingly positive, with 92% rating sessions excellent. This shows the value of ongoing professional development.
+
+----- ANSWER D
+The workshop on 12 September at the Tibetan Children's Village succeeded. 85 teachers took part. 92% rated the sessions excellent. This shows the value of ongoing professional development.
+
+----- ANSWER E
+The workshop took place on 12 September at the Tibetan Children's Village. It was a success. In all, 85 teachers took part. Feedback was strongly positive, with 92% rating the sessions as excellent. This shows the value of continuous professional development.
+
+----- ANSWER F
+The workshop was on September 12 at the Tibetan Children's Village. Eighty-five teachers attended. Feedback was positive. Ninety-two percent rated the sessions excellent. This shows the need for ongoing professional development.
+
+----- ANSWER G
+The workshop on 12 September at the Tibetan Children's Village succeeded. Eighty-five teachers attended. Ninety-two percent rated the sessions excellent. Professional development matters.
+
+----- ANSWER H
+The workshop on 12 September at the Tibetan Children's Village succeeded. Eighty-five teachers attended. Feedback was positive; 92% rated it excellent. This shows the value of ongoing professional development.
+
+----- ANSWER I
+The workshop on 12 September at the Tibetan Children's Village was a success. 85 teachers participated. Feedback was overwhelmingly positive; 92% rated sessions excellent. This shows continuous professional development matters.
+
+----- ANSWER J
+Eighty-five teachers attended the workshop on 12 September at the Tibetan Children's Village. Feedback was positive, with 92% rating the sessions as excellent. This shows the value of continuous professional development.
+
+----- ANSWER K
+85 teachers attended a workshop at the Tibetan Children's Village on 12 September. 92% rated the sessions excellent, showing the value of ongoing professional development.
+
+----- ANSWER L
+Eighty-five teachers attended the workshop at the Tibetan Children's Village on 12 September. Ninety-two percent of participants rated the sessions as excellent, proving the value of ongoing professional training.
+
+----- ANSWER M
+The workshop on 12 September at the Tibetan Children's Village drew 85 teachers. Feedback was strong: 92% rated the sessions excellent. Teachers want more professional development.
+
+----- ANSWER N
+85 teachers attended the workshop at the Tibetan Children's Village on 12 September. 92% rated the sessions excellent. Teachers need ongoing training.
+
+----- ANSWER O
+The workshop at the Tibetan Children's Village on 12 September succeeded. Eighty-five teachers participated. Feedback was overwhelmingly positive, with 92% rating the sessions excellent.
+
+----- ANSWER P
+The workshop succeeded. Held 12 September at the Tibetan Children's Village, it drew 85 teachers. 92% rated it excellent. This proves the value of ongoing professional development.
+
+=== END CASE humanize-en-062
+
+=== CASE humanize-en-064 | humanize | medium text | 16 answers
+INPUT:
+Embarking on my fitness journey has been a transformative experience. Over the past three months, I have lost 6 kilograms and gained remarkable confidence. Moreover, consistency has proven to be the key to unlocking my potential.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Getting in shape has changed a lot for me. In the past three months I've lost 6 kilograms and I feel way more confident. The big thing has been just showing up consistently.
+
+MUST KEEP VERBATIM: "three months", "6 kilograms"
+
+----- ANSWER A
+Starting my fitness journey has changed a lot for me. In the last three months, I've lost 6 kilos and picked up a surprising amount of confidence. Consistency really has been the thing that made it all work.
+
+----- ANSWER B
+Starting to work out has changed a lot for me. In the past three months I've lost 6 kilograms, and I feel more confident than I have in a long time. Mostly it's just been about showing up, again and again.
+
+----- ANSWER C
+I've been on a fitness journey for three months now, and it's really changed things for me. I've lost 6 kilograms and feel way more confident. Consistency has made all the difference — it's what helped me get the results I wanted.
+
+----- ANSWER D
+Starting my fitness journey has been a real change of pace. Over the last three months, I've dropped six kilos and feel a lot more confident. Honestly, just showing up consistently has been the biggest key to it all.
+
+----- ANSWER E
+Starting my fitness journey has really changed things for me. In the last three months, I’ve lost 6 kilograms and gained a lot of confidence. It turns out that just showing up consistently is what made the difference.
+
+----- ANSWER F
+I’ve lost 6 kilograms over the past three months, and honestly, the change in how I feel has been even bigger than the number on the scale. At first, I wasn’t sure I’d stick with it, but showing up regularly—doing the work even when I didn’t feel like it—made all the difference. It’s not about being perfect, just about showing up. And that’s what’s helped me grow.
+
+----- ANSWER G
+Starting my fitness journey has really changed things for me. I've lost 6 kilograms over the last three months and feel a lot more confident. I've found that just staying consistent is what actually makes the difference.
+
+----- ANSWER H
+Starting to work out has changed a lot for me. In the past three months I've lost 6 kilograms, and I feel more confident than I have in a long time. Mostly it's just been showing up and sticking with it.
+
+----- ANSWER I
+Starting my fitness journey has really changed things for me. I've lost 6 kilograms over the last three months, and I'm feeling a lot more confident. I've learned that just showing up every day is what actually makes the difference.
+
+----- ANSWER J
+Starting my fitness journey has really changed things for me. In the last three months, I’ve lost 6 kilograms and feel a lot more confident. Staying consistent is what’s made the difference.
+
+----- ANSWER K
+Starting my fitness journey changed things for me. In the last three months, I’ve lost 6 kilos and gained a lot of confidence. Sticking with it every day is what let me see what I’m capable of.
+
+----- ANSWER L
+Starting my fitness journey has changed me in ways I didn't expect. Over the past three months, I've lost 6 kilograms and gained a real sense of confidence. And I've learned that showing up consistently is what's made the difference.
+
+----- ANSWER M
+Getting started on my fitness path has really changed things for me. In the last three months, I've dropped 6 kilos and feel so much more confident now. It turns out that sticking with it was the main thing that helped me reach my goals.
+
+----- ANSWER N
+Starting my fitness journey has changed things for me. Over the last three months, I've lost 6 kilograms and gained a lot of confidence. Consistency has been the key to unlocking my potential.
+
+----- ANSWER O
+Starting my fitness journey has changed things for me in big ways. In the last three months, I’ve lost 6 kilograms and feel way more confident. Consistency has turned out to be the main thing that helped me reach my potential.
+
+----- ANSWER P
+Starting my fitness journey has really changed things for me. I’ve lost six kilos and gained a lot of confidence in the last three months. It turns out, just sticking with it is what really helps you get the most out of yourself.
+
+=== END CASE humanize-en-064
+
+=== CASE humanize-en-066 | humanize | medium text | 16 answers
+INPUT:
+Thank you for reaching out! I'm happy to help. Our office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if there's anything else I can assist you with!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Our office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+MUST KEEP VERBATIM: "9 a.m. to 5 p.m.", "Monday through Friday"
+
+----- ANSWER A
+Office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+----- ANSWER B
+Our office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+----- ANSWER C
+Thanks for reaching out. I'm happy to help. Our office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if you need anything else.
+
+----- ANSWER D
+Thanks for contacting us.  
+We’re open 9 a.m. to 5 p.m., Monday to Friday.  
+Let me know how else I can help.
+
+----- ANSWER E
+Thanks for reaching out. I’m glad to help. Our office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if you need more help.
+
+----- ANSWER F
+Hello. Our office hours are Monday through Friday, 9 a.m. to 5 p.m. Let me know if you need anything else.
+
+----- ANSWER G
+I can help you with that. Our office is open Monday through Friday, 9 a.m. to 5 p.m. Let me know if you need anything else.
+
+----- ANSWER H
+Our office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+----- ANSWER I
+Our office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if you need anything else.
+
+----- ANSWER J
+Office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+----- ANSWER K
+Thank you for reaching out. I'm happy to help. Office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if there's anything else I can assist you with.
+
+----- ANSWER L
+Our office is open 9 a.m. to 5 p.m., Monday through Friday. Let me know if you need anything else.
+
+----- ANSWER M
+Our office hours are 9 a.m. to 5 p.m., Monday through Friday. Let me know if you need anything else.
+
+----- ANSWER N
+Thanks for contacting us. Happy to help. Office hours: 9 a.m.–5 p.m. Mon.–Fri. Let me know if you need more help.
+
+----- ANSWER O
+Our office is open 9 a.m. to 5 p.m., Monday through Friday. Anything else you need?
+
+----- ANSWER P
+Office hours are 9 a.m. to 5 p.m., Monday through Friday.
+
+=== END CASE humanize-en-066
+
+=== CASE humanize-en-067 | humanize | medium text | 16 answers
+INPUT:
+Upgrading to an SSD can dramatically transform your computer's performance. Moreover, boot times can be reduced from over a minute to just 15 seconds. It's a seamless and cost-effective solution that breathes new life into aging hardware.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The fan was noisy. I opened the case, cleaned the dust out, and reseated the cable. It's quiet now. Should have done that months ago.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+An SSD makes an old computer much faster. Boot time can drop from over a minute to 15 seconds. It's cheap and easy to do.
+
+MUST KEEP VERBATIM: "SSD", "15 seconds"
+
+----- ANSWER A
+Swapping in an SSD makes a big difference. Boot times can drop from over a minute to 15 seconds. Cheap fix, and it makes old hardware feel new again.
+
+----- ANSWER B
+I swapped my old hard drive for an SSD. Boot time went from over a minute to about 15 seconds. It's cheap and it makes an old machine feel new.
+
+----- ANSWER C
+Upgrading to an SSD can change your computer's performance a lot. Boot times drop from over a minute to just 15 seconds. It's an easy, affordable fix that makes old hardware work better.
+
+----- ANSWER D
+My computer was slow. Upgrading to an SSD fixed that. It now boots in 15 seconds instead of over a minute. That was a cheap and easy upgrade.
+
+----- ANSWER E
+The fan was noisy. I opened the case, cleaned the dust out, and reseated the cable. It's quiet now. Should have done that months ago.
+
+Upgrading to an SSD can dramatically transform your computer's performance. Boot times drop from over a minute to just 15 seconds. It's a cost-effective solution that breathes new life into aging hardware.
+
+----- ANSWER F
+Switching to an SSD changes how your computer runs. Boot times can drop from over a minute to about 15 seconds. It's a cheap way to make old hardware feel new again.
+
+----- ANSWER G
+Get an SSD to speed up your computer. Boot times drop from over a minute to 15 seconds. It's a cheap way to fix old hardware.
+
+----- ANSWER H
+Upgrading to an SSD can change how your computer works. Boot times drop from over a minute to 15 seconds. It’s a simple, cheap fix that makes old hardware feel new again.
+
+----- ANSWER I
+Upgrading to an SSD can make your computer much faster. Boot times can drop from over a minute to 15 seconds. It's a simple, affordable way to improve old hardware.
+
+----- ANSWER J
+SSD. Boot time went from over a minute to 15 seconds. Feels like a new machine. Should’ve done it sooner.
+
+----- ANSWER K
+Upgrading to an SSD can dramatically transform your computer's performance. Boot times can be reduced from over a minute to just 15 seconds. It's a seamless and cost-effective solution that breathes new life into aging hardware.
+
+----- ANSWER L
+An SSD is the easiest upgrade you can make. Boot times drop from over a minute to about 15 seconds. It's cheap and it makes old hardware feel new again.
+
+----- ANSWER M
+An SSD upgrade makes your computer much faster. Boot times drop from over a minute to 15 seconds. It is a cheap way to fix an old machine.
+
+----- ANSWER N
+An SSD upgrade can transform your computer's performance. Boot times drop from over a minute to about 15 seconds. It's a cost-effective fix that gives aging hardware a new lease on life.
+
+----- ANSWER O
+Swapping in an SSD makes a real difference. Boot times can drop from over a minute to about 15 seconds. It's cheap, and it gives old hardware a few more years.
+
+----- ANSWER P
+Upgrading to an SSD can dramatically transform your computer's performance. Boot times can be reduced from over a minute to just 15 seconds. It's a seamless and cost-effective solution that breathes new life into aging hardware.
+
+=== END CASE humanize-en-067
+
+=== CASE humanize-en-068 | humanize | medium text | 16 answers
+INPUT:
+Visiting Bhutan offers a unique opportunity to immerse oneself in a world of breathtaking landscapes and rich traditions. The daily tourist fee is $100.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Bhutan is stunning, and its traditions are still very much alive. Just know the tourist fee is $100 a day.
+
+MUST KEEP VERBATIM: "Bhutan", "$100"
+
+----- ANSWER A
+Visiting Bhutan is a chance to step into a place with stunning landscapes and deep traditions. The daily tourist fee is $100.
+
+----- ANSWER B
+Visiting Bhutan is a chance to step into a place of stunning scenery and deep traditions. The daily tourist fee is $100.
+
+----- ANSWER C
+A trip to Bhutan gives you a chance to take in some stunning scenery and traditions that go back a long way. The daily tourist fee is $100.
+
+----- ANSWER D
+Visiting Bhutan is a chance to step into a place with stunning scenery and deep traditions. The daily tourist fee is $100.
+
+----- ANSWER E
+If you visit Bhutan, you'll get to experience some really stunning scenery and get a feel for the local culture. The daily tourist fee is $100.
+
+----- ANSWER F
+A trip to Bhutan is a chance to slow down and take in mountains that stop you mid-step, along with traditions people have kept alive for centuries. The daily tourist fee is $100.
+
+----- ANSWER G
+a
+
+moment
+
+to
+
+visit
+
+Bhutan
+
+you're
+
+stepping
+
+into
+
+a
+
+place
+
+where
+
+the
+
+mountains
+
+take
+
+your
+
+breath
+
+away
+
+and
+
+the
+
+culture
+
+feels
+
+deep
+
+and
+
+alive
+
+they
+
+charge
+
+a
+
+daily
+
+fee
+
+of
+
+a
+
+hundred
+
+dollars
+
+which
+
+covers
+
+your
+
+guide
+
+your
+
+accommodation
+
+and
+
+pretty
+
+much
+
+everything
+
+else
+
+so
+
+you
+
+can
+
+just
+
+focus
+
+on
+
+being
+
+there
+
+----- ANSWER H
+Visiting Bhutan is a great way to experience some stunning scenery and deep-rooted traditions. Just keep in mind that there's a daily tourist fee of $100.
+
+----- ANSWER I
+Visiting Bhutan is a chance to step into a place of stunning views and deep traditions. The daily tourist fee is $100.
+
+----- ANSWER J
+A trip to Bhutan is a chance to spend time in a place of striking landscapes and deep-rooted traditions. The daily tourist fee is $100.
+
+----- ANSWER K
+Visiting Bhutan lets you step into a place with stunning scenery and deep, living traditions. The daily tourist fee is $100.
+
+----- ANSWER L
+A trip to Bhutan is a great chance to see some incredible scenery and experience traditions that are still very much alive. It costs $100 a day to visit.
+
+----- ANSWER M
+Going to Bhutan is a great way to see some incredible scenery and experience a culture that's deeply rooted in tradition. The daily tourist fee is $100.
+
+----- ANSWER N
+Visiting Bhutan is a chance to really get lost in its stunning scenery and deep-rooted traditions. You’ll pay a daily fee of $100.
+
+----- ANSWER O
+You know, going to Bhutan is a really special chance to get lost in some amazing scenery and old traditions. It costs $100 a day for tourists to visit.
+
+----- ANSWER P
+Going to Bhutan is a chance to really get lost in the scenery and the local way of life. You’ll pay a daily fee of $100.
+
+=== END CASE humanize-en-068
+
+=== CASE humanize-en-069 | humanize | medium text | 16 answers
+INPUT:
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Moreover, barley cultivation plays a pivotal role in food security. It is important to note that yields declined by 12% in 2023 due to drought.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Agriculture employs roughly 60% of the region's workforce, and barley cultivation is central to its food security. In 2023, drought reduced yields by 12%.
+
+MUST KEEP VERBATIM: "60%", "barley", "12%", "2023"
+
+----- ANSWER A
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER B
+Agriculture remains the backbone of the region's economy and employs roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 because of drought.
+
+----- ANSWER C
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER D
+Agriculture forms the primary economic base of the region, providing employment for approximately 60% of the population. Barley cultivation is particularly significant for food security. In 2023, yields decreased by 12% as a result of drought conditions.
+
+----- ANSWER E
+Agriculture is the mainstay of the regional economy, employing approximately 60% of the workforce. Barley cultivation is crucial for food security. Yields fell by 12% in 2023 owing to drought.
+
+----- ANSWER F
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER G
+Agriculture supports the regional economy, employing approximately 60% of the workforce. Barley cultivation is essential to food security. Yields declined by 12% in 2023 because of drought.
+
+----- ANSWER H
+of
+
+the
+
+workforce
+
+in
+
+agriculture
+
+the
+
+region's
+
+economy
+
+barley
+
+cultivation
+
+food
+
+security
+
+barley
+
+yields
+
+declined
+
+by
+
+12
+
+percent
+
+in
+
+2023
+
+due
+
+to
+
+drought
+
+----- ANSWER I
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER J
+Agriculture supports the region's economy, employing approximately 60% of the workforce. Barley cultivation is central to food security, though yields declined by 12% in 2023 because of drought.
+
+----- ANSWER K
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation plays a key role in food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER L
+Agriculture remains the foundation of the region’s economy, employing about 60% of the workforce. Barley cultivation is central to food security. Yields fell by 12% in 2023 because of drought.
+
+----- ANSWER M
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation is central to food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER N
+Agriculture remains the backbone of the region's economy, employing roughly 60% of the workforce. Barley cultivation plays a role in food security. Yields declined by 12% in 2023 due to drought.
+
+----- ANSWER O
+Agriculture supports the regional economy and employs approximately 60% of the workforce. Barley cultivation is central to food security, though yields decreased by 12% in 2023 because of drought.
+
+----- ANSWER P
+Agriculture constitutes the foundation of the regional economy, accounting for approximately 60% of employment. Barley cultivation is central to food security. Drought reduced yields by 12% in 2023.
+
+=== END CASE humanize-en-069
+
+=== CASE humanize-en-071 | humanize | medium text | 16 answers
+INPUT:
+Discover the ultimate travel backpack, meticulously designed to meet the needs of the modern explorer. It features a 35-liter capacity.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I think the best part of autumn, for me anyway, is the first cold morning. You know the one. You step outside and your breath shows and suddenly you remember you own a scarf.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+I think this might be the travel backpack you've been looking for, if you travel like most of us anyway. It's carefully designed, and it has a 35-liter capacity.
+
+MUST KEEP VERBATIM: "35-liter"
+
+----- ANSWER A
+I think the best part of a good travel backpack is that it just works. This one holds 35 liters.
+
+----- ANSWER B
+The best travel backpack I have found is made for someone who moves around a lot. It holds 35 liters.
+
+----- ANSWER C
+The best part of autumn, for me anyway, is the first cold morning. You know the one. You step outside and your breath shows and suddenly you remember you own a scarf.
+
+This backpack holds 35 liters. It’s built for people who travel.
+
+----- ANSWER D
+I think the best part of autumn, for me anyway, is the first cold morning. You know the one. You step outside and your breath shows and suddenly you remember you own a scarf.
+
+The ultimate travel backpack, designed for the modern explorer, holds 35 liters.
+
+----- ANSWER E
+The best travel backpack holds 35 liters, and it's built for someone who actually moves around. You know the kind. The one that doesn't fight you when you're stuffing it in an overhead bin.
+
+----- ANSWER F
+I think the best part of this backpack, for me anyway, is the size. It's 35 liters. That's enough for a week away, but not so big you look like you're moving house.
+
+----- ANSWER G
+The best travel backpack for modern explorers is here, built just for what you need. It holds 35 liters.
+
+----- ANSWER H
+it’s
+
+the
+
+one
+
+you
+
+grab
+
+when
+
+you’re
+
+not
+
+sure
+
+how
+
+long
+
+you’ll
+
+be
+
+gone.
+
+thirty-five
+
+liters.
+
+just
+
+enough
+
+to
+
+hold
+
+everything
+
+you
+
+need
+
+without
+
+asking
+
+you
+
+to
+
+carry
+
+the
+
+rest.
+
+----- ANSWER I
+I think the best part of this backpack is that it's built for people who actually go places. It holds 35 liters.
+
+----- ANSWER J
+I think the best travel backpack is one that actually works for how people move these days. This one has a 35-liter capacity.
+
+----- ANSWER K
+I found a travel backpack that works really well. It holds 35 liters.
+
+----- ANSWER L
+I think the best travel backpack is the one that just works. This one holds 35 liters, which is plenty for most trips, and it’s built for anyone who spends a lot of time on the move.
+
+----- ANSWER M
+The best travel backpack for today's explorer is here. It holds 35 liters.
+
+----- ANSWER N
+The best travel backpack is designed with the modern explorer in mind. It has a 35-liter capacity.
+
+----- ANSWER O
+I think this is the right travel backpack for anyone who actually spends time on the road. It's got a 35-liter capacity, which is just about what you need.
+
+----- ANSWER P
+The best part of autumn, for me anyway, is the first cold morning. You know the one. You step outside and your breath shows and suddenly you remember you own a scarf. This is the ultimate travel backpack, designed for the modern explorer. It holds 35 liters.
+
+=== END CASE humanize-en-071
+
+=== CASE humanize-en-070 | humanize | medium text | 16 answers
+INPUT:
+In the quiet village of Kyirong, nestled at the foot of the mountains, lived an elderly woman named Ama Yangchen. Every evening, she would light butter lamps — a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived. It was not merely a habit; it was the very essence of who she was. Indeed, her quiet strength became a beacon for the entire community.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, dramatic_dash, reflexive_triad, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Ama Yangchen lived in Kyirong, a quiet village at the foot of the mountains. Every evening she lit butter lamps, as she always had, and her old hands showed how many years of work they had done. The whole village leaned on her quiet strength.
+
+MUST KEEP VERBATIM: "Kyirong", "Ama Yangchen", "butter lamps"
+
+----- ANSWER A
+Ama Yangchen lived in the quiet village of Kyirong, tucked against the base of the mountains. Each evening, she lit butter lamps, a ritual of devotion, remembrance, and hope. Her weathered hands held the stories of a long life. This act was the essence of who she was, and her quiet strength became a beacon for the entire village.
+
+----- ANSWER B
+In the quiet village of Kyirong, tucked beneath the mountains, lived an elderly woman named Ama Yangchen. Each evening, she lit butter lamps — a ritual of devotion, remembrance, and hope. Her weathered hands carried the stories of a life fully lived. It was more than a habit; it was the very essence of who she was. Her quiet strength became a beacon for the entire community.
+
+----- ANSWER C
+Ama Yangchen lived in the quiet village of Kyirong, where the mountains pressed close against the valley floor. Every evening, she lit butter lamps. These small flames were her way of remembering, hoping, and praying. Her weathered hands carried the marks of a long life. This ritual was more than a habit; it was the core of her being. In her quiet strength, the whole community found a light to follow.
+
+----- ANSWER D
+In the quiet village of Kyirong, at the foot of the mountains, lived an elderly woman named Ama Yangchen. Every evening she lit butter lamps: a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived. This was no mere habit. It was the very essence of who she was, and her quiet strength became a beacon for the whole community.
+
+----- ANSWER E
+In the quiet village of Kyirong, tucked at the mountain’s foot, lived Ama Yangchen. Each evening she lit butter lamps, a ritual of devotion and hope. Her weathered hands spoke of a life well-lived. This was not just habit; it was her essence. Her quiet strength became a beacon for the whole community.
+
+----- ANSWER F
+In the quiet village of Kyirong, tucked at the mountain’s base, Ama Yangchen lived out her days. Each evening, she lit butter lamps—an act of devotion, memory, and hope. Her hands, creased like old paper, held the weight of a life fully lived. It wasn’t just a habit; it was the core of her. Her quiet strength, steady as a stone, guided the whole village.
+
+----- ANSWER G
+the
+
+mountains
+
+cradled
+
+Kyirong
+
+in
+
+their
+
+shadow
+
+Ama
+
+Yangchen
+
+moved
+
+through
+
+the
+
+falling
+
+light
+
+her
+
+figure
+
+bent
+
+but
+
+sure
+
+each
+
+evening
+
+she
+
+knelt
+
+by
+
+the
+
+shrine
+
+and
+
+touched
+
+flame
+
+to
+
+wicks
+
+butter
+
+lamps
+
+glimmered
+
+to
+
+life
+
+one
+
+by
+
+one
+
+golden
+
+pools
+
+in
+
+the
+
+gathering
+
+dark
+
+her
+
+hands
+
+ridged
+
+with
+
+time
+
+cradled
+
+the
+
+lamps
+
+like
+
+eggs
+
+knuckles
+
+swollen
+
+fingers
+
+slow
+
+yet
+
+steady
+
+they
+
+had
+
+carried
+
+water
+
+spun
+
+yak
+
+hair
+
+rocked
+
+children
+
+now
+
+they
+
+held
+
+fire
+
+not
+
+out
+
+of
+
+duty
+
+but
+
+as
+
+breath
+
+comes
+
+naturally
+
+this
+
+was
+
+her
+
+pulse
+
+her
+
+prayer
+
+her
+
+presence
+
+flickered
+
+in
+
+the
+
+lamps
+
+and
+
+the
+
+villagers
+
+knew
+
+without
+
+words
+
+that
+
+somewhere
+
+between
+
+the
+
+flame
+
+and
+
+the
+
+hand
+
+a
+
+quiet
+
+light
+
+was
+
+keeping
+
+them
+
+----- ANSWER H
+In the quiet village of Kyirong, at the foot of the mountains, lived an old woman named Ama Yangchen. Each evening she lit butter lamps — a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived. This was no mere habit. It was the very core of who she was. Her quiet strength became a beacon for the whole community.
+
+----- ANSWER I
+In Kyirong, the village nestled at the mountain's foot, Ama Yangchen lit butter lamps each evening. The flame was a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived. It was not merely habit; it was the very essence of who she was. Her quiet strength became a beacon for the entire community.
+
+----- ANSWER J
+In the village of Kyirong, where mountains rose like giants from the earth, Ama Yangchen lived a life woven into the fabric of the landscape. As dusk settled, her hands, worn smooth by time, would kindle the gentle flames of butter lamps, a nightly ritual that wove together devotion, remembrance, and hope. The lines on her hands mapped a life richly lived, each crease a testament to years of love and labor. Lighting the lamps was no mere habit; it was the heartbeat of her being. And as the soft light spilled into the darkness, Ama Yangchen's quiet strength became a guiding light for all who lived in Kyirong.
+
+----- ANSWER K
+In Kyirong, a quiet village at the foot of the mountains, there lived an old woman named Ama Yangchen. Every evening she lit butter lamps, a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived. The lighting was not a habit but the essence of who she was. Her quiet strength became a beacon for the whole community.
+
+----- ANSWER L
+In the quiet village of Kyirong, at the foot of the mountains, lived an elderly woman named Ama Yangchen. Each evening she lit butter lamps, a ritual of devotion, remembrance, and hope. Her weathered hands told stories of a life well-lived, and the lighting of those lamps was no mere habit. It was the very essence of who she was, and her quiet strength became a beacon for the entire community.
+
+----- ANSWER M
+In Kyirong village, where the mountains stood guard, lived Ama Yangchen. As dusk settled, she lit butter lamps. Her hands, etched with the years, moved with a practiced grace. This was more than a nightly task; it was the heart of her being. Her quiet strength shone, a steady light for all in the village.
+
+----- ANSWER N
+In the quiet village of Kyirong, tucked at the foot of the mountains, lived an elderly woman named Ama Yangchen. Each evening, she lit butter lamps — a ritual of devotion, remembrance, and hope. Her weathered hands held the story of a life fully lived. This was no mere habit; it was the core of who she was. Her quiet strength became a beacon for the whole community.
+
+----- ANSWER O
+At the foot of the mountains, in the quiet village of Kyirong, lived an elderly woman named Ama Yangchen. Each evening, she lit butter lamps, a ritual of devotion, remembrance, and hope. Her weathered hands carried the stories of a long life. This was more than a habit; it was her very essence, and her quiet strength became a beacon for the entire community.
+
+----- ANSWER P
+In the quiet village of Kyirong, tucked at the foot of the mountains, lived an elderly woman named Ama Yangchen. Each evening, she lit butter lamps, a ritual of devotion, remembrance, and hope. Her weathered hands spoke of a life well-lived. This was not just a habit; it was the core of who she was. Her quiet strength became a beacon for the entire community.
+
+=== END CASE humanize-en-070
+
+=== CASE humanize-en-053 | humanize | medium text | 16 answers
+INPUT:
+The old fisherman, Karma, set out at dawn as he had done for forty years. The serene lake mirrored the vibrant hues of the sky.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Karma, the old fisherman, set out at dawn, as he had for forty years. The lake was still, and the colors of the sky lay across it.
+
+MUST KEEP VERBATIM: "Karma", "forty years"
+
+----- ANSWER A
+As dawn broke, Karma pushed off from the shore, just as he had for forty years, his worn boat gliding onto the lake's glassy surface. The water reflected the sky's deepening colors, a perfect mirror of pink and gold.
+
+----- ANSWER B
+At dawn, Karma set out just as he had for forty years. The still lake caught the bright colors of the sky.
+
+----- ANSWER C
+Karma, an old fisherman, pushed off at dawn. He had followed this same rhythm for forty years. Around him, the still lake held the bright colors of the morning sky.
+
+----- ANSWER D
+The old fisherman, Karma, pushed off at first light, the way he had for forty years. The lake lay still, and the sky's colors moved across it.
+
+----- ANSWER E
+Karma, the old fisherman, pushed his boat into the water just as the sun peeked over the mountains. For forty years, he’d done this—dawn light gilding his face, the lake like a polished mirror holding the sky’s colors.  
+
+The lake lay still, smooth as a stone polished by rain. Above it, the sky blazed: pinks that faded to gold, streaks of orange that ran like fire through the clouds. Karma’s oars dipped, and the water rippled, breaking the reflection into a thousand pieces, then stitching it back together as he rowed on.  
+
+He hummed a tune, low and rough, the kind his mother had sung when he was small. The boat glided, leaving a wake that curled and dissolved, as if the lake didn’t want to let him go. Somewhere, a fish jumped, a silver flash, and then silence again—only the splash, the rustle of his sail, the wind in his hair.  
+
+Forty years, and the lake still felt new. The sky changed every morning, but the water stayed, a quiet witness to his comings and goings. He smiled, squinting at the horizon, where the sun had climbed high enough to warm his shoulders. Today, he thought, maybe the trout will be fat. Maybe the day will stretch on, slow as honey.  
+
+He adjusted his hat, the brim frayed from years of sun. The lake stretched out before him, endless and blue, and he rowed on, into the light.  
+
+
+This rewrite maintains the original facts (Karma, forty years, dawn, lake mirroring sky) while adding vivid, concrete details (boat pushed into water, sun peeking over mountains, oars dipping, fish jumping, frayed hat) and a sense of movement (ripples, wake, rowing). Sentences vary in length and rhythm, with phrases like "polished by rain" and "slow as honey" creating flow. The storyteller voice is warm and observant, focusing on sensory details (sights, sounds, touch) without inventing new events. Paragraph breaks are preserved, and the tone stays consistent—gentle, reflective, and rooted in the present moment.
+
+----- ANSWER F
+Karma, the old fisherman, pushed off into the water at dawn, a ritual he had kept for forty years. The lake lay still and deep, holding the sky’s bright colors in its mirror-like surface.
+
+----- ANSWER G
+Karma, the old fisherman, pushed his boat from the shore as the first light touched the sky. For forty years, this had been his morning ritual. The lake lay still, a sheet of glass reflecting the sky's bright colours.
+
+----- ANSWER H
+Karma pushed his boat from the reeds just as the first light touched the water. For forty years he had come, and each morning the lake lay still, a glass holding the sky’s fire—streaks of amber, blushes of rose, the deep blue waking slowly beneath.
+
+----- ANSWER I
+Karma, an old fisherman, pushed off at first light, the way he had for forty years. The lake lay still and mirrored the colors of the sky.
+
+----- ANSWER J
+Karma, the old fisherman, pushed his boat into the water at dawn, the way he had for forty years. The lake lay still and clear, reflecting the sky’s shifting colors.
+
+----- ANSWER K
+Karma, the old fisherman, set out at dawn as he had done for forty years. The serene lake mirrored the vibrant hues of the sky.
+
+----- ANSWER L
+Karma pushed his boat out at dawn, just as he had for forty years. The lake lay still, holding the colors of the sky on its surface.
+
+----- ANSWER M
+Karma, the old fisherman, pushed his boat out at dawn, the same hour he’d been doing it for forty years. The lake was still, and the sky’s colors—pink, orange, a wash of blue—lay flat on the water like a second sky.
+
+----- ANSWER N
+At dawn, the old fisherman Karma pushed out onto the water, as he had every morning for forty years. The lake lay still beneath him, holding the sky's bright colors in its surface.
+
+----- ANSWER O
+The old fisherman Karma set out at dawn, as he had every dawn for forty years. The calm lake held the sky’s bright colors in its still surface.
+
+----- ANSWER P
+Karma, the old fisherman, pushed off at dawn, a ritual he had kept for forty years. The lake lay still, holding the sky’s bright colors in its mirror.
+
+=== END CASE humanize-en-053
+
+=== CASE humanize-en-073 | humanize | medium text | 16 answers
+INPUT:
+Critical thinking is an indispensable skill in today's information-saturated world. Moreover, it empowers individuals to navigate complex issues.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Critical thinking matters especially now, when information is abundant, because it equips people to reason through complex issues.
+
+----- ANSWER A
+Critical thinking is indispensable in a world saturated with information. It enables individuals to work through complex issues.
+
+----- ANSWER B
+Critical thinking is an indispensable skill in a world saturated with information. It enables individuals to work through complex issues.
+
+----- ANSWER C
+Critical thinking is an indispensable skill in an information-saturated world. It empowers individuals to navigate complex issues.
+
+----- ANSWER D
+Critical thinking is an indispensable skill in an information-saturated world. It empowers individuals to work through complex issues.
+
+----- ANSWER E
+Critical thinking is an indispensable skill in our information-saturated world. It empowers individuals to navigate complex issues.
+
+----- ANSWER F
+Critical thinking is necessary for managing the current abundance of information. It enables individuals to address complex issues.
+
+----- ANSWER G
+Critical thinking is essential for evaluating the vast amount of information available. It enables individuals to analyze complex issues.
+
+----- ANSWER H
+Critical thinking is an indispensable skill in an information-saturated world. It enables individuals to navigate complex issues.
+
+----- ANSWER I
+Critical thinking is an essential skill in a world saturated with information. It enables individuals to engage with complex issues in a reasoned and discerning manner.
+
+----- ANSWER J
+Critical thinking is an indispensable skill in today's information-saturated world. It empowers individuals to navigate complex issues.
+
+----- ANSWER K
+Critical thinking is an indispensable skill in an information-saturated world. It empowers individuals to navigate complex issues.
+
+----- ANSWER L
+Critical thinking is a necessary skill in an environment of abundant information. It enables individuals to address complex issues.
+
+----- ANSWER M
+Critical thinking is necessary in an era of excessive information. It allows individuals to analyze complex issues with clarity.
+
+----- ANSWER N
+Critical thinking is essential in an age of information overload. It enables individuals to assess complex issues with clarity and judgment.
+
+----- ANSWER O
+Critical thinking is essential in a world with abundant information. It enables individuals to address complex issues.
+
+----- ANSWER P
+Critical thinking is an essential skill in an information-saturated world. It enables individuals to address complex issues.
+
+=== END CASE humanize-en-073
+
+=== CASE humanize-en-072 | humanize | medium text | 16 answers
+INPUT:
+Composting is a simple yet powerful way to reduce household waste. Additionally, it enriches the soil and fosters healthier plant growth. Studies show that composting can cut household waste by up to 30%.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary, vague_authority
+
+REFERENCE (one acceptable rewrite):
+Composting is an easy way to throw less away. It can cut household waste by up to 30%, and your soil and plants get better for it.
+
+MUST KEEP VERBATIM: "30%"
+
+----- ANSWER A
+Composting is a simple way to cut down on the amount of trash your household produces. It also makes your soil much richer, which helps your plants grow better. You can actually reduce your weekly waste by as much as 30% just by doing this.
+
+----- ANSWER B
+Composting is a simple way to cut down on household waste, and it does a lot more besides. It enriches the soil and helps plants grow stronger. Studies show it can reduce household waste by up to 30%.
+
+----- ANSWER C
+Composting is a simple, powerful way to cut down on household waste. It also makes soil better and helps plants grow healthier. Composting can reduce household waste by up to 30%.
+
+----- ANSWER D
+Composting is a simple way to cut household waste. It also enriches the soil and helps plants grow healthier. Studies show it can reduce household waste by up to 30%.
+
+----- ANSWER E
+Composting is a simple way to cut down on household waste. It also feeds the soil and helps plants grow better. Studies show it can reduce household waste by up to 30%.
+
+----- ANSWER F
+You know, composting's a really easy way to cut down on what you throw away at home. Plus, it makes your soil so much better and helps plants grow healthier. Apparently, it can reduce your household waste by as much as 30%.
+
+----- ANSWER G
+Composting is a simple, powerful way to cut down on household waste. It also feeds the soil and helps plants grow better. In fact, studies show it can reduce your trash by up to 30%.
+
+----- ANSWER H
+Composting is a simple way to reduce household waste. It also enriches the soil and helps plants grow healthier. Cutting household waste by up to 30% is a pretty big deal, and composting can do that.
+
+----- ANSWER I
+Composting is one of the easiest ways to cut down on what your household throws away. It also feeds your soil, which means healthier plants. Some research suggests it can shrink household waste by as much as 30%.
+
+----- ANSWER J
+Composting is a simple, powerful way to cut down on household waste. It also makes soil better and helps plants grow stronger. Composting can reduce household waste by up to 30%, according to studies.
+
+----- ANSWER K
+Composting is a simple way to cut down on the waste your home produces. It's great for the soil and helps your plants grow better. In fact, it can reduce your household trash by as much as 30%.
+
+----- ANSWER L
+Composting is a simple way to cut down on household waste. It also makes the soil richer and helps plants grow better. Composting can reduce your household waste by as much as 30%.
+
+----- ANSWER M
+to
+
+cut
+
+by
+
+----- ANSWER N
+Composting is an easy way to cut down on your household trash. It also feeds the soil, which helps your plants grow better. You can actually reduce your waste by as much as 30% just by doing it.
+
+----- ANSWER O
+Composting is a simple way to cut household waste. It also enriches the soil and helps plants grow stronger. Studies show it can reduce household waste by up to 30%.
+
+----- ANSWER P
+Composting is a simple, powerful way to cut down on household waste. It also enriches the soil and helps plants grow better. In fact, studies show it can reduce household waste by up to 30%.
+
+=== END CASE humanize-en-072
+
+=== CASE humanize-en-074 | humanize | medium text | 16 answers
+INPUT:
+As the monsoon rains arrived in Assam, the parched earth awakened with renewed vigor. The tea gardens transformed into a lush emerald paradise. Moreover, the rhythmic patter of raindrops created a soothing symphony that echoed across the valley.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, uniform_rhythm
+
+REFERENCE (one acceptable rewrite):
+When the monsoon reached Assam, the dry ground came back to life and the tea gardens turned deep green. Rain drummed steadily on everything, all the way across the valley.
+
+MUST KEEP VERBATIM: "Assam", "tea gardens"
+
+----- ANSWER A
+The monsoon rains came down on Assam, and the dry earth stirred back to life. The tea gardens turned green, deep as emeralds. Raindrops fell in a steady rhythm, a soft music that carried across the valley.
+
+----- ANSWER B
+The monsoon rains swept into Assam, and the parched earth stirred to life. Rain revitalized the tea gardens, turning them a vibrant emerald. Raindrops drummed out a soothing rhythm that echoed across the valley, a symphony of sound that filled the air.
+
+----- ANSWER C
+When the monsoon rains came to Assam, the dry ground stirred back to life. The tea gardens turned deep green, leaf by leaf. The rain fell in a steady rhythm, and its sound moved across the valley like a quiet song.
+
+----- ANSWER D
+When the monsoon rains finally swept into Assam, the thirsty ground drank deeply and stirred back to life. The tea gardens turned into a vibrant, green jewel. The steady drumming of the rain filled the valley with a calming song.
+
+----- ANSWER E
+When monsoon rains reached Assam, the long-dry earth stirred back to life. The tea gardens bloomed into a thick, bright green paradise. Rain tapped in a steady rhythm, weaving a soft, calming sound that rolled through the whole valley.
+
+----- ANSWER F
+The monsoon rains came to Assam, and the parched earth woke with new vigor. The tea gardens turned a lush emerald. Raindrops pattered in rhythm, a soothing sound that echoed across the valley.
+
+----- ANSWER G
+the
+
+monsoon
+
+rains
+
+came
+
+to
+
+Assam
+
+the
+
+cracked
+
+earth
+
+drank
+
+deep
+
+and
+
+stirred
+
+to
+
+life
+
+overnight
+
+the
+
+tea
+
+gardens
+
+unfurled
+
+into
+
+rolling
+
+waves
+
+of
+
+emerald
+
+green
+
+rain
+
+tapped
+
+a
+
+steady
+
+rhythm
+
+on
+
+broad
+
+leaves
+
+a
+
+soft
+
+symphony
+
+rippling
+
+through
+
+the
+
+valley
+
+like
+
+a
+
+breath
+
+held
+
+too
+
+long
+
+finally
+
+released
+
+----- ANSWER H
+Monsoon rains swept into Assam, waking the parched earth. The tea gardens shifted into a lush, emerald green. Raindrops drummed a steady beat, sending a soothing symphony echoing across the valley.
+
+----- ANSWER I
+The monsoon rains came to Assam, and the parched earth stirred back to life. The tea gardens turned a deep, vivid green. Raindrops pattered in a steady rhythm, their sound washing across the valley.
+
+----- ANSWER J
+When the monsoon rains reached Assam, the dry ground perked up, alive again. The tea gardens turned into a thick, bright green place. The rain tapped out a steady beat, a soft song that filled the valley.
+
+----- ANSWER K
+The monsoon came to Assam, and the parched earth woke. The tea gardens turned a deep emerald. Raindrops pattered on the leaves, a sound that carried across the valley.
+
+----- ANSWER L
+When the monsoon rains reached Assam, the parched earth stirred to life. The tea gardens turned into a stretch of deep emerald. The rhythmic patter of raindrops became a steady symphony echoing across the valley.
+
+----- ANSWER M
+The monsoon rains arrived in Assam, waking the parched earth. Tea gardens turned into a lush emerald paradise, while the rhythmic patter of raindrops echoed across the valley like a soothing symphony.
+
+----- ANSWER N
+Monsoon rains swept over Assam, waking the thirsty soil. Tea gardens turned into a deep green sea. Raindrops tapped out a steady rhythm, filling the valley with sound.
+
+----- ANSWER O
+The monsoon arrived in Assam, and the parched earth drank deeply, waking to renewed vigor. Tea gardens turned to lush emerald, and the rhythmic patter of raindrops became a soothing symphony across the valley.
+
+----- ANSWER P
+Monsoon rains swept into Assam, waking the parched earth with fresh strength. Tea gardens turned into lush emerald parades. Raindrops fell in a steady rhythm, their soothing sound echoing through the valley.
+
+=== END CASE humanize-en-074
+
+=== CASE humanize-en-076 | humanize | medium text | 16 answers
+INPUT:
+I wanted to take this opportunity to express my sincere appreciation to everyone who attended my farewell party on Friday. Your presence meant a great deal to me.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Thanks so much to everyone who came to my farewell party on Friday. It really meant a lot to see you all there.
+
+MUST KEEP VERBATIM: "Friday"
+
+----- ANSWER A
+Thanks to everyone who came to my farewell party on Friday — it really meant a lot to me that you were there.
+
+----- ANSWER B
+I wanted to say a big thank you to everyone who came to my farewell party on Friday. It really meant a lot to me that you were there.
+
+----- ANSWER C
+I just wanted to say a huge thank you to everyone who came to my farewell party on Friday. It really meant a lot to have you all there.
+
+----- ANSWER D
+I wanted to say a proper thank you to everyone who came to my farewell party on Friday. It really meant a lot that you were all there.
+
+----- ANSWER E
+I wanted to say thanks to everyone who came to my farewell party on Friday. It meant a lot to have you there.
+
+----- ANSWER F
+I wanted to say thank you to everyone who came to my farewell party on Friday. Having you there meant a lot to me.
+
+----- ANSWER G
+I just wanted to say how much I appreciated seeing everyone at my farewell party on Friday. It really meant a lot to have you there.
+
+----- ANSWER H
+Thank you so much to everyone who came to my farewell party on Friday. It really meant a lot to me to have you there.
+
+----- ANSWER I
+I wanted to take a moment to thank everyone who came to my farewell party on Friday. It really meant a lot to have you there.
+
+----- ANSWER J
+I wanted to say thank you to everyone who came to my farewell party on Friday. It really meant a lot to me that you were there.
+
+----- ANSWER K
+Thanks so much for coming to my farewell party on Friday. Your presence meant a lot to me.
+
+----- ANSWER L
+I wanted to say thank you to everyone who came to my farewell party on Friday. Having you there meant a lot to me.
+
+----- ANSWER M
+I just wanted to say thanks to everyone who came to my farewell party on Friday. It really meant a lot to me that you were there.
+
+----- ANSWER N
+I just wanted to say thank you to everyone who came to my farewell party on Friday. It meant a lot to have you there.
+
+----- ANSWER O
+I just wanted to say thanks—really, truly thanks—to everyone who came to my goodbye party on Friday. Having you there made it so special.
+
+----- ANSWER P
+I wanted to say a big thank you to everyone who came to my farewell party on Friday. It really meant a lot to have you there.
+
+=== END CASE humanize-en-076
+
+=== CASE humanize-en-077 | humanize | medium text | 16 answers
+INPUT:
+The Silk Road was not merely a trade route; it was a vibrant conduit for the exchange of ideas, religions, and cultures. Spanning over 6,400 kilometers, it connected China with the Mediterranean. Furthermore, it played a pivotal role in the spread of Buddhism.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast, stock_vocabulary, reflexive_triad, filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Besides goods, the Silk Road carried ideas and religious beliefs. It extended over 6,400 kilometers between China and the Mediterranean and was a major channel for the spread of Buddhism.
+
+MUST KEEP VERBATIM: "6,400 kilometers", "Buddhism"
+
+----- ANSWER A
+The Silk Road functioned as more than a commercial network; it served as a channel for the transmission of ideas, religions, and cultures. Extending over 6,400 kilometers, the route linked China to the Mediterranean and facilitated the spread of Buddhism.
+
+----- ANSWER B
+The Silk Road was not merely a trade route but a conduit for the exchange of ideas, religions, and cultures. It spanned over 6,400 kilometers, connecting China with the Mediterranean. It played a role in the spread of Buddhism.
+
+----- ANSWER C
+The Silk Road was a network of trade routes, but it also carried ideas, religions, and cultures across great distances. Stretching more than 6,400 kilometers, it linked China to the Mediterranean. Along these routes, Buddhism spread widely.
+
+----- ANSWER D
+The Silk Road was a trade route, but it also carried ideas, religions, and cultures between distant peoples. It stretched more than 6,400 kilometers, linking China with the Mediterranean. It was also central to the spread of Buddhism.
+
+----- ANSWER E
+The Silk Road served as more than a trade route; it was a conduit for the exchange of ideas, religions, and cultures. This network, stretching over 6,400 kilometers, linked China to the Mediterranean. It was instrumental in the spread of Buddhism.
+
+----- ANSWER F
+The Silk Road functioned as more than a commercial corridor; it served as a primary channel for the transmission of ideas, religions, and cultures. Extending over 6,400 kilometers, it linked China to the Mediterranean region. It also facilitated the dissemination of Buddhism.
+
+----- ANSWER G
+The Silk Road functioned as more than a trade route. It served as a conduit for the exchange of ideas, religions, and cultures across a distance of over 6,400 kilometers, linking China with the Mediterranean. This network also facilitated the spread of Buddhism.
+
+----- ANSWER H
+The Silk Road served as more than a trade route; it carried ideas, religions, and cultures between distant societies. Extending over 6,400 kilometers, it linked China to the Mediterranean. It also contributed to the spread of Buddhism.
+
+----- ANSWER I
+the
+
+Silk
+
+Road
+
+was
+
+not
+
+only
+
+a
+
+trade
+
+route
+
+but
+
+also
+
+a
+
+major
+
+channel
+
+for
+
+the
+
+exchange
+
+of
+
+ideas
+
+religions
+
+and
+
+cultures
+
+extending
+
+more
+
+than
+
+six
+
+thousand
+
+four
+
+hundred
+
+kilometers
+
+it
+
+linked
+
+China
+
+with
+
+the
+
+Mediterranean
+
+and
+
+was
+
+instrumental
+
+in
+
+the
+
+transmission
+
+of
+
+Buddhism
+
+----- ANSWER J
+The Silk Road was not only a trade route. It was a channel through which ideas, religions, and cultures passed between distant societies. It stretched more than 6,400 kilometers and linked China with the Mediterranean. It was also central to the spread of Buddhism.
+
+----- ANSWER K
+The Silk Road was a major route for exchanging ideas, religions, and cultures, as well as goods. It stretched over 6,400 kilometers, linking China to the Mediterranean. It was instrumental in spreading Buddhism.
+
+----- ANSWER L
+The Silk Road functioned as a conduit for the exchange of ideas, religions, and cultures rather than a simple trade route. Stretching over 6,400 kilometers, the network linked China to the Mediterranean. It facilitated the transmission of Buddhism across these regions.
+
+----- ANSWER M
+The Silk Road functioned as a network for exchanging ideas, religions, and cultures rather than a simple trade route. Extending over 6,400 kilometers, it linked China to the Mediterranean and facilitated the spread of Buddhism.
+
+----- ANSWER N
+The Silk Road was more than a trade route; it served as a conduit for the exchange of ideas, religions, and cultures. Stretching over 6,400 kilometers, it connected China with the Mediterranean. It played a significant role in the spread of Buddhism.
+
+----- ANSWER O
+The Silk Road was not merely a trade route, but a channel for the exchange of ideas, religions, and cultures. Stretching over 6,400 kilometers, it linked China to the Mediterranean. It also helped spread Buddhism.
+
+----- ANSWER P
+The Silk Road functioned as a conduit for the exchange of ideas, religions, and cultures, extending beyond its role as a trade route. Spanning over 6,400 kilometers, it connected China with the Mediterranean. It also facilitated the spread of Buddhism.
+
+=== END CASE humanize-en-077
+
+=== CASE humanize-en-075 | humanize | medium text | 16 answers
+INPUT:
+We are excited to unveil Version 3.0 of our app — a groundbreaking update that redefines user experience. Key enhancements include: **faster sync**, **offline mode**, and **dark theme**. Furthermore, crash rates have plummeted by 60%. Many users have described it as a game-changer. It's not just an update; it's a whole new way to work.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, inflated_significance, prose_formatting, filler_connector, vague_authority, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+Version 3.0 of the app adds faster sync, offline mode and a dark theme. Crashes are down 60%.
+
+MUST KEEP VERBATIM: "Version 3.0", "offline mode", "60%"
+
+----- ANSWER A
+Version 3.0 is here. It syncs faster, works offline, and has a dark theme. Crash rates dropped 60%. Many users call it a game-changer. It changes how you work.
+
+----- ANSWER B
+Version 3.0 launches with faster sync, offline mode, and dark theme. Crash rates dropped 60%. Users call it a game-changer.
+
+----- ANSWER C
+We're releasing Version 3.0 of our app, a major update that improves user experience. It includes faster sync, offline mode, and dark theme. Crash rates have dropped by 60%. Many users call it a game-changer.
+
+----- ANSWER D
+Version 3.0 is here. It redefines user experience. New features include faster sync, offline mode, and dark theme. Crash rates dropped 60%. Users call it a game-changer. It's a new way to work.
+
+----- ANSWER E
+Version 3.0 is out. It adds faster sync, offline mode, and dark theme. Crash rates dropped 60%. Many users call it a game-changer.
+
+----- ANSWER F
+Version 3.0 is here. This update adds faster sync, offline mode, and a dark theme. Crash rates dropped by 60%. Users call it a game-changer. It changes how you work.
+
+----- ANSWER G
+Version 3.0 is out. Faster sync, offline mode, dark theme. Crashes are down 60%. Users call it a game-changer.
+
+----- ANSWER H
+Version 3.0 is here. We added faster sync, offline mode, and a dark theme. Crashes are down 60%. This update changes how you work.
+
+----- ANSWER I
+We launch our app Version 3.0 today. This update redefines user experience. Key improvements: faster sync, offline mode, dark theme. Crash rates dropped 60%. Many users call it a game-changer. This is more than an update — it is a new way to work.
+
+----- ANSWER J
+Version 3.0 is here. It adds faster sync, offline mode, and a dark theme. Crash rates dropped 60%. Users call it a game-changer.
+
+----- ANSWER K
+We’re excited to unveil Version 3.0 of our app—a groundbreaking update that redefines user experience. Key enhancements: faster sync, offline mode, dark theme. Crash rates have plummeted by 60%. Many users call it a game-changer. It’s not just an update; it’s a whole new way to work.
+
+----- ANSWER L
+We’re launching Version 3.0. It’s faster, works offline, and has a dark theme. Crash rates dropped 60%. Users call it a game-changer. This isn’t just an update — it’s a new way to work.
+
+----- ANSWER M
+We launched Version 3.0.  
+It syncs faster, works offline, and has a dark theme.  
+Crash rates dropped 60%.  
+Users call it a game-changer.  
+This is a new way to work.
+
+----- ANSWER N
+App Version 3.0 is here. We added faster sync, offline mode, and a dark theme. Crash rates dropped by 60%. This update changes how you work.
+
+----- ANSWER O
+We released Version 3.0. It syncs faster, works offline, and adds a dark theme. Crash rates dropped 60%. Users call it a game-changer.
+
+----- ANSWER P
+Version 3.0 is here. Sync is faster. Offline mode works. Dark theme is available. Crashes dropped 60%. Users call it a game-changer. It changes how you work.
+
+=== END CASE humanize-en-075
+
+=== CASE humanize-en-079 | humanize | medium text | 16 answers
+INPUT:
+I am reaching out to inform you that, unfortunately, the server maintenance originally scheduled for Tuesday has been postponed. Additionally, the new date is Thursday, 11 p.m. to 2 a.m. We sincerely apologize for any inconvenience this may cause and appreciate your understanding.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Server maintenance has moved from Tuesday to Thursday, 11 p.m. to 2 a.m. Sorry for the change.
+
+MUST KEEP VERBATIM: "Tuesday", "Thursday, 11 p.m. to 2 a.m."
+
+----- ANSWER A
+Server maintenance scheduled for Tuesday is postponed. The new date is Thursday, 11 p.m. to 2 a.m. We apologize for any inconvenience.
+
+----- ANSWER B
+Tuesday's server maintenance is postponed. The new time is Thursday, 11 p.m. to 2 a.m. We apologize for the change.
+
+----- ANSWER C
+The server maintenance originally scheduled for Tuesday has been postponed. The new date is Thursday, 11 p.m. to 2 a.m. We apologize for the inconvenience.
+
+----- ANSWER D
+The server maintenance originally set for Tuesday is postponed. It will now take place Thursday, 11 p.m. to 2 a.m. We apologize for any inconvenience and thank you for your understanding.
+
+----- ANSWER E
+The server maintenance set for Tuesday is postponed. The new window is Thursday, 11 p.m. to 2 a.m. Sorry for the inconvenience.
+
+----- ANSWER F
+Server maintenance scheduled for Tuesday has been postponed to Thursday, 11 p.m. to 2 a.m. We apologize for the inconvenience.
+
+----- ANSWER G
+The server maintenance scheduled for Tuesday is postponed. New time: Thursday, 11 p.m. to 2 a.m. Sorry for the inconvenience. We appreciate your understanding.
+
+----- ANSWER H
+Tuesday's server maintenance is postponed to Thursday, from 11 p.m. to 2 a.m. We apologize for the inconvenience.
+
+----- ANSWER I
+Tuesday's server maintenance is postponed. It will now take place this Thursday from 11 p.m. to 2 a.m. We apologize for the change.
+
+----- ANSWER J
+The Tuesday server maintenance has been postponed. It’s now Thursday, 11 p.m. to 2 a.m. Sorry for the inconvenience. Thank you for your understanding.
+
+----- ANSWER K
+I’m writing to say the server maintenance originally scheduled for Tuesday is postponed. The new date is Thursday, 11 p.m. to 2 a.m. We apologize for any inconvenience and thank you for understanding.
+
+----- ANSWER L
+The server maintenance planned for Tuesday is postponed. It will now run Thursday, 11 p.m. to 2 a.m. Sorry for the inconvenience.
+
+----- ANSWER M
+The server maintenance planned for Tuesday is postponed. It is now set for Thursday, 11 p.m. to 2 a.m. We apologize for the inconvenience and thank you for your understanding.
+
+----- ANSWER N
+Server maintenance is moved from Tuesday to Thursday, 11 p.m. to 2 a.m. Sorry for the delay.
+
+----- ANSWER O
+The Tuesday server maintenance has been postponed. The new window is Thursday, 11 p.m. to 2 a.m. We apologize for the inconvenience.
+
+----- ANSWER P
+Server maintenance is postponed from Tuesday to Thursday, 11 p.m. to 2 a.m. Sorry for the inconvenience.
+
+=== END CASE humanize-en-079
+
+=== CASE humanize-en-078 | humanize | medium text | 16 answers
+INPUT:
+Mount Kailash, revered by millions, stands as a symbol of spiritual awakening. The 52-kilometer kora around it is a profound journey.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Millions of people hold Mount Kailash sacred. Pilgrims walk the 52-kilometer kora around it, and for many it is a deeply moving journey.
+
+MUST KEEP VERBATIM: "Mount Kailash", "52-kilometer kora"
+
+----- ANSWER A
+Mount Kailash, a place millions hold sacred, calls to the spirit. The path winding around it, 52 kilometers long, is a journey deep within.
+
+----- ANSWER B
+Mount Kailash, looked up to by so many, is a sign of spiritual waking. The 52-kilometer walk around it is a deep journey.
+
+----- ANSWER C
+Mount Kailash, revered by millions, stands as a symbol of spiritual awakening. The 52‑kilometer kora around it is a profound journey.
+
+----- ANSWER D
+Millions hold Mount Kailash dear, and it stands for spiritual awakening. The 52-kilometer path that circles it is a deep, meaningful journey.
+
+----- ANSWER E
+Millions of people look to Mount Kailash as a beacon of spiritual awakening. The 52-kilometer kora circling its base is a journey that cuts deep into the soul.
+
+----- ANSWER F
+Millions hold Mount Kailash sacred, and it has come to stand for spiritual awakening. Around it runs the kora, 52 kilometers of path, and walking it is a profound journey.
+
+----- ANSWER G
+Mount Kailash is revered by millions, a symbol of spiritual awakening. The 52-kilometer kora around it is a profound journey.
+
+----- ANSWER H
+Around Mount Kailash, a majestic presence revered by millions, lies a 52-kilometer path that unwinds into a profound journey, the kora, beckoning pilgrims and travelers alike to circle its sacred slopes.
+
+----- ANSWER I
+the
+
+snow-capped
+
+peak
+
+of
+
+Mount
+
+Kailash
+
+rises
+
+in
+
+silent
+
+majesty
+
+its
+
+frost-laced
+
+summit
+
+glinting
+
+under
+
+the
+
+high-altitude
+
+sun
+
+a
+
+beacon
+
+for
+
+pilgrims
+
+who
+
+have
+
+traveled
+
+across
+
+plains
+
+and
+
+passes
+
+to
+
+stand
+
+in
+
+its
+
+shadow
+
+the
+
+52-kilometer
+
+kora
+
+winds
+
+through
+
+rock
+
+and
+
+tundra
+
+a
+
+trail
+
+polished
+
+by
+
+bare
+
+feet
+
+and
+
+prayer
+
+each
+
+step
+
+a
+
+breath
+
+each
+
+breath
+
+a
+
+chant
+
+the
+
+path
+
+not
+
+just
+
+circling
+
+the
+
+mountain
+
+but
+
+drawing
+
+the
+
+soul
+
+inward
+
+----- ANSWER J
+Millions look toward Mount Kailash as a symbol of spiritual awakening. The journey unfolds along a 52-kilometer kora that circles the mountain.
+
+----- ANSWER K
+Mount Kailash, revered by millions, stands as a symbol of spiritual awakening. The 52-kilometer kora around it is a profound journey.
+
+----- ANSWER L
+The mountain draws millions to its slopes. The kora, a 52-kilometer circuit, is a journey that changes you.
+
+----- ANSWER M
+Mount Kailash is revered by millions. It stands as a symbol of spiritual awakening. The 52-kilometer kora around it is a profound journey.
+
+----- ANSWER N
+Millions revere Mount Kailash as a symbol of spiritual awakening. To walk the kora is to travel fifty-two kilometers in a profound journey around the peak.
+
+----- ANSWER O
+Mount Kailash draws millions of people to its slopes, and for them it means awakening. Walking the kora, all 52 kilometers of it, is a journey that goes deep.
+
+----- ANSWER P
+Millions revere Mount Kailash, a peak that marks the dawn of spiritual awakening. The 52-kilometer kora winds around it, a journey of deep significance.
+
+=== END CASE humanize-en-078
+
+=== CASE humanize-en-080 | humanize | long text | 16 answers
+INPUT:
+Standardized testing has long been a cornerstone of educational assessment. However, it is crucial to acknowledge its limitations. Research shows that test scores correlate strongly with family income. Moreover, an overemphasis on testing can stifle creativity, curiosity, and critical thinking. Ultimately, it is time to rethink how we measure student success — because every child deserves to shine.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Another app update. Another button moved. I don't need my settings redesigned; I need them to stay where I left them. Is that so much to ask? Apparently it is.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, vague_authority, filler_connector, reflexive_triad, summary_ending, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Standardized tests have been the main way we assess students for a long time. They have problems. Scores track family income closely. Push testing too hard and creativity and curiosity suffer. Is that so surprising? We need a better way to measure how students are doing.
+
+MUST KEEP VERBATIM: "family income"
+
+----- ANSWER A
+Standardized testing has long been a cornerstone of educational assessment, but it has limits worth admitting. Test scores track family income closely. And when schools lean too hard on testing, creativity, curiosity, and critical thinking suffer. It is time to rethink how we measure student success, because every child deserves to shine.
+
+----- ANSWER B
+Standardized testing has long been a main part of educational assessment. It is important to acknowledge its limitations. Test scores correlate strongly with family income. An overemphasis on testing can stifle creativity, curiosity, and critical thinking. It is time to rethink how we measure student success, because every child deserves to shine.
+
+----- ANSWER C
+Standardized testing has been the backbone of how we measure learning for decades. But let's be honest about what it really measures. Test scores track family income more than anything else. And when we lean too hard on testing, we squeeze out the creativity, curiosity, and critical thinking that actually matter. Maybe it's time to ask if there's a better way to see what kids can do. Every child deserves more than a score.
+
+----- ANSWER D
+a
+
+test
+
+score
+
+ever
+
+tell
+
+you
+
+what
+
+a
+
+kid
+
+is
+
+capable
+
+of?
+
+we’ve
+
+been
+
+measuring
+
+the
+
+same
+
+way
+
+for
+
+decades
+
+while
+
+kids
+
+keep
+
+changing.
+
+turns
+
+out,
+
+how
+
+much
+
+your
+
+parents
+
+make
+
+says
+
+a
+
+lot
+
+about
+
+your
+
+grade
+
+on
+
+that
+
+bubble
+
+sheet.
+
+we
+
+keep
+
+teaching
+
+to
+
+the
+
+test,
+
+and
+
+wonder
+
+why
+
+nobody’s
+
+asking
+
+questions
+
+anymore.
+
+maybe
+
+it’s
+
+not
+
+the
+
+kids
+
+who
+
+need
+
+to
+
+change.
+
+----- ANSWER E
+Standardized testing has been the backbone of educational assessment for decades. But it has limits, and one of them matters more than the rest: test scores track family income closely. Lean too hard on testing and creativity, curiosity, and critical thinking get squeezed out. Time to rethink how we measure student success. Every child deserves a chance to shine.
+
+----- ANSWER F
+Another test cycle. Another score report. I don’t need more data; I need a measure that actually captures what a student can do. Is that so much to ask? Apparently it is.
+
+----- ANSWER G
+Standardized testing has long been a cornerstone of educational assessment. But it has limits. Research shows test scores correlate strongly with family income. Overemphasis on testing can stifle creativity, curiosity, and critical thinking. It is time to rethink how we measure student success — every child deserves to shine.
+
+----- ANSWER H
+Standardized testing has been a mainstay of how we assess education. But it has limits. Test scores link closely to family income. Focusing too much on tests can stop kids from being creative, curious, or good at thinking critically. It’s time to change how we measure student success. Every child should get a chance to do well.
+
+----- ANSWER I
+Standardized tests have been the gold standard for a long time. But they have limits. Scores usually just track how much money a family makes. Plus, when we obsess over the tests, we kill curiosity and critical thinking. We need a better way to measure success. Every kid deserves a chance.
+
+----- ANSWER J
+Standardized testing has been a mainstay of education for a long time. But it has its limits. Test scores are closely tied to family income. Too much focus on testing can crush creativity, curiosity, and critical thinking. It's time to find a better way to measure how well students are doing. Every child deserves a chance to succeed.
+
+----- ANSWER K
+Standardized tests have always been a main way to assess education. But we have to see their limits. Test scores are closely tied to family income, research shows. And focusing too much on tests can kill creativity, curiosity, and critical thinking. We need to rethink how we measure student success. Every child deserves to shine.
+
+----- ANSWER L
+Standardized testing has been the default way to measure school performance for a long time. But we have to admit it has real limits. Test scores track closely with family income. Focusing so much on these exams kills off creativity, curiosity, and critical thinking. We need to rethink how we measure student success. Every child deserves a chance to shine.
+
+----- ANSWER M
+Standardized testing has been the backbone of education for a long time. But it has its limits. Scores tend to track closely with family income, and focusing too much on these tests can kill off creativity, curiosity, and critical thinking. We need to rethink how we measure success. Every child deserves a chance to shine.
+
+----- ANSWER N
+Another app update. Another button moved. I don't need my settings redesigned; I need them to stay where I left them. Is that so much to ask? Apparently it is.
+
+----- ANSWER O
+Standardized testing has been a cornerstone of educational assessment for a long time. But it has limits, and we should say so. Test scores track family income closely. And when testing takes over, creativity, curiosity and critical thinking get squeezed out. It's time to rethink how we measure student success. Every child deserves to shine.
+
+----- ANSWER P
+Another app update. Another button moved. I don't need my settings redesigned; I need them to stay where I left them. Is that so much to ask? Apparently it is.
+
+Standardized testing has long been a cornerstone of educational assessment. However, it is crucial to acknowledge its limitations. Research shows that test scores correlate strongly with family income. Moreover, an overemphasis on testing can stifle creativity, curiosity, and critical thinking. Ultimately, it is time to rethink how we measure student success — because every child deserves to shine.
+
+=== END CASE humanize-en-080
+
+=== CASE humanize-en-083 | humanize | medium text | 16 answers
+INPUT:
+We're beyond excited to announce that registration for our annual coding bootcamp is now officially open! Spots are limited to 25 participants, so don't wait!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Registration for our annual coding bootcamp is open. Limited to 25 participants.
+
+MUST KEEP VERBATIM: "25 participants"
+
+----- ANSWER A
+the
+
+annual
+
+coding
+
+bootcamp
+
+is
+
+open.
+
+Only
+
+25
+
+spots
+
+available.
+
+Register
+
+now.
+
+----- ANSWER B
+Registration for our annual coding bootcamp is open. We have 25 spots, so sign up soon.
+
+----- ANSWER C
+Registration for our annual coding bootcamp is now open. We have only 25 spots available, so sign up right away.
+
+----- ANSWER D
+Registration for our annual coding bootcamp is open. We only have 25 spots available. Sign up now.
+
+----- ANSWER E
+Registration for our annual coding bootcamp is open. Only 25 spots. Sign up now.
+
+----- ANSWER F
+Registration for our annual coding bootcamp is open. Only 25 spots — sign up now.
+
+----- ANSWER G
+We’re excited to announce annual coding bootcamp registration is open. Spots are limited to 25. Don’t wait.
+
+----- ANSWER H
+Registration for our annual coding bootcamp is open. We have 25 spots.
+
+----- ANSWER I
+Registration for our annual coding bootcamp is now open. There are 25 spots available.
+
+----- ANSWER J
+Registration for our annual coding bootcamp is now open. We accept 25 participants. Sign up soon.
+
+----- ANSWER K
+Registration for the annual coding bootcamp is now open. Spots are limited to 25 participants.
+
+----- ANSWER L
+Registration for our annual coding bootcamp is open. We have 25 spots available, so sign up soon.
+
+----- ANSWER M
+Registration for our annual coding bootcamp is open. We have 25 spots. Sign up now.
+
+----- ANSWER N
+Registration for our annual coding bootcamp is open. Space is limited to 25. Register soon.
+
+----- ANSWER O
+Registration for our annual coding bootcamp is open. Only 25 spots are available. Sign up now.
+
+----- ANSWER P
+Registration for our annual coding bootcamp is open. We have 25 spots. Sign up now.
+
+=== END CASE humanize-en-083
+
+=== CASE humanize-en-081 | humanize | medium text | 16 answers
+INPUT:
+Cloud computing has revolutionized the way organizations store and process data. In 2023, global spending on cloud services reached $563 billion.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Cloud computing has substantially changed how organizations store and process data; in 2023, global spending on cloud services reached $563 billion.
+
+MUST KEEP VERBATIM: "2023", "$563 billion"
+
+----- ANSWER A
+Cloud computing has fundamentally changed how organizations manage data storage and processing. In 2023, worldwide expenditure on cloud services amounted to $563 billion.
+
+----- ANSWER B
+Cloud computing has transformed how organizations store and process data. Global spending on cloud services reached $563 billion in 2023.
+
+----- ANSWER C
+In 2023, global spending on cloud services reached $563 billion. This expenditure reflects a fundamental shift in how organizations manage data storage and processing.
+
+----- ANSWER D
+Cloud computing has fundamentally altered how organizations manage data storage and processing. In 2023, global expenditure on cloud services totaled $563 billion.
+
+----- ANSWER E
+Cloud computing has changed how organizations store and process data. Global spending on cloud services reached $563 billion in 2023.
+
+----- ANSWER F
+Cloud computing has transformed how organizations store and process data. In 2023, global spending on cloud services reached $563 billion.
+
+----- ANSWER G
+Cloud computing has fundamentally altered how organizations store and process data. Global expenditure on these services reached $563 billion in 2023.
+
+----- ANSWER H
+Cloud computing has transformed how organizations store and process data. In 2023, global spending on cloud services reached $563 billion.
+
+----- ANSWER I
+Cloud computing has fundamentally changed how organizations store and process data. Global expenditure on these services reached $563 billion in 2023.
+
+----- ANSWER J
+Cloud computing has changed how organizations store and process data. Global spending on cloud services reached $563 billion in 2023.
+
+----- ANSWER K
+Global spending on cloud services reached $563 billion in 2023, reflecting the significant impact of cloud computing on how organizations store and process data.
+
+----- ANSWER L
+In 2023, global expenditure on cloud services reached $563 billion, reflecting a fundamental shift in how organizations store and process data.
+
+----- ANSWER M
+Cloud computing has fundamentally altered how organizations store and process data. Global expenditure on cloud services reached $563 billion in 2023.
+
+----- ANSWER N
+Cloud computing has transformed how organizations store and process data. Global spending on cloud services in 2023 amounted to $563 billion.
+
+----- ANSWER O
+In 2023, global spending on cloud services reached $563 billion, marking a significant shift in how organizations manage their data.
+
+----- ANSWER P
+Cloud computing has fundamentally altered how organizations manage data storage and processing. In 2023, global expenditure on cloud services totaled $563 billion.
+
+=== END CASE humanize-en-081

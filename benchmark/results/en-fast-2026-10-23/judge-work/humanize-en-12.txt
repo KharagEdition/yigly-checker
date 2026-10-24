@@ -1,0 +1,1774 @@
+JUDGE CHUNK humanize-en-12: 10 cases (humanize-en-224 to humanize-en-191), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-224 | humanize | long text | 16 answers
+INPUT:
+In today's rapidly evolving world, the role of the teacher is undergoing a profound transformation. Moreover, with information available at the click of a button, educators are no longer mere transmitters of knowledge — they are facilitators, mentors, and guides. It's worth noting that this shift demands a fundamental rethinking of teacher training.
+
+Furthermore, studies show that students in classrooms emphasizing inquiry-based learning score 15% higher on problem-solving assessments. Not only does this approach foster deeper understanding, but it also cultivates curiosity and independence. Additionally, technology, when leveraged thoughtfully, can personalize learning for each of the 30 or more students in a typical classroom.
+
+However, it is important to note that no app can replace the human connection at the heart of teaching. Experts agree that a teacher's ability to notice a struggling student, to offer encouragement at the right moment, remains irreplaceable. In conclusion, the future of education lies not in choosing between teachers and technology, but in harnessing both. Ultimately, the goal remains unchanged: to help every child flourish.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+There is a bench by the river that I have come to think of as mine, though of course it belongs to everyone and to no one. I sit there most mornings before the town is properly awake. The water goes by at the pace it always has. I have never once seen it hurry, and I take some comfort in that.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, dramatic_dash, reflexive_triad, vague_authority, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The teacher's job is changing, and changing quickly. Now that anyone can look up almost anything in a moment, a teacher is less a source of facts than a person who shows you how to think about them, and who keeps an eye on you while you learn. Training for the job will have to change to match.
+
+Students taught by inquiry score 15% higher on problem-solving tests, and they come out of it more curious and more able to work on their own. Used with some care, technology can tailor the work to each of the 30 or more children in an ordinary classroom.
+
+But no app can do what a teacher does. The teacher is the one who notices the child who has gone quiet, and who finds the right word at the right time, and nothing yet built can do that in their place. We will have teachers and we will have technology, and the task is to let each do what it is good at, so that every child comes through well.
+
+MUST KEEP VERBATIM: "15%", "30 or more"
+
+----- ANSWER A
+The role of the teacher is changing. Since information is now available at the click of a button, educators are no longer just transmitters of knowledge. They have become facilitators and guides. This shift means we have to rethink how teachers are trained.
+
+Students in classrooms that emphasize inquiry-based learning score 15% higher on problem-solving assessments. This approach builds curiosity and independence, leading to a deeper understanding. Technology can also help personalize learning for the thirty or more students in a typical classroom, provided it is used thoughtfully.
+
+But no app can replace the human connection at the heart of teaching. A teacher's ability to notice a struggling student or offer encouragement at the right moment is irreplaceable. The future of education is not a choice between teachers and technology. It is about using both to help every child flourish.
+
+----- ANSWER B
+The role of the teacher is changing. With information available at the click of a button, educators are no longer just transmitters of knowledge. They are facilitators, mentors and guides. That shift asks for a fundamental rethinking of teacher training.
+
+Students in classrooms that emphasise inquiry-based learning score 15% higher on problem-solving assessments. The approach builds deeper understanding, and it cultivates curiosity and independence too. Technology, used thoughtfully, can personalise learning for each of the 30 or more students in a typical classroom.
+
+No app can replace the human connection at the heart of teaching. A teacher's ability to notice a struggling student, to offer encouragement at the right moment, remains irreplaceable. The future of education is not a choice between teachers and technology. It is a matter of using both. The goal stays the same: to help every child flourish.
+
+----- ANSWER C
+There’s a rhythm to teaching that I’ve come to trust, though it changes shape from year to year. I still stand in front of the class, but more often now I’m sitting beside them, watching how they think. Information is everywhere, yes—on screens, in seconds—but what they need isn’t more facts. They need someone who can help them ask the right questions.
+
+I’ve seen it in the ones who light up when they figure something out on their own. Classrooms that let students dig into problems, not just answer them, tend to stay with them longer. One study found those students solved problems 15% better, but what stayed with me was how they carried themselves—more sure, more curious. When the tools help them move at their own pace, something clicks.
+
+Still, the screen doesn’t notice when a voice goes quiet or a hand doesn’t rise. I do. That moment—when you lean in, when you say, “Try again,” just loud enough for one pair of ears—that hasn’t changed. No program knows that child like I do.
+
+The work isn’t about choosing between machines and people. It’s about letting each do what they can. The goal has always been the same: to help them grow, one by one.
+
+----- ANSWER D
+The role of the teacher is changing. With information readily available, educators are now facilitators, mentors, and guides rather than just transmitters of knowledge. This change requires a fundamental rethink of how teachers are trained.
+
+Students in classrooms that focus on inquiry-based learning score 15% higher on problem-solving tests. This approach helps students understand things more deeply and makes them more curious and independent. Technology can also be used to tailor learning to individual students, even in large classes.
+
+No app can replace the human connection that teaching is built on. A teacher can notice when a student is struggling and offer encouragement at just the right moment. The future of education is not about choosing between teachers and technology, but about using both effectively. The goal is still to help every child flourish.
+
+----- ANSWER E
+The teacher’s role is changing. Information is easy to find now, so educators are not just passing on facts. They guide and mentor instead. This means we need to rethink how teachers are trained.
+
+Students who learn through inquiry score 15% higher on problem-solving tests. This method builds deeper understanding and independence. Technology can also help personalize learning for the thirty or more students in a typical room.
+
+No app replaces the human connection at the heart of teaching. A teacher notices when a student struggles and offers encouragement at the right moment. That cannot be replaced. The future of education does not require choosing between teachers and technology. We use both. The goal remains the same: to help every child flourish.
+
+----- ANSWER F
+The teacher's job is changing, and quickly. When any fact is a button-press away, a teacher is no longer just the one who hands over the knowledge. She is the one who shows you what to do with it. That change asks something of teacher training too, which now has to prepare people for a role it never trained them for.
+
+Students in classrooms built around inquiry score 15% higher on problem-solving assessments. That approach also builds curiosity and independence, the habits that outlast the test. Used well, technology can tailor the work to each of the thirty or more students in a room.
+
+No app replaces the human part. A teacher notices the student who has gone quiet, and says the right thing at the right moment. That cannot be programmed. The future is not teachers or technology. It is both, used well, so that every child gets what they need.
+
+----- ANSWER G
+Teaching is changing. Information is everywhere now, so teachers have moved past just passing on facts. They act as mentors and guides instead. This shift means we need to rethink how we train them.
+
+Students in inquiry-based classrooms score 15% higher on problem-solving tests. This way of learning builds curiosity and independence. Technology, used well, helps tailor lessons for the 30 or more students in a room.
+
+But no app replaces the human connection. A teacher who notices a student struggling and offers a word of encouragement at the right time is irreplaceable. The future of education is not about choosing between people and tools. It is about using both to help every child flourish.
+
+----- ANSWER H
+There is a bench by the river that I have come to think of as mine, though of course it belongs to everyone and to no one. I sit there most mornings before the town is properly awake. The water goes by at the pace it always has. I have never once seen it hurry, and I take some comfort in that.
+
+The teacher’s role is changing. Information is just a click away, so educators are no longer just passing on facts. They are guides now. This means we have to rethink how we train them.
+
+Students in classes that focus on inquiry-based learning score 15% higher on problem-solving tests. This method builds deeper understanding and encourages independence. Technology can also help personalize learning for the thirty or more students in a typical room.
+
+No app can replace the human connection at the heart of teaching. A teacher’s ability to notice a struggling student and offer encouragement at the right moment is something no software can do. The future of education is not about choosing between teachers and technology. It is about using both. The goal remains the same: to help every child flourish.
+
+----- ANSWER I
+The role of the teacher is changing a lot as the world keeps evolving. With information easy to get online, teachers aren't just passing on knowledge anymore. They're helpers, mentors, and guides. This change means teacher training needs to be completely rethought.
+
+Students in classes where they learn by asking questions and figuring things out score 15% higher on tests that measure problem-solving. This way of teaching not only helps them understand better but also makes them curious and independent. And when technology is used well, it can make learning fit each student, even in a class of 30 or more.
+
+But no app can take the place of the human connection in teaching. Teachers can tell when a student is having a hard time and know just when to give them a boost. That's something no technology can do. The future of education isn't about choosing between teachers and technology. It's about using both. The main goal is still the same: to help every child grow and do well.
+
+----- ANSWER J
+The role of the teacher is changing. Since information is available at the click of a button, educators are no longer just delivering facts; they act as mentors and guides. This shift means we have to rethink how we train teachers.
+
+Students in classrooms that focus on inquiry-based learning score 15% higher on problem-solving assessments. This approach builds deeper understanding while encouraging curiosity and independence. Technology can also help personalize learning for the 30 or more students in a typical classroom if it is used thoughtfully.
+
+But no app can replace the human connection at the heart of teaching. A teacher's ability to notice a struggling student or offer encouragement at the right moment is irreplaceable. The future of education isn't a choice between teachers and technology, but a way to use both. The goal is still the same: to help every child flourish.
+
+----- ANSWER K
+The teacher's job is changing fast. Information is easy to find now. Teachers are not just passing on facts anymore. They help students learn, guide them, and show them the way. This change means we need to rethink how we train teachers.
+
+Students in classes that encourage them to ask questions score 15% higher on tests that measure how well they solve problems. This way of learning helps them understand things better. It also makes them more curious and self-reliant. When used well, technology can also tailor lessons for the 30 or more students in a class.
+
+But no app can replace the human touch in teaching. A teacher's skill in seeing a student who is having trouble, or offering the right encouragement, cannot be replaced. The future of education will use both teachers and technology, not pick one over the other. The aim stays the same: to help each child thrive.
+
+----- ANSWER L
+The role of a teacher is changing. Information is everywhere now, at the tap of a screen. So an educator is no longer just someone who passes along facts. They are a facilitator, a mentor, a guide. That shift means we have to rethink how we train teachers.
+
+In classrooms where students learn by asking questions and exploring, scores on problem-solving tests are 15% higher. That kind of learning builds deeper understanding, and it also builds curiosity and independence. Technology, used thoughtfully, can help personalize lessons for each of the thirty or more students in a room.
+
+But no app can replace the human connection at the heart of teaching. A teacher notices when a student is struggling. They offer encouragement at just the right moment. That cannot be replaced. The future of education is not about choosing between teachers and technology. It is about using both. The goal stays the same: to help every child flourish.
+
+----- ANSWER M
+There is a bench by the river that I have come to think of as mine, though of course it belongs to everyone and to no one. I sit there most mornings before the town is properly awake. The water goes by at the pace it always has. I have never once seen it hurry, and I take some comfort in that.
+
+----- ANSWER N
+The work of a teacher is changing, and it is changing fast. Information now sits a click away, so the person in the classroom is no longer the one who hands out facts. That person has become something more like a guide, someone who walks alongside. And this means we have to think again about how teachers are trained.
+
+There is some evidence for the shift. Students taught through inquiry-based learning score 15% higher on problem-solving assessments. The approach builds understanding that lasts, and it stirs up curiosity and a measure of independence. Used with care, technology can also meet the needs of each of the 30 or more students in a typical classroom.
+
+Still, no app can take the place of the human connection at the centre of teaching. A teacher who notices a struggling student, who offers a word of encouragement at the right moment, is doing something no software can do. The future of education is not a choice between teachers and technology but a use of both. The aim stays as it was: to help every child flourish.
+
+----- ANSWER O
+The role of the teacher is changing deeply in a world that moves fast. Information is available with one click, so educators are no longer just people who pass on knowledge — they help students learn, act as mentors, and guide them. This shift means we need to rethink how we train teachers from the ground up.
+
+Students in classrooms that focus on learning through asking questions score 15% higher on tests of problem-solving skills. This approach helps them understand ideas more deeply, and also builds their curiosity and ability to work on their own. When used well, technology can tailor learning to each of the 30 or more students in a standard classroom.
+
+No app can take the place of the human connection that is at the center of teaching. A teacher’s ability to spot when a student is struggling, and to offer encouragement at just the right time, can never be replaced. The future of education does not depend on choosing between teachers and technology, but on using both well. The goal stays the same: to help every child thrive.
+
+----- ANSWER P
+The world changes quickly, and the role of the teacher is changing with it. Information is available at the click of a button, so educators are no longer just transmitters of knowledge. They are facilitators, mentors, and guides. This shift demands a fundamental rethinking of teacher training.
+
+Students in classrooms emphasizing inquiry-based learning score 15% higher on problem-solving assessments. This approach fosters deeper understanding and cultivates curiosity and independence. Technology, when used thoughtfully, can personalize learning for each of the 30 or more students in a typical classroom.
+
+No app can replace the human connection at the heart of teaching. A teacher's ability to notice a struggling student and offer encouragement at the right moment remains irreplaceable. The future of education lies not in choosing between teachers and technology, but in using both. The goal remains unchanged: to help every child flourish.
+
+=== END CASE humanize-en-224
+
+=== CASE humanize-en-225 | humanize | long text | 16 answers
+INPUT:
+Dear friends of the Riverside Garden Collective,
+
+What an incredible season it has been! We are absolutely thrilled to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now participating. Moreover, our harvest festival on October 4 drew more than 300 visitors, a truly remarkable turnout.
+
+It's worth noting that our composting program has diverted an estimated 2 tonnes of food waste from landfill since March. Furthermore, the new rainwater collection system, funded by a $4,500 municipal grant, has reduced our water bills by nearly 40%. It's not just about growing vegetables — it's about growing community.
+
+Additionally, we are seeking volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please don't hesitate to reach out if you'd like to get involved. Thank you all for making this such a vibrant and welcoming space!
+
+With gratitude
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, inflated_significance, filler_connector, staged_contrast, dramatic_dash, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Dear friends of the Riverside Garden Collective,
+
+What a season. The garden has grown from 12 plots to 28 this year, and over 60 families are now digging alongside us. Our harvest festival on October 4 brought in more than 300 visitors, which is far more than we'd hoped for.
+
+The composting program has kept an estimated 2 tonnes of food waste out of landfill since March. And the new rainwater collection system, paid for with a $4,500 municipal grant, has cut our water bills by nearly 40%. Vegetables are only part of what we're growing here; the rest is neighbours getting to know each other.
+
+We're looking for volunteers for the winter workshops, which will cover seed saving, soil health and permaculture basics. Get in touch if you'd like to help out. Thank you for making this such a good place to be.
+
+With gratitude
+
+MUST KEEP VERBATIM: "Riverside Garden Collective", "12 plots", "28", "60 families", "October 4", "300 visitors", "2 tonnes", "March", "$4,500 municipal grant", "40%"
+
+----- ANSWER A
+Dear friends of the Riverside Garden Collective,
+
+What a wonderful season it’s been. We’re so happy to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now taking part. Our harvest festival on October 4 drew more than 300 visitors, which was a great turnout.
+
+Since March, our composting program has kept about 2 tonnes of food waste out of landfills. The new rainwater collection system, funded by a $4,500 municipal grant, has cut our water bills by nearly 40%. It’s not just about growing vegetables; it’s about growing community.
+
+We’re looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please reach out if you’d like to get involved. Thank you all for making this such a warm and welcoming space!
+
+With gratitude
+
+----- ANSWER B
+Hi everyone at the Riverside Garden Collective,
+
+It’s been such a wonderful season. We’ve grown from just 12 plots to 28 this year, and we now have over 60 families gardening with us. Our harvest festival on October 4 was also a huge success, with more than 300 people stopping by.
+
+Since March, our composting program has kept about 2 tonnes of food waste out of landfills. We also installed a new rainwater collection system using a $4,500 municipal grant, which has cut our water bills by almost 40%. We’re doing more than just growing vegetables; we’re building a real community here.
+
+We’re looking for volunteers to help with our winter workshops, where we'll talk about seed saving, soil health, and the basics of permaculture. If you'd like to help out, please get in touch. Thanks for making this such a welcoming place for everyone.
+
+With gratitude
+
+----- ANSWER C
+Dear friends of the Riverside Garden Collective,
+
+What a wonderful season it’s been. We’re so happy to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now taking part. Our harvest festival on October 4 drew more than 300 visitors, which was a great turnout.
+
+Since March, our composting program has kept an estimated 2 tonnes of food waste out of the landfill. The new rainwater collection system, funded by a $4,500 municipal grant, has cut our water bills by nearly 40%. It’s not just about growing vegetables; it’s about growing community.
+
+We’re looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please get in touch if you’d like to help out. Thank you all for making this such a warm and welcoming space.
+
+With gratitude
+
+----- ANSWER D
+Dear friends of the Riverside Garden Collective,
+
+We've had an amazing season! Our community garden has grown from 12 plots to 28 this year, with over 60 families now involved. Our harvest festival on October 4 was a huge success, drawing more than 300 visitors.
+
+Our composting program has diverted about 2 tonnes of food waste from landfill since March, which is great. The new rainwater collection system, made possible by a $4,500 municipal grant, has cut our water bills by nearly 40%. We're not just growing veggies; we're building a community.
+
+We're looking for volunteers to help with our winter workshop series, which will cover seed saving, soil health, and permaculture basics. If you're interested in getting involved, just let us know. Thanks to everyone who's made our garden such a welcoming space.
+
+With gratitude
+
+----- ANSWER E
+Dear friends of the Riverside Garden Collective,
+
+What a season it's been! We're thrilled to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now taking part. Our harvest festival on October 4 drew more than 300 visitors, a remarkable turnout.
+
+Our composting program has kept an estimated 2 tonnes of food waste out of landfill since March. The new rainwater collection system, funded by a $4,500 municipal grant, has cut our water bills by nearly 40%. And it's not just about growing vegetables — it's about growing community.
+
+We're looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please reach out if you'd like to get involved. Thank you all for making this such a vibrant and welcoming space!
+
+With gratitude
+
+----- ANSWER F
+Dear friends of the Riverside Garden Collective,
+
+We've had such a great season. I'm happy to share that our community garden grew from 12 plots to 28 this year, and we now have over 60 families taking part. Our harvest festival on October 4 was also a big success, with more than 300 people stopping by.
+
+Since March, our composting program has kept about 2 tonnes of food waste out of the landfill. We also installed a new rainwater collection system using a $4,500 municipal grant, which cut our water bills by nearly 40%. It's been wonderful to see the community grow right along with the vegetables.
+
+We're looking for volunteers to help with our winter workshop series on seed saving, soil health, and permaculture basics. Let me know if you'd like to get involved. Thanks to everyone for making this such a welcoming space.
+
+With gratitude
+
+----- ANSWER G
+Dear friends of the Riverside Garden Collective,
+
+What a season this has been! We’re so excited to share that our little garden has grown from 12 plots to 28 this year, with over 60 families now growing right alongside each other. And our harvest festival on October 4? Over 300 people came by—it felt so good to see so many familiar and new faces together.
+
+Since March, our composting program has kept around 2 tonnes of food scraps out of the landfill. That’s two whole tonnes of scraps turning into rich soil instead of waste. And thanks to a $4,500 grant from the city, we’ve got a new rainwater collection system that’s already cutting our water bill by nearly 40%.  
+
+It’s not just about the vegetables, though we’ve got plenty of those. It’s about growing something bigger—connections, knowledge, a real sense of community.
+
+We’re also putting together a series of winter workshops on seed saving, soil health, and permaculture basics, and we’d love your help. If you’ve got time or ideas, just drop us a line.  
+
+Thanks, as always, for making this garden such a warm and lively place.
+
+With gratitude
+
+----- ANSWER H
+Dear friends of the Riverside Garden Collective,
+
+What a season this has been! We're so happy to tell you our community garden has really grown. We went from 12 plots to 28 this year, and now over 60 families are part of it. Our harvest festival on October 4th also brought in more than 300 people, which was just amazing.
+
+Our composting program has kept about 2 tonnes of food waste out of the landfill since March. And that new rainwater collection system, which we got with a $4,500 grant from the town, has cut our water bills by almost 40%. It's really about more than just growing vegetables; it's about building our community together.
+
+We're also looking for volunteers to help with our winter workshop series. We'll be covering things like saving seeds, taking care of our soil, and the basics of permaculture. Please get in touch if you'd like to lend a hand. Thanks to all of you for making this such a great and friendly place!
+
+With gratitude
+
+----- ANSWER I
+Dear friends of the Riverside Garden Collective,  
+
+What a great season it’s been! We’re so happy to tell you our community garden has grown from 12 plots to 28 this year, and now over 60 families are part of it. Our harvest festival on October 4 had more than 300 visitors—what a turnout.  
+
+Our composting program has kept an estimated 2 tonnes of food waste out of landfills since March. And the new rainwater collection system, paid for with a $4,500 city grant, has cut our water bills by nearly 40%. It’s not just about growing veggies—it’s about growing community.  
+
+We’re also looking for volunteers for our winter workshop series. The workshops will cover seed saving, soil health, and permaculture basics. If you want to help out, just let us know. Thank you all for making this such a warm, welcoming place!  
+
+With gratitude
+
+----- ANSWER J
+Dear friends of the Riverside Garden Collective,
+
+What an amazing season this has been! We’re so excited to tell you our community garden went from 12 plots to 28 this year, with over 60 families joining in. Our harvest festival on October 4 brought more than 300 people, which is really wonderful.
+
+Since March, our composting program has kept about 2 tonnes of food waste out of landfills. The new rainwater collection system, paid for with a $4,500 municipal grant, has cut our water bills by almost 40%. This isn’t just about growing vegetables — it’s about building community.
+
+We’re looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Don’t hesitate to reach out if you want to help. Thank you all for making this such a warm, welcoming space!
+
+With gratitude
+
+----- ANSWER K
+Dear friends of the Riverside Garden Collective,
+
+What a season it's been. We're thrilled to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now participating. Our harvest festival on October 4 brought more than 300 visitors.
+
+Our composting program has diverted an estimated 2 tonnes of food waste from landfill since March. The new rainwater collection system, funded by a $4,500 municipal grant, has cut our water bills by nearly 40%. This is about growing community as much as growing vegetables.
+
+We're looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please reach out if you'd like to get involved. Thank you all for making this such a warm and welcoming space.
+
+With gratitude
+
+----- ANSWER L
+Dear friends of the Riverside Garden Collective,
+
+What a season it's been! We're so glad to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now taking part. Our harvest festival on October 4 drew more than 300 visitors, which honestly surprised us in the best way.
+
+Our composting program has kept an estimated 2 tonnes of food waste out of landfill since March. And the new rainwater collection system, paid for with a $4,500 municipal grant, has cut our water bills by nearly 40%. It's not just about growing vegetables, it's about growing community.
+
+We're also looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. If any of that sounds good to you, just get in touch. Thank you all for making this such a warm, welcoming place.
+
+With gratitude
+
+----- ANSWER M
+Dear friends of the Riverside Garden Collective,
+
+What a season it's been! We're thrilled to share that our community garden grew from 12 plots to 28 this year, with over 60 families now participating. Our harvest festival on October 4 drew more than 300 visitors—a truly remarkable turnout.
+
+It's worth noting that our composting program has diverted an estimated 2 tonnes of food waste from landfill since March. And the new rainwater collection system, funded by a $4,500 municipal grant, has cut our water bills by nearly 40%. It's not just about growing vegetables—it's about growing community, too.
+
+We're also seeking volunteers for our winter workshop series, which covers seed saving, soil health, and permaculture basics. Please don't hesitate to reach out if you'd like to get involved. Thank you all for making this such a vibrant and welcoming space.
+
+With gratitude
+
+----- ANSWER N
+Dear friends of the Riverside Garden Collective,
+
+What a season it’s been. Our community garden grew from 12 plots to 28 this year, and we now have over 60 families involved. Our harvest festival on October 4 was a big success, too, with more than 300 visitors stopping by.
+
+Our composting program has kept about 2 tonnes of food waste out of the landfill since March. The new rainwater collection system, paid for by a $4,500 municipal grant, has also cut our water bills by nearly 40%. We’re doing more than just growing vegetables; we’re growing a community.
+
+We’re looking for volunteers for our winter workshop series, where we’ll cover seed saving, soil health, and permaculture basics. Let us know if you’d like to help out. Thanks for making this such a welcoming space.
+
+With gratitude
+
+----- ANSWER O
+Dear friends of the Riverside Garden Collective,
+
+What a season it's been. Our community garden has grown from 12 plots to 28 this year, and more than 60 families are taking part now. Our harvest festival on October 4 drew over 300 visitors, which was a wonderful turnout.
+
+Our composting program has kept an estimated 2 tonnes of food waste out of landfill since March. The new rainwater collection system, paid for by a $4,500 municipal grant, has cut our water bills by nearly 40%. Growing vegetables is only part of it. Mostly it's about growing community.
+
+We're also looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. If you'd like to get involved, please get in touch. Thank you all for making this such a warm and welcoming place.
+
+With gratitude
+
+----- ANSWER P
+Dear friends of the Riverside Garden Collective,
+
+What an incredible season it has been! We are thrilled to share that our community garden has grown from 12 plots to 28 this year, with over 60 families now participating. Our harvest festival on October 4 drew more than 300 visitors, which was a remarkable turnout.
+
+Our composting program has diverted an estimated 2 tonnes of food waste from landfill since March. The new rainwater collection system, funded by a $4,500 municipal grant, has reduced our water bills by nearly 40%. We're growing vegetables, but really we're growing community.
+
+We're looking for volunteers for our winter workshop series, which will cover seed saving, soil health, and permaculture basics. Please reach out if you'd like to get involved. Thank you all for making this such a welcoming space!
+
+With gratitude
+
+=== END CASE humanize-en-225
+
+=== CASE humanize-en-226 | humanize | long text | 15 answers
+INPUT:
+Digital payments have fundamentally reshaped the economic landscape of South Asia over the past decade. Moreover, in Nepal alone, mobile wallet transactions surged from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. It is worth noting that this growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Furthermore, platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. Not only has this reduced the cost of transactions, but it has also brought millions of previously unbanked individuals into the formal economy. However, experts caution that digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Additionally, cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. In conclusion, while digital payments represent a pivotal step toward financial inclusion, their long-term success hinges on robust regulation, infrastructure, and education.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, staged_contrast, vague_authority, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Digital payments have changed the economy of South Asia over the past ten years. In Nepal, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank, a growth driven largely by smartphones, which more than 70% of adults now own.
+
+Platforms such as eSewa and Khalti are in everyday use for utility bills, remittances and much else. Transactions cost less than they did, and millions of people who had no bank account now take part in the formal economy. Gaps in digital literacy, especially among rural and older people, still keep many out.
+
+Fraud has grown with adoption; reported cases rose 35% in 2023. Whether digital payments deliver lasting financial inclusion will depend on regulation, infrastructure and education keeping pace.
+
+MUST KEEP VERBATIM: "Nepal", "2 million", "2015", "1.2 billion", "2023", "70%", "eSewa", "Khalti", "35%"
+
+----- ANSWER A
+Digital payments have fundamentally altered South Asian economics over the last ten years. In Nepal, central bank data shows mobile wallet transactions rose from 2 million in 2015 to more than 1.2 billion in 2023. This increase follows a rise in smartphone ownership, which now reaches over 70% of the adult population.
+
+Platforms like eSewa and Khalti are now common tools for utility payments and remittances. These services have lowered transaction costs and integrated millions of previously unbanked people into the formal economy. Yet, gaps in digital literacy among rural and elderly populations continue to hinder full adoption.
+
+Cybersecurity risks have increased alongside usage, with reported fraud cases rising by 35% in 2023. The long-term success of digital payments as a means of financial inclusion depends on regulation, infrastructure, and education.
+
+----- ANSWER B
+Digital payments have reshaped South Asia's economy over the past decade. In Nepal alone, mobile wallet transactions rose from 2 million in 2015 to more than 1.2 billion in 2023, according to the central bank. Smartphone penetration, now above 70% of the adult population, has driven much of this growth.
+
+Platforms such as eSewa and Khalti are now widely used, for utility payments and remittances among other things. Transaction costs have fallen, and millions of people who previously had no bank account have entered the formal economy. Digital literacy gaps remain a significant barrier, however, particularly among rural and elderly populations.
+
+Cybersecurity concerns have grown alongside adoption; reported fraud cases rose by 35% in 2023. Digital payments are a significant step toward financial inclusion, but their long-term success depends on regulation, infrastructure, and education.
+
+----- ANSWER C
+Digital payments have transformed the economy of South Asia over the last decade. In Nepal, mobile wallet transactions increased from 2 million in 2015 to over 1.2 billion in 2023, as reported by the central bank. This growth follows the rise of smartphone usage, which now reaches more than 70% of the adult population.
+
+Platforms like eSewa and Khalti are now common, handling tasks from utility payments to remittances. These services lower transaction costs and integrate millions of previously unbanked individuals into the formal economy. Yet, digital literacy gaps among rural and elderly populations remain a barrier.
+
+Cybersecurity risks have increased alongside this adoption, with reported fraud cases rising by 35% in 2023. Digital payments offer a path toward financial inclusion, but their long-term success depends on effective regulation, infrastructure, and education.
+
+----- ANSWER D
+Digital payments have fundamentally reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions surged from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This shift has reduced the cost of transactions and brought millions of previously unbanked individuals into the formal economy. Digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. The long-term success of digital payments as a step toward financial inclusion hinges on robust regulation, infrastructure, and education.
+
+----- ANSWER E
+Digital payments have fundamentally altered the economic structure of South Asia over the past decade. In Nepal alone, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti have become widespread, supporting everything from utility payments to remittances. This has reduced transaction costs and brought millions of previously unbanked individuals into the formal economy. Yet digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown in tandem with adoption; reported fraud cases rose by 35% in 2023. Digital payments represent a meaningful step toward financial inclusion, but their long-term success depends on robust regulation, infrastructure, and education.
+
+----- ANSWER F
+Digital payments have fundamentally reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions surged from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This shift has reduced transaction costs and brought millions of previously unbanked individuals into the formal economy. Digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. The long-term success of digital payments hinges on robust regulation, infrastructure, and education.
+
+----- ANSWER G
+Digital payments have reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions surged from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. Smartphone penetration, now exceeding 70% of the adult population, has driven this growth.
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This has reduced transaction costs and brought millions of previously unbanked individuals into the formal economy. However, digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown alongside adoption, with reported fraud cases rising by 35% in 2023. While digital payments represent a step toward financial inclusion, their long-term success hinges on robust regulation, infrastructure, and education.
+
+----- ANSWER H
+Digital payments have altered the economic structure of South Asia over the last ten years. In Nepal, central bank data shows that mobile wallet transactions rose from 2 million in 2015 to more than 1.2 billion in 2023. This expansion follows the increase in smartphone use, which now reaches over 70% of the adult population.
+
+Platforms like eSewa and Khalti are now widespread, facilitating utility payments and remittances. These services have lowered transaction costs and integrated millions of unbanked individuals into the formal economy. Digital literacy gaps among rural and elderly populations continue to act as a barrier to this integration.
+
+Cybersecurity risks have increased alongside adoption, as reported fraud cases rose by 35% in 2023. The long-term effectiveness of digital payments for financial inclusion depends on regulation, infrastructure, and education.
+
+----- ANSWER I
+Digital payments have reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This has reduced the cost of transactions and brought millions of previously unbanked individuals into the formal economy. Digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. While digital payments represent a pivotal step toward financial inclusion, their long-term success hinges on robust regulation, infrastructure, and education.
+
+----- ANSWER J
+Digital payments have transformed South Asia's economy over the past decade. In Nepal, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth is driven by smartphone penetration, now exceeding 70% among adults.
+
+Platforms like eSewa and Khalti are widespread, facilitating utility payments and remittances. They have lowered transaction costs and brought millions of previously unbanked individuals into the formal economy. However, digital literacy gaps persist, particularly among rural and elderly populations.
+
+Cybersecurity concerns have grown with adoption, with reported fraud cases increasing by 35% in 2023. The long-term success of digital payments depends on robust regulation, infrastructure, and education, which are crucial for achieving financial inclusion.
+
+----- ANSWER K
+Over the past decade, digital payments have fundamentally reshaped the economic landscape of South Asia. In Nepal, mobile wallet transactions alone increased from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti are now widely used for services ranging from utility payments to remittances. This has reduced transaction costs and brought millions of previously unbanked individuals into the formal economy. However, digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have also grown with increased adoption, with reported fraud cases rising by 35% in 2023. Digital payments represent a significant step toward financial inclusion, but their long-term success depends on regulation, infrastructure, and education.
+
+----- ANSWER L
+Digital payments have fundamentally reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions surged from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.  
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This has reduced the cost of transactions and brought millions of previously unbanked individuals into the formal economy. Digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.  
+
+Cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. While digital payments represent a step toward financial inclusion, their long-term success hinges on robust regulation, infrastructure, and education.
+
+----- ANSWER M
+Digital payments have fundamentally reshaped the economic landscape of South Asia over the past decade. Mobile wallet transactions in Nepal alone rose from 2 million in 2015 to over 1.2 billion in 2023, per the country’s central bank. This growth stems from smartphone penetration, which now reaches more than 70% of the adult population.
+
+Platforms such as eSewa and Khalti are now widely used, supporting everything from utility payments to remittances. This has cut transaction costs and brought millions of previously unbanked people into the formal economy. Experts caution, however, that digital literacy gaps—especially among rural and elderly populations—remain a major barrier.
+
+Cybersecurity concerns have grown alongside adoption, with reported fraud cases increasing by 35% in 2023. Digital payments mark a key step toward financial inclusion, but their long-term success depends on strong regulation, infrastructure, and education.
+
+----- ANSWER N
+Digital payments have reshaped South Asia's economy over the past decade. In Nepal alone, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. Smartphone penetration, now above 70% of the adult population, has driven this growth.
+
+Platforms such as eSewa and Khalti have become widespread, handling utility payments and remittances alike. Transaction costs have fallen, and millions of people who previously had no bank account now participate in the formal economy. Digital literacy gaps remain a significant barrier, however, particularly among rural and elderly populations.
+
+Cybersecurity concerns have grown alongside adoption: reported fraud cases rose by 35% in 2023. Digital payments are a step toward financial inclusion, but their long-term success depends on regulation, infrastructure and education.
+
+----- ANSWER O
+Digital payments have reshaped the economic landscape of South Asia over the past decade. In Nepal alone, mobile wallet transactions rose from 2 million in 2015 to over 1.2 billion in 2023, according to the central bank. This growth has been driven by smartphone penetration, which now exceeds 70% of the adult population.
+
+Platforms such as eSewa and Khalti have become ubiquitous, enabling everything from utility payments to remittances. This has reduced the cost of transactions and brought millions of previously unbanked individuals into the formal economy. Digital literacy gaps, particularly among rural and elderly populations, remain a significant barrier.
+
+Cybersecurity concerns have grown in tandem with adoption, with reported fraud cases rising by 35% in 2023. While digital payments represent a step toward financial inclusion, their long-term success depends on robust regulation, infrastructure, and education.
+
+=== END CASE humanize-en-226
+
+=== CASE humanize-en-228 | humanize | long text | 16 answers
+INPUT:
+Hello Yigly community!
+
+We're absolutely thrilled to share our biggest update yet. After 6 months of dedicated development and feedback from over 2,000 beta testers, version 4.0 of the Yigly Checker is now live on Android and iOS!
+
+First and foremost, our completely redesigned grammar engine now detects 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. Moreover, the new offline mode allows you to check documents without an internet connection — a game-changer for users in remote areas. It's worth noting that translation speed has improved by 2x thanks to our optimized backend.
+
+Additionally, we've introduced a Humanizer feature that transforms machine-sounding text into natural, fluent, and authentic prose. Furthermore, Pro subscribers now receive unlimited checks for just $4.99 per month. Not only is this our most powerful release, but it is also our most accessible. Thank you for being part of this incredible journey. Happy writing!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, inflated_significance, filler_connector, dramatic_dash, reflexive_triad, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+Yigly Checker 4.0 is live on Android and iOS, after 6 months of work and feedback from over 2,000 beta testers.
+
+The rebuilt grammar engine catches 40% more errors in Tibetan, including particle mistakes and honorific inconsistencies. Offline mode lets you check documents with no connection, which matters in remote areas. Translation is 2x faster.
+
+The new Humanizer turns machine-sounding text into natural prose. Pro subscribers get unlimited checks for $4.99 a month. This is our most capable release, and our most affordable.
+
+MUST KEEP VERBATIM: "6 months", "2,000 beta testers", "4.0", "Yigly Checker", "Android", "iOS", "40%", "2x", "Humanizer", "$4.99"
+
+----- ANSWER A
+Yigly community,
+
+Version 4.0 of the Yigly Checker is live on Android and iOS. We spent six months developing this update with feedback from over 2,000 beta testers.
+
+The redesigned grammar engine detects 40% more Tibetan errors, including subtle particle mistakes and honorific inconsistencies. Offline mode lets you check documents without internet access. Translation speed has doubled due to backend optimization.
+
+The new Humanizer feature turns stiff machine text into natural prose. Pro subscribers get unlimited checks for $4.99 a month. This release is both powerful and affordable. Thank you for your support. Happy writing!
+
+----- ANSWER B
+Hi Yigly community,
+
+Version 4.0 of the Yigly Checker is live on Android and iOS. This is our biggest update yet: six months of work and feedback from more than 2,000 beta testers.
+
+The rebuilt grammar engine catches 40% more errors in Tibetan, including particle mistakes and honorific inconsistencies. Offline mode lets you check documents without a connection, which matters if you work in remote areas. Translation is twice as fast.
+
+There's also a Humanizer that turns machine-sounding text into natural prose. Pro subscribers get unlimited checks for $4.99 a month. Thanks for being part of this. Happy writing!
+
+----- ANSWER C
+Yigly Checker 4.0 is live on Android and iOS. After 6 months of development and feedback from 2,000 beta testers, we've made significant improvements. 
+Our redesigned grammar engine detects 40% more errors in Tibetan text, including particle mistakes and honorific inconsistencies. The new offline mode lets users check documents without an internet connection. Translation speed has doubled thanks to our optimized backend.
+We've added a Humanizer feature that makes machine-sounding text more natural. Pro subscribers now get unlimited checks for $4.99/month. This release is our most powerful and accessible yet.
+
+----- ANSWER D
+Yigly community, we share our biggest update.
+
+Version 4.0 of the Yigly Checker is live on Android and iOS after six months of development and feedback from over 2,000 beta testers.
+
+The redesigned grammar engine detects 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. The new offline mode lets you check documents without an internet connection—a necessity for remote users. Translation speed has improved twofold with our optimized backend.
+
+The Humanizer feature turns machine-sounding text into natural, fluent prose. Pro subscribers now have unlimited checks for $4.99 a month. This is our most powerful and most accessible release.
+
+Thank you for being part of this journey. Happy writing.
+
+----- ANSWER E
+Hello Yigly community!
+
+Yigly Checker 4.0 is now available on Android and iOS. This update follows six months of development and feedback from 2,000 beta testers.
+
+The redesigned grammar engine detects 40% more errors in Tibetan, including particle mistakes and honorific inconsistencies. A new offline mode lets you check documents without internet. Translation speed has also doubled.
+
+We added a Humanizer feature to make machine text sound natural. Pro subscribers now get unlimited checks for $4.99 per month. Thank you for your support. Happy writing!
+
+----- ANSWER F
+Yigly community,
+
+Version 4.0 is live on Android and iOS. We spent six months developing this, using feedback from 2,000 beta testers.
+
+The new grammar engine finds 40% more Tibetan errors. It catches subtle particle mistakes and honorific issues. Offline mode works without internet. This helps users in remote areas. Translation speed doubled.
+
+The Humanizer makes machine text sound natural. Pro subscribers get unlimited checks for $4.99 a month.
+
+Thanks for joining us. Happy writing.
+
+----- ANSWER G
+Hello Yigly community!
+
+We’re thrilled to share our biggest update yet. After 6 months of development and feedback from 2,000+ beta testers, Yigly Checker 4.0 is live on Android and iOS.
+
+Our redesigned grammar engine now detects 40% more Tibetan errors, including subtle particle and honorific mistakes. The new offline mode lets you check documents without internet—great for remote areas. Translation speed is 2x faster, thanks to an optimized backend.
+
+We added a Humanizer feature that turns machine text into natural, fluent prose. Pro subscribers get unlimited checks for $4.99/month. This is our most powerful and accessible release. Thank you for your journey. Happy writing!
+
+----- ANSWER H
+The Yigly Checker version 4.0 is now live on Android and iOS. After six months of development and feedback from over 2,000 beta testers, the grammar engine detects 40% more errors in Tibetan text, including particle mistakes and honorific inconsistencies. The new offline mode works without an internet connection. Translation speed has doubled.
+
+The Humanizer feature turns machine-sounding text into natural prose. Pro subscribers get unlimited checks for $4.99 per month. This is our most powerful and accessible release. Thank you for your support.
+
+----- ANSWER I
+New grammar engine catches 40% more errors — including particles and honorifics.
+
+Offline mode now works without internet. Translation is twice as fast.
+
+Humanizer makes text sound natural.
+
+Pro: unlimited checks for $4.99/month.
+
+This is our best release. And the most accessible.
+
+Thank you. Happy writing.
+
+----- ANSWER J
+Hello Yigly community!
+
+Version 4.0 of the Yigly Checker is live on Android and iOS. It's our biggest update yet, built over 6 months with feedback from more than 2,000 beta testers.
+
+The redesigned grammar engine catches 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. Offline mode lets you check documents without an internet connection, which matters for users in remote areas. Translation is now twice as fast.
+
+We've also added a Humanizer that turns machine-sounding text into natural prose. Pro subscribers get unlimited checks for $4.99 a month. Thank you for being part of this. Happy writing!
+
+----- ANSWER K
+Yigly community,
+
+Our biggest update is here. After six months of work and feedback from over 2,000 testers, Yigly Checker version 4.0 is live on Android and iOS.
+
+Our new grammar engine finds 40% more errors in Tibetan text. This includes particle mistakes and honorific issues. Offline mode lets you check documents without internet. Translation speed is now 2x faster.
+
+We added a Humanizer feature. It makes machine text sound natural. Pro subscribers get unlimited checks for $4.99 per month. This release is our most powerful and accessible. Thank you for being part of this. Happy writing.
+
+----- ANSWER L
+Hello Yigly community!
+
+We're excited to share our biggest update yet. After 6 months of development and feedback from over 2,000 beta testers, version 4.0 of the Yigly Checker is now live on Android and iOS!
+
+Our redesigned grammar engine now detects 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. The new offline mode lets you check documents without an internet connection, a big help for users in remote areas. Translation speed has doubled thanks to an optimized backend.
+
+We've also added a Humanizer feature that turns machine-sounding text into natural prose. Pro subscribers now get unlimited checks for $4.99 per month. This is our most powerful and accessible release yet. Thank you for being part of this journey. Happy writing!
+
+----- ANSWER M
+Hello Yigly community!
+
+Our biggest update is here. After six months of work and feedback from over 2,000 beta testers, Yigly Checker version 4.0 is live on Android and iOS.
+
+Our redesigned grammar engine catches 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. The new offline mode lets you check documents without internet, perfect for remote users. Translation speed is twice as fast thanks to an optimized backend.
+
+We added a Humanizer feature that turns stiff machine text into natural, fluent prose. Pro subscribers get unlimited checks for $4.99 per month. This is our most powerful and most accessible release. Thank you for joining our journey. Happy writing!
+
+----- ANSWER N
+Yigly community,
+
+Version 4.0 of the Yigly Checker is live on Android and iOS. We built this update using feedback from 2,000 beta testers over six months.
+
+Our redesigned grammar engine detects 40% more errors, including particle mistakes and honorific inconsistencies. You can now check documents offline, and our optimized backend doubles translation speed.
+
+We also added a Humanizer feature to make machine-generated text sound natural. Pro subscribers get unlimited checks for $4.99 per month. Thank you for your support. Happy writing.
+
+----- ANSWER O
+Yigly community,
+
+Version 4.0 of the Yigly Checker is now live on Android and iOS. This update follows six months of development and feedback from over 2,000 beta testers.
+
+Our redesigned grammar engine detects 40% more errors in Tibetan, specifically catching particle mistakes and honorific inconsistencies. You can now check documents without internet access using the new offline mode. We also doubled translation speeds by optimizing our backend.
+
+The new Humanizer feature turns machine-generated text into natural, fluent prose. Pro subscribers can now access unlimited checks for $4.99 per month. Thank you for your support. Happy writing!
+
+----- ANSWER P
+Hello Yigly community!
+
+Version 4.0 of the Yigly Checker is now live on Android and iOS. After 6 months of development and feedback from over 2,000 beta testers, we are releasing our biggest update yet.
+
+The redesigned grammar engine now detects 40% more errors in Tibetan text, including subtle particle mistakes and honorific inconsistencies. The new offline mode lets you check documents without an internet connection, which is a game-changer for users in remote areas. Translation speed has also improved by 2x thanks to our optimized backend.
+
+We have also introduced a Humanizer feature that turns machine-sounding text into natural, fluent, and authentic prose. Pro subscribers now get unlimited checks for $4.99 per month. This is our most powerful release and our most accessible. Thank you for being part of this journey. Happy writing!
+
+=== END CASE humanize-en-228
+
+=== CASE humanize-en-171 | humanize | long text | 16 answers
+INPUT:
+The Tibetan language stands as a testament to the enduring resilience of a rich cultural heritage. Furthermore, its classical form, standardized in the 9th century, continues to underpin religious and scholarly texts. It is worth noting that modern spoken varieties differ considerably from the written standard. Not only does this create challenges for learners, but it also underscores the intricate relationship between script and speech. In conclusion, Tibetan remains a vibrant and multifaceted linguistic landscape.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Tibetan has carried its culture through considerable difficulty. Its classical form, standardized in the 9th century, still underlies religious and scholarly texts, while the modern spoken varieties differ considerably from that written standard. Learners feel this gap, and it shows how far script and speech can move apart within one language.
+
+MUST KEEP VERBATIM: "9th century"
+
+----- ANSWER A
+Tibetan has carried its cultural heritage for well over a millennium. Its classical form, standardized in the 9th century, still underlies religious and scholarly texts. The modern spoken varieties differ considerably from that written standard, which creates difficulties for learners and shows how complex the relationship between script and speech can be. Tibetan is a living language with many forms.
+
+----- ANSWER B
+The Tibetan language reflects the enduring continuity of a distinct cultural tradition. Its classical form, standardized in the 9th century, remains the foundation for religious and scholarly literature. Modern spoken dialects, however, diverge significantly from the written standard. This divergence presents difficulties for language learners and highlights the complex relationship between written and spoken forms. Tibetan thus constitutes a living linguistic system marked by both historical depth and contemporary variation.
+
+----- ANSWER C
+The Tibetan language reflects the continuity of a deep cultural heritage. Its classical form, standardized during the ninth century, remains the foundation for religious and scholarly literature. Modern spoken varieties differ significantly from this written standard, a distinction that complicates language acquisition and illustrates the complex relationship between script and speech. Tibetan persists as a diverse linguistic system.
+
+----- ANSWER D
+The Tibetan language reflects the enduring resilience of a distinct cultural heritage. Its classical form, standardized in the ninth century, continues to underpin religious and scholarly texts. Modern spoken varieties differ considerably from this written standard. This divergence creates challenges for learners and highlights the relationship between script and speech. Tibetan remains a complex linguistic system.
+
+----- ANSWER E
+The Tibetan language bears witness to the enduring resilience of its cultural heritage. Its classical form, standardized in the 9th century, still forms the basis of religious and scholarly texts. Modern spoken varieties differ significantly from the written standard. This creates challenges for learners, and highlights the close link between script and speech. Tibetan remains a distinct and enduring linguistic tradition.
+
+----- ANSWER F
+The Tibetan language reflects the persistence of a long literary tradition. Its classical form, standardized in the 9th century, still serves as the basis for religious and scholarly texts. Modern spoken varieties differ considerably from that written standard, which poses difficulties for learners and points to the close relation between script and speech. Tibetan thus remains a varied field of study, spanning several registers and regional forms.
+
+----- ANSWER G
+The Tibetan language reflects the enduring strength of a cultural tradition. Its classical form, standardized in the 9th century, still serves as the basis for religious and scholarly writings. Modern spoken varieties differ considerably from the written standard. This creates difficulties for learners and highlights the complex relationship between script and speech. Tibetan remains a living and varied linguistic system.
+
+----- ANSWER H
+The Tibetan language demonstrates the lasting strength of a deep cultural inheritance. Its classical form, established in the 9th century, still forms the basis for religious and scholarly works. Modern spoken forms vary significantly from the written standard. This difference presents difficulties for those learning the language and highlights the complex connection between writing and speech. Tibetan is a diverse and complex language.
+
+----- ANSWER I
+The Tibetan language preserves a long cultural history. Its classical form, standardized in the 9th century, remains the basis for religious and scholarly literature. Modern spoken varieties differ significantly from this written standard. This divergence creates difficulties for learners and demonstrates the complex relationship between the script and the spoken word. Tibetan continues to be a diverse linguistic system.
+
+----- ANSWER J
+The Tibetan language reflects the resilience of a long-standing cultural heritage. Its classical form, standardized in the 9th century, continues to support religious and scholarly texts. Modern spoken varieties differ considerably from the written standard, which creates challenges for learners and highlights the complex relationship between script and speech. Tibetan thus remains a multifaceted linguistic landscape.
+
+----- ANSWER K
+The Tibetan language reflects the resilience of a long-standing cultural heritage. Its classical form, standardized in the 9th century, remains the foundation for religious and scholarly texts. Modern spoken varieties differ significantly from this written standard. This divergence presents challenges for learners and highlights the complex relationship between script and speech. Tibetan persists as a diverse and active linguistic system.
+
+----- ANSWER L
+The Tibetan language endures as a testament to a resilient cultural heritage. Its classical form, standardized in the ninth century, continues to underpin religious and scholarly texts. Modern spoken varieties differ considerably from the written standard, creating challenges for learners and underscoring the intricate relationship between script and speech. Tibetan remains a vibrant and multifaceted linguistic landscape.
+
+----- ANSWER M
+བོད་སྐད་ནི་དུངས་རབས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག་གནས་ཀྱིས་བསུབས་ཡོད་པའི་རིག
+
+----- ANSWER N
+The Tibetan language reflects the enduring resilience of a distinct cultural heritage. Its classical form, standardized in the ninth century, continues to underpin religious and scholarly texts. Modern spoken varieties differ considerably from the written standard. This divergence creates challenges for learners and highlights the relationship between script and speech. Tibetan remains a complex linguistic system.
+
+----- ANSWER O
+The Tibetan language reflects a cultural heritage that has endured. Its classical form, standardized in the 9th century, remains the basis for religious and scholarly texts. Modern spoken varieties differ significantly from the written standard, creating challenges for learners and highlighting the complex relationship between script and speech. Tibetan thus presents a linguistic situation with distinct written and spoken forms.
+
+----- ANSWER P
+Tibetan is a language with a long written history that has survived major political and social change. Its classical form, standardized in the 9th century, remains the basis of religious and scholarly texts. The modern spoken varieties differ considerably from that written standard. This divergence creates difficulties for learners and shows how far script and speech can drift apart.
+
+=== END CASE humanize-en-171
+
+=== CASE humanize-en-227 | humanize | long text | 16 answers
+INPUT:
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In today's world of instant communication, it's hard to imagine the journey he undertook in 1959, walking for 23 days across the Himalayas with nothing but a bag of tsampa and a prayer book. Moreover, he was only 21 years old.
+
+It's worth noting that he rarely spoke about those days. However, when he did, his stories were vivid, haunting, and unforgettable. Furthermore, he described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. It wasn't just a journey — it was a rebirth.
+
+Additionally, he settled in Dharamsala, where he worked as a carpenter for 40 years and raised 5 children. Not only did he rebuild his life, but he also helped build the first Tibetan school in the settlement. Experts say that the first generation of refugees laid the foundation for everything that followed. In conclusion, my grandfather's story is a testament to the resilience of the human spirit. Ultimately, I carry his courage with me every day.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, reflexive_triad, dramatic_dash, staged_contrast, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In 1959, when he was 21 years old, he walked for 23 days across the Himalayas with a bag of tsampa and a prayer book and nothing else.
+
+He hardly ever talked about it. When he did, you could see it: the Nangpa La pass at 5,716 meters in a snowstorm, the two companions who did not make it over. The man who came down the other side was not quite the one who had set out.
+
+He settled in Dharamsala, worked as a carpenter for 40 years, and raised 5 children. He also helped build the first Tibetan school in the settlement, as that first generation of refugees built so much of what came after. His courage goes with me every day.
+
+MUST KEEP VERBATIM: "Lobsang", "1938", "Shigatse", "1959", "23 days", "tsampa", "21 years old", "Nangpa La", "5,716 meters", "Dharamsala", "40 years", "5 children"
+
+----- ANSWER A
+My grandfather Lobsang was born in 1938 in a small village near Shigatse. In 1959 he set out on a walk that lasted 23 days, over the Himalayas, carrying nothing but a bag of tsampa and a prayer book. He was 21 years old.
+
+He rarely spoke of those days. When he did, the stories stayed with you. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, and losing two companions along the way. It was a rebirth as much as a journey.
+
+He settled in Dharamsala, worked as a carpenter for 40 years, and raised 5 children. He rebuilt his own life and helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER B
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. He was 21 when he left, in 1959, and he walked for 23 days across the Himalayas with a bag of tsampa and a prayer book. It is hard to picture now, when a message crosses the world in a second.
+
+He rarely spoke about those days. When he did, the stories stayed with you. He crossed the Nangpa La pass at 5,716 meters in a snowstorm, and two companions were lost on the way. He came out of it someone else.
+
+He settled in Dharamsala and worked as a carpenter for 40 years, raising 5 children. He helped build the first Tibetan school in the settlement. The first refugees built what came after them. I carry his courage with me every day.
+
+----- ANSWER C
+to
+
+the
+
+snow
+
+and
+
+silence
+
+of
+
+the
+
+high
+
+pass
+
+where
+
+he
+
+walked
+
+with
+
+nothing
+
+but
+
+a
+
+sack
+
+of
+
+roasted
+
+barley
+
+and
+
+a
+
+prayer
+
+book
+
+bound
+
+in
+
+worn
+
+leather
+
+each
+
+step
+
+sinking
+
+into
+
+the
+
+drifts
+
+above
+
+Shigatse
+
+in
+
+1959
+
+when
+
+he
+
+was
+
+only
+
+twenty
+
+one
+
+and
+
+the
+
+mountains
+
+did
+
+not
+
+care
+
+how
+
+young
+
+he
+
+was
+
+he
+
+spoke
+
+rarely
+
+of
+
+that
+
+time
+
+but
+
+when
+
+he
+
+did
+
+his
+
+voice
+
+carried
+
+the
+
+wind
+
+through
+
+the
+
+Nangpa
+
+La
+
+at
+
+fifty
+
+seven
+
+hundred
+
+meters
+
+white
+
+with
+
+storm
+
+two
+
+companions
+
+lost
+
+to
+
+the
+
+cold
+
+their
+
+names
+
+soft
+
+on
+
+his
+
+lips
+
+even
+
+then
+
+after
+
+decades
+
+in
+
+Dharamsala
+
+he
+
+built
+
+wooden
+
+frames
+
+for
+
+windows
+
+doors
+
+cradles
+
+his
+
+hands
+
+shaped
+
+by
+
+chisels
+
+and
+
+years
+
+raising
+
+five
+
+children
+
+on
+
+sawdust
+
+and
+
+prayer
+
+he
+
+helped
+
+raise
+
+the
+
+first
+
+Tibetan
+
+school
+
+plank
+
+by
+
+plank
+
+not
+
+with
+
+fanfare
+
+but
+
+with
+
+nails
+
+and
+
+sweat
+
+the
+
+elders
+
+say
+
+the
+
+first
+
+ones
+
+carried
+
+the
+
+weight
+
+of
+
+a
+
+people
+
+on
+
+their
+
+backs
+
+and
+
+I
+
+know
+
+this
+
+not
+
+from
+
+books
+
+but
+
+from
+
+the
+
+way
+
+he
+
+stood
+
+quiet
+
+in
+
+the
+
+morning
+
+light
+
+from
+
+the
+
+way
+
+he
+
+folded
+
+his
+
+cloak
+
+each
+
+night
+
+like
+
+a
+
+man
+
+who
+
+had
+
+been
+
+born
+
+again
+
+in
+
+the
+
+snow
+
+----- ANSWER D
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In 1959 he walked for 23 days across the Himalayas with nothing but a bag of tsampa and a prayer book. He was 21 years old.
+
+He rarely spoke about those days. When he did, his stories were vivid and haunting. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. It was a rebirth.
+
+He settled in Dharamsala, where he worked as a carpenter for 40 years and raised 5 children. He rebuilt his life, and he helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER E
+My grandfather Lobsang was born in 1938 in a small village near Shigatse. These days we can talk to someone on the other side of the world in seconds, so it’s hard to picture the trip he made in 1959: 23 days walking across the Himalayas, with only a bag of tsampa and a prayer book, when he was just 21 years old.
+
+He rarely talked about those days. When he did, his stories were sharp, lingering, impossible to forget. He told of crossing the Nangpa La pass, 5,716 meters high, in a snowstorm, and losing two friends along the way. That journey remade him.
+
+He settled in Dharamsala, worked as a carpenter for 40 years, and raised five children. He built a new life for himself, and helped put up the first Tibetan school in the settlement. The first generation of refugees laid the groundwork for all that came after. My grandfather’s story shows how strong the human spirit can be. I carry his courage with me every single day.
+
+----- ANSWER F
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In an age of instant communication, it is hard to picture the journey he made in 1959. He walked for twenty-three days across the Himalayas, carrying only a bag of tsampa and a prayer book. He was just twenty-one.
+
+He rarely spoke of those days. When he did, his stories were vivid, haunting, and unforgettable. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. It was not just a journey; it was a rebirth.
+
+He settled in Dharamsala, working as a carpenter for forty years and raising five children. He rebuilt his life and helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER G
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In 1959, at twenty-one years old, he walked for twenty-three days across the Himalayas with nothing but a bag of tsampa and a prayer book. The journey was not easy; he crossed the Nangpa La pass at 5,716 meters in a snowstorm, and two companions did not make it.
+
+He rarely spoke of those days, but when he did, his stories were vivid and unforgettable. After settling in Dharamsala, he worked as a carpenter for forty years and raised five children. He helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER H
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. It is difficult to picture the journey he made in 1959, when he walked for 23 days across the Himalayas at just 21 years old, carrying only a bag of tsampa and a prayer book.
+
+He rarely spoke of that time. When he did, his stories were vivid and haunting. He described crossing the Nangpa La pass at 5,716 meters during a snowstorm, where he lost two companions. That journey changed him entirely.
+
+He settled in Dharamsala, working as a carpenter for 40 years and raising five children. He rebuilt his life and helped construct the first Tibetan school in the settlement. The first generation of refugees built the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER I
+Lobsang was born in 1938 in a small village near Shigatse. In 1959, at only twenty-one years old, he began a journey that is difficult to fathom in our age of instant communication. He walked for twenty-three days across the Himalayas, carrying nothing but a prayer book and a bag of tsampa.
+
+He rarely spoke of those days. When he did, his stories felt vivid and haunting. He described a snowstorm at the Nangpa La pass, 5,716 meters high, where he lost two companions. That trek was a rebirth.
+
+He eventually settled in Dharamsala, where he raised five children and worked as a carpenter for forty years. He helped build the settlement's first Tibetan school while rebuilding his own life. The first generation of refugees laid the foundation for everything that followed. I carry my grandfather's courage with me every day.
+
+----- ANSWER J
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. It is hard to imagine the journey he undertook in 1959, walking for 23 days across the Himalayas with nothing but a bag of tsampa and a prayer book. He was only 21 years old.
+
+He rarely spoke about those days. When he did, his stories were vivid, haunting, and unforgettable. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. It was not just a journey; it was a rebirth.
+
+He settled in Dharamsala, where he worked as a carpenter for 40 years and raised five children. He rebuilt his life and helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. My grandfather’s story shows the resilience of the human spirit. I carry his courage with me every day.
+
+----- ANSWER K
+Lobsang, my grandfather, was born in 1938 in a small village near Shigatse. He was only twenty-one when he began his journey in 1959, walking for twenty-three days across the Himalayas with nothing but a prayer book and a bag of tsampa.
+
+He rarely spoke of those days. But when he did, the stories were haunting. He described the snowstorm at the Nangpa La pass, 5,716 meters up, where two of his companions vanished. For him, the crossing was a rebirth.
+
+He eventually settled in Dharamsala. There, he spent forty years as a carpenter and raised five children. He helped build the settlement's first Tibetan school, joining that first generation of refugees who laid the foundation for everything that followed. I carry his courage with me every day.
+
+----- ANSWER L
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. We live in a world of instant messages now, so it's hard to picture what he did in 1959: he walked for twenty-three days across the Himalayas with nothing but a bag of tsampa and a prayer book. He was twenty-one years old.
+
+He rarely spoke about those days. But when he did, his stories were vivid, haunting, unforgettable. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. That journey was a rebirth.
+
+He settled in Dharamsala, worked as a carpenter for forty years, and raised five children. He rebuilt his life and helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. My grandfather's story is one of resilience. I carry his courage with me every day.
+
+----- ANSWER M
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. In a world of instant messages and quick calls, it’s hard to picture the trip he made in 1959. He walked for 23 days across the Himalayas, carrying only a bag of tsampa and a prayer book. He was 21 then.  
+
+He didn’t talk much about those days. When he did, his stories stuck in your mind—sharp, like a knife’s edge. He told of crossing the Nangpa La pass at 5,716 meters in a snowstorm, two companions lost along the way. It wasn’t just a walk. It was a new start.  
+
+He ended up in Dharamsala, where he worked as a carpenter for 40 years and raised five children. He rebuilt his life, and he helped build the first Tibetan school there. The first group of refugees laid the groundwork for what came after. My grandfather’s story shows how people can keep going. I think of his courage every day.
+
+----- ANSWER N
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse, a world away from the instant connections we have today. In 1959, at just 21 years old, he set out on a journey that would test his very limits: walking for 23 days across the Himalayas with nothing but a bag of tsampa and a prayer book. The snow-capped peaks towered above him as he traversed the treacherous terrain.
+
+He rarely spoke of those days, but when he did, his stories lingered, vivid and haunting. He recalled crossing the Nangpa La pass, 5,716 meters high, in the midst of a raging snowstorm, the memory of losing two companions etched in his mind. It was a journey that was both a trial and a rebirth.
+
+Lobsang settled in Dharamsala, where he spent 40 years as a carpenter, raising 5 children and rebuilding his life from scratch. He also helped build the first Tibetan school in the settlement, laying bricks that would support generations to come. The first generation of refugees, like my grandfather, laid the groundwork for the community that followed. I carry the courage he showed on that journey with me every day, a reminder of the human spirit's capacity to persevere.
+
+----- ANSWER O
+Lobsang, my grandfather, first saw the light of day in 1938, in a small village cradled near Shigatse. Imagine, if you can, the world of today, then cast your mind back to 1959. He set out then, a young man of 21, his feet carrying him across the Himalayas for 23 long days. His only companions were a bag of tsampa and a prayer book.
+
+He seldom spoke of that time. But when he did, the words painted pictures that lingered, sharp and deep. He told of the Nangpa La pass, a towering wall of snow at 5,716 meters, where a blizzard raged. Two friends, he recounted, were lost to the storm. That journey was more than a passage; it was a remaking.
+
+He found his footing in Dharamsala, his hands shaping wood as a carpenter for four decades. Five children grew up around him. He didn't just build a new life; he helped raise the first Tibetan school in the settlement. Those who came first, the refugees of that early wave, they laid the ground for all that came after. My grandfather's story echoes the strength that lives within us, a strength I feel with me each day.
+
+----- ANSWER P
+My grandfather, Lobsang, was born in 1938 in a small village near Shigatse. He was only 21 when he set out in 1959, walking for 23 days across the Himalayas with nothing but a bag of tsampa and a prayer book.
+
+He rarely spoke about those days, but when he did, the stories were vivid, haunting, and unforgettable. He described crossing the Nangpa La pass at 5,716 meters in a snowstorm, losing two companions along the way. It was a journey that felt like a rebirth.
+
+He settled in Dharamsala, where he worked as a carpenter for 40 years and raised 5 children. He rebuilt his life and helped build the first Tibetan school in the settlement. The first generation of refugees laid the foundation for everything that followed. I carry his courage with me every day.
+
+=== END CASE humanize-en-227
+
+=== CASE humanize-en-229 | humanize | long text | 16 answers
+INPUT:
+Nestled in the eastern Himalayas, Bhutan is a truly remarkable nation that has captured the imagination of travelers worldwide. In today's era of mass tourism, it stands as a beacon of sustainable travel. Moreover, the country's Sustainable Development Fee of $100 per night ensures that tourism benefits local communities while preserving the environment.
+
+It's worth noting that Bhutan is the world's only carbon-negative country, with over 70% of its land covered in forest. Furthermore, the constitution mandates that forest cover never falls below 60%. It's not just a policy — it's a philosophy rooted in the concept of Gross National Happiness, introduced in 1972.
+
+Additionally, visitors can explore the iconic Tiger's Nest Monastery, perched 900 meters above the Paro Valley. Experts recommend visiting between March and May, when the rhododendrons bloom. Not only is the scenery breathtaking, but the warmth of the Bhutanese people is equally unforgettable. In conclusion, Bhutan offers a rare glimpse of a world where progress and preservation walk hand in hand.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The shop on the corner has changed hands again. The new people have painted the front green and put a bench outside, and the bench, more than the paint, is what has brought folk in. You sit, you talk, you go in for something you didn't need. I think they know exactly what they're doing.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector, staged_contrast, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Bhutan sits in the eastern Himalayas, and people who've been there tend to talk about it for a long time afterwards. While everywhere else fills up with tourists, Bhutan has gone the other way. It charges a Sustainable Development Fee of $100 per night, and that money goes to local communities and to keeping the place as it is.
+
+It's the only carbon-negative country in the world. Forest covers over 70% of the land, and the constitution says that cover can never drop below 60%. That isn't a rule someone wrote one afternoon; it comes out of Gross National Happiness, the idea the country has run on since 1972.
+
+Go and see Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. Between March and May is best, when the rhododendrons are out. The mountains are what you expect. The people are what you remember. Bhutan has managed to move forward without giving anything up, and you don't see that in many places.
+
+MUST KEEP VERBATIM: "Bhutan", "$100 per night", "70%", "60%", "Gross National Happiness", "1972", "Tiger's Nest Monastery", "900 meters", "Paro Valley", "March and May", "rhododendrons"
+
+----- ANSWER A
+Bhutan sits in the eastern Himalayas, a country that has drawn travelers in. In the age of big tourism, it's a guide for how to travel well. The $100-a-night Sustainable Development Fee helps tourism help local people and keep the environment safe.
+
+Bhutan is the only country that takes in more carbon than it puts out. Over 70% of its land is forest. The constitution says forest cover can never be less than 60%. This isn't just a rule — it's a way of thinking from 1972 called Gross National Happiness.
+
+Visitors can see the famous Tiger's Nest Monastery, high above the Paro Valley. People often go between March and May, when rhododendrons bloom. The views are stunning, and the Bhutanese people are warm, too. Bhutan shows what it's like when moving forward and taking care of the planet can go together.
+
+----- ANSWER B
+Bhutan sits in the eastern Himalayas, and travelers have been drawn to it for years. At a time when tourism means crowds, the country runs it differently. There is a Sustainable Development Fee of $100 per night, and the money goes to local communities while the land stays protected.
+
+Bhutan is the world's only carbon-negative country, with over 70% of its land under forest. The constitution sets a floor of 60%, so the cover cannot drop below that. The rule comes out of Gross National Happiness, a idea put forward in 1972, and it runs through how the country is run.
+
+Visitors can climb to the Tiger's Nest Monastery, which hangs 900 meters above the Paro Valley. March to May is the time to go, when the rhododendrons are out. The scenery is the draw, but people remember the Bhutanese as much as the views. Few places manage to grow and hold on to what they have at the same time.
+
+----- ANSWER C
+Bhutan sits in the eastern Himalayas. It's a remarkable country that travelers often imagine visiting. In a time of mass tourism, it offers a different kind of travel. The country charges $100 a night as a Sustainable Development Fee. This fee means tourism helps local people and protects the environment.
+
+Bhutan is the only country in the world that is carbon-negative. More than 70% of its land is forest. The constitution requires that forest cover stays above 60%. This isn't just a rule; it's a way of thinking, tied to Gross National Happiness, which started in 1972.
+
+Visitors can see the Tiger's Nest Monastery, 900 meters above the Paro Valley. March to May is a good time to go, when the rhododendrons are in bloom. The views are stunning, and the Bhutanese people are very welcoming. Bhutan shows a place where development and conservation go together.
+
+----- ANSWER D
+Bhutan sits in the eastern Himalayas, a place that has stayed on the minds of travelers for a long time. While mass tourism grows elsewhere, Bhutan manages it differently. They charge a Sustainable Development Fee of $100 per night, which helps local communities and keeps the environment intact.
+
+The country is carbon-negative, largely because forests cover more than 70% of the land. Their constitution even requires that forest cover stays above 60%. This comes from a philosophy called Gross National Happiness, which they have used since 1972.
+
+You can climb up to the Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. It is best to go between March and May when the rhododendrons are in bloom. The scenery is beautiful, but it is the kindness of the people that people remember most. Bhutan shows how a country can move forward while still holding onto what matters.
+
+----- ANSWER E
+Bhutan sits in the eastern Himalayas, and it has long drawn travelers who want something other than the usual holiday. The country charges a Sustainable Development Fee of $100 per night, which keeps visitor numbers down and puts money into local communities and the environment.
+
+Bhutan is also the world's only carbon-negative country. More than 70% of its land is forest, and the constitution says that cover can never drop below 60%. That rule comes out of Gross National Happiness, an idea the country adopted in 1972.
+
+Most visitors make the climb to Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. March to May is the best time to go, when the rhododendrons are in flower. The mountains are worth the trip on their own, but the people you meet along the way tend to stay with you longer.
+
+----- ANSWER F
+Bhutan sits in the eastern Himalayas, and travelers have been paying attention to it for years. In an age of mass tourism, it has become a model of sustainable travel. The country charges a Sustainable Development Fee of $100 per night, which keeps tourism money with local communities and helps protect the environment.
+
+Bhutan is the world's only carbon-negative country, with more than 70% of its land under forest. The constitution requires that forest cover never fall below 60%. That is a policy, but it also comes from Gross National Happiness, the idea the country introduced in 1972.
+
+Visitors can walk up to the Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. The best time to go is between March and May, when the rhododendrons bloom. The scenery is worth the climb, and the Bhutanese people are just as memorable. Bhutan shows a world where progress and preservation can walk hand in hand.
+
+----- ANSWER G
+Nestled in the eastern Himalayas, Bhutan is a remarkable nation that has captured the imagination of travelers worldwide. In an era of mass tourism, it stands as a beacon of sustainable travel. The country's Sustainable Development Fee of $100 per night ensures that tourism benefits local communities while preserving the environment.
+
+It is worth noting that Bhutan is the world's only carbon-negative country, with over 70% of its land covered in forest. The constitution mandates that forest cover never falls below 60%. This is not just a policy — it is a philosophy rooted in the concept of Gross National Happiness, introduced in 1972.
+
+Visitors can explore the iconic Tiger's Nest Monastery, perched 900 meters above the Paro Valley. Recommendations suggest visiting between March and May, when the rhododendrons bloom. The scenery is breathtaking, and the warmth of the Bhutanese people is equally unforgettable. Bhutan offers a rare glimpse of a world where progress and preservation walk hand in hand.
+
+----- ANSWER H
+The shop on the corner has changed hands again. The new people have painted the front green and put a bench outside, and the bench, more than the paint, is what has brought folk in. You sit, you talk, you go in for something you didn't need. I think they know exactly what they're doing.
+
+Bhutan sits in the eastern Himalayas and draws travelers from everywhere. It handles tourism differently than most places. A fee of $100 per night goes to local communities and helps keep the environment intact.
+
+The country stays carbon-negative because forests cover more than 70 percent of the land. The constitution keeps that cover above 60 percent. This rule comes from Gross National Happiness, which started in 1972.
+
+You can climb to Tiger's Nest Monastery, high above the Paro Valley. March through May works best when rhododendrons are blooming. The views are striking, but the people leave a lasting impression too. Progress and preservation move together here.
+
+----- ANSWER I
+Bhutan, tucked away in the eastern Himalayas, is a country that has caught the attention of travelers from around the world. It's a standout example of sustainable tourism in an age when mass tourism is the norm. The $100-per-night Sustainable Development Fee ensures that the local community benefits and the environment is protected.
+
+Bhutan is the only country in the world with a negative carbon footprint, with forests covering over 70% of its land. The constitution requires that this cover stays at or above 60%. This isn't just a policy; it's part of a broader philosophy that dates back to 1972, when the concept of Gross National Happiness was introduced.
+
+Visitors can see the famous Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. The best time to visit is between March and May, when the rhododendrons are in bloom. The scenery is stunning, and the Bhutanese people are warm and welcoming. Bhutan gives visitors a rare look at a place where development and conservation coexist.
+
+----- ANSWER J
+The shop on the corner has changed hands again. The new people have painted the front green and put a bench outside, and the bench, more than the paint, is what has brought folk in. You sit, you talk, you go in for something you didn't need. I think they know exactly what they're doing.
+
+Bhutan sits in the eastern Himalayas. It draws travelers who want something different. The country charges a Sustainable Development Fee of $100 per night. That money goes to local communities and keeps the environment safe.
+
+Bhutan is the only carbon-negative country. Forests cover more than 70% of the land. The constitution says forest cover must stay above 60%. This is part of Gross National Happiness, which started in 1972.
+
+You can visit Tiger's Nest Monastery. It hangs 900 meters above the Paro Valley. Go between March and May. The rhododendrons bloom then. The views are striking. The people are warm. Bhutan shows how progress and preservation can coexist.
+
+----- ANSWER K
+Bhutan sits in the eastern Himalayas, a small country that’s managed to stay different. While tourism booms elsewhere, here it’s kept in check. The $100-a-night Sustainable Development Fee isn’t just a charge—it’s how they make sure visitors contribute, that money goes to the people and the land doesn’t get worn down.
+
+The country runs on something quieter than growth metrics. It’s carbon-negative, for one. Forests cover more than 70% of the land, and the constitution says they must always cover at least 60%. That’s not just law. It’s part of how they’ve chosen to live, tied to the idea of Gross National Happiness, which they started shaping back in 1972.
+
+You can walk up to Tiger’s Nest, clinging to the cliff above Paro Valley, 900 meters up. Most say March to May is the best time—the rhododendrons are in bloom, the air clears. The view stops you. But it’s the people, steady and kind, that stay with you after.
+
+Bhutan doesn’t shout. It just shows another way, one where care and progress aren’t on opposite sides.
+
+----- ANSWER L
+Bhutan sits in the eastern Himalayas and draws travelers from all over. While mass tourism is common elsewhere, this country keeps things sustainable. The $100 nightly fee helps local communities and protects the environment.
+
+Bhutan is the only carbon-negative country in the world, and forests cover more than 70 percent of its land. The constitution requires that forest cover stays above 60 percent. This is part of the Gross National Happiness philosophy, which started in 1972.
+
+You can visit the Tiger's Nest Monastery, which sits 900 meters above the Paro Valley. March to May is the best time to go, as the rhododendrons are in bloom. The scenery is impressive, but the people you meet there leave the strongest impression. Bhutan shows how a country can balance progress with preservation.
+
+----- ANSWER M
+Nestled in the eastern Himalayas, Bhutan is a remarkable nation that has drawn travelers from across the globe. In an age of mass tourism, it offers a model for sustainable travel. Its Sustainable Development Fee of $100 per night makes sure tourism supports local communities and protects the environment.
+
+Bhutan is the world’s only carbon-negative country, with over 70% of its land covered in forest. The constitution requires forest cover to stay above 60%. This is not just a rule — it is a philosophy tied to the Gross National Happiness concept, first introduced in 1972.
+
+Visitors can explore the iconic Tiger’s Nest Monastery, perched 900 meters above the Paro Valley. Most people suggest visiting between March and May, when rhododendrons bloom. The scenery is breathtaking, and the warmth of Bhutanese people is just as memorable. Bhutan gives a rare look at a place where progress and preservation go together.
+
+----- ANSWER N
+Bhutan sits in the eastern Himalayas, and it has a way of getting under your skin. In an age of mass tourism, the country has chosen a different path. Its Sustainable Development Fee — a hundred dollars a night — makes sure tourism helps local communities and doesn't wreck the place.
+
+Bhutan is the only carbon-negative country in the world. More than seventy percent of its land is forest, and the constitution says that can never drop below sixty percent. That isn't just a rule. It comes from Gross National Happiness, a way of thinking the country adopted back in 1972.
+
+You can visit the Tiger's Nest Monastery, nine hundred meters above the Paro Valley. The best time is March to May, when the rhododendrons are out. The scenery is something, but what stays with you is the warmth of the people. Bhutan is a place where progress and preservation don't have to fight each other.
+
+----- ANSWER O
+Bhutan sits in the eastern Himalayas and has a way of drawing people in. In a world of mass tourism, it handles things differently. They charge a Sustainable Development Fee of $100 a night, which keeps the environment intact and puts money back into the local villages.
+
+The country is carbon-negative, the only one in the world to be so, with forests covering more than 70% of the land. The constitution says that cover can never drop below 60%. This comes from the idea of Gross National Happiness, a philosophy they started back in 1972.
+
+You can visit the Tiger's Nest Monastery, which hangs 900 meters above the Paro Valley. March to May is the best time to go, while the rhododendrons are blooming. The scenery is one thing, but the people are what you remember. It is a place where progress doesn't have to mean losing the past.
+
+----- ANSWER P
+Bhutan sits in the eastern Himalayas and has a way of sticking in people's heads long after they leave. In a time when tourism can feel like a conveyor belt, the country takes a different approach. The Sustainable Development Fee of $100 a night goes directly toward helping local communities and protecting the landscape.
+
+Bhutan is the only carbon-negative country in the world, with over 70 percent of its land under forest. The constitution keeps that number from dropping below 60 percent. This isn't just a policy. It comes from the idea of Gross National Happiness, which the country introduced in 1972.
+
+The Tiger's Nest Monastery hangs 900 meters above the Paro Valley and draws visitors from everywhere. The best time to go is between March and May, when the rhododendrons are in bloom. The views are striking, and the Bhutanese people have a warmth that stays with you. Bhutan shows a world where progress and care for the land move together.
+
+=== END CASE humanize-en-229
+
+=== CASE humanize-en-230 | humanize | long text | 16 answers
+INPUT:
+In today's fast-paced world, mental health has finally emerged from the shadows to take its rightful place in public conversation. Moreover, according to the World Health Organization, 1 in 8 people globally lives with a mental disorder. It's worth noting that anxiety and depression are the most common, affecting an estimated 301 million and 280 million people respectively.
+
+Furthermore, the stigma surrounding mental illness remains a significant barrier to seeking help. Experts say that nearly 60% of those affected never receive treatment. It's not just about access to care — it's about changing how we talk about it. Additionally, simple practices such as regular exercise, adequate sleep, and meaningful social connection play a pivotal role in prevention.
+
+Not only should workplaces offer mental health support, but schools should also integrate emotional literacy into their curricula. In conclusion, mental health is health, and treating it as anything less does a disservice to us all. Ultimately, the conversation must continue.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, vague_authority, staged_contrast, dramatic_dash, reflexive_triad, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+People are finally talking about mental health in the open. According to the World Health Organization, 1 in 8 people worldwide lives with a mental disorder. Anxiety and depression are the most common; about 301 million people live with anxiety and 280 million with depression.
+
+Shame still stops a lot of people from asking for help. Nearly 60% of those affected never get treatment, and that isn't only because care is hard to reach. It's also because of how we talk, or don't talk, about it. Moving your body, sleeping enough and keeping real friendships all help keep you well in the first place.
+
+Workplaces should offer mental health support, and schools should teach children how to understand their own feelings. Mental health is health. Treat it as anything less and everyone pays for it.
+
+MUST KEEP VERBATIM: "World Health Organization", "1 in 8", "301 million", "280 million", "60%"
+
+----- ANSWER A
+We're talking about mental health more openly now, and that's a good thing. The World Health Organization says 1 in 8 people worldwide lives with a mental disorder - that's a lot of people. Anxiety and depression are the most common issues, affecting around 301 million and 280 million people respectively.
+
+The problem is, there's still a stigma around mental illness that stops people from getting help. Nearly 60% of those affected don't get treatment. We need to change how we talk about mental health, not just make care more accessible. Simple things like regular exercise, getting enough sleep, and having people to connect with can actually help prevent mental health issues.
+
+Workplaces and schools both have a role to play here. Workplaces should offer mental health support, and schools should teach kids about emotional literacy. Mental health is just as important as physical health, and we shouldn't treat it any differently. We need to keep this conversation going.
+
+----- ANSWER B
+These days, people are talking more openly about mental health, and it’s no longer something we hide. The World Health Organization says one in eight people worldwide live with a mental disorder. Anxiety and depression are the most common—anxiety affects about 301 million people, depression around 280 million.  
+
+Even so, the idea that mental illness is something to be ashamed of still stops a lot of people from getting help. Almost 60% of those who need it never get treatment. It’s not just about having places to go for care; it’s about how we talk about it. And things like exercising regularly, getting enough sleep, and staying connected to others can really help prevent problems.  
+
+Workplaces should offer mental health support, and schools should teach kids to understand and manage their emotions. Mental health is just as important as physical health. If we don’t treat it that way, we’re letting everyone down. The conversation has to keep going.
+
+----- ANSWER C
+These days, mental health is finally being talked about openly, instead of being something people hide. The World Health Organization says 1 in 8 people around the world lives with a mental disorder. Anxiety and depression are the most common, affecting about 301 million and 280 million people each.
+
+Stigma around mental illness still stops a lot of people from getting help. Almost 60% of those affected never get treatment. It’s not just about having access to care — it’s about changing how we talk about this. Simple things like regular exercise, enough sleep, and close social connections help prevent mental health struggles.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy as part of their classes. Mental health is just as important as physical health, and treating it like it’s less important hurts everyone. We have to keep talking about this.
+
+----- ANSWER D
+It's good that people are talking more openly about mental health these days. The World Health Organization says that about 1 in 8 people worldwide have a mental disorder. Anxiety and depression are the most common, with around 301 million people dealing with anxiety and 280 million with depression.
+
+Still, the stigma around mental illness makes it hard for people to get help. Almost 60% of those who need treatment don't get it. It's not just about having access to care, but also about how we talk about these issues. Simple things like exercising regularly, getting enough sleep, and having good social connections can really help prevent problems.
+
+Workplaces should offer mental health support, and schools should teach kids about emotional literacy. Mental health really is just health, and treating it as anything less doesn't help anyone. We need to keep this conversation going.
+
+----- ANSWER E
+Mental health is finally being talked about openly. The World Health Organization says 1 in 8 people worldwide lives with a mental disorder. Anxiety and depression are the most common, affecting about 301 million and 280 million people.
+
+Stigma still keeps many people from getting help. Nearly 60% of those affected never receive treatment. We need to change how we talk about these issues, not just how we provide care. Simple habits like exercising, getting enough sleep, and staying connected with friends help prevent these struggles.
+
+Workplaces should offer support, and schools ought to teach emotional literacy. Mental health is just health, and we shouldn't treat it as anything else. We need to keep this conversation going.
+
+----- ANSWER F
+Mental health has finally come out of the shadows and into public conversation. According to the World Health Organization, 1 in 8 people worldwide lives with a mental disorder. Anxiety and depression are the most common, affecting an estimated 301 million and 280 million people respectively.
+
+Stigma is still a big barrier to seeking help. Nearly 60% of those affected never receive treatment. Access to care matters, but so does changing how we talk about mental health. Simple things like regular exercise, enough sleep, and real connection with other people help prevent it too.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy alongside everything else. Mental health is health, and treating it as anything less does a disservice to us all.
+
+----- ANSWER G
+Mental health has finally moved into the open as a real part of everyday conversation. According to the World Health Organization, 1 in 8 people globally lives with a mental disorder. Anxiety and depression are the most common, affecting an estimated 301 million and 280 million people respectively.
+
+The stigma around mental illness still stops many people from seeking help. Nearly 60% of those affected never receive treatment. It's not only about access to care — it's about how we talk about it. Simple things like regular exercise, enough sleep, and meaningful social connection also help with prevention.
+
+Workplaces should offer mental health support, and schools should weave emotional literacy into their curricula. Mental health is health, and treating it as anything less does a disservice to us all. The conversation must continue.
+
+----- ANSWER H
+Mental health is finally getting the attention it deserves. The World Health Organization says one in eight people worldwide lives with a mental disorder. Anxiety and depression are the most common, affecting about 301 million and 280 million people, respectively.
+
+Stigma still keeps many people from getting help. Nearly 60% of those affected never receive treatment. It’s not just about access to care; it’s about changing how we talk about it. Simple things like regular exercise, enough sleep, and real social connection help prevent these issues.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy. Mental health is health. Treating it as anything less does a disservice to us all. The conversation needs to keep going.
+
+----- ANSWER I
+Mental health is finally part of the everyday conversation. The World Health Organization says one in eight people worldwide lives with a mental disorder. Anxiety and depression are the most common, affecting about 301 million and 280 million people respectively.
+
+Stigma still keeps many from getting help. Nearly 60% of those affected never receive treatment. It’s not just about access to care; it’s about changing how we talk about it. Simple things like regular exercise, enough sleep, and real social connection help prevent problems.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy. Mental health is health. Treating it as anything less does us all a disservice. We need to keep talking about this.
+
+----- ANSWER J
+And
+
+It’s not just about having access to care — it’s about how we talk about it. Small things help too, like getting enough sleep, moving your body, and staying connected with people who matter to you.
+
+It makes sense for workplaces to offer support, but schools should be part of this too. Teaching kids how to understand and talk about emotions could make a real difference.
+
+At the end of the day, mental health is health. Pretending it’s something less doesn’t help anyone. Let’s keep talking.
+
+----- ANSWER K
+People are finally starting to talk openly about mental health, which is a big shift. The World Health Organization reports that 1 in 8 people worldwide lives with a mental disorder. Anxiety and depression are the most frequent, affecting about 301 million and 280 million people.
+
+Stigma still stops a lot of people from asking for help. Around 60% of those struggling never get treatment. It isn't just a matter of getting medical care; we need to change how we talk about these issues. On a personal level, things like regular exercise, enough sleep, and staying connected with others can help prevent problems.
+
+Workplaces need to offer support, and schools should teach emotional literacy as part of their regular lessons. Mental health is health, and we shouldn't treat it as anything less. We have to keep this conversation going.
+
+----- ANSWER L
+Mental health has finally come out of the shadows and into public conversation, which is a good thing. The World Health Organization says 1 in 8 people around the world lives with a mental disorder. Anxiety and depression are the most common, affecting about 301 million and 280 million people respectively.
+
+But stigma around mental illness is still a big barrier to getting help. Nearly 60% of those affected never receive treatment. The problem isn't just access to care — it's how we talk about it. Simple things like regular exercise, enough sleep, and meaningful social connection can help prevent problems.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy. Mental health is health, and treating it as anything less hurts all of us. The conversation needs to keep going.
+
+----- ANSWER M
+Mental health has finally emerged from the shadows to take its rightful place in public conversation. According to the World Health Organization, 1 in 8 people globally lives with a mental disorder. Anxiety and depression are the most common, affecting an estimated 301 million and 280 million people respectively.
+
+The stigma surrounding mental illness remains a significant barrier to seeking help. Nearly 60% of those affected never receive treatment. It is not just about access to care — it is about changing how we talk about it. Simple practices such as regular exercise, adequate sleep, and meaningful social connection play an important role in prevention.
+
+Workplaces should offer mental health support, and schools should integrate emotional literacy into their curricula. Mental health is health, and treating it as anything less does a disservice to us all. The conversation must continue.
+
+----- ANSWER N
+Mental health is finally part of the public conversation, and not before time. The World Health Organization says 1 in 8 people worldwide lives with a mental disorder. Anxiety and depression are the most common, affecting around 301 million and 280 million people.
+
+Stigma is still a big reason people don't get help. Nearly 60% of those affected never receive treatment. Better access to care matters, but so does changing how we talk about all this. Regular exercise, enough sleep, and real connection with other people go a long way toward prevention.
+
+Workplaces should offer mental health support, and schools should teach emotional literacy too. Mental health is health. Treating it as anything less shortchanges all of us, and the conversation needs to keep going.
+
+----- ANSWER O
+Mental health is finally becoming something people actually talk about. The World Health Organization says about 1 in 8 people worldwide live with a mental disorder. Anxiety and depression are the most common, affecting roughly 301 million and 280 million people.
+
+Still, the stigma around mental illness makes it hard for people to ask for help. Nearly 60% of those struggling never get treatment. It isn't just a matter of having doctors available; we need to change how we talk about the whole thing. Simple habits like exercising, getting enough sleep, and staying connected with others help a lot with prevention.
+
+Workplaces should offer support, and schools should teach kids how to handle their emotions. Mental health is just health. Treating it as something separate doesn't help anyone. We have to keep this conversation going.
+
+----- ANSWER P
+Mental health has finally come out of the shadows and taken its place in public conversation. According to the World Health Organization, 1 in 8 people globally lives with a mental disorder. Anxiety and depression are the most common, affecting an estimated 301 million and 280 million people respectively.
+
+The stigma around mental illness is still a big barrier to seeking help. Nearly 60% of those affected never receive treatment. And it's not only a question of access to care, but of changing how we talk about it. Simple habits like regular exercise, enough sleep, and real connection with other people go a long way in prevention.
+
+Workplaces should offer mental health support, and schools should weave emotional literacy into their curricula. Mental health is health, and treating it as anything less does a disservice to us all. The conversation has to keep going.
+
+=== END CASE humanize-en-230
+
+=== CASE humanize-en-186 | humanize | long text | 16 answers
+INPUT:
+Nalanda University, established in the 5th century, stands as a beacon of ancient learning. Furthermore, at its zenith, it housed over 10,000 students and 2,000 teachers. It is important to note that scholars travelled from Tibet, China, and Korea to study there. Moreover, its curriculum encompassed logic, grammar, medicine, and metaphysics. Ultimately, Nalanda's legacy continues to inspire educators worldwide.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Nalanda University, established in the 5th century, was one of the great centres of ancient learning. At its height it housed over 10,000 students and 2,000 teachers, and scholars came from Tibet, China and Korea to study there. The curriculum covered logic, grammar, medicine and metaphysics.
+
+MUST KEEP VERBATIM: "Nalanda", "5th century", "10,000 students", "2,000 teachers", "Tibet", "China", "Korea"
+
+----- ANSWER A
+Nalanda University, founded in the 5th century, was a major centre of learning in the ancient world. At its height, it supported more than 10,000 students and 2,000 teachers. Scholars from Tibet, China, and Korea journeyed to study at the institution. Its curriculum included logic, grammar, medicine, and metaphysics. The influence of Nalanda endures in the field of education today.
+
+----- ANSWER B
+Nalanda University, founded in the 5th century, was a major center of ancient learning. At its height, it held more than 10,000 students and 2,000 teachers. Scholars came from Tibet, China, and Korea to study there. The curriculum included logic, grammar, medicine, and metaphysics. Nalanda’s legacy still influences educators around the world.
+
+----- ANSWER C
+Founded in the 5th century, Nalanda University was a major center of ancient learning. At its height, the institution supported more than 10,000 students and 2,000 teachers. Scholars traveled from Tibet, China, and Korea to attend its programs. The curriculum included logic, grammar, medicine, and metaphysics. Nalanda's influence remains a subject of study for educators globally.
+
+----- ANSWER D
+Nalanda University, established in the 5th century, was a major center of ancient learning. At its peak, it held more than 10,000 students and 2,000 teachers. Scholars traveled from Tibet, China, and Korea to study there. Its curriculum included logic, grammar, medicine, and metaphysics. Nalanda's legacy still inspires educators around the world.
+
+----- ANSWER E
+Nalanda University was established in the 5th century and became a major center of ancient learning. At its height, it housed over 10,000 students and 2,000 teachers. Scholars traveled from Tibet, China, and Korea to study there. Its curriculum encompassed logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to inform educators worldwide.
+
+----- ANSWER F
+Nalanda University, founded in the fifth century, was a centre of ancient learning. At its peak, it enrolled over ten thousand students and two thousand teachers. Scholars from Tibet, China, and Korea travelled there to study. Its curriculum included logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to inspire educators worldwide.
+
+----- ANSWER G
+Nalanda University was founded in the 5th century and became one of the great centres of learning in the ancient world. At its height it housed more than 10,000 students and 2,000 teachers. Scholars came from Tibet, China, and Korea to study there. The curriculum covered logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to influence educators today.
+
+----- ANSWER H
+Nalanda University, established in the 5th century, was a major center of ancient learning. At its peak, it housed over 10,000 students and 2,000 teachers. Scholars came to study there from Tibet, China, and Korea. Its curriculum included logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to inspire educators worldwide.
+
+----- ANSWER I
+Founded in the 5th century, Nalanda University was a center of ancient learning. At its peak, the institution supported more than 10,000 students and 2,000 teachers. Scholars from Tibet, China, and Korea traveled there to study a curriculum that included logic, grammar, medicine, and metaphysics. Nalanda's influence persists in global education.
+
+----- ANSWER J
+Founded in the 5th century, Nalanda University was a major centre of learning in the ancient world. At its height, it enrolled more than 10,000 students and employed 2,000 teachers. Scholars travelled from Tibet, China, and Korea to study there. Its curriculum covered logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to influence educators worldwide.
+
+----- ANSWER K
+Nalanda University, established in the fifth century, functioned as a major center of ancient scholarship. At its peak, it enrolled more than 10,000 students and employed approximately 2,000 teachers. Scholars from Tibet, China, and Korea traveled to study there. The curriculum included logic, grammar, medicine, and metaphysics. Nalanda’s legacy continues to influence educators globally.
+
+----- ANSWER L
+Nalanda University, established in the fifth century, functioned as a major center of ancient scholarship. At its peak, the institution enrolled more than 10,000 students and employed 2,000 faculty members. Scholars traveled from Tibet, China, and Korea to study there. The curriculum covered logic, grammar, medicine, and metaphysics. Nalanda’s legacy continues to influence educators globally.
+
+----- ANSWER M
+Nalanda University, founded in the 5th century, was a major centre of ancient learning. At its height it housed more than 10,000 students and 2,000 teachers. Scholars came from Tibet, China, and Korea to study there. Its curriculum covered logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to inspire educators worldwide.
+
+----- ANSWER N
+Nalanda University was established in the 5th century as a center for ancient learning. At its peak, the institution supported over 10,000 students and 2,000 teachers. Scholars traveled from Tibet, China, and Korea to study there. The curriculum included logic, grammar, medicine, and metaphysics. Nalanda’s influence remains relevant to educators today.
+
+----- ANSWER O
+ནཱ་ལཱན་དུང་གནས་རྒྱུད་བསྡུར་བ་ནི་བཟུང་བའི་བརྒལ་རིགས་ཀྱིས་བསྡུར་བ་ཡོད། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའི་རིགས་རབས་ཀྱིས་དུས་རབས་བསུབས་ཡོད་ན། དེའ
+
+----- ANSWER P
+Nalanda University was founded in the 5th century and served as a center for ancient scholarship. At its peak, it accommodated more than 10,000 students and 2,000 instructors. Scholars journeyed from Tibet, China, and Korea to pursue studies there. Its curriculum included logic, grammar, medicine, and metaphysics. Nalanda's legacy continues to influence educators globally.
+
+=== END CASE humanize-en-186
+
+=== CASE humanize-en-191 | humanize | long text | 16 answers
+INPUT:
+Natural language processing for Tibetan presents a unique and multifaceted set of challenges. Firstly, the script lacks explicit word boundaries, relying instead on the tsheg to separate syllables. Furthermore, the available training data is extremely limited compared to high-resource languages. It is worth noting that recent efforts have produced corpora exceeding 100 million syllables. Nonetheless, experts agree that substantial work remains. In conclusion, Tibetan NLP is a field ripe with opportunity.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, filler_connector, vague_authority, summary_ending, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Natural language processing for Tibetan faces several distinct difficulties. The script marks no word boundaries; the tsheg separates syllables, not words. Training data is also scarce beside what exists for high-resource languages, although recent efforts have produced corpora of more than 100 million syllables. Much work remains in Tibetan NLP.
+
+MUST KEEP VERBATIM: "tsheg", "100 million syllables", "NLP"
+
+----- ANSWER A
+Natural language processing for Tibetan involves a distinct set of challenges. The script does not mark word boundaries explicitly, using the tsheg to separate syllables instead. Training data remains extremely limited compared to high-resource languages, though recent efforts have produced corpora exceeding 100 million syllables. Experts agree that substantial work remains.
+
+----- ANSWER B
+བོད་སྐད་གིས་བསྒོམ་ཚོད་བསྡུར་བའི་རིག་གནས་གསར་བའི་དགོས་རིམས་དུས་བསུབས་ཡོད་དང་བསྐུར་བའི་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡོད་དགོས་རིམས་དུས་བསུབས་ཡོད། དེས་བཞིན་ཡ
+
+----- ANSWER C
+Natural language processing for Tibetan involves a distinct set of difficulties. The script does not mark word boundaries, using the tsheg only to separate syllables. Training data is scarce relative to high-resource languages. Recent projects have assembled corpora of over 100 million syllables, but considerable work remains. Tibetan NLP is a field with significant potential.
+
+----- ANSWER D
+Natural language processing for Tibetan poses distinct challenges. The script does not indicate word boundaries explicitly, instead using tsheg to separate syllables. The amount of available training data is limited compared to high-resource languages. Recent efforts have resulted in corpora of over 100 million syllables. Despite this progress, significant work remains to be done. Tibetan NLP thus offers considerable opportunities for further research.
+
+----- ANSWER E
+Tibetan natural language processing faces distinct challenges. The script lacks explicit word boundaries, using tsheg to separate syllables instead. Training data remains scarce relative to high-resource languages. Recent efforts have produced corpora exceeding 100 million syllables. Substantial work remains. Tibetan NLP offers significant opportunity.
+
+----- ANSWER F
+Natural language processing for Tibetan presents a distinct set of challenges. The script lacks explicit word boundaries, relying instead on the tsheg to separate syllables. Available training data remains limited compared to high-resource languages. Recent efforts have produced corpora exceeding 100 million syllables, yet substantial work remains. Tibetan NLP is a field with significant opportunity.
+
+----- ANSWER G
+Natural language processing for Tibetan involves several distinct challenges. The script does not use explicit word boundaries, using the tsheg to separate syllables instead. Training data is also scarce compared to high-resource languages. Recent efforts have produced corpora exceeding 100 million syllables, but significant work remains. Tibetan NLP remains a field with considerable potential for development.
+
+----- ANSWER H
+Natural language processing for Tibetan presents a distinct set of challenges. First, the script has no clear word boundaries, using only the tsheg to separate syllables. The training data available is far more limited than for high-resource languages. Recent work has yielded corpora of over 100 million syllables, though substantial progress remains to be made. Tibetan NLP is a field with significant opportunity.
+
+----- ANSWER I
+Natural language processing for Tibetan presents specific technical challenges. The script lacks explicit word boundaries, as it relies on the tsheg to separate syllables rather than spaces. Training data remains limited compared to high-resource languages, though recent projects have produced corpora exceeding 100 million syllables. Significant work is still required to advance the field.
+
+----- ANSWER J
+Natural language processing for Tibetan involves several distinct challenges. The script does not use explicit word boundaries, as the tsheg serves only to separate syllables. Training data is also scarce when compared to high-resource languages. While recent efforts have produced corpora exceeding 100 million syllables, significant work is still required. The field offers considerable potential for development.
+
+----- ANSWER K
+Tibetan natural language processing presents a distinct set of challenges. The script lacks explicit word boundaries and relies on the tsheg to separate syllables. Available training data is also extremely limited compared to high-resource languages, though recent efforts have produced corpora exceeding 100 million syllables. Substantial work remains. Tibetan NLP is a field with considerable opportunity.
+
+----- ANSWER L
+Natural language processing for Tibetan presents a distinct set of challenges. The script has no explicit word boundaries; the tsheg separates syllables instead. Training data is also very limited compared with high-resource languages. Recent efforts have produced corpora exceeding 100 million syllables. Substantial work remains. Tibetan NLP is a field with much left to do.
+
+----- ANSWER M
+the
+
+Tibetan
+
+script
+
+does
+
+not
+
+mark
+
+word
+
+boundaries
+
+explicitly
+
+but
+
+uses
+
+the
+
+tsheg
+
+to
+
+separate
+
+syllables
+
+this
+
+poses
+
+a
+
+distinct
+
+challenge
+
+for
+
+natural
+
+language
+
+processing
+
+in
+
+addition
+
+training
+
+data
+
+for
+
+Tibetan
+
+is
+
+sparse
+
+when
+
+compared
+
+with
+
+high-resource
+
+languages
+
+although
+
+recent
+
+initiatives
+
+have
+
+yielded
+
+corpora
+
+containing
+
+over
+
+100
+
+million
+
+syllables
+
+such
+
+progress
+
+has
+
+not
+
+eliminated
+
+the
+
+data
+
+shortage
+
+scholars
+
+recognize
+
+that
+
+significant
+
+effort
+
+is
+
+still
+
+required
+
+to
+
+advance
+
+Tibetan
+
+NLP
+
+the
+
+field
+
+therefore
+
+remains
+
+open
+
+to
+
+substantial
+
+research
+
+and
+
+development
+
+----- ANSWER N
+Natural language processing for Tibetan poses a distinct set of challenges. The script has no explicit word boundaries; the tsheg separates syllables. Training data is also scarce next to what high-resource languages offer. Recent work has produced corpora of more than 100 million syllables, yet much remains to be done. Tibetan NLP is a field with considerable room for work.
+
+----- ANSWER O
+Tibetan natural language processing faces distinct challenges. The script lacks explicit word boundaries, using the tsheg only to separate syllables. Training data remains scarce relative to high-resource languages, though recent efforts have yielded corpora exceeding 100 million syllables. Substantial work is still required.
+
+----- ANSWER P
+Tibetan natural language processing faces distinct and complex challenges. The script does not mark word boundaries directly; instead, the tsheg separates syllables. Additionally, the volume of available training data is very small when compared to languages with abundant resources. Recent projects have created corpora with over 100 million syllables. However, significant work is still needed. Tibetan NLP offers many possibilities for future research.
+
+=== END CASE humanize-en-191

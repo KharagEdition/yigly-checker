@@ -1,0 +1,305 @@
+tone-en-123 A 75 80 90 85 | keeps greeting and thanks, drops corridors from repainting
+tone-en-123 B 85 65 70 70 | very short; drops corridors and shoes; tilde clipped style
+tone-en-123 C 88 78 92 85 | clean and short; shoes/bicycles generalised; March 9 order
+tone-en-123 D 80 50 65 60 | too terse; drops Monday, stairwells, shoes; tilde
+tone-en-123 E 85 72 88 85 | drops stairwells and shoes/bicycles
+tone-en-123 F 65 60 60 62 | keeps committee preamble; drops Monday; "for cooperation" slip; tilde
+tone-en-123 G 82 95 92 88 | all points kept, moderately shorter
+tone-en-123 H 85 72 78 80 | "Block A and B" altered; drops shoes; March 9th
+tone-en-123 I 92 82 95 92 | near reference; drops shoes and bicycles
+tone-en-123 J 75 85 92 85 | greeting and thanks kept, shoes dropped, only modestly shorter
+tone-en-123 K 62 95 92 85 | barely condensed, keeps preamble-style greeting and thanks
+tone-en-123 L 70 92 92 85 | only modestly shorter, keeps thanks
+tone-en-123 M 85 80 92 88 | concise; shoes generalised
+tone-en-123 N 60 92 90 82 | keeps committee preamble, little condensed
+tone-en-123 O 72 92 90 85 | all kept, modest shortening, thanks kept
+tone-en-124 A 90 95 92 92 | clean formal; la don kept
+tone-en-124 B 92 93 92 90 | formal; drops la; twenty minutes spelled out
+tone-en-124 C 92 88 92 95 | paragraphs; adds "linguistic heritage" slight invention
+tone-en-124 D 92 90 92 95 | good; "connection to our heritage" slight addition
+tone-en-124 E 85 85 85 88 | "La Don" capitalised as a name; "on business"
+tone-en-124 F 85 85 90 88 | drops la don; "Lobsang-la"
+tone-en-124 G 78 68 85 80 | "General Lobsang" wrong title; drops la don
+tone-en-124 H 88 85 92 88 | good; signature loses "mother"
+tone-en-124 I 88 92 90 90 | "La Don" capitalised; slightly chatty "I was wondering"
+tone-en-124 J 85 82 90 88 | changes Gen to Geshe; "business"; heritage added
+tone-en-124 K 92 90 90 92 | formal; adds culture and schedule bits
+tone-en-124 L 82 88 80 82 | long run-on sentence; no sign-off line
+tone-en-124 M 80 92 90 88 | formal but plainer; abrupt thanks
+tone-en-124 N 92 92 92 92 | clean formal, keeps la
+tone-en-124 O 70 90 88 82 | too plain for formal; abrupt closing
+tone-en-124 P 82 92 90 90 | formal enough, a bit plain
+tone-en-127 A 70 55 85 70 | "we won't check status" misstates rule; drops date; not unread
+tone-en-127 B 92 92 92 92 | clean plain version
+tone-en-127 C 80 65 85 80 | drops date and department; not unread; "Help line"
+tone-en-127 D 55 65 85 78 | still formal wording; drops date
+tone-en-127 E 85 82 92 90 | good; drops unread and department
+tone-en-127 F 85 80 92 90 | good; drops unread
+tone-en-127 G 85 78 92 90 | no date; unread lost
+tone-en-127 H 88 85 92 90 | good; helpline name dropped
+tone-en-127 I 85 70 90 90 | invents "photo ID"; no date or department
+tone-en-127 J 68 97 88 85 | complete but long, formal-ish phrasing
+tone-en-127 K 90 92 88 90 | good; "about if you qualify" slightly off
+tone-en-127 L 85 55 80 80 | very plain but drops date, department, helpline name
+tone-en-127 M 90 92 92 92 | clean
+tone-en-127 N 85 90 92 85 | good; chatty opener
+tone-en-127 O 92 90 93 92 | clean
+tone-en-125 A 75 80 85 85 | funny; "facilities crew"; stressed superhero odd
+tone-en-125 B 72 70 85 80 | drops Monday and distribution board wording
+tone-en-125 C 60 55 65 65 | confusing generator swap joke; drops board; asterisks
+tone-en-125 D 92 97 95 95 | clean funny, all points kept
+tone-en-125 E 78 85 88 88 | funny; board vague; no 22 verbatim
+tone-en-125 F 82 90 85 88 | funny; "voluntary dark-age" odd
+tone-en-125 G 75 80 82 82 | funny; invents Wi-Fi; chargers
+tone-en-125 H 62 70 82 75 | drops date; toaster and panic attack jokes
+tone-en-125 I 25 80 95 70 | barely funny
+tone-en-125 J 80 92 90 90 | funny, all kept
+tone-en-125 K 78 85 90 90 | funny; board vague
+tone-en-125 L 65 85 88 85 | mild humour; "bother the facilities team"
+tone-en-125 M 88 85 93 92 | funny; adds Wi-Fi and charger detail
+tone-en-125 N 62 90 90 85 | mild humour only
+tone-en-125 O 72 92 90 88 | decent humour, one awkward aside
+tone-en-125 P 78 82 85 85 | blackout party joke; fried electronics
+tone-en-084 A 70 90 85 85 | funny; mandatory ok
+tone-en-084 B 85 90 92 92 | good and mandatory clear
+tone-en-084 C 85 95 92 95 | clean funny
+tone-en-084 D 60 70 85 80 | mandatory only implied
+tone-en-084 E 78 92 82 85 | funny; "be square" awkward
+tone-en-084 F 60 95 95 92 | barely funny
+tone-en-084 G 72 90 85 85 | tantrum line odd but ok
+tone-en-084 H 82 90 90 88 | good humour
+tone-en-084 I 15 85 90 75 | not funny; says next Wednesday
+tone-en-084 J 50 80 70 75 | smoke signal line nonsense; mandatory loosely
+tone-en-084 K 78 92 90 88 | funny, mandatory kept
+tone-en-084 L 75 92 92 90 | ok humour
+tone-en-084 M 78 92 92 92 | ok humour
+tone-en-084 N 72 85 88 85 | funny enough
+tone-en-084 O 82 92 92 92 | good
+tone-en-129 A 62 95 92 88 | still casual: "done with", "front desk guy", "stay away"
+tone-en-129 B 75 90 92 90 | mostly neutral; "makes no sense" opinionated
+tone-en-129 C 82 92 92 92 | neutral and clear
+tone-en-129 D 68 92 90 90 | too formal for standard; Furthermore
+tone-en-129 E 72 90 92 90 | slightly formal and emotive; front-desk detail dropped
+tone-en-129 F 58 92 90 85 | casual, nearly input register
+tone-en-129 G 62 95 92 88 | casual phrasing kept, dash
+tone-en-129 H 72 95 92 90 | fairly neutral, guy swapped for staff member
+tone-en-129 I 82 90 92 92 | neutral; adds "unjustified" judgement
+tone-en-129 J 80 92 92 90 | neutral; a little emotive
+tone-en-129 K 58 95 90 85 | casual, "guy", dash
+tone-en-129 L 78 90 90 90 | neutral; "60-dollar" fine
+tone-en-129 M 78 92 90 90 | neutral; clumsy "what maintenance" sentence
+tone-en-129 N 68 95 92 88 | still casual, "guy"-like wording, "completely finished"
+tone-en-129 O 62 85 88 85 | casual contractions, compressed
+tone-en-126 A 88 75 90 85 | drops New York, Sunday schools; games vague
+tone-en-126 B 92 95 92 90 | full argument, strong academic register
+tone-en-126 C 88 90 85 88 | full but overwrought wording; games vague
+tone-en-126 D 80 40 85 80 | drops Bylakuppe, Kham/Ü-Tsang, Toronto, New York
+tone-en-126 E 80 88 88 75 | recast as summary of "the author"; games vague
+tone-en-126 F 90 95 92 90 | full and scholarly
+tone-en-126 G 85 82 92 88 | Bylakuppe thin; games vague
+tone-en-126 H 85 88 90 88 | good; games dropped
+tone-en-126 I 92 95 93 92 | clean full academic
+tone-en-126 J 92 95 93 92 | clean full academic
+tone-en-126 K 90 95 92 90 | full, a little wordy
+tone-en-126 L 78 45 90 80 | drops Bylakuppe, Bangalore, New York, English schooling detail
+tone-en-126 M 82 88 85 82 | study framing; "reevaluation" vague
+tone-en-126 N 85 78 90 85 | drops games, Sunday schools recast as didactic
+tone-en-131 A 88 95 95 92 | keeps nearly all features; slight marketing left
+tone-en-131 B 70 35 90 70 | drops pockets, 420D, water resistance
+tone-en-131 C 70 40 90 70 | "multiple pockets" vague; drops 420D
+tone-en-131 D 88 88 90 88 | good; minor vagueness on pockets
+tone-en-131 E 78 95 92 85 | all kept, only modestly shorter
+tone-en-131 F 35 98 92 70 | barely shortened, marketing padding kept
+tone-en-131 G 78 50 92 75 | drops pockets and torso
+tone-en-131 H 60 45 78 65 | drops 40L, hidden pocket; "lifetime guarantee" loses repair
+tone-en-131 I 95 90 92 92 | spec style, nearly complete
+tone-en-131 J 65 97 92 85 | keeps marketing phrasing, all facts
+tone-en-131 K 70 15 85 40 | one sentence; drops almost all features
+tone-en-131 L 40 95 92 70 | barely shortened
+tone-en-131 M 85 92 95 92 | good concise, all kept
+tone-en-131 N 70 10 85 40 | drops nearly all features
+tone-en-131 O 75 65 90 80 | drops 420D and hidden pocket
+tone-en-131 P 70 30 90 65 | drops most pockets and features
+tone-en-117 A 88 88 92 85 | funny; invents follow-up number four
+tone-en-117 B 75 75 90 80 | drops "finance portal"; reimbursement implied
+tone-en-117 C 80 92 92 90 | funny and clear
+tone-en-117 D 75 90 92 80 | emoji; mild humour
+tone-en-117 E 85 92 92 92 | funny, clear
+tone-en-117 F 62 65 90 85 | weak humour; drops finance portal
+tone-en-117 G 65 70 75 78 | "Thursday evening" changes deadline; confusing coffee joke
+tone-en-117 H 72 90 90 88 | ok humour
+tone-en-117 I 55 92 95 92 | very mild humour
+tone-en-117 J 75 78 88 85 | "sunset" deadline shift; fairy joke
+tone-en-117 K 70 70 88 75 | invents 5 PM; emoji
+tone-en-117 L 60 92 92 90 | mild humour
+tone-en-117 M 85 95 93 93 | funny, clear
+tone-en-117 N 25 95 90 70 | almost unchanged, tacked-on line
+tone-en-128 A 45 95 90 80 | barely expanded, terse
+tone-en-128 B 85 90 92 92 | good expansion
+tone-en-128 C 88 92 93 92 | good expansion, light context
+tone-en-128 D 78 95 92 92 | modest expansion; "it was agreed" slight
+tone-en-128 E 85 85 90 90 | expanded; mild invented consequence
+tone-en-128 F 78 70 85 85 | invents campaigns scaled back; labels
+tone-en-128 G 80 88 90 88 | expanded, label-like fragments
+tone-en-128 H 75 95 92 92 | only modestly expanded
+tone-en-128 I 85 88 92 92 | good expansion
+tone-en-128 J 85 90 90 90 | good expansion
+tone-en-128 K 82 85 92 90 | ok; "conference planned" slight
+tone-en-128 L 82 55 85 85 | invents job board, conference room, which two individuals
+tone-en-128 M 82 92 93 92 | good
+tone-en-128 N 85 85 92 92 | good; invents "we began by discussing"
+tone-en-133 A 70 97 92 90 | accurate; "fasting glucose", "prediabetic range" still jargon, longer sentences
+tone-en-133 B 72 97 92 90 | accurate; glucose/prediabetes jargon, long sentences
+tone-en-133 C 88 95 92 92 | plain wording, "white carbs"; clear
+tone-en-133 D 78 97 93 92 | short sentences; glucose and prediabetic terms
+tone-en-133 E 78 97 93 92 | short sentences; some jargon
+tone-en-133 F 82 90 92 90 | plain; refined carbs generalised to sugary foods
+tone-en-133 G 78 97 93 92 | short sentences; jargon retained
+tone-en-133 H 65 80 92 88 | jargon; never says it is not diabetes
+tone-en-133 I 75 40 92 80 | drops 6.8 result and prediabetic/not diabetes distinction
+tone-en-133 J 75 97 92 92 | accurate; moderate jargon
+tone-en-133 K 80 95 90 90 | plain; "Get a test again" slightly curt
+tone-en-133 L 85 50 90 60 | simple but drops Dr. Mehta, invents 30 min x 5 days
+tone-en-133 M 75 97 93 92 | accurate; jargon kept
+tone-en-133 N 85 92 92 92 | plain and complete; drops "moderate"
+tone-en-133 O 80 97 93 92 | short sentences, accurate
+tone-en-132 A 90 97 93 93 | clean and funny, all facts
+tone-en-132 B 85 93 92 92 | funny, all facts kept
+tone-en-132 C 82 92 90 90 | funny; "no pajamas" mild new rule
+tone-en-132 D 80 88 90 88 | funny; "no superhero capes" new rule; date format
+tone-en-132 E 75 70 90 82 | adds no-late rule, laps punishment, Tibetan monsoon
+tone-en-132 F 80 90 90 88 | funny; "stands" plural; ok facts
+tone-en-132 G 75 82 85 82 | enthusiastic but not very funny; Monday dropped
+tone-en-132 H 90 92 93 90 | funny, kept facts; odd 9:05 and shoes jokes
+tone-en-132 I 85 92 90 90 | funny; pajama aside
+tone-en-132 J 90 95 93 93 | funny, accurate
+tone-en-132 K 78 92 92 90 | mild humour, facts kept
+tone-en-132 L 60 85 90 85 | mild humour; "no exceptions" added
+tone-en-132 M 80 82 85 85 | funny; adds vending machine and plastic rules
+tone-en-132 N 72 92 90 90 | cheerful, mild jokes
+tone-en-132 O 72 80 85 82 | water not refillable; punitive "wrath" joke
+tone-en-132 P 70 88 88 88 | mild humour; "no pajamas allowed" new rule
+tone-en-130 A 92 95 92 90 | formal, complete
+tone-en-130 B 95 97 95 92 | clean formal letter
+tone-en-130 C 90 68 92 90 | drops age 24 and two restaurants; invents deadlines
+tone-en-130 D 90 92 92 80 | no greeting
+tone-en-130 E 88 55 92 90 | drops age, posters, menus; "local businesses" invented
+tone-en-130 F 88 55 90 90 | invents 2023 graduate; drops age and restaurants
+tone-en-130 G 95 90 95 95 | well structured; "Majnu ka Tila" misspelt
+tone-en-130 H 88 50 90 90 | wrong age 23; drops two restaurants
+tone-en-130 I 92 88 92 92 | adds "in-person" and storytelling nuance
+tone-en-130 J 90 92 90 90 | good; "Hiring Team"
+tone-en-130 K 85 62 92 95 | drops age, two restaurants, last year
+tone-en-130 L 92 95 92 90 | formal, complete
+tone-en-130 M 90 95 93 92 | formal and concise, complete
+tone-en-130 N 92 95 93 95 | clean paragraphs, complete
+tone-en-134 A 78 95 92 92 | first person, unhedged; all points kept
+tone-en-134 B 82 92 92 90 | academic; first person; all points
+tone-en-134 C 88 95 92 92 | strong hedged academic
+tone-en-134 D 75 40 92 75 | drops eleven years and 7:30; overstates evidence
+tone-en-134 E 70 85 90 88 | "over a decade"; plainer, first person
+tone-en-134 F 85 80 92 90 | academic; trial not one-year
+tone-en-134 G 72 95 90 90 | first person; "operators" odd
+tone-en-134 H 78 95 92 92 | like A; first person
+tone-en-134 I 70 80 92 90 | invents "50%"; less academic
+tone-en-134 J 82 93 92 90 | academic, all kept
+tone-en-134 K 80 90 90 90 | academic; drops half-asleep detail
+tone-en-134 L 92 92 92 92 | third person, hedged, all kept
+tone-en-134 M 85 92 85 88 | one run-on sentence
+tone-en-134 N 78 60 85 82 | drops trial length, penalise point; overstated
+tone-en-134 O 85 93 92 92 | good academic, hedged
+tone-en-134 P 88 82 92 90 | third person; drops one-year length
+tone-en-135 A 35 95 88 70 | keeps "ugh", "lol", exclamations
+tone-en-135 B 80 55 92 85 | drops 2 rooms, 2 degrees, monastery request, 2019
+tone-en-135 C 95 97 95 95 | clean standard rewrite
+tone-en-135 D 55 95 92 80 | keeps "(ugh)", exclamation, casual
+tone-en-135 E 55 70 85 75 | stiff, telegraphic; drops Norbu approval, excitement, 2019
+tone-en-135 F 55 95 92 80 | keeps "(ugh)", exclamation, casual
+tone-en-135 G 88 92 92 90 | good; first-time-since-2019 nuance
+tone-en-135 H 92 97 94 92 | clean
+tone-en-135 I 90 95 94 92 | clean
+tone-en-135 J 15 95 80 55 | keeps lol, ugh, !!!, slang
+tone-en-135 K 85 88 82 85 | awkward 2019 sentence; double space; tailored
+tone-en-135 L 72 88 85 82 | telegraphic phrasing
+tone-en-135 M 90 95 94 92 | clean; boys definite
+tone-en-135 N 90 95 94 92 | clean
+tone-en-135 O 92 95 94 92 | clean
+tone-en-135 P 85 92 85 85 | capitalised Khapse/Chuba; awkward ending
+tone-en-138 A 88 95 93 80 | formal; no sign-off
+tone-en-138 B 88 90 92 80 | "debited" slight; no sign-off
+tone-en-138 C 88 92 93 80 | formal; no sign-off; "generally available"
+tone-en-138 D 90 93 93 82 | good; "weekday" slight; no sign-off
+tone-en-138 E 92 95 94 82 | good; no sign-off
+tone-en-138 F 85 92 85 90 | stray capital "This"; "wished to"; has sign-off
+tone-en-138 G 90 93 93 82 | good; no sign-off
+tone-en-138 H 88 93 92 80 | good; no sign-off
+tone-en-138 I 90 90 93 82 | good; no sign-off
+tone-en-138 J 88 92 90 82 | "dispatched" rent odd; no sign-off
+tone-en-138 K 82 92 88 82 | "Good day", abrupt "for your information"
+tone-en-138 L 88 92 93 82 | good; no sign-off
+tone-en-138 M 85 85 92 80 | adds "urgent", weekdays; no sign-off
+tone-en-138 N 90 93 93 82 | good; no sign-off
+tone-en-138 O 92 93 94 95 | formal with sign-off and paragraphs
+tone-en-138 P 92 93 94 95 | formal with sign-off and paragraphs
+tone-en-137 A 75 62 90 70 | no greeting or signature; drops dent, 35, hall
+tone-en-137 B 70 95 93 95 | complete but only moderately shorter
+tone-en-137 C 30 98 93 90 | barely shortened
+tone-en-137 D 92 95 93 95 | tight and complete
+tone-en-137 E 85 85 90 85 | tight; no 35 figure, no greeting
+tone-en-137 F 80 75 90 75 | drops model and signature
+tone-en-137 G 78 75 88 75 | drops signature and hold time
+tone-en-137 H 35 98 93 90 | barely shortened
+tone-en-137 I 70 30 85 50 | far too short; drops most facts and signature
+tone-en-137 J 40 98 93 90 | barely shortened
+tone-en-137 K 78 95 92 92 | moderate and complete
+tone-en-137 L 38 97 93 90 | barely shortened
+tone-en-137 M 80 60 85 70 | signature at top; drops dates and model
+tone-en-137 N 90 90 92 92 | concise and complete
+tone-en-137 O 75 90 90 80 | concise; no signature
+tone-en-137 P 85 82 92 92 | concise; drops model WX-500
+tone-en-141 A 78 85 93 90 | calm but emotive; four minutes became "a few"
+tone-en-141 B 78 78 93 90 | neutral; drops "come back if worse" detail
+tone-en-141 C 80 97 93 92 | fairly neutral; keeps "cannot believe"
+tone-en-141 D 25 97 90 85 | nearly unchanged casual text
+tone-en-141 E 75 92 92 90 | formal and emotive, "unacceptable"
+tone-en-141 F 85 92 93 92 | calm; receptionist wording changed slightly
+tone-en-141 G 85 95 93 92 | calm and neutral
+tone-en-141 H 75 92 92 90 | emotive "unacceptable"
+tone-en-141 I 28 97 90 85 | nearly unchanged casual text
+tone-en-141 J 25 97 90 85 | nearly unchanged casual text
+tone-en-141 K 70 55 85 85 | "appointment was two hours ago" changes meaning
+tone-en-141 L 80 70 93 88 | drops the $85 charge
+tone-en-141 M 85 97 93 92 | calm and complete
+tone-en-141 N 35 95 90 82 | still casual; "$85 for that!"
+tone-en-139 A 92 97 93 93 | funny and complete
+tone-en-139 B 80 78 90 85 | invents Karen, avocados, boss mug
+tone-en-139 C 72 70 88 80 | drops seating plan, unpacked rule; dates present
+tone-en-139 D 70 88 90 80 | emoji; "next weekend" invented
+tone-en-139 E 88 95 92 92 | funny, complete
+tone-en-139 F 80 88 90 88 | funny; crates "left lying around" invented
+tone-en-139 G 78 88 90 88 | funny; cable bagging blurred
+tone-en-139 H 62 78 88 82 | thin humour; drops details
+tone-en-139 I 78 82 90 85 | funny; vague "special bag"; invented mug
+tone-en-139 J 92 97 94 93 | funny and complete
+tone-en-139 K 82 82 92 88 | invents 2025, 2019 pen; otherwise complete
+tone-en-139 L 70 92 90 88 | mild humour
+tone-en-139 M 75 82 88 85 | invents "creative redistribution"; cables blurred
+tone-en-139 N 60 62 85 75 | drops weekend dates and unpacked rule
+tone-en-139 O 40 92 92 85 | barely funny
+tone-en-139 P 60 90 90 88 | mild humour
+tone-en-136 A 88 82 94 92 | warm; adds "unable to notify", "just before"
+tone-en-136 B 88 90 93 90 | warm, complete
+tone-en-136 C 78 90 90 90 | only modestly longer
+tone-en-136 D 85 90 92 90 | formal-warm; stray caps
+tone-en-136 E 92 92 94 92 | warm, connected, complete
+tone-en-136 F 90 92 94 92 | warm, complete
+tone-en-136 G 88 88 93 90 | warm; adds "we have been working on"
+tone-en-136 H 55 98 94 92 | barely longer
+tone-en-136 I 88 93 94 92 | warm, complete
+tone-en-136 J 90 90 93 92 | warm, complete
+tone-en-136 K 82 88 92 70 | "urgent family matter"; no Omar signature
+tone-en-136 L 82 78 88 90 | invents "agreed to focus on"; wordy
+tone-en-136 M 85 92 93 90 | warm, complete
+tone-en-136 N 85 88 90 90 | very long, slightly padded
+tone-en-136 O 15 95 90 50 | shorter than input; curt
+tone-en-136 P 88 90 94 95 | warm, paragraphs, complete

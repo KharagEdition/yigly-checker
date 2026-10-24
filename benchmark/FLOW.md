@@ -10,13 +10,22 @@ How a benchmark run works, end to end: the same test cases, the same prompts, ev
                                           │
                                           ▼
                          results/<run>/scores/<model>/<dataset>.jsonl
-                         results/<run>/judge-queue/<dataset>.jsonl   ──► judged by Claude in the session (no API key)
-                                          │                                          │
-                                          ▼                                          ▼
+                         results/<run>/judge-queue/<dataset>.jsonl (blind, shuffled)
+                                          │
+                              judge-prep.mjs ──► judge-work/<chunk>.txt (no model names, no auto scores)
+                                          │
+                              Claude judges, many in parallel (no API key) ──► judge-work/raw/<chunk>.txt
+                                          │
+                              judge-ingest.mjs (checks every answer has every score)
+                                          │
+                                          ▼
                               report.mjs ◄── results/<run>/judgments/<judge>/<dataset>.jsonl
                                           │
                                           ▼
                               results/<run>/report.md + summary.json
+                                          │
+                                          ▼
+                              charts.mjs ──► results/<run>/charts.html
 ```
 
 ## 1. Inputs
@@ -36,7 +45,8 @@ How a benchmark run works, end to end: the same test cases, the same prompts, ev
 ## 2. Run (`scripts/run.mjs`)
 
 1. **Plan.** Load the selected cases and models; build the job list = cases × models. Each job has a deterministic id `<model>/<case-id>`.
-2. **Resume.** If `results/<run>/outputs/<model>/<dataset>.jsonl` already has a line for a job, skip it. A crashed or stopped run is continued by running the same command again.
+2. **Resume.** If `results/<run>/outputs/<model>/<dataset>.jsonl` already has a line for a job, skip it. A crashed or stopped run is continued by running the same command again. Add `--retry-failed` to re-run only the jobs whose API call failed (rate limit, quota, timeout); answers that came back in a broken format are kept, since that is the model's own result.
+   Jobs are queued round-robin across models, so every model is in flight at once.
 3. **Worker pool.** `--workers N` (default 32) workers pull jobs from one shared queue. Three rules keep providers happy:
    - **Per-model concurrency cap** (`maxConcurrent` in `models.json`, default 8): a slow or rate-limited model can't hog the pool, and a model's latency isn't distorted by hammering it.
    - **Retries with backoff** on HTTP 429/5xx/timeouts: up to 5 attempts, waits 2s · 2ⁿ (+ jitter). The final attempt's latency is what gets recorded; the attempt count is recorded too.
@@ -68,31 +78,56 @@ At the start of a run, `public-stats.json` snapshots what each model's hosts pub
 
 ## 3. Score (`scripts/score.mjs`)
 
-Scoring is split in two so that the expensive part (judgment) is done once and the cheap part is reproducible by anyone:
+Every answer gets two independent scores, which the report later combines (70% judge, 30% automatic):
 
-- **Automatic criteria** are computed by code from the output and the test case: exact match, error detection (precision/recall), preservation of names and numbers, language lock, Tibetan orthography (tsheg/shad), chrF, length ratio, AI-pattern removal, format compliance. These are deterministic: same output, same score, every time.
-- **Judged criteria** are the ones that need reading: fluency, meaning preserved, tone match, naturalness, voice match, explanation quality. `score.mjs` writes a **judge queue**: for every case, the input, the reference, every model's output (shuffled and labelled A, B, C… so the judge doesn't see model names), and the rubric for that task.
-
-The judge is **Claude in this session**, not an API call. When asked, Claude reads `judge-queue/<dataset>.jsonl` in slices, scores each output on each judged criterion using `RUBRICS.md`, and writes `judgments/claude-session/<dataset>.jsonl` (one line per case per label, with a one-sentence reason per score). The run then maps labels back to models. Judgments are kept with the run, so re-scoring never needs re-judging.
+- **Automatic score**, computed by code from the output and the test case: exact match, errors found, wrong edits, preservation of names and numbers, language lock, Tibetan orthography (tsheg/shad), chrF, length ratio, AI-pattern removal, format compliance. Deterministic: same output, same score, every time.
+- **Judge score**, which needs reading: a valid alternative fix, tone, naturalness, voice, meaning. `score.mjs` writes the **judge queue** for this: for every case, the input, the answer key, and every model's output, shuffled and labelled A, B, C… so the judge never sees model names. Section 4 describes the judging.
 
 Why blind, shuffled labels: it stops the judge favouring a known-good model name, and it lets the same judgment file be reused if model names are later renamed.
 
-## 4. Report (`scripts/report.mjs`)
+## 4. Judge (`scripts/judge-prep.mjs`, `scripts/judge-ingest.mjs`, `JUDGE_GUIDE.md`)
 
-Combines automatic scores and judgments into:
+The judge is Claude, with no API key. It reads every answer, so it understands what the automatic checks cannot: a valid alternative fix, a tone that does not land, a sentence no person would write.
 
-- `summary.json`: per model × dataset, every criterion's mean, the rubric total, the length-bucket breakdown (short/medium/long), speed (median and p90 ms), cost, failure counts, number of judged vs unjudged cases.
-- `report.md`: a ranking table per task, a per-length-bucket table, the biggest per-model weaknesses (lowest criterion), and a "not comparable" note when models have different numbers of judged cases.
+1. **Freeze the queue.** `score.mjs` writes the blind queue and `mapping.json` (label to model). Copy the mapping aside; it must not change once judging starts.
+2. **Prepare.** `judge-prep.mjs --run <name>` cuts the queue into chunks of 20 cases (`judge-work/<dataset>-NN.txt`). Each case shows the input, the answer key, and every model's answer under a blind label. Model names and automatic scores are left out so the judge stays independent.
+3. **Judge.** One judge (a Claude agent) per chunk, all following `JUDGE_GUIDE.md`. Each writes one line per answer to `judge-work/raw/<chunk>.txt`: `<case> <label> <scores…> | <reason>`. Grammar: 4 criteria, tone: 4, humanize: 5, each 0 to 100. Judges run in parallel (up to 20 at a time).
+4. **Check and ingest.** `judge-ingest.mjs --run <name>` confirms every case and label has every score and writes `judgments/claude-session/<dataset>.jsonl`. `--only <chunk> --check` lets a judge validate its own file without writing.
+5. **Repeat check.** A few chunks are judged a second time by fresh judges (`judge-work/raw-b/`); `judge-agreement.mjs` reports how well the two agree (`judge-agreement.md`).
 
-Unjudged criteria are reported as "pending", never silently treated as zero. Scores on `review_status: unreviewed` cases are reported with a flag; the README explains that Tibetan scores are provisional until native review.
+Every answer is judged: there is no sampling. Answers that could not be parsed are not shown to the judge and score 0 everywhere.
 
-## 5. Reproducing and comparing runs
+## 5. Report (`scripts/report.mjs`)
+
+Combines automatic scores and judgments. Per answer there are three scores (see `RUBRICS.md` §0):
+
+- **Auto**, the computer's checks
+- **Judge**, from `JUDGE_GUIDE.md`
+- **Combined** = 70% Judge + 30% Auto
+
+Failed answers score 0 on all three. Per model it reports each score overall and per task (grammar, tone, humanize), per length bucket, and per criterion. **Overall** is the average of the three task scores, so every task counts the same.
+
+Outputs:
+
+- `summary.json`: all of the above, plus speed (median and p90), cost, tokens, false-positive rate on clean text, flags.
+- `report.md`: an overall ranking, one ranking per task, the speed and cost table (listed vs measured), and each model's weakest criterion.
+- `charts.html` (from `charts.mjs`): a self-contained page with a tab per task (Overall, Grammar, Tone, Humanize). Each tab has:
+  - headline tiles: best, cheapest, fastest, production rank
+  - the ranking (combined bar, judge tick, automatic ring)
+  - score vs cost and score vs speed, with the best-value models highlighted
+  - judge vs automatic, to show where the two disagree
+  - a criterion heatmap, scores by text length, answer times, and cost
+  - a sortable table of every number
+
+Unjudged answers are never treated as zero: until judging is complete the report says so and Judge and Combined average only the judged answers. Scores on `review_status: unreviewed` cases are provisional; the README explains that Tibetan scores wait for native review.
+
+## 6. Reproducing and comparing runs
 
 - A run folder is self-contained: inputs chosen, manifest, every raw output, every score, every judgment. Delete nothing; make a new run folder for a new attempt.
 - Two runs are comparable only if the manifest shows the same case ids and prompt hashes. `report.mjs --compare <runA> <runB>` prints the deltas per model and task.
 - Random sampling (`--limit`) uses a fixed seed stored in the manifest, so the same slice can be rerun.
 
-## 6. Commands
+## 7. Commands
 
 ```bash
 # Check data
@@ -107,11 +142,18 @@ node benchmark/scripts/run.mjs --run 2026-10-20-full --workers 40
 # A quick slice: 10 cases per dataset, only two models
 node benchmark/scripts/run.mjs --run smoke --limit 10 --models z-ai/glm-5.2,gemini-2.5-flash-lite
 
-# Automatic scores + judge queue
+# Automatic scores + blind judge queue
 node benchmark/scripts/score.mjs --run 2026-10-20-full
+cp benchmark/results/2026-10-20-full/judge-queue/mapping.json benchmark/results/2026-10-20-full/judge-queue/mapping.FROZEN.json
 
-# (Claude judges in the session, writing judgments/claude-session/*.jsonl)
+# Cut the queue into chunks for the judges, then (Claude judges each chunk, writing judge-work/raw/<chunk>.txt)
+node benchmark/scripts/judge-prep.mjs --run 2026-10-20-full --size 20
+node benchmark/scripts/judge-ingest.mjs --run 2026-10-20-full          # check and ingest
+node benchmark/scripts/judge-agreement.mjs --run 2026-10-20-full       # optional: judge self-agreement
 
-# Report
+# Re-run only the calls that failed (rate limits etc.)
+node benchmark/scripts/run.mjs --run 2026-10-20-full --workers 20 --retry-failed
+
+# Report (+ charts.html)
 node benchmark/scripts/report.mjs --run 2026-10-20-full
 ```

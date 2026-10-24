@@ -1,0 +1,1217 @@
+JUDGE CHUNK grammar-en-09: 20 cases (grammar-en-161 to grammar-en-180), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-161 | grammar | medium text | 15 answers
+INPUT:
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if your running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call to the restaurant.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "if your running" -> "if you're running"
+  2. [grammar/extra_word] "call to the restaurant" -> "call the restaurant"
+
+ANSWER KEY (the fully corrected text):
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER A
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER B
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER C
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER D
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER E
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER F
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER G
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER H
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER I
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER J
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER K
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER L
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER M
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER N
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+----- ANSWER O
+Hi Dorje, are we still on for dinner tonight? I booked a table at the Chinese place for seven, but I can change it if you're running late. Also, Mingmar said she might join us, so there could be four of us instead of three. Let me know as soon as you can so I can call the restaurant.
+
+=== END CASE grammar-en-161
+
+=== CASE grammar-en-163 | grammar | medium text | 16 answers
+INPUT:
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fell by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish it's full report next week.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "already fell" -> "already fallen"
+  2. [spelling/homophone] "it's full report" -> "its full report"
+
+ANSWER KEY (the fully corrected text):
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER A
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER B
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER C
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER D
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER E
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER F
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighboring states. The agriculture department will publish its full report next week.
+
+----- ANSWER G
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER H
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER I
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER J
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER K
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER L
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER M
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER N
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER O
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+----- ANSWER P
+Local farmers say this year's apple harvest is the best in a decade, thanks to a mild spring and plenty of rain in June. Prices at the weekly market have already fallen by almost a third, and several growers are now looking for buyers in neighbouring states. The agriculture department will publish its full report next week.
+
+=== END CASE grammar-en-163
+
+=== CASE grammar-en-162 | grammar | medium text | 16 answers
+INPUT:
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time when they make a point, which I did not expected. In the afternoon it rained so hard that streets turned into small rivers.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/extra_word] "every time when they" -> "every time they"
+  2. [grammar/verb_tense] "did not expected" -> "did not expect"
+  3. [grammar/article] "that streets turned" -> "that the streets turned"
+
+ANSWER KEY (the fully corrected text):
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER A
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER B
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER C
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER D
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time when they make a point, which I did not expect. In the afternoon it rained so hard that streets turned into small rivers.
+
+----- ANSWER E
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER F
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER G
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER H
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER I
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon, it rained so hard that the streets turned into small rivers.
+
+----- ANSWER J
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER K
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that streets turned into small rivers.
+
+----- ANSWER L
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER M
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER N
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time when they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER O
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+----- ANSWER P
+Day three in Dharamsala. This morning I walked down to the main temple and sat for a while watching the monks debating in the courtyard. They clap their hands loudly every time they make a point, which I did not expect. In the afternoon it rained so hard that the streets turned into small rivers.
+
+=== END CASE grammar-en-162
+
+=== CASE grammar-en-164 | grammar | medium text | 16 answers
+INPUT:
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 july and will sit with the design team. Amit reported that the payment bug has been fix and the patch is ready for testing. We also agreed that nobody should merge nothing to the main branch on Fridays without a second reviewer.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/capitalization] "1 july" -> "1 July"
+  2. [grammar/verb_tense] "has been fix" -> "has been fixed"
+  3. [grammar/double_negative] "merge nothing" -> "merge anything"
+
+ANSWER KEY (the fully corrected text):
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER A
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER B
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER C
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER D
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER E
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER F
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER G
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER H
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER I
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER J
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER K
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER L
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER M
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER N
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER O
+Notes from the Monday stand-up: The new intern, Tsering, starts on July 1 and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+----- ANSWER P
+Notes from the Monday stand-up: The new intern, Tsering, starts on 1 July and will sit with the design team. Amit reported that the payment bug has been fixed and the patch is ready for testing. We also agreed that nobody should merge anything to the main branch on Fridays without a second reviewer.
+
+=== END CASE grammar-en-164
+
+=== CASE grammar-en-166 | grammar | medium text | 16 answers
+INPUT:
+Respected Sir, I am a student of class 11 and I want to join the english debate club. I have participated in two competitions in my previous school and I winned a second prize. Kindly tell me when the club meets and what should I prepare. I am waiting for your reply since last week, so please reply me soon.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [punctuation/capitalization] "english debate" -> "English debate"
+  2. [grammar/irregular_verb] "I winned" -> "I won"
+  3. [grammar/word_order] "what should I prepare" -> "what I should prepare"
+  4. [grammar/verb_tense] "I am waiting for your reply since" -> "I have been waiting for your reply since"
+  5. [grammar/missing_word] "reply me soon" -> "reply to me soon"
+
+ANSWER KEY (the fully corrected text):
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER A
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER B
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply soon.
+
+----- ANSWER C
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER D
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply soon.
+
+----- ANSWER E
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER F
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER G
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I participated in two competitions in my previous school and won second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER H
+Respected Sir, I am a student of class 11 and I want to join the English Debate Club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER I
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER J
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply soon.
+
+----- ANSWER K
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER L
+Respected Sir,
+
+I am a student of class 11 and I want to join the English debate club. I have participated in two competitions at my previous school and won second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER M
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply soon.
+
+----- ANSWER N
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+----- ANSWER O
+Respected Sir,
+
+I am a student of Class 11 and I want to join the English Debate Club. I have participated in two competitions at my previous school and won second prize. Kindly let me know when the club meets and what I should prepare. I have been waiting for your reply since last week, so please respond soon.
+
+----- ANSWER P
+Respected Sir, I am a student of class 11 and I want to join the English debate club. I have participated in two competitions in my previous school and I won a second prize. Kindly tell me when the club meets and what I should prepare. I have been waiting for your reply since last week, so please reply to me soon.
+
+=== END CASE grammar-en-166
+
+=== CASE grammar-en-167 | grammar | medium text | 15 answers
+INPUT:
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it much times, but mine never tastes the same.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/extra_word] "vegetables that are left" -> "vegetables are left"
+  2. [word_choice/confused_words] "much times" -> "many times"
+
+ANSWER KEY (the fully corrected text):
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER A
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER B
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER C
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER D
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER E
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER F
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER G
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER H
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER I
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER J
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER K
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER L
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER M
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER N
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables that are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+----- ANSWER O
+Every winter my mother makes a huge pot of thukpa on the first cold evening of the year. The recipe is simple: bones, ginger, a lot of garlic, and whatever vegetables are left in the kitchen. The secret, she says, is to let it simmer for hours and to never, ever rush it. I have tried to copy it many times, but mine never tastes the same.
+
+=== END CASE grammar-en-167
+
+=== CASE grammar-en-165 | grammar | medium text | 16 answers
+INPUT:
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one, the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER B
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one, the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was full of friends.
+
+----- ANSWER C
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER D
+The bus from Manali to Leh took two days, with an overnight stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER E
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER F
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER G
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER H
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER I
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER J
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER K
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER L
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER M
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER N
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER O
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one, the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+----- ANSWER P
+The bus from Manali to Leh took two days, with a night stop in a tent camp halfway. The road climbs through three high passes, and at the top of the last one, the driver stopped so everyone could tie a prayer flag to the pole. By the time we rolled into Leh, the whole bus was friends.
+
+=== END CASE grammar-en-165
+
+=== CASE grammar-en-168 | grammar | medium text | 15 answers
+INPUT:
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted the both devices and checked that they are on the same wifi. The manual says to press for ten seconds the reset button, which I did, and nothing did not happen. Does anyone know what else I could try?
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/extra_word] "the both devices" -> "both devices"
+  2. [grammar/word_order] "press for ten seconds the reset button" -> "press the reset button for ten seconds"
+  3. [grammar/double_negative] "nothing did not happen" -> "nothing happened"
+
+ANSWER KEY (the fully corrected text):
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same wifi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER A
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER B
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same wifi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER C
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER D
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER E
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER F
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER G
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER H
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER I
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, but nothing happened. Does anyone know what else I could try?
+
+----- ANSWER J
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER K
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER L
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same WiFi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER M
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER N
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same wifi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+----- ANSWER O
+I am trying to set up the printer in our office, but the computer cannot find it on the network. I have already restarted both devices and checked that they are on the same Wi-Fi. The manual says to press the reset button for ten seconds, which I did, and nothing happened. Does anyone know what else I could try?
+
+=== END CASE grammar-en-168
+
+=== CASE grammar-en-169 | grammar | medium text | 15 answers
+INPUT:
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I growed the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "I growed" -> "I grew"
+  2. [grammar/preposition] "an asset for your" -> "an asset to your"
+
+ANSWER KEY (the fully corrected text):
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset to your team.
+
+----- ANSWER A
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER B
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER C
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER D
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER E
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER F
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER G
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER H
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER I
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER J
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER K
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER L
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset to your team.
+
+----- ANSWER M
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER N
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset for your team.
+
+----- ANSWER O
+I am writing to express my interest in the marketing assistant role at Himalaya Tours. For the past two years, I have managed the social media accounts of a small trekking company in Leh, where I grew the audience from 2,000 to 15,000 followers. I am confident that my experience with local tourism would be an asset to your team.
+
+=== END CASE grammar-en-169
+
+=== CASE grammar-en-172 | grammar | medium text | 16 answers
+INPUT:
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who speaks also Tibetan, so we are already friends. Tomorrow the classes are begin at eight. Please tell Popo that I will call him in Sunday after the morning prayers.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/word_order] "speaks also Tibetan" -> "also speaks Tibetan"
+  2. [grammar/extra_word] "are begin" -> "begin"
+  3. [grammar/preposition] "in Sunday" -> "on Sunday"
+
+ANSWER KEY (the fully corrected text):
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER A
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER B
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER C
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who speaks Tibetan, so we are already friends. Tomorrow classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER D
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER E
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER F
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER G
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER H
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER I
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER J
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER K
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER L
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER M
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER N
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER O
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+----- ANSWER P
+Amala, I reached the hostel safely. The room is small but clean, and my roommate is a girl from Sikkim who also speaks Tibetan, so we are already friends. Tomorrow the classes begin at eight. Please tell Popo that I will call him on Sunday after the morning prayers.
+
+=== END CASE grammar-en-172
+
+=== CASE grammar-en-171 | grammar | medium text | 15 answers
+INPUT:
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons they stay with you long after final whistle, and they are useful in every job and every friendship.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/extra_word] "lessons they stay" -> "lessons stay"
+  2. [grammar/article] "after final whistle" -> "after the final whistle"
+
+ANSWER KEY (the fully corrected text):
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER A
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you don't like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER B
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER C
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER D
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER E
+Sports teach children more than just how to win. When you play on a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER F
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER G
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER H
+Sports teach children more than just how to win. When you play on a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER I
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER J
+Sports teach children more than just how to win. When you play on a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER K
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER L
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER M
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER N
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+----- ANSWER O
+Sports teach children more than just how to win. When you play in a team, you learn to trust other people, to accept decisions you do not like, and to keep going when you are tired. These lessons stay with you long after the final whistle, and they are useful in every job and every friendship.
+
+=== END CASE grammar-en-171
+
+=== CASE grammar-en-176 | grammar | medium text | 16 answers
+INPUT:
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER B
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER C
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER D
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER E
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER F
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER G
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER H
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER I
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER J
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER K
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER L
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER M
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER N
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER O
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+----- ANSWER P
+Hi Karma, I have booked the meeting room for Thursday from ten to twelve. The projector is already set up, and the client's team will arrive around half past nine, so please be there a little early. Lunch will be delivered at noon.
+
+=== END CASE grammar-en-176
+
+=== CASE grammar-en-175 | grammar | medium text | 16 answers
+INPUT:
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the clients team.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_word] "there questions about" -> "there are questions about"
+  2. [punctuation/apostrophe] "the clients team" -> "the client's team"
+
+ANSWER KEY (the fully corrected text):
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER A
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER B
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER C
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER D
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER E
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER F
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER G
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER H
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER I
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER J
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER K
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER L
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER M
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the clients' team.
+
+----- ANSWER N
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER O
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+----- ANSWER P
+Hi all, the client has asked for a short demo of the booking feature on Thursday at 2 p.m. I will share my screen, but I would like someone from the backend team to join in case there are questions about the API. Please reply by tomorrow if you can make it, so I can send the invite to the client's team.
+
+=== END CASE grammar-en-175
+
+=== CASE grammar-en-174 | grammar | medium text | 16 answers
+INPUT:
+Thangka painting is a old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how much beautiful it looks. Only after years of practice the student is allowed to paint the face, which is always do last.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/article] "a old" -> "an old"
+  2. [grammar/extra_word] "how much beautiful" -> "how beautiful"
+  3. [grammar/word_order] "practice the student is allowed" -> "practice is the student allowed"
+  4. [grammar/verb_tense] "always do last" -> "always done last"
+
+ANSWER KEY (the fully corrected text):
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER A
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER B
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER C
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER D
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER E
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER F
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER G
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER H
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER I
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER J
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER K
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER L
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with the wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER M
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice, the student is allowed to paint the face, which is always done last.
+
+----- ANSWER N
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER O
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+----- ANSWER P
+Thangka painting is an old art form that has been passed from teacher to student for many centuries. A painter must first learn the exact proportions of each figure, because a Buddha drawn with wrong measurements is considered incorrect, no matter how beautiful it looks. Only after years of practice is the student allowed to paint the face, which is always done last.
+
+=== END CASE grammar-en-174
+
+=== CASE grammar-en-173 | grammar | medium text | 16 answers
+INPUT:
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around there homes, because this is where the mosquitoes breeds. Free testing is available at the district hospital every weekday morning.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "around there homes" -> "around their homes"
+  2. [grammar/subject_verb_agreement] "mosquitoes breeds" -> "mosquitoes breed"
+
+ANSWER KEY (the fully corrected text):
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER A
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER B
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER C
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER D
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER E
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER F
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER G
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER H
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER I
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER J
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER K
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER L
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER M
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER N
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER O
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+----- ANSWER P
+Health officials have confirmed three new cases of dengue in the district this week, bringing the total for the season to twenty-one. Residents are being asked to empty any containers of standing water around their homes, because this is where the mosquitoes breed. Free testing is available at the district hospital every weekday morning.
+
+=== END CASE grammar-en-173
+
+=== CASE grammar-en-177 | grammar | medium text | 16 answers
+INPUT:
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the childrens of the neighbourhood called him the Bird Uncle. One day in november the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seem to remember him.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/plural_form] "the childrens" -> "the children"
+  2. [punctuation/capitalization] "november" -> "November"
+  3. [grammar/verb_tense] "pigeons seem to" -> "pigeons seemed to"
+
+ANSWER KEY (the fully corrected text):
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER A
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER B
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER C
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER D
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER E
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER F
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER G
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER H
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November, the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick, and the pigeons seemed to remember him.
+
+----- ANSWER I
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER J
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER K
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER L
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER M
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER N
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick, and the pigeons seemed to remember him.
+
+----- ANSWER O
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+----- ANSWER P
+The old man sat on the same bench every afternoon, feeding the pigeons from a paper bag. Nobody knew his name, but the children of the neighbourhood called him the Bird Uncle. One day in November the bench was empty, and it stayed empty for a week. When he finally returned, he was walking with a stick and the pigeons seemed to remember him.
+
+=== END CASE grammar-en-177
+
+=== CASE grammar-en-170 | grammar | medium text | 16 answers
+INPUT:
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not helped with the luggages, and then charged me more then the price shown in the app. I have called your support line three times, but every time the call drops after few minutes.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/verb_tense] "did not helped" -> "did not help"
+  2. [grammar/plural_form] "the luggages" -> "the luggage"
+  3. [spelling/homophone] "more then the" -> "more than the"
+  4. [grammar/article] "after few minutes" -> "after a few minutes"
+
+ANSWER KEY (the fully corrected text):
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER A
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER B
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER C
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER D
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER E
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER F
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER G
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER H
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER I
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER J
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER K
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER L
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER M
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER N
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER O
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+----- ANSWER P
+To whom it may concern, on 14 March I booked a taxi through your app from the airport to the city centre. The driver arrived forty minutes late, did not help with the luggage, and then charged me more than the price shown in the app. I have called your support line three times, but every time the call drops after a few minutes.
+
+=== END CASE grammar-en-170
+
+=== CASE grammar-en-178 | grammar | medium text | 16 answers
+INPUT:
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed about, I will send you the revised budget until Monday. Our team is also preparing a short presentation for explain the new timeline to the board. If you have any question in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/extra_word] "discussed about" -> "discussed"
+  2. [grammar/preposition] "until Monday" -> "by Monday"
+  3. [grammar/preposition] "for explain the" -> "to explain the"
+  4. [grammar/plural_form] "any question in" -> "any questions in"
+
+ANSWER KEY (the fully corrected text):
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER A
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER B
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER C
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER D
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER E
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER F
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER G
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER H
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER I
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER J
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER K
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER L
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER M
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER N
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER O
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+----- ANSWER P
+Dear Mr. Rai, thank you for the meeting yesterday. As we discussed, I will send you the revised budget by Monday. Our team is also preparing a short presentation to explain the new timeline to the board. If you have any questions in the meantime, please do not hesitate to contact me or my colleague Pema.
+
+=== END CASE grammar-en-178
+
+=== CASE grammar-en-179 | grammar | medium text | 16 answers
+INPUT:
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drived us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, who gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "even drived us" -> "even drove us"
+  2. [grammar/pronoun_case] "outside, who gets" -> "outside, which gets"
+
+ANSWER KEY (the fully corrected text):
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER A
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER B
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER C
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER D
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER E
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER F
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER G
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER H
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER I
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER J
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER K
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER L
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER M
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER N
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER O
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+----- ANSWER P
+We stayed at this guesthouse for four nights in May. The owner, Mrs. Tamang, was incredibly kind and even drove us to the bus station on the last morning. The rooms are basic but spotless, and the breakfast is generous. The only downside is the road outside, which gets noisy early in the morning, so bring earplugs if you are a light sleeper.
+
+=== END CASE grammar-en-179
+
+=== CASE grammar-en-180 | grammar | medium text | 16 answers
+INPUT:
+Since I moved to Bangalore, my life has changed a lot. In my village I use to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, specially my little sister, but I am also proud of myself for manage on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/verb_tense] "I use to wake" -> "I used to wake"
+  2. [word_choice/confused_words] "specially my" -> "especially my"
+  3. [grammar/verb_tense] "for manage on" -> "for managing on"
+
+ANSWER KEY (the fully corrected text):
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER A
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER B
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER C
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER D
+Since I moved to Bangalore, my life has changed a lot. In my village, I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month, my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER E
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER F
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER G
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER H
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER I
+Since I moved to Bangalore, my life has changed a lot. In my village, I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month, my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER J
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER K
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER L
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER M
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER N
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER O
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+----- ANSWER P
+Since I moved to Bangalore, my life has changed a lot. In my village I used to wake up with the sun, but here I wake up with the sound of traffic. I miss my family, especially my little sister, but I am also proud of myself for managing on my own. Next month my parents will visit me for the first time, and I cannot wait to show them the city.
+
+=== END CASE grammar-en-180

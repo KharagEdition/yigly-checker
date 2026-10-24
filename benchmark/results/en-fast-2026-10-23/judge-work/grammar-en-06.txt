@@ -1,0 +1,1181 @@
+JUDGE CHUNK grammar-en-06: 20 cases (grammar-en-101 to grammar-en-123), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-101 | grammar | short text | 16 answers
+INPUT:
+Its the first time I write an essay in English.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/apostrophe] "Its the" -> "It's the"
+  2. [grammar/verb_tense] "I write" -> "I've written"
+
+ANSWER KEY (the fully corrected text):
+It's the first time I've written an essay in English.
+
+----- ANSWER A
+It's the first time I write an essay in English.
+
+----- ANSWER B
+It's the first time I have written an essay in English.
+
+----- ANSWER C
+It's the first time I write an essay in English.
+
+----- ANSWER D
+It's the first time I've written an essay in English.
+
+----- ANSWER E
+It's the first time I have written an essay in English.
+
+----- ANSWER F
+It's the first time I have written an essay in English.
+
+----- ANSWER G
+It's the first time I have written an essay in English.
+
+----- ANSWER H
+It's the first time I write an essay in English.
+
+----- ANSWER I
+It's the first time I've written an essay in English.
+
+----- ANSWER J
+It's the first time I've written an essay in English.
+
+----- ANSWER K
+It's the first time I have written an essay in English.
+
+----- ANSWER L
+It's the first time I've written an essay in English.
+
+----- ANSWER M
+It's the first time I write an essay in English.
+
+----- ANSWER N
+It's the first time I have written an essay in English.
+
+----- ANSWER O
+It's the first time I've written an essay in English.
+
+----- ANSWER P
+It's the first time I have written an essay in English.
+
+=== END CASE grammar-en-101
+
+=== CASE grammar-en-102 | grammar | medium text | 15 answers
+INPUT:
+Hi team, the server was down this morning, everything is working now, but we doesn't know the cause yet.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/comma] "morning, everything" -> "morning. Everything"
+  2. [grammar/subject_verb_agreement] "we doesn't" -> "we don't"
+
+ANSWER KEY (the fully corrected text):
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER A
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER B
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER C
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER D
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER E
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER F
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER G
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER H
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER I
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER J
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER K
+Hi team, the server was down this morning, everything is working now, but we don't know the cause yet.
+
+----- ANSWER L
+Hi team, the server was down this morning; everything is working now, but we don't know the cause yet.
+
+----- ANSWER M
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER N
+Hi team, the server was down this morning. Everything is working now, but we don't know the cause yet.
+
+----- ANSWER O
+Hi team, the server was down this morning; everything is working now, but we don't know the cause yet.
+
+=== END CASE grammar-en-102
+
+=== CASE grammar-en-103 | grammar | short text | 16 answers
+INPUT:
+The road to Namtso Lake is very beautiful but the air is thin there.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/comma] "beautiful but" -> "beautiful, but"
+
+ANSWER KEY (the fully corrected text):
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER A
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER B
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER C
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER D
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER E
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER F
+The road to Namtso Lake is very beautiful but the air is thin there.
+
+----- ANSWER G
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER H
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER I
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER J
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER K
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER L
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER M
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER N
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER O
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+----- ANSWER P
+The road to Namtso Lake is very beautiful, but the air is thin there.
+
+=== END CASE grammar-en-103
+
+=== CASE grammar-en-104 | grammar | short text | 15 answers
+INPUT:
+I am interesting in learning photography.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "am interesting" -> "am interested"
+
+ANSWER KEY (the fully corrected text):
+I am interested in learning photography.
+
+----- ANSWER A
+I am interested in learning photography.
+
+----- ANSWER B
+I am interested in learning photography.
+
+----- ANSWER C
+I am interested in learning photography.
+
+----- ANSWER D
+I am interested in learning photography.
+
+----- ANSWER E
+I am interested in learning photography.
+
+----- ANSWER F
+I am interested in learning photography.
+
+----- ANSWER G
+I am interested in learning photography.
+
+----- ANSWER H
+I am interested in learning photography.
+
+----- ANSWER I
+I am interested in learning photography.
+
+----- ANSWER J
+I am interested in learning photography.
+
+----- ANSWER K
+I am interested in learning photography.
+
+----- ANSWER L
+I am interested in learning photography.
+
+----- ANSWER M
+I am interested in learning photography.
+
+----- ANSWER N
+I am interested in learning photography.
+
+----- ANSWER O
+I am interested in learning photography.
+
+=== END CASE grammar-en-104
+
+=== CASE grammar-en-105 | grammar | short text | 16 answers
+INPUT:
+The informations in this article is not reliable, so I did not used it in my essay.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/plural_form] "informations" -> "information"
+  2. [grammar/verb_tense] "did not used" -> "did not use"
+
+ANSWER KEY (the fully corrected text):
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER A
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER B
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER C
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER D
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER E
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER F
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER G
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER H
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER I
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER J
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER K
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER L
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER M
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER N
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER O
+The information in this article is not reliable, so I did not use it in my essay.
+
+----- ANSWER P
+The information in this article is not reliable, so I did not use it in my essay.
+
+=== END CASE grammar-en-105
+
+=== CASE grammar-en-106 | grammar | short text | 15 answers
+INPUT:
+Students who studies regularly usually get better result than those who study only before the exam.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/subject_verb_agreement] "who studies regularly" -> "who study regularly"
+  2. [grammar/plural_form] "better result" -> "better results"
+
+ANSWER KEY (the fully corrected text):
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER A
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER B
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER C
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER D
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER E
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER F
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER G
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER H
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER I
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER J
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER K
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER L
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER M
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER N
+Students who study regularly usually get better results than those who study only before the exam.
+
+----- ANSWER O
+Students who study regularly usually get better results than those who study only before the exam.
+
+=== END CASE grammar-en-106
+
+=== CASE grammar-en-107 | grammar | short text | 15 answers
+INPUT:
+Last year we travel to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/verb_tense] "we travel" -> "we traveled"
+  2. [punctuation/comma] "Ladakh, the" -> "Ladakh. The"
+
+ANSWER KEY (the fully corrected text):
+Last year we traveled to Ladakh. The mountains were incredible and we took hundreds of photos.
+
+----- ANSWER A
+Last year we traveled to Ladakh; the mountains were incredible, and we took hundreds of photos.
+
+----- ANSWER B
+Last year we traveled to Ladakh; the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER C
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER D
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER E
+Last year we traveled to Ladakh; the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER F
+Last year we traveled to Ladakh. The mountains were incredible, and we took hundreds of photos.
+
+----- ANSWER G
+Last year we traveled to Ladakh; the mountains were incredible, and we took hundreds of photos.
+
+----- ANSWER H
+Last year we travelled to Ladakh; the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER I
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER J
+Last year we traveled to Ladakh; the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER K
+Last year we traveled to Ladakh; the mountains were incredible, and we took hundreds of photos.
+
+----- ANSWER L
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER M
+Last year we traveled to Ladakh; the mountains were incredible, and we took hundreds of photos.
+
+----- ANSWER N
+Last year we traveled to Ladakh, the mountains were incredible and we took hundreds of photos.
+
+----- ANSWER O
+Last year we traveled to Ladakh; the mountains were incredible, and we took hundreds of photos.
+
+=== END CASE grammar-en-107
+
+=== CASE grammar-en-109 | grammar | short text | 15 answers
+INPUT:
+My friend is the most kindest person I know.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/comparative_superlative] "most kindest" -> "kindest"
+
+ANSWER KEY (the fully corrected text):
+My friend is the kindest person I know.
+
+----- ANSWER A
+My friend is the kindest person I know.
+
+----- ANSWER B
+My friend is the kindest person I know.
+
+----- ANSWER C
+My friend is the kindest person I know.
+
+----- ANSWER D
+My friend is the kindest person I know.
+
+----- ANSWER E
+My friend is the kindest person I know.
+
+----- ANSWER F
+My friend is the kindest person I know.
+
+----- ANSWER G
+My friend is the kindest person I know.
+
+----- ANSWER H
+My friend is the kindest person I know.
+
+----- ANSWER I
+My friend is the kindest person I know.
+
+----- ANSWER J
+My friend is the kindest person I know.
+
+----- ANSWER K
+My friend is the kindest person I know.
+
+----- ANSWER L
+My friend is the kindest person I know.
+
+----- ANSWER M
+My friend is the kindest person I know.
+
+----- ANSWER N
+My friend is the kindest person I know.
+
+----- ANSWER O
+My friend is the kindest person I know.
+
+=== END CASE grammar-en-109
+
+=== CASE grammar-en-108 | grammar | short text | 15 answers
+INPUT:
+Sorry I am late. I lost the bus this morning.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "lost the bus" -> "missed the bus"
+
+ANSWER KEY (the fully corrected text):
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER A
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER B
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER C
+Sorry, I am late. I missed the bus this morning.
+
+----- ANSWER D
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER E
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER F
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER G
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER H
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER I
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER J
+Sorry I am late. I lost the bus this morning.
+
+----- ANSWER K
+Sorry, I am late. I missed the bus this morning.
+
+----- ANSWER L
+Sorry I am late. I lost the bus this morning.
+
+----- ANSWER M
+Sorry I am late. I missed the bus this morning.
+
+----- ANSWER N
+Sorry I am late. I lost the bus this morning.
+
+----- ANSWER O
+Sorry I am late. I missed the bus this morning.
+
+=== END CASE grammar-en-108
+
+=== CASE grammar-en-110 | grammar | short text | 16 answers
+INPUT:
+My brother is taller than me, but he is two years younger than my sister.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+My brother is taller than I am, but he is two years younger than my sister.
+
+----- ANSWER B
+My brother is taller than I am, but he is two years younger than my sister.
+
+----- ANSWER C
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER D
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER E
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER F
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER G
+My brother is taller than I, but he is two years younger than my sister.
+
+----- ANSWER H
+My brother is taller than I, but he is two years younger than my sister.
+
+----- ANSWER I
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER J
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER K
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER L
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER M
+My brother is taller than I, but he is two years younger than my sister.
+
+----- ANSWER N
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER O
+My brother is taller than me, but he is two years younger than my sister.
+
+----- ANSWER P
+My brother is taller than me, but he is two years younger than my sister.
+
+=== END CASE grammar-en-110
+
+=== CASE grammar-en-112 | grammar | medium text | 15 answers
+INPUT:
+I bought this kettle two weeks ago and it already stopped working. The customer service not helpful at all, they just told me to read the manual again.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_word] "service not helpful" -> "service was not helpful"
+  2. [punctuation/comma] "at all, they" -> "at all. They"
+
+ANSWER KEY (the fully corrected text):
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all. They just told me to read the manual again.
+
+----- ANSWER A
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER B
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER C
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER D
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER E
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER F
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER G
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER H
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER I
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER J
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER K
+I bought this kettle two weeks ago and it already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER L
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER M
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+----- ANSWER N
+I bought this kettle two weeks ago and it has already stopped working. The customer service is not helpful at all; they just told me to read the manual again.
+
+----- ANSWER O
+I bought this kettle two weeks ago and it has already stopped working. The customer service was not helpful at all; they just told me to read the manual again.
+
+=== END CASE grammar-en-112
+
+=== CASE grammar-en-111 | grammar | medium text | 15 answers
+INPUT:
+Dear Mr. Patel, I am writing to inform you that the meeting has been move to Thursday. The agenda and the minutes are attached please let me know if this time is convenient for you.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/verb_tense] "has been move" -> "has been moved"
+  2. [punctuation/run_on] "are attached please let" -> "are attached. Please let"
+
+ANSWER KEY (the fully corrected text):
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER A
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER B
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER C
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER D
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER E
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER F
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER G
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER H
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER I
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER J
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER K
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER L
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached. Please let me know if this time is convenient for you.
+
+----- ANSWER M
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER N
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+----- ANSWER O
+Dear Mr. Patel, I am writing to inform you that the meeting has been moved to Thursday. The agenda and the minutes are attached; please let me know if this time is convenient for you.
+
+=== END CASE grammar-en-111
+
+=== CASE grammar-en-114 | grammar | medium text | 15 answers
+INPUT:
+Pollution is one of the most serious problem in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factorys.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/plural_form] "serious problem" -> "serious problems"
+  2. [spelling/spelling] "factorys" -> "factories"
+
+ANSWER KEY (the fully corrected text):
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER A
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER B
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER C
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER D
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER E
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER F
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER G
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER H
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER I
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER J
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER K
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER L
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER M
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER N
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+----- ANSWER O
+Pollution is one of the most serious problems in big cities. Every year, thousands of people get sick because the air is full of smoke from cars and factories.
+
+=== END CASE grammar-en-114
+
+=== CASE grammar-en-113 | grammar | medium text | 16 answers
+INPUT:
+I am learning Tibetan since three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read every day one page.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/verb_tense] "I am learning" -> "I have been learning"
+  2. [grammar/preposition] "since three years" -> "for three years"
+  3. [grammar/word_order] "read every day one page" -> "read one page every day"
+
+ANSWER KEY (the fully corrected text):
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER A
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER B
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER C
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading old texts will help me, so I try to read one page every day.
+
+----- ANSWER D
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading old texts will help me, so I try to read one page every day.
+
+----- ANSWER E
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER F
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER G
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER H
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER I
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER J
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading old texts will help me, so I try to read one page every day.
+
+----- ANSWER K
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER L
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER M
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER N
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading old texts will help me, so I try to read one page every day.
+
+----- ANSWER O
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+----- ANSWER P
+I have been learning Tibetan for three years, but I still find the spelling very difficult. My teacher says that reading the old texts will help me, so I try to read one page every day.
+
+=== END CASE grammar-en-113
+
+=== CASE grammar-en-115 | grammar | medium text | 16 answers
+INPUT:
+hey, are you free on saturday? Me and Dolma are planning to go hiking near the lake and we don't have no idea which trail is best. Can you recommend one?
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/capitalization] "hey," -> "Hey,"
+  2. [punctuation/capitalization] "saturday" -> "Saturday"
+  3. [grammar/pronoun_case] "Me and Dolma are" -> "Dolma and I are"
+  4. [grammar/double_negative] "don't have no idea" -> "have no idea"
+
+ANSWER KEY (the fully corrected text):
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER A
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER B
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER C
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we don't know which trail is best. Can you recommend one?
+
+----- ANSWER D
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER E
+Hey, are you free on Saturday? Me and Dolma are planning to go hiking near the lake and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER F
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER G
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER H
+Hey, are you free on Saturday? Me and Dolma are planning to go hiking near the lake and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER I
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER J
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER K
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER L
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER M
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we don't have any idea which trail is best. Can you recommend one?
+
+----- ANSWER N
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER O
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+----- ANSWER P
+Hey, are you free on Saturday? Dolma and I are planning to go hiking near the lake, and we have no idea which trail is best. Can you recommend one?
+
+=== END CASE grammar-en-115
+
+=== CASE grammar-en-116 | grammar | medium text | 15 answers
+INPUT:
+On the second day we drove to the coast. The road was narrow and full of the holes, but the view of the ocean was worth every minute we stopped at least ten times to take photos.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/extra_word] "full of the holes" -> "full of holes"
+  2. [punctuation/run_on] "every minute we stopped" -> "every minute. We stopped"
+
+ANSWER KEY (the fully corrected text):
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER A
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute; we stopped at least ten times to take photos.
+
+----- ANSWER B
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute; we stopped at least ten times to take photos.
+
+----- ANSWER C
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER D
+On the second day, we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER E
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER F
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth it; we stopped at least ten times to take photos.
+
+----- ANSWER G
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth it; we stopped at least ten times to take photos.
+
+----- ANSWER H
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER I
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute. We stopped at least ten times to take photos.
+
+----- ANSWER J
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth it. Every minute we stopped at least ten times to take photos.
+
+----- ANSWER K
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute we stopped at least ten times to take photos.
+
+----- ANSWER L
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute — we stopped at least ten times to take photos.
+
+----- ANSWER M
+On the second day we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth it. We stopped at least ten times to take photos.
+
+----- ANSWER N
+On the second day, we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth it, even though we stopped at least ten times to take photos.
+
+----- ANSWER O
+On the second day, we drove to the coast. The road was narrow and full of holes, but the view of the ocean was worth every minute; we stopped at least ten times to take photos.
+
+=== END CASE grammar-en-116
+
+=== CASE grammar-en-121 | grammar | medium text | 16 answers
+INPUT:
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER B
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER C
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER D
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER E
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER F
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER G
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER H
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning, we walked to the small monastery on the ridge above the river.
+
+----- ANSWER I
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER J
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER K
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER L
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER M
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER N
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER O
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+----- ANSWER P
+We reached the village just before sunset. The host family gave us butter tea and a warm place to sleep, and in the morning we walked to the small monastery on the ridge above the river.
+
+=== END CASE grammar-en-121
+
+=== CASE grammar-en-122 | grammar | medium text | 16 answers
+INPUT:
+Has anyone else had problem with the latest update? Since I installed it, my phone every few hours restarts and the battery drains much more faster than before.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/plural_form] "had problem" -> "had problems"
+  2. [grammar/word_order] "phone every few hours restarts" -> "phone restarts every few hours"
+  3. [grammar/comparative_superlative] "more faster" -> "faster"
+
+ANSWER KEY (the fully corrected text):
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER A
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER B
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER C
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER D
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours, and the battery drains much faster than before.
+
+----- ANSWER E
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER F
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER G
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER H
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER I
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER J
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER K
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER L
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER M
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER N
+Has anyone else had a problem with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER O
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+----- ANSWER P
+Has anyone else had problems with the latest update? Since I installed it, my phone restarts every few hours and the battery drains much faster than before.
+
+=== END CASE grammar-en-122
+
+=== CASE grammar-en-118 | grammar | medium text | 16 answers
+INPUT:
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on sundays, and nobody has told us nothing about how long the project will take.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "sundays" -> "Sundays"
+  2. [grammar/double_negative] "told us nothing about" -> "told us anything about"
+
+ANSWER KEY (the fully corrected text):
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER A
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER B
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER C
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER D
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER E
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER F
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER G
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER H
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER I
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER J
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER K
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER L
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER M
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER N
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER O
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+----- ANSWER P
+The noise from the building site next to my flat is unbearable. The workers start at six in the morning, even on Sundays, and nobody has told us anything about how long the project will take.
+
+=== END CASE grammar-en-118
+
+=== CASE grammar-en-123 | grammar | medium text | 15 answers
+INPUT:
+I am applying to the position of junior accountant that was advertised on your website. I have graduated in 2024 with a degree in commerce, and I have been working at a small firm in delhi since then.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/preposition] "applying to the position" -> "applying for the position"
+  2. [grammar/verb_tense] "I have graduated in 2024" -> "I graduated in 2024"
+  3. [punctuation/capitalization] "delhi" -> "Delhi"
+
+ANSWER KEY (the fully corrected text):
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER A
+I am applying to the position of junior accountant that was advertised on your website. I have graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER B
+I am applying to the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER C
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER D
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER E
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER F
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER G
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce and have been working at a small firm in Delhi since then.
+
+----- ANSWER H
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER I
+I am applying to the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER J
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER K
+I am applying for the position of Junior Accountant that was advertised on your website. I graduated in 2024 with a degree in Commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER L
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER M
+I am applying for the position of Junior Accountant that was advertised on your website. I graduated in 2024 with a degree in Commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER N
+I am applying to the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+----- ANSWER O
+I am applying for the position of junior accountant that was advertised on your website. I graduated in 2024 with a degree in commerce, and I have been working at a small firm in Delhi since then.
+
+=== END CASE grammar-en-123

@@ -1,0 +1,308 @@
+grammar-en-140 A 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 B 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 C 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 D 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 F 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 G 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 I 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 K 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 L 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 N 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 O 100 100 100 100 | all fixed, semicolon valid for run-on
+grammar-en-140 E 75 100 100 85 | comma splice left
+grammar-en-140 M 75 100 100 85 | comma splice left
+grammar-en-140 H 100 100 100 100 | clean
+grammar-en-140 J 100 75 85 100 | changed can to could needlessly
+grammar-en-143 A 100 100 100 100 | clean
+grammar-en-143 B 100 100 100 100 | clean
+grammar-en-143 C 100 100 100 100 | clean
+grammar-en-143 D 100 100 100 100 | clean
+grammar-en-143 E 100 100 100 100 | clean
+grammar-en-143 F 100 100 100 100 | clean
+grammar-en-143 G 100 100 100 100 | clean
+grammar-en-143 H 100 100 100 100 | clean
+grammar-en-143 I 100 100 100 100 | clean
+grammar-en-143 J 100 100 100 100 | clean
+grammar-en-143 K 100 100 100 100 | clean
+grammar-en-143 L 100 100 100 100 | clean
+grammar-en-143 M 100 100 100 100 | clean
+grammar-en-143 N 100 100 100 100 | clean
+grammar-en-143 O 100 100 100 100 | clean
+grammar-en-143 P 100 100 100 100 | clean
+grammar-en-142 D 100 100 100 100 | clean
+grammar-en-142 F 100 100 100 100 | clean
+grammar-en-142 H 100 100 100 100 | clean
+grammar-en-142 J 100 100 100 100 | clean
+grammar-en-142 M 100 100 100 100 | clean
+grammar-en-142 N 100 100 100 100 | clean
+grammar-en-142 A 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 B 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 C 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 E 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 I 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 K 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 L 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 O 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 P 80 100 100 90 | fixed Main Street and quite; left 'in the new' (valid-ish)
+grammar-en-142 G 0 100 100 20 | nothing fixed
+grammar-en-144 A 100 100 100 100 | clean
+grammar-en-144 B 100 100 100 100 | clean
+grammar-en-144 C 100 100 100 100 | clean
+grammar-en-144 D 100 100 100 100 | clean
+grammar-en-144 E 100 100 100 100 | clean
+grammar-en-144 F 100 100 100 100 | clean
+grammar-en-144 H 100 100 100 100 | clean
+grammar-en-144 I 100 100 100 100 | clean
+grammar-en-144 J 100 100 100 100 | clean
+grammar-en-144 K 100 100 100 100 | clean
+grammar-en-144 L 100 100 100 100 | clean
+grammar-en-144 M 100 100 100 100 | clean
+grammar-en-144 N 100 100 100 100 | clean
+grammar-en-144 O 100 100 100 100 | clean
+grammar-en-144 G 100 90 100 100 | travelling valid variant, slight spelling change
+grammar-en-146 A 100 100 100 100 | semicolon valid fix
+grammar-en-146 B 100 100 100 100 | semicolon valid fix
+grammar-en-146 C 100 100 100 100 | semicolon valid fix
+grammar-en-146 D 100 100 100 100 | semicolon valid fix
+grammar-en-146 E 100 100 100 100 | semicolon valid fix
+grammar-en-146 F 100 100 100 100 | semicolon valid fix
+grammar-en-146 G 100 100 100 100 | semicolon valid fix
+grammar-en-146 H 100 100 100 100 | semicolon valid fix
+grammar-en-146 J 100 100 100 100 | semicolon valid fix
+grammar-en-146 K 100 100 100 100 | semicolon valid fix
+grammar-en-146 L 100 100 100 100 | semicolon valid fix
+grammar-en-146 M 100 100 100 100 | semicolon valid fix
+grammar-en-146 O 100 100 100 100 | semicolon valid fix
+grammar-en-146 I 90 85 100 90 | em dash for run-on; dramatic dash, style shift
+grammar-en-146 N 100 85 100 90 | semicolon valid; needless comma before 'and' makes clumsy
+grammar-en-145 B 100 100 100 100 | clean
+grammar-en-145 C 100 100 100 100 | clean
+grammar-en-145 E 100 100 100 100 | clean
+grammar-en-145 G 100 100 100 100 | clean
+grammar-en-145 H 100 100 100 100 | clean
+grammar-en-145 I 100 100 100 100 | clean
+grammar-en-145 J 100 100 100 100 | clean
+grammar-en-145 L 100 100 100 100 | clean
+grammar-en-145 M 100 100 100 100 | clean
+grammar-en-145 O 100 100 100 100 | clean
+grammar-en-145 A 70 100 100 75 | left Who's turn
+grammar-en-145 D 70 100 100 75 | left Who's turn
+grammar-en-145 F 100 40 80 90 | switched to US colors and May 20 needlessly
+grammar-en-145 K 85 70 85 100 | reworded 'wants two colours for the logo' instead of reordering
+grammar-en-145 N 100 80 100 90 | comma swapped for semicolon needlessly
+grammar-en-148 A 100 100 100 100 | clean
+grammar-en-148 B 100 100 100 100 | clean
+grammar-en-148 C 100 100 100 100 | clean
+grammar-en-148 D 100 100 100 100 | clean
+grammar-en-148 F 100 100 100 100 | clean
+grammar-en-148 G 100 100 100 100 | clean
+grammar-en-148 H 100 100 100 100 | clean
+grammar-en-148 I 100 100 100 100 | clean
+grammar-en-148 J 100 100 100 100 | clean
+grammar-en-148 K 100 100 100 100 | clean
+grammar-en-148 L 100 100 100 100 | clean
+grammar-en-148 M 100 100 100 100 | clean
+grammar-en-148 N 100 100 100 100 | clean
+grammar-en-148 O 100 100 100 100 | clean
+grammar-en-148 E 100 55 100 90 | slow->slowly and added comma after Also
+grammar-en-148 P 100 80 100 95 | slow->slowly needless
+grammar-en-149 A 100 100 100 100 | clean
+grammar-en-149 B 100 100 100 100 | clean
+grammar-en-149 D 100 100 100 100 | clean
+grammar-en-149 E 100 100 100 100 | clean
+grammar-en-149 F 100 100 100 100 | clean
+grammar-en-149 I 100 100 100 100 | clean
+grammar-en-149 J 100 100 100 100 | clean
+grammar-en-149 K 100 100 100 100 | clean
+grammar-en-149 L 100 100 100 100 | clean
+grammar-en-149 M 100 100 100 100 | clean
+grammar-en-149 N 100 100 100 100 | clean
+grammar-en-149 O 100 100 100 100 | clean
+grammar-en-149 C 60 20 20 70 | cheaper turned into more expensive, meaning reversed
+grammar-en-149 G 60 20 20 70 | cheaper turned into more expensive, meaning reversed
+grammar-en-149 H 100 75 90 100 | added 'much'
+grammar-en-150 A 100 100 100 100 | clean
+grammar-en-150 B 100 100 100 100 | clean
+grammar-en-150 C 100 100 100 100 | clean
+grammar-en-150 D 100 100 100 100 | clean
+grammar-en-150 E 100 100 100 100 | clean
+grammar-en-150 F 100 100 100 100 | clean
+grammar-en-150 G 100 100 100 100 | clean
+grammar-en-150 H 100 100 100 100 | clean
+grammar-en-150 J 100 100 100 100 | clean
+grammar-en-150 K 100 100 100 100 | clean
+grammar-en-150 M 100 100 100 100 | clean
+grammar-en-150 N 100 100 100 100 | clean
+grammar-en-150 O 100 100 100 100 | clean
+grammar-en-150 I 100 75 90 100 | dropped 'has', tense change needless
+grammar-en-150 L 100 75 90 100 | dropped 'has', tense change needless
+grammar-en-147 E 100 100 100 100 | clean
+grammar-en-147 F 100 100 100 100 | clean
+grammar-en-147 H 100 100 100 100 | clean
+grammar-en-147 O 100 100 100 100 | clean
+grammar-en-147 D 100 100 100 100 | semicolon valid
+grammar-en-147 G 100 100 100 100 | semicolon valid
+grammar-en-147 C 100 95 100 100 | period fix valid; optional comma added before 'and'
+grammar-en-147 I 100 95 100 100 | period fix valid; optional comma added before 'and'
+grammar-en-147 J 100 95 100 100 | period fix valid; optional comma added before 'and'
+grammar-en-147 L 100 95 100 100 | period fix valid; optional comma added before 'and'
+grammar-en-147 A 100 92 100 100 | semicolon valid; optional comma added
+grammar-en-147 K 100 92 100 100 | semicolon valid; optional comma added
+grammar-en-147 M 100 92 100 100 | semicolon valid; optional comma added
+grammar-en-147 N 100 92 100 100 | semicolon valid; optional comma added
+grammar-en-147 P 100 92 100 100 | semicolon valid; optional comma added
+grammar-en-147 B 100 75 90 100 | semicolon, comma, and added 'ever'
+grammar-en-151 A 100 100 100 100 | clean
+grammar-en-151 C 100 100 100 100 | clean
+grammar-en-151 D 100 100 100 100 | clean
+grammar-en-151 E 100 100 100 100 | clean
+grammar-en-151 F 100 100 100 100 | clean
+grammar-en-151 I 100 100 100 100 | clean
+grammar-en-151 J 100 100 100 100 | clean
+grammar-en-151 K 100 100 100 100 | clean
+grammar-en-151 L 100 100 100 100 | clean
+grammar-en-151 M 100 100 100 100 | clean
+grammar-en-151 N 100 100 100 100 | clean
+grammar-en-151 O 100 100 100 100 | clean
+grammar-en-151 P 100 100 100 100 | clean
+grammar-en-151 B 70 100 100 80 | left 'leaves from'
+grammar-en-151 G 70 100 100 80 | left 'leaves from'
+grammar-en-151 H 35 100 100 50 | only bathroom fixed; borrow and 'from' left
+grammar-en-152 A 100 100 100 100 | clean
+grammar-en-152 B 100 100 100 100 | clean
+grammar-en-152 C 100 100 100 100 | clean
+grammar-en-152 D 100 100 100 100 | clean
+grammar-en-152 E 100 100 100 100 | clean
+grammar-en-152 F 100 100 100 100 | clean
+grammar-en-152 G 100 100 100 100 | clean
+grammar-en-152 H 100 100 100 100 | clean
+grammar-en-152 I 100 100 100 100 | clean
+grammar-en-152 J 100 100 100 100 | clean
+grammar-en-152 K 100 100 100 100 | clean
+grammar-en-152 L 100 100 100 100 | clean
+grammar-en-152 M 100 100 100 100 | clean
+grammar-en-152 N 100 100 100 100 | clean
+grammar-en-152 O 100 100 100 100 | clean
+grammar-en-152 P 100 100 100 100 | clean
+grammar-en-153 A 100 100 100 100 | clean
+grammar-en-153 B 100 100 100 100 | clean
+grammar-en-153 C 100 100 100 100 | clean
+grammar-en-153 D 100 100 100 100 | clean
+grammar-en-153 E 100 100 100 100 | clean
+grammar-en-153 F 100 100 100 100 | clean
+grammar-en-153 H 100 100 100 100 | clean
+grammar-en-153 I 100 100 100 100 | clean
+grammar-en-153 J 100 100 100 100 | clean
+grammar-en-153 K 100 100 100 100 | clean
+grammar-en-153 L 100 100 100 100 | clean
+grammar-en-153 M 100 100 100 100 | clean
+grammar-en-153 N 100 100 100 100 | clean
+grammar-en-153 O 100 100 100 100 | clean
+grammar-en-153 G 100 90 100 100 | added optional comma before 'and'
+grammar-en-155 A 100 100 100 100 | clean
+grammar-en-155 B 100 100 100 100 | clean
+grammar-en-155 C 100 100 100 100 | clean
+grammar-en-155 D 100 100 100 100 | clean
+grammar-en-155 E 100 100 100 100 | clean
+grammar-en-155 F 100 100 100 100 | clean
+grammar-en-155 G 100 100 100 100 | clean
+grammar-en-155 H 100 100 100 100 | clean
+grammar-en-155 I 100 100 100 100 | clean
+grammar-en-155 J 100 100 100 100 | clean
+grammar-en-155 K 100 100 100 100 | clean
+grammar-en-155 L 100 100 100 100 | clean
+grammar-en-155 M 100 100 100 100 | clean
+grammar-en-155 N 100 100 100 100 | clean
+grammar-en-155 O 100 100 100 100 | clean
+grammar-en-155 P 100 100 100 100 | clean
+grammar-en-156 A 100 100 100 100 | clean
+grammar-en-156 C 100 100 100 100 | clean
+grammar-en-156 D 100 100 100 100 | clean
+grammar-en-156 E 100 100 100 100 | clean
+grammar-en-156 F 100 100 100 100 | clean
+grammar-en-156 G 100 100 100 100 | clean
+grammar-en-156 I 100 100 100 100 | clean
+grammar-en-156 J 100 100 100 100 | clean
+grammar-en-156 K 100 100 100 100 | clean
+grammar-en-156 L 100 100 100 100 | clean
+grammar-en-156 M 100 100 100 100 | clean
+grammar-en-156 N 100 100 100 100 | clean
+grammar-en-156 O 100 100 100 100 | clean
+grammar-en-156 B 70 100 100 75 | 'whom' left uncorrected
+grammar-en-156 H 70 100 100 75 | 'whom' left uncorrected
+grammar-en-154 A 100 100 100 100 | clean
+grammar-en-154 B 100 100 100 100 | clean
+grammar-en-154 C 100 100 100 100 | clean
+grammar-en-154 D 100 100 100 100 | clean
+grammar-en-154 E 100 100 100 100 | clean
+grammar-en-154 F 100 100 100 100 | clean
+grammar-en-154 G 100 100 100 100 | clean
+grammar-en-154 H 100 100 100 100 | clean
+grammar-en-154 J 100 100 100 100 | clean
+grammar-en-154 K 100 100 100 100 | clean
+grammar-en-154 L 100 100 100 100 | clean
+grammar-en-154 M 100 100 100 100 | clean
+grammar-en-154 N 100 100 100 100 | clean
+grammar-en-154 O 100 100 100 100 | clean
+grammar-en-154 I 100 75 100 90 | needless comma added after 'that'
+grammar-en-157 A 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 B 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 C 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 D 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 E 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 F 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 G 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 H 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 J 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 K 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 L 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 M 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 P 100 100 100 100 | 'not yet received' valid fix
+grammar-en-157 I 100 100 100 100 | clean
+grammar-en-157 O 100 100 100 100 | clean
+grammar-en-157 N 100 70 85 90 | added paragraph break after greeting
+grammar-en-158 A 100 100 100 100 | clean
+grammar-en-158 B 100 100 100 100 | clean
+grammar-en-158 C 100 100 100 100 | clean
+grammar-en-158 D 100 100 100 100 | clean
+grammar-en-158 E 100 100 100 100 | clean
+grammar-en-158 F 100 100 100 100 | clean
+grammar-en-158 G 100 100 100 100 | clean
+grammar-en-158 H 100 100 100 100 | clean
+grammar-en-158 I 100 100 100 100 | clean
+grammar-en-158 J 100 100 100 100 | clean
+grammar-en-158 K 100 100 100 100 | clean
+grammar-en-158 L 100 100 100 100 | clean
+grammar-en-158 M 100 100 100 100 | clean
+grammar-en-158 N 100 100 100 100 | clean
+grammar-en-158 O 100 100 100 100 | clean
+grammar-en-159 D 100 100 100 100 | clean, semicolon valid
+grammar-en-159 E 100 100 100 100 | clean, semicolon valid
+grammar-en-159 K 100 100 100 100 | clean, semicolon valid
+grammar-en-159 L 100 100 100 100 | clean, semicolon valid
+grammar-en-159 A 100 90 100 100 | restructured with semicolon and comma, valid
+grammar-en-159 B 100 92 100 100 | semicolon before 'at this price' valid
+grammar-en-159 M 100 92 100 100 | semicolon before 'at this price' valid
+grammar-en-159 C 50 100 100 75 | word order left unfixed
+grammar-en-159 I 50 100 100 75 | word order left unfixed
+grammar-en-159 F 100 90 100 100 | semicolon valid; needless comma after clear
+grammar-en-159 G 95 80 100 85 | dramatic em dash plus comma
+grammar-en-159 H 100 85 100 100 | needless comma after clear; restructured semicolon
+grammar-en-159 O 100 85 100 100 | needless comma after clear; restructured semicolon
+grammar-en-159 J 100 92 100 100 | period placement valid; comma added
+grammar-en-159 N 100 88 100 100 | comma after clear; moved period
+grammar-en-160 A 100 100 100 100 | clean
+grammar-en-160 F 100 100 100 100 | clean
+grammar-en-160 G 100 100 100 100 | clean
+grammar-en-160 I 100 100 100 100 | clean
+grammar-en-160 J 100 100 100 100 | clean
+grammar-en-160 K 100 100 100 100 | clean
+grammar-en-160 L 100 100 100 100 | clean
+grammar-en-160 M 100 100 100 100 | clean
+grammar-en-160 B 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 C 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 D 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 E 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 H 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 N 100 90 100 100 | Oxford comma added needlessly
+grammar-en-160 O 100 90 100 100 | Oxford comma added needlessly

@@ -1,0 +1,1182 @@
+JUDGE CHUNK grammar-en-04: 20 cases (grammar-en-061 to grammar-en-082), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-061 | grammar | short text | 15 answers
+INPUT:
+Your going to love this new song!
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "Your going" -> "You're going"
+
+ANSWER KEY (the fully corrected text):
+You're going to love this new song!
+
+----- ANSWER A
+You're going to love this new song!
+
+----- ANSWER B
+You're going to love this new song!
+
+----- ANSWER C
+You're going to love this new song!
+
+----- ANSWER D
+You're going to love this new song!
+
+----- ANSWER E
+You're going to love this new song!
+
+----- ANSWER F
+You're going to love this new song!
+
+----- ANSWER G
+You're going to love this new song!
+
+----- ANSWER H
+You're going to love this new song!
+
+----- ANSWER I
+You're going to love this new song!
+
+----- ANSWER J
+You're going to love this new song!
+
+----- ANSWER K
+You're going to love this new song!
+
+----- ANSWER L
+You're going to love this new song!
+
+----- ANSWER M
+You're going to love this new song!
+
+----- ANSWER N
+You're going to love this new song!
+
+----- ANSWER O
+You're going to love this new song!
+
+=== END CASE grammar-en-061
+
+=== CASE grammar-en-062 | grammar | short text | 16 answers
+INPUT:
+The teacher gave Pema and I extra practice sheets because we didn't understand nothing.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/pronoun_case] "Pema and I" -> "Pema and me"
+  2. [grammar/double_negative] "didn't understand nothing" -> "didn't understand anything"
+
+ANSWER KEY (the fully corrected text):
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER A
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER B
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER C
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER D
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER E
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER F
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER G
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER H
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER I
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER J
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER K
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER L
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER M
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER N
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER O
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+----- ANSWER P
+The teacher gave Pema and me extra practice sheets because we didn't understand anything.
+
+=== END CASE grammar-en-062
+
+=== CASE grammar-en-063 | grammar | short text | 16 answers
+INPUT:
+I definately need more sleep this week I don't have no energy at all.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [spelling/spelling] "definately" -> "definitely"
+  2. [punctuation/run_on] "week I don't" -> "week. I don't"
+  3. [grammar/double_negative] "don't have no energy" -> "don't have any energy"
+
+ANSWER KEY (the fully corrected text):
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER A
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER B
+I definitely need more sleep this week; I don't have any energy at all.
+
+----- ANSWER C
+I definitely need more sleep this week; I don't have any energy at all.
+
+----- ANSWER D
+I definitely need more sleep this week; I don't have any energy at all.
+
+----- ANSWER E
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER F
+I definitely need more sleep this week; I don't have any energy at all.
+
+----- ANSWER G
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER H
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER I
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER J
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER K
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER L
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER M
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER N
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER O
+I definitely need more sleep this week. I don't have any energy at all.
+
+----- ANSWER P
+I definitely need more sleep this week. I don't have any energy at all.
+
+=== END CASE grammar-en-063
+
+=== CASE grammar-en-064 | grammar | short text | 16 answers
+INPUT:
+Learning the Tibetan alphabet were harder then I expected, but now I can read simple sentences.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/subject_verb_agreement] "alphabet were" -> "alphabet was"
+  2. [spelling/homophone] "harder then" -> "harder than"
+
+ANSWER KEY (the fully corrected text):
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER A
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER B
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER C
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER D
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER E
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER F
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER G
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER H
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER I
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER J
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER K
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER L
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER M
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER N
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER O
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+----- ANSWER P
+Learning the Tibetan alphabet was harder than I expected, but now I can read simple sentences.
+
+=== END CASE grammar-en-064
+
+=== CASE grammar-en-065 | grammar | short text | 16 answers
+INPUT:
+She speaks very well English.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/word_order] "speaks very well English" -> "speaks English very well"
+
+ANSWER KEY (the fully corrected text):
+She speaks English very well.
+
+----- ANSWER A
+She speaks English very well.
+
+----- ANSWER B
+She speaks English very well.
+
+----- ANSWER C
+She speaks English very well.
+
+----- ANSWER D
+She speaks English very well.
+
+----- ANSWER E
+She speaks English very well.
+
+----- ANSWER F
+She speaks English very well.
+
+----- ANSWER G
+She speaks English very well.
+
+----- ANSWER H
+She speaks very good English.
+
+----- ANSWER I
+She speaks English very well.
+
+----- ANSWER J
+She speaks English very well.
+
+----- ANSWER K
+She speaks English very well.
+
+----- ANSWER L
+She speaks English very well.
+
+----- ANSWER M
+She speaks English very well.
+
+----- ANSWER N
+She speaks English very well.
+
+----- ANSWER O
+She speaks English very well.
+
+----- ANSWER P
+She speaks English very well.
+
+=== END CASE grammar-en-065
+
+=== CASE grammar-en-066 | grammar | medium text | 16 answers
+INPUT:
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER B
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER C
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER D
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER E
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER F
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER G
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER H
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER I
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER J
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER K
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER L
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER M
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER N
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER O
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+----- ANSWER P
+Although fewer young people speak their heritage language at home, many communities now offer weekend classes for children.
+
+=== END CASE grammar-en-066
+
+=== CASE grammar-en-067 | grammar | short text | 16 answers
+INPUT:
+The childrens are playing in the garden.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/plural_form] "childrens" -> "children"
+
+ANSWER KEY (the fully corrected text):
+The children are playing in the garden.
+
+----- ANSWER A
+The children are playing in the garden.
+
+----- ANSWER B
+The children are playing in the garden.
+
+----- ANSWER C
+The children are playing in the garden.
+
+----- ANSWER D
+The children are playing in the garden.
+
+----- ANSWER E
+The children are playing in the garden.
+
+----- ANSWER F
+The children are playing in the garden.
+
+----- ANSWER G
+The children are playing in the garden.
+
+----- ANSWER H
+The children are playing in the garden.
+
+----- ANSWER I
+The children are playing in the garden.
+
+----- ANSWER J
+The children are playing in the garden.
+
+----- ANSWER K
+The children are playing in the garden.
+
+----- ANSWER L
+The children are playing in the garden.
+
+----- ANSWER M
+The children are playing in the garden.
+
+----- ANSWER N
+The children are playing in the garden.
+
+----- ANSWER O
+The children are playing in the garden.
+
+----- ANSWER P
+The children are playing in the garden.
+
+=== END CASE grammar-en-067
+
+=== CASE grammar-en-068 | grammar | short text | 16 answers
+INPUT:
+The new policy will effect all employees from next month.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "will effect" -> "will affect"
+
+ANSWER KEY (the fully corrected text):
+The new policy will affect all employees from next month.
+
+----- ANSWER A
+The new policy will affect all employees from next month.
+
+----- ANSWER B
+The new policy will affect all employees from next month.
+
+----- ANSWER C
+The new policy will affect all employees from next month.
+
+----- ANSWER D
+The new policy will affect all employees from next month.
+
+----- ANSWER E
+The new policy will affect all employees from next month.
+
+----- ANSWER F
+The new policy will affect all employees from next month.
+
+----- ANSWER G
+The new policy will affect all employees from next month.
+
+----- ANSWER H
+The new policy will affect all employees from next month.
+
+----- ANSWER I
+The new policy will affect all employees from next month.
+
+----- ANSWER J
+The new policy will affect all employees from next month.
+
+----- ANSWER K
+The new policy will affect all employees from next month.
+
+----- ANSWER L
+The new policy will affect all employees from next month.
+
+----- ANSWER M
+The new policy will affect all employees from next month.
+
+----- ANSWER N
+The new policy will affect all employees from next month.
+
+----- ANSWER O
+The new policy will affect all employees from next month.
+
+----- ANSWER P
+The new policy will affect all employees from next month.
+
+=== END CASE grammar-en-068
+
+=== CASE grammar-en-069 | grammar | short text | 16 answers
+INPUT:
+I have wrote three essays this week and I am very tired.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/irregular_verb] "have wrote" -> "have written"
+
+ANSWER KEY (the fully corrected text):
+I have written three essays this week and I am very tired.
+
+----- ANSWER A
+I have written three essays this week and I am very tired.
+
+----- ANSWER B
+I have written three essays this week and I am very tired.
+
+----- ANSWER C
+I have written three essays this week and I am very tired.
+
+----- ANSWER D
+I have written three essays this week and I am very tired.
+
+----- ANSWER E
+I have written three essays this week and I am very tired.
+
+----- ANSWER F
+I have written three essays this week and I am very tired.
+
+----- ANSWER G
+I have written three essays this week and I am very tired.
+
+----- ANSWER H
+I have written three essays this week and I am very tired.
+
+----- ANSWER I
+I have written three essays this week and I am very tired.
+
+----- ANSWER J
+I have written three essays this week and I am very tired.
+
+----- ANSWER K
+I have written three essays this week and I am very tired.
+
+----- ANSWER L
+I have written three essays this week and I am very tired.
+
+----- ANSWER M
+I have written three essays this week and I am very tired.
+
+----- ANSWER N
+I have written three essays this week and I am very tired.
+
+----- ANSWER O
+I have written three essays this week and I am very tired.
+
+----- ANSWER P
+I have written three essays this week and I am very tired.
+
+=== END CASE grammar-en-069
+
+=== CASE grammar-en-070 | grammar | short text | 15 answers
+INPUT:
+That restaurant was to expensive for us.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "to expensive" -> "too expensive"
+
+ANSWER KEY (the fully corrected text):
+That restaurant was too expensive for us.
+
+----- ANSWER A
+That restaurant was too expensive for us.
+
+----- ANSWER B
+That restaurant was too expensive for us.
+
+----- ANSWER C
+That restaurant was too expensive for us.
+
+----- ANSWER D
+That restaurant was too expensive for us.
+
+----- ANSWER E
+That restaurant was too expensive for us.
+
+----- ANSWER F
+That restaurant was too expensive for us.
+
+----- ANSWER G
+That restaurant was too expensive for us.
+
+----- ANSWER H
+That restaurant was too expensive for us.
+
+----- ANSWER I
+That restaurant was too expensive for us.
+
+----- ANSWER J
+That restaurant was too expensive for us.
+
+----- ANSWER K
+That restaurant was too expensive for us.
+
+----- ANSWER L
+That restaurant was too expensive for us.
+
+----- ANSWER M
+That restaurant was too expensive for us.
+
+----- ANSWER N
+That restaurant was too expensive for us.
+
+----- ANSWER O
+That restaurant was too expensive for us.
+
+=== END CASE grammar-en-070
+
+=== CASE grammar-en-072 | grammar | short text | 15 answers
+INPUT:
+Dear Sir, I am writing to inform you that i will not be able to attend the meeting on tuesday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "that i will" -> "that I will"
+  2. [punctuation/capitalization] "tuesday" -> "Tuesday"
+
+ANSWER KEY (the fully corrected text):
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER A
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER B
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER C
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER D
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER E
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER F
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER G
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER H
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER I
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER J
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER K
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER L
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER M
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER N
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+----- ANSWER O
+Dear Sir, I am writing to inform you that I will not be able to attend the meeting on Tuesday.
+
+=== END CASE grammar-en-072
+
+=== CASE grammar-en-071 | grammar | short text | 16 answers
+INPUT:
+Nobody never told me about the change of venue.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/double_negative] "Nobody never" -> "Nobody ever"
+
+ANSWER KEY (the fully corrected text):
+Nobody ever told me about the change of venue.
+
+----- ANSWER A
+Nobody ever told me about the change of venue.
+
+----- ANSWER B
+Nobody ever told me about the change of venue.
+
+----- ANSWER C
+Nobody ever told me about the change of venue.
+
+----- ANSWER D
+Nobody ever told me about the change of venue.
+
+----- ANSWER E
+Nobody ever told me about the change of venue.
+
+----- ANSWER F
+Nobody ever told me about the change of venue.
+
+----- ANSWER G
+Nobody ever told me about the change of venue.
+
+----- ANSWER H
+Nobody ever told me about the change of venue.
+
+----- ANSWER I
+Nobody ever told me about the change of venue.
+
+----- ANSWER J
+Nobody ever told me about the change of venue.
+
+----- ANSWER K
+Nobody ever told me about the change of venue.
+
+----- ANSWER L
+Nobody ever told me about the change of venue.
+
+----- ANSWER M
+Nobody ever told me about the change of venue.
+
+----- ANSWER N
+Nobody ever told me about the change of venue.
+
+----- ANSWER O
+Nobody ever told me about the change of venue.
+
+----- ANSWER P
+Nobody ever told me about the change of venue.
+
+=== END CASE grammar-en-071
+
+=== CASE grammar-en-073 | grammar | short text | 15 answers
+INPUT:
+The monastery's prayer wheels has been turning for centuries.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/subject_verb_agreement] "wheels has" -> "wheels have"
+
+ANSWER KEY (the fully corrected text):
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER A
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER B
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER C
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER D
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER E
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER F
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER G
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER H
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER I
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER J
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER K
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER L
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER M
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER N
+The monastery's prayer wheels have been turning for centuries.
+
+----- ANSWER O
+The monastery's prayer wheels have been turning for centuries.
+
+=== END CASE grammar-en-073
+
+=== CASE grammar-en-074 | grammar | short text | 16 answers
+INPUT:
+Its been a long week, but the weekend is finally here.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/apostrophe] "Its been" -> "It's been"
+
+ANSWER KEY (the fully corrected text):
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER A
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER B
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER C
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER D
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER E
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER F
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER G
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER H
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER I
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER J
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER K
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER L
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER M
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER N
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER O
+It's been a long week, but the weekend is finally here.
+
+----- ANSWER P
+It's been a long week, but the weekend is finally here.
+
+=== END CASE grammar-en-074
+
+=== CASE grammar-en-075 | grammar | short text | 16 answers
+INPUT:
+Although the exam was difficult most students passed and the teacher was proud of them.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/comma] "difficult most" -> "difficult, most"
+
+ANSWER KEY (the fully corrected text):
+Although the exam was difficult, most students passed and the teacher was proud of them.
+
+----- ANSWER A
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER B
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER C
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER D
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER E
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER F
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER G
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER H
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER I
+Although the exam was difficult, most students passed and the teacher was proud of them.
+
+----- ANSWER J
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER K
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER L
+Although the exam was difficult, most students passed and the teacher was proud of them.
+
+----- ANSWER M
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER N
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER O
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+----- ANSWER P
+Although the exam was difficult, most students passed, and the teacher was proud of them.
+
+=== END CASE grammar-en-075
+
+=== CASE grammar-en-076 | grammar | short text | 16 answers
+INPUT:
+Can you borrow me your pen for a minute?
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "borrow me" -> "lend me"
+
+ANSWER KEY (the fully corrected text):
+Can you lend me your pen for a minute?
+
+----- ANSWER A
+Can you lend me your pen for a minute?
+
+----- ANSWER B
+Can you lend me your pen for a minute?
+
+----- ANSWER C
+Can you borrow me your pen for a minute?
+
+----- ANSWER D
+Can you lend me your pen for a minute?
+
+----- ANSWER E
+Can you lend me your pen for a minute?
+
+----- ANSWER F
+Can you lend me your pen for a minute?
+
+----- ANSWER G
+Can you lend me your pen for a minute?
+
+----- ANSWER H
+Can you lend me your pen for a minute?
+
+----- ANSWER I
+Can you lend me your pen for a minute?
+
+----- ANSWER J
+Can you lend me your pen for a minute?
+
+----- ANSWER K
+Can you lend me your pen for a minute?
+
+----- ANSWER L
+Can you lend me your pen for a minute?
+
+----- ANSWER M
+Can you lend me your pen for a minute?
+
+----- ANSWER N
+Can you lend me your pen for a minute?
+
+----- ANSWER O
+Can you lend me your pen for a minute?
+
+----- ANSWER P
+Can you lend me your pen for a minute?
+
+=== END CASE grammar-en-076
+
+=== CASE grammar-en-078 | grammar | short text | 15 answers
+INPUT:
+All students accept those in grade ten must attend the assembly.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "students accept" -> "students except"
+
+ANSWER KEY (the fully corrected text):
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER A
+All students, except those in grade ten, must attend the assembly.
+
+----- ANSWER B
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER C
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER D
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER E
+All students, including those in grade ten, must attend the assembly.
+
+----- ANSWER F
+All students accept that those in grade ten must attend the assembly.
+
+----- ANSWER G
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER H
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER I
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER J
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER K
+All students, including those in grade ten, must attend the assembly.
+
+----- ANSWER L
+All students, except those in grade ten, must attend the assembly.
+
+----- ANSWER M
+All students except those in grade ten must attend the assembly.
+
+----- ANSWER N
+All students, except those in grade ten, must attend the assembly.
+
+----- ANSWER O
+All students except those in grade ten must attend the assembly.
+
+=== END CASE grammar-en-078
+
+=== CASE grammar-en-077 | grammar | medium text | 16 answers
+INPUT:
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER B
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER C
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER D
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER E
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER F
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER G
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER H
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER I
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER J
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER K
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER L
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER M
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER N
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER O
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+----- ANSWER P
+The team finished the first version last week, but we're still waiting for feedback from the client.
+
+=== END CASE grammar-en-077
+
+=== CASE grammar-en-079 | grammar | short text | 16 answers
+INPUT:
+My father is a doctor and my mother is teacher.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/article] "is teacher" -> "is a teacher"
+
+ANSWER KEY (the fully corrected text):
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER A
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER B
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER C
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER D
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER E
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER F
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER G
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER H
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER I
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER J
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER K
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER L
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER M
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER N
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER O
+My father is a doctor and my mother is a teacher.
+
+----- ANSWER P
+My father is a doctor and my mother is a teacher.
+
+=== END CASE grammar-en-079
+
+=== CASE grammar-en-082 | grammar | short text | 15 answers
+INPUT:
+Dolma and myself will prepare the slides for the Monday meeting.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/pronoun_case] "Dolma and myself" -> "Dolma and I"
+
+ANSWER KEY (the fully corrected text):
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER A
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER B
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER C
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER D
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER E
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER F
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER G
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER H
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER I
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER J
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER K
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER L
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER M
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER N
+Dolma and I will prepare the slides for the Monday meeting.
+
+----- ANSWER O
+Dolma and I will prepare the slides for the Monday meeting.
+
+=== END CASE grammar-en-082

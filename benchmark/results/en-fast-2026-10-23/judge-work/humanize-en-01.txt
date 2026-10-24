@@ -1,0 +1,2077 @@
+JUDGE CHUNK humanize-en-01: 20 cases (humanize-en-001 to humanize-en-022), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-001 | humanize | medium text | 16 answers
+INPUT:
+In today's fast-paced world, our neighborhood library stands as a testament to the enduring power of community. Located on Elm Street, it is open until 8 p.m. on weekdays.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Our neighborhood library on Elm Street is still a real gathering place for people around here. It's open until 8 p.m. on weekdays.
+
+MUST KEEP VERBATIM: "Elm Street", "8 p.m."
+
+----- ANSWER A
+Our neighborhood library on Elm Street is a great reminder of how much a community can mean to people. It stays open until 8 p.m. on weekdays.
+
+----- ANSWER B
+Our neighborhood library on Elm Street is a good example of what a community can build together. It's open until 8 p.m. on weekdays.
+
+----- ANSWER C
+Our neighborhood library is still such a big part of our community, even with how busy life is these days. It’s on Elm Street, and stays open until 8 p.m. on weekdays.
+
+----- ANSWER D
+Our neighborhood library on Elm Street is still going strong, and it's a good reminder of what a community can do together. It's open until 8 p.m. on weekdays.
+
+----- ANSWER E
+Our neighborhood library on Elm Street is open until 8 p.m. on weekdays. It's a quiet reminder that community spaces still matter.
+
+----- ANSWER F
+In this busy world, our neighborhood library shows how much communities stick together. It’s on Elm Street and stays open till 8 p.m. on weekdays.
+
+----- ANSWER G
+Our neighborhood library on Elm Street shows how much a community can value reading. It's open until 8 p.m. on weekdays, so there's plenty of time to stop by after work.
+
+----- ANSWER H
+Our neighborhood library on Elm Street is still open until 8 p.m. on weekdays. It’s a nice place to be, and it shows how much the community cares.
+
+----- ANSWER I
+Our neighborhood library on Elm Street shows how much a community can still mean to people. It stays open until 8 p.m. on weekdays.
+
+----- ANSWER J
+Our neighborhood library on Elm Street is open until 8 p.m. on weekdays. It's a quiet reminder of what a community can hold together.
+
+----- ANSWER K
+Our neighborhood library on Elm Street is a great reminder of how much community still matters. It's open until 8 p.m. on weekdays.
+
+----- ANSWER L
+Our neighborhood library on Elm Street is still a great spot to connect with the community. It's open till 8 p.m. on weekdays.
+
+----- ANSWER M
+You know, our local library on Elm Street is still going strong. It's a real hub for the neighborhood, and it stays open until 8 p.m. on weekdays.
+
+----- ANSWER N
+Our neighborhood library is still going strong, and that says a lot about this community. You'll find it on Elm Street, and it stays open until 8 p.m. on weekdays.
+
+----- ANSWER O
+Our neighborhood library on Elm Street is still open until 8 p.m. on weekdays, a quiet reminder of how much community matters.
+
+----- ANSWER P
+the
+
+busy
+
+world
+
+we
+
+live
+
+in
+
+our
+
+neighborhood
+
+library
+
+is
+
+a
+
+quiet
+
+reminder
+
+of
+
+what
+
+community
+
+can
+
+mean
+
+it's
+
+on
+
+elm
+
+street
+
+and
+
+stays
+
+open
+
+until
+
+eight
+
+on
+
+weekdays
+
+=== END CASE humanize-en-001
+
+=== CASE humanize-en-004 | humanize | medium text | 16 answers
+INPUT:
+Certainly! Here is an update on the project. Our team has made significant progress, and we are on track to deliver the dashboard by June 14. Furthermore, the budget remains at $12,000. I hope this helps!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, filler_connector
+
+REFERENCE (one acceptable rewrite):
+The team has made good progress and will deliver the dashboard by June 14. The budget is still $12,000.
+
+MUST KEEP VERBATIM: "June 14", "$12,000"
+
+----- ANSWER A
+The team has made good progress and will deliver the dashboard by June 14. The budget stays at $12,000.
+
+----- ANSWER B
+Here is an update on the project. Our team has made significant progress. We are on track to deliver the dashboard by June 14. The budget remains at $12,000.
+
+----- ANSWER C
+Project update: We are on track to deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER D
+Project update: Our team made good progress. We will deliver the dashboard by June 14. The budget stays at $12,000.
+
+----- ANSWER E
+Project update: The team is on track to deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER F
+Project update: We’re on track for a June 14 dashboard delivery. Budget stays at $12,000.
+
+----- ANSWER G
+Our team has made significant progress and is on track to deliver the dashboard by June 14. The budget remains at $12,000.
+
+----- ANSWER H
+The project is progressing well. We will deliver the dashboard by June 14. The budget is $12,000.
+
+----- ANSWER I
+Project update: the team is on track to deliver the dashboard by June 14. The budget is still $12,000.
+
+----- ANSWER J
+The team has made progress. We will deliver the dashboard by June 14. The budget is $12,000.
+
+----- ANSWER K
+Here's the project update. Our team has made progress and is on track to deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER L
+Our team is on track to deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER M
+The project is on track. We will deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER N
+Project update: the team is on track to deliver the dashboard by June 14. The budget remains $12,000.
+
+----- ANSWER O
+The project is on track. We'll deliver the dashboard by June 14. The budget stays at $12,000.
+
+----- ANSWER P
+progress
+
+on
+
+track
+
+for
+
+June
+
+14
+
+delivery
+
+budget
+
+$12,000
+
+=== END CASE humanize-en-004
+
+=== CASE humanize-en-005 | humanize | medium text | 16 answers
+INPUT:
+Introducing the Lumo desk lamp — a seamless fusion of form and function. It's not just a lamp; it's a statement. With three brightness levels, a USB-C port, and a 10-year warranty, Lumo elevates your workspace to new heights. Ultimately, it is the perfect companion for every creative mind.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Rain again. I don't mind. The kettle's on, the cat's asleep, and the window's doing that thing where it fogs up from the inside. Good day for reading. Bad day for errands. I'll take it.
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, stock_vocabulary, staged_contrast, inflated_significance, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Meet Lumo. It's a desk lamp, and a good-looking one. It has three brightness levels. There's a USB-C port. And a 10-year warranty. Your desk gets better for it.
+
+MUST KEEP VERBATIM: "Lumo", "three brightness levels", "USB-C", "10-year warranty"
+
+----- ANSWER A
+The Lumo desk lamp. It's a lamp, and it works. Three brightness levels, a USB-C port, a ten-year warranty. That's what you get. Good for a desk. Good for a creative mind, I suppose.
+
+----- ANSWER B
+Lumo desk lamp. It blends looks and work. Three brightness settings, a USB-C port, a 10-year warranty. It makes your workspace better. A good friend for anyone who creates.
+
+----- ANSWER C
+The Lumo desk lamp is a simple thing, but it works well. It's a lamp, and it looks okay too. You can adjust the brightness in three steps, plug something into the USB-C port, and the company will stand behind it for 10 years. It's a decent addition to a workspace.
+
+----- ANSWER D
+Rain again. I don't mind. The kettle's on, the cat's asleep, and the window's doing that thing where it fogs up from the inside. Good day for reading. Bad day for errands. I'll take it.
+
+The Lumo desk lamp is here. It looks good and works well. It has three brightness settings, a USB-C port, and a 10-year warranty. Lumo will make your workspace better. It's a good choice for anyone who makes things.
+
+----- ANSWER E
+Rain again. I don't mind. The kettle's on, the cat's asleep, and the window's doing that thing where it fogs up from the inside. Good day for reading. Bad day for errands. I'll take it.
+
+The Lumo desk lamp blends good looks and practical use. It works as more than just a light, it adds a nice touch to your space. It has three brightness settings, a USB-C port, and a 10-year warranty, and it makes your workspace feel better. It fits right in with anyone who works creatively.
+
+----- ANSWER F
+The Lumo desk lamp. Form and function, no fuss. It's a lamp, and a good one. Three brightness levels, a USB-C port, a 10-year warranty. Your desk gets a little better. Every creative mind needs one.
+
+----- ANSWER G
+The Lumo desk lamp looks good and works well. It has three brightness levels, a USB-C port, and a 10-year warranty. It fits right into a workspace. A solid choice for anyone doing creative work.
+
+----- ANSWER H
+The Lumo desk lamp looks good and works well. It says something about the room it's in. Three brightness levels, a USB-C port, a 10-year warranty. It makes the workspace better. A good fit for anyone who works with ideas.
+
+----- ANSWER I
+Rain again. I don't mind. The kettle's on, the cat's asleep, and the window's doing that thing where it fogs up from the inside. Good day for reading. Bad day for errands. I'll take it.
+
+----- ANSWER J
+The Lumo desk lamp. It's a lamp, yes, but also something more. Three brightness levels, a USB-C port, a 10-year warranty. It sits on your desk and does its job well. Good light, easy access, no fuss. For a creative mind, that's enough.
+
+----- ANSWER K
+The Lumo desk lamp. It looks good and it works. Three brightness levels, a USB-C port, and a 10-year warranty. It fits right into a workspace. A good choice for anyone creating something.
+
+----- ANSWER L
+Rain again. I don't mind. The kettle's on, the cat's asleep, and the window's doing that thing where it fogs up from the inside. Good day for reading. Bad day for errands. I'll take it.
+
+Introducing the Lumo desk lamp — a seamless fusion of form and function. It's not just a lamp; it's a statement. With three brightness levels, a USB-C port, and a 10-year warranty, Lumo elevates your workspace to new heights. Ultimately, it is the perfect companion for every creative mind.
+
+----- ANSWER M
+The Lumo desk lamp combines a clean look with practical use. It has three brightness settings, a USB-C port, and comes with a 10-year warranty. It's a solid addition to any workspace and works well for anyone doing creative work.
+
+----- ANSWER N
+The Lumo desk lamp. It works as well as it looks. Three brightness levels, a USB-C port, and a ten-year warranty. I’ll take it for my workspace.
+
+----- ANSWER O
+The Lumo desk lamp. Three brightness levels, a USB-C port, a 10-year warranty. It lights the desk and it looks good doing it.
+
+----- ANSWER P
+Rain again. The Lumo’s on, the light’s set just right, and the USB-C’s charging my phone. Three levels of brightness. Ten years of peace of mind. It’s not about the glow—it’s about getting things done. I’ll take it.
+
+=== END CASE humanize-en-005
+
+=== CASE humanize-en-006 | humanize | medium text | 16 answers
+INPUT:
+It is important to note that the survey gathered responses from 1,240 students. Additionally, the findings underscore the crucial importance of sleep for academic performance.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+The survey gathered responses from 1,240 students. Its findings indicate that sleep matters considerably for academic performance.
+
+MUST KEEP VERBATIM: "1,240"
+
+----- ANSWER A
+The survey included responses from 1,240 students. The results indicate that sleep significantly affects academic performance.
+
+----- ANSWER B
+The survey gathered responses from 1,240 students. The findings indicate that sleep is important for academic performance.
+
+----- ANSWER C
+The survey collected responses from 1,240 students. The findings highlight the importance of sleep for academic performance.
+
+----- ANSWER D
+The survey collected responses from 1,240 students. The findings indicate that sleep is important for academic performance.
+
+----- ANSWER E
+The survey drew responses from 1,240 students. Its findings point to the weight sleep carries for academic performance.
+
+----- ANSWER F
+It is important to note that the survey gathered responses from 1,240 students. The findings confirm that sleep is critical to academic performance.
+
+----- ANSWER G
+The survey collected 1,240 student responses. The findings show sleep is important for academic performance.
+
+----- ANSWER H
+The survey gathered responses from 1,240 students. The findings underscore the importance of sleep for academic performance.
+
+----- ANSWER I
+The survey collected responses from 1,240 students. The findings indicate that sleep is important for academic performance.
+
+----- ANSWER J
+The survey collected responses from 1,240 students. The findings highlight the importance of sleep for academic performance.
+
+----- ANSWER K
+The survey gathered responses from 1,240 students. These findings indicate that sleep significantly affects academic performance.
+
+----- ANSWER L
+The survey gathered responses from 1,240 students. The findings indicate that sleep is important for academic performance.
+
+----- ANSWER M
+The survey collected responses from 1,240 students. The findings indicate that sleep significantly affects academic performance.
+
+----- ANSWER N
+The survey gathered responses from 1,240 students. The findings underscore the importance of sleep for academic performance.
+
+----- ANSWER O
+The survey collected responses from 1,240 students. The findings show that sleep is very important for academic performance.
+
+----- ANSWER P
+The survey collected responses from 1,240 students. The findings indicate a significant relationship between sleep and academic performance.
+
+=== END CASE humanize-en-006
+
+=== CASE humanize-en-003 | humanize | medium text | 16 answers
+INPUT:
+Embarking on a journey to Pokhara is a truly unforgettable experience. The vibrant lakeside offers breathtaking views of the Annapurna range.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+A trip to Pokhara is one you remember. Walk along the lively lakeside and the Annapurna range fills the sky in front of you.
+
+MUST KEEP VERBATIM: "Pokhara", "Annapurna"
+
+----- ANSWER A
+Setting out for Pokhara stays with you long after you leave. The lakeside hums with life, and the Annapurna range rises before you in a sweep of snow and stone.
+
+----- ANSWER B
+The road to Pokhara opens into something you don't forget. By the lakeside, the Annapurna range rises sharp and white against the sky.
+
+----- ANSWER C
+Traveling to Pokhara stays with you. Along the lively lakeside, the Annapurna range rises into view.
+
+----- ANSWER D
+The trip to Pokhara stays with you. You stand by the lake, watching the Annapurna range rise in the distance.
+
+----- ANSWER E
+The trip to Pokhara stays with you. You stand by the lake, watching the Annapurna range rise in the distance.
+
+----- ANSWER F
+The road to Pokhara unfurls like a story told in motion. The lake sparkles below, framed by the towering Annapurna range, each peak a quiet witness to the journey.
+
+----- ANSWER G
+The road to Pokhara unfolds like a story, each turn revealing a new scene. Beside the bright lake, the Annapurna mountains stand, a sight that stays with you long after you leave.
+
+----- ANSWER H
+A journey to Pokhara stays with you. Along the lakeside, the Annapurna range rises into view, and the scenery takes your breath away.
+
+----- ANSWER I
+A journey to Pokhara stays with you. The lakeside is lively, and the Annapurna range rises across the water.
+
+----- ANSWER J
+Setting off for Pokhara, you step into something that sticks with you. The lakeside hums with life, and across the water, the Annapurna mountains rise sharp and blue, like a painting come alive.  
+
+You start moving toward Pokhara, and it’s not soon forgotten. The lakeside is bright with color, and the Annapurna range looms in the distance, its peaks clear and stunning.
+
+----- ANSWER K
+As you set out for Pokhara, the journey unfolds into an unforgettable adventure. The lakeside comes alive with the majestic Annapurna range unfolding before your eyes, its breathtaking beauty etched against the sky.
+
+----- ANSWER L
+A trip to Pokhara stays with you. The lakeside is lively, and the Annapurna range rises across the water.
+
+----- ANSWER M
+Traveling to Pokhara stays with you long after you leave. By the lakeside, the Annapurna range rises sharply against the sky.
+
+----- ANSWER N
+A trip to Pokhara stays with you. By the lake, the Annapurna range rises in a sudden, breathtaking sweep of peaks.
+
+----- ANSWER O
+A trip to Pokhara stays with you long after it ends. The lively lakeside stretches out below, with the Annapurna range rising sharp and clear against the sky.
+
+----- ANSWER P
+The road to Pokhara unwinds like a thread through the hills, drawing you forward. Along the lakeshore, the water catches the light, and beyond, the Annapurna peaks rise, sharp and still, their snow crowns glowing against the sky.
+
+=== END CASE humanize-en-003
+
+=== CASE humanize-en-009 | humanize | medium text | 16 answers
+INPUT:
+I wanted to reach out to provide an update regarding the move. Furthermore, the movers will arrive on Saturday at 9 a.m. It is worth noting that parking may be limited, so please plan accordingly. Let me know if you have any questions!
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+So I finally got around to repotting the fern, which, honestly, I'd been putting off for ages because it always makes such a mess, and of course there was soil everywhere, on the counter, in my hair somehow, but it looks so much happier now, you can almost see it breathing a little easier, and I feel weirdly proud of myself about the whole thing.
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Just a quick update on the move: the movers are coming on Saturday at 9 a.m., and parking might be a bit tight around then, so maybe give some thought to where you'll leave the car, just so it isn't a scramble that morning.
+
+MUST KEEP VERBATIM: "Saturday", "9 a.m."
+
+----- ANSWER A
+I wanted to give you a quick update on the move. The movers will be here Saturday at 9 a.m. Parking might be tight, so plan for that. Let me know if anything comes up.
+
+----- ANSWER B
+I wanted to give you an update about the move. The movers will be here Saturday at 9 a.m. Parking might be tight, so please plan for that. Let me know if you have any questions.
+
+----- ANSWER C
+Just a quick update on the move. The movers will be here Saturday at 9 a.m. Parking might be tight, so plan for that. Any questions, just ask.
+
+----- ANSWER D
+So I finally got around to reaching out with an update on the move. The movers will arrive on Saturday at 9 a.m. I should note that parking may be limited, so please plan accordingly. Let me know if you have any questions!
+
+----- ANSWER E
+Just a quick update on the move: the movers will arrive on Saturday at 9 a.m. Parking might be tight, so it's worth planning ahead for that. Let me know if you have any questions.
+
+----- ANSWER F
+I wanted to give you a quick update on the move, and the movers are actually coming this Saturday at 9 a.m. Parking might be a bit of a struggle, so you might want to plan ahead for that, but just let me know if you have any questions.
+
+----- ANSWER G
+I wanted to reach out with an update about the move. The movers will arrive on Saturday at 9 a.m. Parking may be limited, so please plan accordingly. Let me know if you have any questions!
+
+----- ANSWER H
+I'm updating you on the move - the movers are coming on Saturday at 9 a.m., and I should mention that parking might be a bit tricky, so you might want to plan ahead. Let me know if you've got any questions.
+
+----- ANSWER I
+I wanted to reach out with an update on the move. The movers will arrive on Saturday at 9 a.m. Parking might be limited, so plan ahead. Let me know if you have questions.
+
+----- ANSWER J
+I wanted to give you an update on the move. The movers are coming this Saturday at 9 a.m. Parking might be tight, so you should plan for that. Let me know if you have any questions.
+
+----- ANSWER K
+Just wanted to give you an update on the move, and the movers are coming this Saturday at 9 a.m., but parking might be a bit of a nightmare, so you'll probably want to plan for that, and just let me know if you have any questions.
+
+----- ANSWER L
+Quick update on the move: the movers are coming Saturday at 9 a.m. Parking might be tight, so plan for that. Any questions, just ask.
+
+----- ANSWER M
+I wanted to give you a quick update on the move. The movers are coming Saturday at 9 a.m., and parking might be tight, so keep that in mind.
+
+----- ANSWER N
+I’m writing to give you an update on the move. The movers are coming Saturday at 9 a.m. Parking might be tight, so keep that in mind.
+
+----- ANSWER O
+I wanted to give you a heads-up about the move. The movers are coming Saturday at 9 a.m. Parking might be tight, so you may want to plan for that. Let me know if you have any questions.
+
+----- ANSWER P
+out
+
+about
+
+the
+
+move—
+
+the
+
+movers
+
+are
+
+coming
+
+Saturday
+
+at
+
+9
+
+a.m.,
+
+and
+
+honestly,
+
+parking’s
+
+going
+
+to
+
+be
+
+a
+
+mess,
+
+so
+
+maybe
+
+leave
+
+a
+
+little
+
+early
+
+or
+
+something—
+
+let
+
+me
+
+know
+
+if
+
+you
+
+need
+
+anything!
+
+=== END CASE humanize-en-009
+
+=== CASE humanize-en-012 | humanize | medium text | 16 answers
+INPUT:
+Overall, the quarterly results were robust. Revenue grew by 14% to $3.2 million, driven by seamless onboarding and a strong focus on customer success. Additionally, churn decreased to 4.1%. This underscores the effectiveness of our strategy.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Revenue grew 14% to $3.2 million, helped by easier onboarding and a focus on customer success. Churn fell to 4.1%.
+
+MUST KEEP VERBATIM: "14%", "$3.2 million", "4.1%"
+
+----- ANSWER A
+Quarterly results were strong. Revenue rose 14% to $3.2 million, from smooth onboarding and a focus on customer success. Churn fell to 4.1%. This shows our strategy works.
+
+----- ANSWER B
+Quarterly results were strong. Revenue grew 14% to $3.2 million, thanks to better onboarding and customer support. Churn dropped to 4.1%, proving our strategy works.
+
+----- ANSWER C
+Quarterly results were strong. Revenue grew 14% to $3.2 million, driven by smooth onboarding and a focus on customer success. Churn fell to 4.1%, which shows our strategy works.
+
+----- ANSWER D
+Revenue grew 14% to $3.2 million. Churn fell to 4.1%. These results show the strategy works.
+
+----- ANSWER E
+Revenue rose 14% to $3.2 million. Strong customer success and easy onboarding drove growth. Churn fell to 4.1%. The strategy works.
+
+----- ANSWER F
+Quarterly results were strong. Revenue rose 14% to $3.2 million, helped by smoother onboarding and attention to customer success. Churn fell to 4.1%. The strategy is working.
+
+----- ANSWER G
+Quarterly revenue grew 14% to $3.2 million. Churn fell to 4.1%.
+
+----- ANSWER H
+Quarterly results were strong. Revenue grew 14% to $3.2 million. This was driven by easy onboarding and a focus on customer success. Churn decreased to 4.1%. Our strategy was effective.
+
+----- ANSWER I
+Revenue grew 14% to $3.2 million. Seamless onboarding and a focus on customer success drove this. Churn fell to 4.1%.
+
+----- ANSWER J
+Quarterly results were strong. Revenue grew 14% to $3.2 million, from smooth onboarding and focus on customer success. Churn fell to 4.1%. This shows our strategy works.
+
+----- ANSWER K
+Quarterly results were strong. Revenue grew 14% to $3.2 million due to better onboarding and customer success. Churn fell to 4.1%, proving the strategy works.
+
+----- ANSWER L
+Revenue grew 14% to $3.2 million. Churn fell to 4.1%. Strong onboarding and customer success drove these results.
+
+----- ANSWER M
+Quarterly results were strong. Revenue rose 14% to $3.2 million because of efficient onboarding and customer success efforts. Churn fell to 4.1%. Our strategy is working.
+
+----- ANSWER N
+Quarterly results were strong. Revenue rose 14% to $3.2 million, driven by better onboarding and customer success. Churn fell to 4.1%. Our strategy is working.
+
+----- ANSWER O
+Revenue grew 14% to $3.2 million, driven by smooth onboarding and a focus on customer success. Churn fell to 4.1%. Our strategy is working.
+
+----- ANSWER P
+Quarterly revenue rose 14% to $3.2 million. Seamless onboarding and customer success drove growth. Churn fell to 4.1%. Our strategy is working.
+
+=== END CASE humanize-en-012
+
+=== CASE humanize-en-010 | humanize | medium text | 16 answers
+INPUT:
+Remote work is not merely a trend; it is a paradigm shift that is reshaping the very fabric of modern employment. Studies show that 58% of workers would quit if forced back to the office full-time. Moreover, companies that leverage flexible policies foster a culture of trust, innovation, and resilience. In conclusion, the future of work is undeniably remote.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast, inflated_significance, vague_authority, filler_connector, stock_vocabulary, reflexive_triad, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Remote work has changed how a lot of people do their jobs. 58% of workers would quit if they were forced back to the office full-time. Companies with flexible policies tend to build more trust with their staff, and I don't see remote work going away.
+
+MUST KEEP VERBATIM: "58%"
+
+----- ANSWER A
+Remote work isn't just a passing trend. It's fundamentally changing how we think about jobs. About 58% of workers say they'd quit if they were forced back into the office full-time. Companies that offer flexible options tend to build more trust and resilience within their teams. The future of work is definitely remote.
+
+----- ANSWER B
+Most people aren't just looking for a change of scenery - they're looking for a change in how they work. A lot of folks won't go back to being stuck in an office all the time; 58% of workers say they'd quit if that happened. Companies that let people work remotely or have flexible schedules are building a culture that's all about trust, coming up with new ideas, and being able to bounce back. It's clear that remote work is here to stay.
+
+----- ANSWER C
+Remote work isn't just a trend. It's changing how we think about employment. One study found that 58% of workers would quit if forced back to the office full-time. Companies with flexible policies tend to build trust with their people, and that trust pays off in new ideas and in how well they weather hard times. The future of work is remote.
+
+----- ANSWER D
+Working from home isn't just a passing phase. It's actually changing how we think about jobs altogether. About 58% of people say they'd quit if they had to go back to an office full-time. Companies that offer flexibility tend to build much more trust and creativity among their teams. The future of work is definitely moving toward remote setups.
+
+----- ANSWER E
+Working from home isn’t just a passing thing—it’s changing how we all work. Fifty-eight percent of workers say they’d quit if they had to go into the office every day. Companies that let people work flexibly build a culture where people trust each other, come up with new ideas, and bounce back from tough times. The way we work in the future? It’s clearly going to be remote.
+
+----- ANSWER F
+Remote work isn't just a trend; it's a shift that's changing how we think about jobs. A lot of people—58%—would quit if they had to go back to the office full-time. Companies that offer flexible policies tend to build a culture of trust, innovation, and resilience. The future of work is clearly remote.
+
+----- ANSWER G
+Remote work isn't just a trend. It's changing how we think about jobs, and the change is here to stay. One survey found that 58% of workers would quit if they had to go back to the office full-time. Companies that offer flexible schedules tend to build more trust with their people, and they get more new ideas and bounce back faster when things go wrong. The future of work is remote, no question.
+
+----- ANSWER H
+Working from home isn't just a passing fad; it's really changing how we think about jobs today. It turns out that 58% of people would leave their jobs if they had to go back to the office all the time. Plus, when companies let people work flexibly, it helps build a workplace where people trust each other, come up with new ideas, and can handle challenges. It's pretty clear that remote work is the way forward.
+
+----- ANSWER I
+Working from home isn’t just a passing trend. It’s changing how we think about jobs. In fact, 58% of workers say they’d quit if they had to go back to the office full-time. Companies that offer flexible options tend to build more trust, creativity, and resilience. The future of work is remote.
+
+----- ANSWER J
+Remote work isn’t just a passing trend — it’s a big shift changing how modern jobs work. 58% of workers would quit if they had to go back to the office full-time, according to data. Companies that offer flexible policies build a culture of trust, new ideas, and sticking through hard times. The future of work is definitely remote.
+
+----- ANSWER K
+Remote work isn't just a trend—it's changing how we think about jobs. Fifty-eight percent of workers say they'd quit if they had to go back to the office full-time. And companies that offer flexible policies build trust, spark new ideas, and bounce back faster. The future of work is remote.
+
+----- ANSWER L
+Working from home isn’t just a passing fad. It’s changing how we think about jobs. In fact, 58% of workers say they’d quit if they had to go back to the office full-time. Companies that offer flexibility tend to build trust and encourage innovation. The future of work is remote.
+
+----- ANSWER M
+Remote work isn't just a trend. It’s a real change in how we think about jobs. About 58% of people say they’d quit if they had to go back to the office full-time. When companies offer flexible schedules, they build a culture based on trust and new ideas. Remote work is clearly where we’re headed.
+
+----- ANSWER N
+Remote work isn't just a passing trend. It's a real shift in how we think about work, and it's changing employment as we know it. One survey found that 58% of workers would quit if made to return to the office full-time. And companies that adopt flexible policies tend to build a culture of trust, innovation, and resilience. The future of work is remote.
+
+----- ANSWER O
+Remote work isn't just a trend. It's a shift in how we think about work, and it's changing the way people live and earn. Studies show that 58% of workers would quit if they were forced back to the office full-time. Companies that offer flexible policies build a culture of trust, innovation, and resilience. The future of work is remote.
+
+----- ANSWER P
+Remote work isn’t just a passing trend—it’s a real shift in how we think about jobs and workplaces. Nearly six in ten workers say they’d leave if they had to go back to the office full time. And companies that offer flexibility aren’t just keeping people happy; they’re building trust, encouraging new ideas, and becoming more resilient. It’s clear: remote work isn’t the future. It’s already here.
+
+=== END CASE humanize-en-010
+
+=== CASE humanize-en-008 | humanize | medium text | 16 answers
+INPUT:
+We are absolutely thrilled to announce that our bakery is opening a second location on Main Street this October. This marks a pivotal milestone in our journey.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Our bakery is opening a second location on Main Street this October.
+
+MUST KEEP VERBATIM: "Main Street", "October"
+
+----- ANSWER A
+Our bakery opens a second location on Main Street this October.
+
+----- ANSWER B
+Our bakery is opening a second location on Main Street this October.
+
+----- ANSWER C
+Our bakery opens a second location on Main Street this October. This is a major step for us.
+
+----- ANSWER D
+Our bakery opens a second location on Main Street this October.
+
+----- ANSWER E
+Our bakery is opening a second location on Main Street this October. This is a major milestone.
+
+----- ANSWER F
+We are thrilled to announce our bakery will open a second location on Main Street this October. This is a key milestone for us.
+
+----- ANSWER G
+We are thrilled to announce a second bakery location on Main Street opening this October. This marks a milestone in our journey.
+
+----- ANSWER H
+Our bakery is opening a second location on Main Street in October.
+
+----- ANSWER I
+Our bakery opens a second location on Main Street this October. It is a milestone for us.
+
+----- ANSWER J
+Our bakery opens a second location on Main Street this October.
+
+----- ANSWER K
+We’re opening a second bakery on Main Street this October.
+
+----- ANSWER L
+We’re opening a second bakery on Main Street this October.
+
+----- ANSWER M
+Our bakery is opening a second location on Main Street this October.
+
+----- ANSWER N
+We’re thrilled to announce our bakery is opening a second location on Main Street this October. This is a milestone in our journey.  
+
+(Original: 28 words; Rewritten: 18 words. Cut "absolutely," "our," "this," "marks a," "in our," "our" (second use). Shortened "are absolutely thrilled" to "are thrilled" (since "absolutely" is redundant here). Combined "This marks a pivotal milestone" to "This is a milestone" (removed "pivotal" as unnecessary). Kept active voice and directness.)
+
+----- ANSWER O
+Our bakery is opening a second location on Main Street this October. This is a major milestone for us.
+
+----- ANSWER P
+We’re opening a second bakery on Main Street this October.
+
+=== END CASE humanize-en-008
+
+=== CASE humanize-en-007 | humanize | medium text | 16 answers
+INPUT:
+Grandma Dolma's kitchen was a vibrant tapestry of aromas, colors, and memories. Every morning at 5 a.m., she would embark on the sacred ritual of making butter tea. It was not just tea — it was love in a cup. Truly, those mornings were a testament to her devotion.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, reflexive_triad, staged_contrast, dramatic_dash, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Grandma Dolma's kitchen smelled of everything she cooked. Every morning at 5 a.m. she made butter tea, the same way each time, and the cup she handed you said she loved you more plainly than words could.
+
+MUST KEEP VERBATIM: "Grandma Dolma", "5 a.m.", "butter tea"
+
+----- ANSWER A
+Grandma Dolma’s kitchen hummed with the scent of roasting barley and the warmth of old stories. At five each morning, she began the steady work of churning butter tea. The cup held more than just tea; it held her care. Those quiet hours showed how deeply she loved her family.
+
+----- ANSWER B
+Grandma Dolma’s kitchen smelled of butter, wood smoke, and something sweet I could never name. At five each morning she began the tea — scraping the brick, boiling the water, churning the butter in the long wooden cylinder until it turned pale and frothy. She poured it into the cups without a word, steam curling around her hands. It was tea, yes, but it was also her way of saying *I am here*. Those mornings, the whole house felt held.
+
+----- ANSWER C
+Grandma Dolma's kitchen hummed with the scents, sights, and echoes of days gone by. Before the sun even thought of rising, at five each morning, she began the quiet ceremony of making butter tea. It was more than just a drink; it was a warm cup of her affection. Those early hours unfolded like a story of her deep care.
+
+----- ANSWER D
+Grandma Dolma's kitchen filled with the smell of butter and tea leaves before dawn. Every morning at 5 a.m., she began the slow work of making butter tea, her hands moving with a quiet rhythm she had followed for years. The steam rose, the color deepened, and the taste carried the weight of many mornings before this one. It was love in a cup, and those early hours held the steady proof of her devotion.
+
+----- ANSWER E
+Grandma Dolma's kitchen filled with the scent and color of old memories. Every morning at 5 a.m., she began the ritual of making butter tea. It was more than a drink; she poured her love into every cup.
+
+----- ANSWER F
+Grandma Dolma’s kitchen hummed with scent and color, steeped in the weight of years. At five each morning, she began the steady work of churning butter tea. The cup held more than warmth; it carried her care. Those quiet hours spoke of a devotion that needed no fanfare.
+
+----- ANSWER G
+Grandma Dolma’s kitchen hummed with the steam of spiced butter and roasted tea leaves. At five each morning, she’d stir the pot slowly, as if turning time itself. The tea turned a rich, golden brown, thick as honey, and when she poured it into chipped clay cups, the steam curled up like a prayer. That’s how she showed she cared—no words, just the warmth of a drink that tasted of dawn and patience. Those mornings weren’t just about tea. They were about her hands, steady as the mountains, and a heart that never rushed.
+
+----- ANSWER H
+Grandma Dolma's kitchen filled with smell and color and old memory. At 5 a.m. each morning she began making butter tea, the same work day after day. The tea carried her love, and those quiet mornings showed how much she gave.
+
+----- ANSWER I
+Grandma Dolma's kitchen hummed with scents, bright colors, and old memories. Each morning at five, she carried out the quiet, important work of making butter tea. This was more than just a drink; it was love poured into a cup. Those mornings showed how much she cared.
+
+----- ANSWER J
+Grandma Dolma's kitchen smelled of yak butter, salt, and simmering tea. At five in the morning, she began the ritual of making butter tea. It was not just tea — it was love in a cup. Those mornings showed her devotion.
+
+----- ANSWER K
+Grandma Dolma's kitchen smelled of butter, smoke, and last night's barley. Every morning at five, she was already at the stove, churning tea. She poured it into cups and handed them out warm. That was how she said she loved us.
+
+----- ANSWER L
+In Grandma Dolma's kitchen, aromas, colors, and memories swirled together. At 5 a.m. every morning, she'd begin the gentle ritual of making butter tea, the air filling with the scent of tea leaves and melting butter. This wasn't just a drink; it was love poured into every cup. Those early mornings were a testament to her devotion, a quiet dance of love and tradition.
+
+----- ANSWER M
+Grandma Dolma's kitchen smelled of old memories and sharp, bright colors. At five every morning, she began the slow work of making butter tea. Each cup held her love.
+
+----- ANSWER N
+Grandma Dolma's kitchen smelled of butter, smoke, and spice, and held colors and memories in every corner. Every morning at five she began the ritual of making butter tea. It was love in a cup. Those mornings showed her devotion.
+
+----- ANSWER O
+Grandma Dolma’s kitchen smelled of butter and tea, a place where colors and memories gathered. At five every morning, she began the ritual of churning butter tea. It was more than a drink; it was a cup of love, and those quiet mornings showed her devotion.
+
+----- ANSWER P
+the
+
+kitchen
+
+at
+
+five
+
+in
+
+the
+
+morning
+
+Grandma
+
+Dolma
+
+moved
+
+with
+
+quiet
+
+purpose
+
+Her
+
+hands
+
+knew
+
+the
+
+rhythm
+
+of
+
+the
+
+butter
+
+tea
+
+pot
+
+the
+
+scrape
+
+of
+
+the
+
+wooden
+
+paddle
+
+the
+
+rise
+
+of
+
+warm
+
+steam
+
+carrying
+
+the
+
+salty
+
+richness
+
+of
+
+yak
+
+butter
+
+and
+
+toasted
+
+barley
+
+The
+
+air
+
+hung
+
+thick
+
+with
+
+color
+
+and
+
+scent
+
+crimson
+
+chilies
+
+drying
+
+on
+
+the
+
+windowsill
+
+copper
+
+bowls
+
+gleaming
+
+in
+
+the
+
+faint
+
+light
+
+a
+
+frayed
+
+prayer
+
+scarf
+
+draped
+
+over
+
+the
+
+cupboard
+
+Each
+
+pour
+
+of
+
+tea
+
+was
+
+a
+
+small
+
+offering
+
+not
+
+just
+
+a
+
+drink
+
+but
+
+something
+
+warmer
+
+something
+
+passed
+
+down
+
+like
+
+a
+
+breath
+
+from
+
+one
+
+generation
+
+to
+
+the
+
+next
+
+=== END CASE humanize-en-007
+
+=== CASE humanize-en-011 | humanize | medium text | 16 answers
+INPUT:
+Nestled in the heart of Kathmandu, this humble momo shop offers a culinary experience like no other. Its steaming dumplings are a true testament to generations of tradition.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+In the middle of Kathmandu there's a small momo shop where the dumplings arrive steaming, made the way the family has made them for generations.
+
+MUST KEEP VERBATIM: "Kathmandu", "momo"
+
+----- ANSWER A
+Steam rises from dumplings in a Kathmandu alley, a scent that has drifted through generations. Each bite carries the weight of time, a simple tradition made real.
+
+----- ANSWER B
+In the middle of Kathmandu, a small momo shop steams with life. Its dumplings come out hot, wrapped in dough that tastes like generations of practice.
+
+----- ANSWER C
+In the center of Kathmandu, a small momo shop serves food that feels different from anywhere else. Steam rises from the dumplings, carrying the taste of recipes passed down through many generations.
+
+----- ANSWER D
+In the heart of Kathmandu, a small momo shop serves steaming dumplings that carry the weight of generations, their flavors a living tradition.
+
+----- ANSWER E
+In the middle of Kathmandu, a small momo shop serves dumplings that arrive at the table still steaming. The recipe has passed down through generations.
+
+----- ANSWER F
+In the center of Kathmandu sits a small momo shop. Here, dumplings arrive steaming, carrying the taste of traditions passed down through generations.
+
+----- ANSWER G
+In the middle of Kathmandu, a small momo shop does one thing well. Steam rises off the dumplings, and the recipe behind them has passed down through generations.
+
+----- ANSWER H
+Tucked in the middle of Kathmandu, this small momo shop serves a meal you won’t find anywhere else. Its steaming dumplings carry the tradition of many generations.
+
+----- ANSWER I
+Tucked into the busy lanes of Kathmandu, a small momo shop sits quiet but warm. Steam curls up from its pots, soft and white, carrying the smell of spices that have been passed down. The dumplings, plump and glistening, hold more than dough and meat—they hold the hands of grandmothers, the laughter of regulars, the way time bends slow in a place that feels like home.
+
+----- ANSWER J
+In Kathmandu's heart, a small momo shop sits, offering a taste unlike any other. Its dumplings, rising in steam, carry the weight of generations.
+
+----- ANSWER K
+In the thick of Kathmandu, a small momo shop waits. Steam rises from its dumplings, carrying the weight of generations.
+
+----- ANSWER L
+In the thick of Kathmandu, a small momo shop waits. Steam rises from its dumplings, carrying the weight of generations past.
+
+----- ANSWER M
+Deep in the heart of Kathmandu, a small momo shop serves up something special. Steam rises from the dumplings, carrying the flavors of generations.
+
+----- ANSWER N
+Tucked away in the center of Kathmandu, this small momo shop serves food that feels like a memory. The steam rises from plates of dumplings, each one shaped by traditions passed down through the years.
+
+----- ANSWER O
+In the heart of Kathmandu, a small momo shop sits quietly, and what it serves is unlike anything else. Steam rises from its dumplings, carrying the weight of generations of tradition.
+
+----- ANSWER P
+Tucked into a narrow lane in Kathmandu’s bustling core, the little momo shop hums with warmth. Steam curls from baskets of dumplings, rising in wisps through the golden light. Each fold and pinch carries the weight of hands that came before, a quiet echo of recipes passed down, boiled and steamed into every tender bite.
+
+=== END CASE humanize-en-011
+
+=== CASE humanize-en-013 | humanize | medium text | 16 answers
+INPUT:
+Just wrapped up an incredible weekend hiking trip with friends! The views were absolutely breathtaking, and the memories we made will last a lifetime.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+ok so the concert was loud. like really loud. my ears are still ringing lol. but the drummer?? unreal. would go again tbh
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+back from a weekend hiking trip with friends. the views?? unreal. gonna remember this one for a long time tbh
+
+MUST KEEP VERBATIM: "weekend"
+
+----- ANSWER A
+just got back from a weekend hiking trip with friends. the views were insane. like actually breathtaking. the kind of memories that stick with you. would do it again in a heartbeat
+
+----- ANSWER B
+just finished a hiking trip with friends this weekend. it was so good. the views were insane and i'll never forget it lol
+
+----- ANSWER C
+just got back from a hiking trip with friends. the views were wild. definitely a weekend i'm not gonna forget.
+
+----- ANSWER D
+just got back from a weekend hiking trip with friends. the views were unreal. would go again tbh
+
+----- ANSWER E
+Just got back from a great weekend hiking with friends. The views were stunning, and the memories we made will stick around.
+
+----- ANSWER F
+hiked with friends this weekend. views were insane. ears still ringing lol
+
+----- ANSWER G
+just finished an amazing weekend hike with friends. the views were stunning. the memories we made will stick with us for a long time.
+
+----- ANSWER H
+the weekend hiking trip with friends just wrapped up. the views were totally stunning, and the memories we made will stick around forever.
+
+----- ANSWER I
+ok so the hike was epic. like really epic. the views were absolutely breathtaking. my legs are still burning lol. but the summit?? unreal. would do again tbh
+
+----- ANSWER J
+just got back from a weekend hiking trip with friends. the views were unreal. memories for life tbh
+
+----- ANSWER K
+Weekend hiking trip with friends was amazing. The views were stunning. We made memories that will last forever.
+
+----- ANSWER L
+just got back from a weekend hike with friends. the views were unreal. honestly still thinking about it. we made memories that'll stick around forever tbh
+
+----- ANSWER M
+just finished a hiking trip with friends this weekend. the views were insane. definitely a trip i'll remember lol
+
+----- ANSWER N
+finished a sick hiking trip with friends over the weekend. the views were insane and we're all still buzzing from it
+
+----- ANSWER O
+hiked all weekend with friends. views were insane. ears still ringing lol
+
+----- ANSWER P
+an
+
+amazing
+
+weekend
+
+hiking
+
+with
+
+friends
+
+the
+
+views
+
+were
+
+insane
+
+like
+
+actually
+
+took
+
+my
+
+breath
+
+away
+
+would
+
+100%
+
+do
+
+it
+
+again
+
+=== END CASE humanize-en-013
+
+=== CASE humanize-en-014 | humanize | medium text | 16 answers
+INPUT:
+Staying hydrated is crucial for maintaining optimal health. Experts recommend drinking around 2 liters of water per day. Furthermore, hydration not only boosts energy but also enhances focus. It's a simple yet powerful habit.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, vague_authority, filler_connector, staged_contrast, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Try to drink around 2 liters of water a day. Staying hydrated matters for your health, and it helps with both your energy and your focus.
+
+MUST KEEP VERBATIM: "2 liters"
+
+----- ANSWER A
+Staying hydrated helps keep your body working at its best. Most experts suggest drinking around 2 liters of water a day. It can give you more energy and help you focus better. It's a simple habit that really adds up.
+
+----- ANSWER B
+Staying hydrated is important for good health. Most people should drink around 2 liters of water each day. It gives you more energy and helps you focus better too. It’s a small habit that makes a big difference.
+
+----- ANSWER C
+Staying hydrated is key for keeping your health in good shape. People often suggest drinking about 2 liters of water each day. Hydration gives you more energy and helps you focus better, too. It’s a simple habit that really works.
+
+----- ANSWER D
+Drinking enough water matters more than most people think. The usual advice is about 2 liters a day. It keeps your energy up and helps you focus. Simple habit, real payoff.
+
+----- ANSWER E
+Drinking enough water is really important for staying healthy. You should aim for about 2 liters a day. It'll give you more energy and help you focus better. It's a simple habit that makes a big difference.
+
+----- ANSWER F
+Drinking enough water matters for your health. Experts suggest about 2 liters a day. It helps your energy and keeps you focused too. A simple habit, really, but it makes a difference.
+
+----- ANSWER G
+Drinking enough water matters for your health. The usual advice is about 2 liters a day. It helps with energy and focus too. Simple habit, real payoff.
+
+----- ANSWER H
+You know, drinking enough water is really important for staying healthy. Most people say you should aim for about 2 liters a day. It’s not just about quenching thirst, either – it actually helps you feel more energetic and concentrate better. It’s such an easy thing to do, but it makes a big difference.
+
+----- ANSWER I
+Staying hydrated is key to feeling your best. Most people do well with about two liters of water a day. It’s a simple habit, but it really helps keep your energy up and your mind sharp.
+
+----- ANSWER J
+Staying hydrated is key to feeling good. Experts suggest aiming for about 2 liters of water a day. It does more than just boost energy—it helps you stay focused too. It’s a simple habit, but it makes a real difference.
+
+----- ANSWER K
+Staying hydrated is one of those simple things that makes a real difference. Most people say you should aim for about 2 liters of water a day. It helps with energy and focus, too. Just a small habit, but it goes a long way.
+
+----- ANSWER L
+Staying hydrated is important for your health. Most people suggest drinking about two liters of water a day. It helps with your energy and focus, too. It’s a simple habit that makes a real difference.
+
+----- ANSWER M
+Drinking enough water is really important for your health. Most people should aim for about 2 liters a day. It helps you feel more energetic and keeps your mind sharp. It's a simple habit that makes a big difference.
+
+----- ANSWER N
+Drinking enough water is one of the best things you can do for your health. Most people should aim for about 2 liters a day. It's a simple habit, but it really helps with your energy levels and keeps you focused.
+
+----- ANSWER O
+Staying hydrated is key to feeling your best. Most people do well with about two liters of water a day. It’s a small habit that really helps keep your energy up and your focus sharp.
+
+----- ANSWER P
+you
+
+need
+
+to
+
+feel
+
+your
+
+best
+
+most
+
+of
+
+the
+
+time
+
+is
+
+pretty
+
+simple
+
+just
+
+drink
+
+enough
+
+water
+
+around
+
+two
+
+liters
+
+a
+
+day
+
+it
+
+helps
+
+keep
+
+your
+
+energy
+
+up
+
+and
+
+your
+
+mind
+
+clear
+
+it’s
+
+one
+
+of
+
+those
+
+small
+
+habits
+
+that
+
+makes
+
+a
+
+real
+
+difference
+
+=== END CASE humanize-en-014
+
+=== CASE humanize-en-015 | humanize | medium text | 16 answers
+INPUT:
+In the ever-evolving landscape of education, technology has emerged as a transformative force. Moreover, digital tools empower students, engage teachers, and enrich classrooms. It is not about replacing educators — it is about augmenting their impact. Many believe that by 2030, AI tutors will be commonplace. Ultimately, embracing this change is essential.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, reflexive_triad, staged_contrast, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Technology has substantially changed education. Digital tools give students new ways to learn and are intended to extend what teachers can do rather than replace them. AI tutors may well be commonplace by 2030.
+
+MUST KEEP VERBATIM: "2030"
+
+----- ANSWER A
+Technology is changing the nature of education. Digital tools provide students with new ways to learn, assist teachers in their work, and expand the possibilities within a classroom. These tools do not replace educators; rather, they increase the effectiveness of their instruction. Many expect AI tutors to be a standard feature of learning by 2030. Adapting to these developments is necessary.
+
+----- ANSWER B
+In the changing field of education, technology has become a powerful force. Digital tools help students, involve teachers, and make classrooms better. It is not about replacing educators; it is about making their work more effective. Some think AI tutors will be common by 2030. Embracing this change is necessary.
+
+----- ANSWER C
+Technology has become a transformative force in education. Digital tools empower students, engage teachers, and enrich classrooms. These tools augment, rather than replace, the role of educators. Many anticipate that by 2030, AI tutors will be commonplace. Embracing this change is essential.
+
+----- ANSWER D
+In education, technology has become a force for change. Digital tools give students more ways to learn, help teachers in their work, and add to what happens in the classroom. The aim is not to replace educators but to extend their reach. Many expect that by 2030 AI tutors will be commonplace. Adapting to this change is necessary.
+
+----- ANSWER E
+Technology has become a transformative force in education. Digital tools empower students, engage teachers, and enrich classrooms by augmenting the impact of educators, not replacing them. The expectation that AI tutors will be common by 2030 is widespread. Adapting to this change is essential.
+
+----- ANSWER F
+Technology has changed the nature of education. Digital tools provide students with new capabilities, increase teacher engagement, and expand the resources available in classrooms. These tools are intended to augment the impact of educators rather than replace them. Some projections suggest that AI tutors will be common by 2030. Adapting to these developments is necessary.
+
+----- ANSWER G
+In the changing field of education, technology has become a force for transformation. Digital tools empower students, engage teachers, and enrich classrooms. The aim is not to replace educators but to enhance their impact. Many anticipate that AI tutors will be common by 2030. Embracing this change is therefore essential.
+
+----- ANSWER H
+Technology has become a significant factor in the changing field of education. Digital tools support student learning, assist teachers, and improve classroom environments. The goal is not to replace educators but to enhance their effectiveness. Some predict that artificial intelligence tutors will be common by 2030. Adapting to this shift is necessary.
+
+----- ANSWER I
+Educational technology continues to change how students learn and teachers instruct. Digital tools provide new resources for the classroom and support the work of educators rather than replacing them. Projections suggest that AI-driven tutoring systems will be widely used by 2030. Integrating these developments into current practice is necessary.
+
+----- ANSWER J
+Technology has changed education, though the extent of that change is still being measured. Digital tools give students more ways to work, give teachers more ways to teach, and add to what a classroom can offer. They do not replace educators; they extend what educators can do. Some predict that by 2030 AI tutors will be common. How institutions respond to these tools will shape what they are worth.
+
+----- ANSWER K
+Educational technology has become a significant presence in teaching and learning. Digital tools support students, assist teachers, and add to classroom instruction. Their function is not to replace educators but to extend the reach of their work. Many expect that by 2030 AI tutors will be in common use. Accepting this change is therefore necessary.
+
+----- ANSWER L
+Technology has become a significant factor in education. Digital tools support students, assist teachers, and improve classroom environments. These technologies do not replace educators; they enhance their effectiveness. Some predict that AI tutors will be common by 2030. Accepting this development is necessary.
+
+----- ANSWER M
+The landscape of education changes continuously, and technology has become a transformative force within it. Digital tools empower students, engage teachers, and enrich classrooms. The question is not whether to replace educators but how to augment their impact. Many anticipate that by 2030, AI tutors will be commonplace. Embracing this change is essential.
+
+----- ANSWER N
+In education, technology has become a significant agent of change. Digital tools support students, engage teachers, and enhance classroom environments. The aim is not to replace educators but to extend their effectiveness. Some anticipate that AI tutors will be widely used by 2030. Adapting to this shift is necessary.
+
+----- ANSWER O
+Education is constantly changing, and technology has become a force that reshapes it. Digital tools help students learn, support teachers, and make classrooms more valuable. This is not about replacing educators, but about making their work more effective. Many expect AI tutors to be common by 2030. Adapting to this change is necessary.
+
+----- ANSWER P
+the
+
+text
+
+is
+
+in
+
+English
+
+but
+
+the
+
+voice
+
+requires
+
+Tibetan
+
+in
+
+a
+
+respectful
+
+literary
+
+register
+
+—
+
+this
+
+creates
+
+a
+
+conflict
+
+in
+
+instructions
+
+.
+
+however
+
+the
+
+language
+
+lock
+
+says
+
+to
+
+use
+
+the
+
+input
+
+language
+
+which
+
+is
+
+en
+
+.
+
+yet
+
+the
+
+voice
+
+says
+
+to
+
+use
+
+Tibetan
+
+.
+
+this
+
+is
+
+ambiguous
+
+.
+
+but
+
+the
+
+language
+
+lock
+
+has
+
+highest
+
+priority
+
+and
+
+says
+
+to
+
+write
+
+all
+
+output
+
+in
+
+the
+
+input
+
+language
+
+which
+
+is
+
+en
+
+.
+
+therefore
+
+the
+
+output
+
+must
+
+be
+
+in
+
+English
+
+.
+
+rewriting
+
+the
+
+text
+
+in
+
+scholarly
+
+voice
+
+without
+
+casual
+
+phrasing
+
+or
+
+padding
+
+:
+
+Technology has become a significant factor in contemporary education. Digital tools can enhance student learning, support teachers, and improve classroom instruction. These tools are not intended to replace educators, but to extend their effectiveness. Some anticipate that AI-based tutoring systems will be widely used by 2030. Adapting to such developments may be necessary for educational systems.
+
+=== END CASE humanize-en-015
+
+=== CASE humanize-en-018 | humanize | medium text | 16 answers
+INPUT:
+I am delighted to share that I have officially started my new role as a nurse at St. Mary's Hospital. This exciting chapter represents a significant milestone in my career journey.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+I've started my new job as a nurse at St. Mary's Hospital! It's a big step for me.
+
+MUST KEEP VERBATIM: "St. Mary's Hospital"
+
+----- ANSWER A
+I’m really happy to tell you I’ve officially started working as a nurse at St. Mary’s Hospital. This new job is a big step forward in my career.
+
+----- ANSWER B
+I’m happy to share that I’ve officially started my new role as a nurse at St. Mary’s Hospital. It’s a big step for me in my career.
+
+----- ANSWER C
+I'm happy to let you know that I've officially started my new job as a nurse at St. Mary's Hospital. It's a big step for me and my career.
+
+----- ANSWER D
+I'm happy to share that I've started my new role as a nurse at St. Mary's Hospital. It's a big step in my career, and I'm really looking forward to it.
+
+----- ANSWER E
+I’m happy to share that I’ve officially started my new role as a nurse at St. Mary’s Hospital. It feels like a big step forward in my career.
+
+----- ANSWER F
+I’m so happy to tell you I’ve officially started my new job as a nurse at St. Mary’s Hospital. This is a big step in my career, and it feels like such a good start to this new part of my life.
+
+----- ANSWER G
+I'm happy to let you know that I've officially started my new job as a nurse at St. Mary's Hospital. It feels like a big step forward for me.
+
+----- ANSWER H
+I’m happy to share that I’ve officially started my new role as a nurse at St. Mary’s Hospital. This is an exciting chapter and a big milestone in my career.
+
+----- ANSWER I
+I'm happy to say I've officially started my new job as a nurse at St. Mary's Hospital. It's a big step in my career, and I'm excited about it.
+
+----- ANSWER J
+I'm happy to share that I've started my new job as a nurse at St. Mary's Hospital. It's a big step forward in my career.
+
+----- ANSWER K
+I'm really excited to have started my new job as a nurse at St. Mary's Hospital. It's a big step in my career.
+
+----- ANSWER L
+I'm happy to share that I've officially started my new role as a nurse at St. Mary's Hospital. It's a big step in my career, and I'm really excited about this new chapter.
+
+----- ANSWER M
+I'm happy to share that I've officially started my new role as a nurse at St. Mary's Hospital. It's an exciting chapter and a real milestone in my career.
+
+----- ANSWER N
+I'm happy to say I've officially started my new job as a nurse at St. Mary's Hospital. It's a big step in my career, and I'm excited about it.
+
+----- ANSWER O
+I'm so happy to tell you I've started my new job as a nurse at St. Mary's Hospital. It feels like a really big step in my career.
+
+----- ANSWER P
+I’m so happy to let you know I’ve officially started my new job as a nurse at St. Mary’s Hospital. It feels like a big step forward, and I’m really excited about this new chapter.
+
+=== END CASE humanize-en-018
+
+=== CASE humanize-en-019 | humanize | medium text | 16 answers
+INPUT:
+Climate change represents one of the most pressing challenges of our time. The Himalayan glaciers have lost roughly 40% of their area since the Little Ice Age. Furthermore, this alarming trend underscores the urgent need for robust action.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, stock_vocabulary, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Climate change is a serious and immediate problem. Himalayan glaciers have lost roughly 40% of their area since the Little Ice Age, and the scale of that loss calls for decisive action.
+
+MUST KEEP VERBATIM: "40%", "Little Ice Age"
+
+----- ANSWER A
+The Himalayan glaciers have diminished by approximately 40% of their area since the Little Ice Age. This trend indicates a pressing need for action.
+
+----- ANSWER B
+Climate change is among the most pressing challenges of the present era. Himalayan glaciers have lost approximately 40% of their area since the Little Ice Age. This trend indicates the need for decisive action.
+
+----- ANSWER C
+Climate change is one of the most urgent challenges currently facing the global community. Since the Little Ice Age, Himalayan glaciers have decreased in area by approximately 40%. This trend indicates a need for immediate and effective intervention.
+
+----- ANSWER D
+Climate change is a primary challenge of the current era. Since the Little Ice Age, the area of Himalayan glaciers has decreased by approximately 40%. This trend necessitates immediate intervention.
+
+----- ANSWER E
+Climate change is one of the most pressing challenges of our time. Himalayan glaciers have lost roughly 40% of their area since the Little Ice Age. This alarming trend makes clear that urgent, effective action is needed.
+
+----- ANSWER F
+Climate change is among the most pressing challenges of our time. The Himalayan glaciers have lost roughly 40% of their area since the Little Ice Age. This trend calls for serious action.
+
+----- ANSWER G
+Climate change constitutes a critical contemporary challenge. Since the Little Ice Age, Himalayan glaciers have lost approximately 40% of their area. This decline necessitates immediate intervention.
+
+----- ANSWER H
+The retreat of Himalayan glaciers since the Little Ice Age has reduced their area by approximately 40%. This loss is a direct measure of climate change, one of the most urgent problems we face.
+
+----- ANSWER I
+Climate change is among the most pressing challenges of our time. Since the Little Ice Age, the Himalayan glaciers have lost roughly 40% of their area. This trend demands serious action.
+
+----- ANSWER J
+Climate change is a major challenge of the current era. Since the Little Ice Age, Himalayan glaciers have lost about 40% of their area. This concerning trend shows the need for immediate action.
+
+----- ANSWER K
+Climate change is a major challenge today. The area of Himalayan glaciers has decreased by about 40% since the Little Ice Age. This trend highlights the need for immediate action.
+
+----- ANSWER L
+Climate change stands as one of the defining challenges of the present era. Data indicate that Himalayan glaciers have lost approximately forty percent of their extent since the Little Ice Age. This trend underscores the necessity for decisive action.
+
+----- ANSWER M
+Climate change is among the most pressing challenges of our time. The Himalayan glaciers have lost roughly 40% of their area since the Little Ice Age. This trend calls for prompt and sustained action.
+
+----- ANSWER N
+Climate change constitutes a critical contemporary challenge. Himalayan glaciers have diminished by approximately 40% of their area since the Little Ice Age, highlighting the necessity for immediate intervention.
+
+----- ANSWER O
+Climate change is a primary challenge of the current era. Himalayan glaciers have lost approximately 40% of their surface area since the Little Ice Age. This trend necessitates immediate and effective intervention.
+
+----- ANSWER P
+climate
+
+change
+
+is
+
+one
+
+of
+
+the
+
+most
+
+pressing
+
+challenges
+
+of
+
+our
+
+time
+
+the
+
+himalayan
+
+glaciers
+
+have
+
+lost
+
+about
+
+forty
+
+percent
+
+of
+
+their
+
+area
+
+since
+
+the
+
+little
+
+ice
+
+age
+
+this
+
+trend
+
+highlights
+
+the
+
+urgent
+
+need
+
+for
+
+effective
+
+action
+
+=== END CASE humanize-en-019
+
+=== CASE humanize-en-017 | humanize | medium text | 16 answers
+INPUT:
+Learning to bake bread is a rewarding journey that fosters patience and creativity. Additionally, it allows you to delve into the fascinating science of fermentation. My first loaf, baked last Sunday, was a humbling experience.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+My bike has a new noise. Not a good noise (is there ever a good noise?). It's somewhere between a squeak and a sigh, and it only happens going uphill, which feels personal.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+I'm learning to bake bread. It teaches patience (whether you want it or not) and lets you be a bit creative. There's also the science of fermentation, which turns out to be fascinating. My first loaf, baked last Sunday, was humbling.
+
+MUST KEEP VERBATIM: "last Sunday"
+
+----- ANSWER A
+Learning to bake bread is a rewarding journey. It fosters patience and creativity. It also lets you look into the science of fermentation, which is interesting. My first loaf, baked last Sunday, was a humbling experience.
+
+----- ANSWER B
+Baking bread teaches patience and creativity. It also shows the science of fermentation. My first loaf, baked last Sunday, was humbling.
+
+----- ANSWER C
+My bike has a new noise. Not a good noise (is there ever a good noise?). It's somewhere between a squeak and a sigh, and it only happens going uphill, which feels personal.
+
+----- ANSWER D
+My first loaf of bread, baked last Sunday, was a humbling experience. Learning to bake teaches you patience and creativity, and it lets you explore the science of fermentation.
+
+----- ANSWER E
+Learning to bake bread teaches you patience and creativity. It's also a way to get into the science of fermentation. My first loaf, which I baked last Sunday, was a humbling experience.
+
+----- ANSWER F
+Learning to bake bread takes patience, and it gives you room to be creative. You also get to poke at the science of fermentation, which is more interesting than it sounds. My first loaf, baked last Sunday, humbled me.
+
+----- ANSWER G
+I started baking bread last Sunday, and my first loaf was a disaster. Baking bread is a journey that takes patience and lets you play with yeast. It also gets you into the science of fermentation, which is pretty interesting.
+
+----- ANSWER H
+Learning to bake bread is a rewarding journey that builds patience and creativity. It also lets you explore the science of fermentation. My first loaf, baked last Sunday, was a humbling experience.
+
+----- ANSWER I
+Learning to bake bread is a rewarding journey that builds patience and sparks creativity. It lets you explore the science of fermentation firsthand. My first loaf, baked last Sunday, was a humbling experience.
+
+----- ANSWER J
+Learning to bake bread is rewarding, and it builds patience and creativity. It also lets you explore the interesting science of fermentation. My first loaf, baked last Sunday, was a humbling experience.
+
+----- ANSWER K
+My bike has a new noise. Not a good noise (is there ever a good noise?). It's somewhere between a squeak and a sigh, and it only happens going uphill, which feels personal.
+
+Learning to bake bread takes patience and creativity. It also lets you explore the science of fermentation. My first loaf, baked last Sunday, was humbling.
+
+----- ANSWER L
+Baking bread teaches you patience and creativity. It also lets you see the science of fermentation in action. My first loaf, which I pulled out of the oven last Sunday, was a humbling experience.
+
+----- ANSWER M
+Learning to bake bread teaches patience and creativity. It also pulls you into the science of fermentation, which is more interesting than it sounds. My first loaf came out of the oven last Sunday, and it humbled me.
+
+----- ANSWER N
+Learning to bake bread teaches you patience and creativity. It also lets you get into the science of fermentation. My first loaf, which I baked last Sunday, was a humbling experience.
+
+----- ANSWER O
+Learning to bake bread takes patience, and it rewards you for it. You also end up learning how fermentation works, which is more interesting than it sounds. My first loaf, last Sunday, humbled me.
+
+----- ANSWER P
+Learning to bake bread takes time, and something else—patience, maybe, or just stubbornness. There’s science in it, sure, the slow wait of fermentation, the way flour and water turn into something alive. My first loaf, last Sunday, didn’t rise much. It sat there like it had given up, and maybe I had too.
+
+=== END CASE humanize-en-017
+
+=== CASE humanize-en-016 | humanize | medium text | 16 answers
+INPUT:
+I hope this email finds you well. I am writing to kindly remind you that invoice #4471 is due on March 31. Please do not hesitate to reach out if you have any questions.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+A reminder that invoice #4471 is due on March 31.
+
+MUST KEEP VERBATIM: "#4471", "March 31"
+
+----- ANSWER A
+Invoice #4471 is due March 31. Let me know if you have questions.
+
+----- ANSWER B
+Hope you’re well. Reminding you invoice #4471 is due March 31. Questions? Reach out.  
+
+This version cuts filler ("I am writing to kindly," "do not hesitate to"), shortens phrasing ("is due on" → "is due"), and uses a direct closing. Sentences are short and active, staying within the concise voice request.
+
+----- ANSWER C
+Invoice #4471 is due March 31. Let me know if you have questions.
+
+----- ANSWER D
+Invoice #4471 is due on March 31. If you have questions, please reach out.
+
+----- ANSWER E
+Invoice #4471 is due March 31. Reach out with any questions.
+
+----- ANSWER F
+Invoice #4471 is due March 31. Contact me with questions.
+
+----- ANSWER G
+Invoice #4471 is due March 31. Contact me with questions.
+
+----- ANSWER H
+Invoice #4471 is due March 31. Contact me with questions.
+
+----- ANSWER I
+Invoice #4471 is due March 31. Let me know if you have questions.
+
+----- ANSWER J
+Invoice #4471 is due on March 31. Please contact me if you have any questions.
+
+----- ANSWER K
+Invoice #4471 is due March 31. Please let me know if you have any questions.
+
+----- ANSWER L
+Invoice #4471 is due on March 31. Let me know if you have questions.
+
+----- ANSWER M
+Invoice #4471 is due on March 31. Please reach out if you have any questions.
+
+----- ANSWER N
+Invoice #4471 is due March 31. Please reach out with any questions.
+
+----- ANSWER O
+Invoice #4471 is due March 31. Let me know if you have questions.
+
+----- ANSWER P
+invoice #4471 is due March 31. Let me know if you have questions.
+
+=== END CASE humanize-en-016
+
+=== CASE humanize-en-021 | humanize | medium text | 16 answers
+INPUT:
+Our new reusable water bottle offers a seamless blend of style and sustainability. It keeps drinks cold for 24 hours.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Made pancakes this morning and they actually came out round! Round! After years of weird blobs! I'm not saying I'm a chef now, but I'm not NOT saying it.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Our new water bottle looks good AND it's better for the planet! It keeps drinks cold for 24 hours! A whole day!
+
+MUST KEEP VERBATIM: "24 hours"
+
+----- ANSWER A
+I finally got a reusable water bottle that actually looks good. It keeps my drinks cold for a full day, too. I’m not saying I’ve saved the planet, but I’m definitely not NOT saying it.
+
+----- ANSWER B
+Got a new reusable water bottle and it's actually nice to look at, which I didn't expect. Keeps drinks cold for 24 hours too.
+
+----- ANSWER C
+Our new reusable water bottle looks good and does its job. It keeps drinks cold for 24 hours. That's it. No, wait, that's not nothing. That's a whole day of cold water.
+
+----- ANSWER D
+Got a new reusable water bottle that actually looks good and helps the planet. It keeps drinks cold for 24 hours. 24 hours!
+
+----- ANSWER E
+This new water bottle looks good and is good for the planet. It keeps drinks cold for 24 hours.
+
+----- ANSWER F
+Our new reusable water bottle mixes style and sustainability. It keeps drinks cold for 24 hours.
+
+----- ANSWER G
+I made a new water bottle that keeps drinks cold for a whole day. And it's reusable, so that's a bonus.
+
+----- ANSWER H
+Made a new reusable water bottle. It’s got style and it’s sustainable. Keeps drinks cold for 24 hours.
+
+----- ANSWER I
+Got a new reusable water bottle and it's actually nice to look at, which helps since I'm trying to stop buying plastic ones. Keeps drinks cold for 24 hours too.
+
+----- ANSWER J
+Made pancakes this morning and they actually came out round! Round! After years of weird blobs! I'm not saying I'm a chef now, but I'm not NOT saying it.
+
+Our new reusable water bottle is a simple, stylish way to keep drinks cold for 24 hours.
+
+----- ANSWER K
+Our new reusable water bottle looks good and is good for the planet. It keeps drinks cold for 24 hours.
+
+----- ANSWER L
+Got a new reusable water bottle. Keeps drinks cold for 24 hours. And it actually looks good.
+
+----- ANSWER M
+Got a new reusable water bottle. It’s got style and it’s sustainable. Keeps drinks cold for 24 hours.
+
+----- ANSWER N
+Our new reusable water bottle is stylish and sustainable. It keeps drinks cold for 24 hours.
+
+----- ANSWER O
+Finally got a reusable water bottle that actually looks good and isn't a disaster for the planet. It keeps drinks cold for 24 hours, too.
+
+----- ANSWER P
+it
+
+cold
+
+for
+
+a
+
+full
+
+day
+
+and
+
+it
+
+actually
+
+looks
+
+good
+
+doing
+
+it
+
+=== END CASE humanize-en-021
+
+=== CASE humanize-en-022 | humanize | medium text | 16 answers
+INPUT:
+Navigating the bustling streets of Delhi can be an overwhelming yet exhilarating experience. It is worth noting that the metro, which opened in 2002, offers a seamless way to explore the city. Moreover, tickets start at just 10 rupees.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Getting around Delhi can be a lot, but it's fun too. The metro, which opened in 2002, makes it easy to get across the city, and tickets start at only 10 rupees.
+
+MUST KEEP VERBATIM: "Delhi", "2002", "10 rupees"
+
+----- ANSWER A
+Delhi's streets can be overwhelming, but they're exhilarating too. The metro, which opened in 2002, is an easy way to get around the city. Tickets start at just 10 rupees.
+
+----- ANSWER B
+Getting around Delhi is a lot to take in, but it’s also pretty exciting. The metro has been running since 2002, and it’s a great way to see the city. Tickets start at just 10 rupees.
+
+----- ANSWER C
+Walking around Delhi’s busy streets can feel both overwhelming and exciting. The metro, which opened in 2002, is an easy way to get around the city. Tickets start at just 10 rupees.
+
+----- ANSWER D
+Bustling streets in Delhi can feel overwhelming, but they’re also exciting. The metro, which started in 2002, is a smooth way to get around. Tickets cost as little as 10 rupees.
+
+----- ANSWER E
+Delhi’s busy streets can feel overwhelming, but they’re also exciting. The metro, which started in 2002, makes it easy to get around. Tickets are just 10 rupees.
+
+----- ANSWER F
+Walking through the busy streets of Delhi can feel a bit overwhelming, but it's also a lot of fun. The metro has been running since 2002 and is a really easy way to get around the city. Plus, tickets start at only 10 rupees.
+
+----- ANSWER G
+Getting around Delhi's busy streets can feel like a lot, but it's also exciting. The metro, which opened in 2002, is a smooth way to see the city. Tickets start at just 10 rupees.
+
+----- ANSWER H
+Walking through the busy streets of Delhi can feel like a lot, but it's also pretty exciting. The metro opened back in 2002 and is a great way to get around the city. Tickets start at only 10 rupees.
+
+----- ANSWER I
+Navigating the bustling streets of Delhi can feel overwhelming, but it's also exhilarating. The metro, which opened in 2002, offers a simple way to get around. And tickets start at just 10 rupees.
+
+----- ANSWER J
+Delhi's streets can be a lot to handle, but they're exciting too. The metro, which opened in 2002, is an easy way to get around the city. Tickets start at just 10 rupees.
+
+----- ANSWER K
+Getting around Delhi can be chaotic, but it's also really exciting. The metro's been a big help since it opened in 2002 - it's a great way to see the city, and it's pretty affordable too, with tickets starting at just 10 rupees.
+
+----- ANSWER L
+Delhi's crowded streets can be a lot to take in, but they're exciting too. The metro, which opened in 2002, makes it easy to get around the city. And tickets start at just 10 rupees.
+
+----- ANSWER M
+Delhi’s busy streets can feel overwhelming, but they’re also exciting. The metro, which started in 2002, makes it easy to get around. Tickets start at just 10 rupees.
+
+----- ANSWER N
+Delhi's streets can be a lot to take in, but it's also really exciting. The metro, which started back in 2002, is actually a pretty easy way to get around the city. And tickets are only 10 rupees to start.
+
+----- ANSWER O
+Delhi’s busy streets can feel overwhelming and exciting at the same time. The metro, which opened in 2002, is an easy way to get around the city. Tickets start at just 10 rupees.
+
+----- ANSWER P
+to
+
+get
+
+overwhelmed
+
+by
+
+Delhi’s
+
+busy
+
+streets—
+
+it’s
+
+a
+
+lot
+
+to
+
+take
+
+in.
+
+But
+
+the
+
+metro,
+
+which
+
+opened
+
+back
+
+in
+
+2002,
+
+makes
+
+getting
+
+around
+
+pretty
+
+easy.
+
+And
+
+it’s
+
+affordable
+
+too—
+
+tickets
+
+start
+
+at
+
+just
+
+10
+
+rupees.
+
+=== END CASE humanize-en-022

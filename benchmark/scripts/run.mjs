@@ -5,7 +5,7 @@
 //
 //   node benchmark/scripts/run.mjs --run <name> [--workers 32] [--models a,b]
 //        [--datasets grammar-bo,translation-en-bo] [--limit N] [--length short|medium|long]
-//        [--ids id1,id2] [--reviewed-only] [--dry-run]
+//        [--ids id1,id2] [--reviewed-only] [--retry-failed] [--dry-run]
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -61,14 +61,27 @@ const { prompts, hashes } = loadPrompts();
 const dir = runDir(RUN);
 const outFile = (m, ds) => join(dir, 'outputs', m.id.replace(/\//g, '__'), `${ds.key}.jsonl`);
 
-const jobs = [];
+// --retry-failed: drop rows whose API call failed (rate limits, timeouts, host errors) so they run again.
+// Answers that came back but broke the format are kept: those are the model's own result.
+const RETRY_FAILED = flag('--retry-failed');
+const perModel = [];
 for (const m of models) {
+  const mj = [];
   for (const ds of datasets) {
     if (m.tasks && !m.tasks.includes(ds.task)) continue;
-    const done = new Set(readJsonl(outFile(m, ds)).map((r) => r.case));
-    for (const c of ds.cases) if (!done.has(c.id)) jobs.push({ m, ds, c });
+    let rows = readJsonl(outFile(m, ds));
+    if (RETRY_FAILED && !DRY && rows.some((r) => !r.ok)) {
+      rows = rows.filter((r) => r.ok);
+      writeFileSync(outFile(m, ds), rows.map((r) => JSON.stringify(r) + '\n').join(''));
+    }
+    const done = new Set(rows.map((r) => r.case));
+    for (const c of ds.cases) if (!done.has(c.id)) mj.push({ m, ds, c });
   }
+  perModel.push(mj);
 }
+// Interleave models (round-robin) so every model is in flight at once, not a few at a time.
+const jobs = [];
+for (let i = 0; perModel.some((mj) => i < mj.length); i++) for (const mj of perModel) if (i < mj.length) jobs.push(mj[i]);
 const totalPlanned = models.reduce((n, m) => n + datasets.filter((ds) => !m.tasks || m.tasks.includes(ds.task)).reduce((k, ds) => k + ds.cases.length, 0), 0);
 
 // Rough cost estimate from price lists: prompt ≈ system+user chars/3.5, output ≈ input chars/2.5 (Tibetan is denser).
@@ -107,7 +120,11 @@ const manifest = {
   git_commit: gitCommit,
   prompt_hashes: hashes,
   settings: { workers: WORKERS, seed: SEED, max_attempts: MAX_ATTEMPTS, defaults: cfg.defaults },
-  models: models.map(({ id, provider, maker, note, maxConcurrent, tasks }) => ({ id, provider, maker, note, maxConcurrent, tasks: tasks ?? 'all' })),
+  // Later sessions of the same run (resume, --retry-failed, extra models) add to the model list, never replace it.
+  models: [
+    ...(prev.models ?? []).filter((p) => !models.some((m) => m.id === p.id)),
+    ...models.map(({ id, provider, maker, note, maxConcurrent, tasks }) => ({ id, provider, maker, note, maxConcurrent, tasks: tasks ?? 'all' })),
+  ],
   datasets: datasets.map((d) => ({ key: d.key, task: d.task, count: d.cases.length, case_ids: d.cases.map((c) => c.id) })),
 };
 writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));

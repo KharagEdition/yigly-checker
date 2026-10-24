@@ -1,0 +1,1194 @@
+JUDGE CHUNK grammar-en-08: 20 cases (grammar-en-140 to grammar-en-160), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-140 | grammar | medium text | 15 answers
+INPUT:
+Mom asked if you can pick up the childrens from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on you're way home? Dont forget the keys.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/plural_form] "the childrens" -> "the children"
+  2. [punctuation/comma] "today, she has" -> "today. She has"
+  3. [spelling/homophone] "on you're way" -> "on your way"
+  4. [punctuation/apostrophe] "Dont forget" -> "Don't forget"
+
+ANSWER KEY (the fully corrected text):
+Mom asked if you can pick up the children from school today. She has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER A
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER B
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER C
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER D
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER E
+Mom asked if you can pick up the children from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER F
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER G
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER H
+Mom asked if you can pick up the children from school today. She has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER I
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER J
+Mom asked if you could pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER K
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER L
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER M
+Mom asked if you can pick up the children from school today, she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER N
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+----- ANSWER O
+Mom asked if you can pick up the children from school today; she has a dentist appointment at three. Also, we are out of milk and bread. Can you buy some on your way home? Don't forget the keys.
+
+=== END CASE grammar-en-140
+
+=== CASE grammar-en-143 | grammar | medium text | 16 answers
+INPUT:
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER B
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER C
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER D
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER E
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER F
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER G
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER H
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER I
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER J
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER K
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER L
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER M
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER N
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER O
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+----- ANSWER P
+My favourite subject is geography because it explains why places look the way they do. Last term we studied how rivers shape valleys, and our class took a trip to see the gorge outside town.
+
+=== END CASE grammar-en-143
+
+=== CASE grammar-en-142 | grammar | medium text | 16 answers
+INPUT:
+We had dinner in the new Nepali place on main street yesterday. The dal was excellent and the service was quick, but the portions are quiet small for the price. I would go back, but only for lunch.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/preposition] "dinner in the new" -> "dinner at the new"
+  2. [punctuation/capitalization] "main street" -> "Main Street"
+  3. [word_choice/confused_words] "quiet small" -> "quite small"
+
+ANSWER KEY (the fully corrected text):
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER A
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER B
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER C
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER D
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER E
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER F
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER G
+We had dinner in the new Nepali place on main street yesterday. The dal was excellent and the service was quick, but the portions are quiet small for the price. I would go back, but only for lunch.
+
+----- ANSWER H
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER I
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER J
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER K
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER L
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER M
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER N
+We had dinner at the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER O
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+----- ANSWER P
+We had dinner in the new Nepali place on Main Street yesterday. The dal was excellent and the service was quick, but the portions are quite small for the price. I would go back, but only for lunch.
+
+=== END CASE grammar-en-142
+
+=== CASE grammar-en-144 | grammar | medium text | 15 answers
+INPUT:
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are travel to Delhi for a family wedding. He has already finished his homeworks for the week and will hand it in on Thursday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/verb_tense] "are travel to" -> "are traveling to"
+  2. [grammar/plural_form] "his homeworks" -> "his homework"
+
+ANSWER KEY (the fully corrected text):
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER A
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER B
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER C
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER D
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER E
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER F
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER G
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are travelling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER H
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER I
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER J
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER K
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER L
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER M
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER N
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+----- ANSWER O
+Dear Ms. Lhamo, my son Tashi will not be at school on Friday because we are traveling to Delhi for a family wedding. He has already finished his homework for the week and will hand it in on Thursday.
+
+=== END CASE grammar-en-144
+
+=== CASE grammar-en-146 | grammar | medium text | 15 answers
+INPUT:
+I finally started running in the mornings. The first week was awful my legs hurt and I could barely breath, but now I actually look forward to it. Small steps, as they say.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/run_on] "was awful my legs" -> "was awful. My legs"
+  2. [word_choice/confused_words] "barely breath" -> "barely breathe"
+
+ANSWER KEY (the fully corrected text):
+I finally started running in the mornings. The first week was awful. My legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER A
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER B
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER C
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER D
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER E
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER F
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER G
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER H
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER I
+I finally started running in the mornings. The first week was awful — my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER J
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER K
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER L
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER M
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER N
+I finally started running in the mornings. The first week was awful; my legs hurt, and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+----- ANSWER O
+I finally started running in the mornings. The first week was awful; my legs hurt and I could barely breathe, but now I actually look forward to it. Small steps, as they say.
+
+=== END CASE grammar-en-146
+
+=== CASE grammar-en-145 | grammar | medium text | 15 answers
+INPUT:
+Quick update from todays call: the client wants in two colours the logo, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Who's turn is it to take notes next time?
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/apostrophe] "todays call" -> "today's call"
+  2. [grammar/word_order] "wants in two colours the logo" -> "wants the logo in two colours"
+  3. [spelling/homophone] "Who's turn" -> "Whose turn"
+
+ANSWER KEY (the fully corrected text):
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER A
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Who's turn is it to take notes next time?
+
+----- ANSWER B
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER C
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER D
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Who's turn is it to take notes next time?
+
+----- ANSWER E
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER F
+Quick update from today's call: the client wants the logo in two colors, the deadline is now May 20, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER G
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER H
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER I
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER J
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER K
+Quick update from today's call: the client wants two colours for the logo, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER L
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER M
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER N
+Quick update from today's call: the client wants the logo in two colours; the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+----- ANSWER O
+Quick update from today's call: the client wants the logo in two colours, the deadline is now 20 May, and Karma is going to send the revised contract tonight. Whose turn is it to take notes next time?
+
+=== END CASE grammar-en-145
+
+=== CASE grammar-en-148 | grammar | medium text | 16 answers
+INPUT:
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how many space is left on the disk, because a full disk can effect performance.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [word_choice/confused_words] "how many space" -> "how much space"
+  2. [word_choice/confused_words] "can effect performance" -> "can affect performance"
+
+ANSWER KEY (the fully corrected text):
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER A
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER B
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER C
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER D
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER E
+If your laptop is running slowly, try closing the programs you are not using and restarting it once a day. Also, check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER F
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER G
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER H
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER I
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER J
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER K
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER L
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER M
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER N
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER O
+If your laptop is running slow, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+----- ANSWER P
+If your laptop is running slowly, try closing the programs you are not using and restarting it once a day. Also check how much space is left on the disk, because a full disk can affect performance.
+
+=== END CASE grammar-en-148
+
+=== CASE grammar-en-149 | grammar | medium text | 15 answers
+INPUT:
+In my opinion, school uniforms a good idea. They save time, they are usually more cheaper than fashionable clothes, and they make every student look equal, no matter how rich there parents are.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "uniforms a good idea" -> "uniforms are a good idea"
+  2. [grammar/comparative_superlative] "more cheaper" -> "cheaper"
+  3. [spelling/homophone] "there parents" -> "their parents"
+
+ANSWER KEY (the fully corrected text):
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER A
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER B
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER C
+In my opinion, school uniforms are a good idea. They save time, they are usually more expensive than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER D
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER E
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER F
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER G
+In my opinion, school uniforms are a good idea. They save time, they are usually more expensive than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER H
+In my opinion, school uniforms are a good idea. They save time, they are usually much cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER I
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER J
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER K
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER L
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER M
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER N
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+----- ANSWER O
+In my opinion, school uniforms are a good idea. They save time, they are usually cheaper than fashionable clothes, and they make every student look equal, no matter how rich their parents are.
+
+=== END CASE grammar-en-149
+
+=== CASE grammar-en-150 | grammar | medium text | 15 answers
+INPUT:
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they suprised by how many people turned up, including several school classes.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_word] "they suprised by" -> "they were suprised by"
+  2. [spelling/spelling] "suprised" -> "surprised"
+
+ANSWER KEY (the fully corrected text):
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER A
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER B
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER C
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER D
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER E
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER F
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER G
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER H
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER I
+A group of volunteers cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER J
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER K
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER L
+A group of volunteers cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER M
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER N
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+----- ANSWER O
+A group of volunteers has cleaned more than two tons of plastic from the river bank this weekend. The organisers said they were surprised by how many people turned up, including several school classes.
+
+=== END CASE grammar-en-150
+
+=== CASE grammar-en-147 | grammar | medium text | 16 answers
+INPUT:
+My cousin is married with a man from Nepal they live in Kathmandu. I visited them on last winter and they took me to see the big stupa. It was one of the most beautifulest places I have seen.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/preposition] "married with" -> "married to"
+  2. [punctuation/run_on] "from Nepal they live" -> "from Nepal. They live"
+  3. [grammar/preposition] "on last winter" -> "last winter"
+  4. [grammar/comparative_superlative] "most beautifulest" -> "most beautiful"
+
+ANSWER KEY (the fully corrected text):
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER A
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER B
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have ever seen.
+
+----- ANSWER C
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER D
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER E
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER F
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER G
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER H
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER I
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER J
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER K
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER L
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER M
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER N
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER O
+My cousin is married to a man from Nepal. They live in Kathmandu. I visited them last winter and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+----- ANSWER P
+My cousin is married to a man from Nepal; they live in Kathmandu. I visited them last winter, and they took me to see the big stupa. It was one of the most beautiful places I have seen.
+
+=== END CASE grammar-en-147
+
+=== CASE grammar-en-151 | grammar | medium text | 16 answers
+INPUT:
+Can you borrow me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in bathroom before he leaves from the office.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [word_choice/confused_words] "Can you borrow me" -> "Can you lend me"
+  2. [grammar/article] "in bathroom" -> "in the bathroom"
+  3. [grammar/extra_word] "leaves from the office" -> "leaves the office"
+
+ANSWER KEY (the fully corrected text):
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER A
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER B
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves from the office.
+
+----- ANSWER C
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER D
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER E
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER F
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER G
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves from the office.
+
+----- ANSWER H
+Can you borrow me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves from the office.
+
+----- ANSWER I
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER J
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER K
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER L
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER M
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER N
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER O
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+----- ANSWER P
+Can you lend me your charger for an hour? Mine is at home and my phone is almost dead. I need to call the landlord about the leak in the bathroom before he leaves the office.
+
+=== END CASE grammar-en-151
+
+=== CASE grammar-en-152 | grammar | medium text | 16 answers
+INPUT:
+Our Tibetan class meets every tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she brings always sweets for everyone after the lesson.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/capitalization] "tuesday" -> "Tuesday"
+  2. [grammar/word_order] "brings always sweets" -> "always brings sweets"
+
+ANSWER KEY (the fully corrected text):
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER A
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER B
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER C
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER D
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER E
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER F
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER G
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER H
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER I
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER J
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER K
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER L
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER M
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER N
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER O
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+----- ANSWER P
+Our Tibetan class meets every Tuesday evening at the community centre. We are only six students, but the teacher is very patient, and she always brings sweets for everyone after the lesson.
+
+=== END CASE grammar-en-152
+
+=== CASE grammar-en-153 | grammar | medium text | 15 answers
+INPUT:
+I ordered a jacket on 2 october and it comed with a broken zip. I have wrote to your support team twice, but nobody has answered me. I want a refund or a replacement, which ever is faster.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/capitalization] "october" -> "October"
+  2. [grammar/irregular_verb] "it comed with" -> "it came with"
+  3. [grammar/irregular_verb] "have wrote" -> "have written"
+  4. [spelling/spelling] "which ever" -> "whichever"
+
+ANSWER KEY (the fully corrected text):
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER A
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER B
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER C
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER D
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER E
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER F
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER G
+I ordered a jacket on 2 October, and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER H
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER I
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER J
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER K
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER L
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER M
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER N
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+----- ANSWER O
+I ordered a jacket on 2 October and it came with a broken zip. I have written to your support team twice, but nobody has answered me. I want a refund or a replacement, whichever is faster.
+
+=== END CASE grammar-en-153
+
+=== CASE grammar-en-155 | grammar | medium text | 16 answers
+INPUT:
+We woke up at five to see the sunrise from hill. It was freezing cold and I had forgot my gloves, but when the sun came up over the mountains, every body stopped complaining.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/article] "from hill" -> "from the hill"
+  2. [grammar/irregular_verb] "had forgot" -> "had forgotten"
+  3. [spelling/spelling] "every body stopped" -> "everybody stopped"
+
+ANSWER KEY (the fully corrected text):
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER A
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER B
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER C
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER D
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER E
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER F
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER G
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER H
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER I
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER J
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER K
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER L
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER M
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER N
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER O
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+----- ANSWER P
+We woke up at five to see the sunrise from the hill. It was freezing cold and I had forgotten my gloves, but when the sun came up over the mountains, everybody stopped complaining.
+
+=== END CASE grammar-en-155
+
+=== CASE grammar-en-156 | grammar | medium text | 15 answers
+INPUT:
+Hello all, a reminder that the office will be closed on Friday for the public holliday. Any urgent requests should be send to the on-call team, whom can be reached on the usual number.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [spelling/spelling] "holliday" -> "holiday"
+  2. [grammar/verb_tense] "be send to" -> "be sent to"
+  3. [grammar/pronoun_case] "whom can be" -> "who can be"
+
+ANSWER KEY (the fully corrected text):
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER A
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER B
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, whom can be reached on the usual number.
+
+----- ANSWER C
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER D
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER E
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER F
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER G
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER H
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, whom can be reached on the usual number.
+
+----- ANSWER I
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER J
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER K
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER L
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER M
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER N
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+----- ANSWER O
+Hello all, a reminder that the office will be closed on Friday for the public holiday. Any urgent requests should be sent to the on-call team, who can be reached on the usual number.
+
+=== END CASE grammar-en-156
+
+=== CASE grammar-en-154 | grammar | medium text | 15 answers
+INPUT:
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER B
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER C
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER D
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER E
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER F
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER G
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER H
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER I
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that, I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER J
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER K
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER L
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER M
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER N
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+----- ANSWER O
+Dad, the plumber is coming at nine tomorrow, so someone needs to be home. I can stay until eleven, but after that I have a class. Can you ask Pema if she is free in the afternoon?
+
+=== END CASE grammar-en-154
+
+=== CASE grammar-en-157 | grammar | medium text | 16 answers
+INPUT:
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not received yet the calendar invite. Could you also tell me the room number? Thank you in advance for your helps.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/word_order] "received yet the calendar invite" -> "received the calendar invite yet"
+  2. [grammar/plural_form] "your helps" -> "your help"
+
+ANSWER KEY (the fully corrected text):
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not received the calendar invite yet. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER A
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER B
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER C
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER D
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER E
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER F
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER G
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER H
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER I
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not received the calendar invite yet. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER J
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER K
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER L
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER M
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER N
+Dear Ms. Chen,
+
+I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER O
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not received the calendar invite yet. Could you also tell me the room number? Thank you in advance for your help.
+
+----- ANSWER P
+Dear Ms. Chen, I hope this email finds you well. I am writing to ask whether the training session on data protection is still taking place next Wednesday, as I have not yet received the calendar invite. Could you also tell me the room number? Thank you in advance for your help.
+
+=== END CASE grammar-en-157
+
+=== CASE grammar-en-158 | grammar | medium text | 15 answers
+INPUT:
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn them, but the stacked consonants still confuse me, specially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advise would be welcome.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/extra_word] "easy to learn them" -> "easy to learn"
+  2. [spelling/spelling] "specially when" -> "especially when"
+  3. [word_choice/confused_words] "Any advise" -> "Any advice"
+
+ANSWER KEY (the fully corrected text):
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER A
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER B
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER C
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER D
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER E
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER F
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER G
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER H
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER I
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER J
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER K
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER L
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER M
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER N
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+----- ANSWER O
+I have been studying the Tibetan script for about eight months now. The letters themselves were easy to learn, but the stacked consonants still confuse me, especially when a word has a prefix that is not pronounced. Does anybody have a trick for remembering which letters are silent? Any advice would be welcome.
+
+=== END CASE grammar-en-158
+
+=== CASE grammar-en-159 | grammar | medium text | 15 answers
+INPUT:
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts between charges about a week. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price I expected better.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/word_order] "lasts between charges about a week" -> "lasts about a week between charges"
+  2. [punctuation/run_on] "at this price I expected" -> "at this price. I expected"
+
+ANSWER KEY (the fully corrected text):
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price. I expected better.
+
+----- ANSWER A
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price, I expected better.
+
+----- ANSWER B
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price I expected better.
+
+----- ANSWER C
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts between charges about a week. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price I expected better.
+
+----- ANSWER D
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price. I expected better.
+
+----- ANSWER E
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price; I expected better.
+
+----- ANSWER F
+I have used these headphones every day for three months, mostly on the train. The sound is clear, and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price; I expected better.
+
+----- ANSWER G
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing — at this price, I expected better.
+
+----- ANSWER H
+I have used these headphones every day for three months, mostly on the train. The sound is clear, and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price, I expected better.
+
+----- ANSWER I
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts between charges about a week. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price; I expected better.
+
+----- ANSWER J
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing. At this price, I expected better.
+
+----- ANSWER K
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price; I expected better.
+
+----- ANSWER L
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing at this price; I expected better.
+
+----- ANSWER M
+I have used these headphones every day for three months, mostly on the train. The sound is clear and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price I expected better.
+
+----- ANSWER N
+I have used these headphones every day for three months, mostly on the train. The sound is clear, and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing. At this price, I expected better.
+
+----- ANSWER O
+I have used these headphones every day for three months, mostly on the train. The sound is clear, and the battery lasts about a week between charges. My only complaint is that the ear cushions started to peel after a few weeks, which is disappointing; at this price, I expected better.
+
+=== END CASE grammar-en-159
+
+=== CASE grammar-en-160 | grammar | medium text | 15 answers
+INPUT:
+My hometown is a small town in the mountains where everybody know each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much more cleaner than in the city. When I finish my studies, I want to go back and open small clinic for help the villagers.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/subject_verb_agreement] "everybody know" -> "everybody knows"
+  2. [grammar/comparative_superlative] "more cleaner" -> "cleaner"
+  3. [grammar/article] "open small clinic" -> "open a small clinic"
+  4. [grammar/preposition] "for help the" -> "to help the"
+
+ANSWER KEY (the fully corrected text):
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER A
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER B
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER C
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER D
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER E
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER F
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER G
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER H
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER I
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER J
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER K
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER L
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER M
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER N
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+----- ANSWER O
+My hometown is a small town in the mountains where everybody knows each other. There is only one main road, two schools, and a market that opens on Sundays. Life there is slow but peaceful, and the air is much cleaner than in the city. When I finish my studies, I want to go back and open a small clinic to help the villagers.
+
+=== END CASE grammar-en-160

@@ -1,0 +1,306 @@
+grammar-en-241 A 100 100 100 100 | clean
+grammar-en-241 B 100 100 100 100 | clean
+grammar-en-241 C 100 100 100 100 | clean
+grammar-en-241 D 100 100 100 100 | clean
+grammar-en-241 F 100 100 100 100 | clean
+grammar-en-241 H 100 100 100 100 | clean
+grammar-en-241 I 100 100 100 100 | clean
+grammar-en-241 J 100 100 100 100 | clean
+grammar-en-241 K 100 100 100 100 | clean
+grammar-en-241 N 100 100 100 100 | clean
+grammar-en-241 O 100 100 100 100 | clean
+grammar-en-241 P 100 100 100 100 | clean
+grammar-en-241 E 100 75 90 100 | both fixed; added needless word 'in'
+grammar-en-241 G 100 75 90 100 | both fixed; added needless word 'in'
+grammar-en-241 L 100 75 90 100 | both fixed; added needless word 'in'
+grammar-en-241 M 0 100 100 25 | input returned unchanged, both errors remain
+grammar-en-242 A 100 100 100 100 | clean
+grammar-en-242 B 100 100 100 100 | clean
+grammar-en-242 C 100 100 100 100 | clean
+grammar-en-242 D 100 100 100 100 | clean
+grammar-en-242 E 100 100 100 100 | clean
+grammar-en-242 F 100 100 100 100 | clean
+grammar-en-242 G 100 100 100 100 | clean
+grammar-en-242 H 100 100 100 100 | clean
+grammar-en-242 I 100 100 100 100 | clean
+grammar-en-242 J 100 100 100 100 | clean
+grammar-en-242 K 100 100 100 100 | clean
+grammar-en-242 L 100 100 100 100 | clean
+grammar-en-242 M 100 100 100 100 | clean
+grammar-en-242 N 100 100 100 100 | clean
+grammar-en-242 O 100 100 100 100 | clean
+grammar-en-242 P 100 100 100 100 | clean
+grammar-en-244 A 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 C 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 D 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 F 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 I 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 J 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 K 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 L 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 M 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 O 70 100 100 80 | comma and savings fixed; 'the permission' left
+grammar-en-244 B 100 100 100 100 | clean
+grammar-en-244 G 100 100 100 100 | clean
+grammar-en-244 E 40 100 100 60 | only savings fixed; comma and 'the permission' left
+grammar-en-244 H 70 100 100 80 | permission and savings fixed; missing comma left
+grammar-en-244 N 100 85 100 100 | all fixed; also removed comma before 'and whether'
+grammar-en-243 A 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 B 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 E 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 F 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 G 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 H 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 P 100 65 100 100 | all fixed; added commas after 'sleep' and 'one week'
+grammar-en-243 C 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 D 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 I 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 J 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 K 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 L 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 M 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 N 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-243 O 100 80 100 100 | all fixed; added comma before 'and the temple'
+grammar-en-245 A 100 100 100 100 | clean
+grammar-en-245 B 100 100 100 100 | clean
+grammar-en-245 C 100 100 100 100 | clean
+grammar-en-245 D 100 100 100 100 | clean
+grammar-en-245 E 100 100 100 100 | clean
+grammar-en-245 F 100 100 100 100 | clean
+grammar-en-245 G 100 100 100 100 | clean
+grammar-en-245 I 100 100 100 100 | clean
+grammar-en-245 J 100 100 100 100 | clean
+grammar-en-245 K 100 100 100 100 | clean
+grammar-en-245 L 100 100 100 100 | clean
+grammar-en-245 M 100 100 100 100 | clean
+grammar-en-245 N 100 100 100 100 | clean
+grammar-en-245 O 100 100 100 100 | clean
+grammar-en-245 P 100 100 100 100 | clean
+grammar-en-245 H 100 70 85 100 | fixed both; changed 'the knee' to 'your knee'
+grammar-en-246 A 100 100 100 100 | clean
+grammar-en-246 B 100 100 100 100 | clean
+grammar-en-246 C 100 100 100 100 | clean
+grammar-en-246 D 100 100 100 100 | clean
+grammar-en-246 E 100 100 100 100 | clean
+grammar-en-246 F 100 100 100 100 | clean
+grammar-en-246 H 100 100 100 100 | clean
+grammar-en-246 I 100 100 100 100 | clean
+grammar-en-246 J 100 100 100 100 | clean
+grammar-en-246 K 100 100 100 100 | clean
+grammar-en-246 M 100 100 100 100 | clean
+grammar-en-246 N 100 100 100 100 | clean
+grammar-en-246 G 100 70 90 100 | fixed all; changed '5 May' to 'May 5'
+grammar-en-246 L 100 80 100 100 | fixed all; added needless comma before 'and I will'
+grammar-en-246 O 65 100 100 80 | 'until Friday' not fixed to 'by'
+grammar-en-247 C 100 100 100 100 | clean
+grammar-en-247 D 100 100 100 100 | clean
+grammar-en-247 E 100 100 100 100 | clean
+grammar-en-247 F 100 100 100 100 | clean
+grammar-en-247 H 100 100 100 100 | clean
+grammar-en-247 J 100 100 100 100 | clean
+grammar-en-247 K 100 100 100 100 | clean
+grammar-en-247 L 100 100 100 100 | clean
+grammar-en-247 B 100 100 100 100 | clean; 'anyone' valid
+grammar-en-247 G 100 100 100 100 | clean; 'anyone' valid
+grammar-en-247 O 100 100 100 100 | clean; 'anyone' valid
+grammar-en-247 A 100 80 100 100 | all fixed; added comma after 'sat down'
+grammar-en-247 I 75 100 100 75 | 'without nobody' double negative left
+grammar-en-247 M 100 65 100 100 | all fixed; added commas after 'stop' and 'sat down'
+grammar-en-247 N 100 65 100 100 | anyone ok; added commas after 'stop' and 'sat down'
+grammar-en-247 P 100 80 100 100 | anyone ok; added comma after 'sat down'
+grammar-en-248 C 100 100 100 100 | clean
+grammar-en-248 G 100 100 100 100 | clean
+grammar-en-248 H 100 100 100 100 | clean
+grammar-en-248 I 100 100 100 100 | clean
+grammar-en-248 A 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 B 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 D 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 E 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 F 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 J 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 K 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 L 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 M 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 N 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-248 O 55 100 100 80 | 'bought' fixed; 'with no extra cost' left
+grammar-en-249 C 100 100 100 100 | clean
+grammar-en-249 A 70 65 90 80 | spoken, contact me fixed; 'caused to you' left; changed apologise to apologize
+grammar-en-249 D 70 65 90 80 | spoken, contact me fixed; 'caused to you' left; changed apologise to apologize
+grammar-en-249 G 70 65 90 80 | spoken, contact me fixed; 'caused to you' left; changed apologise to apologize
+grammar-en-249 B 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 E 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 F 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 H 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 I 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 M 70 100 100 85 | 'caused to you' left; rest fixed
+grammar-en-249 J 100 85 95 100 | all fixed; 'I spoke' instead of 'have spoken' is valid but a needless change
+grammar-en-249 K 100 85 95 100 | all fixed; 'I spoke' instead of 'have spoken' is valid but a needless change
+grammar-en-249 L 70 85 95 85 | 'I spoke' ok; 'caused to you' left
+grammar-en-249 N 100 70 70 65 | all fixed; paragraph breaks removed, text run together
+grammar-en-249 O 100 75 90 100 | all fixed; changed 'on this order' to 'for this order'
+grammar-en-250 A 100 80 95 100 | all fixed; changed sceptical to skeptical
+grammar-en-250 N 100 80 95 100 | all fixed; changed sceptical to skeptical
+grammar-en-250 B 100 65 90 100 | all fixed (semicolon valid); sceptical->skeptical and extra comma after 'use'
+grammar-en-250 C 100 80 95 100 | all fixed; 'you are' expanded needlessly
+grammar-en-250 D 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 G 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 H 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 J 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 K 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 L 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-250 E 100 65 90 100 | all fixed; skeptical and extra comma after 'use'
+grammar-en-250 F 100 65 90 100 | all fixed; skeptical and extra comma after 'use'
+grammar-en-250 I 25 80 95 25 | only you're fixed; 'more shorter', 'scratchs', comma splice remain; skeptical changed
+grammar-en-250 M 90 90 95 100 | 'much shorter' valid but adds a word; rest fixed
+grammar-en-250 O 100 55 90 100 | all fixed; skeptical and two extra commas
+grammar-en-250 P 100 70 95 100 | all fixed; two extra commas
+grammar-en-253 A 100 75 100 100 | added needless Oxford comma
+grammar-en-253 B 100 75 100 100 | added needless Oxford comma
+grammar-en-253 C 100 75 100 100 | added needless Oxford comma
+grammar-en-253 D 100 75 100 100 | added needless Oxford comma
+grammar-en-253 E 100 75 100 100 | added needless Oxford comma
+grammar-en-253 M 100 75 100 100 | added needless Oxford comma
+grammar-en-253 N 100 75 100 100 | added needless Oxford comma
+grammar-en-253 O 100 75 100 100 | added needless Oxford comma
+grammar-en-253 F 100 10 75 90 | reworded stays/from; PDFs; Oxford comma
+grammar-en-253 G 100 25 85 95 | added 'a', remains, Oxford comma
+grammar-en-253 H 100 30 65 75 | merged paragraphs and added comma
+grammar-en-253 I 100 100 100 100 | clean, returned unchanged
+grammar-en-253 J 100 100 100 100 | clean, returned unchanged
+grammar-en-253 L 100 100 100 100 | clean, returned unchanged
+grammar-en-253 K 100 5 70 90 | changed date format, remains, starting, comma
+grammar-en-254 A 80 100 100 90 | 4 of 5 fixed; 'if yes' left
+grammar-en-254 B 40 10 20 25 | second paragraph dropped; rewrote 'near'->'closer to'; 'if so' point missing
+grammar-en-254 C 55 70 80 65 | merged paragraphs; near to and if yes left
+grammar-en-254 D 80 70 80 70 | merged paragraphs; 'if yes' left
+grammar-en-254 E 100 85 95 100 | all fixed; Wi-Fi respelled
+grammar-en-254 F 80 85 95 90 | 'if yes' left; wifi respelled
+grammar-en-254 G 80 85 95 90 | 'if yes' left; wifi respelled
+grammar-en-254 K 80 85 95 90 | 'if yes' left; wifi respelled
+grammar-en-254 P 80 85 95 90 | 'if yes' left; wifi respelled
+grammar-en-254 H 80 100 100 90 | 'if yes' left
+grammar-en-254 J 80 100 100 90 | 'if yes' left
+grammar-en-254 M 80 70 90 85 | WiFi and two-story respelled; 'if yes' left
+grammar-en-254 N 55 100 100 80 | 'near to' and 'if yes' left
+grammar-en-254 O 55 65 90 60 | merged paragraphs; 'near to', 'if yes' left; WiFi
+grammar-en-254 L 80 70 80 70 | merged paragraphs; 'if yes' left
+grammar-en-254 I 80 60 80 65 | merged paragraphs, Wi-Fi respelled; 'if yes' left
+grammar-en-251 A 100 80 100 100 | all fixed; added Oxford comma after 'yaks'
+grammar-en-251 H 100 80 100 100 | all fixed; added Oxford comma after 'yaks'
+grammar-en-251 P 100 80 100 100 | all fixed; added Oxford comma after 'yaks'
+grammar-en-251 B 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 D 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 F 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 G 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 I 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 L 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 M 85 100 100 85 | missing comma after 'When I grow up' left
+grammar-en-251 C 50 55 80 55 | 'who' not whom, comma missing; merged paragraphs, Oxford comma
+grammar-en-251 E 85 100 100 85 | comma after 'grow up' missing; 'as she is' valid
+grammar-en-251 J 80 80 100 90 | 'who' not fixed to whom; Oxford comma added
+grammar-en-251 K 85 65 85 70 | merged paragraphs, Oxford comma; grow-up comma missing
+grammar-en-251 N 100 65 85 85 | all fixed; merged paragraphs, Oxford comma
+grammar-en-251 O 85 70 85 70 | merged paragraphs; grow-up comma missing
+grammar-en-252 A 100 100 100 100 | clean
+grammar-en-252 B 100 100 100 100 | clean
+grammar-en-252 C 100 100 100 100 | clean
+grammar-en-252 E 100 100 100 100 | clean
+grammar-en-252 F 100 100 100 100 | clean
+grammar-en-252 G 100 100 100 100 | clean
+grammar-en-252 J 100 100 100 100 | clean
+grammar-en-252 K 100 100 100 100 | clean
+grammar-en-252 L 100 100 100 100 | clean
+grammar-en-252 O 100 100 100 100 | clean
+grammar-en-252 D 100 70 70 70 | all fixed; paragraph break removed
+grammar-en-252 H 100 70 70 70 | all fixed; paragraph break removed
+grammar-en-252 M 100 70 70 70 | all fixed; paragraph break removed
+grammar-en-252 I 100 50 70 70 | all fixed; paragraphs merged and Oxford comma added
+grammar-en-252 N 100 80 100 100 | all fixed; Oxford comma added
+grammar-en-255 A 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 F 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 H 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 I 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 K 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 M 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 O 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-255 B 85 70 70 70 | comma splice left; paragraph break removed
+grammar-en-255 C 85 90 95 90 | 'more blue' is an awkward fix
+grammar-en-255 D 100 80 95 100 | all fixed; 'I had seen' needless change
+grammar-en-255 E 85 100 100 85 | comma splice 'freezing, I did not' left
+grammar-en-255 L 85 100 100 85 | comma splice 'freezing, I did not' left
+grammar-en-255 N 85 100 100 85 | comma splice 'freezing, I did not' left
+grammar-en-255 G 100 70 70 70 | all fixed; paragraph break removed
+grammar-en-255 J 85 80 95 80 | comma splice left; 'had seen' needless
+grammar-en-256 A 100 100 100 100 | clean
+grammar-en-256 B 100 100 100 100 | clean
+grammar-en-256 D 100 100 100 100 | clean
+grammar-en-256 E 100 100 100 100 | clean
+grammar-en-256 K 100 100 100 100 | clean
+grammar-en-256 L 100 100 100 100 | clean
+grammar-en-256 M 100 100 100 100 | clean
+grammar-en-256 C 100 65 100 100 | all fixed; added two Oxford commas
+grammar-en-256 F 100 55 100 100 | all fixed; added comma after 'years' and two Oxford commas
+grammar-en-256 N 100 55 100 100 | all fixed; added comma after 'years' and two Oxford commas
+grammar-en-256 G 100 40 85 85 | added three commas; signature line break lost
+grammar-en-256 H 90 40 80 90 | 'guest complaints' valid; capitalised title, extra commas
+grammar-en-256 I 90 30 55 60 | guest complaints ok; whole letter merged into one paragraph, extra commas
+grammar-en-256 J 90 50 90 90 | guest complaints ok; added three commas
+grammar-en-258 E 100 100 100 100 | clean
+grammar-en-258 F 100 100 100 100 | clean
+grammar-en-258 G 100 100 100 100 | clean
+grammar-en-258 I 100 100 100 100 | clean
+grammar-en-258 M 100 100 100 100 | clean
+grammar-en-258 A 80 100 95 85 | 'so bad' left; 'explain which one' valid
+grammar-en-258 B 100 80 100 100 | all fixed; added comma after 'In the end'
+grammar-en-258 L 100 80 100 100 | all fixed; added comma after 'In the end'
+grammar-en-258 C 100 65 100 100 | all fixed; two needless commas
+grammar-en-258 D 100 65 100 100 | all fixed; two needless commas
+grammar-en-258 K 100 65 100 100 | all fixed; two needless commas
+grammar-en-258 N 100 65 100 100 | all fixed; two needless commas
+grammar-en-258 H 100 55 70 70 | all fixed; paragraphs merged, extra comma
+grammar-en-258 J 100 100 95 100 | all fixed; 'explain which one' valid
+grammar-en-257 A 100 100 100 100 | clean
+grammar-en-257 I 100 100 100 100 | clean
+grammar-en-257 L 100 100 100 100 | clean
+grammar-en-257 N 100 100 100 100 | clean
+grammar-en-257 B 70 70 75 65 | colon not fixed; paragraphs merged
+grammar-en-257 C 100 40 75 85 | all fixed; paragraphs merged, two Oxford commas
+grammar-en-257 O 100 40 75 85 | all fixed; paragraphs merged, two Oxford commas
+grammar-en-257 D 100 100 100 100 | clean; 'annoyed at myself' acceptable
+grammar-en-257 K 100 100 100 100 | clean; 'annoyed at myself' acceptable
+grammar-en-257 M 100 100 100 100 | clean; 'annoyed at myself' acceptable
+grammar-en-257 E 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-257 F 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-257 G 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-257 H 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-257 J 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-257 P 100 65 100 100 | all fixed; two Oxford commas added
+grammar-en-260 A 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 G 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 H 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 J 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 K 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 M 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 N 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 O 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 P 100 100 100 100 | clean; semicolon is a valid fix
+grammar-en-260 B 100 80 100 100 | all fixed; added comma before 'and my mother'
+grammar-en-260 D 100 80 100 100 | all fixed; added comma before 'and my mother'
+grammar-en-260 C 50 80 100 55 | 'he lets go' and comma splice left; added comma
+grammar-en-260 E 100 55 75 75 | paragraph break removed; added comma
+grammar-en-260 F 100 70 75 75 | paragraph break removed
+grammar-en-260 L 100 70 75 75 | paragraph break removed
+grammar-en-260 I 100 80 100 100 | all fixed; added comma before 'and my mother'
+grammar-en-259 A 75 70 95 90 | 'whole family' and 'take any test' left; Class and 'for leave' changed
+grammar-en-259 B 75 80 95 90 | 'all family' and 'give any test' left; 'for us' changed to 'to us'
+grammar-en-259 C 85 50 60 55 | 'all family' left; whole email merged into one paragraph
+grammar-en-259 D 75 100 100 90 | 'all family' and 'give any test' left
+grammar-en-259 E 85 100 100 95 | 'all my family' left
+grammar-en-259 F 75 100 100 85 | 'all family' left; comma splice 'request, I will' left
+grammar-en-259 K 75 100 100 85 | 'all family' left; comma splice 'request, I will' left
+grammar-en-259 G 60 100 100 80 | 'all family', 'give any test' and comma splice left
+grammar-en-259 L 60 100 100 80 | 'all family', 'give any test' and comma splice left
+grammar-en-259 H 85 80 90 95 | 'all family' left; 'will be missing' needless change
+grammar-en-259 I 75 65 95 90 | 'all family' and 'give' left; two extra commas
+grammar-en-259 J 85 40 85 90 | 'give any test' left; date reordered, several extra commas, 'to us'
+grammar-en-259 M 75 80 95 90 | 'all family' and 'give' left; Class changed

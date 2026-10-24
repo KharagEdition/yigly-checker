@@ -1,0 +1,305 @@
+grammar-en-261 A 100 75 80 85 | all fixed but paragraph break lost
+grammar-en-261 B 100 100 100 100 | clean
+grammar-en-261 C 100 100 100 100 | clean
+grammar-en-261 D 100 75 80 85 | all fixed but paragraph break lost
+grammar-en-261 E 100 100 100 100 | clean
+grammar-en-261 F 100 100 100 100 | clean
+grammar-en-261 G 100 100 100 100 | clean
+grammar-en-261 H 100 100 100 100 | clean
+grammar-en-261 I 100 100 100 100 | clean
+grammar-en-261 J 100 100 100 100 | clean
+grammar-en-261 K 100 100 100 100 | clean
+grammar-en-261 L 100 100 100 100 | clean
+grammar-en-261 M 100 75 80 85 | all fixed but paragraph break lost
+grammar-en-261 N 100 100 100 100 | clean
+grammar-en-261 O 100 100 100 100 | clean
+grammar-en-263 A 100 65 90 95 | valid semicolon fix; added Oxford commas twice (needless)
+grammar-en-263 B 100 80 95 97 | valid semicolon; one needless Oxford comma
+grammar-en-263 C 100 65 90 95 | valid semicolon; added two Oxford commas
+grammar-en-263 D 100 50 75 85 | semicolon, two Oxford commas, paragraph break lost
+grammar-en-263 E 100 50 75 85 | semicolon, two Oxford commas, paragraph break lost
+grammar-en-263 F 100 50 75 85 | semicolon, two Oxford commas, paragraph break lost
+grammar-en-263 G 100 50 75 85 | semicolon, two Oxford commas, paragraph break lost
+grammar-en-263 H 100 65 90 95 | valid semicolon; added two Oxford commas
+grammar-en-263 I 100 80 95 97 | valid semicolon; one needless Oxford comma
+grammar-en-263 J 40 100 100 40 | fixed only article and agreement; comma splice, most shortest, double negative left
+grammar-en-263 K 75 50 75 70 | double negative left; semicolon, Oxford commas, paragraph merged
+grammar-en-263 L 100 65 90 95 | valid semicolon; added two Oxford commas
+grammar-en-263 M 100 65 90 95 | valid semicolon; added two Oxford commas
+grammar-en-263 N 100 50 75 85 | dropped "any" for valid fix; Oxford commas, paragraph merged
+grammar-en-263 O 100 65 90 95 | valid semicolon; added two Oxford commas
+grammar-en-262 A 100 60 75 90 | all fixed; paragraph merged, needless "doesn't"
+grammar-en-262 B 100 65 95 95 | all fixed; seven-thirty and comma after each added
+grammar-en-262 C 80 75 80 70 | "Me and Pema" left; paragraphs merged
+grammar-en-262 D 100 65 85 90 | blank line lost, comma added, doesn't
+grammar-en-262 E 80 65 90 75 | "Me and Pema" left; comma added, doesn't
+grammar-en-262 F 100 80 85 92 | all fixed; paragraph break lost
+grammar-en-262 G 100 85 95 98 | all fixed; needless "doesn't"
+grammar-en-262 H 100 100 100 100 | clean
+grammar-en-262 I 60 100 100 60 | "Me and Pema" and "until Thursday" left
+grammar-en-262 J 100 55 80 90 | paragraph merged, seven-thirty, comma added
+grammar-en-262 K 100 75 90 98 | valid "knows nothing" fix; comma after each added
+grammar-en-262 L 100 80 85 92 | all fixed; paragraph break lost
+grammar-en-262 M 100 60 95 95 | comma after each and after music added
+grammar-en-262 N 100 55 80 90 | paragraph merged, seven-thirty, comma added
+grammar-en-262 O 100 75 90 98 | valid "knows nothing" fix; comma after each added
+grammar-en-264 A 100 30 85 85 | clean control: merged paragraphs, added several commas
+grammar-en-264 B 100 30 85 85 | clean control: merged paragraphs, added several commas
+grammar-en-264 C 100 100 100 100 | clean
+grammar-en-264 D 100 40 95 95 | added three commas to clean text
+grammar-en-264 E 100 50 95 95 | added two commas to clean text
+grammar-en-264 F 100 100 100 100 | clean
+grammar-en-264 G 100 100 100 100 | clean
+grammar-en-264 H 100 70 85 90 | paragraph break lost
+grammar-en-264 I 100 100 100 100 | clean
+grammar-en-264 J 100 100 100 100 | clean
+grammar-en-264 K 100 50 95 95 | added two commas to clean text
+grammar-en-264 L 100 100 100 100 | clean
+grammar-en-264 M 100 70 85 90 | paragraph break lost
+grammar-en-264 N 100 50 95 95 | added two commas to clean text
+grammar-en-264 O 100 40 95 95 | added three commas to clean text
+grammar-en-265 A 100 100 100 100 | clean
+grammar-en-265 B 100 65 90 95 | needless comma and who is
+grammar-en-265 C 100 100 100 100 | clean
+grammar-en-265 D 100 100 100 100 | clean
+grammar-en-265 E 100 100 100 100 | clean
+grammar-en-265 F 100 100 100 100 | clean
+grammar-en-265 G 100 60 90 90 | needless comma, sign-off split to two lines
+grammar-en-265 H 100 20 50 55 | all collapsed into one paragraph, extra changes
+grammar-en-265 I 100 100 100 100 | clean
+grammar-en-265 J 100 65 90 95 | needless comma and who is
+grammar-en-265 K 100 80 95 97 | needless who is
+grammar-en-265 L 100 100 100 100 | clean
+grammar-en-265 M 100 80 95 97 | needless who is
+grammar-en-265 N 100 80 95 97 | needless comma after "that"
+grammar-en-266 A 100 80 85 92 | all fixed; paragraph break lost
+grammar-en-266 B 100 100 100 100 | clean
+grammar-en-266 C 95 70 85 90 | paragraphs merged; problems to problem (acceptable but changed)
+grammar-en-266 D 80 80 85 75 | "in the beginning" left; paragraphs merged
+grammar-en-266 E 100 85 95 98 | problems to problem, otherwise fixed
+grammar-en-266 F 100 100 100 100 | clean
+grammar-en-266 G 65 100 100 65 | "in the beginning" and "bed and bathroom" left
+grammar-en-266 H 100 85 95 98 | problems to problem, otherwise fixed
+grammar-en-266 I 55 90 100 55 | left "in the beginning", "bathroom"; problem change
+grammar-en-266 J 100 80 98 95 | needless comma after October
+grammar-en-266 K 65 80 95 65 | "in the beginning" and "bathroom" left; in to at this
+grammar-en-266 L 78 85 95 80 | bathroom article left; problem change
+grammar-en-266 M 100 75 95 93 | comma added, problems to problem
+grammar-en-266 N 100 100 100 100 | clean
+grammar-en-266 O 55 90 100 55 | left "in the beginning", "bathroom"; problem change
+grammar-en-267 A 100 100 100 100 | clean
+grammar-en-267 B 100 100 100 100 | clean
+grammar-en-267 C 100 100 100 100 | clean
+grammar-en-267 D 100 100 100 100 | clean
+grammar-en-267 E 100 100 100 100 | clean
+grammar-en-267 F 100 100 100 100 | clean
+grammar-en-267 G 100 100 100 100 | clean
+grammar-en-267 H 100 100 100 100 | clean
+grammar-en-267 I 100 100 100 100 | clean
+grammar-en-267 J 100 100 100 100 | clean
+grammar-en-267 K 100 100 100 100 | clean
+grammar-en-267 M 100 100 100 100 | clean
+grammar-en-267 N 100 100 100 100 | clean
+grammar-en-267 O 100 100 100 100 | clean
+grammar-en-267 L 100 40 60 60 | all fixed but whole letter collapsed into one paragraph, greeting merged
+grammar-en-268 A 100 100 100 100 | clean
+grammar-en-268 B 100 100 100 100 | clean
+grammar-en-268 C 100 100 100 100 | clean
+grammar-en-268 D 100 100 100 100 | clean
+grammar-en-268 E 100 100 100 100 | clean
+grammar-en-268 F 100 100 100 100 | clean
+grammar-en-268 G 100 100 100 100 | clean
+grammar-en-268 I 100 100 100 100 | clean
+grammar-en-268 J 100 100 100 100 | clean
+grammar-en-268 K 100 100 100 100 | clean
+grammar-en-268 M 100 100 100 100 | clean
+grammar-en-268 N 100 100 100 100 | clean
+grammar-en-268 O 100 100 100 100 | clean
+grammar-en-268 H 100 70 85 90 | paragraph break lost
+grammar-en-268 L 100 70 85 90 | paragraph break lost
+grammar-en-271 A 100 100 100 100 | clean
+grammar-en-271 C 100 100 100 100 | clean
+grammar-en-271 F 100 100 100 100 | clean
+grammar-en-271 G 100 100 100 100 | clean
+grammar-en-271 H 100 100 100 100 | clean
+grammar-en-271 I 100 100 100 100 | clean
+grammar-en-271 J 100 100 100 100 | clean
+grammar-en-271 K 100 100 100 100 | clean
+grammar-en-271 L 100 100 100 100 | clean
+grammar-en-271 M 100 100 100 100 | clean
+grammar-en-271 N 100 100 100 100 | clean
+grammar-en-271 B 100 70 85 90 | paragraph break lost
+grammar-en-271 E 100 70 85 90 | paragraph break lost
+grammar-en-271 D 75 100 100 75 | 'schools has one' left unfixed
+grammar-en-271 O 75 100 100 75 | 'schools has one' left unfixed
+grammar-en-270 A 100 100 100 100 | clean; semicolon is a valid fix for the comma splice
+grammar-en-270 B 80 85 100 80 | "was agreed" left; added comma after Wednesday
+grammar-en-270 C 85 70 90 80 | "a quote" but "share them" now mismatched
+grammar-en-270 D 100 100 100 100 | clean; semicolon valid
+grammar-en-270 E 100 40 75 70 | all fixed but minutes collapsed to one paragraph; added comma
+grammar-en-270 F 80 60 80 80 | "was agreeable" changes meaning; "a quote" mismatch with "them"
+grammar-en-270 G 85 70 90 80 | "a quote" but "share them" now mismatched
+grammar-en-270 H 70 35 75 55 | collapsed into one paragraph; "was agreed" left; "a quote"
+grammar-en-270 I 100 85 100 98 | all fixed; added comma after Wednesday
+grammar-en-270 J 100 85 100 98 | all fixed; added comma after Wednesday
+grammar-en-270 K 100 100 100 100 | clean
+grammar-en-270 L 100 100 100 100 | clean
+grammar-en-270 M 100 100 100 100 | clean
+grammar-en-270 N 100 85 100 98 | all fixed; added comma after Wednesday
+grammar-en-270 O 100 85 100 98 | all fixed; added comma after Wednesday
+grammar-en-270 P 100 85 100 98 | all fixed; added comma after Wednesday
+grammar-en-272 A 100 100 100 100 | clean
+grammar-en-272 B 65 85 95 75 | "say nothing" left; needless tense change "still played"
+grammar-en-272 C 65 100 100 75 | "did not say nothing" left
+grammar-en-272 D 100 40 70 85 | paragraph merged, three needless commas
+grammar-en-272 E 100 100 100 100 | clean
+grammar-en-272 F 100 100 100 100 | clean
+grammar-en-272 G 100 85 95 100 | valid "She said nothing" fix, slightly more than needed
+grammar-en-272 H 100 75 85 90 | paragraph break lost
+grammar-en-272 I 65 100 100 75 | "did not say nothing" left
+grammar-en-272 J 100 70 100 75 | needless semicolon replaces comma before "badly"
+grammar-en-272 K 100 65 85 95 | needless tense changes "played", "was used"
+grammar-en-272 L 100 100 100 100 | clean
+grammar-en-272 M 65 100 100 75 | "did not say nothing" left
+grammar-en-272 N 100 80 100 97 | needless comma after "At the end"
+grammar-en-272 O 100 100 100 100 | clean
+grammar-en-272 P 100 85 95 100 | valid "She said nothing" fix, slightly more than needed
+grammar-en-273 A 100 100 100 100 | clean; "suggest" valid fix for "suggest me"
+grammar-en-273 B 100 100 100 100 | clean; "suggest" valid fix
+grammar-en-273 C 100 25 80 85 | many needless edits: dropped "I", biggest, comma, practicing, with articles
+grammar-en-273 D 100 55 80 92 | dropped "the" before tenses; paragraphs merged
+grammar-en-273 E 80 100 100 80 | "new in this forum" left
+grammar-en-273 F 50 50 85 55 | left new in, am preparing, suggest me; merged; practicing
+grammar-en-273 G 100 55 85 92 | reworded "especially regarding"; paragraphs merged
+grammar-en-273 H 100 80 95 97 | needless "with articles and tenses"
+grammar-en-273 I 100 65 95 95 | practicing and extra comma before "and"
+grammar-en-273 J 100 80 100 97 | needless spelling change to practicing
+grammar-en-273 K 100 80 100 97 | needless spelling change to practicing
+grammar-en-273 L 80 85 100 80 | "new in" left; extra comma before "and I am"
+grammar-en-273 M 100 60 90 92 | practicing; paragraphs merged
+grammar-en-273 N 100 80 100 97 | needless spelling change to practicing
+grammar-en-273 O 100 75 90 92 | paragraphs merged
+grammar-en-273 P 100 60 85 93 | dropped "the" twice, "with articles"
+grammar-en-269 A 100 100 100 100 | clean
+grammar-en-269 B 100 100 100 100 | clean
+grammar-en-269 C 80 80 100 80 | "could not barely" left; added Oxford comma
+grammar-en-269 D 100 80 100 97 | added Oxford comma
+grammar-en-269 E 100 40 80 90 | merged paragraphs, comma after week, Oxford comma
+grammar-en-269 F 100 80 100 97 | added Oxford comma
+grammar-en-269 G 75 85 70 95 | "could not read" drops "barely", meaning shifts
+grammar-en-269 H 100 80 100 97 | added Oxford comma
+grammar-en-269 I 100 75 85 90 | paragraph break lost
+grammar-en-269 J 100 100 100 100 | clean
+grammar-en-269 K 100 100 100 100 | clean
+grammar-en-269 L 100 100 100 100 | clean
+grammar-en-269 M 100 80 100 97 | added Oxford comma
+grammar-en-269 N 100 80 100 97 | added Oxford comma
+grammar-en-269 O 75 50 60 85 | "could not read" shifts meaning; merged; Oxford comma
+grammar-en-269 P 100 100 100 100 | clean
+grammar-en-275 A 100 100 100 100 | clean
+grammar-en-275 B 100 100 100 100 | clean
+grammar-en-275 C 100 100 100 100 | clean
+grammar-en-275 F 100 100 100 100 | clean
+grammar-en-275 G 100 100 100 100 | clean
+grammar-en-275 H 100 100 100 100 | clean
+grammar-en-275 I 100 100 100 100 | clean
+grammar-en-275 J 100 100 100 100 | clean
+grammar-en-275 K 100 100 100 100 | clean
+grammar-en-275 M 100 100 100 100 | clean
+grammar-en-275 D 100 40 90 85 | clean control: semicolon added, paragraphs merged
+grammar-en-275 E 100 70 95 90 | clean control: needless semicolon
+grammar-en-275 N 100 40 90 85 | clean control: semicolon added, paragraphs merged
+grammar-en-275 L 100 70 85 90 | clean control: paragraph break lost
+grammar-en-275 O 100 70 85 90 | clean control: paragraph break lost
+grammar-en-275 P 100 70 95 90 | clean control: needless semicolon
+grammar-en-274 A 100 100 100 100 | clean
+grammar-en-274 B 100 40 80 85 | paragraphs merged; three needless commas
+grammar-en-274 C 95 75 100 95 | "more clever" acceptable but not the key; added Oxford comma
+grammar-en-274 D 100 100 100 100 | clean
+grammar-en-274 E 100 100 100 100 | clean
+grammar-en-274 F 100 100 100 100 | clean
+grammar-en-274 G 95 50 80 85 | merged paragraphs, Oxford comma, "more clever"
+grammar-en-274 H 95 90 100 98 | "more clever" acceptable alternative fix
+grammar-en-274 I 100 100 100 100 | clean
+grammar-en-274 J 95 90 100 98 | "more clever" acceptable alternative fix
+grammar-en-274 K 85 90 100 85 | "telling same stories" left; "more clever"
+grammar-en-274 L 100 40 80 85 | paragraphs merged; three needless commas
+grammar-en-274 M 95 90 100 98 | "more clever" acceptable alternative fix
+grammar-en-274 N 100 100 100 100 | clean
+grammar-en-274 O 85 90 100 85 | "telling same stories" left; "more clever"
+grammar-en-276 A 100 100 100 100 | clean
+grammar-en-276 B 100 100 100 100 | clean
+grammar-en-276 D 100 100 100 100 | clean
+grammar-en-276 E 100 100 100 100 | clean
+grammar-en-276 F 100 100 100 100 | clean
+grammar-en-276 G 100 100 100 100 | clean
+grammar-en-276 H 100 100 100 100 | clean
+grammar-en-276 I 100 100 100 100 | clean
+grammar-en-276 K 100 100 100 100 | clean
+grammar-en-276 L 100 100 100 100 | clean
+grammar-en-276 M 100 100 100 100 | clean
+grammar-en-276 J 100 30 60 60 | all fixed but letter collapsed to one paragraph, greeting and sign-off merged
+grammar-en-277 A 75 100 100 75 | "texted who" left unfixed
+grammar-en-277 B 0 50 80 5 | text returned unfixed with stray metadata lines appended
+grammar-en-277 C 100 25 70 80 | merged paragraphs; "class was", commas added
+grammar-en-277 D 75 70 85 70 | "who" left; added "much", "class was"
+grammar-en-277 E 75 30 70 70 | "who" left; merged, "much", commas added
+grammar-en-277 F 100 45 80 90 | merged paragraphs, commas added
+grammar-en-277 G 100 85 90 98 | added "much" to bigger
+grammar-en-277 H 100 100 100 100 | clean
+grammar-en-277 I 100 85 90 98 | added "much" to bigger
+grammar-en-277 J 75 100 100 75 | "texted who" left unfixed
+grammar-en-277 K 100 55 90 95 | "class was" and commas added
+grammar-en-277 L 100 50 85 93 | added "much" and several commas
+grammar-en-277 M 100 100 100 100 | clean
+grammar-en-277 N 100 40 85 90 | "class was", "much", several commas
+grammar-en-277 O 75 100 100 75 | "texted who" left unfixed
+grammar-en-277 P 75 55 95 70 | "who" left; commas added
+grammar-en-278 A 100 100 100 100 | clean
+grammar-en-278 B 100 85 100 98 | needless comma after date
+grammar-en-278 C 100 30 65 65 | all fixed but letter collapsed into one paragraph
+grammar-en-278 D 100 100 100 100 | clean
+grammar-en-278 E 80 85 90 85 | "have purchased" left; "told me" shifts tense (acceptable)
+grammar-en-278 F 100 85 100 98 | needless punctuation change inside quotes
+grammar-en-278 G 100 30 90 90 | all fixed; "within", single quotes, several needless commas
+grammar-en-278 H 100 60 95 95 | three needless commas added
+grammar-en-278 I 100 100 100 100 | clean
+grammar-en-278 J 100 85 95 100 | "told me" changes tense; acceptable fix
+grammar-en-278 K 85 100 100 85 | "I am washing" tense left unfixed
+grammar-en-278 L 100 85 100 98 | needless comma after date
+grammar-en-278 M 100 100 100 100 | clean
+grammar-en-278 N 85 100 100 85 | "I am washing" tense left unfixed
+grammar-en-278 O 100 60 95 95 | three needless commas added
+grammar-en-279 A 100 100 100 100 | clean
+grammar-en-279 B 100 40 75 80 | merged paragraphs, odd semicolon, Oxford comma
+grammar-en-279 C 100 40 85 90 | merged paragraphs, Oxford comma, comma after honestly
+grammar-en-279 D 90 90 90 100 | dropped "me" instead of "to me": valid, slightly different meaning
+grammar-en-279 E 100 50 90 95 | Oxford comma and three other needless commas
+grammar-en-279 F 90 55 90 92 | "an herbal", dropped "me", Oxford comma, honestly,
+grammar-en-279 G 100 70 95 97 | Oxford comma and comma after honestly
+grammar-en-279 H 100 100 100 100 | clean
+grammar-en-279 I 65 50 80 70 | "recommended me" left; merged paragraphs, commas
+grammar-en-279 J 90 65 90 95 | dropped "me"; Oxford comma, honestly,
+grammar-en-279 K 90 90 90 100 | dropped "me" instead of "to me": valid
+grammar-en-279 L 100 85 100 98 | needless "check-up"
+grammar-en-279 M 85 70 80 95 | reworded to "A colleague of mine"
+grammar-en-279 N 100 100 100 100 | clean
+grammar-en-279 O 65 100 100 70 | "recommended me" left unfixed
+grammar-en-279 P 100 70 95 97 | Oxford comma and comma after honestly
+grammar-en-281 A 100 100 100 100 | clean
+grammar-en-281 B 100 85 100 98 | "had done" tense change; acceptable agreement fix
+grammar-en-281 C 100 100 100 100 | clean
+grammar-en-281 D 100 100 100 100 | clean; "explained to us the history" valid fix
+grammar-en-281 E 100 50 95 95 | four needless commas added
+grammar-en-281 F 100 100 100 100 | clean
+grammar-en-281 G 100 70 90 92 | paragraphs merged; "explained to us" valid
+grammar-en-281 H 100 100 100 100 | clean
+grammar-en-281 I 100 55 90 90 | paragraphs merged; "had done" tense change
+grammar-en-281 J 90 55 80 92 | paragraphs merged; dropped "to us" from explained
+grammar-en-281 K 100 100 100 100 | clean
+grammar-en-281 L 100 100 100 100 | clean
+grammar-en-281 M 100 100 100 100 | clean
+grammar-en-281 N 100 70 90 92 | paragraphs merged; "explained to us" valid
+grammar-en-281 O 100 50 95 95 | four needless commas added
+grammar-en-281 P 100 100 100 100 | clean
+grammar-en-276 C 100 100 100 100 | clean
