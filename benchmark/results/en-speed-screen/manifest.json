@@ -1,0 +1,410 @@
+{
+  "run": "en-speed-screen",
+  "started_at": "2026-10-23T15:38:01.743Z",
+  "updated_at": "2026-10-23T15:39:42.294Z",
+  "git_commit": "104a3b1",
+  "prompt_hashes": {
+    "grammar": "80ff806156c6",
+    "translation": "8755509b8984",
+    "tone": "2fe1f73a6ef6",
+    "humanize": "a51b0964dcf9"
+  },
+  "settings": {
+    "workers": 48,
+    "seed": 42,
+    "max_attempts": 5,
+    "defaults": {
+      "maxConcurrent": 8,
+      "temperature": 0.1,
+      "maxOutputTokens": 4096,
+      "timeoutMs": 90000
+    }
+  },
+  "models": [
+    {
+      "id": "gemini-2.5-flash-lite",
+      "provider": "gemini",
+      "maker": "Google",
+      "note": "CURRENT PRODUCTION MODEL",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "maker": "Google",
+      "note": "newer lite",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "gemini",
+      "maker": "Google",
+      "note": "newest flash",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-5-nano",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "app's OPENAI_MODEL",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "mid-size",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "maker": "Google",
+      "note": "added 2026-10-19: fast, cheap Gemini",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-4.1-nano",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "added 2026-10-19: no reasoning, fast",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "added 2026-10-19: no reasoning, fast",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "added 2026-10-19: no reasoning, fast",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "provider": "openai",
+      "maker": "OpenAI",
+      "note": "added 2026-10-19: newest tiny GPT",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "maker": "Anthropic",
+      "note": "cheap Claude",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "maker": "Anthropic",
+      "note": "strong Claude",
+      "maxConcurrent": 4,
+      "tasks": "all"
+    },
+    {
+      "id": "z-ai/glm-5.2",
+      "provider": "openrouter",
+      "maker": "Zhipu",
+      "note": "shootout winner",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "provider": "openrouter",
+      "maker": "DeepSeek",
+      "note": "best value",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro",
+      "provider": "openrouter",
+      "maker": "DeepSeek",
+      "note": "best BO grammar",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3.7-plus",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "best EN->BO",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3.8-flash",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "fast Qwen, good grammar",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "moonshotai/kimi-k2.6",
+      "provider": "openrouter",
+      "maker": "Moonshot",
+      "note": "Kimi",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "bytedance-seed/seed-2-1-turbo",
+      "provider": "openrouter",
+      "maker": "ByteDance",
+      "note": "Seed",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "xiaomi/mimo-v2.6-flash",
+      "provider": "openrouter",
+      "maker": "Xiaomi",
+      "note": "cheap",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "tencent/hy3",
+      "provider": "openrouter",
+      "maker": "Tencent",
+      "note": "Hunyuan general",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it",
+      "provider": "openrouter",
+      "maker": "Google (open weights)",
+      "note": "open-weight, fast",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "openrouter",
+      "maker": "DeepSeek",
+      "note": "added 2026-10-19: newest DeepSeek",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "deepseek/deepseek-v4-flash",
+      "provider": "openrouter",
+      "maker": "DeepSeek",
+      "note": "added 2026-10-19: very cheap",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "deepseek/deepseek-v3.2",
+      "provider": "openrouter",
+      "maker": "DeepSeek",
+      "note": "added 2026-10-19: older strong DeepSeek",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "z-ai/glm-5.3",
+      "provider": "openrouter",
+      "maker": "Zhipu",
+      "note": "added 2026-10-19: newer GLM",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "z-ai/glm-5.3-flashx",
+      "provider": "openrouter",
+      "maker": "Zhipu",
+      "note": "added 2026-10-19: fast GLM",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3.7-flash",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "added 2026-10-19: cheapest Qwen",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3-235b-a22b-2507",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "added 2026-10-19: big open Qwen",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "added 2026-10-19: open-weight Qwen",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "qwen/qwen3.6-35b-a3b",
+      "provider": "openrouter",
+      "maker": "Alibaba",
+      "note": "added 2026-10-19: small open Qwen",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "xiaomi/mimo-v2.6-pro",
+      "provider": "openrouter",
+      "maker": "Xiaomi",
+      "note": "added 2026-10-19: stronger MiMo",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "tencent/hy4-preview",
+      "provider": "openrouter",
+      "maker": "Tencent",
+      "note": "added 2026-10-19: newest Hunyuan",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "bytedance-seed/seed-2.0-mini",
+      "provider": "openrouter",
+      "maker": "ByteDance",
+      "note": "added 2026-10-19: fastest in shootout",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "bytedance-seed/seed-1.6-flash",
+      "provider": "openrouter",
+      "maker": "ByteDance",
+      "note": "added 2026-10-19: cheap fast Seed",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "inclusionai/ling-3.1-flash",
+      "provider": "openrouter",
+      "maker": "Ant Group",
+      "note": "added 2026-10-19: very cheap",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "inclusionai/ling-3.0-flash",
+      "provider": "openrouter",
+      "maker": "Ant Group",
+      "note": "added 2026-10-19: cheapest",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "meituan/longcat-2.0",
+      "provider": "openrouter",
+      "maker": "Meituan",
+      "note": "added 2026-10-19: untested maker",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "stepfun/step-3.7-flash",
+      "provider": "openrouter",
+      "maker": "StepFun",
+      "note": "added 2026-10-19: newer Step",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning",
+      "provider": "openrouter",
+      "maker": "NVIDIA",
+      "note": "added 2026-10-19: speed",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "meta-llama/llama-4-maverick",
+      "provider": "openrouter",
+      "maker": "Meta",
+      "note": "added 2026-10-19: widely used open model",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "provider": "openrouter",
+      "maker": "Google (open weights)",
+      "note": "added 2026-10-19: bigger open Gemma (Google API free quota too small)",
+      "maxConcurrent": 8,
+      "tasks": "all"
+    }
+  ],
+  "datasets": [
+    {
+      "key": "grammar-en",
+      "task": "grammar",
+      "count": 6,
+      "case_ids": [
+        "grammar-en-035",
+        "grammar-en-105",
+        "grammar-en-127",
+        "grammar-en-199",
+        "grammar-en-322",
+        "grammar-en-264"
+      ]
+    },
+    {
+      "key": "tone-en",
+      "task": "tone",
+      "count": 6,
+      "case_ids": [
+        "tone-en-022",
+        "tone-en-069",
+        "tone-en-100",
+        "tone-en-104",
+        "tone-en-168",
+        "tone-en-146"
+      ]
+    },
+    {
+      "key": "humanize-en",
+      "task": "humanize",
+      "count": 6,
+      "case_ids": [
+        "humanize-en-110",
+        "humanize-en-116",
+        "humanize-en-072",
+        "humanize-en-011",
+        "humanize-en-202",
+        "humanize-en-223"
+      ]
+    }
+  ],
+  "totals": {
+    "jobs_planned": 756,
+    "jobs_this_session": 756,
+    "ok": 749,
+    "failed": 7,
+    "cost_usd_this_session": 0.3202,
+    "wall_seconds": 98
+  }
+}
