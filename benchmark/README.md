@@ -36,6 +36,7 @@ benchmark/
 │   ├── judge-agreement.mjs  how consistent the judge is with itself
 │   ├── report.mjs       merges scores and judgments into report.md / summary.json
 │   ├── charts.mjs       draws charts.html (tab per task)
+│   ├── price-probe.mjs  measures a model's real $/1M input and output on its pinned host
 │   ├── test-metrics.mjs unit checks for the metrics
 │   ├── model-shootout.mjs  the earlier quick comparison (kept for reference)
 │   └── lib/             shared code: providers, prompts, parsing, metrics, data loading
