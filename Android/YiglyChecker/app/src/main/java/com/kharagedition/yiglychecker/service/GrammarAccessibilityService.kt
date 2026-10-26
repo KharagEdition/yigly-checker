@@ -45,6 +45,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -146,6 +149,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             lifecycleOwner = this,
             prefs = prefs,
             pillContent = pillState.content,
+            hasText = session.state
+                .map { it.text.isNotBlank() }
+                .stateIn(serviceScope, SharingStarted.Eagerly, false),
             settings = settingsFlow,
             themeMode = { appPrefs.themeMode },
             onClicked = ::handlePillClicked,

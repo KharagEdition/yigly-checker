@@ -70,6 +70,8 @@ class FloatingButtonManager(
     private val lifecycleOwner: LifecycleOwner,
     private val prefs: SharedPreferences,
     private val pillContent: StateFlow<PillContent>,
+    /** Whether the focused field has text (the pill rests smaller when it doesn't). */
+    private val hasText: StateFlow<Boolean>,
     private val settings: StateFlow<OverlaySettings>,
     private val themeMode: () -> ThemeMode,
     private val onClicked: () -> Unit,
@@ -140,10 +142,12 @@ class FloatingButtonManager(
                     YiglyTheme(darkTheme = isDarkFor(themeMode())) {
                         val content by pillContent.collectAsState()
                         val current by settings.collectAsState()
+                        val withText by hasText.collectAsState()
                         AssistantPill(
                             content = content,
                             settings = current,
-                            flatSideIsRight = !isOnLeftSide.value
+                            flatSideIsRight = !isOnLeftSide.value,
+                            hasText = withText
                         )
                     }
                 }
