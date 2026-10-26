@@ -46,6 +46,7 @@ function createProviderForModel(
   const hasApiKey = providerName === 'gemini' ? !!env.GEMINI_API_KEY
                   : providerName === 'openai' ? !!env.OPENAI_API_KEY
                   : providerName === 'anthropic' ? !!env.ANTHROPIC_API_KEY
+                  : providerName === 'openrouter' ? !!env.OPENROUTER_API_KEY
                   : false;
 
   logger.info(`Creating AI provider for model: ${modelId}`, {
@@ -74,6 +75,12 @@ function createProviderForModel(
         // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
         const { AnthropicProvider } = require('./anthropic.provider') as { AnthropicProvider: ProviderCtor };
         inner = new AnthropicProvider(modelId);
+        break;
+      }
+      case 'openrouter': {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy-load only the configured provider SDK
+        const { OpenRouterProvider } = require('./openrouter.provider') as { OpenRouterProvider: ProviderCtor };
+        inner = new OpenRouterProvider(modelId);
         break;
       }
       default:

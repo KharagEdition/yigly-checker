@@ -1,6 +1,6 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
@@ -130,6 +130,9 @@ export const grammarService = {
         // Build messages
         const messages = await promptTemplate.formatMessages({ text: sanitizedText });
 
+        // Which model answered (the English chain may fall back to a later model).
+        const answered: { value?: AiCallResult } = {};
+
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
           service: 'grammar',
@@ -137,6 +140,12 @@ export const grammarService = {
           textLength: sanitizedText.length,
           task: 'grammar',
           requestId,
+          language: detectedLang,
+          // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
+          validate: async (raw) => {
+            await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId);
+          },
+          onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
             uid: tokenTracking.uid,
             reservationId: tokenTracking.reservationId,
@@ -168,7 +177,7 @@ export const grammarService = {
           elapsed_ms: processingTimeMs,
         });
 
-        return { parsed, processingTimeMs };
+        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
     });
 
@@ -190,8 +199,10 @@ export const grammarService = {
       correction_count: corrections.length,
     });
 
-    // Get model info from task-based routing
-    const { model, provider } = getAiModelInfo('grammar');
+    // The model that actually answered; the routed model when a cached result has none.
+    const routed = getAiModelInfo('grammar', detectedLang);
+    const model = result.model ?? routed.model;
+    const provider = result.provider ?? routed.provider;
 
     return {
       original: sanitizedText,

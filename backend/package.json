@@ -14,6 +14,7 @@
     "eval": "jest tests/eval/grammar-eval.test.ts --runInBand",
     "benchmark": "jest tests/eval/benchmark.test.ts --runInBand",
     "eval:humanize": "jest tests/eval/humanize-eval.test.ts --runInBand",
+    "eval:chain": "jest tests/eval/english-chain.live.test.ts --runInBand",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

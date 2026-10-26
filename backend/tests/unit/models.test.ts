@@ -13,6 +13,8 @@ import {
   type ModelInfo,
   type AiTask,
   type AiProviderName,
+  ENGLISH_MODEL_CHAIN,
+  ENGLISH_CHAIN_TASKS,
 } from '../../src/config/models';
 
 // ── MODEL_REGISTRY ────────────────────────────────────────────────────────────
@@ -29,7 +31,7 @@ describe('MODEL_REGISTRY', () => {
     Object.entries(MODEL_REGISTRY).forEach(([modelId, info]) => {
       expect(info.id).toBe(modelId);
       expect(info.provider).toBeDefined();
-      expect(['gemini', 'openai', 'anthropic']).toContain(info.provider);
+      expect(['gemini', 'openai', 'anthropic', 'openrouter']).toContain(info.provider);
       expect(Array.isArray(info.tasks)).toBe(true);
       expect(info.capability).toBeGreaterThanOrEqual(1);
       expect(info.capability).toBeLessThanOrEqual(10);
@@ -230,5 +232,48 @@ describe('Type Safety', () => {
       costEfficiency: 9,
     };
     expect(info.id).toBe('test-model');
+  });
+});
+
+
+// ── English model chain ───────────────────────────────────────────────────────
+
+describe('English model chain', () => {
+  it('is ling-3.0-flash (1 attempt) -> deepseek-v4-flash (2 attempts) -> deepseek-v4.1-flash (1 attempt)', () => {
+    expect(ENGLISH_MODEL_CHAIN).toEqual([
+      { model: 'inclusionai/ling-3.0-flash', attempts: 1 },
+      { model: 'deepseek/deepseek-v4-flash', attempts: 2 },
+      { model: 'deepseek/deepseek-v4.1-flash', attempts: 1 },
+    ]);
+  });
+
+  it('only contains registered OpenRouter models that support the chain tasks', () => {
+    ENGLISH_MODEL_CHAIN.forEach(step => {
+      const info = MODEL_REGISTRY[step.model];
+      expect(info).toBeDefined();
+      expect(info.provider).toBe('openrouter');
+      expect(step.attempts).toBeGreaterThanOrEqual(1);
+      ENGLISH_CHAIN_TASKS.forEach(task => expect(info.tasks).toContain(task));
+    });
+  });
+
+  it('applies to grammar, tone and humanize only', () => {
+    expect([...ENGLISH_CHAIN_TASKS].sort()).toEqual(['grammar', 'humanize', 'tone']);
+  });
+
+  it('pins every OpenRouter model to at least one host', () => {
+    Object.values(MODEL_REGISTRY)
+      .filter(m => m.provider === 'openrouter')
+      .forEach(m => {
+        expect(m.openrouter?.providerOrder.length).toBeGreaterThanOrEqual(1);
+      });
+  });
+
+  it('pins ling-3.0-flash to Novita only (DeepInfra fails with the app prompts)', () => {
+    expect(MODEL_REGISTRY['inclusionai/ling-3.0-flash'].openrouter?.providerOrder).toEqual(['novita']);
+  });
+
+  it('leaves the default model for every task on Gemini', () => {
+    Object.values(TASK_MODEL_DEFAULTS).forEach(m => expect(m).toBe('gemini-2.5-flash-lite'));
   });
 });
