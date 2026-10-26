@@ -25,6 +25,16 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-opus-4-6'),
 
+  // OpenRouter — runs the cheap English models (see docs/ai-models/ENGLISH-MODEL-ROUTING.md).
+  // Both spellings are accepted: OPENROUTER_API_KEY (preferred) and OpenRouter_API_KEY.
+  OPENROUTER_API_KEY: z.string().optional(),
+  OpenRouter_API_KEY: z.string().optional(),
+  // Kill switch for the English model chain. 'false' sends English back to the default
+  // model (Gemini) without a code change. The chain is also skipped when no key is set.
+  AI_ENGLISH_CHAIN_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Pause between attempts inside the chain, in ms (kept tiny; tests set it to 0).
+  AI_CHAIN_RETRY_DELAY_MS: z.string().default('200'),
+
   // New Relic
   NEW_RELIC_LICENSE_KEY: z.string().optional(),
   NEW_RELIC_APP_NAME: z.string().default('yiglychecker-api'),
@@ -108,6 +118,11 @@ if (isNaN(rateLimitWindow) || rateLimitWindow <= 0) {
 if (isNaN(rateLimitMax) || rateLimitMax <= 0) {
   console.error('❌  RATE_LIMIT_MAX_REQUESTS must be a positive number');
   process.exit(1);
+}
+
+// Accept the mixed-case spelling that exists in some .env files.
+if (!parsed.data.OPENROUTER_API_KEY && parsed.data.OpenRouter_API_KEY) {
+  parsed.data.OPENROUTER_API_KEY = parsed.data.OpenRouter_API_KEY;
 }
 
 export const env = parsed.data;

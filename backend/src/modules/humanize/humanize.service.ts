@@ -1,5 +1,5 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
-import { executeAiCall, getAiModelInfo } from '../../utils/ai-executor';
+import { executeAiCall, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
@@ -103,12 +103,21 @@ export const humanizeService = {
           text: sanitizedText,
         });
 
+        // Which model answered (the English chain may fall back to a later model).
+        const answered: { value?: AiCallResult } = {};
+
         const rawResponse = await executeAiCall({
           service: 'humanize',
           messages,
           textLength: sanitizedText.length + (voiceSample?.length ?? 0),
           task: 'humanize',
           requestId,
+          language: detectedLang,
+          // An empty rewrite counts as a failed attempt, so the next model gets a turn.
+          validate: (raw) => {
+            if (!extractRewrite(raw)) throw new AppError('AI_INVALID_RESPONSE', 'The AI returned an empty rewrite.', 502);
+          },
+          onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
             uid: tokenTracking.uid,
             reservationId: tokenTracking.reservationId,
@@ -145,11 +154,14 @@ export const humanizeService = {
           elapsed_ms: processingTimeMs,
         });
 
-        return { text, processingTimeMs };
+        return { text, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
     });
 
-    const { model, provider } = getAiModelInfo('humanize');
+    // The model that actually answered; the routed model when a cached result has none.
+    const routed = getAiModelInfo('humanize', detectedLang);
+    const model = result.model ?? routed.model;
+    const provider = result.provider ?? routed.provider;
 
     return {
       original: sanitizedText,

@@ -1,6 +1,6 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
@@ -76,6 +76,9 @@ export const toneService = {
           language: detectedLang,
         });
 
+        // Which model answered (the English chain may fall back to a later model).
+        const answered: { value?: AiCallResult } = {};
+
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
           service: 'tone',
@@ -84,6 +87,12 @@ export const toneService = {
           toneVariations: dto.variations,
           task: 'tone',
           requestId,
+          language: detectedLang,
+          // A reply that is not valid tone JSON counts as a failed attempt, so the next model gets a turn.
+          validate: async (raw) => {
+            await parseAiJson(parser, cleanAiJsonResponse(raw), 'tone', requestId);
+          },
+          onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
             uid: tokenTracking.uid,
             reservationId: tokenTracking.reservationId,
@@ -115,12 +124,14 @@ export const toneService = {
           elapsed_ms: processingTimeMs,
         });
 
-        return { parsed, processingTimeMs };
+        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
     });
 
-    // Get model info from task-based routing
-    const { model, provider } = getAiModelInfo('tone');
+    // The model that actually answered; the routed model when a cached result has none.
+    const routed = getAiModelInfo('tone', detectedLang);
+    const model = result.model ?? routed.model;
+    const provider = result.provider ?? routed.provider;
 
     return {
       original: sanitizedText,

@@ -435,6 +435,9 @@ interface AiProvider {
 | `AI_PROVIDER` | Primary AI provider: `gemini` \| `openai` \| `anthropic` |
 | `AI_FALLBACK_ENABLED` | Enable fallback to backup provider on failure |
 | `GEMINI_MODEL` | Gemini model (default: `gemini-2.5-flash-lite`) |
+| `OPENROUTER_API_KEY` | OpenRouter key for the English model chain (`OpenRouter_API_KEY` also accepted). Without it English uses the default model. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md` |
+| `AI_ENGLISH_CHAIN_ENABLED` | `false` turns the English chain off (English goes back to Gemini). Default `true` |
+| `AI_CHAIN_RETRY_DELAY_MS` | Pause between attempts inside the chain (default `200`) |
 | `OPENAI_MODEL` | OpenAI model (default: `gpt-4o`) |
 | `ANTHROPIC_MODEL` | Anthropic model (default: `claude-opus-4-6`) |
 

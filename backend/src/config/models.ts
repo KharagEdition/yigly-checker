@@ -15,7 +15,17 @@
 export type AiTask = 'grammar' | 'tone' | 'humanize' | 'translation' | 'content' | 'general';
 
 /** Available AI providers */
-export type AiProviderName = 'gemini' | 'openai' | 'anthropic';
+export type AiProviderName = 'gemini' | 'openai' | 'anthropic' | 'openrouter';
+
+/**
+ * How a model is reached through OpenRouter. Pinning one host matters for two reasons:
+ * prompt caching is per host (a request only hits the cache if it lands on the host that
+ * saw the prompt before), and a model's quality and price can differ between hosts.
+ */
+export interface OpenRouterRouting {
+  /** Host slugs, tried in this order (first = preferred, the rest only if it fails). */
+  providerOrder: string[];
+}
 
 /** Model metadata */
 export interface ModelInfo {
@@ -31,6 +41,8 @@ export interface ModelInfo {
   speed: number;
   /** Relative cost score (1-10, higher = cheaper) */
   costEfficiency: number;
+  /** OpenRouter models only: which host(s) to use. */
+  openrouter?: OpenRouterRouting;
 }
 
 /** Registry of all available models */
@@ -75,6 +87,44 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
     speed: 6,
     costEfficiency: 3,
   },
+
+  // ── English model chain (docs/ai-models/ENGLISH-MODEL-ROUTING.md) ────────────
+  // Only grammar, tone and humanize are listed: those are the tasks the English
+  // benchmark measured. Scores below come from that benchmark (en-fast-2026-10-23).
+
+  /** Primary. Same quality as the old default at about 8x lower cost (cheapest model tested). */
+  'inclusionai/ling-3.0-flash': {
+    id: 'inclusionai/ling-3.0-flash',
+    provider: 'openrouter',
+    tasks: ['grammar', 'tone', 'humanize'],
+    capability: 7,
+    speed: 7,
+    costEfficiency: 10,
+    // Novita only. DeepInfra returns "Provider returned error" for this model with the
+    // app's prompts, and one host keeps the prompt cache warm.
+    openrouter: { providerOrder: ['novita'] },
+  },
+  /** First fallback. Fastest good model (0.38 s median) at a similar price. */
+  'deepseek/deepseek-v4-flash': {
+    id: 'deepseek/deepseek-v4-flash',
+    provider: 'openrouter',
+    tasks: ['grammar', 'tone', 'humanize'],
+    capability: 7,
+    speed: 10,
+    costEfficiency: 9,
+    openrouter: { providerOrder: ['deepinfra/fp8', 'siliconflow/fp8'] },
+  },
+  /** Final fallback. Best English quality in the benchmark (first in grammar, tone and humanize). */
+  'deepseek/deepseek-v4.1-flash': {
+    id: 'deepseek/deepseek-v4.1-flash',
+    provider: 'openrouter',
+    tasks: ['grammar', 'tone', 'humanize'],
+    capability: 8,
+    speed: 9,
+    costEfficiency: 9,
+    // Several fp8 hosts: this is the last line of defence, so availability beats cache hits.
+    openrouter: { providerOrder: ['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8'] },
+  },
 };
 
 /** Default model for each task (task-based routing).
@@ -87,6 +137,34 @@ export const TASK_MODEL_DEFAULTS: Record<AiTask, string> = {
   content: 'gemini-2.5-flash-lite',
   general: 'gemini-2.5-flash-lite',
 };
+
+// ── English model chain ──────────────────────────────────────────────────────
+
+/** One step of a model chain: a model and how many times to try it before moving on. */
+export interface ChainStep {
+  model: string;
+  /** Attempts on this model (1 = no retry). */
+  attempts: number;
+}
+
+/**
+ * Models tried, in order, for English grammar, tone and humanize. Same chain for free
+ * and premium users: the tier changes quotas, never the model.
+ *
+ *   1. ling-3.0-flash        1 attempt   cheapest; same quality as the old default
+ *   2. deepseek-v4-flash     2 attempts  similar price, very fast, covers failures
+ *   3. deepseek-v4.1-flash   1 attempt   best quality, final fallback
+ *
+ * Change the attempts or the order here only; nothing else needs to know.
+ */
+export const ENGLISH_MODEL_CHAIN: readonly ChainStep[] = [
+  { model: 'inclusionai/ling-3.0-flash', attempts: 1 },
+  { model: 'deepseek/deepseek-v4-flash', attempts: 2 },
+  { model: 'deepseek/deepseek-v4.1-flash', attempts: 1 },
+];
+
+/** Tasks the English chain applies to (the ones the English benchmark measured). */
+export const ENGLISH_CHAIN_TASKS: readonly AiTask[] = ['grammar', 'tone', 'humanize'];
 
 /**
  * Get the optimal model for a specific task.
