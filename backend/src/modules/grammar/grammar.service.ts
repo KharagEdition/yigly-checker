@@ -4,7 +4,7 @@ import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type A
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { detectLanguage } from '../../utils/language.detector';
+import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { computeCorrections } from '../../utils/grammar-diff';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
@@ -140,7 +140,7 @@ export const grammarService = {
           textLength: sanitizedText.length,
           task: 'grammar',
           requestId,
-          language: detectedLang,
+          language: languageForRouting(sanitizedText, detectedLang),
           // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
           validate: async (raw) => {
             await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId);
