@@ -1,0 +1,22 @@
+warning: OpenRouter_API_KEY appears more than once in backend/.env; using the last one
+warning: RATE_LIMIT_MAX_REQUESTS appears more than once in backend/.env; using the last one
+models 7  cases 66  jobs 924
+  50/924  $0.004
+  100/924  $0.011
+  150/924  $0.016
+  200/924  $0.022
+  250/924  $0.032
+  300/924  $0.037
+  350/924  $0.041
+  400/924  $0.044
+  450/924  $0.046
+  500/924  $0.050
+  550/924  $0.065
+  600/924  $0.141
+  650/924  $0.275
+  700/924  $0.327
+  750/924  $0.385
+  800/924  $0.507
+  850/924  $1.094
+  900/924  $2.151
+done: 924 calls, $2.624 -> C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\benchmark\research\tibetan-engine\results\run1.jsonl

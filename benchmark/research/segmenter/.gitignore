@@ -1,0 +1,8 @@
+.venv/
+vendor/
+__pycache__/
+*_out.json
+# dictionary data: do not commit until the licence question in docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md section 7 is settled
+dict.txt
+dict.txt.gz
+dict-words-only.txt.gz
