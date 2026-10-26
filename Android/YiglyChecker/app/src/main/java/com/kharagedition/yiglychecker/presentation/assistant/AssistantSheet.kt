@@ -132,6 +132,7 @@ fun AssistantSheet(
                     .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 color = MaterialTheme.extra.sheet,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shadowElevation = 16.dp
             ) {
                 Column(

@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -37,10 +38,10 @@ object YiglyPalette {
     // Dark
     val DarkBackground = Color(0xFF121316)
     val DarkSurface = Color(0xFF1C1D21)
-    val DarkCard = Color(0xFF24262B)
+    val DarkCard = Color(0xFF2B2D33)
     val DarkInk = Color(0xFFECEDEF)
     val DarkMute = Color(0xFFA3A7AE)
-    val DarkLine = Color(0xFF34373D)
+    val DarkLine = Color(0xFF454951)
     val DarkAccent = Color(0xFF8AB4F8)
     val DarkAccentSubtle = Color(0xFF1A2A44)
     val DarkOnAccent = Color(0xFF0B1D36)
@@ -80,7 +81,7 @@ private val DarkExtra = ExtraColors(
     warning = YiglyPalette.DarkWarning,
     insert = YiglyPalette.DarkInsert,
     card = YiglyPalette.DarkCard,
-    sheet = Color(0xFF1E1F23)
+    sheet = Color(0xFF1B1C20)
 )
 
 private val LocalExtraColors = staticCompositionLocalOf { LightExtra }
@@ -144,7 +145,7 @@ private val DarkColorScheme: ColorScheme = darkColorScheme(
     onBackground = YiglyPalette.DarkInk,
     surface = YiglyPalette.DarkBackground,
     onSurface = YiglyPalette.DarkInk,
-    surfaceVariant = YiglyPalette.DarkSurface,
+    surfaceVariant = YiglyPalette.DarkCard,
     onSurfaceVariant = YiglyPalette.DarkMute,
     surfaceContainerLowest = YiglyPalette.DarkBackground,
     surfaceContainerLow = YiglyPalette.DarkSurface,
@@ -181,8 +182,11 @@ fun YiglyTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
-            shapes = YiglyShapes,
-            content = content
-        )
+            shapes = YiglyShapes
+        ) {
+            // Text without an explicit colour (the overlay has no Scaffold or themed Surface above it) would
+            // otherwise default to black, which disappears on the dark sheet.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground, content = content)
+        }
     }
 }

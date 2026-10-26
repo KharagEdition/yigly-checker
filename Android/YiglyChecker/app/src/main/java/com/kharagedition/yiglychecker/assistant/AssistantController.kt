@@ -212,7 +212,14 @@ class AssistantController(
 
     private fun ensureTranslation() {
         val text = session.state.value.text
-        if (text.isBlank()) return
+        if (text.isBlank()) {
+            // Nothing to translate yet, but the language pair should still show (and be pickable).
+            if (_translate.value.source == null) {
+                val (s, t) = defaultPair(text)
+                _translate.value = TranslateState(source = s, target = t)
+            }
+            return
+        }
         val t = _translate.value
         val (source, target) =
             if (t.source != null && t.target != null) t.source to t.target else defaultPair(text)
