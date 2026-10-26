@@ -191,7 +191,8 @@ fun AppearanceScreen(
                     AssistantPill(
                         content = if (showActive) PillContent.Found(3, IssueType.SPELLING, "don't") else PillContent.Idle,
                         settings = settings,
-                        flatSideIsRight = true
+                        flatSideIsRight = true,
+                        hasText = showActive
                     )
                 }
 
