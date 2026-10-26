@@ -775,6 +775,7 @@ Secrets live in GitHub Secrets and are copied to Heroku config vars by the manua
 - `GEMINI_API_KEY`
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL`
+- `OPENROUTER_API_KEY` (English model chain; when the GitHub secret is not set the workflow leaves any value already on Heroku untouched)
 - `NEW_RELIC_LICENSE_KEY`
 - `NEW_RELIC_ACCOUNT_ID`
 - `REDIS_URL`
