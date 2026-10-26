@@ -274,7 +274,7 @@ private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteM
 @Composable
 private fun ToneTile(mode: RewriteMode, selected: Boolean, showLock: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val container by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
         tween(150),
         label = "toneContainer"
     )
@@ -284,7 +284,7 @@ private fun ToneTile(mode: RewriteMode, selected: Boolean, showLock: Boolean, on
         modifier = modifier.heightIn(min = 72.dp),
         shape = RoundedCornerShape(14.dp),
         color = container,
-        border = BorderStroke(2.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),

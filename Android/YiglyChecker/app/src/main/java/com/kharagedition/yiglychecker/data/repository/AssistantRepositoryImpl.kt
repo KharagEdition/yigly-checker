@@ -116,7 +116,7 @@ class AssistantRepositoryImpl @Inject constructor(
             } else {
                 val errorBody = response.errorBody()?.string()
                 ApiResult.Error(
-                    message = parseErrorBody(errorBody),
+                    message = if (response.code() == 401) "Sign in to Yigly Checker to use this." else parseErrorBody(errorBody),
                     code = response.code(),
                     errorCode = parseErrorCode(errorBody)
                 )
