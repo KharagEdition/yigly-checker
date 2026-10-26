@@ -7,11 +7,13 @@ import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { computeCorrections } from '../../utils/grammar-diff';
+import { env } from '../../config/env';
+import { applyTibetanRuleFixes } from '../../utils/tibetan/rule-fixes';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
-import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
+import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
 import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
 
@@ -31,6 +33,12 @@ const parser = new JsonOutputParser<GrammarAiResponse>();
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', GRAMMAR_SYSTEM_PROMPT],
+  ['human', GRAMMAR_HUMAN_TEMPLATE],
+]);
+
+/** Tibetan text gets the same prompt plus a checklist for what models miss (honorifics, ergative). */
+const tibetanPromptTemplate = ChatPromptTemplate.fromMessages([
+  ['system', GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM],
   ['human', GRAMMAR_HUMAN_TEMPLATE],
 ]);
 
@@ -128,7 +136,8 @@ export const grammarService = {
         const startTime = Date.now();
 
         // Build messages
-        const messages = await promptTemplate.formatMessages({ text: sanitizedText });
+        const template = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED ? tibetanPromptTemplate : promptTemplate;
+        const messages = await template.formatMessages({ text: sanitizedText });
 
         // Which model answered (the English chain may fall back to a later model).
         const answered: { value?: AiCallResult } = {};
@@ -181,7 +190,10 @@ export const grammarService = {
       });
     });
 
-    const fixedText = result.parsed.fixed_text ?? sanitizedText;
+    const modelText = result.parsed.fixed_text ?? sanitizedText;
+    // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those
+    // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
+    const fixedText = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? applyTibetanRuleFixes(modelText).text : modelText;
 
     // Reconstruct corrections by diffing original against the model's output.
     // This replaces the verbose per-error array the model used to emit, which
