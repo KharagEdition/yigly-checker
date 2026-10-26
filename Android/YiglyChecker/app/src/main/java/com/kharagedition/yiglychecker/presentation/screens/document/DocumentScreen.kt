@@ -254,7 +254,7 @@ fun DocumentScreen(
 
 @Composable
 private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onRewrite: () -> Unit) {
-    Surface(color = MaterialTheme.extra.card, tonalElevation = 2.dp) {
+    Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
