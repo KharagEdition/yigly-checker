@@ -34,6 +34,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -89,7 +94,7 @@ fun AssistantPill(
             .shadow(6.dp, shape)
             .clip(shape)
             .background(containerColor)
-            .then(if (isUndo) Modifier else Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shape))
+            .then(if (isUndo) Modifier else Modifier.edgeBorder(MaterialTheme.colorScheme.outline, flatSideIsRight))
             .semantics { contentDescription = description }
     ) {
         AnimatedContent(
@@ -248,4 +253,24 @@ private fun pillDescription(content: PillContent): String = when (content) {
     PillContent.AllGood -> stringResource(R.string.a_pill_all_good)
     PillContent.Undo -> stringResource(R.string.a_pill_undo)
     is PillContent.Found -> pluralStringResource(R.plurals.a_pill_found, content.count, content.count)
+}
+
+/**
+ * A 1dp outline around the pill except on its flat side. The outline is drawn on a rectangle that
+ * reaches past the flat edge, and the pill's clip cuts that part off, so no straight line shows where
+ * the pill sits against an edge.
+ */
+private fun Modifier.edgeBorder(color: Color, flatSideIsRight: Boolean): Modifier = drawWithContent {
+    drawContent()
+    val stroke = 1.dp.toPx()
+    val overshoot = stroke * 3
+    val left = if (flatSideIsRight) 0f else -overshoot
+    val right = if (flatSideIsRight) size.width + overshoot else size.width
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(left + stroke / 2, stroke / 2),
+        size = Size(right - left - stroke, size.height - stroke),
+        cornerRadius = CornerRadius(size.height / 2),
+        style = Stroke(stroke)
+    )
 }
