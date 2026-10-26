@@ -1,0 +1,1178 @@
+JUDGE CHUNK grammar-en-05: 20 cases (grammar-en-080 to grammar-en-100), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-080 | grammar | short text | 15 answers
+INPUT:
+I have been to Nepal two times, and every time I enjoyed very much.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_word] "I enjoyed very" -> "I enjoyed it very"
+
+ANSWER KEY (the fully corrected text):
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER A
+I have been to Nepal twice, and every time I enjoyed it very much.
+
+----- ANSWER B
+I have been to Nepal two times, and I enjoyed it very much every time.
+
+----- ANSWER C
+I have been to Nepal twice, and every time I enjoyed it very much.
+
+----- ANSWER D
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER E
+I have been to Nepal twice, and every time I enjoyed it very much.
+
+----- ANSWER F
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER G
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER H
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER I
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER J
+I have been to Nepal twice, and every time I enjoyed it very much.
+
+----- ANSWER K
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER L
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER M
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER N
+I have been to Nepal two times, and every time I enjoyed it very much.
+
+----- ANSWER O
+I have been to Nepal twice, and every time I enjoyed it very much.
+
+=== END CASE grammar-en-080
+
+=== CASE grammar-en-081 | grammar | short text | 16 answers
+INPUT:
+Thangka paintings is very detailed, and an artist can spend month finishing just one.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/subject_verb_agreement] "paintings is" -> "paintings are"
+  2. [grammar/plural_form] "spend month" -> "spend months"
+
+ANSWER KEY (the fully corrected text):
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER A
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER B
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER C
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER D
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER E
+Thangka paintings are very detailed, and an artist can spend a month finishing just one.
+
+----- ANSWER F
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER G
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER H
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER I
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER J
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER K
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER L
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER M
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER N
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER O
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+----- ANSWER P
+Thangka paintings are very detailed, and an artist can spend months finishing just one.
+
+=== END CASE grammar-en-081
+
+=== CASE grammar-en-083 | grammar | short text | 15 answers
+INPUT:
+She is married with a doctor from Shimla.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/preposition] "married with" -> "married to"
+
+ANSWER KEY (the fully corrected text):
+She is married to a doctor from Shimla.
+
+----- ANSWER A
+She is married to a doctor from Shimla.
+
+----- ANSWER B
+She is married to a doctor from Shimla.
+
+----- ANSWER C
+She is married to a doctor from Shimla.
+
+----- ANSWER D
+She is married to a doctor from Shimla.
+
+----- ANSWER E
+She is married to a doctor from Shimla.
+
+----- ANSWER F
+She is married to a doctor from Shimla.
+
+----- ANSWER G
+She is married to a doctor from Shimla.
+
+----- ANSWER H
+She is married to a doctor from Shimla.
+
+----- ANSWER I
+She is married to a doctor from Shimla.
+
+----- ANSWER J
+She is married to a doctor from Shimla.
+
+----- ANSWER K
+She is married to a doctor from Shimla.
+
+----- ANSWER L
+She is married to a doctor from Shimla.
+
+----- ANSWER M
+She is married to a doctor from Shimla.
+
+----- ANSWER N
+She is married to a doctor from Shimla.
+
+----- ANSWER O
+She is married to a doctor from Shimla.
+
+=== END CASE grammar-en-083
+
+=== CASE grammar-en-085 | grammar | short text | 15 answers
+INPUT:
+What time the shop opens tomorrow?
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/word_order] "What time the shop opens" -> "What time does the shop open"
+
+ANSWER KEY (the fully corrected text):
+What time does the shop open tomorrow?
+
+----- ANSWER A
+What time does the shop open tomorrow?
+
+----- ANSWER B
+What time does the shop open tomorrow?
+
+----- ANSWER C
+What time does the shop open tomorrow?
+
+----- ANSWER D
+What time does the shop open tomorrow?
+
+----- ANSWER E
+What time does the shop open tomorrow?
+
+----- ANSWER F
+What time does the shop open tomorrow?
+
+----- ANSWER G
+What time does the shop open tomorrow?
+
+----- ANSWER H
+What time does the shop open tomorrow?
+
+----- ANSWER I
+What time does the shop open tomorrow?
+
+----- ANSWER J
+What time does the shop open tomorrow?
+
+----- ANSWER K
+What time does the shop open tomorrow?
+
+----- ANSWER L
+What time does the shop open tomorrow?
+
+----- ANSWER M
+What time does the shop open tomorrow?
+
+----- ANSWER N
+What time does the shop open tomorrow?
+
+----- ANSWER O
+What time does the shop open tomorrow?
+
+=== END CASE grammar-en-085
+
+=== CASE grammar-en-084 | grammar | short text | 16 answers
+INPUT:
+My brother is more older than me, but I am taller.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/comparative_superlative] "more older" -> "older"
+
+ANSWER KEY (the fully corrected text):
+My brother is older than me, but I am taller.
+
+----- ANSWER A
+My brother is older than me, but I am taller.
+
+----- ANSWER B
+My brother is older than me, but I am taller.
+
+----- ANSWER C
+My brother is older than me, but I am taller.
+
+----- ANSWER D
+My brother is older than me, but I am taller.
+
+----- ANSWER E
+My brother is older than me, but I am taller.
+
+----- ANSWER F
+My brother is older than me, but I am taller.
+
+----- ANSWER G
+My brother is older than me, but I am taller.
+
+----- ANSWER H
+My brother is older than me, but I am taller.
+
+----- ANSWER I
+My brother is older than me, but I am taller.
+
+----- ANSWER J
+My brother is older than me, but I am taller.
+
+----- ANSWER K
+My brother is older than me, but I am taller.
+
+----- ANSWER L
+My brother is older than me, but I am taller.
+
+----- ANSWER M
+My brother is older than me, but I am taller.
+
+----- ANSWER N
+My brother is older than me, but I am taller.
+
+----- ANSWER O
+My brother is older than me, but I am taller.
+
+----- ANSWER P
+My brother is older than me, but I am taller.
+
+=== END CASE grammar-en-084
+
+=== CASE grammar-en-087 | grammar | short text | 16 answers
+INPUT:
+He is more smarter than his brother, but he doesnt study enough.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/comparative_superlative] "more smarter" -> "smarter"
+  2. [punctuation/apostrophe] "doesnt" -> "doesn't"
+
+ANSWER KEY (the fully corrected text):
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER A
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER B
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER C
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER D
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER E
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER F
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER G
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER H
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER I
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER J
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER K
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER L
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER M
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER N
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER O
+He is smarter than his brother, but he doesn't study enough.
+
+----- ANSWER P
+He is smarter than his brother, but he doesn't study enough.
+
+=== END CASE grammar-en-087
+
+=== CASE grammar-en-086 | grammar | short text | 16 answers
+INPUT:
+The client sent there feedback yesterday we need to update the design before Friday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "sent there" -> "sent their"
+  2. [punctuation/run_on] "yesterday we" -> "yesterday. We"
+
+ANSWER KEY (the fully corrected text):
+The client sent their feedback yesterday. We need to update the design before Friday.
+
+----- ANSWER A
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER B
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER C
+The client sent their feedback yesterday. We need to update the design before Friday.
+
+----- ANSWER D
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER E
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER F
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER G
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER H
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER I
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER J
+The client sent their feedback yesterday. We need to update the design before Friday.
+
+----- ANSWER K
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER L
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER M
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+----- ANSWER N
+The client sent their feedback yesterday. We need to update the design before Friday.
+
+----- ANSWER O
+The client sent their feedback yesterday. We need to update the design before Friday.
+
+----- ANSWER P
+The client sent their feedback yesterday; we need to update the design before Friday.
+
+=== END CASE grammar-en-086
+
+=== CASE grammar-en-088 | grammar | short text | 16 answers
+INPUT:
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER B
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER C
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER D
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER E
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER F
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER G
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER H
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER I
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER J
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER K
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER L
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER M
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER N
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER O
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+----- ANSWER P
+During Losar, families clean their homes, prepare special food, and visit relatives.
+
+=== END CASE grammar-en-088
+
+=== CASE grammar-en-089 | grammar | short text | 16 answers
+INPUT:
+I will wait you in front of the library.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_word] "wait you" -> "wait for you"
+
+ANSWER KEY (the fully corrected text):
+I will wait for you in front of the library.
+
+----- ANSWER A
+I will wait for you in front of the library.
+
+----- ANSWER B
+I will wait for you in front of the library.
+
+----- ANSWER C
+I will wait for you in front of the library.
+
+----- ANSWER D
+I will wait for you in front of the library.
+
+----- ANSWER E
+I will wait for you in front of the library.
+
+----- ANSWER F
+I will wait for you in front of the library.
+
+----- ANSWER G
+I will wait for you in front of the library.
+
+----- ANSWER H
+I will wait for you in front of the library.
+
+----- ANSWER I
+I will wait for you in front of the library.
+
+----- ANSWER J
+I will wait for you in front of the library.
+
+----- ANSWER K
+I will wait for you in front of the library.
+
+----- ANSWER L
+I will wait for you in front of the library.
+
+----- ANSWER M
+I will wait for you in front of the library.
+
+----- ANSWER N
+I will wait for you in front of the library.
+
+----- ANSWER O
+I will wait for you in front of the library.
+
+----- ANSWER P
+I will wait for you in front of the library.
+
+=== END CASE grammar-en-089
+
+=== CASE grammar-en-090 | grammar | short text | 16 answers
+INPUT:
+Although it was raining, but we went for a walk.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/extra_word] ", but we" -> ", we"
+
+ANSWER KEY (the fully corrected text):
+Although it was raining, we went for a walk.
+
+----- ANSWER A
+Although it was raining, we went for a walk.
+
+----- ANSWER B
+Although it was raining, we went for a walk.
+
+----- ANSWER C
+Although it was raining, we went for a walk.
+
+----- ANSWER D
+Although it was raining, we went for a walk.
+
+----- ANSWER E
+Although it was raining, we went for a walk.
+
+----- ANSWER F
+Although it was raining, we went for a walk.
+
+----- ANSWER G
+Although it was raining, we went for a walk.
+
+----- ANSWER H
+Although it was raining, we went for a walk.
+
+----- ANSWER I
+Although it was raining, we went for a walk.
+
+----- ANSWER J
+Although it was raining, we went for a walk.
+
+----- ANSWER K
+Although it was raining, we went for a walk.
+
+----- ANSWER L
+Although it was raining, we went for a walk.
+
+----- ANSWER M
+Although it was raining, we went for a walk.
+
+----- ANSWER N
+Although it was raining, we went for a walk.
+
+----- ANSWER O
+Although it was raining, we went for a walk.
+
+----- ANSWER P
+Although it was raining, we went for a walk.
+
+=== END CASE grammar-en-090
+
+=== CASE grammar-en-091 | grammar | short text | 16 answers
+INPUT:
+Thank you for your patience and understandng.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/spelling] "understandng" -> "understanding"
+
+ANSWER KEY (the fully corrected text):
+Thank you for your patience and understanding.
+
+----- ANSWER A
+Thank you for your patience and understanding.
+
+----- ANSWER B
+Thank you for your patience and understanding.
+
+----- ANSWER C
+Thank you for your patience and understanding.
+
+----- ANSWER D
+Thank you for your patience and understanding.
+
+----- ANSWER E
+Thank you for your patience and understanding.
+
+----- ANSWER F
+Thank you for your patience and understanding.
+
+----- ANSWER G
+Thank you for your patience and understanding.
+
+----- ANSWER H
+Thank you for your patience and understanding.
+
+----- ANSWER I
+Thank you for your patience and understanding.
+
+----- ANSWER J
+Thank you for your patience and understanding.
+
+----- ANSWER K
+Thank you for your patience and understanding.
+
+----- ANSWER L
+Thank you for your patience and understanding.
+
+----- ANSWER M
+Thank you for your patience and understanding.
+
+----- ANSWER N
+Thank you for your patience and understanding.
+
+----- ANSWER O
+Thank you for your patience and understanding.
+
+----- ANSWER P
+Thank you for your patience and understanding.
+
+=== END CASE grammar-en-091
+
+=== CASE grammar-en-093 | grammar | short text | 15 answers
+INPUT:
+We have fewer time than we thought to finish the report.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "fewer time" -> "less time"
+
+ANSWER KEY (the fully corrected text):
+We have less time than we thought to finish the report.
+
+----- ANSWER A
+We have less time than we thought to finish the report.
+
+----- ANSWER B
+We have less time than we thought to finish the report.
+
+----- ANSWER C
+We have less time than we thought to finish the report.
+
+----- ANSWER D
+We have less time than we thought to finish the report.
+
+----- ANSWER E
+We have less time than we thought to finish the report.
+
+----- ANSWER F
+We have less time than we thought to finish the report.
+
+----- ANSWER G
+We have less time than we thought to finish the report.
+
+----- ANSWER H
+We have less time than we thought to finish the report.
+
+----- ANSWER I
+We have less time than we thought to finish the report.
+
+----- ANSWER J
+We have less time than we thought to finish the report.
+
+----- ANSWER K
+We have less time than we thought to finish the report.
+
+----- ANSWER L
+We have less time than we thought to finish the report.
+
+----- ANSWER M
+We have less time than we thought to finish the report.
+
+----- ANSWER N
+We have less time than we thought to finish the report.
+
+----- ANSWER O
+We have less time than we thought to finish the report.
+
+=== END CASE grammar-en-093
+
+=== CASE grammar-en-092 | grammar | short text | 15 answers
+INPUT:
+Me and my classmates practices Tibetan calligraphy every saturday at the community center.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/pronoun_case] "Me and my classmates" -> "My classmates and I"
+  2. [grammar/subject_verb_agreement] "I practices" -> "I practice"
+  3. [punctuation/capitalization] "saturday" -> "Saturday"
+
+ANSWER KEY (the fully corrected text):
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER A
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER B
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER C
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER D
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER E
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER F
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER G
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER H
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER I
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER J
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER K
+Me and my classmates practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER L
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER M
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER N
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+----- ANSWER O
+My classmates and I practice Tibetan calligraphy every Saturday at the community center.
+
+=== END CASE grammar-en-092
+
+=== CASE grammar-en-095 | grammar | short text | 15 answers
+INPUT:
+When I was child, I use to walk to school with my grandmother every morning.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/article] "was child" -> "was a child"
+  2. [grammar/verb_tense] "I use to" -> "I used to"
+
+ANSWER KEY (the fully corrected text):
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER A
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER B
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER C
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER D
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER E
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER F
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER G
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER H
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER I
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER J
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER K
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER L
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER M
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER N
+When I was a child, I used to walk to school with my grandmother every morning.
+
+----- ANSWER O
+When I was a child, I used to walk to school with my grandmother every morning.
+
+=== END CASE grammar-en-095
+
+=== CASE grammar-en-094 | grammar | short text | 16 answers
+INPUT:
+I am writing to apply the position of office assistant.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_word] "apply the" -> "apply for the"
+
+ANSWER KEY (the fully corrected text):
+I am writing to apply for the position of office assistant.
+
+----- ANSWER A
+I am writing to apply for the position of office assistant.
+
+----- ANSWER B
+I am writing to apply for the position of office assistant.
+
+----- ANSWER C
+I am writing to apply for the position of office assistant.
+
+----- ANSWER D
+I am writing to apply for the position of office assistant.
+
+----- ANSWER E
+I am writing to apply for the position of office assistant.
+
+----- ANSWER F
+I am writing to apply for the position of office assistant.
+
+----- ANSWER G
+I am writing to apply for the position of office assistant.
+
+----- ANSWER H
+I am writing to apply for the position of office assistant.
+
+----- ANSWER I
+I am writing to apply for the position of office assistant.
+
+----- ANSWER J
+I am writing to apply for the position of office assistant.
+
+----- ANSWER K
+I am writing to apply for the position of office assistant.
+
+----- ANSWER L
+I am writing to apply for the position of office assistant.
+
+----- ANSWER M
+I am writing to apply for the position of office assistant.
+
+----- ANSWER N
+I am writing to apply for the position of office assistant.
+
+----- ANSWER O
+I am writing to apply for the position of office assistant.
+
+----- ANSWER P
+I am writing to apply for the position of office assistant.
+
+=== END CASE grammar-en-094
+
+=== CASE grammar-en-096 | grammar | short text | 15 answers
+INPUT:
+I seen that movie last week and it was great.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/irregular_verb] "I seen" -> "I saw"
+
+ANSWER KEY (the fully corrected text):
+I saw that movie last week and it was great.
+
+----- ANSWER A
+I saw that movie last week and it was great.
+
+----- ANSWER B
+I saw that movie last week and it was great.
+
+----- ANSWER C
+I saw that movie last week and it was great.
+
+----- ANSWER D
+I saw that movie last week and it was great.
+
+----- ANSWER E
+I saw that movie last week and it was great.
+
+----- ANSWER F
+I saw that movie last week and it was great.
+
+----- ANSWER G
+I saw that movie last week and it was great.
+
+----- ANSWER H
+I saw that movie last week and it was great.
+
+----- ANSWER I
+I saw that movie last week and it was great.
+
+----- ANSWER J
+I saw that movie last week and it was great.
+
+----- ANSWER K
+I saw that movie last week and it was great.
+
+----- ANSWER L
+I saw that movie last week and it was great.
+
+----- ANSWER M
+I saw that movie last week and it was great.
+
+----- ANSWER N
+I saw that movie last week and it was great.
+
+----- ANSWER O
+I saw that movie last week and it was great.
+
+=== END CASE grammar-en-096
+
+=== CASE grammar-en-097 | grammar | short text | 16 answers
+INPUT:
+The doctor adviced me to rest for a few days.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/spelling] "adviced" -> "advised"
+
+ANSWER KEY (the fully corrected text):
+The doctor advised me to rest for a few days.
+
+----- ANSWER A
+The doctor advised me to rest for a few days.
+
+----- ANSWER B
+The doctor advised me to rest for a few days.
+
+----- ANSWER C
+The doctor advised me to rest for a few days.
+
+----- ANSWER D
+The doctor advised me to rest for a few days.
+
+----- ANSWER E
+The doctor advised me to rest for a few days.
+
+----- ANSWER F
+The doctor advised me to rest for a few days.
+
+----- ANSWER G
+The doctor advised me to rest for a few days.
+
+----- ANSWER H
+The doctor advised me to rest for a few days.
+
+----- ANSWER I
+The doctor advised me to rest for a few days.
+
+----- ANSWER J
+The doctor advised me to rest for a few days.
+
+----- ANSWER K
+The doctor advised me to rest for a few days.
+
+----- ANSWER L
+The doctor advised me to rest for a few days.
+
+----- ANSWER M
+The doctor advised me to rest for a few days.
+
+----- ANSWER N
+The doctor advised me to rest for a few days.
+
+----- ANSWER O
+The doctor advised me to rest for a few days.
+
+----- ANSWER P
+The doctor advised me to rest for a few days.
+
+=== END CASE grammar-en-097
+
+=== CASE grammar-en-098 | grammar | short text | 16 answers
+INPUT:
+I will discuss about this with my manager tomorrow.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/extra_word] "discuss about" -> "discuss"
+
+ANSWER KEY (the fully corrected text):
+I will discuss this with my manager tomorrow.
+
+----- ANSWER A
+I will discuss this with my manager tomorrow.
+
+----- ANSWER B
+I will discuss this with my manager tomorrow.
+
+----- ANSWER C
+I will discuss this with my manager tomorrow.
+
+----- ANSWER D
+I will discuss this with my manager tomorrow.
+
+----- ANSWER E
+I will discuss this with my manager tomorrow.
+
+----- ANSWER F
+I will discuss this with my manager tomorrow.
+
+----- ANSWER G
+I will discuss this with my manager tomorrow.
+
+----- ANSWER H
+I will discuss this with my manager tomorrow.
+
+----- ANSWER I
+I will discuss this with my manager tomorrow.
+
+----- ANSWER J
+I will discuss this with my manager tomorrow.
+
+----- ANSWER K
+I will discuss this with my manager tomorrow.
+
+----- ANSWER L
+I will discuss this with my manager tomorrow.
+
+----- ANSWER M
+I will discuss this with my manager tomorrow.
+
+----- ANSWER N
+I will discuss this with my manager tomorrow.
+
+----- ANSWER O
+I will discuss this with my manager tomorrow.
+
+----- ANSWER P
+I will discuss this with my manager tomorrow.
+
+=== END CASE grammar-en-098
+
+=== CASE grammar-en-099 | grammar | short text | 15 answers
+INPUT:
+If I had known about the deadline earlier, I would have started the project sooner.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER B
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER C
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER D
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER E
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER F
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER G
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER H
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER I
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER J
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER K
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER L
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER M
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER N
+If I had known about the deadline earlier, I would have started the project sooner.
+
+----- ANSWER O
+If I had known about the deadline earlier, I would have started the project sooner.
+
+=== END CASE grammar-en-099
+
+=== CASE grammar-en-100 | grammar | short text | 16 answers
+INPUT:
+In my opinion social media has both advantages and disadvantages for teenager who use it every day.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/comma] "opinion social" -> "opinion, social"
+  2. [grammar/plural_form] "for teenager who" -> "for teenagers who"
+
+ANSWER KEY (the fully corrected text):
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER A
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER B
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER C
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER D
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER E
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER F
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER G
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER H
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER I
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER J
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER K
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER L
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER M
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER N
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER O
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+----- ANSWER P
+In my opinion, social media has both advantages and disadvantages for teenagers who use it every day.
+
+=== END CASE grammar-en-100

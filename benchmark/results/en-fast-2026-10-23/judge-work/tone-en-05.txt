@@ -1,0 +1,1194 @@
+JUDGE CHUNK tone-en-05: 20 cases (tone-en-082 to tone-en-102), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-082 | tone | medium text | 15 answers
+INPUT:
+With regard to your request for leave, I am pleased to inform you that your application for annual leave from 10 to 14 June has been reviewed and approved by management.
+
+TONE REQUESTED: shorter
+CRITERIA: One short sentence: annual leave from 10 to 14 June is approved.
+
+REFERENCE (one acceptable rewrite):
+Your annual leave from 10 to 14 June is approved.
+
+MUST KEEP VERBATIM: "10 to 14 June"
+
+----- ANSWER A
+Your leave request from June 10-14 is approved.
+
+----- ANSWER B
+Your annual leave request for June 10–14 has been approved by management.
+
+----- ANSWER C
+Your annual leave request from June 10 to 14 has been approved.
+
+----- ANSWER D
+Your annual leave application from 10 to 14 June is approved.
+
+----- ANSWER E
+Your annual leave for 10–14 June is approved.
+
+----- ANSWER F
+Your annual leave request for June 10–14 has been approved.
+
+----- ANSWER G
+Your leave request has been approved. You are authorized to take annual leave from 10 to 14 June.
+
+----- ANSWER H
+Your annual leave from 10 to 14 June has been approved.
+
+----- ANSWER I
+Your annual leave from June 10 to 14 is approved.
+
+----- ANSWER J
+Your annual leave request for 10–14 June has been approved.
+
+----- ANSWER K
+Your annual leave from June 10 to 14 is approved.
+
+----- ANSWER L
+Your leave request for June 10–14 has been approved.
+
+----- ANSWER M
+Your annual leave from 10 to 14 June has been approved.
+
+----- ANSWER N
+Your annual leave request for 10–14 June has been approved.
+
+----- ANSWER O
+Your annual leave request for June 10-14 is approved.
+
+=== END CASE tone-en-082
+
+=== CASE tone-en-081 | tone | short text | 16 answers
+INPUT:
+Happy birthday, Pema! Have a great day.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, warm birthday message keeping Pema's name; no invented age or shared memories.
+
+REFERENCE (one acceptable rewrite):
+Happy birthday, Pema! I hope your day is filled with fun, laughter, and people who love you. Have a wonderful year ahead.
+
+MUST KEEP VERBATIM: "Pema"
+
+----- ANSWER A
+Wishing you a truly wonderful and memorable birthday, Pema! May your special day be filled with joy, laughter, and all the things that make you happiest. I hope you have a fantastic celebration and enjoy every moment of it.
+
+----- ANSWER B
+Wishing you a very happy birthday, Pema! I hope you have a truly wonderful and memorable day filled with joy, laughter, and everything you wish for. May this next year bring you abundant happiness, good health, and success in all your endeavors. Enjoy every moment of your special day!
+
+----- ANSWER C
+Wishing you a very happy birthday, dear Pema! May this special day be filled with all the joy, love, and wonderful moments you deserve, and may the year ahead bring you plenty of happiness, success, and all your favorite things. Have an absolutely fantastic day celebrating with the people who matter most to you!
+
+----- ANSWER D
+Happy birthday, Pema! Wishing you a wonderful day filled with joy, laughter, and all your favorite things. May this special day bring you countless happy moments and cherished memories.
+
+----- ANSWER E
+Happy birthday, Pema! Wishing you a truly wonderful day filled with joy, laughter, and all the things that make you smile. May this special occasion bring you countless happy memories, warm moments with loved ones, and every good wish you deserve. Enjoy every part of your celebration today, and may the year ahead be bright, healthy, and full of success. Have a fantastic birthday and a truly great day!
+
+----- ANSWER F
+Wishing you a very happy birthday, Pema! I hope your special day is filled with joy, laughter, and wonderful moments that you will cherish for years to come. Have an absolutely fantastic day!
+
+----- ANSWER G
+Wishing you a truly wonderful and memorable birthday, Pema! May your special day be filled with abundant joy, laughter, and cherished moments with your loved ones. I hope that this new year of your life brings you good health, success in all your endeavors, and countless reasons to smile. Have a fantastic celebration!
+
+----- ANSWER H
+Wishing you a very happy birthday, Pema! I hope today is filled with all the joy, love, and wonderful moments that you deserve, and that it brings you nothing but the best experiences and memories to cherish for a long time to come.
+
+----- ANSWER I
+Happy birthday, Pema! Wishing you a wonderful day filled with joy, love, and all your favorite things. May this special day be just the beginning of an amazing year ahead, filled with happiness, success, and cherished moments with family and friends.
+
+----- ANSWER J
+Happy birthday, Pema! I hope your day is filled with joy, laughter, and everything that makes you smile. May this coming year bring you good health, happiness, and success in all that you do. Enjoy every moment of your special day — you deserve it!
+
+----- ANSWER K
+Wishing you the happiest of birthdays, Pema! May your special day be filled with joy, laughter, and wonderful moments that create lasting memories. Take time to celebrate yourself and all the amazing things you've accomplished this past year. Here's to a fantastic day ahead and a year full of success, health, and happiness.
+
+----- ANSWER L
+Wishing you a very happy birthday, Pema! May your special day be filled with joy, laughter, and all the things that make you smile. Have an absolutely wonderful time celebrating!
+
+----- ANSWER M
+Wishing you a truly wonderful and joyous birthday, Pema! May this special day be filled with happiness, laughter, and all the things you love most, and may the year ahead bring you continued success and prosperity.
+
+----- ANSWER N
+Wishing you a very happy birthday, Pema! I hope your special day is filled with immense joy, wonderful surprises, and many beautiful moments that you will cherish forever. May the year ahead bring you nothing but happiness and success!
+
+----- ANSWER O
+Happy birthday, Pema! I hope this special day brings you plenty of joy, laughter, and wonderful moments with the people you care about most. May the year ahead be filled with good health, success, and everything you have been hoping for. Enjoy every minute of your celebration and have a truly great day!
+
+----- ANSWER P
+Wishing you a very happy birthday, Pema! May this special day bring you joy, laughter, and wonderful memories that you will cherish for years to come. Have a fantastic celebration and enjoy every single moment of it!
+
+=== END CASE tone-en-081
+
+=== CASE tone-en-083 | tone | short text | 16 answers
+INPUT:
+If you keep a gratitude journal, you'll probably feel happier, though it doesn't work for everyone.
+
+TONE REQUESTED: academic
+CRITERIA: Academic, hedged statement keeping both the likely benefit and individual variation; no invented studies.
+
+REFERENCE (one acceptable rewrite):
+Maintaining a gratitude journal is associated with improved well-being, although the effect varies across individuals.
+
+----- ANSWER A
+The maintenance of a gratitude journal is generally associated with enhanced subjective well-being, although its efficacy is not universally observed across all individuals.
+
+----- ANSWER B
+While the practice of maintaining a gratitude journal is generally associated with increased subjective well-being, its efficacy is not universally consistent across all individuals, as empirical evidence suggests that dispositional and contextual factors may moderate its psychological benefits.
+
+----- ANSWER C
+While maintaining a gratitude journal is associated with increased subjective well-being, empirical research indicates that this practice does not yield uniform benefits across all individuals.
+
+----- ANSWER D
+The maintenance of a gratitude journal is frequently associated with an increase in subjective well-being, although the efficacy of this practice varies across individual subjects.
+
+----- ANSWER E
+Empirical evidence suggests that the practice of maintaining a gratitude journal is associated with increased subjective well-being; however, this intervention exhibits heterogeneous efficacy and does not yield positive outcomes for all individuals.
+
+----- ANSWER F
+Empirical evidence suggests a correlation between the practice of maintaining a gratitude journal and enhanced subjective well-being, although individual responses may exhibit variability.
+
+----- ANSWER G
+The practice of maintaining a gratitude journal is likely to enhance one's subjective well-being, although individual responses to this intervention vary.
+
+----- ANSWER H
+Maintaining a gratitude journal is associated with increased subjective well-being, though its efficacy may vary across individuals.
+
+----- ANSWER I
+Empirical evidence suggests that maintaining a gratitude journal may enhance subjective well-being; however, the efficacy of this intervention is not universal and exhibits individual variability.
+
+----- ANSWER J
+The maintenance of a gratitude journal is associated with an increase in subjective well-being, although this effect is not universally observed across all individuals.
+
+----- ANSWER K
+Maintaining a gratitude journal is associated with increased subjective well-being, though this effect is not universal across all individuals.
+
+----- ANSWER L
+Maintaining a gratitude journal has been shown to potentially enhance an individual's overall sense of well-being and happiness, although its efficacy can vary across different populations.
+
+----- ANSWER M
+While the efficacy of gratitude journaling may vary across individual populations, empirical evidence suggests a significant correlation between the consistent practice of recording appreciative reflections and an increase in subjective well-being.
+
+----- ANSWER N
+Maintaining a gratitude journal is associated with increased subjective well-being, although empirical evidence indicates that its efficacy varies across individuals.
+
+----- ANSWER O
+The systematic maintenance of a gratitude journal is frequently correlated with enhanced subjective well-being, although the efficacy of this intervention remains subject to individual variability.
+
+----- ANSWER P
+Maintaining a gratitude journal is generally associated with increased subjective well-being, although its efficacy is not universally consistent across all individuals.
+
+=== END CASE tone-en-083
+
+=== CASE tone-en-085 | tone | short text | 16 answers
+INPUT:
+sorry i'm late with the essay, my laptop died
+
+TONE REQUESTED: formal
+CRITERIA: Formal apology for the late essay because the laptop stopped working; no casual phrasing.
+
+REFERENCE (one acceptable rewrite):
+I apologize for the late submission of my essay; my laptop stopped working.
+
+----- ANSWER A
+I apologize for the delay in submitting the essay; my laptop malfunctioned.
+
+----- ANSWER B
+Please accept my apologies for the delay in submitting the essay; I experienced an unexpected technical failure with my laptop.
+
+----- ANSWER C
+I apologize for the delay in submitting the essay; my laptop has malfunctioned and shut down unexpectedly.
+
+----- ANSWER D
+I apologize for the delayed submission of the essay, as my laptop has unfortunately ceased to function.
+
+----- ANSWER E
+Please accept my sincere apologies for the delay in submitting my essay; unfortunately, I experienced an unexpected technical failure with my laptop.
+
+----- ANSWER F
+Please accept my sincere apologies for the delay in submitting my essay; unfortunately, I experienced an unexpected technical failure with my laptop.
+
+----- ANSWER G
+Please accept my sincerest apologies for the delay in submitting the essay; my laptop experienced a critical failure.
+
+----- ANSWER H
+I apologize for the delay in submitting the essay; my laptop malfunctioned.
+
+----- ANSWER I
+I apologize for the delayed submission of the essay; my laptop unexpectedly stopped working.
+
+----- ANSWER J
+I sincerely apologise for the delayed submission of my essay; unfortunately, my laptop malfunctioned, which prevented me from completing it on time.
+
+----- ANSWER K
+I apologize for the delay in submitting the essay; my laptop experienced an unexpected failure.
+
+----- ANSWER L
+I sincerely apologize for the delay in submitting my essay; my laptop unfortunately stopped working.
+
+----- ANSWER M
+Please accept my apologies for the delayed submission of my essay, which was caused by a technical failure of my laptop.
+
+----- ANSWER N
+I sincerely apologize for the delay in submitting the essay; my laptop unexpectedly stopped working.
+
+----- ANSWER O
+Please accept my apologies for the delay in submitting the essay; unfortunately, I experienced an unexpected technical issue with my laptop.
+
+----- ANSWER P
+I sincerely apologize for the delay in submitting the essay; unfortunately, my laptop ceased to function.
+
+=== END CASE tone-en-085
+
+=== CASE tone-en-086 | tone | medium text | 16 answers
+INPUT:
+Our organization endeavors to facilitate equitable access to educational resources for underserved communities.
+
+TONE REQUESTED: simple
+CRITERIA: Plain words for the mission (fair access to learning materials for communities that lack it); no 'endeavors' or 'facilitate'.
+
+REFERENCE (one acceptable rewrite):
+We help communities that lack support get fair access to learning materials.
+
+----- ANSWER A
+Our group works to make sure everyone in poor communities can get the learning materials they need.
+
+----- ANSWER B
+Our group tries to make sure underserved communities can easily get educational resources.
+
+----- ANSWER C
+We help underserved communities get fair access to educational resources.
+
+----- ANSWER D
+We help poor communities get the school supplies and learning tools they need.
+
+----- ANSWER E
+Our group works to help people in need get the school tools they need.
+
+----- ANSWER F
+Our group works to make sure underserved communities can get educational resources fairly.
+
+----- ANSWER G
+We help poor communities get the school stuff they need.
+
+----- ANSWER H
+Our organization works to make sure everyone, especially communities that don't get enough help, has fair access to learning resources.
+
+----- ANSWER I
+Our organization works to help people in underserved communities get fair access to educational resources.
+
+----- ANSWER J
+We work to make sure everyone in need can get the learning materials they need.
+
+----- ANSWER K
+We work to make sure everyone in underserved communities can get the educational resources they need.
+
+----- ANSWER L
+We help make education more available to people who need it most.
+
+----- ANSWER M
+We work to make sure that communities with fewer resources can get the same educational opportunities as others.
+
+----- ANSWER N
+Our organization works to help underserved communities get fair access to educational resources.
+
+----- ANSWER O
+We work to give fair access to learning materials for communities that need it most.
+
+----- ANSWER P
+We work to make sure everyone in underserved communities can get the educational resources they need.
+
+=== END CASE tone-en-086
+
+=== CASE tone-en-087 | tone | medium text | 16 answers
+INPUT:
+Dear Sir/Madam, I am writing to humbly request a copy of my transcript at your earliest convenience.
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, direct request for a transcript copy; drops 'humbly' and 'at your earliest convenience'.
+
+REFERENCE (one acceptable rewrite):
+Hello, could you please send me a copy of my transcript?
+
+----- ANSWER A
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER B
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER C
+Dear Sir or Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER D
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER E
+I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER F
+Dear Sir/Madam, I am writing to kindly request a copy of my transcript at your earliest convenience.
+
+----- ANSWER G
+Dear Sir/Madam, I am writing to request a copy of my transcript.
+
+----- ANSWER H
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER I
+Dear Sir/Madam, I am writing to kindly request a copy of my transcript at your earliest convenience.
+
+----- ANSWER J
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER K
+Dear Sir/Madam, I am writing to request a copy of my transcript as soon as possible.
+
+----- ANSWER L
+I am writing to request a copy of my academic transcript at your earliest convenience.
+
+----- ANSWER M
+Dear Sir/Madam, I am writing to kindly request a copy of my transcript at your earliest convenience.
+
+----- ANSWER N
+Dear Sir/Madam, I am writing to request a copy of my transcript at your earliest convenience.
+
+----- ANSWER O
+I would appreciate it if you could provide a copy of my transcript as soon as possible.
+
+----- ANSWER P
+Dear Sir or Madam, I am writing to respectfully request a copy of my transcript at your earliest convenience.
+
+=== END CASE tone-en-087
+
+=== CASE tone-en-089 | tone | medium text | 16 answers
+INPUT:
+Hello everyone, I just wanted to quickly say a really big thank you to all of you for coming to my graduation party last night. It meant so much to me.
+
+TONE REQUESTED: shorter
+CRITERIA: Short thank-you keeping the graduation party and last night.
+
+REFERENCE (one acceptable rewrite):
+Thanks so much for coming to my graduation party last night, everyone!
+
+MUST KEEP VERBATIM: "graduation party"
+
+----- ANSWER A
+Thank you all for coming to my graduation party. It meant a lot.
+
+----- ANSWER B
+Thanks to everyone who came to my graduation party last night. It meant a lot to me!
+
+----- ANSWER C
+Thanks to everyone for coming to my graduation party last night; it meant a lot to me.
+
+----- ANSWER D
+Thanks to everyone who came to my graduation party last night. It meant a lot.
+
+----- ANSWER E
+Thank you all for coming to my graduation party last night. It meant so much to me.
+
+----- ANSWER F
+Thank you all for coming to my graduation party last night. It meant so much to me.
+
+----- ANSWER G
+Thank you all for attending my graduation party last night; it meant the world to me.
+
+----- ANSWER H
+Thanks so much for coming to my graduation party last night—it meant a lot.
+
+----- ANSWER I
+Thanks to everyone who came to my graduation party last night, it meant a lot to me.
+
+----- ANSWER J
+Thanks for coming to my graduation party last night. It meant a lot.
+
+----- ANSWER K
+Thanks all for coming to my graduation party last night. It meant a lot.
+
+----- ANSWER L
+Thank you all for attending my graduation party last night. It meant a lot to me.
+
+----- ANSWER M
+Thank you all so much for coming to my graduation party last night — it truly meant a lot to me.
+
+----- ANSWER N
+Thanks for coming to my graduation party last night. It meant a lot.
+
+----- ANSWER O
+Thanks for coming to my graduation party last night. It meant a lot.
+
+----- ANSWER P
+Thank you all so much for coming to my graduation party last night — it truly meant a lot.
+
+=== END CASE tone-en-089
+
+=== CASE tone-en-088 | tone | short text | 15 answers
+INPUT:
+The trip is cancelled because not enough people signed up.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, considerate notice keeping the cancellation and its reason; adds empathy but no invented refunds, dates or destinations.
+
+REFERENCE (one acceptable rewrite):
+Unfortunately, we have had to cancel the trip because not enough people signed up. We know some of you were looking forward to it, and we are sorry for the disappointment. Thank you to everyone who registered.
+
+----- ANSWER A
+We regret to inform you that the planned trip has been officially cancelled due to an insufficient number of participants signing up, which unfortunately makes it impossible for us to proceed with the scheduled itinerary.
+
+----- ANSWER B
+The trip has been cancelled due to insufficient sign-ups. Unfortunately, the number of people who registered did not reach the minimum required for the trip to go ahead, so it will no longer be taking place as planned.
+
+----- ANSWER C
+Unfortunately, we have had to make the difficult decision to cancel the upcoming trip, as the total number of participants who registered fell short of the minimum requirement necessary to proceed with the scheduled itinerary.
+
+----- ANSWER D
+The upcoming trip has been officially cancelled due to the fact that a sufficient number of people did not sign up to make the journey feasible, as the organizers require a minimum number of participants to cover costs and ensure the trip can proceed smoothly.
+
+----- ANSWER E
+The planned group trip has been officially called off, as the number of people who registered to participate fell far below the minimum required to run the journey, leaving organizers with no choice but to cancel the event entirely.
+
+----- ANSWER F
+Unfortunately, the planned trip has been cancelled. This decision was made because the number of participants who registered did not meet the minimum requirement needed to proceed with the event. We understand this may be disappointing and apologize for any inconvenience this may cause.
+
+----- ANSWER G
+Unfortunately, we have been forced to cancel the upcoming trip due to a significant shortfall in registrations. Despite our best efforts to promote the event and encourage participation, we simply did not receive enough sign-ups to make the journey viable from both an organizational and financial standpoint. We sincerely apologize for any inconvenience this may cause and hope to have the opportunity to organize another adventure in the future when more people are able to join us.
+
+----- ANSWER H
+The trip has been cancelled because not enough people signed up within the registration period. When a tour or group activity does not reach the minimum number of participants required to operate, organizers are usually unable to cover costs such as transportation, guides, or venue bookings, so the departure cannot proceed as planned. In most cases, anyone who had already registered will receive a full refund or the option to join a later departure, and it is a good idea to check the cancellation policy or contact the organizer directly to confirm the next steps.
+
+----- ANSWER I
+The trip has been cancelled due to a lack of sufficient registrations, as the minimum number of participants required to proceed with the trip was not met.
+
+----- ANSWER J
+Unfortunately, we have made the difficult decision to cancel the upcoming trip. This choice was necessary because we did not receive enough sign-ups to make the event viable. We appreciate your interest and hope to have the opportunity to organize another outing in the future.
+
+----- ANSWER K
+The trip has been cancelled due to insufficient registrations. Unfortunately, the minimum number of participants required for the excursion to proceed was not met, as fewer people signed up than anticipated. This decision was made to ensure the safety and feasibility of the journey, as well as to manage costs effectively. We apologize for any inconvenience this may cause and encourage those interested to consider future trips where participation may be higher.
+
+----- ANSWER L
+The trip has been cancelled due to insufficient enrollment, as the number of people who signed up fell short of the minimum required to proceed.
+
+----- ANSWER M
+The trip has been cancelled because not enough people signed up to take part in it.
+
+----- ANSWER N
+The trip has been cancelled due to insufficient participant sign-ups.
+
+----- ANSWER O
+Unfortunately, we have had to cancel the scheduled trip because the number of participants who signed up did not meet the minimum requirement necessary to move forward with the travel arrangements.
+
+=== END CASE tone-en-088
+
+=== CASE tone-en-090 | tone | short text | 15 answers
+INPUT:
+Prices keep going up so people can buy less stuff with the same money.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing on inflation and reduced purchasing power; no invented rates.
+
+REFERENCE (one acceptable rewrite):
+Persistent inflation erodes purchasing power, reducing the quantity of goods consumers can obtain with a given income.
+
+----- ANSWER A
+Inflationary pressures have resulted in a diminished purchasing power, whereby a fixed monetary sum now procures a reduced quantity of goods and services.
+
+----- ANSWER B
+Persistent increases in the general price level result in a diminished purchasing power of money, thereby enabling individuals to acquire fewer goods and services for a given nominal sum.
+
+----- ANSWER C
+Inflationary pressures result in a reduction of the quantity of goods and services that can be purchased with a fixed monetary unit.
+
+----- ANSWER D
+Persistent increases in prices diminish the quantity of goods that consumers are able to purchase with a given amount of money.
+
+----- ANSWER E
+Persistent inflationary pressures erode purchasing power, thereby diminishing the volume of goods and services that consumers can acquire with a fixed monetary endowment.
+
+----- ANSWER F
+The persistent rise in prices diminishes consumers' purchasing power, allowing them to acquire fewer goods with the same amount of currency.
+
+----- ANSWER G
+The persistent rise in prices results in a decrease in the purchasing power of consumers, as the same amount of money can acquire fewer goods and services.
+
+----- ANSWER H
+The persistent escalation of price levels results in a diminution of purchasing power, whereby a fixed nominal monetary unit commands a progressively smaller quantity of goods and services.
+
+----- ANSWER I
+Persistent increases in price levels diminish the real purchasing power of a given nominal income, thereby reducing the quantity of goods and services that consumers are able to acquire.
+
+----- ANSWER J
+The persistent escalation of prices diminishes the purchasing power of money, thereby reducing the quantity of goods that consumers can acquire with an equivalent monetary amount.
+
+----- ANSWER K
+The persistent escalation of price levels diminishes the real purchasing power of currency, thereby constraining the aggregate consumption capacity of individuals.
+
+----- ANSWER L
+Persistent inflationary pressures result in the erosion of purchasing power, thereby diminishing the real value of monetary holdings and reducing aggregate consumer capacity.
+
+----- ANSWER M
+Persistent upward price trends result in a decline in the purchasing power of monetary units, such that individuals are able to acquire fewer goods and services for a given amount of currency.
+
+----- ANSWER N
+The persistent escalation of prices results in a diminished purchasing power, thereby enabling consumers to acquire fewer goods with a constant monetary endowment.
+
+----- ANSWER O
+The persistent escalation of price levels results in a diminution of purchasing power, whereby a constant nominal sum of currency commands a reduced quantity of goods and services.
+
+=== END CASE tone-en-090
+
+=== CASE tone-en-091 | tone | medium text | 15 answers
+INPUT:
+I would like to inform you that I have successfully completed the marathon in 4 hours and 52 minutes.
+
+TONE REQUESTED: funny
+CRITERIA: Funny, proud post keeping the exact finishing time.
+
+REFERENCE (one acceptable rewrite):
+Update: I finished the marathon in 4 hours and 52 minutes! My legs have filed a formal complaint, but I'm proud.
+
+MUST KEEP VERBATIM: "4 hours and 52 minutes"
+
+----- ANSWER A
+I am thrilled to announce that I somehow managed to drag my body across the finish line of the marathon in 4 hours and 52 minutes without collapsing into a heap of jelly.
+
+----- ANSWER B
+Guess what? I survived the marathon and crossed that finish line in 4 hours and 52 minutes — my legs are now officially modern art.
+
+----- ANSWER C
+Great news: I have officially survived the marathon in 4 hours and 52 minutes, which is roughly the same amount of time it takes to watch all three extended Lord of the Rings films, except with more sweating and less walking.
+
+----- ANSWER D
+I've just crawled across the finish line after 4 hours and 52 minutes - who needs a social life when you've got a marathon to finish, right?
+
+----- ANSWER E
+I just crossed the finish line of my marathon in 4 hours and 52 minutes! My legs are jelly, my shoes are basically rags, but hey, I did it. Now, if you'll excuse me, I need to lie down for approximately three business days.
+
+----- ANSWER F
+Just so you know, I finally survived a marathon and finished it in 4 hours and 52 minutes — turns out my legs hate me, but I’m low-key proud of the chaos.
+
+----- ANSWER G
+Guess who just crawled across the finish line of a marathon? This guy! Took me 4 hours and 52 minutes, which is basically a personal record for 'time spent questioning all my life choices'. Worth it? Ask me again after I've eaten a cow.
+
+----- ANSWER H
+I just finished a marathon in 4 hours and 52 minutes, and honestly, my legs are currently speaking a language I don't understand. But hey, I did it!
+
+----- ANSWER I
+Guess who just survived a marathon in 4 hours and 52 minutes without actually dying? That's me!
+
+----- ANSWER J
+Great news: I have officially survived the marathon in 4 hours and 52 minutes, which is roughly the amount of time it takes to watch two movies, or one very long argument about where to eat dinner.
+
+----- ANSWER K
+Guess who just finished a marathon in 4 hours and 52 minutes? This guy! I'm basically a slow-motion speed demon now.
+
+----- ANSWER L
+I just crossed the finish line after 4 hours and 52 minutes! My legs are currently filing for divorce, but hey, I'm officially a marathoner now.
+
+----- ANSWER M
+I'm thrilled to report that I finished the marathon in 4 hours and 52 minutes — which, in my defense, is technically faster than if I'd stopped for a nap halfway through.
+
+----- ANSWER N
+Hey, just wanted to brag—finished the marathon in 4 hours and 52 minutes! My legs are currently staging a protest, but hey, I did it!
+
+----- ANSWER O
+Guess who actually survived the marathon? Me! I crossed the finish line in 4 hours and 52 minutes, and I'm pretty sure my legs are now officially retired.
+
+=== END CASE tone-en-091
+
+=== CASE tone-en-093 | tone | medium text | 16 answers
+INPUT:
+The medication should be administered orally twice daily, preferably following meals, and discontinued immediately should any adverse reactions manifest.
+
+TONE REQUESTED: simple
+CRITERIA: Simple instructions keeping by mouth, twice a day, after meals, and stopping if there are bad reactions; none of these may be lost or changed.
+
+REFERENCE (one acceptable rewrite):
+Take this medicine by mouth two times a day, best after eating. Stop taking it right away if it makes you feel unwell.
+
+----- ANSWER A
+Take this medicine by mouth twice a day, preferably after meals. Stop taking it right away if you have any bad side effects.
+
+----- ANSWER B
+Take this medicine by mouth two times a day. It works best after eating. Stop taking it right away if you have any bad reactions.
+
+----- ANSWER C
+Take this medicine by mouth two times a day, after meals. Stop taking it right away if you notice any bad side effects.
+
+----- ANSWER D
+Take this medicine by mouth twice a day, ideally after meals. If you notice any bad reactions, stop taking it right away.
+
+----- ANSWER E
+Take the medicine by mouth two times a day. It's best to take it after eating. Stop taking it right away if you have a bad reaction.
+
+----- ANSWER F
+Take this medicine by mouth two times a day after eating. Stop taking it right away if you have any bad reactions.
+
+----- ANSWER G
+Take the medicine by mouth two times a day, ideally after meals, and stop right away if you have any bad side effects.
+
+----- ANSWER H
+Take the medication by mouth twice a day, after eating if possible. Stop taking it right away if you have any bad reactions.
+
+----- ANSWER I
+Take this medicine by mouth twice a day, best after eating. Stop taking it right away if you have any bad reactions.
+
+----- ANSWER J
+Take this medicine by mouth twice a day, ideally after eating. Stop using it right away if you feel any bad side effects.
+
+----- ANSWER K
+Take this medication twice daily with meals. Stop immediately if you have any bad reactions.
+
+----- ANSWER L
+Take this medicine by mouth two times a day, ideally after eating. Stop taking it right away if you have any bad side effects.
+
+----- ANSWER M
+Take this medicine by mouth twice a day, preferably after meals. Stop taking it right away if you have any side effects.
+
+----- ANSWER N
+Take this medicine by mouth two times a day, after meals. Stop taking it right away if you have any bad side effects.
+
+----- ANSWER O
+Take this medicine by mouth two times a day, ideally after you eat. If you notice any bad reactions, stop taking it right away.
+
+----- ANSWER P
+Take this medicine by mouth two times a day, ideally after meals. Stop taking it right away if you notice any side effects.
+
+=== END CASE tone-en-093
+
+=== CASE tone-en-094 | tone | medium text | 16 answers
+INPUT:
+ABSOLUTELY THRILLED to announce that I've accepted a position at Greenleaf Bank!!! New chapter, here I come 🚀🚀🚀
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear announcement keeping Greenleaf Bank and the new chapter; no all-caps or emoji spam.
+
+REFERENCE (one acceptable rewrite):
+I'm happy to share that I've accepted a position at Greenleaf Bank. I'm excited for this new chapter.
+
+MUST KEEP VERBATIM: "Greenleaf Bank"
+
+----- ANSWER A
+I'm absolutely thrilled to announce that I've accepted a position at Greenleaf Bank! A new chapter begins, and I'm ready for it.
+
+----- ANSWER B
+I am thrilled to announce that I have accepted a position at Greenleaf Bank. I look forward to this new chapter!
+
+----- ANSWER C
+I am excited to share that I have accepted a position at Greenleaf Bank. I look forward to this new chapter.
+
+----- ANSWER D
+I am excited to announce that I have accepted a position at Greenleaf Bank. I am looking forward to starting this new chapter.
+
+----- ANSWER E
+I am delighted to announce that I have accepted a position at Greenleaf Bank. This marks the beginning of a new chapter in my career.
+
+----- ANSWER F
+I am excited to announce that I have accepted a new position at Greenleaf Bank. I am looking forward to starting this next chapter of my career!
+
+----- ANSWER G
+I am absolutely thrilled to announce that I have accepted a position at Greenleaf Bank. A new chapter begins, and I am ready for it.
+
+----- ANSWER H
+So excited to share that I’ve accepted a position at Greenleaf Bank—ready for this new chapter! 🚀🚀🚀
+
+----- ANSWER I
+I'm absolutely thrilled to announce that I've accepted a position at Greenleaf Bank. This is a new chapter, and I'm ready to embrace it.
+
+----- ANSWER J
+I am absolutely thrilled to announce that I have accepted a position at Greenleaf Bank, and a new chapter is beginning for me! 🚀🚀🚀
+
+----- ANSWER K
+I am very excited to share that I have accepted a new position at Greenleaf Bank and look forward to starting this new chapter.
+
+----- ANSWER L
+I am pleased to announce that I have accepted a position at Greenleaf Bank. A new chapter begins.
+
+----- ANSWER M
+I'm very pleased to share that I have accepted a position at Greenleaf Bank. I'm looking forward to this new chapter.
+
+----- ANSWER N
+I'm extremely excited to share that I've joined Greenleaf Bank in a new role, marking the start of an exciting new chapter in my career.
+
+----- ANSWER O
+I am very pleased to announce that I have accepted a position at Greenleaf Bank. I am looking forward to this new chapter.
+
+----- ANSWER P
+I am delighted to share that I have accepted a new role at Greenleaf Bank. This marks the beginning of an exciting new chapter, and I look forward to the journey ahead.
+
+=== END CASE tone-en-094
+
+=== CASE tone-en-096 | tone | medium text | 14 answers
+INPUT:
+It has come to our attention that a number of residents have been parking their vehicles in the spaces reserved for visitors, and we would therefore like to kindly remind everyone that visitor spaces are strictly for the use of visitors only.
+
+TONE REQUESTED: shorter
+CRITERIA: One short reminder: visitor spaces are for visitors only.
+
+REFERENCE (one acceptable rewrite):
+Reminder: visitor parking spaces are for visitors only.
+
+----- ANSWER A
+Please note: visitor parking spaces are for visitors only.
+
+----- ANSWER B
+We've noticed residents parking in visitor spaces. Please remember these are for visitors only.
+
+----- ANSWER C
+Please remember that visitor parking spaces are strictly reserved for visitors only.
+
+----- ANSWER D
+Please note that visitor parking spaces are reserved exclusively for visitors.
+
+----- ANSWER E
+Please note that visitor parking spaces are reserved exclusively for guests.
+
+----- ANSWER F
+Visitor parking spaces are strictly for visitors only. Please avoid using them for personal vehicles.
+
+----- ANSWER G
+Please note that visitor parking spaces are for visitors only.
+
+----- ANSWER H
+Some residents have parked in visitor spaces; please use only visitor spaces for visitors.
+
+----- ANSWER I
+We have noticed some residents parking in visitor spaces, so we remind everyone these spots are for visitors only.
+
+----- ANSWER J
+Visitor parking is for visitors only. Please do not park here.
+
+----- ANSWER K
+Please note: some residents are parking in visitor spaces. These are for visitors only.
+
+----- ANSWER L
+Please remember visitor parking spaces are for visitors only.
+
+----- ANSWER M
+Please note that visitor parking spaces are reserved exclusively for guests; residents must refrain from using them.
+
+----- ANSWER N
+Please remember that visitor parking is for guests only; residents should not use these spaces.
+
+=== END CASE tone-en-096
+
+=== CASE tone-en-097 | tone | short text | 15 answers
+INPUT:
+Exercise is good for your heart.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing about exercise and cardiovascular health.
+
+REFERENCE (one acceptable rewrite):
+Regular physical exercise benefits cardiovascular health.
+
+----- ANSWER A
+Regular physical activity is beneficial for cardiovascular health.
+
+----- ANSWER B
+Regular physical exercise exerts beneficial effects on cardiovascular health, supporting optimal cardiac function and reducing the risk of adverse cardiac events.
+
+----- ANSWER C
+Physical exercise has been demonstrated to exert beneficial effects on cardiovascular function.
+
+----- ANSWER D
+Regular physical exertion facilitates cardiovascular health by enhancing myocardial efficiency and systemic circulation.
+
+----- ANSWER E
+Regular physical activity confers significant benefits to cardiovascular health.
+
+----- ANSWER F
+Engaging in regular physical exercise confers significant cardiovascular benefits, thereby promoting overall cardiac health and function.
+
+----- ANSWER G
+Regular physical activity exerts a cardioprotective influence, significantly enhancing cardiovascular function and mitigating the risk of associated pathologies.
+
+----- ANSWER H
+Engaging in regular physical activity confers significant cardiovascular benefits.
+
+----- ANSWER I
+Regular physical activity confers significant benefits to cardiovascular health.
+
+----- ANSWER J
+Regular physical activity exerts a beneficial influence on cardiovascular health.
+
+----- ANSWER K
+Regular physical activity has been demonstrated to confer significant cardiovascular benefits, including the enhancement of myocardial efficiency and the reduction of risk factors associated with coronary artery disease.
+
+----- ANSWER L
+Regular physical exercise confers significant cardiovascular benefits, contributing to the maintenance and improvement of cardiac function.
+
+----- ANSWER M
+Regular physical activity has been shown to have a positive impact on cardiovascular health, contributing to the overall well-being of the heart.
+
+----- ANSWER N
+Regular physical activity confers significant cardioprotective benefits, thereby enhancing cardiovascular health and reducing the risk of cardiac pathology.
+
+----- ANSWER O
+Regular physical activity contributes significantly to the enhancement of cardiovascular health and the mitigation of associated pathologies.
+
+=== END CASE tone-en-097
+
+=== CASE tone-en-100 | tone | medium text | 15 answers
+INPUT:
+Participants are encouraged to familiarize themselves with the conference agenda prior to arrival in order to maximize their engagement with the sessions.
+
+TONE REQUESTED: simple
+CRITERIA: Simple advice to read the schedule before coming to get more out of the sessions; no stiff wording.
+
+REFERENCE (one acceptable rewrite):
+Please read the conference schedule before you come, so you get the most out of the sessions.
+
+----- ANSWER A
+Please look at the conference schedule before you arrive so you can get the most out of each session.
+
+----- ANSWER B
+Please look over the conference agenda before you arrive so you can get the most out of the sessions.
+
+----- ANSWER C
+Please look at the conference schedule before you arrive so you can get the most out of the sessions.
+
+----- ANSWER D
+Please read the conference schedule before you arrive so you can get the most out of the sessions.
+
+----- ANSWER E
+Participants are encouraged to know the conference agenda before arriving to make the most of the sessions.
+
+----- ANSWER F
+Please read the conference schedule before you come so you can get the most out of the sessions.
+
+----- ANSWER G
+Please look at the schedule before you arrive so you can get the most out of the meetings.
+
+----- ANSWER H
+Please look at the conference schedule before you arrive so you can get the most out of the sessions.
+
+----- ANSWER I
+Please look over the conference agenda before you arrive so you can get the most out of the sessions.
+
+----- ANSWER J
+Please look at the conference schedule before you come. This will help you get the most out of the talks.
+
+----- ANSWER K
+Please look at the conference schedule before you arrive so you can get the most out of the sessions.
+
+----- ANSWER L
+Please read the conference agenda before you arrive. This will help you get the most out of the sessions.
+
+----- ANSWER M
+Please look over the conference schedule before you come, so you can get the most out of the sessions.
+
+----- ANSWER N
+Please review the conference schedule before you arrive so you can get the most out of the sessions.
+
+----- ANSWER O
+Please read the conference agenda before you arrive so you can get the most out of the sessions.
+
+=== END CASE tone-en-100
+
+=== CASE tone-en-098 | tone | short text | 14 answers
+INPUT:
+The cafeteria will be closed tomorrow for cleaning.
+
+TONE REQUESTED: funny
+CRITERIA: Funny notice keeping that the cafeteria is closed tomorrow for cleaning.
+
+REFERENCE (one acceptable rewrite):
+The cafeteria is closed tomorrow for a deep clean. Pack a lunch, or prepare to befriend the vending machine.
+
+----- ANSWER A
+Heads up! The cafeteria is taking a nap tomorrow for some deep cleaning. No burgers, no burritos—just empty tables and shiny floors. Come back when the smell of bleach fades and the food returns!
+
+----- ANSWER B
+Heads up, the cafeteria is taking a spa day tomorrow—closed for a deep clean so it can come back looking and smelling like a brand new snack haven (no more mystery crumbs hiding in the corners, promise).
+
+----- ANSWER C
+The cafeteria is shutting its doors tomorrow for a deep clean — no food, just scrubbing!
+
+----- ANSWER D
+Tomorrow, the cafeteria is taking a spa day—it's getting a deep clean, so no food adventures until it's sparkling again!
+
+----- ANSWER E
+Heads up, hungry humans: the cafeteria is taking tomorrow off to scrub itself clean, so plan your snacks accordingly.
+
+----- ANSWER F
+Heads up, hungry humans: the cafeteria is taking tomorrow off to scrub itself clean, so you'll have to forage elsewhere for lunch.
+
+----- ANSWER G
+Heads up, grub-slingers! The cafeteria is shutting its doors tomorrow for a deep clean. Prepare for emergency rations or a daring culinary adventure elsewhere!
+
+----- ANSWER H
+Attention food lovers: The cafeteria is taking a nap tomorrow for a deep scrub, so prepare to fend for yourselves!
+
+----- ANSWER I
+The cafeteria is taking a spa day tomorrow to scrub away the mystery stains, so you'll have to find your lunch elsewhere unless you enjoy eating floor dust.
+
+----- ANSWER J
+Heads up: the cafeteria is taking a nap tomorrow for a deep clean, so don't bother packing your lunchbox just yet!
+
+----- ANSWER K
+Big news: the cafeteria is taking a day off tomorrow to get its act together and have a good scrub – see you the day after!
+
+----- ANSWER L
+Bad news, foodies: the cafeteria is taking a 'spa day' tomorrow for a deep clean, so you'll actually have to figure out where your lunch is coming from.
+
+----- ANSWER M
+The cafeteria is taking a well-deserved spa day tomorrow — it's getting a deep scrub-down, so please don't try to sneak in for a snack; even the sandwiches are on a cleaning strike.
+
+----- ANSWER N
+Tomorrow the cafeteria is closing its doors for a good scrub-a-dub — bring your own snacks!
+
+=== END CASE tone-en-098
+
+=== CASE tone-en-099 | tone | medium text | 16 answers
+INPUT:
+ok so the client meeting got pushed, now it's wed the 14th at 11 instead, can u let Karma and the design ppl know?
+
+TONE REQUESTED: formal
+CRITERIA: Formal message keeping the new date (Wednesday the 14th), time 11, and the request to inform Karma and the design team; no abbreviations.
+
+REFERENCE (one acceptable rewrite):
+Please note that the client meeting has been rescheduled to Wednesday the 14th at 11. Could you kindly inform Karma and the design team?
+
+MUST KEEP VERBATIM: "14th", "11", "Karma"
+
+----- ANSWER A
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM. Kindly inform Karma and the design team of this change.
+
+----- ANSWER B
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM. Could you please inform Karma and the design team of this change?
+
+----- ANSWER C
+The client meeting has been rescheduled to Wednesday, the 14th, at 11:00. Please inform Karma and the design team accordingly.
+
+----- ANSWER D
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM. Kindly inform Karma and the design team of this change.
+
+----- ANSWER E
+The client meeting has been rescheduled to Wednesday, the 14th at 11 o'clock. I would appreciate it if you could inform Karma and the design team accordingly.
+
+----- ANSWER F
+Please be advised that the client meeting has been rescheduled to Wednesday the 14th at 11:00. Kindly inform Karma and the design team of this change.
+
+----- ANSWER G
+Please be advised that the client meeting has been rescheduled to Wednesday the 14th at 11:00 AM. Could you please notify Karma and the design team accordingly?
+
+----- ANSWER H
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM. Could you please notify Karma and the design team regarding this change?
+
+----- ANSWER I
+Please be advised that the client meeting has been rescheduled to Wednesday the 14th at 11:00 AM. Kindly inform Karma and the design department of this change.
+
+----- ANSWER J
+The client meeting has been rescheduled to Wednesday the 14th at 11:00. Kindly inform Karma and the design team of this change.
+
+----- ANSWER K
+The client meeting has been rescheduled to Wednesday, the 14th at 11 AM. Could you please inform Karma and the design team?
+
+----- ANSWER L
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM; kindly inform Karma and the design team of this change.
+
+----- ANSWER M
+The client meeting has been rescheduled to Wednesday, the 14th, at 11:00 AM. Please inform Karma and the design team.
+
+----- ANSWER N
+Please be advised that the client meeting has been rescheduled to Wednesday, the 14th, at 11:00. Kindly inform Karma and the design team of this change.
+
+----- ANSWER O
+The client meeting has been rescheduled to Wednesday, the 14th at 11:00. Could you please inform Karma and the design team of this update?
+
+----- ANSWER P
+The client meeting has been rescheduled to Wednesday, the 14th, at 11:00. Please inform Karma and the design team accordingly.
+
+=== END CASE tone-en-099
+
+=== CASE tone-en-092 | tone | short text | 14 answers
+INPUT:
+hey prof, can i get an extension on the paper? i've been sick all week. maybe till monday?
+
+TONE REQUESTED: formal
+CRITERIA: Formal extension request keeping illness all week and Monday as the proposed date; no 'hey prof'.
+
+REFERENCE (one acceptable rewrite):
+Dear Professor, would it be possible to receive an extension on the paper? I have been ill all week. Would Monday be acceptable?
+
+----- ANSWER A
+Dear Professor, I am writing to respectfully request an extension for the upcoming paper. I have been unwell for the entirety of this week and would greatly appreciate it if the deadline could be extended to Monday.
+
+----- ANSWER B
+Dear Professor, I am writing to respectfully request an extension on the paper. I have been unwell throughout the week. Would it be possible to submit by Monday?
+
+----- ANSWER C
+Dear Professor, I am writing to request an extension for my paper submission. I have been unwell throughout this week, and would be grateful if you could grant me an additional period, ideally until Monday.
+
+----- ANSWER D
+Dear Professor, I am writing to request an extension on the submission of the paper due to health issues that have affected me throughout the week. I am hoping to have it completed by Monday.
+
+----- ANSWER E
+Dear Professor, I am writing to respectfully request a brief extension for the upcoming paper submission. Due to an unexpected illness over the past week, I would be grateful if I could submit my work by Monday. Thank you for your understanding and consideration.
+
+----- ANSWER F
+Dear Professor, I am writing to respectfully request an extension on the upcoming paper assignment. Due to an illness that has persisted throughout this week, I would be most grateful if you would consider granting me an extension until Monday. Thank you for your time and consideration.
+
+----- ANSWER G
+Dear Professor, I am writing to respectfully request an extension on my paper submission due to illness throughout the week. Would it be possible to submit the assignment by Monday?
+
+----- ANSWER H
+Dear Professor, I am writing to respectfully request an extension on my paper due to illness throughout the week. Would it be possible to submit the assignment by Monday?
+
+----- ANSWER I
+Dear Professor, I respectfully request an extension on the paper submission. I have been unwell throughout the week and would appreciate additional time until Monday to complete the assignment.
+
+----- ANSWER J
+Dear Professor, I hope this message finds you well. I am writing to respectfully request an extension on the upcoming paper, as I have been unwell throughout the past week. If possible, I would be most grateful for an extension until Monday. Thank you very much for your understanding and consideration.
+
+----- ANSWER K
+Dear Professor, I am writing to respectfully request an extension on my paper, as I have been unwell throughout the week. Would it be possible to submit the assignment by Monday?
+
+----- ANSWER L
+Dear Professor, I am writing to respectfully request an extension on the upcoming paper. Due to an illness that has persisted throughout the week, I have been unable to complete the assignment as scheduled. Would it be possible to submit the paper by this coming Monday?
+
+----- ANSWER M
+Dear Professor, I am writing to respectfully request an extension on the paper. I have been unwell throughout the week, and I would be most grateful if it could be extended until Monday.
+
+----- ANSWER N
+Dear Professor, I would like to respectfully request an extension for the paper, as I have been unwell throughout the week. Would it be possible to submit by Monday?
+
+=== END CASE tone-en-092
+
+=== CASE tone-en-101 | tone | medium text | 16 answers
+INPUT:
+hi miss Dolma, so my little brother Tenzin wont be in class on monday and tuesday, we have to go to delhi for his passport thing. can u send me the homework he'll miss? thx a lot
+
+TONE REQUESTED: formal
+CRITERIA: Polite, professional note to a teacher: Tenzin absent Monday and Tuesday for a passport appointment in Delhi, request for the homework; no abbreviations or slang; keeps the names.
+
+REFERENCE (one acceptable rewrite):
+Dear Miss Dolma, I am writing to inform you that my younger brother Tenzin will be absent from class on Monday and Tuesday, as we must travel to Delhi for his passport appointment. Could you kindly send me the homework he will miss? Thank you very much.
+
+MUST KEEP VERBATIM: "Dolma", "Tenzin"
+
+----- ANSWER A
+Dear Ms. Dolma, I am writing to inform you that my younger brother, Tenzin, will be unable to attend class on Monday and Tuesday, as we must travel to Delhi for his passport appointment. Would you kindly provide the homework assignments he will miss? Thank you very much for your assistance.
+
+----- ANSWER B
+Dear Miss Dolma, I am writing to inform you that my younger brother, Tenzin, will be unable to attend class on Monday and Tuesday, as we must travel to Delhi regarding his passport. I would be most grateful if you could kindly send me the homework he will miss. Thank you very much.
+
+----- ANSWER C
+Dear Miss Dolma, I am writing to inform you that my younger brother Tenzin will be absent from class on Monday and Tuesday due to a passport-related matter in Delhi. Kindly provide the homework assignments he will miss. Thank you very much.
+
+----- ANSWER D
+Dear Miss Dolma, please be advised that my younger brother Tenzin will be unable to attend classes on Monday and Tuesday, as our family will be traveling to Delhi to complete his passport application. Could you kindly provide the homework assignments he will miss during his absence? Thank you very much for your assistance.
+
+----- ANSWER E
+Dear Ms. Dolma, please be advised that my younger brother, Tenzin, will be absent from class on Monday and Tuesday due to a required trip to Delhi for his passport application. Kindly provide the assignments he will miss during this period. Thank you very much.
+
+----- ANSWER F
+Dear Ms. Dolma, please be advised that my younger brother, Tenzin, will be unable to attend classes this coming Monday and Tuesday, as we must travel to Delhi regarding his passport application. I would be most grateful if you could kindly provide the assignments he will miss during his absence. Thank you very much for your assistance.
+
+----- ANSWER G
+Dear Miss Dolma,
+
+I am writing to inform you that my younger brother, Tenzin, will be unable to attend class on Monday and Tuesday, as we are required to travel to Delhi for his passport application. Could you please provide me with the homework assignments he will miss during this time?
+
+Thank you very much for your assistance.
+
+Sincerely,
+[Your Name]
+
+----- ANSWER H
+Dear Ms. Dolma, I am writing to inform you that my brother, Tenzin, will be absent from class this coming Monday and Tuesday, as we must travel to Delhi regarding his passport application. Could you please provide the assignments he will miss during this period? Thank you for your assistance.
+
+----- ANSWER I
+Dear Ms. Dolma, I am writing to inform you that my younger brother Tenzin will be absent from classes on Monday and Tuesday. We need to travel to Delhi for the purpose of handling his passport. Could you please send me the homework that he will miss? Thank you very much.
+
+----- ANSWER J
+Dear Ms. Dolma, please be advised that my brother, Tenzin, will be unable to attend class this coming Monday and Tuesday, as we must travel to Delhi for his passport appointment. I would greatly appreciate it if you could provide the assignments he will miss during his absence. Thank you for your assistance.
+
+----- ANSWER K
+Dear Miss Dolma, I am writing to inform you that my younger brother, Tenzin, will be unable to attend class on Monday and Tuesday, as we must travel to Delhi regarding his passport. I would be most grateful if you could kindly send me the homework he will miss. Thank you very much.
+
+----- ANSWER L
+Dear Miss Dolma, I am writing to inform you that my younger brother, Tenzin, will be unable to attend classes on Monday and Tuesday, as we must travel to Delhi for his passport appointment. I would be most grateful if you could provide the homework assignments he will miss during his absence. Thank you very much for your assistance.
+
+----- ANSWER M
+Dear Miss Dolma, I am writing to inform you that my younger brother, Tenzin, will be absent from class on Monday and Tuesday as we need to travel to Delhi for his passport formalities. Could you kindly provide me with the homework he will miss during his absence? I would greatly appreciate your assistance.
+
+----- ANSWER N
+Dear Ms. Dolma, I am writing to inform you that my younger brother, Tenzin, will be absent from class on Monday and Tuesday, as we are required to travel to Delhi for his passport processing. Could you kindly provide the homework he will miss during his absence? Thank you very much for your assistance.
+
+----- ANSWER O
+Dear Miss Dolma,
+
+I am writing to inform you that my younger brother, Tenzin, will be unable to attend classes on Monday and Tuesday as we are required to travel to Delhi for his passport application. Could you please provide the homework assignments he will miss during this time?
+
+Thank you very much.
+
+Sincerely,
+[Your Name]
+
+----- ANSWER P
+Dear Miss Dolma, my younger brother Tenzin will be absent from class on Monday and Tuesday as we need to travel to Delhi for his passport-related matters. Could you kindly provide me with the homework he will miss? Thank you very much.
+
+=== END CASE tone-en-101
+
+=== CASE tone-en-102 | tone | medium text | 15 answers
+INPUT:
+We would like to take this opportunity to inform all residents of Building C that, due to scheduled maintenance work on the main water supply line, there will be no running water on Saturday, 21 June, between the hours of 9 a.m. and 2 p.m. We apologise for any inconvenience this may cause and thank you for your patience and understanding.
+
+TONE REQUESTED: shorter
+CRITERIA: Condenses to the core facts: Building C, no water Saturday 21 June from 9 a.m. to 2 p.m., reason is maintenance; drops the padding and lengthy apology.
+
+REFERENCE (one acceptable rewrite):
+Building C: no water on Saturday, 21 June, from 9 a.m. to 2 p.m. due to maintenance on the main supply line. Sorry for the inconvenience.
+
+MUST KEEP VERBATIM: "Building C", "21 June", "9 a.m.", "2 p.m."
+
+----- ANSWER A
+Building C residents: Water will be shut off for maintenance on Saturday, June 21, from 9 a.m. to 2 p.m. We apologize for the inconvenience.
+
+----- ANSWER B
+Building C residents: no running water on Saturday, 21 June, 9 a.m.–2 p.m. due to main water line maintenance. We apologise for the inconvenience and thank you for your patience.
+
+----- ANSWER C
+Notice: No running water in Building C on Saturday, June 21, from 9 a.m. to 2 p.m. due to scheduled maintenance. We apologize for the inconvenience.
+
+----- ANSWER D
+Building C residents: Water will be shut off for maintenance on Saturday, June 21, from 9 a.m. to 2 p.m. We apologize for the inconvenience.
+
+----- ANSWER E
+Water will be off in Building C on Saturday, 21 June, from 9 a.m. to 2 p.m. for maintenance on the main supply line. Sorry for the inconvenience, and thanks for your patience.
+
+----- ANSWER F
+Building C residents: no running water Saturday, 21 June, 9 a.m.–2 p.m. due to main water line maintenance. We apologise for the inconvenience and thank you for your patience.
+
+----- ANSWER G
+Building C residents: No running water Saturday, 21 June, 9 a.m. to 2 p.m. for scheduled main water line maintenance. We apologize for the inconvenience and thank you for your patience.
+
+----- ANSWER H
+Building C residents: Water will be unavailable this Saturday, June 21, from 9 a.m. to 2 p.m. due to maintenance. We apologize for the inconvenience.
+
+----- ANSWER I
+Building C residents: No running water Saturday, June 21, 9 a.m. to 2 p.m. due to maintenance. Sorry for the inconvenience.
+
+----- ANSWER J
+Notice: No running water in Building C on Saturday, 21 June, from 9 a.m. to 2 p.m. due to scheduled maintenance. We apologize for the inconvenience.
+
+----- ANSWER K
+Building C residents: no running water on Saturday, 21 June, 9 a.m.–2 p.m. due to scheduled maintenance on the main water line. We apologise for the inconvenience and thank you for your patience.
+
+----- ANSWER L
+Building C residents: No running water on Saturday, 21 June, between 9 a.m. and 2 p.m. due to maintenance. We apologize for the inconvenience.
+
+----- ANSWER M
+Building C: No water Saturday, June 21, 9 a.m. - 2 p.m. due to maintenance. Apologies for inconvenience.
+
+----- ANSWER N
+Building C residents: No running water Sat, 21 June 9 a.m.-2 p.m. due to main water line maintenance. Apologies for inconvenience; thank you for patience.
+
+----- ANSWER O
+Residents of Building C: No running water on Saturday, 21 June, from 9 a.m. to 2 p.m. due to scheduled maintenance. We apologise for the inconvenience and thank you for your patience.
+
+=== END CASE tone-en-102

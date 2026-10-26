@@ -1,0 +1,1583 @@
+JUDGE CHUNK humanize-en-06: 20 cases (humanize-en-105 to humanize-en-122), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-105 | humanize | short text | 16 answers
+INPUT:
+Our app is fast, intuitive, and secure — built for the modern user.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Ran out of coffee this morning. Made tea instead. It was fine, honestly. Maybe better. The whole need-coffee-to-function thing might be a story I tell myself. We'll see tomorrow.
+AI_PATTERNS PRESENT IN THE INPUT: reflexive_triad, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+The app is quick, and easy to use. Secure, too. We built it for how people work now.
+
+----- ANSWER A
+The app loads quickly. It’s easy to use. It keeps your data safe.
+
+----- ANSWER B
+Our app is fast and easy to use, and it keeps your data safe. It's built for people using it today.
+
+----- ANSWER C
+The app loads quickly and is easy to use. Security was part of the design from the start. Whether that's enough for people who expect more, we'll find out.
+
+----- ANSWER D
+Our app is fast and easy to use. It's also secure. That's what modern users need.
+
+----- ANSWER E
+The app is fast and easy to use. It's secure, too. Built for how people actually use things now.
+
+----- ANSWER F
+The app is fast, intuitive, and secure. It's for today's user.
+
+----- ANSWER G
+Our app is fast and intuitive. It is secure. Built for the modern user.
+
+----- ANSWER H
+Made tea instead. It was fine, honestly. Maybe better. The whole need-coffee-to-function thing might be a story I tell myself. We'll see tomorrow.
+
+----- ANSWER I
+Our app is fast, easy to use, and secure. It works for how people use things now.
+
+----- ANSWER J
+Ran out of coffee this morning. Made tea instead. It was fine, honestly. Maybe better. The whole need-coffee-to-function thing might be a story I tell myself. We'll see tomorrow.
+
+Our app is fast, intuitive, and secure — built for the modern user.
+
+----- ANSWER K
+The app loads quickly. It’s easy to use and safe.
+
+----- ANSWER L
+This app is quick, easy to use, and safe. It's made for people who use technology today.
+
+----- ANSWER M
+Our app is fast, easy to use, and secure, made for people today.
+
+----- ANSWER N
+it fast, easy to use, safe — made for how people actually use apps now.
+
+----- ANSWER O
+The app is quick, easy to use, and safe. It was built for how people work today.
+
+----- ANSWER P
+Our app is fast and easy to use. It's secure too. Built for people who just want to get things done.
+
+=== END CASE humanize-en-105
+
+=== CASE humanize-en-106 | humanize | short text | 16 answers
+INPUT:
+It's worth noting that green tea contains antioxidants that may support heart health.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+There are antioxidants in green tea, and they may be good for your heart.
+
+MUST KEEP VERBATIM: "green tea", "antioxidants"
+
+----- ANSWER A
+Green tea has antioxidants that may support heart health.
+
+----- ANSWER B
+You know, green tea has antioxidants that might be good for your heart.
+
+----- ANSWER C
+Green tea has antioxidants that might help your heart.
+
+----- ANSWER D
+Green tea has antioxidants, and they may be good for your heart.
+
+----- ANSWER E
+Green tea has antioxidants that can help with heart health.
+
+----- ANSWER F
+Green tea has antioxidants that might help your heart.
+
+----- ANSWER G
+Green tea has antioxidants that may be good for your heart.
+
+----- ANSWER H
+Green tea has antioxidants that can help support your heart health.
+
+----- ANSWER I
+green tea has antioxidants that might be good for your heart.
+
+----- ANSWER J
+Green tea has antioxidants that can help keep your heart healthy.
+
+----- ANSWER K
+Green tea has antioxidants that can help keep your heart healthy.
+
+----- ANSWER L
+Green tea has antioxidants that might be good for your heart.
+
+----- ANSWER M
+Green tea has antioxidants that might be good for your heart.
+
+----- ANSWER N
+Green tea has antioxidants that may help the heart.
+
+----- ANSWER O
+Green tea has antioxidants that can help keep your heart healthy.
+
+----- ANSWER P
+Green tea has antioxidants, and they may be good for your heart.
+
+=== END CASE humanize-en-106
+
+=== CASE humanize-en-103 | humanize | short text | 16 answers
+INPUT:
+Embarking on a trek to Everest Base Camp is a truly transformative experience.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Walk up to Everest Base Camp and you come back down a different person.
+
+MUST KEEP VERBATIM: "Everest Base Camp"
+
+----- ANSWER A
+The trek to Everest Base Camp changes you. Each step carries you higher, along trails that wind toward the mountain itself, until the journey settles into something you carry home with you.
+
+----- ANSWER B
+Walking toward Everest Base Camp changes a person.
+
+----- ANSWER C
+A trek to Everest Base Camp changes you.
+
+----- ANSWER D
+A trek to Everest Base Camp changes you in ways you don’t expect.
+
+----- ANSWER E
+Walking to Everest Base Camp changes you.
+
+----- ANSWER F
+The path to Everest Base Camp unfolds, changing you with every step.
+
+----- ANSWER G
+The trail unspools beneath boots, each step a story folding into the next. Air thins, and the world opens up in slow, high-definition view. Snow peaks rise like quiet giants, and the journey folds into memory, mile after mile.
+
+----- ANSWER H
+The trail to Everest Base Camp begins in the thin air of Lukla, then climbs through pine forests and past prayer flags that snap in the wind. Each day brings a new ridge, a new view of the white peaks ahead.
+
+----- ANSWER I
+The journey to Everest Base Camp unfolds like a metamorphosis, changing you with every step.
+
+----- ANSWER J
+The trek to Everest Base Camp changes you.
+
+----- ANSWER K
+Walking the trail to Everest Base Camp changes a person.
+
+----- ANSWER L
+your
+
+way
+
+to
+
+Everest
+
+Base
+
+Camp
+
+unfolds
+
+step
+
+by
+
+step
+
+beneath
+
+the
+
+shadow
+
+of
+
+the
+
+world’s
+
+tallest
+
+peak  
+
+each
+
+footfall
+
+sinking
+
+into
+
+rock
+
+and
+
+dust  
+
+the
+
+air
+
+growing
+
+thin  
+
+cold
+
+light
+
+spilling
+
+over
+
+glacier
+
+and
+
+ridge  
+
+you
+
+move
+
+not
+
+just
+
+through
+
+a
+
+landscape
+
+but
+
+into
+
+a
+
+quiet
+
+shift
+
+of
+
+the
+
+soul
+
+----- ANSWER M
+Setting off for Everest Base Camp, the trail unfolds like a slow breath. Each step adds a thread to the day, stitching together the crunch of gravel and the hush of wind through pine. The air thins, but the heart beats clearer, as if the mountain itself is leaning in to listen. By the time the first glimpse of the peak breaks through the clouds, it’s not just a view—it’s a quiet shift, a sense that the world has grown a little wider.
+
+----- ANSWER N
+Walking to Everest Base Camp changes a person.
+
+----- ANSWER O
+The trek to Everest Base Camp changes you.
+
+----- ANSWER P
+A trek to Everest Base Camp changes you.
+
+=== END CASE humanize-en-103
+
+=== CASE humanize-en-109 | humanize | short text | 16 answers
+INPUT:
+In conclusion, remote work is not just a trend but a fundamental shift in how we work.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+Remote work has changed how we work for good.
+
+----- ANSWER A
+Remote work is not just a trend. It is a fundamental shift in how we work.
+
+----- ANSWER B
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER C
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER D
+Remote work is a fundamental shift, not a trend.
+
+----- ANSWER E
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER F
+Remote work is a lasting change, not a trend.
+
+----- ANSWER G
+Remote work is a fundamental shift in how we work, not a trend.
+
+----- ANSWER H
+Remote work is a fundamental shift, not a trend.
+
+----- ANSWER I
+Remote work is a fundamental shift in how we work, not a passing trend.
+
+----- ANSWER J
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER K
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER L
+Remote work is a fundamental shift in how we work, not a trend.
+
+----- ANSWER M
+Remote work is a fundamental shift, not a trend.
+
+----- ANSWER N
+Remote work is a fundamental shift, not a trend.
+
+----- ANSWER O
+Remote work is a fundamental shift in how we work.
+
+----- ANSWER P
+Remote work is a fundamental shift in how we work.
+
+=== END CASE humanize-en-109
+
+=== CASE humanize-en-110 | humanize | short text | 16 answers
+INPUT:
+Great question! Momos are traditionally steamed, though they can also be fried.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I should say at the outset that I have never been much of a walker, and the hills near the house have remained, for the most part, unvisited. This has suited both parties.
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Momos are traditionally steamed, I should say, though one may also fry them.
+
+MUST KEEP VERBATIM: "Momos"
+
+----- ANSWER A
+I should mention that momos are usually steamed, though you can fry them as well.
+
+----- ANSWER B
+Good to hear you ask. Momos are usually steamed, but they can be fried too.
+
+----- ANSWER C
+to
+
+say
+
+I’ve
+
+never
+
+been
+
+much
+
+of
+
+a
+
+momo
+
+eater,
+
+and
+
+the
+
+steamed
+
+kind
+
+have
+
+remained,
+
+for
+
+the
+
+most
+
+part,
+
+untried.
+
+This
+
+has
+
+suited
+
+both
+
+parties.
+
+----- ANSWER D
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER E
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER F
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER G
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER H
+I should say at the outset that momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER I
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER J
+I should say at the outset that I have never been much of a walker, and the hills near the house have remained, for the most part, unvisited. This has suited both parties.
+
+----- ANSWER K
+Momos are traditionally steamed, though they can be fried as well.
+
+----- ANSWER L
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER M
+Momos are traditionally steamed, though they can also be fried.
+
+----- ANSWER N
+Momos are usually steamed, though frying them is common enough too.
+
+----- ANSWER O
+Momos are usually steamed, but frying is also an option.
+
+----- ANSWER P
+Momos are usually steamed. You can fry them too.
+
+=== END CASE humanize-en-110
+
+=== CASE humanize-en-111 | humanize | short text | 16 answers
+INPUT:
+Furthermore, our new office in Kathmandu opens on August 5.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+Our new office in Kathmandu opens on August 5.
+
+MUST KEEP VERBATIM: "Kathmandu", "August 5"
+
+----- ANSWER A
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER B
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER C
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER D
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER E
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER F
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER G
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER H
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER I
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER J
+Also, our new office in Kathmandu opens on August 5.
+
+----- ANSWER K
+And, by the way, our new office in Kathmandu will open on August 5.
+
+----- ANSWER L
+And our new office in Kathmandu opens on August 5.
+
+----- ANSWER M
+Our new office in Kathmandu opens on August 5.
+
+----- ANSWER N
+We're opening our new office in Kathmandu on August 5.
+
+----- ANSWER O
+the
+
+new
+
+office
+
+in
+
+kathmandu
+
+opens
+
+on
+
+august
+
+five
+
+----- ANSWER P
+Our new office in Kathmandu opens on August 5.
+
+=== END CASE humanize-en-111
+
+=== CASE humanize-en-107 | humanize | short text | 16 answers
+INPUT:
+Studies show that bilingual children navigate complex tasks more effectively.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+On complex tasks, bilingual children tend to do better.
+
+MUST KEEP VERBATIM: "bilingual children"
+
+----- ANSWER A
+Bilingual children perform complex tasks more effectively than their monolingual peers.
+
+----- ANSWER B
+Bilingual children perform better on complex tasks, according to research.
+
+----- ANSWER C
+Bilingual children perform complex tasks more effectively.
+
+----- ANSWER D
+Research indicates that bilingual children handle complex tasks more effectively.
+
+----- ANSWER E
+Research indicates that bilingual children manage complex tasks with greater efficacy.
+
+----- ANSWER F
+Research indicates that bilingual children perform complex tasks with greater efficacy.
+
+----- ANSWER G
+Research indicates that bilingual children manage complex tasks with greater efficiency.
+
+----- ANSWER H
+Bilingual children demonstrate greater effectiveness in navigating complex tasks.
+
+----- ANSWER I
+Research indicates that children who speak two languages manage complex tasks with greater skill.
+
+----- ANSWER J
+Bilingual children perform better on complex tasks.  
+
+The original claim is simplified by removing the vague "studies show" (as no source is provided) and replacing "navigate... more effectively" with the direct "perform better on" to maintain precision. Sentence length is kept short, fitting the scholar's formal yet unadorned voice. No academic padding is added, and the core meaning remains intact.
+
+----- ANSWER K
+Research indicates that bilingual children manage complex tasks with greater efficacy.
+
+----- ANSWER L
+to
+
+be
+
+more
+
+effective
+
+at
+
+managing
+
+complex
+
+tasks.
+
+----- ANSWER M
+Bilingual children demonstrate greater effectiveness in managing complex tasks.
+
+----- ANSWER N
+Research indicates that bilingual children perform complex tasks more effectively.
+
+----- ANSWER O
+Research indicates that children who speak two languages handle complex tasks with greater effectiveness.
+
+----- ANSWER P
+Research indicates that bilingual children perform complex tasks more effectively.
+
+=== END CASE humanize-en-107
+
+=== CASE humanize-en-112 | humanize | short text | 16 answers
+INPUT:
+Climate change is arguably the most multifaceted challenge of our era.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Few problems of our time have as many connected parts as climate change.
+
+----- ANSWER A
+Climate change is a multifaceted challenge of our era.
+
+----- ANSWER B
+Climate change is the most complex challenge of our time.
+
+----- ANSWER C
+Climate change presents a complex challenge characterized by numerous interconnected dimensions.
+
+----- ANSWER D
+Climate change is the most multifaceted challenge of our era.
+
+----- ANSWER E
+Climate change presents the most complex challenge of our time.
+
+----- ANSWER F
+Climate change is a complex challenge of our era.
+
+----- ANSWER G
+Climate change presents a complex challenge for our time.
+
+----- ANSWER H
+Climate change is perhaps the most complex challenge of our time.
+
+----- ANSWER I
+Climate change presents a challenge of unusual complexity, and no comparable problem confronts this era.
+
+----- ANSWER J
+Climate change is the most multifaceted challenge of our era.
+
+----- ANSWER K
+Climate change constitutes the most complex challenge of our time.
+
+----- ANSWER L
+Climate change is the most complex challenge of the current era.
+
+----- ANSWER M
+Climate change is one of the most complex challenges of the present era.
+
+----- ANSWER N
+Climate change is the most complex challenge of our era.
+
+----- ANSWER O
+Climate change constitutes the most complex challenge of the present era.
+
+----- ANSWER P
+Climate change is perhaps the most complex problem of our time.
+
+=== END CASE humanize-en-112
+
+=== CASE humanize-en-114 | humanize | short text | 16 answers
+INPUT:
+It is important to note that the deadline for applications is October 31, 2025.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+Applications close October 31, 2025.
+
+MUST KEEP VERBATIM: "October 31, 2025"
+
+----- ANSWER A
+The application deadline is October 31, 2025.
+
+----- ANSWER B
+The application deadline is October 31, 2025.
+
+----- ANSWER C
+Applications are due October 31, 2025.
+
+----- ANSWER D
+Applications are due October 31, 2025.
+
+----- ANSWER E
+31, 2025.
+
+----- ANSWER F
+The application deadline is October 31, 2025.
+
+----- ANSWER G
+Apply by October 31, 2025.
+
+----- ANSWER H
+Applications are due October 31, 2025.
+
+----- ANSWER I
+Applications are due October 31, 2025.
+
+----- ANSWER J
+The application deadline is October 31, 2025.
+
+----- ANSWER K
+Applications are due October 31, 2025.
+
+----- ANSWER L
+Applications are due October 31, 2025.
+
+----- ANSWER M
+Applications are due October 31, 2025.
+
+----- ANSWER N
+Apply by October 31, 2025.
+
+----- ANSWER O
+The application deadline is October 31, 2025.
+
+----- ANSWER P
+Applications are due October 31, 2025.
+
+=== END CASE humanize-en-114
+
+=== CASE humanize-en-108 | humanize | short text | 16 answers
+INPUT:
+The vibrant streets of Lhasa are a rich tapestry of color, sound, and devotion.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Walk through Lhasa and the streets come at you in colour and noise, with prayer running through all of it.
+
+MUST KEEP VERBATIM: "Lhasa"
+
+----- ANSWER A
+Lhasa's streets pulse with life, a vivid weave of bright colors, echoing sounds, and deep faith.
+
+----- ANSWER B
+Lhasa streets pulse with color and sound, a river of devotion winding through every turn.
+
+----- ANSWER C
+Lhasa's streets hum with sound and color, filled with the movement of the devoted.
+
+----- ANSWER D
+Lhasa's streets pulse with life, a kaleidoscope of color and sound that swirls around the city's deep devotion.
+
+----- ANSWER E
+Color, sound, and devotion flow through the streets of Lhasa.
+
+----- ANSWER F
+Lhasa’s busy streets burst with color, noise, and devotion, woven together into something alive and full of feeling.
+
+----- ANSWER G
+The streets of Lhasa are alive with color, sound, and devotion.
+
+----- ANSWER H
+Lhasa’s streets pulse with color, sound, and devotion.
+
+----- ANSWER I
+The streets of Lhasa move with color, sound, and devotion.
+
+----- ANSWER J
+Lhasa's streets are loud with color and sound, and with devotion.
+
+----- ANSWER K
+Lhasa’s streets hum with color, sound, and the steady rhythm of devotion.
+
+----- ANSWER L
+Sunlight glints off golden rooftops as monks in crimson robes stride through the alleyways, their chants weaving through the air. Banners flutter above cobbled lanes where pilgrims kneel, hands pressed to stone, and the scent of juniper smoke curls around laughter, prayer wheels, and the steady pulse of footsteps on ancient pavement.
+
+----- ANSWER M
+Lhasa’s streets pulse with color, noise, and devotion.
+
+----- ANSWER N
+Lhasa’s streets hum with color—red prayer flags flutter, butter lamps glow in doorways, and vendors pile tsampa in woven baskets. Voices rise: a monk’s low chant, a child’s laugh, the clatter of a teapot. Old women in striped aprons kneel to sweep incense ash, their hands steady as they tend to the day.  
+
+This version uses vivid, concrete images (prayer flags, butter lamps, tsampa, chanting, sweeping) to create movement and sensory detail, staying true to the original’s focus on color, sound, and devotion. Sentences vary in length and rhythm, with short, punchy phrases and a flowing, narrative pace. The "vibrant tapestry" is replaced with specific, observable elements, and the voice feels personal and immersive, as a storyteller might describe a scene.
+
+----- ANSWER O
+The streets of Lhasa run with color, sound, and devotion.
+
+----- ANSWER P
+Lhasa's streets are loud with color, with sound, with devotion.
+
+=== END CASE humanize-en-108
+
+=== CASE humanize-en-115 | humanize | short text | 16 answers
+INPUT:
+Delve into the rich history of the Potala Palace, a testament to Tibetan architecture.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+so i finally cleaned out the garage. took ages. found a bike i forgot i owned, which is either great news or a sign i have too much stuff. probably both. anyway. it's done.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+so, the Potala Palace. long history, and it shows what Tibetan builders could really do. worth reading up on.
+
+MUST KEEP VERBATIM: "Potala Palace"
+
+----- ANSWER A
+Look into the history of the Potala Palace and how it defines Tibetan architecture.
+
+----- ANSWER B
+the
+
+palace
+
+took
+
+ages
+
+to
+
+build
+
+back
+
+then
+
+wonder
+
+how
+
+they
+
+did
+
+it
+
+without
+
+modern
+
+machines
+
+anyway
+
+it’s
+
+still
+
+there
+
+standing
+
+----- ANSWER C
+The Potala Palace has a long history, and it's a fine example of Tibetan architecture.
+
+----- ANSWER D
+i went to the Potala Palace and it's got a lot of history. it's an old building that shows what Tibetan architecture used to be like.
+
+----- ANSWER E
+i finally cleaned out the garage. took ages. found a bike i forgot i owned, which is either great news or a sign i have too much stuff. probably both. anyway. it's done.
+
+the potala palace has a long history. it's a fine example of tibetan building.
+
+----- ANSWER F
+The Potala Palace has a long history. It shows what Tibetan building looks like.
+
+----- ANSWER G
+Look into the history of the Potala Palace. It shows how Tibetan architecture works.
+
+----- ANSWER H
+Let's look at the history of the Potala Palace. It's a good example of Tibetan architecture.
+
+----- ANSWER I
+I finally looked into the long history of the Potala Palace, which is a good example of Tibetan architecture.
+
+----- ANSWER J
+The Potala Palace has a long history, and the building itself shows Tibetan architecture well. Worth a look if you're ever in Lhasa.
+
+----- ANSWER K
+I finally cleaned out the garage. Took ages. Found a bike I forgot I owned, which is either great news or a sign I have too much stuff. Probably both. Anyway. It's done.
+
+----- ANSWER L
+check out the history of the potala palace. it's a great example of tibetan architecture.
+
+----- ANSWER M
+i finally looked into the potala palace. it’s got a long history and shows what tibetan architecture is like.
+
+----- ANSWER N
+so i read up on the potala palace. it's old. really old. and it's not just a building — it's basically the whole history of tibetan architecture in one place.
+
+----- ANSWER O
+the potala palace is old. it shows what tibetan architecture looks like.
+
+----- ANSWER P
+the Potala Palace has a long history. it's a fine piece of Tibetan building.
+
+=== END CASE humanize-en-115
+
+=== CASE humanize-en-113 | humanize | short text | 16 answers
+INPUT:
+Grandmother's kitchen was a sanctuary — a place where time stood still and stories came alive.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+In Grandmother's kitchen the clock never seemed to move, and every story she told felt like it was happening right then.
+
+----- ANSWER A
+grandmother’s
+
+kitchen
+
+was
+
+a
+
+sanctuary
+
+where
+
+time
+
+held
+
+its
+
+breath
+
+and
+
+stories
+
+stirred
+
+in
+
+the
+
+air
+
+----- ANSWER B
+Grandmother's kitchen was a sanctuary. Time stood still there, and stories came alive.
+
+----- ANSWER C
+Grandmother's kitchen was a sanctuary. Time slowed there, and stories woke up.
+
+----- ANSWER D
+Grandmother's kitchen was a sanctuary. Time stood still there, and stories came alive.
+
+----- ANSWER E
+Grandmother's kitchen was a quiet, safe space where time slowed down, and old stories felt like they could step right off the walls and into the air.
+
+----- ANSWER F
+Time seemed to pause in Grandmother's kitchen, a quiet refuge where stories breathed and came to life.
+
+----- ANSWER G
+Grandmother's kitchen was a quiet harbor, a place where the clock's hands seemed to pause and tales unfolded like blooming flowers.
+
+----- ANSWER H
+Grandmother's kitchen was a sanctuary. Time slowed there, and stories took shape in the air.
+
+----- ANSWER I
+Grandmother’s kitchen was a sanctuary, a place where time stood still and stories came alive.
+
+----- ANSWER J
+Grandmother’s kitchen held the quiet of a sanctuary, a place where time slowed to a crawl and the old stories breathed again.
+
+----- ANSWER K
+Grandmother’s kitchen was a sanctuary, a place where time stood still and stories came alive.
+
+----- ANSWER L
+Grandmother's kitchen felt like a sanctuary. Time stood still in there, and stories came alive.
+
+----- ANSWER M
+Grandmother's kitchen held time still. Stories rose from the steam of the kettle, from the flour dusted across the counter, and the whole room felt like a quiet shelter.
+
+----- ANSWER N
+In Grandmother's kitchen, time stood still, and stories unfolded like a warm, golden light.
+
+----- ANSWER O
+Grandmother's kitchen held its own kind of peace. The clock on the wall seemed to slow down, as if it knew better than to rush. And in that quiet space, stories started up, soft and warm, like bread rising in the oven.
+
+----- ANSWER P
+Grandmother's kitchen felt like a sanctuary. Time stood still in there, and stories came alive.
+
+=== END CASE humanize-en-113
+
+=== CASE humanize-en-116 | humanize | short text | 16 answers
+INPUT:
+Yoga not only strengthens the body but also calms the mind.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast
+
+REFERENCE (one acceptable rewrite):
+Yoga makes your body stronger and settles your mind.
+
+----- ANSWER A
+Yoga builds physical strength and helps quiet the mind.
+
+----- ANSWER B
+Yoga's good for your body, and it helps quiet your mind too.
+
+----- ANSWER C
+Yoga strengthens the body, and it settles the mind too.
+
+----- ANSWER D
+Yoga helps you build strength while also settling your mind.
+
+----- ANSWER E
+Yoga builds your body and settles your mind.
+
+----- ANSWER F
+Yoga strengthens your body and calms your mind.
+
+----- ANSWER G
+Yoga strengthens your body and calms your mind.
+
+----- ANSWER H
+Yoga strengthens your body and calms your mind.
+
+----- ANSWER I
+Yoga makes your body stronger and your mind calmer, too.
+
+----- ANSWER J
+Yoga builds strength in the body and quiets the mind at the same time.
+
+----- ANSWER K
+Yoga’s good for your body and your mind—it strengthens one and soothes the other.
+
+----- ANSWER L
+Yoga doesn’t just build strength in your body; it helps settle your mind, too.
+
+----- ANSWER M
+Yoga doesn’t just strengthen your body; it calms the mind, too.
+
+----- ANSWER N
+Yoga strengthens the body and calms the mind.
+
+----- ANSWER O
+Yoga strengthens the body, and it calms the mind too.
+
+----- ANSWER P
+Yoga strengthens your body and calms your mind too.
+
+=== END CASE humanize-en-116
+
+=== CASE humanize-en-117 | humanize | short text | 16 answers
+INPUT:
+Additionally, the Dunhuang manuscripts date from the 9th to 10th centuries.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+MUST KEEP VERBATIM: "Dunhuang", "9th to 10th centuries"
+
+----- ANSWER A
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER B
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER C
+The Dunhuang manuscripts date from the ninth to the tenth centuries.
+
+----- ANSWER D
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER E
+The Dunhuang manuscripts date from the ninth to the tenth centuries.
+
+----- ANSWER F
+The Dunhuang manuscripts also date from the 9th to 10th centuries.
+
+----- ANSWER G
+The Dunhuang manuscripts date from the ninth to the tenth centuries.
+
+----- ANSWER H
+The Dunhuang manuscripts originate from the 9th to 10th centuries.
+
+----- ANSWER I
+The Dunhuang manuscripts date from the 9th to the 10th centuries.
+
+----- ANSWER J
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER K
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER L
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER M
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER N
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+----- ANSWER O
+The Dunhuang manuscripts date from the ninth to the tenth centuries.
+
+----- ANSWER P
+The Dunhuang manuscripts date from the 9th to 10th centuries.
+
+=== END CASE humanize-en-117
+
+=== CASE humanize-en-002 | humanize | medium text | 16 answers
+INPUT:
+The Tibetan script, developed in the 7th century, plays a pivotal role in preserving a rich tapestry of literary heritage. Moreover, it is not just a writing system — it is a living bridge to the past. Experts say it remains remarkably stable.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary, filler_connector, staged_contrast, dramatic_dash, vague_authority
+
+REFERENCE (one acceptable rewrite):
+The Tibetan script, developed in the 7th century, has carried a large body of literature down to the present. It gives modern readers direct access to older texts, and its written form has remained remarkably stable.
+
+MUST KEEP VERBATIM: "7th century"
+
+----- ANSWER A
+The Tibetan script was developed in the 7th century and has been central to the preservation of a substantial literary heritage. It is not merely a writing system; it is a continuing link to the past. It has remained notably stable over that long period.
+
+----- ANSWER B
+བོད་སྐད་སུམས་ཀྱིས་བསྐོར་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་གནས་དུས་རབས་བཙན་བའི་རིག་ག
+
+----- ANSWER C
+The Tibetan script was developed in the seventh century and has been central to the preservation of a substantial literary heritage. It is a writing system and also a continuing link with the past. The script has remained notably stable over its history.
+
+----- ANSWER D
+The Tibetan script, developed in the 7th century, preserves a substantial body of literary heritage. It functions as a writing system and as a bridge to the past. Scholars note that it has remained remarkably stable.
+
+----- ANSWER E
+The Tibetan script, developed in the 7th century, preserves a large body of literary heritage. It is a living link to the past, and remains remarkably stable.
+
+----- ANSWER F
+The Tibetan script, devised in the 7th century, has been essential to preserving a vast literary tradition. It is not merely a system of writing but a living link to the past, and it has remained remarkably stable.
+
+----- ANSWER G
+Developed in the 7th century, the Tibetan script preserves an extensive literary heritage. This writing system functions as a direct link to the past and has remained remarkably stable.
+
+----- ANSWER H
+The Tibetan script, developed in the 7th century, is crucial for preserving its literary heritage. It is a living link to the past and remains remarkably stable.
+
+----- ANSWER I
+The Tibetan script, developed in the seventh century, preserves a substantial literary heritage. It functions as a continuous link to historical texts. The orthography has remained remarkably stable since its inception.
+
+----- ANSWER J
+The Tibetan script, developed in the 7th century, preserves a substantial literary heritage. It functions as more than a writing system: it is a living link to the past. It has also remained remarkably stable.
+
+----- ANSWER K
+The Tibetan script, developed in the 7th century, preserves a vast literary heritage. It functions as a direct link to the past and has remained remarkably stable over time.
+
+----- ANSWER L
+Developed in the 7th century, the Tibetan script preserves a vast literary heritage. It functions as a direct link to historical periods, maintaining a high degree of stability over time.
+
+----- ANSWER M
+The Tibetan script, developed in the 7th century, is central to preserving a wide range of literary heritage. It functions as a direct link to the past. The script has remained notably stable.
+
+----- ANSWER N
+The Tibetan script, developed in the seventh century, preserves a substantial literary heritage. It functions as a living bridge to the past. The script remains remarkably stable.
+
+----- ANSWER O
+The Tibetan script, developed in the seventh century, preserves a substantial literary heritage. It functions as a continuous link to the past. Its form has remained remarkably stable.
+
+----- ANSWER P
+to
+
+preserve
+
+a
+
+vast
+
+body
+
+of
+
+literary
+
+heritage.
+
+It
+
+serves
+
+as
+
+a
+
+living
+
+link
+
+to
+
+the
+
+past
+
+and
+
+has
+
+remained
+
+remarkably
+
+stable
+
+since
+
+its
+
+creation
+
+in
+
+the
+
+seventh
+
+century.
+
+=== END CASE humanize-en-002
+
+=== CASE humanize-en-119 | humanize | short text | 16 answers
+INPUT:
+Overall, the Q3 results were strong, with revenue up 18% and churn down 2%.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+Q3 was strong: revenue up 18%, churn down 2%.
+
+MUST KEEP VERBATIM: "Q3", "18%", "2%"
+
+----- ANSWER A
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER B
+Q3 results were strong. Revenue up 18%. Churn down 2%.
+
+----- ANSWER C
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER D
+Q3 revenue rose 18% and churn fell 2%.
+
+----- ANSWER E
+Q3 revenue rose 18% and churn fell 2%.
+
+----- ANSWER F
+Revenue rose 18% and churn fell 2% in Q3.
+
+----- ANSWER G
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER H
+Q3 results were strong: revenue rose 18%, churn fell 2%.
+
+----- ANSWER I
+Q3 results were strong. Revenue grew 18% and churn fell 2%.
+
+----- ANSWER J
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER K
+Revenue rose 18% and churn fell 2%.
+
+----- ANSWER L
+Q3 was strong: revenue up 18%, churn down 2%.
+
+----- ANSWER M
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER N
+Q3 results were strong. Revenue rose 18%. Churn fell 2%.
+
+----- ANSWER O
+Q3 results were strong: revenue rose 18% and churn fell 2%.
+
+----- ANSWER P
+Q3 was strong: revenue up 18%, churn down 2%.
+
+=== END CASE humanize-en-119
+
+=== CASE humanize-en-118 | humanize | short text | 16 answers
+INPUT:
+Autumn in Vermont is truly magical. The vibrant foliage showcases nature's artistry.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Autumn in Vermont stops you in your tracks. The leaves turn and the hills look painted.
+
+MUST KEEP VERBATIM: "Vermont"
+
+----- ANSWER A
+The maples turn, and the hillsides burn with color.
+
+----- ANSWER B
+Autumn in Vermont turns the hills into a painting. The leaves burn with color, showing the season at its peak.
+
+----- ANSWER C
+Golden light slants across the hills, and the leaves catch fire in shades of amber and crimson. A soft wind stirs the canopy, and the forest breathes in slow, shifting color.
+
+----- ANSWER D
+Autumn settles over Vermont with a quiet magic. Leaves burn in shades of gold and crimson, painting the landscape with nature’s own hand.
+
+----- ANSWER E
+Maple and birch blaze along the hillsides, their leaves turning fire-orange and gold. The air carries a crisp bite, and every road winds deeper into the hush of color.
+
+----- ANSWER F
+Autumn in Vermont is truly magical. The trees blaze with red, gold, and burnt orange, each leaf a brushstroke that shows nature’s quiet artistry.
+
+----- ANSWER G
+Autumn in Vermont wraps the land in a spell. The leaves blaze—crimson, gold, amber—like a painter spilled their palette.
+
+----- ANSWER H
+The leaves in Vermont turn to fire and gold, a breathtaking display. It feels like walking through a painting.
+
+----- ANSWER I
+Autumn in Vermont is truly magical. The vibrant foliage showcases nature's artistry.
+
+----- ANSWER J
+Autumn in Vermont works a quiet magic. The leaves turn vivid, and the hillsides carry the mark of nature's hand.
+
+----- ANSWER K
+As autumn unfolds in Vermont, the landscape transforms into a kaleidoscope of color, with nature's brushstrokes painting the trees in vibrant hues.
+
+----- ANSWER L
+Autumn in Vermont feels like magic. The leaves turn bright, painting the hills in a sudden burst of color.
+
+----- ANSWER M
+Autumn in Vermont is magical. The foliage turns vivid, and nature shows its artistry.
+
+----- ANSWER N
+Autumn in Vermont casts a spell. Leaves blaze with color, revealing nature’s artistry in full view.
+
+----- ANSWER O
+Vermont turns magical in the autumn, as the leaves transform into a display of nature's artistry.
+
+----- ANSWER P
+Autumn comes to Vermont and the whole state turns. The leaves go bright, every hillside lit up, as if nature had painted it herself.
+
+=== END CASE humanize-en-118
+
+=== CASE humanize-en-120 | humanize | short text | 16 answers
+INPUT:
+Unlock your potential with our 6-week coding bootcamp — designed for beginners.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+When I explain this to new students, I start with the simplest case and build from there. Most confusion comes from skipping a step, not from the step itself being hard. So we go slowly, and we check each piece before moving on.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Our 6-week coding bootcamp is built for beginners. We start with the basics and build from there, so you can get further than you expect.
+
+MUST KEEP VERBATIM: "6-week"
+
+----- ANSWER A
+I start with the simplest case and build from there. Most confusion comes from skipping a step, not from the step itself being hard. So we go slowly, and we check each piece before moving on.
+
+----- ANSWER B
+This 6-week coding bootcamp is for beginners. It will help you reach your potential.
+
+----- ANSWER C
+Our 6-week coding bootcamp is made for beginners, and it helps you build your skills.
+
+----- ANSWER D
+Our six-week coding bootcamp is built for beginners. We start with the basics and build your skills from there.
+
+----- ANSWER E
+Our 6-week coding bootcamp is for beginners who want to learn step by step.
+
+----- ANSWER F
+Our six-week coding bootcamp is for beginners. We start with the basics and build from there.
+
+----- ANSWER G
+When I explain this to new students, I start with the simplest case and build from there. Most confusion comes from skipping a step, not from the step itself being hard. So we go slowly, and we check each piece before moving on.
+
+----- ANSWER H
+Our 6-week coding bootcamp is for beginners. We start from the ground up and build from there.
+
+----- ANSWER I
+Join our 6-week coding bootcamp, designed for those with no prior experience.
+
+----- ANSWER J
+Our 6-week coding bootcamp is built for beginners who want to start learning.
+
+----- ANSWER K
+Our 6-week coding bootcamp is for beginners. We start with the simplest case and build from there, checking each piece before moving on.
+
+----- ANSWER L
+We start with what you already know and go from there. The bootcamp takes six weeks, and it’s built for people just getting started.
+
+----- ANSWER M
+I start with the simplest case and build from there. Most confusion comes from skipping a step, not from the step itself being hard. So we go slowly, and we check each piece before moving on.
+
+----- ANSWER N
+Our 6-week coding bootcamp is for beginners. It starts simple and builds up. That way, you don't get stuck.
+
+----- ANSWER O
+Our 6-week coding bootcamp is for beginners. It helps you get started and build your skills.
+
+----- ANSWER P
+Our coding bootcamp runs for six weeks and is built for beginners.
+
+=== END CASE humanize-en-120
+
+=== CASE humanize-en-121 | humanize | short text | 16 answers
+INPUT:
+Experts agree that sleep plays a crucial role in memory consolidation.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Sleep matters a lot for memory consolidation.
+
+MUST KEEP VERBATIM: "memory consolidation"
+
+----- ANSWER A
+Sleep matters for memory. That's something researchers generally agree on.
+
+----- ANSWER B
+Sleep helps lock in what you've learned.
+
+----- ANSWER C
+Experts say sleep helps the brain store and strengthen memories.
+
+----- ANSWER D
+Everyone knows sleep is key to locking in what you’ve learned.
+
+----- ANSWER E
+You know, they say sleep is really important for helping us remember things.
+
+----- ANSWER F
+People who study sleep say it's really important for fixing memories in your brain.
+
+----- ANSWER G
+Sleep is the kind of thing that just works. Most people don't think much about it, but the brain uses those hours to sort and store what you've learned. It's not magic — it's just how the mind settles things in.
+
+----- ANSWER H
+Getting enough sleep really helps your brain lock in memories.
+
+----- ANSWER I
+People generally agree that sleep helps strengthen memories.
+
+----- ANSWER J
+Sleep matters a lot for how our memories stick, most people who study this say.
+
+----- ANSWER K
+It's widely understood that sleep is what helps our brains lock in new memories.
+
+----- ANSWER L
+Most people agree that sleep is how our brains lock in memories.
+
+----- ANSWER M
+Everyone knows sleep is key to locking in memories.
+
+----- ANSWER N
+Sleep helps us remember things.
+
+----- ANSWER O
+Sleep matters for memory. That's what researchers keep finding: we solidify what we learned during the day while we rest.
+
+----- ANSWER P
+Sleep matters for memory. That's something researchers generally agree on.
+
+=== END CASE humanize-en-121
+
+=== CASE humanize-en-122 | humanize | short text | 16 answers
+INPUT:
+The monastery, founded in 1416, is a beacon of learning. Moreover, it houses 3,000 monks.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+The monastery, founded in 1416, remains a centre of study and houses 3,000 monks.
+
+MUST KEEP VERBATIM: "1416", "3,000 monks"
+
+----- ANSWER A
+Founded in 1416, the monastery serves as a center of learning and houses 3,000 monks.
+
+----- ANSWER B
+The monastery, founded in 1416, is a center of learning. It also houses 3,000 monks.
+
+----- ANSWER C
+The monastery, founded in 1416, serves as a center of learning. It houses 3,000 monks.
+
+----- ANSWER D
+Founded in 1416, the monastery has long served as a centre of learning. Its community numbers 3,000 monks.
+
+----- ANSWER E
+The monastery, established in 1416, serves as a center of learning and supports a community of 3,000 monks.
+
+----- ANSWER F
+Founded in 1416, the monastery is a center of learning and houses 3,000 monks.
+
+----- ANSWER G
+The monastery, founded in 1416, houses 3,000 monks.
+
+----- ANSWER H
+Founded in 1416, the monastery is a center of learning and houses 3,000 monks.
+
+----- ANSWER I
+Established in 1416, the monastery serves as a center of scholarship and maintains a community of 3,000 monks.
+
+----- ANSWER J
+Founded in 1416, the monastery serves as a center for study and accommodates 3,000 monks.
+
+----- ANSWER K
+in
+
+1416,
+
+the
+
+monastery
+
+is
+
+a
+
+centre
+
+of
+
+scholarship
+
+and
+
+is
+
+home
+
+to
+
+3,000
+
+monks.
+
+----- ANSWER L
+Founded in 1416, the monastery is a center of learning. It houses 3,000 monks.
+
+----- ANSWER M
+The monastery, established in 1416, serves as a center of learning and houses 3,000 monks.
+
+----- ANSWER N
+The monastery, established in 1416, serves as a center for scholarship. It is home to 3,000 monks.
+
+----- ANSWER O
+The monastery was founded in 1416 and is a centre of learning, housing 3,000 monks.
+
+----- ANSWER P
+The monastery, founded in 1416, is a centre of learning. It houses 3,000 monks.
+
+=== END CASE humanize-en-122

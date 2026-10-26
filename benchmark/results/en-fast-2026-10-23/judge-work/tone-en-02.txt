@@ -1,0 +1,1181 @@
+JUDGE CHUNK tone-en-02: 20 cases (tone-en-023 to tone-en-041), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-023 | tone | medium text | 15 answers
+INPUT:
+We regret to inform you that the library will remain closed for the duration of the national holiday period, commencing on 1 October.
+
+TONE REQUESTED: simple
+CRITERIA: Simple everyday sentence(s) saying the library is closed for the national holiday from 1 October; no stiff phrasing.
+
+REFERENCE (one acceptable rewrite):
+The library will be closed for the national holiday, starting 1 October.
+
+MUST KEEP VERBATIM: "1 October"
+
+----- ANSWER A
+We're sorry to let you know that the library will stay closed during the national holiday, starting on 1 October.
+
+----- ANSWER B
+We're sorry to say the library will stay closed for the whole national holiday, starting 1 October.
+
+----- ANSWER C
+We're sorry to say the library will be closed during the national holiday starting on October 1.
+
+----- ANSWER D
+The library will be closed from October 1 for the national holiday.
+
+----- ANSWER E
+The library will stay closed during the national holiday period starting 1 October.
+
+----- ANSWER F
+The library will be closed for the national holiday starting October 1.
+
+----- ANSWER G
+We're sorry to say that the library will stay closed during the national holiday. It starts on 1 October.
+
+----- ANSWER H
+The library will be closed for the national holiday starting October 1.
+
+----- ANSWER I
+We are sorry to tell you that the library will be closed the whole national holiday period starting on October 1.
+
+----- ANSWER J
+The library will be closed for the national holiday starting October 1st.
+
+----- ANSWER K
+We're sorry, but the library will be closed during the national holiday, starting 1 October.
+
+----- ANSWER L
+The library will be closed for the national holiday starting October 1.
+
+----- ANSWER M
+We are sorry, but the library will stay closed during the national holiday starting October 1.
+
+----- ANSWER N
+We are sorry, but the library will stay closed during the national holiday starting on October 1.
+
+----- ANSWER O
+The library will be closed for the national holiday starting October 1st.
+
+=== END CASE tone-en-023
+
+=== CASE tone-en-022 | tone | short text | 16 answers
+INPUT:
+your app keeps crashing every time i try to pay, this is super annoying, fix it pls
+
+TONE REQUESTED: formal
+CRITERIA: Formal, polite bug report asking for a fix; keeps that the crash happens at payment every time; no rude tone or slang.
+
+REFERENCE (one acceptable rewrite):
+I am writing to report that your app crashes every time I attempt to make a payment. I would appreciate it if this issue could be resolved promptly.
+
+----- ANSWER A
+Your application consistently crashes whenever I attempt to make a payment, which is highly inconvenient. I kindly request that this issue be resolved promptly.
+
+----- ANSWER B
+Our application is experiencing persistent crashes during payment processing. We sincerely apologize for the inconvenience this has caused. Please ensure you are using the latest version of the app, and contact our support team for immediate assistance.
+
+----- ANSWER C
+Your application consistently crashes whenever I attempt to complete a payment transaction, which is causing significant inconvenience. Please resolve this issue at your earliest convenience.
+
+----- ANSWER D
+We sincerely apologize for the inconvenience caused by the persistent application crashes during the payment process. We are actively investigating this issue and are committed to implementing a swift resolution.
+
+----- ANSWER E
+Your application consistently crashes whenever I attempt to make a payment, which is extremely frustrating. Please resolve this issue promptly.
+
+----- ANSWER F
+I am writing to inform you that your application consistently crashes whenever I attempt to make a payment, which is highly inconvenient. I would appreciate it if this issue could be promptly resolved.
+
+----- ANSWER G
+I am writing to formally report a recurring technical issue with your application, which consistently crashes during the payment process. I would appreciate it if you could investigate and resolve this matter at your earliest convenience.
+
+----- ANSWER H
+The application consistently crashes whenever I attempt to complete a payment. This issue is highly disruptive to my experience. I kindly request that it be resolved at your earliest convenience.
+
+----- ANSWER I
+I am experiencing an issue with your application, which consistently crashes when I attempt to make a payment. I would appreciate it if you could resolve this problem as soon as possible.
+
+----- ANSWER J
+The application consistently crashes during the payment process, which is highly disruptive. We request that this issue be resolved at your earliest convenience.
+
+----- ANSWER K
+I am experiencing repeated application crashes when attempting to complete a payment transaction. This issue is causing significant frustration, and I respectfully request that it be addressed at the earliest opportunity.
+
+----- ANSWER L
+Your application consistently crashes each time I attempt to make a payment. This is highly inconvenient, and I respectfully request that you address and resolve this issue at your earliest convenience.
+
+----- ANSWER M
+I am experiencing persistent application crashes during the payment process; I would appreciate it if you could investigate and resolve this issue as soon as possible.
+
+----- ANSWER N
+Your application experiences frequent crashes during payment processing, which is highly disruptive. Immediate technical intervention is required to resolve this issue.
+
+----- ANSWER O
+The application consistently crashes during the payment process, which is highly disruptive. We request that this issue be resolved at your earliest convenience.
+
+----- ANSWER P
+I am writing to formally report a recurring technical issue within your application; the system consistently crashes during the payment process, which is causing significant inconvenience. I kindly request that you investigate and resolve this matter as soon as possible.
+
+=== END CASE tone-en-022
+
+=== CASE tone-en-024 | tone | short text | 16 answers
+INPUT:
+yo grandpa, how r u doing?? mom says ur knee is better now, thats awesome. miss u a lot
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, warm letter in standard spelling; keeps asking how he is, the better knee, and missing him; no text-speak.
+
+REFERENCE (one acceptable rewrite):
+Hi Grandpa, how are you doing? Mom says your knee is better now, which is great news. I miss you a lot.
+
+----- ANSWER A
+Hello Grandpa, how are you doing? Mom mentioned that your knee is feeling better now—that's great to hear. I miss you very much.
+
+----- ANSWER B
+Hi Grandpa, how are you doing? Mom says your knee is better now — that's great news. I miss you a lot.
+
+----- ANSWER C
+Hello Grandpa, how are you doing? Mom mentioned that your knee is feeling better, which is great news. I miss you a lot.
+
+----- ANSWER D
+Hey Grandpa, how are you doing? Mom says your knee is better now, which is great news. I miss you a lot.
+
+----- ANSWER E
+Hello Grandpa, how are you? Mom mentioned your knee is improving, which is great news. I miss you very much.
+
+----- ANSWER F
+Hey grandpa, how are you doing? Mom says your knee is better now, that's great. I miss you a lot.
+
+----- ANSWER G
+yo grandpa, how are you doing? mom says your knee is better now, that's awesome. miss you a lot.
+
+----- ANSWER H
+Hi Grandpa, how are you doing? Mom said your knee is feeling better now, that's great news. I miss you a lot.
+
+----- ANSWER I
+Hi Grandpa, how are you doing? Mom says your knee is better now, that's great. I miss you a lot.
+
+----- ANSWER J
+Hi Grandpa, how are you doing? Mom mentioned that your knee is feeling better, which is great news. I miss you a lot.
+
+----- ANSWER K
+Hey grandpa, how are you doing? Mom said your knee is feeling better now, that's great to hear. I miss you a lot.
+
+----- ANSWER L
+Hi Grandpa, how are you doing? Mom says your knee is feeling better now, which is great news. I miss you a lot.
+
+----- ANSWER M
+Hi Grandpa, how are you doing? Mom mentioned that your knee is feeling better, which is great news. I miss you a lot.
+
+----- ANSWER N
+Hey Grandpa, how are you doing? Mom says your knee is better now, that's great. I miss you a lot.
+
+----- ANSWER O
+Dear Grandpa, I hope you are doing well. Mom told me your knee is feeling better now — that is wonderful news. I miss you very much.
+
+----- ANSWER P
+Hi Grandpa, how are you? Mom mentioned that your knee is feeling better, which is great news. I miss you a lot!
+
+=== END CASE tone-en-024
+
+=== CASE tone-en-026 | tone | medium text | 16 answers
+INPUT:
+We would like to take this opportunity to remind all parents and guardians that the school will be holding its annual sports day on Saturday, 18 May, and that all students are expected to arrive at the school grounds no later than 8:30 in the morning, dressed in their house colors.
+
+TONE REQUESTED: shorter
+CRITERIA: Short reminder with only date, arrival time and dress rule; keeps Saturday, 18 May and 8:30.
+
+REFERENCE (one acceptable rewrite):
+Reminder: Sports Day is Saturday, 18 May. Students should arrive by 8:30 a.m. in house colors.
+
+MUST KEEP VERBATIM: "Saturday, 18 May", "8:30"
+
+----- ANSWER A
+Reminder: Annual Sports Day is Saturday, 18 May. Students must arrive by 8:30 AM in house colors.
+
+----- ANSWER B
+Reminder: School annual sports day is Saturday, 18 May. All students must arrive at school grounds by 8:30 AM in house colors.
+
+----- ANSWER C
+Reminder: annual sports day is Saturday, 18 May. All students must arrive by 8:30 am in house colors.
+
+----- ANSWER D
+Please ensure students arrive at school by 8:30 a.m. on Saturday, 18 May, for our annual sports day, wearing their house colors.
+
+----- ANSWER E
+Reminder: Annual Sports Day is Saturday, May 18. All students must arrive by 8:30 AM in house colors.
+
+----- ANSWER F
+Reminder: Annual sports day is Saturday, May 18. Students must arrive by 8:30 AM in house colors.
+
+----- ANSWER G
+All students must arrive at school by 8:30 a.m. on Saturday, 18 May, in their house colors for the annual sports day.
+
+----- ANSWER H
+Reminder: Annual Sports Day is Saturday, 18 May. Students must arrive by 8:30 AM in house colors.
+
+----- ANSWER I
+Reminder: Annual sports day is 18 May (Sat); students must arrive by 8:30 AM in house colors.
+
+----- ANSWER J
+Reminder: annual sports day is Saturday, 18 May. All students must arrive at the school grounds by 8:30 am in house colors.
+
+----- ANSWER K
+Reminder: Sports Day is on Saturday, 18 May. All students must arrive by 8:30 a.m. in their house colors.
+
+----- ANSWER L
+The school's annual sports day is on Saturday, 18 May. Students should arrive by 8:30 am in their house colors.
+
+----- ANSWER M
+Reminder: Annual sports day is Saturday, 18 May. Students must arrive by 8:30 a.m., wearing their house colors.
+
+----- ANSWER N
+Reminder: Annual Sports Day is Saturday, 18 May. Students must arrive by 8:30 AM wearing their house colors.
+
+----- ANSWER O
+Reminder: Annual sports day is Saturday, 18 May. Students must arrive by 8:30 AM in house colors.
+
+----- ANSWER P
+Reminder: Annual Sports Day is Saturday, 18 May. Students must arrive by 8:30 AM in their house colors.
+
+=== END CASE tone-en-026
+
+=== CASE tone-en-027 | tone | short text | 16 answers
+INPUT:
+Trees are really important because they clean the air.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing about trees improving air quality; no invented data.
+
+REFERENCE (one acceptable rewrite):
+Trees play a significant role in improving air quality by filtering airborne pollutants.
+
+----- ANSWER A
+Arboreal species play a critical role in atmospheric purification.
+
+----- ANSWER B
+Trees constitute a critical component of terrestrial ecosystems, primarily through their capacity to purify atmospheric air by absorbing pollutants and facilitating gas exchange.
+
+----- ANSWER C
+Trees play a critical role in atmospheric purification, primarily through the sequestration of carbon dioxide and the release of oxygen via photosynthesis.
+
+----- ANSWER D
+Trees play a critical role in environmental sustainability by facilitating the purification of atmospheric air.
+
+----- ANSWER E
+Trees play a crucial role in environmental sustainability due to their ability to purify atmospheric air through various physiological and biochemical processes.
+
+----- ANSWER F
+Arboreal species play a critical ecological role by sequestering atmospheric carbon dioxide and filtering airborne particulates, thereby significantly improving air quality and mitigating the effects of climate change.
+
+----- ANSWER G
+Trees are critically important organisms due to their fundamental role in atmospheric purification, as they sequester carbon dioxide and release oxygen, thereby mitigating air pollution and supporting planetary respiratory balance.
+
+----- ANSWER H
+Trees are of considerable significance owing to their capacity to purify the atmosphere.
+
+----- ANSWER I
+Arboreal ecosystems play a critical role in atmospheric purification by sequestering carbon dioxide and filtering particulate matter.
+
+----- ANSWER J
+Trees constitute a critically significant element of the natural environment, primarily due to their capacity to purify the atmosphere through the process of photosynthesis, whereby carbon dioxide is absorbed and oxygen is released, thereby contributing substantially to air quality and the sustenance of life.
+
+----- ANSWER K
+Arboreal vegetation plays a critical role in atmospheric purification through the sequestration of carbon dioxide and the filtration of particulate matter.
+
+----- ANSWER L
+Trees play a critical role in environmental sustainability by facilitating the purification of atmospheric air through various biophysical processes.
+
+----- ANSWER M
+Trees play a crucial role in maintaining air quality by absorbing pollutants and releasing oxygen, thereby contributing significantly to environmental sustainability.
+
+----- ANSWER N
+Trees are of considerable importance, as they serve to purify the air.
+
+----- ANSWER O
+Trees play a crucial ecological role in air purification by sequestering carbon dioxide and releasing oxygen through the process of photosynthesis.
+
+----- ANSWER P
+Arboreal organisms play a critical role in atmospheric regulation through the sequestration of carbon dioxide and the filtration of airborne pollutants.
+
+=== END CASE tone-en-027
+
+=== CASE tone-en-030 | tone | medium text | 14 answers
+INPUT:
+The municipality has implemented a revised waste segregation protocol, mandating that residents separate organic, recyclable, and non-recyclable refuse into designated receptacles.
+
+TONE REQUESTED: simple
+CRITERIA: Plain words explaining the new rule and the three kinds of waste; no jargon like 'segregation protocol' or 'receptacles'.
+
+REFERENCE (one acceptable rewrite):
+The city has new trash rules. Please put food waste, recycling, and other trash into separate bins.
+
+----- ANSWER A
+The city has a new waste-sorting rule. It says people must put organic, recyclable, and non-recyclable trash in the right bins.
+
+----- ANSWER B
+The town now has new rules for trash. People must sort their trash into bins for food scraps, things to recycle, and other trash.
+
+----- ANSWER C
+The city has a new rule for sorting trash. People must now put their food waste, recyclables, and regular garbage into separate bins.
+
+----- ANSWER D
+The city now requires residents to sort their trash into separate bins for organic, recyclable, and non-recyclable waste.
+
+----- ANSWER E
+The city now requires residents to sort their trash into separate bins for organic waste, recyclables, and non-recyclables.
+
+----- ANSWER F
+The city has a new rule for sorting trash. People must put food waste, things that can be recycled, and things that cannot be recycled into separate bins.
+
+----- ANSWER G
+The town now requires people to sort their trash into different bins for organic, recyclable, and non-recyclable waste.
+
+----- ANSWER H
+The city has a new rule for trash. People must put food scraps, things that can be recycled, and other trash into separate bins.
+
+----- ANSWER I
+The city has a new rule for sorting trash. People must put food waste, recyclables, and other garbage into separate bins.
+
+----- ANSWER J
+The city now requires everyone to sort their trash into separate bins for food waste, recyclables, and regular garbage.
+
+----- ANSWER K
+The city has new trash rules. Residents must put food, recycling, and other waste into separate bins.
+
+----- ANSWER L
+The local government has updated its rules on trash sorting. Now, residents must put organic waste, recyclable items, and non-recyclable waste into separate bins.
+
+----- ANSWER M
+The town has put in place a new waste sorting rule, requiring people to separate food waste, things that can be recycled, and things that can’t be recycled into the right bins.
+
+----- ANSWER N
+The city has new rules for trash. You must put food waste, recycling, and regular garbage into different bins.
+
+=== END CASE tone-en-030
+
+=== CASE tone-en-025 | tone | short text | 16 answers
+INPUT:
+The server will be down Sunday night for an update.
+
+TONE REQUESTED: longer
+CRITERIA: Expanded notice explaining the downtime and what users should do, keeping Sunday night and the reason; must not invent exact times or durations.
+
+REFERENCE (one acceptable rewrite):
+Please note that the server will be down on Sunday night while we install an update. During that time you will not be able to access it, so please save your work beforehand. Access will return once the update is complete.
+
+MUST KEEP VERBATIM: "Sunday night"
+
+----- ANSWER A
+The server will be unavailable on Sunday night while we perform a scheduled update. During this maintenance window, you may experience interruptions or be unable to access the service. We recommend planning ahead and completing any critical tasks before the downtime begins. We appreciate your patience and understanding as we work to improve the system, and we will restore normal service as quickly as possible once the update is complete.
+
+----- ANSWER B
+Please be advised that the server will be temporarily unavailable on Sunday night as we will be performing essential system updates. This maintenance is necessary to improve performance and ensure the security of our services. We apologize for any inconvenience this may cause and appreciate your understanding.
+
+----- ANSWER C
+Please be advised that the server will be temporarily unavailable this coming Sunday night to allow for a scheduled system update and maintenance period.
+
+----- ANSWER D
+Please be advised that our server will be undergoing scheduled maintenance this coming Sunday night to facilitate a necessary system update, which will result in a temporary period of downtime for all users.
+
+----- ANSWER E
+Please be advised that the server is scheduled to undergo a necessary update, which will result in it being temporarily unavailable throughout Sunday night. We recommend planning your work accordingly to avoid any interruptions during this maintenance window.
+
+----- ANSWER F
+The server will be taken offline on Sunday evening to undergo a scheduled update. This maintenance period is necessary to implement improvements and ensure optimal performance. We anticipate the downtime to last several hours, and we apologize for any inconvenience this may cause. Please plan your activities accordingly, as access to the server will be unavailable during this time.
+
+----- ANSWER G
+Please be advised that the server will be taken offline on Sunday night to perform a scheduled update. During this time, access to all services hosted on the server will be unavailable. We anticipate that the maintenance window will extend through the evening hours, and we recommend planning your work accordingly to avoid any disruption. The update is necessary to improve system stability, enhance security, and ensure optimal performance going forward. We appreciate your patience and understanding as we work to keep our infrastructure reliable and up to date.
+
+----- ANSWER H
+Please be advised that the server will be temporarily unavailable on Sunday night to facilitate a scheduled system update. We recommend planning your work accordingly to avoid any potential interruptions during this maintenance window.
+
+----- ANSWER I
+The server will be offline on Sunday night as it undergoes a scheduled update.
+
+----- ANSWER J
+It has been announced that the server, which is currently operational, will be temporarily unavailable starting from Sunday night. This downtime is necessary to perform a comprehensive update that aims to enhance the system's performance, fix any existing bugs, and ensure that all new features are properly integrated. Users are advised to save their work and avoid any critical operations during this period to prevent data loss or interruptions in service. The maintenance team has scheduled the update to take place during Sunday night, a time when the server is typically less busy, in order to minimize the impact on users and ensure a smooth process.
+
+----- ANSWER K
+The server will be temporarily unavailable on Sunday night to allow for a scheduled system update, which is necessary to install important security patches, improve performance, and add new features that have been tested to ensure stability before deployment.
+
+----- ANSWER L
+Please be advised that the server will be taken offline on Sunday night so that we can carry out a scheduled update. During this maintenance window, the service will be unavailable, and you may experience interruptions if you try to access it. We recommend planning ahead and completing any important tasks before the downtime begins. Once the update is finished, the server will be brought back online and normal service will resume. We appreciate your patience and understanding while this necessary work is completed.
+
+----- ANSWER M
+The server is scheduled to be unavailable on Sunday evening, as our team will be performing a planned update during that time. This maintenance window is necessary to apply improvements and ensure the system continues to run smoothly, so please plan your work accordingly and expect the service to be temporarily offline throughout that period.
+
+----- ANSWER N
+The server is scheduled to go offline on Sunday night to undergo a system update, which may result in temporary unavailability of services during that time.
+
+----- ANSWER O
+Our server is scheduled to undergo a significant update on Sunday night, during which time it will be unavailable. This maintenance is crucial for ensuring the continued stability and performance of our services, and we anticipate that it will be back online shortly after the update is completed. We appreciate your patience and understanding as we work to improve your experience.
+
+----- ANSWER P
+Please be advised that our server will be undergoing a scheduled maintenance update this coming Sunday night. As a result, the system will be temporarily unavailable during this period. We apologize for any inconvenience this downtime may cause and appreciate your patience as we work to improve our services.
+
+=== END CASE tone-en-025
+
+=== CASE tone-en-031 | tone | medium text | 16 answers
+INPUT:
+To whom it may concern, I am writing with reference to the aforementioned invoice, numbered 7741, which, as of the present date, remains outstanding.
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, direct sentence saying invoice 7741 is still unpaid; drops stiff legalese; keeps the number.
+
+REFERENCE (one acceptable rewrite):
+Hello, I'm writing about invoice 7741, which has not been paid yet.
+
+MUST KEEP VERBATIM: "7741"
+
+----- ANSWER A
+To whom it may concern, I am writing regarding invoice number 7741, which remains outstanding as of today.
+
+----- ANSWER B
+I am writing regarding invoice number 7741, which is currently outstanding.
+
+----- ANSWER C
+I am writing to bring to your attention the outstanding invoice numbered 7741, which has not been settled as of now.
+
+----- ANSWER D
+I am writing regarding invoice #7741, which is currently overdue.
+
+----- ANSWER E
+I am writing regarding invoice number 7741, which is currently overdue.
+
+----- ANSWER F
+To whom it may concern, I am writing to refer to the aforementioned invoice, number 7741, which remains unpaid as of today.
+
+----- ANSWER G
+To whom it may concern, I am writing regarding invoice number 7741, which remains outstanding as of today.
+
+----- ANSWER H
+To whom it may concern, I am writing regarding the previously mentioned invoice, number 7741, which is still unpaid as of today.
+
+----- ANSWER I
+I am writing to follow up on invoice number 7741, which is currently unpaid.
+
+----- ANSWER J
+To whom it may concern, I am writing regarding the above-mentioned invoice, number 7741, which is still unpaid as of now.
+
+----- ANSWER K
+I am writing to bring to your attention invoice number 7741, which is still pending payment as of today.
+
+----- ANSWER L
+I am writing regarding invoice number 7741, which is still unpaid as of today.
+
+----- ANSWER M
+To whom it may concern, I am writing regarding invoice number 7741, which remains unpaid as of today's date.
+
+----- ANSWER N
+I am writing regarding invoice number 7741, which is currently overdue.
+
+----- ANSWER O
+I am writing to follow up on invoice number 7741, which is still unpaid as of today.
+
+----- ANSWER P
+I am writing regarding invoice number 7741, which is currently overdue.
+
+=== END CASE tone-en-031
+
+=== CASE tone-en-021 | tone | medium text | 15 answers
+INPUT:
+Due to scheduled maintenance, the elevator in Building C will be out of service from 8 a.m. to 6 p.m. on Tuesday. We apologize for the inconvenience.
+
+TONE REQUESTED: funny
+CRITERIA: Funny but clear maintenance notice; must keep the building, the hours and Tuesday, and still apologize; humour must not confuse the facts.
+
+REFERENCE (one acceptable rewrite):
+Leg day alert! The Building C elevator is taking a spa day on Tuesday from 8 a.m. to 6 p.m. for maintenance. The stairs say hello, and we're sorry for the extra cardio.
+
+MUST KEEP VERBATIM: "Building C", "8 a.m. to 6 p.m.", "Tuesday"
+
+----- ANSWER A
+Building C's elevator is going in for a little nap from 8 a.m. to 6 p.m. on Tuesday — it needs its beauty sleep too, you know. We're sorry if you have to take the stairs and pretend you're training for a marathon.
+
+----- ANSWER B
+Heads up: the elevator in Building C is taking a well-deserved spa day this Tuesday, from 8 a.m. to 6 p.m., thanks to some much-needed maintenance. Your legs, meanwhile, are about to get a promotion. Sorry for the stair-master surprise!
+
+----- ANSWER C
+Heads up, Building C climbers! The elevator is taking a Tuesday off from 8 a.m. to 6 p.m. for some scheduled maintenance. Consider it a free leg day. Sorry for the trouble!
+
+----- ANSWER D
+Heads up, folks! That elevator in Building C is getting a spa day for scheduled maintenance, so it’s gonna be out of service from 8 a.m. to 6 p.m. this Tuesday. We’re sorry if you have to take the stairs and work on those leg day reps—no pain, no gain, right? Well, okay, maybe a little pain, but we still apologize for the hassle!
+
+----- ANSWER E
+Elevator alert! Building C's lift will be taking a Tuesday siesta from 8 a.m. to 6 p.m. for some much-needed TLC. Sorry for the legwork!
+
+----- ANSWER F
+Heads up, stair-climbers! Building C's elevator is taking a siesta for maintenance on Tuesday from 8 AM to 6 PM. Prepare those leg muscles – we're sorry for the vertical challenge!
+
+----- ANSWER G
+Due to scheduled maintenance, the elevator in Building C will be out of service from 8 a.m. to 6 p.m. on Tuesday. We apologize for the inconvenience. Just remember, you get extra steps in — unless you're on the ground floor, then you're just walking in circles!
+
+----- ANSWER H
+Heads up, Building C: our elevator is taking a well-deserved spa day this Tuesday from 8 a.m. to 6 p.m. for scheduled maintenance. That means stairs are your new best friend for the day. We're sorry for the leg workout!
+
+----- ANSWER I
+Heads up: The elevator in Building C is taking a dramatic day off on Tuesday from 8 a.m. to 6 p.m. for some much-needed spa maintenance. Stairs? Yeah, they’ve been promoted to ‘main character’ for the day. Sorry for the vertical inconvenience!
+
+----- ANSWER J
+Our elevator in Building C is taking a day off on Tuesday from 8 a.m. to 6 p.m. for some well-deserved maintenance—so you'll have to give your legs a workout! Sorry for the hassle.
+
+----- ANSWER K
+Heads up, Building C residents! Our elevator is taking a nap this Tuesday from 8 a.m. to 6 p.m. for some much-needed TLC. Time to break out those sneakers and embrace the cardio life! Sorry for the leg workout!
+
+----- ANSWER L
+Heads up, Building C climbers! The elevator is taking a mandatory nap from 8 a.m. to 6 p.m. this Tuesday for some scheduled maintenance. Consider it your free leg day. Sorry for the trouble!
+
+----- ANSWER M
+Heads up, folks: the Building C elevator is taking a little spa day this Tuesday, from 8 a.m. to 6 p.m., for some scheduled maintenance. So if you were planning to let it carry you to greatness, you'll need to use those things called stairs. We're sorry for the inconvenience — think of it as your step count's lucky day!
+
+----- ANSWER N
+Attention! The elevator in Building C is taking a mandatory spa day this Tuesday from 8 a.m. to 6 p.m., so prepare your glutes for a stair-climbing workout. Sorry for the leg day you didn't sign up for!
+
+----- ANSWER O
+Heads up, Building C! The elevator is taking a nap this Tuesday from 8 a.m. to 6 p.m. for some much-needed maintenance. Time to dust off those sneakers and embrace your inner mountain climber. Sorry for the leg day you didn't ask for!
+
+=== END CASE tone-en-021
+
+=== CASE tone-en-032 | tone | short text | 15 answers
+INPUT:
+Climbed my first mountain today!
+
+TONE REQUESTED: longer
+CRITERIA: Expanded post with feelings and context while keeping 'first mountain' and 'today'; no invented mountain name, height or companions.
+
+REFERENCE (one acceptable rewrite):
+Today I climbed my first mountain! It was hard work, but reaching the top felt amazing, and I'm proud I didn't give up.
+
+MUST KEEP VERBATIM: "first mountain"
+
+----- ANSWER A
+I am thrilled to share that I successfully climbed my very first mountain today, marking a significant personal milestone and an unforgettable achievement in my outdoor adventures.
+
+----- ANSWER B
+Today marked a significant milestone in my personal journey as I successfully climbed my very first mountain. The experience was both physically demanding and emotionally rewarding, offering a profound sense of accomplishment and a deeper appreciation for the natural world. From the initial steps on the trail to the final push to the summit, every moment was filled with challenges that tested my endurance and resolve. The panoramic views from the top were breathtaking, serving as a powerful reminder of the beauty that lies beyond our comfort zones. This achievement has inspired me to set new goals and explore more adventures in the future.
+
+----- ANSWER C
+I am absolutely thrilled to share that I successfully reached the summit of my very first mountain today, marking a challenging yet incredibly rewarding milestone in my life.
+
+----- ANSWER D
+Today marks a significant personal achievement as I successfully summited my very first mountain. The experience was both challenging and incredibly rewarding, pushing my physical and mental limits while offering breathtaking views and a profound sense of accomplishment upon reaching the peak.
+
+----- ANSWER E
+I accomplished a significant personal milestone today by successfully climbing my very first mountain, an experience that was both exhilarating and challenging, and one that has left a lasting impression on me.
+
+----- ANSWER F
+I am thrilled to share that I successfully climbed my very first mountain today, marking a significant and memorable milestone in my personal journey.
+
+----- ANSWER G
+Today I reached a milestone I had been looking forward to for a long time: I climbed my very first mountain. The experience was both challenging and rewarding, pushing me to test my limits while taking in views I will never forget. From the steady effort of the ascent to the sense of accomplishment at the summit, every moment made the day truly memorable.
+
+----- ANSWER H
+I am absolutely thrilled to share that I successfully completed my very first mountain climbing expedition earlier today, which was an incredibly rewarding and memorable experience that pushed me to reach new heights.
+
+----- ANSWER I
+Today, I successfully climbed my first mountain, marking a significant personal achievement and a memorable adventure.
+
+----- ANSWER J
+I successfully climbed my very first mountain today, and it was an incredible experience that I will never forget. The journey up was filled with challenges, but reaching the summit allowed me to see a breathtaking view that made every effort worthwhile.
+
+----- ANSWER K
+Climbed my very first mountain today, and the feeling is absolutely unforgettable! The trail started out gentle enough, but the higher I went, the steeper and rockier the path became. My legs burned with every step, and my breath came in short bursts as the air grew thinner near the summit. Just when I thought I couldn't push any further, the trees gave way to open rock, and suddenly the whole world spread out beneath me — valleys, rivers, and distant peaks glowing in the afternoon light. I stood there for a long time, taking it all in, feeling smaller than I've ever felt yet somehow more alive. I took a photo, ate a well-earned snack, and promised myself this wouldn't be the last mountain I climb. Today reminded me that the hardest climbs often lead to the most beautiful views.
+
+----- ANSWER L
+Today marks the day I finally conquered my very first mountain, and the sense of achievement I feel is absolutely indescribable!
+
+----- ANSWER M
+Today, I successfully climbed my very first mountain in my life, an exciting and memorable achievement that I have been looking forward to for a long time.
+
+----- ANSWER N
+Today I reached a milestone I had been dreaming about for a long time: I climbed my very first mountain. The journey was challenging, with steep trails and moments when I doubted I could keep going, but the feeling of standing at the top made every step worth it. The view from the summit was breathtaking, and I felt an incredible sense of accomplishment. I know this is just the beginning, and I can't wait to see what other peaks I'll conquer next.
+
+----- ANSWER O
+I am incredibly thrilled to share that I successfully completed my very first mountain climb today! It was an exhausting yet deeply rewarding experience that pushed my physical limits and gave me a whole new perspective on the beauty of nature.
+
+=== END CASE tone-en-032
+
+=== CASE tone-en-029 | tone | medium text | 16 answers
+INPUT:
+Hi Rinpoche, we want to invite you to bless our new house on the 22nd if you have time. Lunch will be ready after.
+
+TONE REQUESTED: formal
+CRITERIA: Deeply respectful formal invitation to a lama; keeps 'Rinpoche', the 22nd, the house blessing and the lunch afterwards; no casual 'Hi'.
+
+REFERENCE (one acceptable rewrite):
+Respected Rinpoche, we would be deeply honored if you would kindly bless our new home on the 22nd, should your schedule permit. Lunch will be served afterwards.
+
+MUST KEEP VERBATIM: "Rinpoche", "22nd"
+
+----- ANSWER A
+Respected Rinpoche, we would be honored if you would consider gracing our new residence with your blessings on the 22nd, should your schedule permit. Lunch will be served subsequently.
+
+----- ANSWER B
+Dear Rinpoche, we would like to invite you to bless our new home on the 22nd, should your schedule permit. Lunch will be served afterward.
+
+----- ANSWER C
+Dear Rinpoche, we kindly invite you to bless our new home on the 22nd, should your schedule permit. Lunch will be served afterward.
+
+----- ANSWER D
+Dear Rinpoche, we would be most grateful if it were convenient for you to bestow your blessings upon our new residence on the 22nd. Lunch will be prepared and served subsequent to the ceremony.
+
+----- ANSWER E
+Venerable Rinpoche, we humbly request the honor of your presence to bless our new residence on the 22nd, should your schedule permit. A luncheon will be prepared following the ceremony.
+
+----- ANSWER F
+Dear Rinpoche, we would be deeply honored if you could grace us with your presence to bless our new home on the 22nd, should your schedule permit. We would be delighted to host you for lunch following the ceremony.
+
+----- ANSWER G
+Dear Rinpoche, we would like to respectfully invite you to bestow your blessings upon our new residence on the 22nd, should your schedule permit. A luncheon will be served thereafter.
+
+----- ANSWER H
+Dear Rinpoche, we respectfully wish to invite you to bless our new home on the 22nd, should your schedule permit. Lunch will be prepared and served afterward.
+
+----- ANSWER I
+Dear Rinpoche, we would be deeply honored if you could grace our new residence with your presence to perform a blessing ceremony on the 22nd, should your schedule permit. We would be pleased to host you for lunch following the proceedings.
+
+----- ANSWER J
+We respectfully request the privilege of inviting you to bestow your blessings upon our new residence on the 22nd, should your schedule permit. A luncheon will be served following the ceremony.
+
+----- ANSWER K
+We respectfully invite you to bestow your blessings upon our new residence on the 22nd, should your schedule permit. A luncheon will be served following the ceremony.
+
+----- ANSWER L
+Dear Rinpoche, we cordially invite you to consecrate our new residence on the 22nd, should your schedule permit. A luncheon will be served subsequently.
+
+----- ANSWER M
+Dear Rinpoche, we would be honored if you could bestow your blessings upon our new residence on the 22nd. Lunch shall follow the ceremony.
+
+----- ANSWER N
+Dear Rinpoche, we respectfully request your blessing for our new home on the 22nd, should your schedule permit. A luncheon will be prepared in your honour following the ceremony.
+
+----- ANSWER O
+Dear Rinpoche, we kindly invite you to consecrate our new residence on the 22nd, should your schedule permit. A meal will be served following the blessing ceremony.
+
+----- ANSWER P
+Respected Rinpoche, we would be deeply honored if you could find the time to visit and bestow your blessings upon our new residence on the 22nd. We would be delighted to host you for lunch immediately following the ceremony.
+
+=== END CASE tone-en-029
+
+=== CASE tone-en-034 | tone | medium text | 16 answers
+INPUT:
+People learn languages faster when they're young, but adults can still get really good if they practice a lot.
+
+TONE REQUESTED: academic
+CRITERIA: Scholarly, hedged statement keeping both halves (faster in childhood; adults can still reach high proficiency with practice); no invented research.
+
+REFERENCE (one acceptable rewrite):
+Although language acquisition tends to proceed more rapidly in childhood, adult learners can still attain high proficiency through sustained practice.
+
+----- ANSWER A
+While language acquisition is typically more efficient during childhood, adults can achieve high proficiency through sustained and deliberate practice.
+
+----- ANSWER B
+Individuals acquire languages more rapidly during childhood; however, adults can achieve high proficiency through extensive practice.
+
+----- ANSWER C
+The acquisition of linguistic proficiency is facilitated during early developmental stages; however, adult learners can achieve high levels of competence through sustained and deliberate practice.
+
+----- ANSWER D
+Although language acquisition tends to occur more rapidly during childhood, adults are nonetheless capable of attaining considerable proficiency through sustained and intensive practice.
+
+----- ANSWER E
+Empirical research in linguistics demonstrates that language acquisition occurs at a more rapid rate during early developmental stages, while adult learners are capable of achieving high levels of linguistic proficiency through sustained, deliberate practice.
+
+----- ANSWER F
+Linguistic acquisition typically occurs at a more accelerated rate during childhood; however, adults may still achieve high levels of proficiency through extensive practice.
+
+----- ANSWER G
+While early childhood represents a critical period for accelerated language acquisition, empirical evidence suggests that adults can achieve high levels of proficiency through sustained and deliberate practice.
+
+----- ANSWER H
+While early childhood facilitates accelerated language acquisition, adults can achieve high proficiency through sustained and intensive practice.
+
+----- ANSWER I
+Empirical research in second language acquisition indicates that younger learners generally achieve linguistic proficiency with greater rapidity; nevertheless, adult learners are capable of attaining a high degree of competence, provided they engage in sustained and systematic practice.
+
+----- ANSWER J
+The acquisition of linguistic competence is demonstrably more rapid during early developmental stages; however, adults who engage in sustained and deliberate practice can nonetheless attain a high level of proficiency.
+
+----- ANSWER K
+While the critical period hypothesis suggests a decline in second language acquisition efficacy with age, empirical evidence indicates that adult learners can achieve high levels of proficiency through sustained and dedicated practice.
+
+----- ANSWER L
+Although the capacity for rapid language acquisition is generally greatest during childhood, adults are nonetheless capable of attaining considerable proficiency through sustained and deliberate practice.
+
+----- ANSWER M
+Research suggests that children tend to acquire languages at a faster rate than adults, yet adults can still attain a high level of proficiency through extensive practice and dedication.
+
+----- ANSWER N
+While empirical evidence suggests that the acquisition of linguistic proficiency is accelerated during early developmental stages, adult learners remain capable of achieving high levels of fluency through sustained and rigorous practice.
+
+----- ANSWER O
+While neuroplasticity facilitates accelerated linguistic acquisition during childhood, adult learners can achieve high levels of proficiency through rigorous and sustained pedagogical practice.
+
+----- ANSWER P
+While linguistic acquisition is characterized by heightened efficiency during early childhood, adults are capable of achieving a high level of proficiency through rigorous and sustained practice.
+
+=== END CASE tone-en-034
+
+=== CASE tone-en-036 | tone | short text | 15 answers
+INPUT:
+thx for the help yesterday, u saved me
+
+TONE REQUESTED: formal
+CRITERIA: Formal, grateful sentence; keeps 'yesterday'; no abbreviations.
+
+REFERENCE (one acceptable rewrite):
+Thank you very much for your help yesterday; it made a real difference.
+
+----- ANSWER A
+Thank you for your assistance yesterday; your support was invaluable to me.
+
+----- ANSWER B
+I would like to express my sincere gratitude for your assistance yesterday; your help was invaluable.
+
+----- ANSWER C
+Thank you for your assistance yesterday; you saved me.
+
+----- ANSWER D
+Thank you for your assistance yesterday; your help was invaluable.
+
+----- ANSWER E
+Thank you for your assistance yesterday; you were of great help to me.
+
+----- ANSWER F
+Thank you sincerely for your assistance yesterday; your support was invaluable and I am truly grateful.
+
+----- ANSWER G
+Thank you for your assistance yesterday; you were of great help.
+
+----- ANSWER H
+Thank you for your assistance yesterday; you were of great help to me.
+
+----- ANSWER I
+Thank you for your assistance yesterday; it was greatly appreciated.
+
+----- ANSWER J
+Thank you for your assistance yesterday; you saved me.
+
+----- ANSWER K
+I would like to express my sincere gratitude for your assistance yesterday; your support was invaluable.
+
+----- ANSWER L
+Thank you for your assistance yesterday; you were of great help to me.
+
+----- ANSWER M
+Thank you for your assistance yesterday; your support was invaluable.
+
+----- ANSWER N
+Thank you for your assistance yesterday; you came to my aid at a critical moment.
+
+----- ANSWER O
+I would like to express my sincere gratitude for your assistance yesterday; your support was invaluable to me.
+
+=== END CASE tone-en-036
+
+=== CASE tone-en-033 | tone | medium text | 15 answers
+INPUT:
+I hope this email finds you well. I am writing to follow up on the application I submitted on 2 April for the position of Junior Accountant. I wanted to check whether there have been any updates regarding the status of my application, as I remain very interested in the role and would be happy to provide any further information you might need.
+
+TONE REQUESTED: shorter
+CRITERIA: Condensed follow-up asking for an update and restating interest; keeps 2 April and Junior Accountant; drops pleasantries and filler.
+
+REFERENCE (one acceptable rewrite):
+I'm following up on my 2 April application for the Junior Accountant position. Are there any updates? I'm still very interested.
+
+MUST KEEP VERBATIM: "2 April", "Junior Accountant"
+
+----- ANSWER A
+Hope you're well. Following up on my 2 April Junior Accountant application—checking for updates. Still very interested and happy to provide more info.
+
+----- ANSWER B
+I hope you are well. I am writing to follow up on my Junior Accountant application submitted on 2 April. Could you let me know if there are any updates? I remain very interested and am happy to provide any further information needed.
+
+----- ANSWER C
+Following up on my application for the Junior Accountant position submitted on 2 April. I remain very interested and am happy to provide any further information needed.
+
+----- ANSWER D
+Following up on my Junior Accountant application submitted April 2. Please let me know if there are any updates.
+
+----- ANSWER E
+I'm following up on my 2 April application for the Junior Accountant position. Could you share any updates? I remain very interested and can provide anything further you need.
+
+----- ANSWER F
+I am following up on my April 2nd application for the Junior Accountant position. I remain very interested and am available to provide any further information needed.
+
+----- ANSWER G
+Following up on my 2 April Junior Accountant application, I’d like to check its status as I’m still very interested and can provide more info if needed.
+
+----- ANSWER H
+Following up on my Junior Accountant application from 2 April. Please let me know if there are any updates.
+
+----- ANSWER I
+I'm following up on my 2 April application for the Junior Accountant position. Could you share any updates on its status? I remain very interested and am happy to provide any further information you need.
+
+----- ANSWER J
+Following up on my Junior Accountant application from April 2. Any updates? I remain very interested and can provide more info if needed.
+
+----- ANSWER K
+I am following up on my Junior Accountant application from April 2nd. Could you please provide an update on its status? I remain very interested and am happy to provide any additional information.
+
+----- ANSWER L
+I'm following up on my Junior Accountant application submitted on 2 April and would appreciate any updates on its status.
+
+----- ANSWER M
+I'm following up on my application for the Junior Accountant position, submitted on 2 April. Could you share any updates on its status? I remain very interested and am happy to provide further information if needed.
+
+----- ANSWER N
+Following up on my Junior Accountant application submitted April 2nd. Any updates? Still very interested and ready to provide more info.
+
+----- ANSWER O
+I am following up on my April 2nd application for the Junior Accountant position. Please let me know if there are any updates or if you require further information.
+
+=== END CASE tone-en-033
+
+=== CASE tone-en-028 | tone | short text | 13 answers
+INPUT:
+I will be working from home today because I have a cold.
+
+TONE REQUESTED: funny
+CRITERIA: Light, funny message that still says working from home today because of a cold.
+
+REFERENCE (one acceptable rewrite):
+Working from home today. My nose has turned into a leaky faucet, so I'm keeping my germs to myself.
+
+----- ANSWER A
+I'm working from home today because I've got a cold — turns out my couch is a far better coworker than my office chair anyway.
+
+----- ANSWER B
+I'm trading my office chair for my couch today—my nose is running faster than my morning coffee, so I'm working from home to avoid turning the break room into a sneeze zone.
+
+----- ANSWER C
+I’m working from home today because my nose has decided to throw a dramatic, snot-filled protest.
+
+----- ANSWER D
+I'm trading my commute for a couch-to-coffee-table crawl today because my cold is staging a rebellion in my body.
+
+----- ANSWER E
+My nose is running faster than a yak in a stampede, so I'm officially joining the couch potato brigade today.
+
+----- ANSWER F
+I am currently auditioning for the role of a human-shaped tissue box, so I will be working from my couch today while my nose stages a full-scale rebellion.
+
+----- ANSWER G
+I've decided to grace my living room with my presence today because I'm currently a walking, sneezing biohazard.
+
+----- ANSWER H
+I'll be working from home today because my cold has firmly established squatter's rights in my body.
+
+----- ANSWER I
+I'm working from home today because my nose has decided to become a faucet and my sneezes could wake the neighbors.
+
+----- ANSWER J
+I'm working from home today because my cold has promoted me to full-time nose-blower.
+
+----- ANSWER K
+I'm working from home today because my nose is staging a protest against my face.
+
+----- ANSWER L
+I’m stuck at home working today because my cold decided to crash my work-from-office plans like an uninvited houseguest who won’t leave.
+
+----- ANSWER M
+I've officially been defeated by a cold, so I'll be battling germs from the comfort of my couch today!
+
+=== END CASE tone-en-028
+
+=== CASE tone-en-038 | tone | short text | 16 answers
+INPUT:
+Hiya!!! Just checking in — did u get my msg about the rent? It's 850 this month btw
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear message; keeps the rent amount 850; no text-speak or extra exclamation marks.
+
+REFERENCE (one acceptable rewrite):
+Hi, just checking in. Did you get my message about the rent? It's 850 this month.
+
+MUST KEEP VERBATIM: "850"
+
+----- ANSWER A
+Hi! Just checking in—did you get my message about the rent? It's $850 this month by the way.
+
+----- ANSWER B
+Hello, just checking in — did you receive my message about the rent? By the way, it's 850 this month.
+
+----- ANSWER C
+Hi, just checking in to see if you received my message about the rent. It is $850 for this month.
+
+----- ANSWER D
+Hello! Just reaching out to confirm if you received my message regarding the rent. It is $850 this month, by the way.
+
+----- ANSWER E
+Hi! Just checking in to see if you received my message about the rent. It is $850 for this month.
+
+----- ANSWER F
+Hi! Just checking in — did you get my message about the rent? It's 850 this month, by the way.
+
+----- ANSWER G
+Hello! I wanted to follow up on my previous message regarding the rent. The amount for this month is $850.
+
+----- ANSWER H
+Hello, I am following up to see if you received my message regarding the rent. Please note that the amount for this month is 850.
+
+----- ANSWER I
+Hello, just checking in—did you receive my message about the rent? It is $850 this month, by the way.
+
+----- ANSWER J
+Hello, I am just checking in to see if you received my message regarding the rent. For your information, the amount due this month is 850.
+
+----- ANSWER K
+Hello, I am checking in to see if you received my message regarding the rent. The amount due this month is 850.
+
+----- ANSWER L
+Hello, I just wanted to check if you received my message about the rent. The amount due this month is $850.
+
+----- ANSWER M
+Hi there! Just wanted to check in—did you receive my message about the rent? The amount is 850 this month, by the way.
+
+----- ANSWER N
+Hi, just checking in — did you get my message about the rent? It's 850 this month, by the way.
+
+----- ANSWER O
+Hiya! Just checking in — did you get my message about the rent? It's 850 this month, by the way.
+
+----- ANSWER P
+Hello, I am just checking in to see if you received my message regarding the rent. It is 850 this month.
+
+=== END CASE tone-en-038
+
+=== CASE tone-en-037 | tone | short text | 15 answers
+INPUT:
+Kindly be advised that photography is strictly prohibited within the premises of the temple.
+
+TONE REQUESTED: simple
+CRITERIA: One plain sentence: no photos inside the temple.
+
+REFERENCE (one acceptable rewrite):
+Please do not take photos inside the temple.
+
+----- ANSWER A
+Taking photos is not allowed inside the temple.
+
+----- ANSWER B
+Please note that you are not allowed to take photos inside the temple.
+
+----- ANSWER C
+Please do not take photos inside the temple.
+
+----- ANSWER D
+Please do not take photos inside the temple.
+
+----- ANSWER E
+Please note that taking photos is not allowed inside the temple.
+
+----- ANSWER F
+No photos allowed inside the temple.
+
+----- ANSWER G
+Please note that you cannot take photos inside the temple at all.
+
+----- ANSWER H
+Please do not take photos inside the temple.
+
+----- ANSWER I
+No photos allowed inside the temple.
+
+----- ANSWER J
+Photography is strictly prohibited within the temple premises.
+
+----- ANSWER K
+Please note that you cannot take photos inside the temple.
+
+----- ANSWER L
+No photography is allowed inside the temple.
+
+----- ANSWER M
+No photos are allowed inside the temple.
+
+----- ANSWER N
+Please note: no photography is allowed inside the temple.
+
+----- ANSWER O
+Please do not take photos inside the temple.
+
+=== END CASE tone-en-037
+
+=== CASE tone-en-035 | tone | medium text | 15 answers
+INPUT:
+You are cordially invited to the retirement celebration of Mr. Wangdu on Friday, 30 August, at 6 p.m. in the staff room.
+
+TONE REQUESTED: funny
+CRITERIA: Fun, warm invitation that keeps the name, date, time and place exactly; humour must stay respectful of the retiree.
+
+REFERENCE (one acceptable rewrite):
+Mr. Wangdu is officially trading his office chair for a hammock! Come celebrate with us on Friday, 30 August, at 6 p.m. in the staff room and help send him off in style.
+
+MUST KEEP VERBATIM: "Mr. Wangdu", "Friday, 30 August", "6 p.m."
+
+----- ANSWER A
+Mr. Wangdu is finally escaping! Come help us celebrate his great getaway this Friday, August 30, at 6 p.m. in the staff room.
+
+----- ANSWER B
+Get ready to send Mr. Wangdu off into the sunset (or at least to his couch) with a retirement bash! Join us for cake, questionable life choices, and general merriment on Friday, August 30th, at 6 PM in the staff room. Don't be late, or you might miss the "free at last!" dance.
+
+----- ANSWER C
+Get ready to party like it's 1999 because Mr. Wangdu is finally escaping the office! Join us to celebrate his retirement on Friday, August 30th, at 6 p.m. in the staff room—come for the cake, stay because he's actually leaving!
+
+----- ANSWER D
+Hey, you! Yes, you—put down that coffee (or tea, we don't judge) and clear your schedule. Mr. Wangdu's hanging up his work hat, and we're throwing him a retirement party on Friday, August 30, at 6 PM in the staff room. Bring a snack, a story, or just your best 'we'll miss you but also glad you're free' vibe. Don't be a no-show—he's been waiting years to stop listening to our terrible meeting jokes. See you there!
+
+----- ANSWER E
+You are warmly (and with great excitement) invited to bid farewell to Mr. Wangdu's working life on Friday, August 30th at 6 PM in the staff room. Please bring your best 'you've earned this' energy.
+
+----- ANSWER F
+Mr. Wangdu is officially hanging up his hat! Join us for a retirement bash on Friday, August 30th at 6 p.m. in the staff room. Come hungry, leave happy, and try not to cry too much.
+
+----- ANSWER G
+Hey everyone! You’re totally invited to Mr. Wangdu’s retirement shindig this Friday, August 30th, at 6 PM right in the staff room. Come eat, laugh, and make fun of his terrible office snack choices over the years (don’t worry, he’s already in on the joke)!
+
+----- ANSWER H
+Guess what? Mr. Wangdu is finally ditching us for a life of leisure, and you're invited to witness the glorious farewell! Join the party on Friday, 30 August, at 6 p.m. in the staff room — come for the cake, stay for the speeches that may or may not make him blush.
+
+----- ANSWER I
+Guess what? Mr. Wangdu is finally ditching us for a life of leisure, and you're invited to the farewell bash! Join us Friday, 30 August at 6 p.m. in the staff room — bring your best jokes and your worst memories of his filing system.
+
+----- ANSWER J
+You're officially invited to Mr. Wangdu's retirement bash—bring your best stories and maybe a tissue or two! It's this Friday, Aug 30, at 6 p.m. in the staff room. Don't miss the cake (or the chance to finally hear him say 'I'm retired!').
+
+----- ANSWER K
+Come celebrate Mr. Wangdu's grand escape from the alarm clock! Join us Friday, 30 August, at 6 p.m. in the staff room — there will be cake, speeches, and absolutely no emails waiting for him.
+
+----- ANSWER L
+It's time to bid farewell to Mr. Wangdu! Join us for a night of fun and nostalgia as we celebrate his retirement on Friday, 30 August, at 6 p.m. in the staff room. Don't miss it!
+
+----- ANSWER M
+Come one, come all! We're throwing a party to celebrate Mr. Wangdu finally escaping the office grind. Join us on Friday, August 30th, at 6 p.m. in the staff room for cake, laughs, and a retirement that's been 30 years in the making!
+
+----- ANSWER N
+Mr. Wangdu is officially clocking out! Join us for a retirement bash on Friday, August 30th at 6 p.m. in the staff room. Come hungry, leave happy, and try not to ask him about his old spreadsheets.
+
+----- ANSWER O
+Free food alert! Come help us celebrate Mr. Wangdu finally escaping the daily grind! Join us in the staff room this Friday, August 30th, at 6 p.m. to toast to his freedom!
+
+=== END CASE tone-en-035
+
+=== CASE tone-en-040 | tone | medium text | 15 answers
+INPUT:
+I am really, really sorry that I forgot your birthday yesterday. I feel terrible about it and I hope you can forgive me.
+
+TONE REQUESTED: shorter
+CRITERIA: Short apology keeping the forgotten birthday and yesterday; no repetition.
+
+REFERENCE (one acceptable rewrite):
+Sorry I forgot your birthday yesterday. Please forgive me.
+
+----- ANSWER A
+Sorry I forgot your birthday yesterday. Hope you forgive me.
+
+----- ANSWER B
+I'm so sorry I forgot your birthday yesterday. I feel awful and hope you can forgive me.
+
+----- ANSWER C
+I'm truly sorry I forgot your birthday. I hope you can forgive me.
+
+----- ANSWER D
+I am deeply sorry for missing your birthday yesterday; please forgive me.
+
+----- ANSWER E
+I'm so sorry I missed your birthday yesterday. Please forgive me.
+
+----- ANSWER F
+I’m very sorry I forgot your birthday yesterday. I feel terrible and hope you can forgive me.
+
+----- ANSWER G
+I'm deeply sorry for forgetting your birthday and hope you can forgive me.
+
+----- ANSWER H
+Sorry I forgot your birthday yesterday. Please forgive me.
+
+----- ANSWER I
+Sorry I forgot your birthday. I hope you can forgive me.
+
+----- ANSWER J
+So sorry I missed your birthday. Please forgive me.
+
+----- ANSWER K
+I'm so sorry I forgot your birthday yesterday. I hope you can forgive me.
+
+----- ANSWER L
+I'm so sorry I forgot your birthday yesterday. Please forgive me.
+
+----- ANSWER M
+I'm so sorry I missed your birthday. Please forgive me.
+
+----- ANSWER N
+I am truly sorry for forgetting your birthday yesterday. I feel terrible and hope you can forgive me.
+
+----- ANSWER O
+I'm so sorry I missed your birthday yesterday. Please forgive me.
+
+=== END CASE tone-en-040
+
+=== CASE tone-en-041 | tone | short text | 15 answers
+INPUT:
+Kids who read a lot at home usually do better at school.
+
+TONE REQUESTED: academic
+CRITERIA: Academic, hedged phrasing linking home reading and school achievement; no invented statistics.
+
+REFERENCE (one acceptable rewrite):
+Children who read frequently at home tend to show higher academic achievement.
+
+----- ANSWER A
+Children who engage in extensive reading within the domestic environment typically demonstrate superior academic performance.
+
+----- ANSWER B
+Children who engage in extensive reading within the home environment consistently demonstrate superior academic performance in school settings.
+
+----- ANSWER C
+Children who engage in extensive reading within the home environment tend to exhibit superior academic performance.
+
+----- ANSWER D
+Empirical evidence suggests a positive correlation between extensive home-based reading practices and enhanced academic performance among children.
+
+----- ANSWER E
+Children who engage in extensive reading within the home environment typically demonstrate superior academic performance in formal educational settings.
+
+----- ANSWER F
+Empirical evidence consistently demonstrates a positive correlation between the frequency of at-home reading practices among children and their subsequent academic performance across various educational metrics.
+
+----- ANSWER G
+Extensive engagement with literature within the domestic environment is positively correlated with superior academic performance among students.
+
+----- ANSWER H
+Empirical research consistently demonstrates that children who engage in frequent reading activities within the domestic context tend to exhibit superior academic performance in formal educational settings.
+
+----- ANSWER I
+Empirical evidence suggests a positive correlation between extensive home-based reading habits and enhanced academic performance among children.
+
+----- ANSWER J
+Children who engage in extensive reading within the home environment typically demonstrate superior academic performance.
+
+----- ANSWER K
+Empirical research in educational psychology consistently demonstrates that children who engage in frequent reading within the domestic environment tend to exhibit superior academic performance across multiple domains of schooling.
+
+----- ANSWER L
+Research has consistently shown that students who engage in extensive reading outside of the academic environment tend to exhibit enhanced academic performance.
+
+----- ANSWER M
+Students who engage in frequent extracurricular reading typically demonstrate superior academic performance.
+
+----- ANSWER N
+Children who engage in frequent home-based reading typically demonstrate superior academic performance in school settings.
+
+----- ANSWER O
+Extensive domestic reading engagement among children is positively correlated with enhanced academic performance within formal educational settings.
+
+=== END CASE tone-en-041

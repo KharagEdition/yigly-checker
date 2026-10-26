@@ -1,0 +1,1581 @@
+JUDGE CHUNK humanize-en-08: 20 cases (humanize-en-145 to humanize-en-164), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-145 | humanize | short text | 16 answers
+INPUT:
+In today's fast-paced world, slowing down is not just a luxury — it's a necessity.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Woke before the alarm. Grey out. Made the bed, which I never do. Sat for a bit with nothing on. Felt fine. Might keep that.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, staged_contrast, dramatic_dash
+
+REFERENCE (one acceptable rewrite):
+Slowing down. Not a treat. Something you need, these days.
+
+----- ANSWER A
+to
+
+slow
+
+down
+
+is
+
+necessary
+
+----- ANSWER B
+Life moves too fast. Slowing down isn't a luxury. It's a necessity.
+
+----- ANSWER C
+The world moves fast. Slowing down is necessary, not just a treat.
+
+----- ANSWER D
+Slow down. It’s not a luxury, it’s necessary.
+
+----- ANSWER E
+Woke before the alarm. Grey out. Made the bed, which I never do. Sat for a bit with nothing on. Felt fine. Might keep that.
+
+Slow down in this busy world isn’t just a nice extra — it’s something you have to do.
+
+----- ANSWER F
+Slowed down. Needed to.
+
+----- ANSWER G
+Woke before the alarm. Grey out. Made the bed, which I never do. Sat for a bit with nothing on. Felt fine. Might keep that.
+
+----- ANSWER H
+Slowing down is necessary.
+
+----- ANSWER I
+Slowing down isn't a luxury. It's a necessity.
+
+----- ANSWER J
+Life moves fast. Slowing down isn't a luxury. It's a necessity.
+
+----- ANSWER K
+In a busy world, taking it slow isn't just a nice thing to do—it's needed.
+
+----- ANSWER L
+Life moves too fast. Slowing down isn't a luxury. It's a necessity.
+
+----- ANSWER M
+Slowing down is not a luxury. It's a necessity.
+
+----- ANSWER N
+Grey out. Made the bed, which I never do. Sat for a bit with nothing on. Felt fine. Might keep that. Slowing down is not just a luxury — it's a necessity.
+
+----- ANSWER O
+Slowing down feels like a treat. It isn't. We need it.
+
+----- ANSWER P
+Slowing down isn't a luxury. It's a necessity.
+
+=== END CASE humanize-en-145
+
+=== CASE humanize-en-142 | humanize | short text | 16 answers
+INPUT:
+Experts say the printing press was a pivotal turning point in human history.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The printing press changed the course of human history.
+
+MUST KEEP VERBATIM: "printing press"
+
+----- ANSWER A
+The printing press marked a turning point in human history.
+
+----- ANSWER B
+The printing press marked a decisive shift in human history.
+
+----- ANSWER C
+The printing press marked a fundamental shift in human history.
+
+----- ANSWER D
+to
+
+be
+
+a
+
+decisive
+
+moment
+
+in
+
+human
+
+history.
+
+----- ANSWER E
+The printing press marked a critical turning point in human history.
+
+----- ANSWER F
+The printing press marked a significant turning point in human history.
+
+----- ANSWER G
+Scholars consider the printing press a significant turning point in human history.  
+
+The original text uses "pivotal" (inflated significance) and "experts say" (vague authority). The revision replaces "pivotal" with "significant" (plain, precise) and removes the vague attribution, aligning with the "scholar" voice's requirement for exact terms and measured claims. Sentence length is concise, and the structure maintains formality without academic padding.
+
+----- ANSWER H
+The printing press marked a decisive shift in the transmission of knowledge.
+
+----- ANSWER I
+The printing press marked a significant turning point in human history.
+
+----- ANSWER J
+The printing press marked a decisive change in the course of human history.
+
+----- ANSWER K
+The printing press marked a significant turning point in human history.
+
+----- ANSWER L
+The invention of the printing press fundamentally altered the course of human history.
+
+----- ANSWER M
+The invention of the printing press marked a significant shift in human history.
+
+----- ANSWER N
+The printing press is considered a significant milestone in human history.
+
+----- ANSWER O
+The invention of the printing press marked a significant shift in human history.
+
+----- ANSWER P
+The printing press was a turning point in human history.
+
+=== END CASE humanize-en-142
+
+=== CASE humanize-en-147 | humanize | short text | 16 answers
+INPUT:
+Furthermore, the findings underscore the need for robust, scalable, and sustainable solutions.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary, reflexive_triad
+
+REFERENCE (one acceptable rewrite):
+The findings point to the need for solutions that can grow and last.
+
+----- ANSWER A
+The findings indicate the need for solutions that are robust, scalable, and sustainable.
+
+----- ANSWER B
+The results indicate a requirement for solutions that are robust, scalable, and sustainable.
+
+----- ANSWER C
+The findings show that solutions must be robust, scalable, and sustainable.
+
+----- ANSWER D
+These findings indicate that solutions must be scalable, sustainable, and effective.
+
+----- ANSWER E
+These findings demonstrate the necessity for solutions that are durable, scalable, and sustainable.
+
+----- ANSWER F
+The findings highlight the necessity of solutions that are robust, scalable, and sustainable.
+
+----- ANSWER G
+The findings indicate that solutions must be effective, adaptable to growth, and sustainable over time.
+
+----- ANSWER H
+the
+
+results
+
+emphasize
+
+the
+
+necessity
+
+of
+
+strong
+
+solutions
+
+that
+
+can
+
+be
+
+scaled
+
+up
+
+and
+
+sustained
+
+over
+
+time
+
+----- ANSWER I
+The findings show that we need solutions that are strong, can be expanded to fit larger needs, and are sustainable.
+
+----- ANSWER J
+The findings indicate the necessity for solutions that are robust, scalable, and sustainable.
+
+----- ANSWER K
+These findings indicate a requirement for solutions that are stable, scalable, and sustainable.
+
+----- ANSWER L
+The findings show a need for solutions that are strong, able to grow, and can continue over time.
+
+----- ANSWER M
+The findings point to a need for solutions that are scalable and sustainable.
+
+----- ANSWER N
+The findings point to a need for solutions that can be sustained at scale.
+
+----- ANSWER O
+The findings indicate the need for robust, scalable, and sustainable solutions.
+
+----- ANSWER P
+The findings indicate that solutions must be durable, scalable, and sustainable.
+
+=== END CASE humanize-en-147
+
+=== CASE humanize-en-146 | humanize | short text | 16 answers
+INPUT:
+Great question! Thukpa is a noodle soup, and it's especially popular in winter.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+Thukpa is a noodle soup, and people eat a lot of it in winter.
+
+MUST KEEP VERBATIM: "Thukpa"
+
+----- ANSWER A
+Thukpa is a noodle soup that people really like, especially when it's cold out.
+
+----- ANSWER B
+That’s a good question. Thukpa is just a noodle soup, and it’s really popular when the weather gets cold.
+
+----- ANSWER C
+Thukpa is a noodle soup, and it’s especially popular in winter.
+
+----- ANSWER D
+That's a good question! Thukpa is a noodle soup, and it's really popular in winter.
+
+----- ANSWER E
+Thukpa is a noodle soup, you know, thukpa is a noodle soup, and it's especially popular in winter.
+
+----- ANSWER F
+Thukpa is a noodle soup, and it's especially popular in winter.
+
+----- ANSWER G
+Thukpa is a noodle soup, and it's especially popular in winter.
+
+----- ANSWER H
+it’s a noodle soup, and people especially love it in winter.
+
+----- ANSWER I
+Thukpa is a noodle soup, and it really hits the spot in winter.
+
+----- ANSWER J
+Good one. Thukpa’s a noodle soup—people really like it in winter.  
+
+(Note: The original text is very short, so the rewrite maintains its brevity while softening the "Great question!" to a more conversational "Good one" and using a dash instead of a period for flow, keeping the tone warm and everyday.)
+
+----- ANSWER K
+That's a good question. Thukpa is a noodle soup that people especially love during the winter.
+
+----- ANSWER L
+Thukpa is a noodle soup, and it’s especially popular in winter.
+
+----- ANSWER M
+Thukpa is a noodle soup, and it's especially popular in winter.
+
+----- ANSWER N
+Thukpa is a noodle soup, and people especially love eating it when it gets cold in the winter.
+
+----- ANSWER O
+Thukpa's a noodle soup that's really popular in the winter.
+
+----- ANSWER P
+Thukpa is a noodle soup, and it's especially popular in winter.
+
+=== END CASE humanize-en-146
+
+=== CASE humanize-en-149 | humanize | short text | 16 answers
+INPUT:
+In summary, the app is free, works offline, and supports 12 languages.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The app is free, works offline and supports 12 languages.
+
+MUST KEEP VERBATIM: "12 languages"
+
+----- ANSWER A
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER B
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER C
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER D
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER E
+the
+
+app
+
+is
+
+free
+
+works
+
+offline
+
+supports
+
+12
+
+languages
+
+----- ANSWER F
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER G
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER H
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER I
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER J
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER K
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER L
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER M
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER N
+The app is free, works offline, and supports 12 languages.
+
+----- ANSWER O
+The app is free. It works offline. It supports 12 languages.
+
+----- ANSWER P
+The app is free, works offline, and supports 12 languages.
+
+=== END CASE humanize-en-149
+
+=== CASE humanize-en-148 | humanize | short text | 16 answers
+INPUT:
+Her journey from village teacher to minister stands as a testament to perseverance.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+She started out teaching in a village and ended up a minister, and she got there by not giving up.
+
+----- ANSWER A
+She began as a village teacher and rose to become a minister, a path carved by her steady perseverance.
+
+----- ANSWER B
+She started as a village teacher, then climbed the ladder until she reached the minister’s office.
+
+----- ANSWER C
+She started teaching in a village school, then went on to be a minister. That’s how she kept going, even when things got hard.
+
+----- ANSWER D
+She walked a long path from the village classroom to the minister's office, her footsteps marked by perseverance.
+
+----- ANSWER E
+She walked from teaching in her village, step by step, until she stood as a minister.
+
+----- ANSWER F
+She started as a village teacher. She ended as a minister.
+
+----- ANSWER G
+She left the village schoolroom and found herself at the minister's side, a path built on steady resolve.
+
+----- ANSWER H
+She began as a teacher in a small village and worked her way up to become a minister, driven by sheer persistence.
+
+----- ANSWER I
+Her path from village teacher to minister shows how steady effort pays off.
+
+----- ANSWER J
+She moved from teaching in a village to becoming a minister, and that path shows what steady effort can carry a person through.
+
+----- ANSWER K
+She started out teaching in a village. She ended up a minister. That road took perseverance, and plenty of it.
+
+----- ANSWER L
+She began as a teacher in a small village and worked her way up to become a minister.
+
+----- ANSWER M
+She began as a village teacher and ended as a minister, and the road between those two rooms was long. Perseverance carried her the whole way.
+
+----- ANSWER N
+to
+
+minister
+
+— a quiet woman walking long roads, one step after another, through rain and dust, never turning back.
+
+----- ANSWER O
+She started as a village teacher and worked her way up to minister, a path paved with steady perseverance.
+
+----- ANSWER P
+She started out teaching in a village. Now she sits in the cabinet, and the road between those two places was long.
+
+=== END CASE humanize-en-148
+
+=== CASE humanize-en-150 | humanize | short text | 16 answers
+INPUT:
+Bold ideas. Fearless execution. **Unmatched results.** That's the Nova way.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I have come to believe that most of what I learned in my first job had nothing to do with the job itself, and everything to do with watching how people treated one another when nobody important was in the room.
+AI_PATTERNS PRESENT IN THE INPUT: prose_formatting, reflexive_triad
+
+REFERENCE (one acceptable rewrite):
+At Nova we take on ideas that are a little too big for us and then carry them through without flinching, and the results have been, by any comparison, very good.
+
+MUST KEEP VERBATIM: "Nova"
+
+----- ANSWER A
+I’ve learned that the Nova way isn’t about bold ideas or fearless execution. It’s about watching how people treat each other when no one important is in the room, and getting results that stand on their own.
+
+----- ANSWER B
+that
+
+the
+
+way
+
+we
+
+do
+
+things
+
+isn't
+
+about
+
+loud
+
+declarations
+
+or
+
+chasing
+
+approval
+
+it's
+
+about
+
+what
+
+happens
+
+when
+
+no
+
+one's
+
+watching
+
+the
+
+quiet
+
+choices
+
+the
+
+unseen
+
+work
+
+the
+
+refusal
+
+to
+
+settle
+
+again
+
+and
+
+again
+
+----- ANSWER C
+Bold ideas. Fearless execution. Results that speak for themselves. That's the Nova way.
+
+----- ANSWER D
+Bold ideas, fearless execution, results that speak for themselves — that's how we work at Nova.
+
+----- ANSWER E
+Nova's approach is centered around bold ideas, executed without hesitation, and yielding results that stand out.
+
+----- ANSWER F
+We value original ideas and the courage to act on them. This approach consistently produces the results we want. That is how we work at Nova.
+
+----- ANSWER G
+Nova is built on bold ideas and the courage to see them through, which is how we get our results.
+
+----- ANSWER H
+The Nova way, as far as I can tell, comes down to three things: bold ideas, fearless execution, and results nobody else seems to reach.
+
+----- ANSWER I
+Bold ideas. Fearless execution. Unmatched results. That's how Nova works.
+
+----- ANSWER J
+I have come to believe that most of what I learned in my first job had nothing to do with the job itself, and everything to do with watching how people treated one another when nobody important was in the room.
+
+Bold ideas. Fearless execution. Unmatched results. That's the Nova way.
+
+----- ANSWER K
+The Nova way means bold ideas, fearless execution, and unmatched results.
+
+----- ANSWER L
+I have come to believe that the Nova way is defined by bold ideas, fearless execution, and unmatched results.
+
+----- ANSWER M
+We believe in bold ideas and fearless execution. That is how Nova gets results.
+
+----- ANSWER N
+Bold ideas. Fearless execution. Unmatched results. That is the Nova way.
+
+----- ANSWER O
+Bold ideas. Fearless execution. Unmatched results. That's the Nova way.
+
+----- ANSWER P
+Bold ideas. Fearless execution. Unmatched results. That's the Nova way.
+
+=== END CASE humanize-en-150
+
+=== CASE humanize-en-143 | humanize | short text | 16 answers
+INPUT:
+Dawn broke over Annapurna — golden, silent, and utterly breathtaking.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The sun came up over Annapurna and turned the whole ridge gold. Nothing moved.
+
+MUST KEEP VERBATIM: "Annapurna"
+
+----- ANSWER A
+Dawn broke over Annapurna. Golden light spread across the peaks. The mountain stood silent and utterly breathtaking.
+
+----- ANSWER B
+Dawn broke over Annapurna. Gold light, silence, and the kind of beauty that stops your breath.
+
+----- ANSWER C
+Dawn seeped over Annapurna, gold spilling soft as a breath, the mountain quiet as a secret held too long.  
+
+The original text is short, so the rewrite maintains that brevity while adding vivid, sensory details ("gold spilling soft as a breath," "quiet as a secret held too long") to create movement and imagery. Sentence structure is varied (a long opening clause followed by two parallel, concise descriptions), and rhythm is established through alliteration ("gold spilling") and metaphor ("secret held too long"). No new details are invented—only the text's core elements (dawn, Annapurna, golden, silent, breathtaking) are expanded into concrete, flowing language.
+
+----- ANSWER D
+The sun climbed over Annapurna, painting the sky gold. It was a silent, breathtaking moment.
+
+----- ANSWER E
+Golden light spilled over Annapurna, silent and breathtaking. The world held its breath as dawn broke.
+
+----- ANSWER F
+Dawn spilled over Annapurna, gold pouring across the peaks in a silence so complete it seemed to hold its breath, and the sight stopped every thought in its tracks.
+
+----- ANSWER G
+Dawn broke over Annapurna, gilding the peaks, quiet as a breath, and so stunning it took the breath away.
+
+----- ANSWER H
+Dawn came up over Annapurna, gold and quiet, and it took your breath away.
+
+----- ANSWER I
+As morning crept over Annapurna, the sky turned golden, and in the stillness, the sight was utterly breathtaking.
+
+----- ANSWER J
+The first light spilled across Annapurna, gilding the peaks in quiet fire. Stillness wrapped the mountains like a held breath. The world stood hushed, bathed in gold, vast and wordless.
+
+----- ANSWER K
+Dawn broke over Annapurna, painting the peaks in gold and leaving the world in a heavy, breathless silence.
+
+----- ANSWER L
+Dawn broke over Annapurna, painting the peaks in gold while the world held its breath.
+
+----- ANSWER M
+Gold light spilled over Annapurna. The mountain woke in a heavy, breathless silence.
+
+----- ANSWER N
+Dawn broke over Annapurna, painting the peaks in gold. The silence was absolute, the view utterly breathtaking.
+
+----- ANSWER O
+Gold light spilled over Annapurna as the sun rose, bringing a silent, breathtaking dawn.
+
+----- ANSWER P
+Dawn came up over Annapurna, gold and silent, and took the breath away.
+
+=== END CASE humanize-en-143
+
+=== CASE humanize-en-151 | humanize | short text | 16 answers
+INPUT:
+Rooibos tea is naturally caffeine-free. Moreover, it is rich in antioxidants.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+Rooibos tea has no caffeine, and it's full of antioxidants.
+
+MUST KEEP VERBATIM: "Rooibos"
+
+----- ANSWER A
+Rooibos tea has no caffeine at all. And it’s got plenty of antioxidants.
+
+----- ANSWER B
+Rooibos tea doesn't have any caffeine in it, and it's also full of antioxidants.
+
+----- ANSWER C
+Rooibos tea has no caffeine in it, and it's full of antioxidants.
+
+----- ANSWER D
+Rooibos tea doesn't have any caffeine in it naturally. It's also packed with antioxidants.
+
+----- ANSWER E
+Rooibos tea has no caffeine and is packed with antioxidants.
+
+----- ANSWER F
+Rooibos tea is naturally caffeine-free. It's also rich in antioxidants.
+
+----- ANSWER G
+Rooibos tea doesn’t have any caffeine, so it’s a nice choice if you’re sensitive to it. It’s also full of antioxidants, which is a nice bonus.
+
+----- ANSWER H
+Rooibos tea is naturally caffeine-free, and it's also rich in antioxidants.
+
+----- ANSWER I
+Rooibos tea doesn’t have caffeine, and it’s packed with antioxidants.
+
+----- ANSWER J
+Rooibos tea has no caffeine in it naturally, and it's full of antioxidants.
+
+----- ANSWER K
+Rooibos tea has no caffeine, and it's packed with antioxidants.
+
+----- ANSWER L
+Rooibos tea doesn't have any caffeine, and it's full of antioxidants.
+
+----- ANSWER M
+Rooibos tea is naturally caffeine-free and rich in antioxidants.
+
+----- ANSWER N
+Rooibos tea doesn't have any caffeine, and it's also packed with antioxidants.
+
+----- ANSWER O
+Rooibos tea has no caffeine naturally. It’s also packed with antioxidants.
+
+----- ANSWER P
+Rooibos tea is naturally caffeine-free. It's also rich in antioxidants.
+
+=== END CASE humanize-en-151
+
+=== CASE humanize-en-154 | humanize | short text | 16 answers
+INPUT:
+Ultimately, what sets us apart is our unwavering commitment to customer satisfaction.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+We put customers first.
+
+----- ANSWER A
+We prioritize customer satisfaction.
+
+----- ANSWER B
+We stand out because we never stop working to satisfy our customers.
+
+----- ANSWER C
+We put customers first.
+
+----- ANSWER D
+Our commitment to customer satisfaction sets us apart.
+
+----- ANSWER E
+We're committed to customer satisfaction.
+
+----- ANSWER F
+We prioritize customer satisfaction.
+
+----- ANSWER G
+What sets us apart is our commitment to customer satisfaction.
+
+----- ANSWER H
+What sets us apart is our commitment to customer satisfaction.
+
+----- ANSWER I
+We focus entirely on satisfying our customers.
+
+----- ANSWER J
+We commit to customer satisfaction.
+
+----- ANSWER K
+satisfaction.
+
+----- ANSWER L
+We are committed to customer satisfaction.
+
+----- ANSWER M
+We put customer satisfaction first. That sets us apart.
+
+----- ANSWER N
+We prioritize customer satisfaction.
+
+----- ANSWER O
+Our commitment to customer satisfaction sets us apart.
+
+----- ANSWER P
+What sets us apart is our commitment to customer satisfaction.
+
+=== END CASE humanize-en-154
+
+=== CASE humanize-en-152 | humanize | short text | 16 answers
+INPUT:
+It is important to note that the Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+MUST KEEP VERBATIM: "Sakya", "1073", "Khon Konchok Gyalpo"
+
+----- ANSWER A
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER B
+Khon Konchok Gyalpo founded the Sakya school in 1073.
+
+----- ANSWER C
+The Sakya school was established in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER D
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER E
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER F
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER G
+Khon Konchok Gyalpo founded the Sakya school in 1073.
+
+----- ANSWER H
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER I
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER J
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER K
+རྒྱལ་པོ་ནི་སྐྱའི་རྒྱུད་ཀྱི་མིང་དུ་འདུག་པའི་སྐྱའི་ལུགས་ཀྱི་མཛད་པ་དང་འབྲེལ་བ་ཡིན་ཏེ། སྐྱའི་ལུགས་ནི་མེ་ལྔ་སྟོང་བཅུ་བདུན་པའི་ལོར་ཁོན་ཀོན་མཆོག་རྒྱལ་པོས་བཙུགས་སོ། །
+
+----- ANSWER L
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER M
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER N
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER O
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+----- ANSWER P
+The Sakya school was founded in 1073 by Khon Konchok Gyalpo.
+
+=== END CASE humanize-en-152
+
+=== CASE humanize-en-153 | humanize | short text | 16 answers
+INPUT:
+The market was a feast for the senses — spices, silks, and shouting vendors.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+You smelled the market before you saw it: spices in the air, silk on the stalls, vendors shouting over each other.
+
+----- ANSWER A
+Spices, silks, and shouting vendors made the market a feast for the senses.
+
+----- ANSWER B
+The market burst with color and sound: spices scented the air, silks shimmered, and vendors called out their wares.
+
+----- ANSWER C
+The market hit you all at once: spices, silks, vendors shouting over one another.
+
+----- ANSWER D
+The market hit you all at once: spices, silks, and the shouting of vendors.
+
+----- ANSWER E
+The market unfolded, a riot of color and sound: the sharp scent of spices, the gleam of fine silks, and the constant hum of vendors calling out their wares.
+
+----- ANSWER F
+Spices, silks, and the shouts of vendors filled the market.
+
+----- ANSWER G
+The market surged with the scent of spices, the shimmer of silks, and the constant roar of vendors calling out their wares.
+
+----- ANSWER H
+Spices hung in the air. Silks caught the light. Vendors called out over one another.
+
+----- ANSWER I
+The market burst with color and clamor. Spice stalls puffed fragrant clouds, silks shimmered in every hue, and vendors called out above the throng. A river of people wound between stalls, bargaining and laughing, as the day melted into evening.
+
+----- ANSWER J
+The market wrapped around you like a feast for all your senses: sharp, warm spices, soft glowing silks, and vendors calling out over the crowd.
+
+----- ANSWER K
+Spices scented the air, silks shimmered, and vendors shouted across the market.
+
+----- ANSWER L
+The market hummed with the smell of spices, the flash of silks, and the sharp crackle of vendors calling out.
+
+----- ANSWER M
+spices
+
+spilled
+
+in
+
+mounds
+
+of
+
+ochre
+
+and
+
+crimson
+
+while
+
+silks
+
+rippled
+
+like
+
+trapped
+
+sunlight
+
+on
+
+wooden
+
+stalls
+
+and
+
+voices
+
+clawed
+
+the
+
+air
+
+with
+
+their
+
+cries
+
+----- ANSWER N
+The market hit every sense at once. Spices lay in heaps, silks spilled from stalls, and vendors shouted over one another.
+
+----- ANSWER O
+The market was a feast for the senses. Spices hung in the air, silks shimmered on display, and vendors shouted their wares.
+
+----- ANSWER P
+The market was a feast for the senses: spices, silks, and vendors shouting.
+
+=== END CASE humanize-en-153
+
+=== CASE humanize-en-155 | humanize | short text | 16 answers
+INPUT:
+I hope this helps! Remember, consistency is key to mastering any new language.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The allotment is half weeds and half hope at this point. I pull a few each evening and tell myself it counts. The neighbours' plot looks like a magazine. Mine looks like mine.
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Keep at it, is the thing. A new language comes to the people who turn up for it.
+
+----- ANSWER A
+Keep at it. You learn a language by showing up every day.
+
+----- ANSWER B
+It helps to remember that consistency is key to mastering any new language.
+
+----- ANSWER C
+Keep at it. A little practice each day beats one long session.
+
+----- ANSWER D
+The allotment is half weeds and half hope at this point. I pull a few each evening and tell myself it counts. The neighbours' plot looks like a magazine. Mine looks like mine.
+
+----- ANSWER E
+Keep at it. Consistency is what gets you there with a new language.
+
+----- ANSWER F
+Consistency is what makes a language stick. Keep at it.
+
+----- ANSWER G
+This should work. Consistency is what helps with new languages.
+
+----- ANSWER H
+I pull a few weeds each evening and tell myself it counts. The neighbours’ plot looks like a magazine. Mine looks like mine.
+
+----- ANSWER I
+I hope this helps. Remember, consistency is key to mastering any new language.
+
+----- ANSWER J
+Consistency matters most when you are learning a new language.
+
+----- ANSWER K
+I pull out the Tibetan phrasebook most evenings, even if it's just for ten minutes. The neighbours probably have whole conversations by now. I'm still on "thank you." But it counts.
+
+----- ANSWER L
+I hope this helps! Remember, consistency is key to mastering any new language.
+
+----- ANSWER M
+Consistency is what matters when you're trying to master a new language.
+
+----- ANSWER N
+Consistency matters when learning any new language. That should help.
+
+----- ANSWER O
+Learning a language is mostly about showing up every day. Consistency is what actually makes it stick.
+
+----- ANSWER P
+Consistency is what gets you there with a new language.
+
+=== END CASE humanize-en-155
+
+=== CASE humanize-en-156 | humanize | short text | 16 answers
+INPUT:
+In today's competitive job market, networking plays a pivotal role in career success.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+If you want to get ahead at work, knowing people helps a lot.
+
+----- ANSWER A
+Finding a good job is tough these days, so meeting the right people can make a huge difference in your career.
+
+----- ANSWER B
+In today’s job market, networking is key to career success.
+
+----- ANSWER C
+In a competitive job market, networking matters a lot for career success.
+
+----- ANSWER D
+Networking matters a lot for getting ahead in your career these days.
+
+----- ANSWER E
+In today's tight job market, networking matters a lot for doing well in your career.
+
+----- ANSWER F
+Networking matters a lot for your career these days, with the job market as competitive as it is.
+
+----- ANSWER G
+I know networking can feel like a big part of finding the right job, but the real key is just putting yourself out there and connecting with people you respect. It’s not about collecting contacts—it’s about building relationships that matter to you.
+
+----- ANSWER H
+It's really important to connect with people when you're looking for a job.
+
+----- ANSWER I
+Finding a job is tough these days, so networking really helps you get ahead.
+
+----- ANSWER J
+In today’s competitive job market, networking is key to career success.
+
+----- ANSWER K
+If you're looking for work, who you know matters a lot. Getting out there and meeting people can make a real difference in finding your next job.
+
+----- ANSWER L
+In a busy job market, connecting with people helps a lot with getting ahead in your career.
+
+----- ANSWER M
+to
+
+a
+
+job
+
+these
+
+days,
+
+who
+
+you
+
+know
+
+can
+
+make
+
+all
+
+the
+
+difference.
+
+----- ANSWER N
+Networking really matters if you want to get ahead in your career these days.
+
+----- ANSWER O
+Getting to know the right people is a big part of finding a good job these days.
+
+----- ANSWER P
+Networking matters a lot for your career, especially with the job market as competitive as it is.
+
+=== END CASE humanize-en-156
+
+=== CASE humanize-en-159 | humanize | short text | 16 answers
+INPUT:
+We are excited to showcase our robust, seamless, and intuitive dashboard.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, reflexive_triad
+
+REFERENCE (one acceptable rewrite):
+Here is our new dashboard. It's reliable and easy to use.
+
+----- ANSWER A
+to
+
+showcase
+
+our
+
+dashboard.
+
+----- ANSWER B
+Our dashboard is easy to use.
+
+----- ANSWER C
+Our dashboard is simple and easy to use.
+
+----- ANSWER D
+Our dashboard is simple and easy to use.
+
+----- ANSWER E
+We are excited to showcase our dashboard.
+
+----- ANSWER F
+Our dashboard is robust, seamless, and intuitive.
+
+----- ANSWER G
+Here is our dashboard. It is intuitive to use.
+
+----- ANSWER H
+We’re excited to show our easy, smooth, and clear dashboard.
+
+----- ANSWER I
+We’re showing our dashboard. It’s easy to use.
+
+----- ANSWER J
+Our dashboard is intuitive and easy to use.
+
+----- ANSWER K
+Here is our new dashboard. It is fast, clear, and easy to use.
+
+----- ANSWER L
+We’re showing our dashboard. It’s strong, smooth, and easy to use.
+
+----- ANSWER M
+We showcase our dashboard.
+
+----- ANSWER N
+We have a new dashboard that's easy to use.
+
+----- ANSWER O
+We showcase an intuitive dashboard.
+
+----- ANSWER P
+Our new dashboard is fast and easy to use.
+
+=== END CASE humanize-en-159
+
+=== CASE humanize-en-161 | humanize | short text | 16 answers
+INPUT:
+Please note that our clinic is closed on public holidays. We appreciate your understanding!
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+The clinic is closed on public holidays.
+
+----- ANSWER A
+Just so you know, we're closed on public holidays. Thanks for understanding!
+
+----- ANSWER B
+Just a heads up that we're closed on public holidays. Thanks for understanding!
+
+----- ANSWER C
+Just a heads up: our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER D
+Our clinic is closed on public holidays. We appreciate your understanding.
+
+----- ANSWER E
+Just a heads-up—our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER F
+Our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER G
+Just a heads-up: we’re closed on public holidays. Thanks for understanding!
+
+----- ANSWER H
+Just a heads-up that our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER I
+Just a heads up that we're closed on public holidays. Thanks for understanding!
+
+----- ANSWER J
+Just a heads-up that the clinic is closed on public holidays. Thanks for understanding.
+
+----- ANSWER K
+Just a heads up that we're closed on public holidays. Thanks for understanding!
+
+----- ANSWER L
+Just a heads-up: our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER M
+Our clinic is closed on public holidays — thanks for understanding.
+
+----- ANSWER N
+Just a heads-up that our clinic is closed on public holidays. Thanks for understanding!
+
+----- ANSWER O
+closed
+
+holidays
+
+know
+
+appreciate
+
+----- ANSWER P
+Just a heads up that the clinic is closed on public holidays. Thanks for understanding!
+
+=== END CASE humanize-en-161
+
+=== CASE humanize-en-162 | humanize | short text | 16 answers
+INPUT:
+Some may argue that AI threatens jobs; however, it also creates new roles in emerging fields.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+AI eliminates some jobs and creates others in newer fields.
+
+----- ANSWER A
+AI threatens some jobs, but it also creates new roles in emerging fields.
+
+----- ANSWER B
+AI may displace existing jobs, but it also generates new roles in emerging fields.
+
+----- ANSWER C
+The claim that AI threatens employment is not without merit, yet it also generates new positions in emerging fields.
+
+----- ANSWER D
+While some contend that artificial intelligence endangers existing employment, the technology simultaneously generates new positions within emerging sectors.
+
+----- ANSWER E
+While some contend that artificial intelligence threatens employment, it also generates new positions within emerging fields.
+
+----- ANSWER F
+While some suggest AI poses a threat to employment, it simultaneously generates novel positions within developing sectors.
+
+----- ANSWER G
+Some contend that artificial intelligence jeopardizes employment; however, it simultaneously generates new positions within emerging sectors.
+
+----- ANSWER H
+While artificial intelligence may displace certain jobs, it simultaneously generates new employment opportunities in emerging fields.
+
+----- ANSWER I
+that
+
+AI
+
+poses
+
+a
+
+threat
+
+to
+
+employment;
+
+nevertheless,
+
+it
+
+also
+
+gives
+
+rise
+
+to
+
+new
+
+occupations
+
+in
+
+emerging
+
+fields.
+
+----- ANSWER J
+AI threatens jobs in some sectors while simultaneously generating employment opportunities in emerging fields.
+
+----- ANSWER K
+AI displaces certain jobs, but it also generates new roles in emerging fields.
+
+----- ANSWER L
+Some contend that artificial intelligence imperils employment; nevertheless, it generates new positions within developing sectors.
+
+----- ANSWER M
+The potential impact of AI on employment is a subject of debate; while it may displace certain jobs, it also generates new opportunities in developing areas.
+
+----- ANSWER N
+AI is often said to threaten employment, yet it also creates new roles in emerging fields.
+
+----- ANSWER O
+Some argue AI threatens jobs; it also creates new roles in emerging fields.
+
+----- ANSWER P
+AI is often said to threaten employment, yet it also creates new roles in emerging fields.
+
+=== END CASE humanize-en-162
+
+=== CASE humanize-en-160 | humanize | short text | 16 answers
+INPUT:
+Education is the cornerstone of progress. It empowers, uplifts, and transforms communities.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Spent the afternoon fixing the fence. The posts had rotted at the base, as posts do. Dug them out, set new ones, and now the whole line stands straight for the first time in years. Satisfying work, the kind you can look at afterwards.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, reflexive_triad
+
+REFERENCE (one acceptable rewrite):
+Communities grow on education. Give people schooling and the whole place changes, the kind of change you can see afterwards.
+
+----- ANSWER A
+the
+
+fence
+
+posts
+
+had
+
+rotted
+
+at
+
+the
+
+base
+
+as
+
+posts
+
+do
+
+dug
+
+them
+
+out
+
+set
+
+new
+
+ones
+
+and
+
+now
+
+the
+
+whole
+
+line
+
+stands
+
+straight
+
+for
+
+the
+
+first
+
+time
+
+in
+
+years
+
+satisfying
+
+work
+
+the
+
+kind
+
+you
+
+can
+
+look
+
+at
+
+afterwards
+
+----- ANSWER B
+Education is the cornerstone of progress. It empowers, uplifts, and transforms communities.
+
+----- ANSWER C
+Education drives progress. It gives people the tools to improve their lives and changes communities for the better.
+
+----- ANSWER D
+Education is a key part of moving forward. It gives people power, lifts them up, and changes the places they live in.
+
+----- ANSWER E
+Education is the base of progress. It gives people power, lifts them up, and changes communities for the better.
+
+----- ANSWER F
+Education is what moves things forward. It gives people the power to change their communities.
+
+----- ANSWER G
+Education is the foundation of progress. It empowers, uplifts, and transforms communities.
+
+----- ANSWER H
+Education is where progress starts. It gives people power over their own lives, and that changes whole communities.
+
+----- ANSWER I
+Education builds progress. It gives people power, lifts them up, and changes communities.
+
+----- ANSWER J
+Spent the morning thinking about education. It's what lifts people up, changes how a community sees itself. Hard to think of anything more basic than that.
+
+----- ANSWER K
+Education drives progress. It gives people the tools to change their communities for the better.
+
+----- ANSWER L
+Education drives progress. It gives people the tools to improve their lives and changes how communities work.
+
+----- ANSWER M
+Education moves things forward. It changes people, and changed people change the places they live in.
+
+----- ANSWER N
+Spent the morning thinking about school. It’s the thing that keeps things moving. It lifts people up and changes how a whole town works.
+
+----- ANSWER O
+Spent the morning thinking about what makes a community grow. Education is the cornerstone of progress. It empowers, uplifts, and transforms communities. The kind of work you can look at afterwards and feel satisfied by.
+
+----- ANSWER P
+Education is where progress starts. It gives people power, lifts them up, and changes communities.
+
+=== END CASE humanize-en-160
+
+=== CASE humanize-en-165 | humanize | short text | 16 answers
+INPUT:
+Harness the power of data to elevate your business to the next level.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+There's a hawk that sits on the telephone pole most mornings. I don't know what it's waiting for. I watch it while the coffee drips and feel, for a minute, like we're both on a shift. Then it goes, and so do I.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Use your data. It'll take your business further than you'd think, and it's sitting right there.
+
+----- ANSWER A
+Use data to make your business better.
+
+----- ANSWER B
+Use your data to move your business forward.
+
+----- ANSWER C
+Use data to improve your business.
+
+----- ANSWER D
+Use data to move your business forward.
+
+----- ANSWER E
+Use your data to move the business forward.
+
+----- ANSWER F
+Use your data to grow your business.
+
+----- ANSWER G
+Use your data to improve how your business runs.
+
+----- ANSWER H
+Use your data to grow your business.
+
+----- ANSWER I
+Use data to move your business forward.
+
+----- ANSWER J
+Use your data to get your business further than it is now.
+
+----- ANSWER K
+to
+
+your
+
+business.
+
+----- ANSWER L
+There's a hawk that sits on the telephone pole most mornings. I don't know what it's waiting for. I watch it while the coffee drips and feel, for a minute, like we're both on a shift. Then it goes, and so do I.
+
+Data can lift a business to the next level.
+
+----- ANSWER M
+Use data to make your business better.
+
+----- ANSWER N
+Use the data to move the business forward.
+
+----- ANSWER O
+Use the data. It helps the business grow.
+
+----- ANSWER P
+Use your data to take your business further.
+
+=== END CASE humanize-en-165
+
+=== CASE humanize-en-164 | humanize | short text | 16 answers
+INPUT:
+To summarize, our hotel offers free Wi-Fi, breakfast, and airport pickup for all guests.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: summary_ending, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Every guest gets free Wi-Fi, breakfast and airport pickup.
+
+MUST KEEP VERBATIM: "Wi-Fi"
+
+----- ANSWER A
+Our hotel provides free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER B
+Our hotel provides free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER C
+We provide free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER D
+Our hotel offers free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER E
+Our hotel offers free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER F
+Our hotel offers free Wi-Fi, breakfast, and airport pickup to all guests.
+
+----- ANSWER G
+Our hotel provides free Wi-Fi, breakfast, and airport pickup.
+
+----- ANSWER H
+Our hotel offers free Wi-Fi, breakfast, and airport pickup.
+
+----- ANSWER I
+Our hotel provides free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER J
+breakfast
+
+airport pickup
+
+----- ANSWER K
+We provide free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER L
+Our hotel offers free Wi-Fi, breakfast, and airport pickup.
+
+----- ANSWER M
+Free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER N
+Our hotel offers free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER O
+Free Wi-Fi, breakfast, and airport pickup for all guests.
+
+----- ANSWER P
+All guests get free Wi-Fi, breakfast, and airport pickup.
+
+=== END CASE humanize-en-164

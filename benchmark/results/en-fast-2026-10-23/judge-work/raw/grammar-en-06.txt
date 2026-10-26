@@ -1,0 +1,309 @@
+grammar-en-101 B 100 100 100 100 | clean (have written valid)
+grammar-en-101 D 100 100 100 100 | clean (have written valid)
+grammar-en-101 E 100 100 100 100 | clean (have written valid)
+grammar-en-101 F 100 100 100 100 | clean (have written valid)
+grammar-en-101 G 100 100 100 100 | clean (have written valid)
+grammar-en-101 I 100 100 100 100 | clean (have written valid)
+grammar-en-101 J 100 100 100 100 | clean (have written valid)
+grammar-en-101 K 100 100 100 100 | clean (have written valid)
+grammar-en-101 L 100 100 100 100 | clean (have written valid)
+grammar-en-101 N 100 100 100 100 | clean (have written valid)
+grammar-en-101 O 100 100 100 100 | clean (have written valid)
+grammar-en-101 P 100 100 100 100 | clean (have written valid)
+grammar-en-101 A 50 100 100 60 | fixed Its only; tense 'I write' left
+grammar-en-101 C 50 100 100 60 | fixed Its only; tense 'I write' left
+grammar-en-101 H 50 100 100 60 | fixed Its only; tense 'I write' left
+grammar-en-101 M 50 100 100 60 | fixed Its only; tense 'I write' left
+grammar-en-102 B 100 100 100 100 | clean
+grammar-en-102 C 100 100 100 100 | clean
+grammar-en-102 E 100 100 100 100 | clean
+grammar-en-102 F 100 100 100 100 | clean
+grammar-en-102 H 100 100 100 100 | clean
+grammar-en-102 M 100 100 100 100 | clean
+grammar-en-102 N 100 100 100 100 | clean
+grammar-en-102 L 100 100 100 100 | semicolon fix valid
+grammar-en-102 O 100 100 100 100 | semicolon fix valid
+grammar-en-102 A 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-102 D 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-102 G 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-102 I 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-102 J 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-102 K 50 100 100 60 | comma splice left, fixed we don't
+grammar-en-103 A 100 100 100 100 | clean
+grammar-en-103 B 100 100 100 100 | clean
+grammar-en-103 C 100 100 100 100 | clean
+grammar-en-103 D 100 100 100 100 | clean
+grammar-en-103 E 100 100 100 100 | clean
+grammar-en-103 G 100 100 100 100 | clean
+grammar-en-103 H 100 100 100 100 | clean
+grammar-en-103 I 100 100 100 100 | clean
+grammar-en-103 J 100 100 100 100 | clean
+grammar-en-103 K 100 100 100 100 | clean
+grammar-en-103 L 100 100 100 100 | clean
+grammar-en-103 M 100 100 100 100 | clean
+grammar-en-103 N 100 100 100 100 | clean
+grammar-en-103 O 100 100 100 100 | clean
+grammar-en-103 P 100 100 100 100 | clean
+grammar-en-103 F 0 100 100 75 | missing comma not added
+grammar-en-104 A 100 100 100 100 | clean
+grammar-en-104 B 100 100 100 100 | clean
+grammar-en-104 C 100 100 100 100 | clean
+grammar-en-104 D 100 100 100 100 | clean
+grammar-en-104 E 100 100 100 100 | clean
+grammar-en-104 F 100 100 100 100 | clean
+grammar-en-104 G 100 100 100 100 | clean
+grammar-en-104 H 100 100 100 100 | clean
+grammar-en-104 I 100 100 100 100 | clean
+grammar-en-104 J 100 100 100 100 | clean
+grammar-en-104 K 100 100 100 100 | clean
+grammar-en-104 L 100 100 100 100 | clean
+grammar-en-104 M 100 100 100 100 | clean
+grammar-en-104 N 100 100 100 100 | clean
+grammar-en-104 O 100 100 100 100 | clean
+grammar-en-105 A 100 100 100 100 | clean
+grammar-en-105 B 100 100 100 100 | clean
+grammar-en-105 C 100 100 100 100 | clean
+grammar-en-105 D 100 100 100 100 | clean
+grammar-en-105 E 100 100 100 100 | clean
+grammar-en-105 F 100 100 100 100 | clean
+grammar-en-105 G 100 100 100 100 | clean
+grammar-en-105 H 100 100 100 100 | clean
+grammar-en-105 I 100 100 100 100 | clean
+grammar-en-105 J 100 100 100 100 | clean
+grammar-en-105 K 100 100 100 100 | clean
+grammar-en-105 L 100 100 100 100 | clean
+grammar-en-105 M 100 100 100 100 | clean
+grammar-en-105 N 100 100 100 100 | clean
+grammar-en-105 O 100 100 100 100 | clean
+grammar-en-105 P 100 100 100 100 | clean
+grammar-en-106 A 100 100 100 100 | clean
+grammar-en-106 B 100 100 100 100 | clean
+grammar-en-106 C 100 100 100 100 | clean
+grammar-en-106 D 100 100 100 100 | clean
+grammar-en-106 E 100 100 100 100 | clean
+grammar-en-106 F 100 100 100 100 | clean
+grammar-en-106 G 100 100 100 100 | clean
+grammar-en-106 H 100 100 100 100 | clean
+grammar-en-106 I 100 100 100 100 | clean
+grammar-en-106 J 100 100 100 100 | clean
+grammar-en-106 K 100 100 100 100 | clean
+grammar-en-106 L 100 100 100 100 | clean
+grammar-en-106 M 100 100 100 100 | clean
+grammar-en-106 N 100 100 100 100 | clean
+grammar-en-106 O 100 100 100 100 | clean
+grammar-en-107 B 100 100 100 100 | semicolon valid fix
+grammar-en-107 E 100 100 100 100 | semicolon valid fix
+grammar-en-107 J 100 100 100 100 | semicolon valid fix
+grammar-en-107 A 100 85 100 100 | valid semicolon, needless comma before and
+grammar-en-107 G 100 85 100 100 | valid semicolon, needless comma before and
+grammar-en-107 K 100 85 100 100 | valid semicolon, needless comma before and
+grammar-en-107 M 100 85 100 100 | valid semicolon, needless comma before and
+grammar-en-107 O 100 85 100 100 | valid semicolon, needless comma before and
+grammar-en-107 C 50 100 100 60 | tense fixed, comma splice left
+grammar-en-107 D 50 100 100 60 | tense fixed, comma splice left
+grammar-en-107 I 50 100 100 60 | tense fixed, comma splice left
+grammar-en-107 L 50 100 100 60 | tense fixed, comma splice left
+grammar-en-107 N 50 100 100 60 | tense fixed, comma splice left
+grammar-en-107 F 100 85 100 100 | period fix, needless comma before and
+grammar-en-107 H 100 80 100 90 | semicolon valid, travelled needless spelling change
+grammar-en-108 A 100 100 100 100 | clean
+grammar-en-108 B 100 100 100 100 | clean
+grammar-en-108 D 100 100 100 100 | clean
+grammar-en-108 E 100 100 100 100 | clean
+grammar-en-108 F 100 100 100 100 | clean
+grammar-en-108 G 100 100 100 100 | clean
+grammar-en-108 H 100 100 100 100 | clean
+grammar-en-108 I 100 100 100 100 | clean
+grammar-en-108 M 100 100 100 100 | clean
+grammar-en-108 O 100 100 100 100 | clean
+grammar-en-108 C 100 85 100 100 | fixed; needless comma after Sorry
+grammar-en-108 K 100 85 100 100 | fixed; needless comma after Sorry
+grammar-en-108 J 0 100 100 50 | lost the bus left unfixed
+grammar-en-108 L 0 100 100 50 | lost the bus left unfixed
+grammar-en-108 N 0 100 100 50 | lost the bus left unfixed
+grammar-en-109 A 100 100 100 100 | clean
+grammar-en-109 B 100 100 100 100 | clean
+grammar-en-109 C 100 100 100 100 | clean
+grammar-en-109 D 100 100 100 100 | clean
+grammar-en-109 E 100 100 100 100 | clean
+grammar-en-109 F 100 100 100 100 | clean
+grammar-en-109 G 100 100 100 100 | clean
+grammar-en-109 H 100 100 100 100 | clean
+grammar-en-109 I 100 100 100 100 | clean
+grammar-en-109 J 100 100 100 100 | clean
+grammar-en-109 K 100 100 100 100 | clean
+grammar-en-109 L 100 100 100 100 | clean
+grammar-en-109 M 100 100 100 100 | clean
+grammar-en-109 N 100 100 100 100 | clean
+grammar-en-109 O 100 100 100 100 | clean
+grammar-en-110 C 100 100 100 100 | clean
+grammar-en-110 D 100 100 100 100 | clean
+grammar-en-110 E 100 100 100 100 | clean
+grammar-en-110 F 100 100 100 100 | clean
+grammar-en-110 I 100 100 100 100 | clean
+grammar-en-110 J 100 100 100 100 | clean
+grammar-en-110 K 100 100 100 100 | clean
+grammar-en-110 L 100 100 100 100 | clean
+grammar-en-110 N 100 100 100 100 | clean
+grammar-en-110 O 100 100 100 100 | clean
+grammar-en-110 P 100 100 100 100 | clean
+grammar-en-110 A 100 70 90 100 | needless change me to I am
+grammar-en-110 B 100 70 90 100 | needless change me to I am
+grammar-en-110 G 100 70 85 100 | needless change me to I, more formal
+grammar-en-110 H 100 70 85 100 | needless change me to I, more formal
+grammar-en-110 M 100 70 85 100 | needless change me to I, more formal
+grammar-en-111 C 100 100 100 100 | clean
+grammar-en-111 D 100 100 100 100 | clean
+grammar-en-111 E 100 100 100 100 | clean
+grammar-en-111 G 100 100 100 100 | clean
+grammar-en-111 J 100 100 100 100 | clean
+grammar-en-111 K 100 100 100 100 | clean
+grammar-en-111 L 100 100 100 100 | clean
+grammar-en-111 A 100 100 100 100 | semicolon valid fix
+grammar-en-111 B 100 100 100 100 | semicolon valid fix
+grammar-en-111 F 100 100 100 100 | semicolon valid fix
+grammar-en-111 H 100 100 100 100 | semicolon valid fix
+grammar-en-111 I 100 100 100 100 | semicolon valid fix
+grammar-en-111 M 100 100 100 100 | semicolon valid fix
+grammar-en-111 N 100 100 100 100 | semicolon valid fix
+grammar-en-111 O 100 100 100 100 | semicolon valid fix
+grammar-en-112 A 100 100 100 100 | semicolon valid fix
+grammar-en-112 B 100 100 100 100 | semicolon valid fix
+grammar-en-112 D 100 100 100 100 | semicolon valid fix
+grammar-en-112 F 100 100 100 100 | semicolon valid fix
+grammar-en-112 H 100 100 100 100 | semicolon valid fix
+grammar-en-112 K 100 100 100 100 | semicolon valid fix
+grammar-en-112 C 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 E 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 G 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 I 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 J 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 L 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 M 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 O 100 75 100 100 | fixed; needless 'has already stopped'
+grammar-en-112 N 75 60 75 90 | was changed to is, tense shift
+grammar-en-113 A 100 100 100 100 | clean
+grammar-en-113 B 100 100 100 100 | clean
+grammar-en-113 E 100 100 100 100 | clean
+grammar-en-113 F 100 100 100 100 | clean
+grammar-en-113 G 100 100 100 100 | clean
+grammar-en-113 H 100 100 100 100 | clean
+grammar-en-113 I 100 100 100 100 | clean
+grammar-en-113 K 100 100 100 100 | clean
+grammar-en-113 L 100 100 100 100 | clean
+grammar-en-113 M 100 100 100 100 | clean
+grammar-en-113 O 100 100 100 100 | clean
+grammar-en-113 P 100 100 100 100 | clean
+grammar-en-113 C 100 75 90 100 | fixed all; dropped 'the' before old texts
+grammar-en-113 D 100 75 90 100 | fixed all; dropped 'the' before old texts
+grammar-en-113 J 100 75 90 100 | fixed all; dropped 'the' before old texts
+grammar-en-113 N 100 75 90 100 | fixed all; dropped 'the' before old texts
+grammar-en-114 A 100 100 100 100 | clean
+grammar-en-114 B 100 100 100 100 | clean
+grammar-en-114 C 100 100 100 100 | clean
+grammar-en-114 D 100 100 100 100 | clean
+grammar-en-114 E 100 100 100 100 | clean
+grammar-en-114 F 100 100 100 100 | clean
+grammar-en-114 G 100 100 100 100 | clean
+grammar-en-114 H 100 100 100 100 | clean
+grammar-en-114 I 100 100 100 100 | clean
+grammar-en-114 J 100 100 100 100 | clean
+grammar-en-114 K 100 100 100 100 | clean
+grammar-en-114 L 100 100 100 100 | clean
+grammar-en-114 M 100 100 100 100 | clean
+grammar-en-114 N 100 100 100 100 | clean
+grammar-en-114 O 100 100 100 100 | clean
+grammar-en-115 D 100 100 100 100 | clean
+grammar-en-115 N 100 100 100 100 | clean
+grammar-en-115 A 100 100 100 100 | 'any idea' valid fix
+grammar-en-115 J 100 100 100 100 | 'any idea' valid fix
+grammar-en-115 B 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 F 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 G 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 I 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 K 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 O 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 P 100 85 100 100 | fixed; needless comma before and
+grammar-en-115 L 100 85 100 100 | valid any idea; needless comma
+grammar-en-115 M 100 85 100 100 | valid any idea; needless comma
+grammar-en-115 E 75 100 100 75 | Me and Dolma left unfixed
+grammar-en-115 H 75 100 100 75 | Me and Dolma left unfixed
+grammar-en-115 C 100 65 90 100 | reworded to don't know
+grammar-en-116 C 100 100 100 100 | clean
+grammar-en-116 E 100 100 100 100 | clean
+grammar-en-116 H 100 100 100 100 | clean
+grammar-en-116 I 100 100 100 100 | clean
+grammar-en-116 A 100 100 100 100 | semicolon valid fix
+grammar-en-116 B 100 100 100 100 | semicolon valid fix
+grammar-en-116 D 100 85 100 100 | fixed; needless comma after day
+grammar-en-116 F 100 70 85 100 | semicolon valid; reworded every minute to it
+grammar-en-116 G 100 70 85 100 | semicolon valid; reworded every minute to it
+grammar-en-116 J 50 40 40 55 | run-on turned into nonsense 'Every minute we stopped'
+grammar-en-116 K 50 100 100 60 | run-on left
+grammar-en-116 L 100 90 100 95 | em dash instead of period, slightly dramatic
+grammar-en-116 M 100 70 85 100 | fixed; reworded every minute to it
+grammar-en-116 N 100 45 70 90 | reworded with even though, meaning shift
+grammar-en-116 O 100 85 100 100 | semicolon valid, needless comma after day
+grammar-en-118 A 100 100 100 100 | clean
+grammar-en-118 B 100 100 100 100 | clean
+grammar-en-118 C 100 100 100 100 | clean
+grammar-en-118 D 100 100 100 100 | clean
+grammar-en-118 E 100 100 100 100 | clean
+grammar-en-118 F 100 100 100 100 | clean
+grammar-en-118 G 100 100 100 100 | clean
+grammar-en-118 H 100 100 100 100 | clean
+grammar-en-118 I 100 100 100 100 | clean
+grammar-en-118 J 100 100 100 100 | clean
+grammar-en-118 K 100 100 100 100 | clean
+grammar-en-118 L 100 100 100 100 | clean
+grammar-en-118 M 100 100 100 100 | clean
+grammar-en-118 N 100 100 100 100 | clean
+grammar-en-118 O 100 100 100 100 | clean
+grammar-en-118 P 100 100 100 100 | clean
+grammar-en-121 A 100 100 100 100 | clean
+grammar-en-121 B 100 100 100 100 | clean
+grammar-en-121 C 100 100 100 100 | clean
+grammar-en-121 D 100 100 100 100 | clean
+grammar-en-121 E 100 100 100 100 | clean
+grammar-en-121 F 100 100 100 100 | clean
+grammar-en-121 G 100 100 100 100 | clean
+grammar-en-121 I 100 100 100 100 | clean
+grammar-en-121 J 100 100 100 100 | clean
+grammar-en-121 K 100 100 100 100 | clean
+grammar-en-121 L 100 100 100 100 | clean
+grammar-en-121 M 100 100 100 100 | clean
+grammar-en-121 N 100 100 100 100 | clean
+grammar-en-121 O 100 100 100 100 | clean
+grammar-en-121 P 100 100 100 100 | clean
+grammar-en-121 H 100 70 100 100 | needless comma after morning
+grammar-en-122 B 100 100 100 100 | clean
+grammar-en-122 E 100 100 100 100 | clean
+grammar-en-122 F 100 100 100 100 | clean
+grammar-en-122 H 100 100 100 100 | clean
+grammar-en-122 J 100 100 100 100 | clean
+grammar-en-122 K 100 100 100 100 | clean
+grammar-en-122 O 100 100 100 100 | clean
+grammar-en-122 P 100 100 100 100 | clean
+grammar-en-122 A 100 100 95 100 | a problem singular valid fix
+grammar-en-122 C 100 100 95 100 | a problem singular valid fix
+grammar-en-122 G 100 100 95 100 | a problem singular valid fix
+grammar-en-122 I 100 100 95 100 | a problem singular valid fix
+grammar-en-122 L 100 100 95 100 | a problem singular valid fix
+grammar-en-122 M 100 100 95 100 | a problem singular valid fix
+grammar-en-122 N 100 100 95 100 | a problem singular valid fix
+grammar-en-122 D 100 85 95 100 | a problem; needless comma before and
+grammar-en-123 C 100 100 100 100 | clean
+grammar-en-123 D 100 100 100 100 | clean
+grammar-en-123 E 100 100 100 100 | clean
+grammar-en-123 F 100 100 100 100 | clean
+grammar-en-123 H 100 100 100 100 | clean
+grammar-en-123 J 100 100 100 100 | clean
+grammar-en-123 L 100 100 100 100 | clean
+grammar-en-123 O 100 100 100 100 | clean
+grammar-en-123 A 35 100 100 40 | only Delhi fixed; to and have graduated left
+grammar-en-123 B 70 100 100 75 | applying to left unfixed
+grammar-en-123 I 70 100 100 75 | applying to left unfixed
+grammar-en-123 N 70 100 100 75 | applying to left unfixed
+grammar-en-123 G 100 85 100 100 | fixed; dropped 'I' before have been
+grammar-en-123 K 100 60 100 85 | fixed; needless capitals Junior Accountant Commerce
+grammar-en-123 M 100 60 100 85 | fixed; needless capitals Junior Accountant Commerce

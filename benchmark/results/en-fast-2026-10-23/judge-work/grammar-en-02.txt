@@ -1,0 +1,1182 @@
+JUDGE CHUNK grammar-en-02: 20 cases (grammar-en-021 to grammar-en-040), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-021 | grammar | short text | 16 answers
+INPUT:
+Be careful! The strap on your bag is lose.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "is lose" -> "is loose"
+
+ANSWER KEY (the fully corrected text):
+Be careful! The strap on your bag is loose.
+
+----- ANSWER A
+Be careful! The strap on your bag is loose.
+
+----- ANSWER B
+Be careful! The strap on your bag is loose.
+
+----- ANSWER C
+Be careful! The strap on your bag is loose.
+
+----- ANSWER D
+Be careful! The strap on your bag is loose.
+
+----- ANSWER E
+Be careful! The strap on your bag is loose.
+
+----- ANSWER F
+Be careful! The strap on your bag is loose.
+
+----- ANSWER G
+Be careful! The strap on your bag is loose.
+
+----- ANSWER H
+Be careful! The strap on your bag is loose.
+
+----- ANSWER I
+Be careful! The strap on your bag is loose.
+
+----- ANSWER J
+Be careful! The strap on your bag is loose.
+
+----- ANSWER K
+Be careful! The strap on your bag is loose.
+
+----- ANSWER L
+Be careful! The strap on your bag is loose.
+
+----- ANSWER M
+Be careful! The strap on your bag is loose.
+
+----- ANSWER N
+Be careful! The strap on your bag is loose.
+
+----- ANSWER O
+Be careful! The strap on your bag is loose.
+
+----- ANSWER P
+Be careful! The strap on your bag is loose.
+
+=== END CASE grammar-en-021
+
+=== CASE grammar-en-022 | grammar | short text | 16 answers
+INPUT:
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER B
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER C
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER D
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER E
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER F
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER G
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER H
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER I
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER J
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER K
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER L
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER M
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER N
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER O
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+----- ANSWER P
+The monastery is on a hill above the old town, and visitors can walk there in twenty minutes.
+
+=== END CASE grammar-en-022
+
+=== CASE grammar-en-023 | grammar | short text | 16 answers
+INPUT:
+I am living in this city since 2019, and I really like it.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/verb_tense] "I am living" -> "I have been living"
+
+ANSWER KEY (the fully corrected text):
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER A
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER B
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER C
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER D
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER E
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER F
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER G
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER H
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER I
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER J
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER K
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER L
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER M
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER N
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER O
+I have been living in this city since 2019, and I really like it.
+
+----- ANSWER P
+I have been living in this city since 2019, and I really like it.
+
+=== END CASE grammar-en-023
+
+=== CASE grammar-en-024 | grammar | short text | 16 answers
+INPUT:
+The weather today is better then yesterday.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "better then" -> "better than"
+
+ANSWER KEY (the fully corrected text):
+The weather today is better than yesterday.
+
+----- ANSWER A
+The weather today is better than yesterday.
+
+----- ANSWER B
+The weather today is better than yesterday.
+
+----- ANSWER C
+The weather today is better than yesterday.
+
+----- ANSWER D
+The weather today is better than yesterday.
+
+----- ANSWER E
+The weather today is better than yesterday.
+
+----- ANSWER F
+The weather today is better than yesterday.
+
+----- ANSWER G
+The weather today is better than yesterday.
+
+----- ANSWER H
+The weather today is better than yesterday.
+
+----- ANSWER I
+The weather today is better than yesterday.
+
+----- ANSWER J
+The weather today is better than yesterday.
+
+----- ANSWER K
+The weather today is better than yesterday.
+
+----- ANSWER L
+The weather today is better than yesterday.
+
+----- ANSWER M
+The weather today is better than yesterday.
+
+----- ANSWER N
+The weather today is better than yesterday.
+
+----- ANSWER O
+The weather today is better than yesterday.
+
+----- ANSWER P
+The weather today is better than yesterday.
+
+=== END CASE grammar-en-024
+
+=== CASE grammar-en-025 | grammar | short text | 16 answers
+INPUT:
+He readed the whole book in one night.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/irregular_verb] "readed" -> "read"
+
+ANSWER KEY (the fully corrected text):
+He read the whole book in one night.
+
+----- ANSWER A
+He read the whole book in one night.
+
+----- ANSWER B
+He read the whole book in one night.
+
+----- ANSWER C
+He read the whole book in one night.
+
+----- ANSWER D
+He read the whole book in one night.
+
+----- ANSWER E
+He read the whole book in one night.
+
+----- ANSWER F
+He read the whole book in one night.
+
+----- ANSWER G
+He read the whole book in one night.
+
+----- ANSWER H
+He read the whole book in one night.
+
+----- ANSWER I
+He read the whole book in one night.
+
+----- ANSWER J
+He read the whole book in one night.
+
+----- ANSWER K
+He read the whole book in one night.
+
+----- ANSWER L
+He read the whole book in one night.
+
+----- ANSWER M
+He read the whole book in one night.
+
+----- ANSWER N
+He read the whole book in one night.
+
+----- ANSWER O
+He read the whole book in one night.
+
+----- ANSWER P
+He read the whole book in one night.
+
+=== END CASE grammar-en-025
+
+=== CASE grammar-en-027 | grammar | short text | 15 answers
+INPUT:
+Last week our team discuss about the budget, and we decided to hire two more developer.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/verb_tense] "team discuss" -> "team discussed"
+  2. [grammar/extra_word] "discussed about the" -> "discussed the"
+  3. [grammar/plural_form] "two more developer" -> "two more developers"
+
+ANSWER KEY (the fully corrected text):
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER A
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER B
+Last week our team discussed about the budget, and we decided to hire two more developers.
+
+----- ANSWER C
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER D
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER E
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER F
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER G
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER H
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER I
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER J
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER K
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER L
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER M
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER N
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+----- ANSWER O
+Last week our team discussed the budget, and we decided to hire two more developers.
+
+=== END CASE grammar-en-027
+
+=== CASE grammar-en-026 | grammar | short text | 16 answers
+INPUT:
+Could you explain me how does this app works in my phone?
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "explain me" -> "explain to me"
+  2. [grammar/word_order] "how does this app works" -> "how this app works"
+  3. [grammar/preposition] "in my phone" -> "on my phone"
+
+ANSWER KEY (the fully corrected text):
+Could you explain to me how this app works on my phone?
+
+----- ANSWER A
+Could you explain how this app works on my phone?
+
+----- ANSWER B
+Could you explain to me how this app works on my phone?
+
+----- ANSWER C
+Could you explain to me how this app works on my phone?
+
+----- ANSWER D
+Could you explain to me how this app works on my phone?
+
+----- ANSWER E
+Could you explain to me how this app works on my phone?
+
+----- ANSWER F
+Could you explain to me how this app works on my phone?
+
+----- ANSWER G
+Could you explain to me how this app works on my phone?
+
+----- ANSWER H
+Could you explain to me how this app works on my phone?
+
+----- ANSWER I
+Could you explain to me how this app works on my phone?
+
+----- ANSWER J
+Could you explain to me how this app works on my phone?
+
+----- ANSWER K
+Could you explain to me how this app works on my phone?
+
+----- ANSWER L
+Could you explain to me how this app works on my phone?
+
+----- ANSWER M
+Could you explain to me how this app works on my phone?
+
+----- ANSWER N
+Could you explain to me how this app works on my phone?
+
+----- ANSWER O
+Could you explain to me how this app works on my phone?
+
+----- ANSWER P
+Could you explain to me how this app works on my phone?
+
+=== END CASE grammar-en-026
+
+=== CASE grammar-en-028 | grammar | short text | 16 answers
+INPUT:
+Him and his wife moved to Toronto last year.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/pronoun_case] "Him and his wife" -> "He and his wife"
+
+ANSWER KEY (the fully corrected text):
+He and his wife moved to Toronto last year.
+
+----- ANSWER A
+He and his wife moved to Toronto last year.
+
+----- ANSWER B
+He and his wife moved to Toronto last year.
+
+----- ANSWER C
+He and his wife moved to Toronto last year.
+
+----- ANSWER D
+He and his wife moved to Toronto last year.
+
+----- ANSWER E
+He and his wife moved to Toronto last year.
+
+----- ANSWER F
+He and his wife moved to Toronto last year.
+
+----- ANSWER G
+He and his wife moved to Toronto last year.
+
+----- ANSWER H
+He and his wife moved to Toronto last year.
+
+----- ANSWER I
+He and his wife moved to Toronto last year.
+
+----- ANSWER J
+He and his wife moved to Toronto last year.
+
+----- ANSWER K
+He and his wife moved to Toronto last year.
+
+----- ANSWER L
+He and his wife moved to Toronto last year.
+
+----- ANSWER M
+He and his wife moved to Toronto last year.
+
+----- ANSWER N
+He and his wife moved to Toronto last year.
+
+----- ANSWER O
+He and his wife moved to Toronto last year.
+
+----- ANSWER P
+He and his wife moved to Toronto last year.
+
+=== END CASE grammar-en-028
+
+=== CASE grammar-en-030 | grammar | short text | 16 answers
+INPUT:
+She is good in mathematics but weak in history.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/preposition] "good in" -> "good at"
+
+ANSWER KEY (the fully corrected text):
+She is good at mathematics but weak in history.
+
+----- ANSWER A
+She is good at mathematics but weak in history.
+
+----- ANSWER B
+She is good at mathematics but weak in history.
+
+----- ANSWER C
+She is good in mathematics but weak in history.
+
+----- ANSWER D
+She is good at mathematics but weak in history.
+
+----- ANSWER E
+She is good at mathematics but weak in history.
+
+----- ANSWER F
+She is good at mathematics but weak in history.
+
+----- ANSWER G
+She is good at mathematics but weak in history.
+
+----- ANSWER H
+She is good at mathematics but weak in history.
+
+----- ANSWER I
+She is good at mathematics but weak in history.
+
+----- ANSWER J
+She is good at mathematics but weak in history.
+
+----- ANSWER K
+She is good at mathematics but weak in history.
+
+----- ANSWER L
+She is good at mathematics but weak in history.
+
+----- ANSWER M
+She is good at mathematics but weak in history.
+
+----- ANSWER N
+She is good at mathematics but weak in history.
+
+----- ANSWER O
+She is good at mathematics but weak in history.
+
+----- ANSWER P
+She is good at mathematics but weak in history.
+
+=== END CASE grammar-en-030
+
+=== CASE grammar-en-029 | grammar | short text | 16 answers
+INPUT:
+The children was playing in the yard when it started to rain.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/subject_verb_agreement] "children was" -> "children were"
+
+ANSWER KEY (the fully corrected text):
+The children were playing in the yard when it started to rain.
+
+----- ANSWER A
+The children were playing in the yard when it started to rain.
+
+----- ANSWER B
+The children were playing in the yard when it started to rain.
+
+----- ANSWER C
+The children were playing in the yard when it started to rain.
+
+----- ANSWER D
+The children were playing in the yard when it started to rain.
+
+----- ANSWER E
+The children were playing in the yard when it started to rain.
+
+----- ANSWER F
+The children were playing in the yard when it started to rain.
+
+----- ANSWER G
+The children were playing in the yard when it started to rain.
+
+----- ANSWER H
+The children were playing in the yard when it started to rain.
+
+----- ANSWER I
+The children were playing in the yard when it started to rain.
+
+----- ANSWER J
+The children were playing in the yard when it started to rain.
+
+----- ANSWER K
+The children were playing in the yard when it started to rain.
+
+----- ANSWER L
+The children were playing in the yard when it started to rain.
+
+----- ANSWER M
+The children were playing in the yard when it started to rain.
+
+----- ANSWER N
+The children were playing in the yard when it started to rain.
+
+----- ANSWER O
+The children were playing in the yard when it started to rain.
+
+----- ANSWER P
+The children were playing in the yard when it started to rain.
+
+=== END CASE grammar-en-029
+
+=== CASE grammar-en-032 | grammar | short text | 16 answers
+INPUT:
+My favourite festival is losar because the whole family gets together.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/capitalization] "losar" -> "Losar"
+
+ANSWER KEY (the fully corrected text):
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER A
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER B
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER C
+My favorite festival is Losar because the whole family gets together.
+
+----- ANSWER D
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER E
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER F
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER G
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER H
+My favorite festival is Losar because the whole family gets together.
+
+----- ANSWER I
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER J
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER K
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER L
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER M
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER N
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER O
+My favourite festival is Losar because the whole family gets together.
+
+----- ANSWER P
+My favourite festival is Losar because the whole family gets together.
+
+=== END CASE grammar-en-032
+
+=== CASE grammar-en-033 | grammar | short text | 16 answers
+INPUT:
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER B
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER C
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER D
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER E
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER F
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER G
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER H
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER I
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER J
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER K
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER L
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER M
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER N
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER O
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+----- ANSWER P
+She has lived in Kathmandu for six years and speaks Nepali fluently.
+
+=== END CASE grammar-en-033
+
+=== CASE grammar-en-031 | grammar | short text | 15 answers
+INPUT:
+Its important to drink enough water at high altitude.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "Its important" -> "It's important"
+
+ANSWER KEY (the fully corrected text):
+It's important to drink enough water at high altitude.
+
+----- ANSWER A
+It's important to drink enough water at high altitude.
+
+----- ANSWER B
+It's important to drink enough water at high altitude.
+
+----- ANSWER C
+It's important to drink enough water at high altitude.
+
+----- ANSWER D
+It's important to drink enough water at high altitude.
+
+----- ANSWER E
+It's important to drink enough water at high altitude.
+
+----- ANSWER F
+It's important to drink enough water at high altitude.
+
+----- ANSWER G
+It's important to drink enough water at high altitude.
+
+----- ANSWER H
+It's important to drink enough water at high altitude.
+
+----- ANSWER I
+It's important to drink enough water at high altitude.
+
+----- ANSWER J
+It's important to drink enough water at high altitude.
+
+----- ANSWER K
+It's important to drink enough water at high altitude.
+
+----- ANSWER L
+It's important to drink enough water at high altitude.
+
+----- ANSWER M
+It's important to drink enough water at high altitude.
+
+----- ANSWER N
+It's important to drink enough water at high altitude.
+
+----- ANSWER O
+It's important to drink enough water at high altitude.
+
+=== END CASE grammar-en-031
+
+=== CASE grammar-en-034 | grammar | short text | 16 answers
+INPUT:
+I have went to the doctor yesterday and he gave me some medicine.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/verb_tense] "I have went" -> "I went"
+
+ANSWER KEY (the fully corrected text):
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER A
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER B
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER C
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER D
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER E
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER F
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER G
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER H
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER I
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER J
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER K
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER L
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER M
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER N
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER O
+I went to the doctor yesterday and he gave me some medicine.
+
+----- ANSWER P
+I have gone to the doctor yesterday and he gave me some medicine.
+
+=== END CASE grammar-en-034
+
+=== CASE grammar-en-035 | grammar | short text | 15 answers
+INPUT:
+Do you know who's notebook this is?
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [spelling/homophone] "who's notebook" -> "whose notebook"
+
+ANSWER KEY (the fully corrected text):
+Do you know whose notebook this is?
+
+----- ANSWER A
+Do you know whose notebook this is?
+
+----- ANSWER B
+Do you know whose notebook this is?
+
+----- ANSWER C
+Do you know whose notebook this is?
+
+----- ANSWER D
+Do you know whose notebook this is?
+
+----- ANSWER E
+Do you know whose notebook this is?
+
+----- ANSWER F
+Do you know whose notebook this is?
+
+----- ANSWER G
+Do you know whose notebook this is?
+
+----- ANSWER H
+Do you know whose notebook this is?
+
+----- ANSWER I
+Do you know whose notebook this is?
+
+----- ANSWER J
+Do you know whose notebook this is?
+
+----- ANSWER K
+Do you know whose notebook this is?
+
+----- ANSWER L
+Do you know whose notebook this is?
+
+----- ANSWER M
+Do you know whose notebook this is?
+
+----- ANSWER N
+Do you know whose notebook this is?
+
+----- ANSWER O
+Do you know whose notebook this is?
+
+=== END CASE grammar-en-035
+
+=== CASE grammar-en-036 | grammar | short text | 16 answers
+INPUT:
+He is the most tallest boy in our class.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/comparative_superlative] "most tallest" -> "tallest"
+
+ANSWER KEY (the fully corrected text):
+He is the tallest boy in our class.
+
+----- ANSWER A
+He is the tallest boy in our class.
+
+----- ANSWER B
+He is the tallest boy in our class.
+
+----- ANSWER C
+He is the tallest boy in our class.
+
+----- ANSWER D
+He is the tallest boy in our class.
+
+----- ANSWER E
+He is the tallest boy in our class.
+
+----- ANSWER F
+He is the tallest boy in our class.
+
+----- ANSWER G
+He is the tallest boy in our class.
+
+----- ANSWER H
+He is the tallest boy in our class.
+
+----- ANSWER I
+He is the tallest boy in our class.
+
+----- ANSWER J
+He is the tallest boy in our class.
+
+----- ANSWER K
+He is the tallest boy in our class.
+
+----- ANSWER L
+He is the tallest boy in our class.
+
+----- ANSWER M
+He is the tallest boy in our class.
+
+----- ANSWER N
+He is the tallest boy in our class.
+
+----- ANSWER O
+He is the tallest boy in our class.
+
+----- ANSWER P
+He is the tallest boy in our class.
+
+=== END CASE grammar-en-036
+
+=== CASE grammar-en-037 | grammar | short text | 14 answers
+INPUT:
+I can't hardly hear you, the connection is really bad.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/double_negative] "can't hardly" -> "can hardly"
+  2. [punctuation/comma] "you, the" -> "you. The"
+
+ANSWER KEY (the fully corrected text):
+I can hardly hear you. The connection is really bad.
+
+----- ANSWER A
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER B
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER C
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER D
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER E
+I can hardly hear you, the connection is really bad.
+
+----- ANSWER F
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER G
+I can hardly hear you, the connection is really bad.
+
+----- ANSWER H
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER I
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER J
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER K
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER L
+I can hardly hear you, the connection is really bad.
+
+----- ANSWER M
+I can hardly hear you; the connection is really bad.
+
+----- ANSWER N
+I can hardly hear you; the connection is really bad.
+
+=== END CASE grammar-en-037
+
+=== CASE grammar-en-038 | grammar | short text | 16 answers
+INPUT:
+The meeting is on monday at 10 a.m. in Room 3.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/capitalization] "monday" -> "Monday"
+
+ANSWER KEY (the fully corrected text):
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER A
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER B
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER C
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER D
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER E
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER F
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER G
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER H
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER I
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER J
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER K
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER L
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER M
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER N
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER O
+The meeting is on Monday at 10 a.m. in Room 3.
+
+----- ANSWER P
+The meeting is on Monday at 10 a.m. in Room 3.
+
+=== END CASE grammar-en-038
+
+=== CASE grammar-en-039 | grammar | short text | 16 answers
+INPUT:
+I want learn Tibetan so I can read old texts by myself.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_word] "want learn" -> "want to learn"
+
+ANSWER KEY (the fully corrected text):
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER A
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER B
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER C
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER D
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER E
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER F
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER G
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER H
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER I
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER J
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER K
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER L
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER M
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER N
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER O
+I want to learn Tibetan so I can read old texts by myself.
+
+----- ANSWER P
+I want to learn Tibetan so I can read old texts by myself.
+
+=== END CASE grammar-en-039
+
+=== CASE grammar-en-040 | grammar | short text | 15 answers
+INPUT:
+Lets meet at the café after class.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/apostrophe] "Lets meet" -> "Let's meet"
+
+ANSWER KEY (the fully corrected text):
+Let's meet at the café after class.
+
+----- ANSWER A
+Let's meet at the café after class.
+
+----- ANSWER B
+Let's meet at the café after class.
+
+----- ANSWER C
+Let's meet at the café after class.
+
+----- ANSWER D
+Let's meet at the café after class.
+
+----- ANSWER E
+Let's meet at the café after class.
+
+----- ANSWER F
+Let's meet at the café after class.
+
+----- ANSWER G
+Let's meet at the café after class.
+
+----- ANSWER H
+Let's meet at the café after class.
+
+----- ANSWER I
+Let's meet at the café after class.
+
+----- ANSWER J
+Let's meet at the café after class.
+
+----- ANSWER K
+Let's meet at the café after class.
+
+----- ANSWER L
+Let's meet at the café after class.
+
+----- ANSWER M
+Let's meet at the café after class.
+
+----- ANSWER N
+Let's meet at the café after class.
+
+----- ANSWER O
+Let's meet at the café after class.
+
+=== END CASE grammar-en-040

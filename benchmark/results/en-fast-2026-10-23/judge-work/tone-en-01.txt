@@ -1,0 +1,1211 @@
+JUDGE CHUNK tone-en-01: 20 cases (tone-en-001 to tone-en-018), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-001 | tone | short text | 16 answers
+INPUT:
+hey mr. Patel, cant make the meeting tmrw, got a doctor thing at 10. can we do thursday?
+
+TONE REQUESTED: formal
+CRITERIA: Polite professional email declining the meeting and proposing Thursday; keeps the name and the 10 o'clock appointment; no slang or abbreviations.
+
+REFERENCE (one acceptable rewrite):
+Dear Mr. Patel, I am unable to attend tomorrow's meeting because I have a doctor's appointment at 10. Would Thursday be convenient instead?
+
+MUST KEEP VERBATIM: "Patel", "10"
+
+----- ANSWER A
+Dear Mr. Patel, I regret to inform you that I am unable to attend the meeting tomorrow due to a prior medical appointment at 10 a.m. Would it be possible to reschedule our meeting for Thursday?
+
+----- ANSWER B
+Good day, Mr. Patel. I regret to inform you that I am unable to attend the meeting tomorrow due to a scheduled medical appointment at 10:00. Would it be possible to reschedule the meeting for Thursday?
+
+----- ANSWER C
+Dear Mr. Patel, please accept my apologies, as I am unable to attend our scheduled meeting tomorrow due to a medical appointment at 10:00 a.m. Would it be possible to reschedule our discussion for Thursday instead?
+
+----- ANSWER D
+Dear Mr. Patel, I regret to inform you that I am unable to attend tomorrow's meeting due to a medical appointment at 10:00 AM. Would it be possible to reschedule for Thursday?
+
+----- ANSWER E
+Dear Mr. Patel, I regret to inform you that I will be unable to attend tomorrow's meeting due to a medical appointment scheduled for 10:00 AM. Would it be possible to reschedule for Thursday?
+
+----- ANSWER F
+Dear Mr. Patel, I am unable to attend tomorrow's meeting due to a scheduled medical appointment at 10:00 AM. Would it be possible to reschedule for Thursday?
+
+----- ANSWER G
+Dear Mr. Patel, I am unable to attend tomorrow’s meeting as I have a scheduled doctor’s appointment at 10:00 a.m. Would it be possible to reschedule the meeting to Thursday instead?
+
+----- ANSWER H
+Dear Mr. Patel, I am writing to inform you that I will be unable to attend tomorrow's meeting due to a scheduled medical appointment at 10:00 AM. Would it be possible to reschedule our discussion for Thursday?
+
+----- ANSWER I
+Dear Mr. Patel, I regret to inform you that I am unable to attend the meeting scheduled for tomorrow, as I have a medical appointment at 10:00. Would it be possible to reschedule for Thursday instead?
+
+----- ANSWER J
+Dear Mr. Patel, I regret to inform you that I will be unable to attend tomorrow's meeting due to a prior medical appointment scheduled for 10:00 AM. Would it be possible to reschedule for Thursday?
+
+----- ANSWER K
+Dear Mr. Patel, I am unable to attend tomorrow's meeting due to a medical appointment at 10:00 AM. Would it be possible to reschedule our session for Thursday?
+
+----- ANSWER L
+Dear Mr. Patel, I regret to inform you that I will be unable to attend tomorrow's meeting, as I have a medical appointment scheduled at 10 o'clock. Would it be possible to reschedule for Thursday?
+
+----- ANSWER M
+Dear Mr. Patel, I regret that I am unable to attend tomorrow's meeting, as I have a medical appointment at 10:00. Would it be possible to reschedule for Thursday?
+
+----- ANSWER N
+Dear Mr. Patel, I regret to inform you that I am unable to attend tomorrow's meeting, as I have a medical appointment scheduled for 10:00 a.m. Would it be possible to reschedule for Thursday?
+
+----- ANSWER O
+Dear Mr. Patel, I regret to inform you that I will be unable to attend the meeting tomorrow as I have a scheduled doctor's appointment at 10:00. Would it be possible to reschedule for Thursday instead?
+
+----- ANSWER P
+Dear Mr. Patel, please accept my apologies as I will be unable to attend tomorrow's scheduled meeting due to a medical appointment at 10:00 AM. Would it be possible to reschedule our discussion for Thursday?
+
+=== END CASE tone-en-001
+
+=== CASE tone-en-002 | tone | medium text | 16 answers
+INPUT:
+Pursuant to the revised schedule, all students are hereby required to submit their completed assignments no later than 4 p.m. on March 12.
+
+TONE REQUESTED: simple
+CRITERIA: Plain short sentences anyone can follow; keeps the deadline time and date; drops legalistic words like 'pursuant' and 'hereby'.
+
+REFERENCE (one acceptable rewrite):
+Please hand in your homework by 4 p.m. on March 12. The schedule has changed.
+
+MUST KEEP VERBATIM: "4 p.m.", "March 12"
+
+----- ANSWER A
+All students must turn in their finished assignments by 4 p.m. on March 12, as per the new schedule.
+
+----- ANSWER B
+Please submit your completed assignments by 4 p.m. on March 12.
+
+----- ANSWER C
+Please turn in your finished assignments by 4 p.m. on March 12.
+
+----- ANSWER D
+All students must turn in their finished assignments by 4 p.m. on March 12, according to the new schedule.
+
+----- ANSWER E
+According to the new schedule, all students must turn in their finished assignments by 4 p.m. on March 12.
+
+----- ANSWER F
+Because the schedule changed, all students must turn in their assignments by 4 p.m. on March 12.
+
+----- ANSWER G
+All students must turn in their finished assignments by 4 p.m. on March 12, according to the new schedule.
+
+----- ANSWER H
+The schedule has changed. All students must turn in their finished assignments by 4 p.m. on March 12.
+
+----- ANSWER I
+Please hand in your finished assignments by 4 p.m. on March 12, as per the new schedule.
+
+----- ANSWER J
+All students must submit their finished assignments by 4 p.m. on March 12, as per the new schedule.
+
+----- ANSWER K
+All students must turn in their finished work by 4 p.m. on March 12.
+
+----- ANSWER L
+All students must submit their completed assignments by 4 p.m. on March 12.
+
+----- ANSWER M
+All students must turn in their finished assignments by 4 p.m. on March 12.
+
+----- ANSWER N
+Please turn in your finished assignments by 4 p.m. on March 12, according to the new schedule.
+
+----- ANSWER O
+All students must submit their completed assignments by 4 p.m. on March 12, according to the revised schedule.
+
+----- ANSWER P
+Please turn in your finished homework by 4 p.m. on March 12.
+
+=== END CASE tone-en-002
+
+=== CASE tone-en-003 | tone | short text | 16 answers
+INPUT:
+omg the bus was SO late again!!! like 40 mins, i literally almost missed my exam lol
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear sentences with normal capitalization and punctuation; keeps the 40-minute delay and the near-missed exam; no 'omg' or 'lol'.
+
+REFERENCE (one acceptable rewrite):
+The bus was late again, by about 40 minutes, and I almost missed my exam.
+
+MUST KEEP VERBATIM: "40"
+
+----- ANSWER A
+The bus was really late again, like 40 minutes. I almost missed my exam.
+
+----- ANSWER B
+The bus was extremely late again, about 40 minutes, and I nearly missed my exam.
+
+----- ANSWER C
+The bus was so late again—it was like 40 minutes late, I almost missed my exam, lol.
+
+----- ANSWER D
+The bus was significantly late, causing me to nearly miss my exam.
+
+----- ANSWER E
+The bus was delayed by 40 minutes again, and I almost missed my exam.
+
+----- ANSWER F
+The bus was forty minutes late again, which nearly caused me to miss my exam.
+
+----- ANSWER G
+The bus was extremely late again, by about 40 minutes, and I nearly missed my exam.
+
+----- ANSWER H
+The bus was extremely late again, arriving around 40 minutes after its scheduled time, and I was at risk of missing my exam.
+
+----- ANSWER I
+The bus was forty minutes late again, and I almost missed my exam.
+
+----- ANSWER J
+The bus was extremely late again, about 40 minutes, and I almost missed my exam.
+
+----- ANSWER K
+The bus was significantly delayed again, arriving about 40 minutes late, which nearly caused me to miss my exam.
+
+----- ANSWER L
+The bus was significantly delayed again, causing me to nearly miss my exam.
+
+----- ANSWER M
+The bus was significantly delayed again, by about 40 minutes. This almost caused me to miss my exam.
+
+----- ANSWER N
+The bus was extremely late again, about 40 minutes, and I almost missed my exam.
+
+----- ANSWER O
+The bus was extremely late again, causing a 40-minute delay. I almost missed my exam.
+
+----- ANSWER P
+The bus was delayed by 40 minutes again, which almost caused me to miss my exam.
+
+=== END CASE tone-en-003
+
+=== CASE tone-en-005 | tone | medium text | 15 answers
+INPUT:
+I just wanted to reach out and let you know that, unfortunately, due to some unexpected circumstances that came up at the last minute, I will not be able to make it to the team lunch on Friday. I am really sorry about that.
+
+TONE REQUESTED: shorter
+CRITERIA: One short sentence or two carrying only the core message: can't attend Friday's team lunch, with an apology; all filler removed.
+
+REFERENCE (one acceptable rewrite):
+Sorry, I can't make the team lunch on Friday because something came up.
+
+MUST KEEP VERBATIM: "Friday"
+
+----- ANSWER A
+I'm sorry, but I can't make it to the team lunch on Friday due to unexpected circumstances.
+
+----- ANSWER B
+I can't make Friday's team lunch due to last-minute unexpected issues. Sorry.
+
+----- ANSWER C
+Unfortunately, I can't make Friday's team lunch due to last-minute circumstances. I'm really sorry.
+
+----- ANSWER D
+Unfortunately, due to last-minute circumstances, I can't make Friday's team lunch. I'm really sorry.
+
+----- ANSWER E
+Sorry, I can't make the team lunch on Friday due to an unexpected last-minute issue.
+
+----- ANSWER F
+I’m sorry, but I won’t be able to make it to Friday’s team lunch due to an unexpected last-minute conflict.
+
+----- ANSWER G
+Sorry, but due to last-minute issues, I can't make it to Friday's team lunch.
+
+----- ANSWER H
+Unfortunately, due to unexpected circumstances, I can no longer attend Friday's team lunch. My apologies.
+
+----- ANSWER I
+Sorry, but I can't make the team lunch on Friday due to last-minute issues.
+
+----- ANSWER J
+Sorry, I can't make the team lunch on Friday due to an unexpected last-minute issue.
+
+----- ANSWER K
+Unfortunately, I won't be able to make Friday's team lunch due to a last-minute issue. Sorry about that.
+
+----- ANSWER L
+Unfortunately, I can't make the team lunch on Friday due to unforeseen circumstances. Sorry.
+
+----- ANSWER M
+I apologize, but due to an unexpected conflict, I can no longer attend Friday's team lunch.
+
+----- ANSWER N
+Unfortunately, last-minute unexpected circumstances mean I can’t make Friday’s team lunch. I’m sorry.
+
+----- ANSWER O
+I'm sorry, but due to unexpected circumstances, I can no longer attend Friday's team lunch.
+
+=== END CASE tone-en-005
+
+=== CASE tone-en-004 | tone | short text | 15 answers
+INPUT:
+Thanks for the gift, Dolma. I love it.
+
+TONE REQUESTED: longer
+CRITERIA: Expands the thank-you with warmth and context while keeping Dolma's name; must not invent what the gift is or any other specific facts.
+
+REFERENCE (one acceptable rewrite):
+Thank you so much for the gift, Dolma. It was really thoughtful of you, and I love it. I will think of you every time I use it.
+
+MUST KEEP VERBATIM: "Dolma"
+
+----- ANSWER A
+I wanted to take a moment to express my deepest gratitude for the wonderful gift you sent, Dolma. It truly means a great deal to me, and I absolutely love it. Your thoughtfulness and kindness are deeply appreciated.
+
+----- ANSWER B
+Thank you so much for the thoughtful gift, Dolma — it truly means a lot to me, and I absolutely love it!
+
+----- ANSWER C
+Dear Dolma, I wanted to take a moment to sincerely thank you for the thoughtful gift you gave me. I absolutely love it, and it has already become one of my favorite items that I use regularly every day.
+
+----- ANSWER D
+I wanted to take a moment to express my heartfelt gratitude for the wonderful gift you gave me, Dolma. It truly brought a smile to my face and I'm so touched by your thoughtfulness. I love it and will treasure it always.
+
+----- ANSWER E
+Thank you so much for the gift, Dolma. I truly appreciate the thought and care you put into choosing it, and I absolutely love it. It means a great deal to me, and I am very grateful to have received something so thoughtful from you.
+
+----- ANSWER F
+I wanted to reach out and express my sincere gratitude for the wonderful gift you sent, Dolma; it was incredibly thoughtful of you, and I truly love it so much.
+
+----- ANSWER G
+I want to express my heartfelt gratitude for the thoughtful gift you gave me, Dolma. It truly means a lot to me, and I absolutely love it. The effort and care you put into selecting it did not go unnoticed, and I feel so fortunate to have someone like you in my life. Every time I look at it, I am reminded of your kindness and generosity, and it brings a smile to my face. Thank you once again for such a wonderful present.
+
+----- ANSWER H
+Thank you so much for the thoughtful gift, Dolma. It is truly wonderful, and I am genuinely touched by your generosity.
+
+----- ANSWER I
+Dear Dolma, I wanted to reach out and express my sincere gratitude for the wonderful gift you gave me. I absolutely love it, and it was incredibly thoughtful of you to think of me.
+
+----- ANSWER J
+I wanted to take a moment to express my heartfelt gratitude for the wonderful gift you sent, Dolma. It truly means a great deal to me, and I absolutely love it. Your thoughtfulness and kindness are deeply appreciated, and I feel very lucky to have you in my life.
+
+----- ANSWER K
+Thank you so much for the gift, Dolma. I truly appreciate the thought and effort you put into choosing it, and I absolutely love it. It means a lot to me that you took the time to pick out something so thoughtful, and I will treasure it.
+
+----- ANSWER L
+Thank you so much for the wonderful gift, Dolma. I was so delighted to receive it, and I absolutely love it. It was incredibly thoughtful of you, and I truly appreciate your generosity and kindness in thinking of me.
+
+----- ANSWER M
+Thank you so much for the thoughtful gift, Dolma. I truly appreciate the time and care you put into choosing it, and it means a great deal to me. I absolutely love it, and I feel very lucky to have such a kind and generous friend in my life.
+
+----- ANSWER N
+I wanted to take a moment to express my sincere gratitude for the thoughtful gift you sent, Dolma. It truly means a great deal to me, and I wanted you to know how much I appreciate the time and care you put into selecting it. Every time I look at or use it, I’ll be reminded of your kindness, and that’s something I’ll always cherish. Thank you again for making me feel so special with this wonderful present.
+
+----- ANSWER O
+Dear Dolma, I wanted to reach out and express my sincere gratitude for the wonderful gift you gave me. It was such a thoughtful gesture, and I absolutely love it! Thank you so much for thinking of me.
+
+=== END CASE tone-en-004
+
+=== CASE tone-en-008 | tone | short text | 16 answers
+INPUT:
+hi teacher, my son Tenzin was sick yesterday so he didnt come to school. sorry bout that
+
+TONE REQUESTED: formal
+CRITERIA: Formal absence note to a teacher; keeps Tenzin's name and that he was ill yesterday; polite apology; no slang or missing apostrophes.
+
+REFERENCE (one acceptable rewrite):
+Dear Teacher, I am writing to inform you that my son, Tenzin, was absent from school yesterday due to illness. I apologize for any inconvenience this may have caused.
+
+MUST KEEP VERBATIM: "Tenzin"
+
+----- ANSWER A
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and therefore unable to attend school. Please accept my apologies for his absence.
+
+----- ANSWER B
+Dear Teacher, I wish to inform you that my son, Tenzin, was unwell yesterday and therefore unable to attend school. Please accept my apologies for his absence.
+
+----- ANSWER C
+Dear Teacher, please be advised that my son, Tenzin, was unable to attend school yesterday due to illness. I apologize for any inconvenience caused.
+
+----- ANSWER D
+Dear Teacher, please accept my apologies for Tenzin's absence yesterday, as he was unwell.
+
+----- ANSWER E
+Dear Teacher, my son Tenzin was unwell yesterday and was unable to attend school. I apologize for this absence.
+
+----- ANSWER F
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and, as a result, was unable to attend school. I sincerely apologize for any inconvenience this may have caused.
+
+----- ANSWER G
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and was therefore unable to attend school. Please accept my apologies for his absence.
+
+----- ANSWER H
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and was therefore unable to attend school. Please accept my sincere apologies for his absence.
+
+----- ANSWER I
+Good day, respected teacher. My son Tenzin was unwell yesterday, and therefore he did not attend school. I apologize for any inconvenience caused.
+
+----- ANSWER J
+Dear Teacher, please accept this note as formal notification that my son, Tenzin, was unable to attend school yesterday due to illness. We apologize for any inconvenience this absence may have caused.
+
+----- ANSWER K
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and therefore unable to attend school. Please accept my sincere apologies for his absence.
+
+----- ANSWER L
+Dear Teacher, I am writing to inform you that my son, Tenzin, was unwell yesterday and therefore unable to attend school. I apologize for his absence.
+
+----- ANSWER M
+Dear Teacher, my son Tenzin was unwell yesterday, so he was unable to attend school. I apologize for the inconvenience.
+
+----- ANSWER N
+Dear Teacher, please be advised that my son, Tenzin, was unable to attend school yesterday due to illness. We sincerely apologize for the absence.
+
+----- ANSWER O
+Dear Teacher, please accept my apologies. My son, Tenzin, was unwell yesterday and consequently unable to attend school. We regret any inconvenience this may have caused.
+
+----- ANSWER P
+Dear Teacher, please accept my apologies for my son Tenzin's absence from school yesterday, as he was unwell.
+
+=== END CASE tone-en-008
+
+=== CASE tone-en-009 | tone | medium text | 16 answers
+INPUT:
+This ergonomically engineered backpack features a moisture-wicking back panel, reinforced stitching, and a capacity of 25 liters, making it optimal for daily commuting.
+
+TONE REQUESTED: simple
+CRITERIA: Everyday words and short sentences explaining comfort, dryness, strength and size; keeps 25 liters; no jargon like 'ergonomically' or 'moisture-wicking'.
+
+REFERENCE (one acceptable rewrite):
+This backpack is comfortable to wear and keeps your back dry. It is strongly sewn and holds 25 liters, so it is good for everyday use.
+
+MUST KEEP VERBATIM: "25 liters"
+
+----- ANSWER A
+This comfortable backpack has a breathable back, strong stitching, and holds 25 liters, making it great for everyday use.
+
+----- ANSWER B
+This backpack is designed to be comfortable. It has a back panel that keeps you dry, strong stitching, and holds 25 liters. It's great for everyday use.
+
+----- ANSWER C
+This comfortable backpack keeps your back dry, is built to last, and holds 25 liters, which is perfect for your daily commute.
+
+----- ANSWER D
+This well-designed backpack has a back panel that pulls sweat away, strong stitched seams, and holds 25 liters — perfect for everyday commutes.
+
+----- ANSWER E
+This backpack is made for comfort. It has a special back that keeps you dry. The seams are strong, and it can hold 25 liters. It's great for everyday travel.
+
+----- ANSWER F
+This backpack is designed for comfort. It pulls sweat away from your back, has strong stitching, and holds 25 liters. It is great for your daily trip to work.
+
+----- ANSWER G
+This backpack is built for comfort. It has a back panel that keeps sweat away, strong stitching, and holds 25 liters. It's great for your daily commute.
+
+----- ANSWER H
+This backpack is designed for comfort and durability, with a breathable back panel, strong stitching, and a 25-liter capacity, perfect for daily commutes.
+
+----- ANSWER I
+This backpack is made to fit your back comfortably. It has a back panel that keeps you dry, strong stitching, and holds 25 liters. It is a great choice for daily travel.
+
+----- ANSWER J
+This well-designed backpack has a sweat-wicking back, strong stitching, and holds 25 liters, so it's great for daily commutes.
+
+----- ANSWER K
+This backpack has a moisture-wicking back panel, reinforced stitching, and a 25-liter capacity, making it great for daily commuting.
+
+----- ANSWER L
+This backpack is designed for comfort. It has a back panel that keeps you dry, strong stitching, and holds 25 liters. It is great for your daily commute.
+
+----- ANSWER M
+This comfortable backpack has a breathable back, strong seams, and holds 25 liters, so it is great for everyday use.
+
+----- ANSWER N
+This backpack is built for comfort. It has a back panel that keeps sweat away, strong stitching, and holds 25 liters. It's great for your daily commute.
+
+----- ANSWER O
+This backpack is designed for comfort. It has a back panel that keeps you dry, strong stitching, and holds 25 liters. It is great for your daily commute.
+
+----- ANSWER P
+This 25-liter backpack is comfortable to wear and stays dry. It is strong and perfect for everyday use.
+
+=== END CASE tone-en-009
+
+=== CASE tone-en-010 | tone | medium text | 16 answers
+INPUT:
+Dear Esteemed Colleagues, it is with the utmost pleasure that I hereby announce that our quarterly review shall be convened on 3 June in Conference Room B.
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, plain announcement without the inflated formality; keeps the date and room exactly.
+
+REFERENCE (one acceptable rewrite):
+Hi everyone, our quarterly review will be held on 3 June in Conference Room B.
+
+MUST KEEP VERBATIM: "3 June", "Conference Room B"
+
+----- ANSWER A
+Dear Colleagues, I am pleased to announce that our quarterly review will take place on June 3 in Conference Room B.
+
+----- ANSWER B
+Dear Colleagues, I am pleased to announce that our quarterly review will take place on 3 June in Conference Room B.
+
+----- ANSWER C
+Dear Colleagues, I am pleased to announce that our quarterly review will take place on June 3 in Conference Room B.
+
+----- ANSWER D
+We are pleased to announce that our quarterly review will take place on June 3rd in Conference Room B.
+
+----- ANSWER E
+Dear Esteemed Colleagues, I am pleased to announce that our quarterly review will take place on 3 June in Conference Room B.
+
+----- ANSWER F
+Dear Colleagues, I am pleased to inform you that our quarterly review will be held on June 3 in Conference Room B.
+
+----- ANSWER G
+Dear colleagues, I am pleased to announce that our quarterly review will be held on June 3 in Conference Room B.
+
+----- ANSWER H
+Dear colleagues, I am pleased to announce that our quarterly review will be held on June 3 in Conference Room B.
+
+----- ANSWER I
+Dear Esteemed Colleagues, it is with great pleasure that I am writing to announce that our quarterly review will be held on 3 June in Conference Room B.
+
+----- ANSWER J
+Dear colleagues, I am pleased to announce that our quarterly review will be held on 3 June in Conference Room B.
+
+----- ANSWER K
+Dear colleagues, I am pleased to announce that our quarterly review will be held on June 3 in Conference Room B.
+
+----- ANSWER L
+Dear Colleagues, I am pleased to announce that our quarterly review will be held on 3 June in Conference Room B.
+
+----- ANSWER M
+Dear Colleagues, I am pleased to announce that our quarterly review will be held on June 3rd in Conference Room B.
+
+----- ANSWER N
+Dear Colleagues, I am pleased to announce that our quarterly review will be held on 3 June in Conference Room B.
+
+----- ANSWER O
+Dear Colleagues, I am pleased to announce that our quarterly review will take place on June 3 in Conference Room B.
+
+----- ANSWER P
+Dear colleagues, I am pleased to announce that our quarterly review will take place on June 3 in Conference Room B.
+
+=== END CASE tone-en-010
+
+=== CASE tone-en-012 | tone | medium text | 16 answers
+INPUT:
+As per our discussion earlier today, I would like to kindly request that you please review the attached budget proposal, which totals $12,500, and provide any feedback or comments you may have at your earliest convenience, ideally before the end of next week.
+
+TONE REQUESTED: shorter
+CRITERIA: Condensed request to review the attached proposal and give feedback by the end of next week; keeps the $12,500 total; removes the padding.
+
+REFERENCE (one acceptable rewrite):
+Please review the attached $12,500 budget proposal and send feedback by the end of next week.
+
+MUST KEEP VERBATIM: "$12,500"
+
+----- ANSWER A
+Please review the attached $12,500 budget proposal and send feedback by the end of next week.
+
+----- ANSWER B
+Please review the attached $12,500 budget proposal and send feedback by end of next week.
+
+----- ANSWER C
+Please review the attached $12,500 budget proposal and share your feedback by the end of next week.
+
+----- ANSWER D
+Please review the attached $12,500 budget proposal and share your feedback by next week if possible.
+
+----- ANSWER E
+Please review the attached $12,500 budget proposal and share feedback by end of next week.
+
+----- ANSWER F
+Please review the attached budget proposal ($12,500) and share your feedback before the end of next week.
+
+----- ANSWER G
+Please review the attached $12,500 budget proposal and share feedback by next week's end.
+
+----- ANSWER H
+As discussed earlier today, please review the attached $12,500 budget proposal and send your feedback by the end of next week.
+
+----- ANSWER I
+Please review the attached $12,500 budget proposal and provide feedback by the end of next week.
+
+----- ANSWER J
+Please review the attached $12,500 budget proposal and share your feedback by next week.
+
+----- ANSWER K
+Please review the attached $12,500 budget proposal and provide feedback by next week.
+
+----- ANSWER L
+Following our discussion, please review the attached $12,500 budget proposal and share your feedback by next week.
+
+----- ANSWER M
+Please review the attached $12,500 budget proposal and provide your feedback by the end of next week.
+
+----- ANSWER N
+Please review the attached $12,500 budget proposal and share your feedback by next week.
+
+----- ANSWER O
+Could you please review the attached $12,500 budget proposal and share your feedback before the end of next week?
+
+----- ANSWER P
+Please review the attached $12,500 budget proposal and provide feedback by the end of next week.
+
+=== END CASE tone-en-012
+
+=== CASE tone-en-006 | tone | short text | 16 answers
+INPUT:
+Lots of kids these days spend way too much time on their phones and it's messing up their sleep.
+
+TONE REQUESTED: academic
+CRITERIA: Scholarly, precise phrasing with hedged claims; keeps the link between phone use and sleep; no invented statistics or citations.
+
+REFERENCE (one acceptable rewrite):
+A substantial proportion of children now spend excessive time on mobile phones, a pattern associated with disrupted sleep.
+
+----- ANSWER A
+Contemporary youth exhibit excessive engagement with mobile devices, resulting in significant disruption to their sleep patterns.
+
+----- ANSWER B
+Contemporary research indicates that a significant proportion of children and adolescents allocate excessive daily time to mobile phone usage, a pattern that has been empirically linked to disruptions in their sleep architecture and circadian regulation.
+
+----- ANSWER C
+Contemporary research indicates that a substantial proportion of children and adolescents engage in excessive smartphone usage, a behaviour that has been empirically associated with significant disruptions to sleep architecture, including delayed sleep onset, reduced total sleep duration, and diminished sleep quality.
+
+----- ANSWER D
+A significant proportion of contemporary adolescents exhibit excessive screen time, which correlates with a marked deterioration in sleep quality and duration.
+
+----- ANSWER E
+Contemporary children frequently allocate excessive amounts of time to mobile phone usage, which has been observed to negatively impact their sleep patterns.
+
+----- ANSWER F
+A substantial proportion of contemporary children devote excessive amounts of time to their mobile devices, a behavioural pattern that is demonstrably detrimental to their sleep quality.
+
+----- ANSWER G
+A significant proportion of contemporary adolescents exhibit excessive engagement with mobile devices, which has been empirically associated with the disruption of healthy sleep patterns.
+
+----- ANSWER H
+Contemporary research indicates that excessive smartphone usage among adolescents significantly disrupts sleep patterns.
+
+----- ANSWER I
+Excessive smartphone usage among children in contemporary society has been associated with significant disruptions in sleep patterns and overall sleep quality.
+
+----- ANSWER J
+Excessive mobile phone usage among contemporary youth is correlated with significant disruptions to their sleep patterns.
+
+----- ANSWER K
+Contemporary pediatric populations exhibit a pronounced tendency towards excessive engagement with mobile devices, a behavior demonstrably correlated with significant disruptions in sleep patterns.
+
+----- ANSWER L
+Contemporary research indicates that excessive smartphone usage among adolescents significantly disrupts sleep patterns.
+
+----- ANSWER M
+Contemporary adolescents exhibit a propensity for excessive mobile device utilization, a behavioral pattern that is significantly correlated with the disruption of normative sleep architecture.
+
+----- ANSWER N
+The excessive utilization of mobile devices among contemporary youth has been empirically linked to significant disruptions in sleep patterns, with prolonged screen exposure prior to bedtime contributing to delayed sleep onset and reduced sleep quality.
+
+----- ANSWER O
+A substantial proportion of contemporary children devote an excessive amount of time to smartphone usage, a behavioural pattern that is demonstrably deleterious to their sleep quality.
+
+----- ANSWER P
+Contemporary empirical observations suggest that an excessive proliferation of smartphone usage among the pediatric population is significantly contributing to the disruption of circadian rhythms and subsequent sleep deprivation.
+
+=== END CASE tone-en-006
+
+=== CASE tone-en-007 | tone | medium text | 16 answers
+INPUT:
+Please be reminded that the office refrigerator will be cleaned on Friday at 5 p.m. All items left inside will be discarded.
+
+TONE REQUESTED: funny
+CRITERIA: Light-hearted, friendly humour that still clearly states the cleaning time and that leftover items will be thrown out; nothing offensive.
+
+REFERENCE (one acceptable rewrite):
+Friendly warning: the office fridge gets its big clean-out on Friday at 5 p.m. Anything still in there after that goes to the great bin in the sky, so rescue your lunch while you can.
+
+MUST KEEP VERBATIM: "Friday at 5 p.m."
+
+----- ANSWER A
+Attention everyone: our office fridge is getting a deep clean this Friday at 5 p.m., so please rescue your science experiments and forgotten leftovers before they meet their doom in the trash bin!
+
+----- ANSWER B
+Heads up, folks! The office fridge is getting a spa day (read: scrubbed within an inch of its life) this Friday at 5 PM. Anything left behind will be unceremoniously yeeted into the abyss. Don't say we didn't warn you!
+
+----- ANSWER C
+Heads up! The office fridge is getting a deep clean this Friday at 5 PM—anything left inside might end up in the trash, so don’t be that person who forgets their mystery leftovers.
+
+----- ANSWER D
+Friendly reminder: this Friday at 5 p.m., the office fridge gets its big spa day — a full clean-out. Anything you leave inside will be evicted without warning, so rescue your lunch or let it go on its great journey to the trash bin. The yogurt doesn't know what's coming.
+
+----- ANSWER E
+Don't say we didn't warn you: this Friday at 5 p.m., the office fridge is getting a deep clean – and anything still lurking inside will be tossed out like yesterday's leftovers!
+
+----- ANSWER F
+Attention all fridge-hoarders: The Great Purge happens this Friday at 5 p.m. If your mysterious leftovers are still in there, they will be evicted without a trial. You've been warned!
+
+----- ANSWER G
+Heads up! The office fridge is getting a deep clean this Friday at 5 p.m. If your lunch is still in there, it’s getting tossed. Consider this your final warning before your yogurt becomes a science experiment.
+
+----- ANSWER H
+Heads up: the office fridge is getting a spa day this Friday at 5 p.m., but if your food’s still in there, it’s getting kicked to the curb — no survivors!
+
+----- ANSWER I
+Heads up: the office fridge is getting a deep clean this Friday at 5 p.m. If your lunch is still in there, consider it a sacrifice to the clean-fridge gods — it will be tossed.
+
+----- ANSWER J
+Heads up, office humans! The fridge is getting a deep scrub-down this Friday at 5 PM. Any random half-eaten yogurt, mystery condiment jar, or sad leftover pizza that’s camped out in there? It’s getting kicked to the curb. Don’t make us play fridge detective to find your stuff — save your snacks, grab ’em before Friday, or they’re officially part of the office compost (read: trash).
+
+----- ANSWER K
+Heads up! The office fridge is getting a makeover this Friday at 5 p.m. sharp. Anything left inside will vanish faster than the last slice of pizza at a team meeting—so grab your stuff before it's gone for good!
+
+----- ANSWER L
+Friendly heads-up: the office fridge is getting a deep clean this Friday at 5 p.m., so if your lunch has been living in there since last month, consider this its eviction notice. Anything still inside after that gets tossed.
+
+----- ANSWER M
+Heads up! The office fridge is getting a spa treatment this Friday at 5 p.m. If your lunch hasn't been claimed by then, it's going on a one-way trip to the trash can. Don't let your yogurt become a science experiment.
+
+----- ANSWER N
+Please note that the office fridge will be cleaned this Friday at 5 p.m. — any leftovers will be tossed out, so please take your food home!
+
+----- ANSWER O
+Friendly heads-up: the office fridge is getting a deep clean Friday at 5 p.m., so anything still inside will be tossed. Yes, even your mystery leftovers from three weeks ago — especially those.
+
+----- ANSWER P
+Attention food lovers: The office fridge is getting a deep clean this Friday at 5 p.m. If your leftovers are still chilling in there by then, they're going straight to the trash! Consider this your final warning before your sandwich meets its maker.
+
+=== END CASE tone-en-007
+
+=== CASE tone-en-013 | tone | short text | 16 answers
+INPUT:
+honestly social media is making everyone angrier, like every comment section is a war zone now.
+
+TONE REQUESTED: academic
+CRITERIA: Academic register with cautious, hedged claims about social media and hostility in comment sections; no slang, no invented studies or numbers.
+
+REFERENCE (one acceptable rewrite):
+Social media platforms appear to contribute to heightened hostility in public discourse, as comment sections increasingly display adversarial exchanges.
+
+----- ANSWER A
+Contemporary scholarship increasingly suggests that social media platforms contribute to heightened affective polarization, with comment sections frequently resembling adversarial arenas rather than spaces for deliberative exchange.
+
+----- ANSWER B
+Empirical observations indicate that social media platforms are associated with increased levels of anger across user populations, as comment sections on these platforms have become characterized by heightened conflict and adversarial discourse.
+
+----- ANSWER C
+It is a matter of considerable concern that social media platforms are increasingly fostering anger among users, as comment sections have become veritable battlegrounds of hostility and discord.
+
+----- ANSWER D
+Empirical evidence suggests that social media platforms exacerbate collective anger, as online comment sections frequently devolve into adversarial environments characterized by polarized discourse and hostile interactions.
+
+----- ANSWER E
+Empirical observations suggest that contemporary social media platforms facilitate an environment of heightened interpersonal hostility, as evidenced by the increasingly adversarial nature of digital discourse within comment sections.
+
+----- ANSWER F
+The proliferation of social media platforms has been empirically associated with heightened levels of public acrimony, as evidenced by the transformation of comment sections into contentious arenas characterized by adversarial discourse.
+
+----- ANSWER G
+Empirical observations suggest that social media platforms may contribute to heightened levels of anger expression among users, with comment sections frequently resembling conflict zones characterized by adversarial interactions.
+
+----- ANSWER H
+Empirical evidence suggests a correlation between increased social media engagement and heightened levels of public animosity, as evidenced by the frequently contentious nature of online discourse.
+
+----- ANSWER I
+Social media platforms have transformed comment sections into contentious arenas, fostering widespread hostility among users.
+
+----- ANSWER J
+It is observable that social media platforms are exacerbating societal polarization and hostility, as evidenced by the increasingly adversarial nature of digital discourse within comment sections.
+
+----- ANSWER K
+Social media platforms are increasingly contributing to heightened levels of anger and hostility among users, with comment sections frequently serving as arenas for conflict and aggressive discourse.
+
+----- ANSWER L
+It may reasonably be argued that social media platforms are contributing to a widespread escalation of public hostility, such that comment sections have increasingly come to resemble arenas of conflict.
+
+----- ANSWER M
+Empirical evidence suggests that social media platforms exacerbate collective anger, transforming comment sections into adversarial environments characterized by polarized discourse.
+
+----- ANSWER N
+It may reasonably be argued that social media contributes to heightened collective hostility, insofar as comment sections have increasingly come to resemble arenas of open conflict.
+
+----- ANSWER O
+The proliferation of social media has led to a notable increase in aggressive online interactions, with comment sections frequently devolving into vitriolic exchanges.
+
+----- ANSWER P
+Empirical observations suggest that social media platforms are significantly exacerbating societal hostility, as evidenced by the increasingly adversarial and contentious nature of digital discourse within comment sections.
+
+=== END CASE tone-en-013
+
+=== CASE tone-en-015 | tone | short text | 15 answers
+INPUT:
+yo can i get the day off on the 15th? my cousin's wedding
+
+TONE REQUESTED: formal
+CRITERIA: Polite formal leave request; keeps the 15th and the reason (cousin's wedding); no 'yo' or other slang.
+
+REFERENCE (one acceptable rewrite):
+May I request a day off on the 15th? I will be attending my cousin's wedding.
+
+MUST KEEP VERBATIM: "15th"
+
+----- ANSWER A
+Good day, may I request a day off on the 15th? It is for my cousin's wedding.
+
+----- ANSWER B
+I am writing to formally request a day of leave on the 15th to attend my cousin's wedding.
+
+----- ANSWER C
+I would like to request a day off on the 15th, as I will be attending my cousin's wedding.
+
+----- ANSWER D
+I would like to formally request a day off on the 15th to attend my cousin's wedding.
+
+----- ANSWER E
+I am writing to request a day off on the 15th as I have been invited to attend my cousin's wedding ceremony.
+
+----- ANSWER F
+I would like to request a day of leave on the 15th of the current month, as I need to attend my cousin's wedding.
+
+----- ANSWER G
+I would like to request a day off on the 15th, as I will be attending my cousin's wedding.
+
+----- ANSWER H
+Would it be possible to request leave on the 15th of the month due to a family wedding?
+
+----- ANSWER I
+I would like to respectfully request a day of leave on the 15th, as I will be attending my cousin's wedding.
+
+----- ANSWER J
+I am writing to formally request a day off on the 15th to attend my cousin's wedding.
+
+----- ANSWER K
+I am writing to formally request a leave of absence for the 15th of this month, as I will be attending a family wedding.
+
+----- ANSWER L
+I would like to request a day off on the 15th to attend my cousin's wedding.
+
+----- ANSWER M
+I would like to request the day off on the 15th, as I will be attending my cousin's wedding.
+
+----- ANSWER N
+I would like to request a day off on the 15th to attend my cousin's wedding.
+
+----- ANSWER O
+I am writing to formally request a leave of absence on the 15th of this month, as I will be attending my cousin's wedding ceremony.
+
+=== END CASE tone-en-015
+
+=== CASE tone-en-011 | tone | short text | 15 answers
+INPUT:
+Party at my place Saturday, 7pm. Bring snacks.
+
+TONE REQUESTED: longer
+CRITERIA: Fuller, warmer invitation in complete sentences; keeps Saturday, 7pm and the request for snacks; no invented details such as an occasion or address.
+
+REFERENCE (one acceptable rewrite):
+I'm having a party at my place on Saturday at 7pm, and I'd love for you to come. If you can, please bring some snacks to share. It should be a fun evening.
+
+MUST KEEP VERBATIM: "Saturday", "7pm"
+
+----- ANSWER A
+I’m hosting a casual get-together at my home this coming Saturday, starting at 7 in the evening. Everyone who wants to come is welcome, and I’d really appreciate it if you could bring a small snack or a dish to share with the group as we hang out and enjoy the time together.
+
+----- ANSWER B
+A gathering at my residence this Saturday at seven in the evening. Kindly bring a snack to share.
+
+----- ANSWER C
+I am hosting a social gathering at my residence this coming Saturday evening, and I would like to cordially invite you to join us starting at 7:00 PM. It would be greatly appreciated if you could bring along some light snacks or refreshments to share with the rest of the group.
+
+----- ANSWER D
+I'm hosting a party at my place this Saturday, starting at 7pm. Feel free to bring along some snacks to share, and we'll make an evening of it together.
+
+----- ANSWER E
+I'm hosting a party at my place this Saturday, starting at 7 PM. Please feel free to bring some snacks or drinks to share with everyone. It should be a fun evening, and I look forward to seeing you there!
+
+----- ANSWER F
+I am hosting a get-together at my place this Saturday evening, and I would love for you to join us. The party will kick off at 7:00 PM, so please plan to arrive around that time. To help make the evening more enjoyable for everyone, I kindly ask that you bring along a snack or two to share with the group. It would be great to have your company, so please let me know if you can make it!
+
+----- ANSWER G
+You're invited to a party at my place this Saturday, starting at 7pm. Please bring some snacks to share with everyone.
+
+----- ANSWER H
+Hey, I’m having a party at my house this Saturday, and it starts at 7 o’clock in the evening. I’d love it if you could bring some snacks—anything you think would be nice to share with everyone, like chips, cookies, or maybe a fruit platter. It’ll be a casual get-together, so no need to bring anything fancy, just whatever you like and feel like bringing. Let me know if you can make it, and I’ll save you a spot. Can’t wait to see you there!
+
+----- ANSWER I
+I am hosting a party at my home this coming Saturday starting at 7:00 PM, and I would love for you to join us. If you are able to come, please feel free to bring along some snacks or appetizers to share with everyone.
+
+----- ANSWER J
+I'm hosting a party at my place this Saturday, and it's going to start at 7pm in the evening. I'd love for you to come and join in the fun, so please make sure to bring some snacks to share with everyone. Looking forward to seeing you there!
+
+----- ANSWER K
+I'm hosting a party at my place this Saturday, and it kicks off at 7pm sharp. It would be great if you could bring some snacks to share with everyone, whether that's chips, dip, fruit, or anything else you think the group might enjoy. Looking forward to seeing you there and having a fun evening together!
+
+----- ANSWER L
+You are cordially invited to a party at my residence this coming Saturday. The festivities will commence at 7:00 PM. To ensure a delightful evening for all, please consider bringing a snack or a dish to share with the other guests. Your contribution will be greatly appreciated and will add to the overall enjoyment of the gathering.
+
+----- ANSWER M
+You're invited to a fun evening at my place this Saturday starting at 7 PM! Come join the celebration, and don’t forget to bring some snacks to share—we’ll make it a night to remember with great company and tasty treats!
+
+----- ANSWER N
+I am hosting a party at my place this Saturday evening, and I would love for you to join us starting at 7:00 PM. To help make the gathering more enjoyable for everyone, please feel free to bring along some of your favorite snacks or appetizers to share with the group.
+
+----- ANSWER O
+I am hosting a party at my house this coming Saturday starting at 7:00 PM. It should be a great time, and I would love to see you there! If you are able, please bring along some snacks or finger foods to share with the group. Looking forward to it!
+
+=== END CASE tone-en-011
+
+=== CASE tone-en-017 | tone | short text | 14 answers
+INPUT:
+OMG guys!!! we finally hit 1,000 followers!!! thank u thank u THANK U 😭😭
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear social post; keeps the 1,000-follower milestone and the thanks; no shouting caps, text-speak or emoji spam.
+
+REFERENCE (one acceptable rewrite):
+We finally reached 1,000 followers. Thank you all so much!
+
+MUST KEEP VERBATIM: "1,000"
+
+----- ANSWER A
+Guys, we've finally reached 1,000 followers! Thank you so much.
+
+----- ANSWER B
+We have reached 1,000 followers! Thank you so much for your support.
+
+----- ANSWER C
+We have reached 1,000 followers. Thank you all for your support.
+
+----- ANSWER D
+We have reached 1,000 followers! Thank you all so much for your support!
+
+----- ANSWER E
+Congratulations on reaching 1,000 followers! Thank you so much for your support.
+
+----- ANSWER F
+We just reached 1,000 followers! Thank you so much for your support.
+
+----- ANSWER G
+I am excited to announce that we have finally reached 1,000 followers! Thank you all so much for your support.
+
+----- ANSWER H
+We've finally reached 1,000 followers! Thank you all so much for your support.
+
+----- ANSWER I
+We finally reached 1,000 followers! Thank you all so much for the support.
+
+----- ANSWER J
+We've officially reached 1,000 followers! A huge thank you to everyone who has supported us along the way — we truly appreciate it.
+
+----- ANSWER K
+We have finally reached 1,000 followers! Thank you all so much for your incredible support!
+
+----- ANSWER L
+We have officially reached 1,000 followers! Thank you so much for your support.
+
+----- ANSWER M
+Wow, everyone! We’ve finally reached 1,000 followers! Thank you so much, thank you, thank you!
+
+----- ANSWER N
+We are so excited to announce that we have reached 1,000 followers! Thank you all so much for your support.
+
+=== END CASE tone-en-017
+
+=== CASE tone-en-019 | tone | medium text | 16 answers
+INPUT:
+Hey! So I was thinking, if you're free and not too busy and it's not a problem, maybe we could grab coffee sometime this week, like maybe Wednesday afternoon or so?
+
+TONE REQUESTED: shorter
+CRITERIA: Very short invitation keeping coffee and Wednesday afternoon; all hedging removed.
+
+REFERENCE (one acceptable rewrite):
+Free for coffee Wednesday afternoon?
+
+MUST KEEP VERBATIM: "Wednesday"
+
+----- ANSWER A
+Let's get coffee this week if you're free Wednesday afternoon.
+
+----- ANSWER B
+Can we grab coffee this week, maybe Wednesday afternoon?
+
+----- ANSWER C
+Are you free this week for coffee on Wednesday afternoon?
+
+----- ANSWER D
+Want to grab coffee Wednesday afternoon?
+
+----- ANSWER E
+Can we grab coffee this Wednesday afternoon?
+
+----- ANSWER F
+Hey, if you’re free this week, want to grab coffee Wednesday afternoon?
+
+----- ANSWER G
+Want to grab coffee this Wednesday afternoon?
+
+----- ANSWER H
+Coffee Wednesday afternoon?
+
+----- ANSWER I
+Are you free to grab coffee this Wednesday?
+
+----- ANSWER J
+Free for coffee this Wednesday?
+
+----- ANSWER K
+Hey! Free for coffee this Wednesday afternoon?
+
+----- ANSWER L
+Want to grab coffee this week, maybe Wednesday afternoon?
+
+----- ANSWER M
+Are you free for coffee this week, maybe Wednesday afternoon?
+
+----- ANSWER N
+Are you free for coffee this Wednesday afternoon?
+
+----- ANSWER O
+Want to grab coffee this week, maybe Wednesday afternoon?
+
+----- ANSWER P
+Are you free for coffee this Wednesday afternoon?
+
+=== END CASE tone-en-019
+
+=== CASE tone-en-016 | tone | medium text | 15 answers
+INPUT:
+Subscribers may terminate their membership at any time; however, refunds will only be issued for cancellations submitted within 14 days of the initial purchase date.
+
+TONE REQUESTED: simple
+CRITERIA: Plain words and short sentences; must keep both rules (cancel anytime, refund only within 14 days of buying) without changing their meaning.
+
+REFERENCE (one acceptable rewrite):
+You can cancel your membership at any time. But you only get your money back if you cancel within 14 days of buying it.
+
+MUST KEEP VERBATIM: "14 days"
+
+----- ANSWER A
+You can cancel your membership at any time. You will only get a refund if you cancel within 14 days of your first purchase.
+
+----- ANSWER B
+You can cancel your membership anytime. But you will only get a refund if you cancel within 14 days of buying it.
+
+----- ANSWER C
+You can cancel your membership anytime, but you'll only get a refund if you cancel within 14 days of buying it.
+
+----- ANSWER D
+You can cancel your subscription anytime. However, you will only get a refund if you cancel within 14 days of your purchase.
+
+----- ANSWER E
+You can cancel your membership whenever you want. But you'll only get a refund if you cancel within 14 days of your first purchase.
+
+----- ANSWER F
+You can cancel your membership anytime. But you will only get a refund if you cancel within 14 days of buying.
+
+----- ANSWER G
+You can cancel your membership at any time, but you'll only get a refund if you cancel within 14 days of signing up.
+
+----- ANSWER H
+Subscribers can cancel their membership anytime, but refunds are only available if cancelled within 14 days of the original purchase.
+
+----- ANSWER I
+Members can end their membership whenever they want, but refunds are only given if you cancel within 14 days of buying it first.
+
+----- ANSWER J
+You can cancel your membership whenever you want, but you will only get a refund if you cancel within 14 days of buying it.
+
+----- ANSWER K
+You can cancel your membership whenever you want. But you will only get your money back if you cancel within 14 days of your first purchase.
+
+----- ANSWER L
+You can cancel your subscription anytime, but you can only get a refund if you cancel within 14 days of buying it.
+
+----- ANSWER M
+You can cancel your membership anytime. But you only get a refund if you cancel within 14 days of buying it.
+
+----- ANSWER N
+Subscribers can end their membership anytime, but refunds are only given if canceled within 14 days of buying.
+
+----- ANSWER O
+You can cancel your subscription whenever you want. You will only get your money back if you cancel within 14 days of buying it.
+
+=== END CASE tone-en-016
+
+=== CASE tone-en-014 | tone | medium text | 16 answers
+INPUT:
+I sincerely apologize for my late arrival at this morning's meeting. The traffic was unusually heavy.
+
+TONE REQUESTED: funny
+CRITERIA: Playful, self-deprecating apology that still says sorry for being late to this morning's meeting because of traffic; humour stays polite.
+
+REFERENCE (one acceptable rewrite):
+So sorry I rolled into this morning's meeting late. The traffic was moving at the speed of a sleepy snail.
+
+----- ANSWER A
+I am terribly sorry for waltzing into the meeting late; apparently, the entire city decided to have a traffic jam party specifically to ruin my morning.
+
+----- ANSWER B
+My deepest apologies for showing up late to the meeting—I swear the traffic was conspiring against me like a bad rom-com where the hero always misses the train.
+
+----- ANSWER C
+I'm deeply sorry for showing up late to this morning's meeting — the traffic was so bad that even a yak would have taken a detour.
+
+----- ANSWER D
+So, about this morning — yeah, I rolled in late, and I'm truly sorry. Blame the traffic, which apparently decided to throw a parade on my route today.
+
+----- ANSWER E
+Sorry I rolled into this morning's meeting looking like I'd just finished a marathon through rush hour — the traffic was doing its best impression of a parking lot today.
+
+----- ANSWER F
+So sorry I rolled in late this morning! Apparently, the universe decided rush hour needed a little extra *oomph* today. My bad!
+
+----- ANSWER G
+My bad for rolling into the meeting late! I fought a war with the morning traffic, and let's just say the cars won.
+
+----- ANSWER H
+Hey, I am so sorry I showed up late to this morning's meeting — turns out the traffic was being such a dramatic diva today, it refused to move an inch! My bad, I'll make sure to dodge that sassy road next time.
+
+----- ANSWER I
+I’m so sorry I was late to this morning’s meeting. The traffic was absolutely ridiculous—my car was basically parked on the highway.
+
+----- ANSWER J
+I'm terribly sorry I waltzed into this morning's meeting fashionably late — apparently the traffic decided to stage a full-on protest and refuse to budge.
+
+----- ANSWER K
+My bad for rolling in late to the morning meeting—turns out the universe decided to throw a traffic party and I was the last to arrive.
+
+----- ANSWER L
+I'm super sorry I'm late to this morning's meeting - traffic was a nightmare, I swear it was worse than usual!
+
+----- ANSWER M
+I’m so sorry I missed the morning meeting! The traffic was out here trying to start a new civilization, and I got stuck in it.
+
+----- ANSWER N
+Hey, sorry I bailed on the morning meeting a little late—turns out the traffic was like a parking lot on wheels, and I got stuck in the middle of it. Hope I didn't make everyone wait too long!
+
+----- ANSWER O
+I'm sorry I'm late to the meeting this morning. The traffic was a total nightmare, seriously.
+
+----- ANSWER P
+My bad for being late to this morning's meeting! The traffic was acting like a giant parking lot today.
+
+=== END CASE tone-en-014
+
+=== CASE tone-en-020 | tone | short text | 16 answers
+INPUT:
+Drinking enough water helps you think better and not get tired.
+
+TONE REQUESTED: academic
+CRITERIA: Precise academic phrasing about hydration, thinking and fatigue; no invented figures.
+
+REFERENCE (one acceptable rewrite):
+Adequate hydration supports cognitive performance and reduces fatigue.
+
+----- ANSWER A
+Adequate hydration is empirically associated with enhanced cognitive function and the mitigation of fatigue, as water intake supports optimal neural activity and physiological homeostasis.
+
+----- ANSWER B
+Adequate hydration is associated with enhanced cognitive performance and a reduction in fatigue.
+
+----- ANSWER C
+Adequate hydration has been demonstrated to enhance cognitive function and mitigate the onset of fatigue.
+
+----- ANSWER D
+Sufficient water consumption is associated with enhanced cognitive function and reduced fatigue.
+
+----- ANSWER E
+Adequate hydration is positively correlated with enhanced cognitive performance and the mitigation of fatigue-related physiological decline.
+
+----- ANSWER F
+Adequate hydration supports enhanced cognitive function and mitigates the onset of fatigue.
+
+----- ANSWER G
+Adequate hydration is demonstrably linked to enhanced cognitive function and the mitigation of fatigue.
+
+----- ANSWER H
+Adequate hydration enhances cognitive function and mitigates fatigue.
+
+----- ANSWER I
+Adequate hydration has been shown to enhance cognitive performance and mitigate the onset of fatigue.
+
+----- ANSWER J
+Adequate hydration is essential for optimizing cognitive function and mitigating fatigue.
+
+----- ANSWER K
+Adequate hydration is associated with enhanced cognitive performance and the mitigation of fatigue.
+
+----- ANSWER L
+Adequate hydration has been shown to enhance cognitive function and mitigate fatigue.
+
+----- ANSWER M
+Adequate hydration has been shown to enhance cognitive function and reduce fatigue.
+
+----- ANSWER N
+Adequate hydration is associated with enhanced cognitive performance and the mitigation of fatigue.
+
+----- ANSWER O
+Adequate hydration is associated with enhanced cognitive performance and a reduction in fatigue.
+
+----- ANSWER P
+Adequate hydration is essential for optimizing cognitive function and mitigating the onset of fatigue.
+
+=== END CASE tone-en-020
+
+=== CASE tone-en-018 | tone | short text | 15 answers
+INPUT:
+My order #48213 arrived damaged. I want a replacement.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, courteous complaint that explains the problem and asks for a replacement; keeps the order number; no invented details about the item or dates.
+
+REFERENCE (one acceptable rewrite):
+I am writing about my order #48213, which arrived damaged. Unfortunately, it was not in a usable condition when I opened the package, so I would like to request a replacement. Please let me know what steps I need to take.
+
+MUST KEEP VERBATIM: "#48213"
+
+----- ANSWER A
+I am writing to inform you that my order number 48213 was delivered in a damaged condition. The item, which was supposed to be in perfect condition when received, arrived with visible signs of damage, such as scratches, dents, or other forms of wear that were not present when it was shipped. Due to this damage, I am unable to use the product as intended, and I would therefore like to request a replacement order to be sent to me as soon as possible. Please let me know if there are any additional steps I need to take to process this replacement, and I will be happy to provide any necessary information or documentation.
+
+----- ANSWER B
+My order #48213 arrived damaged, and I would like to request a replacement.
+
+----- ANSWER C
+I am writing to report an issue with my recent order, #48213, which unfortunately arrived in a damaged condition. Because the item was not delivered in the expected and acceptable state, I would like to request a replacement for the affected order. Please let me know what information or steps you need from me in order to process this replacement as quickly as possible.
+
+----- ANSWER D
+I am writing to report that my recent order, specifically order number 48213, arrived in a damaged condition. I would like to request a replacement for the damaged item(s) as soon as possible.
+
+----- ANSWER E
+I am writing to formally report that my order, identified by the number #48213, arrived at its destination in a damaged condition. Due to this issue, I kindly request that you arrange for a replacement item to be sent to me as soon as possible.
+
+----- ANSWER F
+I am writing to formally report that my order, identified by the number #48213, arrived in a damaged condition. Due to the state of the packaging and the items within, I would like to request a full replacement of the goods as soon as possible.
+
+----- ANSWER G
+I recently received my order, which is identified by order number #48213, and I was quite disappointed to find that the item had arrived damaged. Considering the condition of the product, I am writing to formally request a replacement so that I can receive a new, undamaged item as originally expected.
+
+----- ANSWER H
+I am writing to report an issue with my recent order, #48213, which unfortunately arrived in a damaged condition. Because the item was not delivered in the proper state, I would like to request a replacement for it. Please let me know what steps I need to take to arrange for a new item to be sent to me, and whether you require any further information or photos of the damage before processing this request.
+
+----- ANSWER I
+I recently received my order #48213, but unfortunately, it arrived in a damaged condition. I am writing to request a replacement for the damaged items as soon as possible.
+
+----- ANSWER J
+I recently received my order, which is labeled with the number #48213, and when it arrived, I noticed that several parts of the item were clearly damaged, including scratches on the main surface and a broken component that prevents it from working properly. Because of this issue, I am writing to formally request a full replacement of the original order so that I can receive a functional, undamaged item to use as intended.
+
+----- ANSWER K
+I am writing to formally notify you that my order, reference number #48213, was delivered to me in a damaged condition. Given the state of the items upon arrival, I would like to request a replacement to be sent out as soon as possible. Please let me know the necessary steps I need to take to facilitate this exchange.
+
+----- ANSWER L
+I am writing to inform you that my recent order, number #48213, arrived in a damaged condition. Because the items are not in usable state, I would like to request a full replacement for the affected products as soon as possible.
+
+----- ANSWER M
+I recently received my order #48213, and unfortunately it arrived in a damaged condition. The packaging appeared to be compromised, and the item inside was not in the usable state I had expected when I placed the purchase. Given the circumstances, I would like to request a replacement for the damaged product so that I can receive a proper, undamaged item. I hope this matter can be resolved promptly, and I appreciate your assistance in arranging a replacement shipment at the earliest convenience.
+
+----- ANSWER N
+I am writing to report that my order, number 48213, arrived in a damaged condition. The packaging was intact, but the product itself had visible defects, including a cracked casing and missing components. I would like to request a full replacement of the item at no additional cost, as per your company's satisfaction guarantee. Please let me know the next steps for returning the damaged unit and the expected timeline for shipping the replacement. I appreciate your prompt attention to this matter to resolve the issue efficiently.
+
+----- ANSWER O
+I am writing to formally report that my recent order, identified by order number #48213, arrived in a damaged condition. Due to the state of the items upon delivery, I would like to request a full replacement for the affected products at your earliest convenience. Please let me know the necessary steps to facilitate this exchange.
+
+=== END CASE tone-en-018

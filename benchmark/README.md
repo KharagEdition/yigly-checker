@@ -17,7 +17,8 @@ The goal is to compare models and prompt versions on the same fixed data, so a c
 benchmark/
 ├── README.md            this file
 ├── FLOW.md              how a run works: workers, retries, resume, files, judging, report
-├── RUBRICS.md           every scoring criterion, weight and anchor, per task
+├── RUBRICS.md           the three scores and every automatic criterion, weight and anchor
+├── JUDGE_GUIDE.md       the brief every judge follows: judge criteria, anchors, output format
 ├── SCHEMA.md            the exact format of every test case (read before editing data)
 ├── manifest.json        list of datasets and their expected sizes
 ├── models.json          models under test, provider routing, prices, concurrency caps
@@ -30,7 +31,12 @@ benchmark/
 │   ├── validate.mjs     checks every data file against SCHEMA.md
 │   ├── run.mjs          runs cases × models with a worker pool (resumable)
 │   ├── score.mjs        automatic rubric criteria + the blind judge queue
+│   ├── judge-prep.mjs   cuts the blind queue into chunks for the judges
+│   ├── judge-ingest.mjs checks and ingests the judges' scores
+│   ├── judge-agreement.mjs  how consistent the judge is with itself
 │   ├── report.mjs       merges scores and judgments into report.md / summary.json
+│   ├── charts.mjs       draws charts.html (tab per task)
+│   ├── price-probe.mjs  measures a model's real $/1M input and output on its pinned host
 │   ├── test-metrics.mjs unit checks for the metrics
 │   ├── model-shootout.mjs  the earlier quick comparison (kept for reference)
 │   └── lib/             shared code: providers, prompts, parsing, metrics, data loading
@@ -118,7 +124,8 @@ node benchmark/scripts/report.mjs --run <name>                       # report.md
 - **Models:** `models.json`, 45 models (4 Gemini, 6 OpenAI, 2 Claude, 33 Chinese and open-source models on OpenRouter). Every model answered a test on all 8 datasets (`results/new-models-smoke/`). A full run is about 110,000 calls, roughly $55. Google, OpenAI and Anthropic models are called on their own APIs with their own keys; **all Chinese and open-source models go through OpenRouter** (`OpenRouter_API_KEY`). OpenRouter is never used for Google/OpenAI/Anthropic models.
 - **Prompts:** the app's real prompts from `backend/src/modules/*/*.prompt.ts`, recorded by hash in each run's manifest.
 - **Parallelism:** a shared worker pool (`--workers`, 30–50 is fine) with a per-model concurrency cap, retries with backoff, and append-as-you-go output files; a stopped run continues with the same command.
-- **Judging:** no API key. Claude in the session reads the blind, shuffled judge queue and writes scores with reasons (see `RUBRICS.md` §6). A native reviewer's judgments can sit beside them in `judgments/<name>/`.
+- **Scoring:** three scores per answer. **Auto** (code), **Judge** (Claude reading every answer, no API key, blind shuffled labels, `JUDGE_GUIDE.md`) and **Combined = 70% Judge + 30% Auto**, which ranks the models: per task (grammar, tone, humanize) and overall. See `RUBRICS.md` §0. A native reviewer's judgments can sit beside Claude's in `judgments/<name>/`.
+- **Charts:** every report also writes `charts.html`, a tab per task with ranking, score vs cost, score vs speed, judge vs automatic, criteria heatmap, length breakdown and a sortable table.
 
 ## Before a run counts (checklist)
 

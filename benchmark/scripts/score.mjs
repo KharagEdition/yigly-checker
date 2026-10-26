@@ -109,11 +109,13 @@ for (const [k, rows] of groups) {
 // One line per case: the inputs a judge needs + every model's output under a blind label.
 // Labels are shuffled per case with a seed derived from the case id; the mapping is saved
 // separately so report.mjs can map judgments back to models.
+// Judge rubric v2 (JUDGE_GUIDE.md): the judge scores its own criteria on every answer,
+// independently of the automatic ones.
 const JUDGED = {
-  grammar: ['G5', 'G8'],
+  grammar: ['JG1', 'JG2', 'JG3', 'JG4'],
   translation: ['T1', 'T2', 'T6'],
-  tone: ['N1', 'N2', 'N4'],
-  humanize: ['H1', 'H3', 'H5'],
+  tone: ['JT1', 'JT2', 'JT3', 'JT4'],
+  humanize: ['JH1', 'JH2', 'JH3', 'JH4', 'JH5'],
 };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 mkdirSync(join(dir, 'judge-queue'), { recursive: true });
@@ -138,7 +140,7 @@ for (const [caseId, rows] of byCase) {
     task: c.task,
     dataset: c._dataset,
     bucket: c._bucket,
-    judged_criteria: JUDGED[c.task].filter((k) => !(k === 'G8')), // G8 only when explanations exist (not in this run format)
+    judged_criteria: JUDGED[c.task],
     input: c.input,
     ...(c.expected !== undefined ? { expected: c.expected, errors: c.errors } : {}),
     ...(c.reference !== undefined ? { reference: c.reference } : {}),

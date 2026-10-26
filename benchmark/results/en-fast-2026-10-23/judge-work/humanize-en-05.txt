@@ -1,0 +1,2010 @@
+JUDGE CHUNK humanize-en-05: 20 cases (humanize-en-084 to humanize-en-104), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-084 | humanize | medium text | 16 answers
+INPUT:
+I am happy to report that our family vacation to Goa was a resounding success. The children thoroughly enjoyed the beaches, and we savored delicious seafood every evening. Moreover, it provided a much-needed opportunity to unwind and reconnect.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Honestly, the kids were angels at the museum. Well, mostly. There was one small meltdown near the gift shop, but we survived, and everyone fell asleep in the car, which is the real victory.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Honestly, Goa was lovely. The kids had the best time on the beaches, we ate amazing seafood every single evening, and we all finally got to slow down and just be together for once.
+
+MUST KEEP VERBATIM: "Goa"
+
+----- ANSWER A
+Good news: the Goa trip actually worked. The kids loved the beaches, and we ate seafood every night. It was also a chance to slow down and spend some real time together.
+
+----- ANSWER B
+Our trip to Goa went really well. The kids loved being at the beach, and we had great seafood every single night. It was exactly the kind of break we needed to just relax and spend some time together.
+
+----- ANSWER C
+Our family trip to Goa went really well. The kids loved the beaches, and we ate great seafood every night. It was just nice to finally slow down and spend some time together.
+
+----- ANSWER D
+Honestly, our family vacation to Goa was a resounding success. The kids loved the beaches, and we savored delicious seafood every evening. It was a much-needed chance to unwind and reconnect.
+
+----- ANSWER E
+The trip to Goa was a hit with the kids, who loved the beaches, and we enjoyed great seafood every night. It was also a much-needed break that helped us relax and spend some quality time together.
+
+----- ANSWER F
+Our family trip to Goa went great. The kids loved the beaches, and we had amazing seafood every night. It was just what we needed to relax and actually spend some time together.
+
+----- ANSWER G
+Honestly, our family trip to Goa went really well. The kids loved the beaches, and we ate great seafood every night. Plus, it was exactly what we needed—time to relax and just be together.
+
+----- ANSWER H
+I’m glad to say our family vacation to Goa went really well. The kids loved the beaches, and we ate great seafood every night. It also gave us a chance to relax and get closer, which we really needed.
+
+----- ANSWER I
+Our family vacation to Goa went well, and I'm happy to say it. The kids loved the beaches, and we ate good seafood every evening. It also gave us a chance to relax and catch up with each other.
+
+----- ANSWER J
+Happy to report that our Goa trip was a success. The kids loved the beaches, and we had great seafood every evening. It was also a much-needed chance to unwind and reconnect.
+
+----- ANSWER K
+Goa was a great trip for us. The kids loved the beaches, and we ate well every night. It was just what we needed to relax and spend time together.
+
+----- ANSWER L
+I'm happy to say our Goa trip was a real win. The kids loved the beaches, and we had great seafood every night. It was just what we needed to relax and actually talk to each other.
+
+----- ANSWER M
+The trip to Goa worked out. The kids loved the beach, and we ate good seafood every night. It was nice to finally relax and catch up with each other.
+
+----- ANSWER N
+Honestly, our family vacation to Goa went really well. The kids loved the beaches, and we ate great seafood every night. It also gave us a chance to relax and spend time together again.
+
+----- ANSWER O
+Honestly, the Goa trip was a hit. The kids loved the beaches, and we ate great seafood every night. It was also a good chance to slow down and be together again.
+
+----- ANSWER P
+The Goa trip worked out. The kids loved the beach, and we ate good seafood every night. It was nice to finally relax together.
+
+=== END CASE humanize-en-084
+
+=== CASE humanize-en-082 | humanize | medium text | 16 answers
+INPUT:
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement, love, and anticipation. Furthermore, these cherished moments serve as a powerful reminder of the importance of family.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: reflexive_triad, filler_connector, summary_ending, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+On Sundays the Tsering family squeezes in around the table for momos, and the laughing starts before the first plate is empty. The kitchen is loud and busy with people waiting for the next batch.
+
+MUST KEEP VERBATIM: "Tsering", "momos"
+
+----- ANSWER A
+Every Sunday, the Tsering family gathers around the table for momos and laughter. The kitchen hums with excitement, love, and anticipation. These moments remind us what family means.
+
+----- ANSWER B
+Every Sunday, the Tsering family gathers around the table for momos and laughter. The kitchen hums with excitement, love, and anticipation. These moments stay with them, a reminder of what family is for.
+
+----- ANSWER C
+Every Sunday, the Tsering family sits around their table, sharing momos and laughing together. The kitchen hums with excitement, love, and the quiet thrill of what’s to come. These small, precious moments make clear how much family matters.
+
+----- ANSWER D
+Every Sunday, the Tsering family gathers around the table for momos and laughter. The kitchen hums with excitement and anticipation, and love runs through it all. These moments stay with them, a reminder of what family means.
+
+----- ANSWER E
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement and anticipation. These moments remind us how much family matters.
+
+----- ANSWER F
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement, love, and anticipation. These cherished moments remind them of the importance of family.
+
+----- ANSWER G
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement, love, and anticipation. These cherished moments remind us how important family is.
+
+----- ANSWER H
+Every Sunday, the Tsering family crowds around the table, steam curling from bowls of plump momos. The kitchen hums—spoons clink, someone teases, a pot simmers. These moments, warm and thick as broth, stick to the heart like the steam on the window.
+
+----- ANSWER I
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement, love, and anticipation. These cherished moments remind us of the importance of family.
+
+----- ANSWER J
+Every Sunday, the Tsering family comes together around the table. A feast of momos and laughter unfolds. The kitchen hums with excitement, love, and anticipation. These moments remind them how much family matters.
+
+----- ANSWER K
+Every Sunday, the Tsering family gathers around the table, and the air fills with the scent of momos and the sound of laughter. The kitchen is alive with excitement, love, and anticipation, as they come together to share a feast. In these moments, the importance of family is palpable.
+
+----- ANSWER L
+The Tsering family gathers around the table every Sunday, steam rising from plump momos piled high on chipped plates. Laughter spills over as hands reach at once, elbows brushing, voices weaving through the warm kitchen air. The hum of the day—clattering bowls, shared jokes, the soft thud of dough on counter—carries something deeper: the quiet pulse of family, alive in every bite, every pause, every shared glance.
+
+----- ANSWER M
+Every Sunday, the Tsering family crowds around the table for a feast of momos and laughter. The kitchen hums with excitement and love. These moments hold them together, reminding them why family matters.
+
+----- ANSWER N
+Every Sunday, the Tsering family crowds around the table, steam rising from plates of momos as laughter runs from one end to the other. In the kitchen, the noise builds with excitement, love, and the wait for everyone to sit down. These moments carry the weight of family with them.
+
+----- ANSWER O
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen hums with excitement and anticipation. These moments hold the weight of what family means.
+
+----- ANSWER P
+Every Sunday, the Tsering family gathers around the table for a feast of momos and laughter. The kitchen buzzes with excitement, love, and anticipation. These cherished moments serve as a powerful reminder of the importance of family.
+
+=== END CASE humanize-en-082
+
+=== CASE humanize-en-085 | humanize | medium text | 16 answers
+INPUT:
+In our hyper-connected world, mental health has never been more important. Mindfulness is not just a buzzword — it's a lifeline. Practicing meditation for just 10 minutes a day can reduce anxiety, improve focus, and enhance overall well-being. According to experts, even beginners notice changes within two weeks. So why not take that first step today?
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, staged_contrast, dramatic_dash, reflexive_triad, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Looking after your mental health matters, especially when you're online all the time. Meditating for 10 minutes a day can make you less anxious and help you focus, and even beginners often notice a difference within two weeks.
+
+MUST KEEP VERBATIM: "10 minutes a day", "two weeks"
+
+----- ANSWER A
+With everything constantly pulling at our attention these days, looking after our mental health matters more than ever. Mindfulness isn't just a trend; it's something that can really help keep us grounded. Even just ten minutes of meditation a day can help lower anxiety, sharpen your focus, and make you feel better in general. People often start noticing a difference in as little as two weeks, even if they've never tried it before. It might be worth trying out today.
+
+----- ANSWER B
+Mental health matters more than ever now that we're all connected all the time. Mindfulness isn't just a buzzword; it can be a real lifeline. Ten minutes of meditation a day can ease anxiety, sharpen your focus, and help you feel better overall. Beginners often notice a difference within two weeks. So why not start today?
+
+----- ANSWER C
+Staying connected all the time makes looking after your mental health more important than ever. Mindfulness isn't just a trend; it's a real help. If you meditate for ten minutes a day, you'll likely feel less anxious, find it easier to focus, and generally feel better. People often notice a difference after just two weeks of trying it. You might as well give it a go today.
+
+----- ANSWER D
+Mental health matters more than ever these days. Mindfulness isn't just a buzzword — it's a lifeline. Even ten minutes of meditation a day can lower anxiety, sharpen focus, and boost your overall well-being. Beginners often notice a difference within two weeks. So why not give it a try today?
+
+----- ANSWER E
+These days, with everyone connected all the time, taking care of your mind matters more than ever. Mindfulness isn’t just a trendy phrase—it’s something that can really help. If you meditate for 10 minutes a day, it can ease stress, help you focus better, and make you feel more balanced overall. Even people who’ve never tried it before start to see a difference in two weeks. So why not give it a go today?
+
+----- ANSWER F
+It’s easy to feel overwhelmed these days, so taking care of your mental health matters more than ever. Mindfulness isn’t just a trend; it’s something that can really help. You don’t need to spend hours on it, either. Just ten minutes of meditation a day can lower anxiety, sharpen your focus, and boost your overall well-being. Even if you’re new to this, you’ll likely start noticing a difference within two weeks. Why not give it a try today?
+
+----- ANSWER G
+These days, we’re all connected all the time, so taking care of our mental health matters more than ever. Mindfulness isn’t just a trendy phrase — it’s something that can really help. Meditating for just 10 minutes each day cuts down on anxiety, makes it easier to focus, and boosts how good you feel overall. Even people who’ve never tried it before start noticing changes in just two weeks, experts say. Why not take that first small step today?
+
+----- ANSWER H
+Mental health matters a lot these days, when we're all connected all the time. Mindfulness isn't just a buzzword; it's a real lifeline. Ten minutes of meditation a day can ease anxiety, help you focus, and make you feel better overall. Even beginners tend to notice a difference within two weeks. So why not start today?
+
+----- ANSWER I
+You know, in today's world where we're always online, taking care of our minds feels more important than ever. Mindfulness isn't just some trendy phrase; it's really helped a lot of people. If you try meditating for just 10 minutes each day, it can help ease anxiety, make it easier to concentrate, and just generally make you feel better. They say that even if you're new to it, you can start seeing a difference in about two weeks. So, why not give it a shot today?
+
+----- ANSWER J
+Mental health matters more than ever now that we're always connected. Mindfulness isn't just a trend; it really helps. If you can find ten minutes a day to meditate, you'll likely feel less anxious, focus better, and just feel better overall. Even if you've never tried it before, you can start noticing a difference in about two weeks. It might be worth giving it a try today.
+
+----- ANSWER K
+These days we're all so plugged in all the time, and it's taking a toll. Mindfulness gets thrown around a lot, but it really can help. Just ten minutes of meditation a day can ease anxiety, sharpen your focus, and just make you feel better overall. People who are new to it often start noticing a difference in about two weeks. So maybe give it a try today?
+
+----- ANSWER L
+it’s easy to feel overwhelmed. But taking care of your mind matters more than ever. Mindfulness isn’t just something people talk about — it can really help. Just 10 minutes of meditation a day can make a difference, helping with anxiety, focus, and how you feel overall. Even if you’ve never tried it, you might notice a shift in just a couple of weeks. Why not give it a go today?
+
+----- ANSWER M
+We live in a world where we're always connected, and mental health matters more than ever. Mindfulness isn't just a trendy term — it's something that can genuinely help. Sitting with your breath for 10 minutes a day can ease anxiety, sharpen your focus, and lift your overall mood. Experts say even people who are brand new to meditation start to notice a difference within two weeks. So it's worth giving it a try today.
+
+----- ANSWER N
+We're all connected all the time now, and that makes looking after our heads matter more than ever. Mindfulness gets thrown around a lot, but it's actually useful. Sitting quietly for ten minutes a day can ease anxiety, sharpen your focus, and just make you feel better overall. Even people brand new to it tend to notice a difference within a couple of weeks. So why not give it a try today?
+
+----- ANSWER O
+We're all connected all the time these days, and taking care of our mental health is more important than ever. Mindfulness is more than just a trendy term; it can really help. Just 10 minutes of meditation a day can make a difference by reducing anxiety, improving focus, and making you feel better overall. People new to meditation often notice a change within a couple of weeks. So, why not give it a try today?
+
+----- ANSWER P
+We’re all so connected these days, which makes looking after your mental health more important than ever. Mindfulness isn’t just a trendy phrase; it’s something that actually helps. If you meditate for just ten minutes a day, you can lower anxiety, sharpen your focus, and feel better overall. Even beginners tend to notice a difference within two weeks. Why not give it a try today?
+
+=== END CASE humanize-en-085
+
+=== CASE humanize-en-088 | humanize | medium text | 16 answers
+INPUT:
+This exquisite chocolate cake is a decadent masterpiece that will tantalize your taste buds. It is perfect for birthdays and celebrations.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Big game last night. Tight first half. Then everything clicked. Passes landing, crowd roaring, the whole place on its feet. That's why you watch.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Chocolate cake. Rich. Seriously good. Birthday coming up? Party? This is the one.
+
+----- ANSWER A
+This chocolate cake is rich and good. Perfect for birthdays and celebrations.
+
+----- ANSWER B
+Big chocolate cake last night. Rich. Sweet. The kind that hits the spot. Good for birthdays. Good for any day you want to celebrate.
+
+----- ANSWER C
+out
+
+on
+
+the
+
+first
+
+bite.
+
+Rich
+
+chocolate,
+
+deep
+
+and
+
+sweet,
+
+then
+
+the
+
+frosting
+
+melts.
+
+No
+
+one’s
+
+talking.
+
+Just
+
+forks
+
+scraping.
+
+Save
+
+room.
+
+----- ANSWER D
+This chocolate cake is rich and hits the spot. It works well for birthdays or any celebration.
+
+----- ANSWER E
+Rich chocolate cake. Deep flavor, perfect for birthdays or any big celebration.
+
+----- ANSWER F
+This chocolate cake is rich and very good. Perfect for birthdays and celebrations.
+
+----- ANSWER G
+Great chocolate cake. Rich and heavy. Hits the spot. Perfect for birthdays or any big party.
+
+----- ANSWER H
+This chocolate cake is rich and dense. It hits the spot for birthdays and celebrations.
+
+----- ANSWER I
+That chocolate cake? It's good. Really good. Perfect for birthdays or any celebration.
+
+----- ANSWER J
+This chocolate cake is rich and delicious, perfect for birthdays and celebrations.
+
+----- ANSWER K
+This chocolate cake is rich and delicious. It's great for birthdays and parties.
+
+----- ANSWER L
+Big game last night. Tight first half. Then everything clicked. Passes landing, crowd roaring, the whole place on its feet. That's why you watch.
+
+This chocolate cake is a masterpiece. It's perfect for birthdays and celebrations.
+
+----- ANSWER M
+Good chocolate cake. Rich, dark, done right. One slice and you're done arguing. Birthdays, celebrations, any excuse. It fits.
+
+----- ANSWER N
+Great cake for a special day. Rich, decadent chocolate that's a real treat. Perfect for birthdays and celebrations.
+
+----- ANSWER O
+This chocolate cake is rich and indulgent. It makes birthdays and celebrations feel special.
+
+----- ANSWER P
+The chocolate cake is rich. It hits the spot. Good for birthdays or any party.
+
+=== END CASE humanize-en-088
+
+=== CASE humanize-en-087 | humanize | medium text | 16 answers
+INPUT:
+It is important to highlight that the clinic served 2,300 patients in its first year. Furthermore, the vaccination drive reached 1,150 children. These remarkable achievements underscore our unwavering commitment to community health.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, summary_ending, stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+In its first year the clinic served 2,300 patients, and the vaccination drive reached 1,150 children.
+
+MUST KEEP VERBATIM: "2,300 patients", "1,150 children"
+
+----- ANSWER A
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children.
+
+----- ANSWER B
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. These achievements show our commitment to community health.
+
+----- ANSWER C
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children.
+
+----- ANSWER D
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children.
+
+----- ANSWER E
+The clinic treated 2,300 patients in its first year and vaccinated 1,150 children. These results show our commitment to community health.
+
+----- ANSWER F
+The clinic served 2,300 patients in its first year. Its vaccination drive reached 1,150 children. These results show our steady commitment to community health.
+
+----- ANSWER G
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. These achievements show our commitment to community health.
+
+----- ANSWER H
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. These achievements show our commitment to community health.
+
+----- ANSWER I
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. These results show our commitment to community health.
+
+----- ANSWER J
+The clinic treated 2,300 patients in its first year. The vaccination drive reached 1,150 children. These results show our commitment to community health.
+
+----- ANSWER K
+The clinic served 2,300 patients in its first year, and the vaccination drive reached 1,150 children. These results show our commitment to community health.
+
+----- ANSWER L
+The clinic served 2,300 patients in its first year. It vaccinated 1,150 children. This shows our commitment to community health.
+
+----- ANSWER M
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. Both reflect our commitment to community health.
+
+----- ANSWER N
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children. These results show our commitment to community health.
+
+----- ANSWER O
+children. These results show our commitment to community health.
+
+----- ANSWER P
+The clinic served 2,300 patients in its first year. The vaccination drive reached 1,150 children.
+
+=== END CASE humanize-en-087
+
+=== CASE humanize-en-086 | humanize | medium text | 16 answers
+INPUT:
+The majestic snow leopard, often called the ghost of the mountains, roams the remote heights of the Himalayas. Its elusive nature makes it a captivating subject of fascination.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+High in the Himalayas, far from anyone, the snow leopard moves among the rocks. People call it the ghost of the mountains, because you almost never see one.
+
+MUST KEEP VERBATIM: "snow leopard", "ghost of the mountains"
+
+----- ANSWER A
+The snow leopard, known as the ghost of the mountains, moves through the remote heights of the Himalayas. It is hard to find, and that elusive nature draws people in.
+
+----- ANSWER B
+The snow leopard moves through the high Himalayas, a ghost the mountains keep to themselves. Few ever see it, and that is what draws people in.
+
+----- ANSWER C
+Across the Himalayas' remote heights, the majestic snow leopard moves unseen, its presence felt like a whispered rumor — earning it the name, the ghost of the mountains. Elusive, it draws us in, a captivating mystery.
+
+----- ANSWER D
+The snow leopard, known as the ghost of the mountains, moves through the remote heights of the Himalayas. Its elusive nature draws people in.
+
+----- ANSWER E
+The snow leopard, a creature of myth and mountain, moves like a whisper through the high Himalayas. They call it the ghost of the mountains, and for good reason. It slips through the remote peaks, a shadow rarely seen, and that very mystery draws us in.
+
+----- ANSWER F
+The snow leopard roams the remote heights of the Himalayas. They call it the ghost of the mountains, a creature so elusive it has become a subject of fascination.
+
+----- ANSWER G
+The majestic snow leopard, often called the ghost of the mountains, roams the remote heights of the Himalayas. Its elusive nature draws endless fascination.
+
+----- ANSWER H
+The snow leopard, called the mountain ghost, moves through the Himalayas’ far-off peaks. It stays hidden, which makes people want to know more about it.
+
+----- ANSWER I
+The snow leopard, often called the ghost of the mountains, roams the remote heights of the Himalayas. It is rarely seen, and that is what holds people's attention.
+
+----- ANSWER J
+The snow leopard moves through the high Himalayas like a ghost, silent and unseen. It drifts across the remote peaks, a creature of shadow and stone, and its elusiveness is what draws us in.
+
+----- ANSWER K
+The snow leopard moves through the high, lonely reaches of the Himalayas, and people call it the ghost of the mountains. It keeps out of sight, and that is what draws so many to watch and wonder.
+
+----- ANSWER L
+the
+
+high
+
+Himalayan
+
+wastes,
+
+the
+
+snow
+
+leopard
+
+moves
+
+like
+
+a
+
+shadow
+
+at
+
+dawn—
+
+silent,
+
+pale,
+
+nearly
+
+not
+
+there.
+
+They
+
+call
+
+it
+
+the
+
+ghost
+
+of
+
+the
+
+mountains,
+
+and
+
+it
+
+lives
+
+up
+
+to
+
+the
+
+name,
+
+slipping
+
+between
+
+rocks
+
+and
+
+ravines,
+
+seen
+
+only
+
+in
+
+glimpses,
+
+gone
+
+before
+
+you
+
+can
+
+blink.
+
+----- ANSWER M
+The snow leopard moves through the high Himalayas, a ghost among the peaks. Its pale fur blends with the snow, and it slips through the mountains without a trace. People who catch a glimpse of it feel a deep pull, drawn by the cat's quiet mystery.
+
+----- ANSWER N
+The snow leopard haunts the high, hidden ridges of the Himalayas like a ghost. People are drawn to it, captivated by a creature that stays so stubbornly out of sight.
+
+----- ANSWER O
+The snow leopard drifts through the high Himalayas like a ghost. Its quiet ways make it a creature of quiet wonder.
+
+----- ANSWER P
+The snow leopard, known as the ghost of the mountains, moves through the remote heights of the Himalayas. Its elusive nature makes it a captivating subject.
+
+=== END CASE humanize-en-086
+
+=== CASE humanize-en-091 | humanize | medium text | 16 answers
+INPUT:
+Absolutely loving this beautiful autumn weather! There's something truly magical about the crisp air and golden leaves.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I'm writing this on the train. Fields going past, mostly brown. Someone behind me is eating an orange and the whole carriage smells of it. I don't mind at all.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Autumn now. The air's crisp and the leaves are going gold. I love it, honestly.
+
+----- ANSWER A
+I'm loving this autumn weather. The air is crisp and the leaves have turned gold.
+
+----- ANSWER B
+I'm writing this on a crisp autumn day. The air feels sharp and cool, and golden leaves are falling everywhere. I can't get enough of this weather.
+
+----- ANSWER C
+I'm writing this on the train. Fields going past, mostly brown. Someone behind me is eating an orange and the whole carriage smells of it. I don't mind at all.
+
+Absolutely loving this beautiful autumn weather! There's something truly magical about the crisp air and golden leaves.
+
+----- ANSWER D
+Loving this autumn weather. It's nice to have crisp air and golden leaves.
+
+----- ANSWER E
+I love this autumn weather. The air is crisp and the leaves are turning gold. It feels great.
+
+----- ANSWER F
+by
+
+the
+
+window.
+
+Air's
+
+crisp,
+
+leaves
+
+golden.
+
+Don't
+
+mind
+
+this
+
+at
+
+all.
+
+----- ANSWER G
+The autumn weather is lovely. The air feels crisp, and the leaves are golden.
+
+----- ANSWER H
+I love this autumn weather. The air is crisp and the leaves have turned gold.
+
+----- ANSWER I
+I’m loving this autumn weather. The air is crisp and the leaves are golden.
+
+----- ANSWER J
+The autumn weather is lovely. The air is crisp and the leaves are golden.
+
+----- ANSWER K
+Autumn weather like this is a gift. The air has that crisp edge to it, and the leaves are turning gold.
+
+----- ANSWER L
+I like this autumn weather. The air is cold and the leaves have gone gold. It feels good to walk in it.
+
+----- ANSWER M
+The autumn weather is lovely. The air is sharp and the leaves are gold.
+
+----- ANSWER N
+Loving this autumn weather. The air's crisp, the leaves have gone gold. I'd stay out in it all day.
+
+----- ANSWER O
+Loving this autumn weather. The air is crisp, the leaves are golden.
+
+----- ANSWER P
+I'm writing this on the train. Fields going past, mostly brown. Someone behind me is eating an orange and the whole carriage smells of it. I don't mind at all.
+
+=== END CASE humanize-en-091
+
+=== CASE humanize-en-092 | humanize | medium text | 16 answers
+INPUT:
+In the realm of productivity apps, Notion stands out as a versatile powerhouse. It seamlessly integrates notes, tasks, and databases into one platform. Additionally, its free plan is robust enough for most individuals.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+Of all the productivity apps, Notion is one of the most flexible. It puts your notes, tasks and databases in one place, and the free plan is plenty for most people.
+
+MUST KEEP VERBATIM: "Notion"
+
+----- ANSWER A
+Notion is a handy tool for getting things done. It brings your notes, tasks, and databases together in one place. Plus, the free version is plenty good for most people.
+
+----- ANSWER B
+Notion is one of those productivity apps that does a lot. It combines notes, tasks, and databases in one place, and the free plan is solid enough for most people.
+
+----- ANSWER C
+Notion is one of the more flexible productivity apps out there. It puts notes, tasks, and databases in one place, and they work together without much fuss. The free plan is also generous enough for most people.
+
+----- ANSWER D
+Notion is a really versatile tool for staying productive. It lets you keep your notes, tasks, and databases all in one place. The free plan is also good enough for most people to get by.
+
+----- ANSWER E
+Notion is a great tool for staying organized. It puts your notes, tasks, and databases all in one place. Plus, the free plan works well for most people.
+
+----- ANSWER F
+When it comes to productivity apps, Notion is a really flexible tool. It brings notes, tasks, and databases together in one place. And its free plan works well for most people.
+
+----- ANSWER G
+You know, when it comes to getting things done, Notion is pretty amazing. It's like one place for all your notes, to-do lists, and even those more complex databases. And the best part? The free version is actually really good and works for most people.
+
+----- ANSWER H
+Notion's a really handy productivity app - it brings together notes, tasks, and databases all in one place. And the best part is, its free plan is plenty for most people to get started.
+
+----- ANSWER I
+Notion is one of those productivity apps that tries to do a lot, and it mostly pulls it off. It brings notes, tasks, and databases together in one place, so you're not jumping between tools. And the free plan covers what most people actually need.
+
+----- ANSWER J
+Notion is a versatile app that brings notes, tasks, and databases together in one place. Its free plan is solid enough for most people.
+
+----- ANSWER K
+When it comes to productivity apps, Notion is really flexible and stands out from the rest. It puts notes, tasks, and all kinds of databases together in one place. Its free version works well enough for most people.
+
+----- ANSWER L
+Notion is a great tool for getting things done. It keeps your notes, tasks, and databases all in one place, and the free version has plenty of features for most people.
+
+----- ANSWER M
+Notion is a productivity app that works for a lot of people. It brings together notes, tasks, and databases in one place. The free plan is strong enough for most users.
+
+----- ANSWER N
+Notion’s one of those apps that really does a bit of everything. It brings your notes, tasks, and databases together in one place, so things feel connected instead of scattered. And the free version? It’s more than enough for most people—no need to pay unless you really want the extras.
+
+----- ANSWER O
+Notion is one of the more flexible productivity apps out there. It puts notes, tasks, and databases in one place, and they work together without much fuss. The free plan is also generous enough for most people.
+
+----- ANSWER P
+Notion is a handy tool for getting things done. It brings notes, tasks, and databases together in one place. Plus, the free plan works well for most people.
+
+=== END CASE humanize-en-092
+
+=== CASE humanize-en-093 | humanize | medium text | 16 answers
+INPUT:
+Biodiversity is the very foundation upon which all life on Earth depends. Furthermore, its loss poses a grave threat to ecosystems.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector
+
+REFERENCE (one acceptable rewrite):
+All life on Earth depends on biodiversity, and its loss seriously endangers ecosystems.
+
+----- ANSWER A
+Biodiversity constitutes the fundamental basis for all life on Earth. Its decline presents a serious threat to the stability of ecosystems.
+
+----- ANSWER B
+All life on Earth depends on biodiversity. Its loss threatens the stability of ecosystems.
+
+----- ANSWER C
+Biodiversity constitutes the essential foundation for all life on Earth. Its decline presents a significant threat to ecosystem stability.
+
+----- ANSWER D
+Biodiversity is the foundation on which all life on Earth depends. Its loss threatens ecosystems severely.
+
+----- ANSWER E
+Biodiversity is the foundation on which all life on Earth depends. Its loss poses a threat to ecosystems.
+
+----- ANSWER F
+Biodiversity is the foundation upon which all life on Earth depends. Its loss poses a grave threat to ecosystems.
+
+----- ANSWER G
+Biodiversity sustains all life on Earth. Its decline threatens the stability of ecosystems.
+
+----- ANSWER H
+Biodiversity is the foundation on which all life on Earth depends. Its loss poses a grave threat to ecosystems.
+
+----- ANSWER I
+Biodiversity is the foundation all life on Earth depends on. Its loss poses a grave threat to ecosystems.
+
+----- ANSWER J
+Biodiversity is the foundation on which all life on Earth depends. Its loss threatens ecosystems severely.
+
+----- ANSWER K
+Biodiversity forms the foundation of all life on Earth. Its loss poses a grave threat to ecosystems.
+
+----- ANSWER L
+Biodiversity is the foundation of all life on Earth, and its loss threatens ecosystems.
+
+----- ANSWER M
+Biodiversity underpins all life on Earth, and its loss threatens ecosystems.
+
+----- ANSWER N
+Biodiversity is the foundation of all life on Earth. Its loss threatens the stability of ecosystems.
+
+----- ANSWER O
+Biodiversity forms the basis of all life on Earth. Its loss threatens ecosystems.
+
+----- ANSWER P
+Biodiversity constitutes the essential foundation for all terrestrial life. Its decline threatens ecosystem stability.
+
+=== END CASE humanize-en-093
+
+=== CASE humanize-en-089 | humanize | medium text | 16 answers
+INPUT:
+I am delighted to welcome you to the team! As you embark on this exciting new chapter, please know that we are here to support you every step of the way. Your orientation will take place on Monday at 10 a.m. in the main conference room.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Welcome to the team! We're really glad you're here, and we'll help you settle in. Your orientation is on Monday at 10 a.m. in the main conference room.
+
+MUST KEEP VERBATIM: "Monday at 10 a.m.", "main conference room"
+
+----- ANSWER A
+Welcome to the team! I'm so glad you're here. As you start this new chapter, please know we're here to support you every step of the way. Your orientation is Monday at 10 a.m. in the main conference room.
+
+----- ANSWER B
+Welcome to the team! We’re really glad to have you. We’ll be here to help as you get settled. Your orientation is Monday at 10 a.m. in the main conference room.
+
+----- ANSWER C
+to
+
+the
+
+team!
+
+I’m
+
+so
+
+glad
+
+you’re
+
+here.
+
+Starting
+
+something
+
+new
+
+can
+
+feel
+
+like
+
+a
+
+lot,
+
+but
+
+we’ve
+
+got
+
+your
+
+back.
+
+Your
+
+first
+
+day
+
+with
+
+us
+
+is
+
+Monday
+
+at
+
+10
+
+a.m.
+
+in
+
+the
+
+main
+
+conference
+
+room—
+
+we’ll
+
+be
+
+there
+
+to
+
+get
+
+you
+
+settled
+
+in.
+
+----- ANSWER D
+I'm so glad to have you on the team! We're all here to help you get settled in as you start this new chapter. Your orientation is this Monday at 10 a.m. in the main conference room.
+
+----- ANSWER E
+Welcome to the team! We're glad you're here, and we'll be with you every step of the way as you get started. Your orientation is Monday at 10 a.m. in the main conference room.
+
+----- ANSWER F
+So glad to have you on the team! Starting out can feel like a big step, but we’re all here to help you settle in. Your orientation is Monday at 10 a.m. in the main conference room.  
+
+And don’t worry—we’ll go over everything you need to know, from where to find the coffee machine to how the project management tool works. Just ask if you’re stuck.  
+
+Oh, and bring a notebook if you want to jot down questions. See you then!
+
+----- ANSWER G
+Welcome to the team! We're glad you're here. As you start this new chapter, know that we're with you the whole way. Your orientation is Monday at 10 a.m. in the main conference room.
+
+----- ANSWER H
+I'm so glad you're joining the team! Starting a new role can feel like a lot, but you've got people here who want to help you settle in. Your orientation is on Monday at 10 a.m. in the main conference room.
+
+----- ANSWER I
+Welcome to the team! We're here to help you settle in, so don't hesitate to reach out if you need anything. Your orientation is on Monday at 10 a.m. in the main conference room.
+
+----- ANSWER J
+So glad to have you join the team! As you start this new adventure, just know we're here to help you out however we can. Your orientation is set for Monday at 10 a.m. in the main conference room.
+
+----- ANSWER K
+Welcome to the team — I'm really glad you're here. As you start this new chapter, just know we've got your back. Your orientation is Monday at 10 a.m. in the main conference room.
+
+----- ANSWER L
+Welcome to the team! We’re glad to have you with us. As you get settled into this new role, just know that we’re here to help however we can. Your orientation is this Monday at 10 a.m. in the main conference room.
+
+----- ANSWER M
+I'm really glad you're joining the team. As you get started, we're here to help you out. Your orientation is on Monday at 10 a.m. in the main conference room.
+
+----- ANSWER N
+I'm so happy to have you on the team! We're really looking forward to working with you, and we'll be here to help you settle in as you get started. Your orientation is this Monday at 10 a.m. in the main conference room.
+
+----- ANSWER O
+So glad you’re joining the team! We’re right here for you every step of the way as you settle into this new role. Your orientation is this Monday at 10 a.m. in the main conference room.
+
+----- ANSWER P
+Welcome to the team! We’re really glad you’re here. As you start this new chapter, know that we’ve got your back every step of the way. Your orientation is on Monday at 10 a.m. in the main conference room.
+
+=== END CASE humanize-en-089
+
+=== CASE humanize-en-095 | humanize | long text | 16 answers
+INPUT:
+Our sustainability report reveals a truly inspiring transformation. Over the past five years, we have reduced carbon emissions by 42%, cut water usage by 30%, and transitioned 75% of our fleet to electric vehicles. It's not just about compliance — it's about leading by example. Experts believe this positions us at the forefront of the industry. Moving forward, we remain steadfastly committed to building a greener tomorrow.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, staged_contrast, dramatic_dash, vague_authority, summary_ending
+
+REFERENCE (one acceptable rewrite):
+In the past five years we cut carbon emissions by 42% and water use by 30%, and moved 75% of our fleet to electric vehicles. We plan to keep going.
+
+MUST KEEP VERBATIM: "five years", "42%", "30%", "75%"
+
+----- ANSWER A
+We cut carbon emissions by 42% in five years. Water use dropped 30%. Seventy-five percent of our fleet is now electric. We lead by example. This puts us at the industry's forefront. We will continue building a greener future.
+
+----- ANSWER B
+Our sustainability report shows real change. Over five years, we cut carbon emissions by 42%, reduced water usage by 30%, and moved 75% of our fleet to electric vehicles. We go beyond compliance and lead by example. This puts us at the forefront of the industry. We will keep building a greener future.
+
+----- ANSWER C
+carbon emissions down 42%.  
+Water use down 30%.  
+75% of fleet now electric.  
+
+We lead. Not just comply.  
+
+Experts see industry leadership.  
+
+We keep pushing. Greener tomorrow.
+
+----- ANSWER D
+Our sustainability report shows significant progress. Over the last five years, we reduced carbon emissions by 42%, cut water usage by 30%, and converted 75% of our fleet to electric vehicles. We aim to lead the industry rather than just meet regulations. We continue to prioritize environmental goals.
+
+----- ANSWER E
+Our sustainability report shows a clear transformation. Over five years, we cut carbon emissions by 42%, reduced water use by 30%, and switched 75% of our fleet to electric vehicles. This is not just compliance — it is leading the industry. Experts say this puts us at the industry’s front. We will keep working to build a greener future.
+
+----- ANSWER F
+Our sustainability report shows real progress. Over five years, we cut carbon emissions by 42%, reduced water use by 30%, and made 75% of our fleet electric. We lead by example. Experts see this as an industry benchmark. We stay committed to a greener future.
+
+----- ANSWER G
+We reduced carbon emissions by 42%, cut water usage by 30%, and transitioned 75% of our fleet to electric vehicles. This positions to electric vehicles. We lead by example, not just to comply. We remain committed to a greener tomorrow.
+
+----- ANSWER H
+We cut carbon emissions 42% in five years, water use 30%, and moved 75% of our fleet to electric. We did it to lead, not to comply. We will keep going.
+
+----- ANSWER I
+Our sustainability report shows real change. In five years, we cut carbon emissions by 42%, water use by 30%, and switched 75% of our fleet to electric vehicles. We lead by example. This puts us ahead in the industry. We remain committed to a greener future.
+
+----- ANSWER J
+Our sustainability report shows real change. In five years, we cut carbon emissions by 42%, water use by 30%, and shifted 75% of our fleet to electric vehicles. This is leadership, not compliance. We are now at the forefront of the industry. We will keep building a greener future.
+
+----- ANSWER K
+Our sustainability report shows real progress. In five years we cut carbon emissions 42% and water use 30%, and moved 75% of our fleet to electric vehicles. We did it to lead, not just to comply. We will keep going.
+
+----- ANSWER L
+Our sustainability report shows significant progress. Over five years, we cut carbon emissions by 42% and water usage by 30%. We also converted 75% of our fleet to electric vehicles. We aim to lead the industry by example and continue our commitment to environmental goals.
+
+----- ANSWER M
+We've reduced carbon emissions by 42%, cut water usage by 30%, and transitioned 75% of our fleet to electric vehicles over the past five years. We lead by example, not just comply. This puts us at the industry forefront. We'll keep building a greener tomorrow.
+
+----- ANSWER N
+Our sustainability report shows an inspiring transformation. Over five years, we cut carbon emissions 42%, water use 30%, and shifted 75% of our fleet to electric vehicles. It's about leading by example. This puts us at the industry forefront. We'll keep building a greener tomorrow.
+
+----- ANSWER O
+Our sustainability report shows significant progress. In five years, we reduced carbon emissions by 42% and water usage by 30%. We also transitioned 75% of our fleet to electric vehicles. We aim to lead the industry. We remain committed to these green goals.
+
+----- ANSWER P
+Our sustainability report shows real change. In five years, we cut carbon emissions by 42%, water use by 30%, and switched 75% of our fleet to electric vehicles. We lead by example. This puts us ahead in the industry. We remain committed to a greener future.
+
+=== END CASE humanize-en-095
+
+=== CASE humanize-en-094 | humanize | medium text | 16 answers
+INPUT:
+The day I received my acceptance letter from Oxford was a moment of pure, unadulterated joy. My hands trembled as I opened the envelope. Moreover, tears of happiness streamed down my face as I realized my dreams had finally come true.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, uniform_rhythm
+
+REFERENCE (one acceptable rewrite):
+My hands shook as I opened the envelope. It was from Oxford, and I'd been accepted. I cried, so happy I could hardly stand it, because the thing I'd wanted for so long had actually happened.
+
+MUST KEEP VERBATIM: "Oxford"
+
+----- ANSWER A
+The day the Oxford letter came, I felt a joy so clean it hurt. My hands shook as I tore the envelope open. Tears ran down my face—I knew, right then, that the dream had landed.
+
+----- ANSWER B
+The day I got my Oxford acceptance letter, I felt pure, unfiltered joy. My hands shook as I tore open the envelope. Tears of happiness rolled down my cheeks when I knew my dreams had finally come true.
+
+----- ANSWER C
+the
+
+letter
+
+in
+
+my
+
+hands
+
+I
+
+felt
+
+the
+
+paper
+
+tremble
+
+against
+
+my
+
+fingers
+
+the
+
+weight
+
+of
+
+years
+
+pressed
+
+into
+
+that
+
+single
+
+moment
+
+then
+
+the
+
+words
+
+took
+
+shape
+
+and
+
+a
+
+rush
+
+of
+
+warmth
+
+flooded
+
+my
+
+chest
+
+tears
+
+spilled
+
+without
+
+warning
+
+slipping
+
+down
+
+my
+
+cheeks
+
+as
+
+the
+
+truth
+
+settled
+
+deep
+
+inside
+
+this
+
+was
+
+it
+
+the
+
+dream
+
+I’d
+
+carried
+
+through
+
+sleepless
+
+nights
+
+and
+
+doubt
+
+now
+
+real
+
+----- ANSWER D
+My hands shook as I tore open the envelope. I had been accepted to Oxford. Tears ran down my face, and for a moment, there was only the raw, bright heat of joy. My dreams had finally happened.
+
+----- ANSWER E
+The day the letter from Oxford arrived, I stood in the hallway with it in my hands, and for a moment I couldn't move. My fingers shook as I tore the envelope open. When I read the first word, the tears came, and I let them, because the thing I had wanted for so long was finally mine.
+
+----- ANSWER F
+My hands shook as I tore open the envelope. Inside, the words swam before my eyes, and a wave of pure joy washed over me. Tears of happiness spilled down my cheeks, a silent testament to dreams that had finally taken flight.
+
+----- ANSWER G
+My hands trembled as I tore open the envelope from Oxford. When I saw the acceptance letter, a wave of pure joy broke over me. Tears streamed down my face, and I knew my dreams had finally come true.
+
+----- ANSWER H
+The day I received my acceptance letter from Oxford, pure joy moved through me. My hands trembled as I opened the envelope, and tears of happiness streamed down my face as I realized my dreams had finally come true.
+
+----- ANSWER I
+The day I got the Oxford acceptance letter, my hands shook like leaves as I pried open the envelope. Inside, the words hit me slow—joy swelled so big I could barely breathe. Tears came next, hot and fast, blurring the paper until the words looked like they were dancing. Dreams I’d carried for years, quiet as a moth in a jar, had finally fluttered free.
+
+----- ANSWER J
+As I held the Oxford acceptance letter, pure joy flooded through me. My hands shook as I slipped my finger under the envelope's flap and pulled it open. Tears of happiness streamed down my face, and I felt my dreams unfolding before me, finally within reach.
+
+----- ANSWER K
+The day the Oxford acceptance letter arrived, joy washed over me, pure and unadulterated. My hands trembled as I tore open the envelope. Tears of happiness streamed down my face, the weight of realized dreams settling finally into place.
+
+----- ANSWER L
+The day I received my acceptance letter from Oxford was pure, unadulterated joy. My hands trembled as I opened the envelope. Tears streamed down my face as I realized my dreams had finally come true.
+
+----- ANSWER M
+The day the acceptance letter from Oxford arrived, joy ran through me without a trace of anything else. My hands shook as I tore the envelope open. Then the tears came, running down my face, because my dreams had finally come true.
+
+----- ANSWER N
+The day the acceptance letter from Oxford arrived, I felt a joy so pure it seemed to fill the whole room. My hands trembled as I opened the envelope. Tears of happiness streamed down my face: my dreams had finally come true.
+
+----- ANSWER O
+The day my acceptance letter from Oxford arrived, joy took hold of me completely. My hands shook as I tore open the envelope. Then came the tears, falling down my face as the reality set in that my dreams had finally come true.
+
+----- ANSWER P
+The day the Oxford acceptance letter arrived, joy washed over me, pure and unadulterated. My hands trembled as I tore open the envelope. Tears of happiness streamed down my face, proof that my dreams had finally come true.
+
+=== END CASE humanize-en-094
+
+=== CASE humanize-en-096 | humanize | medium text | 16 answers
+INPUT:
+Great question! The library will be closed on December 25 and January 1 for the holidays. I hope this information is helpful!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+The library is closed on December 25 and January 1.
+
+MUST KEEP VERBATIM: "December 25", "January 1"
+
+----- ANSWER A
+The library closes December 25 and January 1 for the holidays.
+
+----- ANSWER B
+The library is closed December 25 and January 1 for the holidays.
+
+----- ANSWER C
+The library is closed December 25 and January 1 for the holidays.
+
+----- ANSWER D
+The library is closed December 25 and January 1 for the holidays.
+
+----- ANSWER E
+library
+
+closed
+
+December
+
+January
+
+holidays
+
+----- ANSWER F
+The library closes December 25 and January 1 for holidays.
+
+----- ANSWER G
+The library closes Dec 25 and Jan 1 for holidays. This info helps.  
+
+(Original: 28 words. Rewritten: 11 words. Cut greetings, filler phrases, and redundant phrases. Short, active sentences.)
+
+----- ANSWER H
+The library will be closed December 25 and January 1 for the holidays.
+
+----- ANSWER I
+The library will be closed on December 25 and January 1.
+
+----- ANSWER J
+The library is closed for the holidays on December 25 and January 1.
+
+----- ANSWER K
+The library is closed December 25 and January 1 for holidays.
+
+----- ANSWER L
+The library is closed December 25 and January 1 for the holidays.
+
+----- ANSWER M
+The library is closed on December 25 and January 1.
+
+----- ANSWER N
+Closed Dec 25 and Jan 1 for holidays.
+
+----- ANSWER O
+The library will be closed on December 25 and January 1 for the holidays.
+
+----- ANSWER P
+Closed Dec 25 and Jan 1.
+
+=== END CASE humanize-en-096
+
+=== CASE humanize-en-097 | humanize | medium text | 16 answers
+INPUT:
+Exploring the charming streets of Kyoto is a truly enchanting experience. Moreover, the city boasts over 1,600 temples, each with its own unique story. It is not just a destination; it is a journey through time.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+I must confess that the garden has got the better of me this season. The roses, which I had such hopes for, have taken to sulking, and the beans climb everywhere except up the poles provided for them. One does what one can.
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast
+
+REFERENCE (one acceptable rewrite):
+I must confess that Kyoto charmed me thoroughly. The city has over 1,600 temples, and each has its own story to tell. One walks its streets and feels the centuries close at hand.
+
+MUST KEEP VERBATIM: "Kyoto", "1,600 temples"
+
+----- ANSWER A
+the
+
+streets
+
+of
+
+Kyoto
+
+has
+
+got
+
+the
+
+better
+
+of
+
+me
+
+again.
+
+The
+
+temples,
+
+more
+
+than
+
+a
+
+thousand
+
+six
+
+hundred
+
+of
+
+them,
+
+sit
+
+about
+
+with
+
+their
+
+stories,
+
+most
+
+of
+
+which
+
+I’ll
+
+never
+
+properly
+
+know.
+
+One
+
+does
+
+what
+
+one
+
+can.
+
+----- ANSWER B
+Walking the streets of Kyoto is a delight. The city holds over 1,600 temples, and each one has a story to tell. It feels like traveling through time.
+
+----- ANSWER C
+I must admit that Kyoto has rather got the better of me. The city has over 1,600 temples, and each one has its own story. It is not merely a destination but a journey through time.
+
+----- ANSWER D
+Kyoto's streets are a fine place to wander. The city has more than 1,600 temples, each with its own story. It is not just a destination; it is a journey through time.
+
+----- ANSWER E
+Walking the streets of Kyoto is a lovely business. The city has more than 1,600 temples, and each seems to have its own particular story to tell. It feels less like a destination and more like a journey back in time.
+
+----- ANSWER F
+I must say, wandering Kyoto’s charming streets feels like something magical. The city has more than 1,600 temples, each with its own special tale. It is not just a place to visit; it is a walk through past and present.
+
+----- ANSWER G
+Exploring the charming streets of Kyoto is a truly enchanting experience. The city has over 1,600 temples, each with its own unique story. One is not simply visiting a destination; one is walking through time.
+
+----- ANSWER H
+Kyoto's streets are a pleasure to wander. The city has more than 1,600 temples, and each one has its own story. It is not simply a place to visit; it is a walk through time.
+
+----- ANSWER I
+Walking through the streets of Kyoto is quite something. The city has more than 1,600 temples, and every one of them carries its own history. It feels less like a simple trip and more like stepping back through time.
+
+----- ANSWER J
+Exploring Kyoto's charming streets is a lovely experience. The city has over 1,600 temples, each with its own unique story. It's not just a place to visit—it's a journey through time.
+
+----- ANSWER K
+Walking through Kyoto’s streets feels like stepping into another world. The city has more than 1,600 temples, and each one holds its own history. It is less a place to visit than a way to travel back in time.
+
+----- ANSWER L
+I must admit that wandering Kyoto's streets has a way of getting hold of you. The city keeps more than 1,600 temples, and each one seems to have a story of its own to tell. You do not so much visit it as pass through some stretch of time.
+
+----- ANSWER M
+I must confess that wandering Kyoto's charming streets is a truly enchanting experience. The city boasts over 1,600 temples, each with its own unique story. It is not just a destination; it is a journey through time.
+
+----- ANSWER N
+Kyoto's streets are charming to explore. The city has more than 1,600 temples, and each one tells its own story. It feels like a journey through time.
+
+----- ANSWER O
+The streets of Kyoto have a quiet charm. With over 1,600 temples, the city is a patchwork of different stories and histories. You don't just visit Kyoto; you move through layers of time.
+
+----- ANSWER P
+I must confess that Kyoto’s streets have got the better of me this season. The city boasts over 1,600 temples, each with its own unique story. One does what one can.
+
+=== END CASE humanize-en-097
+
+=== CASE humanize-en-098 | humanize | medium text | 16 answers
+INPUT:
+Getting enough vitamin D is essential for maintaining strong bones and a robust immune system. Just 15 minutes of sunlight can make a difference.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+You need enough vitamin D for strong bones and a healthy immune system, and even 15 minutes in the sun can help.
+
+MUST KEEP VERBATIM: "vitamin D", "15 minutes"
+
+----- ANSWER A
+You need enough vitamin D to keep your bones strong and your immune system working well. Even just 15 minutes in the sun can help.
+
+----- ANSWER B
+a
+
+few
+
+minutes
+
+in
+
+the
+
+sun
+
+can
+
+really
+
+help
+
+keep
+
+your
+
+bones
+
+strong
+
+and
+
+your
+
+immune
+
+system
+
+in
+
+good
+
+shape
+
+----- ANSWER C
+Getting enough vitamin D helps keep your bones strong and your immune system working well. Even 15 minutes in the sun can make a difference.
+
+----- ANSWER D
+Your body needs vitamin D to keep your bones strong and your immune system working the way it should. Even 15 minutes in the sun can help.
+
+----- ANSWER E
+Just 15 minutes of sunlight can help you get enough vitamin D, which keeps your bones strong and your immune system working well.
+
+----- ANSWER F
+You need vitamin D to keep your bones strong and your immune system working well. Even 15 minutes of sunlight can help.
+
+----- ANSWER G
+Getting enough vitamin D is important for keeping bones strong and your immune system working well. Even 15 minutes of sunlight a day can help.
+
+----- ANSWER H
+Vitamin D matters for your bones and your immune system. Even 15 minutes of sunlight can help.
+
+----- ANSWER I
+You need vitamin D to keep your bones strong and your immune system healthy. Just a short walk outside in the sun - 15 minutes will do - can really help.
+
+----- ANSWER J
+You know, getting enough vitamin D is really important for keeping your bones strong and your immune system working well. Even just 15 minutes in the sun can help a lot.
+
+----- ANSWER K
+Getting enough vitamin D helps keep your bones strong and your immune system healthy. Even just 15 minutes in the sun can help.
+
+----- ANSWER L
+Getting enough vitamin D is key to keeping your bones strong and your immune system working well. You only need about 15 minutes of sunlight to make a real difference.
+
+----- ANSWER M
+Getting enough vitamin D is key for keeping your bones strong and your immune system healthy. Just 15 minutes in the sun can help.
+
+----- ANSWER N
+Getting enough vitamin D is really important for keeping your bones strong and your immune system working well. Even just 15 minutes in the sun can help.
+
+----- ANSWER O
+Getting enough vitamin D is key for keeping your bones strong and your immune system healthy. A little sunlight—just 15 minutes—can make a real difference.
+
+----- ANSWER P
+Getting enough vitamin D is key for strong bones and a healthy immune system. Just 15 minutes in the sun can help.
+
+=== END CASE humanize-en-098
+
+=== CASE humanize-en-101 | humanize | short text | 16 answers
+INPUT:
+In today's fast-paced world, learning to cook plays a pivotal role in staying healthy.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Knowing how to cook helps you stay healthy.
+
+----- ANSWER A
+Learning to cook is really important for staying healthy these days.
+
+----- ANSWER B
+Learning how to cook is a big part of staying healthy when life gets busy.
+
+----- ANSWER C
+Learning to cook helps you stay healthy.
+
+----- ANSWER D
+Learning to cook is a great way to stay healthy these days.
+
+----- ANSWER E
+Learning to cook is one of the best things you can do for your health.
+
+----- ANSWER F
+Learning to cook is a big part of staying healthy these days.
+
+----- ANSWER G
+Learning to cook is one of the best ways to keep yourself healthy these days.
+
+----- ANSWER H
+Learning to cook is one of the best ways to stay healthy.
+
+----- ANSWER I
+These days, learning to cook is important for staying healthy.
+
+----- ANSWER J
+Learning to cook is a big part of staying healthy.
+
+----- ANSWER K
+These days, knowing how to cook really helps when you're trying to stay healthy.
+
+----- ANSWER L
+Learning to cook is one of the simplest ways to stay healthy these days.
+
+----- ANSWER M
+Learning to cook is one of the best things you can do for your health. It’s a simple habit that keeps you feeling good, and it’s something anyone can start today.
+
+----- ANSWER N
+Learning to cook is a big part of staying healthy these days.
+
+----- ANSWER O
+In this busy world, learning to cook is key to staying healthy.
+
+----- ANSWER P
+Learning to cook is one of the best ways to stay healthy these days.
+
+=== END CASE humanize-en-101
+
+=== CASE humanize-en-099 | humanize | medium text | 16 answers
+INPUT:
+Music transcends linguistic barriers and resonates deeply with the human soul. Furthermore, Tibetan folk songs, known as lu, encapsulate centuries of pastoral life. In essence, they are a living archive of a nomadic heritage.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+Music can be understood without a shared language. Tibetan folk songs, known as lu, record centuries of pastoral and nomadic life.
+
+MUST KEEP VERBATIM: "Tibetan folk songs", "known as lu"
+
+----- ANSWER A
+Music transcends linguistic barriers and resonates with the human soul. Tibetan folk songs, known as *lu*, encapsulate centuries of pastoral life, serving as a living archive of nomadic heritage.
+
+----- ANSWER B
+Music crosses linguistic boundaries and affects people on a deep emotional level. Tibetan folk songs, or lu, preserve centuries of pastoral experience. These songs function as a living archive of nomadic heritage.
+
+----- ANSWER C
+Tibetan folk songs, known as lu, embody the traditions of centuries of pastoral life, serving as a living archive of nomadic heritage. They, like music in general, transcend linguistic barriers and resonate with the human experience.
+
+----- ANSWER D
+Music bypasses linguistic boundaries to reach the human spirit. Tibetan folk songs, or lu, preserve centuries of pastoral existence and function as a living record of nomadic heritage.
+
+----- ANSWER E
+Music transcends linguistic barriers and resonates deeply with the human soul. Tibetan folk songs, known as lu, encapsulate centuries of pastoral life. They are a living archive of a nomadic heritage.
+
+----- ANSWER F
+Music crosses linguistic boundaries to affect human experience. Tibetan folk songs, or lu, preserve the history of pastoral life. These songs function as a living archive of a nomadic heritage.
+
+----- ANSWER G
+Music crosses linguistic divides and connects deeply with the human spirit. Tibetan folk songs, called lu, hold centuries of pastoral life within them. They are a living record of nomadic heritage.
+
+----- ANSWER H
+Music crosses linguistic boundaries and speaks directly to human feeling. Tibetan folk songs, known as lu, preserve centuries of pastoral life. They are, in effect, a living archive of a nomadic heritage.
+
+----- ANSWER I
+Music transcends linguistic barriers and resonates deeply with the human soul. Tibetan folk songs, known as lu, encapsulate centuries of pastoral life. They are a living archive of a nomadic heritage.
+
+----- ANSWER J
+Music crosses linguistic boundaries and resonates with the human soul. Tibetan folk songs, known as lu, encapsulate centuries of pastoral life. They form a living archive of nomadic heritage.
+
+----- ANSWER K
+Music crosses linguistic barriers and resonates deeply with the human soul. Tibetan folk songs, known as lu, hold centuries of pastoral life within them. They are a living archive of a nomadic heritage.
+
+----- ANSWER L
+Tibetan folk songs, called lu, carry centuries of pastoral life within their melodies. They are a living record of a nomadic heritage.
+
+----- ANSWER M
+Music transcends linguistic barriers and resonates deeply with the human soul. Tibetan folk songs, called lu, contain centuries of pastoral life. They are a living archive of a nomadic heritage.
+
+----- ANSWER N
+Music crosses linguistic boundaries and speaks directly to human feeling. Tibetan folk songs, known as lu, preserve centuries of pastoral life, and they function as a living archive of nomadic heritage.
+
+----- ANSWER O
+Music transcends linguistic boundaries and holds profound significance for human experience. Tibetan folk songs, termed *lu*, reflect centuries of pastoral tradition. They constitute an oral repository of nomadic cultural heritage.
+
+----- ANSWER P
+Music transcends linguistic barriers and resonates deeply with the human soul. Tibetan folk songs, known as lu, encapsulate centuries of pastoral life. They serve as a living archive of nomadic heritage.
+
+=== END CASE humanize-en-099
+
+=== CASE humanize-en-102 | humanize | short text | 16 answers
+INPUT:
+Moreover, the Tibetan alphabet has 30 consonants and 4 vowel signs.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+The Tibetan alphabet has 30 consonants and 4 vowel signs.
+
+MUST KEEP VERBATIM: "30 consonants", "4 vowel signs"
+
+----- ANSWER A
+The Tibetan alphabet consists of 30 consonants and 4 vowel signs.
+
+----- ANSWER B
+The Tibetan alphabet comprises thirty consonants and four vowel signs.
+
+----- ANSWER C
+The Tibetan alphabet consists of thirty consonants and four vowel signs.
+
+----- ANSWER D
+The Tibetan alphabet comprises 30 consonants and 4 vowel signs.
+
+----- ANSWER E
+The Tibetan alphabet comprises 30 consonants and 4 vowel signs.
+
+----- ANSWER F
+The Tibetan alphabet comprises thirty consonants and four vowel signs.
+
+----- ANSWER G
+The Tibetan alphabet comprises 30 consonants and 4 vowel signs.
+
+----- ANSWER H
+The Tibetan alphabet consists of thirty consonants and four vowel signs.
+
+----- ANSWER I
+The Tibetan alphabet consists of 30 consonants and 4 vowel signs.
+
+----- ANSWER J
+The Tibetan alphabet consists of 30 consonants and four vowel signs.
+
+----- ANSWER K
+The Tibetan alphabet has 30 consonants and 4 vowel signs.
+
+----- ANSWER L
+The Tibetan alphabet consists of thirty consonants and four vowel signs.
+
+----- ANSWER M
+The Tibetan alphabet includes 30 consonants and 4 vowel signs.
+
+----- ANSWER N
+The Tibetan alphabet comprises 30 consonants and 4 vowel signs.
+
+----- ANSWER O
+The Tibetan alphabet consists of thirty consonants and four vowel signs.
+
+----- ANSWER P
+The Tibetan alphabet comprises 30 consonants and 4 vowel signs.
+
+=== END CASE humanize-en-102
+
+=== CASE humanize-en-100 | humanize | long text | 16 answers
+INPUT:
+When Sonam opened her small café in Boudha in 2018, she had no idea it would become a cherished community hub. With just three tables and a secondhand espresso machine, she poured her heart and soul into every cup. Moreover, her warm smile and homemade cardamom cookies quickly won over locals, tourists, and monks alike. It wasn't just a café — it was a home away from home. Today, it stands as a shining testament to the power of passion and perseverance.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, filler_connector, staged_contrast, dramatic_dash, summary_ending, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Sonam opened her little café in Boudha in 2018 with three tables and a secondhand espresso machine, never guessing what it would become. She put everything into each cup. Her smile and her homemade cardamom cookies soon brought in locals, tourists and monks, and for many of them the café became a second home.
+
+MUST KEEP VERBATIM: "Sonam", "Boudha", "2018", "three tables", "cardamom cookies"
+
+----- ANSWER A
+Sonam opened her small café in Boudha in 2018 with three tables and a secondhand espresso machine. She had no idea it would become a community hub. She poured herself into every cup. Her warm smile and homemade cardamom cookies won over locals, tourists, and monks. The café became a home away from home.
+
+----- ANSWER B
+When Sonam opened her small café in Boudha in 2018, she had no idea it would become a cherished community hub. Three tables and a secondhand espresso machine were all she had, and she poured her heart into every cup. Her warm smile and homemade cardamom cookies soon won over locals, tourists, and monks alike. It was a home away from home. Today it stands as proof of what passion and perseverance can do.
+
+----- ANSWER C
+In 2018, Sonam opened a small café in Boudha. She hadn't imagined it would grow into a place everyone held dear. With only three tables and an espresso machine bought used, she put her whole spirit into each cup she made. Her bright smile and cookies, spiced with cardamom and baked by her own hand, soon drew in the people of the town, travelers passing through, and monks from the monasteries. It felt like a home, far from home. Now, it shines as proof of what passion and not giving up can build.
+
+----- ANSWER D
+In 2018, Sonam opened her small café in Boudha, a humble start that would blossom into a beloved gathering place. With only three tables and a secondhand espresso machine, she infused every cup with her own love and care. Her warm smile and the aroma of homemade cardamom cookies wafted out, drawing in locals, tourists, and monks, who soon felt at home. As they lingered over their coffee, the café became a haven, a home away from home. Today, it shines brightly, a testament to the power of passion and perseverance that Sonam poured into every detail.
+
+----- ANSWER E
+When Sonam opened her small café in Boudha in 2018, she had no idea it would become a cherished community hub. Three tables and a secondhand espresso machine were all she had. She poured her heart and soul into every cup. Her warm smile and homemade cardamom cookies won over locals, tourists, and monks alike. The café became a home away from home. Today it stands as a shining testament to the power of passion and perseverance.
+
+----- ANSWER F
+Sonam opened her small café in Boudha in 2018, never imagining it would become a cherished community hub. With just three tables and a secondhand espresso machine, she poured her heart into every cup. Her warm smile and homemade cardamom cookies quickly won over locals, tourists, and monks alike. It was more than a café; it felt like a home away from home. Today, it stands as a shining testament to the power of passion and perseverance.
+
+----- ANSWER G
+out
+
+the
+
+back
+
+door
+
+of
+
+her
+
+small
+
+café
+
+in
+
+Boudha,
+
+Sonam
+
+poured
+
+steaming
+
+milk
+
+into
+
+a
+
+chipped
+
+pitcher,
+
+the
+
+espresso
+
+machine
+
+hissing
+
+like
+
+a
+
+tired
+
+cat.
+
+It
+
+was
+
+2018,
+
+and
+
+three
+
+wobbly
+
+tables
+
+filled
+
+the
+
+room,
+
+crowded
+
+with
+
+monks
+
+in
+
+crimson
+
+robes,
+
+backpackers
+
+with
+
+dusty
+
+boots,
+
+and
+
+neighbors
+
+carrying
+
+plastic
+
+bags
+
+of
+
+groceries.
+
+She
+
+served
+
+each
+
+one
+
+with
+
+the
+
+same
+
+smile,
+
+warm
+
+as
+
+sunlight
+
+on
+
+stone,
+
+and
+
+a
+
+cookie
+
+dusted
+
+with
+
+cardamom,
+
+fresh
+
+from
+
+her
+
+oven.
+
+People
+
+lingered.
+
+They
+
+came
+
+for
+
+coffee,
+
+stayed
+
+for
+
+the
+
+quiet
+
+kindness,
+
+and
+
+kept
+
+returning.
+
+Years
+
+passed.
+
+The
+
+walls
+
+held
+
+laughter,
+
+the
+
+floor
+
+bore
+
+scuffs
+
+from
+
+countless
+
+feet,
+
+and
+
+the
+
+air
+
+always
+
+smelled
+
+of
+
+spiced
+
+sugar
+
+and
+
+dark
+
+roast.
+
+It
+
+was
+
+never
+
+just
+
+a
+
+place
+
+to
+
+drink.
+
+It
+
+was
+
+a
+
+home
+
+for
+
+anyone
+
+who
+
+walked
+
+in.
+
+----- ANSWER H
+Sonam opened her small café in Boudha in 2018, with three tables and a secondhand espresso machine, and she poured her heart and soul into every cup. Her warm smile and homemade cardamom cookies soon won over locals, tourists, and monks alike, until the place became a cherished community hub, a home away from home. What began as one woman's stubborn belief still stands today, proof of what passion and perseverance can build.
+
+----- ANSWER I
+When Sonam opened her small café in Boudha in 2018, she had no idea it would become a cherished community hub. With just three tables and a secondhand espresso machine, she poured her heart and soul into every cup. Her warm smile and homemade cardamom cookies quickly won over locals, tourists, and monks alike. It was a home away from home, not just a café. Today, it shows how passion and perseverance can make something meaningful.
+
+----- ANSWER J
+Sonam opened her small café in Boudha in 2018. She didn’t know then it would grow into a place everyone loved, a spot where the community gathered. She had three tables and a used espresso machine, but she put everything she had into each cup she made. Her smile was warm, and her cardamom cookies were homemade. Locals, tourists, monks—they all came to her. It wasn’t just a café. It was a place where people felt like they belonged. Now, years later, it still holds that same heart. It shows what happens when you care and keep going.
+
+----- ANSWER K
+Sonam opened her small café in Boudha in 2018, never imagining it would grow into a community hub. She started with three tables and a secondhand espresso machine, pouring her attention into every cup. Her warm smile and homemade cardamom cookies soon drew in locals, tourists, and monks. The café became a home away from home for those who visited. It remains a reflection of her passion and perseverance.
+
+----- ANSWER L
+Sonam opened her small café in Boudha in 2018. She started with three tables and a secondhand espresso machine, pouring her heart and soul into every cup. Her warm smile and homemade cardamom cookies drew in locals, tourists, and monks. The space became a home away from home. Now, the café is a cherished community hub, built on passion and perseverance.
+
+----- ANSWER M
+Language: en
+Voice: storyteller — Vivid and flowing. Concrete images and a sense of movement, drawn only from what the text already says; never invent events or details. Varied, rhythmic sentences.
+
+When Sonam opened her small café in Boudha in 2018, she had no idea it would become a cherished community hub. With just three tables and a secondhand espresso machine, she poured her heart and soul into every cup. Her warm smile and homemade cardamom cookies quickly won over locals, tourists, and monks alike. It was more than a café — it was a home away from home. Today, it shines as a testament to the power of passion and perseverance.
+
+----- ANSWER N
+Sonam opened her small café in Boudha in 2018, never imagining it would grow into a place where the community gathers. She started with nothing but three tables and a secondhand espresso machine, pouring herself into every cup she served. Her warm smile and homemade cardamom cookies soon drew in locals, travelers, and monks. The space became a home away from home, built through her own passion and persistence.
+
+----- ANSWER O
+Sonam opened her small café in Boudha in 2018, never imagining it would become a cherished community hub. With just three tables and a secondhand espresso machine, she poured her heart and soul into every cup. Her warm smile and homemade cardamom cookies quickly won over locals, tourists, and monks alike. It was more than a café; it was a home away from home. Today, it stands as a shining testament to the power of passion and perseverance.
+
+----- ANSWER P
+In 2018, Sonam opened a small café in Boudha. Three tables, a secondhand espresso machine, and no idea what was coming. She poured everything she had into every cup. Her smile did the rest, along with the cardamom cookies she baked herself. Locals came. Tourists came. Monks came. The café became a home away from home for all of them. It still is.
+
+=== END CASE humanize-en-100
+
+=== CASE humanize-en-104 | humanize | short text | 16 answers
+INPUT:
+Certainly! The meeting has been moved to 3 p.m. on March 12. Let me know if you need anything!
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+The meeting is now at 3 p.m. on March 12.
+
+MUST KEEP VERBATIM: "3 p.m.", "March 12"
+
+----- ANSWER A
+The meeting moved to 3 p.m. on March 12. Let me know if you need anything.
+
+----- ANSWER B
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER C
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER D
+The meeting is now at 3 p.m. on March 12. Let me know if you need anything.
+
+----- ANSWER E
+The meeting is at 3 p.m. on March 12.
+
+----- ANSWER F
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER G
+The meeting is moved to 3 p.m. March 12. Let me know if you need anything.
+
+----- ANSWER H
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER I
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER J
+The meeting is now at 3 p.m. on March 12. Let me know if you need anything.
+
+----- ANSWER K
+The meeting is now March 12 at 3 p.m. Let me know if you need anything.
+
+----- ANSWER L
+The meeting is now at 3 p.m. on March 12. Notify me if you need help.
+
+----- ANSWER M
+The meeting is moved to 3 p.m. on March 12. Let me know if you need anything.
+
+----- ANSWER N
+Meeting moved to 3 p.m. on March 12.
+
+----- ANSWER O
+The meeting is now at 3 p.m. on March 12.
+
+----- ANSWER P
+The meeting is now at 3 p.m. on March 12.
+
+=== END CASE humanize-en-104

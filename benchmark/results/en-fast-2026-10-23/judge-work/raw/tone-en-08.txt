@@ -1,0 +1,307 @@
+tone-en-140 A 70 70 80 65 | dense single paragraph, Dharamsala and video dropped, date reformatted
+tone-en-140 B 90 80 90 90 | plain, clear paragraphs; 150,000 format; slight addition starting or continuing
+tone-en-140 C 65 62 70 65 | application deadline missing, informal apps, dense
+tone-en-140 D 70 25 80 35 | cut off: no documents, deadline, interview, progress reports
+tone-en-140 E 25 95 90 60 | nearly formal original wording kept; transcripts, referees, video conference
+tone-en-140 F 80 45 85 70 | drops Settlement Officer, Dharamsala, late rule, certified; upload grades shifts meaning
+tone-en-140 G 50 92 85 70 | all points kept but still formal wording (academic transcripts, in any case)
+tone-en-140 H 85 88 88 80 | clear and complete; single block
+tone-en-140 I 50 85 85 65 | 1.5 lakh, preference, proven by, semester-wise: formal register
+tone-en-140 J 80 60 85 70 | drops Settlement Officer, certified, video detail
+tone-en-140 K 60 95 88 70 | complete but fairly formal phrasing, long sentences
+tone-en-140 L 75 90 88 80 | complete and plain, some formal touches (qualify, invites)
+tone-en-140 M 75 45 75 55 | too condensed: Settlement Officer, Dharamsala, incomplete rule lost
+tone-en-140 N 88 88 88 85 | plain and complete; scanned copies slight change
+tone-en-140 O 70 92 85 75 | complete; em dash and some formal phrasing
+tone-en-140 P 80 85 88 85 | clear and complete; 150,000 format
+tone-en-144 A 25 95 90 60 | keeps weekend small talk, barely shorter
+tone-en-144 B 90 85 80 85 | short and direct; slightly abrupt opening
+tone-en-144 C 95 65 92 85 | very short; reimbursement-system reason dropped
+tone-en-144 D 40 90 90 70 | keeps weekend small talk; modest cut
+tone-en-144 E 90 65 92 85 | short; reimbursement reason dropped
+tone-en-144 F 60 80 55 65 | telegraphic and clumsy; keeps weekend greeting
+tone-en-144 G 80 65 90 85 | short; reimbursement reason dropped; keeps hike line
+tone-en-144 H 85 85 90 88 | concise; reason slightly reframed
+tone-en-144 I 55 95 92 80 | keeps weekend and hike; only moderately shorter
+tone-en-144 J 92 92 88 82 | tight, all points; drops greeting Hi
+tone-en-144 K 75 65 90 80 | short but reason dropped; keeps weekend line
+tone-en-144 L 45 95 92 75 | keeps weekend and weather small talk
+tone-en-144 M 90 68 90 85 | short; reimbursement reason dropped
+tone-en-144 N 45 95 92 75 | keeps weekend small talk; long
+tone-en-144 O 88 50 90 60 | drops Leah sign-off and reimbursement reason
+tone-en-144 P 92 90 90 88 | tight, all points kept
+tone-en-142 A 90 80 88 82 | strong academic; adds po cha term
+tone-en-142 B 80 95 92 90 | scholarly, all points kept
+tone-en-142 C 88 70 85 80 | adds invented respect meaning; fat and salt turned into caloric/electrolyte
+tone-en-142 D 85 95 92 90 | precise, all points
+tone-en-142 E 88 88 75 82 | some awkward phrasing (culturally and physiologically adapted)
+tone-en-142 F 90 75 85 80 | adds marker of tradition; po cha; fat vague
+tone-en-142 G 80 65 70 40 | inserts Tibetan script terms; overblown hypobaric hypoxia
+tone-en-142 H 85 70 85 80 | drops plateau and refill detail; compressed
+tone-en-142 I 65 92 80 82 | only mildly academic, plainer wording
+tone-en-142 J 95 85 85 85 | very academic; social cohesion added
+tone-en-142 K 80 92 70 80 | clumsy phrases (maintained at a full state)
+tone-en-142 L 90 55 90 80 | drops sipping, fat and salt, plateau, all-day
+tone-en-142 M 85 95 92 92 | precise, faithful
+tone-en-142 N 85 95 92 92 | precise, faithful
+tone-en-142 O 90 88 88 88 | academic, faithful; sodium for salt
+tone-en-147 A 85 90 85 85 | simple, all points; numerals
+tone-en-147 B 90 65 92 88 | hippocampus omitted
+tone-en-147 C 92 95 95 92 | clean
+tone-en-147 D 92 95 95 92 | clean
+tone-en-147 E 88 95 88 88 | clean, kind used for facts slightly stiff
+tone-en-147 F 90 95 92 90 | clean
+tone-en-147 G 90 60 90 85 | hippocampus omitted; stay up late shift
+tone-en-147 H 88 55 90 80 | hippocampus omitted; very thin
+tone-en-147 I 88 95 85 88 | clean
+tone-en-147 J 88 80 88 85 | hippocampus role reframed; stay up late
+tone-en-147 K 92 92 92 90 | clean
+tone-en-147 L 82 95 92 88 | slightly less plain (plays a key role)
+tone-en-147 M 90 62 90 85 | hippocampus omitted
+tone-en-147 N 90 90 92 90 | do worse on tests slight shift
+tone-en-147 O 92 95 92 92 | clean
+tone-en-147 P 35 95 88 60 | keeps Sleep deprivation, declarative memory jargon
+tone-en-145 A 90 95 90 85 | formal, complete; no named sign-off
+tone-en-145 B 92 95 92 92 | formal, complete
+tone-en-145 C 88 92 85 88 | formal; Sonam only at end; wordy
+tone-en-145 D 82 95 90 85 | formal enough; Greetings opening
+tone-en-145 E 55 98 88 75 | little changed; Hello and hoping
+tone-en-145 F 58 98 88 75 | little changed; Greetings and hoping
+tone-en-145 G 92 92 90 90 | polished formal, complete
+tone-en-145 H 92 92 92 95 | formal, structured, complete
+tone-en-145 I 90 92 90 90 | formal, complete
+tone-en-145 J 90 98 90 90 | formal, complete
+tone-en-145 K 78 92 85 80 | mostly formal; Good day and Thank you weaker
+tone-en-145 L 92 78 92 92 | guided tour request dropped
+tone-en-145 M 85 92 80 82 | formal but stiff (elucidate, amenable)
+tone-en-145 N 90 85 88 88 | formal; educational visit added
+tone-en-145 O 92 92 90 92 | formal, tour via guide, complete
+tone-en-148 A 90 78 90 88 | tenant/landlord; habitable and defects softened
+tone-en-148 B 60 93 88 75 | Lessee/Lessor kept, archaisms gone
+tone-en-148 C 10 95 85 40 | near-unchanged, thereon thereof kept
+tone-en-148 D 20 98 85 50 | archaisms kept except thereon; still legalese
+tone-en-148 E 5 100 85 30 | unchanged
+tone-en-148 F 90 85 90 88 | plain tenant/landlord; defect wording softened
+tone-en-148 G 92 95 92 90 | plain and complete
+tone-en-148 H 20 98 85 50 | near-unchanged legalese
+tone-en-148 I 55 93 88 72 | Lessee/Lessor kept; modest simplification
+tone-en-148 J 55 95 88 72 | Lessee/Lessor kept; modest simplification
+tone-en-148 K 58 93 88 72 | Lessee/Lessor kept; modest simplification
+tone-en-148 L 78 95 85 78 | tenant with lessor inconsistent
+tone-en-148 M 5 100 85 30 | unchanged
+tone-en-148 N 90 72 90 85 | drops habitable, in advance, defect detail
+tone-en-148 O 15 98 85 45 | Lessee/Lessor and shall kept; trivial changes
+tone-en-148 P 5 100 85 30 | unchanged
+tone-en-151 A 85 55 80 78 | says deposit already paid; drops 18, Saturday, first floor
+tone-en-151 B 85 82 85 85 | tight; drops 18 and some detail
+tone-en-151 C 90 80 92 88 | tight; drops 18 and the five-way split
+tone-en-151 D 85 95 92 90 | tight, all points kept
+tone-en-151 E 85 45 70 70 | misreads deposit as 40 each plus meal; drops room, 18, dietary
+tone-en-151 F 88 85 92 90 | tight; drops 18
+tone-en-151 G 90 85 92 90 | tight; drops 18
+tone-en-151 H 45 95 92 70 | keeps phone-call and Auntie Jo story, barely shorter
+tone-en-151 I 90 65 85 80 | drops balcony, 18, partner check
+tone-en-151 J 90 75 85 78 | telegraphic; drops 18 and request to check numbers
+tone-en-151 K 80 70 55 60 | 200£ format; garbled Auntie Jo birthday balcony; drops 18
+tone-en-151 L 88 75 90 85 | drops balcony and 18
+tone-en-151 M 10 92 90 55 | not shortened, keeps phone calls story
+tone-en-151 N 92 65 85 82 | very short; drops room, 18, check-with-partners
+tone-en-151 O 88 45 70 65 | muddled cost line; drops room, 18, ask
+tone-en-149 A 95 95 92 92 | polished academic, all points
+tone-en-149 B 95 95 92 92 | polished academic, all points
+tone-en-149 C 88 90 75 80 | heavy jargon, a bit inflated
+tone-en-149 D 85 92 85 88 | academic, slightly overclaims no learning
+tone-en-149 E 88 75 85 85 | no tutor, paste-the-question vague
+tone-en-149 F 85 80 68 78 | opening clause logically muddled
+tone-en-149 G 72 90 88 85 | only moderately academic
+tone-en-149 H 88 70 82 82 | underemployment shifts meaning; no tutor
+tone-en-149 I 88 92 90 90 | clean academic
+tone-en-149 J 88 72 80 80 | passivity claim, no tutor, vague conclusion
+tone-en-149 K 72 90 80 82 | plainer register
+tone-en-149 L 90 90 90 90 | clean
+tone-en-149 M 92 93 92 92 | clean
+tone-en-149 N 90 80 72 82 | opening clause illogical
+tone-en-149 O 85 92 92 90 | clean
+tone-en-149 P 88 88 88 88 | slightly odd opening
+tone-en-143 A 88 62 90 80 | invents Mr. Singh as parent representative, principal notified
+tone-en-143 B 10 95 80 55 | shorter than input, compressed list
+tone-en-143 C 95 55 92 85 | invents streams and wells, timetable adjustment, review of issues
+tone-en-143 D 25 92 90 75 | barely longer
+tone-en-143 E 25 95 90 75 | barely longer
+tone-en-143 F 70 85 90 85 | modest expansion
+tone-en-143 G 85 65 88 82 | invents teaching approach change, solutions
+tone-en-143 H 85 40 75 60 | hyperbole and invented outcomes and decisions
+tone-en-143 I 70 65 85 80 | invents Mr. Singh as transport coordinator
+tone-en-143 J 50 90 90 82 | mild expansion
+tone-en-143 K 55 82 90 82 | mild expansion; promises solution
+tone-en-143 L 45 88 90 80 | mild expansion
+tone-en-143 M 78 40 80 65 | Okafor relays to Singh, principal present he, invented
+tone-en-143 N 20 95 90 75 | almost unchanged length
+tone-en-143 O 70 80 90 82 | stress added, immediate attention
+tone-en-146 A 80 90 85 82 | funny, facts kept; cake joke flat
+tone-en-146 B 65 40 80 60 | drops 13 April, ticket prices, band, shifts, labels
+tone-en-146 C 85 82 85 78 | very funny; allergy joke edgy; drops hall and Monday
+tone-en-146 D 82 72 85 78 | funny; loses baked goods delivery time and hall
+tone-en-146 E 70 88 75 70 | slang gonna wanna fire; a allergy
+tone-en-146 F 70 25 80 45 | drops times, hall, prices, email
+tone-en-146 G 92 98 90 90 | funny, family-friendly, complete
+tone-en-146 H 70 98 90 88 | complete, mild humour
+tone-en-146 I 40 98 90 80 | barely funny
+tone-en-146 J 82 92 88 85 | funny, nearly complete
+tone-en-146 K 35 92 88 75 | plain, little humour
+tone-en-146 L 65 60 80 70 | short; drops band, shop details, hall time
+tone-en-146 M 72 88 85 78 | casual humour; fairly complete
+tone-en-146 N 78 92 85 82 | funny and complete
+tone-en-146 O 75 92 80 78 | humour with teacher aside misfit; complete
+tone-en-152 A 92 95 92 92 | clean formal
+tone-en-152 B 55 98 90 78 | barely formal, write me a reference
+tone-en-152 C 55 98 90 78 | barely formal
+tone-en-152 D 90 95 88 90 | formal, ask clunky
+tone-en-152 E 88 85 88 85 | drops understand-if-not; portal added
+tone-en-152 F 95 98 95 95 | excellent
+tone-en-152 G 88 95 90 90 | formal, slightly casual wondering
+tone-en-152 H 92 90 92 95 | formal with paragraphs; adds believe strengthens
+tone-en-152 I 88 82 88 85 | drops professor praise, reframes
+tone-en-152 J 80 60 65 70 | drops A grade; grammar slip occur
+tone-en-152 K 90 90 90 88 | formal, complete
+tone-en-152 L 90 90 90 88 | formal, complete
+tone-en-152 M 90 92 90 90 | formal, complete
+tone-en-152 N 92 92 92 95 | formal, paragraphs
+tone-en-154 A 85 50 85 75 | drops seventh century, Indian origin, built-in vowel
+tone-en-154 B 40 92 85 70 | keeps abugida and prototype
+tone-en-154 C 90 78 90 85 | drops seventh century and stacked letters
+tone-en-154 D 85 35 80 60 | drops Thonmi Sambhota, names, century
+tone-en-154 E 55 95 70 70 | abugida, clauses, awkward opening
+tone-en-154 F 90 65 90 80 | drops tsheg/shad names and built-in vowel
+tone-en-154 G 90 95 92 90 | clean
+tone-en-154 H 85 30 80 55 | far too thin
+tone-en-154 I 88 85 90 88 | clean, drops stacked letters
+tone-en-154 J 80 97 92 90 | clear, uses abugida once
+tone-en-154 K 40 82 85 70 | abugida, conservatism, clusters: not simple
+tone-en-154 L 72 97 90 88 | abugida and diacritics, explained
+tone-en-154 M 15 95 85 50 | near academic original
+tone-en-154 N 92 88 92 90 | good; stacked detail light
+tone-en-154 O 88 70 85 78 | drops tsheg and shad names
+tone-en-153 A 70 60 80 70 | drops sandalwood, prayer, cool dry; bad boys
+tone-en-153 B 65 85 70 65 | like and crayon slang; way more than
+tone-en-153 C 75 65 80 70 | yeti and combust invented; over 20 lost
+tone-en-153 D 80 92 80 80 | funny; a incense; odd teacher line
+tone-en-153 E 40 95 85 70 | barely funny
+tone-en-153 F 8 98 90 55 | no humour
+tone-en-153 G 62 88 82 70 | pretending to be a monk is flippant
+tone-en-153 H 82 95 88 85 | funny, respectful, complete
+tone-en-153 I 75 95 90 88 | mild humour, complete
+tone-en-153 J 72 72 85 78 | drops uses prayer and home
+tone-en-153 K 85 95 90 90 | funny and complete
+tone-en-153 L 72 82 88 82 | about 20 herbs changes number
+tone-en-153 M 80 90 88 85 | funny; 20+ and pretending to meditate
+tone-en-153 N 82 92 90 88 | funny and complete
+tone-en-153 O 82 92 88 85 | funny and complete
+tone-en-150 A 35 95 90 80 | barely expanded
+tone-en-150 B 85 88 88 78 | expanded one block, faithful
+tone-en-150 C 92 72 92 85 | rich; invents mantras, prayer wheels, bed
+tone-en-150 D 85 82 90 85 | expanded; each way lost
+tone-en-150 E 88 82 92 90 | expanded, mostly faithful
+tone-en-150 F 5 80 70 40 | still telegraphic; Jokhang Monastery
+tone-en-150 G 60 88 70 55 | third person traveler, stilted
+tone-en-150 H 82 88 90 82 | good expansion
+tone-en-150 I 70 90 88 82 | modest expansion
+tone-en-150 J 78 85 90 82 | added Barkhor detail
+tone-en-150 K 25 95 90 78 | almost unchanged
+tone-en-150 L 60 90 90 78 | modest expansion
+tone-en-150 M 88 78 92 88 | rich; invents dizziness, eatery
+tone-en-150 N 90 62 88 78 | invents peaks, family shop, mantras
+tone-en-150 O 88 85 92 90 | good expansion
+tone-en-158 A 82 98 92 92 | clean, brief, all points
+tone-en-158 B 55 95 85 75 | not shortened, keeps pleasantries
+tone-en-158 C 95 65 92 85 | drops sent date and terms
+tone-en-158 D 92 50 80 70 | too bare; drops sent date and terms
+tone-en-158 E 90 88 92 90 | good; drops terms
+tone-en-158 F 90 85 85 82 | terse but complete; drops terms
+tone-en-158 G 80 25 80 20 | no greeting, no Osei, no signature
+tone-en-158 H 85 88 90 88 | good; drops terms
+tone-en-158 I 85 88 92 90 | good; drops terms
+tone-en-158 J 92 55 90 80 | drops unpaid, sent date, issue question
+tone-en-158 K 70 88 92 88 | barely shorter
+tone-en-158 L 92 65 92 85 | drops sent date and terms
+tone-en-158 M 88 85 90 88 | good; drops terms
+tone-en-158 N 90 85 92 90 | good; drops terms
+tone-en-158 O 70 88 90 85 | keeps padding sentences
+tone-en-158 P 92 75 92 85 | short; drops terms
+tone-en-155 A 25 95 90 60 | keeps jokes and exclamations
+tone-en-155 B 15 98 90 55 | keeps jokes and !!
+tone-en-155 C 90 55 85 78 | drops Greg, Canary Wharf, 350, Sat/Sun
+tone-en-155 D 20 98 92 65 | almost unchanged
+tone-en-155 E 88 70 88 80 | drops Greg and Canary Wharf
+tone-en-155 F 85 60 85 78 | drops Greg, 350, Saturday and Sunday
+tone-en-155 G 65 90 90 88 | keeps Pret joke and spreadsheet quip
+tone-en-155 H 92 55 90 80 | drops Greg, Canary Wharf, 350, market
+tone-en-155 I 20 95 92 65 | nearly unchanged
+tone-en-155 J 85 85 90 85 | neutral, mostly complete
+tone-en-155 K 25 92 90 60 | casual retained
+tone-en-155 L 10 98 92 50 | unchanged
+tone-en-155 M 8 95 90 40 | unchanged with !!; 350 spelled out
+tone-en-155 N 80 62 80 72 | drops Greg name and Sat/Sun; odd closing
+tone-en-155 O 85 78 85 80 | neutral; adds friends and family
+tone-en-156 A 70 95 92 85 | formal but first person
+tone-en-156 B 80 78 88 82 | drops 200 and lease detail; adds asynchronous
+tone-en-156 C 90 80 85 85 | academic; drops 200
+tone-en-156 D 72 95 90 88 | formal first person, complete
+tone-en-156 E 72 95 85 82 | complete, one awkward phrase
+tone-en-156 F 90 85 78 80 | third person; a informed typo; drops 200
+tone-en-156 G 65 85 90 85 | only mildly academic; drops 200
+tone-en-156 H 90 92 80 85 | academic; five days redundant, awkward
+tone-en-156 I 90 85 88 88 | academic; drops 200
+tone-en-156 J 90 72 78 80 | ostensibly misused; drops 200, nine
+tone-en-156 K 40 88 85 72 | contractions, casual
+tone-en-156 L 85 82 90 88 | academic; drops 200
+tone-en-156 M 85 97 88 88 | formal, complete
+tone-en-156 N 78 95 90 88 | formal, complete
+tone-en-156 O 88 65 85 80 | drops 200, remedies; adds sunk-cost fallacy
+tone-en-156 P 90 78 88 85 | drops 200; tone good
+tone-en-159 A 92 92 90 92 | formal, complete
+tone-en-159 B 92 97 92 92 | formal, complete
+tone-en-159 C 85 80 85 82 | softens laughter; clumsy
+tone-en-159 D 90 78 90 88 | drops laughter and knocking
+tone-en-159 E 75 95 85 82 | formal but loose; Thank you
+tone-en-159 F 92 82 92 92 | formal; softens laughter
+tone-en-159 G 85 70 80 78 | confused address; drops laughter
+tone-en-159 H 90 95 92 92 | formal, complete
+tone-en-159 I 90 95 92 85 | formal; no salutation
+tone-en-159 J 78 95 88 82 | Good day, wits end less formal
+tone-en-159 K 85 88 80 80 | garbled No. 16, 14 Elm Court
+tone-en-159 L 88 95 92 85 | formal; no salutation
+tone-en-159 M 85 82 88 88 | adds several months; ignored
+tone-en-159 N 85 55 80 65 | says noise from 14 Elm Court; drops laughter
+tone-en-159 O 92 95 92 92 | formal, complete
+tone-en-159 P 92 90 92 92 | formal, paragraphs; softens laughter
+tone-en-161 A 92 95 92 92 | clean
+tone-en-161 B 92 85 92 90 | health insurance generic
+tone-en-161 C 92 85 92 90 | health insurance; travel only
+tone-en-161 D 90 72 80 82 | drops Subclass 500, OSHC; bank papers
+tone-en-161 E 70 95 92 82 | keeps notarised
+tone-en-161 F 70 92 90 82 | keeps notarized
+tone-en-161 G 90 85 92 90 | generic health insurance
+tone-en-161 H 92 85 92 90 | generic health insurance
+tone-en-161 I 92 97 92 92 | clean
+tone-en-161 J 90 90 92 90 | witnessed replaces notarised
+tone-en-161 K 92 88 92 90 | OSHC in brackets
+tone-en-161 L 70 97 92 85 | keeps notarised
+tone-en-161 M 92 95 92 92 | clean
+tone-en-161 N 92 97 92 92 | clean
+tone-en-161 O 88 80 90 85 | generic insurance; drops return
+tone-en-157 A 80 95 92 88 | warm expansion, faithful
+tone-en-157 B 72 90 88 82 | expanded; khapse preparation
+tone-en-157 C 80 92 92 88 | warm, faithful
+tone-en-157 D 25 98 92 70 | barely expanded
+tone-en-157 E 85 55 90 75 | invents weekdays inconsistent; khapse gloss
+tone-en-157 F 65 90 92 85 | modest; timetable to students only
+tone-en-157 G 82 60 85 55 | markdown headings, bullets; invented weekdays
+tone-en-157 H 40 98 92 75 | slight expansion
+tone-en-157 I 78 82 80 78 | clumsy upcoming next term; picnic hostel only
+tone-en-157 J 65 90 90 82 | moderate expansion
+tone-en-157 K 10 95 88 60 | not expanded
+tone-en-157 L 62 95 92 88 | modest expansion
+tone-en-157 M 60 92 70 78 | awkward phrasing
+tone-en-157 N 78 88 92 88 | reusable bottles slight add
+tone-en-157 O 90 72 88 80 | invented reasons and slight adjustment

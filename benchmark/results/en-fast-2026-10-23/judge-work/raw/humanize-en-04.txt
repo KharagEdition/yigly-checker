@@ -1,0 +1,320 @@
+humanize-en-062 A 85 95 95 90 95 | clean, concise; "event succeeded" slightly bare
+humanize-en-062 B 65 55 80 70 85 | staccato; summary ending "matters" remains
+humanize-en-062 C 60 40 90 40 40 | barely shorter; overwhelmingly positive and summary ending remain
+humanize-en-062 D 65 50 90 70 75 | summary-ending sentence remains
+humanize-en-062 E 55 40 90 30 35 | longer than input, not concise; filler "In all"; ending remains
+humanize-en-062 F 60 45 70 55 60 | date reordered, positive detail thinned, ending remains
+humanize-en-062 G 65 55 80 70 75 | ending "matters" remains; percent spelled out
+humanize-en-062 H 70 50 90 70 80 | summary ending remains, otherwise tight
+humanize-en-062 I 50 35 90 40 45 | barely shorter, awkward ending, overwhelmingly retained
+humanize-en-062 J 75 55 90 75 80 | good, but "shows the value" ending kept
+humanize-en-062 K 75 60 90 85 90 | compact; ending folded in as participle
+humanize-en-062 L 70 55 80 75 85 | "proving", training swapped for development
+humanize-en-062 M 70 60 0 70 85 | invented claim about teachers wanting more development
+humanize-en-062 N 70 60 0 70 85 | invented claim about teachers needing ongoing training
+humanize-en-062 O 78 85 90 85 90 | drops ending, concise; keeps overwhelmingly
+humanize-en-062 P 65 45 85 70 85 | "proves the value" ending remains
+humanize-en-064 A 78 80 85 80 90 | "kilos" not verbatim; journey kept; fine
+humanize-en-064 B 88 92 82 88 92 | natural; small addition about confidence in a long time
+humanize-en-064 C 72 70 80 75 85 | dramatic dash and "made all the difference"
+humanize-en-064 D 78 80 75 80 85 | six kilos; "real change of pace" and "biggest key" shift meaning
+humanize-en-064 E 82 85 92 85 92 | clean; journey wording kept
+humanize-en-064 F 70 60 0 70 25 | invented doubts and not-about-being-perfect; much longer
+humanize-en-064 G 85 88 92 85 92 | clean
+humanize-en-064 H 88 92 85 88 92 | natural
+humanize-en-064 I 85 88 85 85 92 | "every day" added slightly
+humanize-en-064 J 85 88 90 85 90 | clean, short
+humanize-en-064 K 78 82 82 80 90 | kilos; added capability line
+humanize-en-064 L 78 80 82 78 90 | added "in ways I did not expect"; fine
+humanize-en-064 M 78 85 82 85 90 | goals added; fine
+humanize-en-064 N 60 55 92 60 90 | "key to unlocking my potential" retained
+humanize-en-064 O 75 72 85 78 90 | "reach my potential" echoes input
+humanize-en-064 P 75 80 75 78 90 | six kilos; generic "get the most out of yourself"
+humanize-en-066 A 90 100 95 85 100 | clean
+humanize-en-066 B 90 100 100 90 100 | clean
+humanize-en-066 C 35 20 90 40 40 | wrapper kept
+humanize-en-066 D 35 25 70 40 50 | wrapper kept, hours reworded
+humanize-en-066 E 35 20 90 35 40 | wrapper kept
+humanize-en-066 F 55 55 92 60 70 | "Hello" and closing remain
+humanize-en-066 G 45 45 85 50 70 | opener and closing remain
+humanize-en-066 H 90 100 100 90 100 | clean
+humanize-en-066 I 65 60 95 70 85 | closing line remains
+humanize-en-066 J 90 100 95 85 100 | clean
+humanize-en-066 K 30 15 90 30 35 | wrapper fully kept
+humanize-en-066 L 65 60 92 70 85 | closing line remains
+humanize-en-066 M 65 60 95 70 85 | closing line remains
+humanize-en-066 N 35 30 75 40 45 | wrapper kept, clipped abbreviations
+humanize-en-066 O 60 55 90 65 85 | closing shortened but remains
+humanize-en-066 P 90 100 95 85 100 | clean
+humanize-en-067 A 82 85 90 78 92 | short plain sentences, fits voice
+humanize-en-067 B 90 90 10 85 80 | invented first-person swapped-my-drive experience
+humanize-en-067 C 65 80 92 55 92 | plain but not sample style
+humanize-en-067 D 85 88 0 85 80 | invented personal story
+humanize-en-067 E 20 10 0 0 0 | pastes sample then original text
+humanize-en-067 F 75 80 90 70 92 | ok, generic voice
+humanize-en-067 G 75 85 85 75 90 | brisk imperative, fits
+humanize-en-067 H 70 78 90 65 92 | smoother but generic
+humanize-en-067 I 72 85 92 60 92 | clean, not sample style
+humanize-en-067 J 70 85 0 20 75 | copies sample content and invents experience
+humanize-en-067 K 0 0 100 0 30 | unchanged input
+humanize-en-067 L 78 82 65 75 90 | "easiest upgrade" claim added
+humanize-en-067 M 75 90 90 70 92 | clean, plain
+humanize-en-067 N 50 50 90 45 90 | "lease on life", transform remain
+humanize-en-067 O 78 85 40 75 90 | invented "a few more years"
+humanize-en-067 P 0 0 100 0 30 | unchanged input
+humanize-en-068 A 70 75 95 65 95 | "step into a place" still brochure-like
+humanize-en-068 B 70 75 95 65 95 | same brochure phrasing
+humanize-en-068 C 72 80 95 78 90 | reasonable
+humanize-en-068 D 70 75 95 65 95 | same brochure phrasing
+humanize-en-068 E 75 80 90 85 90 | natural, "really" ok
+humanize-en-068 F 70 80 60 70 80 | adds "centuries" and mountain image
+humanize-en-068 G 10 40 0 10 0 | garbled word-per-line; invents guide and accommodation
+humanize-en-068 H 85 85 90 85 90 | natural
+humanize-en-068 I 70 75 95 65 95 | brochure phrasing
+humanize-en-068 J 72 78 95 70 95 | slightly stiff
+humanize-en-068 K 72 78 95 70 95 | slightly stiff
+humanize-en-068 L 85 85 92 88 92 | natural
+humanize-en-068 M 85 85 92 88 92 | natural
+humanize-en-068 N 80 82 92 85 92 | good
+humanize-en-068 O 78 80 92 85 82 | "You know" filler, "special" a bit
+humanize-en-068 P 85 85 85 88 92 | natural, culture generalized
+humanize-en-069 A 70 70 95 72 95 | "backbone" retained; filler removed
+humanize-en-069 B 70 70 95 72 95 | "backbone" retained
+humanize-en-069 C 70 70 95 72 95 | "backbone" retained
+humanize-en-069 D 78 85 50 85 90 | changed workforce to population
+humanize-en-069 E 72 65 95 80 95 | "crucial" stock word added
+humanize-en-069 F 70 70 95 72 95 | "backbone" retained
+humanize-en-069 G 78 85 88 80 95 | "essential" ok; economy softened
+humanize-en-069 H 5 30 15 10 0 | garbled fragments, lost 60%
+humanize-en-069 I 70 70 95 72 95 | "backbone" retained
+humanize-en-069 J 82 88 92 82 95 | merged well
+humanize-en-069 K 65 60 95 70 95 | backbone and "plays a key role"
+humanize-en-069 L 72 72 95 72 95 | "foundation" metaphor
+humanize-en-069 M 70 70 95 72 95 | "backbone" retained
+humanize-en-069 N 65 65 92 70 95 | backbone and "plays a role"
+humanize-en-069 O 82 90 92 85 95 | clean scholarly
+humanize-en-069 P 90 85 92 90 95 | strong scholar voice; employment framing slight shift
+humanize-en-071 A 75 85 85 75 90 | "35 liters" not verbatim; ok
+humanize-en-071 B 70 80 40 65 85 | invented "best I have found" experience
+humanize-en-071 C 10 20 0 0 10 | pastes autumn sample text
+humanize-en-071 D 10 10 0 0 10 | pastes sample, keeps ultimate/modern explorer
+humanize-en-071 E 78 85 40 80 80 | invented overhead bin detail
+humanize-en-071 F 85 88 10 85 70 | invents week-away capacity and moving-house joke
+humanize-en-071 G 40 40 85 40 90 | "modern explorers" pattern kept
+humanize-en-071 H 15 60 20 20 10 | garbled; invented trip-length claim
+humanize-en-071 I 72 80 85 72 90 | okay
+humanize-en-071 J 70 75 90 70 92 | ok, "modern" vague
+humanize-en-071 K 70 80 50 65 85 | invented found-it claim, drops design
+humanize-en-071 L 78 82 75 78 85 | "plenty for most trips" added
+humanize-en-071 M 40 40 85 35 90 | "today's explorer" pattern kept
+humanize-en-071 N 45 40 92 40 92 | modern explorer kept
+humanize-en-071 O 82 85 85 85 90 | natural, voice fits
+humanize-en-071 P 5 5 0 0 5 | sample pasted plus ultimate backpack original
+humanize-en-070 A 60 50 92 55 85 | triad and "essence", "beacon" kept
+humanize-en-070 B 35 15 95 40 95 | dash, triad, staged contrast, beacon all kept
+humanize-en-070 C 70 45 78 80 85 | vivid; triad and staged contrast remain; valley added
+humanize-en-070 D 30 15 95 40 95 | nearly all patterns kept
+humanize-en-070 E 45 30 80 50 85 | staged contrast, beacon kept; remembrance dropped
+humanize-en-070 F 70 30 60 70 85 | new similes; dash, triad, staged remain
+humanize-en-070 G 10 40 0 20 0 | garbled; invents yak hair, children, water
+humanize-en-070 H 30 20 95 35 95 | dash, triad, "no mere habit", beacon kept
+humanize-en-070 I 40 25 85 45 90 | restructured but patterns kept
+humanize-en-070 J 35 25 20 55 15 | heavily overwritten; invented imagery, inflated
+humanize-en-070 K 40 25 90 40 92 | triad, staged contrast, beacon kept
+humanize-en-070 L 30 15 95 35 95 | patterns all kept
+humanize-en-070 M 72 60 75 70 80 | tight; staged contrast remains; triad dropped
+humanize-en-070 N 35 15 95 40 95 | patterns all kept
+humanize-en-070 O 40 25 95 45 95 | patterns kept
+humanize-en-070 P 35 15 95 40 95 | patterns kept
+humanize-en-053 A 85 90 55 85 50 | invented worn boat, pink and gold; doubled length
+humanize-en-053 B 80 90 95 70 92 | tidy, plain more than storyteller
+humanize-en-053 C 80 92 92 80 85 | good
+humanize-en-053 D 88 92 95 85 95 | clean and storyteller-ish
+humanize-en-053 E 50 50 0 60 0 | huge invention plus explanatory note appended
+humanize-en-053 F 78 90 88 78 88 | good
+humanize-en-053 G 80 88 85 78 80 | fine, slightly long
+humanize-en-053 H 85 90 50 85 55 | invented reeds and colour list
+humanize-en-053 I 85 92 95 80 95 | clean
+humanize-en-053 J 85 92 92 82 92 | clean
+humanize-en-053 K 0 0 100 0 40 | unchanged input
+humanize-en-053 L 80 92 80 78 92 | drops "old fisherman"
+humanize-en-053 M 88 90 55 88 70 | invented pink, orange, blue colours
+humanize-en-053 N 85 92 90 82 92 | good
+humanize-en-053 O 80 90 92 75 92 | fine
+humanize-en-053 P 82 92 92 80 92 | good
+humanize-en-073 A 80 75 95 80 95 | "indispensable" kept
+humanize-en-073 B 78 72 95 78 95 | "indispensable" kept
+humanize-en-073 C 55 40 98 55 92 | almost unchanged
+humanize-en-073 D 60 45 95 60 95 | indispensable, empowers kept
+humanize-en-073 E 55 40 98 50 95 | stock words kept
+humanize-en-073 F 85 95 92 85 95 | clean scholarly
+humanize-en-073 G 85 90 88 85 95 | clean; analyze shifts slightly
+humanize-en-073 H 62 50 98 65 95 | indispensable, navigate kept
+humanize-en-073 I 60 70 80 65 80 | padding added at end
+humanize-en-073 J 52 35 98 50 95 | "today's" and stock words kept
+humanize-en-073 K 58 42 98 58 95 | stock words kept
+humanize-en-073 L 85 92 92 85 95 | clean
+humanize-en-073 M 72 80 78 75 85 | "excessive" shifts meaning; clarity added
+humanize-en-073 N 68 75 78 72 85 | "overload" shifts; additions
+humanize-en-073 O 85 92 92 85 95 | clean
+humanize-en-073 P 75 78 95 78 95 | "essential skill" ok
+humanize-en-072 A 85 85 50 85 90 | invented "weekly" waste, "just by doing this"
+humanize-en-072 B 78 60 90 78 92 | "Studies show" kept
+humanize-en-072 C 68 70 92 65 95 | "simple, powerful" kept
+humanize-en-072 D 60 55 95 55 95 | studies kept, stiff
+humanize-en-072 E 62 55 95 58 95 | studies kept
+humanize-en-072 F 80 85 90 85 80 | casual "You know"; "Apparently" hedge
+humanize-en-072 G 55 40 95 55 95 | powerful, studies, "In fact" kept
+humanize-en-072 H 78 85 88 78 85 | clunky last sentence, studies gone
+humanize-en-072 I 85 70 90 88 92 | "Some research suggests" remains vague
+humanize-en-072 J 55 40 95 55 95 | powerful and studies kept
+humanize-en-072 K 85 90 90 85 92 | natural
+humanize-en-072 L 78 88 95 78 95 | clean
+humanize-en-072 M 0 0 0 0 0 | fragment "to cut by"
+humanize-en-072 N 85 90 88 85 92 | natural
+humanize-en-072 O 62 55 95 60 95 | studies kept
+humanize-en-072 P 55 40 95 55 95 | powerful, studies kept
+humanize-en-074 A 88 85 92 85 92 | good
+humanize-en-074 B 60 45 88 60 88 | symphony and vibrant kept
+humanize-en-074 C 88 88 90 88 92 | good
+humanize-en-074 D 85 85 90 88 90 | good
+humanize-en-074 E 78 65 88 82 92 | "paradise" kept
+humanize-en-074 F 62 50 95 60 92 | vigor, lush emerald, soothing kept
+humanize-en-074 G 10 50 70 30 5 | garbled word-per-line; symphony kept
+humanize-en-074 H 65 50 92 62 92 | lush emerald, symphony kept
+humanize-en-074 I 85 88 92 85 92 | good
+humanize-en-074 J 60 80 88 60 90 | "perked up", "green place" clumsy
+humanize-en-074 K 80 88 88 80 92 | good
+humanize-en-074 L 68 55 92 65 92 | rhythmic patter symphony kept
+humanize-en-074 M 50 30 95 50 90 | paradise, symphony, rhythmic patter kept
+humanize-en-074 N 82 88 90 82 90 | good
+humanize-en-074 O 45 20 95 45 90 | nearly all patterns kept
+humanize-en-074 P 50 55 80 45 90 | "emerald parades" nonsensical
+humanize-en-076 A 90 95 95 90 95 | natural, dash fine
+humanize-en-076 B 85 95 95 85 95 | clean
+humanize-en-076 C 85 95 95 85 95 | clean
+humanize-en-076 D 82 95 95 82 95 | "proper thank you" slightly British
+humanize-en-076 E 88 95 95 88 95 | clean
+humanize-en-076 F 88 95 95 88 95 | clean
+humanize-en-076 G 85 90 92 85 95 | "appreciated" slightly formal
+humanize-en-076 H 92 95 95 92 95 | clean
+humanize-en-076 I 78 85 95 78 95 | "take a moment" lingers
+humanize-en-076 J 88 95 95 88 95 | clean
+humanize-en-076 K 80 88 92 85 95 | "Your presence" kept
+humanize-en-076 L 88 95 95 88 95 | clean
+humanize-en-076 M 88 95 95 88 95 | clean
+humanize-en-076 N 88 95 95 88 95 | clean
+humanize-en-076 O 70 65 85 70 70 | dashes, "goodbye party", "so special" overdone
+humanize-en-076 P 85 95 95 85 95 | clean
+humanize-en-077 A 70 55 90 85 95 | "more than...; it served as" contrast and triad remain
+humanize-en-077 B 60 40 92 60 95 | "not merely...but" and conduit kept
+humanize-en-077 C 78 70 90 70 92 | "widely" casual for scholar
+humanize-en-077 D 75 68 92 70 92 | contrast softened; triad remains
+humanize-en-077 E 62 50 92 82 95 | contrast, conduit, instrumental kept
+humanize-en-077 F 62 50 90 88 95 | contrast kept; very scholarly
+humanize-en-077 G 65 55 92 85 95 | contrast and conduit kept
+humanize-en-077 H 70 60 90 85 95 | contrast remains
+humanize-en-077 I 10 55 80 40 5 | garbled word-per-line, number spelled out
+humanize-en-077 J 75 65 92 70 95 | contrast softened; casual
+humanize-en-077 K 82 85 92 75 95 | contrast removed; plain for scholar
+humanize-en-077 L 72 70 70 85 92 | "rather than a simple trade route" shifts meaning
+humanize-en-077 M 72 70 70 85 95 | "rather than" shifts meaning
+humanize-en-077 N 62 50 92 80 95 | contrast and conduit kept
+humanize-en-077 O 55 35 92 65 95 | "not merely...but" kept
+humanize-en-077 P 78 80 92 88 95 | contrast reframed, good
+humanize-en-075 A 75 55 85 80 85 | vague authority kept, mostly short
+humanize-en-075 B 82 70 92 90 95 | concise; "Users call it" kept
+humanize-en-075 C 55 45 90 55 70 | barely shorter, inflated kept
+humanize-en-075 D 55 45 90 60 80 | "redefines user experience" kept
+humanize-en-075 E 85 75 95 90 95 | tight
+humanize-en-075 F 78 60 90 85 90 | authority, staged contrast reworded
+humanize-en-075 G 88 75 95 92 95 | terse, good
+humanize-en-075 H 85 92 90 90 95 | drops game-changer claim; clean
+humanize-en-075 I 35 15 90 40 60 | patterns and dash kept
+humanize-en-075 J 85 75 95 92 95 | good
+humanize-en-075 K 10 5 100 10 30 | nearly unchanged input
+humanize-en-075 L 45 25 90 50 85 | dash and staged contrast kept
+humanize-en-075 M 88 75 90 85 90 | good
+humanize-en-075 N 88 92 90 90 95 | clean
+humanize-en-075 O 88 75 95 90 95 | good
+humanize-en-075 P 62 60 90 65 90 | choppy fragments
+humanize-en-079 A 88 95 95 90 95 | clean
+humanize-en-079 B 90 95 95 90 95 | clean
+humanize-en-079 C 70 90 95 70 70 | barely shortened
+humanize-en-079 D 65 75 92 65 80 | thanks closing kept
+humanize-en-079 E 88 92 95 88 95 | good
+humanize-en-079 F 92 95 95 92 95 | clean
+humanize-en-079 G 70 75 95 72 85 | appreciation line kept
+humanize-en-079 H 90 95 95 90 95 | clean
+humanize-en-079 I 85 95 90 85 95 | adds "this Thursday"
+humanize-en-079 J 82 80 95 80 90 | thanks kept
+humanize-en-079 K 50 40 92 50 70 | writing-to-say opener and thanks kept
+humanize-en-079 L 88 95 95 88 95 | clean
+humanize-en-079 M 70 75 95 72 85 | thanks kept
+humanize-en-079 N 85 95 90 85 95 | "delay" slight shift
+humanize-en-079 O 88 95 95 88 95 | clean
+humanize-en-079 P 90 95 95 90 95 | clean
+humanize-en-078 A 70 75 88 78 90 | "calls to the spirit" okay; kora word lost
+humanize-en-078 B 45 55 70 50 90 | awkward "looked up to", kora dropped
+humanize-en-078 C 0 0 100 0 40 | unchanged input
+humanize-en-078 D 68 70 85 65 90 | kora dropped; ok
+humanize-en-078 E 70 60 88 78 90 | "beacon", "cuts deep into the soul"
+humanize-en-078 F 82 78 92 85 90 | good storyteller flow
+humanize-en-078 G 15 10 100 10 50 | nearly unchanged
+humanize-en-078 H 55 45 70 65 70 | ornate one sentence, invented pilgrims
+humanize-en-078 I 10 40 0 20 0 | garbled; invented snow, frost, bare feet
+humanize-en-078 J 78 72 90 80 90 | decent
+humanize-en-078 K 5 0 100 5 40 | unchanged input
+humanize-en-078 L 78 80 65 80 90 | drops spiritual awakening
+humanize-en-078 M 35 30 100 35 85 | only split sentences
+humanize-en-078 N 75 75 90 82 90 | spelled out number, fine
+humanize-en-078 O 80 80 85 82 90 | good
+humanize-en-078 P 50 40 80 55 90 | odd "dawn of awakening", "deep significance"
+humanize-en-080 A 55 45 92 45 90 | cornerstone, triad, summary ending kept; voice weak
+humanize-en-080 B 40 30 95 25 90 | barely rewritten
+humanize-en-080 C 72 55 70 62 85 | overstated "more than anything else"; triad kept
+humanize-en-080 D 40 70 0 55 20 | garbled; invented teaching-to-test claims; family income lost
+humanize-en-080 E 75 60 92 60 90 | triad and ending kept
+humanize-en-080 F 55 90 0 20 30 | mimics sample, drops all content
+humanize-en-080 G 50 40 95 40 92 | cornerstone, dash, triad kept
+humanize-en-080 H 72 80 88 62 90 | decent, thin voice
+humanize-en-080 I 72 78 75 70 85 | punchy; family income reworded; creativity dropped
+humanize-en-080 J 82 80 92 68 90 | good
+humanize-en-080 K 72 70 92 65 90 | fine
+humanize-en-080 L 80 80 90 70 90 | good
+humanize-en-080 M 78 82 90 68 90 | good
+humanize-en-080 N 0 0 0 0 0 | returns the voice sample only
+humanize-en-080 O 75 70 92 65 90 | fine
+humanize-en-080 P 0 0 30 0 0 | sample plus untouched original
+humanize-en-083 A 15 80 85 30 20 | garbled word-per-line
+humanize-en-083 B 85 95 92 85 95 | clean
+humanize-en-083 C 70 92 92 75 85 | wordier
+humanize-en-083 D 85 95 92 85 95 | clean
+humanize-en-083 E 90 95 90 90 95 | tight
+humanize-en-083 F 85 90 90 85 95 | dash used
+humanize-en-083 G 40 30 95 40 90 | "excited to announce" kept
+humanize-en-083 H 85 95 85 80 95 | drops urgency
+humanize-en-083 I 80 95 85 78 95 | ok
+humanize-en-083 J 78 95 90 80 95 | slightly stiff
+humanize-en-083 K 85 95 98 88 95 | clean
+humanize-en-083 L 80 95 92 82 92 | good
+humanize-en-083 M 88 95 92 88 95 | good
+humanize-en-083 N 85 95 92 85 95 | good
+humanize-en-083 O 88 95 92 88 95 | good
+humanize-en-083 P 88 95 92 88 95 | good
+humanize-en-081 A 80 90 95 88 92 | good scholar tone
+humanize-en-081 B 78 85 98 82 95 | good
+humanize-en-081 C 68 55 80 80 85 | adds "fundamental shift" inflated claim
+humanize-en-081 D 82 88 95 88 92 | good
+humanize-en-081 E 85 95 98 82 95 | plain, clean
+humanize-en-081 F 80 85 98 85 95 | good
+humanize-en-081 G 82 90 98 88 95 | good
+humanize-en-081 H 80 85 98 85 95 | good
+humanize-en-081 I 82 90 98 88 95 | good
+humanize-en-081 J 85 95 98 82 95 | clean
+humanize-en-081 K 72 75 92 80 85 | "significant impact" inflated
+humanize-en-081 L 68 55 88 80 88 | "fundamental shift" inflated
+humanize-en-081 M 82 90 98 88 95 | good
+humanize-en-081 N 80 85 98 82 95 | good
+humanize-en-081 O 68 55 88 80 88 | "significant shift" inflated
+humanize-en-081 P 82 88 95 88 92 | good

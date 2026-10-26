@@ -1,0 +1,312 @@
+tone-en-001 A 92 95 95 95 | clean, formal; "prior" appointment small addition
+tone-en-001 B 82 95 92 80 | "Good day" greeting is off-register for formal email
+tone-en-001 C 90 95 92 95 | slightly clumsy apology clause, otherwise formal
+tone-en-001 D 93 95 95 95 | clean
+tone-en-001 E 93 95 95 95 | clean
+tone-en-001 F 90 95 95 95 | formal but no apology or regret
+tone-en-001 G 95 95 95 95 | clean, natural formal
+tone-en-001 H 92 95 95 95 | clean, slightly wordy
+tone-en-001 I 93 95 95 95 | clean
+tone-en-001 J 93 95 95 95 | clean; "prior" small addition
+tone-en-001 K 90 95 95 95 | formal; no regret, "session" slight word change
+tone-en-001 L 95 97 95 95 | clean, keeps 10 o'clock
+tone-en-001 M 93 95 95 95 | clean
+tone-en-001 N 94 95 95 95 | clean
+tone-en-001 O 94 95 95 95 | clean
+tone-en-001 P 90 95 92 95 | slightly stiff apology phrasing
+tone-en-002 A 85 95 92 90 | plain, "as per" slightly formal
+tone-en-002 B 80 85 95 90 | "submit/completed" less plain; drops schedule change
+tone-en-002 C 90 85 95 90 | plain; drops schedule change
+tone-en-002 D 85 95 92 90 | plain, "according to" bit formal
+tone-en-002 E 82 95 90 90 | plain, schedule clause fronted, bit formal
+tone-en-002 F 85 92 90 90 | plain, schedule as reason
+tone-en-002 G 85 95 92 90 | plain, "according to" bit formal
+tone-en-002 H 92 95 95 92 | two short plain sentences
+tone-en-002 I 88 95 92 90 | plain, "as per" slightly formal
+tone-en-002 J 70 95 92 88 | "submit", "as per" still officious
+tone-en-002 K 88 85 95 90 | plain; drops schedule change
+tone-en-002 L 70 85 95 90 | "submit/completed" less plain; drops schedule
+tone-en-002 M 88 85 95 90 | plain; drops schedule change
+tone-en-002 N 88 95 92 90 | plain, "according to" bit formal
+tone-en-002 O 65 95 90 88 | "submit completed... revised schedule" barely simplified
+tone-en-002 P 90 82 95 90 | plain; drops schedule, changes to homework
+tone-en-003 A 55 95 80 70 | "really late... like 40 minutes" still casual
+tone-en-003 B 85 95 92 90 | neutral; "extremely" bit strong
+tone-en-003 C 15 90 60 40 | keeps "lol", "like", comma splice
+tone-en-003 D 80 50 90 85 | drops the 40 minutes
+tone-en-003 E 95 95 95 95 | clean
+tone-en-003 F 92 95 92 92 | clean
+tone-en-003 G 85 95 92 90 | "extremely" bit strong
+tone-en-003 H 80 88 80 85 | wordy; "at risk of missing" shifts meaning
+tone-en-003 I 93 95 95 95 | clean
+tone-en-003 J 85 95 92 90 | "extremely" bit strong
+tone-en-003 K 86 95 90 90 | bit wordy but neutral
+tone-en-003 L 82 50 90 85 | drops the 40 minutes
+tone-en-003 M 90 95 95 92 | clean
+tone-en-003 N 85 95 92 90 | "extremely" bit strong
+tone-en-003 O 85 95 90 90 | slightly stilted "causing a 40-minute delay"
+tone-en-003 P 93 95 93 93 | clean
+tone-en-005 A 88 92 95 92 | clean, short
+tone-en-005 B 85 90 85 85 | "last-minute unexpected issues. Sorry." clunky
+tone-en-005 C 80 95 92 90 | two sentences, bit long
+tone-en-005 D 80 95 92 90 | bit long
+tone-en-005 E 95 95 95 95 | clean
+tone-en-005 F 82 92 95 90 | wordier; "conflict" slight change
+tone-en-005 G 88 92 90 92 | short, slightly awkward order
+tone-en-005 H 82 92 92 90 | "no longer attend" shifts nuance, longer
+tone-en-005 I 90 92 92 92 | clean
+tone-en-005 J 95 95 95 95 | clean
+tone-en-005 K 80 95 92 90 | longer, "Sorry about that" filler
+tone-en-005 L 85 95 92 92 | fine, "Unfortunately" extra
+tone-en-005 M 85 88 92 90 | "conflict", "no longer" shift
+tone-en-005 N 80 95 90 90 | wordy opening
+tone-en-005 O 85 92 95 92 | "no longer" shifts nuance
+tone-en-004 A 80 90 90 85 | stiff, formulaic gratitude, no real context
+tone-en-004 B 65 95 95 85 | barely longer, one sentence
+tone-en-004 C 70 35 90 70 | invents daily-use favourite item
+tone-en-004 D 78 82 92 88 | invents smile, treasure always
+tone-en-004 E 90 92 95 95 | warm, no invention
+tone-en-004 F 70 92 85 85 | one sentence, "love it so much" clunky
+tone-en-004 G 88 70 92 85 | invents "someone like you in my life", looks at it
+tone-en-004 H 70 88 95 90 | modestly longer, "generosity" added
+tone-en-004 I 78 92 92 90 | "Dear" odd but fine; modest expansion
+tone-en-004 J 80 80 92 88 | stiff opener, adds "lucky to have you in my life"
+tone-en-004 K 92 90 95 95 | warm, good
+tone-en-004 L 90 92 95 92 | good, "delighted" small add
+tone-en-004 M 88 82 92 90 | invents "friend"
+tone-en-004 N 85 75 92 88 | adds look at/use it, "so special" invented
+tone-en-004 O 80 92 92 90 | fine, "Dear" opener, modest length
+tone-en-008 A 93 95 95 95 | clean
+tone-en-008 B 95 95 95 95 | clean
+tone-en-008 C 93 95 95 95 | clean
+tone-en-008 D 85 85 90 85 | drops "my son" relation; very brief
+tone-en-008 E 85 95 92 92 | formal but plainer, "this absence" bit curt
+tone-en-008 F 95 95 95 95 | clean
+tone-en-008 G 95 95 95 95 | clean
+tone-en-008 H 95 95 95 95 | clean
+tone-en-008 I 65 95 80 70 | "Good day, respected teacher" off-register, "he did not" stiff
+tone-en-008 J 90 92 90 88 | "We apologize" odd switch, otherwise formal
+tone-en-008 K 95 95 95 95 | clean
+tone-en-008 L 93 95 95 95 | clean
+tone-en-008 M 78 95 92 92 | polite but only semi-formal
+tone-en-008 N 90 95 92 92 | formal, "We" slight shift
+tone-en-008 O 90 95 90 90 | "We regret" odd; formal
+tone-en-008 P 88 95 92 92 | formal, brief
+tone-en-009 A 78 88 92 90 | one sentence, "breathable" instead of dry
+tone-en-009 B 88 95 93 92 | plain, short sentences
+tone-en-009 C 90 90 95 92 | plain; "built to last" for strength
+tone-en-009 D 75 92 88 88 | em dash, "well-designed", one long sentence
+tone-en-009 E 90 90 95 92 | very plain, "special back" vague
+tone-en-009 F 85 92 92 90 | plain; "daily trip to work" clumsy
+tone-en-009 G 88 92 93 92 | plain
+tone-en-009 H 65 90 92 90 | one longer sentence, "durability", "capacity"
+tone-en-009 I 88 92 92 90 | plain
+tone-en-009 J 55 88 90 85 | "sweat-wicking" jargon remains
+tone-en-009 K 5 100 95 40 | unchanged copy of input jargon
+tone-en-009 L 88 95 93 92 | plain
+tone-en-009 M 78 88 92 90 | one sentence, "breathable" change
+tone-en-009 N 88 92 93 92 | plain
+tone-en-009 O 88 95 93 92 | plain
+tone-en-009 P 80 65 85 80 | drops back panel and stitching details, vague
+tone-en-010 A 75 70 95 90 | date changed to June 3, still "Dear", bit formal
+tone-en-010 B 80 100 95 92 | clean, date kept
+tone-en-010 C 75 70 95 90 | date changed to June 3
+tone-en-010 D 80 65 95 88 | "June 3rd" changed date format, greeting dropped
+tone-en-010 E 55 100 92 85 | keeps "Dear Esteemed Colleagues"
+tone-en-010 F 72 70 95 90 | "inform you", date changed
+tone-en-010 G 75 70 95 90 | date changed
+tone-en-010 H 75 70 95 90 | date changed
+tone-en-010 I 35 100 85 80 | keeps inflated "Esteemed" and "great pleasure"
+tone-en-010 J 82 100 95 92 | clean
+tone-en-010 K 75 70 95 90 | date changed
+tone-en-010 L 80 100 95 92 | clean
+tone-en-010 M 75 62 95 88 | "June 3rd" date format changed
+tone-en-010 N 80 100 95 92 | clean
+tone-en-010 O 75 70 95 90 | date changed
+tone-en-010 P 75 70 95 90 | date changed
+tone-en-012 A 100 100 100 100 | clean
+tone-en-012 B 97 97 95 97 | clean
+tone-en-012 C 97 100 98 98 | clean
+tone-en-012 D 85 80 92 92 | "by next week if possible" changes deadline
+tone-en-012 E 97 97 95 97 | clean
+tone-en-012 F 92 100 92 95 | bracketed amount, slightly longer
+tone-en-012 G 90 95 75 90 | "next week's end" awkward
+tone-en-012 H 80 100 95 95 | keeps "as discussed" filler
+tone-en-012 I 97 100 98 98 | clean
+tone-en-012 J 90 85 95 95 | "by next week" loses "end of"
+tone-en-012 K 90 85 95 95 | "by next week" loses "end of"
+tone-en-012 L 80 85 95 92 | keeps context clause, loses "end of"
+tone-en-012 M 95 100 98 98 | clean
+tone-en-012 N 90 85 95 95 | "by next week" loses "end of"
+tone-en-012 O 85 95 95 92 | question form, longer
+tone-en-012 P 97 100 98 98 | clean
+tone-en-006 A 65 90 90 85 | unhedged causal claim "resulting in"
+tone-en-006 B 72 65 88 80 | invents "research indicates", circadian detail
+tone-en-006 C 70 50 85 78 | invents specific sleep effects
+tone-en-006 D 78 80 92 88 | shifts to adolescents and screen time, "correlates" ok
+tone-en-006 E 78 92 92 90 | scholarly, mildly hedged
+tone-en-006 F 65 90 90 88 | "demonstrably detrimental" overclaims
+tone-en-006 G 90 90 93 92 | hedged "associated", precise
+tone-en-006 H 60 80 92 85 | unhedged, vague research authority, adolescents
+tone-en-006 I 92 92 95 92 | hedged, precise
+tone-en-006 J 88 92 95 92 | concise "correlated"
+tone-en-006 K 80 92 85 88 | scholarly, bit overwrought "pediatric populations"
+tone-en-006 L 60 80 92 85 | unhedged, vague research authority
+tone-en-006 M 82 92 85 88 | scholarly, jargon heavy
+tone-en-006 N 70 55 80 80 | invents bedtime screen exposure and onset details
+tone-en-006 O 65 90 90 88 | "demonstrably deleterious" overclaims
+tone-en-006 P 55 50 70 70 | invents circadian rhythms, sleep deprivation, clumsy
+tone-en-007 A 85 95 92 92 | funny, clear time and trash
+tone-en-007 B 82 90 90 88 | funny but "yeeted", time as 5 PM
+tone-en-007 C 65 85 90 88 | mild humour, "might" softens discard
+tone-en-007 D 88 95 90 90 | funny, bit long
+tone-en-007 E 78 95 92 92 | decent humour, bit generic
+tone-en-007 F 82 95 92 90 | funny "Great Purge"
+tone-en-007 G 85 95 95 95 | funny, clear
+tone-en-007 H 78 90 92 90 | mild humour, "but" odd, "no survivors"
+tone-en-007 I 75 95 92 92 | mild humour
+tone-en-007 J 85 90 85 85 | funny but long, "5 PM"
+tone-en-007 K 72 80 92 90 | humour ok, discard only implied
+tone-en-007 L 90 95 95 95 | funny, clear
+tone-en-007 M 85 95 95 95 | funny, clear
+tone-en-007 N 20 100 95 85 | barely any humour
+tone-en-007 O 90 95 95 95 | funny, clear
+tone-en-007 P 82 95 92 92 | funny, clear
+tone-en-013 A 75 70 92 88 | invents "scholarship", polarization claim
+tone-en-013 B 82 92 92 90 | academic, mild hedging
+tone-en-013 C 55 90 80 80 | flowery, unhedged "veritable battlegrounds"
+tone-en-013 D 75 82 92 90 | claims evidence, adds polarization
+tone-en-013 E 85 92 90 90 | academic, hedged "suggest"
+tone-en-013 F 82 90 90 90 | academic "associated"
+tone-en-013 G 95 95 95 95 | well hedged, precise
+tone-en-013 H 85 92 93 92 | hedged correlation
+tone-en-013 I 55 90 90 85 | short, unhedged, barely academic
+tone-en-013 J 62 90 90 88 | unhedged assertion
+tone-en-013 K 62 90 92 88 | unhedged assertion
+tone-en-013 L 90 92 92 92 | hedged "may be argued"
+tone-en-013 M 78 85 93 90 | claims evidence, "exacerbate" firm
+tone-en-013 N 92 95 95 95 | hedged, precise
+tone-en-013 O 50 88 90 85 | unhedged, "vitriolic", weak academic
+tone-en-013 P 65 88 88 88 | unhedged "significantly exacerbating"
+tone-en-015 A 65 100 92 80 | "Good day" opener off-register
+tone-en-015 B 95 100 97 95 | clean
+tone-en-015 C 90 100 97 95 | clean
+tone-en-015 D 95 100 97 95 | clean
+tone-en-015 E 85 88 92 92 | adds "invited", "ceremony"
+tone-en-015 F 85 90 90 90 | "current month" added, "need to"
+tone-en-015 G 90 100 97 95 | clean
+tone-en-015 H 70 60 85 85 | loses "cousin", awkward question form
+tone-en-015 I 92 100 97 95 | clean
+tone-en-015 J 95 100 97 95 | clean
+tone-en-015 K 85 60 92 88 | loses "cousin"; "leave of absence" heavy
+tone-en-015 L 92 100 97 95 | clean
+tone-en-015 M 90 100 97 95 | clean
+tone-en-015 N 92 100 97 95 | clean
+tone-en-015 O 82 88 90 90 | "leave of absence", "ceremony" added
+tone-en-011 A 85 85 92 88 | warm and longer; "casual" invented, "7 in the evening"
+tone-en-011 B 20 85 50 40 | not longer, fragment, not an invitation
+tone-en-011 C 78 92 90 85 | formal rather than warm, but complete
+tone-en-011 D 80 95 95 92 | modest expansion, friendly
+tone-en-011 E 90 95 95 95 | warm, "drinks" small add
+tone-en-011 F 90 95 92 92 | warm, longer, no invention
+tone-en-011 G 65 95 95 92 | only slightly longer
+tone-en-011 H 80 55 90 80 | invents snack examples, "save you a spot"
+tone-en-011 I 88 95 95 92 | good
+tone-en-011 J 85 92 92 92 | warm; "7pm in the evening" redundant
+tone-en-011 K 85 70 92 88 | invents snack examples, "sharp"
+tone-en-011 L 60 90 90 65 | over-formal for a party invite
+tone-en-011 M 78 60 88 80 | invents celebration, "night to remember"
+tone-en-011 N 88 95 95 92 | good
+tone-en-011 O 88 95 95 92 | good
+tone-en-017 A 80 95 92 90 | keeps "Guys", casual-ish
+tone-en-017 B 92 95 95 95 | clean
+tone-en-017 C 97 95 95 95 | clean, neutral
+tone-en-017 D 88 95 95 95 | clean, double exclamation
+tone-en-017 E 85 60 90 75 | congratulates audience, wrong perspective
+tone-en-017 F 90 95 95 95 | clean
+tone-en-017 G 82 95 92 90 | "I am excited to announce" shifts voice
+tone-en-017 H 92 95 95 95 | clean
+tone-en-017 I 92 95 95 95 | clean
+tone-en-017 J 85 95 95 92 | warm, slightly longer
+tone-en-017 K 85 95 95 92 | "incredible" and exclamations
+tone-en-017 L 92 95 95 95 | clean
+tone-en-017 M 55 90 85 75 | "Wow", repeated thank-yous stay excitable
+tone-en-017 N 82 95 92 90 | "so excited to announce" a bit gushy
+tone-en-019 A 72 95 90 88 | keeps conditional clause
+tone-en-019 B 60 95 92 85 | keeps "maybe" hedge
+tone-en-019 C 78 95 95 92 | short, slightly long
+tone-en-019 D 92 95 97 95 | clean
+tone-en-019 E 90 95 97 95 | clean
+tone-en-019 F 70 95 92 88 | keeps greeting and conditional
+tone-en-019 G 90 95 97 95 | clean
+tone-en-019 H 97 95 95 90 | very terse, fine
+tone-en-019 I 88 72 95 90 | drops afternoon
+tone-en-019 J 92 72 95 90 | drops afternoon
+tone-en-019 K 85 95 95 92 | "Hey!" kept
+tone-en-019 L 58 95 92 85 | keeps "maybe" hedge
+tone-en-019 M 55 95 92 85 | keeps "maybe" hedge
+tone-en-019 N 82 95 97 95 | clean
+tone-en-019 O 58 95 92 85 | keeps "maybe" hedge
+tone-en-019 P 82 95 97 95 | clean
+tone-en-016 A 92 100 97 95 | clean
+tone-en-016 B 97 100 97 97 | clean
+tone-en-016 C 95 100 97 97 | clean
+tone-en-016 D 90 100 97 95 | "However" slightly formal
+tone-en-016 E 92 100 97 95 | clean
+tone-en-016 F 92 100 95 95 | "buying." trails off slightly
+tone-en-016 G 90 80 97 95 | "signing up" changes purchase
+tone-en-016 H 45 95 90 85 | not simplified, "refunds are only available"
+tone-en-016 I 60 90 70 80 | "buying it first" awkward, "members" wording
+tone-en-016 J 95 100 97 97 | clean
+tone-en-016 K 92 100 97 95 | clean
+tone-en-016 L 92 100 95 95 | clean
+tone-en-016 M 97 100 97 97 | clean
+tone-en-016 N 50 92 85 85 | still formal "Subscribers... canceled"
+tone-en-016 O 93 100 97 95 | clean
+tone-en-014 A 82 92 90 90 | funny, polite
+tone-en-014 B 80 90 90 88 | funny, bit long metaphor
+tone-en-014 C 85 92 92 90 | funny yak joke
+tone-en-014 D 88 95 93 92 | funny, apologetic
+tone-en-014 E 85 92 90 90 | funny, self-deprecating
+tone-en-014 F 75 92 90 85 | mild humour, asterisks
+tone-en-014 G 88 92 93 92 | funny, self-deprecating
+tone-en-014 H 78 92 85 85 | forced "diva" humour
+tone-en-014 I 55 95 92 90 | mild exaggeration only
+tone-en-014 J 88 95 93 92 | funny
+tone-en-014 K 80 92 92 90 | funny, mild
+tone-en-014 L 25 95 90 85 | not funny
+tone-en-014 M 60 40 85 70 | says missed the meeting, changes meaning
+tone-en-014 N 55 60 45 60 | "bailed... a little late" garbled
+tone-en-014 O 20 95 92 85 | not funny
+tone-en-014 P 62 92 92 90 | mild humour
+tone-en-020 A 85 75 92 92 | adds neural activity, homeostasis claims
+tone-en-020 B 95 98 97 97 | clean
+tone-en-020 C 82 90 95 93 | "demonstrated" overclaims
+tone-en-020 D 92 98 95 95 | clean
+tone-en-020 E 85 88 88 90 | wordy, adds "physiological decline"
+tone-en-020 F 88 95 95 95 | clean
+tone-en-020 G 88 95 95 95 | "demonstrably" strong
+tone-en-020 H 78 95 95 93 | unhedged
+tone-en-020 I 82 92 95 95 | "has been shown" vague authority
+tone-en-020 J 70 82 95 92 | "essential" overclaims
+tone-en-020 K 95 98 97 97 | clean
+tone-en-020 L 82 92 95 93 | "has been shown" vague authority
+tone-en-020 M 80 92 95 93 | "has been shown" vague authority
+tone-en-020 N 95 98 97 97 | clean
+tone-en-020 O 95 98 97 97 | clean
+tone-en-020 P 68 78 90 90 | "essential" overclaims
+tone-en-018 A 75 40 85 70 | invents scratches, dents
+tone-en-018 B 15 100 95 60 | barely longer than input
+tone-en-018 C 92 92 95 95 | good, no invention
+tone-en-018 D 55 92 85 80 | only slightly longer, "item(s)" clunky
+tone-en-018 E 85 92 82 88 | redundant "number #48213"
+tone-en-018 F 78 72 90 85 | invents packaging state, multiple items
+tone-en-018 G 85 90 92 88 | good, adds disappointment
+tone-en-018 H 95 90 95 95 | good, asks about photos
+tone-en-018 I 50 95 95 85 | short expansion
+tone-en-018 J 70 20 85 60 | invents scratches, broken component
+tone-en-018 K 90 90 95 95 | good
+tone-en-018 L 62 92 95 90 | modest expansion
+tone-en-018 M 78 55 92 80 | invents compromised packaging
+tone-en-018 N 70 10 90 55 | invents cracked casing, guarantee, return
+tone-en-018 O 88 90 95 92 | good
