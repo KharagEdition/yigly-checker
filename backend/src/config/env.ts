@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   PORT: z.string().default('3000'),
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  // Defaults to production on purpose: with NODE_ENV unset the app must be quiet and must
+  // never show internal error details. Set NODE_ENV=development in backend/.env to see logs.
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
 
   // JWT
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),

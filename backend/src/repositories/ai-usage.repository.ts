@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import { firestoreDb } from '../config/firebase';
 import { AppError } from '../middleware/error.middleware';
 import logger from '../utils/logger';
+import { customerMessage } from '../utils/ai.error';
 import type { AiUsageRecord } from '../types';
 import { configRepository } from './config.repository';
 
@@ -61,7 +62,7 @@ export const aiUsageRepository = {
 
     if (cached && cached.expiresAt > now) {
       if (cached.exceeded) {
-        throw new AppError('AI_BUDGET_EXCEEDED', 'AI limit reached from YigLy Checker server', 429);
+        throw new AppError('AI_BUDGET_EXCEEDED', customerMessage('AI_BUDGET_EXCEEDED'), 429);
       }
       return;
     }
@@ -86,7 +87,7 @@ export const aiUsageRepository = {
         budgetConsumedUsd: data.budgetConsumedUsd,
         limitUsd,
       });
-      throw new AppError('AI_BUDGET_EXCEEDED', 'AI limit reached from YigLy Checker server', 429);
+      throw new AppError('AI_BUDGET_EXCEEDED', customerMessage('AI_BUDGET_EXCEEDED'), 429);
     }
   },
 

@@ -22,7 +22,8 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
 
   let code = 'INTERNAL_ERROR';
   let statusCode = 500;
-  let message = 'An unexpected error occurred.';
+  // Shown to users when we did not expect the failure: no cause, just the type and a way forward.
+  let message = 'Something went wrong on our side. Please try again, or contact support if it keeps happening. (Error type: INTERNAL_ERROR)';
 
   if (err instanceof AppError) {
     code = err.code;

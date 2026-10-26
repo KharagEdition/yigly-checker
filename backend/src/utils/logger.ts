@@ -1,40 +1,45 @@
 import winston from 'winston';
 import { env } from '../config/env';
 
-// @newrelic/winston-enricher adds New Relic trace/span IDs to every log entry,
-// correlating application logs with distributed traces in New Relic One.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const newrelicFormatter = require('@newrelic/winston-enricher')(winston);
+/**
+ * Logging policy (privacy):
+ *
+ *  - NODE_ENV=development  -> full logs in the console (request details, model choices,
+ *                             costs, errors) to help while building.
+ *  - production / test     -> the app writes NO logs. Nothing about requests, users or text
+ *                             ever reaches the console, Heroku logs or New Relic Logs.
+ *
+ * The only output in production is `lifecycleLog` below: a few FIXED sentences about the
+ * server starting or crashing. They never carry request data, and the deploy pipeline
+ * (.github/scripts/heroku.sh boot-test) reads them to confirm the app booted.
+ *
+ * Because NODE_ENV defaults to `production` (see config/env.ts), a missing NODE_ENV is silent,
+ * never verbose. To see logs locally set NODE_ENV=development in backend/.env.
+ */
+const LOGGING_ENABLED = env.NODE_ENV === 'development';
 
-const { combine, timestamp, json, colorize, simple, errors } = winston.format;
-
-const developmentFormat = combine(
-  errors({ stack: true }),
-  colorize({ all: true }),
-  timestamp({ format: 'HH:mm:ss' }),
-  simple(),
-);
-
-const productionFormat = combine(
-  errors({ stack: true }),
-  timestamp(),
-  newrelicFormatter(),
-  json(),
-);
+const { combine, colorize, simple, errors, timestamp } = winston.format;
 
 const logger = winston.createLogger({
-  level: env.NODE_ENV === 'production' ? 'info' : 'debug',
-  format: env.NODE_ENV === 'production' ? productionFormat : developmentFormat,
+  level: 'debug',
+  silent: !LOGGING_ENABLED,
+  format: combine(errors({ stack: true }), colorize({ all: true }), timestamp({ format: 'HH:mm:ss' }), simple()),
   defaultMeta: {
     service: env.NEW_RELIC_APP_NAME,
     environment: env.NODE_ENV,
   },
-  transports: [
-    new winston.transports.Console({
-      silent: env.NODE_ENV === 'test',
-    }),
-  ],
+  transports: [new winston.transports.Console()],
   exitOnError: false,
 });
+
+/**
+ * Prints a fixed sentence in production (and nothing in development, where `logger` already
+ * prints, or in tests). Pass ONLY constant text: never an error message, an id or any user data.
+ */
+export function lifecycleLog(message: string, level: 'info' | 'warn' | 'error' = 'info'): void {
+  if (env.NODE_ENV !== 'production') return;
+  const stream = level === 'info' ? process.stdout : process.stderr;
+  stream.write(`${level.toUpperCase()} ${message}\n`);
+}
 
 export default logger;

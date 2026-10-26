@@ -40,6 +40,32 @@ export function withAiTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, timer]).finally(() => clearTimeout(timerId));
 }
 
+/**
+ * What a user is told when an AI request fails. One place, so no message can leak a cause.
+ *
+ * Rules: say what happened in plain words, never name a provider, model, key, quota plan or
+ * internal step, end with the error type (so support can tell cases apart) and, for faults that
+ * are ours, point to support. The real cause only ever goes to the dev-only logs.
+ */
+const CUSTOMER_SUMMARY: Record<string, string> = {
+  AI_QUOTA_EXCEEDED: "We're getting a lot of requests right now. Please try again shortly.",
+  AI_AUTH_ERROR: 'Something went wrong on our side. Please try again later, or contact support if it keeps happening.',
+  AI_UNAVAILABLE: 'The writing assistant is temporarily unavailable. Please try again in a moment.',
+  AI_TIMEOUT: 'That took too long. Please try again.',
+  AI_PROVIDER_ERROR: "The writing assistant couldn't finish that request. Please try again, or contact support if it keeps happening.",
+  AI_INVALID_RESPONSE: "The writing assistant couldn't finish that request. Please try again, or contact support if it keeps happening.",
+  AI_BUDGET_EXCEEDED: 'The service has reached its limit for now. Please try again later.',
+};
+
+/** The message shown to a user for an AI error code: a plain summary plus the error type. */
+export function customerMessage(code: string, retryAfterSeconds?: number): string {
+  const summary =
+    code === 'AI_QUOTA_EXCEEDED' && retryAfterSeconds
+      ? `We're getting a lot of requests right now. Please try again in ${retryAfterSeconds} seconds.`
+      : CUSTOMER_SUMMARY[code] ?? CUSTOMER_SUMMARY.AI_PROVIDER_ERROR;
+  return `${summary} (Error type: ${code})`;
+}
+
 export interface ParsedAiError {
   code: string;
   message: string;
@@ -63,9 +89,7 @@ export function parseAiError(error: Error): ParsedAiError {
 
     return {
       code: 'AI_QUOTA_EXCEEDED',
-      message: retryAfterSeconds
-        ? `AI quota exceeded. Please retry in ${retryAfterSeconds} seconds.`
-        : 'AI quota exceeded. Please check your plan or try again shortly.',
+      message: customerMessage('AI_QUOTA_EXCEEDED', retryAfterSeconds),
       statusCode: 429,
       retryAfterSeconds,
     };
@@ -81,7 +105,7 @@ export function parseAiError(error: Error): ParsedAiError {
   ) {
     return {
       code: 'AI_AUTH_ERROR',
-      message: 'AI provider authentication failed. Server configuration error.',
+      message: customerMessage('AI_AUTH_ERROR'),
       statusCode: 500,
     };
   }
@@ -94,7 +118,7 @@ export function parseAiError(error: Error): ParsedAiError {
   ) {
     return {
       code: 'AI_UNAVAILABLE',
-      message: 'AI service is temporarily unavailable. Please try again in a moment.',
+      message: customerMessage('AI_UNAVAILABLE'),
       statusCode: 503,
     };
   }
@@ -103,7 +127,7 @@ export function parseAiError(error: Error): ParsedAiError {
   if (raw.toLowerCase().includes('timed out') || raw.toLowerCase().includes('timeout')) {
     return {
       code: 'AI_TIMEOUT',
-      message: 'AI request timed out. Please try again.',
+      message: customerMessage('AI_TIMEOUT'),
       statusCode: 504,
     };
   }
@@ -111,7 +135,7 @@ export function parseAiError(error: Error): ParsedAiError {
   // ── Fallback ──────────────────────────────────────────────────────────────
   return {
     code: 'AI_PROVIDER_ERROR',
-    message: 'AI model failed to respond. Please try again.',
+    message: customerMessage('AI_PROVIDER_ERROR'),
     statusCode: 502,
   };
 }

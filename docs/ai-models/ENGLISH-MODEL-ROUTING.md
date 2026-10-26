@@ -16,6 +16,19 @@ This is the decision record for engineers and AI assistants. It says what the ap
 | Thinking / reasoning mode? | **Off** for every request. The benchmark measured no-thinking mode. |
 | Rollback? | Set `AI_ENGLISH_CHAIN_ENABLED=false` (or remove `OPENROUTER_API_KEY`): English goes back to Gemini. No deploy of code needed. |
 
+### How the app knows the text is English (and not Tibetan)
+
+The server decides from the text itself (`backend/src/utils/language.detector.ts`), not only from what the client says:
+
+| Step | Rule |
+|---|---|
+| 1 | If the text is **30% or more Tibetan script** (Unicode U+0F00 to U+0FFF) it is Tibetan (`bo`). |
+| 2 | Otherwise Chinese or Devanagari characters give `zh` or `hi`. |
+| 3 | Plain Latin letters with French or Spanish accents give `fr` or `es`. |
+| 4 | Anything else is English (`en`). |
+
+When a client sends `language: "auto"` this result is used. When a client sends an explicit language it is used, **except** that mostly-Tibetan text always counts as Tibetan (`languageForRouting`), so a client that wrongly labels Tibetan text as `en` can never send it to the English models. English text with a single Tibetan word in it stays English.
+
 ## 2. Why ling-3.0-flash is the primary model
 
 The benchmark ran 16 fast, cheap models on 758 English cases (354 grammar, 174 tone, 230 humanize), 12,128 answers in total, through the app's real prompts. Every answer got three scores: **Auto** (code checks), **Judge** (Claude reading the answer against `benchmark/JUDGE_GUIDE.md`, model names hidden) and **Combined = 70% Judge + 30% Auto**. Full method: `benchmark/FLOW.md`, `benchmark/RUBRICS.md`. Raw data and charts: `benchmark/results/en-fast-2026-10-23/`.
@@ -103,10 +116,20 @@ Caveats: the cache is per host and best-effort; the first request after a quiet 
 | Change order, attempts or models | `ENGLISH_MODEL_CHAIN` in `backend/src/config/models.ts`. Register any new model in `MODEL_REGISTRY` with its pinned host, and add its price in `backend/src/providers/ai/ai.pricing.ts`. |
 | Change the host of a model | `providerOrder` in `MODEL_REGISTRY`. Measure the real price first: `node benchmark/scripts/price-probe.mjs <model-id>`. |
 | Pause between attempts | `AI_CHAIN_RETRY_DELAY_MS` (default 200 ms). |
-| See what happened to a request | Logs: `AI <service> chain answered` (model, `chain_step`, `chain_attempts`, `fallback_used`), `chain attempt failed` (model, error code), `chain exhausted`. The response `meta.model` and `meta.provider` name the model that really answered, even when it was a fallback. |
-| Watch cost | `AI usage recorded` logs and the `ai-usage` records (they use the cached price). Usage is tracked under the provider name `openrouter`, which has its own budget document. |
+| See which model answered a request | The response `meta.model` and `meta.provider` on the signed-in endpoints (grammar check-v2, tone, humanize) name the model that really answered, even when it was a fallback. |
+| See the detail while developing | Run with `NODE_ENV=development` (see "Logging and errors" below): the console shows `AI <service> chain answered` (model, `chain_step`, `chain_attempts`, `fallback_used`), `chain attempt failed` (model, error code), `chain exhausted`, and `AI usage recorded` with `cached_input_tokens` and `cache_hit_ratio`. |
+| Watch cost in production | `GET /admin/ai-usage` (needs `ADMIN_SECRET`, sent as the `X-Admin-Key` header): requests, tokens and dollars per provider. `openrouter` and `gemini` are separate, so the cost split is visible. These records use the cached price. |
 
-**Watch for:** a rising share of `fallback_used: true` (Ling or Novita is degrading, and cost drifts toward the DeepSeek prices); a falling `cache_hit_ratio` (a prompt change broke the stable prefix); `AI_BUDGET_EXCEEDED` for `openrouter`.
+**Watch for:** cost per request on `openrouter` drifting up (more fallbacks, or the cache stopped hitting; compare the `GET /admin/ai-usage` totals over a day); users reporting `Error type: AI_...`; `AI_BUDGET_EXCEEDED` for `openrouter`. Production has no logs, so to investigate a problem reproduce it locally with `NODE_ENV=development`.
+
+### Logging and errors (privacy)
+
+| Environment | Logs | What a user sees when something fails |
+|---|---|---|
+| `NODE_ENV=development` (set it in `backend/.env` locally) | Full console logs: request details, model choices, costs, errors, previews. | The plain summary, the error type, and the real cause, to help the developer. |
+| **production** (the default when `NODE_ENV` is not set) | **None.** Nothing about requests, users or text is written to the console, Heroku logs or New Relic Logs. The only output is a few fixed sentences (`Configuration ready`, `AI Provider ready`, `Cache ready`, `... initialization failed`, crash notices); the deploy pipeline's boot test reads them. | A plain summary plus the error type, for example *"That took too long. Please try again. (Error type: AI_TIMEOUT)"*. Never a provider, model, key, quota, stack trace or the reason. |
+
+Error types users can see: `AI_QUOTA_EXCEEDED`, `AI_AUTH_ERROR`, `AI_UNAVAILABLE`, `AI_TIMEOUT`, `AI_PROVIDER_ERROR`, `AI_INVALID_RESPONSE`, `AI_BUDGET_EXCEEDED`, `INTERNAL_ERROR`. Wording lives in one place, `customerMessage()` in `backend/src/utils/ai.error.ts`. Tests (`customer-errors.test.ts`, `logger.policy.test.ts`) fail if a message ever names a provider or a model, or if production starts logging.
 
 ### Before go-live (checklist)
 
@@ -114,7 +137,7 @@ Caveats: the cache is per host and best-effort; the first request after a quiet 
 |---|---|---|
 | 1 | Set `OPENROUTER_API_KEY` on the server (Heroku config var) and fund the OpenRouter account. | Without the key the chain stays off and English keeps using Gemini. |
 | 2 | Check the budget for the new provider: `GET /admin/ai-usage`, then if needed `PATCH /admin/ai-usage/openrouter/budget` with `{ "budgetLimitUsd": <number> }`. | Every provider has a cumulative cap, **$10 by default**. At about $0.009 per 1,000 requests that is roughly a million requests, but when it is reached English requests fail with `AI_BUDGET_EXCEEDED` (429) instead of moving to Gemini, which has its own budget. |
-| 3 | Deploy, then watch the logs for `AI <service> chain answered` and `cache_hit_ratio`. | Confirms the chain runs and the cache is hit. |
+| 3 | After deploying, call a signed-in `tone` request and check `meta.model` is `inclusionai/ling-3.0-flash`; a day later compare the `openrouter` cost in `GET /admin/ai-usage`. | Confirms the chain runs. (Production has no logs.) |
 | 4 | Keep `AI_ENGLISH_CHAIN_ENABLED=false` ready as the rollback. | One config change, no code deploy. |
 
 **Data handling.** English text for grammar, tone and humanize is now sent to OpenRouter and to the hosts it is pinned to (Novita for Ling; DeepInfra, SiliconFlow and Novita for the DeepSeek fallbacks), not only to Google. Check this against the privacy policy before go-live. The OpenRouter account's privacy setting excludes hosts that train on data (this is why DeepSeek's own host is not used).
@@ -139,7 +162,7 @@ Caveats: the cache is per host and best-effort; the first request after a quiet 
 | Unit: chain behaviour | Ling is called exactly once, deepseek-v4-flash exactly twice, then the final fallback; bad JSON and empty replies move on; budget error stops the chain; a hung model is cut off; free, premium and signed-out users get the same sequence | `backend/tests/unit/model-chain.test.ts` | pass |
 | Unit: through the real services | Grammar, tone and humanize use the chain, reject broken JSON, report the model that answered; Tibetan keeps Gemini | `backend/tests/unit/english-chain.services.test.ts` | pass |
 | Unit: provider and pricing | Pinned host, thinking off, no hidden retries; cached tokens priced at the cached rate | `openrouter.provider.test.ts`, `ai.pricing.test.ts` | pass |
-| Full suite | Nothing else broke | `npm test` | **31 suites, 344 tests pass**, 7 live tests skipped by default (the unit tests were 256 before this change, now 333) |
+| Full suite | Nothing else broke | `npm test` | **33 suites, 381 tests pass**, 7 live tests skipped by default (the unit tests were 256 before the English chain, now 370) |
 | Mutation check | The tests catch mistakes: giving Ling 2 attempts, giving deepseek-v4-flash 1 attempt, or pinning Ling to DeepInfra each made tests fail | manual | caught |
 | **Live, real servers** | Ling answers grammar, tone and humanize; the cache cuts the bill by 62%; with Ling's host broken, deepseek-v4-flash answers (2 calls); with both broken, deepseek-v4.1-flash answers (exactly 4 calls); Tibetan still uses Gemini | `backend/tests/eval/english-chain.live.test.ts` | **7 of 7 pass** |
 

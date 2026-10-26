@@ -160,6 +160,26 @@ describe('grammar (Tibetan keeps the default model)', () => {
   });
 });
 
+describe('a client that labels Tibetan text as English', () => {
+  it('still gets the default model: the text decides, not the label', async () => {
+    legacyInvoke.mockResolvedValue(grammarJson('ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།'));
+
+    await grammarService.check({ text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།', language: 'en' });
+
+    expect(calls).toEqual([]);
+    expect(legacyInvoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies to tone and humanize too', async () => {
+    legacyInvoke.mockResolvedValue(toneJson('ཞུ་གནང་བ་ཡིན།'));
+    await toneService.adjust({ text: 'གྲོགས་པོ་ཁྱེད་རང་ག་དུ་འགྲོ་གི་ཡོད།', tone: 'formal', language: 'en', variations: 1 });
+    legacyInvoke.mockResolvedValue('འདི་ནི་བོད་ཡིག་བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན།');
+    await humanizeService.humanize({ text: 'འདི་ནི་བོད་ཡིག་བརྡ་སྤྲོད་ཞིབ་བཤེར་མཉེན་ཆས་ཤིག་ཡིན། མཉེན་ཆས་འདིས་ཁྱེད་རང་གི་ཡི་གེ་ལེགས་སུ་གཏོང་ཐུབ།', voice: 'natural', language: 'en' });
+
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('premium and free users', () => {
   const tracking = (uid: string) => ({ uid, reservationId: 'r1', dateKey: '2026-10-26', estimatedTokens: 500 });
 

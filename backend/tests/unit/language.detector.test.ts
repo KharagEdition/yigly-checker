@@ -63,3 +63,22 @@ describe('language.detector', () => {
     });
   });
 });
+
+describe('languageForRouting()', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { languageForRouting } = require('../../src/utils/language.detector');
+
+  it('keeps the given language for English text', () => {
+    expect(languageForRouting('She goes to school.', 'en')).toBe('en');
+    expect(languageForRouting('Elle va à l\'école.', 'fr')).toBe('fr');
+  });
+
+  it('treats mostly-Tibetan text as Tibetan whatever the label says', () => {
+    expect(languageForRouting('ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།', 'en')).toBe('bo');
+    expect(languageForRouting('ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།', 'auto')).toBe('bo');
+  });
+
+  it('English text with a single Tibetan word stays English', () => {
+    expect(languageForRouting('The Tibetan word བཀྲ་ཤིས་ means good luck, and it is used at New Year.', 'en')).toBe('en');
+  });
+});

@@ -10,7 +10,7 @@
 import type { BaseMessage } from '@langchain/core/messages';
 import { getAiProvider, getAiProviderForTask, getAiProviderForModel } from '../providers/ai/ai.factory';
 import { AppError } from '../middleware/error.middleware';
-import { parseAiError, calcAiTimeout, withAiTimeout } from './ai.error';
+import { parseAiError, calcAiTimeout, withAiTimeout, customerMessage } from './ai.error';
 import { env } from '../config/env';
 import { getModelInfo, getModelForTask, getProviderForModel } from '../config/models';
 import type { AiTask, ChainStep } from '../config/models';
@@ -234,7 +234,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     const parsed = parseAiError(lastError as Error);
     throw new AppError(parsed.code, parsed.message, parsed.statusCode);
   }
-  throw new AppError('AI_TIMEOUT', 'The AI service took too long to respond. Please try again.', 504);
+  throw new AppError('AI_TIMEOUT', customerMessage('AI_TIMEOUT'), 504);
 }
 
 /**
@@ -462,10 +462,7 @@ export async function parseAiJson<T>(
       error: (err as Error).message,
       stack: isDevelopment ? (err as Error).stack : undefined,
     });
-    throw new AppError(
-      'AI_PROVIDER_ERROR',
-      `AI returned an unparseable response for ${serviceName}.`,
-      502
-    );
+    // The real cause stays in the dev-only log above; the user only gets the error type.
+    throw new AppError('AI_PROVIDER_ERROR', customerMessage('AI_PROVIDER_ERROR'), 502);
   }
 }

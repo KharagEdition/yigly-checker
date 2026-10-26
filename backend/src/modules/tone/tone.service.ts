@@ -4,7 +4,7 @@ import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type A
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { detectLanguage } from '../../utils/language.detector';
+import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
@@ -87,7 +87,7 @@ export const toneService = {
           toneVariations: dto.variations,
           task: 'tone',
           requestId,
-          language: detectedLang,
+          language: languageForRouting(sanitizedText, detectedLang),
           // A reply that is not valid tone JSON counts as a failed attempt, so the next model gets a turn.
           validate: async (raw) => {
             await parseAiJson(parser, cleanAiJsonResponse(raw), 'tone', requestId);

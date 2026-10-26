@@ -1,9 +1,10 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { executeAiCall, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
+import { customerMessage } from '../../utils/ai.error';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { detectLanguage } from '../../utils/language.detector';
+import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
@@ -112,10 +113,10 @@ export const humanizeService = {
           textLength: sanitizedText.length + (voiceSample?.length ?? 0),
           task: 'humanize',
           requestId,
-          language: detectedLang,
+          language: languageForRouting(sanitizedText, detectedLang),
           // An empty rewrite counts as a failed attempt, so the next model gets a turn.
           validate: (raw) => {
-            if (!extractRewrite(raw)) throw new AppError('AI_INVALID_RESPONSE', 'The AI returned an empty rewrite.', 502);
+            if (!extractRewrite(raw)) throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
           },
           onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
@@ -142,7 +143,7 @@ export const humanizeService = {
 
         // An empty rewrite is a model failure; don't cache it as a result.
         if (!text) {
-          throw new AppError('AI_INVALID_RESPONSE', 'The AI returned an empty rewrite. Please try again.', 502);
+          throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
         }
 
         logger.info('Humanize completed', {
