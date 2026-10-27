@@ -1,0 +1,77 @@
+translation-bo-en-004 A 100 100 95 | clean
+translation-bo-en-004 B,N,Q,R,T,W,AA,AC,AF,AJ,AO 100 95 95 | clean, slightly stiff "would not"
+translation-bo-en-004 C 100 100 95 | clean
+translation-bo-en-004 D 95 50 85 | meaning kept, awkward "Yesterday, thank you for the help you gave"
+translation-bo-en-004 E,AI 100 100 95 | clean
+translation-bo-en-004 F,P,V,Y,Z,AK 100 95 95 | clean, slightly stiff
+translation-bo-en-004 G 15 40 50 | invented "Brother", bowing; second sentence wrong
+translation-bo-en-004 H 85 95 95 | "yesterday" dropped
+translation-bo-en-004 I 100 95 95 | clean, slightly wordy
+translation-bo-en-004 J 100 95 95 | clean
+translation-bo-en-004 K 70 85 90 | "this morning" wrong, tense off
+translation-bo-en-004 L 100 95 95 | clean
+translation-bo-en-004 M 95 90 95 | tense slightly off ("wouldn't be able")
+translation-bo-en-004 O,AP 85 95 95 | "today" instead of yesterday
+translation-bo-en-004 S 100 95 95 | clean
+translation-bo-en-004 U 0 50 20 | unrelated text
+translation-bo-en-004 X 75 95 95 | "yesterday" dropped, "we" instead of I
+translation-bo-en-004 AB 85 95 95 | "yesterday" dropped
+translation-bo-en-004 AD 15 85 50 | turned thanks into a request
+translation-bo-en-004 AE 85 100 95 | "yesterday" dropped
+translation-bo-en-004 AG 0 90 0 | unrelated sentence
+translation-bo-en-004 AH 100 95 95 | clean
+translation-bo-en-004 AL 100 95 95 | clean
+translation-bo-en-004 AM 85 95 95 | "yesterday" dropped
+translation-bo-en-004 AN 100 100 95 | clean
+translation-bo-en-005 A 0 90 0 | unrelated sentence
+translation-bo-en-005 B,C,W,AG,AN 100 90 85 | correct, slightly literal "to be able to"
+translation-bo-en-005 D 70 80 85 | "yesterday" dropped, present tense, odd "also"
+translation-bo-en-005 E 100 90 85 | correct, slightly literal
+translation-bo-en-005 F 100 95 85 | clean
+translation-bo-en-005 G,AI,AK 100 90 85 | correct, slightly literal
+translation-bo-en-005 H 80 95 85 | "today" instead of yesterday
+translation-bo-en-005 I,Q,S 100 95 85 | clean
+translation-bo-en-005 J,AA,AB,AC,AJ 100 95 85 | clean
+translation-bo-en-005 K,U 100 90 85 | correct, slightly literal
+translation-bo-en-005 L 100 80 85 | correct, wordy literal phrasing
+translation-bo-en-005 M 100 100 95 | clean, polite
+translation-bo-en-005 N 0 70 0 | unrelated religious text
+translation-bo-en-005 O,AP 80 95 90 | "today" instead of yesterday
+translation-bo-en-005 P 80 85 85 | "day before yesterday" wrong
+translation-bo-en-005 R 85 95 85 | "yesterday" dropped
+translation-bo-en-005 T 75 90 90 | "this morning" wrong, odd "also"
+translation-bo-en-005 V 100 100 95 | clean
+translation-bo-en-005 X 70 55 80 | yesterday dropped, "of course" added, awkward
+translation-bo-en-005 Y 100 100 95 | clean
+translation-bo-en-005 Z 100 95 95 | clean
+translation-bo-en-005 AD 50 60 60 | "today", hope turned into possibility, awkward
+translation-bo-en-005 AE 80 85 90 | yesterday dropped, "in person" added
+translation-bo-en-005 AF 95 95 85 | "really" slight addition
+translation-bo-en-005 AH 100 90 85 | correct, slightly literal
+translation-bo-en-005 AL 100 90 85 | correct, slightly literal
+translation-bo-en-005 AM 100 100 90 | clean
+translation-bo-en-005 AO 15 60 70 | mostly invented, wrong meaning
+translation-bo-en-006 A 70 40 60 | calque "please greet with joy", awkward
+translation-bo-en-006 B 100 75 90 | correct, awkward "Welcome on your arrival"
+translation-bo-en-006 C 85 50 70 | awkward negative question
+translation-bo-en-006 D,M,N,P 100 95 90 | clean
+translation-bo-en-006 E 100 95 85 | clean, a bit flat
+translation-bo-en-006 F 5 85 30 | wrong meaning
+translation-bo-en-006 G 0 90 0 | unrelated sentence
+translation-bo-en-006 H 100 100 90 | clean
+translation-bo-en-006 I,L,Q,S,U,W,AB,AE,AG,AP 100 95 90 | clean
+translation-bo-en-006 J,V 100 95 90 | clean
+translation-bo-en-006 K 100 100 95 | clean, polite
+translation-bo-en-006 O 0 80 20 | unrelated meaning
+translation-bo-en-006 R,AN 100 100 90 | clean
+translation-bo-en-006 T 100 75 90 | correct, awkward "Welcome on your arrival"
+translation-bo-en-006 X 100 90 95 | clean, warm welcome
+translation-bo-en-006 Y,AH,AI,AK 100 95 90 | clean
+translation-bo-en-006 Z,AJ 100 100 90 | clean
+translation-bo-en-006 AA 5 85 30 | wrong meaning
+translation-bo-en-006 AC 10 70 30 | wrong meaning, invented steppe
+translation-bo-en-006 AD 10 60 40 | wrong meaning
+translation-bo-en-006 AF 100 100 90 | clean
+translation-bo-en-006 AL 100 90 95 | polite, punctuation slightly off
+translation-bo-en-006 AM 100 80 90 | correct, stiff "Welcome upon your arrival"
+translation-bo-en-006 AO 100 85 90 | correct, slightly stiff

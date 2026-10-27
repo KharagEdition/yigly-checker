@@ -1,0 +1,58 @@
+grammar-bo-381 A,C,D,E,N,P,Y,AB,AC,AD,AE,AH 50 100 100 75 | fixed la-don, missed ergative on བདེ་སྐྱིད
+grammar-bo-381 F,G,H,I,L,S,U,V,W,X,Z,AA,AF,AJ,AM 0 100 100 50 | returned unchanged, both errors left
+grammar-bo-381 K 50 50 85 65 | fixed la-don only; moved དུ, added ཞེས, missed ergative
+grammar-bo-381 M 50 75 100 60 | fixed la-don only; added tsheg before final shad
+grammar-bo-381 O 0 30 50 35 | no fixes; སྤོས→སྤྲོད changes meaning, ཟེར→གསུངས
+grammar-bo-381 Q 100 75 95 90 | both fixed; needless བཏང→གཏོང
+grammar-bo-381 R 0 50 50 40 | no fixes; སྤོས→བཤད changes meaning
+grammar-bo-381 T 0 15 40 20 | no fixes; added ཕྱག, garbled verb, wrong honorifics on lunch
+grammar-bo-381 AG 100 35 85 50 | both fixed; broke དགོང་དྲོའི, གནང, added གི་ཡིན
+grammar-bo-381 AI 50 30 55 50 | la-don only; ངའི→ངས and dropped ཟེར change meaning
+grammar-bo-381 AK,AL 50 100 100 75 | fixed ergative, left མཉམ་ཏུ
+grammar-bo-381 AN 100 35 80 50 | both fixed; honorific lunch for own group, ཟེར→གསུངས
+grammar-bo-382 A 75 50 75 60 | genitive fixed; ཚོ→ཚོགས twice changes word
+grammar-bo-382 B 0 75 100 50 | no fixes; added པ
+grammar-bo-382 D 90 80 95 95 | ergative fixed; genitive avoided with valid རྒྱུ་རེད
+grammar-bo-382 F 10 70 90 35 | both particles changed to wrong གིས
+grammar-bo-382 G,L,M,N,W,AJ,AK 50 100 100 75 | ergative fixed, genitive གྱི left
+grammar-bo-382 I 100 70 85 85 | both fixed; dropped གསར from གསར་བརྗེ
+grammar-bo-382 J 100 60 90 85 | both fixed; reworded time phrase
+grammar-bo-382 K,AH 50 100 100 75 | genitive fixed, ergative ཚོ་གྱིས left
+grammar-bo-382 P,Y,Z,AA,AE,AF 0 100 100 50 | returned unchanged, both errors left
+grammar-bo-382 U 100 80 100 90 | both fixed; needless འི on དགོང་དྲོ
+grammar-bo-382 V 0 70 90 35 | no fixes; introduced misspelling དགོངས
+grammar-bo-382 AI 50 70 90 55 | ergative fixed; genitive left; added ergative to computers
+grammar-bo-382 AL 80 60 90 70 | both handled; honorific གནང for computers is needless
+grammar-bo-382 AM 100 60 90 80 | both fixed; reworded time phrase
+grammar-bo-383 B 100 45 90 85 | both fixed; added ལགས thrice, བཤད→གསུངས
+grammar-bo-383 C 50 50 90 45 | one fixed; ཨ་ཕ་གྱིས left, ཞེས་དྲག typo, dropped tsheg after ང
+grammar-bo-383 D,S 95 70 95 90 | both fixed via ཨ་ཕ་ལགས་ཀྱིས; added ལགས, གསུངས
+grammar-bo-383 H,L,W,Z,AA 0 100 100 50 | returned unchanged, both errors left
+grammar-bo-383 I 60 100 100 70 | ང fixed; ཨ་ཕ་གིས wrong allomorph
+grammar-bo-383 J 50 80 100 70 | ང fixed; ཨ་ཕ་གྱིས left; བཤད→གསུངས
+grammar-bo-383 K,Y,AE,AK,AL 100 85 100 95 | both fixed; needless བཤད→གསུངས
+grammar-bo-383 N 0 45 75 30 | no fixes; ཐུགས་པ misspelling twice, གསུངས
+grammar-bo-383 O 100 40 85 75 | both fixed; added ལགས thrice, odd བཟོས་གནང
+grammar-bo-383 P 60 80 100 65 | ང fixed; ཨ་ཕ་གིས wrong; གསུངས
+grammar-bo-383 Q 75 90 95 80 | ཨ་ཕས fixed; ང་ནས nonstandard agent marking
+grammar-bo-383 U 50 100 100 75 | ཨ་ཕས fixed, ང་ཀྱིས left
+grammar-bo-383 V 100 60 80 70 | both fixed; ཙོང→ཟོང misspelling changes word
+grammar-bo-383 X 100 45 85 65 | both fixed; honorific གནང on own action, གསུངས
+grammar-bo-383 AB 100 70 95 85 | both fixed; གསུངས, added ལ in ང་ལ
+grammar-bo-383 AD 0 50 75 30 | no fixes; བཟོས→གནངས garbled, གསུངས
+grammar-bo-383 AF 90 85 100 90 | ང་གིས valid but not contracted; ཨ་ཕས; གསུངས
+grammar-bo-383 AJ 50 100 100 75 | ང fixed, ཨ་ཕ་གྱིས left
+grammar-bo-383 AM 50 50 70 40 | ང fixed; ཙོང→ཚོང, ཨ་ཕྱིས garbled
+grammar-bo-384 B,H,M,N,S,U,W,AB,AF,AI,AM 100 75 95 90 | both fixed; ཁྱོད→ཁྱེད needless for friend
+grammar-bo-384 C 0 15 30 15 | wrong verb བཞུགས, ergative left, question garbled
+grammar-bo-384 E 85 15 45 25 | fixes made but greeting garbled, sentences merged, tshegs dropped, དགོངས
+grammar-bo-384 G,AG 100 75 95 90 | both fixed; ཁྱེད་རང needless pronoun change
+grammar-bo-384 I 100 65 95 85 | both fixed; ཁྱེད and སྤྲོད→སློག needless
+grammar-bo-384 K 0 40 85 35 | neither fixed; added ཕྱག, ལབ→བཤད, སྤྲད
+grammar-bo-384 O,X,AA,AK 0 100 100 50 | returned unchanged, both errors left
+grammar-bo-384 Z 100 70 95 90 | both fixed; dropped རེད་ཅེས, ཁྱེད
+grammar-bo-384 AC 100 30 50 50 | fixed; name changed to greeting, སྤོས→སྤྲོད meaning error
+grammar-bo-384 AD 50 30 45 35 | ergative fixed, ལབ left, question garbled to statement
+grammar-bo-384 AE 100 80 100 85 | both fixed; needless སྤྲོད→སྤྲད
+grammar-bo-384 AH 50 70 95 60 | honorific fixed; ergative left; སྤྲོད→ཕུལ
+grammar-bo-384 AL 100 65 95 85 | both fixed; ཁྱེད and སྤྲད needless

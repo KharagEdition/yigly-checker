@@ -1,0 +1,100 @@
+grammar-bo-625 A 0 75 85 20 | nothing fixed; གྲྭ་པ changed to གྲྭ་ཕྱོགས
+grammar-bo-625 B,M,V,Z,AC 0 100 100 25 | input returned unchanged
+grammar-bo-625 C,U 65 100 100 70 | missed ergative ཀྱིས after མཛད
+grammar-bo-625 D 100 25 80 75 | all fixed; many needless honorific rewrites (ཕེབས, གསུངས, ཕུལ, གནང)
+grammar-bo-625 F,X 35 100 100 40 | only genitive fixed; missed ཀྱིས and སུ
+grammar-bo-625 G,AF 65 100 100 70 | missed ལྷིང་འཇགས་སུ
+grammar-bo-625 H 65 35 85 60 | missed གྱི; ཡོད་རེད→ཡོད four times, ལ→དུ
+grammar-bo-625 I 100 80 95 90 | all fixed; needless honorific ཕེབས
+grammar-bo-625 J 65 70 95 50 | missed སུ; broke correct གིས after མཆོད་གཡོག
+grammar-bo-625 K 35 65 95 40 | only genitive fixed; dropped ཀྱི, needless ཕེབས
+grammar-bo-625 L 100 85 100 95 | all fixed; needless respelling རྩམ་པ
+grammar-bo-625 Q 0 45 65 15 | nothing fixed; དགོང changed to དགོངས་པ (meaning)
+grammar-bo-625 R 100 70 95 90 | all fixed; needless honorifics ཕེབས, གནང
+grammar-bo-625 T 100 60 100 90 | all fixed; needless སྔ་མོ, དགོང་མོ, ཡོངས་སུ
+grammar-bo-625 AA,AK 100 70 95 90 | all fixed; needless honorifics ཕེབས, གནང
+grammar-bo-625 AB 100 80 100 95 | all fixed; needless དགོང་མོར
+grammar-bo-625 AD 65 80 100 65 | missed སུ; needless གནང
+grammar-bo-625 AG 100 35 85 80 | all fixed; ཡོད་རེད→ཡོད four times, needless གནང
+grammar-bo-625 AJ 35 80 100 40 | missed ཀྱིས and སུ; needless གནང
+grammar-bo-625 AL 100 80 100 95 | all fixed; needless honorific གནང
+grammar-bo-625 AM 100 15 70 70 | all fixed; rewritten with heavy honorifics throughout
+grammar-bo-626 A,L 75 75 85 65 | missed ཕྲུ་གུ་ཚོས; dropped ablative ནས
+grammar-bo-626 B 100 70 90 80 | all fixed; changed འབྲི to འབྲུ
+grammar-bo-626 C,D,M,R,AG 75 100 100 75 | missed ཕྲུ་གུ་ཚོས
+grammar-bo-626 E 75 60 85 65 | missed ཚོས; paragraphs merged, འབྲི→འཁོར
+grammar-bo-626 F,P,S,AB 50 100 100 50 | missed གླང་གིས and ཚོས
+grammar-bo-626 G,AC 75 90 90 70 | missed ཚོས; paragraphs merged
+grammar-bo-626 H,AI 75 90 100 75 | missed ཚོས; needless ཀར→ཁར
+grammar-bo-626 I 100 50 85 75 | all fixed; འབྲི→འཁྲིལ wrong, needless བལྟས, བཏུས
+grammar-bo-626 J,AE 75 100 100 75 | missed གླང་གིས
+grammar-bo-626 K,AF 0 100 100 25 | input returned unchanged
+grammar-bo-626 N 35 75 95 35 | missed གིས, ཚོས; tsheg fix misspelled ཕྱུག
+grammar-bo-626 O 75 55 90 70 | missed ཚོས; needless གཟིགས for farmers, ལོ་ཏོག, ཁར
+grammar-bo-626 Q 25 70 100 30 | only tsheg fixed; needless ཁོང twice
+grammar-bo-626 T 50 15 75 40 | missed གིས, ཚོས; many needless rewrites ཀྱི, ཁོང, རྗེས་སུ
+grammar-bo-626 U 0 50 85 15 | nothing fixed; garbled ཁོས་ཚོས twice
+grammar-bo-626 V 75 30 90 65 | missed ཚོས; ཡོད་རེད→ཡོད five times
+grammar-bo-626 W 75 40 65 50 | missed གིས; barley ནས lost, ablative dropped
+grammar-bo-626 X,AH 0 90 90 20 | nothing fixed; paragraphs merged
+grammar-bo-626 Y 75 75 90 60 | missed ཚོས; shad breaks conditional ན
+grammar-bo-626 AD 50 100 100 50 | missed དུས་སུ and ཚོས
+grammar-bo-626 AJ 0 40 75 5 | nothing fixed; Latin letters injected, སྲེདས garbled
+grammar-bo-626 AK 75 55 80 60 | missed ཚོས; dropped གཡུལ, needless བལྟས
+grammar-bo-626 AL 50 30 55 30 | missed གིས, ཚོས; dropped ན, garbled དངོས་གྲོགས
+grammar-bo-627 B 15 75 90 20 | only final tsheg fixed; needless མཐོ་ཙམ
+grammar-bo-627 C,F,Q,S 85 100 100 80 | missed concessive ཀྱང
+grammar-bo-627 D,H,J 70 100 100 65 | missed ཀྱང and double shad after འདུག
+grammar-bo-627 E 0 70 90 10 | nothing fixed; typo བལགས
+grammar-bo-627 G,M 55 60 75 45 | missed ཀྱང, ཏུ, shad; dropped ལ from ལ་ཕུག
+grammar-bo-627 I,L,AE 85 100 100 85 | missed shad after འདུག
+grammar-bo-627 K 55 100 100 55 | missed ཀྱང, ཏུ, shad after འདུག
+grammar-bo-627 O 30 65 90 25 | most missed; broke second ཀྱིས, ཕྱགས→ཕྱག
+grammar-bo-627 P,W 0 100 100 10 | input returned unchanged
+grammar-bo-627 R 15 10 30 15 | most missed; sentences rewritten, content lost
+grammar-bo-627 T 30 100 100 30 | fixed only ཀྱིས and final tsheg
+grammar-bo-627 U,Z,AL 15 100 100 20 | only final tsheg fixed
+grammar-bo-627 V 70 70 75 60 | missed ཀྱང, ཏུ; dropped ལ from ལ་ཕུག
+grammar-bo-627 X 45 90 100 45 | missed གྱི, ཀྱང, ཏུ; shad left after འདུག
+grammar-bo-627 Y 70 60 95 60 | missed གྱི and shad; needless honorific ཕེབས twice
+grammar-bo-627 AA 70 100 100 70 | missed ཏུ and shad after འདུག
+grammar-bo-627 AB,AI 70 100 100 70 | missed ཀྱང and ཏུ
+grammar-bo-627 AC 100 80 95 90 | all fixed; needless honorific ཕེབས
+grammar-bo-627 AD 30 60 95 30 | most missed; needless ཕེབས twice
+grammar-bo-627 AF 100 50 95 65 | all fixed; verb endings གི changed to གྱི twice (harm)
+grammar-bo-627 AG 70 70 95 65 | missed ཏུ and shad; reworded ཕྱགས
+grammar-bo-627 AH 40 70 75 35 | missed 4; dropped ལ from ལ་ཕུག
+grammar-bo-627 AK 100 70 95 85 | all fixed; dropped ཡོད, needless པས
+grammar-bo-627 AM 55 100 100 55 | missed གྱི, དུ, shad after འདུག
+grammar-bo-627 AN 85 20 50 50 | shad missed; ཉོས→གཟིགས changes meaning, ཡི, many honorifics
+grammar-bo-628 A 100 65 90 80 | all fixed; wrong ཁོས with intransitive in s2, paragraphs merged
+grammar-bo-628 B 60 100 100 60 | missed both la-don fixes
+grammar-bo-628 C,AB 20 90 90 25 | only tsheg fixed; paragraphs merged
+grammar-bo-628 D 80 50 85 60 | missed ཏུ; student's verbs made honorific ཕེབས
+grammar-bo-628 E 60 90 90 55 | missed ཁོས and ཏུ; paragraphs merged
+grammar-bo-628 F 0 75 95 10 | nothing fixed; shad replaced by semicolon
+grammar-bo-628 G 0 25 60 10 | nothing fixed; སྐད corrupted to སད three times
+grammar-bo-628 H 80 50 90 55 | missed ཁོས; typo གྲྲོགས twice
+grammar-bo-628 I 80 90 100 80 | missed ཏུ; optional གྱི added
+grammar-bo-628 J,AJ 20 100 100 25 | only tsheg fixed
+grammar-bo-628 K 40 50 90 40 | missed 3; ཆགས→བྱུང, paragraphs merged
+grammar-bo-628 L,M 60 100 100 60 | missed དུ and ཁོས
+grammar-bo-628 N 100 60 95 85 | all fixed; wrong ཁོས in s2, needless ཁོ་ལ
+grammar-bo-628 O,AD 80 100 100 80 | missed ཁོས
+grammar-bo-628 P 40 50 90 35 | missed 3; ergative ཁོས wrongly added three times
+grammar-bo-628 Q,T,AH 60 100 100 60 | missed ཁོས and ཏུ
+grammar-bo-628 R 80 85 100 75 | missed ཁོས; added པ
+grammar-bo-628 S 60 40 85 45 | missed གི, ཏུ; ཕེབས for student, wrong ཁོས added
+grammar-bo-628 U 0 40 75 10 | nothing fixed; garbled སྱོ and ཁ་རས, merged
+grammar-bo-628 V 60 50 90 50 | missed དུ, གི; wrong ཁོས added twice
+grammar-bo-628 W 80 100 100 80 | missed ཕྱི་རྒྱལ་དུ
+grammar-bo-628 X 80 60 90 70 | missed ཁོས; ཞུས→དྲིས drops humilific
+grammar-bo-628 Y 60 75 95 55 | missed དུ; ergative moved to wrong sentence
+grammar-bo-628 Z 80 80 100 80 | missed ཁོས; ལ valid for ཏུ, optional གྱི, སུ
+grammar-bo-628 AA 80 70 90 70 | missed ཁོས; paragraphs merged, བསྐྱལ
+grammar-bo-628 AC 80 75 90 65 | missed ཁོས; dropped la-don in ཁོར
+grammar-bo-628 AE 80 50 90 70 | missed ཁོས; needless བྱུང, བཏང, པ
+grammar-bo-628 AF 40 35 85 30 | missed 3; wrong ཁོས thrice, ཞལ, merged
+grammar-bo-628 AG 100 30 80 65 | fixed; wrong གྱིས, ཁོས, reworded, typo སང
+grammar-bo-628 AI 80 75 90 70 | missed ཁོས; ཕེབས for student
+grammar-bo-628 AK 80 40 90 70 | missed ཁོས; many needless edits ཞལ, ཕུལ, བྱུང

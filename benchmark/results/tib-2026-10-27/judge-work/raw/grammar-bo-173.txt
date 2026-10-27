@@ -1,0 +1,85 @@
+grammar-bo-689 A 50 100 100 45 | both missing ergatives, མ་གི genitive, final དམ left
+grammar-bo-689 B 63 100 100 55 | མ་གི, ཡང, དམ left
+grammar-bo-689 C 75 100 100 70 | genitive མ་གི and final དམ not fixed
+grammar-bo-689 D 50 70 95 40 | four errors left; ཉིན་རེར, བསྐུར needless
+grammar-bo-689 E 13 60 85 15 | only tsheg fixed; honorific ཕྱག་ལས for writer's own work
+grammar-bo-689 F,S 13 100 100 20 | only tsheg fixed
+grammar-bo-689 G 0 80 90 10 | nothing fixed; paragraphs merged
+grammar-bo-689 H,AI 50 100 100 45 | ergatives, ཡང, དམ left
+grammar-bo-689 I 0 75 90 10 | nothing fixed; སླེབས made honorific ཕེབས for younger brother
+grammar-bo-689 J 63 80 90 50 | ཏུ, ཡང, གྱིས left; paragraphs merged
+grammar-bo-689 K 45 85 100 40 | ergatives, ཡང, དམ left; མོའི changes the noun
+grammar-bo-689 L 0 70 90 10 | nothing fixed; paragraphs merged, shad after འདུག
+grammar-bo-689 M,Z,AF,AG,AH 25 100 100 25 | only ཏུ and tsheg fixed
+grammar-bo-689 N 0 75 90 10 | nothing fixed; གྲོང changed to གྲངས
+grammar-bo-689 O 38 15 70 20 | many errors added: ཁྱོད་ཀྱིས, མ་གིའི་ཕྱག, ཡོད to འདུག
+grammar-bo-689 P 70 85 90 65 | ཡང, དམ left; སྨན་ཞབས་ཀྱི drops མ
+grammar-bo-689 Q 50 70 95 45 | ང, མ་གི, ཡང, གྱིས left; ཡོད་དམ valid; བསྐུར
+grammar-bo-689 R 88 60 85 70 | མ་གི left; paragraph breaks replaced by shads
+grammar-bo-689 T 50 80 95 45 | four left; ནོར་བུ་ལགས needless
+grammar-bo-689 U 50 70 85 40 | four left; ཇོ་ཁང misspelt ཇ་ཁང
+grammar-bo-689 V 13 15 60 10 | only tsheg fixed; rewrote endings, dropped ལ་འགྲོ་གི་ཡོད
+grammar-bo-689 W 75 95 100 75 | both ང ergatives missed; ཞིག་གི valid
+grammar-bo-689 X 55 75 90 50 | ཡང, དམ, གྱིས left; reworded མ་ཡིན་པའི
+grammar-bo-689 Y 13 85 100 15 | only tsheg fixed; shad inserted after ཞུས་ན
+grammar-bo-689 AA 100 80 100 90 | all fixed; needless བཀླགས and ང་ལ
+grammar-bo-689 AB 13 85 100 15 | only tsheg fixed; shad after འདུག
+grammar-bo-689 AC 50 100 100 45 | མ་གི, ཡང, ང, དམ left
+grammar-bo-689 AD 25 80 90 20 | only ཏུ and tsheg fixed; paragraphs merged
+grammar-bo-689 AE 75 40 85 50 | ergatives missed; shads inserted mid-sentence, paragraphs merged
+grammar-bo-689 AJ 0 100 100 10 | returned input unchanged
+grammar-bo-690 C 60 50 85 60 | clean text changed: དར་ལྕོག, ཟ་ཡི wrong
+grammar-bo-690 D 90 75 90 90 | dropped རེད from correct ཡོད་རེད
+grammar-bo-690 E 50 50 100 50 | correct ཀྱི changed to wrong གི twice
+grammar-bo-690 F 75 75 90 70 | ང་ཚོའི garbled to ངས་ཚོའི
+grammar-bo-690 I 80 75 95 80 | needless honorific བཞེས for villagers
+grammar-bo-690 S 95 75 100 95 | dropped ཡོད; still grammatical
+grammar-bo-690 T 50 50 100 50 | ཟ་ཀྱི and འཁྲབ་གྱི wrong particles introduced
+grammar-bo-690 U 25 25 60 25 | removed ergative, བུད to བདུད, ཡོང to ཡང
+grammar-bo-690 X 85 75 90 85 | ཀྱི changed to པ, aspect shift
+grammar-bo-690 AB 75 60 90 80 | dropped རེད, honorific བཞེས for villagers
+grammar-bo-690 AC 75 75 85 70 | shad inserted mid-sentence after ཐོག་མ
+grammar-bo-690 AD 60 25 75 65 | verb endings rewritten throughout
+grammar-bo-690 AH 70 35 80 75 | རྒན་པ་ཞིག to རྒན་ལགས, honorifics added
+grammar-bo-690 AI 90 75 100 95 | གཞོན་སྐྱེས changed to synonym གཞོན་ནུ
+grammar-bo-691 B,M,U,V,Z,AG 33 100 100 40 | only tsheg fixed; honorifics བཞེས, གསུངས missed
+grammar-bo-691 C 67 75 90 65 | ཟ not made བཞེས; dropped ངར
+grammar-bo-691 D,K,AD 100 70 95 80 | fixed, but writer's ཉན wrongly made honorific གསན
+grammar-bo-691 E 33 70 85 40 | only tsheg fixed; ངར changed to ང་རང
+grammar-bo-691 F,I,P,S,T,AJ 67 100 100 70 | honorific ཟ to བཞེས not fixed
+grammar-bo-691 G 100 90 100 95 | all fixed; dropped ཀྱིས before intransitive ཕེབས, valid
+grammar-bo-691 H 67 85 100 70 | ཟ not fixed; needless ཅུར
+grammar-bo-691 J 100 30 70 50 | fixed, but ངས with ཕྱིན, writer's ཕེབས, ངར to ངས
+grammar-bo-691 L,N,X,AL 0 100 100 25 | returned input unchanged
+grammar-bo-691 O 100 85 100 95 | all fixed; needless ཅུར and ང་ལ
+grammar-bo-691 R 67 70 95 55 | tsheg missed; writer's ཕྱིན made ཕེབས
+grammar-bo-691 W 67 100 100 70 | tsheg in འཆམའཆམ not fixed
+grammar-bo-691 Y 33 55 100 25 | only tsheg fixed; removed tsheg in སོང་། three times
+grammar-bo-691 AA 33 75 95 35 | ཟ, tsheg missed; ཡོང to wrong ཕེབས
+grammar-bo-691 AC 67 40 90 45 | ཟ missed; ངས, གནངས errors, dropped རེད
+grammar-bo-691 AE 33 70 85 35 | ཟ, ཟེར missed; ངར changed to ངས
+grammar-bo-691 AF 67 95 100 70 | ཟ not fixed; ང་ལ equivalent
+grammar-bo-691 AH 33 100 100 40 | only གསུངས fixed
+grammar-bo-691 AI 67 75 95 60 | ཟ missed; ང changed to wrong ངས
+grammar-bo-691 AK 67 40 85 45 | ཟ missed; reworded མཐོ་བས, ངས, གསན errors
+grammar-bo-692 A 67 75 95 60 | ཅིང not fixed and shad inserted after it
+grammar-bo-692 B,C,D,E,H,M,U,Z,AB,AC,AH,AM 33 100 100 40 | only genitive fixed; ཅིང and དུ left
+grammar-bo-692 F 100 85 100 95 | all fixed; needless ཚང་མས
+grammar-bo-692 G 0 15 70 15 | nothing fixed; verb endings and སྒྲ rewritten
+grammar-bo-692 I 0 75 90 15 | nothing fixed; གྲོལ changed to གྲལ
+grammar-bo-692 J,N,AA,AD,AG,AN 0 100 100 25 | returned input unchanged
+grammar-bo-692 K,AK 33 85 100 40 | only genitive fixed; མི་ཡིས to མིས
+grammar-bo-692 L 33 85 100 40 | only genitive fixed; རར to ར་ལ
+grammar-bo-692 O 33 70 95 35 | ཅིང, དུ left; shad after ཅིང, མིས
+grammar-bo-692 P 95 60 95 85 | fixed via གི་ཡོད་ཅིང; ཁོང and མཇལ needless
+grammar-bo-692 Q 67 60 95 55 | བཙོང changed to འཚོང, leaving ཅིང wrong
+grammar-bo-692 R 0 25 80 15 | nothing fixed; dropped རེད throughout, ཡོངས
+grammar-bo-692 S 67 55 85 55 | དུ left; ཕེབས for farmers, inserted དངུལ
+grammar-bo-692 T,AE,AJ 67 100 100 70 | connective ཅིང not fixed to ཞིང
+grammar-bo-692 V 100 30 85 70 | fixed, but dropped རེད throughout, ཡོངས
+grammar-bo-692 W 33 50 90 25 | ཀྱི made wrong གྱི; shads inserted mid-sentence
+grammar-bo-692 X 67 50 85 45 | ཅིང left; ཚལ, ཆུར split into ཚ་ལ, ཆུ་ར
+grammar-bo-692 Y 33 60 95 35 | ཅིང, དུ left; ཕེབས for farmers, མཇལ
+grammar-bo-692 AF 70 90 100 70 | la-don changed to wrong སུ instead of ཏུ
+grammar-bo-692 AI 67 100 100 70 | la-don དུ not fixed to ཏུ
+grammar-bo-692 AL 67 85 100 65 | ཅིང left; མི་ཡིས to མིས

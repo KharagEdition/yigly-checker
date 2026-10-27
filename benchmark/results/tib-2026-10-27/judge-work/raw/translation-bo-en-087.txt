@@ -1,0 +1,122 @@
+translation-bo-en-259 A 98 95 100 | clean
+translation-bo-en-259 B 75 88 100 | hail at dawn, sleet, first hail for frost; spade depth dropped
+translation-bo-en-259 C 93 90 100 | "ninth month" literal; "dust wind" slightly stiff
+translation-bo-en-259 D 72 88 100 | "several feet", waking shift, yaks in herds, "new fish" wrong
+translation-bo-en-259 E 5 60 40 | unrelated garbled content
+translation-bo-en-259 F 50 85 100 | mild chill, unpredictable weather, leaves, fish: several errors
+translation-bo-en-259 G 55 85 100 | weakened day, unpredictable, Tibetan calendar, barley/frost lost
+translation-bo-en-259 H 70 88 100 | chilly evenings for hail, trees, grain, first snows
+translation-bo-en-259 I 96 93 100 | clean; "first full frost" slight
+translation-bo-en-259 J 93 92 100 | "hand-span" for spade; otherwise clean
+translation-bo-en-259 K 5 60 40 | unrelated content
+translation-bo-en-259 L 15 70 50 | mostly invented content
+translation-bo-en-259 M 85 85 100 | yaks in herds; barley dropped; some stiff phrasing
+translation-bo-en-259 N 40 75 100 | golden glow, avalanches, shrubs in a month, geese; paragraph split wrong
+translation-bo-en-259 O 50 85 100 | unpredictable weather, sudden spring, poplars, mud, geese
+translation-bo-en-259 P 5 75 40 | invented generic text
+translation-bo-en-259 Q 30 70 70 | 4,000 degrees, yellow skies, fish: mostly wrong
+translation-bo-en-259 R 93 95 100 | "evening wind" for afternoon; otherwise clean
+translation-bo-en-259 S 0 25 20 | garbled unrelated text
+translation-bo-en-259 T 60 82 100 | little cold, rain, junipers, soot, frost with snow
+translation-bo-en-259 U 50 85 100 | weakened day, unpredictable, Tibetan calendar, snow with geese
+translation-bo-en-259 V 78 88 100 | fog at dawn, spearhead, first fog with frost
+translation-bo-en-259 W 10 70 50 | mostly invented content
+translation-bo-en-259 X 70 85 100 | snow before dinner, depth of a house, first yak
+translation-bo-en-259 Y 30 85 70 | seasons scrambled; many errors
+translation-bo-en-259 Z 78 82 100 | long dropped, yaks in herds, barley dropped, new moon
+translation-bo-en-259 AA 45 82 100 | weakened day, deep snow, shrubs, snows with new moon
+translation-bo-en-259 AB 85 92 100 | hand's depth; frost with heavy snowfalls wrong
+translation-bo-en-259 AC 82 93 100 | snow at dawn; snowfall with new moon
+translation-bo-en-259 AD 50 82 100 | yellowing, grass, yaks dropped, snow at end
+translation-bo-en-259 AE 98 95 100 | clean
+translation-bo-en-259 AF 50 82 100 | merged; creeping spring, two months, snow; several errors
+translation-bo-en-259 AG 45 85 100 | yellowing leaves, unpredictable, two days, geese
+translation-bo-en-259 AH 82 82 100 | garbled weather-talk line; plough handle; warm winds
+translation-bo-en-259 AI 70 82 100 | unpredictable, spring from outside, new moon, "everyone"
+translation-bo-en-259 AJ 30 70 70 | 4,000 degrees; many errors
+translation-bo-en-259 AK 65 82 100 | merged; foot deep; mist; butter tea ending wrong
+translation-bo-en-259 AL 95 94 100 | "two weeks of wind" drops dust; otherwise clean
+translation-bo-en-259 AM 75 82 100 | yaks in herds, barley dropped, "full day's fishing" wrong
+translation-bo-en-259 AN 30 60 80 | many errors: last winter, goats, women, fish
+translation-bo-en-260 A 95 92 100 | "first girls" minor; title slightly off
+translation-bo-en-260 B 95 92 100 | title drops "in numbers"; otherwise accurate
+translation-bo-en-260 C 98 96 100 | clean
+translation-bo-en-260 D 95 93 100 | title off; "first girls" minor
+translation-bo-en-260 E 96 85 100 | accurate; awkward title "history number"
+translation-bo-en-260 F 96 92 100 | clean; "That school" slight
+translation-bo-en-260 G 92 90 100 | herding dropped ("livelihoods")
+translation-bo-en-260 H 95 90 100 | accurate; paragraphs merged
+translation-bo-en-260 I 10 70 60 | mostly invented content
+translation-bo-en-260 J 98 93 100 | clean
+translation-bo-en-260 K 62 92 100 | late 1950s, teacher for monk, ten teachers since founding wrong
+translation-bo-en-260 L 97 94 100 | clean
+translation-bo-en-260 M 97 92 100 | clean
+translation-bo-en-260 N 90 88 100 | merged; "small room"; herding dropped
+translation-bo-en-260 O 96 94 100 | clean; "a monastery" minor
+translation-bo-en-260 P 96 94 100 | "one building" for room; otherwise clean
+translation-bo-en-260 Q 95 90 100 | accurate; paragraphs merged
+translation-bo-en-260 R 97 92 100 | clean
+translation-bo-en-260 S 92 92 100 | "housing project" for boarding house
+translation-bo-en-260 T 45 75 80 | teacher, field dropped, garbled 1998 line, ten students here, remembrance day
+translation-bo-en-260 U 0 80 20 | unrelated invented autobiography
+translation-bo-en-260 V 82 92 100 | ten teachers were students in 1950 wrong
+translation-bo-en-260 W 25 75 70 | black tent, no students, refugees, school empty
+translation-bo-en-260 X 97 94 100 | clean
+translation-bo-en-260 Y 97 93 100 | clean
+translation-bo-en-260 Z 94 95 100 | "girls were admitted" drops first
+translation-bo-en-260 AA 90 92 100 | "black tent" for blackboard
+translation-bo-en-260 AB 97 94 100 | clean
+translation-bo-en-260 AC 97 93 100 | clean
+translation-bo-en-260 AD 98 95 100 | clean
+translation-bo-en-260 AE 75 82 100 | black tent, nine boys, ten current students wrong
+translation-bo-en-260 AF 5 50 40 | garbled unrelated text
+translation-bo-en-260 AG 35 75 80 | craftsman, eyes and hands, sixty years, birthday
+translation-bo-en-260 AH 98 95 100 | clean
+translation-bo-en-260 AI 50 88 90 | black tent, steady growth, 45 teachers, local teachers
+translation-bo-en-260 AJ 98 95 100 | clean
+translation-bo-en-260 AK 97 94 100 | clean
+translation-bo-en-260 AL 15 75 60 | garbled: monks, nun, temple, four teachers
+translation-bo-en-260 AM 20 70 60 | garbled: blacksmith, six students, 1960s
+translation-bo-en-260 AN 92 93 100 | "one stove" for blackboard
+translation-bo-en-260 AO 92 92 100 | "mud stove" for blackboard
+translation-bo-en-260 AP 45 65 80 | barn, nuns, caretakers, garbled growth and teachers
+translation-bo-en-261 A 5 60 30 | unrelated garbled story
+translation-bo-en-261 B 65 75 90 | last month, went in, indirect quote garbled
+translation-bo-en-261 C 65 85 90 | April; watching TV loses scolding; ending off
+translation-bo-en-261 D 10 40 30 | garbled throughout
+translation-bo-en-261 E 92 95 100 | ending "who will need to use them" off
+translation-bo-en-261 F 72 82 95 | winter, pick the lock, mother's quote wrong, sets of keys
+translation-bo-en-261 G 55 85 90 | balcony, tried key, father says both, couldn't return home
+translation-bo-en-261 H 62 88 95 | offerings, wall thin, locked in, bruised; ending off
+translation-bo-en-261 I 30 75 60 | note instead of key; goddess; curse
+translation-bo-en-261 J 30 85 80 | phone calls, happy/happier inverted; many errors
+translation-bo-en-261 K 55 85 90 | temple times, cold wall, dad both lines, ending off
+translation-bo-en-261 L 15 70 60 | doorbell; mostly wrong
+translation-bo-en-261 M 75 85 85 | "Lhamo Genmo" calque, clicking TV on, ending off
+translation-bo-en-261 N 92 92 100 | "barged in", "someone" slight shifts
+translation-bo-en-261 O 0 40 20 | unrelated text about a thangka
+translation-bo-en-261 P 98 96 100 | clean
+translation-bo-en-261 Q 65 92 95 | phone messages for scolding TV; tossed; ending off
+translation-bo-en-261 R 55 70 85 | he/his for women; damp wall; pick the lock
+translation-bo-en-261 S 30 85 70 | notebook instead of key; helped into bathroom
+translation-bo-en-261 T 80 92 100 | leaning on wall watching TV; lunar calendar wrong
+translation-bo-en-261 U 55 82 90 | incense, watching TV, father says both, ending off
+translation-bo-en-261 V 82 85 70 | "old goddess Lhamo" odd; ending question wrong
+translation-bo-en-261 W 95 95 100 | "last year" slight addition
+translation-bo-en-261 X 93 96 100 | name Lhamo dropped; otherwise clean
+translation-bo-en-261 Y 90 92 100 | "might unlock the door" loses image
+translation-bo-en-261 Z 72 85 90 | he pronoun, watching TV, bones, ending off
+translation-bo-en-261 AA 92 93 100 | "debating whether to use it" loses image
+translation-bo-en-261 AB 97 95 100 | clean
+translation-bo-en-261 AC 25 80 70 | aunt, chores, calling out: mostly wrong
+translation-bo-en-261 AD 0 60 20 | unrelated text about a lake
+translation-bo-en-261 AE 45 75 80 | incense, phone, second month, pronouns wrong
+translation-bo-en-261 AF 5 75 30 | spy camera story
+translation-bo-en-261 AG 80 92 100 | February wrong; watching TV loses scolding
+translation-bo-en-261 AH 5 70 40 | garbled goddess/temple text
+translation-bo-en-261 AI 82 88 100 | February wrong; "deliberately"; odd ending
+translation-bo-en-261 AJ 82 82 100 | "foreign calendar" calque; ending question off
+translation-bo-en-261 AK 97 92 100 | clean; quotes unmarked
+translation-bo-en-261 AL 75 82 60 | "old goddess"; mother's line shifted; ending off
+translation-bo-en-261 AM 98 96 100 | clean
+translation-bo-en-261 AN 0 55 30 | unrelated household deity text

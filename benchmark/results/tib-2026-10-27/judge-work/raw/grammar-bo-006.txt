@@ -1,0 +1,20 @@
+grammar-bo-021 C,D,G,L,M,P,R,X,AA,AC,AE,AI,AK,AM,AN 0 100 100 70 | returned unchanged, la-don error left
+grammar-bo-021 F 0 40 75 40 | error left; ང changed to ངས, breaking ང་ཚོ
+grammar-bo-021 H 0 25 50 40 | error left; ན་ནིང changed to ནི, last year lost
+grammar-bo-021 K,T 0 50 90 50 | error left; ergative added to intransitive ཕྱིན
+grammar-bo-021 N 100 25 60 50 | la-don fixed but added ནི and dropped མཇལ
+grammar-bo-021 Q 0 20 40 30 | error left; ན་ནིང garbled to ནང་ནི
+grammar-bo-021 W 0 30 60 35 | error left; ང་ཚོ་ན་ནིང merged into ཚོན
+grammar-bo-021 AB 0 40 60 50 | error left; dropped ན་ནིང (last year)
+grammar-bo-021 AD 0 40 60 45 | error left; ན་ནིང garbled to ནིང
+grammar-bo-021 AH 100 60 90 70 | la-don fixed but wrong ergative added with intransitive verb
+grammar-bo-022 H,AI 75 70 85 85 | clean control: needless ལགས inserted
+grammar-bo-022 V 25 0 25 10 | clean control garbled: སན་པ་ིན
+grammar-bo-022 AG 80 70 85 85 | clean control: ཡིན changed to རེད, needless evidential change
+grammar-bo-023 A,E,F,G,H,I,K,P,S,U,X,Y,AB,AG,AH,AI,AL,AM 0 100 100 70 | returned unchanged, la-don error left
+grammar-bo-023 M,Q,R,AF,AK 100 50 80 65 | la-don fixed but honorific གཟིམས wrongly used for a cat
+grammar-bo-023 N,V,AJ 0 50 80 40 | error left; honorific གཟིམས wrongly used for a cat
+grammar-bo-023 T 0 40 70 35 | error left; ཉལ་པོ garbled
+grammar-bo-024 A,B,C,D,E,F,I,J,K,N,P,U,W,Y,AA,AG,AI,AJ,AM 0 100 100 70 | returned unchanged, missing ergative left
+grammar-bo-024 O 0 0 40 10 | error left; name and words garbled, double tsheg
+grammar-bo-024 AB 0 75 100 55 | error left; stray spaces added

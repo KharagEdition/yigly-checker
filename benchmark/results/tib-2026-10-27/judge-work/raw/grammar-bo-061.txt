@@ -1,0 +1,55 @@
+grammar-bo-241 C,D,G,H,AA,AF 70 100 100 75 | la-don མཉམ་ཏུ left unfixed, other two fixed
+grammar-bo-241 E,AI 40 100 100 55 | only genitive fixed; missing tsheg and མཉམ་ཏུ left
+grammar-bo-241 F 100 75 95 80 | all fixed but added a shad after connective ཤིང, splitting the clause
+grammar-bo-241 K 70 80 100 75 | མཉམ་ཏུ left; needless genitive added in གློག་འཕྲིན་གྱི་ཁ་བྱང
+grammar-bo-241 L,AN 70 100 100 75 | missing tsheg in གསརཔ left, other two fixed
+grammar-bo-241 P,Q,R,AB,AC,AL 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-241 S 100 60 85 70 | all fixed but changed correct ཁ་ཕྱེ to odd བཀྱེད
+grammar-bo-241 T 35 85 100 45 | only tsheg fixed; two errors left; extra shad added at end
+grammar-bo-241 AD 100 85 100 85 | all fixed; needless extra shad at end
+grammar-bo-241 AE 0 25 80 15 | nothing fixed; corrupted གི/གྱི into གཱི in three places
+grammar-bo-242 E 50 60 75 70 | clean control: ཞོགས་པ corrupted to ཞོན་པ, new error
+grammar-bo-242 G 50 60 80 65 | clean control: inserted stray syllable རྒྱན into the time
+grammar-bo-242 I 50 40 50 70 | clean control: གཡར (borrow) changed to ལུས, meaning changed
+grammar-bo-242 M 90 50 95 90 | clean control: two needless but valid additions (བར་དུ, shad after ཀྱང)
+grammar-bo-242 S,U 95 75 95 95 | clean control: needless synonym swap ཉིན་ལྟར to ཉིན་རེར
+grammar-bo-242 T 75 25 70 80 | clean control: dropped morning/evening words, added two དུ
+grammar-bo-242 Z 50 35 55 50 | clean control: dropped དེ and ཉིན་ལྟར་ཞོགས, garbled ཉིན་སྟོན་པ
+grammar-bo-242 AG 85 45 95 85 | clean control: ཉིན་རེ swap plus two added དུ, needless changes
+grammar-bo-243 A,H,M,R,S,U,AH,AK 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-243 B,F,I 70 100 100 75 | སུ་ཀྱང left unfixed, other two fixed
+grammar-bo-243 C 35 65 85 50 | only པར fixed; ཁྱོད changed to honorific ཁྱེད for younger sister
+grammar-bo-243 D,X 0 75 90 20 | nothing fixed; sister's ཟོས made honorific བཞེས
+grammar-bo-243 E 100 70 85 85 | all fixed; ཁྱོད to honorific ཁྱེད twice for younger sister
+grammar-bo-243 G 95 30 60 70 | errors fixed (པ་ལ valid) but heavy honorific shift for sister throughout
+grammar-bo-243 J 35 80 95 50 | only ཏུ fixed; ཟོས changed to ཟ
+grammar-bo-243 K 0 30 60 15 | nothing fixed; inserted garbled ། ཁྱིད་ཀྱིས breaking the sentence
+grammar-bo-243 L 65 70 95 65 | ཏུ and པར fixed; སུ་ཡིས་ཀྱང wrong for concessive
+grammar-bo-243 N 35 100 100 50 | only སུ་ཡང fixed; two la-don errors left
+grammar-bo-243 O 95 75 90 85 | all fixed (པ་ལ valid); sister's ཟོས made honorific བཞེས
+grammar-bo-243 P 100 75 100 90 | all fixed; needless synonym དགོང་དྲོ to དགོང་མོ
+grammar-bo-243 Q 100 55 80 80 | all fixed; needless honorifics ཁྱེད twice and བཞེས for sister
+grammar-bo-243 T 70 100 100 75 | འོག་དུ left unfixed, other two fixed
+grammar-bo-243 V,AM 65 100 100 75 | ཏུ and པ་ལ fixed; སུ་ཀྱང left
+grammar-bo-243 W 100 60 90 85 | all fixed; dropped genitive གི and honorific བཞེས for sister
+grammar-bo-243 Z 65 100 100 75 | སུ་ཡང and པ་ལ fixed; འོག་དུ left
+grammar-bo-243 AA 65 75 90 65 | སུ་ཀྱང left; honorific བཞེས for sister
+grammar-bo-243 AB 35 85 100 50 | only time fixed (དྲུག་ལ valid); two errors left
+grammar-bo-243 AC,AJ 35 100 100 50 | only འོག་ཏུ fixed; two errors left
+grammar-bo-243 AD 35 100 100 50 | only པར fixed; two errors left
+grammar-bo-243 AE 100 75 90 85 | all fixed; sister's ཟོས made honorific བཞེས
+grammar-bo-243 AI 0 10 40 10 | nothing fixed; added ཕྱག, བཞེངས, སྤྱོང་གི corruptions changing meaning
+grammar-bo-243 AL 100 45 80 80 | all fixed; ཁྱེད twice, dropped གི, honorific བཞེས, needless
+grammar-bo-244 A,E,H,J,AG,AK 35 100 100 50 | only shad-tsheg fixed; ཅིང and འགོ་བ་གྱི left
+grammar-bo-244 B,F,G,I,L,O,R,S,U,Y,Z,AA,AC,AE,AJ,AM 70 100 100 75 | connective ཅིང left unfixed, other two fixed
+grammar-bo-244 C 100 55 95 90 | all fixed; needless ཟ to བསྟེན and མ to མི
+grammar-bo-244 D 35 85 95 40 | only tsheg fixed; ཅིང kept with added shad; genitive left
+grammar-bo-244 K 35 35 85 45 | only tsheg fixed; reworded heading, རྒྱག to བྱེད, other changes
+grammar-bo-244 P,W 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-244 Q 35 70 90 40 | only tsheg fixed; wrong honorific གནང for generic reader
+grammar-bo-244 V 100 70 90 85 | all fixed; needless honorific བཞེས in generic instructions
+grammar-bo-244 AB 30 10 50 10 | only tsheg fixed; many syllables corrupted (དོན, རྒག, རེས, འཁུ)
+grammar-bo-244 AD 100 45 90 70 | all fixed; needless བྱེད, བཟས, སྟོན changes
+grammar-bo-244 AH 65 55 90 65 | ཅིང left; needless བྱེད and honorific མཇལ
+grammar-bo-244 AI 65 30 85 55 | ཅིང left; needless honorifics ཕྱག, བཞེས, heading and extra shad
+grammar-bo-244 AL 10 95 100 25 | genitive wrongly changed to གི; ཅིང and shad-tsheg left

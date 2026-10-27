@@ -1,0 +1,27 @@
+grammar-bo-173 C,D,L,N,O,T,W,AB,AF,AG,AH,AL,AM,AO 0 100 100 30 | unchanged; gyis after s not fixed
+grammar-bo-173 H 100 40 75 65 | ergative fixed; verb made honorific bka' 'dri gnang, song dropped
+grammar-bo-173 P 25 100 100 30 | changed to gis, still wrong after s
+grammar-bo-173 Y 100 60 90 60 | ergative fixed; ending changed to classical so with double shad
+grammar-bo-173 AD 100 60 100 70 | ergative fixed; gcig changed to zhig, wrong form after b
+grammar-bo-173 AE 0 75 100 20 | ergative not fixed; tsheg before shad after nga dropped
+grammar-bo-174 A,Y,AN 0 100 100 25 | unchanged; both errors remain
+grammar-bo-174 C,H,P,Q,AA 50 100 100 55 | genitive fixed; honorific mtshan for teacher missing
+grammar-bo-174 D 15 80 70 25 | genitive turned into ergative kyis; honorific missing
+grammar-bo-174 O,R,T,AO 50 100 100 55 | honorific mtshan fixed; genitive gyi after s left
+grammar-bo-174 S 10 90 100 20 | gi still wrong after s; honorific missing
+grammar-bo-174 V 100 40 85 60 | both fixed; sentence restructured with archaic zhu'o and double shad
+grammar-bo-174 AI 100 50 90 70 | both fixed; restructured to mtshan la ... zhu ba red
+grammar-bo-175 B 0 0 10 5 | garbled school word and verb; tsheg not fixed
+grammar-bo-175 C,I,M,S,T,AA,AM,AO 0 100 100 30 | unchanged; tsheg before shad missing
+grammar-bo-175 E,H,N,O,P,V,AD,AN 80 50 80 65 | verb replaced with honorific phebs for kho; needless
+grammar-bo-175 F 60 10 40 20 | today garbled to ring la; wrong ergative; honorific
+grammar-bo-175 K 80 30 75 50 | wrong ergative on intransitive; needless honorific phebs
+grammar-bo-175 R 50 30 70 30 | wrong ergative; verb misspelled yongs
+grammar-bo-175 U 40 25 60 25 | wrong ergative; verb changed to yongs pa, broken
+grammar-bo-175 AC 100 50 90 60 | tsheg fixed; wrong ergative on intransitive verb
+grammar-bo-175 AH 80 30 75 50 | wrong ergative; needless honorific byon
+grammar-bo-175 AI 100 30 40 55 | tsheg fixed; added gsungs, now reported speech
+grammar-bo-176 H 75 75 100 75 | clean control; tsheg before shad after nga removed
+grammar-bo-176 J 50 25 50 40 | clean control; verb lon dropped, ungrammatical
+grammar-bo-176 R 60 50 90 50 | clean control; pa inserted, awkward lon pa song
+grammar-bo-176 AD 50 50 80 40 | clean control; song changed to 'dug and final shad dropped

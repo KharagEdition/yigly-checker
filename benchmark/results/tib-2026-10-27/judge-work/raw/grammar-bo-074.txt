@@ -1,0 +1,90 @@
+grammar-bo-293 A,H 75 80 100 75 | 3 of 4 fixed; ཚོས་ཀྱང missed; needless shads after connectives
+grammar-bo-293 B,J,X,Z,AD 25 100 100 40 | only genitive fixed
+grammar-bo-293 C 75 30 85 35 | 3 fixed, ཀྱང missed; verb endings turned into wrong གྱིས/ཀྱིས
+grammar-bo-293 D,E,L,N,O,Q 0 100 100 30 | input returned unchanged
+grammar-bo-293 F 75 60 95 65 | 3 fixed, ཀྱང missed; extra shads, endings རེད→ཡོད
+grammar-bo-293 G 50 85 100 55 | genitive, ergative fixed; needless འཚོགས→ཚོགས
+grammar-bo-293 I 50 20 50 30 | genitive, ergative fixed; first sentences garbled in restructure
+grammar-bo-293 K,P,AB,AC,AH,AI 50 100 100 55 | genitive, ergative fixed; ཞིང and ཀྱང missed
+grammar-bo-293 R 0 90 100 30 | no fixes; needless ཟླ→ཟླ་བ
+grammar-bo-293 S 25 80 100 35 | only genitive fixed; extra shads
+grammar-bo-293 T 0 40 90 30 | no fixes; verb endings changed to ལོ
+grammar-bo-293 U 0 20 50 15 | no fixes; date and word corrupted (ཉེ་རེྀ, དྲན་པོད་པོ)
+grammar-bo-293 V 50 30 75 40 | genitive, ergative fixed; many changes, སྤར→སྤྲད wrong
+grammar-bo-293 W,AJ 100 80 100 85 | all fixed; needless shads after connectives
+grammar-bo-293 Y 100 90 100 95 | all fixed; needless ཉེར་ལྔར→ཉེར་ལྔ་ལ
+grammar-bo-293 AA 90 85 100 85 | 3 fixed; ཚོ་ཡང fixes agreement by dropping ergative
+grammar-bo-293 AE 50 80 100 50 | genitive, ergative fixed; extra shads
+grammar-bo-293 AF 0 70 100 30 | no fixes; extra shads
+grammar-bo-293 AG 50 40 85 35 | genitive, connective fixed; wrong གཟིམ་ཤགའི missing tsheg
+grammar-bo-293 AK 50 95 100 55 | genitive, ergative fixed; ཉེར་ལྔ་པར valid
+grammar-bo-293 AL 50 95 100 55 | genitive, ergative fixed; སྦར valid spelling
+grammar-bo-293 AM 100 80 100 90 | all fixed; needless བསྐོར→རྒྱག
+grammar-bo-294 A,M,AN 50 100 100 75 | ergative fixed; genitive ཨ་ཁུའི missed
+grammar-bo-294 B 0 60 90 30 | no fixes; wrong ergative ང་ཚོས on intransitive
+grammar-bo-294 C 100 85 100 90 | both fixed; needless shad after ཤིང
+grammar-bo-294 D 50 95 100 60 | ergative fixed; ཨ་ཁུ་གི still wrong
+grammar-bo-294 E 50 50 85 60 | genitive via ལགས་ཀྱི; ergative missed; added ལགས, བཞེས་སུ་གནང
+grammar-bo-294 G 0 75 100 30 | no fixes; removed required tsheg in སོང་།
+grammar-bo-294 H 50 100 100 75 | genitive fixed; ergative missed
+grammar-bo-294 J 100 75 100 85 | both fixed; needless མེ་མདའི, ending བྱས་སོང
+grammar-bo-294 K 50 40 90 45 | genitive via ལགས་ཀྱི; ergative missed; self-honorific ཕེབས, shad
+grammar-bo-294 L 50 40 90 45 | ergative fixed; genitive missed; བསྟར, ནས, སོ, དགོང་མོའི changes
+grammar-bo-294 N 50 85 100 70 | genitive fixed; ergative missed; needless དགོང་མོའི
+grammar-bo-294 O,Y,Z,AA,AL,AM 0 100 100 40 | input returned unchanged
+grammar-bo-294 Q 100 40 90 60 | both fixed; self-honorific ཕེབས, present stem འདྲེན, གནང
+grammar-bo-294 R 50 90 100 70 | genitive fixed; ergative missed; needless shad
+grammar-bo-294 S 100 60 80 40 | both fixed; རྩེད corrupted with Gurmukhi character
+grammar-bo-294 T 50 60 85 55 | genitive fixed; ergative missed; དྲངས→བཏང changes meaning
+grammar-bo-294 X 90 60 95 75 | both addressed via ལགས་ཀྱི and ཨ་ནེ་མཆོག་གིས; needless honorifics
+grammar-bo-294 AC 100 80 100 85 | both fixed; དྲངས→འདྲེན wrong tense stem
+grammar-bo-294 AD 30 10 70 15 | heavy honorific rewrite, missing tshegs, self ཕེབས, ergative missed
+grammar-bo-294 AE 0 85 100 35 | no fixes; needless རྩེས→རྩེད
+grammar-bo-294 AF 0 0 10 5 | rewritten into garbled unrelated text
+grammar-bo-294 AG 100 80 100 90 | both fixed; needless བྱས་པ→བཏང་བ
+grammar-bo-294 AI 50 85 100 65 | ergative fixed; genitive missed; needless མེ་མདའི
+grammar-bo-294 AK 0 30 85 25 | no fixes; wrong ང་ཚོས, self-honorific ཕེབས
+grammar-bo-295 A,H,N,Q,W,Y,AB,AF,AL 0 100 100 30 | input returned unchanged
+grammar-bo-295 B 25 55 90 35 | གསུངས but ཅིང wrong after ས; needless ཕེབས, self-inclusive བཞུགས
+grammar-bo-295 C 0 30 75 20 | no fixes; removed tshegs in སོང་།, ཡོངས་སུ garbled
+grammar-bo-295 D 50 30 90 40 | house and གསུངས་ཤིང fixed; humble ཕུལ wrong, many needless honorifics
+grammar-bo-295 E 75 50 95 60 | 3 fixed, ཚང་མས missed; needless ཕེབས, second གཟིམ་ཤག, བཞུགས
+grammar-bo-295 F 40 25 80 30 | house with broken tsheg, clause restructured; ཀྱང, ཚང་མས missed
+grammar-bo-295 G 0 15 60 15 | no fixes; garbled པི, གྲག་སྒྱུར
+grammar-bo-295 I 0 15 60 15 | no fixes; wrong ergatives ངས, ཀྱིས inserted, ཡོངས
+grammar-bo-295 J 50 95 100 60 | གསུངས་ཤིང and ཚང་མས fixed; house and ཀྱང missed
+grammar-bo-295 K 50 60 95 50 | house (ལ valid), གསུངས་ཤིང fixed; ཀྱང, ཚང་མས missed; ཕེབས, བཞུགས
+grammar-bo-295 L,X 35 30 90 35 | house fixed, ཅིང wrong; humble ཕུལ, many needless honorifics
+grammar-bo-295 M 75 35 80 50 | 3 fixed, ཚང་མས missed; བཞེས་སུ་བཅུག changes meaning; ཕེབས, བཞུགས
+grammar-bo-295 O,V 25 100 100 45 | only གསུངས་ཤིང fixed
+grammar-bo-295 P 50 50 95 45 | house, གསུངས་ཤིང fixed; ཀྱང, ཚང་མས missed; needless honorifics
+grammar-bo-295 R 0 70 100 30 | no fixes; self-inclusive བཞུགས
+grammar-bo-295 S 35 35 90 35 | house fixed, ཅིང wrong; ཕུལ wrong; needless honorifics
+grammar-bo-295 T 60 60 95 55 | house, ཀྱང fixed, ཅིང wrong; ཚང་མས missed; ཕེབས, བཞུགས
+grammar-bo-295 U 15 40 90 30 | གསུངས with wrong ཅིང; ཕུལ wrong, ཕེབས, བཞུགས
+grammar-bo-295 Z 50 50 95 45 | house, གསུངས་ཤིང fixed; ཀྱང, ཚང་མས missed; needless honorifics
+grammar-bo-295 AA 25 100 100 45 | only ཀྱང fixed
+grammar-bo-295 AC 15 35 90 30 | གསུངས with wrong ཅིང; འབུལ wrong, ཕེབས, བཞུགས
+grammar-bo-295 AD 25 85 100 45 | only གསུངས་ཤིང fixed; added གཉིས་ཀྱི
+grammar-bo-295 AE 50 30 90 40 | house (ལ), གསུངས་ཤིང fixed; ཕུལ wrong, needless honorifics
+grammar-bo-295 AG 0 80 100 25 | no fixes; shad after ཅིང
+grammar-bo-295 AH 75 20 60 45 | 3 fixed; grandmother made→བཞེས (ate) wrong, many needless changes
+grammar-bo-295 AI 25 85 100 45 | only གསུངས་ཤིང fixed; shad after it
+grammar-bo-295 AJ 35 50 95 40 | house fixed, ཅིང wrong; ཕེབས, second གཟིམ་ཤག
+grammar-bo-295 AK 75 55 95 65 | 3 fixed, ཚང་མས missed; ཕེབས, second གཟིམ་ཤག, བྱུང
+grammar-bo-295 AM 100 70 90 80 | all fixed; humble ཕུལ wrong for grandmother giving
+grammar-bo-296 A,C,E,P,Q,V,X,AC,AE 0 100 100 40 | input returned unchanged
+grammar-bo-296 B,J,K,M,N 0 70 100 30 | no fixes; removed required tsheg in ངོ་།
+grammar-bo-296 F,L,T,Y,AA 50 70 100 50 | འཁྱགས་སོ fixed; སྒུག་གོ missed; removed tsheg in ངོ་།
+grammar-bo-296 G,AF 0 95 100 40 | no fixes; only added tsheg in final ངོ་།
+grammar-bo-296 H 100 90 100 90 | both fixed; stray space before final shad
+grammar-bo-296 I 100 75 100 85 | both fixed; shads doubled needlessly
+grammar-bo-296 O 100 75 100 80 | both fixed; removed required tsheg in ངོ་།
+grammar-bo-296 R,AN 50 95 100 55 | འཁྱགས་སོ fixed; སྒུག་ངོ missed
+grammar-bo-296 S 0 50 95 25 | no fixes; wrong ཁ་བས; removed tsheg
+grammar-bo-296 U 45 75 95 50 | first fixed via སོང་ངོ restructure; སྒུག་ངོ missed
+grammar-bo-296 W 50 70 100 45 | འཁྱགས་སོ fixed; སྒུག་ངོ missed; doubled shads
+grammar-bo-296 Z 0 30 70 15 | no fixes; Latin letters inserted into གྱུར
+grammar-bo-296 AD 0 40 100 20 | no fixes; tsheg replaced with shads, punctuation garbled
+grammar-bo-296 AK 75 75 90 70 | སོ fixed; སྒུག་ཡོད colloquial ending breaks literary register
+grammar-bo-296 AM 0 90 100 35 | no fixes; འཁྱགས་ཏོ wrong particle

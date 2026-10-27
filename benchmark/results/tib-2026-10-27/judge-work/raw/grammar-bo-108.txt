@@ -1,0 +1,68 @@
+grammar-bo-429 B 25 10 70 25 | clean control; ང་ཚོ broken to ངས་ཚོ three times
+grammar-bo-429 C 100 75 100 100 | clean control; needless synonym ཆུ་རྒྱག for ཆུ་འདེབས
+grammar-bo-429 F,X 100 75 100 100 | clean control; needless ཚོ་ལ to ཚོར
+grammar-bo-429 G 50 45 85 50 | clean control; འདེབས misspelled འདབས twice
+grammar-bo-429 I 75 70 100 75 | clean control; broke correct སོང་། to སོང།
+grammar-bo-429 K 100 75 95 100 | clean control; needless སོང to པ་ཡིན
+grammar-bo-429 L 75 70 95 70 | clean control; typo ཚོལ་ལ introduced
+grammar-bo-429 M 50 45 85 50 | clean control; honorific ཕེབས for own actions twice
+grammar-bo-429 O 75 50 100 75 | clean control; shad after connective ཤིང, needless རྒྱག
+grammar-bo-429 Q 50 45 100 45 | clean control; ལྟབར tsheg dropped, final shad replaced by tsheg
+grammar-bo-429 U 80 70 100 80 | clean control; shad added after connective ཤིང
+grammar-bo-429 AD 75 70 90 75 | clean control; honorific ཕེབས for own action
+grammar-bo-429 AH 100 55 95 100 | clean control; needless གཏོར and ཚོར changes
+grammar-bo-429 AI 75 50 90 75 | clean control; honorific གཟིགས for own action, ཚོར
+grammar-bo-429 AJ 75 45 100 75 | clean control; ཚོ་ལ, བའི changes and double shad at end
+grammar-bo-429 AM 75 60 90 75 | clean control; honorific ཕེབས for own action, པའི
+grammar-bo-430 A 50 35 60 40 | ཅིང left; བཟོས wrong, salt ཚྭ changed to ཚད
+grammar-bo-430 B,D,E,F,G,I,K,L,M,N,O,P,Q,R,T,U,W,X,Z,AA,AB,AD,AF,AH,AI,AL,AM 50 100 100 75 | connective བླུགས་ཅིང left, should be ཤིང
+grammar-bo-430 C,J,V,Y 0 100 100 40 | no planted error fixed
+grammar-bo-430 AC 50 85 100 75 | བོད་ཀྱི་ཇ valid fix; connective ཅིང left; needless ཡག་པོར
+grammar-bo-430 AG 25 40 50 50 | title lost ཇ (tea); connective ཅིང left
+grammar-bo-430 AK 100 75 100 100 | all fixed; needless ནང་དུ and dropped གྱི
+grammar-bo-430 AN 0 40 60 25 | title garbled to བོད་ཟོ, connective left
+grammar-bo-430 AO 50 80 100 55 | connective left; needless ནང་དུ, double shad at end
+grammar-bo-431 A,C,N,Q,U,W 0 100 100 40 | no planted error fixed
+grammar-bo-431 D,F,I,J,K,L,M,S,T,V,X,Y,Z,AD,AG,AH,AI,AK,AL,AN,AO 50 100 100 75 | connective ཆགས་ཅིང left, should be ཤིང
+grammar-bo-431 E 50 80 100 75 | connective left; needless རེད to ཡོད
+grammar-bo-431 G 50 60 100 50 | connective left; shad after ལ, ཤར་གྱི broken to གི
+grammar-bo-431 H 50 80 100 70 | connective left; shad after connective ལ
+grammar-bo-431 O 10 100 100 40 | genitive changed to གི, still wrong; connective left
+grammar-bo-431 P 0 75 95 35 | nothing fixed; needless རྒྱུག་པ་ཡོད
+grammar-bo-431 R 50 100 100 75 | genitive ང་ཚོ་གྱི left
+grammar-bo-431 AA 25 90 100 50 | genitive dropped to bare ང་ཚོ; connective left
+grammar-bo-431 AB 0 20 50 20 | nothing fixed; བར to རྒྱས, dropped whole summer sentence
+grammar-bo-431 AC 50 75 100 50 | connective left; ཤར་གྱི broken to གི
+grammar-bo-431 AE 50 85 100 75 | connective left; needless ལྗང་ཁུར
+grammar-bo-431 AF 0 25 40 20 | nothing fixed; village གསེབ changed to gold གསེར twice
+grammar-bo-431 AM 80 100 100 80 | ང་ཚོ་ཡི archaic genitive, standard ང་ཚོའི; connective fixed
+grammar-bo-432 A 20 85 100 25 | only tsheg fixed; double ergative ཚོས་གྱིས, འདུག།
+grammar-bo-432 B 80 75 80 70 | tsheg fix wrong: རྩྭ་དངུལ changes meaning; others fixed
+grammar-bo-432 C,G,N,AG 0 100 100 15 | no planted error fixed
+grammar-bo-432 D 100 70 100 95 | all fixed; needless ལྔའི and added ནས
+grammar-bo-432 E 100 85 100 90 | all fixed; shad after connective ལ
+grammar-bo-432 F 20 60 70 15 | only ཆེད་དུ fixed; དང་སྤྱི changed to དང་པོ
+grammar-bo-432 H 55 60 90 40 | འོག་སུ left, ཚོ་གིས wrong, shad after དང, ཟེར to གསུངས
+grammar-bo-432 I 100 85 100 100 | all fixed; added needless ནས
+grammar-bo-432 J 10 60 70 10 | nothing fixed properly; སྤྱི changed to འབྲུ
+grammar-bo-432 K 80 80 100 65 | ཆེད་ཏུ left; འདུག།, སྔ་མོ
+grammar-bo-432 L 100 60 95 95 | all fixed; dropped ཡོང, ཚ་དྲོད to དྲོད་ཚད
+grammar-bo-432 M 0 75 90 5 | nothing fixed; inserted garbage དཀོར
+grammar-bo-432 O 20 50 70 15 | only ཆེད་དུ fixed; garbled རྩྭ་དངུལ་ཚོགས
+grammar-bo-432 P 80 100 100 80 | la-don འོག་སུ left
+grammar-bo-432 Q,V,AE 60 100 100 60 | འོག་སུ and ཆེད་ཏུ left
+grammar-bo-432 R 100 65 95 95 | all fixed; ཟེར to གསུངས་འདུག, added ནས
+grammar-bo-432 S,T 20 100 100 25 | only tsheg fixed
+grammar-bo-432 U 40 70 100 35 | first three errors left; ལ recast as པ་དང་།
+grammar-bo-432 W 40 100 100 40 | ཡོང་གྱི, འོག་སུ, ཆེད་ཏུ left
+grammar-bo-432 X 100 60 85 60 | all fixed; འདུག།, warm དྲོན typo to དྲན
+grammar-bo-432 Y 100 85 100 100 | all fixed; needless ལྔའི
+grammar-bo-432 AA 60 55 90 45 | ཡོང་གྱི and ergative left; འདུག།, ཞེས་གསུངས, བྱ
+grammar-bo-432 AB,AD,AM 80 100 100 80 | ཡོང་གྱི left, should be ཡོང་གི
+grammar-bo-432 AC 20 55 80 20 | three la-don/genitive left; wrong རྩྭ་དངུལ, dropped སྒོ
+grammar-bo-432 AF,AN 60 100 100 60 | ཡོང་གྱི and འོག་སུ left
+grammar-bo-432 AI 100 65 100 65 | all fixed; འདུག།, broke འབབ་ཀྱི to གི
+grammar-bo-432 AJ 40 50 90 30 | three errors left; double shads throughout, མི་མང་ཚོགས
+grammar-bo-432 AK 40 100 100 40 | ཡོང་གྱི, འོག་སུ, ergative left
+grammar-bo-432 AL 80 100 100 75 | ergative changed to ཚོ་གིས, still wrong (ཚོས)
+grammar-bo-432 AO 100 90 100 90 | all fixed; space-shad after འདུག

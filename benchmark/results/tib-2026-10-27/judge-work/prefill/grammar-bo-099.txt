@@ -1,0 +1,4 @@
+grammar-bo-393 I,P,Q,R,V,X,AA,AC,AD,AE,AI 100 100 100 100 | equals the answer key
+grammar-bo-394 J,W,AC,AF,AN 100 100 100 100 | equals the answer key
+grammar-bo-395 K 100 100 100 100 | equals the answer key
+grammar-bo-396 A,C,D,G,I,J,K,L,M,N,O,P,S,T,U,V,X,AA,AC,AD,AF,AG,AH,AI,AL,AM,AN 100 100 100 100 | equals the answer key

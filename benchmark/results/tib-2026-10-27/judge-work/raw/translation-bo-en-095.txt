@@ -1,0 +1,82 @@
+translation-bo-en-283 A 75 90 95 | "1 large cup" for kilo, thickness reversed, chili sauce lost
+translation-bo-en-283 B 15 60 70 | lamb, "stars", boiling: largely wrong
+translation-bo-en-283 C 60 85 92 | coriander and butter lost, boiled, "never too many"
+translation-bo-en-283 D 50 88 92 | flour lost, pork, garlic, boiled, vinegar
+translation-bo-en-283 E 65 90 95 | barley flour, rest not knead, thickness reversed, chili lost
+translation-bo-en-283 F 0 40 30 | unrelated garbled text
+translation-bo-en-283 G 94 95 96 | faithful; garlic chives for coriander
+translation-bo-en-283 H 70 88 95 | "1 cup", boiled, tomato sauce, garlic
+translation-bo-en-283 I 85 95 96 | spinach for chili sauce, chives for coriander
+translation-bo-en-283 J 94 95 96 | faithful; "two handfuls" of onion
+translation-bo-en-283 K 35 80 85 | cup, beef, soy sauce, boiled, rice
+translation-bo-en-283 L 65 85 95 | rest not knead, butter moved, garlic tip invented, chili lost
+translation-bo-en-283 M 60 82 92 | cold water, soy sauce, press with dough, garbled serving
+translation-bo-en-283 N 82 90 96 | garlic paste for coriander, thickness and chili lost
+translation-bo-en-283 O 85 90 96 | garlic for coriander, chili lost
+translation-bo-en-283 P 5 50 60 | tripe and offal, unrelated
+translation-bo-en-283 Q 62 80 92 | one paragraph, rest not knead, soy sauce, butter tip lost
+translation-bo-en-283 R 15 70 70 | mutton broth, boiled: largely wrong
+translation-bo-en-283 S 88 95 96 | vermicelli for coriander
+translation-bo-en-283 T 70 90 95 | press with a spoon, boiled, vinegar, "won't be able to count"
+translation-bo-en-283 U 75 90 96 | wrong spices, thickness and chili lost
+translation-bo-en-283 V 95 92 96 | faithful; odd "yak beef"
+translation-bo-en-283 W 20 70 70 | meatballs, lamb, spaghetti: mostly wrong
+translation-bo-en-283 X 35 75 85 | filling and wrapper swapped, baking soda
+translation-bo-en-283 Y 60 78 92 | cup, spices, pepper, bracketed gloss, spicy soup
+translation-bo-en-283 Z 70 90 95 | cup, tomatoes, spring onions, tea
+translation-bo-en-283 AA 55 82 92 | dough turned into ground meat, press with fingers
+translation-bo-en-283 AB 78 92 96 | large cup, sesame for oil, chili lost
+translation-bo-en-283 AC 82 92 96 | garlic powder, "tea" in serving, chili lost
+translation-bo-en-283 AD 40 85 85 | meatballs, cup, beef, cabbage soup
+translation-bo-en-283 AE 0 50 40 | butter tea, unrelated
+translation-bo-en-283 AF 90 94 96 | "Beef" in title, garlic chives
+translation-bo-en-283 AG 92 94 96 | garlic for coriander
+translation-bo-en-283 AH 2 45 50 | tea, unrelated
+translation-bo-en-283 AI 82 88 96 | celery, butter for oil, "unevenly" odd
+translation-bo-en-283 AJ 0 25 30 | unrelated religious text
+translation-bo-en-283 AK 72 88 96 | barley flour, bowls for kilos, garlic
+translation-bo-en-283 AL 3 70 60 | fish curry, unrelated
+translation-bo-en-283 AM 85 93 96 | bowl for kilo, garlic for coriander
+translation-bo-en-283 AN 75 90 96 | buns, oil for butter, spinach and radish soup
+translation-bo-en-283 AO 0 50 40 | unrelated Amazigh dish
+translation-bo-en-284 A 82 92 95 | husband for brother, "argumentative" for lazy
+translation-bo-en-284 B 82 93 95 | uncle and chili pepper, cheese lost
+translation-bo-en-284 C 45 88 90 | dried meats, coal-faced, raisins: many errors
+translation-bo-en-284 D 60 85 92 | pebble, lucky, fried dough, nuts, "calls us"
+translation-bo-en-284 E 60 75 92 | "burns" for fries, grandfather, glasses, butter for cheese
+translation-bo-en-284 F 45 85 90 | scholarship, lucky, incense, walnut shells
+translation-bo-en-284 G 96 95 96 | clean
+translation-bo-en-284 H 60 78 90 | "burns", mirror, misglossed dishes
+translation-bo-en-284 I 97 95 96 | clean
+translation-bo-en-284 J 40 85 90 | one paragraph, butter tea, lucky, many errors
+translation-bo-en-284 K 10 80 70 | invented content
+translation-bo-en-284 L 35 88 88 | fried rice, sister, rice wine, peanuts
+translation-bo-en-284 M 60 60 85 | one paragraph, heavy Wylie, wrong glosses, relatives lost
+translation-bo-en-284 N 40 88 90 | three days, coin, luckiest, horn shapes
+translation-bo-en-284 O 30 88 90 | dumplings, grandfather coin, pomegranates
+translation-bo-en-284 P 85 93 95 | uncle for brother, water for cheese
+translation-bo-en-284 Q 70 82 95 | round for long, crystal and lucky, wrong glosses
+translation-bo-en-284 R 82 90 95 | coal for the item, peas added, roasts
+translation-bo-en-284 S 80 92 95 | "lucky" for lazy, meatball, barley flour
+translation-bo-en-284 T 85 94 95 | uncle for brother, water for cheese
+translation-bo-en-284 U 92 93 96 | faithful; "bakes" for fries
+translation-bo-en-284 V 70 90 95 | three days, chili, yesterday, beer gloss
+translation-bo-en-284 W 82 92 96 | glasses, butter for cheese, wheat dough
+translation-bo-en-284 X 82 94 95 | uncle, sunstone, lucky
+translation-bo-en-284 Y 5 70 60 | invented content
+translation-bo-en-284 Z 72 92 95 | coin, pretty boy, puffed rice, raisins
+translation-bo-en-284 AA 96 95 96 | clean
+translation-bo-en-284 AB 94 94 96 | faithful; "hot chang"
+translation-bo-en-284 AC 97 95 96 | clean
+translation-bo-en-284 AD 0 50 40 | unrelated
+translation-bo-en-284 AE 72 92 95 | chili, lucky, cheese lost, crushed grain
+translation-bo-en-284 AF 35 85 88 | cotton, prize, wine of sugar, many errors
+translation-bo-en-284 AG 40 88 92 | jade, superstitious, Khadro, skewers
+translation-bo-en-284 AH 35 85 90 | three days, cleaning, certificate, alcohol
+translation-bo-en-284 AI 15 75 80 | mostly wrong
+translation-bo-en-284 AJ 92 94 96 | cheese lost; otherwise faithful
+translation-bo-en-284 AK 15 70 75 | firecrackers, Gesar glass: mostly wrong
+translation-bo-en-284 AL 25 82 85 | ring, sweet wine, empty bowls: many errors
+translation-bo-en-284 AM 5 80 70 | market story, unrelated
+translation-bo-en-284 AN 96 95 96 | clean; "bakes" minor
+translation-bo-en-284 AO 5 85 70 | cleaning story, unrelated

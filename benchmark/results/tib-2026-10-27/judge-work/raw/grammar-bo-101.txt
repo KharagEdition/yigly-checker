@@ -1,0 +1,65 @@
+grammar-bo-401 A,J,N,AC,AJ 0 100 100 40 | input returned unchanged, all three errors left
+grammar-bo-401 B,AB,AF 100 85 95 90 | all fixed; needless ལས་ཀས to ཕྱག་ལས་ཀྱིས change, valid but repetitive
+grammar-bo-401 D 100 85 100 90 | all fixed; needless shad added after ཤིང
+grammar-bo-401 E 100 40 60 55 | all fixed; dropped གི in བསྡུ་གི་ཡོད, garbled hands clause
+grammar-bo-401 F 100 25 50 50 | all fixed; ནས changed to ས (barley to soil), clause reworded
+grammar-bo-401 H 100 75 95 90 | all fixed; extra honorific བཞུགས and humble ཞུ, plausible but unasked
+grammar-bo-401 I 20 85 95 40 | ཨཕ changed to ཨ་པ not ཨ་ཕ; honorific and ergative left
+grammar-bo-401 L 70 0 25 5 | fixes made but many syllables corrupted (ེབས, དབར, ོང, བེད)
+grammar-bo-401 O 30 60 95 35 | only tsheg fixed; introduced གྱི in verb ending བསྡུ་གི
+grammar-bo-401 P 30 70 90 35 | only tsheg fixed; needless རེད to ཡོད change
+grammar-bo-401 Q,T,X,AA,AD,AH 65 100 100 75 | honorific ལངས to བཞེངས missed
+grammar-bo-401 R 100 65 90 70 | all fixed; introduced བསྡུས་ཀྱི, wrong stem and ending
+grammar-bo-401 S 60 60 85 55 | honorific missed; ཕྱག downgraded to ལག་པ
+grammar-bo-401 U 100 55 90 85 | all fixed; heavy unasked honorific additions (མཛད x2, བཞུགས, ཕྱག་ལས)
+grammar-bo-401 V 100 40 85 60 | all fixed; ཉིན་ལྟར reworded, writer's own help made honorific གནང
+grammar-bo-401 W 100 45 85 85 | all fixed; several unasked changes incl. ཞབས་ཞུ་ཞུ reword
+grammar-bo-401 Y 100 70 95 90 | all fixed; two unasked honorific changes (ཕྱག་ལས་ཀྱིས, བཞུགས)
+grammar-bo-401 Z 65 100 100 75 | missing tsheg ཨཕ left
+grammar-bo-401 AG 60 75 90 65 | honorific missed; needless རེད to ཡོད change
+grammar-bo-401 AI 60 75 95 65 | honorific missed; ཉིན་ལྟར needlessly changed to ཉིན་རྟག་པར
+grammar-bo-401 AK 100 75 95 90 | all fixed; ལས་ཀས reworded to ལས་ཀ་བྱས་སྟབས
+grammar-bo-401 AM 65 100 100 75 | ergative ཁོང་གྱིས left
+grammar-bo-402 A,F,J,L,N,P,U,V,AB,AC,AD,AF,AI,AJ 50 100 100 70 | tsheg fixed, honorific སྤྲད to གནང missed
+grammar-bo-402 B,D,H,K,AE 50 70 75 55 | tsheg fixed; ཕུལ is humble, wrong for teacher giving
+grammar-bo-402 I,O,R,X,Y,AA 0 100 100 40 | input returned unchanged
+grammar-bo-402 M 50 35 70 35 | tsheg fixed; ཤོས to པོ, added པ, སོང missing tsheg before shad
+grammar-bo-402 S 5 70 75 30 | tsheg left; wrong humble ཕུལ introduced
+grammar-bo-402 AH 50 85 100 70 | tsheg fixed, honorific missed; needless ཁོ་མོར to ཁོ་མོ་ལ
+grammar-bo-402 AK 90 60 85 65 | both fixed but dropped སོང, needless ཁོ་མོ་ལ
+grammar-bo-402 AL 5 60 75 25 | tsheg left; wrong ཕུལ་བ་སོང introduced
+grammar-bo-403 D,I,W,AA,AB,AC,AJ,AL 50 100 100 70 | tsheg fixed, missing ergative ངས left
+grammar-bo-403 F 100 75 95 90 | both fixed (ང་རང་གིས valid); added shad
+grammar-bo-403 G,N,U,AM 50 85 100 65 | tsheg fixed, ergative missed; added shad
+grammar-bo-403 H 100 85 100 90 | both fixed; needless shad after ཤིང
+grammar-bo-403 K 100 65 90 75 | both fixed; look-alike ཆག་ཡང wrongly changed to ཆག་པ
+grammar-bo-403 L 0 50 75 25 | nothing fixed; introduced སྒྱོན for སྔོན
+grammar-bo-403 M 100 65 95 75 | both fixed; wrong ergative ཀས added on intransitive ཕྱིན
+grammar-bo-403 O,P,V 0 100 100 40 | input returned unchanged
+grammar-bo-403 Q 45 75 100 55 | tsheg fixed, ergative missed; removed required tsheg in སོང་།
+grammar-bo-403 R 100 65 90 75 | both fixed; look-alike ཆག་ཡང changed to ཀྱང
+grammar-bo-403 T 45 55 90 50 | tsheg fixed, ergative missed; own action made honorific ཕེབས
+grammar-bo-403 X 100 55 90 70 | both fixed; added shad, look-alike ཆག་ཡང changed to ཀྱང
+grammar-bo-403 Y 100 50 85 65 | both fixed; ཆགས་ཡང error, added shad, double final shad
+grammar-bo-403 AD 60 90 95 60 | tsheg fixed; ergative written ངིས, wrong form
+grammar-bo-403 AI 50 80 100 60 | tsheg fixed; ང་རང still lacks ergative; added shad
+grammar-bo-404 B 75 100 100 80 | three fixed, tsheg in འགྲོགི left
+grammar-bo-404 C 55 65 90 50 | ལྷ་ས་ཀྱི still wrong; dropped གི in འགྲོ་གི་རེད; added shad
+grammar-bo-404 E,K,N,Q,S,W 0 100 100 30 | input returned unchanged
+grammar-bo-404 F 75 55 90 65 | genitives fixed; tourists' going made honorific ཕེབས, added shad
+grammar-bo-404 G 0 60 80 20 | nothing fixed; འགྲོགས introduced, wrong word
+grammar-bo-404 H 95 70 95 90 | all fixed, ལྷ་ས via added གྲོང་ཁྱེར་གྱི; added shad
+grammar-bo-404 I 35 65 95 35 | two genitives left; འགྲོ་གྱི wrong; needless ན added
+grammar-bo-404 J,AB,AG 100 90 100 95 | all fixed; needless shad after ཤིང
+grammar-bo-404 O,AJ 100 80 100 95 | all fixed; སྤྲོ་འཆམ་པ reworded to སྐོར་བ
+grammar-bo-404 P 75 55 75 65 | ལྷ་ས་གྱི left; བཞེངས changed to བཞུགས, meaning shift
+grammar-bo-404 R 75 100 100 80 | ཕོ་བྲང་ཀྱི left
+grammar-bo-404 V 100 80 100 95 | all fixed via ཕོ་བྲང་དེའི, valid; added shad
+grammar-bo-404 X 80 90 100 75 | ཡི genitive after vowel is archaic/poetic, unsure in prose; rest fixed
+grammar-bo-404 Y 0 70 90 20 | nothing fixed; wrong ergative added to རྒྱལ་པོས
+grammar-bo-404 Z,AE 25 100 100 40 | only tsheg fixed, three genitives left
+grammar-bo-404 AC 50 100 100 55 | two genitives left (ལྷ་ས, ད་ལྟ)
+grammar-bo-404 AD 50 100 100 55 | ལྷ་ས་གྱི and འགྲོགི left
+grammar-bo-404 AH 50 80 100 55 | two genitives left; added shad, སྤྲོ་འཆམ་པ reworded
+grammar-bo-404 AM 0 30 80 10 | nothing fixed; introduced ཕོ་པྲང, ཕོབྲང, མང་པ་པོ
+grammar-bo-404 AN 50 80 100 55 | two genitives left; two needless shads

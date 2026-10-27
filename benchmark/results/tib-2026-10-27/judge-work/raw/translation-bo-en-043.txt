@@ -1,0 +1,120 @@
+translation-bo-en-127 A 100 95 100 | clean; "when first arriving" slightly stiff
+translation-bo-en-127 B 95 88 100 | "about" dropped, repeated "it's necessary"
+translation-bo-en-127 C 100 97 100 | clean
+translation-bo-en-127 D 65 82 100 | going not arriving, dizziness, "rely on medication"
+translation-bo-en-127 E,Z 100 96 100 | clean
+translation-bo-en-127 F 0 50 30 | unrelated religious text
+translation-bo-en-127 G 100 95 100 | clean
+translation-bo-en-127 H 75 95 100 | "if you feel very weak" mistranslates severe
+translation-bo-en-127 I 100 97 100 | clean
+translation-bo-en-127 J,S,V 100 95 100 | clean; "when first arriving" slightly stiff
+translation-bo-en-127 K 100 93 100 | clean; one/you shift
+translation-bo-en-127 L 95 95 100 | adds "mild"
+translation-bo-en-127 M 100 97 100 | clean
+translation-bo-en-127 N 100 98 100 | clean
+translation-bo-en-127 O 85 95 100 | "a day or two" instead of about two days
+translation-bo-en-127 P 0 60 30 | unrelated New Year text
+translation-bo-en-127 Q 10 45 50 | garbled: carry wine, protect head
+translation-bo-en-127 R 100 96 100 | clean
+translation-bo-en-127 T 15 70 70 | "avoid drinking too much water", wrong meaning
+translation-bo-en-127 U 85 92 100 | "just two days", "first" dropped
+translation-bo-en-127 W 100 98 100 | clean
+translation-bo-en-127 X 90 95 100 | adds "mild", "first" dropped
+translation-bo-en-127 Y 100 98 100 | clean
+translation-bo-en-127 AA 100 96 100 | clean
+translation-bo-en-127 AB 100 97 100 | clean
+translation-bo-en-127 AC 98 93 100 | "a couple of days", "it's necessary"
+translation-bo-en-127 AD 100 97 100 | clean
+translation-bo-en-127 AE 100 92 100 | singular "is"/"it" for two symptoms
+translation-bo-en-127 AF 100 98 100 | clean
+translation-bo-en-127 AG 92 92 100 | alcohol narrowed to chang; parenthetical
+translation-bo-en-127 AH 100 96 100 | clean
+translation-bo-en-127 AI 100 96 100 | clean
+translation-bo-en-127 AJ 100 98 100 | clean
+translation-bo-en-127 AK 100 96 100 | clean
+translation-bo-en-127 AL 100 95 100 | clean
+translation-bo-en-127 AM 10 85 60 | wrong: patient, hospital, referral
+translation-bo-en-127 AN 100 96 100 | clean
+translation-bo-en-127 AO 55 80 100 | "top of Lhasa", dizziness, "immediately" dropped
+translation-bo-en-127 AP 100 97 100 | clean
+translation-bo-en-128 A 98 92 95 | "we will meet next week" stiff for see you
+translation-bo-en-128 B 20 70 70 | Peching, Jigri, invented weather
+translation-bo-en-128 C 0 50 40 | unrelated assembly text
+translation-bo-en-128 D 75 97 95 | Forbidden City invented, see you dropped
+translation-bo-en-128 E,Y 100 98 100 | clean
+translation-bo-en-128 F 100 97 100 | clean
+translation-bo-en-128 G 100 96 100 | clean
+translation-bo-en-128 H 30 85 80 | long-distance train, cold weather
+translation-bo-en-128 I 100 97 100 | clean
+translation-bo-en-128 J 100 98 100 | clean
+translation-bo-en-128 K 100 97 100 | clean
+translation-bo-en-128 L 100 97 100 | clean
+translation-bo-en-128 M 20 85 60 | wrong greeting, mountain, cold, evening
+translation-bo-en-128 N 65 90 100 | "a long mountain", "next weekend"
+translation-bo-en-128 O 95 95 100 | adds "bustling"
+translation-bo-en-128 P 100 98 100 | clean
+translation-bo-en-128 Q 88 92 100 | "so the food tastes great" false causal
+translation-bo-en-128 R 100 96 100 | clean
+translation-bo-en-128 S 80 95 100 | "today", "long walk" added
+translation-bo-en-128 T 100 96 100 | clean
+translation-bo-en-128 U 100 96 100 | clean
+translation-bo-en-128 V 0 50 30 | unrelated text
+translation-bo-en-128 W 100 97 100 | clean
+translation-bo-en-128 X,AA 100 97 100 | clean
+translation-bo-en-128 Z 20 85 70 | wrong greeting, wooden house, no Beijing
+translation-bo-en-128 AB 88 96 100 | "after the weekend" instead of next week
+translation-bo-en-128 AC 100 92 95 | "we will meet next week" stiff
+translation-bo-en-128 AD 100 96 100 | clean
+translation-bo-en-128 AE 100 98 100 | clean
+translation-bo-en-128 AF 80 93 100 | "today", false causal "so"
+translation-bo-en-128 AG 0 60 30 | unrelated text
+translation-bo-en-128 AH 100 98 100 | clean
+translation-bo-en-128 AI 100 96 100 | clean
+translation-bo-en-128 AJ 65 92 100 | railway line, "come back"
+translation-bo-en-128 AK 100 97 100 | clean
+translation-bo-en-128 AL 90 97 100 | "today" instead of yesterday
+translation-bo-en-128 AM 0 70 30 | earthquake story, unrelated
+translation-bo-en-128 AN 100 98 100 | clean
+translation-bo-en-128 AO 50 85 80 | wrong greeting, long river, "next time"
+translation-bo-en-128 AP 88 95 100 | "we will return" instead of see you
+translation-bo-en-129 A 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 B 0 60 30 | unrelated text about ministers
+translation-bo-en-129 C 85 96 100 | passport rendered "travel permit"
+translation-bo-en-129 D 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 E 75 93 100 | one copy, "travel permit" for passport
+translation-bo-en-129 F 97 97 100 | clean; bureau for agency acceptable
+translation-bo-en-129 G 0 70 30 | unrelated safety text
+translation-bo-en-129 H 35 80 80 | Foreign Ministry, abroad, wrong actor
+translation-bo-en-129 I 100 97 100 | clean
+translation-bo-en-129 J 100 98 100 | clean
+translation-bo-en-129 K 55 90 100 | foreigners dropped, exit permit, one copy
+translation-bo-en-129 L 100 97 100 | clean
+translation-bo-en-129 M 100 97 100 | clean
+translation-bo-en-129 N 85 95 100 | passport rendered "exit permit"
+translation-bo-en-129 O 0 50 30 | unrelated offering text
+translation-bo-en-129 P 85 96 100 | passport rendered "exit permit"
+translation-bo-en-129 Q 83 95 100 | bureau, "exit permit" for passport
+translation-bo-en-129 R 78 93 100 | one copy, "exit permit"
+translation-bo-en-129 S 100 96 100 | clean
+translation-bo-en-129 T 100 98 100 | clean
+translation-bo-en-129 U 85 95 100 | passport rendered "exit permit"
+translation-bo-en-129 V 0 40 30 | garbled unrelated text
+translation-bo-en-129 W 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 X 70 75 100 | awkward, apply with the pass, bus
+translation-bo-en-129 Y 5 60 40 | foreign ministers, wrong content
+translation-bo-en-129 Z 35 85 80 | foreigners and Lhasa dropped, timing wrong
+translation-bo-en-129 AA 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AB,AM 100 98 100 | clean
+translation-bo-en-129 AC 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AD 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AE 75 92 100 | one copy of "the permit"
+translation-bo-en-129 AF 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AG 88 93 100 | "foreign travel permit" ambiguous for passport
+translation-bo-en-129 AH 88 92 100 | "foreign travel permit" ambiguous for passport
+translation-bo-en-129 AI 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AJ 85 96 100 | passport rendered "travel permit"
+translation-bo-en-129 AK 40 60 90 | truncated after second sentence
+translation-bo-en-129 AL 15 80 60 | foreign kings, abroad, wrong content
+translation-bo-en-129 AN 85 95 100 | passport rendered "travel permit"
+translation-bo-en-129 AO 80 96 100 | copies of "the permit" instead of passport
+translation-bo-en-129 AP 75 95 100 | bureau, one copy, "travel permit"

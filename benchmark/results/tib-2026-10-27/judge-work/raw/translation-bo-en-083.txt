@@ -1,0 +1,123 @@
+translation-bo-en-247 A 90 88 95 | "coverage was complete" slightly off; defective wording
+translation-bo-en-247 B 10 70 60 | generic invented text, not the source
+translation-bo-en-247 C 50 60 80 | crystal title, "within Unicode range" wrong
+translation-bo-en-247 D 98 95 95 | clean
+translation-bo-en-247 E 97 95 95 | clean
+translation-bo-en-247 F 95 93 95 | "letter you send" minor
+translation-bo-en-247 G 97 95 95 | clean
+translation-bo-en-247 H 97 96 95 | clean
+translation-bo-en-247 I 97 95 95 | clean
+translation-bo-en-247 J 96 90 95 | "appear as meaningless" awkward
+translation-bo-en-247 K 97 96 95 | clean
+translation-bo-en-247 L 97 95 95 | clean
+translation-bo-en-247 M 96 90 95 | slightly stiff passive phrasing
+translation-bo-en-247 N 60 85 90 | "underrepresented in Unicode" wrong, free tools dropped
+translation-bo-en-247 O 0 40 40 | unrelated garbled text
+translation-bo-en-247 P 95 85 90 | accurate but paragraphs merged
+translation-bo-en-247 Q 97 95 95 | clean
+translation-bo-en-247 R 96 95 95 | clean
+translation-bo-en-247 S 97 95 95 | clean
+translation-bo-en-247 T 92 85 95 | "glass screens" calque
+translation-bo-en-247 U 97 95 95 | clean
+translation-bo-en-247 V 10 65 60 | about input methods, not the source
+translation-bo-en-247 W 93 85 95 | awkward Unicode sentence
+translation-bo-en-247 X 93 93 95 | clean; "specific systems" slight
+translation-bo-en-247 Y 75 70 85 | glass calque, "should" lost, phones dropped, odd line breaks
+translation-bo-en-247 Z 70 82 92 | old fonts not files, solution garbled
+translation-bo-en-247 AA 96 94 93 | clean; missing paragraph break
+translation-bo-en-247 AB 0 55 40 | unrelated content
+translation-bo-en-247 AC 96 95 95 | clean
+translation-bo-en-247 AD 82 92 95 | old fonts instead of old documents
+translation-bo-en-247 AE 75 82 95 | private systems lost, "convert to free tools" wrong
+translation-bo-en-247 AF 85 82 90 | "On the lens" title, "key you press"
+translation-bo-en-247 AG 97 95 95 | clean
+translation-bo-en-247 AH 97 95 95 | clean
+translation-bo-en-247 AI 15 65 60 | mostly invented content
+translation-bo-en-247 AJ 97 94 95 | clean
+translation-bo-en-247 AK 60 75 85 | replace not convert, free tools dropped, meaning shifts
+translation-bo-en-247 AL 94 94 95 | phones dropped minor
+translation-bo-en-247 AM 65 88 92 | Microsoft Word invented, "most of Tibetan", free tools dropped
+translation-bo-en-247 AN 96 92 95 | clean
+translation-bo-en-247 AO 0 20 20 | only a wrong title line
+translation-bo-en-248 A 0 30 30 | unrelated repetitive text
+translation-bo-en-248 B 92 93 95 | Dzongthog as a place name; otherwise accurate
+translation-bo-en-248 C 82 90 95 | Monday dropped, place name, present tense quote
+translation-bo-en-248 D 85 93 95 | Monday dropped, place name
+translation-bo-en-248 E 98 95 95 | clean
+translation-bo-en-248 F 80 85 95 | Dzongkha, villages for valleys
+translation-bo-en-248 G 97 96 95 | clean
+translation-bo-en-248 H 97 95 95 | clean
+translation-bo-en-248 I 10 70 60 | mostly invented distribution story
+translation-bo-en-248 J 97 94 95 | clean
+translation-bo-en-248 K 97 92 95 | clean; one awkward clause
+translation-bo-en-248 L 98 95 95 | clean
+translation-bo-en-248 M 98 96 95 | clean
+translation-bo-en-248 N 5 60 50 | mostly wrong content
+translation-bo-en-248 O 98 96 95 | clean
+translation-bo-en-248 P 92 88 95 | awkward "too distant" clause, institution
+translation-bo-en-248 Q 80 92 92 | villages, driver turned into "Kalop Tashi"
+translation-bo-en-248 R 82 88 92 | villages, Zha Xi name
+translation-bo-en-248 S 78 93 95 | Sunday wrong, townships
+translation-bo-en-248 T 90 95 95 | villages for valleys
+translation-bo-en-248 U 0 40 40 | unrelated training text
+translation-bo-en-248 V 98 96 95 | clean
+translation-bo-en-248 W 70 82 90 | Rongdag, Saturday, townships, merged paragraphs
+translation-bo-en-248 X 95 88 95 | awkward "too far away" clause
+translation-bo-en-248 Y 96 90 95 | awkward "too far away" clause
+translation-bo-en-248 Z 88 92 95 | Dzongtog, regions for valleys
+translation-bo-en-248 AA 85 92 95 | Dzongthok, villages
+translation-bo-en-248 AB 98 95 95 | clean
+translation-bo-en-248 AC 85 88 92 | speaker changed to Kalsang, driver lost
+translation-bo-en-248 AD 70 85 90 | prefecture, townships, quote altered, Khalo
+translation-bo-en-248 AE 50 65 80 | county-to-county, return garbled, name garbled
+translation-bo-en-248 AF 98 96 95 | clean
+translation-bo-en-248 AG 92 95 95 | townships for valleys
+translation-bo-en-248 AH 0 60 40 | unrelated textbook text
+translation-bo-en-248 AI 60 75 85 | lunar date, Lungpa, town schools, local resident
+translation-bo-en-248 AJ 72 88 95 | Saturday, three-month tour wrong
+translation-bo-en-248 AK 50 80 85 | Lungpa Township, Monday lost, quote changed
+translation-bo-en-248 AL 0 25 30 | garbled unrelated text
+translation-bo-en-248 AM 92 95 95 | regions for valleys
+translation-bo-en-248 AN 97 93 95 | clean
+translation-bo-en-248 AO 75 70 90 | villages, garbled return clause, quote altered
+translation-bo-en-249 A 0 50 20 | unrelated scenery text
+translation-bo-en-249 B 92 92 95 | food dropped
+translation-bo-en-249 C 45 70 85 | minus lost, Longzhong, days shifted, gloves
+translation-bo-en-249 D 55 88 92 | days shifted throughout
+translation-bo-en-249 E 96 92 95 | clean
+translation-bo-en-249 F 70 90 95 | Saturday/Sunday wrong, pipes and food dropped
+translation-bo-en-249 G 10 60 50 | mostly wrong
+translation-bo-en-249 H 55 85 92 | 15 mm, Tuesday afternoon, Thursday dropped
+translation-bo-en-249 I 98 95 95 | clean
+translation-bo-en-249 J 85 85 95 | "minus 8 and freezing" odd, food dropped
+translation-bo-en-249 K 5 70 50 | different forecast entirely
+translation-bo-en-249 L 94 95 95 | food dropped
+translation-bo-en-249 M 98 95 95 | clean
+translation-bo-en-249 N 45 82 85 | morning, days shifted, province, food lost
+translation-bo-en-249 O 85 93 95 | invented -10 range, food dropped
+translation-bo-en-249 P 15 55 60 | mostly wrong numbers and days
+translation-bo-en-249 Q 40 80 85 | Sarpang, all days wrong
+translation-bo-en-249 R 65 78 92 | west lost, Wednesday afternoon, Friday night
+translation-bo-en-249 S 98 95 95 | clean
+translation-bo-en-249 T 96 95 95 | local radio for county radio
+translation-bo-en-249 U 50 88 92 | days shifted by one
+translation-bo-en-249 V 5 55 50 | numbers misused, mostly wrong
+translation-bo-en-249 W 97 95 95 | clean
+translation-bo-en-249 X 75 90 95 | minus sign lost, food dropped
+translation-bo-en-249 Y 85 80 95 | garbled shelter clause, blankets added
+translation-bo-en-249 Z 75 92 95 | Wednesday afternoon wrong, food dropped
+translation-bo-en-249 AA 85 92 95 | "upper parts" wrong, food dropped
+translation-bo-en-249 AB 65 82 92 | west lost, Wednesday afternoon, Friday night
+translation-bo-en-249 AC 50 80 90 | days garbled, minus lost, 3,800 dropped
+translation-bo-en-249 AD 10 60 50 | mostly wrong
+translation-bo-en-249 AE 30 75 80 | invented places, days shifted, crops
+translation-bo-en-249 AF 35 65 80 | hot, rising temperatures, 15 meters
+translation-bo-en-249 AG 80 90 95 | minus sign lost, food dropped
+translation-bo-en-249 AH 98 95 95 | clean
+translation-bo-en-249 AI 98 94 95 | clean
+translation-bo-en-249 AJ 55 82 92 | days shifted, "up to 3,800", chains duplicated
+translation-bo-en-249 AK 97 92 95 | clean
+translation-bo-en-249 AL 0 50 30 | unrelated Dharma assembly text
+translation-bo-en-249 AM 93 94 95 | gloves instead of food
+translation-bo-en-249 AN 60 88 92 | minus lost, "up to 3,800", days shifted
+translation-bo-en-249 AO 98 95 95 | clean

@@ -1,0 +1,2 @@
+grammar-bo-569 B,C,E,G,I,J,K,M,N,O,P,Q,S,T,U,V,W,Y,Z,AC,AD,AG,AL,AN 100 100 100 100 | equals the answer key
+grammar-bo-571 I,N,AF,AL 100 100 100 100 | equals the answer key

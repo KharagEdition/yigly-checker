@@ -1,0 +1,74 @@
+grammar-bo-409 D 0 70 95 30 | nothing fixed; sentence needlessly split with ཡོད་རེད།
+grammar-bo-409 E,U 65 100 100 75 | honorifics fixed; genitive གསེབ་གྱི left
+grammar-bo-409 G,M 70 100 100 60 | genitive fixed; གཟིགས་གི and ཕེབས་གི wrong allomorph (needs ཀྱི)
+grammar-bo-409 L,P 100 85 100 95 | all fixed; added ཁོང་གིས, acceptable but unasked
+grammar-bo-409 N 0 85 100 30 | nothing fixed; added ཁོང་གིས
+grammar-bo-409 O,R,S,W,AH 0 100 100 30 | input returned unchanged
+grammar-bo-409 T 45 60 95 35 | genitive left; introduced མི་ཚང་མ་གྱིས; གཟིགས་གི, ཕེབས་གི wrong
+grammar-bo-409 V 100 70 95 90 | all fixed; unasked དགུང་ལོ and ཡིད་ཆེས་ཞུ་གི་ཡོད
+grammar-bo-409 X,AD,AE,AG 35 100 100 50 | only genitive fixed, both honorifics missed
+grammar-bo-409 Y,AB,AK 45 100 100 45 | genitive left; honorifics with wrong allomorph གི
+grammar-bo-409 AA 0 60 85 25 | nothing fixed; stray ཕྱག inserted in སྨན་པ་ལགས
+grammar-bo-409 AJ 100 80 100 95 | all fixed; added ཁོང་གིས and shad
+grammar-bo-409 AL 40 65 80 50 | genitive left; ལྟ to མཇལ wrong honorific; extra བཞུགས
+grammar-bo-409 AN 10 45 85 30 | nothing fixed properly; བརྟག, རེད to ཡོད changes
+grammar-bo-410 A,D,H,K,L,N,Q,R,S,W,AA,AC,AD,AG,AH,AI,AL,AM 50 100 100 65 | tsheg fixed, བར་སུ left
+grammar-bo-410 B 50 85 100 60 | tsheg fixed, བར་སུ left; added shad
+grammar-bo-410 C 100 85 100 90 | both fixed; needless shad after ཞིང
+grammar-bo-410 E 50 50 95 45 | བར་དུ fixed, tsheg left; wrong ergative ང་ཚོས on ཕྱིན twice
+grammar-bo-410 F 0 75 100 30 | nothing fixed; added ཡོད
+grammar-bo-410 I 50 45 95 40 | tsheg fixed, སུ left; wrong ང་ཚོས, མཐོང་བ་ཡིན, extra shads
+grammar-bo-410 J 0 100 100 35 | input returned unchanged
+grammar-bo-410 M 0 20 75 15 | མེའུ་ཁོར wrong, འགྲོ for འགོར, wrong ཚོས, སུ left
+grammar-bo-410 P 0 10 50 10 | garbled: ངས་ཚོ, ཞལ་སང, ཞིང་ཞལ
+grammar-bo-410 T 100 80 100 90 | both fixed; needless མེ་འཁོར་དེར
+grammar-bo-410 X 50 80 100 60 | tsheg fixed, སུ left; needless ནང་གིས
+grammar-bo-410 Z 0 70 80 25 | nothing fixed; name ལྷུན་པོར corrupted to ལྷུན་པར
+grammar-bo-410 AB 0 45 95 20 | nothing fixed; wrong ང་ཚོས twice, removed tsheg in second མེ་འཁོར
+grammar-bo-410 AK 50 55 95 45 | tsheg fixed, སུ left; wrong ང་ཚོས twice
+grammar-bo-411 A,C,D,M,S,U,X,AA,AB,AC,AD,AE,AJ 0 100 100 40 | input returned unchanged
+grammar-bo-411 B 0 60 100 20 | nothing fixed; removed required tsheg in སོང་། three times
+grammar-bo-411 E 50 55 90 60 | སྟེང་དུ fixed, honorific missed; རྟ་རྒྱུག་གི, བཏང, པོར changes
+grammar-bo-411 F,I,J,K,L,T,Y,AH,AL 50 100 100 70 | སྟེང་དུ fixed, ལྟད་མོ honorific missed
+grammar-bo-411 G 90 70 95 85 | ལྟད་མོ་གཟིགས valid honorific restructure; ཉིན་གང་པོར needless
+grammar-bo-411 H 50 85 100 70 | སྟེང་དུ fixed, ལྟད་མོ missed; added ཐུགས
+grammar-bo-411 N 45 55 90 50 | སྟེང་དུ fixed; ལྟད misspelled ལྟ, ཉིན་གང་དུ change
+grammar-bo-411 O,AF 0 85 100 40 | nothing fixed; needless དགྱེས་པ
+grammar-bo-411 P 0 25 75 15 | nothing fixed; སྔོན་པའི, dropped ཆེན, double ergative ཨ་ཁུས་ཀྱིས
+grammar-bo-411 Q 50 85 100 70 | སྟེང་དུ fixed, honorific missed; needless རྟ་རྒྱུག་གི
+grammar-bo-411 R 50 100 100 70 | honorific fixed, སྟེང་ཏུ left
+grammar-bo-411 V 50 85 100 65 | སྟེང་དུ fixed, honorific missed; ཉིན་གང་པོར needless
+grammar-bo-411 W 50 75 95 60 | སྟེང་དུ fixed, honorific missed; བྱས to བཏང wrong
+grammar-bo-411 Z 0 25 25 30 | nothing fixed; རྨོ་ལགས replaced by invented ཨ་ཁུའི་སྲུ་མོ
+grammar-bo-411 AG 0 70 80 25 | nothing fixed; གསེབ corrupted to གསེར
+grammar-bo-411 AI 0 35 70 15 | nothing fixed; སོང། tsheg dropped, རྨོ་བཀྱེས garbled
+grammar-bo-411 AK 50 55 100 60 | སྟེང་དུ fixed, honorific missed; several needless changes
+grammar-bo-411 AM 50 75 90 65 | སྟེང་དུ fixed, honorific missed; dropped ཆེན་པོ
+grammar-bo-411 AN 0 35 75 15 | nothing fixed; ངས་ཚོའི and ཨང་ཁུས garbled
+grammar-bo-411 AO 0 85 100 40 | nothing fixed; གནང changed to མཛད
+grammar-bo-412 A,Z,AD,AF,AH 80 100 100 80 | four fixed, ཚོར་ཀྱང left
+grammar-bo-412 B 40 55 95 35 | two fixed; ཚང་མར་། tsheg error, ལྟ་མོ, sentence split
+grammar-bo-412 C,N,S 0 100 100 25 | input returned unchanged, five errors left
+grammar-bo-412 E,J,AJ,AK 100 80 100 90 | all fixed; needless honorific གནང for teachers
+grammar-bo-412 F 55 85 100 50 | three fixed; ཏུ and ཀྱང left, tsheg before shad added
+grammar-bo-412 G 55 70 90 45 | three fixed; ཏུ, ཀྱང left; ལྟ་མོས introduced
+grammar-bo-412 H 80 80 100 75 | four fixed, ཀྱང left; needless གནང
+grammar-bo-412 I 60 100 100 55 | three fixed; both ergatives left
+grammar-bo-412 K 100 85 100 95 | all fixed; ཚང་མར to ཚང་མ་ལ, equivalent
+grammar-bo-412 L 40 100 100 40 | tsheg and དུ fixed; ergatives and ཀྱང left
+grammar-bo-412 M 50 60 90 35 | tsheg, དུ fixed; ཚོས་ཀྱི and ཚོས་གིས errors, ཀྱང left
+grammar-bo-412 O 40 100 100 40 | tsheg and teachers' ཚོས fixed; three left
+grammar-bo-412 P 80 90 100 80 | four fixed, ཀྱང left; ལྟད་མོར equivalent
+grammar-bo-412 Q,X,AA 60 100 100 60 | three fixed; ཏུ and ཀྱང left
+grammar-bo-412 R 80 85 100 80 | four fixed, ཀྱང left; two needless shads
+grammar-bo-412 U 0 60 95 20 | nothing fixed; added གནང་ཀྱི, wrong allomorph
+grammar-bo-412 W 0 40 75 15 | nothing fixed; ཚོང་མར, དཀའ་སྟོན introduced
+grammar-bo-412 Y 100 75 95 85 | all fixed; added ཚོས་ཀྱང (also), ལྟད་མོར
+grammar-bo-412 AB 75 90 100 75 | ཐང་ལ valid locative; ཀྱང left
+grammar-bo-412 AC 40 75 100 35 | two fixed; double ergative ཚོས་ཀྱིས, ཏུ and ཀྱང left
+grammar-bo-412 AE 40 70 100 35 | two fixed; three left; གནང་ཀྱི wrong allomorph
+grammar-bo-412 AI 20 100 100 30 | only tsheg fixed
+grammar-bo-412 AL 0 65 85 20 | nothing fixed; བརྡ་ལན garbled to རྡོར
+grammar-bo-412 AM 80 80 100 80 | four fixed, ཀྱང left; two shads, ལྟད་མོར
+grammar-bo-412 AN 100 70 100 75 | all fixed; introduced གྲོང་གསེབ་གི error
+grammar-bo-412 AO 80 65 95 75 | four fixed, ཀྱང left; shads, གནང་རྒྱུ change

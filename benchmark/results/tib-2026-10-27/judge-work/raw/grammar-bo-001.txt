@@ -1,0 +1,21 @@
+grammar-bo-001 J,Q,U,V,Y,AB,AD,AF,AM,AN 0 100 100 50 | unchanged; genitive error left
+grammar-bo-001 K 10 75 100 50 | wrong fix གྱི after ད; needless ལ to དུ change
+grammar-bo-001 M 60 50 95 85 | dropped genitive instead of fixing; ལ changed to དུ
+grammar-bo-001 N 10 100 100 50 | wrong fix: གྱི after ད should be ཀྱི
+grammar-bo-001 O 55 50 95 75 | dropped genitive and ལ instead of fixing; colloquial
+grammar-bo-001 T,W 100 75 100 95 | fixed; needless ལ to དུ change
+grammar-bo-001 AG,AK 70 60 90 90 | sidestepped by adding ཁང (library); grammatical but changes wording
+grammar-bo-002 A,G,V,X 0 100 100 50 | unchanged; ergative error left
+grammar-bo-002 T,AE 25 75 100 25 | double ergative ང་ཚོས་ཀྱིས
+grammar-bo-002 Y 0 50 60 25 | error left; བཤམས misspelled as བཤས
+grammar-bo-002 Z 0 25 50 15 | garbled ངས་ཚོ་ཀྱིས; error not fixed
+grammar-bo-002 AA 100 0 25 50 | fixed ergative but banquet changed to prayer said; meaning changed
+grammar-bo-002 AC 100 60 80 70 | fixed; introduced misspelling གསོལ་ཚིག
+grammar-bo-002 AD 100 65 90 95 | fixed; needless synonym swap གསོལ་སྟོན
+grammar-bo-003 E 100 40 75 50 | fixed honorific; inserted odd ཕྱག before own ལས་འགན
+grammar-bo-003 F,U,AL 100 40 80 55 | fixed verb; honorific ཕྱག་ལས wrongly applied to our own work
+grammar-bo-003 I,M 0 100 100 50 | unchanged; honorific error left
+grammar-bo-003 T 100 40 70 50 | fixed verb; introduced garbled ངས་ཚོའི
+grammar-bo-004 A,D,E,F,H,J,M,Q,R,S,Z,AD,AF,AG,AN,AO 0 100 100 50 | unchanged; genitive error left
+grammar-bo-004 P 0 60 85 30 | error left; wrong ergative ངས added
+grammar-bo-004 AK 10 100 100 50 | wrong fix: གྱི after ག should be གི

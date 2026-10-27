@@ -1,0 +1,85 @@
+grammar-bo-365 A,E,F,AG,AM 0 100 100 25 | input returned unchanged
+grammar-bo-365 C 50 75 100 45 | genitive fixed; སུ left; སོང། dropped required tsheg after ང
+grammar-bo-365 D 50 60 95 50 | la-don fixed; ང་གྱི left; གནང, གསུངས needless
+grammar-bo-365 G 0 40 85 15 | nothing fixed; stray spaces and garbled ངང་གི
+grammar-bo-365 H,AI 45 50 90 45 | la-don fixed; ང་གི still wrong; ངས with intransitive ཕྱིན; གསུངས
+grammar-bo-365 I 50 85 100 55 | la-don fixed; ང་གི still wrong; ངས to ང defensible
+grammar-bo-365 J,P,AO 100 80 95 90 | both fixed; needless བཤད to གསུངས
+grammar-bo-365 K,Y 90 95 100 90 | both fixed; ང་ཡི is valid but poetic genitive form
+grammar-bo-365 L 100 50 85 80 | both fixed (ལ valid); needless དགོས་པ་རེད and བཤད་པ་ཡིན rewording
+grammar-bo-365 N 50 80 95 55 | la-don fixed; ང་གི still wrong; གསུངས needless
+grammar-bo-365 Q 100 45 90 80 | both fixed; གནང, ཀྱི་རེད, གསུངས, ངས to ང changes
+grammar-bo-365 V 100 90 100 95 | both fixed; ལ for la-don is a valid alternative
+grammar-bo-365 W 100 70 100 75 | both fixed; added wrong ergative ངས to intransitive ཕྱིན
+grammar-bo-365 X 40 70 100 40 | ང་ཡི fixed; སུ left; wrong ergative ངས added
+grammar-bo-365 AB 45 95 100 50 | ང་ཡི fixed; la-don སུ left
+grammar-bo-365 AC 100 85 100 95 | both fixed; ངས to ང with འགྲོ is defensible
+grammar-bo-365 AE 100 45 90 70 | both fixed; wrong ངས added, གནང and གསུངས needless
+grammar-bo-365 AF 0 40 70 15 | nothing fixed; ངས added, garbled ངས་གིས genitive
+grammar-bo-365 AH 50 35 85 40 | genitive fixed; སུ left; ཕེབས for self; གནང, གསུངས
+grammar-bo-365 AJ 90 60 95 80 | both fixed (ང་ཡི); གནང and གསུངས needless
+grammar-bo-365 AN 100 60 95 85 | both fixed; གནང and གསུངས needless
+grammar-bo-366 B 100 40 60 75 | all fixed; ཚྭ (salt) changed to ཇ (tea), changes meaning
+grammar-bo-366 D,H,J,L,M,W,Z,AC,AD,AF 0 100 100 25 | input returned unchanged
+grammar-bo-366 F 100 95 100 100 | all fixed; ཕྱི་ལོགས་སུ is a valid spelling correction
+grammar-bo-366 G 35 100 100 45 | fixed 1 of 3 ergatives (ཚང་མས)
+grammar-bo-366 I 35 90 100 40 | fixed 1 of 3; stray space added
+grammar-bo-366 N 35 100 100 45 | fixed 1 of 3 ergatives
+grammar-bo-366 O 35 90 100 45 | fixed 1 of 3; added shad after ཅིང, ཕྱི་ལོགས་སུ
+grammar-bo-366 P 0 45 90 20 | nothing fixed; བཞེས for self; སོང། lost tsheg
+grammar-bo-366 Q 65 75 95 65 | fixed 2 of 3; needless བཟས to འཐུངས
+grammar-bo-366 R 0 0 25 10 | nothing fixed; second sentence replaced by duplicated text
+grammar-bo-366 T,U 70 100 100 70 | fixed 2 of 3; ཚང་མས missing
+grammar-bo-366 X 70 80 95 65 | fixed 2 of 3; needless བཤད to གསུངས
+grammar-bo-366 AA 70 100 100 70 | fixed 2 of 3; last ང་ཚོས missing
+grammar-bo-366 AB 0 75 100 15 | nothing fixed; introduced ཚངའི error
+grammar-bo-366 AE 0 70 95 20 | nothing fixed; needless གསུངས ཤིང
+grammar-bo-366 AG 100 90 100 95 | all fixed; དགུ་ཐུག is an accepted variant spelling
+grammar-bo-366 AI 100 90 100 100 | all fixed; added la-don on དགོང་མོར, acceptable
+grammar-bo-366 AJ 100 70 95 85 | all fixed; needless གསུངས ཤིང and inserted shad
+grammar-bo-366 AK 0 0 40 5 | nothing fixed; garbled ངས་ཚོ, ཐུགས, ཁོས་ཞལ
+grammar-bo-366 AL 70 90 100 70 | fixed 2 of 3; དགུ and ཕྱི་ལོགས variants
+grammar-bo-366 AM 0 75 90 20 | nothing fixed; dropped གུ from གུ་ཐུག
+grammar-bo-366 AN 100 40 85 70 | all fixed; བཞེས for self, གསུངས, added ཐུག་པའི
+grammar-bo-367 A,G,N,T,Y 50 100 100 60 | ergative fixed; genitive ར་ཀྱི left
+grammar-bo-367 B 100 80 95 90 | both fixed; needless ཤིང་གི to ཤིང་ལ
+grammar-bo-367 C,E,Z 100 80 95 90 | both fixed; needless ཤིང་གི to ཤིང་གིས
+grammar-bo-367 D,F,L,X 100 80 100 90 | both fixed; dropped ཤིང་གི particle needlessly
+grammar-bo-367 H,AE 50 80 95 55 | ergative fixed; genitive left; ཤིང་གིས needless
+grammar-bo-367 I 0 50 75 20 | nothing fixed; མདང changed to དེའི
+grammar-bo-367 J,M,P,U,AD,AF,AG,AM 0 100 100 25 | input returned unchanged
+grammar-bo-367 K 0 80 100 25 | nothing fixed; dropped གི
+grammar-bo-367 O 50 75 100 60 | ergative fixed; genitive left; བོར to པོར, ཚོ་ལ needless
+grammar-bo-367 Q 50 60 100 40 | ergative fixed; genitive left; སོང། tsheg dropped twice
+grammar-bo-367 R 0 10 40 10 | nothing fixed; མེ་ཏོག garbled to མེད་སྐུལ
+grammar-bo-367 S 100 85 100 95 | both fixed; needless བོར to པོར
+grammar-bo-367 V,AJ 100 75 100 90 | both fixed; པོར and dropped གི needless
+grammar-bo-367 W,AI 50 80 100 55 | ergative fixed; genitive left; dropped གི
+grammar-bo-367 AA 90 95 100 85 | both fixed; སྒོ་ར་ཡི valid but poetic
+grammar-bo-367 AB 100 70 95 90 | both fixed; པོར and ཤིང་གིས needless
+grammar-bo-367 AC 90 70 100 85 | both fixed (ང་ཡིས poetic); པོར, dropped གི
+grammar-bo-367 AH 50 50 80 40 | ergative fixed; genitive garbled to རྟགྱ་ཡི
+grammar-bo-367 AK 50 95 100 55 | ergative fixed; ར་གྱི still wrong
+grammar-bo-367 AL 0 70 95 20 | nothing fixed; བཞེངས honorific for self
+grammar-bo-367 AN 100 70 95 90 | both fixed (ང་རང་གིས adds emphasis); dropped གི
+grammar-bo-368 A 100 45 90 80 | all fixed; ཕེབས, གནང for students, inserted shads
+grammar-bo-368 B,E,H,J,M,Z,AJ 75 100 100 75 | 3 of 4 fixed; མང་ཏུ left
+grammar-bo-368 C,F,U,AL 0 100 100 25 | input returned unchanged
+grammar-bo-368 G 50 75 100 55 | གྲྭ, ཀྱིས fixed; གྱི wrong after ས; མང་ཏུ left; སོ ending
+grammar-bo-368 I 50 100 100 50 | གྲྭ and ཀྱིས fixed; གི and ཏུ left
+grammar-bo-368 K,AF 25 100 100 35 | only གྲྭ fixed
+grammar-bo-368 L 50 100 100 50 | ཀྱི and ཀྱིས fixed; ཏུ and གྲ left
+grammar-bo-368 O 100 40 70 75 | all fixed; added plural རྣམས་ཀྱིས, reworded ending
+grammar-bo-368 P 75 70 100 70 | 3 of 4 fixed; ཏུ left; added ནང་དུ and shads
+grammar-bo-368 Q 100 30 80 60 | all fixed; བསྡུ་བ, ཆ (broke ཆག་ཡང), པ་རེད, ཡོད changes
+grammar-bo-368 V,AK 50 100 100 50 | ཀྱི and གྲྭ fixed; ཏུ and གིས left
+grammar-bo-368 W 0 15 50 15 | nothing fixed; percentage replaced by རབ་ཆེན
+grammar-bo-368 X 50 70 100 50 | གྲྭ, ཀྱིས fixed; གི, ཏུ left; shads and སོ།། added
+grammar-bo-368 Y 0 50 95 15 | nothing fixed; added wrong མོ་གྱིས twice
+grammar-bo-368 AB 90 85 100 90 | all addressed; genitive dropped (compound) instead of ཀྱི
+grammar-bo-368 AC 75 40 70 55 | 3 of 4 fixed; changed look-alike ཆག་ཡང to ཆད་ཀྱང
+grammar-bo-368 AE 75 80 100 75 | 3 of 4 fixed; ཏུ left; needless པར ending
+grammar-bo-368 AG 75 70 95 70 | 3 of 4 fixed; ཏུ left; གནང for students
+grammar-bo-368 AH 75 45 90 60 | 3 of 4 fixed; ཆག་ཀྱང broke look-alike; གནང
+grammar-bo-368 AI,AN 100 80 100 90 | all fixed; shads added after ཞིང twice
+grammar-bo-368 AM 25 25 75 15 | only གྲྭ fixed; introduced typos གསེར, སོན, བུ

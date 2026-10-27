@@ -1,0 +1,120 @@
+translation-bo-en-157 A,N,AM 100 97 100 | clean
+translation-bo-en-157 B 100 97 100 | clean
+translation-bo-en-157 C 100 95 100 | clean
+translation-bo-en-157 D 100 95 100 | clean; in your phone slightly off
+translation-bo-en-157 E 100 97 100 | clean
+translation-bo-en-157 F 0 50 20 | unrelated religious text
+translation-bo-en-157 G 100 95 100 | clean
+translation-bo-en-157 H 100 97 100 | clean
+translation-bo-en-157 I 100 97 100 | clean
+translation-bo-en-157 J 10 70 40 | calendar instead of photos and phone
+translation-bo-en-157 K 100 98 100 | clean
+translation-bo-en-157 L 100 95 100 | clean
+translation-bo-en-157 M 100 97 100 | clean
+translation-bo-en-157 O 100 95 100 | clean
+translation-bo-en-157 P 100 97 100 | clean
+translation-bo-en-157 Q 30 40 70 | garbled; monthly copy and loss sentence distorted
+translation-bo-en-157 R 88 95 100 | lost dropped (damaged or broken)
+translation-bo-en-157 S,AK 100 97 100 | clean
+translation-bo-en-157 T 50 92 100 | flash drive instead of computer; lost dropped
+translation-bo-en-157 U 95 95 100 | will be gone softened to could
+translation-bo-en-157 V 100 97 100 | clean
+translation-bo-en-157 W 97 95 100 | can softened to should
+translation-bo-en-157 X 100 90 100 | clean; missing article before cloud storage service
+translation-bo-en-157 Y 100 97 100 | clean
+translation-bo-en-157 Z 100 95 100 | clean
+translation-bo-en-157 AA 100 97 100 | clean
+translation-bo-en-157 AB 100 97 100 | clean
+translation-bo-en-157 AC 0 60 20 | unrelated text about flowers
+translation-bo-en-157 AD 10 75 40 | passport photos and thumbprint invented
+translation-bo-en-157 AE 100 97 100 | clean
+translation-bo-en-157 AF 100 95 100 | clean
+translation-bo-en-157 AG 0 60 20 | unrelated text about barley
+translation-bo-en-157 AH 100 97 100 | clean
+translation-bo-en-157 AI 0 40 20 | unrelated meditation text
+translation-bo-en-157 AJ 20 75 50 | folder pages and PDF instead of phone photos
+translation-bo-en-157 AL 98 97 100 | clean; malfunctions for damaged
+translation-bo-en-157 AN 100 97 100 | clean
+translation-bo-en-157 AO 45 90 100 | Google Drive and iCloud invented; lost dropped
+translation-bo-en-157 AP 100 97 100 | clean
+translation-bo-en-158 A 5 60 30 | unrelated lunar device text
+translation-bo-en-158 B 100 98 100 | clean
+translation-bo-en-158 C 100 97 100 | clean
+translation-bo-en-158 D 100 98 100 | clean
+translation-bo-en-158 E 97 97 100 | in 2027 shifted to by 2027
+translation-bo-en-158 F 100 98 100 | clean
+translation-bo-en-158 G 88 92 100 | river name dropped; choppy
+translation-bo-en-158 H 40 85 90 | date and river wrong; two years, officials, plan lost
+translation-bo-en-158 I 90 95 100 | construction team instead of local officials
+translation-bo-en-158 J,AI 100 98 100 | clean
+translation-bo-en-158 K 82 92 100 | Monday mistranslated as place names
+translation-bo-en-158 L 55 90 100 | wrong river, Monday lost, officials garbled
+translation-bo-en-158 M 100 98 100 | clean
+translation-bo-en-158 N 98 97 100 | clean; by the year 2027
+translation-bo-en-158 O 0 60 20 | unrelated undergarment text
+translation-bo-en-158 P 100 98 100 | clean
+translation-bo-en-158 Q 100 98 100 | clean
+translation-bo-en-158 R 5 60 30 | unrelated calendar text
+translation-bo-en-158 S 70 95 100 | last month and Gichu wrong
+translation-bo-en-158 T 70 92 100 | mid-March, about, foundation laid wrong
+translation-bo-en-158 U 92 95 100 | next year invented
+translation-bo-en-158 V 100 95 100 | clean; Skyid Chu transliteration
+translation-bo-en-158 W 100 98 100 | clean
+translation-bo-en-158 X 100 95 100 | clean
+translation-bo-en-158 Y 100 95 100 | clean
+translation-bo-en-158 Z 100 95 100 | clean
+translation-bo-en-158 AA 100 97 100 | clean
+translation-bo-en-158 AB 70 97 100 | wrong river; Monday dropped
+translation-bo-en-158 AC 97 98 100 | clean; by 2027
+translation-bo-en-158 AD 55 60 90 | Monday garbled into zodiac days; workers
+translation-bo-en-158 AE 70 95 100 | Shigatse river and 15th wrong
+translation-bo-en-158 AF 100 98 100 | clean; Lhasa River is Kyichu
+translation-bo-en-158 AG 88 97 100 | river name dropped
+translation-bo-en-158 AH 82 95 100 | full moon instead of Monday
+translation-bo-en-158 AJ 100 98 100 | clean
+translation-bo-en-158 AK 0 70 30 | unrelated Dalai Lama anniversary
+translation-bo-en-158 AL 98 97 100 | clean; by 2027
+translation-bo-en-158 AM 75 97 100 | Skai River and Saturday wrong
+translation-bo-en-158 AN 100 98 100 | clean
+translation-bo-en-158 AO 100 98 100 | clean
+translation-bo-en-158 AP 100 98 100 | clean
+translation-bo-en-159 A 100 97 100 | clean
+translation-bo-en-159 B,R,AO 100 98 100 | clean
+translation-bo-en-159 C 70 95 100 | Qamdo and uncle wrong
+translation-bo-en-159 D 20 70 50 | translation course, five-year-old, publication invented
+translation-bo-en-159 E 92 97 100 | Saturday lost (next week)
+translation-bo-en-159 F 100 98 100 | clean
+translation-bo-en-159 G 100 98 100 | clean
+translation-bo-en-159 H 88 97 100 | Monday instead of Saturday
+translation-bo-en-159 I 70 95 100 | aunt and next month wrong
+translation-bo-en-159 J 75 95 100 | grandmother and Friday wrong
+translation-bo-en-159 K 100 97 100 | clean
+translation-bo-en-159 L 75 95 100 | grandmother and Friday wrong
+translation-bo-en-159 M 65 92 100 | five-year-old, Kangsan, next week wrong
+translation-bo-en-159 N 75 92 100 | more than dropped; full moon day wrong
+translation-bo-en-159 O 75 95 100 | mother and Monday wrong
+translation-bo-en-159 P 0 20 0 | garbled unrelated text
+translation-bo-en-159 Q 85 97 100 | father instead of grandfather
+translation-bo-en-159 S 75 95 100 | mother and Friday wrong
+translation-bo-en-159 T 100 97 100 | clean
+translation-bo-en-159 U 78 95 100 | grandmother; next week
+translation-bo-en-159 V 97 95 100 | next dropped before Saturday
+translation-bo-en-159 W 88 97 100 | grandmother instead of grandfather
+translation-bo-en-159 X 88 95 100 | Friday instead of Saturday
+translation-bo-en-159 Y 85 97 100 | father instead of grandfather
+translation-bo-en-159 Z 92 95 100 | more than dropped
+translation-bo-en-159 AA 88 97 100 | Thursday instead of Saturday
+translation-bo-en-159 AB 0 50 20 | unrelated Kangyur text
+translation-bo-en-159 AC 100 97 100 | clean
+translation-bo-en-159 AD 100 98 100 | clean
+translation-bo-en-159 AE 10 75 40 | mostly unrelated calligraphy text
+translation-bo-en-159 AF 100 97 100 | clean
+translation-bo-en-159 AG 85 97 100 | mother instead of grandfather
+translation-bo-en-159 AH 100 98 100 | clean
+translation-bo-en-159 AI 100 98 100 | clean
+translation-bo-en-159 AJ 100 98 100 | clean
+translation-bo-en-159 AK 10 45 40 | garbled; fifth grade and Friday
+translation-bo-en-159 AL 5 70 30 | unrelated calligraphy course text
+translation-bo-en-159 AM 5 70 30 | unrelated textbooks and minister text
+translation-bo-en-159 AN 85 97 100 | father instead of grandfather
+translation-bo-en-159 AP 75 95 100 | grandmother; prize date lost

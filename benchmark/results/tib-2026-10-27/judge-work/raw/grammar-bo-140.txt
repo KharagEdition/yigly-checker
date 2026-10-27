@@ -1,0 +1,100 @@
+grammar-bo-557 A,C,Z,AN 0 100 100 25 | input returned unchanged
+grammar-bo-557 B,AH 35 100 100 40 | only genitive fixed
+grammar-bo-557 D 70 100 100 70 | tsheg in དཔེཆ missed
+grammar-bo-557 E,F,K,L,Q,U,Y,AG 70 100 100 75 | shad after ཆོག not removed
+grammar-bo-557 G 65 65 100 60 | shad after ཆོག kept; wrong shad after ལྟར་ན
+grammar-bo-557 H 30 75 85 30 | only shad fixed; ལ་ཕུག corrupted to ལག
+grammar-bo-557 I 0 70 100 15 | no fixes; needless ཕེབས for students
+grammar-bo-557 J 100 55 95 65 | fixed; wrong shad after ན, ཡི verb ending
+grammar-bo-557 M 95 75 100 80 | all fixed; wrong shad after ལྟར་ན
+grammar-bo-557 N 55 15 80 35 | genitive missed; many rewordings
+grammar-bo-557 O 35 85 100 40 | only tsheg fixed; ཡག་པོར needless
+grammar-bo-557 P 60 45 90 50 | shad missed; ཕེབས, humble འབུལ wrong, extra shad
+grammar-bo-557 R 70 100 100 70 | shad after ཆོག kept with space
+grammar-bo-557 S 0 40 75 10 | no fixes; དཔེ་ཆ corrupted
+grammar-bo-557 T,W 35 100 100 40 | only tsheg fixed
+grammar-bo-557 V 0 0 25 0 | garbled, letters dropped throughout
+grammar-bo-557 X 95 55 95 75 | fixed; shad after ན, honorifics added
+grammar-bo-557 AA 70 100 100 70 | shad after ཆོག kept with space
+grammar-bo-557 AD 100 85 100 95 | all fixed; needless ལྟ→བལྟ twice
+grammar-bo-557 AE 30 50 70 25 | only tsheg; བཞི་ཆ corrupted changes figure
+grammar-bo-557 AF 35 85 100 40 | only tsheg; dropped དེ
+grammar-bo-557 AI 0 70 85 10 | no fixes; བརྡ corrupted
+grammar-bo-557 AJ 55 85 100 55 | shad missed; ཆ dropped from དཔེ་ཆ
+grammar-bo-557 AK 100 80 100 85 | all fixed; སྤྲོད→སྤྲད tense
+grammar-bo-557 AL 65 75 100 60 | shad after ཆོག kept; wrong shad after ན
+grammar-bo-557 AM 70 90 100 70 | shad after ཆོག kept; ལྟ→བལྟ needless
+grammar-bo-558 B 50 50 95 60 | clean control; dropped ཞེས, ཟས→ཟོས
+grammar-bo-558 F 50 50 100 50 | clean control; wrong ergative ཚང་མས, ཟོས
+grammar-bo-558 H 0 0 70 25 | wrong honorifics for students throughout
+grammar-bo-558 J 25 10 80 35 | wrong self-honorifics ཕེབས, བཞེས
+grammar-bo-558 K 0 0 75 25 | wrong self-honorifics and rewording
+grammar-bo-558 L,R 75 75 100 75 | honorific མཚན wrongly used for plant names
+grammar-bo-558 N 50 40 90 55 | wrong self-honorific ཕེབས twice
+grammar-bo-558 S 50 45 95 60 | wrong ཕེབས; ངང→སུ
+grammar-bo-558 T 25 10 80 30 | wrong honorifics ཕེབས, བཞེས, མཚན
+grammar-bo-558 U 25 20 85 35 | wrong self-honorifics
+grammar-bo-558 V 25 20 100 30 | doubled shads throughout
+grammar-bo-558 W 50 40 95 60 | several needless edits, མཚན wrong
+grammar-bo-558 Y 25 20 85 40 | wrong ཕེབས twice, མཚན
+grammar-bo-558 Z 0 15 100 10 | tshegs before shad after ང removed, extra shad
+grammar-bo-558 AB 25 15 90 40 | wrong ཕེབས and several needless edits
+grammar-bo-558 AC 75 70 90 70 | one wrong self-honorific ཕེབས
+grammar-bo-558 AD 75 75 100 75 | བཙུགས misspelled ཙུགས
+grammar-bo-558 AE 75 75 100 75 | wrong shad after འདུག
+grammar-bo-558 AG 25 20 85 35 | wrong self-honorifics ཕེབས
+grammar-bo-558 AH 25 25 90 25 | wrong ergative ཚོས on intransitives
+grammar-bo-558 AI 75 70 100 75 | self-honorific བཞེས for eating
+grammar-bo-558 AJ 50 50 100 50 | wrong shad after འདུག; tense ཟས→ཟ
+grammar-bo-558 AK 50 50 100 55 | ལ→དུ and བཟས needless
+grammar-bo-558 AL 0 0 50 15 | self-honorifics, ཁ་ལག→ཕྱག corrupt
+grammar-bo-558 AM 75 75 100 75 | tsheg joins two sentences after འདུག
+grammar-bo-559 A 0 50 80 5 | no fixes; ཕྱག་འཚལ corrupted, paragraphs merged
+grammar-bo-559 B,Z 85 100 100 85 | final particle ནམ missed
+grammar-bo-559 C 70 60 70 60 | ergative, final missed; སྐུ་པར→སྐུ་གཟུགས changes meaning
+grammar-bo-559 D 70 100 100 70 | genitive and final particle missed
+grammar-bo-559 E 0 95 100 10 | no fixes
+grammar-bo-559 F 5 0 5 0 | most of the letter dropped
+grammar-bo-559 G,AD 70 100 100 70 | བཞུགས and final particle missed
+grammar-bo-559 H 55 85 100 55 | genitive, ergative, final missed
+grammar-bo-559 I 85 100 100 85 | ergative སྒྲོལ་མས missed
+grammar-bo-559 J 85 55 85 65 | ergative missed; self-honorific གནང, paragraphs merged
+grammar-bo-559 K 85 90 100 85 | final particle missed; གཟིམ་ཁྲི acceptable
+grammar-bo-559 L 0 85 100 10 | no fixes; extra shad
+grammar-bo-559 M 100 30 80 60 | fixed, but several phrases rewritten
+grammar-bo-559 N 55 100 100 55 | genitive, བཞུགས, final missed
+grammar-bo-559 O 100 70 100 70 | fixed; wrong གྱི after གཏོང, ཕེབ corrupted
+grammar-bo-559 Q 10 70 85 15 | only tsheg; ད་ལོ changed
+grammar-bo-559 R,S 70 100 100 70 | ཕེབས and final particle missed
+grammar-bo-559 T 70 95 100 70 | བཞུགས and final particle missed
+grammar-bo-559 U 100 95 100 95 | all fixed; double shad at end
+grammar-bo-559 V 0 85 85 5 | no fixes; paragraphs merged
+grammar-bo-559 W 100 80 85 85 | fixed; paragraphs merged
+grammar-bo-559 X 70 95 100 70 | genitive and final particle missed
+grammar-bo-559 Y,AB,AL 85 85 85 80 | final particle missed; paragraphs merged
+grammar-bo-559 AA 55 100 100 55 | genitive, ergative, final missed
+grammar-bo-559 AC 0 60 85 5 | no fixes; letters corrupted
+grammar-bo-559 AE 0 75 85 5 | no fixes; paragraphs merged
+grammar-bo-559 AF,AJ 10 100 100 15 | only tsheg fixed
+grammar-bo-559 AG 70 70 85 65 | 2 missed; རིང corrupted to རང
+grammar-bo-559 AH 85 75 85 75 | final missed; paragraphs merged, double shad
+grammar-bo-559 AI 85 75 100 80 | final missed; several needless edits
+grammar-bo-559 AK 85 95 100 85 | final particle missed
+grammar-bo-559 AM 0 75 85 5 | no fixes; paragraphs merged
+grammar-bo-560 A,F,O,S,U,AA,AK,AM 35 100 100 40 | only genitive fixed
+grammar-bo-560 B,C,I,J,N,Q,V,W,AC,AL 70 100 100 75 | missing ergative ཚང་མས not added
+grammar-bo-560 D 0 70 85 10 | no fixes; ལུས་པོ corrupted
+grammar-bo-560 E,G,L,X,AB,AD,AN 0 100 100 25 | input returned unchanged
+grammar-bo-560 H 30 70 90 30 | only shad fixed; ལྟར corrupted
+grammar-bo-560 K 0 10 50 5 | sentence dropped; no fixes
+grammar-bo-560 M 65 70 80 60 | ergative missed; རྒྱགས corrupted
+grammar-bo-560 P 100 40 90 70 | fixed; several phrases reworded
+grammar-bo-560 R 35 100 100 40 | only genitive; shad kept with space
+grammar-bo-560 T 0 40 90 15 | no fixes; ལུས་པོ→གཟུགས་ཁམས thrice
+grammar-bo-560 Z 0 70 100 15 | no fixes; needless edits
+grammar-bo-560 AE 35 75 90 35 | only genitive; ལྟར→ལ changes meaning
+grammar-bo-560 AF 35 100 100 40 | only genitive fixed
+grammar-bo-560 AG 65 50 95 55 | ergative missed; wrong གི after ཐུབ, edits
+grammar-bo-560 AH 0 90 100 15 | no fixes; རྒྱུགས→རྒྱུག
+grammar-bo-560 AI 0 95 100 15 | no fixes
+grammar-bo-560 AJ 0 30 70 10 | no fixes; kidney changed to heart, other edits

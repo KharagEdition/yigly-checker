@@ -1,0 +1,28 @@
+grammar-bo-041 A,B,C,H,J,L,M,N,O,P,Q,R,U,V,W,Y,AD,AE,AG,AK,AM,AN 0 100 100 30 | unchanged, both errors left
+grammar-bo-041 D,AA 0 75 75 25 | final particle changed to wrong continuative ཏེ, connective not fixed
+grammar-bo-041 F,K,S,Z,AF 50 100 100 60 | final particle fixed, connective ཞིང left
+grammar-bo-041 G,AC 50 100 100 60 | connective fixed, final ཏོ left
+grammar-bo-041 I 0 75 75 25 | wrong ending སྟེ, connective not fixed
+grammar-bo-041 AH 100 60 90 70 | both fixed but changed བརྡུངས to རྡུངས
+grammar-bo-041 AI 15 70 85 40 | dropped final particle, connective not fixed
+grammar-bo-041 AO 50 85 95 55 | final fixed, connective left, added double shad
+grammar-bo-042 N,Q,R,V,X,Y,AE,AG 0 100 100 50 | unchanged, error left
+grammar-bo-042 AA 0 25 50 20 | not fixed, la-don ཨ་རིར changed to wrong genitive ཨ་རིའི
+grammar-bo-042 AI 100 50 75 70 | fixed, needless honorific བཞུགས for the younger brother
+grammar-bo-042 AJ 40 75 50 40 | allomorph fixed but genitive turned into ergative གྱིས
+grammar-bo-043 G,P,Q 0 100 100 50 | unchanged, honorific error left
+grammar-bo-043 S,AM 100 40 85 50 | fixed, wrong ergative བླ་མ་གིས added to intransitive subject
+grammar-bo-043 T 70 70 85 45 | honorific fixed, dropped སོང, tsheg before shad
+grammar-bo-043 AA,AG 80 75 85 75 | honorific fixed, dropped སོང
+grammar-bo-043 AD 100 90 100 75 | fixed, tsheg dropped before shad after ང
+grammar-bo-043 AK,AL,AN 100 70 95 85 | fixed, dropped ནང
+grammar-bo-044 A 40 25 60 40 | clean control: made Dolma honorific, garbled ཁ་ཕྱག་གནངས
+grammar-bo-044 C 25 0 25 40 | clean control: changed cooked to ate (honorific), double shad
+grammar-bo-044 E 75 70 90 90 | clean control: needless synonym ཁ་ཟས
+grammar-bo-044 H 50 40 85 60 | clean control: needless honorifics ཞལ་ལག and གནང
+grammar-bo-044 J 50 25 40 50 | clean control: བཟོས changed to བཟས (ate), meaning changed
+grammar-bo-044 Q,AB 50 50 90 50 | clean control: ergative made wrong སྒྲོལ་མ་གིས
+grammar-bo-044 AH 25 10 40 40 | clean control: honorific noun and verb ate, meaning changed
+grammar-bo-044 AI 40 30 70 45 | clean control: dubious honorific ཞལ་ཕྱག
+grammar-bo-044 AK 75 75 100 75 | clean control: tsheg dropped before shad after ང
+grammar-bo-044 AN 40 25 40 40 | clean control: food replaced by ཕྱག (hand)

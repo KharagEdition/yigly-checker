@@ -1,0 +1,4 @@
+grammar-bo-021 A,B,E,I,J,O,S,U,V,Y,Z,AF,AG,AJ,AL,AO 100 100 100 100 | equals the answer key
+grammar-bo-022 A,B,C,D,E,F,G,I,J,K,L,M,N,O,P,Q,R,S,T,U,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AH,AJ,AK,AL,AM,AN,AO 100 100 100 100 | equals the answer key
+grammar-bo-023 B,C,D,J,L,O,W,Z,AA,AC,AD,AE,AN,AO 100 100 100 100 | equals the answer key
+grammar-bo-024 G,H,L,M,Q,R,S,T,V,X,Z,AC,AD,AE,AF,AH,AK,AL,AN 100 100 100 100 | equals the answer key

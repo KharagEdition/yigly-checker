@@ -1,0 +1,33 @@
+grammar-bo-185 A 0 25 30 20 | ergative not fixed; གྲོ replaced by ཕེབས, garbled
+grammar-bo-185 B 0 50 60 30 | ergative not fixed; གྲོ misspelled as གྲོད
+grammar-bo-185 D 100 40 50 50 | fixed; verb བརྔས changed to བརྩེགས, meaning altered
+grammar-bo-185 E,J,L,AE,AO 0 100 100 60 | returned unchanged; ergative not fixed
+grammar-bo-185 O 0 75 100 45 | ergative not fixed; removed required tsheg in སོང་།
+grammar-bo-185 AB 100 40 50 50 | fixed; verb changed to བརྟགས, meaning altered
+grammar-bo-185 AG 0 40 50 25 | ergative not fixed; verb garbled to བརྒྱུད
+grammar-bo-186 A 100 60 85 80 | both fixed via ལགས་ཀྱིས; needless honorific གནང and ལགས
+grammar-bo-186 B,AL 50 100 100 65 | spelling fixed; missing ergative not fixed
+grammar-bo-186 D 60 80 100 50 | spelling fixed; ergative added with wrong allomorph ཨ་མ་གིས
+grammar-bo-186 E,AI 100 80 95 90 | both fixed; ལགས་ཀྱིས valid but adds ལགས
+grammar-bo-186 G,O,S,U,V,Y,AG,AK,AM 0 100 100 45 | returned unchanged; both errors remain
+grammar-bo-186 K 0 50 70 25 | both errors remain; garbled རུང appended
+grammar-bo-186 M,R,AB,AN 50 100 100 60 | ergative fixed; ཡི་གི misspelling left
+grammar-bo-186 W 50 75 90 45 | ergative fixed; ཡི་གི changed to wrong ཡིག་གི
+grammar-bo-186 AC 95 80 100 90 | both fixed; ཡིག་ཅིག valid alternative wording
+grammar-bo-186 AH 0 60 80 25 | both errors remain; stray ར appended
+grammar-bo-186 AJ 50 90 90 50 | ergative fixed; misspelling changed to wrong ཡི་གུ
+grammar-bo-187 B,D,G,H,Q,T,Y,AA,AB,AE,AI,AO 90 75 75 90 | clean control: needless register change ཁྱོད to ཁྱེད
+grammar-bo-187 M 60 40 40 50 | ཁྱེད change and question particle ནམ cut to ན, meaning altered
+grammar-bo-187 S 70 60 50 55 | question particle ནམ changed to ན, no longer a question
+grammar-bo-187 W 50 40 40 30 | garbled ནམ་སུམ་ཡོད appended to clean text
+grammar-bo-187 AD 90 70 75 90 | clean control: needless ཁྱེད་རང་གི register change
+grammar-bo-188 A,C,D,J,M,N,Q,S,AC,AM,AN,AO 0 100 100 60 | returned unchanged; ergative not fixed
+grammar-bo-188 B 100 50 60 55 | fixed; ཁ་ཤས garbled to ཞལ་ཤས
+grammar-bo-188 G 0 50 60 30 | ergative not fixed; ཚལ changed to ཚོང
+grammar-bo-188 H 100 75 100 75 | fixed; removed required tsheg in སོང་།
+grammar-bo-188 X 100 60 90 55 | fixed; stray ག added before shad
+grammar-bo-188 Y 100 55 80 55 | fixed; auxiliary སོང wrongly changed to ཕྱིན
+grammar-bo-188 AE 100 50 60 70 | fixed; vegetables changed to goods ཚོང་ཟོག
+grammar-bo-188 AF 100 70 80 60 | fixed; verb misspelled བཙངས
+grammar-bo-188 AI 0 60 70 30 | ergative not fixed; verb garbled བཙོགས
+grammar-bo-188 AJ 100 45 50 45 | fixed; ཚལ garbled to ཚོགས

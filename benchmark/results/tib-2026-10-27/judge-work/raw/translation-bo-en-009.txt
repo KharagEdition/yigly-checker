@@ -1,0 +1,73 @@
+translation-bo-en-025 A 95 85 70 | "Venerable" overdoes respect for a teacher
+translation-bo-en-025 B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,T,U,Y,AA,AB,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AM,AN,AP 100 100 100 | clean
+translation-bo-en-025 R,X 100 90 85 | "Respected" slightly overdone
+translation-bo-en-025 S 75 75 60 | plural "Venerable ones", overdone address
+translation-bo-en-025 V 95 80 80 | "Good teacher" unidiomatic address
+translation-bo-en-025 W 5 30 50 | wrong meaning, untranslated name, garbled
+translation-bo-en-025 Z 0 60 30 | unrelated sentence
+translation-bo-en-025 AI 100 90 85 | "Dear teacher" slightly off register
+translation-bo-en-025 AO 0 50 30 | unrelated sentence
+translation-bo-en-026 A,M,X 100 100 100 | clean
+translation-bo-en-026 B,C 100 95 100 | clean
+translation-bo-en-026 D 100 100 100 | clean
+translation-bo-en-026 E 100 100 100 | clean
+translation-bo-en-026 F 0 0 0 | placeholder, no translation
+translation-bo-en-026 G 5 60 70 | calligraphy and night practice invented
+translation-bo-en-026 H 100 95 95 | clean, "one" slightly stiff
+translation-bo-en-026 I 100 95 100 | clean
+translation-bo-en-026 J 100 95 100 | clean
+translation-bo-en-026 K 100 100 100 | clean
+translation-bo-en-026 L,P,Z,AJ 100 95 100 | clean
+translation-bo-en-026 N 100 95 100 | clean
+translation-bo-en-026 O 100 100 100 | clean
+translation-bo-en-026 Q 100 95 100 | clean
+translation-bo-en-026 R 100 85 100 | "studying and practicing" calque
+translation-bo-en-026 S 100 85 95 | stiff "one" phrasing
+translation-bo-en-026 T 40 90 100 | thirty-one pages instead of thirty minutes
+translation-bo-en-026 U 0 70 50 | unrelated sentence
+translation-bo-en-026 V 100 100 100 | clean
+translation-bo-en-026 W 50 95 100 | 50 minutes instead of thirty
+translation-bo-en-026 Y 100 95 95 | clean, "one" slightly stiff
+translation-bo-en-026 AA 50 90 100 | thirty words instead of minutes
+translation-bo-en-026 AB 50 85 100 | "about twenty to thirty", "at least" lost
+translation-bo-en-026 AC 15 85 100 | translation work and three pages, wrong
+translation-bo-en-026 AD 50 90 100 | thirty words instead of minutes
+translation-bo-en-026 AE 0 60 30 | unrelated sentence
+translation-bo-en-026 AF 100 100 100 | clean
+translation-bo-en-026 AG 55 95 100 | pages instead of minutes
+translation-bo-en-026 AH 100 95 95 | clean, "one" slightly stiff
+translation-bo-en-026 AI 100 95 100 | clean
+translation-bo-en-026 AK 100 100 100 | clean
+translation-bo-en-026 AL 100 100 100 | clean
+translation-bo-en-026 AM 100 95 95 | clean, "one" slightly stiff
+translation-bo-en-026 AN 20 90 100 | scriptures and pages, wrong
+translation-bo-en-026 AO 100 95 100 | clean
+translation-bo-en-026 AP 100 100 100 | clean
+translation-bo-en-027 A,Z,AJ 100 100 100 | clean
+translation-bo-en-027 B,R,S,AM 100 100 100 | clean
+translation-bo-en-027 C,H 100 100 100 | clean
+translation-bo-en-027 D 50 60 100 | "graduates passed out", causal link lost, tense
+translation-bo-en-027 E,J,K 100 100 100 | clean
+translation-bo-en-027 F 100 100 100 | clean
+translation-bo-en-027 G 0 70 50 | unrelated content
+translation-bo-en-027 I 100 95 100 | clean
+translation-bo-en-027 L,M,N,AI,AO 100 100 100 | clean
+translation-bo-en-027 O 5 60 60 | essay competition invented, wrong
+translation-bo-en-027 P 40 95 100 | "showed up" instead of passed
+translation-bo-en-027 Q 40 90 100 | "appeared for" instead of passed
+translation-bo-en-027 T 20 90 100 | graduation ceremony, wrong
+translation-bo-en-027 U 100 100 100 | clean
+translation-bo-en-027 V 0 60 30 | unrelated sentence
+translation-bo-en-027 W 100 100 100 | clean
+translation-bo-en-027 X,Y,AN 100 100 100 | clean
+translation-bo-en-027 AA 25 90 100 | writing competition participation, wrong
+translation-bo-en-027 AB 100 100 100 | clean
+translation-bo-en-027 AC 95 100 100 | "extremely" slightly intensified
+translation-bo-en-027 AD 0 50 50 | unrelated content
+translation-bo-en-027 AE 45 90 100 | graduated instead of passed exam, causal lost
+translation-bo-en-027 AF 40 95 100 | "showed up" instead of passed
+translation-bo-en-027 AG 45 90 100 | completed studies instead of passed exam
+translation-bo-en-027 AH 50 90 100 | completed instead of passed, causal lost
+translation-bo-en-027 AK 95 95 100 | "extremely" slightly intensified
+translation-bo-en-027 AL 95 100 100 | "extremely" slightly intensified
+translation-bo-en-027 AP 40 90 100 | "appeared for" instead of passed

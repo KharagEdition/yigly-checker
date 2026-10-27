@@ -1,0 +1,3909 @@
+{
+  "taken_at": "2026-10-26T23:01:30.016Z",
+  "models": {
+    "gemini-2.5-flash-lite": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.1,
+      "price_out": 0.4
+    },
+    "gemini-3.5-flash-lite": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.3,
+      "price_out": 2.5
+    },
+    "gemini-3.8-flash": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.825,
+      "price_out": 4.125
+    },
+    "gpt-5-nano": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.05,
+      "price_out": 0.4
+    },
+    "gpt-5.4-mini": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.75,
+      "price_out": 4.5
+    },
+    "gemini-3.1-flash-lite": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.25,
+      "price_out": 1.5
+    },
+    "gpt-4.1-mini": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.4,
+      "price_out": 1.6
+    },
+    "gpt-4o-mini": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.15,
+      "price_out": 0.6
+    },
+    "gpt-5.4-nano": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.2,
+      "price_out": 1.25
+    },
+    "claude-haiku-5-5": {
+      "source": "models.json list price (vendor)",
+      "price_in": 0.1,
+      "price_out": 0.5
+    },
+    "claude-sonnet-5-5": {
+      "source": "models.json list price (vendor)",
+      "price_in": 2,
+      "price_out": 10
+    },
+    "z-ai/glm-5.2": {
+      "source": "openrouter endpoints API",
+      "hosts": 34,
+      "price_in_min": 0.0324,
+      "price_in_median": 0.99,
+      "price_out_min": 0.594,
+      "price_out_median": 4.4,
+      "quantizations": [
+        "unknown",
+        "fp4",
+        "fp8",
+        "nvfp4"
+      ],
+      "endpoints": [
+        {
+          "host": "Relace",
+          "quantization": "unknown",
+          "price_in": 0.0324,
+          "price_out": 7.1524,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "fp4",
+          "price_in": 0.0341,
+          "price_out": 7,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.189,
+          "price_out": 0.594,
+          "price_reasoning": null,
+          "uptime_1d": 99.92841803865426,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "fp4",
+          "price_in": 0.19,
+          "price_out": 8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.19,
+          "price_out": 8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.45,
+          "price_out": 1.44,
+          "price_reasoning": null,
+          "uptime_1d": 99.65753424657534,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.56,
+          "price_out": 1.76,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.5625,
+          "price_out": 1.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Ambient",
+          "quantization": "fp8",
+          "price_in": 0.6,
+          "price_out": 2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp4",
+          "price_in": 0.6188,
+          "price_out": 2.167,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp4",
+          "price_in": 0.62,
+          "price_out": 2.42,
+          "price_reasoning": null,
+          "uptime_1d": 99.51388888888889,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.6496,
+          "price_out": 2.0416,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.7,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.82817869415808,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.7,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 96.90522243713733,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.938,
+          "price_out": 2.948,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 0.966,
+          "price_out": 3.036,
+          "price_reasoning": null,
+          "uptime_1d": 98.93617021276596,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Inceptron",
+          "quantization": "fp4",
+          "price_in": 0.99,
+          "price_out": 1.782,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Morph",
+          "quantization": "fp8",
+          "price_in": 1.08,
+          "price_out": 4.752,
+          "price_reasoning": null,
+          "uptime_1d": 97.28506787330316,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 1.12,
+          "price_out": 3.52,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Decart",
+          "quantization": "fp4",
+          "price_in": 1.2,
+          "price_out": 8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Nebius",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 96.42529789184235,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mistral",
+          "quantization": "nvfp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 97.0776906628653,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Together",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.89440337909187,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.87819732034104,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Friendli",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.89785495403473,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Z.AI",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mistral",
+          "quantization": "unknown",
+          "price_in": 1.54,
+          "price_out": 4.84,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.87966305655837,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.69465648854961,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 2.31,
+          "price_out": 7.26,
+          "price_reasoning": null,
+          "uptime_1d": 98.01980198019803,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 41,
+      "price_in_min": 0.0432,
+      "price_in_median": 0.2,
+      "price_out_min": 0.01,
+      "price_out_median": 0.84,
+      "quantizations": [
+        "fp4",
+        "fp8",
+        "unknown",
+        "mxfp4"
+      ],
+      "endpoints": [
+        {
+          "host": "OpenInference",
+          "quantization": "fp4",
+          "price_in": 0.0432,
+          "price_out": 0.01,
+          "price_reasoning": null,
+          "uptime_1d": 97.98611111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.0477,
+          "price_out": 0.1908,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Relace",
+          "quantization": "unknown",
+          "price_in": 0.07,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Decart",
+          "quantization": "fp4",
+          "price_in": 0.09,
+          "price_out": 0.18,
+          "price_reasoning": null,
+          "uptime_1d": 91.875,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp4",
+          "price_in": 0.09,
+          "price_out": 0.25,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp4",
+          "price_in": 0.09,
+          "price_out": 0.25,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp8",
+          "price_in": 0.103,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp8",
+          "price_in": 0.103,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Reka",
+          "quantization": "unknown",
+          "price_in": 0.105,
+          "price_out": 0.84,
+          "price_reasoning": null,
+          "uptime_1d": 99.65277777777779,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.112,
+          "price_out": 0.336,
+          "price_reasoning": null,
+          "uptime_1d": 99.56647398843931,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp8",
+          "price_in": 0.13,
+          "price_out": 0.65,
+          "price_reasoning": null,
+          "uptime_1d": 99.65277777777779,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.135,
+          "price_out": 0.54,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.42,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.147,
+          "price_out": 0.588,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.165,
+          "price_out": 0.66,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "ModelRun",
+          "quantization": "fp4",
+          "price_in": 0.17,
+          "price_out": 0.67,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.18,
+          "price_out": 0.72,
+          "price_reasoning": null,
+          "uptime_1d": 99.78888106966924,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "mxfp4",
+          "price_in": 0.19,
+          "price_out": 0.65,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.195,
+          "price_out": 0.78,
+          "price_reasoning": null,
+          "uptime_1d": 99.48755490483163,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Morph",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 0.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mancer 2",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 97.92709077912795,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.21,
+          "price_out": 0.63,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.21,
+          "price_out": 0.84,
+          "price_reasoning": null,
+          "uptime_1d": 99.79166666666667,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.21,
+          "price_out": 0.84,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.225,
+          "price_out": 0.9,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Makora",
+          "quantization": "fp8",
+          "price_in": 0.26,
+          "price_out": 1.17,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "fp8",
+          "price_in": 0.29,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.23611111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Nebius",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "PrimeIntellect",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cohere",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.0271021542738,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Together",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Modal",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.02777777777779,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.58333333333333,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.45,
+          "price_out": 1.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "unknown",
+          "price_in": 0.6,
+          "price_out": 2.4,
+          "price_reasoning": null,
+          "uptime_1d": 89.4572025052192,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "deepseek/deepseek-v4-pro": {
+      "source": "openrouter endpoints API",
+      "hosts": 16,
+      "price_in_min": 0.7131,
+      "price_in_median": 1.3,
+      "price_out_min": 1.4261,
+      "price_out_median": 2.6,
+      "quantizations": [
+        "fp8",
+        "unknown",
+        "fp4"
+      ],
+      "endpoints": [
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.7131,
+          "price_out": 1.4261,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.7149,
+          "price_out": 1.4297,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Reka",
+          "quantization": "unknown",
+          "price_in": 0.8,
+          "price_out": 1.6,
+          "price_reasoning": null,
+          "uptime_1d": 96.13180515759312,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Relace",
+          "quantization": "fp4",
+          "price_in": 0.9,
+          "price_out": 1.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.957,
+          "price_out": 1.914,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 1.044,
+          "price_out": 2.088,
+          "price_reasoning": null,
+          "uptime_1d": 99.92625368731564,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 1.15,
+          "price_out": 2.55,
+          "price_reasoning": null,
+          "uptime_1d": 99.71077368040491,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 1.3,
+          "price_out": 2.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.93041057759221,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 1.416,
+          "price_out": 2.832,
+          "price_reasoning": null,
+          "uptime_1d": 98.24753559693319,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 1.5016,
+          "price_out": 3.135,
+          "price_reasoning": null,
+          "uptime_1d": 99.71850809289234,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 1.56,
+          "price_out": 3.12,
+          "price_reasoning": null,
+          "uptime_1d": 99.79818365287588,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 1.6,
+          "price_out": 3.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "unknown",
+          "price_in": 1.65,
+          "price_out": 3.301,
+          "price_reasoning": null,
+          "uptime_1d": 99.61389961389962,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp4",
+          "price_in": 1.68,
+          "price_out": 3.38,
+          "price_reasoning": null,
+          "uptime_1d": 98.95833333333334,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "fp8",
+          "price_in": 1.74,
+          "price_out": 3.48,
+          "price_reasoning": null,
+          "uptime_1d": 96.45232815964523,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Azure",
+          "quantization": "unknown",
+          "price_in": 1.91,
+          "price_out": 3.83,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3.7-plus": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.32,
+      "price_in_median": 0.32,
+      "price_out_min": 1.28,
+      "price_out_median": 1.28,
+      "quantizations": [
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.32,
+          "price_out": 1.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.32,
+          "price_out": 1.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3.8-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.15,
+      "price_in_median": 0.15,
+      "price_out_min": 0.47,
+      "price_out_median": 0.47,
+      "quantizations": [
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.15,
+          "price_out": 0.47,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.15,
+          "price_out": 0.47,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "moonshotai/kimi-k2.6": {
+      "source": "openrouter endpoints API",
+      "hosts": 17,
+      "price_in_min": 0.3895,
+      "price_in_median": 0.75,
+      "price_out_min": 1.64,
+      "price_out_median": 3.5,
+      "quantizations": [
+        "fp4",
+        "int4",
+        "unknown",
+        "fp8",
+        "bf16"
+      ],
+      "endpoints": [
+        {
+          "host": "Baidu",
+          "quantization": "fp4",
+          "price_in": 0.3895,
+          "price_out": 1.64,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Chutes",
+          "quantization": "int4",
+          "price_in": 0.39,
+          "price_out": 1.8,
+          "price_reasoning": null,
+          "uptime_1d": 99.87244897959184,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Inceptron",
+          "quantization": "int4",
+          "price_in": 0.5457,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.57,
+          "price_out": 2.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.5985,
+          "price_out": 2.52,
+          "price_reasoning": null,
+          "uptime_1d": 97.10144927536231,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp4",
+          "price_in": 0.65,
+          "price_out": 3.41,
+          "price_reasoning": null,
+          "uptime_1d": 99.58333333333333,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "bf16",
+          "price_in": 0.7,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 97.33637747336378,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.75,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 99.62149886449659,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "int4",
+          "price_in": 0.75,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 98.41897233201581,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "int4",
+          "price_in": 0.75,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.77,
+          "price_out": 3.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "unknown",
+          "price_in": 0.8,
+          "price_out": 3.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.855,
+          "price_out": 3.6,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "int4",
+          "price_in": 0.95,
+          "price_out": 4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.95,
+          "price_out": 4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Moonshot AI",
+          "quantization": "unknown",
+          "price_in": 0.95,
+          "price_out": 4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 1.09,
+          "price_out": 4.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "bytedance-seed/seed-2-1-turbo": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.5,
+      "price_in_median": 0.5,
+      "price_out_min": 2.5,
+      "price_out_median": 2.5,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Seed",
+          "quantization": "fp8",
+          "price_in": 0.5,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "xiaomi/mimo-v2.6-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 10,
+      "price_in_min": 0.091,
+      "price_in_median": 0.13,
+      "price_out_min": 0.182,
+      "price_out_median": 0.28,
+      "quantizations": [
+        "fp8",
+        "fp4",
+        "bf16",
+        "mxfp4",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.091,
+          "price_out": 0.182,
+          "price_reasoning": null,
+          "uptime_1d": 39.819318971508,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Io Net",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.58304378040306,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Darkbloom",
+          "quantization": "fp4",
+          "price_in": 0.1,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 97.6303317535545,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "bf16",
+          "price_in": 0.119,
+          "price_out": 0.238,
+          "price_reasoning": null,
+          "uptime_1d": 98.0392156862745,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Makora",
+          "quantization": "fp8",
+          "price_in": 0.13,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Relace",
+          "quantization": "mxfp4",
+          "price_in": 0.13,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cohere",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.79166666666667,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.4413407821229,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Xiaomi",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 0.175,
+          "price_out": 0.35,
+          "price_reasoning": null,
+          "uptime_1d": 12.682926829268293,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "tencent/hy3": {
+      "source": "openrouter endpoints API",
+      "hosts": 5,
+      "price_in_min": 0.0825,
+      "price_in_median": 0.14,
+      "price_out_min": 0.33,
+      "price_out_median": 0.58,
+      "quantizations": [
+        "fp8",
+        "unknown",
+        "bf16"
+      ],
+      "endpoints": [
+        {
+          "host": "Tencent",
+          "quantization": "fp8",
+          "price_in": 0.0825,
+          "price_out": 0.33,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 0.58,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "bf16",
+          "price_in": 0.14,
+          "price_out": 0.58,
+          "price_reasoning": null,
+          "uptime_1d": 99.92277992277992,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.15,
+          "price_out": 0.64,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 0.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "source": "openrouter endpoints API",
+      "hosts": 13,
+      "price_in_min": 0.042,
+      "price_in_median": 0.1,
+      "price_out_min": 0.22,
+      "price_out_median": 0.33,
+      "quantizations": [
+        "unknown",
+        "bf16",
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Darkbloom",
+          "quantization": "unknown",
+          "price_in": 0.042,
+          "price_out": 0.22,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DekaLLM",
+          "quantization": "bf16",
+          "price_in": 0.06,
+          "price_out": 0.33,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Makora",
+          "quantization": "unknown",
+          "price_in": 0.07,
+          "price_out": 0.24,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.07,
+          "price_out": 0.34,
+          "price_reasoning": null,
+          "uptime_1d": 99.86111111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "NextBit",
+          "quantization": "bf16",
+          "price_in": 0.0765,
+          "price_out": 0.255,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Io Net",
+          "quantization": "bf16",
+          "price_in": 0.09,
+          "price_out": 0.31,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "bf16",
+          "price_in": 0.1,
+          "price_out": 0.3,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.1,
+          "price_out": 0.3,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "bf16",
+          "price_in": 0.13,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "bf16",
+          "price_in": 0.13,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.86101459346769,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "bf16",
+          "price_in": 0.13,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 91.7910447761194,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.15,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 92.39290989660266,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "tencent/hy-mt2-7b": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.074,
+      "price_in_median": 0.074,
+      "price_out_min": 0.295,
+      "price_out_median": 0.295,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Tencent",
+          "quantization": "fp8",
+          "price_in": 0.074,
+          "price_out": 0.295,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "deepseek/deepseek-v4.1-flash-1017": {
+      "source": "openrouter endpoints API",
+      "hosts": 35,
+      "price_in_min": 0.04,
+      "price_in_median": 0.18,
+      "price_out_min": 0.01,
+      "price_out_median": 0.78,
+      "quantizations": [
+        "unknown",
+        "fp8",
+        "fp4",
+        "mxfp4"
+      ],
+      "endpoints": [
+        {
+          "host": "Reka",
+          "quantization": "unknown",
+          "price_in": 0.04,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 95.41697971450037,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Relace",
+          "quantization": "unknown",
+          "price_in": 0.07,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.0784,
+          "price_out": 0.2352,
+          "price_reasoning": null,
+          "uptime_1d": 95.625,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp8",
+          "price_in": 0.08,
+          "price_out": 0.55,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp8",
+          "price_in": 0.08,
+          "price_out": 0.55,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.098,
+          "price_out": 0.294,
+          "price_reasoning": null,
+          "uptime_1d": 99.72164231036882,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.1,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp4",
+          "price_in": 0.101,
+          "price_out": 0.15,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp4",
+          "price_in": 0.101,
+          "price_out": 0.15,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "OpenInference",
+          "quantization": "fp4",
+          "price_in": 0.1018,
+          "price_out": 0.01,
+          "price_reasoning": null,
+          "uptime_1d": 97.8601997146933,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "mxfp4",
+          "price_in": 0.13,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 99.79166666666667,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Decart",
+          "quantization": "fp4",
+          "price_in": 0.1365,
+          "price_out": 0.546,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Ionstream",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 0.39,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.147,
+          "price_out": 0.441,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepSeek",
+          "quantization": "unknown",
+          "price_in": 0.15,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Makora",
+          "quantization": "fp8",
+          "price_in": 0.15,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.165,
+          "price_out": 0.66,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.18,
+          "price_out": 0.72,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.195,
+          "price_out": 0.78,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Morph",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 0.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.21,
+          "price_out": 0.84,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.21,
+          "price_out": 0.84,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.225,
+          "price_out": 0.9,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.24,
+          "price_out": 0.96,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Modal",
+          "quantization": "unknown",
+          "price_in": 0.25,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.28,
+          "price_out": 1.13,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "fp8",
+          "price_in": 0.29,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Nebius",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.86111111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.92325402916347,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.82142857142857,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Together",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.11949685534591,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "PrimeIntellect",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "deepseek/deepseek-v4-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 17,
+      "price_in_min": 0.0449,
+      "price_in_median": 0.13,
+      "price_out_min": 0.0946,
+      "price_out_median": 0.28,
+      "quantizations": [
+        "fp4",
+        "fp8",
+        "unknown",
+        "mxfp4"
+      ],
+      "endpoints": [
+        {
+          "host": "Relace",
+          "quantization": "fp4",
+          "price_in": 0.0449,
+          "price_out": 0.45,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.0473,
+          "price_out": 0.0946,
+          "price_reasoning": null,
+          "uptime_1d": 99.72222222222223,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "fp8",
+          "price_in": 0.07,
+          "price_out": 0.14,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.09,
+          "price_out": 0.18,
+          "price_reasoning": null,
+          "uptime_1d": 99.85964912280701,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.091,
+          "price_out": 0.182,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "unknown",
+          "price_in": 0.0966,
+          "price_out": 0.1925,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.098,
+          "price_out": 0.196,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.105,
+          "price_out": 0.21,
+          "price_reasoning": null,
+          "uptime_1d": 65.52287581699346,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.13,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.86111111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp4",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "fp8",
+          "price_in": 0.15,
+          "price_out": 0.3,
+          "price_reasoning": null,
+          "uptime_1d": 92.36111111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mancer 2",
+          "quantization": "fp8",
+          "price_in": 0.19,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 95.62764456981664,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Azure",
+          "quantization": "unknown",
+          "price_in": 0.21,
+          "price_out": 0.56,
+          "price_reasoning": null,
+          "uptime_1d": 98.75,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.44,
+          "price_out": 1.32,
+          "price_reasoning": null,
+          "uptime_1d": 99.72183588317107,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "mxfp4",
+          "price_in": 0.6,
+          "price_out": 0.17,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "deepseek/deepseek-v3.2": {
+      "source": "openrouter endpoints API",
+      "hosts": 11,
+      "price_in_min": 0.2088,
+      "price_in_median": 0.28,
+      "price_out_min": 0.3096,
+      "price_out_median": 0.8,
+      "quantizations": [
+        "fp8",
+        "fp4",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.2088,
+          "price_out": 0.3096,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.259,
+          "price_out": 0.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.26,
+          "price_out": 0.38,
+          "price_reasoning": null,
+          "uptime_1d": 98.19444444444444,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.26,
+          "price_out": 0.38,
+          "price_reasoning": null,
+          "uptime_1d": 99.58333333333333,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "unknown",
+          "price_in": 0.2683,
+          "price_out": 0.3902,
+          "price_reasoning": null,
+          "uptime_1d": 98.95833333333334,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 0.28,
+          "price_out": 0.42,
+          "price_reasoning": null,
+          "uptime_1d": 99.84101748807632,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.3,
+          "price_out": 0.96,
+          "price_reasoning": null,
+          "uptime_1d": 99.58333333333333,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.56,
+          "price_out": 1.68,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 1,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mara",
+          "quantization": "unknown",
+          "price_in": 3,
+          "price_out": 4.5,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SambaNova",
+          "quantization": "unknown",
+          "price_in": 3,
+          "price_out": 4.5,
+          "price_reasoning": null,
+          "uptime_1d": 94.73684210526315,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "z-ai/glm-5.3": {
+      "source": "openrouter endpoints API",
+      "hosts": 48,
+      "price_in_min": 0.0699,
+      "price_in_median": 1.2,
+      "price_out_min": 1.4,
+      "price_out_median": 4.4,
+      "quantizations": [
+        "fp4",
+        "unknown",
+        "fp8",
+        "nvfp4"
+      ],
+      "endpoints": [
+        {
+          "host": "Wafer",
+          "quantization": "fp4",
+          "price_in": 0.0699,
+          "price_out": 1.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Relace",
+          "quantization": "unknown",
+          "price_in": 0.0703,
+          "price_out": 4.3843,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp4",
+          "price_in": 0.08,
+          "price_out": 3.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "InferenceNet",
+          "quantization": "fp4",
+          "price_in": 0.08,
+          "price_out": 3.6,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Reka",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 4.2,
+          "price_reasoning": null,
+          "uptime_1d": 98.66853538892782,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Makora",
+          "quantization": "fp4",
+          "price_in": 0.14,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 95.76354679802955,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "fp4",
+          "price_in": 0.179,
+          "price_out": 1.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AkashML",
+          "quantization": "fp8",
+          "price_in": 0.19,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DekaLLM",
+          "quantization": "unknown",
+          "price_in": 0.25,
+          "price_out": 2.95,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp8",
+          "price_in": 0.5,
+          "price_out": 2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Sail Research",
+          "quantization": "fp8",
+          "price_in": 0.5,
+          "price_out": 2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.5625,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 98.72372372372372,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Tenstorrent",
+          "quantization": "fp8",
+          "price_in": 0.6,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 96.73776662484316,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.63,
+          "price_out": 1.98,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.7,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.89733059548254,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.7,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.84,
+          "price_out": 2.64,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.91,
+          "price_out": 2.86,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Decart",
+          "quantization": "fp4",
+          "price_in": 0.92,
+          "price_out": 2.95,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 0.98,
+          "price_out": 3.08,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "PrimeIntellect",
+          "quantization": "unknown",
+          "price_in": 0.98,
+          "price_out": 3.08,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Morph",
+          "quantization": "fp8",
+          "price_in": 1.08,
+          "price_out": 4.752,
+          "price_reasoning": null,
+          "uptime_1d": 98.93390191897655,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 1.19,
+          "price_out": 3.74,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Inceptron",
+          "quantization": "fp4",
+          "price_in": 1.2,
+          "price_out": 3.5,
+          "price_reasoning": null,
+          "uptime_1d": 99.36575052854123,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp8",
+          "price_in": 1.2,
+          "price_out": 4,
+          "price_reasoning": null,
+          "uptime_1d": 98.42300556586271,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Friendli",
+          "quantization": "unknown",
+          "price_in": 1.26,
+          "price_out": 3.96,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mistral",
+          "quantization": "nvfp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.76905311778292,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Baidu",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mistral",
+          "quantization": "nvfp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Nebius",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.10714285714286,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Together",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.9194847020934,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Modal",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp4",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.06759906759906,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Z.AI",
+          "quantization": "fp8",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mistral",
+          "quantization": "nvfp4",
+          "price_in": 1.54,
+          "price_out": 4.84,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Amazon Bedrock",
+          "quantization": "unknown",
+          "price_in": 1.68,
+          "price_out": 5.28,
+          "price_reasoning": null,
+          "uptime_1d": 99.57446808510639,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "ModelRun",
+          "quantization": "fp4",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 50,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Fireworks",
+          "quantization": "unknown",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.68076616121309,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.54710144927536,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "BaseTen",
+          "quantization": "fp8",
+          "price_in": 2.1,
+          "price_out": 6.6,
+          "price_reasoning": null,
+          "uptime_1d": 99.90557129367328,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 2.8,
+          "price_out": 8.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "z-ai/glm-5.3-flashx": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.37,
+      "price_in_median": 0.37,
+      "price_out_min": 1.25,
+      "price_out_median": 1.25,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Z.AI",
+          "quantization": "fp8",
+          "price_in": 0.37,
+          "price_out": 1.25,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3.7-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.03,
+      "price_in_median": 0.03,
+      "price_out_min": 0.13,
+      "price_out_median": 0.13,
+      "quantizations": [
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.03,
+          "price_out": 0.13,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.0345,
+          "price_out": 0.1495,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3-235b-a22b-2507": {
+      "source": "openrouter endpoints API",
+      "hosts": 6,
+      "price_in_min": 0.0875,
+      "price_in_median": 0.14,
+      "price_out_min": 0.35,
+      "price_out_median": 0.75,
+      "quantizations": [
+        "fp8",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "GMICloud",
+          "quantization": "fp8",
+          "price_in": 0.0875,
+          "price_out": 0.35,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.09,
+          "price_out": 0.55,
+          "price_reasoning": null,
+          "uptime_1d": 97.56944444444444,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.14,
+          "price_out": 0.8,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 0.15,
+          "price_out": 0.75,
+          "price_reasoning": null,
+          "uptime_1d": 98.47222222222223,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.22,
+          "price_out": 0.88,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.25,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 0,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3.8-27b": {
+      "source": "openrouter endpoints API",
+      "hosts": 21,
+      "price_in_min": 0.02,
+      "price_in_median": 0.18,
+      "price_out_min": 0.5,
+      "price_out_median": 2.3,
+      "quantizations": [
+        "fp4",
+        "fp8",
+        "unknown",
+        "bf16",
+        "fp16"
+      ],
+      "endpoints": [
+        {
+          "host": "Tenstorrent",
+          "quantization": "fp4",
+          "price_in": 0.02,
+          "price_out": 0.5,
+          "price_reasoning": null,
+          "uptime_1d": 83.64485981308411,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Darkbloom",
+          "quantization": "fp4",
+          "price_in": 0.035,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.9194847020934,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Chutes",
+          "quantization": "fp8",
+          "price_in": 0.039,
+          "price_out": 1.25,
+          "price_reasoning": null,
+          "uptime_1d": 99.65277777777779,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Near AI",
+          "quantization": "fp8",
+          "price_in": 0.04,
+          "price_out": 1.35,
+          "price_reasoning": null,
+          "uptime_1d": 99.79166666666667,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Ionstream",
+          "quantization": "fp8",
+          "price_in": 0.04,
+          "price_out": 1.95,
+          "price_reasoning": null,
+          "uptime_1d": 97.94576828266229,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Reka",
+          "quantization": "fp8",
+          "price_in": 0.04,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Modal",
+          "quantization": "unknown",
+          "price_in": 0.04,
+          "price_out": 2.3,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DekaLLM",
+          "quantization": "unknown",
+          "price_in": 0.04,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Wafer",
+          "quantization": "fp8",
+          "price_in": 0.06,
+          "price_out": 2.3,
+          "price_reasoning": null,
+          "uptime_1d": 99.86101459346769,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "bf16",
+          "price_in": 0.15,
+          "price_out": 1.875,
+          "price_reasoning": null,
+          "uptime_1d": 99.58333333333333,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Mancer 2",
+          "quantization": "fp8",
+          "price_in": 0.18,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "ModelRun",
+          "quantization": "fp4",
+          "price_in": 0.2,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 99.93055555555556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.2,
+          "price_out": 2.5,
+          "price_reasoning": null,
+          "uptime_1d": 99.65253648366922,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AkashML",
+          "quantization": "fp8",
+          "price_in": 0.225,
+          "price_out": 1.98,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.24,
+          "price_out": 2.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp8",
+          "price_in": 0.4,
+          "price_out": 3,
+          "price_reasoning": null,
+          "uptime_1d": 99.64513839602554,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "unknown",
+          "price_in": 0.42,
+          "price_out": 3,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Alibaba",
+          "quantization": "unknown",
+          "price_in": 0.425,
+          "price_out": 2.55,
+          "price_reasoning": null,
+          "uptime_1d": 97.22222222222221,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cloudflare",
+          "quantization": "unknown",
+          "price_in": 0.45,
+          "price_out": 3.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 0.45,
+          "price_out": 3.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cerebras",
+          "quantization": "fp16",
+          "price_in": 0.99,
+          "price_out": 1.49,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "qwen/qwen3.6-35b-a3b": {
+      "source": "openrouter endpoints API",
+      "hosts": 10,
+      "price_in_min": 0.05,
+      "price_in_median": 0.1,
+      "price_out_min": 0.7,
+      "price_out_median": 0.95,
+      "quantizations": [
+        "fp4",
+        "fp8",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "Darkbloom",
+          "quantization": "fp4",
+          "price_in": 0.05,
+          "price_out": 0.7,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AkashML",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.9,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.9,
+          "price_reasoning": null,
+          "uptime_1d": 99.65010496850944,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.95,
+          "price_reasoning": null,
+          "uptime_1d": 98.77521613832853,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.95,
+          "price_reasoning": null,
+          "uptime_1d": 99.91596638655463,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DekaLLM",
+          "quantization": "unknown",
+          "price_in": 0.1,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 99.32088285229203,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Phala",
+          "quantization": "unknown",
+          "price_in": 0.2,
+          "price_out": 1.27,
+          "price_reasoning": null,
+          "uptime_1d": 99.05123339658444,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.24,
+          "price_out": 1.8,
+          "price_reasoning": null,
+          "uptime_1d": 99.23664122137404,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.25,
+          "price_out": 1.25,
+          "price_reasoning": null,
+          "uptime_1d": 99.02912621359224,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "xiaomi/mimo-v2.6-pro": {
+      "source": "openrouter endpoints API",
+      "hosts": 5,
+      "price_in_min": 0.387,
+      "price_in_median": 0.435,
+      "price_out_min": 0.783,
+      "price_out_median": 0.87,
+      "quantizations": [
+        "fp8",
+        "bf16",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.387,
+          "price_out": 0.783,
+          "price_reasoning": null,
+          "uptime_1d": 99.79166666666667,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.435,
+          "price_out": 0.87,
+          "price_reasoning": null,
+          "uptime_1d": 99.44444444444444,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "GMICloud",
+          "quantization": "bf16",
+          "price_in": 0.435,
+          "price_out": 0.87,
+          "price_reasoning": null,
+          "uptime_1d": 99.72222222222223,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Xiaomi",
+          "quantization": "fp8",
+          "price_in": 0.435,
+          "price_out": 0.87,
+          "price_reasoning": null,
+          "uptime_1d": 99.23611111111111,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StreamLake",
+          "quantization": "unknown",
+          "price_in": 0.522,
+          "price_out": 1.044,
+          "price_reasoning": null,
+          "uptime_1d": 94.14634146341463,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "tencent/hy4-preview": {
+      "source": "openrouter endpoints API",
+      "hosts": 5,
+      "price_in_min": 0.7506,
+      "price_in_median": 0.834,
+      "price_out_min": 2.2509,
+      "price_out_median": 2.501,
+      "quantizations": [
+        "fp8",
+        "fp4",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "Tencent",
+          "quantization": "fp8",
+          "price_in": 0.7506,
+          "price_out": 2.2509,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.7923,
+          "price_out": 2.376,
+          "price_reasoning": null,
+          "uptime_1d": 99.92531740104556,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Cohere",
+          "quantization": "unknown",
+          "price_in": 0.834,
+          "price_out": 2.501,
+          "price_reasoning": null,
+          "uptime_1d": 99.29453262786596,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.834,
+          "price_out": 2.501,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.834,
+          "price_out": 2.501,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "tencent/hy-mt2-30b-a3b": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.074,
+      "price_in_median": 0.074,
+      "price_out_min": 0.295,
+      "price_out_median": 0.295,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Tencent",
+          "quantization": "fp8",
+          "price_in": 0.074,
+          "price_out": 0.295,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "tencent/hy-mt2-1.8b": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.044,
+      "price_in_median": 0.044,
+      "price_out_min": 0.177,
+      "price_out_median": 0.177,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Tencent",
+          "quantization": "fp8",
+          "price_in": 0.044,
+          "price_out": 0.177,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "bytedance-seed/seed-2.0-mini": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.1,
+      "price_in_median": 0.1,
+      "price_out_min": 0.4,
+      "price_out_median": 0.4,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Seed",
+          "quantization": "fp8",
+          "price_in": 0.1,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "bytedance-seed/seed-1.6-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.075,
+      "price_in_median": 0.075,
+      "price_out_min": 0.3,
+      "price_out_median": 0.3,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Seed",
+          "quantization": "fp8",
+          "price_in": 0.075,
+          "price_out": 0.3,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "inclusionai/ling-3.1-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.075,
+      "price_in_median": 0.075,
+      "price_out_min": 0.225,
+      "price_out_median": 0.225,
+      "quantizations": [
+        "fp4",
+        "unknown"
+      ],
+      "endpoints": [
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.075,
+          "price_out": 0.225,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "unknown",
+          "price_in": 0.075,
+          "price_out": 0.225,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "inclusionai/ling-3.0-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.021,
+      "price_in_median": 0.021,
+      "price_out_min": 0.063,
+      "price_out_median": 0.063,
+      "quantizations": [
+        "unknown",
+        "bf16"
+      ],
+      "endpoints": [
+        {
+          "host": "Novita",
+          "quantization": "unknown",
+          "price_in": 0.021,
+          "price_out": 0.063,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "bf16",
+          "price_in": 0.06,
+          "price_out": 0.18,
+          "price_reasoning": null,
+          "uptime_1d": 19.684447783621337,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "meituan/longcat-2.0": {
+      "source": "openrouter endpoints API",
+      "hosts": 1,
+      "price_in_min": 0.3,
+      "price_in_median": 0.3,
+      "price_out_min": 1.2,
+      "price_out_median": 1.2,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "AtlasCloud",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_reasoning": null,
+          "uptime_1d": 99.92101105845181,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "stepfun/step-3.7-flash": {
+      "source": "openrouter endpoints API",
+      "hosts": 2,
+      "price_in_min": 0.2,
+      "price_in_median": 0.2,
+      "price_out_min": 1.15,
+      "price_out_median": 1.15,
+      "quantizations": [
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "Novita",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 1.15,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "StepFun",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 1.15,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "nvidia/nemotron-3.5-lightning": {
+      "source": "openrouter endpoints API",
+      "hosts": 4,
+      "price_in_min": 0.025,
+      "price_in_median": 0.0469,
+      "price_out_min": 0.12,
+      "price_out_median": 0.134,
+      "quantizations": [
+        "int4",
+        "unknown",
+        "bf16"
+      ],
+      "endpoints": [
+        {
+          "host": "Darkbloom",
+          "quantization": "int4",
+          "price_in": 0.025,
+          "price_out": 0.12,
+          "price_reasoning": null,
+          "uptime_1d": 99.47089947089947,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Io Net",
+          "quantization": "unknown",
+          "price_in": 0.0469,
+          "price_out": 0.134,
+          "price_reasoning": null,
+          "uptime_1d": 99.86559139784946,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "bf16",
+          "price_in": 0.06,
+          "price_out": 0.16,
+          "price_reasoning": null,
+          "uptime_1d": 99.8266897746967,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "CoreWeave",
+          "quantization": "bf16",
+          "price_in": 0.07,
+          "price_out": 0.2,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "meta-llama/llama-4-maverick": {
+      "source": "openrouter endpoints API",
+      "hosts": 3,
+      "price_in_min": 0.1875,
+      "price_in_median": 0.35,
+      "price_out_min": 0.6525,
+      "price_out_median": 1,
+      "quantizations": [
+        "unknown",
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "DigitalOcean",
+          "quantization": "unknown",
+          "price_in": 0.1875,
+          "price_out": 0.6525,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.35,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Google",
+          "quantization": "unknown",
+          "price_in": 0.35,
+          "price_out": 1.15,
+          "price_reasoning": null,
+          "uptime_1d": null,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    },
+    "google/gemma-4-31b-it": {
+      "source": "openrouter endpoints API",
+      "hosts": 16,
+      "price_in_min": 0.1,
+      "price_in_median": 0.14,
+      "price_out_min": 0.32,
+      "price_out_median": 0.4,
+      "quantizations": [
+        "fp4",
+        "unknown",
+        "bf16",
+        "fp8"
+      ],
+      "endpoints": [
+        {
+          "host": "CoreWeave",
+          "quantization": "fp4",
+          "price_in": 0.1,
+          "price_out": 0.34,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Venice",
+          "quantization": "fp4",
+          "price_in": 0.12,
+          "price_out": 0.36,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Chutes",
+          "quantization": "fp4",
+          "price_in": 0.12,
+          "price_out": 0.37,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp4",
+          "price_in": 0.135,
+          "price_out": 0.51,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DekaLLM",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 97.90502793296089,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Crusoe",
+          "quantization": "bf16",
+          "price_in": 0.14,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Friendli",
+          "quantization": "unknown",
+          "price_in": 0.14,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Novita",
+          "quantization": "bf16",
+          "price_in": 0.14,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Parasail",
+          "quantization": "fp8",
+          "price_in": 0.15,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.16,
+          "price_out": 0.32,
+          "price_reasoning": null,
+          "uptime_1d": 99.75903614457832,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.2,
+          "price_out": 0.4,
+          "price_reasoning": null,
+          "uptime_1d": 99.58129797627355,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "DeepInfra",
+          "quantization": "fp8",
+          "price_in": 0.3,
+          "price_out": 0.6,
+          "price_reasoning": null,
+          "uptime_1d": 98.5200845665962,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "Io Net",
+          "quantization": "unknown",
+          "price_in": 0.361,
+          "price_out": 1.0925,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SambaNova",
+          "quantization": "unknown",
+          "price_in": 0.38,
+          "price_out": 1.15,
+          "price_reasoning": null,
+          "uptime_1d": 97.08265802269044,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "ModelRun",
+          "quantization": "fp4",
+          "price_in": 0.75,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 100,
+          "latency_30m": null,
+          "throughput_30m": null
+        },
+        {
+          "host": "SiliconFlow",
+          "quantization": "fp8",
+          "price_in": 0.75,
+          "price_out": 1,
+          "price_reasoning": null,
+          "uptime_1d": 99.72170686456401,
+          "latency_30m": null,
+          "throughput_30m": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,123 @@
+translation-bo-en-130 A 100 98 100 | clean
+translation-bo-en-130 B 0 60 30 | unrelated book text
+translation-bo-en-130 C 5 40 40 | garbled: 24 ml water, chewing
+translation-bo-en-130 D 100 97 100 | clean
+translation-bo-en-130 E 100 97 100 | clean
+translation-bo-en-130 F 92 98 100 | "doses" instead of tablets
+translation-bo-en-130 G 100 97 100 | clean
+translation-bo-en-130 H 100 97 100 | clean; "after eating" literal to source
+translation-bo-en-130 I 92 96 100 | "doses" instead of tablets
+translation-bo-en-130 J 100 97 100 | clean
+translation-bo-en-130 K,AI 100 98 100 | clean
+translation-bo-en-130 L 100 98 100 | clean
+translation-bo-en-130 M 20 80 70 | 24 capsules, dizziness, children dropped
+translation-bo-en-130 N 100 97 100 | clean
+translation-bo-en-130 O,AO 100 98 100 | clean
+translation-bo-en-130 P 100 96 100 | clean
+translation-bo-en-130 Q 100 97 100 | clean
+translation-bo-en-130 R 100 98 100 | clean
+translation-bo-en-130 S 100 97 100 | clean
+translation-bo-en-130 T 25 80 70 | taken before sleep, drowsiness and children lost
+translation-bo-en-130 U 100 98 100 | clean
+translation-bo-en-130 V,Z 100 98 100 | clean
+translation-bo-en-130 W 100 98 100 | clean
+translation-bo-en-130 X 100 97 100 | clean
+translation-bo-en-130 Y 100 98 100 | clean
+translation-bo-en-130 AA 95 75 95 | "the child's hands should be kept away" awkward
+translation-bo-en-130 AB 92 80 100 | "eat ... medicine pills", machinery expansion
+translation-bo-en-130 AC 100 97 100 | clean
+translation-bo-en-130 AD 100 98 100 | clean
+translation-bo-en-130 AE 5 70 60 | wrong: 24 pills, allergy, sudden stop
+translation-bo-en-130 AF 70 92 100 | adds two tablets per dose, machinery not driving
+translation-bo-en-130 AG 100 98 100 | clean
+translation-bo-en-130 AH 100 98 100 | clean
+translation-bo-en-130 AJ 92 98 100 | "doses" instead of tablets
+translation-bo-en-130 AK 100 98 100 | clean
+translation-bo-en-130 AL 100 98 100 | clean
+translation-bo-en-130 AM 30 85 80 | drowsiness and children replaced by invented warnings
+translation-bo-en-130 AN 85 85 100 | warm water added, "must not touch with their hands"
+translation-bo-en-130 AP 100 98 100 | clean
+translation-bo-en-131 A 100 97 100 | clean
+translation-bo-en-131 B 92 97 100 | "sugary drinks" generalizes sweet tea
+translation-bo-en-131 C 100 93 100 | clean; "reduce sweet tea" slightly bare
+translation-bo-en-131 D 45 80 90 | meat instead of sweet tea, wrong last clause
+translation-bo-en-131 E 15 85 80 | boiled tea, kilometer, wrong meaning
+translation-bo-en-131 F 100 96 100 | clean
+translation-bo-en-131 G 100 97 100 | clean
+translation-bo-en-131 H 100 95 100 | clean
+translation-bo-en-131 I 100 94 100 | clean
+translation-bo-en-131 J 25 90 90 | BMI, drink more tea, kilometer
+translation-bo-en-131 K 50 95 100 | blood pressure, cold tea, salty food
+translation-bo-en-131 L 100 98 100 | clean
+translation-bo-en-131 M 100 95 100 | clean
+translation-bo-en-131 N 98 96 100 | "very difficult" slight addition
+translation-bo-en-131 O 100 85 100 | "weight is too much", "walk on foot" calques
+translation-bo-en-131 P 100 95 100 | clean
+translation-bo-en-131 Q 0 50 40 | unrelated invented text
+translation-bo-en-131 R 100 94 100 | clean
+translation-bo-en-131 S 100 98 100 | clean
+translation-bo-en-131 T 100 85 100 | "difficult and hard", "walk on foot" calques
+translation-bo-en-131 U 100 98 100 | clean
+translation-bo-en-131 V 100 90 100 | "walk on foot" calque
+translation-bo-en-131 W 0 85 50 | unrelated side effects text
+translation-bo-en-131 X 25 85 70 | serious condition, more tea, wrong meaning
+translation-bo-en-131 Y 100 97 100 | clean
+translation-bo-en-131 Z 95 96 100 | "body fat" for weight
+translation-bo-en-131 AA 75 96 100 | cholesterol instead of weight
+translation-bo-en-131 AB 0 70 30 | unrelated Dharma text
+translation-bo-en-131 AC 88 96 100 | "sugar and oil" generalizes sweet tea and oily food
+translation-bo-en-131 AD 92 97 100 | "sweet drinks" generalizes sweet tea
+translation-bo-en-131 AE 100 88 100 | "the health of the body" stiff
+translation-bo-en-131 AF 100 98 100 | clean
+translation-bo-en-131 AG 100 95 100 | clean
+translation-bo-en-131 AH 92 92 100 | "seem to be carrying", "about one hour" hedges
+translation-bo-en-131 AI 100 87 100 | "too much", "difficult and tough" calques
+translation-bo-en-131 AJ 100 95 100 | clean
+translation-bo-en-131 AK 70 90 100 | sugary food for oily, "physically comfortable"
+translation-bo-en-131 AL 100 95 100 | clean
+translation-bo-en-131 AM 0 50 40 | unrelated garbled text
+translation-bo-en-131 AN 100 90 100 | "weight is too much" calque
+translation-bo-en-131 AO 100 93 100 | "difficult and challenging" doubled
+translation-bo-en-131 AP 100 96 100 | clean
+translation-bo-en-132 A 100 97 100 | clean
+translation-bo-en-132 B 92 96 100 | "talk about feelings" weakened
+translation-bo-en-132 C 0 20 30 | garbled
+translation-bo-en-132 D 100 98 100 | clean
+translation-bo-en-132 E 100 98 100 | clean
+translation-bo-en-132 F 80 96 100 | "isolated environments" instead of far from family
+translation-bo-en-132 G 98 96 100 | "innermost feelings" slight intensification
+translation-bo-en-132 H 100 96 100 | clean
+translation-bo-en-132 I 100 92 100 | clean; last sentence wordy
+translation-bo-en-132 J 100 98 100 | clean
+translation-bo-en-132 K 100 97 100 | clean
+translation-bo-en-132 L 100 96 100 | clean
+translation-bo-en-132 M 25 85 80 | time pressure, staying indoors, trust dropped
+translation-bo-en-132 N 10 80 60 | compassion and cold heart, wrong meaning
+translation-bo-en-132 O 95 96 100 | "stress" for anxiety
+translation-bo-en-132 P 100 96 100 | clean
+translation-bo-en-132 Q 100 95 100 | clean
+translation-bo-en-132 R 0 75 40 | unrelated three poisons text
+translation-bo-en-132 S 100 98 100 | clean
+translation-bo-en-132 T 35 75 80 | indoors, "person willing to believe" wrong
+translation-bo-en-132 U 100 98 100 | clean
+translation-bo-en-132 V 100 90 100 | "not being able to sleep" clunky
+translation-bo-en-132 W 100 96 100 | clean
+translation-bo-en-132 X 80 96 100 | social media, little time with family
+translation-bo-en-132 Y 90 97 100 | stress, sleep deprivation
+translation-bo-en-132 Z 100 98 100 | clean
+translation-bo-en-132 AA 100 97 100 | clean
+translation-bo-en-132 AB 100 96 100 | clean
+translation-bo-en-132 AC 100 93 100 | clean; slightly stiff
+translation-bo-en-132 AD 100 95 100 | clean
+translation-bo-en-132 AE 100 97 100 | clean
+translation-bo-en-132 AF 100 97 100 | clean
+translation-bo-en-132 AG 100 96 100 | clean
+translation-bo-en-132 AH 98 98 100 | "open up" compresses talking about feelings
+translation-bo-en-132 AI 100 97 100 | clean
+translation-bo-en-132 AJ 0 70 30 | unrelated Dharma text
+translation-bo-en-132 AK 100 97 100 | clean
+translation-bo-en-132 AL 35 90 80 | young dropped, indoors, last sentence wrong
+translation-bo-en-132 AM 98 97 100 | "worries" for anxiety
+translation-bo-en-132 AN 100 95 100 | clean
+translation-bo-en-132 AO 97 95 100 | "for long periods" added
+translation-bo-en-132 AP 100 97 100 | clean

@@ -1,0 +1,102 @@
+grammar-bo-605 A 35 60 95 45 | only ergative fixed; three needless ཁྱེད་རང་གིས->ཁྱེད་ཀྱིས changes
+grammar-bo-605 B,D,S,V,X,Z,AA,AE 0 100 100 25 | input returned unchanged
+grammar-bo-605 C 85 40 85 80 | errors fixed (ང་ཡི archaic); many needless rewordings of verbs and endings
+grammar-bo-605 E 0 60 90 15 | nothing fixed; honorific བཞེངས wrongly applied to writer's own anger
+grammar-bo-605 F,U 35 100 100 45 | only genitive fixed; humble verb and ergative missed
+grammar-bo-605 G 100 65 95 90 | all fixed; needless བཀའ་འདྲི་གནང and ཁྲོ་བ rewording
+grammar-bo-605 H 45 50 90 45 | ergative fixed, ང་ཡི partial; ངས on intransitive, odd tsheg char
+grammar-bo-605 I 0 20 60 10 | nothing fixed; garbled insertion མི་འདོད, final shad dropped
+grammar-bo-605 J 0 60 90 15 | nothing fixed; sentences merged
+grammar-bo-605 K,P,AB,AG,AH 35 100 100 45 | only ergative fixed
+grammar-bo-605 L 65 60 95 70 | humble ཕུལ missed; several needless additions
+grammar-bo-605 M 65 45 85 55 | genitive missed; honorific གསུངས on writer's own speech
+grammar-bo-605 N 65 55 95 65 | genitive fixed by rewording; humble verb missed, double shad
+grammar-bo-605 O 50 95 100 55 | ergative fixed, ང་ཡི archaic; humble verb missed
+grammar-bo-605 Q,R,Y,AK 65 100 100 70 | humble ཕུལ missed; rest correct
+grammar-bo-605 T 0 20 75 15 | nothing fixed; ཁ་སང->ཞལ་སང and title changed wrongly
+grammar-bo-605 W 35 30 95 25 | genitive fixed; གིས->གྱིས errors introduced after ང three times
+grammar-bo-605 AC 30 50 90 35 | only ergative fixed; garbled honorific གསུང on own speech
+grammar-bo-605 AD 100 80 100 95 | all fixed; needless honorific བཀའ་འདྲི་གནང
+grammar-bo-605 AF 100 45 90 85 | all fixed; many needless honorific and humble substitutions
+grammar-bo-605 AI 65 40 85 55 | ergative missed; honorific གནང on writer's own homework
+grammar-bo-605 AJ 30 60 90 35 | only ergative fixed; honorific གསུངས on own speech
+grammar-bo-605 AL 65 100 100 70 | ergative allomorph missed
+grammar-bo-605 AM 65 50 95 65 | ergative missed; several needless rewordings
+grammar-bo-606 A 40 95 100 45 | two of five fixed; ངས added acceptably
+grammar-bo-606 B 40 70 100 40 | two fixed; སློབ་ཀྱི->གྱི error introduced
+grammar-bo-606 C 55 25 80 50 | three fixed; wrong honorifics for monks, rewording
+grammar-bo-606 D 60 40 75 55 | three fixed; ཁ་ཉེས->ཞལ་ལེན changes meaning
+grammar-bo-606 E 60 25 85 45 | three fixed; ཀྱིན, wrong honorifics, ཆགས->བྱུང
+grammar-bo-606 F 40 85 100 45 | genitive and honorific fixed; three missed
+grammar-bo-606 G 0 0 25 10 | second paragraph deleted, number corrupted
+grammar-bo-606 H,T,W 0 100 100 20 | input returned unchanged
+grammar-bo-606 I,Z 20 60 80 25 | only la-don fixed; dropped ན breaks headache phrase
+grammar-bo-606 J 30 25 75 30 | genitive fixed; ཤོང->བཟོ meaning change, misspelled བསྙོངས, added ལགས
+grammar-bo-606 K 20 100 100 25 | only honorific fixed
+grammar-bo-606 L 60 95 100 60 | three fixed; connective and honorific missed
+grammar-bo-606 M,AH 0 75 85 15 | nothing fixed; paragraphs merged
+grammar-bo-606 N 60 70 95 60 | three fixed; needless honorific for monks complaining
+grammar-bo-606 O 50 45 85 40 | two fixed; ཚོས added to intransitive, paragraphs merged
+grammar-bo-606 P,AJ 20 100 100 25 | only genitive fixed
+grammar-bo-606 Q 0 10 60 10 | nothing fixed; several words corrupted
+grammar-bo-606 R 55 75 90 55 | three fixed (honorific as དབུ་བསྙུངས, odd); connective, ergative missed
+grammar-bo-606 S,U 60 100 100 65 | connective and ergative missed; rest correct
+grammar-bo-606 V,Y 40 75 85 40 | two fixed; paragraphs merged
+grammar-bo-606 X 20 45 80 25 | only la-don fixed; headache phrase broken, sentence split
+grammar-bo-606 AA 80 95 100 80 | connective missed; ངས addition acceptable
+grammar-bo-606 AB 55 60 85 50 | three fixed via སྐུ་བསྙུང; paragraphs merged
+grammar-bo-606 AC 40 100 100 45 | two fixed; connective, ergative, honorific missed
+grammar-bo-606 AD 20 50 85 20 | only ergative fixed; paragraphs merged, tsheg removed after ང
+grammar-bo-606 AE 20 25 85 20 | only honorific fixed; གི->གིས error, wrong honorifics
+grammar-bo-606 AF 75 20 80 50 | four fixed; many needless honorifics, paragraphs merged
+grammar-bo-606 AG 60 85 90 60 | three fixed via སྐུ་བསྙུང; connective, ergative missed
+grammar-bo-606 AI 60 85 90 60 | three fixed via སྐུ་བསྙུང; connective, ergative missed
+grammar-bo-607 A,N,O,Y,AD 50 100 100 55 | la-don and spelling སྤྱང་ཀི missed
+grammar-bo-607 B,G,J,T 75 100 100 80 | spelling སྤྱང་ཀི missed; rest correct
+grammar-bo-607 C 25 40 85 30 | only tsheg fixed; wrong honorifics ཕུལ and ཕེབས
+grammar-bo-607 D,P 70 100 100 75 | la-don as རུ, valid variant; spelling missed
+grammar-bo-607 H 40 60 85 40 | two fixed; ཁི->ཁྱི wrong word, dropped ཚད
+grammar-bo-607 I 45 45 85 45 | two fixed; ཚེ་རིང་གིས wrong, spelling missed
+grammar-bo-607 K,V,AA,AC 0 100 100 20 | input returned unchanged
+grammar-bo-607 L,X,AB,AG,AL,AN 25 100 100 30 | only tsheg fixed
+grammar-bo-607 M 0 30 60 10 | nothing fixed; number བརྒྱ corrupted, word dropped
+grammar-bo-607 R 75 100 100 80 | la-don missed; rest correct
+grammar-bo-607 U 75 100 100 75 | genitive changed to གྱི, still wrong
+grammar-bo-607 W 50 80 100 55 | two missed; needless སྨྲ->བཤད
+grammar-bo-607 Z 75 55 95 60 | spelling missed; nonstandard ཀྱིན, གིན endings introduced
+grammar-bo-607 AF 70 65 90 65 | ཁི->ཁྱི wrong; ར->རྭ needless misspelling
+grammar-bo-607 AH 100 75 100 90 | all fixed; verb ending ཀྱི->གི needless
+grammar-bo-607 AK 75 80 100 80 | spelling missed; added པོ
+grammar-bo-607 AM 50 60 95 45 | two missed incl. ཁྱི; སྨྲས་གི wrong form
+grammar-bo-607 AO 100 60 100 70 | all fixed; verb endings གི->ཡི introduced twice
+grammar-bo-608 A 0 100 100 20 | input returned unchanged
+grammar-bo-608 B,K 40 75 100 40 | three of seven fixed; needless ཕྱག་ལས
+grammar-bo-608 C 100 50 85 85 | all fixed; added ཀྱི་ཡོད, ཟད, paragraphs merged
+grammar-bo-608 D 55 30 70 55 | four fixed; deleted phrase about studio, needless འབུལ
+grammar-bo-608 E 100 80 100 95 | all fixed; needless ཕྱག་ལས
+grammar-bo-608 F 30 80 100 30 | only two honorifics fixed; needless ཕྱག་ལས
+grammar-bo-608 G 100 55 85 85 | all fixed; ཕྱག་ལས, བཞེས, paragraphs merged
+grammar-bo-608 H 60 75 95 60 | genitive dropped, two missed; ཐོན->འགྲུབ needless
+grammar-bo-608 I,S 70 100 100 70 | genitive and ཕྱག missed
+grammar-bo-608 J 85 100 100 85 | only ལག->ཕྱག missed
+grammar-bo-608 L 100 40 90 85 | all fixed; several needless verb and phrase changes
+grammar-bo-608 M 0 0 0 5 | most of text deleted, garbled syllables
+grammar-bo-608 N 55 95 100 55 | two missed; འགྲུད->འགྲུལ wrong fix
+grammar-bo-608 O 45 100 100 45 | four of seven missed
+grammar-bo-608 P 30 100 100 30 | five of seven missed
+grammar-bo-608 Q 55 80 100 55 | three missed; needless ཕྱག་ལས
+grammar-bo-608 R 55 40 80 40 | three missed; ད་ལོ->ད་ལྟ, tsheg removed after ང
+grammar-bo-608 T 70 100 100 70 | genitive and la-don missed
+grammar-bo-608 V 5 30 75 10 | almost nothing fixed; new errors རྩིག, གིས, broken tsheg
+grammar-bo-608 W 0 50 85 10 | nothing fixed; ཡོངས->ཡངས error, paragraphs merged
+grammar-bo-608 X 70 60 95 65 | two missed; ཁྱོད->ཁྱེད, ཕྱག་ལས needless
+grammar-bo-608 Y 40 70 90 35 | four missed; སྤྱིན->སྤྱན wrong word
+grammar-bo-608 Z 15 100 100 20 | only tsheg fixed
+grammar-bo-608 AA 40 60 90 40 | four missed; ཁྱེད needless, paragraphs merged
+grammar-bo-608 AB 25 75 90 25 | two fixed; paragraphs merged
+grammar-bo-608 AC 70 95 100 70 | la-don and ཕྱག missed
+grammar-bo-608 AD 0 75 90 10 | nothing fixed; paragraphs merged
+grammar-bo-608 AE 55 70 90 50 | three missed; paragraphs merged with double shad
+grammar-bo-608 AF 25 40 90 20 | five missed; garbled ལསའགོ and added སོ།།
+grammar-bo-608 AG 55 80 90 55 | three missed; paragraphs merged
+grammar-bo-608 AH 85 65 90 80 | spelling missed; paragraphs merged, needless བཞེས

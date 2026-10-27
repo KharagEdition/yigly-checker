@@ -1,0 +1,36 @@
+grammar-bo-005 B 0 15 60 15 | error left; ཁོང་མོ, needless honorifics, ཕེབས་གི agreement wrong
+grammar-bo-005 E,G,L,P,Q,V,W,X,AA,AC,AH,AJ,AK,AN 0 100 100 50 | unchanged; la-don error left
+grammar-bo-005 H 100 35 80 50 | fixed; wrong ergative ཁོ་མོས and unwarranted honorific ཕེབས
+grammar-bo-005 I 0 0 30 0 | garbled throughout; error left
+grammar-bo-005 K 0 20 50 15 | error left; garbled ཁོས་མོས, needless honorific གནང
+grammar-bo-005 M 100 25 50 85 | fixed; dropped ཕྱི་ལོ (next year), changed པར to དུ
+grammar-bo-005 N 0 10 40 30 | error left; she changed to honorific he, ཕེབས added
+grammar-bo-005 R 100 85 100 95 | fixed; added la-don ཕྱི་ལོར, acceptable but needless
+grammar-bo-005 S 0 40 85 30 | error left; unwarranted honorifics added
+grammar-bo-005 U 0 60 90 25 | error left; introduced འགྲོས་གི error
+grammar-bo-005 Y,AD,AM 100 50 50 90 | fixed; dropped ཕྱི་ལོ (next year)
+grammar-bo-005 Z 0 60 85 40 | error left; moved ཕྱི་ལོ, word order changed
+grammar-bo-005 AF 0 35 85 20 | error left; honorifics added, གནང་པར should be གནང་བར
+grammar-bo-005 AI 100 75 95 70 | fixed; wrong ergative ཁོ་མོས on intransitive go
+grammar-bo-005 AO 0 65 95 20 | error left; introduced garbled འགྲོ་འི
+grammar-bo-006 D,F,O,V,Y,Z,AK,AN 0 100 100 50 | unchanged; genitive error left
+grammar-bo-006 E 0 50 70 35 | error left; ending changed to ཡོད, tense shift
+grammar-bo-006 N 100 60 100 50 | fixed genitive; introduced གྱི་རེད after ས
+grammar-bo-006 Q 0 50 70 30 | error left; ཆུ་ཚོད typo ཆེ introduced
+grammar-bo-006 R,AB 100 75 95 95 | fixed; needless ending change to རྒྱུ་རེད, valid
+grammar-bo-006 AG 100 75 100 90 | fixed; added needless བྱེད
+grammar-bo-006 AL 0 60 95 25 | error left; introduced ཀྱིས་རེད
+grammar-bo-007 A,D,U 50 100 100 60 | honorific fixed; ལག spelling left
+grammar-bo-007 B,H,J,Q,R,Z,AG,AI 85 95 100 80 | both fixed but གཟིམ without ས; likely minor misspelling, unsure
+grammar-bo-007 E 0 75 95 20 | neither fixed; introduced ཉལ་གྱིས
+grammar-bo-007 K 50 100 100 60 | spelling fixed; honorific ཉལ left
+grammar-bo-007 L,AL,AM 0 100 100 35 | unchanged; both errors left
+grammar-bo-007 M 85 60 80 55 | both words fixed but ཀྱི changed to ལ, ungrammatical aspect
+grammar-bo-007 N 50 75 95 55 | spelling fixed; honorific left; dropped རེད
+grammar-bo-007 P,S,T,V,AC,AD,AE,AO 85 90 100 60 | both fixed; གཟིམས་གྱི agreement wrong, should be ཀྱི
+grammar-bo-007 W 100 75 90 90 | both fixed; dropped evidential རེད
+grammar-bo-007 AH 40 90 100 40 | honorific fixed but གྱི wrong; ལག left
+grammar-bo-007 AJ 75 60 85 45 | fixed words; གྱི wrong; ཡོད replaced by བཞུགས awkwardly
+grammar-bo-008 B,C,G,L,M,R,T,V,Z,AF,AL,AN 0 100 100 50 | unchanged; genitive error left
+grammar-bo-008 H 0 75 80 30 | changed to ergative གིས, wrong case and allomorph
+grammar-bo-008 O 0 0 25 40 | error left; ཨ་ཅག changed to ཨ་མ, meaning changed

@@ -1,0 +1,58 @@
+translation-bo-en-001 A,B,C,D,E,G,H,I,J,L,M,O,P,Q,S,U,W,X,Y,Z,AA,AB,AC,AD,AE,AH,AK,AL,AM,AN,AO 100 100 80 | correct; honorific mtshan/zhu not reflected in polite phrasing
+translation-bo-en-001 F 30 80 40 | invented "at night"; asks what you call yourself
+translation-bo-en-001 K 15 85 40 | wrong meaning: asks what to say about yourself
+translation-bo-en-001 N 5 90 30 | wrong meaning, name missing
+translation-bo-en-001 R 0 90 0 | unrelated sentence
+translation-bo-en-001 T 30 60 40 | garbled sense, awkward
+translation-bo-en-001 V 100 75 75 | correct but "(honorific)" annotation instead of polite English
+translation-bo-en-001 AF 5 90 30 | wrong meaning (reputation)
+translation-bo-en-001 AG 75 45 50 | meaning roughly there, unnatural calque
+translation-bo-en-001 AI 5 90 30 | wrong meaning (purpose)
+translation-bo-en-001 AJ 20 60 40 | wrong meaning, odd phrasing
+translation-bo-en-001 AP 100 100 100 | clean, polite register carried over
+translation-bo-en-002 A,Y,AB 70 90 85 | turned greeting into a wish; acceptable but shifted
+translation-bo-en-002 B 55 50 40 | statement not greeting, ungrammatical article
+translation-bo-en-002 C 85 100 85 | natural greeting, slight wish shift
+translation-bo-en-002 D,E,L,N,W,AM,AO 100 100 80 | correct; honorific sku khams not reflected
+translation-bo-en-002 F 50 75 40 | statement instead of greeting
+translation-bo-en-002 G 35 60 40 | invented "mind", not a greeting
+translation-bo-en-002 H,AN 95 95 85 | correct greeting
+translation-bo-en-002 I 100 75 75 | correct, "(Honorific)" annotation
+translation-bo-en-002 J 90 70 70 | gives alternatives "/ Hello"
+translation-bo-en-002 K 90 70 70 | gives alternatives "/ Greetings"
+translation-bo-en-002 M,S,U,AL,AP 85 100 85 | natural polite greeting, slight wish shift
+translation-bo-en-002 O 10 90 30 | wrong meaning (appearance)
+translation-bo-en-002 P 100 75 80 | correct with literal gloss attached
+translation-bo-en-002 Q 100 65 75 | correct but cluttered with multiple glosses
+translation-bo-en-002 R 100 75 75 | correct, register annotation in parentheses
+translation-bo-en-002 T 30 40 20 | literal calque, not a greeting
+translation-bo-en-002 V 100 75 75 | correct, register annotation in parentheses
+translation-bo-en-002 X 95 75 80 | correct, explanatory annotation
+translation-bo-en-002 Z 30 40 30 | literal calque, unnatural statement
+translation-bo-en-002 AA 50 80 40 | statement instead of greeting, honorific lost
+translation-bo-en-002 AC 0 70 0 | unrelated religious phrase
+translation-bo-en-002 AD 100 75 75 | correct, register annotation in parentheses
+translation-bo-en-002 AE 50 80 50 | statement instead of greeting
+translation-bo-en-002 AF 50 90 60 | health turned into "good life" wish
+translation-bo-en-002 AG 65 65 60 | literal wish, unnatural
+translation-bo-en-002 AH 75 95 80 | wish rather than greeting, close
+translation-bo-en-002 AI 0 80 0 | unrelated (homeland)
+translation-bo-en-002 AJ 100 75 80 | correct with parenthetical gloss
+translation-bo-en-002 AK 100 70 80 | correct with long explanatory note
+translation-bo-en-003 A,L,O,Y,Z,AE,AG,AH,AO 100 100 90 | clean
+translation-bo-en-003 B 25 55 50 | "help" wrong verb, awkward
+translation-bo-en-003 C 80 60 80 | meaning kept, awkward "whenever it is time"
+translation-bo-en-003 D,H,J,K,N,P,T,W,AA,AC 100 95 90 | clean, slightly stiff
+translation-bo-en-003 E,Q,R,S,AI,AK 90 100 90 | natural; "you can" slight addition
+translation-bo-en-003 F 0 90 0 | unrelated meaning
+translation-bo-en-003 G 0 90 20 | unrelated meaning
+translation-bo-en-003 I,U,AJ 95 100 90 | natural, minor nuance added
+translation-bo-en-003 M 25 90 50 | "help" wrong verb
+translation-bo-en-003 V 100 100 85 | natural, slightly casual for honorific phebs
+translation-bo-en-003 X 95 70 85 | meaning kept, clumsy phrasing
+translation-bo-en-003 AB 5 80 30 | wrong meaning, asks when
+translation-bo-en-003 AD 5 85 20 | wrong meaning
+translation-bo-en-003 AF,AN 90 60 85 | meaning kept, unidiomatic "whenever it is"
+translation-bo-en-003 AL 90 100 90 | natural, minor addition "free"
+translation-bo-en-003 AM 100 80 90 | correct, slightly wordy
+translation-bo-en-003 AP 90 95 95 | polite and natural, minor addition

@@ -1,0 +1,18 @@
+grammar-bo-165 V 75 50 50 75 | clean control; verb ending changed to gi red, shifts aspect
+grammar-bo-166 A 0 25 50 15 | ergative not fixed; pa replaced with bzhugs, broken ending
+grammar-bo-166 B,D,G,I,P,S,X,AB,AC,AH,AL,AO 0 100 100 30 | unchanged; gyis after s not fixed
+grammar-bo-166 R 0 60 95 15 | ergative not fixed; typo red-d introduced
+grammar-bo-167 C,Q 0 25 25 30 | nga la changed to ngas, makes speaker the sender; ergative missing
+grammar-bo-167 D,J,L,N,P,R,U,W,AD,AF,AG,AO 0 100 100 30 | unchanged; missing ergative not added
+grammar-bo-167 E 0 0 10 5 | garbled: added greeting, ngas la, ending changed
+grammar-bo-167 G 50 100 100 40 | ergative added but wrong allomorph gis after s
+grammar-bo-167 H 100 50 75 40 | ergative fixed; ending corrupted with shes
+grammar-bo-167 I 100 80 100 90 | ergative fixed; gcig shortened to cig, valid but needless
+grammar-bo-167 M 0 30 50 15 | ergative missing; ending changed to byed pa, broken
+grammar-bo-167 Z 0 30 50 15 | ergative missing; ngas la is ungrammatical
+grammar-bo-167 AB 100 55 80 65 | ergative fixed; verb changed to humble phul, wrong register
+grammar-bo-167 AC 0 40 60 20 | ergative missing; ending changed to byed yod
+grammar-bo-168 A,B,C,D,F,H,J,K,P,Q,T,U,W,X,Z,AB,AC,AD,AE,AI,AK,AL,AN 0 100 100 30 | unchanged; missing ergative not added
+grammar-bo-168 E 0 50 85 25 | ergative missing; verb phul changed to redundant mchod
+grammar-bo-168 O 0 70 100 15 | ergative missing; tsheg removed in lha khang
+grammar-bo-168 AA 25 75 70 20 | ergative misplaced as ngas tsho, ungrammatical

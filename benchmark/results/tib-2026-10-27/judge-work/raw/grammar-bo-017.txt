@@ -1,0 +1,30 @@
+grammar-bo-065 A 25 90 95 30 | ergative added with wrong allomorph གྱིས, la-don left
+grammar-bo-065 B 40 25 50 25 | la-don fixed only, verb rewritten to ཕུལ་བཞུགས
+grammar-bo-065 C 40 75 100 35 | ergative fixed, la-don left, tsheg before shad dropped
+grammar-bo-065 D 50 85 100 50 | ergative fixed, རུ after ད is wrong
+grammar-bo-065 E,H,I,M,N,R,X,Y,AE,AG,AH,AI,AM,AO 0 100 100 40 | input unchanged, both errors left
+grammar-bo-065 F,Q,AJ 50 100 100 60 | ergative fixed, la-don left
+grammar-bo-065 G,U 100 60 85 75 | both fixed, needless verb change to humble ཕུལ
+grammar-bo-065 J,L,O,S,T,W,AD,AF,AK 50 100 100 60 | la-don fixed, ergative missing
+grammar-bo-065 K 0 50 70 20 | both errors left, corrupted letter in verb
+grammar-bo-065 P 50 60 85 50 | la-don fixed, ergative missing, verb changed to ཕུལ
+grammar-bo-065 V 50 95 100 60 | ལ valid la-don fix, ergative missing
+grammar-bo-065 AC 50 70 90 45 | la-don fixed, ergative missing, wrong verb stem སྤྲོད
+grammar-bo-065 AN 0 60 85 35 | both errors left, verb changed to ཕུལ
+grammar-bo-066 A,S,X 100 75 100 95 | clean control, needless གནང added
+grammar-bo-066 F 50 25 25 30 | ཇ changed to ལ, meaning broken
+grammar-bo-066 U 85 70 100 85 | clean control, needless ergative added
+grammar-bo-066 AA 85 60 95 85 | clean control, dropped རང and added ergative
+grammar-bo-066 AC 50 50 80 40 | ungrammatical མཆོད་པར་རོགས introduced
+grammar-bo-066 AL 100 70 100 95 | clean control, verb swapped for synonym བཞེས
+grammar-bo-067 A,B,C,E,F,O,T,AA,AD,AE,AG,AI,AO 0 100 100 60 | input unchanged, genitive error left
+grammar-bo-067 X,AF 10 90 100 55 | changed to གྱི, still wrong after ག
+grammar-bo-068 A,B,AC,AN 50 100 100 60 | ergative fixed, la-don left
+grammar-bo-068 C,G,H,N,O,R,U,AB,AF,AJ 0 100 100 40 | input unchanged, both errors left
+grammar-bo-068 E,AM 50 95 100 55 | la-don fixed, ergative changed to still-wrong གྱིས
+grammar-bo-068 M 0 40 60 25 | errors left, verb ending changed to ཕེབས
+grammar-bo-068 V 0 25 40 20 | errors left, verb changed to ཕེབས, meaning changed
+grammar-bo-068 X 35 40 60 25 | རུ after vowel partial fix, ergative left, ཕེབས added
+grammar-bo-068 AD,AI,AL 50 100 100 60 | la-don fixed, ergative left
+grammar-bo-068 AE 10 70 90 30 | dropped ergative entirely, la-don left
+grammar-bo-068 AG 75 90 100 75 | ཡིས and རུ are valid but archaic/metrical forms after vowel

@@ -1,0 +1,79 @@
+grammar-bo-373 A,Q,T,AA,AF,AI,AM 100 95 100 95 | both fixed; ཚང་མ་ལ is a valid alternative to ཚང་མར
+grammar-bo-373 C 50 85 100 55 | la-don fixed; honorific བྱེད left; སྨྱུ་གུ needless
+grammar-bo-373 D 0 70 90 15 | nothing fixed; introduced ཚོང་མ typo
+grammar-bo-373 E 45 85 95 50 | honorific fixed as གནང་རྒྱུ (aspect changed); ཏུ left
+grammar-bo-373 F 100 80 95 90 | both fixed; needless རེད to ཡོད evidential change
+grammar-bo-373 G,L,S,W 50 100 100 60 | la-don fixed; honorific བྱེད left
+grammar-bo-373 H,K,M,O,U,AE 0 100 100 25 | input returned unchanged
+grammar-bo-373 I,Z,AK 50 100 100 60 | la-don fixed (ལ); honorific left
+grammar-bo-373 J 100 75 95 90 | both fixed; added བཏང to title
+grammar-bo-373 P 25 50 95 25 | ཏུ left; introduced གིས and གནང་ཀྱི allomorph errors
+grammar-bo-373 R 50 100 100 55 | honorific fixed; la-don ཏུ left
+grammar-bo-373 V 45 80 100 40 | honorific fixed; ཏུ left with a foreign script character
+grammar-bo-373 X 70 65 95 50 | double particle ཚང་མར་ཏུ; གནང་རྒྱུ; ཁྱེར needless
+grammar-bo-373 Y 100 70 95 90 | both fixed; title changed to བཏང་ཡོད
+grammar-bo-373 AC 0 70 90 20 | nothing fixed; reworded to བྱ་རྒྱུ་ཡིན
+grammar-bo-373 AD 75 85 100 60 | honorific fixed; double particle ཚང་མར་ཏུ
+grammar-bo-373 AG 85 80 100 75 | both addressed; introduced གནང་གྱི allomorph error
+grammar-bo-373 AH 15 100 100 25 | ཏུ to དུ still wrong; honorific left
+grammar-bo-373 AJ 0 50 70 20 | nothing fixed; འཁྱེར་ཡོང་དགོས changed to འཁྱེར་ཡོད
+grammar-bo-373 AL 25 75 100 25 | garbled double particle ཚང་མ་ལ་ཏུ; honorific left
+grammar-bo-374 A 50 25 75 45 | clean control; added ཕྱག་ལགས, ཕེབས, garbled ཞལ
+grammar-bo-374 B,C,D,F,H,L,O,T,AA,AG,AO 90 75 100 90 | clean control; needless ཁྱོད to ཁྱེད
+grammar-bo-374 E,AN 75 50 100 75 | clean control; ཁྱེད and ཕེབས for friend
+grammar-bo-374 W 75 75 95 70 | clean control; introduced འགྲམ typo
+grammar-bo-374 Y 75 60 70 70 | clean control; ཡོད changed to འགྲོ་བཞིན་ཡོད, shifts meaning
+grammar-bo-374 AC 70 30 90 70 | clean control; བསྡུར, ཁྱེད, རྩེད་ལྷམ, བསྣམས་ཕེབས rewording
+grammar-bo-374 AE 70 55 95 65 | clean control; ཡོད to ཡིན error, ཁྱེད
+grammar-bo-374 AF 60 45 85 55 | clean control; ཁྱེད, wrong བཞེས, double shad
+grammar-bo-374 AL 85 75 100 85 | clean control; needless ཕེབས for friend
+grammar-bo-375 A,F,N,R,X,Z,AC,AD,AH 85 100 100 85 | 5 of 6 fixed; སྡེར་ཀ missed
+grammar-bo-375 B 0 10 50 10 | nothing fixed; garbled insertions and གཙོད typo
+grammar-bo-375 C,E,O,AI 0 100 100 25 | input returned unchanged
+grammar-bo-375 D 70 85 100 70 | 4 of 6 fixed; first གི and སྡེར missed; ཕེབས needless
+grammar-bo-375 G,T 85 85 100 80 | 5 of 6 fixed; སྡེར missed; ཕེབས needless
+grammar-bo-375 H 50 85 100 50 | 3 fixed; ཚང་མ་ཀྱིས and སྡེར left; བཀྲིས abbreviation
+grammar-bo-375 I 85 30 65 55 | 5 of 6 fixed; ཁ་བ་སེ errors, ཉེར་དགུ changed to ཉིན་དགུ
+grammar-bo-375 J 85 70 100 80 | 5 of 6 fixed; needless པོའི་རིང་ལ and སྐབས
+grammar-bo-375 K 15 100 100 25 | only tsheg fixed
+grammar-bo-375 L 85 60 95 65 | 5 of 6 fixed; garbled བཟེས, ཕེབས needless
+grammar-bo-375 M 30 40 85 25 | 2 fixed; introduced ལྟར་གི, ཚོའིས, མགྲོན་པོས errors
+grammar-bo-375 P 85 80 100 80 | 5 of 6 fixed; shad after ཞིང, པོའི needless
+grammar-bo-375 Q 30 50 80 30 | 2 fixed; ལྟར་བྱེད changes meaning; ཕེབས
+grammar-bo-375 S 30 100 100 35 | 2 of 6 fixed (གྱི, ཚོས)
+grammar-bo-375 U 85 70 95 80 | 5 of 6 fixed; པོའི and ཆང་ཕུལ rewording
+grammar-bo-375 V,AJ 65 100 100 65 | 4 of 6 fixed; པ་གྱི and སྡེར left
+grammar-bo-375 W 65 20 70 30 | 4 fixed; tsheg not fixed (བཀྲིས); Thai char in ཁབ་སེ, བལྟ
+grammar-bo-375 Y 65 100 100 65 | 4 of 6 fixed; first གི and སྡེར left
+grammar-bo-375 AA 35 85 100 30 | 2 fixed; ཚང་མ་གྱིས and ཚོ་གྱིས wrong; tsheg left
+grammar-bo-375 AB 85 70 95 70 | 5 of 6 fixed; དེར changed to wrong དྲེར twice
+grammar-bo-375 AE 0 50 85 15 | nothing fixed; garbled སོང་བསམ, སེབས
+grammar-bo-375 AF 85 20 60 50 | most fixed incl. སྡེར; ཁབ་སེ replaced by ཁ་ཟས, ཕེབས
+grammar-bo-375 AG 65 50 95 55 | 4 fixed; གི left; བཞེས, ཕེབས, འབུལ needless
+grammar-bo-375 AK 30 60 95 25 | 2 fixed; introduced second ལོ་གསར་གི; dropped དེ
+grammar-bo-375 AL 65 95 100 65 | 4 fixed (ཡིས poetic ergatives); གི and སྡེར left
+grammar-bo-375 AM 15 55 90 20 | only tsheg fixed; dropped དེ, ཕེབས, garbled ཕུལ་དྲངས
+grammar-bo-375 AN 85 15 60 50 | 5 fixed; ཁབ་སེ to ཁ་ཟས, བཞེས, གཟིགས, ཕེབས
+grammar-bo-376 A 90 65 100 85 | both fixed (ནད valid); needless བཟའ, བཟས changes
+grammar-bo-376 B 25 70 95 40 | དུ left; ནད་ཚ nonstandard; སྨན་པ་ལ needless
+grammar-bo-376 C,P,T,AM 50 100 100 55 | དུ fixed; ནཚ tsheg left
+grammar-bo-376 F 0 75 100 15 | nothing fixed; garbled ད྄ག
+grammar-bo-376 G,AH 0 100 100 25 | input returned unchanged
+grammar-bo-376 K 0 0 30 5 | nothing fixed; garbled ཨེར་ཀྲོགམ་བསྟན, ནད་རྟེན་པ
+grammar-bo-376 L 90 75 100 90 | both addressed (ན་ནད); added གྱི
+grammar-bo-376 M 100 40 95 75 | both fixed; ཁ་ཟས་ཀྱི, བཞེས x3, extra shad
+grammar-bo-376 N 100 90 100 90 | both fixed; needless shad after ཆོག
+grammar-bo-376 R,W 75 85 95 70 | དུ fixed; ནད་ཚ nonstandard fix of ནཚ
+grammar-bo-376 U 15 80 90 25 | དུ left; ནས་ཚ wrong
+grammar-bo-376 X 90 70 95 70 | both fixed (ནད); introduced བཟ typo in title
+grammar-bo-376 Y 0 75 100 15 | nothing fixed; added ཀྱི
+grammar-bo-376 Z,AB 90 90 100 90 | both fixed; ནད valid synonym for ན་ཚ
+grammar-bo-376 AA,AJ 0 50 85 15 | nothing fixed; garbled ཞལ་ཕྱག, extra shad
+grammar-bo-376 AC 50 75 90 45 | དུ fixed; ནཚ wrongly made ན་ན
+grammar-bo-376 AD 90 55 100 80 | both fixed (ནད); བཞེས x3 needless
+grammar-bo-376 AE 0 60 80 15 | nothing fixed; title truncated
+grammar-bo-376 AF 100 60 100 85 | both fixed; བཞེས x3 needless
+grammar-bo-376 AG 50 55 95 40 | མཉམ་པར valid; ན་ཚད wrong; རུང། tsheg dropped
+grammar-bo-376 AK 100 50 100 85 | both fixed; བཞེས x3 and གྱི needless
+grammar-bo-376 AL 60 30 85 45 | དུ fixed; ནད་ཚ; title, shad, dropped ཟ, བཞེས
+grammar-bo-376 AN 100 35 90 75 | both fixed; heavy honorifics བཞེས, ཞལ་ལག, གཟིགས

@@ -1,0 +1,42 @@
+grammar-bo-045 A,H,J,Q,W,AN 0 75 95 45 | connective not fixed, needless ergative ཁོས
+grammar-bo-045 B 0 50 85 40 | not fixed, needless ཁོས, dropped རེད
+grammar-bo-045 C 0 75 90 45 | not fixed, dropped རེད
+grammar-bo-045 D,AH 100 60 95 55 | fixed, but verb ending གི changed to wrong ཡི
+grammar-bo-045 E 0 50 85 35 | not fixed, needless ཁོས, ending changed to གིན་ཡོད
+grammar-bo-045 F,AD 100 75 90 80 | fixed, dropped རེད
+grammar-bo-045 G,S,AG 100 75 95 85 | fixed, needless ergative ཁོས
+grammar-bo-045 I,K,M,N,O,P,U,V,Z,AB,AE,AF,AI,AJ,AK,AL,AM 0 100 100 50 | unchanged, error left
+grammar-bo-045 L 0 60 85 30 | not fixed, verb ending made wrong འབྲིའི
+grammar-bo-045 T 0 40 80 25 | not fixed, introduced typo དཔ
+grammar-bo-045 X 0 75 90 45 | not fixed, pronoun changed to honorific ཁོང
+grammar-bo-045 AA 0 50 85 30 | not fixed, ཁོས added, ending made wrong གིས
+grammar-bo-045 AC 100 50 90 75 | fixed, reworded ཉིན་ལྟར, dropped རེད
+grammar-bo-045 AO 0 40 85 35 | not fixed, ཁོང་གིས and ཡོད་པ་རེད rewording
+grammar-bo-046 A,B,C,L,Q,W,Z,AB 0 100 100 30 | unchanged, both errors left
+grammar-bo-046 G,V 50 60 85 40 | genitive fixed, la-don left, needless honorific ཕེབས for family
+grammar-bo-046 I,AL 0 60 85 25 | nothing fixed, needless honorific ཕེབས
+grammar-bo-046 K,R,X,AF,AG,AK 50 100 100 60 | genitive fixed, la-don left
+grammar-bo-046 N 100 60 90 70 | both fixed, wrong ergative on intransitive subject
+grammar-bo-046 T,AO 100 60 85 75 | both fixed, needless honorific ཕེབས for family
+grammar-bo-046 Y 50 55 90 40 | genitive fixed, la-don wrongly ས་སུ, needless ergative
+grammar-bo-046 AD 50 100 100 60 | la-don fixed, genitive left
+grammar-bo-047 B,U,AC 0 100 100 30 | unchanged, both errors left
+grammar-bo-047 C,K,M,O,AB,AE,AF,AI 50 100 100 60 | honorific fixed, ergative ཀྱིས left
+grammar-bo-047 D 0 40 60 20 | nothing fixed, broke ང་ཚོར into ངས་ཚོར
+grammar-bo-047 E 0 50 75 20 | nothing fixed, dropped ར from ང་ཚོར
+grammar-bo-047 G,Y,Z,AK 50 100 100 60 | honorific fixed, ergative still wrong (གྱིས)
+grammar-bo-047 H,V 80 95 100 80 | honorific fixed, ཡིས archaic ergative after vowel; acceptable but unsure
+grammar-bo-047 I 50 85 100 50 | honorific fixed, ergative left, tsheg dropped before shad after ང
+grammar-bo-047 L 40 40 75 30 | honorific partly, ergative wrong, garbled ending པ་ཕེབས
+grammar-bo-047 N 15 0 25 5 | garbled with foreign script, ergative lost, ending broken
+grammar-bo-047 R 85 50 85 75 | restructured with མཆོག་གིས and པ་རེད; errors resolved but reworded
+grammar-bo-047 W 50 70 90 35 | honorific fixed, ergative left, dropped སོང, tsheg before shad
+grammar-bo-047 AH 85 80 95 60 | ergative fixed, stray space, གསུང missing ས
+grammar-bo-047 AJ 50 90 100 50 | ergative fixed, honorific left, tsheg dropped before shad
+grammar-bo-048 B,M,AB,AJ,AN 0 75 90 45 | not fixed, needless pronoun change to ཁྱེད
+grammar-bo-048 C,E,F,G,H,I,J,K,L,N,P,U,W,X,Z,AA,AC,AD,AE,AF,AG 0 100 100 50 | unchanged, error left
+grammar-bo-048 D,R,V,AH 100 75 95 85 | fixed, needless pronoun change to ཁྱེད
+grammar-bo-048 O 0 10 30 10 | not fixed, garbled words added
+grammar-bo-048 Q 25 90 100 40 | changed to wrong allomorph གམ (should be དམ)
+grammar-bo-048 AK 0 50 70 30 | wrong ending མིན, needless ཁྱེད
+grammar-bo-048 AM 0 40 50 20 | wrong ending ནས changes meaning, needless ཁྱེད

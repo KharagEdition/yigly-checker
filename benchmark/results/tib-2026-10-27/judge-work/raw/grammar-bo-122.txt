@@ -1,0 +1,80 @@
+grammar-bo-485 A,Y,Z,AC 0 100 100 25 | input returned unchanged
+grammar-bo-485 B,D,H,I,K,AA,AD,AK 35 100 100 45 | genitive fixed; connective ཅིང and missing ergative left
+grammar-bo-485 C,AH 65 75 95 60 | connective ཅིང left; རེད changed to ཡོད
+grammar-bo-485 E,G,L 65 100 100 70 | genitive and ergative fixed, connective ཅིང left
+grammar-bo-485 F 65 80 100 65 | connective ཅིང left; བྱས to གནང needless
+grammar-bo-485 J 35 80 100 40 | only genitive fixed; གནང needless
+grammar-bo-485 M 0 50 75 15 | no error fixed; སླེབས corrupted to སིང
+grammar-bo-485 N 35 75 95 40 | only ergative fixed; ཁོང changed to ཁོ
+grammar-bo-485 O 35 75 95 40 | only ergative fixed; སླེབས to ཕེབས needless
+grammar-bo-485 P 30 80 100 35 | only genitive fixed; connective left and wrong shad added
+grammar-bo-485 Q 30 30 80 30 | only genitive fixed; ཕེབས, གསུངས x2, ངོ་ཕུལ garbled
+grammar-bo-485 R 85 25 85 65 | errors resolved but many honorifics added: ཕེབས, མཚན x2, གསུངས x2, གནང x2
+grammar-bo-485 S 0 80 100 25 | no error fixed; གནང needless
+grammar-bo-485 T 30 20 60 15 | only genitive fixed; syllables corrupted (ིང, ེ, སྤོད, གན)
+grammar-bo-485 U 100 35 85 65 | all fixed; ཕེབས, མཚན x2, ཞུ for names, གནང needless
+grammar-bo-485 V 100 85 100 95 | all fixed; one needless གནང
+grammar-bo-485 W 0 40 90 25 | genitive garbled to ཚོ་རའི; others missed; ཕེབས, མཚན x2
+grammar-bo-485 X 100 75 100 90 | all fixed; needless གནང x2
+grammar-bo-485 AB 100 65 95 85 | all fixed; རེད to འདུག, གནང x2
+grammar-bo-485 AE 35 50 90 40 | only genitive fixed; ཕེབས, མཚན x2 needless
+grammar-bo-485 AF 90 20 80 60 | errors resolved; many honorifics, humble ཞུས for leader wrong
+grammar-bo-485 AG 0 50 85 20 | genitive turned into wrong ergative ཚོས; others missed; added shad
+grammar-bo-485 AI 90 20 80 50 | errors resolved; many honorifics, གསུངས་གི wrong allomorph
+grammar-bo-485 AJ 65 85 100 65 | genitive and ergative fixed, connective missed; added པ
+grammar-bo-485 AM 85 25 80 65 | errors avoided by rewording; ཕེབས, གསུངས x2, པ་ཡིན, གནང
+grammar-bo-485 AN 0 30 80 15 | ཚོས་ཀྱི wrong; others missed; dropped tsheg before shad after ང x2
+grammar-bo-486 C 100 55 95 85 | all fixed; needless ཡག་པོར, ཟ, added དུ
+grammar-bo-486 D 0 70 95 15 | none fixed; shad still missing, བཏུབ changed
+grammar-bo-486 E,AK 65 80 100 65 | genitive ཀྱི left; བཏུབས to བཏུབ needless
+grammar-bo-486 F,O,X 70 100 100 75 | shad and genitive fixed; མོགམོག tsheg missing
+grammar-bo-486 G,P,Q,S,Y 65 100 100 70 | genitive ཕོར་པ་ཀྱི left
+grammar-bo-486 H 65 95 100 65 | genitive changed to still-wrong པ་གི
+grammar-bo-486 J,W,AH 0 100 100 20 | input returned unchanged
+grammar-bo-486 K 100 20 90 30 | all fixed but wrong shads after every དང and ཤིང, double final shad
+grammar-bo-486 L,R,AG 35 100 100 45 | only shad fixed; genitive and tsheg left
+grammar-bo-486 M,AE 100 70 80 75 | all fixed; ཙོང (onion) misspelled as ཚོང
+grammar-bo-486 T 100 65 75 75 | all fixed; ཐུག་པ་དང changed to ཐུག་པའི, meaning shift
+grammar-bo-486 U 100 75 100 80 | all fixed; wrong shad added after ལ
+grammar-bo-486 AA 30 5 40 5 | many syllables corrupted (ི, འགིག, ོགམོག, མཉ, ོད)
+grammar-bo-486 AB 100 70 90 75 | all fixed; བཏུབས misspelled as བཏུགས
+grammar-bo-486 AC 100 85 100 95 | all fixed; བཏུབས to བཏུབ minor variant
+grammar-bo-486 AL 30 55 85 30 | only tsheg fixed; shad missing, genitive left, དཀྲུགས to འཁྲུགས wrong
+grammar-bo-486 AO 30 75 95 35 | shad fixed with added པ་རེད; genitive and tsheg left
+grammar-bo-487 A,J 100 75 95 90 | all fixed; second request reworded to honorific བསྣམས་ཕེབས
+grammar-bo-487 B,H,S,T,W,AJ,AK,AN 65 100 100 70 | honorific ཡོང to ཕེབས missed
+grammar-bo-487 C,L,V,AO 35 100 100 40 | only ergative fixed
+grammar-bo-487 D 65 75 90 65 | genitive missed; dropped ཏོག changes amount
+grammar-bo-487 E,P 35 85 100 40 | only honorific fixed; second ཡོང changed needlessly
+grammar-bo-487 F,M 65 75 90 60 | honorific missed; dropped ཏོག
+grammar-bo-487 G 0 10 40 10 | no error fixed; ཁྱང, བགིས, མ་ནི, ཕུལ garbled
+grammar-bo-487 I 65 45 85 50 | honorific missed; ང་ཚོའི made wrong ergative, dropped ཏོག, ཁྱེར
+grammar-bo-487 K 65 85 100 65 | genitive missed; second ཡོང to ཕེབས needless
+grammar-bo-487 N,AA 35 100 100 40 | only genitive fixed
+grammar-bo-487 O 100 70 90 75 | all fixed; ཀེག corrupted to ཀེ
+grammar-bo-487 Q 65 75 100 60 | honorific missed; རང་གིས made wrong གྱིས
+grammar-bo-487 R,Y 100 85 100 95 | all fixed; second ཡོང to ཕེབས needless
+grammar-bo-487 U,Z,AE,AH,AM 0 100 100 25 | input returned unchanged
+grammar-bo-487 X 65 55 95 60 | genitive missed; own family's བྱེད made honorific གནང
+grammar-bo-487 AB 100 75 90 85 | all fixed; dropped one ཏོག
+grammar-bo-487 AD 65 20 70 25 | genitive missed; corrupted སོན, འི, ཕི, རྒུ
+grammar-bo-487 AF 35 75 90 35 | only genitive fixed; dropped ཏོག
+grammar-bo-487 AG 100 85 100 90 | all fixed with valid འབྱོན; second ཡོང changed needlessly
+grammar-bo-487 AI 0 60 80 15 | no error fixed; པས corrupted to པན
+grammar-bo-488 A 100 85 100 95 | both fixed; ཁྱེད་ཀྱིས valid, drops རང
+grammar-bo-488 B,I,M,S,Z,AF,AG 0 100 100 25 | input returned unchanged
+grammar-bo-488 C 100 75 100 90 | both fixed; བཏང to སྐུར་གནང needless
+grammar-bo-488 E 100 70 90 75 | both fixed; dropped la-don in ཚོགས་འདུར
+grammar-bo-488 F 100 60 95 75 | both fixed; odd བཏང་གནང, ཀློག to བཀླགས
+grammar-bo-488 G 100 35 85 50 | both fixed; double ergative ངས་ཀྱིས, extra shad, dropped དེ, འདུག
+grammar-bo-488 H,L,O,P,Q,T,AC,AH,AI,AN 50 100 100 55 | genitive fixed, missing ergative left
+grammar-bo-488 J 0 75 90 20 | nothing fixed; ཁྱེད lowered to ཁྱོད
+grammar-bo-488 N 0 40 80 15 | nothing fixed; ཕྱག added to name, ཁ་ཤས to ཞལ་ཤས
+grammar-bo-488 U 100 55 90 75 | both fixed; needless གནང x2, dropped la-don ཚོགས་འདུར
+grammar-bo-488 W 100 85 100 85 | both fixed; double final shad
+grammar-bo-488 X 50 55 90 55 | genitive fixed; ergative still missing with གནང; dropped la-don
+grammar-bo-488 Y 50 60 85 45 | genitive fixed, ergative missed; ཚོགས་འདུ་དེར་དེ garbled
+grammar-bo-488 AA 0 70 95 25 | neither fixed; བཏང and གཏོང changed to གནང
+grammar-bo-488 AE 30 5 40 5 | many syllables corrupted, ergative missing
+grammar-bo-488 AK 50 70 95 60 | genitive fixed, ergative missing; གནང x2
+grammar-bo-488 AL 100 75 100 90 | both fixed; needless གནང x2

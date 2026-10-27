@@ -1,0 +1,121 @@
+grammar-bo-697 A 60 100 100 60 | la-don ཏུ and concessive ཡང not fixed
+grammar-bo-697 B 40 75 85 40 | ergative, ཡང missed; ཁྱིམམི wrongly made ཁྱི་མི
+grammar-bo-697 C,W 80 90 100 80 | missing ergative སེང་གེས not added; optional ངས
+grammar-bo-697 D 80 70 90 70 | genitive made wrong ཚོ་གིས; paragraph merged
+grammar-bo-697 E 60 100 100 60 | ergative and tsheg not fixed
+grammar-bo-697 F,X 40 85 90 40 | ཏུ, གེས, ཡང left; paragraph merged
+grammar-bo-697 G,H,I,AH,AI 60 100 100 60 | ergative སེང་གེས and ཡང not fixed
+grammar-bo-697 J 20 25 80 20 | only tsheg fixed; dropped རེད, ཨ་ཕ་ལགས, ཕུལ for dog
+grammar-bo-697 K 80 100 100 80 | concessive ཡང not fixed to ཀྱང
+grammar-bo-697 L 0 100 100 20 | returned input unchanged
+grammar-bo-697 M 40 10 75 25 | three errors left; verb endings rewritten throughout
+grammar-bo-697 N 40 100 100 40 | genitive, ཏུ, ཡང left
+grammar-bo-697 O 20 75 90 20 | only tsheg fixed; ཁྱིམ split into ཁྱི་མ
+grammar-bo-697 P 20 100 100 25 | only tsheg fixed
+grammar-bo-697 Q 0 85 90 15 | nothing fixed; paragraph merged
+grammar-bo-697 R 100 90 100 100 | all fixed; optional ངས added
+grammar-bo-697 S 40 40 85 35 | ཏུ, གེས, ཡང left; ཁོང for dogs, dropped རེད
+grammar-bo-697 T 80 85 90 75 | ཡང missed; paragraph merged
+grammar-bo-697 U 80 60 95 60 | ergative missed; ཡོང་གི་ཡོད, བརྩི་ཡི wrong
+grammar-bo-697 V 60 75 95 50 | ཏུ, ཡང left; wrong ergative ཁྱི་ཚོས with ཉལ
+grammar-bo-697 Y 40 100 100 40 | ཏུ, གེས, ཡང left
+grammar-bo-697 Z 80 85 90 75 | ergative missed; paragraph merged
+grammar-bo-697 AA 60 100 100 60 | genitive and ergative not fixed
+grammar-bo-697 AB 60 70 100 50 | ཏུ, ཡང left; རྒྱག་ཀྱི wrong
+grammar-bo-697 AC 0 75 90 10 | nothing fixed; stray པ in པཁྱི
+grammar-bo-697 AD 0 5 25 15 | dropped the whole second paragraph
+grammar-bo-697 AE 20 30 80 15 | སྤྱང་ཀི changed to ཀྱི three times, ཡོང་ནས
+grammar-bo-697 AF 60 85 100 60 | ergative and ཡང missed; ངས, རའི fine
+grammar-bo-697 AG 40 100 100 40 | ergative, ཡང, tsheg left
+grammar-bo-697 AJ 20 60 90 20 | only tsheg fixed; ཕུལ for giving to dog
+grammar-bo-697 AK 40 45 85 30 | three left; ཚོས wrong, removed ཨ་ཕས ergative
+grammar-bo-698 A 67 70 85 60 | ནམ missed; mother's gift made ཕུལ, classmates' བཤད made གསུངས
+grammar-bo-698 B 50 40 80 40 | ཕུལ wrong, གིས, ནམ left; writer's སྡོད made བཞུགས
+grammar-bo-698 C 40 75 90 35 | སྤྲད, གིས, ནམ left; བཞེས་གི, writer's བཞུགས
+grammar-bo-698 D 50 100 100 50 | honorifics གནང, བཞེས and final ནམ not fixed
+grammar-bo-698 E 17 75 100 15 | only ergative fixed; double shads added
+grammar-bo-698 F 60 70 95 50 | སྤྲད, བལྟས left; ཡིན་ནམ valid; བཞེས་གི, extra བ
+grammar-bo-698 G 10 60 85 15 | nearly nothing fixed; རིག་རྩལ, shad after ག
+grammar-bo-698 H 83 50 85 65 | mother's gift made ཕུལ; writer's བཞུགས; ཕྱག་ལས
+grammar-bo-698 I 50 80 95 45 | སྤྲད, ནམ, ཟ left; dropped བཏང
+grammar-bo-698 J 58 40 80 40 | ཕུལ wrong, ནམ left, བཞེས་གི; writer's བཞུགས, paragraphs merged
+grammar-bo-698 K 10 0 20 5 | large part dropped, ཁྱེད་རང་གཉིས garbling
+grammar-bo-698 L 100 35 90 80 | fixed, but reworded (ཕྱག་བྲིས, ལབ, བསླབས, བར)
+grammar-bo-698 M 83 100 100 80 | honorific སྤྲད not changed to གནང
+grammar-bo-698 N 100 15 75 50 | fixed, but many wrong honorifics for writer and classmates
+grammar-bo-698 O 58 75 90 50 | ཕུལ wrong, ནམ left, བཞེས་གི; ཕྱག་ལས
+grammar-bo-698 P 67 100 100 65 | སྤྲད and བལྟས not made honorific
+grammar-bo-698 Q 83 65 90 65 | ནམ missed; classmates' གསུངས, paragraphs merged
+grammar-bo-698 R 40 60 85 35 | ཕུལ wrong, གིས, ནམ left; གསུངས, བཞེས་གི
+grammar-bo-698 S 67 100 100 65 | ergative གིས and final ནམ not fixed
+grammar-bo-698 T 40 65 90 35 | སྤྲད, ནམ, ཟ left; རིགས misspelt, writer's བཞུགས
+grammar-bo-698 U 0 50 85 5 | nothing fixed; སྤྲད error, paragraphs merged
+grammar-bo-698 V 58 100 100 55 | སྤྲད, ནམ left; བཞེས་གི wrong particle
+grammar-bo-698 W 40 45 85 30 | སྤྲད, tsheg, ནམ left; writer's ཕེབས, བཞུགས
+grammar-bo-698 X 67 65 90 55 | སྤྲད, གིས left; writer's བཞུགས, ཕྱག་ལས
+grammar-bo-698 Y,AC,AE 33 100 100 35 | only tsheg and ergative fixed
+grammar-bo-698 Z 58 45 80 45 | སྤྲད, ནམ left; གསུངས, བཞུགས wrong, paragraphs merged
+grammar-bo-698 AA 17 100 100 20 | only tsheg fixed
+grammar-bo-698 AB 58 70 90 50 | སྤྲད, ནམ left; བཞེས་གི, classmates' གསུངས
+grammar-bo-698 AD 0 0 20 10 | dropped two paragraphs; nothing fixed
+grammar-bo-698 AF 58 35 80 35 | ཕུལ་པའི wrong, ནམ left; གསུངས, བཞུགས, བཞེས་གི
+grammar-bo-698 AG 0 100 100 10 | returned input unchanged
+grammar-bo-698 AH 17 85 100 15 | only tsheg fixed; shad after འདུག
+grammar-bo-699 A 57 70 95 50 | རླངས, ཏུ, shad left; སྒོ་འབྱེད་གནང, བར
+grammar-bo-699 B,N 0 100 100 15 | returned input unchanged
+grammar-bo-699 C,AI 86 90 100 85 | རླང not fixed; optional གསུངས for doctor
+grammar-bo-699 D 57 75 90 55 | རླངས, གྱི, ergative left; paragraph spacing changed
+grammar-bo-699 E,AA,AF 71 100 100 70 | རླང and honorific གསུངས not fixed
+grammar-bo-699 F 71 90 100 70 | རླངས and ergative པས not fixed
+grammar-bo-699 G,X,AB 0 85 90 10 | nothing fixed; paragraphs merged
+grammar-bo-699 H 0 75 90 10 | nothing fixed; dropped ཉིན་གང
+grammar-bo-699 I 57 65 90 45 | རླངས, གསུངས, shad left; སྒོ་ཕྱེས, paragraphs merged
+grammar-bo-699 J 71 90 100 70 | རླངས and la-don ཏུ not fixed
+grammar-bo-699 K 100 60 95 90 | all fixed; reworded ཁབ་རྒྱག་པའི་དུས་ཚོད་ནི, གསན
+grammar-bo-699 L,AC 43 100 100 40 | རླངས, གསུངས, ཏུ, shad left
+grammar-bo-699 M 57 85 100 50 | རླངས, གྱི left; shad after འདུག kept
+grammar-bo-699 O 64 80 95 60 | གསུངས, ཏུ missed; ending changed to བཤད་དེ།
+grammar-bo-699 P 100 50 85 85 | fixed, but reworded parts, added དུ, paragraphs merged
+grammar-bo-699 Q 14 100 100 20 | only genitive fixed
+grammar-bo-699 R 71 90 100 70 | རླངས and shad after འདུག not fixed
+grammar-bo-699 S 43 100 100 40 | རླངས, གྱི, གསུངས, shad left
+grammar-bo-699 T 71 75 90 65 | གསུངས, ཏུ missed; paragraph breaks to shads
+grammar-bo-699 U 57 100 100 55 | རླངས, གྱི, shad left
+grammar-bo-699 V 86 25 80 35 | many shads inserted mid-sentence; paragraphs merged
+grammar-bo-699 W,AH 57 100 100 55 | རླངས, གསུངས, ཏུ left
+grammar-bo-699 Y 71 90 100 70 | རླངས missed; shad after འདུག kept
+grammar-bo-699 Z 86 100 100 85 | honorific བཤད not changed to གསུངས
+grammar-bo-699 AD 43 70 85 35 | four left; extra shad and paragraph break added
+grammar-bo-699 AE 14 85 90 15 | only honorific fixed; paragraphs merged
+grammar-bo-699 AG 57 100 100 55 | རླངས, གསུངས, shad left
+grammar-bo-699 AJ 29 100 100 30 | only tsheg and ergative fixed
+grammar-bo-699 AK 29 100 100 30 | only genitive and tsheg fixed
+grammar-bo-699 AL 0 60 90 5 | nothing fixed; དཀོང and ཕྜན errors
+grammar-bo-700 A,W 0 85 90 10 | nothing fixed; paragraphs merged
+grammar-bo-700 B,C,T,AJ 13 100 100 15 | only ཐུགས་ཁུར tsheg fixed
+grammar-bo-700 D 75 55 90 50 | ཏུ, ཀྱང left; ཟ་ཞིང made wrong ཅིང, double shads
+grammar-bo-700 E 85 50 90 75 | ཀྱང left; reworded གྲུར་བསྡད, སེམས་ཁྲལ་བྱེད
+grammar-bo-700 F 50 100 100 45 | ཞིང, ཏུ, ཀྱང, ergative left
+grammar-bo-700 G 25 85 90 20 | only tsheg and final fixed; paragraphs merged
+grammar-bo-700 H 0 70 90 5 | nothing fixed; རྩེ་མོར to རྩེ་མར, paragraphs merged
+grammar-bo-700 I,R 38 100 100 35 | five errors left
+grammar-bo-700 J,L 0 100 100 10 | returned input unchanged
+grammar-bo-700 K 75 90 100 70 | ཏུ, ཀྱང left; བཞག་སྟེ valid
+grammar-bo-700 M 50 95 100 40 | four left; double shad at end
+grammar-bo-700 N 88 30 85 55 | ཀྱང left; བཞེས for own family three times, ཏེ, paragraphs merged
+grammar-bo-700 O,AB,AI 25 100 100 20 | only genitive and one tsheg fixed
+grammar-bo-700 P 88 35 85 55 | གྱི left; honorific བཞུགས, བཞེས for own family, paragraphs merged
+grammar-bo-700 Q 40 75 90 30 | five left, བ་ཡིས archaic; རི changed to མི
+grammar-bo-700 S 13 90 100 15 | only one tsheg fixed
+grammar-bo-700 U 40 100 100 35 | five left; བ་ཡིས archaic
+grammar-bo-700 V 50 90 100 40 | ཞིང, ཏུ, ཀྱང, འོ left; double shad
+grammar-bo-700 X 25 95 100 20 | only genitive and tsheg; double shad
+grammar-bo-700 Y 25 100 100 20 | only two tsheg fixes
+grammar-bo-700 Z 0 30 85 0 | nothing fixed; ཁྱྀམ, Arabic letter in ཡིན, བརྒྱལ
+grammar-bo-700 AA 63 100 100 60 | ཏུ, ཀྱང, འོ left
+grammar-bo-700 AC 88 70 90 80 | ཀྱང left; བཞག་སྟེ valid, paragraphs merged
+grammar-bo-700 AD,AH,AL 50 100 100 45 | ཞིང, ཀྱང, ergative, འོ left
+grammar-bo-700 AE 50 85 90 40 | ཞིང, ཏུ, ཀྱང, འོ left; paragraphs merged
+grammar-bo-700 AF 10 70 90 10 | nothing fixed; བསྐྱོན to བསྐྱོད, ཐུགས to སེམས
+grammar-bo-700 AG 75 100 100 75 | connective ཞིང and concessive ཀྱང not fixed
+grammar-bo-700 AK 63 100 100 60 | ཏུ, ཀྱང, ergative left
