@@ -11,7 +11,7 @@ This is the decision record for engineers and AI assistants. It says what the ap
 | Which model answers English grammar, tone and humanize? | **`inclusionai/ling-3.0-flash`** (via OpenRouter, host Novita) |
 | What if it fails? | Fallback chain: **ling-3.0-flash × 1 attempt → deepseek-v4-flash × 2 attempts → deepseek-v4.1-flash × 1 attempt** (final) |
 | What does a premium user get? | The **same models**. The tier changes quotas, never the model. |
-| What about Tibetan, translation, content, other languages? | **Unchanged: Gemini 2.5 Flash-Lite.** Not benchmarked yet (see section 7). |
+| What about Tibetan, translation, content, other languages? | **Tibetan grammar has its own chain** (DeepSeek v4.1-flash-1017 → DeepSeek v4.1-flash → hy3 → Gemini; `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Everything else: **unchanged, Gemini 2.5 Flash-Lite** (see section 7). |
 | How do we keep the cost down? | Pin one host per model and keep the prompt prefix stable, so the host's **prompt cache** is hit (section 5). |
 | Thinking / reasoning mode? | **Off** for every request. The benchmark measured no-thinking mode. |
 | Rollback? | Set `AI_ENGLISH_CHAIN_ENABLED=false` (or remove `OPENROUTER_API_KEY`): English goes back to Gemini. No deploy of code needed. |
@@ -77,7 +77,7 @@ The attempt numbers are in `ENGLISH_MODEL_CHAIN` (`backend/src/config/models.ts`
 
 | Not covered | Why | What happens now |
 |---|---|---|
-| **Tibetan** (all tasks) | No Ling or DeepSeek result for Tibetan exists, and the Tibetan test cases are waiting for native-speaker review. | Gemini 2.5 Flash-Lite, as before. |
+| **Tibetan** (all tasks) | Decided separately from the Tibetan benchmark (tib-2026-10-27). | Grammar: the Tibetan chain (`TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Tone, humanize, translation: Gemini 2.5 Flash-Lite, as before. |
 | **Translation, content, general** (even in English) | The English benchmark measured only grammar, tone and humanize. | Gemini 2.5 Flash-Lite, as before. |
 | **French, Spanish, Chinese, Hindi and other languages** | Not benchmarked. | Gemini 2.5 Flash-Lite, as before. |
 | **Thinking mode** | Not measured. All 12,128 benchmark calls used 0 thinking tokens. | Always off. |

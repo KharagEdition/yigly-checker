@@ -202,6 +202,22 @@ Research by a separate agent (files in `benchmark/research/segmenter/`):
 |---|---|
 | `TIBETAN_RULES_ENABLED` (default `true`) | `false`: the model's text is returned unchanged (the new word-level diff and reasons still apply). |
 | `TIBETAN_PROMPT_HINTS_ENABLED` (default `true`) | `false`: Tibetan uses the old prompt. |
+| `AI_TIBETAN_CHAIN_ENABLED` (default `true`) | `false`: Tibetan grammar goes back to Gemini 2.5 Flash-Lite alone (section 9.1). Also off when `OPENROUTER_API_KEY` is missing. |
+
+### 9.1 Which model answers Tibetan grammar
+
+Decided 2026-10-27 from the full Tibetan benchmark (`benchmark/results/tib-2026-10-27/`, 44 models, 734 reviewed grammar cases, judged). Same models for free and premium users. Defined in `TIBETAN_MODEL_CHAIN` (`backend/src/config/models.ts`), routed in `backend/src/config/model-routing.ts`.
+
+| Step | Model | Attempts | Combined | Fully correct with rules | $ per 1,000 checks | Median s | Why here |
+|---|---|---|---|---|---|---|---|
+| 1 | `deepseek/deepseek-v4.1-flash-1017` | 1 | 82.6 | 61.7% | 0.16 | 0.73 | Best value: 0.6 points below the top model (GLM-5.2, $3.06) at about one twentieth of its price, and the highest share of fully correct texts of all 44 models. |
+| 2 | `deepseek/deepseek-v4.1-flash` | 1 | 80.1 | 58.0% | 0.23 | 0.71 | Same family and speed, more hosts; covers a host or model outage of step 1. |
+| 3 | `tencent/hy3` | 1 | 76.4 | 44.6% | 0.24 | 1.50 | Different maker and host, so it survives a DeepSeek-wide problem; 0 failures on grammar. |
+| 4 | `gemini-2.5-flash-lite` | 1 | 74.5 | 39.5% | 0.23 | 1.81 | The previous default, on Google instead of OpenRouter: answers when OpenRouter itself is down or out of credit. Skipped when `GEMINI_API_KEY` is missing. |
+
+The old default (step 4 alone) fixed 39.5% of texts completely; step 1 fixes 61.7% at about 30% lower cost and in less than half the time. A reply that is not valid grammar JSON counts as a failed attempt, so the next model answers. The whole chain shares one deadline, as for English (`docs/ai-models/ENGLISH-MODEL-ROUTING.md`, section 3).
+
+**Not covered:** Tibetan tone, humanize and translation still use Gemini 2.5 Flash-Lite. Tibetan to English translation was benchmarked (DeepSeek 1017: 91.3, Gemini: 91.4, at $0.07 against $0.13 per 1,000), but translation is not routed by language yet.
 
 Tests: `backend/tests/unit/tibetan-corrections.test.ts` (word-level spans, reasons, and a regression guard against the reviewed benchmark data: at least 93% precision and recall, no fragment), `backend/tests/unit/tibetan-rules.test.ts` (rules, false-positive list, service wiring, prompt checklist, kill switches).
 
@@ -227,4 +243,4 @@ Raw model answers are in `results/run1.jsonl` and `results/run2.jsonl`. The `.mj
 2. Re-run the Tibetan benchmark with three columns per model: model alone, model + rules, model + prompt checklist + rules. The benchmark's prompt loader (`benchmark/scripts/lib/prompts.mjs`) now includes the Tibetan checklist.
 3. Restore missing tsheg with a dictionary (about 12% of errors; models already fix 24 to 96%). Needs the dictionary licence decision in section 7.
 4. Missing ergative and honorific choice need meaning; compare models on those two types specifically before picking the Tibetan model.
-5. Decide the Tibetan model for production. On this evidence deepseek-v4.1-flash with the checklist and rules is the best value, but it is not yet benchmarked on Tibetan tone, humanize or translation.
+5. ~~Decide the Tibetan model for production.~~ Done for grammar (section 9.1). Tibetan tone and humanize are not benchmarked yet.
