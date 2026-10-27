@@ -3,10 +3,10 @@
  *
  *   English grammar, tone and humanize -> the English model chain (OpenRouter):
  *       inclusionai/ling-3.0-flash -> deepseek/deepseek-v4-flash -> deepseek/deepseek-v4.1-flash
- *   Tibetan grammar -> the Tibetan model chain:
+ *   Tibetan grammar, tone, humanize and translation (Tibetan source) -> the Tibetan model chain:
  *       deepseek/deepseek-v4.1-flash-1017 -> deepseek/deepseek-v4.1-flash -> tencent/hy3
  *       -> gemini-2.5-flash-lite (the old default, as the last resort)
- *   everything else (other Tibetan tasks, translation, content, other languages) -> the task default (Gemini)
+ *   everything else (other translation, content, other languages) -> the task default (Gemini)
  *
  * Why these models, with the benchmark numbers: docs/ai-models/ENGLISH-MODEL-ROUTING.md and
  * docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md
@@ -57,8 +57,8 @@ function tibetanChain(): ChainStep[] {
 
 /**
  * The chain of models for a request, or null when the request uses the default model.
- * Only the language and tasks a benchmark measured get a chain: English grammar, tone and
- * humanize, and Tibetan grammar. The rest waits for its own benchmark.
+ * English grammar, tone and humanize, and Tibetan grammar, tone, humanize and translation get a
+ * chain. The rest keeps the default model.
  */
 export function getModelChain(task?: AiTask, language?: string): ChainStep[] | null {
   if (!task) return null;

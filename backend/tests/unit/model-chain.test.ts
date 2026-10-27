@@ -255,8 +255,8 @@ describe('English model chain', () => {
   // ── what does NOT use the chain ────────────────────────────────────────────
 
   describe('requests outside the chain keep the default model', () => {
-    it('Tibetan tone goes to the default path (Gemini), not a chain', async () => {
-      await expect(run({ language: 'bo', task: 'tone', service: 'tone' })).resolves.toBe('legacy reply');
+    it('Tibetan content goes to the default path (Gemini), not a chain', async () => {
+      await expect(run({ language: 'bo', task: 'content', service: 'content' })).resolves.toBe('legacy reply');
       expect(calls).toEqual([]);
       expect(mockLegacyInvoke).toHaveBeenCalledTimes(1);
     });
@@ -346,6 +346,13 @@ describe('Tibetan model chain', () => {
 
     const validate = (raw: string) => { JSON.parse(raw); };
     await expect(runBo({ validate })).resolves.toBe('{"ok":true}');
+    expect(calls).toEqual([DS_1017, DS_FLASH_41]);
+  });
+
+  it.each(['tone', 'humanize', 'translation'] as const)('Tibetan %s uses the same chain', async task => {
+    behaviors[DS_1017] = [boom('down')];
+    behaviors[DS_FLASH_41] = ['flash reply'];
+    await expect(runBo({ task, service: task })).resolves.toBe('flash reply');
     expect(calls).toEqual([DS_1017, DS_FLASH_41]);
   });
 

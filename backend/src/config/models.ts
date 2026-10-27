@@ -118,7 +118,8 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'deepseek/deepseek-v4.1-flash': {
     id: 'deepseek/deepseek-v4.1-flash',
     provider: 'openrouter',
-    tasks: ['grammar', 'tone', 'humanize'],
+    // translation: second step of the Tibetan chain only
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
     capability: 8,
     speed: 9,
     costEfficiency: 9,
@@ -127,13 +128,13 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   },
 
   // ── Tibetan model chain (benchmark tib-2026-10-27, docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md) ──
-  // Only grammar is listed: Tibetan grammar is what moved to the chain.
+  // Every Tibetan task the app runs through the chain: grammar, tone, humanize and translation.
 
   /** Primary. Best value for Tibetan grammar: 82.6 combined, 61.7% fully correct with the rules. */
   'deepseek/deepseek-v4.1-flash-1017': {
     id: 'deepseek/deepseek-v4.1-flash-1017',
     provider: 'openrouter',
-    tasks: ['grammar'],
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
     capability: 8,
     speed: 9,
     costEfficiency: 9,
@@ -143,7 +144,7 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'tencent/hy3': {
     id: 'tencent/hy3',
     provider: 'openrouter',
-    tasks: ['grammar'],
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
     capability: 7,
     speed: 7,
     costEfficiency: 9,
@@ -194,8 +195,11 @@ export const ENGLISH_CHAIN_TASKS: readonly AiTask[] = ['grammar', 'tone', 'human
 // ── Tibetan model chain ──────────────────────────────────────────────────────
 
 /**
- * Models tried, in order, for Tibetan grammar (benchmark tib-2026-10-27, 734 cases). Same chain
- * for free and premium users.
+ * Models tried, in order, for Tibetan grammar, tone, humanize and translation (Tibetan source text).
+ * Chosen on grammar (benchmark tib-2026-10-27, 734 cases); scores below are grammar. For
+ * Tibetan-to-English translation DeepSeek 1017 matched Gemini at about half the price. Tone and
+ * humanize were not benchmarked in Tibetan: they share the chain for cost and one set of models.
+ * Same chain for free and premium users.
  *
  *   1. deepseek-v4.1-flash-1017  1 attempt   best value: 82.6 combined, $0.16 per 1,000 checks, 0.7 s
  *   2. deepseek-v4.1-flash       1 attempt   same family on more hosts: 80.1, $0.23, 0.7 s
@@ -211,8 +215,8 @@ export const TIBETAN_MODEL_CHAIN: readonly ChainStep[] = [
   { model: 'gemini-2.5-flash-lite', attempts: 1 },
 ];
 
-/** Tasks the Tibetan chain applies to (grammar is the one benchmarked for the chain). */
-export const TIBETAN_CHAIN_TASKS: readonly AiTask[] = ['grammar'];
+/** Tasks the Tibetan chain applies to. */
+export const TIBETAN_CHAIN_TASKS: readonly AiTask[] = ['grammar', 'tone', 'humanize', 'translation'];
 
 /**
  * Get the optimal model for a specific task.

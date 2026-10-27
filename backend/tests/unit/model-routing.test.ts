@@ -59,7 +59,7 @@ describe('model routing', () => {
     });
   });
 
-  describe('Tibetan grammar', () => {
+  describe('Tibetan', () => {
     it('uses the Tibetan chain: DeepSeek 1017, DeepSeek v4.1, hy3, then Gemini', () => {
       const chain = getModelChain('grammar', 'bo');
       expect(chain?.map(s => s.model)).toEqual(TIBETAN_MODELS);
@@ -76,7 +76,12 @@ describe('model routing', () => {
       expect(getModelChain('grammar', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS.slice(0, 3));
     });
 
-    it.each(['tone', 'humanize', 'translation', 'content', 'general'] as AiTask[])('task %s keeps the default model', task => {
+    it.each(['tone', 'humanize', 'translation'] as AiTask[])('task %s uses the same chain', task => {
+      expect(getModelChain(task, 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(getPrimaryModel(task, 'bo')).toBe('deepseek/deepseek-v4.1-flash-1017');
+    });
+
+    it.each(['content', 'general'] as AiTask[])('task %s keeps the default model', task => {
       expect(getModelChain(task, 'bo')).toBeNull();
     });
 
