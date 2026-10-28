@@ -3,7 +3,7 @@
  * times, and when the next model gets a turn. The providers are fakes; no network.
  *
  * Chain under test: ling-3.0-flash (1 attempt) -> deepseek-v4-flash (2 attempts)
- *                   -> deepseek-v4.1-flash (final, 1 attempt)
+ *                   -> deepseek-v4.1-flash (1 attempt) -> Gemini (1 attempt, last resort)
  */
 
 import type { BaseMessage } from '@langchain/core/messages';
@@ -52,6 +52,7 @@ import { executeAiCall, type AiCallResult } from '../../src/utils/ai-executor';
 const LING = 'inclusionai/ling-3.0-flash';
 const DS_FLASH = 'deepseek/deepseek-v4-flash';
 const DS_FLASH_41 = 'deepseek/deepseek-v4.1-flash';
+const GEMINI = 'gemini-2.5-flash-lite';
 
 const messages = [{ content: 'system' }, { content: 'text' }] as unknown as BaseMessage[];
 const boom = (msg: string): Error => new Error(msg);
@@ -65,12 +66,14 @@ describe('English model chain', () => {
     key: env.OPENROUTER_API_KEY,
     enabled: env.AI_ENGLISH_CHAIN_ENABLED,
     delay: env.AI_CHAIN_RETRY_DELAY_MS,
+    gemini: env.GEMINI_API_KEY,
   };
 
   beforeEach(() => {
     env.OPENROUTER_API_KEY = 'test-openrouter-key';
     env.AI_ENGLISH_CHAIN_ENABLED = true;
     env.AI_CHAIN_RETRY_DELAY_MS = '0';
+    env.GEMINI_API_KEY = 'test-gemini-key';
     calls.length = 0;
     factoryArgs.length = 0;
     Object.keys(behaviors).forEach(k => delete behaviors[k]);
@@ -81,6 +84,7 @@ describe('English model chain', () => {
     env.OPENROUTER_API_KEY = original.key;
     env.AI_ENGLISH_CHAIN_ENABLED = original.enabled;
     env.AI_CHAIN_RETRY_DELAY_MS = original.delay;
+    env.GEMINI_API_KEY = original.gemini;
   });
 
   // ── the happy path ─────────────────────────────────────────────────────────
@@ -119,7 +123,7 @@ describe('English model chain', () => {
     expect(calls).not.toContain(DS_FLASH_41);
   });
 
-  it('after ling (1) and deepseek-v4-flash (2) fail, deepseek-v4.1-flash is the final fallback', async () => {
+  it('after ling (1) and deepseek-v4-flash (2) fail, deepseek-v4.1-flash is the last OpenRouter fallback', async () => {
     behaviors[LING] = [boom('down')];
     behaviors[DS_FLASH] = [boom('down'), boom('down')];
     behaviors[DS_FLASH_41] = ['final fallback reply'];
@@ -131,7 +135,34 @@ describe('English model chain', () => {
     expect(result).toEqual({ model: DS_FLASH_41, provider: 'openrouter', attempts: 4, fallbackUsed: true });
   });
 
-  it('when every model fails it throws a clean AppError after exactly 4 calls', async () => {
+  it('when every OpenRouter model fails, Gemini gets one last attempt and answers', async () => {
+    behaviors[LING] = [boom('openrouter is down')];
+    behaviors[DS_FLASH] = [boom('openrouter is down')];
+    behaviors[DS_FLASH_41] = [boom('openrouter is down')];
+    behaviors[GEMINI] = ['gemini reply'];
+    let result: AiCallResult | undefined;
+
+    await expect(run({ onResult: r => { result = r; } })).resolves.toBe('gemini reply');
+
+    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
+    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 5, fallbackUsed: true });
+  });
+
+  it('Gemini is tried once; when every model fails it throws a clean AppError after exactly 5 calls', async () => {
+    behaviors[LING] = [boom('provider error')];
+    behaviors[DS_FLASH] = [boom('provider error')];
+    behaviors[DS_FLASH_41] = [boom('provider error')];
+    behaviors[GEMINI] = [boom('provider error')];
+
+    const err = await run().catch(e => e);
+
+    expect(err).toBeInstanceOf(AppError);
+    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
+    expect(calls.filter(c => c === GEMINI)).toHaveLength(1);
+  });
+
+  it('without a Gemini key the chain ends at deepseek-v4.1-flash and keeps the OpenRouter error', async () => {
+    env.GEMINI_API_KEY = undefined;
     behaviors[LING] = [boom('provider error')];
     behaviors[DS_FLASH] = [boom('provider error')];
     behaviors[DS_FLASH_41] = [boom('provider error')];
@@ -140,6 +171,15 @@ describe('English model chain', () => {
 
     expect(err).toBeInstanceOf(AppError);
     expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
+  });
+
+  it('does not use Gemini while an OpenRouter model can still answer', async () => {
+    behaviors[LING] = [boom('down')];
+    behaviors[DS_FLASH] = ['deepseek reply'];
+
+    await run();
+
+    expect(calls).not.toContain(GEMINI);
   });
 
   // ── bad replies count as failures ──────────────────────────────────────────
