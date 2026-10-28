@@ -118,12 +118,38 @@ export const MODEL_REGISTRY: Record<string, ModelInfo> = {
   'deepseek/deepseek-v4.1-flash': {
     id: 'deepseek/deepseek-v4.1-flash',
     provider: 'openrouter',
-    tasks: ['grammar', 'tone', 'humanize'],
+    // translation: second step of the Tibetan chain only
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
     capability: 8,
     speed: 9,
     costEfficiency: 9,
     // Several fp8 hosts: this is the last line of defence, so availability beats cache hits.
     openrouter: { providerOrder: ['deepinfra/fp8', 'novita/fp8', 'siliconflow/fp8'] },
+  },
+
+  // ── Tibetan model chain (benchmark tib-2026-10-27, docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md) ──
+  // Every Tibetan task the app runs through the chain: grammar, tone, humanize and translation.
+
+  /** Primary. Best value for Tibetan grammar: 82.6 combined, 61.7% fully correct with the rules. */
+  'deepseek/deepseek-v4.1-flash-1017': {
+    id: 'deepseek/deepseek-v4.1-flash-1017',
+    provider: 'openrouter',
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
+    capability: 8,
+    speed: 9,
+    costEfficiency: 9,
+    openrouter: { providerOrder: ['deepinfra/fp8', 'novita/fp8'] },
+  },
+  /** Tibetan fallback after the DeepSeek models. Cheap, slower; 76.4 combined, never failed on grammar. */
+  'tencent/hy3': {
+    id: 'tencent/hy3',
+    provider: 'openrouter',
+    tasks: ['grammar', 'tone', 'humanize', 'translation'],
+    capability: 7,
+    speed: 7,
+    costEfficiency: 9,
+    // Tencent's own host is the only one the benchmark used.
+    openrouter: { providerOrder: ['tencent/fp8'] },
   },
 };
 
@@ -165,6 +191,32 @@ export const ENGLISH_MODEL_CHAIN: readonly ChainStep[] = [
 
 /** Tasks the English chain applies to (the ones the English benchmark measured). */
 export const ENGLISH_CHAIN_TASKS: readonly AiTask[] = ['grammar', 'tone', 'humanize'];
+
+// ── Tibetan model chain ──────────────────────────────────────────────────────
+
+/**
+ * Models tried, in order, for Tibetan grammar, tone, humanize and translation (Tibetan source text).
+ * Chosen on grammar (benchmark tib-2026-10-27, 734 cases); scores below are grammar. For
+ * Tibetan-to-English translation DeepSeek 1017 matched Gemini at about half the price. Tone and
+ * humanize were not benchmarked in Tibetan: they share the chain for cost and one set of models.
+ * Same chain for free and premium users.
+ *
+ *   1. deepseek-v4.1-flash-1017  1 attempt   best value: 82.6 combined, $0.16 per 1,000 checks, 0.7 s
+ *   2. deepseek-v4.1-flash       1 attempt   same family on more hosts: 80.1, $0.23, 0.7 s
+ *   3. hy3                       1 attempt   other maker and host: 76.4, $0.24, 1.5 s
+ *   4. gemini-2.5-flash-lite     1 attempt   the old default (74.5, $0.23), when OpenRouter is down
+ *
+ * Gemini is skipped when no Gemini key is configured (see config/model-routing.ts).
+ */
+export const TIBETAN_MODEL_CHAIN: readonly ChainStep[] = [
+  { model: 'deepseek/deepseek-v4.1-flash-1017', attempts: 1 },
+  { model: 'deepseek/deepseek-v4.1-flash', attempts: 1 },
+  { model: 'tencent/hy3', attempts: 1 },
+  { model: 'gemini-2.5-flash-lite', attempts: 1 },
+];
+
+/** Tasks the Tibetan chain applies to. */
+export const TIBETAN_CHAIN_TASKS: readonly AiTask[] = ['grammar', 'tone', 'humanize', 'translation'];
 
 /**
  * Get the optimal model for a specific task.

@@ -10,23 +10,33 @@ jest.mock('../../src/config/firebase', () => ({
 }));
 
 import { env } from '../../src/config/env';
-import { getModelChain, getPrimaryModel, isEnglishChainActive } from '../../src/config/model-routing';
+import { getModelChain, getPrimaryModel, isEnglishChainActive, isTibetanChainActive } from '../../src/config/model-routing';
 import { getAiModelInfo } from '../../src/utils/ai-executor';
 import type { AiTask } from '../../src/config/models';
 
 const CHAIN_MODELS = ['inclusionai/ling-3.0-flash', 'deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4.1-flash'];
+const TIBETAN_MODELS = ['deepseek/deepseek-v4.1-flash-1017', 'deepseek/deepseek-v4.1-flash', 'tencent/hy3', 'gemini-2.5-flash-lite'];
 
 describe('model routing', () => {
-  const original = { key: env.OPENROUTER_API_KEY, enabled: env.AI_ENGLISH_CHAIN_ENABLED };
+  const original = {
+    key: env.OPENROUTER_API_KEY,
+    gemini: env.GEMINI_API_KEY,
+    enabled: env.AI_ENGLISH_CHAIN_ENABLED,
+    tibetan: env.AI_TIBETAN_CHAIN_ENABLED,
+  };
 
   beforeEach(() => {
     env.OPENROUTER_API_KEY = 'test-openrouter-key';
+    env.GEMINI_API_KEY = 'test-gemini-key';
     env.AI_ENGLISH_CHAIN_ENABLED = true;
+    env.AI_TIBETAN_CHAIN_ENABLED = true;
   });
 
   afterAll(() => {
     env.OPENROUTER_API_KEY = original.key;
+    env.GEMINI_API_KEY = original.gemini;
     env.AI_ENGLISH_CHAIN_ENABLED = original.enabled;
+    env.AI_TIBETAN_CHAIN_ENABLED = original.tibetan;
   });
 
   describe('English grammar, tone and humanize', () => {
@@ -49,8 +59,48 @@ describe('model routing', () => {
     });
   });
 
+  describe('Tibetan', () => {
+    it('uses the Tibetan chain: DeepSeek 1017, DeepSeek v4.1, hy3, then Gemini', () => {
+      const chain = getModelChain('grammar', 'bo');
+      expect(chain?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(chain?.map(s => s.attempts)).toEqual([1, 1, 1, 1]);
+    });
+
+    it('starts with deepseek-v4.1-flash-1017', () => {
+      expect(getPrimaryModel('grammar', 'bo')).toBe('deepseek/deepseek-v4.1-flash-1017');
+      expect(getAiModelInfo('grammar', 'bo')).toEqual({ model: 'deepseek/deepseek-v4.1-flash-1017', provider: 'openrouter' });
+    });
+
+    it('drops the Gemini step when there is no Gemini key', () => {
+      env.GEMINI_API_KEY = undefined;
+      expect(getModelChain('grammar', 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS.slice(0, 3));
+    });
+
+    it.each(['tone', 'humanize', 'translation'] as AiTask[])('task %s uses the same chain', task => {
+      expect(getModelChain(task, 'bo')?.map(s => s.model)).toEqual(TIBETAN_MODELS);
+      expect(getPrimaryModel(task, 'bo')).toBe('deepseek/deepseek-v4.1-flash-1017');
+    });
+
+    it.each(['content', 'general'] as AiTask[])('task %s keeps the default model', task => {
+      expect(getModelChain(task, 'bo')).toBeNull();
+    });
+
+    it('AI_TIBETAN_CHAIN_ENABLED=false is a kill switch (English is not affected)', () => {
+      env.AI_TIBETAN_CHAIN_ENABLED = false;
+      expect(isTibetanChainActive()).toBe(false);
+      expect(getModelChain('grammar', 'bo')).toBeNull();
+      expect(getAiModelInfo('grammar', 'bo')).toEqual({ model: 'gemini-2.5-flash-lite', provider: 'gemini' });
+      expect(getModelChain('grammar', 'en')?.map(s => s.model)).toEqual(CHAIN_MODELS);
+    });
+
+    it('is off without an OpenRouter key', () => {
+      env.OPENROUTER_API_KEY = undefined;
+      expect(getModelChain('grammar', 'bo')).toBeNull();
+    });
+  });
+
   describe('everything else keeps the default model (Gemini)', () => {
-    it.each(['bo', 'fr', 'es', 'zh', 'hi', 'unknown', undefined])('language %s', language => {
+    it.each(['fr', 'es', 'zh', 'hi', 'unknown', undefined])('language %s', language => {
       expect(getModelChain('grammar', language)).toBeNull();
     });
 
@@ -60,11 +110,10 @@ describe('model routing', () => {
 
     it('no task means no chain', () => {
       expect(getModelChain(undefined, 'en')).toBeNull();
+      expect(getModelChain(undefined, 'bo')).toBeNull();
     });
 
-    it('reports the Gemini default as the model for Tibetan', () => {
-      expect(getPrimaryModel('grammar', 'bo')).toBe('gemini-2.5-flash-lite');
-      expect(getAiModelInfo('grammar', 'bo')).toEqual({ model: 'gemini-2.5-flash-lite', provider: 'gemini' });
+    it('reports the Gemini default when no language is given', () => {
       expect(getAiModelInfo('grammar')).toEqual({ model: 'gemini-2.5-flash-lite', provider: 'gemini' });
     });
   });

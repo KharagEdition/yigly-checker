@@ -1,0 +1,1 @@
+[{"provider":"gemini","models":2,"requests":1516,"in_tokens_m":0.99,"out_tokens_m":0.12,"cost_usd":0.29,"billed_by":"list price x tokens"},{"provider":"openrouter","models":14,"requests":10612,"in_tokens_m":7.34,"out_tokens_m":0.93,"cost_usd":0.89,"billed_by":"provider, per request"}]
