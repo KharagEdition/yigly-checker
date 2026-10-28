@@ -1,0 +1,27 @@
+grammar-bo-017 A,C,F,G,K,M,T,U,V,Z,AA,AD,AE,AF,AG,AK,AL 75 90 100 55 | honorific ཕེབས fixed; ཕེབས་གི agreement wrong, should be ཀྱི
+grammar-bo-017 E 0 25 50 20 | error left; ལྷ་ས corrupted to ལེས་ས
+grammar-bo-017 J 60 60 60 50 | honorific fixed; ཕེབས་པ་རེད makes it past, clashes with tomorrow
+grammar-bo-017 N,Q 0 100 100 50 | unchanged; honorific error left
+grammar-bo-017 P 70 85 100 45 | honorific fixed; ཕེབས་གིས ending wrong
+grammar-bo-017 S 100 85 100 95 | fixed; future ཕེབས་རྒྱུ་རེད valid, ending changed
+grammar-bo-017 AB 70 65 95 40 | ཕེབས་གི wrong; needless ergative ཀྱིས on intransitive verb
+grammar-bo-018 G,J,W,X,Y 0 100 100 50 | unchanged; honorific error left
+grammar-bo-018 H 100 75 100 70 | fixed; stray spaces inserted after tshegs
+grammar-bo-018 I 100 65 90 60 | fixed; evidential changed to འདུག; double shad after ག
+grammar-bo-018 N 100 70 85 90 | fixed; dropped ཆགས (has become)
+grammar-bo-018 AC 10 50 80 30 | མགོ left; inserted སྐུ with stray space, garbled
+grammar-bo-018 AG 100 70 90 90 | fixed; evidential changed to འདུག
+grammar-bo-018 AN 100 75 90 90 | fixed; dropped evidential རེད
+grammar-bo-019 A,P,S,Z 0 100 100 50 | unchanged; honorific error left
+grammar-bo-019 B 100 60 95 80 | fixed; ལ to ཏུ and needless བཞུགས་ཡོད
+grammar-bo-019 M,T 100 85 100 95 | fixed; ལ changed to ཏུ, valid but needless
+grammar-bo-019 Q 50 70 85 40 | ཕྱག added but ལག་པ kept, doubled
+grammar-bo-019 AB,AG 60 90 100 50 | wrong form ཕྱག་པ, should be ཕྱག
+grammar-bo-019 AH 100 70 95 85 | fixed; ཡོད needlessly changed to honorific བཞུགས
+grammar-bo-019 AL 100 60 95 85 | fixed; ལ to ཏུ and ཡོད to བཞུགས needless
+grammar-bo-019 AN 90 50 95 40 | ཕྱག fixed; genitive garbled to ལགས་འི
+grammar-bo-020 A 0 85 100 35 | error left; tsheg dropped in སོང།
+grammar-bo-020 C,D,I,M,O,Q,S,W,X,Z,AE,AH,AL,AO 0 100 100 50 | unchanged; ergative error left
+grammar-bo-020 G,AA 0 25 30 30 | error left; བཟོས changed to བཟས (ate)
+grammar-bo-020 AF 0 40 70 30 | error left; name corrupted to སྒྲོ་མ
+grammar-bo-020 AK 0 20 30 25 | error left; verb changed to honorific བཞེས; tsheg dropped

@@ -1,0 +1,92 @@
+grammar-bo-621 A 50 75 90 50 | fixed 2 of 4 (ཞིང, ང་ཚོ left); yak's name made honorific མཚན
+grammar-bo-621 B,S 0 100 100 25 | input returned unchanged, no error fixed
+grammar-bo-621 C 100 85 95 95 | all fixed; extra but valid honorifics དགུང, བཞེངས, མཁྱེན
+grammar-bo-621 D,AD 75 75 90 65 | missed ང་ཚོས; yak's name made honorific མཚན
+grammar-bo-621 E 0 50 90 20 | nothing fixed; introduced typo སྱོབ
+grammar-bo-621 F 0 85 100 20 | nothing fixed; added shad after བཀག
+grammar-bo-621 G 0 75 95 20 | nothing fixed; shad added, optional honorific changes
+grammar-bo-621 H,Y 100 75 90 80 | all fixed; yak's name made honorific མཚན
+grammar-bo-621 I 25 100 100 35 | only ཀྱིས fixed
+grammar-bo-621 J 75 50 75 55 | missed ང་ཚོས; མཚན for yaks, ཁང་པ→གཟིམ་ཤག wrong honorific
+grammar-bo-621 K 25 25 40 30 | only ཀྱིས fixed; grandfather ཨ་ཕོ changed to father ཨ་ཕ twice
+grammar-bo-621 L,AH 50 100 100 55 | fixed ergatives; missed ཕེབས and ཅིང
+grammar-bo-621 M 50 60 85 45 | missed ཅིང, ང་ཚོས; wrong གཟིགས in ལྟ་རྟོག, མཚན for yaks
+grammar-bo-621 N 50 40 50 45 | missed ཕེབས, ཅིང; ཨ་ཕོ changed to ཨ་ཕ twice
+grammar-bo-621 O 75 85 95 70 | missed ཅིང; shad added; valid honorifics
+grammar-bo-621 P,AA 100 75 90 80 | all fixed; yak's name made honorific མཚན
+grammar-bo-621 Q 50 25 60 35 | missed ཕེབས, ང་ཚོས; verb endings rewritten throughout
+grammar-bo-621 R 75 65 90 60 | missed ཅིང; stray spaced shad, མཚན for yaks
+grammar-bo-621 T 35 75 90 35 | missed ཅིང, ང་ཚོས; wrong ergative གིས after ལགས; མཚན
+grammar-bo-621 U 25 65 90 30 | only ཕེབས fixed; shad added, མཚན for yaks
+grammar-bo-621 V 25 75 90 30 | only ཕེབས fixed; མཚན for yaks
+grammar-bo-621 W 95 65 90 65 | all fixed but shad after ཅིང breaks clause; added འདུག
+grammar-bo-621 X 0 35 65 15 | nothing fixed; garbled འགྲོ་བཞེས, ཤི→ཤིན, sentences joined
+grammar-bo-621 Z 50 70 90 40 | missed ཕེབས, ཅིང; typo ནར
+grammar-bo-621 AB,AF 0 85 100 20 | nothing fixed; added shad after བཀག
+grammar-bo-621 AC 75 25 45 45 | missed ཅིང; ཨ་ཕོ→ཨ་ཕ, added ཡིན, མཚན, many changes
+grammar-bo-621 AE 75 30 50 50 | missed ཅིང; ཨ་ཕོ→ཨ་ཕ, ཟིན→འཛིན, མཚན, sgra changes
+grammar-bo-621 AG 100 55 75 70 | all fixed; མཚན for yaks, ཁང་པ→གཟིམ་ཤག wrong honorific
+grammar-bo-621 AI 75 20 65 45 | missed ང་ཚོས; verb endings rewritten, གསུངས་སོང་ odd
+grammar-bo-621 AJ 75 95 100 75 | missed ཅིང; valid honorific མཁྱེན
+grammar-bo-621 AK 50 25 40 40 | missed ཅིང, ང་ཚོས; ཨ་ཕོ→ཨ་ཕ, གཟིམ་ཤག, མཚན
+grammar-bo-621 AL 75 65 80 65 | missed ཅིང; ཁང་པ→གཟིམ་ཤག wrong honorific
+grammar-bo-621 AM 75 45 75 45 | missed ཅིང; garbled གཟིམ་ཤགནའི, མཚན for yaks
+grammar-bo-622 B,H,S 60 100 100 60 | missed ལག་ཏུ and ཡིན་ནོ
+grammar-bo-622 C 80 70 85 60 | missed ཡིན་ནོ; alphabet ང་གི wrongly changed to ངའི
+grammar-bo-622 D 80 100 100 80 | missed ལག་ཏུ
+grammar-bo-622 E,O 20 100 100 30 | only tsheg fixed
+grammar-bo-622 F 20 40 75 20 | only tsheg fixed; ང་ནི→ངས wrong, dropped ལག་པ, paragraphs merged
+grammar-bo-622 G 90 30 55 60 | errors fixed; dropped སུམ་ཅུ (number changed), many needless edits
+grammar-bo-622 I,AF 60 100 100 60 | missed གིས and ཡིན་ནོ
+grammar-bo-622 J 100 65 85 85 | all fixed (ལག་པར valid); needless པོར, བཟས, paragraphs merged
+grammar-bo-622 K,N,T,X,Y,AA,AG,AI 80 100 100 80 | missed ཡིན་ནོ only
+grammar-bo-622 L 80 60 75 60 | missed ཡིན་ནོ; ཀ་ཁ garbled to གཞི་ཁ, paragraphs merged
+grammar-bo-622 M 100 75 90 85 | all fixed; needless བཟས, paragraphs merged
+grammar-bo-622 P 60 90 90 55 | missed ལག་ཏུ, ཡིན་ནོ; paragraphs merged
+grammar-bo-622 Q 0 40 70 15 | nothing fixed; garbled insertion ཀྱེད་ཡོང་ཡང་ཡོང
+grammar-bo-622 R 0 0 15 10 | nothing fixed; large passage deleted, time garbled
+grammar-bo-622 U 0 10 20 15 | nothing fixed; whole second paragraph dropped
+grammar-bo-622 V 0 30 70 15 | nothing fixed; garbled བུ and ཨ་མ་འདུག་པའི
+grammar-bo-622 W 100 75 95 90 | all fixed; needless རྒྱུག and ཟོས
+grammar-bo-622 Z 100 65 90 85 | all fixed; needless ཉིན spellings, paragraphs merged, double shad
+grammar-bo-622 AB 20 50 60 20 | only tsheg fixed; number སུམ་ཅུ garbled, extra shad
+grammar-bo-622 AC 100 75 90 85 | all fixed; paragraphs merged, wrong ergative ཕ་མ་ཚོས with ཡོང
+grammar-bo-622 AD 0 100 100 20 | input returned unchanged
+grammar-bo-622 AE 80 65 90 60 | missed ཡིན་ནོ; ཟོས, stray shad replacing paragraph break
+grammar-bo-622 AH 100 45 85 60 | all fixed; wrong shads mid-sentence, ཉིན spellings, merged paragraphs
+grammar-bo-623 C 100 50 60 65 | errors fixed (ཚད dropped); ན་ནིང garbled to ནི་ནམ་ལོ
+grammar-bo-623 D,I,P,AK 100 90 95 95 | fixed; tsheg error resolved by dropping duplicate ཚད
+grammar-bo-623 E 100 40 50 60 | fixed; dropped ནས་ཀྱི, ན་ནིང garbled
+grammar-bo-623 G 35 50 70 35 | missed གཤིས and ཀྱི; dropped ནས་ཀྱི, དྲོ་རུ
+grammar-bo-623 H,K,X,AJ 0 100 100 25 | input returned unchanged
+grammar-bo-623 J,O,AI 35 100 100 40 | only tsheg fixed; missed གཤིས and ཀྱི
+grammar-bo-623 M,AF 65 90 95 65 | missed གཤིས; ཚད dropped
+grammar-bo-623 N 35 70 80 35 | missed གཤིས and ཀྱི; ན་ནིང garbled
+grammar-bo-623 R 100 50 55 60 | fixed; ན་ནིང garbled to ནི་ནམ་མཁའ
+grammar-bo-623 S 35 40 65 30 | missed གཤིས and ཀྱི; ན་ཞིང garbled, སྒྲོག→སྒྲིག
+grammar-bo-623 T 65 100 100 70 | missed གཤིས
+grammar-bo-623 U 65 90 95 65 | missed ཀྱི; ཚད dropped
+grammar-bo-623 W 100 70 80 75 | fixed; ན་ནིང garbled to ནི་ནིང
+grammar-bo-623 Y 0 40 60 15 | nothing fixed; རོགས→རགས, percent garbled
+grammar-bo-623 Z 65 45 85 45 | missed ཀྱི; wrong shads after ཞིང and པས, added ནི
+grammar-bo-623 AA 65 75 95 65 | missed གཤིས; needless བཏང→གནང
+grammar-bo-623 AC 35 70 75 35 | missed གཤིས and ཀྱི; ན་ནིང garbled
+grammar-bo-623 AD 0 85 100 20 | nothing fixed; removed tsheg in བཏང་།
+grammar-bo-623 AE 100 70 90 75 | fixed; typo ནནས
+grammar-bo-623 AH 70 55 80 60 | tsheg fix garbled to ཚ་བ; ཐུགས་སྣང downgraded to དོ་སྣང
+grammar-bo-623 AL 10 75 90 15 | nothing correctly fixed; garbled ཚདབ
+grammar-bo-623 AN 65 60 80 55 | tsheg fix garbled to ཏཱོ; others fixed
+grammar-bo-624 A 40 10 85 55 | clean control: wrong shads after ཞིང, ཅིང, པས; paragraphs merged
+grammar-bo-624 E 60 50 85 70 | clean control: yaks' body made honorific, needless གཟིགས
+grammar-bo-624 F 85 75 95 85 | clean control: needless པ and shad after འཇུག
+grammar-bo-624 K 75 75 95 75 | clean control: wrong shad after ཅིང
+grammar-bo-624 L 50 0 25 25 | clean control: second paragraph dropped
+grammar-bo-624 M 75 50 85 70 | clean control: paragraphs merged, sentences joined at འཇུག
+grammar-bo-624 O 50 50 70 55 | clean control: ན་ནིང garbled, tsheg removed in སོང་།
+grammar-bo-624 Q 90 50 75 85 | clean control: dropped རི, paragraphs merged
+grammar-bo-624 R 100 75 100 95 | clean control: needless but valid འཚོ་བར
+grammar-bo-624 V 70 25 90 70 | clean control: ཀྱི་ཡོད changed to ཀྱིན་ཡོད three times
+grammar-bo-624 Y 40 25 75 50 | clean control: གྱང→ཀྱང wrong, typo ནན, extra shad
+grammar-bo-624 AE 80 60 85 80 | clean control: paragraph break turned into extra shad
+grammar-bo-624 AJ 70 50 85 75 | clean control: paragraphs merged, yaks' body made honorific
+grammar-bo-624 AL 55 50 80 60 | clean control: garbled འབྲོག་པའི་ཚོར, extra shad

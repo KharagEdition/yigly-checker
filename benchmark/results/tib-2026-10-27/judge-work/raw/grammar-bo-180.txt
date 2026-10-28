@@ -1,0 +1,87 @@
+grammar-bo-717 B 0 75 95 5 | all five left; Armenian letter inserted in brjed
+grammar-bo-717 C,L 40 100 100 50 | ergative, honorific and tsheg before shad left
+grammar-bo-717 D 100 80 95 90 | all fixed; needless phyag for the dancers hands
+grammar-bo-717 E 80 65 85 70 | ergative left; paragraphs merged, gnang to phul
+grammar-bo-717 F,AD,AK 60 100 100 70 | ergative and honorific left
+grammar-bo-717 G 0 30 60 5 | all five left; garbage phrase at start, khor typo
+grammar-bo-717 H 0 55 80 10 | all five left; merged, another ergative removed
+grammar-bo-717 I 100 60 80 80 | all fixed; gos phrug changed to gos chen, paragraphs merged
+grammar-bo-717 J,T,U,V,AA,AG,AM 80 100 100 85 | missing ergative tshos left
+grammar-bo-717 N 60 50 70 50 | ergative and tsheg left; kha btags garbled to bka slab
+grammar-bo-717 O 60 100 100 70 | ergative and tsheg before shad left
+grammar-bo-717 P 0 55 85 10 | all five left; merged, bshad misspelt shad
+grammar-bo-717 Q 0 75 85 15 | all five left; paragraphs merged
+grammar-bo-717 R 0 100 100 20 | returned input unchanged, all five errors left
+grammar-bo-717 S 80 45 85 60 | ergative left; shads mid-sentence, phyag, phul
+grammar-bo-717 W 20 80 100 20 | four left; another correct tsheg removed
+grammar-bo-717 Y 80 100 100 85 | honorific phebs left as yong
+grammar-bo-717 Z 80 85 95 80 | ergative left; gnang to phul
+grammar-bo-717 AB 0 85 100 15 | all five left; phyu pa to phyu ba
+grammar-bo-717 AC 100 90 100 95 | all fixed; needless dgong mor, valid
+grammar-bo-717 AE 40 100 100 45 | ergative, ltad mo and tsheg left
+grammar-bo-717 AF 20 100 100 25 | four left; only tsheg fixed
+grammar-bo-717 AH 100 70 95 85 | all fixed; added kyis before phebs, moved gzhas
+grammar-bo-717 AI 60 100 100 70 | genitive and ergative left
+grammar-bo-717 AL 20 75 85 25 | four left; paragraphs merged
+grammar-bo-718 A,C,K,L,P,Q,S,W,AA,AH,AI,AJ,AO 35 100 100 60 | connective and ergative left
+grammar-bo-718 B 0 75 90 25 | all three left; khyer changed to khyed
+grammar-bo-718 D 35 60 80 50 | two left; dropped tsehi steng du bkram
+grammar-bo-718 E 0 85 100 30 | all three left; tsheg dropped after nga
+grammar-bo-718 F 35 50 75 40 | two left; hang sang to ha cang, khug to khyug
+grammar-bo-718 G 0 80 100 25 | all three left; shads after dug
+grammar-bo-718 H 0 0 10 0 | nothing fixed; spurious letters added to twenty words
+grammar-bo-718 I 0 85 95 25 | all three left; brnyan shel pa error
+grammar-bo-718 J 100 50 95 85 | all fixed; hang sangs, gyi nang du, bcug, mgyogs rewordings
+grammar-bo-718 M 0 50 85 25 | all three left; honorifics for the repairman
+grammar-bo-718 N,Y 65 100 100 80 | connective cing left as zhing
+grammar-bo-718 O 65 80 100 75 | ergative left; btsugs shing valid but needless
+grammar-bo-718 R,T,V,X,Z,AC 0 100 100 40 | returned input unchanged, all three errors left
+grammar-bo-718 U 65 100 100 80 | missing ergative ngas left
+grammar-bo-718 AB 65 85 100 75 | ergative left; hang sangs change
+grammar-bo-718 AD 65 65 85 70 | ergative left; glog sman to glog chas, bcug
+grammar-bo-718 AE 0 70 90 20 | all three left; chags to chag, hang sangs
+grammar-bo-718 AF 65 25 80 45 | genitive left; wrong gi twice, shads after dug, glog cha, insertions
+grammar-bo-718 AG 0 90 100 35 | all three left; needless gsungs
+grammar-bo-718 AK 0 75 100 25 | all three left; tsheg dropped after nga twice
+grammar-bo-718 AL 100 90 100 95 | all fixed; needless bcug for 'jug
+grammar-bo-718 AM 65 35 85 50 | genitive left; la to tu, shads after dug, red to yin, gyis
+grammar-bo-718 AN 35 90 100 60 | connective and ergative left; pho gsar pa
+grammar-bo-719 A,R 25 100 100 25 | six left; only shad and tsheg fixed
+grammar-bo-719 B 12 15 50 5 | seven left; garbage words, Latin letter, deletions
+grammar-bo-719 C 63 55 90 50 | honorific, concessive and ending left; wrong ergative lngas, ru to bu
+grammar-bo-719 D,X 38 100 100 40 | five left unfixed
+grammar-bo-719 E,I,M,AC,AJ 50 100 100 50 | honorific, concessive, ergative and ending left
+grammar-bo-719 F 88 85 95 85 | ending to left; dropped red after yod
+grammar-bo-719 G 25 40 75 25 | six left; merges, gnang to phul for headmaster
+grammar-bo-719 H 63 100 100 60 | ergative, genitive and ending left
+grammar-bo-719 J 38 70 95 40 | five left; phebs for small children
+grammar-bo-719 K 75 100 100 75 | honorific and concessive left; ending dropped validly
+grammar-bo-719 L 63 30 70 50 | three left; da lo to da lta, lngas, yong to phyin, phul
+grammar-bo-719 N,Y 63 100 100 60 | concessive, ergative and ending left
+grammar-bo-719 O 0 100 100 10 | returned input unchanged, all eight errors left
+grammar-bo-719 P 63 100 100 60 | honorific, concessive and ergative left
+grammar-bo-719 Q 100 30 85 70 | all fixed; several verb rewordings, red dropped
+grammar-bo-719 S 50 100 100 50 | four left unfixed
+grammar-bo-719 T 50 75 85 45 | four left; paragraphs merged
+grammar-bo-719 U 63 100 100 60 | honorific, concessive and ending left
+grammar-bo-719 V 38 100 100 40 | five left unfixed
+grammar-bo-719 W 12 100 100 15 | seven left; only shad fixed
+grammar-bo-719 Z 100 65 95 85 | all fixed; bar, bzhag to 'jog, red dropped
+grammar-bo-719 AA 63 75 85 55 | three left; paragraphs merged
+grammar-bo-719 AB 75 85 100 70 | genitive and honorific left; pa red added
+grammar-bo-719 AD 75 100 100 75 | concessive and ending left
+grammar-bo-719 AE 38 65 85 35 | five left; paragraphs merged, nga tshor added
+grammar-bo-719 AF 50 100 100 50 | four left unfixed
+grammar-bo-719 AG 25 20 50 15 | six left; paragraphs deleted and reinserted out of order
+grammar-bo-719 AH 100 5 55 50 | all fixed but heavily reworded throughout
+grammar-bo-719 AI 100 45 85 75 | all fixed; merges, red dropped, kyi added, sgrub
+grammar-bo-720 A,C,D,E,I,J,N,P,Q,T,V,W,AB,AC,AG,AK 75 100 100 85 | connective zhing left as cing
+grammar-bo-720 B,K 25 100 100 40 | la-don, connective and mchod left
+grammar-bo-720 F,G,O,AD,AI 0 100 100 30 | returned input unchanged, all four errors left
+grammar-bo-720 H,M,AF 50 100 100 65 | genitive and connective left
+grammar-bo-720 L,Y,Z,AJ,AL 50 100 100 60 | connective and mchod spelling left
+grammar-bo-720 R,U,AH 25 100 100 40 | genitive, connective and mchod left
+grammar-bo-720 S 0 25 60 15 | all four left; sentence inserted, sa khul to sar
+grammar-bo-720 X 25 10 55 10 | three left; about ten spelling corruptions
+grammar-bo-720 AA 25 75 100 30 | three left; 'tshogs miswritten tshogs
+grammar-bo-720 AE 50 100 100 65 | la-don and connective left

@@ -1,0 +1,96 @@
+translation-bo-en-055 A 85 90 100 | "a bit low" understates "too little"
+translation-bo-en-055 B,G,H,L,Q,R,X,AA,AC,AD,AI,AM 100 92 100 | clean, slightly literal
+translation-bo-en-055 C,AF,AG 100 90 100 | clean, slightly literal
+translation-bo-en-055 D 0 85 50 | wrong meaning
+translation-bo-en-055 E 90 85 100 | "too" dropped, stiff phrasing
+translation-bo-en-055 F 5 80 50 | wrong meaning: found, worn out
+translation-bo-en-055 I 90 95 100 | "extremely" overstates
+translation-bo-en-055 J 92 92 100 | "very low" for too low
+translation-bo-en-055 K 40 90 100 | "boring" instead of low pay
+translation-bo-en-055 M,N 100 100 100 | clean
+translation-bo-en-055 O 92 90 100 | "has become" added
+translation-bo-en-055 P 40 85 100 | second sentence wrong: work limited
+translation-bo-en-055 S 100 95 100 | clean
+translation-bo-en-055 T 95 95 100 | "does not pay well" slightly softer
+translation-bo-en-055 U 98 88 100 | "seems too little" slightly awkward
+translation-bo-en-055 V 92 88 100 | "very low" for too low
+translation-bo-en-055 W 55 95 100 | pay replaced by general dissatisfaction
+translation-bo-en-055 Y,AL 100 88 100 | clunky "current job's income"
+translation-bo-en-055 Z 100 88 100 | "income ... too little" slightly awkward
+translation-bo-en-055 AB 45 95 100 | second sentence invented
+translation-bo-en-055 AE 0 90 50 | unrelated text
+translation-bo-en-055 AH 100 98 100 | clean
+translation-bo-en-055 AJ 100 100 100 | clean
+translation-bo-en-055 AK 100 98 100 | clean
+translation-bo-en-055 AN 10 85 50 | wrong: has a job, heavy workload
+translation-bo-en-055 AO 98 75 100 | wordy, padded second sentence
+translation-bo-en-055 AP 95 92 100 | "very little" for too little
+translation-bo-en-056 A,C,E,F,L,P,V,Z,AC,AK,AM,AP 100 98 100 | clean
+translation-bo-en-056 B,U 90 90 95 | "leader" weak for director, "the meeting"
+translation-bo-en-056 D 95 95 100 | "president" acceptable
+translation-bo-en-056 G 90 60 90 | calque "Director, he is currently present"
+translation-bo-en-056 H 88 85 95 | leader; "send" for leave; "present at"
+translation-bo-en-056 I 40 75 60 | title misread as name "Genzin", assembly hall
+translation-bo-en-056 J 95 95 100 | "Chairman" acceptable
+translation-bo-en-056 K 75 85 100 | invented name "Go"
+translation-bo-en-056 M 20 50 70 | second sentence wrong, "residing"
+translation-bo-en-056 N 95 92 100 | "Chairman" acceptable
+translation-bo-en-056 O 90 95 95 | "leader" weak for director
+translation-bo-en-056 Q 55 55 60 | addresses "Respected Sir", awkward and misread
+translation-bo-en-056 R 88 88 95 | leader; "present at the meeting"
+translation-bo-en-056 S 0 70 30 | unrelated text
+translation-bo-en-056 T 95 88 100 | chairperson; "attending the meeting", "them"
+translation-bo-en-056 W,AN 90 90 95 | "leader" weak, "the meeting"
+translation-bo-en-056 X 0 40 40 | garbled unrelated text
+translation-bo-en-056 Y 95 88 100 | "attending the meeting" slightly off
+translation-bo-en-056 AA 95 90 100 | "in the meeting" slightly off
+translation-bo-en-056 AB 95 95 100 | "chairperson" acceptable
+translation-bo-en-056 AD 95 95 100 | "chairman" acceptable
+translation-bo-en-056 AE 15 50 50 | wrong: we gathered, he sends message
+translation-bo-en-056 AF 10 85 60 | wrong: guests seated, he sends message
+translation-bo-en-056 AG 0 85 30 | unrelated text
+translation-bo-en-056 AH 100 95 100 | clean
+translation-bo-en-056 AI 95 85 100 | "present in the meeting" stiff
+translation-bo-en-056 AJ 90 88 95 | "leader" weak, "Do you want" less polite
+translation-bo-en-056 AL 95 97 100 | "manager" acceptable
+translation-bo-en-056 AO 95 97 100 | "chairman" acceptable
+translation-bo-en-057 A 70 92 100 | "next month" instead of October
+translation-bo-en-057 B 95 92 100 | admin office generalized to "office"
+translation-bo-en-057 C 95 95 100 | "closed" added, office generalized
+translation-bo-en-057 D 5 40 50 | garbled, wrong month and content
+translation-bo-en-057 E 0 70 30 | unrelated text
+translation-bo-en-057 F,AA 55 90 100 | "next month" wrong, renovation as restructuring
+translation-bo-en-057 G 92 95 100 | HR department instead of admin office
+translation-bo-en-057 H 95 88 100 | "operations office"; dangling "Due to" construction
+translation-bo-en-057 I 95 88 100 | literal "tenth month" for October
+translation-bo-en-057 J 20 50 60 | new office established, work from home lost
+translation-bo-en-057 K 100 98 100 | clean
+translation-bo-en-057 L 85 95 100 | "restructuring" for renovation
+translation-bo-en-057 M 100 98 100 | clean
+translation-bo-en-057 N 35 85 100 | HR appointments, Tibetan calendar invented
+translation-bo-en-057 O 95 88 100 | literal "tenth month", office generalized
+translation-bo-en-057 P 90 95 100 | "facility", HR department instead of admin office
+translation-bo-en-057 Q 97 95 100 | admin office generalized to "office"
+translation-bo-en-057 R 95 95 100 | "closed" added, office generalized
+translation-bo-en-057 S 85 88 100 | "lunar month" wrong for Western calendar
+translation-bo-en-057 T 75 88 100 | "new office setup" for renovation
+translation-bo-en-057 U 35 65 80 | "help with the work", service office: muddled
+translation-bo-en-057 V 100 97 100 | clean
+translation-bo-en-057 W 97 85 100 | stiff "renovation will be carried out"
+translation-bo-en-057 X 10 50 50 | garbled, work from home lost
+translation-bo-en-057 Y 85 85 100 | "next month (October)" adds wrong framing
+translation-bo-en-057 Z 100 98 100 | clean
+translation-bo-en-057 AB,AO 97 95 100 | "closed" added
+translation-bo-en-057 AC 97 95 100 | admin office generalized to "office"
+translation-bo-en-057 AD 65 90 100 | "new arrangements" instead of renovation
+translation-bo-en-057 AE 70 92 100 | "next month" instead of October
+translation-bo-en-057 AF 85 90 100 | "lunar month" wrong for Western calendar
+translation-bo-en-057 AG 100 98 100 | clean
+translation-bo-en-057 AH 100 92 100 | clean, slightly uneven date phrasing
+translation-bo-en-057 AI 70 92 100 | "next month" instead of October
+translation-bo-en-057 AJ 100 95 100 | clean
+translation-bo-en-057 AK 100 95 100 | clean
+translation-bo-en-057 AL 95 90 100 | literal "tenth month"
+translation-bo-en-057 AM 40 90 100 | says come to work as usual: reversed
+translation-bo-en-057 AN 100 97 100 | clean
+translation-bo-en-057 AP 70 92 100 | "next month", General Affairs Office

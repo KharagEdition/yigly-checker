@@ -1,0 +1,30 @@
+grammar-bo-033 G 25 0 25 25 | clean control garbled: ཁ་བ changed to ཁོས་བ
+grammar-bo-033 O 50 10 25 40 | clean control: སྲིད changed to past སོང, meaning broken
+grammar-bo-033 AD 75 70 100 75 | clean control: stray spaces added
+grammar-bo-034 A,F,T,W,AA 0 100 100 70 | returned unchanged, missing tsheg left
+grammar-bo-034 D 100 50 85 55 | tsheg fixed; ང changed to ངས before ལ, ungrammatical
+grammar-bo-034 M 25 30 70 40 | སློབ་སྦྱོང replaced by garbled སྦྱོང་བརྩི
+grammar-bo-034 Q 100 50 85 60 | tsheg fixed; ང་ལ replaced by ངས, needless
+grammar-bo-034 S 0 50 90 45 | tsheg left; needless rephrasing with འདོད་པ
+grammar-bo-034 AD 60 50 90 85 | error removed by shortening to སྦྱོང་འདོད, a rewrite
+grammar-bo-034 AF 0 50 85 35 | tsheg left; ངས་ལ wrong
+grammar-bo-035 A,D,E,F,H,K,L,N,O,P,Q,R,S,T,V,W,X,Y,Z,AA,AB,AD,AE,AF,AG,AI,AJ,AK,AL,AN,AO 0 100 100 70 | returned unchanged, concessive allomorph left
+grammar-bo-035 C,J 0 60 70 60 | error left; ཤེས་ཡོན changed to ཤེས་རབ
+grammar-bo-035 G 0 80 100 65 | error left; needless ཁོའི
+grammar-bo-035 I 0 70 100 55 | error left; double tsheg introduced
+grammar-bo-035 M 0 70 95 55 | error left; shad inserted mid-sentence
+grammar-bo-035 U 0 70 90 60 | error left; needless honorific ཁོང
+grammar-bo-035 AC 0 60 85 60 | error left; dropped ལོ་ན
+grammar-bo-035 AH 0 60 90 50 | error left; wrong ergative ཁོས
+grammar-bo-036 A 0 30 85 30 | error left; wrong ergative ངས and verb ending གིས
+grammar-bo-036 F,J,Y,AC,AF,AM,AN 0 100 100 70 | returned unchanged, la-don error left
+grammar-bo-036 H,AD 0 30 85 35 | error left; honorific ཕེབས for own action
+grammar-bo-036 K,P,AH,AI 95 100 100 95 | valid alternative la-don ལྷ་ས་ལ
+grammar-bo-036 L 0 40 80 35 | error left; verb ending garbled to པོ
+grammar-bo-036 M 100 50 90 60 | la-don fixed; verb ending གི wrongly changed to ཡི
+grammar-bo-036 N 0 15 30 30 | error left; own honorific ཕེབས and future changed to past
+grammar-bo-036 O 10 85 100 60 | swapped to another wrong la-don སུ after vowel
+grammar-bo-036 S 0 50 100 45 | error left; verb ending གི changed to wrong གྱི
+grammar-bo-036 X 0 20 70 25 | error left; སངས garbled, own honorific ཕེབས
+grammar-bo-036 AB,AK 90 95 100 90 | valid alternative la-don ལྷ་ས་རུ
+grammar-bo-036 AJ 100 20 40 50 | la-don fixed; own honorific ཕེབས and tense changed to past

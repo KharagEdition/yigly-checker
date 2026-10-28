@@ -1,0 +1,69 @@
+grammar-bo-425 B,E,F,I 70 100 100 75 | ergative ང་གིས left, should be ངས
+grammar-bo-425 C 60 90 95 50 | ergative left; honorific fixed but ending ཏ wrong
+grammar-bo-425 D,J,AC 35 100 100 50 | only tsheg fixed; honorific and ergative left
+grammar-bo-425 G,K,L,V,AG 70 100 100 75 | honorific བཤད་དོ left, should be གསུངས་སོ
+grammar-bo-425 H 0 85 95 15 | nothing fixed; ད་དུང corrupted to དད་དུང
+grammar-bo-425 M 100 35 50 85 | all fixed but grandfather སྤོ changed to ཨ་ཕ, extra rewording
+grammar-bo-425 O 100 25 40 60 | grandfather changed to ཨ་ཕ, གསུངས changed to བཞེས, ཤོད changed
+grammar-bo-425 S 70 75 95 70 | ergative left; dropped imperative ཅིག
+grammar-bo-425 T 100 55 85 85 | all fixed; dropped ཅིག, split sentence at སྦས་སོ
+grammar-bo-425 U 80 100 100 85 | ང་ཡིས archaic ergative, standard is ངས; rest fixed
+grammar-bo-425 W 0 40 85 5 | nothing fixed; foreign letters inserted in ནི and དུས
+grammar-bo-425 X,AH 0 100 100 25 | no planted error fixed
+grammar-bo-425 Y 0 40 50 10 | nothing fixed; ང་གིས replaced by ངའི་སྙིང་ལ, garbles meaning
+grammar-bo-425 AA 40 75 95 35 | དྲང་བོ wrong, གསུངས་དོ wrong particle, ergative left
+grammar-bo-425 AD 50 95 100 45 | གསུངས་དོ wrong final particle; ergative left
+grammar-bo-425 AE 70 40 50 60 | ergative left; grandfather changed to ཨ་ཕ
+grammar-bo-425 AF 35 60 80 30 | tsheg and ergative left; last གསུངས་སོ changed to wrong གནང་སོ
+grammar-bo-425 AK 70 100 100 75 | missing tsheg དྲངཔོ left
+grammar-bo-425 AM 100 70 100 80 | all fixed; added traditional double shads throughout
+grammar-bo-425 AN 100 75 95 95 | all fixed; སྤོ་ལགས changed to སྤོ་བོ, drops respect
+grammar-bo-426 A 35 80 100 35 | genitive and ཚོ་ཏུ left; wrong allomorph གནང་ཀྱི
+grammar-bo-426 B 70 85 100 75 | སྨན་ཁང་སུ left; needless གནང་གི
+grammar-bo-426 C,R,X,AB,AL 0 100 100 25 | no planted error fixed
+grammar-bo-426 D,E,U,Z,AH,AJ,AK 100 100 100 100 | clean; ཚོ་ལ valid alternative to ཚོར
+grammar-bo-426 F 70 80 95 70 | སྨན་ཁང་སུ left; རྒན་པོ changed to རྒན་པ
+grammar-bo-426 G 35 100 100 50 | only genitive fixed; ཁང་སུ and ཚོ་ཏུ left
+grammar-bo-426 H 65 45 70 50 | genitive still wrong as གི; སོའི changed to སོགས་ཀྱི, ending reworded
+grammar-bo-426 J,AA,AD 100 85 100 100 | all fixed; needless honorific གནང་གི for doctors
+grammar-bo-426 K 100 75 100 75 | all fixed; added གནང with wrong allomorph ཀྱི
+grammar-bo-426 L 100 75 100 75 | valid ལ fixes; added གནང with wrong allomorph ཀྱི
+grammar-bo-426 M 0 60 75 15 | nothing fixed; teeth སོའི changed to སའི
+grammar-bo-426 N,O 100 80 100 100 | all fixed; ending reworded to གནང་རྒྱུ་ཡིན
+grammar-bo-426 P,AI 70 100 100 75 | la-don ཚོ་ཏུ left
+grammar-bo-426 Q 100 85 100 100 | all fixed; needless honorific གནང་གི
+grammar-bo-426 S 35 60 90 25 | wrong ergative on ཕེབས subject, ཁང་གི་སུ, ཚོ་ཏུ left
+grammar-bo-426 T,AE 70 100 100 75 | la-don སྨན་ཁང་སུ left
+grammar-bo-426 V 70 80 100 75 | ཚོ་ཏུ left; ending reworded to གནང་རྒྱུ་ཡིན
+grammar-bo-426 AC 35 40 70 15 | ཁོང་ཚོས to ཁོང་གིས, ཚོས་ཏུ, garbled བྱ་རྒྱི, ཁང་སུ left
+grammar-bo-426 AM 85 100 100 85 | ང་ཚོ་ཡི archaic genitive, standard is ང་ཚོའི; rest fixed
+grammar-bo-427 E,S,T 100 85 100 100 | all fixed; added honorific གནང for teachers, acceptable but unasked
+grammar-bo-427 F 100 85 100 95 | all fixed; སོང changed to literary སོ
+grammar-bo-427 G 100 75 95 95 | all fixed; reported speech recast as དགོས་པར
+grammar-bo-427 I 100 80 100 100 | all fixed; needless synonym བརྩིགས for བརྒྱབ
+grammar-bo-427 L,AA 0 100 100 25 | no planted error fixed
+grammar-bo-427 M,AB,AC 35 100 100 50 | only tsheg fixed; ergative and honorific left
+grammar-bo-427 Q 100 75 95 95 | all fixed; needless བཏབ for བརྒྱབ
+grammar-bo-427 R 100 75 100 90 | all fixed; shad after connective ལ, added གནང twice
+grammar-bo-427 Y 35 100 100 50 | only ergative fixed; tsheg and honorific left
+grammar-bo-427 AD 0 75 90 15 | nothing fixed; inserted stray ནང
+grammar-bo-427 AI 35 60 75 30 | only ergative fixed; རེ་ཡོད changed to རེད
+grammar-bo-427 AJ 35 100 100 50 | only honorific fixed; tsheg and ergative left
+grammar-bo-427 AK 100 90 100 100 | all fixed; one needless honorific གནང
+grammar-bo-427 AN 70 60 70 70 | ergative left; principal སློབ་སྤྱི changed to སློབ་དཔོན
+grammar-bo-427 AO 100 40 90 85 | all fixed; reworded དྭངས་གསལ, ཉར, extra shad and honorifics
+grammar-bo-428 A 100 85 100 100 | all fixed; standard spelling འགྲན་བསྡུར and རྩེར, minor needless
+grammar-bo-428 B,C,G,N,Y,AE,AI 35 100 100 50 | only shad fixed; ergative and connective left
+grammar-bo-428 D,H,AL 0 100 100 25 | no planted error fixed
+grammar-bo-428 E 70 70 100 65 | connective འགྲོ་ཤིང left; double shads added throughout
+grammar-bo-428 F 70 85 100 75 | ergative left; needless གཉིས་ཀ to གཉིས་ཀྱིས
+grammar-bo-428 I,J,O,Q,X,Z,AA,AF,AK 70 100 100 75 | connective འགྲོ་ཤིང left
+grammar-bo-428 M 70 90 100 65 | connective left; double shad at end
+grammar-bo-428 R 70 85 100 75 | connective left; needless ལྟ to བལྟ
+grammar-bo-428 S 70 85 100 75 | connective left; added needless པ
+grammar-bo-428 T,AM 100 85 100 95 | all fixed; needless གཉིས་ཀ to གཉིས་ཀྱིས
+grammar-bo-428 V 0 0 10 0 | middle of story replaced by garbled text
+grammar-bo-428 W 70 75 100 75 | connective left; needless གཉིས་ཀྱིས and རྩེར
+grammar-bo-428 AC 70 35 80 35 | connective left; honorifics for animals, wrong ergative on སད
+grammar-bo-428 AG 70 75 100 50 | connective left; broke correct རུས་སྦལ་གྱིས to གིས
+grammar-bo-428 AJ 35 40 85 35 | only shad fixed; double shads everywhere, dropped སྔོན་ལ

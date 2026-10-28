@@ -1,0 +1,125 @@
+translation-bo-en-184 A 0 0 0 | unrelated text about being unwell at work
+translation-bo-en-184 B 55 60 85 | "not going to do any more work", "no power" wrong
+translation-bo-en-184 C 95 95 95 | clean; water heater for kettle
+translation-bo-en-184 D 100 98 95 | clean
+translation-bo-en-184 E 100 97 95 | clean
+translation-bo-en-184 F 100 98 95 | clean
+translation-bo-en-184 G 95 88 95 | "hot water is not being produced" stiff
+translation-bo-en-184 H 98 95 95 | clean
+translation-bo-en-184 I 70 92 95 | "no electricity supply" contradicts source
+translation-bo-en-184 J 0 0 0 | unrelated text about horses
+translation-bo-en-184 K 60 92 90 | purifier, electrical fault, warranty all wrong
+translation-bo-en-184 L 100 95 95 | clean
+translation-bo-en-184 M 100 95 95 | clean
+translation-bo-en-184 N 55 88 90 | dispenser, electrical fault, "concerned" for receipt
+translation-bo-en-184 O 70 92 95 | purifier; "not producing water" wrong
+translation-bo-en-184 P 98 95 95 | clean
+translation-bo-en-184 Q 75 90 85 | "very sorry" instead of receipt
+translation-bo-en-184 R 100 98 95 | clean
+translation-bo-en-184 S 82 95 95 | "makes a noise" instead of power comes on
+translation-bo-en-184 T 95 95 95 | clean
+translation-bo-en-184 U 100 97 95 | clean
+translation-bo-en-184 V 100 97 95 | clean
+translation-bo-en-184 W 97 96 95 | clean
+translation-bo-en-184 X 40 88 80 | purifier, no power light, receipt dropped, repair invented
+translation-bo-en-184 Y 87 95 95 | warranty instead of receipt
+translation-bo-en-184 Z 98 92 95 | clean
+translation-bo-en-184 AA 100 97 95 | clean
+translation-bo-en-184 AB 65 92 95 | dispenser, electrical issue, receipt dropped
+translation-bo-en-184 AC 95 97 95 | clean
+translation-bo-en-184 AD 5 15 30 | garbled, about dyeing cloth
+translation-bo-en-184 AE 95 93 95 | "as of today" slightly off
+translation-bo-en-184 AF 65 92 85 | short-circuit invented; "upset" instead of receipt
+translation-bo-en-184 AG 85 95 95 | short circuit invented
+translation-bo-en-184 AH 82 92 95 | "problem" instead of receipt
+translation-bo-en-184 AI 20 70 60 | hot weather invented; request garbled
+translation-bo-en-184 AJ 95 95 95 | clean
+translation-bo-en-184 AK 85 95 95 | electrical fault instead of light comes on
+translation-bo-en-184 AL 5 15 20 | garbled, unrelated
+translation-bo-en-184 AM 95 80 95 | "from now on" calque
+translation-bo-en-184 AN 50 82 90 | purifier, water not flowing, receipt dropped
+translation-bo-en-184 AO 95 94 95 | clean
+translation-bo-en-184 AP 95 96 95 | clean; "plugged in" approximate
+translation-bo-en-185 A 95 96 95 | apartment for room; clean otherwise
+translation-bo-en-185 B,G 100 95 95 | clean
+translation-bo-en-185 C 0 0 0 | unrelated text about a palace
+translation-bo-en-185 D 100 98 95 | clean
+translation-bo-en-185 E 98 95 95 | clean
+translation-bo-en-185 F 95 95 95 | house instead of room
+translation-bo-en-185 H 100 97 95 | clean
+translation-bo-en-185 I 100 97 95 | clean
+translation-bo-en-185 J 95 85 95 | "still availability", "any utilities" awkward
+translation-bo-en-185 K 25 85 70 | noise report, patient; mostly wrong
+translation-bo-en-185 L 100 98 95 | clean
+translation-bo-en-185 M 88 98 95 | hospital worker instead of nurse
+translation-bo-en-185 N 100 96 95 | clean
+translation-bo-en-185 O 100 96 95 | clean
+translation-bo-en-185 P 30 90 80 | shared bathroom, patient, single occupancy invented
+translation-bo-en-185 Q 100 98 95 | clean
+translation-bo-en-185 R 100 98 95 | clean
+translation-bo-en-185 S 100 92 95 | clean; slightly clunky noun stack
+translation-bo-en-185 T 75 95 95 | patient instead of nurse
+translation-bo-en-185 U 0 5 10 | garbled, unrelated
+translation-bo-en-185 V 100 98 95 | clean
+translation-bo-en-185 W 15 75 70 | water leak, helper; mostly wrong
+translation-bo-en-185 X 100 97 95 | clean
+translation-bo-en-185 Y 25 70 70 | phone number, medical treatment; mostly wrong
+translation-bo-en-185 Z 100 98 95 | clean
+translation-bo-en-185 AA 5 45 50 | garbled, fever invented
+translation-bo-en-185 AB 100 98 95 | clean
+translation-bo-en-185 AC 100 98 95 | clean
+translation-bo-en-185 AD 97 98 95 | clean
+translation-bo-en-185 AE 85 80 95 | staff member for nurse; awkward first sentence
+translation-bo-en-185 AF 88 97 95 | hospital employee instead of nurse
+translation-bo-en-185 AG 100 95 95 | clean
+translation-bo-en-185 AH 5 70 50 | messenger of gods; unrelated
+translation-bo-en-185 AI 92 98 95 | hospital dropped
+translation-bo-en-185 AJ 100 96 95 | clean
+translation-bo-en-185 AK 100 97 95 | clean
+translation-bo-en-185 AL 98 95 95 | clean
+translation-bo-en-185 AM 100 97 95 | clean
+translation-bo-en-185 AN 100 98 95 | clean
+translation-bo-en-185 AO 97 97 95 | clean; 1 written as "first"
+translation-bo-en-185 AP 97 95 95 | clean
+translation-bo-en-186 A 0 20 10 | unrelated, garbled
+translation-bo-en-186 B 98 95 95 | clean
+translation-bo-en-186 C 100 98 95 | clean
+translation-bo-en-186 D 100 97 95 | clean
+translation-bo-en-186 E 85 95 85 | boy dropped; Rinpoche flattened to a lama
+translation-bo-en-186 F 70 95 70 | hospital registration instead of Rinpoche naming
+translation-bo-en-186 G 65 90 60 | pounds instead of kilos; priest for Rinpoche
+translation-bo-en-186 H 100 92 95 | clean
+translation-bo-en-186 I 98 85 90 | "precious lama (rinpoche)" calque
+translation-bo-en-186 J 100 97 95 | clean
+translation-bo-en-186 K 0 0 0 | unrelated text about a director general
+translation-bo-en-186 L 98 85 90 | "precious lama" calque
+translation-bo-en-186 M 5 40 30 | garbled, girl named Ming
+translation-bo-en-186 N 100 96 95 | clean
+translation-bo-en-186 O 88 97 95 | boy dropped
+translation-bo-en-186 P 100 97 95 | clean
+translation-bo-en-186 Q 45 80 85 | invented name, daughter-in-law, 3 years old
+translation-bo-en-186 R 50 85 70 | girl instead of boy, sister dropped, garbled Rinpoche
+translation-bo-en-186 S 50 88 70 | last night dropped; naming after "teacher like you" invented
+translation-bo-en-186 T 10 70 50 | mostly wrong
+translation-bo-en-186 U 100 97 95 | clean
+translation-bo-en-186 V 98 88 95 | "(him/her)" awkward
+translation-bo-en-186 W 97 95 88 | clean; Rinpoche as "a lama"
+translation-bo-en-186 X 100 98 95 | clean
+translation-bo-en-186 Y 98 88 90 | "see for yourself" off
+translation-bo-en-186 Z 10 60 40 | father 3 years old; mostly wrong
+translation-bo-en-186 AA 70 92 95 | invented name Dangdak; last night dropped
+translation-bo-en-186 AB 100 97 95 | clean
+translation-bo-en-186 AC 100 92 95 | clean; "going before" slightly stiff
+translation-bo-en-186 AD 5 30 30 | garbled
+translation-bo-en-186 AE 100 96 95 | clean
+translation-bo-en-186 AF 80 97 95 | last night and boy dropped
+translation-bo-en-186 AG 100 97 95 | clean
+translation-bo-en-186 AH 35 85 60 | daughter, 3 years old, hospital wrong
+translation-bo-en-186 AI 88 97 95 | boy dropped
+translation-bo-en-186 AJ 100 95 95 | clean
+translation-bo-en-186 AK 10 70 50 | queen, 3 years old; mostly wrong
+translation-bo-en-186 AL 100 90 95 | clean; "(them)" awkward
+translation-bo-en-186 AM 100 98 95 | clean
+translation-bo-en-186 AN 80 97 95 | daughter instead of sister
+translation-bo-en-186 AO 100 97 95 | clean
+translation-bo-en-186 AP 100 97 95 | clean

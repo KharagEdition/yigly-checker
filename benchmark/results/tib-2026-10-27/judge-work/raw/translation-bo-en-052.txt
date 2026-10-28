@@ -1,0 +1,126 @@
+translation-bo-en-154 A 15 50 40 | mostly wrong; only faster-than-handwriting idea survives
+translation-bo-en-154 B 15 50 40 | mostly wrong, Khmer dictionary invented
+translation-bo-en-154 C 92 95 100 | modifier key approximates subjoined key
+translation-bo-en-154 D 100 95 100 | clean
+translation-bo-en-154 E 82 92 100 | stacked letters and subjoined key lost
+translation-bo-en-154 F 70 92 100 | language settings dropped; stacking mechanism vague
+translation-bo-en-154 G 50 65 90 | Kamputar untranslated, punctuation marks wrong, manual typing
+translation-bo-en-154 H 92 90 100 | key that adds them vague and clumsy
+translation-bo-en-154 I 90 95 100 | corresponding keys vague for subjoined key
+translation-bo-en-154 J 95 95 100 | combining keys acceptable
+translation-bo-en-154 K 92 95 100 | modifier key approximates subjoined key
+translation-bo-en-154 L 5 20 20 | garbled unrelated text
+translation-bo-en-154 M 98 92 100 | key with the subscript slightly awkward
+translation-bo-en-154 N 0 60 20 | unrelated text about Khamti script
+translation-bo-en-154 O 85 92 100 | shift key instead of subjoined key
+translation-bo-en-154 P 60 60 90 | garbage gloss, settings dropped, handwriting comparison lost
+translation-bo-en-154 Q 65 90 100 | font instead of keyboard; stacked letters lost
+translation-bo-en-154 R 100 95 100 | clean
+translation-bo-en-154 S 0 60 20 | unrelated text on language preservation
+translation-bo-en-154 T 0 60 20 | unrelated text
+translation-bo-en-154 U 95 95 100 | combining key acceptable
+translation-bo-en-154 V 88 95 100 | subjoined key dropped
+translation-bo-en-154 W 100 95 100 | clean
+translation-bo-en-154 X 100 95 100 | clean
+translation-bo-en-154 Y 70 92 100 | diacritics and shift key wrong
+translation-bo-en-154 Z 85 95 100 | superscript instead of subjoined
+translation-bo-en-154 AA 75 92 100 | keyboard dropped, subjoined key vague, after that lost
+translation-bo-en-154 AB 30 65 80 | second half wrong, day-and-night conversion invented
+translation-bo-en-154 AC 98 95 100 | clean; subjoined letters for stacked fine
+translation-bo-en-154 AD 65 88 100 | Gboard instead of computer; key vague
+translation-bo-en-154 AE 85 92 100 | shift key instead of subjoined key
+translation-bo-en-154 AF 82 88 100 | suffixes instead of subjoined letters
+translation-bo-en-154 AG 92 90 100 | keys that attach them vague
+translation-bo-en-154 AH 95 95 100 | combining keys acceptable
+translation-bo-en-154 AI 50 85 100 | middle sentence about consonant groups wrong
+translation-bo-en-154 AJ 98 95 100 | subscript key fine
+translation-bo-en-154 AK 0 60 20 | unrelated text about a region
+translation-bo-en-154 AL 100 95 100 | clean
+translation-bo-en-154 AM 35 65 80 | Kambu Tork garble, input device, stacking lost
+translation-bo-en-154 AN 70 92 100 | settings dropped; diacritics and modifier keys
+translation-bo-en-154 AO 98 92 100 | clean; slightly passive
+translation-bo-en-154 AP 72 92 100 | most characters with suffix key wrong
+translation-bo-en-155 A 80 92 100 | front of card, this floor instead of top floor, very added
+translation-bo-en-155 B 90 95 100 | on the desk added
+translation-bo-en-155 C 5 60 20 | unrelated office WiFi text
+translation-bo-en-155 D 90 95 100 | lounge dropped
+translation-bo-en-155 E 100 95 100 | clean
+translation-bo-en-155 F 100 95 100 | clean
+translation-bo-en-155 G 10 60 40 | mostly wrong, secret room and projector
+translation-bo-en-155 H 98 95 100 | lobby for lounge acceptable
+translation-bo-en-155 I 100 97 100 | clean
+translation-bo-en-155 J 50 75 100 | password lost; video call garbled
+translation-bo-en-155 K 100 95 100 | clean
+translation-bo-en-155 L 100 95 100 | clean
+translation-bo-en-155 M 75 92 100 | notice board and video messages wrong
+translation-bo-en-155 N 92 95 100 | WiFi not kept verbatim (Wi-Fi)
+translation-bo-en-155 O 0 60 20 | unrelated projector text
+translation-bo-en-155 P 65 92 100 | room card and top floor lost; reception desk
+translation-bo-en-155 Q 100 97 100 | clean
+translation-bo-en-155 R 98 95 100 | room information sheet acceptable
+translation-bo-en-155 S 0 40 20 | garbled unrelated text
+translation-bo-en-155 T 55 70 90 | password sentence garbled; lounge lost
+translation-bo-en-155 U 25 55 60 | mostly garbled, password free, secret room
+translation-bo-en-155 V 98 95 100 | lobby for lounge acceptable
+translation-bo-en-155 W 70 92 100 | password on reception doorplate wrong; rooms not lounge
+translation-bo-en-155 X 60 90 100 | this floor; phone call or watch TV wrong
+translation-bo-en-155 Y 100 95 100 | clean
+translation-bo-en-155 Z 98 95 100 | clean; lobby for lounge
+translation-bo-en-155 AA 100 95 100 | clean
+translation-bo-en-155 AB 100 95 100 | clean
+translation-bo-en-155 AC 92 92 100 | lower-floor rooms instead of lounge
+translation-bo-en-155 AD 20 60 50 | mostly wrong, QR code and privacy booth
+translation-bo-en-155 AE 92 92 100 | WiFi in guest rooms instead of hotel
+translation-bo-en-155 AF 100 95 100 | clean
+translation-bo-en-155 AG 80 95 100 | password on lobby notice board wrong
+translation-bo-en-155 AH 80 95 100 | password on front desk sign wrong
+translation-bo-en-155 AI 85 92 100 | note by the door instead of room card
+translation-bo-en-155 AJ 100 97 100 | clean
+translation-bo-en-155 AK 100 97 100 | clean
+translation-bo-en-155 AL 100 97 100 | clean
+translation-bo-en-155 AM 92 97 100 | WiFi not kept verbatim (Wi-Fi)
+translation-bo-en-155 AN 10 70 40 | says WiFi not free, opposite meaning
+translation-bo-en-155 AO 65 85 100 | password on restroom wall; send videos
+translation-bo-en-155 AP 70 92 100 | back of key, top floor lost, call not video call
+translation-bo-en-156 A 78 92 100 | will change dropped; transcriptions for drafts
+translation-bo-en-156 B 82 95 100 | honorifics generalized to nuances
+translation-bo-en-156 C 0 25 20 | garbled unrelated text
+translation-bo-en-156 D 100 97 100 | clean
+translation-bo-en-156 E 100 97 100 | clean
+translation-bo-en-156 F 88 92 100 | will change dropped
+translation-bo-en-156 G 100 97 100 | clean
+translation-bo-en-156 H 70 88 100 | honorifics lost, will change dropped, research and analyze
+translation-bo-en-156 I 0 60 20 | unrelated text about a lama
+translation-bo-en-156 J 100 95 100 | clean
+translation-bo-en-156 K 100 95 100 | clean
+translation-bo-en-156 L 65 92 100 | honorifics, culture and will change lost
+translation-bo-en-156 M 92 95 100 | transcripts for drafts; can replace
+translation-bo-en-156 N 85 95 100 | honorifics generalized to nuances
+translation-bo-en-156 O 0 50 20 | unrelated text
+translation-bo-en-156 P 92 95 100 | scholarly instead of cultural meanings
+translation-bo-en-156 Q 100 95 100 | clean
+translation-bo-en-156 R 88 92 100 | transcripts and scholarly meaning
+translation-bo-en-156 S 95 95 100 | matters of respect slightly loose; may change
+translation-bo-en-156 T 92 95 100 | transcripts for drafts
+translation-bo-en-156 U 80 92 100 | honorifics lost; transcription
+translation-bo-en-156 V 30 85 70 | typist instead of translator
+translation-bo-en-156 W 93 95 100 | transcripts for drafts
+translation-bo-en-156 X 0 55 20 | unrelated text on karma
+translation-bo-en-156 Y 92 92 100 | transcriptions for drafts
+translation-bo-en-156 Z 92 95 100 | transcriptions for drafts
+translation-bo-en-156 AA 88 92 100 | transcriptions; scholarly terms
+translation-bo-en-156 AB 92 92 100 | transcriptions for drafts
+translation-bo-en-156 AC 50 92 100 | honorifics, draft, will change lost; message reworded
+translation-bo-en-156 AD 25 85 70 | logicians instead of translators
+translation-bo-en-156 AE 55 50 90 | ethics wrong; awkward final sentence
+translation-bo-en-156 AF 40 80 80 | printing press instead of machines; will change lost
+translation-bo-en-156 AG 10 85 50 | doctors instead of translators
+translation-bo-en-156 AH 100 97 100 | clean
+translation-bo-en-156 AI 0 55 20 | unrelated religious text
+translation-bo-en-156 AJ 100 95 100 | clean
+translation-bo-en-156 AK 92 95 100 | transcripts for drafts
+translation-bo-en-156 AL 5 45 20 | garbled ritual text
+translation-bo-en-156 AM 85 92 100 | are replacing; transcripts; cultural texts
+translation-bo-en-156 AN 98 97 100 | clean; scholarly meaning slight
+translation-bo-en-156 AO 97 97 100 | clean; translations for drafts
+translation-bo-en-156 AP 85 95 100 | honorifics generalized to tone

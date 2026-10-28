@@ -1,0 +1,125 @@
+translation-bo-en-196 A 85 95 100 | snacks for food; added "to watch" and "from the performances"
+translation-bo-en-196 B 75 90 100 | lhamo rendered as "dances"; "bring" lost
+translation-bo-en-196 C 98 98 100 | clean
+translation-bo-en-196 D 97 98 100 | clean; masks made colorful, harmless
+translation-bo-en-196 E 65 65 100 | "goddesses are performed" mistranslates lhamo; awkward phrasing
+translation-bo-en-196 F 96 92 100 | clean; "sit on the grass, bringing tea" slightly awkward
+translation-bo-en-196 G 40 70 90 | Autumn Festival, goddesses performing, masks dropped, songs meaning changed
+translation-bo-en-196 H 45 75 90 | Dairy Festival, Noryu Island, dance; masks dropped
+translation-bo-en-196 I 98 96 100 | clean
+translation-bo-en-196 J 50 60 90 | goddesses performing, masks dropped, grass mats, clumsy phrasing
+translation-bo-en-196 K 98 97 100 | clean
+translation-bo-en-196 L 75 88 100 | "goddess dances" for lhamo; rest correct
+translation-bo-en-196 M 68 70 95 | "goddesses are performed" wrong and odd; rest correct
+translation-bo-en-196 N 92 92 100 | correct; festival name spelled Sho Dun
+translation-bo-en-196 O 98 98 100 | clean
+translation-bo-en-196 P 98 97 100 | clean
+translation-bo-en-196 Q 97 97 100 | clean
+translation-bo-en-196 R 95 98 100 | lhamo generalized to opera performances
+translation-bo-en-196 S 25 80 80 | Losar, offering ceremony, incense invented
+translation-bo-en-196 T 98 98 100 | clean
+translation-bo-en-196 U 98 98 100 | clean
+translation-bo-en-196 V 40 60 85 | goddess Akrap resides; invented brocade, vigorous dancing
+translation-bo-en-196 W 55 85 100 | "on the island", no lhamo, masks dropped
+translation-bo-en-196 X 0 30 20 | unrelated garbled text
+translation-bo-en-196 Y 95 95 100 | correct; Sho Dun spelling
+translation-bo-en-196 Z,AC 82 90 100 | masks rendered as makeup
+translation-bo-en-196 AA 25 70 70 | wrong festival, goddess residing, courtyard; most meaning lost
+translation-bo-en-196 AB 50 75 90 | Losar wrong, goddess danced, masks dropped
+translation-bo-en-196 AD 96 93 100 | correct; "there is lhamo opera performed" a bit clunky
+translation-bo-en-196 AE 10 60 50 | mostly invented content about teachings
+translation-bo-en-196 AF 78 92 100 | "on specific days" instead of all day; Joetong spelling
+translation-bo-en-196 AG 96 98 100 | clean
+translation-bo-en-196 AH 0 25 20 | unrelated repetitive text
+translation-bo-en-196 AI 95 98 100 | clean; lhamo generalized to opera
+translation-bo-en-196 AJ 15 65 60 | Zhangzhung, dakinis, butter invented; mostly wrong
+translation-bo-en-196 AK 35 85 80 | Qingming festival, rituals; Norbulingka, opera, masks lost
+translation-bo-en-196 AL 0 40 20 | unrelated text about statues
+translation-bo-en-196 AM 10 60 40 | temple description invented; only children/songs kept
+translation-bo-en-196 AN 98 98 100 | clean
+translation-bo-en-196 AO 98 95 100 | clean
+translation-bo-en-196 AP 80 88 100 | lhamo rendered as cham dance
+translation-bo-en-197 A 10 75 50 | wild animals in forest; unrelated content
+translation-bo-en-197 B 0 40 30 | unrelated text about yak pen
+translation-bo-en-197 C 60 95 100 | women weave mats, firewood instead of dung
+translation-bo-en-197 D 78 97 100 | milk cows, firewood instead of dung
+translation-bo-en-197 E 40 90 100 | crane, weaving, men making tea invented
+translation-bo-en-197 F 85 97 100 | firewood instead of dung
+translation-bo-en-197 G 100 98 100 | clean
+translation-bo-en-197 H 30 65 90 | longhouses, sheep wool, herbs, heavy things
+translation-bo-en-197 I 82 98 100 | women spin wool instead of milking
+translation-bo-en-197 J 92 98 100 | dri generalized to animals
+translation-bo-en-197 K 98 98 100 | clean
+translation-bo-en-197 L 92 75 100 | "dzo-mothers (female yaks/dril)" garbled gloss
+translation-bo-en-197 M 80 95 100 | women weave blankets instead of milking
+translation-bo-en-197 N 70 70 100 | "their yaks are made from yak hair" absurd; tent lost
+translation-bo-en-197 O 0 30 20 | unrelated garbled text
+translation-bo-en-197 P 93 97 100 | dri as yaks; otherwise correct
+translation-bo-en-197 Q 45 55 90 | Budmed/Jipa left as names; women/children meaning lost
+translation-bo-en-197 R 90 97 100 | dri rendered as cows
+translation-bo-en-197 S 100 98 100 | clean
+translation-bo-en-197 T 100 98 100 | clean
+translation-bo-en-197 U 92 98 100 | dri generalized to animals
+translation-bo-en-197 V 100 98 100 | clean
+translation-bo-en-197 W 0 40 20 | unrelated text about a king
+translation-bo-en-197 X 100 98 100 | clean
+translation-bo-en-197 Y 50 95 100 | sheep's wool, weaving, twigs; black tent lost
+translation-bo-en-197 Z 98 98 100 | clean
+translation-bo-en-197 AA 99 97 100 | clean; drokpa gloss fine
+translation-bo-en-197 AB 90 97 100 | dri rendered as cows
+translation-bo-en-197 AC 75 92 100 | women setting up tents instead of milking
+translation-bo-en-197 AD 98 96 100 | clean
+translation-bo-en-197 AE 82 98 100 | women weaving instead of milking
+translation-bo-en-197 AF 99 97 100 | clean
+translation-bo-en-197 AG 98 96 100 | clean; "That black tent" slightly odd
+translation-bo-en-197 AH 100 97 100 | clean
+translation-bo-en-197 AI 100 98 100 | clean
+translation-bo-en-197 AJ 0 40 20 | unrelated text about marriage
+translation-bo-en-197 AK 100 98 100 | clean
+translation-bo-en-197 AL 100 98 100 | clean
+translation-bo-en-197 AM 35 70 90 | plains, black fur, weaving/spinning men; nomads and dung lost
+translation-bo-en-197 AN 70 70 100 | "their yaks are made from yak hair" absurd; tent lost
+translation-bo-en-197 AO 65 85 100 | "go back to high pastures" muddled; black dropped; firewood
+translation-bo-en-197 AP 82 98 100 | women weave wool instead of milking
+translation-bo-en-198 A 10 85 70 | sprain and swelling; most content lost
+translation-bo-en-198 B 98 92 100 | correct; slightly terse phrasing
+translation-bo-en-198 C 65 95 100 | "minor" added, toothpaste to traditional medicine, pain
+translation-bo-en-198 D 0 40 10 | unrelated text about Marpa
+translation-bo-en-198 E 45 80 80 | "according to legend", mustard/chili invented
+translation-bo-en-198 F 92 97 100 | oil added; otherwise correct
+translation-bo-en-198 G 5 60 50 | fever and star water; unrelated
+translation-bo-en-198 H 55 95 100 | minor wound not burn; toothpaste to medicine; infection
+translation-bo-en-198 I 97 95 100 | clean; "running" added harmlessly
+translation-bo-en-198 J 98 98 100 | clean
+translation-bo-en-198 K 72 92 100 | burn condition implicit; ointment for toothpaste; hospital generalized
+translation-bo-en-198 L 100 98 100 | clean
+translation-bo-en-198 M 50 85 100 | "emergency", immerse yourself, ointment
+translation-bo-en-198 N 100 98 100 | clean
+translation-bo-en-198 O 35 80 90 | negation lost: tells reader to apply butter
+translation-bo-en-198 P 98 92 100 | correct; somewhat wordy
+translation-bo-en-198 Q 100 97 100 | clean
+translation-bo-en-198 R 98 97 100 | clean
+translation-bo-en-198 S 25 55 80 | burning fever, apply maram; advice reversed
+translation-bo-en-198 T 0 15 10 | garbled nonsense
+translation-bo-en-198 U 15 85 70 | red eyes, apply ghee; wrong content
+translation-bo-en-198 V 78 92 100 | toothpaste to "any other medicine", painful
+translation-bo-en-198 W 0 40 30 | unrelated medicine text
+translation-bo-en-198 X 50 85 90 | traditional medicine added, burn missing, ointment
+translation-bo-en-198 Y 75 95 100 | ointment for toothpaste; infection instead of worse
+translation-bo-en-198 Z 98 98 100 | clean
+translation-bo-en-198 AA 55 92 100 | scorpion bite instead of burn; oil
+translation-bo-en-198 AB 25 60 80 | measles, camphor, negation garbled
+translation-bo-en-198 AC 88 95 100 | ointment for toothpaste
+translation-bo-en-198 AD 75 95 100 | ointment for toothpaste; infection instead of worse
+translation-bo-en-198 AE 15 85 60 | after a meal, alcohol; unrelated
+translation-bo-en-198 AF 10 75 50 | after a meal, diarrhea; unrelated
+translation-bo-en-198 AG 75 88 100 | toothpaste to medicine; infection
+translation-bo-en-198 AH 5 75 50 | blue lips, suffocation; unrelated
+translation-bo-en-198 AI 58 85 100 | traditional medicine added, burn not named, butter lost
+translation-bo-en-198 AJ 5 65 40 | fire extinguisher; unrelated
+translation-bo-en-198 AK 82 95 100 | toothpaste to oil/ointment
+translation-bo-en-198 AL 100 96 100 | clean
+translation-bo-en-198 AM 97 97 100 | clean
+translation-bo-en-198 AN 98 98 100 | clean
+translation-bo-en-198 AO 88 97 100 | infection instead of worse
+translation-bo-en-198 AP 70 92 100 | burn never named; ointment for toothpaste

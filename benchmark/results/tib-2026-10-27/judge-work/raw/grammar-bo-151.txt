@@ -1,0 +1,87 @@
+grammar-bo-601 A 25 15 50 35 | only honorific fixed; བགྲེས->བསྙུངས changes aged to ill; needless honorifics for pilgrims
+grammar-bo-601 B 50 70 95 50 | fixed connective and honorific; ergative, concessive missed; རྐྱང->རྐང misspelling introduced
+grammar-bo-601 C,F,H 50 100 100 60 | fixed concessive and honorific; ergative and connective missed
+grammar-bo-601 D,AI,AJ 50 100 100 60 | fixed ergative and honorific; connective and concessive missed
+grammar-bo-601 E 25 40 85 25 | only honorific fixed; concessive replaced by foreign garbage characters
+grammar-bo-601 G 50 75 100 50 | fixed ergative, honorific; two missed; shads added after ག
+grammar-bo-601 I,J,M,Y,AK 0 100 100 25 | input returned unchanged, no errors fixed
+grammar-bo-601 K 0 40 85 10 | nothing fixed; རླུང corrupted to Latin RR garbage
+grammar-bo-601 L,Q,W,AA,AB 25 100 100 35 | only honorific fixed; three grammar errors left
+grammar-bo-601 N 50 20 60 35 | fixed two; garbled month, self-honorific ཕེབས, ཐུག->ཡོད changes meaning
+grammar-bo-601 O 100 75 95 90 | all four fixed; needless honorific གནང for pilgrims
+grammar-bo-601 P 50 50 85 45 | fixed ergative, honorific; self-honorific ཕེབས, added གིས and དང
+grammar-bo-601 R 0 70 90 15 | nothing fixed; མཇུག་བར->མཇུག་རབ error introduced
+grammar-bo-601 S 25 100 100 35 | only ergative fixed
+grammar-bo-601 T 75 60 85 60 | three fixed, connective missed; ངའི->ངས introduces error
+grammar-bo-601 U 0 50 80 15 | nothing fixed; ཐུག->ཐུགས wrong word, extra shad
+grammar-bo-601 V 70 30 80 40 | three fixed; wrong ergative on ཕྱིན, self-honorific, ཐུག་པ garble, tsheg removed after ང
+grammar-bo-601 X 50 100 100 60 | ergative and connective fixed; concessive and honorific missed
+grammar-bo-601 Z 75 75 95 70 | three fixed, connective missed; needless honorific ཕེབས for pilgrims
+grammar-bo-601 AC 25 70 90 30 | only honorific fixed; self-honorific ཕེབས added
+grammar-bo-601 AD,AG 75 100 100 80 | connective ཅིང->ཞིང missed, rest correct
+grammar-bo-601 AE 100 85 100 95 | all fixed; added དང before ཐུག, defensible but needless
+grammar-bo-601 AF 75 55 90 60 | ergative missed; self-honorific ཕེབས, བསྐྱུར->བཏང needless
+grammar-bo-601 AH 50 85 100 55 | fixed ergative, honorific; two missed; added དང
+grammar-bo-601 AL 100 40 85 75 | all fixed; reworded several phrases, honorific inflation, dropped འབོད
+grammar-bo-602 A 50 40 95 60 | clean control: shad inserted after connective ཞིང three times
+grammar-bo-602 H 75 50 80 80 | double shads added, paragraphs merged
+grammar-bo-602 K 85 50 90 90 | two needless honorific insertions on clean text
+grammar-bo-602 O 90 75 95 95 | one synonym swap ཞལ་འདེབས->བསླབ་བྱ
+grammar-bo-602 P 85 50 90 90 | three needless word swaps on clean text
+grammar-bo-602 Q 25 10 60 40 | heavy rewording; question particles dropped, paragraphs merged
+grammar-bo-602 V 40 15 80 50 | many needless honorifics and sentence splits after connectives
+grammar-bo-602 W 35 5 60 50 | rewritten throughout; meaning shifts (ཐུབ->འགོར), wrong stems
+grammar-bo-602 X 90 80 100 90 | double shad added at paragraph end, otherwise untouched
+grammar-bo-602 Z 75 75 100 75 | removed required tsheg before shad after ང
+grammar-bo-602 AA,AE 90 75 100 95 | one needless honorific ཕྱག་ལས
+grammar-bo-602 AC 85 50 95 90 | two needless honorific insertions
+grammar-bo-602 AD 10 0 10 20 | garbled: facts changed, invented sentence, Arabic character
+grammar-bo-602 AF 70 30 85 80 | ཕྲུ་གུ->བྱིས་པ swaps, ཐུབ->རེད meaning shift
+grammar-bo-602 AH 20 10 55 25 | dropped phrase, misspellings introduced (ཙུགས, སྐལ, ཤག), paragraph merged
+grammar-bo-602 AI 40 15 75 50 | honorifics, sentence splits, wording changes, paragraphs merged
+grammar-bo-602 AK 50 50 85 20 | Korean characters injected into Tibetan text
+grammar-bo-603 A 70 85 95 75 | final particle སོ left; needless honorific གསུང
+grammar-bo-603 B,J,M,P,Q,R,V,AD,AE,AK 70 100 100 75 | tsheg and genitive fixed; final particle སོ left
+grammar-bo-603 C,D,E,G,K,N,T,X,AB,AH 70 85 95 75 | final particle left; needless honorific གསུངས for uncle
+grammar-bo-603 F 95 95 100 95 | all fixed; final particle dropped instead of དོ, valid
+grammar-bo-603 H,AG,AJ 95 85 95 95 | all fixed (particle dropped); needless honorific གསུངས
+grammar-bo-603 I 70 60 90 70 | final particle left; added པའི, honorifics གནང and གསུངས
+grammar-bo-603 L 95 70 95 85 | fixed; shad added after ག, needless honorific
+grammar-bo-603 O 70 45 85 70 | final particle left; rewording, honorifics, deity name altered
+grammar-bo-603 S 95 80 100 90 | fixed; added སྦྱོང needlessly
+grammar-bo-603 U 90 40 85 75 | fixed but several verbs reworded and ending restructured
+grammar-bo-603 W 0 20 70 25 | nothing fixed; ཁོང->ཁོངས errors and འཇུགས introduced
+grammar-bo-603 Y 0 0 25 10 | clause replaced by garbage; nothing fixed
+grammar-bo-603 Z 10 40 70 30 | tsheg added but བྱུགས->བྱུང wrong word; others missed
+grammar-bo-603 AA 0 100 100 25 | input returned unchanged
+grammar-bo-603 AC 0 60 95 20 | nothing fixed; བཙུགས->ཙུགས misspelling introduced
+grammar-bo-603 AF 35 50 90 35 | only tsheg fixed; typo བདེད and extra shad introduced
+grammar-bo-603 AI 60 35 75 50 | two fixed, genitive missed; added verbs, ད་ལོ->ད་ལྟ changes meaning
+grammar-bo-603 AL 100 85 95 95 | all fixed; needless honorific གསུང
+grammar-bo-604 A,G,P,AG 35 100 100 40 | ergative, genitive fixed; four errors left
+grammar-bo-604 B 45 35 70 40 | three fixed; paragraphs merged, ཀ་ཧྥེ corrupted, word swap
+grammar-bo-604 C 45 100 100 50 | three fixed; missing ergative, honorific, shad still there
+grammar-bo-604 D 15 70 95 25 | only genitive fixed; ངས་ཀྱང->ངས་ཀྱིས error introduced
+grammar-bo-604 E 50 100 100 55 | three fixed; ergative, honorific, double shad left
+grammar-bo-604 F 50 100 100 55 | three fixed; ergative, honorific, concessive left
+grammar-bo-604 H,AD 30 75 85 35 | two fixed; paragraphs merged keeping double shad
+grammar-bo-604 I,V 0 75 85 15 | nothing fixed; paragraphs merged
+grammar-bo-604 J 50 85 100 55 | three fixed, three left; ན->དུ needless
+grammar-bo-604 K,Y 0 60 85 10 | nothing fixed; paragraphs merged, shad added after ག
+grammar-bo-604 L 65 60 85 60 | four fixed; honorific missed, paragraphs merged, ན->དུ
+grammar-bo-604 M,AC 65 100 100 70 | four fixed; missing ergative and concessive left
+grammar-bo-604 N 50 40 90 55 | three fixed; many needless honorific substitutions
+grammar-bo-604 O 0 10 40 10 | nothing fixed; name and price changed, words dropped
+grammar-bo-604 Q 0 50 75 10 | nothing fixed; dropped ཚང་མར, paragraphs merged
+grammar-bo-604 R 15 100 100 25 | only ergative fixed
+grammar-bo-604 S 75 40 80 70 | five fixed; paragraphs merged, several needless word changes
+grammar-bo-604 T 85 25 70 50 | most fixed; reworded, གཏམ་རྒྱུད changed, སྤྲོ་བ་པོ garbled
+grammar-bo-604 U 30 60 85 30 | two fixed; wrong ངས added to intransitive, paragraphs merged
+grammar-bo-604 W 0 75 95 15 | nothing fixed; ཁྲོམ་རའི needless
+grammar-bo-604 X 0 100 100 15 | input returned unchanged
+grammar-bo-604 Z 0 75 100 10 | nothing fixed; extra shad after ག
+grammar-bo-604 AA,AI 15 100 100 25 | only genitive fixed
+grammar-bo-604 AB 45 60 85 40 | three fixed; wrong ergative གྱིས, སྤྲོ་བ་ཁ garbled
+grammar-bo-604 AE 30 80 100 35 | two fixed; ཁ->ཆེ needless
+grammar-bo-604 AF 30 100 100 35 | genitive and shad fixed; wrong ergative ཀྱིས
+grammar-bo-604 AH 15 100 100 25 | only genitive fixed; wrong ergative ཀྱིས

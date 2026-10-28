@@ -1,0 +1,71 @@
+translation-bo-en-088 A,G,I,J,K,L,N,R,S,U,V,W,X,AC,AI,AJ,AK 100 100 100 | clean
+translation-bo-en-088 B 0 90 0 | unrelated
+translation-bo-en-088 C,D,F,H,M,O,AA,AB,AF,AG,AH,AL,AN,AO 100 93 100 | clean, "this year's summer" slightly literal
+translation-bo-en-088 E 100 100 100 | clean
+translation-bo-en-088 P,AP 95 100 100 | "extremely" slightly stronger than very
+translation-bo-en-088 Q 95 93 100 | extremely; literal "this year's summer"
+translation-bo-en-088 T 0 60 0 | unrelated
+translation-bo-en-088 Y 0 85 0 | unrelated
+translation-bo-en-088 Z 15 95 80 | autumn and cold; wrong meaning
+translation-bo-en-088 AD 95 92 100 | extremely; "summer's weather" wordy
+translation-bo-en-088 AE 45 92 100 | "a bit hot", adds dry; weakens and invents
+translation-bo-en-088 AM 100 98 100 | clean
+translation-bo-en-089 A,B,P,U,Y,AA,AD,AI 100 98 100 | clean
+translation-bo-en-089 C,H,Q,R,AE 100 93 100 | clean, "has risen" slightly literal
+translation-bo-en-089 D 25 60 80 | "in the world", breeze; wrong
+translation-bo-en-089 E,G,AB,AK,AO 100 100 100 | clean
+translation-bo-en-089 F,O,S,V,W,Z,AG,AJ,AN,AP 100 100 100 | clean
+translation-bo-en-089 I 100 85 90 | "great wind has arisen" literal, archaic
+translation-bo-en-089 J 100 90 100 | "has risen" slightly literal
+translation-bo-en-089 K 100 100 100 | clean
+translation-bo-en-089 L 85 85 100 | past tense; "great wind" literal
+translation-bo-en-089 M 100 88 100 | "has arisen" slightly literal
+translation-bo-en-089 N 0 90 0 | unrelated
+translation-bo-en-089 T 90 100 100 | past tense instead of present
+translation-bo-en-089 X 100 85 100 | "on the outside" unidiomatic
+translation-bo-en-089 AC 40 90 100 | west instead of outside
+translation-bo-en-089 AF 100 85 90 | "great wind has arisen" literal
+translation-bo-en-089 AH 100 90 100 | "great wind" slightly literal
+translation-bo-en-089 AL,AM 100 100 100 | clean
+translation-bo-en-090 A 100 90 100 | clean; slightly literal causal clause
+translation-bo-en-090 B 0 70 50 | wrong meaning
+translation-bo-en-090 C 10 90 80 | snow, years passed; wrong
+translation-bo-en-090 D 60 95 100 | frost for hail, barley dropped
+translation-bo-en-090 E 100 100 100 | clean
+translation-bo-en-090 F 25 60 80 | grant misreading; crop loss partly kept
+translation-bo-en-090 G 100 93 100 | clean
+translation-bo-en-090 H 30 90 100 | yellowing for hail; barley dropped
+translation-bo-en-090 I 85 85 100 | barley dropped; "falling of hail" stiff
+translation-bo-en-090 J 100 93 100 | clean
+translation-bo-en-090 K 98 88 100 | "many barley crops" slightly unidiomatic
+translation-bo-en-090 L 100 92 100 | clean; "many barley crops" slightly off
+translation-bo-en-090 M 0 30 50 | unrelated fragment
+translation-bo-en-090 N 30 70 100 | heavy rain, years of crops; wrong cause
+translation-bo-en-090 O 95 90 100 | adds "year's", minor
+translation-bo-en-090 P 20 90 100 | drought, years of farming; wrong
+translation-bo-en-090 Q 88 98 100 | barley dropped
+translation-bo-en-090 R 100 93 100 | clean; "many barley crops" slightly off
+translation-bo-en-090 S 0 90 0 | unrelated
+translation-bo-en-090 T 92 97 100 | grain for barley, minor
+translation-bo-en-090 U 98 97 100 | clean
+translation-bo-en-090 V 98 88 100 | "many crops of barley" awkward
+translation-bo-en-090 W 0 30 30 | garbled
+translation-bo-en-090 X 88 95 100 | barley dropped
+translation-bo-en-090 Y 35 95 100 | snow, rice; wrong cause and crop
+translation-bo-en-090 Z 100 95 100 | clean
+translation-bo-en-090 AA 98 88 100 | "many crops of barley" awkward
+translation-bo-en-090 AB 0 80 50 | unrelated
+translation-bo-en-090 AC 20 95 100 | drought, this year; wrong cause
+translation-bo-en-090 AD 88 95 100 | barley dropped
+translation-bo-en-090 AE 100 92 100 | clean; "many barley crops" slightly off
+translation-bo-en-090 AF 100 97 100 | clean
+translation-bo-en-090 AG 100 98 100 | clean
+translation-bo-en-090 AH 100 90 100 | clean; "many of the barley crops" slightly off
+translation-bo-en-090 AI 92 97 100 | fields dropped
+translation-bo-en-090 AJ 100 97 100 | clean
+translation-bo-en-090 AK 100 93 100 | clean
+translation-bo-en-090 AL 15 90 100 | yellow dust, since spring; wrong
+translation-bo-en-090 AM 88 95 100 | barley dropped
+translation-bo-en-090 AN 30 88 100 | yellowing for hail; barley dropped
+translation-bo-en-090 AO 98 92 100 | clean; "many barley crops" slightly off
+translation-bo-en-090 AP 45 92 100 | snowfall for hail, barley dropped

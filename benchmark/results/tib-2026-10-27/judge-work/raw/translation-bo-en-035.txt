@@ -1,0 +1,125 @@
+translation-bo-en-103 A 100 92 100 | clean; "respected and held in esteem" slightly redundant
+translation-bo-en-103 B 88 97 100 | "do not lose heart" dropped
+translation-bo-en-103 C 100 97 100 | clean
+translation-bo-en-103 D 100 95 100 | clean
+translation-bo-en-103 E 95 95 100 | "in her memory" slight shift; clean otherwise
+translation-bo-en-103 F 88 95 100 | "take care of health" dropped; "admired" added
+translation-bo-en-103 G 100 97 100 | clean
+translation-bo-en-103 H 100 95 100 | clean
+translation-bo-en-103 I,W 100 97 100 | clean
+translation-bo-en-103 J 100 97 100 | clean
+translation-bo-en-103 K 82 95 100 | "town", single lamp, "loved" added
+translation-bo-en-103 L 100 97 100 | clean
+translation-bo-en-103 M 75 95 95 | "prayers in the temple" replaces butter lamps
+translation-bo-en-103 N 0 90 50 | unrelated content
+translation-bo-en-103 O 98 88 100 | clean; ending repetitive
+translation-bo-en-103 P 100 90 100 | clean; "May you not lose heart" stiff
+translation-bo-en-103 Q 100 97 100 | clean
+translation-bo-en-103 R 100 97 100 | clean
+translation-bo-en-103 S 60 80 90 | "nun" and "townspeople" wrong
+translation-bo-en-103 T 70 95 95 | butter lamps and monastery lost
+translation-bo-en-103 U 100 92 100 | clean; "Having heard" slightly stiff
+translation-bo-en-103 V 0 30 30 | unrelated garbled content
+translation-bo-en-103 X 100 97 100 | clean
+translation-bo-en-103 Y 55 95 95 | "in the city", prayers and incense, village lost
+translation-bo-en-103 Z 75 97 100 | "prayers at the temple" replaces butter lamps
+translation-bo-en-103 AA 95 95 100 | clean; "in her memory" slight shift
+translation-bo-en-103 AB 100 97 100 | clean
+translation-bo-en-103 AC 40 65 70 | "he", "cared for villagers", died "in the village": wrong
+translation-bo-en-103 AD 98 97 100 | clean
+translation-bo-en-103 AE 98 97 100 | clean
+translation-bo-en-103 AF 100 95 100 | clean
+translation-bo-en-103 AG 98 95 100 | "every household" fine; clean
+translation-bo-en-103 AH 100 97 100 | clean
+translation-bo-en-103 AI 100 97 100 | clean
+translation-bo-en-103 AJ 100 97 100 | clean
+translation-bo-en-103 AK 100 97 100 | clean
+translation-bo-en-103 AL 95 97 100 | "temple" for monastery
+translation-bo-en-103 AM 100 97 100 | clean
+translation-bo-en-103 AN 100 95 100 | clean
+translation-bo-en-103 AO 55 85 85 | respect lost, prayers, health advice dropped
+translation-bo-en-103 AP 0 50 40 | unrelated garbled content
+translation-bo-en-104 A 80 70 95 | "October 20th this evening" contradictory
+translation-bo-en-104 B 0 85 50 | unrelated content
+translation-bo-en-104 C 100 95 100 | clean
+translation-bo-en-104 D 75 95 100 | "next month" for October
+translation-bo-en-104 E 98 92 100 | clean; phrase order slightly ambiguous
+translation-bo-en-104 F 75 95 100 | "next month" for October
+translation-bo-en-104 G 75 95 100 | "engagement party" for wedding
+translation-bo-en-104 H 75 95 100 | "next month" for October
+translation-bo-en-104 I 100 97 100 | clean
+translation-bo-en-104 J 50 85 85 | lunar month, community hall wrong
+translation-bo-en-104 K 75 95 100 | "next month" for October
+translation-bo-en-104 L 100 85 100 | accurate; "outer (Western) calendar" stilted
+translation-bo-en-104 M 92 85 100 | "October next month" redundant
+translation-bo-en-104 N 90 85 100 | "10th month" vague; "If ... or not" awkward
+translation-bo-en-104 O 100 90 100 | clean; "evening ... 6 PM" redundant
+translation-bo-en-104 P 100 97 100 | clean
+translation-bo-en-104 Q 75 95 100 | "engagement" for wedding
+translation-bo-en-104 R 75 95 100 | "next month" for October
+translation-bo-en-104 S 75 95 100 | "next month" for October
+translation-bo-en-104 T 100 90 100 | clean; evening/PM redundant
+translation-bo-en-104 U 100 85 100 | accurate; "tenth month of Western calendar" stilted
+translation-bo-en-104 V 75 90 100 | "engagement" for wedding
+translation-bo-en-104 W 55 90 100 | engagement and Tibetan calendar wrong
+translation-bo-en-104 X 90 75 100 | "tenth month" vague; invitation sentence clumsy
+translation-bo-en-104 Y 15 85 70 | engagement, morning, county hall, helping: wrong
+translation-bo-en-104 Z 65 95 100 | next month, text message instead of phone
+translation-bo-en-104 AA 5 85 60 | wrong content, wedding lost
+translation-bo-en-104 AB 100 97 100 | clean
+translation-bo-en-104 AC 100 90 95 | clean; "Please come" softer than invite
+translation-bo-en-104 AD 95 95 100 | "guesthouse" literal; otherwise clean
+translation-bo-en-104 AE 72 82 100 | lunar month wrong; "via telephone" tacked on
+translation-bo-en-104 AF 75 95 100 | "party", message instead of phone
+translation-bo-en-104 AG 60 95 95 | lunar month, phone dropped
+translation-bo-en-104 AH 75 90 100 | "engagement" for wedding
+translation-bo-en-104 AI 50 95 90 | engagement, guesthouse, phone dropped
+translation-bo-en-104 AJ 5 20 40 | garbled with meta commentary
+translation-bo-en-104 AK 92 95 100 | "tenth month" vague; reception fine
+translation-bo-en-104 AL 100 97 100 | clean
+translation-bo-en-104 AM 98 97 100 | clean; reception acceptable
+translation-bo-en-104 AN 92 90 100 | "next October" odd
+translation-bo-en-104 AO 40 90 85 | lunar, town hall, phone dropped, friends added
+translation-bo-en-104 AP 0 80 50 | unrelated content
+translation-bo-en-105 A 80 90 100 | "late" dropped; "counter"
+translation-bo-en-105 B 30 50 70 | garbled; time and bottle location wrong
+translation-bo-en-105 C 75 95 100 | "early" instead of late
+translation-bo-en-105 D 55 92 100 | "currently out", pantry cabinet wrong
+translation-bo-en-105 E 72 95 100 | "early", "children" plural
+translation-bo-en-105 F 68 92 100 | name misspelled, "late" lost
+translation-bo-en-105 G 100 97 100 | clean
+translation-bo-en-105 H 75 85 100 | "go out from office" loses late
+translation-bo-en-105 I 100 95 100 | clean
+translation-bo-en-105 J 55 90 85 | errand, school bag wrong; "Mr. Tshe Ring"
+translation-bo-en-105 K 100 88 100 | "getting off work late from the office" wordy
+translation-bo-en-105 L 0 85 50 | unrelated content
+translation-bo-en-105 M 65 95 100 | "Zereng", "early", "my child"
+translation-bo-en-105 N 100 95 100 | clean
+translation-bo-en-105 O 100 97 100 | clean
+translation-bo-en-105 P 100 97 100 | clean
+translation-bo-en-105 Q 80 95 85 | "late" lost; "Mr." too formal
+translation-bo-en-105 R 60 95 100 | "out on assignment", shelf wrong
+translation-bo-en-105 S 15 60 60 | "Sir", wrong time, wrong water content
+translation-bo-en-105 T 55 85 100 | lunchbox, dining table, late lost
+translation-bo-en-105 U 82 85 90 | name rendered "Lifelong"
+translation-bo-en-105 V 75 97 100 | "early" instead of late
+translation-bo-en-105 W 97 92 100 | clean; "desk" for table; "Tsering." odd
+translation-bo-en-105 X 65 95 100 | errand, dining table at home
+translation-bo-en-105 Y 10 60 60 | says he can go; name lost; garbled
+translation-bo-en-105 Z 0 50 50 | unrelated content
+translation-bo-en-105 AA 75 90 100 | "out from the office" loses late
+translation-bo-en-105 AB 100 97 100 | clean
+translation-bo-en-105 AC 100 95 100 | clean
+translation-bo-en-105 AD 97 92 100 | clean; "counter"
+translation-bo-en-105 AE 100 97 100 | clean
+translation-bo-en-105 AF 50 85 100 | out of office, bottle on lunch box
+translation-bo-en-105 AG 100 97 100 | clean
+translation-bo-en-105 AH 100 95 100 | clean
+translation-bo-en-105 AI 78 92 100 | "going out of office" loses late
+translation-bo-en-105 AJ 70 85 100 | "Chairin", "table in the house"
+translation-bo-en-105 AK 0 50 40 | unrelated garbled content
+translation-bo-en-105 AL 0 60 50 | unrelated content
+translation-bo-en-105 AM 70 97 100 | "early" instead of late; "Tse Ring"
+translation-bo-en-105 AN 100 95 100 | clean
+translation-bo-en-105 AO 100 97 100 | clean
+translation-bo-en-105 AP 0 20 40 | garbled, unrelated

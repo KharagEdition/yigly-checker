@@ -1,0 +1,112 @@
+grammar-bo-609 A,I,W,AD 70 100 100 75 | honorific ཡོང->ཕེབས for father missed
+grammar-bo-609 C,Q,S,U,Y,Z,AK 100 80 95 95 | all fixed; needless honorific གསུངས for pilgrims
+grammar-bo-609 D 0 50 90 20 | nothing fixed; ཁྱེར->ཁྱེལ error introduced
+grammar-bo-609 E,F,M,O,AA,AB,AF 0 100 100 25 | input returned unchanged
+grammar-bo-609 G 100 55 95 90 | all fixed; reworded verb ending, needless གསུངས
+grammar-bo-609 H 35 80 95 40 | only honorific fixed; needless གསུངས
+grammar-bo-609 J 35 100 100 40 | only genitive fixed
+grammar-bo-609 K 0 70 95 15 | nothing fixed; dropped གི in verb ending
+grammar-bo-609 L,AH 70 100 100 75 | la-don དུ->སུ missed
+grammar-bo-609 N 100 50 85 75 | all fixed; odd དག་སེལ་གྱི insertion, needless གསུངས
+grammar-bo-609 P 100 55 90 85 | all fixed; reworded circumambulation phrases
+grammar-bo-609 R 100 70 95 90 | all fixed; two needless wording changes
+grammar-bo-609 T 65 30 75 45 | honorific missed; garbled རྣམ་པར་འདོད, tsheg removed after ང
+grammar-bo-609 V 100 55 95 85 | all fixed; dropped འཁོར and ཕེབས, tense change
+grammar-bo-609 X 65 85 100 70 | honorific missed; dropped ཡིན
+grammar-bo-609 AE 100 40 90 85 | all fixed; reworded description, needless གསུངས
+grammar-bo-609 AG 65 55 90 60 | honorific missed (འོང); གསུངས and ཕེབས substitutions
+grammar-bo-609 AI 100 85 100 95 | all fixed; dropped འཁོར
+grammar-bo-609 AJ 35 80 95 40 | only genitive fixed; needless གསུངས
+grammar-bo-609 AL 70 80 95 70 | honorific missed; needless གསུངས
+grammar-bo-609 AM 100 55 95 90 | all fixed; reworded circumambulation phrase, བསྣམས
+grammar-bo-610 A 15 10 60 10 | ང->ངོ garble, wrong honorifics, duplicated final sentence
+grammar-bo-610 B 30 20 75 25 | two fixed; la-don lost, ནམ dropped, sentence splits, paragraphs merged
+grammar-bo-610 C,N,X 0 75 85 15 | nothing fixed; paragraphs merged
+grammar-bo-610 D 40 60 90 35 | two fixed; added མོ, paragraphs merged
+grammar-bo-610 E 55 70 95 50 | three fixed; honorific ཕྱག for children's hands
+grammar-bo-610 F 20 100 100 25 | only first ergative fixed
+grammar-bo-610 G 15 50 85 15 | one fixed; ཚོས added to intransitive, paragraphs merged
+grammar-bo-610 H 0 80 95 15 | nothing fixed; dropped ཀྱང
+grammar-bo-610 I 40 70 95 40 | two fixed; honorific བཞུགས for children
+grammar-bo-610 J 20 70 95 20 | one fixed; honorific བཞུགས for children
+grammar-bo-610 K 40 40 85 35 | two fixed; wrong honorifics for children, paragraphs merged
+grammar-bo-610 L 25 10 70 15 | one fixed; many wrong honorifics, soap misspelled
+grammar-bo-610 M 40 95 100 40 | ergative and la-don (དེ་ལ) fixed; three missed
+grammar-bo-610 O 40 60 90 35 | two fixed; soap misspelled སྦོན་ཀྱིས
+grammar-bo-610 P 40 75 100 40 | two fixed; honorific བཞེས for children
+grammar-bo-610 Q,Y 40 100 100 45 | both ergative allomorphs fixed; three missed
+grammar-bo-610 R 60 100 100 65 | three fixed; missing ergative and la-don left
+grammar-bo-610 S 75 50 85 55 | four fixed; ཞལ་ཏེས garble, paragraphs merged
+grammar-bo-610 T 40 80 90 40 | two fixed; paragraphs merged
+grammar-bo-610 U 0 20 70 10 | nothing fixed; ཚོར error, སོད garble, dropped དུས
+grammar-bo-610 V 50 30 70 40 | three fixed; soap changed to འབྲུ་ཆུ, paragraphs merged
+grammar-bo-610 W 20 100 100 25 | only la-don fixed with ལ
+grammar-bo-610 Z 75 50 80 60 | four fixed; appended གསུངས changes speaker, paragraphs merged
+grammar-bo-610 AA 40 40 90 40 | two fixed; several verb construction changes
+grammar-bo-610 AB 40 95 100 40 | two fixed; three missed
+grammar-bo-610 AC 0 80 100 15 | nothing fixed; extra shad added
+grammar-bo-610 AD 70 10 70 40 | four fixed; many wrong honorifics for children, garbled phrase
+grammar-bo-610 AE 55 40 90 50 | three fixed; wrong honorifics for children
+grammar-bo-610 AF 55 75 95 50 | three fixed; soap misspelled སྦོན་ཀྱིས
+grammar-bo-610 AG 40 80 95 35 | two fixed; ཟ->བཟས wrong stem
+grammar-bo-610 AH 20 60 85 20 | one fixed; dropped ཁ་ལག་མ
+grammar-bo-610 AI 75 35 85 55 | four fixed; ཚོས->ཚོར error, several verb changes
+grammar-bo-611 A,E 75 100 100 80 | extra shad after ཤོག left
+grammar-bo-611 B 75 75 100 70 | shad left; ཐུག->མཇལ misapplied honorific
+grammar-bo-611 C 75 55 95 65 | shad left; མཇལ་དུ and ཀྱི་ཡོད changes
+grammar-bo-611 D,H,AJ 75 50 95 70 | shad left; ཁྱོད->ཁྱེད changed five times in sister's letter
+grammar-bo-611 F 35 10 75 25 | ཀྱིས error, ཕེབས for letter, ཁྱེད throughout, meaning shifts
+grammar-bo-611 G 50 65 95 50 | la-don and shad missed; needless བ and སོ changes
+grammar-bo-611 I 0 40 80 10 | nothing fixed; name ཆོས->ཆོར changed, final shad lost
+grammar-bo-611 J 75 50 95 65 | shad left; ཁྱེད changed five times
+grammar-bo-611 K 75 70 90 70 | shad left; སྔ་ཞོགས->སྔ་མ meaning change
+grammar-bo-611 L 75 15 60 50 | shad left; ཨ་ཅག->ཨ་མ changes relation, many edits
+grammar-bo-611 M 75 10 50 35 | shad left; ཨ་ནི->ད་ནི garbles nun three times, ཁྱེད
+grammar-bo-611 N 100 50 95 85 | all fixed; needless ཨ་ནེ spelling and wording swaps
+grammar-bo-611 O,U,AC,AD,AK 50 100 100 55 | la-don and extra shad missed
+grammar-bo-611 P 50 70 90 45 | la-don and shad missed; སྔ་མ་ཞོགས garble
+grammar-bo-611 Q 0 75 95 15 | nothing fixed; ཕྱག added wrongly
+grammar-bo-611 R 100 50 95 85 | all fixed; ཁྱོད->ཁྱེད four times needless
+grammar-bo-611 S 0 80 95 15 | nothing fixed; genitive changed to ཀྱིས, still wrong
+grammar-bo-611 T,AI 25 100 100 30 | only tsheg fixed
+grammar-bo-611 V 75 15 85 45 | shad left; ཁྱེད, ཨ་ནེ swaps, ཨ་མའི་ལ་བཀའ error
+grammar-bo-611 W 0 60 90 10 | nothing fixed; སྤྱོད corrupted to སྱོད
+grammar-bo-611 X 75 10 40 40 | shad left; nun count 40->15 and time changed
+grammar-bo-611 Y 75 40 85 60 | shad left; ཁྱེད throughout, dropped ཨ་ནི
+grammar-bo-611 AA 75 45 75 65 | shad left; སང་ལོ->སང་ཉིན meaning change, additions
+grammar-bo-611 AB 75 5 40 40 | shad left; nun changed to ཨ་ཁུ, ཁྱེད throughout
+grammar-bo-611 AE 75 40 95 65 | shad left; ཁྱེད throughout, སྔ་དྲོ swap
+grammar-bo-611 AF 95 100 100 95 | all fixed; la-don as མོ་རུ, valid variant
+grammar-bo-611 AG 100 50 95 85 | all fixed; ཁྱོད->ཁྱེད five times needless
+grammar-bo-611 AH 75 20 50 50 | shad left; nun count changed to 14, sentence splits
+grammar-bo-611 AL 50 70 90 45 | la-don and shad missed; སྔ་ལ་ཞོགས garble
+grammar-bo-611 AM 90 15 85 60 | fixed; dropped ergative, ཨ་ནེ swaps, several rewordings
+grammar-bo-612 A 0 0 20 10 | large parts deleted, nothing fixed, རྒྱོན garble
+grammar-bo-612 B 40 60 95 40 | three of seven fixed; needless ཕེབས and ཕུལ for daughter
+grammar-bo-612 C,P 25 80 95 25 | two fixed; needless ཕེབས for daughter
+grammar-bo-612 D,Z,AC 40 100 100 40 | three of seven fixed
+grammar-bo-612 E 40 50 85 30 | three fixed; extra shads, paragraphs merged
+grammar-bo-612 F 30 35 90 25 | three fixed; tsheg removed after ང, སྤྲད, additions
+grammar-bo-612 G,I,N,X,AA,AG 25 100 100 25 | only genitive and tsheg fixed
+grammar-bo-612 H 10 80 90 15 | only tsheg fixed; paragraphs merged
+grammar-bo-612 J 55 70 90 50 | four fixed; needless བཞུགས, paragraphs merged
+grammar-bo-612 K 85 30 90 70 | six fixed; བུ་ལོན, སྲས, ཕེབས, འབུལ needless
+grammar-bo-612 L 55 100 100 55 | four fixed; honorific, ergative, final particle left
+grammar-bo-612 M 55 70 95 50 | four fixed (particle dropped); ནརྒན garble
+grammar-bo-612 O 65 55 90 55 | five fixed; བུན་ལོན error, paragraphs merged
+grammar-bo-612 Q 40 60 85 35 | three fixed; dropped ན breaks illness phrase
+grammar-bo-612 R 85 70 100 85 | six fixed; needless བུ་ལོན and བཞུགས
+grammar-bo-612 S 40 60 90 35 | three fixed; paragraphs merged with shad, double shad
+grammar-bo-612 T 75 30 80 60 | five fixed; ཡིན་སྙམ ending, several needless swaps
+grammar-bo-612 U 70 80 90 65 | five fixed; honorific and ergative missed, paragraphs merged
+grammar-bo-612 V 0 0 40 5 | wrong honorifics on money and self, corrupted tsheg fix
+grammar-bo-612 W 10 20 70 10 | only tsheg fixed; གཟིགས for self, འཕེབས garble
+grammar-bo-612 Y 25 80 90 20 | two fixed; paragraphs merged
+grammar-bo-612 AB 0 10 40 5 | nothing fixed; long passage deleted
+grammar-bo-612 AD 10 20 70 10 | only tsheg fixed; several words corrupted (གླིང, ཟོགས)
+grammar-bo-612 AE 80 55 95 70 | six fixed; ལྷགས misspelling, needless ཕེབས and བུ་ལོན
+grammar-bo-612 AF 55 80 95 55 | four fixed; needless ཕེབས for daughter
+grammar-bo-612 AH 25 70 95 20 | two fixed; ending ཡིན་སོང wrong
+grammar-bo-612 AI 0 0 50 5 | nothing fixed; wrong honorifics on money and self, garbles
+grammar-bo-612 AJ 0 80 90 10 | nothing fixed; paragraphs merged
+grammar-bo-612 AK 10 60 95 10 | only tsheg fixed; extra shads, བལྟས->བལྟ

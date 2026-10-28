@@ -1,0 +1,103 @@
+translation-bo-en-067 A,AD 75 60 100 | water offering lost, "offers offerings" redundant
+translation-bo-en-067 B 100 85 100 | correct, slightly stiff
+translation-bo-en-067 C 0 80 50 | unrelated meaning
+translation-bo-en-067 D,AC 100 100 100 | clean
+translation-bo-en-067 E,G,P,AG 100 90 100 | correct, "offers water offerings" slightly redundant
+translation-bo-en-067 F,O,S,U,Z,AF,AH,AN 80 100 100 | water offering generalized
+translation-bo-en-067 H,AB 40 85 75 | "sacrifices" wrong sense
+translation-bo-en-067 I 0 85 50 | unrelated meaning
+translation-bo-en-067 J 0 85 50 | wrong meaning, mother lost
+translation-bo-en-067 K 75 55 100 | water lost, "The mother offers offerings" awkward
+translation-bo-en-067 L 50 80 100 | tea or money invented, water lost
+translation-bo-en-067 M 50 90 100 | "donation", water offering lost
+translation-bo-en-067 N 80 90 100 | water lost, "The mother" slightly odd
+translation-bo-en-067 Q 75 60 100 | water lost, "offers offerings" redundant
+translation-bo-en-067 R 65 90 100 | water lost, incense added
+translation-bo-en-067 T 40 95 100 | "prayers" instead of offerings
+translation-bo-en-067 V 40 85 100 | prayers and provisions, wrong
+translation-bo-en-067 W 95 90 100 | water bowls, slightly compressed
+translation-bo-en-067 X 40 90 100 | butter lamps instead of water
+translation-bo-en-067 Y 40 90 100 | prayers instead of offerings
+translation-bo-en-067 AA 40 85 75 | "sacrifices" wrong sense
+translation-bo-en-067 AE 50 90 100 | food offerings instead of water
+translation-bo-en-067 AI 10 85 75 | offering for mother, wrong agent
+translation-bo-en-067 AJ 80 85 100 | water lost, slightly redundant
+translation-bo-en-067 AK 40 85 75 | mother dropped, water lost, donations added
+translation-bo-en-067 AL 45 85 100 | prayers and oblations, water lost
+translation-bo-en-067 AM 15 50 75 | mother as addressee, puja invented
+translation-bo-en-067 AO 80 85 100 | water lost, "gives offerings" plain
+translation-bo-en-067 AP 80 80 100 | water lost, "The mother offers daily offerings" stiff
+translation-bo-en-068 A,B,W,Z,AA,AD,AJ 100 100 100 | clean
+translation-bo-en-068 C,AN 100 85 100 | progressive "are accumulating" slightly off
+translation-bo-en-068 D 100 95 100 | clean
+translation-bo-en-068 E 90 75 100 | "Sa Ga", present perfect off
+translation-bo-en-068 F,AB 100 100 100 | clean
+translation-bo-en-068 G 0 50 50 | unrelated nonsense
+translation-bo-en-068 H 10 85 75 | most meaning lost
+translation-bo-en-068 I 100 95 100 | clean, Sa-ga spelling
+translation-bo-en-068 J 0 90 50 | unrelated
+translation-bo-en-068 K 95 95 100 | "Saka Dawa" spelling slip
+translation-bo-en-068 L 50 90 100 | Saga Dawa and merit lost
+translation-bo-en-068 M 70 90 100 | merit lost, vow added
+translation-bo-en-068 N 100 95 100 | clean
+translation-bo-en-068 O 100 100 100 | clean
+translation-bo-en-068 P,AG,AK 100 100 100 | clean
+translation-bo-en-068 Q 100 95 100 | clean, virtue for merit fine
+translation-bo-en-068 R 0 90 50 | unrelated meaning
+translation-bo-en-068 S 85 75 100 | "merit of not eating meat" shifts relation, tense off
+translation-bo-en-068 T 100 95 100 | clean, helpful gloss
+translation-bo-en-068 U 0 60 50 | unrelated
+translation-bo-en-068 V 100 100 100 | clean
+translation-bo-en-068 X 100 95 100 | clean
+translation-bo-en-068 Y 100 95 100 | clean
+translation-bo-en-068 AC 100 100 100 | clean
+translation-bo-en-068 AE 85 85 100 | merit accumulation blurred into virtue of not eating
+translation-bo-en-068 AF 25 85 75 | Saga Dawa lost, "charity", many places
+translation-bo-en-068 AH 60 70 100 | "merit instead of eating meat" distorts relation
+translation-bo-en-068 AI 100 95 100 | clean
+translation-bo-en-068 AL 55 85 100 | Saga Dawa lost as "certain months"
+translation-bo-en-068 AM 100 95 100 | clean
+translation-bo-en-068 AO 100 95 100 | clean
+translation-bo-en-068 AP 95 95 100 | "to accumulate" slight causal shift
+translation-bo-en-069 A 100 95 100 | clean
+translation-bo-en-069 B 85 90 100 | "Dharma center" for courtyard, since lost
+translation-bo-en-069 C 95 85 100 | "assembly ground" slightly odd
+translation-bo-en-069 D 100 95 100 | clean
+translation-bo-en-069 E 15 50 75 | wrong tense, gathering lost
+translation-bo-en-069 F 90 85 100 | "dharma assembly" vague place
+translation-bo-en-069 G 15 75 75 | empowerment misread, early morning lost
+translation-bo-en-069 H 100 95 100 | clean
+translation-bo-en-069 I 90 90 100 | "Dharma hall" for courtyard, plural empowerments
+translation-bo-en-069 J 95 90 100 | "teachings ground" slightly odd
+translation-bo-en-069 K 90 85 100 | "temple grounds", tense mix
+translation-bo-en-069 L 95 90 100 | "Dharma hall" for courtyard
+translation-bo-en-069 M 0 85 75 | unrelated
+translation-bo-en-069 N 90 80 100 | Chora left untranslated
+translation-bo-en-069 O 100 95 100 | clean
+translation-bo-en-069 P 85 95 100 | "temple" for courtyard
+translation-bo-en-069 Q 0 30 50 | garbled, unrelated
+translation-bo-en-069 R 95 95 100 | "this morning" fine, clean
+translation-bo-en-069 S 100 95 100 | clean
+translation-bo-en-069 T 50 75 100 | place and early morning lost
+translation-bo-en-069 U 30 80 75 | question misread, empowerment lost
+translation-bo-en-069 V 100 100 100 | clean
+translation-bo-en-069 W 100 95 100 | clean
+translation-bo-en-069 X 90 85 100 | "Dharma assembly" vague place
+translation-bo-en-069 Y 50 85 100 | blessings for empowerment, causal link lost
+translation-bo-en-069 Z 90 90 100 | "dharma hall" for courtyard
+translation-bo-en-069 AA 90 80 100 | "gather" tense off, hall
+translation-bo-en-069 AB 80 85 100 | "granted" past wrong tense
+translation-bo-en-069 AC 0 60 50 | unrelated
+translation-bo-en-069 AD 85 95 100 | "temple" for courtyard
+translation-bo-en-069 AE 10 60 25 | "Buddha given authority", wrong
+translation-bo-en-069 AF 100 95 100 | clean
+translation-bo-en-069 AG 85 90 100 | "dharma center" for courtyard
+translation-bo-en-069 AH 90 90 100 | "dharma hall" for courtyard
+translation-bo-en-069 AI 100 95 100 | clean
+translation-bo-en-069 AJ 20 70 100 | wrong tense, place and morning lost
+translation-bo-en-069 AK 95 85 100 | "Dharma site" vague, slightly wordy
+translation-bo-en-069 AL 100 95 100 | clean
+translation-bo-en-069 AM 90 80 100 | Chora left untranslated
+translation-bo-en-069 AN 90 95 100 | "monastery" for courtyard
+translation-bo-en-069 AO 90 95 100 | "dharma hall" for courtyard
+translation-bo-en-069 AP 90 90 100 | "Dharma assembly" vague, plural

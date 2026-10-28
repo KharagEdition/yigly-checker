@@ -1,0 +1,122 @@
+translation-bo-en-112 A 100 92 100 | clean
+translation-bo-en-112 B 92 93 100 | "plastering" for building walls
+translation-bo-en-112 C 88 90 100 | "mixing mud" for building walls
+translation-bo-en-112 D 45 88 90 | floors swapped, guesthouse, dining room, stones and walls dropped
+translation-bo-en-112 E 100 95 100 | clean
+translation-bo-en-112 F 55 85 90 | help generalized, hope to move in replaced by joy
+translation-bo-en-112 G 100 93 100 | clean
+translation-bo-en-112 H 100 95 100 | clean
+translation-bo-en-112 I 100 92 100 | clean
+translation-bo-en-112 J 100 92 100 | clean
+translation-bo-en-112 K 25 85 80 | garage, workshop, carpentry, invite people: wrong
+translation-bo-en-112 L 92 92 100 | "are building" tense
+translation-bo-en-112 M 100 93 100 | clean
+translation-bo-en-112 N 92 93 100 | "plaster" for building walls
+translation-bo-en-112 O 100 92 100 | clean
+translation-bo-en-112 P 0 80 30 | unrelated text
+translation-bo-en-112 Q 100 92 100 | clean
+translation-bo-en-112 R 100 92 100 | clean
+translation-bo-en-112 S 75 75 100 | digging, "had the hope" wrong tense
+translation-bo-en-112 T 98 85 100 | "guest room/living room" slash
+translation-bo-en-112 U 100 95 100 | clean
+translation-bo-en-112 V 92 88 100 | mixing mortar, "move inside"
+translation-bo-en-112 W 100 95 100 | clean
+translation-bo-en-112 X 100 93 100 | clean
+translation-bo-en-112 Y 100 93 100 | clean
+translation-bo-en-112 Z 98 92 100 | clean; chapel acceptable
+translation-bo-en-112 AA 100 93 100 | clean
+translation-bo-en-112 AB 92 90 100 | "are building" tense, "stone carrying" stiff
+translation-bo-en-112 AC 100 93 100 | clean
+translation-bo-en-112 AD 90 92 100 | "are building", townspeople
+translation-bo-en-112 AE 92 93 100 | "plastering" for building walls
+translation-bo-en-112 AF 85 80 100 | "are building", sleeping rooms, plastering
+translation-bo-en-112 AG 40 88 90 | storeroom, roof beams, gathering instead of moving in
+translation-bo-en-112 AH 100 93 100 | clean
+translation-bo-en-112 AI 100 93 100 | clean
+translation-bo-en-112 AJ 100 93 100 | clean
+translation-bo-en-112 AK 100 93 100 | clean
+translation-bo-en-112 AL 85 92 100 | "digging foundations" for building walls
+translation-bo-en-112 AM 100 92 100 | clean
+translation-bo-en-112 AN 5 20 30 | garbled, wrong
+translation-bo-en-112 AO 92 93 100 | "plastering" for building walls
+translation-bo-en-112 AP 0 70 30 | unrelated text
+translation-bo-en-113 A 80 75 100 | "Next month" added, odd capitalization
+translation-bo-en-113 B 100 95 100 | clean
+translation-bo-en-113 C 98 88 100 | "morning of ... at 9:00 AM" redundant
+translation-bo-en-113 D 70 90 85 | notice header dropped, pencils and erasers wrong
+translation-bo-en-113 E 100 95 100 | clean
+translation-bo-en-113 F 0 60 30 | unrelated text
+translation-bo-en-113 G 40 90 90 | sports meet and field instead of exam
+translation-bo-en-113 H 92 85 100 | pencils, "sixth month" literal
+translation-bo-en-113 I 100 95 100 | clean
+translation-bo-en-113 J 92 85 100 | pencils, "sixth month" literal
+translation-bo-en-113 K 100 95 100 | clean
+translation-bo-en-113 L 100 95 100 | clean
+translation-bo-en-113 M 100 95 100 | clean
+translation-bo-en-113 N 100 95 100 | clean
+translation-bo-en-113 O 100 95 100 | clean
+translation-bo-en-113 P 100 95 100 | clean
+translation-bo-en-113 Q 100 93 100 | clean
+translation-bo-en-113 R 65 80 100 | December wrong, "exams for the exams" redundant
+translation-bo-en-113 S 25 70 80 | report, belongings, food: mostly wrong
+translation-bo-en-113 T 100 95 100 | clean
+translation-bo-en-113 U 0 40 30 | unrelated, garbled
+translation-bo-en-113 V 100 85 100 | "sixth month" literal, slightly stiff
+translation-bo-en-113 W 30 85 80 | lunar calendar, meeting, teacher's message
+translation-bo-en-113 X 92 95 100 | pencils for pens
+translation-bo-en-113 Y 100 82 100 | "sixth month (June)" clunky, wordy
+translation-bo-en-113 Z 100 95 100 | clean
+translation-bo-en-113 AA 100 95 100 | clean
+translation-bo-en-113 AB 75 85 100 | "next calendar year" invented, sixth month
+translation-bo-en-113 AC 15 85 70 | sports meet, water bottles, masks: wrong
+translation-bo-en-113 AD 100 95 100 | clean
+translation-bo-en-113 AE 0 50 30 | unrelated religious text
+translation-bo-en-113 AF 100 95 100 | clean
+translation-bo-en-113 AG 98 88 100 | "sixth level students" odd
+translation-bo-en-113 AH 100 95 100 | clean
+translation-bo-en-113 AI 100 88 100 | "sixth month" literal
+translation-bo-en-113 AJ 25 90 80 | winter semester, December, classroom: wrong
+translation-bo-en-113 AK 75 92 100 | "next month" instead of June
+translation-bo-en-113 AL 100 95 100 | clean
+translation-bo-en-113 AM 100 95 100 | clean
+translation-bo-en-113 AN 100 95 100 | clean
+translation-bo-en-113 AO 100 95 100 | clean
+translation-bo-en-113 AP 0 60 30 | unrelated text
+translation-bo-en-114 A 0 30 30 | garbled, unrelated
+translation-bo-en-114 B 100 95 100 | clean
+translation-bo-en-114 C 92 92 100 | "find" for "say", "a kind of game"
+translation-bo-en-114 D 92 93 100 | arithmetic, slightly narrow
+translation-bo-en-114 E 100 95 100 | clean
+translation-bo-en-114 F 100 95 100 | clean
+translation-bo-en-114 G 100 95 100 | clean
+translation-bo-en-114 H 40 75 90 | competition, "get a question", grow up lost
+translation-bo-en-114 I 85 95 100 | "boring" added
+translation-bo-en-114 J 100 85 100 | "difficult and hard" redundant
+translation-bo-en-114 K 75 95 100 | boring added, game image replaced
+translation-bo-en-114 L 85 93 100 | algebra instead of mathematics
+translation-bo-en-114 M 100 95 100 | clean
+translation-bo-en-114 N,S,AI 100 95 100 | clean
+translation-bo-en-114 O 0 70 30 | unrelated text
+translation-bo-en-114 P 100 95 100 | clean
+translation-bo-en-114 Q,AK 100 95 100 | clean
+translation-bo-en-114 R 15 85 80 | meaning reversed, game and teacher lost
+translation-bo-en-114 T 100 88 100 | "my mind feels" calque
+translation-bo-en-114 U,Y 100 95 100 | clean
+translation-bo-en-114 V 100 98 100 | clean
+translation-bo-en-114 W 100 95 100 | clean
+translation-bo-en-114 X 97 92 100 | "challenging" mild addition
+translation-bo-en-114 Z 100 95 100 | clean
+translation-bo-en-114 AA 100 95 100 | clean
+translation-bo-en-114 AB 100 95 100 | clean
+translation-bo-en-114 AC 97 92 100 | "challenging" mild addition
+translation-bo-en-114 AD 100 95 100 | clean
+translation-bo-en-114 AE 100 95 100 | clean
+translation-bo-en-114 AF 100 95 100 | clean
+translation-bo-en-114 AG 100 95 100 | clean
+translation-bo-en-114 AH 70 75 100 | "I have something like a game", arithmetic
+translation-bo-en-114 AJ 100 93 100 | clean
+translation-bo-en-114 AL 50 90 100 | game lost, mathematician instead of teacher
+translation-bo-en-114 AM 100 95 100 | clean
+translation-bo-en-114 AN 100 93 100 | clean
+translation-bo-en-114 AO 100 95 100 | clean
+translation-bo-en-114 AP 0 70 30 | unrelated text

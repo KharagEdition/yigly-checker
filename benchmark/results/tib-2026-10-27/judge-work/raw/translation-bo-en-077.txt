@@ -1,0 +1,123 @@
+translation-bo-en-229 A 70 85 95 | nephew and incense invented; milk "since last year"
+translation-bo-en-229 B 75 88 95 | nephew instead of younger brother; leg/treatment vague
+translation-bo-en-229 C 98 92 95 | clean
+translation-bo-en-229 D 97 92 95 | clean
+translation-bo-en-229 E 98 93 95 | clean
+translation-bo-en-229 F 98 92 95 | clean
+translation-bo-en-229 G 98 92 95 | clean
+translation-bo-en-229 H 98 95 95 | clean
+translation-bo-en-229 I 85 90 95 | "we sent you more milk" wrong, cows dropped
+translation-bo-en-229 J 98 95 95 | clean
+translation-bo-en-229 K 72 80 95 | calf stuck in window, cold: brother sentence wrong
+translation-bo-en-229 L 20 50 70 | housework, wife, harvest: mostly wrong
+translation-bo-en-229 M 85 82 95 | cows dropped ("we have given milk"); paragraphs merged
+translation-bo-en-229 N 90 85 95 | "clear and clean", "spare room", brother not younger
+translation-bo-en-229 O 25 70 80 | February rent, stomach medicine, daughter: mostly wrong
+translation-bo-en-229 P,R 98 93 95 | clean
+translation-bo-en-229 Q 40 75 85 | knee worse, cane, money: second paragraph wrong
+translation-bo-en-229 S 65 75 90 | sheep treated, circumambulate; milk comparison lost
+translation-bo-en-229 T 98 93 95 | clean
+translation-bo-en-229 U 98 95 95 | clean
+translation-bo-en-229 V 98 95 95 | clean
+translation-bo-en-229 W 96 93 95 | "old room" small addition
+translation-bo-en-229 X 97 93 95 | knees plural, minor
+translation-bo-en-229 Y 98 93 95 | clean
+translation-bo-en-229 Z 70 82 90 | knee dropped; "they gave him more milk" wrong
+translation-bo-en-229 AA 70 92 95 | yaks, aunt, apartment instead of cows, brother, room
+translation-bo-en-229 AB 62 90 90 | tonsils, village milk; room for house
+translation-bo-en-229 AC 30 80 85 | house plan, sister: mostly wrong
+translation-bo-en-229 AD 72 92 95 | barley harvest instead of milk; knee generalized
+translation-bo-en-229 AE 65 92 90 | knee dropped, village milk, little sister
+translation-bo-en-229 AF 5 70 70 | office building, unrelated content
+translation-bo-en-229 AG 45 82 90 | turnips, daughter, mouse, every few days
+translation-bo-en-229 AH 55 55 75 | garbled: "you are taking small steps", women, invitation cards
+translation-bo-en-229 AI 10 65 70 | allowance, funeral duties: wrong
+translation-bo-en-229 AJ 10 75 80 | letter, aunt, offerings: wrong
+translation-bo-en-229 AK 75 90 95 | father's sister had surgery, wrong; "sunny"
+translation-bo-en-229 AL 96 93 95 | "child" for son, minor
+translation-bo-en-229 AM 98 93 95 | clean
+translation-bo-en-229 AN 55 80 90 | newspapers, barley, grandmother asleep
+translation-bo-en-229 AO 5 55 50 | unrelated content
+translation-bo-en-230 A 80 85 90 | friendships instead of arguments; "faith in you" for proud
+translation-bo-en-230 B 90 92 90 | speaking language weakened to pride in language; "Good luck"
+translation-bo-en-230 C 92 85 95 | "return to universities" awkward
+translation-bo-en-230 D 98 93 95 | clean
+translation-bo-en-230 E 88 88 95 | high school for university; livestock pens
+translation-bo-en-230 F 88 85 90 | pride dropped; fragment opener
+translation-bo-en-230 G 93 85 95 | "great universities" calque
+translation-bo-en-230 H 20 60 60 | mostly wrong
+translation-bo-en-230 I 10 45 55 | names invented, garbled
+translation-bo-en-230 J 98 92 95 | clean
+translation-bo-en-230 K 97 88 95 | "Graduating Students." fragment
+translation-bo-en-230 L 5 45 50 | monastic text, unrelated
+translation-bo-en-230 M 98 93 95 | clean
+translation-bo-en-230 N 98 93 95 | clean
+translation-bo-en-230 O 98 95 100 | clean
+translation-bo-en-230 P 95 88 95 | "arguments you have learned" slightly off
+translation-bo-en-230 Q 88 90 95 | friendships instead of arguments
+translation-bo-en-230 R 98 95 95 | clean
+translation-bo-en-230 S 0 45 30 | unrelated text
+translation-bo-en-230 T 98 93 95 | clean
+translation-bo-en-230 U 60 60 80 | big institutions, laborers, garbled lines
+translation-bo-en-230 V 98 93 95 | clean
+translation-bo-en-230 W 97 90 95 | paragraphs merged
+translation-bo-en-230 X 90 92 95 | friendships instead of arguments
+translation-bo-en-230 Y 15 60 50 | monastery text, wrong
+translation-bo-en-230 Z 98 92 95 | clean
+translation-bo-en-230 AA 85 82 90 | singular student, larger schools, speak and write
+translation-bo-en-230 AB 75 88 95 | arguments lost, communities, added "stay true"
+translation-bo-en-230 AC 72 92 90 | letters, songs, arguments, wherever dropped
+translation-bo-en-230 AD 98 93 95 | clean
+translation-bo-en-230 AE 85 90 95 | friendships for arguments; paragraphs merged
+translation-bo-en-230 AF 97 92 95 | clean
+translation-bo-en-230 AG 72 92 95 | letters, songs, arguments replaced by generic knowledge
+translation-bo-en-230 AH 60 85 90 | graduate students, competitions, start businesses, integrity
+translation-bo-en-230 AI 0 50 30 | unrelated text
+translation-bo-en-230 AJ 85 90 95 | friendships for arguments; write added
+translation-bo-en-230 AK 68 70 75 | "Final students", pride dropped, "Please come along"
+translation-bo-en-230 AL 97 88 95 | "We have pride in you" awkward
+translation-bo-en-230 AM 98 93 95 | clean
+translation-bo-en-230 AN 55 60 80 | "various kinds of graduates", garbled importance line
+translation-bo-en-230 AO 97 90 95 | paragraphs merged
+translation-bo-en-230 AP 98 93 95 | clean
+translation-bo-en-231 A 98 93 95 | clean
+translation-bo-en-231 B 97 95 95 | clean
+translation-bo-en-231 C 50 75 90 | ruins, hot food photos, stars line wrong
+translation-bo-en-231 D 97 88 95 | "Yushul (Yushu)" and phrasing slightly clunky
+translation-bo-en-231 E 98 92 95 | clean
+translation-bo-en-231 F 0 50 30 | unrelated five-year plan text
+translation-bo-en-231 G 98 93 95 | clean
+translation-bo-en-231 H 98 92 95 | clean
+translation-bo-en-231 I 88 93 95 | old man asked me to show him: reversed
+translation-bo-en-231 J 85 90 95 | arrives 14:00 instead of takes 14 hours
+translation-bo-en-231 K 97 90 95 | clean
+translation-bo-en-231 L 82 88 95 | "delayed until 2 p.m." wrong
+translation-bo-en-231 M 15 50 70 | flight, pots, tent: mostly wrong
+translation-bo-en-231 N 85 90 95 | eight hours instead of 14
+translation-bo-en-231 O 97 93 95 | clean
+translation-bo-en-231 P 88 92 95 | showing reversed
+translation-bo-en-231 Q 78 80 95 | arrives 2 PM wrong; Tibetan left in brackets
+translation-bo-en-231 R 86 88 95 | showing reversed; paragraphs merged
+translation-bo-en-231 S 50 70 90 | garbled names, 6 hours, darkness lost
+translation-bo-en-231 T 88 93 95 | nieces and nephews instead of grandchildren
+translation-bo-en-231 U 0 40 50 | garbled unrelated
+translation-bo-en-231 V 75 85 95 | cold lost; "show him our family photos" wrong; merged
+translation-bo-en-231 W 25 75 85 | countryside, 2 p.m., son, mostly wrong
+translation-bo-en-231 X 10 60 70 | zham, siblings, nobleman: wrong
+translation-bo-en-231 Y 88 92 95 | children instead of grandchildren
+translation-bo-en-231 Z 70 88 95 | arrives 2 PM; son and daughter-in-law; reversed
+translation-bo-en-231 AA 40 70 85 | invented place names, sibling, rough journey
+translation-bo-en-231 AB 88 92 95 | showing reversed
+translation-bo-en-231 AC 88 90 95 | son and daughter instead of grandchildren
+translation-bo-en-231 AD 30 75 85 | Ngari, 2 p.m., once, wife, black tea
+translation-bo-en-231 AE 97 92 95 | clean
+translation-bo-en-231 AF 98 95 95 | clean
+translation-bo-en-231 AG 15 65 70 | road open hours, fog: wrong
+translation-bo-en-231 AH 88 90 95 | nephew and reversed
+translation-bo-en-231 AI 88 85 95 | "goes through between" awkward; showing reversed
+translation-bo-en-231 AJ 98 92 95 | clean
+translation-bo-en-231 AK 98 95 95 | clean
+translation-bo-en-231 AL 98 92 95 | clean
+translation-bo-en-231 AM 85 92 95 | snacks; showing reversed
+translation-bo-en-231 AN 75 88 95 | fresh air instead of cold; stars in sky
+translation-bo-en-231 AO 30 75 85 | Liling, border area; second paragraph missing

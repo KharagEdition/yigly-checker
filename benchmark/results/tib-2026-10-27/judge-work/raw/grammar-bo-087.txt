@@ -1,0 +1,85 @@
+grammar-bo-345 A 100 60 90 75 | both fixed, but wrong honorific གཟིགས for foreign tourists
+grammar-bo-345 B 40 20 60 35 | ergative not fixed; honorific ཕེབས for own going; clause rewritten
+grammar-bo-345 C,E,H,L,O,T,U,Y,AJ,AL 60 100 100 70 | genitive fixed, missing ergative ངས left
+grammar-bo-345 D 0 40 85 25 | nothing fixed; wrong honorific གཟིགས; tsheg dropped before shad after ང
+grammar-bo-345 F,J,Q,AE 55 75 95 65 | genitive fixed, ergative missing; needless honorific གསུངས
+grammar-bo-345 G,R,X 0 100 100 35 | unchanged, neither error fixed
+grammar-bo-345 K,M,AI 100 80 95 85 | both fixed; needless གསུངས for treasurer (debatable)
+grammar-bo-345 N 100 65 95 80 | both fixed; needless གསུངས and extra shad
+grammar-bo-345 V 50 40 80 45 | genitive fixed; garbled གཟིགས་མོ་གཟིགས, ergative missing
+grammar-bo-345 W 100 30 80 55 | both fixed; honorific ཕེབས for self, གཟིགས for tourists wrong
+grammar-bo-345 Z 0 70 95 25 | nothing fixed, misspelled ལྟ་མོ
+grammar-bo-345 AA 50 55 90 50 | genitive fixed; ལྟ་མོ misspelling, གསུངས, ergative missing
+grammar-bo-345 AB 0 30 85 20 | nothing fixed; wrong ergative on ཕྱིན, གཟིགས, གསུངས
+grammar-bo-345 AC 0 40 60 20 | nothing fixed; རྩོད་པ changed to རོགས་པ
+grammar-bo-345 AD 50 60 90 50 | genitive fixed; ངོས without ergative, needless གསུངས
+grammar-bo-345 AF 0 50 85 20 | nothing fixed; wrong honorifics added
+grammar-bo-345 AG 0 55 90 20 | nothing fixed; ཕྱི་རྒྱལ་པ, needless གསུངས
+grammar-bo-345 AH 50 75 100 55 | genitive fixed; ergative missing; correct གི changed to ཀྱི
+grammar-bo-345 AK 100 85 100 90 | both fixed; needless གྲྭ་བ spelling variant
+grammar-bo-346 A 60 100 100 65 | fixed 3 of 5; སྔོན་སུ and བསྡད left
+grammar-bo-346 B 15 85 100 30 | only honorific fixed, with wrong allomorph ཀྱི
+grammar-bo-346 C 90 30 50 60 | all fixed but inserted སུ་ཞིག་གིས, changing meaning
+grammar-bo-346 D 95 50 95 70 | all fixed (སྔོན་ལ ok); needless ཉིན་རེ་བཞིན, misspelled ལྟ་མོ
+grammar-bo-346 E,F,H,AE 0 100 100 30 | unchanged, no errors fixed
+grammar-bo-346 G 50 40 85 50 | fixed 3 of 5; dehonorified ལངས and བྱེད for monks
+grammar-bo-346 K 20 100 100 35 | fixed only གྲྭ་པ་ཚོས
+grammar-bo-346 L 75 30 60 50 | 4 fixed; inserted སུ་ཞིག་གིས, གཟིགས for pilgrims, ending changed
+grammar-bo-346 M 80 55 85 65 | 4 fixed, སྔོན་སུ left; dropped ལྟད་མོ, needless གནང
+grammar-bo-346 N,AC 80 90 100 75 | 4 fixed, སྔོན་སུ left; needless གྲྭ་བ variant
+grammar-bo-346 O 80 70 95 70 | 4 fixed, སྔོན་སུ left; wrong honorific གཟིགས for pilgrims
+grammar-bo-346 P,AI 80 100 100 75 | 4 fixed, བསྡད honorific left
+grammar-bo-346 Q 80 100 100 75 | 4 fixed, སྔོན་སུ left
+grammar-bo-346 S 80 55 90 65 | 4 fixed, སྔོན་སུ left; dropped ལྟད་མོ, གཟིགས for pilgrims
+grammar-bo-346 T,AF 20 100 100 35 | only གནང fixed
+grammar-bo-346 V 55 70 95 45 | 3 fixed; ཁོང་ཀྱིས and བསྡད left; misspelled ཞལ་འདོད
+grammar-bo-346 W 100 70 100 90 | all fixed; needless honorifics རྩོད་པ་གནང, སྐུ་ལོ
+grammar-bo-346 X 75 75 100 70 | 4 fixed, སྔོན་སུ left; བཞེངས dehonorified to ལངས
+grammar-bo-346 Y 100 80 100 90 | all fixed; final རེད changed to ཡོད
+grammar-bo-346 AA 75 30 60 55 | 4 fixed; time and viewing reworded, meaning shifted
+grammar-bo-346 AB 40 85 100 45 | 2 fixed; ཁོང་ཀྱིས, བྱེད, སྔོན་སུ left
+grammar-bo-346 AD 45 50 85 40 | 2 fixed, སྔོན་ནས shifts meaning; garbled གཟིགས་མོ་གཟིགས
+grammar-bo-346 AG 20 80 100 30 | only ཚོས fixed; extra shad
+grammar-bo-346 AH 100 80 100 95 | all fixed, one extra shad
+grammar-bo-346 AJ 0 75 95 20 | nothing fixed; ལོ་ངོར error added
+grammar-bo-346 AK 40 40 85 35 | 2 fixed; ལྟ་མོ misspelling, ending and verb changes
+grammar-bo-346 AL 80 55 90 65 | 4 fixed, སྔོན་སུ left; གཟིགས for pilgrims, needless གནང
+grammar-bo-346 AM 20 70 95 30 | only བཞུགས fixed; གཟིགས for pilgrims
+grammar-bo-346 AN 100 70 95 85 | all fixed; wrong honorific གཟིགས for pilgrims
+grammar-bo-347 A,C,D,F,G,S,U,V,X,AB,AC,AH,AI,AM 75 100 100 75 | 3 of 4 fixed, concessive ཡང left
+grammar-bo-347 B,AK 75 80 100 70 | 3 of 4 fixed, ཡང left; extra shad
+grammar-bo-347 H 75 85 100 75 | 3 of 4 fixed, ཡང left; added ཏུ
+grammar-bo-347 I 70 35 90 55 | 3 of 4 fixed; several needless edits, wrong honorific གནང for students
+grammar-bo-347 J 50 100 100 50 | genitive and ergative fixed; tsheg-shad and ཡང left
+grammar-bo-347 K 0 100 100 25 | unchanged, no errors fixed
+grammar-bo-347 M,Q 50 100 100 50 | 2 fixed; ཡང and ཚོ་གིས left
+grammar-bo-347 N,P,AF,AG,AJ 50 100 100 50 | 2 fixed; ཡིག་ཀྱི and ཡང left
+grammar-bo-347 O 100 60 85 80 | all fixed; ཟེར changed to honorific གསུངས
+grammar-bo-347 R 0 25 50 20 | nothing fixed; dropped words in last sentence
+grammar-bo-347 T,AD 25 100 100 35 | only tsheg-shad fixed
+grammar-bo-347 W 75 60 85 65 | 3 fixed, ཡང left; ཟེར changed to གསུངས
+grammar-bo-347 Y 0 30 70 15 | nothing fixed; misspellings introduced
+grammar-bo-347 AA 25 60 85 30 | only tsheg-shad fixed; ཟེར to གསུངས
+grammar-bo-347 AE 50 85 100 50 | 2 fixed; needless དཔེ་བརྗོད variant
+grammar-bo-347 AL 0 50 75 20 | nothing fixed; ཁ་པར changed to དྲ
+grammar-bo-348 A,J,M,Q,U,AC,AE,AF,AG 0 100 100 30 | unchanged, no errors fixed
+grammar-bo-348 B,C,X,Y,Z,AA,AO 70 100 100 70 | 2 of 3 fixed, རྒྱག་ཤིང left
+grammar-bo-348 D 100 40 95 75 | all fixed; needless རྒྱུག, ཧ་ཅང, two shads
+grammar-bo-348 E 30 15 40 20 | spelling and connective left; ནངས་ནས garbles barley sentence
+grammar-bo-348 F 100 70 100 90 | all fixed; needless མཚན་མོར and གི
+grammar-bo-348 G 0 95 100 25 | none fixed; ཞིང still wrong connective
+grammar-bo-348 H,AI 30 50 60 35 | only genitive fixed; dropped barley, meaning changed
+grammar-bo-348 I 60 30 50 45 | 2 fixed; dropped barley, ཞེ་དྲག to ཞིག
+grammar-bo-348 K 50 20 50 20 | 2 fixed; Arabic garbage inserted
+grammar-bo-348 N 70 100 100 70 | 2 of 3 fixed, གནམ་ཤིས left
+grammar-bo-348 O 30 60 90 35 | only genitive fixed; རེད to ཡོད, འདིའི to འདི
+grammar-bo-348 P,W,AJ,AN 35 100 100 40 | only genitive fixed
+grammar-bo-348 R 100 85 100 95 | all fixed; added གི, harmless
+grammar-bo-348 S 55 40 60 45 | 2 fixed; barley dropped, meaning changed
+grammar-bo-348 T 30 70 95 30 | only genitive fixed; misspelled ཏེར་མོ
+grammar-bo-348 V 60 45 80 45 | 2 fixed; dropped ཐེར་མོ, misspelled མེ་ཊར
+grammar-bo-348 AB 60 50 80 45 | 2 fixed; ཐེར་མོ replaced by stray ཏུ
+grammar-bo-348 AD 100 80 100 95 | all fixed, one extra shad
+grammar-bo-348 AH 55 30 60 45 | 2 fixed; rewrote temperature, dropped barley
+grammar-bo-348 AK 60 35 80 50 | 2 fixed; rewrote temperature phrase
+grammar-bo-348 AL 100 60 90 85 | all fixed; reworded ཐེར་མོ to དྲོད་ཚད

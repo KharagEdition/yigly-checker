@@ -1,0 +1,77 @@
+translation-bo-en-043 A 0 40 40 | unrelated, garbled
+translation-bo-en-043 B 85 85 75 | "Sir" loses grandfather; otherwise faithful
+translation-bo-en-043 C 55 85 70 | "I took" medicine wrong doer; Sir for grandpa
+translation-bo-en-043 D 100 95 100 | clean
+translation-bo-en-043 E 75 90 60 | grandpa address lost; tense shift
+translation-bo-en-043 F 85 90 75 | "Sir" loses grandfather
+translation-bo-en-043 G 70 90 55 | Pola as name "Bo"; casual tone drops honorifics
+translation-bo-en-043 H 30 85 70 | medicine and prayers invented; morning/evening lost
+translation-bo-en-043 I 80 90 80 | "Uncle" not grandfather; tense shift
+translation-bo-en-043 J 65 90 75 | imperative "please take" wrong; Sir for grandpa
+translation-bo-en-043 K 85 85 80 | Pola kept untranslated with "Dear"
+translation-bo-en-043 L 55 60 70 | "Father" wrong; imperative; double "please" clumsy
+translation-bo-en-043 M 40 85 60 | massage invented; address lost; times lost
+translation-bo-en-043 N 75 75 75 | "together" misreads; Sir; dash clumsy
+translation-bo-en-043 O 85 90 75 | "Sir" loses grandfather
+translation-bo-en-043 P 75 85 75 | "Father" wrong; "Father." fragment
+translation-bo-en-043 Q 0 30 40 | unrelated, garbled
+translation-bo-en-043 R 85 90 75 | "Sir" loses grandfather
+translation-bo-en-043 S 100 95 100 | clean
+translation-bo-en-043 T 60 60 75 | imperative wrong; "so do not worry" clumsy; Sir
+translation-bo-en-043 U 80 75 70 | "Sir/Madam" hedge loses grandfather
+translation-bo-en-043 V 55 85 70 | "I have taken" wrong doer; Sir
+translation-bo-en-043 W 80 95 80 | "Uncle" not grandfather
+translation-bo-en-043 X 85 95 75 | "Sir" loses grandfather
+translation-bo-en-043 Y 85 90 75 | "Sir" loses grandfather
+translation-bo-en-043 Z 75 80 65 | Pola as name "Po"
+translation-bo-en-043 AA 70 75 55 | "Bolang" name; casual, honorifics flattened
+translation-bo-en-043 AB 85 85 80 | Pola untranslated
+translation-bo-en-043 AC 0 85 40 | unrelated text
+translation-bo-en-043 AD 25 75 70 | letter invented; times lost; "vicinity" stiff
+translation-bo-en-043 AE 75 80 75 | "Father" wrong; passive clumsy
+translation-bo-en-043 AF 85 90 75 | "Dear Sir" loses grandfather
+translation-bo-en-043 AG 70 85 60 | "Mr. Poga" invented name
+translation-bo-en-043 AH 20 80 60 | medicine content dropped
+translation-bo-en-043 AI 70 90 55 | "Mr. Bo" name; casual tone
+translation-bo-en-043 AJ 50 80 60 | "I took my medicine" wrong doer; Po as name
+translation-bo-en-043 AK 85 85 80 | Pola untranslated
+translation-bo-en-043 AL 100 95 100 | clean
+translation-bo-en-043 AM 85 90 75 | "Dear sir" loses grandfather
+translation-bo-en-043 AN 50 85 65 | breakfast invented; evening lost; Sir
+translation-bo-en-043 AO 25 85 70 | aunt invented; medicine lost; "in your care" reversed
+translation-bo-en-043 AP 85 90 75 | "Sir" loses grandfather
+translation-bo-en-044 A,C,F,I,V,W,AL,AM,AN,AO 100 95 95 | clean; polite request kept
+translation-bo-en-044 B 0 80 40 | unrelated text
+translation-bo-en-044 D,E,H,K,O,P,S,X,Z,AB,AC,AH 100 85 90 | "give me a sweet tea" slightly unidiomatic
+translation-bo-en-044 G,L,M,T,Y,AA,AE,AG,AK,AP 100 95 95 | clean
+translation-bo-en-044 J 60 95 95 | "sweet" dropped
+translation-bo-en-044 N,Q,AF 60 95 95 | "sweet" dropped
+translation-bo-en-044 R 95 85 95 | "sweet cup of tea" misplaces adjective
+translation-bo-en-044 U 10 85 60 | reverses request into an offer
+translation-bo-en-044 AD 50 95 95 | sweet tea became butter tea
+translation-bo-en-044 AI 50 95 95 | sweet tea became hot tea
+translation-bo-en-044 AJ 0 90 50 | unrelated text
+translation-bo-en-045 A 0 40 50 | unrelated, garbled
+translation-bo-en-045 B,C,N,O,R,U,AI,AL,AM 95 100 100 | clean; noodle sense generalized to soup
+translation-bo-en-045 D,L,AJ 100 90 100 | clean; thukpa as loanword acceptable
+translation-bo-en-045 E,I,K,AN 85 95 100 | adds "very"
+translation-bo-en-045 F 85 95 100 | "hot" ambiguous for spicy
+translation-bo-en-045 G 0 80 50 | wrong meaning
+translation-bo-en-045 H,T,Z 100 100 100 | clean
+translation-bo-en-045 J 0 90 50 | wrong meaning
+translation-bo-en-045 M 100 90 100 | clean; gloss in parentheses slightly clunky
+translation-bo-en-045 P 0 90 50 | unrelated text
+translation-bo-en-045 Q 0 90 50 | unrelated text
+translation-bo-en-045 S 5 50 50 | wrong meaning, odd phrasing
+translation-bo-en-045 V 0 90 50 | wrong meaning
+translation-bo-en-045 W 90 75 100 | "this noodle" unidiomatic
+translation-bo-en-045 X 30 95 100 | spicy became salty
+translation-bo-en-045 Y 0 90 50 | wrong meaning
+translation-bo-en-045 AA 0 90 50 | unrelated text
+translation-bo-en-045 AB 85 95 100 | soup generalized to food
+translation-bo-en-045 AC 90 95 100 | "quite" adds mild degree
+translation-bo-en-045 AD 0 90 50 | unrelated text
+translation-bo-en-045 AE,AF,AG,AP 75 90 100 | "very hot" ambiguous and adds degree
+translation-bo-en-045 AH 0 90 50 | unrelated text
+translation-bo-en-045 AK 0 60 50 | wrong meaning
+translation-bo-en-045 AO 0 90 50 | wrong meaning

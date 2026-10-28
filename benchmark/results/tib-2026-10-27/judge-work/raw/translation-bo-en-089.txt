@@ -1,0 +1,122 @@
+translation-bo-en-265 A 10 70 50 | "recording" for instrument; father; mostly wrong
+translation-bo-en-265 B 98 96 100 | clean
+translation-bo-en-265 C 96 95 100 | "softly sings" for slowly says; otherwise clean
+translation-bo-en-265 D 97 95 100 | "used to change" tense slip; otherwise clean
+translation-bo-en-265 E 70 95 100 | father/mother for grandparents; "sixteen years ago" wrong
+translation-bo-en-265 F 98 96 100 | clean
+translation-bo-en-265 G 68 95 100 | uncle/aunt; "sixteen years ago" wrong
+translation-bo-en-265 H 78 90 100 | shelf; "sixteen years ago"; past tense at Losar
+translation-bo-en-265 I 50 90 100 | uncle, flute, reeds, years ago; meeting the wife lost
+translation-bo-en-265 J 96 95 100 | "softly sings" for says; otherwise clean
+translation-bo-en-265 K 30 88 90 | brother, yak head, paralyzed, hundred songs, siblings
+translation-bo-en-265 L 97 95 100 | clean
+translation-bo-en-265 M 20 75 70 | brother, flute, borrowed, sister, grandchildren
+translation-bo-en-265 N 96 95 100 | "softly sings" for says
+translation-bo-en-265 O 88 95 100 | "sixteen years ago" wrong
+translation-bo-en-265 P 97 95 100 | clean
+translation-bo-en-265 Q 55 85 95 | uncle/aunt; "introduced my aunt to me" wrong; merged
+translation-bo-en-265 R 0 55 30 | unrelated garbled text
+translation-bo-en-265 S 62 95 100 | father/mother; violin
+translation-bo-en-265 T 0 20 20 | garbled unrelated text
+translation-bo-en-265 U 70 92 100 | flute with reeds; hall; town
+translation-bo-en-265 V 85 92 100 | flute for lute (with six strings)
+translation-bo-en-265 W 55 88 100 | uncle, zither echoing, years ago, aunt
+translation-bo-en-265 X 96 94 100 | clean
+translation-bo-en-265 Y 92 94 100 | "piwang" for dranyen; otherwise clean
+translation-bo-en-265 Z 0 60 30 | unrelated invented content
+translation-bo-en-265 AA 72 90 100 | "echoes across the courtyard"; "sixteen years ago"
+translation-bo-en-265 AB 90 94 100 | temple for shrine room; past tense in last paragraph
+translation-bo-en-265 AC 55 88 100 | uncle, violin, years ago, "a good singer", hums
+translation-bo-en-265 AD 80 92 100 | drum with six strings
+translation-bo-en-265 AE 85 95 100 | guitar for dranyen
+translation-bo-en-265 AF 55 85 100 | father/mother; "sru"; echoed; years ago
+translation-bo-en-265 AG 50 88 100 | brother/sister; dzongge; echoes; years ago
+translation-bo-en-265 AH 0 85 30 | unrelated text about a sibling
+translation-bo-en-265 AI 98 95 100 | clean
+translation-bo-en-265 AJ 98 96 100 | clean
+translation-bo-en-265 AK 30 85 80 | uncle, voice, priest, sings: mostly wrong
+translation-bo-en-265 AL 60 82 100 | father/mother; "over sixteen years ago"; untranslated term; merged
+translation-bo-en-265 AM 85 94 100 | "sixteen years ago" wrong; prayer hall
+translation-bo-en-265 AN 15 75 50 | first-person rewrite, yak horn, garbled
+translation-bo-en-265 AO 35 60 80 | son/brother, uncle; strings plucked; garbled
+translation-bo-en-266 A 98 92 100 | clean; slightly literal
+translation-bo-en-266 B 95 95 100 | "living with it" added; "they said" dropped
+translation-bo-en-266 C 97 94 100 | clean
+translation-bo-en-266 D 75 95 100 | all three examples replaced (traffic, spills, spouse)
+translation-bo-en-266 E 88 92 100 | "spills a bucket"; deep breaths
+translation-bo-en-266 F 97 94 100 | clean
+translation-bo-en-266 G 82 90 100 | merged; traffic jam; "a few" breaths
+translation-bo-en-266 H 50 80 90 | anger dropped from fire line; enemy paragraph inverted
+translation-bo-en-266 I 97 95 100 | clean
+translation-bo-en-266 J 5 50 50 | unrelated text about practice
+translation-bo-en-266 K 30 80 80 | mostly paraphrased away; examples lost
+translation-bo-en-266 L 88 93 100 | "glass"; last line shifts trained mind; wait dropped
+translation-bo-en-266 M 92 95 100 | traffic jam for late bus; "absurd"
+translation-bo-en-266 N 97 94 100 | clean
+translation-bo-en-266 O 45 85 100 | harm as fire, friends endure, examples changed, last line lost
+translation-bo-en-266 P 96 94 100 | clean
+translation-bo-en-266 Q 88 95 100 | traffic; tantrum for broken cup
+translation-bo-en-266 R 97 95 100 | clean
+translation-bo-en-266 S 97 94 100 | clean
+translation-bo-en-266 T 96 90 100 | clean; "can only be done" awkward
+translation-bo-en-266 U 94 90 100 | "delayed in public" awkward; pot
+translation-bo-en-266 V 96 95 100 | clean; "used to say" tense
+translation-bo-en-266 W 96 90 100 | clean; "can be done" awkward
+translation-bo-en-266 X 97 95 100 | clean
+translation-bo-en-266 Y 97 95 100 | clean
+translation-bo-en-266 Z 85 82 100 | "harms others" garbled; awkward bus example
+translation-bo-en-266 AA 97 95 100 | clean
+translation-bo-en-266 AB 50 88 100 | friends advise, examples changed, last line inverted
+translation-bo-en-266 AC 97 95 100 | clean
+translation-bo-en-266 AD 98 95 100 | clean
+translation-bo-en-266 AE 65 90 100 | "heard this long ago"; examples changed; hold breath
+translation-bo-en-266 AF 97 94 100 | clean
+translation-bo-en-266 AG 82 92 100 | traffic and spouse examples; stray paragraph split
+translation-bo-en-266 AH 94 94 100 | pot for cup; otherwise clean
+translation-bo-en-266 AI 92 94 100 | last line "through practice" shifts trained mind
+translation-bo-en-266 AJ 98 94 100 | clean
+translation-bo-en-266 AK 98 94 100 | clean
+translation-bo-en-266 AL 90 90 100 | "driving through traffic"; bracketed addition
+translation-bo-en-266 AM 90 95 100 | traffic; toy for cup
+translation-bo-en-266 AN 10 70 60 | translated as confession; unrelated content
+translation-bo-en-267 A 98 95 100 | clean
+translation-bo-en-267 B 0 40 30 | garbled calendar text
+translation-bo-en-267 C 94 95 100 | "translate simple Tibetan sentences" loses direction
+translation-bo-en-267 D 85 95 100 | "especially" for only; digital dropped
+translation-bo-en-267 E 72 93 100 | prepositions, "not solely", especially, fluent Tibetan: shifts
+translation-bo-en-267 F 94 92 100 | "phrases"; otherwise accurate
+translation-bo-en-267 G 90 92 100 | "phrases were incorrect" for particles
+translation-bo-en-267 H 98 96 100 | clean
+translation-bo-en-267 I 94 90 100 | "word order" for sentence; stiff
+translation-bo-en-267 J 93 95 100 | "simple spoken Tibetan" loses direction
+translation-bo-en-267 K 82 82 100 | garbled "only effective" line; "numerically" calque
+translation-bo-en-267 L 70 92 100 | errors list changed; place names; meaning reversal lost
+translation-bo-en-267 M 85 85 100 | punctuation for particles; "numerically" calque
+translation-bo-en-267 N 68 92 100 | honorifics dropped; especially; simple words; reversal lost
+translation-bo-en-267 O 95 95 100 | "cases" for particles; otherwise clean
+translation-bo-en-267 P 88 90 100 | title wrong; "hundreds of millions"
+translation-bo-en-267 Q 98 96 100 | clean
+translation-bo-en-267 R 45 85 100 | "no shortage of examples" inverted; garbled middle
+translation-bo-en-267 S 97 95 100 | clean
+translation-bo-en-267 T 72 92 100 | honorifics dropped; particles for verbs; digital dropped
+translation-bo-en-267 U 95 90 100 | accurate; paragraphs merged
+translation-bo-en-267 V 97 95 100 | clean
+translation-bo-en-267 W 85 90 100 | "words incorrect"; digital dropped
+translation-bo-en-267 X 68 92 100 | particles lost, especially, place names, digital dropped
+translation-bo-en-267 Y 0 50 30 | garbled unrelated text
+translation-bo-en-267 Z 5 60 40 | translated as divination; wrong
+translation-bo-en-267 AA 96 93 100 | "phrases" slight
+translation-bo-en-267 AB 82 93 100 | honorifics and particles dropped; digital dropped
+translation-bo-en-267 AC 0 75 30 | unrelated calendar text
+translation-bo-en-267 AD 90 94 100 | "numbered copies" mistranslates digital
+translation-bo-en-267 AE 97 94 100 | clean
+translation-bo-en-267 AF 0 30 20 | garbled unrelated text
+translation-bo-en-267 AG 60 82 100 | not solely, garbled "resembling", fluent Tibetan
+translation-bo-en-267 AH 95 95 100 | "simple Tibetan speech" loses direction
+translation-bo-en-267 AI 98 95 100 | clean
+translation-bo-en-267 AJ 95 95 100 | "keep records" drops digital
+translation-bo-en-267 AK 97 94 100 | clean
+translation-bo-en-267 AL 55 90 100 | errors vague; claims near-human; "only" limit lost
+translation-bo-en-267 AM 95 95 100 | "simple Tibetan sentences" loses direction
+translation-bo-en-267 AN 20 75 70 | translated as character processing; mostly wrong
+translation-bo-en-267 AO 55 75 100 | garbled training description; "some people"; digital lost

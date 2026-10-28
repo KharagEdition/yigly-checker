@@ -1,0 +1,72 @@
+grammar-bo-405 A,B,J,S,AF,AN,AO 0 100 100 40 | input returned unchanged
+grammar-bo-405 C 50 40 75 35 | ངས fixed; introduced ངས་ལ, ཀྱིས left, དེ་ནས changed to དེས
+grammar-bo-405 E 100 70 100 70 | both fixed; introduced ཁྲོམ་གི, wrong genitive
+grammar-bo-405 F 40 80 90 50 | ཨ་མ་དེས adds demonstrative; ང ergative left
+grammar-bo-405 G,K,P 50 75 95 55 | ངས fixed, ཨ་མ་ཀྱིས left; needless honorific གསུངས for shopkeeper
+grammar-bo-405 H,Z,AI,AL 50 100 100 65 | ངས fixed, ཨ་མ་ཀྱིས left
+grammar-bo-405 L 0 75 100 30 | nothing fixed; removed tsheg in སོང་།
+grammar-bo-405 N 50 50 90 40 | ངས fixed; introduced ངས་ལ and གསུངས, ཀྱིས left
+grammar-bo-405 T 0 50 60 30 | nothing fixed; future བཟོ་གི་རེད changed to past
+grammar-bo-405 U 100 75 95 90 | both fixed; needless honorific གསུངས
+grammar-bo-405 Y 100 65 95 70 | both fixed; introduced བཟོས་གི error
+grammar-bo-405 AA,AE 50 100 100 65 | ཨ་མས fixed, missing ergative ངས left
+grammar-bo-405 AH 0 75 95 35 | nothing fixed; needless གསུངས
+grammar-bo-405 AM 100 55 90 80 | both fixed (ཨ་མ་ལགས་ཀྱིས); བྱུང, གནང changes unasked
+grammar-bo-406 A,C,E,K,Q,R,T,W,X,Z,AA,AC,AF,AN 65 100 100 70 | ཀྱང་པོ to ཡང་པོ missed
+grammar-bo-406 D 45 30 65 45 | genitive left; added ཙམ x2, རྒྱུགས, བདེ་པོ, shads
+grammar-bo-406 F,G,I,P,AK,AL,AM 30 100 100 45 | only shad fixed
+grammar-bo-406 H 75 50 75 65 | ཀྱང་པོ reworded to སྐྱེས་སྟོབས་བཟང་པོ; བོར to པོར error
+grammar-bo-406 J 65 80 80 60 | ཀྱང changed to རྐྱང་པོ, wrong word
+grammar-bo-406 M 0 100 100 30 | input returned unchanged
+grammar-bo-406 N 30 25 70 30 | only shad fixed; needless honorifics, dropped ན breaks ན་ན་ཚ
+grammar-bo-406 O 30 75 90 40 | only shad fixed; dropped ཤར་རྒྱག
+grammar-bo-406 S 30 65 85 35 | only shad fixed; dropped ན in ན་ན་ཚ
+grammar-bo-406 U 60 90 100 60 | genitive left; double shad at end
+grammar-bo-406 V 65 70 90 55 | ཀྱང left; introduced ཞོགས་པའི་ལངས error
+grammar-bo-406 Y 100 75 100 80 | all fixed; བོར changed to པོར
+grammar-bo-406 AB 55 70 90 55 | ཞོགས་པར instead of genitive, ཀྱང left, གང to གཅིག
+grammar-bo-406 AE 75 70 80 75 | ཀྱང replaced by བདེ་པོ, meaning shift; བརྐྱང change
+grammar-bo-406 AG 100 60 100 75 | all fixed; needless བཅུའི/ཉི་ཤུའི, བོར to པོར
+grammar-bo-406 AH 75 65 75 75 | ཀྱང་པོ replaced by སྟོབས་ལྡན, meaning shift
+grammar-bo-406 AI 0 50 70 20 | nothing fixed; ལག་པ replaced by nonsense གན་མ
+grammar-bo-406 AJ 100 90 100 95 | all fixed; needless shad after ཅིང
+grammar-bo-407 B 40 15 60 40 | clean control: own ཕེབས, འཁྲུག misspelled, several honorific changes
+grammar-bo-407 C 75 70 75 75 | clean control: བཤད་སོང to བཤད་པ་ཡིན, wrong evidential
+grammar-bo-407 D,H,I,N,S,W,AD,AF,AK,AM 90 65 95 90 | clean control: བཤད changed to གསུངས twice, unasked
+grammar-bo-407 E 85 35 85 85 | clean control: རྨ to སྐྱོན, བྱེད to རྒྱག, གསུངས x2
+grammar-bo-407 K 95 75 100 90 | clean control: one added shad after པས
+grammar-bo-407 L 60 50 50 60 | clean control: ཁ་སང cut to སང, date meaning changed
+grammar-bo-407 M 60 45 90 60 | clean control: wrong ergative ངས on ཕྱིན, གསུངས x2
+grammar-bo-407 T 40 25 70 30 | clean control: stray comma, broken shad placement
+grammar-bo-407 V 0 0 25 5 | clean control garbled: ཞལ་སང, ཕྱེབས, ཁོངས, གསན་རེར
+grammar-bo-407 X 85 75 100 85 | clean control: སོའི to སོ, needless
+grammar-bo-407 AA 60 40 90 55 | clean control: ཁོངས wrong ergative, གསུངས, བྱུང to སོང
+grammar-bo-407 AC 90 55 95 85 | clean control: word order swapped, གསུངས x2
+grammar-bo-407 AG 85 60 70 85 | clean control: dropped སོའི, loses dental
+grammar-bo-407 AH 70 10 30 50 | clean control: dropped most of a sentence
+grammar-bo-407 AJ 75 55 90 70 | clean control: གསུངས, wrong evidential གསུངས་པ་ཡིན
+grammar-bo-407 AL 50 45 95 45 | clean control: removed tsheg in སོང་། twice, བྱུང to སོང
+grammar-bo-407 AN 75 75 100 75 | clean control: wrong ergative ངས on intransitive ཕྱིན
+grammar-bo-408 A,AB 35 100 100 50 | only ཨ་མས fixed
+grammar-bo-408 B 0 25 30 25 | nothing fixed; date ས་ག་ཟླ་བའི་ཚེས་བཅོ་ལྔ garbled
+grammar-bo-408 C 0 50 85 20 | nothing fixed; introduced ཁོངས twice
+grammar-bo-408 D,AI 0 65 90 25 | nothing fixed; own going made honorific ཕེབས
+grammar-bo-408 E 0 35 65 15 | nothing fixed; ཚས, ཡིན་པའི་དང, བསྡེད introduced
+grammar-bo-408 F,N,O,P,Q,S,AC,AG 0 100 100 30 | input returned unchanged
+grammar-bo-408 G,U,AE,AK 65 100 100 70 | honorific འགྲོ to ཕེབས missed
+grammar-bo-408 H 0 30 75 15 | nothing fixed; wrong ངས added three times
+grammar-bo-408 I 35 65 95 40 | ཁོང་གིས fixed; wrong ཀྱིས on intransitive ཕྱིན, ཨ་མ left
+grammar-bo-408 J 50 60 95 45 | ཨ་མ་ལགས་ཀྱིས valid; ཁོང་གྱིས wrong allomorph twice; honorific missed
+grammar-bo-408 K 100 45 85 65 | all fixed; writer's own ཕེབས and བཞེས wrongly honorific
+grammar-bo-408 L,X 35 100 100 50 | only ཁོང་གིས fixed
+grammar-bo-408 M 0 40 80 20 | nothing fixed; ས་གཟའ error, own arrival ཕེབས
+grammar-bo-408 R 80 40 85 60 | བསྐོར instead of ཕེབས; own ཕེབས and བཞེས wrongly honorific
+grammar-bo-408 T 65 85 100 70 | honorific missed; unasked བཞུགས
+grammar-bo-408 V 75 70 80 80 | ergatives fixed; འགྲོ་ཐུབ to བརྒྱབ drops ability
+grammar-bo-408 W,AA 35 100 100 50 | only ཕེབས fixed
+grammar-bo-408 Y 35 30 85 35 | ཕེབས fixed; own ཕེབས twice, ཨ་མ་གྱིས wrong, extra changes
+grammar-bo-408 Z 65 65 95 55 | ཨ་མ་གྱིས wrong allomorph; སྐུ་ལོ nonstandard
+grammar-bo-408 AD 100 60 95 75 | all fixed; unasked དགུང་ལོ, བཏུངས, བཞུགས
+grammar-bo-408 AH 65 55 90 55 | honorific missed; wrong ངས་དང, བྱས and འཐུངས changes
+grammar-bo-408 AJ 65 95 100 70 | honorific missed; ཨ་མ་ལགས་ཀྱིས valid fix
+grammar-bo-408 AL 100 70 95 80 | all fixed; own arrival སླེབས made honorific ཕེབས

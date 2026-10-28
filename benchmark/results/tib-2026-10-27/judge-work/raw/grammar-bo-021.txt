@@ -1,0 +1,35 @@
+grammar-bo-081 A,C,H,M,O,AG 0 100 100 40 | returned unchanged, both errors left
+grammar-bo-081 B,AD,AM 15 70 85 35 | split as ཕྱིར་རྒྱལ (wrong syllable), ཏུ not fixed
+grammar-bo-081 D,T,X,AE,AF,AI,AN 50 100 100 60 | tsheg fixed, ཏུ->དུ left
+grammar-bo-081 E 85 85 95 85 | tsheg fixed; ཏུ replaced with valid ལ instead of དུ
+grammar-bo-081 F 10 0 0 20 | rewritten, invented 2024 and America
+grammar-bo-081 G,L 0 20 40 15 | wrong ergative ངས added, ཕྱིར་གྱལ garbled, errors left
+grammar-bo-081 I 0 0 10 10 | garbled, invented 2024, destination dropped
+grammar-bo-081 Q 95 70 85 70 | both fixed but ཡིན wrongly changed to ཡོད
+grammar-bo-081 R 50 40 50 50 | ladon fixed but ཕྱི of foreign country dropped
+grammar-bo-081 S,AC 60 70 85 60 | ladon fixed, tsheg wrongly split as ཕྱིར་རྒྱལ
+grammar-bo-081 U 0 10 20 20 | garbled, destination dropped
+grammar-bo-081 Y 0 10 40 15 | errors left, self-honorific ཕེབས and broken ending
+grammar-bo-081 AA 100 40 50 70 | both fixed but dropped ཕྱི་ལོ (next year)
+grammar-bo-081 AJ 0 60 80 30 | errors left, wrong ངས་ཚོ introduced
+grammar-bo-082 B 0 60 70 30 | genitive unfixed, གསེབ changed to གསེར
+grammar-bo-082 E,I,Z,AB,AE,AI 0 100 100 50 | returned unchanged, genitive error left
+grammar-bo-082 P 0 40 50 25 | genitive unfixed, ཆུ་བོད་པ garbled
+grammar-bo-082 Y 0 60 80 30 | genitive unfixed, wrong ངས་ཚོ introduced
+grammar-bo-082 AL 10 75 50 40 | used ergative ཚོས instead of genitive ཚོའི
+grammar-bo-083 C,M,S,Y 90 60 75 65 | fixed, but added honorific བཞུགས for a building
+grammar-bo-083 J 95 70 90 60 | fixed, but inserted shad mid-sentence
+grammar-bo-083 O 0 60 85 30 | honorific unfixed, ལོགས changed to ལོག
+grammar-bo-083 Q 0 60 70 25 | honorific unfixed, genitive dropped
+grammar-bo-083 U 95 85 100 80 | fixed, stray space after tsheg
+grammar-bo-083 V 100 75 100 90 | fixed; needless ན->སུ change, still valid
+grammar-bo-083 X 100 75 100 90 | fixed; needless ན->ལ change, still valid
+grammar-bo-083 AA 90 65 80 70 | fixed, but ཡོད->བཞུགས misapplied to a building
+grammar-bo-083 AD,AE,AH,AI,AK,AL 0 100 100 50 | returned unchanged, honorific not fixed
+grammar-bo-083 AJ 0 30 30 20 | honorific unfixed, dropped the monastery
+grammar-bo-084 A,B,D,I,K,L,M,N,P,Q,R,T,U,V,X,Z,AA,AD,AF,AG,AI,AM,AO 0 100 100 50 | returned unchanged, ཞིང not fixed
+grammar-bo-084 E 0 60 90 30 | ཞིང not fixed, stray shads inserted mid-sentence
+grammar-bo-084 F 25 90 100 50 | changed to ཤིང, still wrong allomorph after ད
+grammar-bo-084 G 0 75 100 40 | ཞིང not fixed, shad inserted
+grammar-bo-084 J 100 75 100 80 | fixed, needless shad added after ཅིང
+grammar-bo-084 AH 0 50 60 30 | ཞིང not fixed, འབོར changed to འབྱོར

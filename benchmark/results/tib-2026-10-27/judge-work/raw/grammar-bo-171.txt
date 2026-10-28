@@ -1,0 +1,92 @@
+grammar-bo-681 A 70 85 100 75 | missed ལག->ལགས; added optional ཚོས
+grammar-bo-681 B,C,I,O,S,U,Z,AC,AD,AE,AH,AJ 70 100 100 75 | connective ཅིང not fixed to ཤིང
+grammar-bo-681 D 70 75 90 70 | missed ཅིང; dropped སོང from བྱུང་སོང
+grammar-bo-681 E,F,G,R 70 85 100 75 | missed ཅིང; added optional ཚོས
+grammar-bo-681 H 70 60 95 60 | missed ལགས; སྦྱོང changed to སྦྱང, wrong stem with གི་འདུག
+grammar-bo-681 J 0 75 95 40 | no planted error fixed; added ཏེ after ཕུལ
+grammar-bo-681 K 0 40 90 30 | nothing fixed; removed tsheg in སོང་།, added སྟེ, ཚོས
+grammar-bo-681 L 0 10 40 15 | nothing fixed; signature replaced by a duplicated sentence
+grammar-bo-681 N 0 75 90 30 | nothing fixed; merged two sentences after འདུག
+grammar-bo-681 P,V,AB,AF 0 100 100 45 | returned input unchanged, all three errors remain
+grammar-bo-681 Q 100 85 100 95 | all fixed; added optional ཚོས
+grammar-bo-681 T 70 80 100 65 | missed ཅིང; added shad after འདུག
+grammar-bo-681 W,AK 35 85 100 55 | missed ཅིང and ལགས; added ཚོས
+grammar-bo-681 X 100 40 80 60 | all fixed but honorific ཕྱག/གནང for students, added དང, ཚོས
+grammar-bo-681 Y,AI 35 100 100 60 | only ergative fixed; ཅིང and ལག remain
+grammar-bo-681 AA 35 40 95 45 | only ergative fixed; double shads added throughout, ཚོས
+grammar-bo-681 AL 0 80 100 35 | nothing fixed; shad added after འདུག
+grammar-bo-682 A 90 70 85 85 | fixed; ས་རུ less standard than སར; inserted དེང་དུས
+grammar-bo-682 B 100 50 85 85 | fixed, but ཨ་ཕ་ལགས་ཀྱིས added three times, ཤ་ཚོང་པས
+grammar-bo-682 C,F,I,Q,U,X,AE,AH,AJ 70 100 100 75 | la-don ས་དུ not fixed to སར
+grammar-bo-682 D 100 25 75 65 | fixed, but many honorifics added incl. ཕེབས for dealer, འཚོང
+grammar-bo-682 E 70 55 85 60 | missed ས་དུ; honorific ཕེབས for dealer, གསུངས
+grammar-bo-682 H 70 15 65 45 | missed ས་དུ; stripped verb endings throughout, ལགས added
+grammar-bo-682 J 70 50 85 55 | missed ས་དུ; བཙོངས to wrong stem བཙོང, གསུངས, shad after ག
+grammar-bo-682 K 100 55 90 85 | fixed; reworded དགུན་གོས and ཅེས་གསུངས
+grammar-bo-682 L,AM 0 85 100 40 | nothing fixed; shad added after འདུག
+grammar-bo-682 M 70 80 95 70 | missed ས་དུ; changed བཤད to honorific གསུང
+grammar-bo-682 N 70 50 90 65 | missed ས་དུ; ལགས་ཀྱིས added to parents four times
+grammar-bo-682 O 100 75 90 95 | fixed; needless མང་བ to མང་པོ
+grammar-bo-682 P 35 85 100 45 | only tsheg fixed; shad after འདུག
+grammar-bo-682 S 70 50 85 60 | missed ས་དུ; ཕེབས for dealer, མང་པོ
+grammar-bo-682 T 100 85 100 90 | all fixed; shad added after འདུག
+grammar-bo-682 V 35 100 100 55 | only tsheg fixed
+grammar-bo-682 W 35 40 85 45 | ergative not fixed (ཨ་ཕ་ལགས), ས་དུ left, ལགས and གསུངས added
+grammar-bo-682 Y 70 55 85 75 | ས་དུ replaced by སྡོད་དུ (reword); needless འཚོང
+grammar-bo-682 Z 40 40 60 55 | dropped དངུལ (money) instead of adding ergative; ས་དུ left
+grammar-bo-682 AA 100 45 85 65 | fixed; ཕེབས for dealer, ཉར་གྱི to wrong གི, གསུངས
+grammar-bo-682 AB 35 20 80 25 | removed correct ergatives from ཨ་ཕས/ཨ་མས; ས་དུ left
+grammar-bo-682 AC 0 100 100 40 | returned input unchanged
+grammar-bo-682 AD 70 75 100 65 | missed ས་དུ; added ཤ་ཚོང་པས, shad after འདུག
+grammar-bo-682 AF 25 30 80 30 | ergative and tsheg missed; ཉོས misspelled ཉས twice, dropped ཡོད་རེད
+grammar-bo-682 AG 100 50 70 70 | fixed, but དགུན་གྱོན misspelled as དགུན་གཡོག
+grammar-bo-682 AK 70 85 100 65 | missed ས་དུ; shad after འདུག
+grammar-bo-682 AL 100 45 85 80 | fixed; reworded truck clause, ཤ་ཚོང་པས, མང་པོ, shad after ག
+grammar-bo-683 A,O,AH,AM 75 100 100 75 | ཉན not made honorific གསན
+grammar-bo-683 C,AD 50 100 100 60 | honorifics བཞེས and གསན not fixed
+grammar-bo-683 D 100 70 95 90 | all fixed; needless ཚོའི and added སྤོ་ལགས་ཀྱིས
+grammar-bo-683 E 75 45 90 65 | missed གསན; ཉིན་རེ་བཞིན, གསུང changed to past གསུངས thrice
+grammar-bo-683 G 25 100 100 45 | only བཞེས fixed; ergative, གསན, shad tsheg remain
+grammar-bo-683 H,P 100 40 95 50 | fixed, but introduced wrong གསུངས་གྱི three times
+grammar-bo-683 K 0 100 100 35 | returned input unchanged
+grammar-bo-683 L,AA,AF,AN 25 100 100 45 | only the shad tsheg fixed
+grammar-bo-683 R 100 75 100 75 | all fixed but tsheg dropped in གསནགྱི
+grammar-bo-683 S 75 70 95 60 | ergative written ཀྱས (misspelt), twice
+grammar-bo-683 T 75 10 50 20 | ergative missed; many words corrupted (ཕྱི་འགྲོ, ཤོར་གནང, ཕོད, དགོངས)
+grammar-bo-683 U 90 5 40 10 | fixes made but letters dropped throughout (ཁང་དར, ཛོམས, ཚུ)
+grammar-bo-683 Y 25 30 65 30 | only shad fixed; inserted ཚོའི་མི, ང་ཚོའི changes meaning
+grammar-bo-683 Z 100 30 80 70 | fixed, but removed རེད from every sentence
+grammar-bo-683 AE 100 55 95 90 | fixed; added སྤོ་ལགས་ཀྱིས, ཐུགས, ཞེས
+grammar-bo-683 AJ 25 85 100 45 | only shad fixed; added valid ཏུ
+grammar-bo-684 A,AH 25 100 100 45 | only tsheg fixed
+grammar-bo-684 B 25 5 40 5 | letters dropped throughout second half (རད, ཟ་བ, ཇལ); ergative, final missed
+grammar-bo-684 C 25 75 95 45 | only genitive fixed; ཕེབས for villagers
+grammar-bo-684 D 75 100 100 75 | final particle འོ not fixed
+grammar-bo-684 E 100 15 75 55 | fixed but rewritten with honorifics (ཕྱག་ལས, གནང, ཞལ་ལག), paragraph merged
+grammar-bo-684 F 100 75 95 85 | fixed (dropped final particle validly); ཕེབས for villagers
+grammar-bo-684 G 100 45 90 65 | fixed; འཚོགས to ཚོགས, ཕེབས and གཟིགས for villagers
+grammar-bo-684 H 75 70 85 65 | missed ཆེས; paragraph break turned into double shad
+grammar-bo-684 I 0 30 85 15 | nothing fixed; duplicated རྙིང་པ, ལལྟས, ཧཅང, paragraph merged
+grammar-bo-684 J 0 40 85 20 | nothing fixed; ཕྱག་ལས, གཟིགས, double shad
+grammar-bo-684 K,AC 50 100 100 55 | ergative and final particle not fixed
+grammar-bo-684 L 50 60 85 45 | missed གི and ངོ; འཛག changed to འཛུག
+grammar-bo-684 M,X 75 75 85 70 | final particle not fixed; paragraph break removed
+grammar-bo-684 N 75 75 85 70 | ergative ཆེས not fixed; paragraph break removed
+grammar-bo-684 O 100 55 85 80 | fixed; paragraph merged, གཟིགས for villagers
+grammar-bo-684 P,AG 75 75 95 70 | final particle not fixed; གཟིགས for villagers
+grammar-bo-684 Q 75 50 80 60 | final missed, double shad; ང་ཚོའི to ང་ཚོས, paragraph merged
+grammar-bo-684 R 75 100 100 75 | ergative ཆེས not fixed
+grammar-bo-684 S 75 45 90 65 | final missed; added མཆོག, ཕེབས and གཟིགས for villagers
+grammar-bo-684 T 70 75 85 65 | ཆེ་ཡིས archaic ergative; final missed, paragraph merged
+grammar-bo-684 U 50 75 95 50 | ergative and final missed; ཕེབས for villagers
+grammar-bo-684 V 25 15 60 25 | only tsheg fixed; ལས་སྣེ replaced by ཕྱག་ལས, honorifics, paragraph merged
+grammar-bo-684 W 100 95 100 95 | all fixed; final particle dropped rather than ངོ, valid
+grammar-bo-684 Y 0 85 90 20 | nothing fixed; paragraph break removed
+grammar-bo-684 Z 75 100 100 75 | genitive ཀྱི not fixed
+grammar-bo-684 AA 25 85 90 40 | only tsheg fixed; paragraph merged
+grammar-bo-684 AB 75 65 95 65 | final missed; མཇལ་དུ ok, གཟིགས for villagers
+grammar-bo-684 AD 75 40 85 45 | final missed; shads inserted mid-sentence, གཟིགས
+grammar-bo-684 AE 0 75 95 20 | nothing fixed; གཟིགས for villagers
+grammar-bo-684 AF 0 65 90 20 | nothing fixed; གཟིགས, paragraph merged
+grammar-bo-684 AI,AK 0 100 100 25 | returned input unchanged
+grammar-bo-684 AJ 90 65 80 80 | fixed; final changed to evidential འདུག, paragraph merged

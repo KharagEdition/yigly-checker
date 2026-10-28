@@ -1,0 +1,112 @@
+translation-bo-en-061 A,X 95 80 100 | literal "go out of the house and stay together", "and" where contrast fits
+translation-bo-en-061 B 100 95 100 | clean
+translation-bo-en-061 C 95 70 100 | awkward "go out from home"
+translation-bo-en-061 D 95 85 100 | "and" instead of contrast, slightly literal
+translation-bo-en-061 E 100 95 100 | clean
+translation-bo-en-061 F 100 85 100 | accurate, slightly literal "family members"
+translation-bo-en-061 G 95 85 100 | "and" instead of contrast, slightly literal
+translation-bo-en-061 H 100 100 100 | clean
+translation-bo-en-061 I 95 70 100 | awkward "go out from home"
+translation-bo-en-061 J 85 85 100 | "many" for most, slightly literal
+translation-bo-en-061 K 100 85 100 | accurate, slightly wordy
+translation-bo-en-061 L 100 70 100 | redundant "remain at home... stay together"
+translation-bo-en-061 M 100 70 100 | redundant "staying" repetition
+translation-bo-en-061 N 100 100 100 | clean
+translation-bo-en-061 O 25 70 100 | "do not go home", family dropped, many for most
+translation-bo-en-061 P 100 95 100 | clean
+translation-bo-en-061 Q 100 100 100 | clean
+translation-bo-en-061 R 85 100 100 | "many" for most
+translation-bo-en-061 S 95 85 100 | "and" instead of contrast, slightly literal
+translation-bo-en-061 T 60 70 100 | family dropped, many for most, redundant
+translation-bo-en-061 U 0 50 50 | unrelated meaning
+translation-bo-en-061 V 0 15 50 | garbled, unrelated
+translation-bo-en-061 W 100 75 100 | "go out from home" awkward
+translation-bo-en-061 Y 0 70 50 | different text about alcohol
+translation-bo-en-061 Z 95 85 100 | "and" instead of contrast, slightly literal
+translation-bo-en-061 AA 85 90 100 | "many" for most
+translation-bo-en-061 AB 10 90 100 | opposite meaning: go out visiting
+translation-bo-en-061 AC 100 100 100 | clean
+translation-bo-en-061 AD 100 90 100 | clean, minor literal "and"
+translation-bo-en-061 AE 100 75 100 | repeated "stay"
+translation-bo-en-061 AF 85 85 100 | "many" for most, slightly literal
+translation-bo-en-061 AG 100 95 100 | clean, harmless gloss
+translation-bo-en-061 AH 100 100 100 | clean
+translation-bo-en-061 AI 95 95 100 | "spend time" slight paraphrase, fine
+translation-bo-en-061 AJ 100 90 100 | clean
+translation-bo-en-061 AK 100 75 100 | "go out from their homes" awkward
+translation-bo-en-061 AL 100 90 100 | clean
+translation-bo-en-061 AM 95 80 100 | "go outside of their homes and stay" literal
+translation-bo-en-061 AN 95 90 100 | "and" instead of contrast, minor
+translation-bo-en-061 AO 100 85 100 | accurate, slightly wordy
+translation-bo-en-061 AP 100 95 100 | clean
+translation-bo-en-062 A,AF 100 100 100 | clean
+translation-bo-en-062 B 100 85 100 | passive, slightly stiff
+translation-bo-en-062 C 60 50 100 | "after joining the two hands" wrong, plural scarves
+translation-bo-en-062 D,T 100 95 100 | clean
+translation-bo-en-062 E 100 100 100 | clean
+translation-bo-en-062 F 100 95 100 | clean
+translation-bo-en-062 G 30 85 50 | "throwing", "turn head away" wrong and disrespectful
+translation-bo-en-062 H 10 70 75 | food and bowl, wrong object
+translation-bo-en-062 I,AI 100 100 100 | clean
+translation-bo-en-062 J 100 95 100 | clean
+translation-bo-en-062 K 20 80 75 | mask instead of khata
+translation-bo-en-062 L,N,O,V,AG 100 95 100 | clean
+translation-bo-en-062 M 100 100 100 | clean
+translation-bo-en-062 P 100 100 100 | clean
+translation-bo-en-062 Q 0 40 50 | unrelated nonsense
+translation-bo-en-062 R 100 85 100 | Wylie "kha btags" left in gloss
+translation-bo-en-062 S 100 95 100 | clean
+translation-bo-en-062 U 100 95 100 | clean, variant spelling khada
+translation-bo-en-062 W 0 80 50 | unrelated text
+translation-bo-en-062 X 95 70 100 | clumsy "both hands must hold it... hold your head"
+translation-bo-en-062 Y 0 90 50 | unrelated text
+translation-bo-en-062 Z 100 100 100 | clean
+translation-bo-en-062 AA 15 75 75 | bucket instead of khata
+translation-bo-en-062 AB 100 100 100 | clean
+translation-bo-en-062 AC 20 85 75 | mask instead of khata
+translation-bo-en-062 AD,AE 100 100 100 | clean
+translation-bo-en-062 AH 100 100 100 | clean
+translation-bo-en-062 AJ 0 90 50 | unrelated text
+translation-bo-en-062 AK 100 95 100 | clean
+translation-bo-en-062 AL 60 80 90 | khata dropped ("it"), "tilt" not bow
+translation-bo-en-062 AM 100 95 100 | clean
+translation-bo-en-062 AN 100 100 100 | clean
+translation-bo-en-062 AO 100 85 100 | dangling "while slightly bowing"
+translation-bo-en-062 AP 65 95 100 | khata generalized to "gift"
+translation-bo-en-063 A 10 65 100 | misread: travel to visit a friend
+translation-bo-en-063 B 90 90 100 | "music" added, "country" for area
+translation-bo-en-063 C 85 70 100 | redundant "Tibetan foot-dance" added
+translation-bo-en-063 D,AA 100 100 100 | clean
+translation-bo-en-063 E 100 100 100 | clean
+translation-bo-en-063 F 100 100 100 | clean
+translation-bo-en-063 G 100 95 100 | clean
+translation-bo-en-063 H 35 80 100 | "Nyen festival" instead of wedding
+translation-bo-en-063 I 55 85 100 | "our wedding at our home", custom meaning lost
+translation-bo-en-063 J 100 100 100 | clean
+translation-bo-en-063 K 100 95 100 | clean
+translation-bo-en-063 L 100 90 100 | clean, slightly wordy
+translation-bo-en-063 M 40 80 100 | "festival called Nyen-tön", wedding lost, music added
+translation-bo-en-063 N 0 85 50 | unrelated: teaching retreat
+translation-bo-en-063 O,AB 100 100 100 | clean
+translation-bo-en-063 P 30 85 100 | "festival of offerings" instead of wedding
+translation-bo-en-063 Q 90 85 100 | vague "performances" added
+translation-bo-en-063 R 95 90 100 | "country" for area, otherwise clean
+translation-bo-en-063 S,T,AF,AI 100 95 100 | clean
+translation-bo-en-063 U 95 95 100 | "country" for area, otherwise clean
+translation-bo-en-063 V 100 100 100 | clean
+translation-bo-en-063 W 100 95 100 | clean
+translation-bo-en-063 X 100 85 100 | "singing and dancing performances" slightly stiff
+translation-bo-en-063 Y 100 95 100 | clean
+translation-bo-en-063 Z 0 60 50 | unrelated meaning
+translation-bo-en-063 AC 0 90 50 | unrelated text
+translation-bo-en-063 AD 90 90 100 | "perform" vaguely added
+translation-bo-en-063 AE 100 95 100 | clean
+translation-bo-en-063 AG 60 95 100 | wedding dropped, generic celebration
+translation-bo-en-063 AH 0 50 50 | unrelated text
+translation-bo-en-063 AJ 100 95 100 | clean
+translation-bo-en-063 AK 0 85 100 | journey to hermitage, wrong
+translation-bo-en-063 AL 100 95 100 | clean
+translation-bo-en-063 AM 60 85 100 | wedding lost, generic festival
+translation-bo-en-063 AN 100 100 100 | clean
+translation-bo-en-063 AO 100 100 100 | clean
+translation-bo-en-063 AP 100 95 100 | clean

@@ -1,0 +1,123 @@
+translation-bo-en-277 A 82 90 92 | name "Tashi Pal Dan", "big high school" for university
+translation-bo-en-277 B 95 95 96 | faithful; "small school" calque, retired vs retiring
+translation-bo-en-277 C 15 65 70 | mostly wrong: one window, 35 years old, Geyul
+translation-bo-en-277 D 95 94 96 | faithful; small additions (harsh, let's)
+translation-bo-en-277 E 3 20 40 | garbled, unrelated
+translation-bo-en-277 F 65 70 88 | one paragraph, tense mix, "already 25 years old" wrong
+translation-bo-en-277 G 94 94 96 | faithful; "winter customs" slight
+translation-bo-en-277 H 98 96 96 | clean
+translation-bo-en-277 I 92 92 96 | "big school" for university
+translation-bo-en-277 J 97 94 96 | clean
+translation-bo-en-277 K 98 96 96 | clean
+translation-bo-en-277 L 93 94 96 | "cold climate", "progressing" paraphrase
+translation-bo-en-277 M 75 85 90 | Baldan, alphabet lost, "keep searching", retirement lost
+translation-bo-en-277 N 45 80 88 | pass opened, children's names, grassroots worker: wrong
+translation-bo-en-277 O 98 96 96 | clean
+translation-bo-en-277 P 90 92 95 | alphabet lost, "Good" dropped
+translation-bo-en-277 Q 95 88 96 | faithful; unquoted dialogue reads awkwardly
+translation-bo-en-277 R 50 50 70 | Chinese name and characters, garbled questions passage
+translation-bo-en-277 S 80 82 92 | one paragraph, "advise parents on care" wrong
+translation-bo-en-277 T 92 95 92 | "lessons" for alphabet, "Palden's school" drops title
+translation-bo-en-277 U 82 85 90 | present tense shifts facts, "big school", drops title
+translation-bo-en-277 V 93 95 96 | "big school" for university
+translation-bo-en-277 W 97 95 96 | clean
+translation-bo-en-277 X 93 95 96 | "big school" for university
+translation-bo-en-277 Y 97 94 96 | clean
+translation-bo-en-277 Z 98 96 96 | clean
+translation-bo-en-277 AA 2 30 40 | garbled, unrelated
+translation-bo-en-277 AB 80 90 95 | present tense, older help teach younger: wrong
+translation-bo-en-277 AC 15 75 75 | mostly wrong: not just one teacher, young girl
+translation-bo-en-277 AD 96 95 96 | clean; small "heavy snow" addition
+translation-bo-en-277 AE 88 93 96 | "big school in town", parents told how children doing
+translation-bo-en-277 AF 97 96 96 | clean
+translation-bo-en-277 AG 80 90 95 | present tense, older help teach younger: wrong
+translation-bo-en-277 AH 96 96 93 | clean; "Palden's school" drops title
+translation-bo-en-277 AI 92 90 96 | tense mixing in opening
+translation-bo-en-277 AJ 45 75 85 | wrong name, married off girl, asking-why lost, elderly home
+translation-bo-en-277 AK 96 96 94 | clean
+translation-bo-en-277 AL 98 95 96 | clean
+translation-bo-en-277 AM 65 90 92 | 55 years, town, winter breaks, came to retire
+translation-bo-en-277 AN 97 96 96 | clean; "and write" minor add
+translation-bo-en-277 AO 0 20 10 | unrelated Dalai Lama text
+translation-bo-en-277 AP 10 50 60 | garbled, roles reversed
+translation-bo-en-278 A 75 85 92 | big school, crying lost, "who your teacher was"
+translation-bo-en-278 B 95 90 95 | faithful; Wylie name and scarf
+translation-bo-en-278 C 98 96 96 | clean
+translation-bo-en-278 D 55 80 80 | "what you said", advice garbled, gift, closing wrong
+translation-bo-en-278 E 85 92 95 | "more than half of what you said", khata lost
+translation-bo-en-278 F 98 96 96 | clean
+translation-bo-en-278 G 97 96 96 | clean
+translation-bo-en-278 H 75 90 92 | large school, lonely not cried, khata lost, added "beautiful"
+translation-bo-en-278 I 85 93 95 | midterm, department, gift for khata
+translation-bo-en-278 J 3 50 50 | unrelated monastery text
+translation-bo-en-278 K 97 94 96 | clean
+translation-bo-en-278 L 3 30 60 | garbled devotional text plus note
+translation-bo-en-278 M 98 96 96 | clean
+translation-bo-en-278 N 90 88 95 | ten sentences, tense shifts
+translation-bo-en-278 O 97 94 96 | clean
+translation-bo-en-278 P 96 94 96 | "writing association" minor
+translation-bo-en-278 Q 92 95 93 | gift for khata
+translation-bo-en-278 R 97 95 96 | clean
+translation-bo-en-278 S 98 95 96 | clean
+translation-bo-en-278 T 97 95 96 | clean
+translation-bo-en-278 U 97 95 94 | clean; "venerable" slightly overdone
+translation-bo-en-278 V 92 95 95 | "half of what you said" misattributes lectures
+translation-bo-en-278 W 97 95 96 | clean
+translation-bo-en-278 X 96 95 96 | clean; small "good" addition
+translation-bo-en-278 Y 92 94 95 | department, "scarf"; otherwise faithful
+translation-bo-en-278 Z 82 82 93 | large school, "who your name is", gift for khata
+translation-bo-en-278 AA 98 95 96 | clean
+translation-bo-en-278 AB 20 70 75 | monastery, 15 classes, dog day: mostly wrong
+translation-bo-en-278 AC 98 94 96 | clean
+translation-bo-en-278 AD 15 75 70 | Tibetan for Chinese, sleepy, invented closing
+translation-bo-en-278 AE 95 92 95 | "ten phrases", Wylie name
+translation-bo-en-278 AF 94 95 95 | "ten sentences" minor
+translation-bo-en-278 AG 85 90 93 | "what you said", "who your teacher is", gift
+translation-bo-en-278 AH 98 95 96 | clean
+translation-bo-en-278 AI 75 90 88 | "15 out of 20", gift, wrong name Pholzang
+translation-bo-en-278 AJ 45 80 88 | knew Chinese well, Friday, weekend, something fresh
+translation-bo-en-278 AK 55 75 85 | final exam, "help you read", handmade scarf
+translation-bo-en-278 AL 45 70 70 | 15 points, "teach you", mercy closing: several errors
+translation-bo-en-278 AM 88 85 95 | garbled "who your student I am"
+translation-bo-en-278 AN 92 95 95 | "half of what you said" misattributes lectures
+translation-bo-en-278 AO 25 80 80 | monastery, monks, summer: mostly wrong
+translation-bo-en-279 A 62 85 92 | two elderly for jeeps, aunt, lake circuit, boards lost
+translation-bo-en-279 B 96 93 96 | clean
+translation-bo-en-279 C 95 95 96 | faithful; "an uncle" for my uncle
+translation-bo-en-279 D 3 70 60 | invented content
+translation-bo-en-279 E 88 95 96 | dawn lost, sunrise and butter tea added, lake lost
+translation-bo-en-279 F 96 95 96 | clean
+translation-bo-en-279 G 85 92 95 | "two old friends" for jeeps
+translation-bo-en-279 H 75 85 95 | lunar month, "delayed three days", wind chill
+translation-bo-en-279 I 82 92 95 | bus, thin air for tiredness, boards in hands
+translation-bo-en-279 J 80 90 95 | "two elderly men" for jeeps, altitude for tiredness
+translation-bo-en-279 K 82 92 95 | Tibetan calendar, jeeps lost, boards lost
+translation-bo-en-279 L 88 93 96 | boards lost; otherwise faithful
+translation-bo-en-279 M 50 85 92 | walked, noodles, crying: several errors
+translation-bo-en-279 N 87 95 96 | lunar month, uncle turned "a man"
+translation-bo-en-279 O 80 85 95 | jeeps lost, reached pass not camp, fragments
+translation-bo-en-279 P 82 93 96 | "two old mules" for jeeps, tents
+translation-bo-en-279 Q 97 95 96 | clean
+translation-bo-en-279 R 75 85 95 | two old friends, Tibetan calendar, wind clause garbled
+translation-bo-en-279 S 15 60 70 | mostly wrong
+translation-bo-en-279 T 20 65 70 | ten people, teacher, aunt, months: mostly wrong
+translation-bo-en-279 U 87 95 96 | dawn, lake and boards lost
+translation-bo-en-279 V 95 94 96 | clean; "dried jerky" redundant
+translation-bo-en-279 W 55 88 88 | journey not pilgrimage, nomads trekking, advice
+translation-bo-en-279 X 0 25 30 | garbled
+translation-bo-en-279 Y 45 85 92 | elderly men, detour, family of four, resting
+translation-bo-en-279 Z 97 95 96 | clean
+translation-bo-en-279 AA 82 93 95 | two elderly for jeeps, "a man" for uncle
+translation-bo-en-279 AB 75 85 95 | elderly men, bus, boards lost, altitude sickness
+translation-bo-en-279 AC 45 85 90 | young travelers, woman, felt no fatigue
+translation-bo-en-279 AD 87 90 96 | "old Tibetan year", jeeps lost
+translation-bo-en-279 AE 88 85 96 | "two old Jip tents", splinters
+translation-bo-en-279 AF 90 93 96 | splinters for boards, "three days had passed"
+translation-bo-en-279 AG 15 65 70 | train, Darjeeling, singing: mostly wrong
+translation-bo-en-279 AH 82 93 96 | "two more circuits", boards lost, thin air
+translation-bo-en-279 AI 60 85 95 | experienced travelers, bought yak, bowls, circuits, afternoon
+translation-bo-en-279 AJ 97 95 96 | clean
+translation-bo-en-279 AK 45 85 88 | vague, sea, generic pilgrims, "dirty"
+translation-bo-en-279 AL 75 82 92 | one paragraph, bus, snowy layers, "elderly man"
+translation-bo-en-279 AM 20 75 75 | arrived in Lhasa, cow, sea: mostly wrong
+translation-bo-en-279 AN 3 75 60 | unrelated laborers story

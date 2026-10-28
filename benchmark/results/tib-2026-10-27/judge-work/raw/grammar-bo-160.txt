@@ -1,0 +1,113 @@
+grammar-bo-637 A 0 70 95 5 | nothing fixed; shads added after འདུག four times
+grammar-bo-637 B 0 10 40 5 | nothing fixed; opening garbled, words inserted and corrupted
+grammar-bo-637 C 40 80 95 35 | missed དགུས, ཏུ, ཀྱང; double shads
+grammar-bo-637 D 0 70 90 5 | nothing fixed; དོ་སྣང garbled to དགའ་སྣང
+grammar-bo-637 E,AF 60 100 100 60 | missed ཀློག་ཏུ and ཀྱང
+grammar-bo-637 F,R,U,W,AA,AH 40 100 100 40 | missed དགུས, ཏུ, ཀྱང
+grammar-bo-637 G,P 20 100 100 20 | only genitive fixed
+grammar-bo-637 H 80 90 90 75 | missed ergative དགུས; paragraphs merged
+grammar-bo-637 I 0 60 80 5 | nothing fixed; སྦྱོང་བརྡར garbled, merged
+grammar-bo-637 J 40 90 90 35 | missed དགུས, ཏུ, ཀྱང; paragraphs merged
+grammar-bo-637 K 0 90 90 5 | nothing fixed; paragraphs merged
+grammar-bo-637 L 80 100 100 80 | missed concessive ཀྱང
+grammar-bo-637 M 60 90 90 55 | missed ཏུ, ཀྱང; paragraphs merged
+grammar-bo-637 N,AB 0 100 100 5 | input returned unchanged
+grammar-bo-637 O 0 40 50 5 | nothing fixed; score 80 changed to 150
+grammar-bo-637 Q 20 90 100 20 | only genitive fixed; needless གནང
+grammar-bo-637 S 20 70 95 15 | only གྱིས fixed; shads added after འདུག
+grammar-bo-637 T 80 85 100 75 | missed དགུས; needless ཕྱི་མ
+grammar-bo-637 V 20 90 90 15 | only གྱིས fixed; paragraphs merged
+grammar-bo-637 X,AE,AG,AK 20 100 100 20 | only གྱིས fixed
+grammar-bo-637 Y 20 50 85 15 | only ཀྱང fixed; shads added, དག་ཆ broken
+grammar-bo-637 Z 80 100 100 80 | missed ergative དགུས
+grammar-bo-637 AC 80 90 95 70 | ergative replaced by wrong la-don དགུར
+grammar-bo-637 AD 40 75 95 35 | missed 3; writer's own action made honorific གནང
+grammar-bo-637 AI 80 85 90 65 | wrong དགུར for ergative; paragraphs merged
+grammar-bo-637 AJ 0 75 95 5 | nothing fixed; students' སླེབས made honorific
+grammar-bo-637 AL 60 80 90 50 | wrong དགུར; ergative གྱིས turned into genitive གྱི
+grammar-bo-638 A,S,AF 100 85 100 95 | all fixed; needless གསུངས
+grammar-bo-638 B 65 70 90 65 | missed ཅིང; dropped ཕྱིར, ཆོས་གསུངས
+grammar-bo-638 C 65 65 95 55 | missed ཅིང; verb ending གྱི→གི wrong, གསུངས
+grammar-bo-638 D 65 75 95 60 | missed ཅིང; added ཕྱག, shad after འདུག
+grammar-bo-638 E,F,AG,AK 50 100 100 50 | missed ཅིང; གཟིམས with wrong particle གྱི
+grammar-bo-638 G 100 90 100 95 | all fixed; added ལ
+grammar-bo-638 H,J,W,AB 0 100 100 20 | input returned unchanged
+grammar-bo-638 I 0 30 70 5 | nothing fixed; foreign characters inserted
+grammar-bo-638 K 50 100 100 45 | missed ཅིང; གཟིམས་གི wrong particle
+grammar-bo-638 L 65 85 100 65 | missed ཅིང; གཟིམ་གྱི valid, needless གསུངས
+grammar-bo-638 M 0 60 90 10 | nothing fixed; genitive changed to གིས, shad added
+grammar-bo-638 N 50 85 100 45 | missed ཅིང; གཟིམས་གྱི wrong, གསུངས
+grammar-bo-638 O 15 70 95 15 | missed གཟིམ་ཤག, ཅིང; wrong གྱི, needless additions
+grammar-bo-638 P 50 90 100 45 | missed ཅིང; གཟིམས་གྱི wrong; shad added
+grammar-bo-638 Q 35 100 100 40 | only གཟིམ་ཤག fixed
+grammar-bo-638 R 100 95 100 95 | all fixed; གཟིམ་གྱི valid variant
+grammar-bo-638 T 0 85 100 20 | nothing fixed; needless གསུངས
+grammar-bo-638 U 100 20 80 75 | errors fixed; verb endings rewritten to འདུག throughout
+grammar-bo-638 V 65 85 100 65 | missed ཅིང; needless གསུངས
+grammar-bo-638 X 50 50 90 40 | missed ཅིང; wrong གྱི, genitive changed to གིས, shad
+grammar-bo-638 Y 0 70 85 10 | nothing fixed; བརྟན་པའི garbled
+grammar-bo-638 Z 100 80 100 95 | all fixed; needless ལ, གསུངས
+grammar-bo-638 AA 15 100 100 15 | only partial fix གཟིམས་གྱི, wrong particle
+grammar-bo-638 AC 65 100 100 70 | missed ཅིང
+grammar-bo-638 AD 50 75 100 45 | missed ཅིང; གཟིམས་གྱི wrong, dropped མ, གསུངས
+grammar-bo-638 AE 85 75 85 85 | fixed, but sleep changed to བཞུགས; needless གསུངས
+grammar-bo-638 AH 0 90 100 15 | nothing fixed; shad added after འདུག
+grammar-bo-638 AI 100 80 100 95 | all fixed; needless ཞུ, གསུང་གི
+grammar-bo-638 AJ 15 30 85 15 | mostly missed; ཡོད་རེད→ཡོད six times
+grammar-bo-638 AL 65 85 100 65 | missed ཅིང; གཟིམས་གནང valid, added ལ
+grammar-bo-639 A,B,AB 15 100 100 20 | only final tsheg fixed
+grammar-bo-639 C 55 90 100 50 | missed ཚོས, ཅིང, པའི
+grammar-bo-639 D 70 70 85 60 | missed ཅིང, པའི; ཚོས changed to ཚོགས
+grammar-bo-639 E 85 90 100 85 | missed ཚོས; needless ཁར
+grammar-bo-639 F 70 80 90 65 | missed ཅིང, པའི; paragraphs merged
+grammar-bo-639 G 30 85 100 30 | missed 5 of 7; needless ཡོད
+grammar-bo-639 H 70 60 90 60 | missed ཚོས, ཅིང; ཀྱི, added ཡོད, merged
+grammar-bo-639 I,AA 15 85 90 15 | only final tsheg fixed; paragraphs merged
+grammar-bo-639 J 85 90 100 85 | missed ཅིང; needless ཁར
+grammar-bo-639 K 85 50 85 65 | missed ཅིང; ཀར→ཀྱི, honorific གནང for nomads
+grammar-bo-639 L 100 10 70 70 | errors fixed; ཡོད་རེད→ཡོད eleven times, words changed, merged
+grammar-bo-639 M 100 70 85 85 | all fixed; ཚོས changed to གཟུགས
+grammar-bo-639 N 0 75 95 5 | nothing fixed; final shad replaced by symbol
+grammar-bo-639 O 0 50 80 5 | nothing fixed; garbled insertions དྲིད, ཀུ
+grammar-bo-639 P 30 100 100 30 | only དུ and final tsheg fixed
+grammar-bo-639 Q 45 100 100 40 | missed ཀྱི, ཏུ, ཚོས, ཅིང
+grammar-bo-639 R 85 80 90 75 | missed ཅིང; paragraphs merged
+grammar-bo-639 S 85 90 100 85 | missed ཅིང; needless ཡོད་རེད
+grammar-bo-639 T 0 0 15 15 | nothing fixed; second and third paragraphs dropped
+grammar-bo-639 U 70 75 90 60 | missed དུ, ཅིང; ཚོས garbled to ཚེ
+grammar-bo-639 V 70 30 90 45 | missed ཚོས, པའི; verb endings changed to ཡི
+grammar-bo-639 W 85 85 95 80 | missed ཚོས; needless སླེབས
+grammar-bo-639 X 100 15 75 55 | errors fixed; verb endings to ཡི, many word changes
+grammar-bo-639 Y 85 55 80 65 | missed གི; ཚོས garbled, merged
+grammar-bo-639 Z,AC 85 100 100 85 | missed connective ཅིང
+grammar-bo-639 AD 100 70 90 85 | all fixed; dropped ཚོས, added ཡོད, གི
+grammar-bo-639 AE 70 70 80 55 | missed ཚོས, ཅིང; ཚོས་ཆེན garbled
+grammar-bo-639 AF 70 100 100 70 | missed དུ and ཅིང
+grammar-bo-639 AG 55 70 90 45 | missed 3; dropped ཚོས, wrong བའི
+grammar-bo-639 AH 55 100 100 55 | missed གི, ཚོས, ཅིང
+grammar-bo-639 AI 70 25 85 55 | missed ཚོས, ཅིང; ཡོད་རེད→ཡོད eleven times
+grammar-bo-639 AJ 40 80 90 35 | missed 4; dropped ཚོས
+grammar-bo-640 A 100 70 100 80 | all fixed (གནང་ཞིང valid); ཉོ་གི→ཡི wrong, རྩམ
+grammar-bo-640 B,I 0 50 90 10 | nothing fixed; ཡོད་རེད→ཡོད four times
+grammar-bo-640 C,P,AC,AE,AH 35 100 100 40 | missed ཅིང and སའི
+grammar-bo-640 D 100 80 100 95 | all fixed; honorific གནང valid, needless
+grammar-bo-640 E,Z 35 100 100 40 | missed གི and ཅིང
+grammar-bo-640 G 50 35 80 40 | genitive dropped, ས་ཡི doubtful, ཡོད་རེད→ཡོད
+grammar-bo-640 H 65 90 100 70 | missed སའི; གནང་ཞིང valid
+grammar-bo-640 J,R,S,V,AL 0 100 100 20 | input returned unchanged
+grammar-bo-640 K 65 75 90 65 | missed གི; wrong humilific ཕུལ for mother giving
+grammar-bo-640 L 35 50 90 35 | missed གི, ཅིང; ཡོད་རེད→ཡོད four times
+grammar-bo-640 M 70 75 90 65 | སའི replaced by awkward ས་ཞིག་གི
+grammar-bo-640 N,AG,AK 35 75 90 35 | missed གི, སའི; wrong humilific ཕུལ
+grammar-bo-640 Q 65 75 90 65 | missed སའི; wrong humilific ཕུལ
+grammar-bo-640 T 65 35 90 50 | missed གི; ཡོད་རེད→ཡོད, སོང→སོ, extra པའི
+grammar-bo-640 U 0 40 80 5 | nothing fixed; typos ཚོགས, ཚོང, ཉོརྒྱུ
+grammar-bo-640 X 100 40 85 70 | fixed; ཕེབས, བཞེས for farmers, ཕུལ, རྩམ
+grammar-bo-640 Y 65 100 100 70 | missed སའི
+grammar-bo-640 AA 100 70 90 85 | fixed; dropped གནས, wrong ཕུལ
+grammar-bo-640 AB 100 50 85 85 | all fixed; wrong honorific ཕེབས twice, ཕུལ
+grammar-bo-640 AD 0 50 85 5 | nothing fixed; typos རྒྱུས, གྲལ
+grammar-bo-640 AF 100 60 95 60 | all fixed; corrupted character in འདི, རྩམ
+grammar-bo-640 AI 35 70 90 35 | missed གི, སའི; wrong ཕུལ
+grammar-bo-640 AJ 65 100 100 65 | སའི fixed wrongly as ས་ཀྱི
+grammar-bo-640 AM 65 60 85 60 | missed སའི; ཕེབས for farmers, ཕུལ
