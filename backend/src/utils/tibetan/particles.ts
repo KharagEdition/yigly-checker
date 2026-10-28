@@ -1,0 +1,181 @@
+/**
+ * Tibetan particle agreement, by rule.
+ *
+ * Each grammatical particle has several forms, and the right one depends on the final letter of the
+ * syllable before it. These rules are the same ones the reviewed benchmark data uses.
+ *
+ * The rules are used to RECOGNISE and EXPLAIN what the model changed. They never rewrite text on their
+ * own: Tibetan has words that look like particles (ཡི་གེ "letter", ཤིན་ཏུ "very", ཞིང་ཁ "field"), so a
+ * rule that rewrote text unasked would corrupt correct writing.
+ */
+
+import { finalClass, isOpen, tokenize, type FinalClass, type Token } from './syllables';
+
+export type ParticleKind = 'genitive' | 'ergative' | 'ladon' | 'concessive' | 'connective' | 'statement' | 'question';
+
+export interface ParticleIssue {
+  /** UTF-16 span (in the checked text) of the particle as written, including a joining tsheg when joined. */
+  start: number;
+  end: number;
+  found: string;
+  suggest: string;
+  kind: ParticleKind;
+  subtype: string;
+  /**
+   * Ambiguous with an ordinary word (ཞིང་ཁ "field", ཤིང་ "wood", བུ་མོ "girl"). Such an issue may be used to
+   * DESCRIBE a change a model made, but is never applied automatically.
+   */
+  risky: boolean;
+  /** Syllable the particle belongs to, and its final-letter class. */
+  anchor: string;
+  cls: FinalClass;
+}
+
+interface ParticleSpec {
+  forms: string[];
+  /** Form written joined to an open syllable (པ + འི = པའི), or null when the particle stays separate. */
+  joined: string | null;
+  name: string;
+  /** Correct separate form after a syllable ending in this letter (null when the letter is not covered). */
+  pick: (c: FinalClass) => string | null;
+  /** Separate form used after an open syllable when `joined` is null. */
+  openForm?: string;
+}
+
+const inSet = (set: string, c: FinalClass): boolean => set.includes(c);
+
+const PARTICLES: Record<'genitive' | 'ergative' | 'ladon' | 'concessive' | 'connective', ParticleSpec> = {
+  genitive: { forms: ['གི', 'ཀྱི', 'གྱི', 'ཡི'], joined: 'འི', name: 'genitive particle', pick: (c) => (inSet('གང', c) ? 'གི' : inSet('དབས', c) ? 'ཀྱི' : inSet('ནམརལ', c) ? 'གྱི' : null) },
+  ergative: { forms: ['གིས', 'ཀྱིས', 'གྱིས', 'ཡིས'], joined: 'ས', name: 'ergative particle', pick: (c) => (inSet('གང', c) ? 'གིས' : inSet('དབས', c) ? 'ཀྱིས' : inSet('ནམརལ', c) ? 'གྱིས' : null) },
+  ladon: { forms: ['ཏུ', 'དུ', 'སུ', 'རུ'], joined: 'ར', name: 'la-don', pick: (c) => (inSet('གབ', c) ? 'ཏུ' : inSet('དངནམརལ', c) ? 'དུ' : c === 'ས' ? 'སུ' : null) },
+  concessive: { forms: ['ཀྱང', 'ཡང', 'འང'], joined: null, name: 'concessive particle', openForm: 'ཡང', pick: (c) => (inSet('གདབས', c) ? 'ཀྱང' : inSet('ངནམརལ', c) ? 'ཡང' : null) },
+  connective: { forms: ['ཅིང', 'ཞིང', 'ཤིང'], joined: null, name: 'connective', openForm: 'ཞིང', pick: (c) => (inSet('གདབ', c) ? 'ཅིང' : inSet('ངནམརལ', c) ? 'ཞིང' : c === 'ས' ? 'ཤིང' : null) },
+};
+
+/** Sentence-final statement / question particle, by the final letter of the verb before it. */
+const FINAL_PARTICLE: Record<'statement' | 'question', Record<FinalClass, string>> = {
+  statement: { ག: 'གོ', ང: 'ངོ', ད: 'དོ', ན: 'ནོ', བ: 'བོ', མ: 'མོ', ར: 'རོ', ལ: 'ལོ', ས: 'སོ', འ: 'ཝོ', V: 'འོ' },
+  question: { ག: 'གམ', ང: 'ངམ', ད: 'དམ', ན: 'ནམ', བ: 'བམ', མ: 'མམ', ར: 'རམ', ལ: 'ལམ', ས: 'སམ', འ: 'འམ', V: 'འམ' },
+};
+const FINAL_FORMS: Record<'statement' | 'question', Set<string>> = {
+  statement: new Set(['གོ', 'ངོ', 'དོ', 'ནོ', 'བོ', 'མོ', 'རོ', 'ལོ', 'སོ', 'ཝོ', 'འོ', 'ཏོ']),
+  question: new Set(['གམ', 'ངམ', 'དམ', 'ནམ', 'བམ', 'མམ', 'རམ', 'ལམ', 'སམ', 'འམ', 'ཏམ']),
+};
+const FINAL_NAMES: Record<'statement' | 'question', string> = { statement: 'sentence-final particle', question: 'question particle' };
+
+/** Every separate particle form, for recognising "this edit only swapped one particle for another". */
+export const ALL_PARTICLE_FORMS: ReadonlySet<string> = new Set(Object.values(PARTICLES).flatMap((p) => p.forms));
+
+/**
+ * Syllables whose form follows the word before them: particles, nominalizers (པ/བ, པོ/བོ and their joined
+ * forms), connectives (ཏེ/སྟེ/དེ) and sentence-final particles. When the word changes, these change with it
+ * (བཤད་དོ → གསུངས་སོ), so the two belong to one correction.
+ */
+export const DEPENDENT_FORMS: ReadonlySet<string> = new Set([
+  ...ALL_PARTICLE_FORMS,
+  'པ', 'བ', 'པོ', 'བོ', 'པའི', 'བའི', 'པར', 'བར', 'པས', 'བས', 'ཏེ', 'སྟེ', 'དེ',
+  ...FINAL_FORMS.statement,
+  ...FINAL_FORMS.question,
+]);
+
+/** Auxiliary verbs after which གི / ཀྱི is the imperfective marker, not a genitive ("འགྲོ་གི་ཡོད"). */
+const AUX = new Set(['ཡོད', 'རེད', 'ཡིན', 'མེད', 'འདུག', 'མིན', 'མ', 'མི']); // གི་མ་རེད, གི་མི་འདུག
+
+/** Final-particle forms that are also very common word endings (པོ་ བོ་ མོ་: ཆེན་པོ, བུ་མོ). */
+const NOUN_ENDINGS = new Set(['མོ', 'བོ', 'བམ', 'མམ']);
+
+/** Words that look like a particle but are not. Kept small on purpose (see the file comment). */
+function isLexicalException(kind: ParticleKind, prev: string, tok: string, next: string | null, atEnd: boolean, before2: string | null = null): boolean {
+  if (kind === 'genitive' && tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'ཙི')) return true; // ཡི་གེ letter, ཡི་ཙི a little
+  if (kind === 'genitive' && prev === 'ང' && before2 === 'ག') return true; // ཀ་ཁ་ག་ང་གི the alphabet: ང is the letter's name
+  if (kind === 'ergative' && atEnd) return true; // བྱེད་པ་གྱིས། imperative
+  if (kind === 'ladon') {
+    if (tok === 'ཏུ' && prev === 'ཤིན') return true; // ཤིན་ཏུ very
+    if (tok === 'སུ' && next !== null && ['ཡིན', 'ཡོད', 'རེད', 'ཡང', 'ཀྱང', 'ཞིག', 'གིས', 'གྱིས', 'ཀྱིས', 'ལ', 'ལའང', 'ལས', 'ཡོང', 'འདུག', 'མ', 'མི', 'ཆ'].includes(next)) return true; // སུ who
+    if (tok === 'དུ' && next !== null && ['བ', 'མ'].includes(next)) return true; // དུ་བ smoke, དུ་མ many
+    if (tok === 'རུ' && next === 'ཁག') return true; // རུ་ཁག team
+  }
+  if (kind === 'concessive' && prev === 'འོན') return true; // འོན་ཀྱང however
+  if (kind === 'concessive' && tok === 'ཡང' && (prev === 'ཆག' || prev === 'ཞེས' || next === 'ཙམ' || next === 'པོ')) return true; // ཆག་ཡང discount, ཞེས་ཡང 'also', ཡང་ཙམ lightly, ཡང་པོ light
+  if (kind === 'concessive' && tok === 'ཡང' && next !== null && ['བསྐྱར', 'ན', 'ཡང', 'དག', 'སྤེལ'].includes(next)) return true;
+  if (kind === 'connective' && (tok === 'ཤིང' || tok === 'ཞིང')) {
+    if (next !== null && ['ཁ', 'ཏོག', 'པ', 'ཁང', 'ལས', 'ཚལ', 'སྡོང', 'རྟ', 'ཁམས', 'མཁན', 'གཞི'].includes(next)) return true; // ཞིང་ཁ field, ཤིང་ཏོག fruit
+    if (['ལྗོན', 'ལྕུག', 'ཤིང'].includes(prev)) return true; // ལྗོན་ཤིང tree
+  }
+  return false;
+}
+
+/** Correct form after a syllable of class `c`, and whether it is written joined to that syllable. */
+function correctParticle(kind: keyof typeof PARTICLES, c: FinalClass): { form: string; joined: boolean } | null {
+  const spec = PARTICLES[kind];
+  if (isOpen(c)) {
+    if (spec.joined) return { form: spec.joined, joined: true };
+    return spec.openForm ? { form: spec.openForm, joined: false } : null;
+  }
+  const form = spec.pick(c);
+  return form ? { form, joined: false } : null;
+}
+
+/** Find particle-agreement mistakes in `text`. Offsets index `text`. */
+export function detectParticleErrors(text: string): ParticleIssue[] {
+  const toks: Token[] = tokenize(text);
+  const issues: ParticleIssue[] = [];
+  for (let i = 0; i < toks.length; i++) {
+    const tk = toks[i];
+    if (tk.kind !== 'syl') continue;
+    const sep = toks[i - 1];
+    const prev = toks[i - 2];
+    if (!(sep?.kind === 'tsheg' && prev?.kind === 'syl')) continue;
+    const next = toks[i + 1];
+    const next2 = toks[i + 2];
+    const cls = finalClass(prev.t);
+    if (!cls) continue;
+    const nextSyl = next?.kind === 'tsheg' && next2?.kind === 'syl' ? next2.t : null;
+    const atEnd = !next || next.kind === 'shad' || next.kind === 'space';
+
+    for (const [kind, spec] of Object.entries(PARTICLES) as Array<[keyof typeof PARTICLES, ParticleSpec]>) {
+      if (!spec.forms.includes(tk.t)) continue;
+      const want = correctParticle(kind, cls);
+      const before2 = toks[i - 3]?.kind === 'tsheg' && toks[i - 4]?.kind === 'syl' ? toks[i - 4].t : null;
+      if (!want || isLexicalException(kind, prev.t, tk.t, nextSyl, atEnd, before2)) break;
+      if (want.joined) {
+        const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && AUX.has(nextSyl)))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
+        if (accepted) break;
+        issues.push({ start: sep.s, end: tk.e, found: sep.t + tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
+      } else if (tk.t !== want.form && !(kind === 'concessive' && isOpen(cls) && tk.t === 'འང')) {
+        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: (kind === 'connective' && tk.t !== 'ཅིང') || (kind === 'ladon' && tk.t === 'སུ'), anchor: prev.t, cls }); // སུ is usually "who"
+      }
+      break;
+    }
+
+    // sentence-final particles: only when the particle ends the sentence
+    const sentenceEnd = !next || next.kind === 'shad' || next.kind === 'space' || (next.kind === 'tsheg' && (next2?.kind === 'shad' || !next2));
+    if (!sentenceEnd) continue;
+    for (const kind of ['statement', 'question'] as const) {
+      if (!FINAL_FORMS[kind].has(tk.t)) continue;
+      const want = FINAL_PARTICLE[kind][cls];
+      const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
+      const classicalTo = cls === 'ར' && tk.t === 'ཏོ'; // classical "གྱུར་ཏོ"
+      if (tk.t !== want && !accepted && !classicalTo) {
+        issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: NOUN_ENDINGS.has(tk.t) || NOUN_ENDINGS.has(want), anchor: prev.t, cls });
+      }
+    }
+  }
+  return issues;
+}
+
+/** A plain-English reason for a particle correction. */
+export function explainParticle(issue: ParticleIssue): string {
+  const where = isOpen(issue.cls) ? 'a syllable ending in a vowel (or འ)' : `a final ${issue.cls}`;
+  const wrong = issue.found.replace(/་/g, '');
+  if (issue.subtype === 'final_particle') {
+    return `After ${where} the ${FINAL_NAMES[issue.kind as 'statement' | 'question']} is ${issue.suggest}, not ${wrong}.`;
+  }
+  const spec = PARTICLES[issue.kind as keyof typeof PARTICLES];
+  if (isOpen(issue.cls) && spec.joined) {
+    // same wording as the reviewed data: "the genitive is འི joined to the syllable (ཁོའི), not a separate ཀྱི"
+    const short = spec.name.replace(' particle', '');
+    return `After ${where} the ${short} is ${issue.suggest} joined to the syllable (${issue.anchor}${issue.suggest}), not a separate ${wrong}.`;
+  }
+  return `After ${where} the ${spec.name} is ${issue.suggest}, not ${wrong}.`;
+}

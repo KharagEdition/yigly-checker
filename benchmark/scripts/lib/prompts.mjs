@@ -59,7 +59,7 @@ export function loadPrompts() {
   const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, readFileSync(join(PROMPTS_DIR, f), 'utf8').replace(/\r\n/g, '\n')]));
   const hashes = Object.fromEntries(Object.entries(src).map(([k, s]) => [k, createHash('sha256').update(s).digest('hex').slice(0, 12)]));
   const P = {
-    grammar: { system: extractConst(src.grammar, 'GRAMMAR_SYSTEM_PROMPT'), human: extractConst(src.grammar, 'GRAMMAR_HUMAN_TEMPLATE') },
+    grammar: { system: extractConst(src.grammar, 'GRAMMAR_SYSTEM_PROMPT'), human: extractConst(src.grammar, 'GRAMMAR_HUMAN_TEMPLATE'), tibetanAddendum: extractConst(src.grammar, 'GRAMMAR_TIBETAN_ADDENDUM') },
     translation: { system: extractConst(src.translation, 'TRANSLATION_SYSTEM_PROMPT'), human: extractConst(src.translation, 'TRANSLATION_HUMAN_TEMPLATE') },
     tone: { system: extractConst(src.tone, 'TONE_SYSTEM_PROMPT'), human: extractConst(src.tone, 'TONE_HUMAN_TEMPLATE') },
     humanize: { system: extractConst(src.humanize, 'HUMANIZE_SYSTEM_PROMPT'), human: extractConst(src.humanize, 'HUMANIZE_HUMAN_TEMPLATE'), voices: extractVoices(src.humanize) },
@@ -73,7 +73,8 @@ const LANG_NAME = { en: 'English', bo: 'Tibetan' };
 export function buildMessages(prompts, c) {
   switch (c.task) {
     case 'grammar':
-      return { system: fill(prompts.grammar.system, {}), user: fill(prompts.grammar.human, { text: c.input }) };
+      // Tibetan text gets the app's Tibetan checklist appended to the system prompt (grammar.service.ts).
+      return { system: fill(prompts.grammar.system, {}) + (c.language === 'bo' ? fill(prompts.grammar.tibetanAddendum, {}) : ''), user: fill(prompts.grammar.human, { text: c.input }) };
     case 'translation':
       return {
         system: fill(prompts.translation.system, {}),

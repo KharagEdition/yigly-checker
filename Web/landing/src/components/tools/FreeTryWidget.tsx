@@ -179,11 +179,16 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
                   <p className={`text-foreground mb-4 ${textClass(result.data.corrected)}`}>{result.data.corrected}</p>
                   <ul className="space-y-2 mb-4">
                     {result.data.corrections.map((c, i) => (
-                      <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="px-2 py-0.5 rounded bg-primary-subtle text-primary text-xs font-medium capitalize">
-                          {c.type.replace("_", " ")}
-                        </span>
-                        <CorrectionChange original={c.original} replacement={c.replacement} />
+                      <li key={i} className="text-sm">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-primary-subtle text-primary text-xs font-medium capitalize">
+                            {c.type.replace("_", " ")}
+                          </span>
+                          <CorrectionChange original={c.original} replacement={c.replacement} />
+                        </div>
+                        {c.explanation && (
+                          <p className={`mt-1 text-xs text-foreground-secondary ${textClass(c.explanation)}`}>{c.explanation}</p>
+                        )}
                       </li>
                     ))}
                   </ul>

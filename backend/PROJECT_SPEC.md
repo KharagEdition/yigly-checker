@@ -439,6 +439,8 @@ interface AiProvider {
 | `OPENROUTER_API_KEY` | OpenRouter key for the English model chain (`OpenRouter_API_KEY` also accepted). Without it English uses the default model. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md` |
 | `AI_ENGLISH_CHAIN_ENABLED` | `false` turns the English chain off (English goes back to Gemini). Default `true` |
 | `AI_CHAIN_RETRY_DELAY_MS` | Pause between attempts inside the chain (default `200`) |
+| `TIBETAN_RULES_ENABLED` | `false` turns off the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied to the model's text). Default `true`. See `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md` |
+| `TIBETAN_PROMPT_HINTS_ENABLED` | `false` removes the Tibetan checklist (honorific words, ergative) from the grammar prompt for Tibetan text. Default `true` |
 | `OPENAI_MODEL` | OpenAI model (default: `gpt-4o`) |
 | `ANTHROPIC_MODEL` | Anthropic model (default: `claude-opus-4-6`) |
 

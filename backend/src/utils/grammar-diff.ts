@@ -12,9 +12,9 @@
  * which cannot be derived locally) and reconstruct the corrections here with a
  * deterministic diff. This is the same approach as the original Python
  * `/grammar-check-short` endpoint, but using a proper Myers O(ND) diff (the
- * algorithm behind git and Python's difflib) over a language-aware token
- * stream so it works for both English (word/whitespace) and Tibetan
- * (tsheg ་ / shad ། delimited syllables).
+ * algorithm behind git and Python's difflib) over a word/whitespace token
+ * stream. Tibetan is diffed separately (utils/tibetan): it aligns on syllables
+ * and words and gives each correction a rule-based reason.
  *
  * GUARANTEES
  * ──────────
@@ -25,6 +25,7 @@
  */
 
 import type { GrammarCorrection, IssueType } from '../types';
+import { computeTibetanCorrections } from './tibetan/classify';
 
 /** Confidence assigned to deterministically-derived corrections. */
 const DERIVED_CONFIDENCE = 0.9;
@@ -38,32 +39,12 @@ const DERIVED_CONFIDENCE = 0.9;
  */
 const MAX_EDIT_DISTANCE = 2000;
 
-// ── Tibetan delimiters ──────────────────────────────────────────────────────
-// tsheg (intersyllabic), shads (sentence/clause), and their variants.
-const TIBETAN_DELIMITERS = new Set([
-  '་', // ་ tsheg
-  '༌', // ༌ non-breaking tsheg
-  '།', // ། shad
-  '༎', // ༎ nyis shad
-  '༏', // ༏
-  '༐', // ༐
-  '༑', // ༑ rin chen spungs shad
-  '༒', // ༒
-  '༔', // ༔
-]);
-
-const TIBETAN_RANGE = /[ༀ-࿿]/;
-
-/** High-register (honorific) Tibetan syllables — used to classify register shifts. */
-const HONORIFIC_SYLLABLES = ['སྐུ', 'ཞལ', 'ཕྱག', 'གསུང', 'ཐུགས', 'དགོངས', 'ཆིབས'];
-
 interface Tokenized {
   tokens: string[];
   /** starts[i] = UTF-16 offset where tokens[i] begins in the source string. */
   starts: number[];
 }
 
-const isMark = (ch: string): boolean => /\p{M}/u.test(ch);
 const isLatinWordChar = (ch: string): boolean =>
   /[\p{L}\p{M}\p{Nd}]/u.test(ch) || ch === "'" || ch === '’' || ch === '-';
 
@@ -77,21 +58,10 @@ const isLatinWordChar = (ch: string): boolean =>
  *  - a maximal run of whitespace,
  *  - any other single character on its own.
  *
- * Tibetan tokens (grapheme-cluster granularity):
- *  - one base consonant/vowel + its trailing combining marks and subjoined
- *    letters (all category \p{M}) → one cluster,
- *  - tsheg (་) / shad (།) and other delimiters as their own single token,
- *  - whitespace runs as one token.
  *
- * WHY GRAPHEME CLUSTERS FOR TIBETAN: Tibetan has no inter-word spaces, and the
- * most common error is a *missing tsheg*, which glues two syllables into one
- * "word". Syllable-level tokens therefore cannot align across a missing tsheg
- * and the diff cascades into garbage. Cluster-level granularity aligns the
- * shared syllables and isolates the real edit (an inserted tsheg or a changed
- * vowel), matching how diff-match-patch operates on scripts without word
- * boundaries.
+ * (Tibetan is handled by utils/tibetan, which aligns on syllables and words.)
  */
-function tokenize(text: string, isTibetan: boolean): Tokenized {
+function tokenize(text: string): Tokenized {
   const tokens: string[] = [];
   const starts: number[] = [];
 
@@ -109,17 +79,7 @@ function tokenize(text: string, isTibetan: boolean): Tokenized {
       continue;
     }
 
-    if (isTibetan && TIBETAN_RANGE.test(ch) && !TIBETAN_DELIMITERS.has(ch) && !isMark(ch)) {
-      // Tibetan base char + trailing combining marks / subjoined letters.
-      const start = i;
-      i++;
-      while (i < n && isMark(text[i])) i++;
-      tokens.push(text.slice(start, i));
-      starts.push(start);
-      continue;
-    }
-
-    if (!isTibetan && isLatinWordChar(ch)) {
+    if (isLatinWordChar(ch)) {
       const start = i;
       while (i < n && isLatinWordChar(text[i])) i++;
       tokens.push(text.slice(start, i));
@@ -291,25 +251,6 @@ function levenshtein(a: string, b: string): number {
 const hasLetterOrDigit = (s: string): boolean => /[\p{L}\p{Nd}]/u.test(s);
 const isSingleWord = (s: string): boolean => /^[\p{L}\p{M}\p{Nd}'’-]+$/u.test(s.trim());
 
-function classifyTibetan(original: string, replacement: string): IssueType {
-  const stripDelims = (s: string) =>
-    [...s].filter((ch) => !TIBETAN_DELIMITERS.has(ch) && !/\s/.test(ch)).join('');
-
-  const o = stripDelims(original);
-  const r = stripDelims(replacement);
-
-  // Same syllables, only tsheg/shad/whitespace changed → punctuation.
-  if (o === r) return 'punctuation';
-
-  // Register shift: one side is exactly an honorific syllable, the other isn't.
-  // Exact match (not substring) avoids false positives from realigned stacks.
-  const isHonorific = (s: string) => HONORIFIC_SYLLABLES.includes(s);
-  if (isHonorific(o) !== isHonorific(r)) return 'honorific';
-
-  if (o === '' || r === '') return 'grammar';
-  return 'spelling';
-}
-
 function classifyLatin(original: string, replacement: string): IssueType {
   const o = original.trim();
   const r = replacement.trim();
@@ -332,11 +273,6 @@ function classifyLatin(original: string, replacement: string): IssueType {
   }
 
   return 'word_choice';
-}
-
-function classify(original: string, replacement: string, isTibetan: boolean): IssueType {
-  if (isTibetan) return classifyTibetan(original, replacement);
-  return classifyLatin(original, replacement);
 }
 
 const EXPLANATIONS: Record<IssueType, string> = {
@@ -364,8 +300,8 @@ function explain(type: IssueType, original: string, replacement: string): string
  *
  * @param original  The (sanitized) input text — corrections index into this.
  * @param fixed     The model's corrected text.
- * @param language  Detected language code (e.g. 'bo', 'en'). Only 'bo' enables
- *                  Tibetan-aware tokenization/classification.
+ * @param language  Detected language code (e.g. 'bo', 'en'). 'bo' is handled by
+ *                  utils/tibetan (syllable/word diff with rule-based reasons).
  */
 export function computeCorrections(
   original: string,
@@ -374,16 +310,17 @@ export function computeCorrections(
 ): GrammarCorrection[] {
   if (original === fixed) return [];
 
-  const isTibetan = language === 'bo';
-  const a = tokenize(original, isTibetan);
-  const b = tokenize(fixed, isTibetan);
+  if (language === 'bo') return computeTibetanCorrections(original, fixed);
+
+  const a = tokenize(original);
+  const b = tokenize(fixed);
 
   const ops = diffOpcodes(a.tokens, b.tokens);
 
   // Fallback: edit distance too large — emit one coarse correction.
   if (ops === null) {
     return [
-      buildCorrection(0, original.length, original, fixed, isTibetan),
+      buildCorrection(0, original.length, original, fixed),
     ].filter((c): c is GrammarCorrection => c !== null);
   }
 
@@ -411,16 +348,15 @@ export function computeCorrections(
       endIndex,
       originalStr,
       replacementStr,
-      isTibetan,
     );
-    if (correction) corrections.push(...splitTrailingPunctuation(correction, isTibetan));
+    if (correction) corrections.push(...splitTrailingPunctuation(correction));
   }
 
   return corrections;
 }
 
 /** Sentence-final punctuation we peel off a merged word+punctuation edit. */
-const TRAILING_PUNCT = /[.,!?;:།༎]+$/u;
+const TRAILING_PUNCT = /[.,!?;:]+$/u;
 
 /**
  * When a word edit and an adjacent punctuation insertion get merged into one
@@ -428,10 +364,7 @@ const TRAILING_PUNCT = /[.,!?;:།༎]+$/u;
  * period), split them back into a word correction + a punctuation correction.
  * This matches how reviewers/products report them as distinct issues.
  */
-function splitTrailingPunctuation(
-  c: GrammarCorrection,
-  isTibetan: boolean,
-): GrammarCorrection[] {
+function splitTrailingPunctuation(c: GrammarCorrection): GrammarCorrection[] {
   const match = c.replacement.match(TRAILING_PUNCT);
   if (!match) return [c];
 
@@ -443,9 +376,9 @@ function splitTrailingPunctuation(
   if (core.trim() === '') return [c];
 
   const out: GrammarCorrection[] = [];
-  const wordEdit = buildCorrection(c.start_index, c.end_index, c.original, core, isTibetan);
+  const wordEdit = buildCorrection(c.start_index, c.end_index, c.original, core);
   if (wordEdit) out.push(wordEdit);
-  const punctEdit = buildCorrection(c.end_index, c.end_index, '', punct, isTibetan);
+  const punctEdit = buildCorrection(c.end_index, c.end_index, '', punct);
   if (punctEdit) out.push(punctEdit);
 
   return out.length > 0 ? out : [c];
@@ -456,13 +389,12 @@ function buildCorrection(
   endIndex: number,
   original: string,
   replacement: string,
-  isTibetan: boolean,
 ): GrammarCorrection | null {
   // Skip no-op and whitespace-only shuffles — not user-meaningful.
   if (original === replacement) return null;
   if (original.trim() === '' && replacement.trim() === '') return null;
 
-  const error_type = classify(original, replacement, isTibetan);
+  const error_type = classifyLatin(original, replacement);
   return {
     error_type,
     original,
