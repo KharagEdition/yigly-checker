@@ -209,6 +209,11 @@ export interface FirestoreUser {
   tierSince?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
+  /** What the user may do. Absent on older accounts = 'user'. */
+  role?: import('../domain/access').UserRole;
+  /** Group the user belongs to (limits and tier come from the group). */
+  groupId?: string;
+  schemaVersion?: number;
 }
 
 export interface FirestoreDocument {

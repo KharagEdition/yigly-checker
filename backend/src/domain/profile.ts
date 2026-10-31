@@ -1,0 +1,59 @@
+/**
+ * User profile — the fields used for analysis and personalisation. Kept apart from the
+ * identity record (`users`) so it can be exported or erased on its own, and so analytics
+ * never needs the email.
+ *
+ * At sign-up only `ageGroup` is asked. Everything else is optional and edited later.
+ */
+
+export const AGE_GROUPS = ['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus', 'undisclosed'] as const;
+export type AgeGroup = (typeof AGE_GROUPS)[number];
+
+export const GENDERS = ['female', 'male', 'non_binary', 'undisclosed'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export const OCCUPATIONS = ['student', 'teacher', 'monastic', 'writer', 'translator', 'office', 'other'] as const;
+export type Occupation = (typeof OCCUPATIONS)[number];
+
+export const TIBETAN_LEVELS = ['native', 'fluent', 'learning', 'beginner'] as const;
+export type TibetanLevel = (typeof TIBETAN_LEVELS)[number];
+
+export const WRITES_FOR = ['school', 'work', 'social', 'religious', 'publishing', 'personal'] as const;
+export type WritesFor = (typeof WRITES_FOR)[number];
+
+export interface ProfileConsent {
+  analytics: boolean;
+  marketing: boolean;
+  research: boolean;
+  consentedAt: string;
+}
+
+export interface ProfileDoc {
+  userId: string;
+  ageGroup?: AgeGroup;
+  gender?: Gender;
+  /** ISO-3166 alpha-2, upper case. */
+  country?: string;
+  region?: string;
+  occupation?: Occupation;
+  tibetanLevel?: TibetanLevel;
+  writesFor?: WritesFor[];
+  heardFrom?: string;
+  interests?: string[];
+  consent: ProfileConsent;
+  createdAt: string;
+  updatedAt: string;
+  schemaVersion: number;
+}
+
+export const PROFILE_SCHEMA_VERSION = 1;
+
+/** Consent defaults for a new profile: analytics is off for under-18s, research/marketing always opt-in. */
+export function defaultConsent(ageGroup: AgeGroup | undefined, now: string): ProfileConsent {
+  return {
+    analytics: ageGroup !== 'under_18',
+    marketing: false,
+    research: false,
+    consentedAt: now,
+  };
+}

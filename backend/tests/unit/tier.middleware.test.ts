@@ -2,10 +2,10 @@
  * requirePaidTier middleware tests — tier lookup is mocked.
  */
 
-const mockGetUserTier = jest.fn();
+const mockGetAccess = jest.fn();
 
-jest.mock('../../src/repositories/token-quota.repository', () => ({
-  tokenQuotaRepository: { getUserTier: (...args: unknown[]) => mockGetUserTier(...args) },
+jest.mock('../../src/services/access.service', () => ({
+  accessService: { getAccess: (...args: unknown[]) => mockGetAccess(...args) },
 }));
 
 jest.mock('../../src/config/firebase', () => ({
@@ -24,16 +24,16 @@ function run(user?: { uid: string }) {
 }
 
 describe('requirePaidTier', () => {
-  beforeEach(() => mockGetUserTier.mockReset());
+  beforeEach(() => mockGetAccess.mockReset());
 
   it('lets paid users through', async () => {
-    mockGetUserTier.mockResolvedValue('paid');
+    mockGetAccess.mockResolvedValue({ tier: 'paid' });
     const next = await run({ uid: 'u1' });
     expect(next).toHaveBeenCalledWith();
   });
 
   it('refuses free users with 403 PREMIUM_REQUIRED', async () => {
-    mockGetUserTier.mockResolvedValue('free');
+    mockGetAccess.mockResolvedValue({ tier: 'free' });
     const next = await run({ uid: 'u1' });
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'PREMIUM_REQUIRED', statusCode: 403 }),
@@ -43,11 +43,11 @@ describe('requirePaidTier', () => {
   it('refuses requests without a user with 401', async () => {
     const next = await run(undefined);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 401 }));
-    expect(mockGetUserTier).not.toHaveBeenCalled();
+    expect(mockGetAccess).not.toHaveBeenCalled();
   });
 
   it('passes a lookup error on instead of letting the request through', async () => {
-    mockGetUserTier.mockRejectedValue(new Error('firestore down'));
+    mockGetAccess.mockRejectedValue(new Error('firestore down'));
     const next = await run({ uid: 'u1' });
     expect(next).toHaveBeenCalledWith(expect.any(Error));
     expect(next).not.toHaveBeenCalledWith();
