@@ -1,0 +1,129 @@
+import XCTest
+@testable import YiglyCore
+
+/// Scripted transport: returns queued responses in order and records requests.
+private final class StubTransport: @unchecked Sendable {
+    var responses: [(status: Int, body: String)]
+    private(set) var requests: [URLRequest] = []
+
+    init(_ responses: [(Int, String)]) {
+        self.responses = responses.map { (status: $0.0, body: $0.1) }
+    }
+
+    func handle(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        requests.append(request)
+        let next = responses.removeFirst()
+        let response = HTTPURLResponse(url: request.url!, statusCode: next.status,
+                                       httpVersion: nil, headerFields: nil)!
+        return (Data(next.body.utf8), response)
+    }
+}
+
+final class APIClientTests: XCTestCase {
+
+    private let grammarJSON = """
+    {"success":true,"data":{"original":"She go to school.","corrected":"She goes to school.",
+     "isCorrect":false,"language":"en","honorificRegister":"unknown",
+     "corrections":[{"error_type":"grammar","original":"go","replacement":"goes",
+       "start_index":4,"end_index":6,"explanation":"Subject-verb agreement.","confidence":0.9,"group_id":"go"}],
+     "correctionGroups":[],"suggestions":[],"engine":"llm+diff",
+     "summary":{"total":1,"byType":{"grammar":1}},
+     "meta":{"model":"m","provider":"p","processingTimeMs":1}}}
+    """
+
+    private func client(_ stub: StubTransport, tokens: TokenStoring) -> APIClient {
+        APIClient(baseURL: URL(string: "https://example.test/v1/")!, tokens: tokens,
+                  transport: { try await stub.handle($0) })
+    }
+
+    func testDecodesCheckV2AndSendsBearerToken() async throws {
+        let stub = StubTransport([(200, grammarJSON)])
+        let api = client(stub, tokens: MemoryTokenStore(accessToken: "A1", refreshToken: "R1"))
+
+        let result = try await api.checkGrammar("She go to school.")
+
+        XCTAssertEqual(result.corrected, "She goes to school.")
+        XCTAssertEqual(result.corrections.first?.replacement, "goes")
+        XCTAssertEqual(result.engine, "llm+diff")
+        XCTAssertEqual(stub.requests.first?.value(forHTTPHeaderField: "Authorization"), "Bearer A1")
+        XCTAssertEqual(stub.requests.first?.url?.path, "/v1/grammar/check-v2")
+    }
+
+    func testRefreshesOnceOn401ThenRetries() async throws {
+        let stub = StubTransport([
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"expired","statusCode":401}}"#),
+            (200, #"{"success":true,"data":{"accessToken":"A2"}}"#),
+            (200, grammarJSON),
+        ])
+        let tokens = MemoryTokenStore(accessToken: "A1", refreshToken: "R1")
+        let api = client(stub, tokens: tokens)
+
+        _ = try await api.checkGrammar("She go to school.")
+
+        XCTAssertEqual(tokens.accessToken, "A2")
+        XCTAssertEqual(stub.requests.map { $0.url!.path },
+                       ["/v1/grammar/check-v2", "/v1/auth/refresh", "/v1/grammar/check-v2"])
+        XCTAssertEqual(stub.requests.last?.value(forHTTPHeaderField: "Authorization"), "Bearer A2")
+    }
+
+    func testFailedRefreshSignsOut() async {
+        let stub = StubTransport([
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"expired","statusCode":401}}"#),
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"bad refresh","statusCode":401}}"#),
+        ])
+        let tokens = MemoryTokenStore(accessToken: "A1", refreshToken: "R1")
+        let api = client(stub, tokens: tokens)
+
+        do {
+            _ = try await api.checkGrammar("x y z")
+            XCTFail("expected notSignedIn")
+        } catch {
+            XCTAssertEqual(error as? APIError, .notSignedIn)
+        }
+        XCTAssertNil(tokens.accessToken)
+    }
+
+    func testMapsServerErrorEnvelope() async {
+        let stub = StubTransport([
+            (403, #"{"success":false,"error":{"code":"PREMIUM_REQUIRED","message":"The Humanizer is available on the Premium plan.","statusCode":403}}"#),
+        ])
+        let api = client(stub, tokens: MemoryTokenStore(accessToken: "A1", refreshToken: "R1"))
+
+        do {
+            _ = try await api.humanize("Some text that sounds robotic.")
+            XCTFail("expected server error")
+        } catch let error as APIError {
+            XCTAssertTrue(error.isQuotaOrPlanLimit)
+            XCTAssertEqual(error.errorDescription, "The Humanizer is available on the Premium plan.")
+        } catch {
+            XCTFail("unexpected \(error)")
+        }
+    }
+
+    func testNotSignedInWithoutToken() async {
+        let stub = StubTransport([])
+        let api = client(stub, tokens: MemoryTokenStore())
+        do {
+            _ = try await api.translate("hello", to: "bo")
+            XCTFail("expected notSignedIn")
+        } catch {
+            XCTAssertEqual(error as? APIError, .notSignedIn)
+        }
+        XCTAssertTrue(stub.requests.isEmpty)
+    }
+
+    func testLoginStoresTokens() async throws {
+        let stub = StubTransport([
+            (200, #"{"success":true,"data":{"accessToken":"A","refreshToken":"R","user":{"uid":"u1","email":"a@b.c","name":"A","picture":""}}}"#),
+        ])
+        let tokens = MemoryTokenStore()
+        let api = client(stub, tokens: tokens)
+
+        let response = try await api.login(firebaseToken: "firebase-id-token")
+
+        XCTAssertEqual(response.user?.uid, "u1")
+        XCTAssertEqual(tokens.accessToken, "A")
+        XCTAssertEqual(tokens.refreshToken, "R")
+        XCTAssertNil(stub.requests.first?.value(forHTTPHeaderField: "Authorization"))
+    }
+}

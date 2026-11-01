@@ -1,0 +1,98 @@
+# XcodeGen spec — run `xcodegen` in this folder (on a Mac) to create YiglyChecker.xcodeproj.
+# The .xcodeproj is generated and not committed; edit this file instead.
+name: YiglyChecker
+
+options:
+  bundleIdPrefix: com.kharagedition
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: Config/Project.xcconfig
+  Release: Config/Project.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: $(YIGLY_TEAM_ID)
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  YiglyCore:
+    path: Packages/YiglyCore
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "12.0.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: "8.0.0"
+
+targets:
+  # ── Containing app: sign-in, keyboard setup guide, settings ─────────────────
+  YiglyChecker:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Yigly Checker
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        YiglyKeychainAccessGroup: $(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared
+        CFBundleURLTypes:
+          - CFBundleURLName: google-sign-in
+            CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
+    entitlements:
+      path: App/YiglyChecker.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.kharagedition.yiglychecker]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kharagedition.yiglychecker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - package: YiglyCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: GoogleSignIn
+        product: GoogleSignIn
+      - target: YiglyKeyboard
+
+  # ── Custom keyboard extension: English + Tibetan typing, Yigly assistant ────
+  YiglyKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Yigly
+        YiglyKeychainAccessGroup: $(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: bo
+            # Needed for network calls (grammar, tone, translate, humanize).
+            # Typing and English suggestions work without it.
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/YiglyKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.kharagedition.yiglychecker]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kharagedition.yiglychecker.keyboard
+    dependencies:
+      - package: YiglyCore
