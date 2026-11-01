@@ -6,9 +6,9 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 | Target | What it is |
 |---|---|
-| `YiglyChecker` (`App/`) | Containing app: Google sign-in, keyboard setup guide, a field to try the keyboard. |
+| `YiglyChecker` (`App/`) | Containing app: Google sign-in, then four tabs: Home (keyboard setup, a field to try it), History, Account (plan, usage, Premium), Settings. |
 | `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Tone, Translate, Humanize). |
-| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
 
 ## What the keyboard does
 
@@ -35,6 +35,33 @@ suggestion bar.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
 
 Typing and English suggestions work offline and without Full Access.
+
+## What the app does
+
+| Tab | What it shows | Backend |
+|---|---|---|
+| **Home** | Keyboard setup steps and a field to try the keyboard. | — |
+| **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
+| **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
+| **Settings** | Default script, Wylie, English autocorrect, key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+
+**Premium** uses StoreKit 2 auto-renewing subscriptions
+(`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
+`App/PurchaseManager.swift`). The backend decides the plan, and it has **no
+endpoint to verify App Store purchases yet**: the app sends each signed
+transaction to the proposed `POST /v1/billing/apple/verify` and, until that
+exists, shows "waiting for the server". Proposal, plus account deletion
+(also missing; Settings opens a support email for now):
+[`docs/ios-purchases.md`](docs/ios-purchases.md). To test purchases in Xcode
+before App Store Connect is set up, add a StoreKit Configuration file with those
+two product IDs (File › New › File › StoreKit Configuration File) and select it
+in the scheme's Run › Options.
+
+**Keyboard settings** are stored by `KeyboardSettings` in the App Group
+defaults. `script` and `wylie` are the keys `TypingEngine` already uses. The
+keyboard still has to be pointed at them: build its `TypingEngine` with
+`settings: KeyboardSettings.sharedDefaults` (it uses `.standard` today), and
+read `autocorrect`, `keySound` and `haptics` from `KeyboardSettings()`.
 
 ## Build on the Mac
 
@@ -63,7 +90,8 @@ They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
 ```
 
-57 tests cover the API client (token refresh, error mapping), correction
+71 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+purchase verification, history recording), keyboard settings, correction
 locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
 `TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
 autocorrect + undo). They pass on Swift 6.0 (Linux). The keyboard and app
@@ -90,5 +118,8 @@ These behave differently per host app and can't be verified in code:
 - **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
   research notes on Monlam and OpenPecha).
 - Sign in with Apple (App Store review usually expects it next to Google).
+- Backend: App Store purchase verification, server notifications and
+  `DELETE /v1/user` ([`docs/ios-purchases.md`](docs/ios-purchases.md)).
+- Keyboard: read the App Group settings (see *What the app does*).
 - Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.
 - App icon (`App/Assets.xcassets/AppIcon.appiconset` is empty).

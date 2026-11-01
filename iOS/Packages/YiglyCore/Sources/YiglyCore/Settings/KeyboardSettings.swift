@@ -1,0 +1,72 @@
+import Foundation
+
+/// Preferences set in the app and read by the keyboard, stored in the App Group
+/// `UserDefaults`. `script` and `wylie` are the keys `TypingEngine` already reads
+/// and writes, so the keyboard picks them up once it builds its engine with
+/// `KeyboardSettings.sharedDefaults` instead of `.standard`.
+public struct KeyboardSettings: @unchecked Sendable {
+    public enum Key {
+        public static let script = "script"
+        public static let wylie = "wylie"
+        public static let autocorrect = "autocorrect"
+        public static let keySound = "keySound"
+        public static let haptics = "haptics"
+        public static let saveHistory = "saveHistory"
+    }
+
+    /// The App Group defaults; standard defaults where the group isn't available
+    /// (Linux tests, builds without the entitlement).
+    public static var sharedDefaults: UserDefaults {
+        UserDefaults(suiteName: AppConfig.appGroupID) ?? .standard
+    }
+
+    public let defaults: UserDefaults
+
+    public init(defaults: UserDefaults = KeyboardSettings.sharedDefaults) {
+        self.defaults = defaults
+        defaults.register(defaults: [
+            Key.script: TypingEngine.Script.tibetan.rawValue,
+            Key.wylie: false,
+            Key.autocorrect: true,
+            Key.keySound: true,
+            Key.haptics: false,
+            Key.saveHistory: true,
+        ])
+    }
+
+    /// The script the keyboard opens with. The keyboard also saves the last one used here.
+    public var script: TypingEngine.Script {
+        get { TypingEngine.Script(rawValue: defaults.string(forKey: Key.script) ?? "") ?? .tibetan }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.script) }
+    }
+
+    /// Tibetan is typed with Extended Wylie on Latin keys.
+    public var wylie: Bool {
+        get { defaults.bool(forKey: Key.wylie) }
+        nonmutating set { defaults.set(newValue, forKey: Key.wylie) }
+    }
+
+    /// English autocorrect on space.
+    public var autocorrect: Bool {
+        get { defaults.bool(forKey: Key.autocorrect) }
+        nonmutating set { defaults.set(newValue, forKey: Key.autocorrect) }
+    }
+
+    /// Key click sound (the system click, which also follows the iPhone's own setting).
+    public var keySound: Bool {
+        get { defaults.bool(forKey: Key.keySound) }
+        nonmutating set { defaults.set(newValue, forKey: Key.keySound) }
+    }
+
+    /// A light haptic tap on each key (needs Full Access on iOS).
+    public var haptics: Bool {
+        get { defaults.bool(forKey: Key.haptics) }
+        nonmutating set { defaults.set(newValue, forKey: Key.haptics) }
+    }
+
+    /// Keep a local history of checks and rewrites (History tab).
+    public var saveHistory: Bool {
+        get { defaults.bool(forKey: Key.saveHistory) }
+        nonmutating set { defaults.set(newValue, forKey: Key.saveHistory) }
+    }
+}

@@ -28,7 +28,7 @@ struct RootView: View {
 
     var body: some View {
         if session.isSignedIn {
-            HomeView()
+            MainTabView()
         } else {
             SignInView()
         }

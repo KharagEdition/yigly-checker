@@ -14,14 +14,21 @@ final class SessionModel: ObservableObject {
     @Published private(set) var isWorking = false
     @Published var errorMessage: String?
     @Published private(set) var userName: String?
+    @Published private(set) var userEmail: String?
 
-    private let api: APIClient
+    /// Shared with the Account, History and Settings screens.
+    let api: APIClient
 
     init(api: APIClient = APIClient()) {
         self.api = api
         self.isSignedIn = api.isSignedIn
-        self.userName = Auth.isConfigured ? Auth.auth().currentUser?.displayName : nil
+        let user = Auth.isConfigured ? Auth.auth().currentUser : nil
+        self.userName = user?.displayName
+        self.userEmail = user?.email
     }
+
+    /// Firebase uid, which is also the backend's user id.
+    var userID: String? { Auth.isConfigured ? Auth.auth().currentUser?.uid : nil }
 
     var isFirebaseConfigured: Bool { Auth.isConfigured }
 
@@ -47,6 +54,7 @@ final class SessionModel: ObservableObject {
             let firebaseToken = try await authResult.user.getIDToken()
             let login = try await api.login(firebaseToken: firebaseToken)
             userName = login.user?.name ?? authResult.user.displayName
+            userEmail = login.user?.email ?? authResult.user.email
             isSignedIn = true
             errorMessage = nil
         } catch let error as GIDSignInError where error.code == .canceled {
@@ -61,6 +69,7 @@ final class SessionModel: ObservableObject {
         GIDSignIn.sharedInstance.signOut()
         if Auth.isConfigured { try? Auth.auth().signOut() }
         userName = nil
+        userEmail = nil
         isSignedIn = false
     }
 }

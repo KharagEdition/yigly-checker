@@ -29,4 +29,10 @@ public enum APIError: Error, Equatable, LocalizedError {
         }
         return false
     }
+
+    /// The server has no such route yet (e.g. the proposed App Store verify endpoint).
+    public var isEndpointMissing: Bool {
+        if case .server(_, _, let status) = self { return status == 404 }
+        return false
+    }
 }
