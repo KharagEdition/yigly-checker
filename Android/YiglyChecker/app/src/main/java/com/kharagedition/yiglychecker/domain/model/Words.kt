@@ -9,7 +9,8 @@ import java.util.Locale
 /**
  * Plans, word counting and plan-limit errors. Users see and pay in words, never AI tokens.
  *
- *   Free     2,000 words a day,     500 characters per request
+ *   Free     5,000 words a day,     500 characters per request; at most [FREE_EXTRAS_WORDS] of them
+ *            for Rewrite/Tone, Translate and Write (the "extras"). Grammar checks are not part of it.
  *   Starter  200,000 words a month, 2,000 characters per request
  *   Premium  unlimited words,       no character cap
  *
@@ -84,10 +85,16 @@ object WordCount {
     fun billable(text: String): Int = count(text).billable
 }
 
+/** Free's daily words for Rewrite/Tone, Translate and Write, when the server does not say. */
+const val FREE_EXTRAS_WORDS = 200
+
 /** Error codes the API uses for plan limits. */
 object PlanErrorCodes {
     const val TEXT_TOO_LONG = "TEXT_TOO_LONG_FOR_PLAN"
     const val WORD_LIMIT = "WORD_LIMIT_REACHED"
+
+    /** `error.details.scope` of a [WORD_LIMIT] refusal that only covers Rewrite, Translate and Write. */
+    const val SCOPE_EXTRAS = "extras"
 
     /** Codes older servers send for the same thing as [WORD_LIMIT]. */
     private val OLD_WORD_LIMIT = setOf("TOKEN_QUOTA_EXCEEDED", "QUOTA_EXCEEDED")
@@ -120,6 +127,17 @@ sealed class PlanLimitError {
             }
     }
 
+    /**
+     * The plan's daily words for Rewrite/Tone, Translate and Write are used up (429 `WORD_LIMIT_REACHED`
+     * with `details.scope = "extras"`). Grammar checks still work.
+     */
+    data class ExtrasLimitReached(
+        val limit: Int? = null,
+        val used: Int? = null,
+        val resetAt: String? = null,
+        val plan: Plan? = null
+    ) : PlanLimitError()
+
     /** The same refusal as an [ApiResult.Error], so callers handle local and server refusals alike. */
     fun toApiError(): ApiResult.Error = when (this) {
         is TextTooLong -> ApiResult.Error(
@@ -135,6 +153,19 @@ sealed class PlanLimitError {
             errorCode = PlanErrorCodes.WORD_LIMIT,
             details = mapOf("limit" to limit, "used" to used, "resetAt" to resetAt, "plan" to plan?.name?.lowercase())
         )
+        is ExtrasLimitReached -> ApiResult.Error(
+            message = "${(plan ?: Plan.FREE).displayName()} includes ${formatCount(limit ?: FREE_EXTRAS_WORDS)} words a day " +
+                "for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.",
+            code = 429,
+            errorCode = PlanErrorCodes.WORD_LIMIT,
+            details = mapOf(
+                "scope" to PlanErrorCodes.SCOPE_EXTRAS,
+                "limit" to limit,
+                "used" to used,
+                "resetAt" to resetAt,
+                "plan" to plan?.name?.lowercase()
+            )
+        )
     }
 
     companion object {
@@ -146,6 +177,12 @@ sealed class PlanLimitError {
                     val maxChars = d.int("maxChars") ?: return null
                     TextTooLong(maxChars = maxChars, length = d.int("length") ?: 0, plan = Plan.fromString(d["plan"] as? String))
                 }
+                PlanErrorCodes.isWordLimit(error.errorCode) && d["scope"] == PlanErrorCodes.SCOPE_EXTRAS -> ExtrasLimitReached(
+                    limit = d.int("limit"),
+                    used = d.int("used"),
+                    resetAt = d["resetAt"] as? String,
+                    plan = (d["plan"] as? String)?.let(Plan::fromString)
+                )
                 PlanErrorCodes.isWordLimit(error.errorCode) -> WordLimitReached(
                     limit = d.int("limit"),
                     used = d.int("used"),

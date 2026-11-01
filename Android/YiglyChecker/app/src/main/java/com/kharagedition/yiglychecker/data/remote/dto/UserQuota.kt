@@ -46,7 +46,26 @@ data class WordUsage(
 
     /** How many words one Tibetan syllable counts as. */
     @SerializedName("tibetanSyllableWeight")
-    val tibetanSyllableWeight: Int? = null
+    val tibetanSyllableWeight: Int? = null,
+
+    /** Words for Rewrite/Tone, Translate and Write; only on plans that have such an allowance (Free). */
+    @SerializedName("extras")
+    val extras: ExtrasUsage? = null
+)
+
+/** `quota.words.extras`: the share of the period's words that Rewrite/Tone, Translate and Write may use. */
+data class ExtrasUsage(
+    @SerializedName("used")
+    val used: Int = 0,
+
+    @SerializedName("limit")
+    val limit: Int? = null,
+
+    @SerializedName("remaining")
+    val remaining: Int? = null,
+
+    @SerializedName("isExceeded")
+    val isExceeded: Boolean = false
 )
 
 /** Old (pre-words) usage numbers; servers now put word counts in them. */

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Work
@@ -64,6 +65,7 @@ import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.planLabel
+import com.kharagedition.yiglychecker.presentation.components.wordExtrasText
 import com.kharagedition.yiglychecker.presentation.components.wordUsageText
 import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
 import com.kharagedition.yiglychecker.ui.theme.extra
@@ -147,7 +149,7 @@ fun HomeScreen(
                 }
             }
 
-            item { Reveal(3) { QuickActions(onToolClick) } }
+            item { Reveal(3) { QuickActions(extrasLocked = state.quota?.extrasUsedUp() == true, onToolClick = onToolClick) } }
 
             state.quota?.takeIf { it.isUnlimited() || it.hasWordLimit() }?.let { quota -> item { Reveal(4) { UsageRow(quota) } } }
 
@@ -336,21 +338,22 @@ private fun FinishSetupCard(onClick: () -> Unit) {
 }
 
 @Composable
-private fun QuickActions(onToolClick: (QuickTool) -> Unit) {
+private fun QuickActions(extrasLocked: Boolean, onToolClick: (QuickTool) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f)) { onToolClick(QuickTool.CHECK) }
-            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f)) { onToolClick(QuickTool.TONE) }
+            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TONE) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f)) { onToolClick(QuickTool.TRANSLATE) }
+            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TRANSLATE) }
             QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_rewrite), Modifier.weight(1f)) { onToolClick(QuickTool.REWRITE) }
         }
     }
 }
 
+/** [locked]: today's words for Rewrite/Translate/Write are used up; the tile still opens the upgrade notice. */
 @Composable
-private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, locked: Boolean = false, onClick: () -> Unit) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -360,7 +363,17 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, onCl
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            if (locked) {
+                Icon(
+                    Icons.Filled.Lock,
+                    contentDescription = stringResource(R.string.a_extras_locked),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
         Text(label, style = MaterialTheme.typography.titleSmall)
     }
 }
@@ -384,6 +397,14 @@ private fun UsageRow(quota: UserQuota) {
         if (!unlimited) {
             Spacer(Modifier.height(6.dp))
             UsageBar(fraction = quota.getUsagePercentage() / 100f)
+        }
+        wordExtrasText(quota)?.let { extras ->
+            Text(
+                text = extras,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp)
+            )
         }
     }
 }

@@ -32,8 +32,9 @@ const router = Router();
  * {
  *   "quota": {
  *     "plan": "free",
- *     "words": { "unit": "words", "period": "day", "used": 300, "limit": 2000, "remaining": 1700,
+ *     "words": { "unit": "words", "period": "day", "used": 300, "limit": 5000, "remaining": 4700,
  *                "maxChars": 500, "resetAt": "2026-11-03T00:00:00.000Z", "isExceeded": false,
+ *                "extras": { "used": 40, "limit": 200, "remaining": 160, "isExceeded": false },
  *                "tibetanSyllableWeight": 3 },
  *     "tier": "free", "used": {...}, "limits": {...}, "remaining": {...}, "resetAt": "...", "isExceeded": false
  *   }

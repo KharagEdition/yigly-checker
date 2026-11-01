@@ -1,10 +1,14 @@
 "use client";
 
 // ============================================
-// Review — suggestions found while the user writes, plus honest scores.
+// Review — suggestions found while the user writes, honest scores, and tones to try.
 // ============================================
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { RefreshCw } from "lucide-react";
+import type { ToneType } from "@/lib/api-types";
+import { useT, type MessageKey } from "@/lib/i18n";
+import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
 import { formatNumber } from "@/lib/words";
 import { ErrorNote, isTibetan } from "./common";
@@ -13,28 +17,31 @@ import type { ReviewIssue, useReview } from "./useReview";
 type Review = ReturnType<typeof useReview>;
 type Filter = "all" | "correctness" | "clarity";
 
-const TYPE_LABEL: Record<ReviewIssue["type"], string> = {
-  spelling: "Spelling",
-  grammar: "Grammar",
-  punctuation: "Punctuation",
-  honorific: "Honorific",
-  word_choice: "Word choice",
+const TYPE_KEY: Record<ReviewIssue["type"], MessageKey> = {
+  spelling: "editor.type.spelling",
+  grammar: "editor.type.grammar",
+  punctuation: "editor.type.punctuation",
+  honorific: "editor.type.honorific",
+  word_choice: "editor.type.wordChoice",
 };
 
-function since(date: Date | null): string {
-  if (!date) return "";
-  const s = Math.round((Date.now() - date.getTime()) / 1000);
-  if (s < 45) return "Checked just now";
-  const m = Math.round(s / 60);
-  return m < 60 ? `Checked ${m} min ago` : `Checked at ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-}
+export const TONE_KEY: Record<ToneType, MessageKey> = {
+  formal: "editor.tone.formal",
+  simple: "editor.tone.simple",
+  standard: "editor.tone.standard",
+  shorter: "editor.tone.shorter",
+  longer: "editor.tone.longer",
+  academic: "editor.tone.academic",
+  funny: "editor.tone.funny",
+};
 
 function Change({ issue }: { issue: ReviewIssue }) {
+  const t = useT();
   const bo = isTibetan(issue.original + issue.suggestion);
   if (!issue.original) {
     return (
       <p className="yg-diff">
-        <span className="yg-card-t" style={{ marginLeft: 0 }}>Add</span>
+        <span className="yg-card-t" style={{ marginLeft: 0 }}>{t("editor.add")}</span>
         <span className={`yg-ins${bo ? " yg-bo" : ""}`}>{issue.suggestion}</span>
       </p>
     );
@@ -42,7 +49,7 @@ function Change({ issue }: { issue: ReviewIssue }) {
   if (!issue.suggestion) {
     return (
       <p className="yg-diff">
-        <span className="yg-card-t" style={{ marginLeft: 0 }}>Remove</span>
+        <span className="yg-card-t" style={{ marginLeft: 0 }}>{t("editor.remove")}</span>
         <span className={`yg-del${bo ? " bo yg-bo" : ""}`}>{issue.original}</span>
       </p>
     );
@@ -56,12 +63,16 @@ function Change({ issue }: { issue: ReviewIssue }) {
   );
 }
 
-function cardTitle(issue: ReviewIssue): string {
-  if (!issue.original) return `Add “${issue.suggestion}”`;
-  return issue.original.length > 40 ? `${issue.original.slice(0, 40)}…` : issue.original;
-}
-
-export function ReviewPanel({ review, docText }: { review: Review; docText: string }) {
+export function ReviewPanel({
+  review,
+  docText,
+  onTryTone,
+}: {
+  review: Review;
+  docText: string;
+  onTryTone: (tone: ToneType) => void;
+}) {
+  const t = useT();
   const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, accept, acceptAll, dismiss, checkNow } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
@@ -69,8 +80,8 @@ export function ReviewPanel({ review, docText }: { review: Review; docText: stri
 
   // Refresh "Checked 2 min ago".
   useEffect(() => {
-    const t = setInterval(() => tick((n) => n + 1), 30_000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -78,6 +89,7 @@ export function ReviewPanel({ review, docText }: { review: Review; docText: stri
   }, [activeId]);
 
   const scores = useMemo(() => scoreWriting(docText, issues), [docText, issues]);
+  const hint = useMemo(() => toneHint(docText), [docText]);
   const counts = {
     all: issues.length,
     correctness: issues.filter((i) => i.kind === "correctness").length,
@@ -85,95 +97,94 @@ export function ReviewPanel({ review, docText }: { review: Review; docText: stri
   };
   const shown = filter === "all" ? issues : issues.filter((i) => i.kind === filter);
 
-  const statusText =
-    status === "checking"
-      ? "Checking…"
-      : status === "waiting"
-        ? "Checks when you finish a sentence"
-        : since(checkedAt);
+  const since = () => {
+    if (!checkedAt) return "";
+    const s = Math.round((Date.now() - checkedAt.getTime()) / 1000);
+    if (s < 45) return t("editor.checkedNow");
+    return t("editor.checkedAgo", { n: Math.round(s / 60) });
+  };
+  const statusText = status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since();
+  const tibetan = isTibetan(docText);
 
   return (
     <div>
-      <div className="yg-scores" aria-label="Writing scores">
-        <div className="yg-score" title="Based on spelling, grammar, punctuation and honorific issues found per 100 words.">
+      <div className="yg-scores" aria-label={t("editor.scores")}>
+        <div className="yg-score" title={t("editor.correctness.help")}>
           <b>{scores.correctness ?? "—"}</b>
-          <span>Correctness</span>
+          <span>{t("editor.correctness")}</span>
         </div>
-        <div className="yg-score" title="Based on word-choice suggestions and how many sentences are very long.">
+        <div className="yg-score" title={t("editor.clarity.help")}>
           <b>{scores.clarity ?? "—"}</b>
-          <span>Clarity</span>
+          <span>{t("editor.clarity")}</span>
         </div>
       </div>
       <p className="yg-read">
-        {scores.note ??
-          (scores.readability ? (
-            <>
-              Readability: <strong>{scores.readability.label}</strong> · {scores.readability.detail}
-            </>
-          ) : null)}
+        {scores.note
+          ? t(tibetan ? "editor.scores.shortBo" : "editor.scores.short")
+          : scores.readability && (
+              <>
+                {t("editor.readability")}: <strong>{t(`editor.read.${scores.readability.level}` as MessageKey)}</strong> ·{" "}
+                {t(scores.readability.kind === "flesch" ? "editor.read.flesch" : "editor.read.syllables", { n: scores.readability.value })}
+              </>
+            )}
       </p>
 
       <div className="yg-bar">
         <span aria-live="polite">{statusText}</span>
-        <button type="button" className="yg-link" onClick={checkNow} disabled={status === "checking" || !docText.trim()}>
-          Check now
+        <button type="button" className="yg-btn sm" onClick={checkNow} disabled={status === "checking" || !docText.trim()}>
+          <RefreshCw size={13} aria-hidden className={status === "checking" ? "yg-spin" : undefined} />
+          {t("editor.checkNow")}
         </button>
       </div>
 
       <ErrorNote error={error} />
-      {tooLong > 0 && (
-        <p className="yg-scope warn">
-          {tooLong === 1 ? "One paragraph is" : `${formatNumber(tooLong)} paragraphs are`} longer than your plan checks at once.
-          Split it into shorter paragraphs to check it.
-        </p>
-      )}
+      {tooLong > 0 && <p className="yg-scope warn">{t("editor.paragraphTooLong", { n: formatNumber(tooLong) })}</p>}
 
       {issues.length === 0 ? (
         <div className="yg-good">
           {docText.trim() ? (
             checkedAt ? (
               <>
-                <b>No suggestions</b>Keep writing — new sentences are checked as you go.
+                <b>{t("editor.noSuggestions")}</b>
+                {t("editor.keepWriting")}
               </>
             ) : (
-              <>Suggestions will appear here as you write.</>
+              t("editor.suggestionsAppear")
             )
           ) : (
-            <>Start writing, or paste your text. Mistakes are underlined as you go.</>
+            t("editor.startWriting")
           )}
         </div>
       ) : (
         <>
-          <div className="yg-chips" role="group" aria-label="Filter suggestions">
+          <div className="yg-chips" role="group" aria-label={t("editor.filter")}>
             {(["all", "correctness", "clarity"] as Filter[]).map((f) => (
               <button key={f} type="button" className="yg-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {f === "all" ? "All" : f === "correctness" ? "Correctness" : "Clarity"} <span className="n">{counts[f]}</span>
+                {t(f === "all" ? "editor.all" : f === "correctness" ? "editor.correctness" : "editor.clarity")} <span className="n">{counts[f]}</span>
               </button>
             ))}
           </div>
-          {shown.length > 1 && (
-            <div className="yg-bar">
-              <span>
-                {shown.length} suggestion{shown.length === 1 ? "" : "s"}
-              </span>
-              <button type="button" className="yg-link" onClick={() => acceptAll(shown.map((i) => i.id))}>
-                Accept all {shown.length}
+          <div className="yg-bar">
+            <span>{t("editor.suggestionCount", { n: shown.length })}</span>
+            {shown.length > 1 && (
+              <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>
+                {t("editor.acceptAll", { n: shown.length })}
               </button>
-            </div>
-          )}
+            )}
+          </div>
           {shown.map((issue) => {
             const open = issue.id === activeId;
+            const title = !issue.original
+              ? t("editor.addQuoted", { text: issue.suggestion })
+              : issue.original.length > 40
+                ? `${issue.original.slice(0, 40)}…`
+                : issue.original;
             return (
               <div key={issue.id} ref={open ? activeRef : undefined} className={`yg-card${open ? " open" : ""}`}>
-                <button
-                  type="button"
-                  className="yg-card-h"
-                  aria-expanded={open}
-                  onClick={() => setActiveId(open ? null : issue.id)}
-                >
+                <button type="button" className="yg-card-h" aria-expanded={open} onClick={() => setActiveId(open ? null : issue.id)}>
                   <span className={`yg-dot${issue.kind === "clarity" ? " clarity" : ""}`} aria-hidden />
-                  <span className={`yg-card-w${isTibetan(issue.original) ? " yg-bo" : ""}`}>{cardTitle(issue)}</span>
-                  <span className="yg-card-t">{TYPE_LABEL[issue.type] ?? "Grammar"}</span>
+                  <span className={`yg-card-w${isTibetan(issue.original) ? " yg-bo" : ""}`}>{title}</span>
+                  <span className="yg-card-t">{t(TYPE_KEY[issue.type] ?? "editor.type.grammar")}</span>
                 </button>
                 {open && (
                   <div className="yg-card-x">
@@ -181,10 +192,10 @@ export function ReviewPanel({ review, docText }: { review: Review; docText: stri
                     {issue.explanation && <p className="yg-why">{issue.explanation}</p>}
                     <div className="yg-row">
                       <button type="button" className="yg-btn pri" onClick={() => accept(issue.id)}>
-                        Accept
+                        {t("editor.accept")}
                       </button>
                       <button type="button" className="yg-btn" onClick={() => dismiss(issue.id)}>
-                        Dismiss
+                        {t("editor.dismiss")}
                       </button>
                     </div>
                   </div>
@@ -194,8 +205,29 @@ export function ReviewPanel({ review, docText }: { review: Review; docText: stri
           })}
         </>
       )}
+
+      {docText.trim().length > 20 && (
+        <div className="yg-tonehint">
+          <p className="yg-label" style={{ marginTop: 0 }}>
+            {t("editor.tryTone")}
+          </p>
+          {hint.guess && (
+            <p className="yg-hint" title={t("editor.toneGuess.help")}>
+              {t("editor.toneGuess", { tone: t(`editor.guess.${hint.guess}` as MessageKey) })}
+            </p>
+          )}
+          <div className="yg-chips" style={{ marginBottom: 0 }}>
+            {hint.suggestions.map((tone) => (
+              <button key={tone} type="button" className="yg-chip" onClick={() => onTryTone(tone)}>
+                {t(TONE_KEY[tone])} →
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <p className="yg-hint" style={{ marginTop: 16 }}>
-        Scores come from the issues found. They don’t judge your ideas, and AI suggestions can be wrong.
+        {t("editor.scores.footer")}
       </p>
     </div>
   );

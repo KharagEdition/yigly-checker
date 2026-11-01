@@ -9,9 +9,23 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, LogOut, ChevronDown, Coins } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { PLAN_LABEL, wordsLeftText } from "@/lib/plan-display";
+import { PLAN_LABEL } from "@/lib/plan-display";
+import { formatNumber } from "@/lib/words";
+import type { WordUsage } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { Avatar } from "@/components/Avatar";
 import Link from "next/link";
+
+/** Like wordsLeftText in lib/plan-display, in the interface language. */
+function useWordsLeftText() {
+  const t = useT();
+  return (usage: WordUsage | null): string => {
+    if (!usage) return t("auth.loading");
+    if (usage.limit === null) return t("auth.unlimited");
+    const n = formatNumber(usage.remaining ?? 0);
+    return usage.period === "day" ? t("auth.wordsLeftDay", { n }) : t("auth.wordsLeftMonth", { n });
+  };
+}
 
 interface AuthButtonProps {
   className?: string;
@@ -34,6 +48,8 @@ export function AuthButton({
     isSigningIn,
   } = useAuth();
 
+  const t = useT();
+  const wordsLeftText = useWordsLeftText();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -72,21 +88,23 @@ export function AuthButton({
 
   // Not signed in - show sign in button
   if (!isAuthenticated) {
+    const compact = variant === "compact";
     return (
       <button
         onClick={handleSignIn}
         disabled={isProcessing}
-        className={`px-5 py-2 bg-primary text-on-primary text-sm font-medium rounded-md hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-2 ${className}`}
+        className={`${compact ? "px-3" : "px-5"} py-2 bg-primary text-on-primary text-sm font-medium rounded-md hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-2 whitespace-nowrap ${className}`}
       >
+        {/* Compact (phone nav bar): no icon, spinner only, so it fits beside the logo in either language. */}
         {isProcessing ? (
           <>
             <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-            Signing in...
+            {!compact && t("auth.signingIn")}
           </>
         ) : (
           <>
-            <LogIn size={16} />
-            Sign In
+            {!compact && <LogIn size={16} />}
+            {t("auth.signIn")}
           </>
         )}
       </button>
@@ -136,7 +154,7 @@ export function AuthButton({
               {/* Tier badge */}
               <div className="p-4 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-foreground-secondary">Plan</span>
+                  <span className="text-sm text-foreground-secondary">{t("auth.plan")}</span>
                   <span
                     className={`text-xs px-2 py-1 rounded-full font-medium ${
                       tier === "paid"
@@ -165,7 +183,7 @@ export function AuthButton({
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground-secondary hover:text-error hover:bg-error-subtle rounded-lg transition-all"
                 >
                   <LogOut size={16} />
-                  {isSigningOut ? "Signing out..." : "Sign out"}
+                  {isSigningOut ? t("auth.signingOut") : t("auth.signOut")}
                 </button>
               </div>
             </motion.div>
@@ -208,7 +226,7 @@ export function AuthButton({
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-foreground-secondary hover:text-error hover:bg-error-subtle transition-all"
               >
                 <LogOut size={16} />
-                Sign out
+                {t("auth.signOut")}
               </button>
             </motion.div>
           )}
@@ -251,7 +269,7 @@ export function AuthButton({
             {/* Tier and quota */}
             <div className="p-4 border-b border-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-foreground-secondary">Plan</span>
+                <span className="text-sm text-foreground-secondary">{t("auth.plan")}</span>
                 <span
                   className={`text-xs px-2 py-1 rounded-full font-medium ${
                     tier === "paid"
@@ -279,7 +297,7 @@ export function AuthButton({
                 onClick={() => setIsDropdownOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-interactive-hover rounded-lg transition-all"
               >
-                Writing Assistant
+                {t("nav.writingAssistant")}
               </Link>
               <button
                 onClick={handleSignOut}
@@ -287,7 +305,7 @@ export function AuthButton({
                 className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground-secondary hover:text-error hover:bg-error-subtle rounded-lg transition-all mt-1"
               >
                 <LogOut size={16} />
-                {isSigningOut ? "Signing out..." : "Sign out"}
+                {isSigningOut ? t("auth.signingOut") : t("auth.signOut")}
               </button>
             </div>
           </motion.div>

@@ -3,13 +3,16 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse
 import com.kharagedition.yiglychecker.domain.model.Plan
+import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.WordExtras
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 /** GET /v1/user/quota `data` parsed with Gson (as Retrofit does), then mapped. */
 class QuotaMapperTest {
@@ -43,6 +46,67 @@ class QuotaMapperTest {
         assertEquals(500, q.maxChars)
         assertEquals("2026-11-03T00:00:00.000Z", q.resetAt)
         assertFalse(q.isExceeded)
+        assertNull(q.extras)
+        assertFalse(q.extrasUsedUp())
+    }
+
+    @Test
+    fun `free plan with words extras`() {
+        val q = parse(
+            """
+            {"quota": {
+              "plan": "free", "unlimited": false,
+              "words": {"unit": "words", "period": "day", "used": 900, "limit": 5000, "remaining": 4100,
+                        "maxChars": 500, "resetAt": "2026-11-03T00:00:00.000Z", "isExceeded": false,
+                        "extras": {"used": 40, "limit": 200, "remaining": 160, "isExceeded": false}}
+            }}
+            """
+        )
+        assertEquals(5000, q.limitWords)
+        assertEquals(WordExtras(used = 40, limit = 200, remaining = 160, isExceeded = false), q.extras)
+        assertFalse(q.extrasUsedUp(Instant.parse("2026-11-02T12:00:00Z")))
+        assertNull(q.extrasLimit(Instant.parse("2026-11-02T12:00:00Z")))
+    }
+
+    @Test
+    fun `used-up extras lock until the reset`() {
+        val q = parse(
+            """
+            {"quota": {"plan": "free",
+              "words": {"period": "day", "used": 1200, "limit": 5000, "remaining": 3800,
+                        "resetAt": "2026-11-03T00:00:00.000Z",
+                        "extras": {"used": 210, "limit": 200, "remaining": 0, "isExceeded": true}}
+            }}
+            """
+        )
+        assertTrue(q.extras!!.isExceeded)
+        assertTrue(q.extrasUsedUp(Instant.parse("2026-11-02T23:59:00Z")))
+        assertEquals(
+            PlanLimitError.ExtrasLimitReached(limit = 200, used = 210, resetAt = "2026-11-03T00:00:00.000Z", plan = Plan.FREE),
+            q.extrasLimit(Instant.parse("2026-11-02T23:59:00Z"))
+        )
+        // A new day: unlocked even before the quota is fetched again.
+        assertFalse(q.extrasUsedUp(Instant.parse("2026-11-03T00:00:01Z")))
+    }
+
+    @Test
+    fun `extras without remaining are computed, and a zero limit is ignored`() {
+        val q = parse("""{"quota": {"plan": "free", "words": {"period": "day", "used": 10, "limit": 5000, "extras": {"used": 200, "limit": 200}}}}""")
+        assertEquals(0, q.extras!!.remaining)
+        assertTrue(q.extras!!.isExceeded)
+
+        val none = parse("""{"quota": {"plan": "free", "words": {"period": "day", "used": 10, "limit": 5000, "extras": {"used": 0, "limit": 0}}}}""")
+        assertNull(none.extras)
+    }
+
+    @Test
+    fun `cached quota without extras still reads`() {
+        // Quotas cached by older app versions have no extras field.
+        val cached = gson.fromJson("""{"plan": "FREE", "limitWords": 5000, "remainingWords": 5000}""", UserQuota::class.java)
+        assertNull(cached.extras)
+        assertFalse(cached.extrasUsedUp())
+        val withExtras = gson.fromJson(gson.toJson(UserQuota(extras = WordExtras(used = 200, limit = 200))), UserQuota::class.java)
+        assertEquals(200, withExtras.extras!!.limit)
     }
 
     @Test

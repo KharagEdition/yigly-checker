@@ -1,169 +1,120 @@
 "use client";
 
 // ============================================
-// EditorApp — the signed-in writing editor: a document on the left, help on the right.
-// Review runs by itself; Rewrite, Humanize and Translate give results on the first click.
+// EditorApp — the signed-in writing editor: documents on the left, the page in the middle,
+// help on the right. Review runs by itself; Rewrite, Humanize and Translate give results on
+// the first click. Documents save to the account automatically.
 // ============================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
-import { useEditor, EditorContent, type Editor } from "@tiptap/react";
+import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Bold, Copy, Download, Heading2, Italic, List, LogOut, Quote } from "lucide-react";
+import TextAlign from "@tiptap/extension-text-align";
+import { LogOut, PanelLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/contexts/AuthContext";
-import { PLAN_LABEL, usedShare, wordsLeftText } from "@/lib/plan-display";
-import { describeLength } from "@/lib/words";
+import type { ToneType } from "@/lib/api-types";
+import { useT, type MessageKey } from "@/lib/i18n";
+import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
 import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
+import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
 import type { PanelContext } from "./common";
+import { Dock } from "./Dock";
+import { DocsSidebar } from "./DocsSidebar";
 import { ReviewPanel } from "./ReviewPanel";
-import { RewritePanel } from "./RewritePanel";
+import { RewritePanel, type ToneRequest } from "./RewritePanel";
 import { HumanizePanel } from "./HumanizePanel";
 import { TranslatePanel } from "./TranslatePanel";
 import { WritePanel } from "./WritePanel";
+
 type Tab = "review" | "rewrite" | "humanize" | "translate" | "write";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "review", label: "Review" },
-  { id: "rewrite", label: "Rewrite" },
-  { id: "humanize", label: "Humanize" },
-  { id: "translate", label: "Translate" },
-  { id: "write", label: "Write" },
+const TABS: { id: Tab; label: MessageKey }[] = [
+  { id: "review", label: "editor.review" },
+  { id: "rewrite", label: "editor.rewrite" },
+  { id: "humanize", label: "editor.humanize" },
+  { id: "translate", label: "editor.translate" },
+  { id: "write", label: "editor.write" },
 ];
 
-const DRAFT_KEY = "yigly.draft";
-const DEFAULT_TITLE = "Untitled document";
+const SAVE_TEXT: Record<SaveState, MessageKey | null> = {
+  idle: null,
+  saving: "editor.save.saving",
+  saved: "editor.save.saved",
+  local: "editor.save.local",
+  error: "editor.save.error",
+  tooLarge: "editor.save.tooLarge",
+};
 
-interface Draft {
-  title: string;
-  doc: unknown;
-}
-
-function readDraft(): Draft | null {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? (JSON.parse(raw) as Draft) : null;
-  } catch {
-    return null;
-  }
-}
-
-function fileName(title: string): string {
-  return (title.trim() || "document").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) + ".txt";
-}
-
-function Dock({ editor, words }: { editor: Editor; words: string }) {
-  const btn = (label: string, active: boolean, onClick: () => void, icon: React.ReactNode, cls = "") => (
-    <button type="button" title={label} aria-label={label} aria-pressed={active} className={`${active ? "on" : ""} ${cls}`} onClick={onClick}>
-      {icon}
-    </button>
-  );
-  const text = () => editor.getText({ blockSeparator: "\n\n" });
-  return (
-    <div className="yg-dock" role="toolbar" aria-label="Formatting">
-      <span className="count" aria-live="polite">
-        {words}
-      </span>
-      <span className="sep" />
-      {btn("Heading", editor.isActive("heading"), () => editor.chain().focus().toggleHeading({ level: 2 }).run(), <Heading2 size={17} />)}
-      {btn("Bold", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), <Bold size={16} />)}
-      {btn("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), <Italic size={16} />)}
-      {btn("List", editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run(), <List size={17} />, "hide-sm")}
-      {btn("Quote", editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run(), <Quote size={16} />, "hide-sm")}
-      <span className="sep" />
-      {btn("Copy all text", false, () => {
-        navigator.clipboard.writeText(text());
-        toast.success("Copied");
-      }, <Copy size={16} />)}
-      {btn("Download as text", false, () => {
-        const title = (document.getElementById("yg-title") as HTMLInputElement | null)?.value ?? "";
-        const url = URL.createObjectURL(new Blob([text()], { type: "text/plain;charset=utf-8" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName(title);
-        a.click();
-        URL.revokeObjectURL(url);
-      }, <Download size={16} />)}
-    </div>
-  );
-}
+const DOCS_OPEN_KEY = "yigly.docsOpen";
 
 export function EditorApp() {
+  const t = useT();
   const { user, plan, tier, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
   const [tab, setTab] = useState<Tab>("review");
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [title, setTitle] = useState(DEFAULT_TITLE);
-  const [saved, setSaved] = useState<"saved" | "saving" | "">("");
+  const [docsOpen, setDocsOpen] = useState(false);
   const [docText, setDocText] = useState("");
   const [scope, setScope] = useState<Scope>({ text: "", range: null });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [toneRequest, setToneRequest] = useState<ToneRequest | null>(null);
   const onIssueClick = useRef<(id: string) => void>(() => {});
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resetReview = useRef<() => void>(() => {});
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2] }, codeBlock: false, code: false, horizontalRule: false }),
-      Placeholder.configure({ placeholder: "Start writing, or paste your text…" }),
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, codeBlock: false, code: false, horizontalRule: false }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),
     ],
-    editorProps: { attributes: { spellcheck: "false", "aria-label": "Your document", lang: "bo-en" } },
+    editorProps: { attributes: { spellcheck: "false", "aria-label": "Document", lang: "bo-en" } },
   });
 
-  // Load the draft kept on this device.
+  const documents = useDocuments(editor, t("editor.untitled"), () => resetReview.current());
+
+  // The documents list starts open on wide screens (remembered per device).
   useEffect(() => {
-    if (!editor) return;
-    const draft = readDraft();
-    if (draft) {
-      setTitle(draft.title || DEFAULT_TITLE);
-      try {
-        editor.commands.setContent(draft.doc as never, false);
-      } catch {
-        /* unreadable draft: start empty */
-      }
-      setSaved("saved");
+    try {
+      const saved = localStorage.getItem(DOCS_OPEN_KEY);
+      setDocsOpen(saved === null ? window.innerWidth >= 1200 : saved === "1");
+    } catch {
+      setDocsOpen(window.innerWidth >= 1200);
     }
-    setDocText(editor.getText({ blockSeparator: "\n\n" }));
-    setScope(currentScope(editor));
-  }, [editor]);
-
-  const save = useCallback(
-    (nextTitle?: string) => {
-      if (!editor) return;
-      setSaved("saving");
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        try {
-          localStorage.setItem(DRAFT_KEY, JSON.stringify({ title: nextTitle ?? title, doc: editor.getJSON() }));
-          setSaved("saved");
-        } catch {
-          setSaved("");
-        }
-      }, 600);
-    },
-    [editor, title],
-  );
+  }, []);
+  const toggleDocs = (open: boolean) => {
+    setDocsOpen(open);
+    try {
+      localStorage.setItem(DOCS_OPEN_KEY, open ? "1" : "0");
+    } catch {
+      /* fine */
+    }
+  };
 
   useEffect(() => {
     if (!editor) return;
-    const onUpdate = () => {
+    const sync = () => {
       setDocText(editor.getText({ blockSeparator: "\n\n" }));
       setScope(currentScope(editor));
-      save();
     };
     const onSelection = () => setScope(currentScope(editor));
-    editor.on("update", onUpdate);
+    sync();
+    editor.on("update", sync);
     editor.on("selectionUpdate", onSelection);
     return () => {
-      editor.off("update", onUpdate);
+      editor.off("update", sync);
       editor.off("selectionUpdate", onSelection);
     };
-  }, [editor, save]);
+  }, [editor]);
 
   const refreshSoon = useCallback(() => {
     refreshQuota().catch(() => {
@@ -176,12 +127,20 @@ export function EditorApp() {
     onCharged: noteWordsUsed,
     onRunFinished: refreshSoon,
     enabled: !wordUsage?.isExceeded,
+    failedMessage: t("editor.failed"),
   });
+  resetReview.current = review.reset;
 
   onIssueClick.current = (id) => {
     setTab("review");
     setSheetOpen(true);
     review.setActiveId(id);
+  };
+
+  const tryTone = (tone: ToneType) => {
+    setTab("rewrite");
+    setSheetOpen(true);
+    setToneRequest({ tone, nonce: Date.now() });
   };
 
   const ctx: PanelContext | null = useMemo(
@@ -192,42 +151,49 @@ export function EditorApp() {
             scope,
             maxChars: wordUsage?.maxChars ?? null,
             isPremium: tier === "paid",
-            planLabel: PLAN_LABEL[plan],
+            planLabel: planName(plan, t),
+            extras: wordUsage?.extras,
             onCharged: noteWordsUsed,
             onRunFinished: refreshSoon,
           }
         : null,
-    [editor, scope, wordUsage?.maxChars, tier, plan, noteWordsUsed, refreshSoon],
+    [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon],
   );
 
   const share = usedShare(wordUsage);
-  const words = describeLength(docText);
+  const saveText = SAVE_TEXT[documents.saveState];
 
   return (
-    <div className={`yg${sheetOpen ? " sheet-open" : ""}`}>
+    <div className={`yg${sheetOpen ? " sheet-open" : ""}${docsOpen ? " docs-open" : ""}`}>
       <header className="yg-top">
-        <Link href="/" className="yg-logo" title="Yigly Checker home" aria-label="Yigly Checker home">
+        <button
+          type="button"
+          className="yg-iconbtn"
+          aria-label={t(docsOpen ? "editor.docs.hide" : "editor.docs.show")}
+          title={t(docsOpen ? "editor.docs.hide" : "editor.docs.show")}
+          aria-expanded={docsOpen}
+          onClick={() => toggleDocs(!docsOpen)}
+        >
+          <PanelLeft size={18} />
+        </button>
+        <Link href="/" className="yg-logo" title="Yigly Checker" aria-label="Yigly Checker">
           YC
         </Link>
         <input
-          id="yg-title"
           className="yg-title"
-          value={title}
-          aria-label="Document title"
-          onChange={(e) => {
-            setTitle(e.target.value);
-            save(e.target.value);
-          }}
+          value={documents.title}
+          aria-label={t("editor.titleLabel")}
+          onChange={(e) => documents.setTitle(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span className="yg-saved" aria-live="polite">
-          {saved === "saving" ? "Saving…" : saved === "saved" ? "Saved on this device" : ""}
+        <span className={`yg-saved${documents.saveState === "error" || documents.saveState === "tooLarge" ? " warn" : ""}`} aria-live="polite">
+          {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
-        <Link href="/#pricing" className="yg-plan" title={wordUsage ? `${PLAN_LABEL[plan]} plan` : undefined}>
+        <Link href="/#pricing" className="yg-plan">
           <span>
-            {PLAN_LABEL[plan]}
-            <span className="txt"> · {wordsLeftText(wordUsage)}</span>
+            {planName(plan, t)}
+            <span className="txt"> · {wordsLeftText(wordUsage, t)}</span>
           </span>
           {wordUsage?.limit !== null && wordUsage && (
             <span className={`yg-meter${share > 0.8 ? " low" : ""}`} aria-hidden>
@@ -235,25 +201,22 @@ export function EditorApp() {
             </span>
           )}
         </Link>
+        <LanguageToggle className="yg-lang-toggle" />
         <ThemeToggle />
         <div style={{ position: "relative" }}>
-          <button type="button" className="yg-iconbtn" aria-label="Account" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-            <Avatar src={user?.picture} alt={user?.name ?? "Account"} size="md" />
+          <button type="button" className="yg-iconbtn" aria-label={t("editor.account")} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            <Avatar src={user?.picture} alt={user?.name ?? ""} size="md" />
           </button>
           {menuOpen && (
-            <div
-              className="yg-picker"
-              style={{ position: "absolute", right: 0, top: 40, width: 220, zIndex: 20, padding: 4 }}
-              onMouseLeave={() => setMenuOpen(false)}
-            >
+            <div className="yg-pop yg-pop-right" onMouseLeave={() => setMenuOpen(false)}>
               <p className="yg-hint" style={{ padding: "6px 8px", margin: 0 }}>
                 {user?.email}
               </p>
               <Link className="yg-opt" href="/">
-                Yigly Checker home
+                {t("editor.home")}
               </Link>
               <button type="button" className="yg-opt" onClick={() => signOut()}>
-                <span>Sign out</span>
+                <span>{t("editor.signOut")}</span>
                 <LogOut size={15} />
               </button>
             </div>
@@ -262,14 +225,33 @@ export function EditorApp() {
       </header>
 
       <div className="yg-main">
+        {docsOpen && (
+          <DocsSidebar
+            docs={documents.docs}
+            currentId={documents.currentId}
+            currentTitle={documents.title}
+            loaded={documents.loaded}
+            listError={documents.listError}
+            onOpen={(id) => {
+              documents.open(id);
+              if (window.innerWidth < 900) toggleDocs(false);
+            }}
+            onCreate={() => {
+              documents.create();
+              if (window.innerWidth < 900) toggleDocs(false);
+            }}
+            onDelete={(id) => documents.remove(id)}
+            onClose={() => toggleDocs(false)}
+          />
+        )}
+
         <section className="yg-doc">
           <div className="yg-page">
             {wordUsage?.isExceeded && (
               <div className="yg-notice" role="status">
-                You have used all your words for {wordUsage.period === "day" ? "today" : "this month"}. You can keep writing;
-                checks start again when it resets.{" "}
+                {t(wordUsage.period === "day" ? "editor.outOfWordsDay" : "editor.outOfWordsMonth")}{" "}
                 <Link className="yg-link" href="/#pricing">
-                  See plans
+                  {t("editor.seePlans")}
                 </Link>
               </div>
             )}
@@ -277,26 +259,26 @@ export function EditorApp() {
               <EditorContent editor={editor} />
             </div>
           </div>
-          {editor && <Dock editor={editor} words={words} />}
+          {editor && <Dock editor={editor} docText={docText} title={documents.title} />}
         </section>
 
-        <aside className={`yg-side${sheetOpen ? "" : " collapsed"}`} aria-label="Writing help">
+        <aside className={`yg-side${sheetOpen ? "" : " collapsed"}`} aria-label={t("editor.help")}>
           <nav className="yg-tabs" role="tablist">
-            {TABS.map((t) => (
+            {TABS.map((tb) => (
               <button
-                key={t.id}
+                key={tb.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
+                aria-selected={tab === tb.id}
                 className="yg-tab"
                 onClick={() => {
-                  setSheetOpen(tab === t.id ? !sheetOpen : true);
-                  setTab(t.id);
+                  setSheetOpen(tab === tb.id ? !sheetOpen : true);
+                  setTab(tb.id);
                 }}
               >
-                {t.label}
-                {t.id === "review" && review.issues.length > 0 && <span className="yg-badge">{review.issues.length}</span>}
-                {t.id === "humanize" && tier !== "paid" && (
+                {t(tb.label)}
+                {tb.id === "review" && review.issues.length > 0 && <span className="yg-badge">{review.issues.length}</span>}
+                {tb.id === "humanize" && tier !== "paid" && (
                   <span className="yg-crown" title="Premium" aria-label="Premium">
                     ♛
                   </span>
@@ -305,8 +287,8 @@ export function EditorApp() {
             ))}
           </nav>
           <div className="yg-body" role="tabpanel">
-            {tab === "review" && <ReviewPanel review={review} docText={docText} />}
-            {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} />}
+            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} />}
+            {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} />}
             {ctx && tab === "humanize" && <HumanizePanel ctx={ctx} />}
             {ctx && tab === "translate" && <TranslatePanel ctx={ctx} />}
             {ctx && tab === "write" && <WritePanel ctx={ctx} />}
@@ -316,4 +298,3 @@ export function EditorApp() {
     </div>
   );
 }
-

@@ -273,13 +273,13 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
 
 | Plan | Words | Characters per request |
 |---|---|---|
-| free | 2,000 per day | 500 |
+| free | 5,000 per day (at most 200 of them for tone, translation and content) | 500 |
 | starter | 200,000 per month | 2,000 |
 | premium | unlimited | endpoint maximum |
 
 - Call \`GET /v1/user/quota\` and read \`quota.words\` to show the counter.
 - Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
-- Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`).
+- Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
 
 ## Tibetan Grammar Notes
 - \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**

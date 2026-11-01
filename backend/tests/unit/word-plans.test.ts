@@ -103,10 +103,10 @@ describe('resolveAccess with plans', () => {
 
 describe('buildWordStatus', () => {
   it('uses the day count for daily plans and the month count for monthly plans', () => {
-    const counts = { today: 100, thisMonth: 5000 };
+    const counts = { today: 100, thisMonth: 5000, extrasToday: 0, extrasThisMonth: 0 };
     expect(buildWordStatus('free', DEFAULT_WORD_LIMITS.free, counts)).toMatchObject({
       used: 100,
-      remaining: 1900,
+      remaining: 4900,
       isExceeded: false,
     });
     expect(buildWordStatus('starter', DEFAULT_WORD_LIMITS.starter, counts)).toMatchObject({
@@ -130,11 +130,11 @@ describe('wordsForRequest', () => {
 });
 
 describe('wordQuota middleware', () => {
-  function run(body: Record<string, unknown>, status = 200) {
+  function run(body: Record<string, unknown>, status = 200, task: Parameters<typeof wordQuota>[0] = 'grammar') {
     const next = jest.fn();
     const res = Object.assign(new EventEmitter(), { statusCode: status }) as unknown as Response;
     const req = { user: { uid: 'u1' }, body, id: 'r1' } as unknown as Request;
-    return wordQuota('grammar')(req, res, next).then(() => ({ next, res }));
+    return wordQuota(task)(req, res, next).then(() => ({ next, res }));
   }
 
   const free = { plan: 'free', words: DEFAULT_WORD_LIMITS.free };
@@ -153,34 +153,53 @@ describe('wordQuota middleware', () => {
 
   it('refuses when the period is used up with 429', async () => {
     mockGetAccess.mockResolvedValue(free);
-    mockGetCounts.mockResolvedValue({ today: 2000, thisMonth: 2000 });
+    mockGetCounts.mockResolvedValue({ today: 5000, thisMonth: 5000, extrasToday: 0, extrasThisMonth: 0 });
     const { next } = await run({ text: 'hello' });
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'WORD_LIMIT_REACHED', statusCode: 429 }));
   });
 
   it('applies the hidden fair-use cap on unlimited plans', async () => {
     mockGetAccess.mockResolvedValue({ plan: 'premium', words: DEFAULT_WORD_LIMITS.premium });
-    mockGetCounts.mockResolvedValue({ today: 100_000, thisMonth: 100_000 });
+    mockGetCounts.mockResolvedValue({ today: 100_000, thisMonth: 100_000, extrasToday: 0, extrasThisMonth: 0 });
     const { next } = await run({ text: 'hello' });
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'WORD_LIMIT_REACHED' }));
   });
 
   it('lets the request through and records words only after a successful response', async () => {
     mockGetAccess.mockResolvedValue(free);
-    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0 });
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
     const { next, res } = await run({ text: 'one two three' });
     expect(next).toHaveBeenCalledWith();
     expect(mockAdd).not.toHaveBeenCalled();
     res.emit('finish');
-    expect(mockAdd).toHaveBeenCalledWith('u1', 3);
+    expect(mockAdd).toHaveBeenCalledWith('u1', 3, expect.any(Date), false);
   });
 
   it('does not charge failed requests', async () => {
     mockGetAccess.mockResolvedValue(free);
-    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0 });
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
     const { res } = await run({ text: 'one two' }, 500);
     res.emit('finish');
     expect(mockAdd).not.toHaveBeenCalled();
+  });
+
+  it('locks tone, translation and content once the Free extras allowance is used, but not grammar', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 300, thisMonth: 300, extrasToday: 200, extrasThisMonth: 200 });
+    const tone = await run({ text: 'hello' }, 200, 'tone');
+    expect(tone.next).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'WORD_LIMIT_REACHED', statusCode: 429, details: expect.objectContaining({ scope: 'extras' }) }),
+    );
+    const grammar = await run({ text: 'hello' });
+    expect(grammar.next).toHaveBeenCalledWith();
+  });
+
+  it('counts extra tools against the extras allowance', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
+    const { res } = await run({ text: 'one two' }, 200, 'translation');
+    res.emit('finish');
+    expect(mockAdd).toHaveBeenCalledWith('u1', 2, expect.any(Date), true);
   });
 
   it('fails open when usage cannot be read', async () => {

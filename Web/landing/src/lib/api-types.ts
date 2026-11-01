@@ -172,6 +172,35 @@ export interface WordUsage {
   isExceeded: boolean;
   usedToday?: number;
   tibetanSyllableWeight?: number;
+  /** Free plan: the shared daily allowance for Rewrite, Translate and Write. */
+  extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
+}
+
+// --------------------------------------------
+// Documents
+// --------------------------------------------
+
+/** A saved document as listed (no formatted content). */
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  /** Plain text. */
+  content: string;
+  preview: string;
+  /** Epoch milliseconds. */
+  lastEdited: number;
+  corrections: number;
+}
+
+export interface SavedDocument extends DocumentSummary {
+  /** The web editor's formatted version (serialized TipTap JSON), if saved from the web. */
+  richContent?: string;
+}
+
+export interface DocumentInput {
+  title?: string;
+  content?: string;
+  richContent?: string;
 }
 
 export interface QuotaResponse {

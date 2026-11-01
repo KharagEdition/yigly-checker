@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.domain.model.FREE_EXTRAS_WORDS
 import com.kharagedition.yiglychecker.domain.model.Plan
 import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
@@ -35,6 +37,7 @@ fun planLimitTitle(error: PlanLimitError): String = stringResource(
     when (error) {
         is PlanLimitError.TextTooLong -> R.string.a_too_long_title
         is PlanLimitError.WordLimitReached -> R.string.a_quota_title
+        is PlanLimitError.ExtrasLimitReached -> R.string.a_extras_title
     }
 )
 
@@ -48,6 +51,11 @@ fun planLimitBody(error: PlanLimitError): String {
             planName(error.plan),
             formatCount(error.maxChars),
             formatCount(error.length)
+        )
+        is PlanLimitError.ExtrasLimitReached -> stringResource(
+            R.string.a_extras_desc,
+            planName(error.plan ?: Plan.FREE),
+            formatCount(error.limit ?: FREE_EXTRAS_WORDS)
         )
         is PlanLimitError.WordLimitReached -> {
             val limit = error.limit
@@ -76,9 +84,13 @@ fun planLimitBody(error: PlanLimitError): String {
 fun PlanLimitError.canUpgrade(): Boolean = when (this) {
     is PlanLimitError.TextTooLong -> plan != Plan.PREMIUM
     is PlanLimitError.WordLimitReached -> plan != Plan.PREMIUM
+    is PlanLimitError.ExtrasLimitReached -> plan != Plan.PREMIUM
 }
 
-/** A tinted box for the Rewrite and Translate tabs: why the plan refused, and an Upgrade button. */
+/**
+ * A tinted box for the Rewrite and Translate tabs: why the plan refused, and an Upgrade button.
+ * When Rewrite/Translate/Write are locked for the day it shows a lock.
+ */
 @Composable
 fun PlanLimitNotice(error: PlanLimitError, onUpgrade: () -> Unit) {
     Column(
@@ -89,7 +101,7 @@ fun PlanLimitNotice(error: PlanLimitError, onUpgrade: () -> Unit) {
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Icon(if (error is PlanLimitError.ExtrasLimitReached) Icons.Filled.Lock else Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Text(
                 planLimitTitle(error),
                 style = MaterialTheme.typography.titleSmall,

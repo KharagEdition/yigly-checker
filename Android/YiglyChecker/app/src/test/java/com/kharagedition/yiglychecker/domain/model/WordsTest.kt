@@ -131,6 +131,32 @@ class WordsTest {
     }
 
     @Test
+    fun `429 with scope extras is the Rewrite-Translate-Write limit`() {
+        val error = ApiResult.Error(
+            message = "Your plan includes 200 words a day for Rewrite, Translate and Write.",
+            code = 429,
+            errorCode = "WORD_LIMIT_REACHED",
+            details = mapOf("plan" to "free", "scope" to "extras", "used" to 200.0, "limit" to 200.0, "resetAt" to "2026-11-03T00:00:00.000Z")
+        )
+        assertEquals(
+            PlanLimitError.ExtrasLimitReached(limit = 200, used = 200, resetAt = "2026-11-03T00:00:00.000Z", plan = Plan.FREE),
+            PlanLimitError.from(error)
+        )
+    }
+
+    @Test
+    fun `extras limit round-trips through its api error`() {
+        val e = PlanLimitError.ExtrasLimitReached(limit = 200, used = 200, resetAt = "2026-11-03T00:00:00.000Z", plan = Plan.FREE)
+        val api = e.toApiError()
+        assertEquals(429, api.code)
+        assertEquals(
+            "Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.",
+            api.message
+        )
+        assertEquals(e, PlanLimitError.from(api))
+    }
+
+    @Test
     fun `starter word limit is monthly`() {
         val e = PlanLimitError.WordLimitReached(limit = 200_000, plan = Plan.STARTER)
         assertEquals(UsagePeriod.MONTH, e.period)

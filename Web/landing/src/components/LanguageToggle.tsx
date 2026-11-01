@@ -1,0 +1,31 @@
+"use client";
+
+// ============================================
+// LanguageToggle — switches the interface between English and Tibetan.
+// ============================================
+
+import React from "react";
+import { LOCALES, useLocale } from "@/lib/i18n";
+
+export function LanguageToggle({ className = "" }: { className?: string }) {
+  const { locale, setLocale } = useLocale();
+  return (
+    <div role="group" aria-label="Language / སྐད་ཡིག" className={`inline-flex items-center rounded-md border border-border p-0.5 text-xs ${className}`}>
+      {LOCALES.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          aria-pressed={locale === l.code}
+          title={l.label}
+          onClick={() => setLocale(l.code)}
+          className={`px-2 py-1 rounded ${l.code === "bo" ? "font-tibetan text-sm leading-none" : "font-medium"} ${
+            locale === l.code ? "bg-foreground text-background" : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          {l.short}
+        </button>
+      ))}
+    </div>
+  );
+}

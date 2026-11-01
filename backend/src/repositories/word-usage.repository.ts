@@ -5,6 +5,7 @@
  *   user_word_usage/{uid}
  *     days:   { "2026-11-02": 1250, ... }   words used per UTC day
  *     months: { "2026-11": 48200, ... }     words used per UTC month
+ *     extrasDays / extrasMonths: same, only for the extra tools (tone, translation, content)
  *     updatedAt: ISO
  *
  * Both counters are bumped on every request, so switching a user between daily and
@@ -31,32 +32,45 @@ export interface WordUsageStatus {
   isExceeded: boolean;
   /** Words used today (also returned for monthly plans). */
   usedToday: number;
+  /** The extra tools' own allowance (Free plan), if the plan has one. */
+  extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
 }
 
 export interface UsageCounts {
   today: number;
   thisMonth: number;
+  extrasToday: number;
+  extrasThisMonth: number;
 }
 
 export const wordUsageRepository = {
   async getCounts(uid: string, now = new Date()): Promise<UsageCounts> {
     const doc = await firestoreDb.collection(WORD_USAGE_COLLECTION).doc(uid).get();
     const data = doc.data();
+    const day = periodKey('day', now);
+    const month = periodKey('month', now);
     return {
-      today: data?.days?.[periodKey('day', now)] ?? 0,
-      thisMonth: data?.months?.[periodKey('month', now)] ?? 0,
+      today: data?.days?.[day] ?? 0,
+      thisMonth: data?.months?.[month] ?? 0,
+      extrasToday: data?.extrasDays?.[day] ?? 0,
+      extrasThisMonth: data?.extrasMonths?.[month] ?? 0,
     };
   },
 
-  async add(uid: string, words: number, now = new Date()): Promise<void> {
+  /** Add a request's words; `extra` also counts them against the extra tools' allowance. */
+  async add(uid: string, words: number, now = new Date(), extra = false): Promise<void> {
     if (words <= 0) return;
+    const day = periodKey('day', now);
+    const month = periodKey('month', now);
+    const inc = admin.firestore.FieldValue.increment(words);
     await firestoreDb
       .collection(WORD_USAGE_COLLECTION)
       .doc(uid)
       .set(
         {
-          days: { [periodKey('day', now)]: admin.firestore.FieldValue.increment(words) },
-          months: { [periodKey('month', now)]: admin.firestore.FieldValue.increment(words) },
+          days: { [day]: inc },
+          months: { [month]: inc },
+          ...(extra ? { extrasDays: { [day]: inc }, extrasMonths: { [month]: inc } } : {}),
           updatedAt: now.toISOString(),
         },
         { merge: true },
@@ -68,6 +82,7 @@ export const wordUsageRepository = {
 export function buildWordStatus(plan: Plan, limits: PlanLimits, counts: UsageCounts, now = new Date()): WordUsageStatus {
   const used = limits.period === 'day' ? counts.today : counts.thisMonth;
   const limit = limits.words;
+  const extrasUsed = limits.period === 'day' ? counts.extrasToday : counts.extrasThisMonth;
   return {
     plan,
     period: limits.period,
@@ -78,5 +93,15 @@ export function buildWordStatus(plan: Plan, limits: PlanLimits, counts: UsageCou
     resetAt: periodResetAt(limits.period, now),
     isExceeded: limit !== null && used >= limit,
     usedToday: counts.today,
+    ...(limits.extrasWords !== undefined
+      ? {
+          extras: {
+            used: extrasUsed,
+            limit: limits.extrasWords,
+            remaining: Math.max(0, limits.extrasWords - extrasUsed),
+            isExceeded: extrasUsed >= limits.extrasWords,
+          },
+        }
+      : {}),
   };
 }

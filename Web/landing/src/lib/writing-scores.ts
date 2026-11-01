@@ -21,11 +21,18 @@ export interface ScoredIssue {
   severity?: Severity;
 }
 
+export interface Readability {
+  level: "easy" | "standard" | "hard";
+  /** Flesch reading ease (English) or average syllables per sentence (Tibetan). */
+  kind: "flesch" | "syllables";
+  value: number;
+}
+
 export interface WritingScores {
   /** null when the text is too short to score. */
   correctness: number | null;
   clarity: number | null;
-  readability: { label: string; detail: string } | null;
+  readability: Readability | null;
   /** Why scores are missing, when they are. */
   note?: string;
 }
@@ -63,16 +70,14 @@ function readability(text: string, tibetan: boolean): WritingScores["readability
     const sentences = tibetanSentences(text);
     if (!sentences.length) return null;
     const avg = countWords(text).tibetanSyllables / sentences.length;
-    const label = avg <= 15 ? "Easy" : avg <= 30 ? "Standard" : "Hard";
-    return { label, detail: `${Math.round(avg)} syllables per sentence on average` };
+    return { level: avg <= 15 ? "easy" : avg <= 30 ? "standard" : "hard", kind: "syllables", value: Math.round(avg) };
   }
   const sentences = englishSentences(text);
   const words = text.split(/\s+/).filter((w) => /[a-z]/i.test(w));
   if (!sentences.length || !words.length) return null;
   const syllables = words.reduce((n, w) => n + englishSyllables(w), 0);
   const ease = 206.835 - 1.015 * (words.length / sentences.length) - 84.6 * (syllables / words.length);
-  const label = ease >= 70 ? "Easy" : ease >= 50 ? "Standard" : "Hard";
-  return { label, detail: `Flesch reading ease ${Math.round(ease)}` };
+  return { level: ease >= 70 ? "easy" : ease >= 50 ? "standard" : "hard", kind: "flesch", value: Math.round(ease) };
 }
 
 export function scoreWriting(text: string, issues: ScoredIssue[]): WritingScores {

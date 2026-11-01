@@ -37,12 +37,3 @@ export function countWords(text: string): WordCount {
 export function formatNumber(n: number): string {
   return n.toLocaleString("en-US");
 }
-
-/** What a user sees for a text's length: "120 words" or "40 syllables". */
-export function describeLength(text: string): string {
-  const c = countWords(text);
-  const parts: string[] = [];
-  if (c.words || !c.tibetanSyllables) parts.push(`${formatNumber(c.words)} ${c.words === 1 ? "word" : "words"}`);
-  if (c.tibetanSyllables) parts.push(`${formatNumber(c.tibetanSyllables)} ${c.tibetanSyllables === 1 ? "syllable" : "syllables"}`);
-  return parts.join(" · ");
-}

@@ -6,7 +6,8 @@ export const documentController = {
   async list(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const uid = req.user!.uid;
-      const documents = await documentRepository.getAll(uid);
+      // The list leaves out richContent (it can be large); GET /:id returns it.
+      const documents = (await documentRepository.getAll(uid)).map(({ richContent: _rich, ...doc }) => doc);
       res.status(200).json({ success: true, data: { documents } });
     } catch (err) {
       next(err);
@@ -27,10 +28,11 @@ export const documentController = {
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const uid = req.user!.uid;
-      const { title, content } = req.body as CreateDocumentDto;
+      const { title, content, richContent } = req.body as CreateDocumentDto;
       const document = await documentRepository.create(uid, {
         title,
         content,
+        ...(richContent !== undefined ? { richContent } : {}),
         preview: content.slice(0, 100),
         lastEdited: Date.now(),
         corrections: 0,

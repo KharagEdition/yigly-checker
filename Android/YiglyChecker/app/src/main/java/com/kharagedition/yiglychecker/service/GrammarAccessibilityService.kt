@@ -125,7 +125,10 @@ class GrammarAccessibilityService : AccessibilityService(),
         // Debug builds can answer with canned results, so the assistant can be tried without signing in.
         val repository: AssistantRepository =
             if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) DemoAssistantRepository()
-            else PlanLimitedAssistantRepository(RepositoryFactory.create(this)) { appPrefs.cachedQuota }
+            else PlanLimitedAssistantRepository(
+                RepositoryFactory.create(this),
+                onExtrasUsedUp = { refusal -> appPrefs.cachedQuota?.let { appPrefs.cachedQuota = it.withExtrasUsedUp(refusal) } }
+            ) { appPrefs.cachedQuota }
 
         settings.value = overlayPrefs.read()
         session = CheckSession(repository, serviceScope).also { it.autoCheck = settings.value.checkWhileTyping }
@@ -133,7 +136,8 @@ class GrammarAccessibilityService : AccessibilityService(),
             repository = repository,
             session = session,
             scope = serviceScope,
-            isPaid = { appPrefs.cachedQuota?.isPremium() == true }
+            isPaid = { appPrefs.cachedQuota?.isPremium() == true },
+            extrasLocked = { appPrefs.cachedQuota?.extrasLimit() }
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 
