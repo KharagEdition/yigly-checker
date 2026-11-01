@@ -23,6 +23,8 @@ public final class TypingEngine {
     public var onNextKeyboard: (() -> Void)?
 
     private let english: SuggestionEngine
+    /// Tibetan suggestions and autocorrect; nil when the build ships no model.
+    private let tibetan: SuggestionEngine?
     private let settings: UserDefaults
     private let now: () -> Date
     private let doubleTapInterval: TimeInterval = 0.35
@@ -35,9 +37,10 @@ public final class TypingEngine {
     /// Set right after an autocorrection so the next backspace can undo it.
     private var undoableAutocorrect: (typed: String, replacement: String, separator: String)?
 
-    public init(english: SuggestionEngine, settings: UserDefaults = .standard,
+    public init(english: SuggestionEngine, tibetan: SuggestionEngine? = nil, settings: UserDefaults = .standard,
                 now: @escaping () -> Date = Date.init) {
         self.english = english
+        self.tibetan = tibetan
         self.settings = settings
         self.now = now
         self.script = Script(rawValue: settings.string(forKey: "script") ?? "") ?? .tibetan
@@ -119,12 +122,59 @@ public final class TypingEngine {
     /// The user tapped a suggestion: it replaces the word being typed.
     public func choose(_ suggestion: Suggestion) {
         guard let doc = document else { return }
+        if script == .tibetan {
+            chooseTibetan(suggestion, in: doc)
+            return
+        }
         let context = TypingContext(textBeforeCursor: doc.textBeforeCursor)
         if suggestion.kind == .verbatim { english.learn(suggestion.text) }
         replaceCurrentWord(context.currentWord, with: suggestion.text)
         doc.insertText(" ")
         undoableAutocorrect = nil
         refresh()
+    }
+
+    private func chooseTibetan(_ suggestion: Suggestion, in doc: TextDocument) {
+        commitWylie()
+        let before = doc.textBeforeCursor
+        let context = TypingContext.tibetan(textBeforeCursor: before)
+        if suggestion.kind == .verbatim { tibetan?.learn(suggestion.text) }
+        replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text)
+        doc.insertText(TibetanScript.tsheg)
+        observeCommit(suggestion.text, context: context)
+        undoableAutocorrect = nil
+        spaceTypedTsheg = true
+        refresh()
+    }
+
+    /// The syllable before the cursor is complete (tsheg or space typed after
+    /// it): autocorrect it if that's on and the engine is sure, then learn it.
+    private func commitTibetanSyllable(in doc: TextDocument, separator: String) {
+        let before = doc.textBeforeCursor
+        let context = TypingContext.tibetan(textBeforeCursor: before)
+        var committed = context.currentWord
+        // Same switch as English: the app's `autocorrect` setting (KeyboardSettings.Key.autocorrect).
+        let autocorrectOn = settings.object(forKey: "autocorrect") as? Bool ?? true
+        if autocorrectOn, !context.currentWord.isEmpty,
+           let fix = tibetan?.autocorrection(for: context.currentWord, context: context),
+           fix != context.currentWord {
+            let typed = TibetanText.trailingSyllable(before)
+            replaceCurrentWord(typed, with: fix)
+            undoableAutocorrect = (typed, fix, separator)
+            committed = fix
+        }
+        doc.insertText(separator)
+        observeCommit(committed, context: context)
+    }
+
+    private func observeCommit(_ text: String, context: TypingContext) {
+        guard let observer = tibetan as? CommitObserving else { return }
+        var history = context.previousWords
+        // A tapped word or a split fix can hold several syllables.
+        for syllable in text.components(separatedBy: TibetanScript.tsheg) where !syllable.isEmpty {
+            observer.didCommit(syllable, context: TypingContext(currentWord: syllable, previousWords: history))
+            history = Array((history + [syllable]).suffix(3))
+        }
     }
 
     // MARK: - Typing
@@ -152,6 +202,11 @@ public final class TypingEngine {
             for _ in 0..<shad.deleteBackward { doc.deleteBackward() }
             doc.insertText(shad.insert)
             resetStack()
+            return
+        }
+        if text == TibetanScript.tsheg, TibetanScript.isAfterSyllable(before) {
+            resetStack()
+            commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
             return
         }
         let isConsonantKey = text.unicodeScalars.first.map(TibetanScript.isConsonant) ?? false
@@ -196,7 +251,7 @@ public final class TypingEngine {
                 spaceTypedTsheg = false
             } else if TibetanScript.isAfterSyllable(doc.textBeforeCursor) {
                 // Tibetan separates syllables with a tsheg.
-                doc.insertText(TibetanScript.tsheg)
+                commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
                 spaceTypedTsheg = true
             } else {
                 doc.insertText(" ")
@@ -233,7 +288,7 @@ public final class TypingEngine {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
             replaceCurrentWord(undo.replacement, with: undo.typed)
-            english.learn(undo.typed)
+            (script == .tibetan ? tibetan : english)?.learn(undo.typed)
             undoableAutocorrect = nil
             return
         }
@@ -277,8 +332,13 @@ public final class TypingEngine {
             if sentenceStart { shift = .once }
         }
 
-        suggestions = script == .english
-            ? english.suggestions(for: TypingContext(textBeforeCursor: before))
-            : []
+        switch script {
+        case .english:
+            suggestions = english.suggestions(for: TypingContext(textBeforeCursor: before))
+        case .tibetan where page == .letters && wylieBuffer.isEmpty:
+            suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
+        case .tibetan:
+            suggestions = []
+        }
     }
 }

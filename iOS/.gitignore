@@ -17,3 +17,6 @@ Config/Secrets.xcconfig
 App/GoogleService-Info.plist
 
 .DS_Store
+
+# Tibetan model: an 11 MB build product of tools/tibetan-lm (see its README)
+Keyboard/Resources/*.ylm

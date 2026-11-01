@@ -1,0 +1,4 @@
+# Downloads, intermediate corpora and built models are reproducible; keep them out of git.
+cache/
+__pycache__/
+*.pyc
