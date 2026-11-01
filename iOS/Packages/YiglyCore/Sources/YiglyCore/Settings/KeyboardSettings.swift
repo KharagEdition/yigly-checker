@@ -3,14 +3,16 @@ import Foundation
 /// Preferences set in the app and read by the keyboard, stored in the App Group
 /// `UserDefaults`. `script` and `wylie` are the keys `TypingEngine` already reads
 /// and writes, so the keyboard picks them up once it builds its engine with
-/// `KeyboardSettings.sharedDefaults` instead of `.standard`.
+/// `KeyboardSettings.sharedDefaults` (KeyboardModel does). `TypingEngine` also
+/// reads `autocorrect`; the key click and haptic switches use the keys of the
+/// keyboard's `KeyFeedbackSettings` (`soundEnabled`, `hapticsEnabled`).
 public struct KeyboardSettings: @unchecked Sendable {
     public enum Key {
         public static let script = "script"
         public static let wylie = "wylie"
         public static let autocorrect = "autocorrect"
-        public static let keySound = "keySound"
-        public static let haptics = "haptics"
+        public static let keySound = "soundEnabled"
+        public static let haptics = "hapticsEnabled"
         public static let saveHistory = "saveHistory"
     }
 
@@ -29,7 +31,7 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.wylie: false,
             Key.autocorrect: true,
             Key.keySound: true,
-            Key.haptics: false,
+            Key.haptics: true,
             Key.saveHistory: true,
         ])
     }

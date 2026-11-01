@@ -58,10 +58,13 @@ two product IDs (File › New › File › StoreKit Configuration File) and sele
 in the scheme's Run › Options.
 
 **Keyboard settings** are stored by `KeyboardSettings` in the App Group
-defaults. `script` and `wylie` are the keys `TypingEngine` already uses. The
-keyboard still has to be pointed at them: build its `TypingEngine` with
-`settings: KeyboardSettings.sharedDefaults` (it uses `.standard` today), and
-read `autocorrect`, `keySound` and `haptics` from `KeyboardSettings()`.
+defaults, and the keyboard reads them: `TypingEngine` is built with
+`KeyboardSettings.sharedDefaults`, so `script` and `wylie` choose how it opens
+(it also saves the last script used there), and `autocorrect` is checked on
+every space. The key sound and haptic switches use `soundEnabled` and
+`hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
+keyboard polish work). Without Full Access iOS gives the keyboard no shared
+container, so it then falls back to its own defaults.
 
 ## Build on the Mac
 
@@ -90,7 +93,7 @@ They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
 ```
 
-71 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+72 tests cover the API client (token refresh, error mapping, quota/stats/documents,
 purchase verification, history recording), keyboard settings, correction
 locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
 `TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
@@ -120,6 +123,5 @@ These behave differently per host app and can't be verified in code:
 - Sign in with Apple (App Store review usually expects it next to Google).
 - Backend: App Store purchase verification, server notifications and
   `DELETE /v1/user` ([`docs/ios-purchases.md`](docs/ios-purchases.md)).
-- Keyboard: read the App Group settings (see *What the app does*).
 - Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.
 - App icon (`App/Assets.xcassets/AppIcon.appiconset` is empty).

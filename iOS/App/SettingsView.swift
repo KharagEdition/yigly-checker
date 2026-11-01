@@ -15,7 +15,7 @@ struct SettingsView: View {
     @AppStorage(Key.wylie, store: KeyboardSettings.sharedDefaults) private var wylie = false
     @AppStorage(Key.autocorrect, store: KeyboardSettings.sharedDefaults) private var autocorrect = true
     @AppStorage(Key.keySound, store: KeyboardSettings.sharedDefaults) private var keySound = true
-    @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = false
+    @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
 
     @State private var confirmSignOut = false
@@ -40,7 +40,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Keyboard")
                 } footer: {
-                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Haptics need Allow Full Access.")
+                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.")
                 }
 
                 Section {

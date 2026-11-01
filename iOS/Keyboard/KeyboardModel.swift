@@ -39,7 +39,10 @@ final class KeyboardModel: ObservableObject {
     private let engine: TypingEngine
     private var repeatTimer: Timer?
 
-    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine()),
+    /// The engine reads and saves `script`/`wylie` in the App Group, so the
+    /// app's Settings choose how the keyboard opens.
+    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine(),
+                                             settings: KeyboardSettings.sharedDefaults),
          api: APIClient = APIClient()) {
         self.engine = engine
         self.assistant = AssistantModel(api: api)

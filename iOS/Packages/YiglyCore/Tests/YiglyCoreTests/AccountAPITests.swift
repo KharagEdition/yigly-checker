@@ -195,7 +195,7 @@ final class AccountAPITests: XCTestCase {
         XCTAssertFalse(settings.wylie)
         XCTAssertTrue(settings.autocorrect)
         XCTAssertTrue(settings.keySound)
-        XCTAssertFalse(settings.haptics)
+        XCTAssertTrue(settings.haptics)
         XCTAssertTrue(settings.saveHistory)
 
         settings.script = .english
@@ -203,6 +203,12 @@ final class AccountAPITests: XCTestCase {
         // Same keys TypingEngine reads.
         XCTAssertEqual(defaults.string(forKey: "script"), "english")
         XCTAssertTrue(defaults.bool(forKey: "wylie"))
+
+        settings.keySound = false
+        settings.haptics = false
+        // Same keys the keyboard's key-feedback code reads.
+        XCTAssertEqual(defaults.object(forKey: "soundEnabled") as? Bool, false)
+        XCTAssertEqual(defaults.object(forKey: "hapticsEnabled") as? Bool, false)
     }
 
     @MainActor
