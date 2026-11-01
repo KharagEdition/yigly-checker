@@ -25,7 +25,7 @@ fun planName(plan: Plan): String = stringResource(
 fun planLabel(plan: Plan): String = stringResource(R.string.s_plan_label, planName(plan))
 
 /**
- * Word usage in one line: "1,700 of 2,000 words left today", "48,200 of 200,000 words used this month",
+ * Word usage in one line: "4,700 of 5,000 words left today", "48,200 of 200,000 words used this month",
  * or "Unlimited words".
  */
 @Composable
@@ -40,6 +40,17 @@ fun wordUsageText(quota: UserQuota): String {
         )
         UsagePeriod.MONTH -> stringResource(R.string.s_words_used_month, formatCount(quota.usedWords), formatCount(limit))
     }
+}
+
+/**
+ * The words left for Rewrite/Tone, Translate and Write: "Rewrite, Translate, Write: 160 of 200 words
+ * left today". Null when the plan has no separate allowance for them.
+ */
+@Composable
+fun wordExtrasText(quota: UserQuota): String? {
+    val e = quota.extras?.takeIf { it.limit > 0 } ?: return null
+    val left = if (quota.extrasUsedUp()) 0 else e.remaining.coerceIn(0, e.limit)
+    return stringResource(R.string.s_extras_left_today, formatCount(left), formatCount(e.limit))
 }
 
 /** "Resets at 5:30 AM" (daily plans) or "Resets on Dec 1, 2026" (monthly); null when unknown. */

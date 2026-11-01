@@ -10,16 +10,27 @@ import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import java.time.Instant
 
 /**
- * Checks the plan's characters-per-request before any AI call. Text longer than the plan allows is
- * refused here with the same `TEXT_TOO_LONG_FOR_PLAN` error the server would send, without spending
- * a request. [quota] is the last known plan (null = unknown, so everything is sent).
+ * Checks the plan before any AI call:
+ *  - text longer than the plan's characters-per-request is refused with the same
+ *    `TEXT_TOO_LONG_FOR_PLAN` error the server would send, without spending a request;
+ *  - once the words for Rewrite/Tone, Translate and Write are used up (from [quota], or after the
+ *    server refused one with scope "extras"), those are refused here too. Grammar is never locked.
+ *
+ * [quota] is the last known plan (null = unknown, so everything is sent). [onExtrasUsedUp] is told
+ * when the server says the extras are used up, so the caller can remember it in the cached quota.
  */
 class PlanLimitedAssistantRepository(
     private val delegate: AssistantRepository,
+    private val onExtrasUsedUp: (PlanLimitError.ExtrasLimitReached) -> Unit = {},
     private val quota: () -> UserQuota?
 ) : AssistantRepository {
+
+    /** The server's last "extras used up" refusal, until it resets. */
+    @Volatile
+    private var extrasRefusal: PlanLimitError.ExtrasLimitReached? = null
 
     /** The refusal for [text], or null when it may be sent. */
     fun tooLong(text: String): ApiResult.Error? {
@@ -27,8 +38,31 @@ class PlanLimitedAssistantRepository(
         return PlanLimitError.checkLength(text, q.maxChars, q.plan)?.toApiError()
     }
 
+    /** The refusal for Rewrite/Tone, Translate and Write while their words are used up, else null. */
+    fun extrasLocked(now: Instant = Instant.now()): ApiResult.Error? {
+        quota()?.extrasLimit(now)?.let { return it.toApiError() }
+        val refusal = extrasRefusal ?: return null
+        val reset = refusal.resetAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        if (reset != null && !now.isBefore(reset)) {
+            extrasRefusal = null
+            return null
+        }
+        return refusal.toApiError()
+    }
+
+    /** Remembers a server refusal with scope "extras". */
+    private fun <T> ApiResult<T>.watchExtras(): ApiResult<T> {
+        if (this is ApiResult.Error) {
+            (PlanLimitError.from(this) as? PlanLimitError.ExtrasLimitReached)?.let {
+                extrasRefusal = it
+                onExtrasUsedUp(it)
+            }
+        }
+        return this
+    }
+
     override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> =
-        tooLong(text) ?: delegate.adjustTone(text, tone)
+        tooLong(text) ?: extrasLocked() ?: delegate.adjustTone(text, tone).watchExtras()
 
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
         tooLong(text) ?: delegate.checkGrammar(text)
@@ -41,12 +75,12 @@ class PlanLimitedAssistantRepository(
         targetLanguage: String,
         sourceLanguage: String
     ): ApiResult<TranslateResponse> =
-        tooLong(text) ?: delegate.translate(text, targetLanguage, sourceLanguage)
+        tooLong(text) ?: extrasLocked() ?: delegate.translate(text, targetLanguage, sourceLanguage).watchExtras()
 
     override suspend fun generateContent(prompt: String, context: String?, maxLength: Int): Flow<SseEvent> {
         // The server checks the prompt it receives, which includes the context.
         val sent = if (!context.isNullOrBlank()) "$context\n\n$prompt" else prompt
-        val refused = tooLong(sent) ?: return delegate.generateContent(prompt, context, maxLength)
+        val refused = tooLong(sent) ?: extrasLocked() ?: return delegate.generateContent(prompt, context, maxLength)
         return flowOf(SseEvent.Error(refused.message))
     }
 }

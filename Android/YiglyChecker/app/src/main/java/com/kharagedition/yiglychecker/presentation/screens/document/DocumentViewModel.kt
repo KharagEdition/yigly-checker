@@ -54,7 +54,8 @@ class DocumentViewModel @Inject constructor(
         repository = assistantRepository,
         session = session,
         scope = viewModelScope,
-        isPaid = { appPreferences.cachedQuota?.isPremium() == true }
+        isPaid = { appPreferences.cachedQuota?.isPremium() == true },
+        extrasLocked = { appPreferences.cachedQuota?.extrasLimit() }
     )
 
     /** Characters the plan sends per request; null = no cap (no counter shown). */

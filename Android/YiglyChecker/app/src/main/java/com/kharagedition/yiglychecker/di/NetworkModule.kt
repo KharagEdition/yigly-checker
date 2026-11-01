@@ -73,7 +73,11 @@ object NetworkModule {
         gson: Gson,
         appPreferences: AppPreferences
     ): AssistantRepository {
-        // Text longer than the plan's characters-per-request is refused before it is sent.
-        return PlanLimitedAssistantRepository(AssistantRepositoryImpl(api, gson)) { appPreferences.cachedQuota }
+        // Text longer than the plan's characters-per-request is refused before it is sent, and so are
+        // Rewrite/Tone, Translate and Write once their daily words are used up.
+        return PlanLimitedAssistantRepository(
+            AssistantRepositoryImpl(api, gson),
+            onExtrasUsedUp = { refusal -> appPreferences.cachedQuota?.let { appPreferences.cachedQuota = it.withExtrasUsedUp(refusal) } }
+        ) { appPreferences.cachedQuota }
     }
 }

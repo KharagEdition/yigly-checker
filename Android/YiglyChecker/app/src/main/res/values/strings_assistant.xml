@@ -36,6 +36,9 @@
     <string name="a_quota_desc_month_no_date">You\'ve used all %1$s words for this month. Upgrade to Premium for unlimited words.</string>
     <string name="a_quota_desc">You\'ve used all your words for now. Try again later, or upgrade for more.</string>
     <string name="a_fair_use_desc">You\'ve reached today\'s fair-use limit. Please try again tomorrow.</string>
+    <string name="a_extras_title">Rewrite, Translate and Write are locked</string>
+    <string name="a_extras_desc">%1$s includes %2$s words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.</string>
+    <string name="a_extras_locked">Locked for today</string>
     <string name="a_too_long_title">Text too long for your plan</string>
     <string name="a_too_long_desc">%1$s plan checks up to %2$s characters at a time. This text has %3$s. Select a shorter part or upgrade.</string>
 

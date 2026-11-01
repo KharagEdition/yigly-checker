@@ -130,7 +130,14 @@ fun RewriteTab(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        ToneGrid(selected = rewrite.mode, isPaid = controller.isPaidUser(), onSelect = controller::selectRewriteMode)
+        // Tone modes use the daily words for Rewrite/Translate/Write; Improve is grammar and stays open.
+        val extrasLocked = remember(rewrite) { controller.extrasLock() != null }
+        ToneGrid(
+            selected = rewrite.mode,
+            isPaid = controller.isPaidUser(),
+            extrasLocked = extrasLocked,
+            onSelect = controller::selectRewriteMode
+        )
 
         if (rewrite.mode == RewriteMode.HUMANIZE && !rewrite.premiumRequired) {
             VoiceRow(selected = rewrite.voice, onSelect = controller::selectVoice)
@@ -253,7 +260,7 @@ private fun PremiumNotice(onUpgrade: () -> Unit) {
 
 /** Eight tiles, four per row: an icon and a label each. The chosen tone is outlined and tinted. */
 @Composable
-private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteMode) -> Unit) {
+private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
     val modes = RewriteMode.entries
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         modes.chunked(4).forEach { row ->
@@ -262,7 +269,11 @@ private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteM
                     ToneTile(
                         mode = mode,
                         selected = mode == selected,
-                        showLock = mode.isPremium && !isPaid,
+                        lock = when {
+                            mode.isPremium && !isPaid -> TileLock.PREMIUM
+                            mode.usesExtras && extrasLocked -> TileLock.EXTRAS
+                            else -> null
+                        },
                         onClick = { onSelect(mode) },
                         modifier = Modifier.weight(1f)
                     )
@@ -272,8 +283,11 @@ private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteM
     }
 }
 
+/** Why a tone tile shows a lock: Premium only, or today's Rewrite/Translate/Write words are used. */
+private enum class TileLock { PREMIUM, EXTRAS }
+
 @Composable
-private fun ToneTile(mode: RewriteMode, selected: Boolean, showLock: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun ToneTile(mode: RewriteMode, selected: Boolean, lock: TileLock?, onClick: () -> Unit, modifier: Modifier) {
     val container by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
         tween(150),
@@ -294,10 +308,12 @@ private fun ToneTile(mode: RewriteMode, selected: Boolean, showLock: Boolean, on
         ) {
             Box {
                 Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
-                if (showLock) {
+                if (lock != null) {
                     Icon(
                         Icons.Filled.Lock,
-                        contentDescription = stringResource(R.string.a_premium),
+                        contentDescription = stringResource(
+                            if (lock == TileLock.PREMIUM) R.string.a_premium else R.string.a_extras_locked
+                        ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(11.dp)
