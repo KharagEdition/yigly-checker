@@ -1,11 +1,19 @@
 "use client";
 import { useState } from "react";
-import { HOME_FAQS } from "@/data/faq";
+import { FAQ_IDS } from "@/data/faq";
+import { useT } from "@/lib/i18n";
+
+// The visible list follows the interface language; the FAQPage JSON-LD (app/page.tsx)
+// always uses the English text from data/faq.ts.
 
 const FaqSection = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs = HOME_FAQS;
+  const t = useT();
+  const faqs = FAQ_IDS.map((id) => ({
+    question: t(`faq.${id}.q`),
+    answer: t(`faq.${id}.a`),
+  }));
 
   const toggleFaq = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -16,10 +24,10 @@ const FaqSection = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-            Frequently Asked Questions
+            {t("faq.title")}
           </h2>
           <p className="text-lg text-foreground-secondary leading-relaxed">
-            Have questions? We&apos;ve got answers.
+            {t("faq.intro")}
           </p>
         </div>
 
@@ -73,13 +81,13 @@ const FaqSection = () => {
 
         <div className="mt-12 text-center">
           <p className="text-foreground-secondary mb-4">
-            Still have questions?
+            {t("faq.still")}
           </p>
           <a
             href="#contact"
             className="inline-flex items-center text-primary hover:text-primary-hover font-medium transition-colors"
           >
-            Contact our support team
+            {t("faq.contactSupport")}
             <svg
               className="ml-2 h-5 w-5"
               fill="none"

@@ -7,6 +7,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { LogIn, Sparkles, CheckCircle2 } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 interface LoginPromptProps {
   onSignIn: () => Promise<void>;
@@ -19,6 +20,7 @@ export function LoginPrompt({
   isLoading = false,
   className = "",
 }: LoginPromptProps) {
+  const t = useT();
   return (
     <div
       className={`flex items-center justify-center min-h-[50vh] ${className}`}
@@ -37,14 +39,12 @@ export function LoginPrompt({
 
           {/* Title */}
           <h2 className="text-2xl font-semibold text-foreground mb-3">
-            Sign In to Continue
+            {t("login.title")}
           </h2>
 
           {/* Description */}
           <p className="text-foreground-secondary mb-8 leading-relaxed">
-            Sign in with your Google account to access all writing features,
-            including grammar checking, tone adjustment, translation, and AI
-            content generation.
+            {t("login.body")}
           </p>
 
           {/* Features list */}
@@ -52,25 +52,25 @@ export function LoginPrompt({
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
               <span className="text-sm text-foreground-secondary">
-                Grammar checking
+                {t("login.grammar")}
               </span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
               <span className="text-sm text-foreground-secondary">
-                Tone adjustment
+                {t("login.tone")}
               </span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
               <span className="text-sm text-foreground-secondary">
-                Translation
+                {t("login.translation")}
               </span>
             </div>
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="text-success flex-shrink-0 mt-0.5" />
               <span className="text-sm text-foreground-secondary">
-                AI generation
+                {t("login.generation")}
               </span>
             </div>
           </div>
@@ -84,19 +84,19 @@ export function LoginPrompt({
             {isLoading ? (
               <>
                 <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-                Signing in...
+                {t("auth.signingIn")}
               </>
             ) : (
               <>
                 <Sparkles size={18} />
-                Sign in with Google
+                {t("login.withGoogle")}
               </>
             )}
           </button>
 
           {/* Free tier notice */}
           <p className="mt-4 text-xs text-foreground-secondary">
-            Free plan: 2,000 words a day • No credit card needed
+            {t("login.freeNote")}
           </p>
         </div>
       </motion.div>
@@ -112,16 +112,17 @@ export function LoginPromptCompact({
   onSignIn: () => Promise<void>;
   isLoading?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="bg-surface-elevated border border-border rounded-xl p-6 text-center">
       <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-subtle mb-4">
         <LogIn size={24} className="text-primary" />
       </div>
       <h3 className="text-lg font-semibold text-foreground mb-2">
-        Sign In Required
+        {t("login.requiredTitle")}
       </h3>
       <p className="text-sm text-foreground-secondary mb-4">
-        Sign in to use this feature
+        {t("login.requiredBody")}
       </p>
       <button
         onClick={onSignIn}
@@ -131,12 +132,12 @@ export function LoginPromptCompact({
         {isLoading ? (
           <>
             <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-            Signing in...
+            {t("auth.signingIn")}
           </>
         ) : (
           <>
             <Sparkles size={16} />
-            Sign in with Google
+            {t("login.withGoogle")}
           </>
         )}
       </button>

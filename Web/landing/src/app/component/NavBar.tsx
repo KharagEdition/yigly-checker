@@ -5,9 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { AuthButton } from "@/components/AuthButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useT } from "@/lib/i18n";
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const t = useT();
 
   return (
     <nav className="bg-surface-elevated border-b border-border fixed w-full z-50 backdrop-blur-sm bg-opacity-80">
@@ -15,7 +18,7 @@ export default function NavBar() {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0 flex items-center group">
-              <div className="w-9 h-9 rounded-lg overflow-hidden mr-3 transition-transform group-hover:scale-105">
+              <div className="w-9 h-9 rounded-lg overflow-hidden mr-2 sm:mr-3 transition-transform group-hover:scale-105">
                 <Image
                   src="/app-icon.png"
                   alt="Yigly Checker"
@@ -24,64 +27,65 @@ export default function NavBar() {
                   className="object-contain"
                 />
               </div>
-              <span className="text-xl font-semibold text-foreground tracking-tight">
+              <span className="text-lg sm:text-xl font-semibold text-foreground tracking-tight whitespace-nowrap">
                 Yigly Checker
               </span>
             </Link>
           </div>
 
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-1 whitespace-nowrap">
             <Link
               href="/#features"
-              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Features
+              {t("nav.features")}
             </Link>
             <Link
               href="/#how-it-works"
-              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              How It Works
+              {t("nav.howItWorks")}
             </Link>
             <Link
               href="/#pricing"
-              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Pricing
+              {t("nav.pricing")}
             </Link>
             <Link
               href="/#mobile"
-              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Mobile App
+              {t("nav.mobile")}
             </Link>
             <Link
               href="/#contact"
-              className="px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Contact
+              {t("nav.contact")}
             </Link>
             <Link
               href="/writing"
-              className="ml-2 px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
+              className="ml-2 px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
-              Writing
+              {t("nav.writing")}
             </Link>
             <ThemeToggle className="ml-1" />
+            <LanguageToggle className="ml-1" />
             <div className="ml-2">
               <AuthButton />
             </div>
           </div>
 
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <AuthButton variant="compact" />
             </div>
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-foreground-secondary hover:text-foreground hover:bg-interactive-hover transition-all"
-              aria-label="Toggle menu"
+              aria-label={t("nav.toggleMenu")}
             >
               <svg
                 className="h-6 w-6"
@@ -115,50 +119,53 @@ export default function NavBar() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="md:hidden bg-surface-elevated border-t border-border"
+          className="lg:hidden bg-surface-elevated border-t border-border"
         >
           <div className="px-4 py-3 space-y-1">
+            <div className="flex justify-end px-4 pb-2">
+              <LanguageToggle />
+            </div>
             <Link
               href="/#features"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
-              Features
+              {t("nav.features")}
             </Link>
             <Link
               href="/#how-it-works"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
-              How It Works
+              {t("nav.howItWorks")}
             </Link>
             <Link
               href="/#pricing"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
-              Pricing
+              {t("nav.pricing")}
             </Link>
             <Link
               href="/#mobile"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
-              Mobile App
+              {t("nav.mobile")}
             </Link>
             <Link
               href="/#contact"
               className="block px-4 py-2 text-base font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
               onClick={() => setIsMenuOpen(false)}
             >
-              Contact
+              {t("nav.contact")}
             </Link>
             <Link
               href="/writing"
               className="block px-4 py-2 text-base font-medium bg-primary text-on-primary hover:bg-primary-hover rounded-md transition-colors text-center mt-2"
               onClick={() => setIsMenuOpen(false)}
             >
-              Writing Assistant
+              {t("nav.writingAssistant")}
             </Link>
           </div>
         </motion.div>
