@@ -1,0 +1,148 @@
+import Foundation
+
+// Wire types for the backend. Field names match the backend zod schemas and the
+// Android DTOs (Android/YiglyChecker/.../data/remote/dto), which are proven
+// against the live API. Every response is wrapped in { success, data }.
+
+struct APIEnvelope<T: Decodable>: Decodable {
+    let success: Bool
+    let data: T?
+}
+
+struct APIErrorEnvelope: Decodable {
+    struct Body: Decodable {
+        let code: String
+        let message: String
+        let statusCode: Int?
+    }
+    let error: Body?
+}
+
+// MARK: - Auth
+
+struct LoginRequest: Encodable {
+    let firebaseToken: String
+    let fcmToken: String?
+}
+
+public struct BackendUser: Codable, Equatable, Sendable {
+    public let uid: String
+    public let email: String?
+    public let name: String?
+    public let picture: String?
+}
+
+public struct LoginResponse: Decodable, Sendable {
+    public let accessToken: String
+    public let refreshToken: String
+    public let user: BackendUser?
+}
+
+struct RefreshRequest: Encodable {
+    let refreshToken: String
+}
+
+struct RefreshResponse: Decodable {
+    let accessToken: String
+}
+
+// MARK: - Grammar (POST /v1/grammar/check-v2)
+
+struct GrammarCheckRequest: Encodable {
+    let text: String
+    let language: String
+}
+
+public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
+    public let errorType: String
+    public let original: String
+    public let replacement: String
+    /// UTF-16 offsets into the text the server checked — that is, our text after
+    /// trimming, NFC normalization and control-character removal. Use
+    /// `CorrectionLocator` instead of trusting these directly.
+    public let startIndex: Int
+    public let endIndex: Int
+    public let explanation: String
+    public let confidence: Double?
+
+    public var id: String { "\(startIndex):\(endIndex):\(original)>\(replacement)" }
+
+    enum CodingKeys: String, CodingKey {
+        case errorType = "error_type"
+        case original, replacement
+        case startIndex = "start_index"
+        case endIndex = "end_index"
+        case explanation, confidence
+    }
+
+    public init(errorType: String, original: String, replacement: String,
+                startIndex: Int, endIndex: Int, explanation: String, confidence: Double? = nil) {
+        self.errorType = errorType
+        self.original = original
+        self.replacement = replacement
+        self.startIndex = startIndex
+        self.endIndex = endIndex
+        self.explanation = explanation
+        self.confidence = confidence
+    }
+}
+
+public struct GrammarCheckResponse: Decodable, Sendable {
+    public let original: String
+    public let corrected: String
+    public let isCorrect: Bool
+    public let language: String
+    public let corrections: [GrammarCorrection]
+    /// "languagetool" | "llm+diff" — present on check-v2.
+    public let engine: String?
+}
+
+// MARK: - Tone (POST /v1/tone/adjust)
+
+public enum Tone: String, CaseIterable, Sendable {
+    case standard, formal, simple, academic, funny, shorter, longer
+}
+
+struct ToneRequest: Encodable {
+    let text: String
+    let tone: String
+    let language: String
+    let variations: Int
+}
+
+public struct ToneResponse: Decodable, Sendable {
+    public let tone: String
+    public let variations: [String]
+}
+
+// MARK: - Translation (POST /v1/translation/translate)
+
+struct TranslateRequest: Encodable {
+    let text: String
+    let targetLang: String
+    let sourceLang: String
+}
+
+public struct TranslateResponse: Decodable, Sendable {
+    public let translated: String
+    public let sourceLang: String?
+    public let targetLang: String?
+    public let notes: String?
+}
+
+// MARK: - Humanize (POST /v1/humanize, paid tier)
+
+public enum HumanizeVoice: String, CaseIterable, Sendable {
+    case natural, scholar, storyteller, concise
+}
+
+struct HumanizeRequest: Encodable {
+    let text: String
+    let voice: String
+    let language: String
+}
+
+public struct HumanizeResponse: Decodable, Sendable {
+    public let humanized: String
+    public let voice: String?
+}

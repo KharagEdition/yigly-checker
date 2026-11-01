@@ -1,0 +1,22 @@
+import Foundation
+
+/// Values shared by the app and the keyboard. Both targets must use the same
+/// App Group and Keychain access group (see project.yml entitlements).
+public enum AppConfig {
+    /// Production API (Heroku). Same base URL the Android app uses.
+    public static let apiBaseURL = URL(string: "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/")!
+
+    public static let appGroupID = "group.com.kharagedition.yiglychecker"
+
+    public static let keychainService = "com.kharagedition.yiglychecker.auth"
+
+    /// `$(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared`, injected through
+    /// each target's Info.plist so the team prefix doesn't have to be hard-coded.
+    public static var keychainAccessGroup: String? {
+        Bundle.main.object(forInfoDictionaryKey: "YiglyKeychainAccessGroup") as? String
+    }
+
+    /// Server-side limits (backend zod schemas). Grammar allows 5000, the rest 3000.
+    public static let maxGrammarLength = 5000
+    public static let maxRewriteLength = 3000
+}

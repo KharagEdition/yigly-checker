@@ -1,0 +1,123 @@
+import SwiftUI
+import YiglyCore
+
+/// What the keyboard model needs from the extension's view controller.
+@MainActor
+protocol KeyboardHost: AnyObject {
+    var document: TextDocument { get }
+    /// Text the user has selected in the host app, if the app reports it.
+    var selectedText: String? { get }
+    var hasFullAccess: Bool { get }
+    var needsInputModeSwitchKey: Bool { get }
+    var returnKeyLabel: String { get }
+    func advanceToNextInputMode()
+}
+
+/// SwiftUI face of `TypingEngine` (YiglyCore), which holds all the typing
+/// rules and is unit-tested there. This class only publishes the engine's
+/// state, picks the layout, and handles UI concerns like key repeat.
+@MainActor
+final class KeyboardModel: ObservableObject {
+    @Published private(set) var script: TypingEngine.Script
+    @Published private(set) var wylie: Bool
+    @Published private(set) var page: KeyboardPage = .letters
+    @Published private(set) var shift: TypingEngine.Shift = .off
+    @Published private(set) var subjoinArmed = false
+    @Published private(set) var suggestions: [Suggestion] = []
+    @Published private(set) var wylieBuffer = ""
+    @Published var showingAssistant = false
+
+    weak var host: KeyboardHost? {
+        didSet {
+            assistant.host = host
+            engine.document = host?.document
+            engine.onNextKeyboard = { [weak host] in host?.advanceToNextInputMode() }
+        }
+    }
+    let assistant: AssistantModel
+
+    private let engine: TypingEngine
+    private var repeatTimer: Timer?
+
+    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine()),
+         api: APIClient = APIClient()) {
+        self.engine = engine
+        self.assistant = AssistantModel(api: api)
+        self.script = engine.script
+        self.wylie = engine.wylie
+    }
+
+    // MARK: - Layout
+
+    var rows: KeyRows {
+        let globe = host?.needsInputModeSwitchKey ?? true
+        let returnLabel = host?.returnKeyLabel ?? "return"
+        switch script {
+        case .english:
+            return EnglishLayout.rows(page: page, showGlobe: globe, returnLabel: returnLabel)
+        case .tibetan:
+            if wylie && page == .letters {
+                return TibetanLayout.wylieRows(showGlobe: globe, returnLabel: returnLabel)
+            }
+            return TibetanLayout.rows(page: page, shifted: shift != .off, showGlobe: globe,
+                                      returnLabel: returnLabel)
+        }
+    }
+
+    /// Label actually shown on a key.
+    func label(for key: KeySpec) -> String {
+        guard engine.shiftAppliesCase, shift != .off, case .text(let text) = key.action else { return key.label }
+        return text.uppercased()
+    }
+
+    var wyliePreview: String { engine.wyliePreview }
+
+    // MARK: - Input
+
+    func tap(_ key: KeySpec) {
+        engine.handle(key.action)
+        sync()
+    }
+
+    func choose(_ suggestion: Suggestion) {
+        engine.choose(suggestion)
+        sync()
+    }
+
+    /// Called when the host app's text changes.
+    func refresh() {
+        engine.refresh()
+        sync()
+    }
+
+    /// Repeats backspace while the key is held.
+    func startRepeatingBackspace() {
+        stopRepeating()
+        repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
+                    Task { @MainActor in
+                        self?.engine.handle(.backspace)
+                        self?.sync()
+                    }
+                }
+            }
+        }
+    }
+
+    func stopRepeating() {
+        repeatTimer?.invalidate()
+        repeatTimer = nil
+    }
+
+    private func sync() {
+        if script != engine.script { script = engine.script }
+        if wylie != engine.wylie { wylie = engine.wylie }
+        if page != engine.page { page = engine.page }
+        if shift != engine.shift { shift = engine.shift }
+        if subjoinArmed != engine.subjoinArmed { subjoinArmed = engine.subjoinArmed }
+        if suggestions != engine.suggestions { suggestions = engine.suggestions }
+        if wylieBuffer != engine.wylieBuffer { wylieBuffer = engine.wylieBuffer }
+    }
+}

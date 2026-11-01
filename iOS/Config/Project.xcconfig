@@ -1,0 +1,3 @@
+// Shared build settings. Machine- or account-specific values live in
+// Secrets.xcconfig (not committed) — copy Secrets.example.xcconfig to start.
+#include? "Secrets.xcconfig"
