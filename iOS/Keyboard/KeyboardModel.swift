@@ -39,7 +39,11 @@ final class KeyboardModel: ObservableObject {
     private let engine: TypingEngine
     private var repeatTimer: Timer?
 
-    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine()),
+    // The Tibetan model (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
+    // personal learning lives in the App Group defaults.
+    init(engine: TypingEngine = TypingEngine(
+            english: SystemEnglishEngine(),
+            tibetan: TibetanSuggestionEngine.bundled(defaults: UserDefaults(suiteName: AppConfig.appGroupID))),
          api: APIClient = APIClient()) {
         self.engine = engine
         self.assistant = AssistantModel(api: api)

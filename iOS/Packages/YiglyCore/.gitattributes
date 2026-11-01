@@ -1,0 +1,2 @@
+# Test vectors are parsed byte-for-byte; keep them LF on every checkout.
+Tests/YiglyCoreTests/Resources/*.txt -text
