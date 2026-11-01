@@ -1,10 +1,13 @@
 // ============================================
 // useReview — checks the document as the user writes.
 //
-// To keep word usage low, a paragraph is checked only when it is new or changed, and only
-// once the user has finished a sentence in it or moved to another paragraph. Paragraphs are
-// batched into one request (up to the plan's characters per request). Accepting or dismissing
-// a suggestion never triggers a new check.
+// To keep word usage low:
+//   - a paragraph is checked only when it is new or changed, and only once the user has
+//     finished a sentence in it or moved to another paragraph;
+//   - paragraphs are batched into one request (up to the plan's characters per request);
+//   - accepting or dismissing a suggestion never triggers a new check;
+//   - results are kept on this device per paragraph text, so reloading the page or
+//     reopening a document shows them again without a new check.
 // ============================================
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -37,6 +40,55 @@ const PAUSE_MS = 1500;
 const LEAVE_MS = 300;
 const MAX_REQUESTS_PER_RUN = 3;
 const SENTENCE_END = /[.!?…།༎"'”’)\]]\s*$/;
+
+// ---------- results kept on this device ----------
+
+/** One suggestion, relative to its paragraph. */
+interface Stored {
+  type: IssueType;
+  s: number;
+  e: number;
+  o: string;
+  r: string;
+  x: string;
+}
+
+const CACHE_KEY = "yigly.reviewCache.v1";
+const CACHE_MAX = 400;
+
+/** Short, stable key for a paragraph's text (cyrb53). */
+function hash(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + text.length.toString(36);
+}
+
+function loadCache(): Map<string, Stored[]> {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return new Map(raw ? (JSON.parse(raw) as [string, Stored[]][]) : []);
+  } catch {
+    return new Map();
+  }
+}
+
+function saveCache(cache: Map<string, Stored[]>) {
+  try {
+    const entries = [...cache.entries()].slice(-CACHE_MAX);
+    localStorage.setItem(CACHE_KEY, JSON.stringify(entries));
+  } catch {
+    /* storage full or unavailable: results last for this visit */
+  }
+}
+
+// ---------- document helpers ----------
 
 interface Block {
   text: string;
@@ -73,6 +125,19 @@ function posAt(block: Block, offset: number): number {
   return result;
 }
 
+/** Character offset inside a textblock of a document position. */
+function offsetAt(block: Block, pos: number): number {
+  let acc = 0;
+  let result = 0;
+  block.node.forEach((child, childOffset) => {
+    if (!child.isText) return;
+    const start = block.pos + 1 + childOffset;
+    if (pos >= start && pos <= start + child.text!.length) result = acc + (pos - start);
+    acc += child.text!.length;
+  });
+  return result;
+}
+
 const SEVERITY: Record<IssueType, Severity> = {
   spelling: "medium",
   grammar: "medium",
@@ -87,6 +152,20 @@ function signature(c: { type: string; original: string; suggestion: string }): s
 
 let nextId = 0;
 
+function toIssue(block: Block, st: Stored): ReviewIssue {
+  return {
+    id: `i${++nextId}`,
+    from: posAt(block, st.s),
+    to: posAt(block, st.e),
+    kind: st.type === "word_choice" ? "clarity" : "correctness",
+    type: st.type,
+    severity: SEVERITY[st.type] ?? "medium",
+    original: st.o,
+    suggestion: st.r,
+    explanation: st.x,
+  };
+}
+
 export interface ReviewOptions {
   /** Characters per request for the user's plan; null = no plan cap. */
   maxChars: number | null;
@@ -95,6 +174,8 @@ export interface ReviewOptions {
   /** Called after a run that sent requests (to refresh the quota). */
   onRunFinished: () => void;
   enabled: boolean;
+  /** Message for unexpected failures, in the interface language. */
+  failedMessage: string;
 }
 
 export function useReview(editor: Editor | null, options: ReviewOptions) {
@@ -107,19 +188,23 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
 
   const checked = useRef(new Set<string>());
   const dismissed = useRef(new Set<string>());
+  const cache = useRef<Map<string, Stored[]> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef(false);
   const stopped = useRef(false);
   const lastBlock = useRef<number | null>(null);
   const opts = useRef(options);
   opts.current = options;
 
+  const getCache = () => (cache.current ??= loadCache());
+
   // Keep issues on the right words while the user types; drop the ones whose text changed.
   useEffect(() => {
     if (!editor) return;
     const onTx = ({ transaction: tr }: { transaction: Transaction }) => {
       if (!tr.docChanged) return;
-      if (tr.getMeta(OWN_EDIT)) {
+      if (tr.getMeta(OWN_EDIT) !== undefined) {
         const $pos = tr.doc.resolve(Math.min(tr.getMeta(OWN_EDIT) as number, tr.doc.content.size));
         checked.current.add($pos.parent.textContent);
       }
@@ -135,11 +220,28 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     };
   }, [editor]);
 
-  // Draw the underlines.
+  // Draw the underlines, and remember each checked paragraph's current suggestions.
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    const tr = editor.state.tr.setMeta(highlightKey, { issues, activeId }).setMeta("addToHistory", false);
-    editor.view.dispatch(tr);
+    editor.view.dispatch(editor.state.tr.setMeta(highlightKey, { issues, activeId }).setMeta("addToHistory", false));
+
+    if (persistTimer.current) clearTimeout(persistTimer.current);
+    persistTimer.current = setTimeout(() => {
+      if (editor.isDestroyed) return;
+      const c = getCache();
+      for (const b of blocks(editor.state.doc)) {
+        if (!b.text.trim() || !checked.current.has(b.text)) continue;
+        const end = b.pos + b.node.nodeSize;
+        const mine = issues.filter((i) => i.from > b.pos && i.to < end);
+        const key = hash(b.text);
+        c.delete(key); // re-insert so recently used paragraphs are kept longest
+        c.set(
+          key,
+          mine.map((i) => ({ type: i.type, s: offsetAt(b, i.from), e: offsetAt(b, i.to), o: i.original, r: i.suggestion, x: i.explanation })),
+        );
+      }
+      saveCache(c);
+    }, 500);
   }, [editor, issues, activeId]);
 
   const run = useCallback(
@@ -148,11 +250,20 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       if (stopped.current && !force) return;
       const limit = Math.min(opts.current.maxChars ?? ENDPOINT_MAX_CHARS, ENDPOINT_MAX_CHARS);
       const { from: cursor } = editor.state.selection;
+      const c = getCache();
 
       let skippedLong = 0;
+      const restored: ReviewIssue[] = [];
       const pending = blocks(editor.state.doc).filter((b) => {
         const text = b.text;
         if (!text.trim() || checked.current.has(text)) return false;
+        const saved = c.get(hash(text));
+        if (saved) {
+          // Checked before (on this device): show the saved suggestions, no request.
+          checked.current.add(text);
+          for (const st of saved) if (!dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) restored.push(toIssue(b, st));
+          return false;
+        }
         if (text.length > limit) {
           skippedLong++;
           return false;
@@ -161,6 +272,10 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         return force || !inBlock || SENTENCE_END.test(text);
       });
       setTooLong(skippedLong);
+      if (restored.length) {
+        setIssues((prev) => [...prev, ...restored].sort((a, b) => a.from - b.from));
+        setCheckedAt((d) => d ?? new Date());
+      }
       if (!pending.length) {
         setStatus("idle");
         return;
@@ -190,7 +305,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         }
         setCheckedAt(new Date());
       } catch (e) {
-        const err = e instanceof ApiError ? e : new ApiError("The check failed. Please try again.", "ERROR", 0);
+        const err = e instanceof ApiError ? e : new ApiError(opts.current.failedMessage, "ERROR", 0);
         setError(err);
         // Out of words or not allowed: stop checking automatically until the user asks.
         if (["WORD_LIMIT_REACHED", "TOKEN_QUOTA_EXCEEDED", "TEXT_TOO_LONG_FOR_PLAN"].includes(err.code)) {
@@ -202,6 +317,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         if (sent) opts.current.onRunFinished();
       }
     },
+    // applyResult only uses refs and state setters, so it can't go stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [editor],
   );
 
@@ -218,42 +335,39 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     const current = blocks(ed.state.doc);
     const used = new Set<number>();
     const found: ReviewIssue[] = [];
+    const c = getCache();
 
     batch.forEach((paraText, i) => {
-      const block = current.find((b, bi) => !used.has(bi) && b.text === paraText);
-      if (!block) return; // edited while we were checking; it will be checked again
-      used.add(current.indexOf(block));
       const segStart = starts[i];
       const segEnd = segStart + paraText.length;
+      const stored: Stored[] = [];
 
-      for (const c of corrections) {
-        let s = c.start_index + lead;
-        let e = c.end_index + lead;
+      for (const corr of corrections) {
+        let s = corr.start_index + lead;
+        let e = corr.end_index + lead;
         if (s < segStart || e > segEnd) continue;
         s -= segStart;
         e -= segStart;
-        if (paraText.slice(s, e) !== c.original) {
-          const at = c.original ? paraText.indexOf(c.original) : -1;
+        if (paraText.slice(s, e) !== corr.original) {
+          const at = corr.original ? paraText.indexOf(corr.original) : -1;
           if (at < 0) continue;
           s = at;
-          e = at + c.original.length;
+          e = at + corr.original.length;
         }
-        const type = (c.error_type ?? "grammar") as IssueType;
-        const issue = { type, original: c.original, suggestion: c.replacement };
-        if (c.original === c.replacement || dismissed.current.has(signature(issue))) continue;
-        found.push({
-          id: `i${++nextId}`,
-          from: posAt(block, s),
-          to: posAt(block, e),
-          kind: type === "word_choice" ? "clarity" : "correctness",
-          type,
-          severity: SEVERITY[type] ?? "medium",
-          original: c.original,
-          suggestion: c.replacement,
-          explanation: c.explanation,
-        });
+        if (corr.original === corr.replacement) continue;
+        stored.push({ type: (corr.error_type ?? "grammar") as IssueType, s, e, o: corr.original, r: corr.replacement, x: corr.explanation });
+      }
+      c.set(hash(paraText), stored);
+
+      const bi = current.findIndex((b, idx) => !used.has(idx) && b.text === paraText);
+      if (bi < 0) return; // edited while we were checking; it will be checked again
+      used.add(bi);
+      for (const st of stored) {
+        if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
+        found.push(toIssue(current[bi], st));
       }
     });
+    saveCache(c);
 
     const covered = (pos: number) => batch.some((t) => current.find((b) => b.text === t && pos > b.pos && pos < b.pos + b.node.nodeSize));
     setIssues((prev) => [...prev.filter((i) => !covered(i.from)), ...found].sort((a, b) => a.from - b.from));
@@ -312,12 +426,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       editor
         .chain()
         .command(({ tr }) => {
-          let lastEnd = Infinity;
+          let lastStart = Infinity;
           for (const i of chosen) {
-            if (i.to > lastEnd) continue; // overlaps a later one; skip
+            if (i.to > lastStart) continue; // overlaps one already applied; skip
             if (i.suggestion) tr.insertText(i.suggestion, i.from, i.to);
             else tr.delete(i.from, i.to);
-            lastEnd = i.from;
+            lastStart = i.from;
           }
           if (chosen.length) tr.setMeta(OWN_EDIT, chosen[chosen.length - 1].from);
           return true;
@@ -346,12 +460,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     run(true);
   }, [run]);
 
-  /** Forget everything checked (e.g. after loading another document). */
+  /** Forget what is shown (e.g. before opening another document); saved results stay. */
   const reset = useCallback(() => {
     checked.current.clear();
     setIssues([]);
     setActiveId(null);
     setError(null);
+    setCheckedAt(null);
+    setTooLong(0);
   }, []);
 
   return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, accept, acceptAll, dismiss, checkNow, reset };

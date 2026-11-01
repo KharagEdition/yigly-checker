@@ -8,13 +8,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { useT } from "@/lib/i18n";
 import { findLanguage, LANGUAGES, searchLanguages, SUGGESTED_LANGUAGES, type Language } from "@/lib/languages";
 import { countWords } from "@/lib/words";
 import { insertAfterScope, replaceScope, type Scope } from "./doc-text";
 import {
   CopyButton,
   ErrorNote,
+  ExtrasLeft,
+  isExtrasExhausted,
   isTibetan,
+  LockedNote,
   scopeLimit,
   scopeStillValid,
   ScopeNote,
@@ -35,10 +39,6 @@ function readRecent(): string[] {
   }
 }
 
-function nameOf(code: string): string {
-  return code === AUTO ? "Detect language" : findLanguage(code)?.name ?? code;
-}
-
 function LanguagePicker({
   side,
   value,
@@ -52,6 +52,7 @@ function LanguagePicker({
   onPick: (code: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [kb, setKb] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -62,11 +63,11 @@ function LanguagePicker({
     if (query.trim()) return [{ title: "", items: searchLanguages(query) }];
     const pick = (codes: string[]) => codes.map((c) => findLanguage(c)).filter(Boolean) as Language[];
     return [
-      ...(recent.length ? [{ title: "Recent", items: pick(recent) }] : []),
-      { title: "Suggested", items: pick(SUGGESTED_LANGUAGES) },
-      { title: "All languages", items: LANGUAGES },
+      ...(recent.length ? [{ title: t("editor.lang.recent"), items: pick(recent) }] : []),
+      { title: t("editor.lang.suggested"), items: pick(SUGGESTED_LANGUAGES) },
+      { title: t("editor.lang.all"), items: LANGUAGES },
     ];
-  }, [query, recent]);
+  }, [query, recent, t]);
 
   const flat = sections.flatMap((s) => s.items);
 
@@ -96,17 +97,17 @@ function LanguagePicker({
           setKb(0);
         }}
         onKeyDown={onKey}
-        placeholder={`Search ${LANGUAGES.length} languages…`}
-        aria-label={side === "from" ? "Search the language to translate from" : "Search the language to translate to"}
+        placeholder={t("editor.lang.search", { n: LANGUAGES.length })}
+        aria-label={t(side === "from" ? "editor.lang.from" : "editor.lang.to")}
         autoComplete="off"
       />
       <div className="yg-plist" role="listbox">
         {side === "from" && !query.trim() && (
           <button type="button" role="option" aria-selected={value === AUTO} className="yg-opt" onClick={() => onPick(AUTO)}>
-            Detect language
+            {t("editor.lang.detect")}
           </button>
         )}
-        {flat.length === 0 && <p className="yg-hint" style={{ padding: 8 }}>No match. Try the English name, e.g. “Tibetan”.</p>}
+        {flat.length === 0 && <p className="yg-hint" style={{ padding: 8 }}>{t("editor.lang.noMatch")}</p>}
         {sections.map((s) => (
           <React.Fragment key={s.title || "results"}>
             {s.title && <h6>{s.title}</h6>}
@@ -141,7 +142,8 @@ interface Result {
 }
 
 export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
-  const { editor, scope, maxChars, planLabel } = ctx;
+  const t = useT();
+  const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
   const [from, setFrom] = useState<string>(AUTO);
   const [to, setTo] = useState<string>(() => (isTibetan(scope.text) ? "english" : "tibetan"));
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
@@ -151,12 +153,14 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
   const cache = useRef(new Map<string, Result>());
   const limit = scopeLimit(maxChars);
   const tooLong = scope.text.length > limit;
+  const locked = !!extras?.isExceeded;
 
+  const nameOf = (code: string) => (code === AUTO ? t("editor.lang.detect") : findLanguage(code)?.name ?? code);
   const key = `${from}\u0000${to}\u0000${scope.text}`;
   const result = cache.current.get(key);
 
   const translate = async (src: string, dst: string) => {
-    if (!scope.text || tooLong || loading) return;
+    if (locked || !scope.text || tooLong || loading) return;
     const k = `${src}\u0000${dst}\u0000${scope.text}`;
     if (cache.current.has(k)) return;
     const asked = scope;
@@ -168,7 +172,9 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
       cache.current.set(k, { scope: asked, text: res.translated_text ?? "", detected: res.source_language ?? src });
       ctx.onRunFinished();
     } catch (e) {
-      setError(toApiError(e));
+      const err = toApiError(e, t("editor.failed"));
+      setError(err);
+      if (isExtrasExhausted(err)) ctx.onRunFinished();
     } finally {
       setLoading(false);
     }
@@ -203,7 +209,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
   const applyIfValid = (fn: () => void) => {
     if (!result) return;
     if (!scopeStillValid(editor, result.scope)) {
-      toast.error("Your text changed since this was translated. Translate again.");
+      toast.error(t("editor.textChanged"));
       return;
     }
     fn();
@@ -216,7 +222,14 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
           <span>{nameOf(from)}</span>
           <span aria-hidden>▾</span>
         </button>
-        <button type="button" className="yg-iconbtn" onClick={swap} disabled={from === AUTO} title={from === AUTO ? "Pick a source language to swap" : "Swap languages"} aria-label="Swap languages">
+        <button
+          type="button"
+          className="yg-iconbtn"
+          onClick={swap}
+          disabled={from === AUTO}
+          title={t(from === AUTO ? "editor.lang.swapHint" : "editor.lang.swap")}
+          aria-label={t("editor.lang.swap")}
+        >
           ⇄
         </button>
         <button type="button" className="yg-lang" aria-expanded={picking === "to"} onClick={() => setPicking(picking === "to" ? null : "to")}>
@@ -224,31 +237,36 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
           <span aria-hidden>▾</span>
         </button>
       </div>
-      {picking && (
-        <LanguagePicker side={picking} value={picking === "from" ? from : to} recent={recent} onPick={pick} onClose={() => setPicking(null)} />
+      {picking && <LanguagePicker side={picking} value={picking === "from" ? from : to} recent={recent} onPick={pick} onClose={() => setPicking(null)} />}
+      {locked && extras ? (
+        <LockedNote limit={extras.limit} />
+      ) : (
+        <>
+          <ScopeNote scope={scope} limit={limit} planLabel={planLabel} canUpgrade={!isPremium} />
+          <ExtrasLeft extras={extras} />
+        </>
       )}
-      <ScopeNote scope={scope} limit={limit} planLabel={planLabel} verb="translates" />
-      <ErrorNote error={error} />
+      {(!isExtrasExhausted(error) || !extras) && <ErrorNote error={error} />}
       {loading && <Skeleton lines={3} />}
-      {!loading && !result && scope.text && !tooLong && (
+      {!loading && !result && !locked && scope.text && !tooLong && (
         <button type="button" className="yg-btn pri block" onClick={() => translate(from, to)}>
-          Translate to {nameOf(to)}
+          {t("editor.lang.translateTo", { lang: nameOf(to) })}
         </button>
       )}
       {result && (
         <div className="yg-result">
           {from === AUTO && result.detected && result.detected !== AUTO && (
             <p className="yg-hint" style={{ marginBottom: 6 }}>
-              From {nameOf(result.detected.toLowerCase())}
+              {t("editor.lang.detected", { lang: nameOf(result.detected.toLowerCase()) })}
             </p>
           )}
           <p className={isTibetan(result.text) ? "bo" : undefined}>{result.text}</p>
           <div className="yg-row">
             <button type="button" className="yg-btn pri" onClick={() => applyIfValid(() => replaceScope(editor, result.scope, result.text))}>
-              Replace
+              {t("editor.replace")}
             </button>
             <button type="button" className="yg-btn" onClick={() => applyIfValid(() => insertAfterScope(editor, result.scope, result.text))}>
-              Insert below
+              {t("editor.insertBelow")}
             </button>
             <CopyButton text={result.text} />
           </div>

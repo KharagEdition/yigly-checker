@@ -9,6 +9,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { HumanizeVoice } from "@/lib/api-types";
+import { useT, type MessageKey } from "@/lib/i18n";
 import { countWords } from "@/lib/words";
 import { replaceScope, type Scope } from "./doc-text";
 import {
@@ -23,12 +24,12 @@ import {
   type PanelContext,
 } from "./common";
 
-const VOICES: { value: HumanizeVoice; label: string; hint: string }[] = [
-  { value: "natural", label: "Natural", hint: "Warm, everyday" },
-  { value: "scholar", label: "Scholar", hint: "Precise, formal" },
-  { value: "storyteller", label: "Storyteller", hint: "Vivid, flowing" },
-  { value: "concise", label: "Concise", hint: "Short, direct" },
-  { value: "custom", label: "My voice", hint: "Learns from your sample" },
+const VOICES: { value: HumanizeVoice; label: MessageKey; hint: MessageKey }[] = [
+  { value: "natural", label: "editor.voice.natural", hint: "editor.voice.natural.hint" },
+  { value: "scholar", label: "editor.voice.scholar", hint: "editor.voice.scholar.hint" },
+  { value: "storyteller", label: "editor.voice.storyteller", hint: "editor.voice.storyteller.hint" },
+  { value: "concise", label: "editor.voice.concise", hint: "editor.voice.concise.hint" },
+  { value: "custom", label: "editor.voice.custom", hint: "editor.voice.custom.hint" },
 ];
 
 /** Backend limits for the text and the style sample. */
@@ -51,6 +52,7 @@ function loadSample(): string {
 }
 
 export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
+  const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium } = ctx;
   const [voice, setVoice] = useState<HumanizeVoice>("natural");
   const [sample, setSample] = useState<string>(loadSample);
@@ -81,7 +83,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
       cache.current.set(askedKey, { scope: asked, text: res.humanized ?? "" });
       ctx.onRunFinished();
     } catch (e) {
-      setError(toApiError(e));
+      setError(toApiError(e, t("editor.failed")));
     } finally {
       setLoading(false);
     }
@@ -90,19 +92,18 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
   if (!isPremium) {
     return (
       <div>
-        <p className="yg-hint">Rewrites stiff or AI-sounding text so it reads like you wrote it — in Tibetan or English.</p>
+        <p className="yg-hint">{t("editor.humanize.introShort")}</p>
         <div className="yg-premium">
           <b>Premium</b>
-          <br />
-          Humanize comes with Premium: unlimited words and no limit on text length.{" "}
-          <Link className="yg-link" href="/#pricing">
-            See plans
+          <p style={{ margin: "6px 0 10px" }}>{t("editor.humanize.premium")}</p>
+          <Link className="yg-btn pri" href="/#pricing">
+            {t("editor.seePlans")}
           </Link>
         </div>
         <div className="yg-chips" aria-hidden>
           {VOICES.map((v) => (
             <span key={v.value} className="yg-chip">
-              {v.label}
+              {t(v.label)}
             </span>
           ))}
         </div>
@@ -112,19 +113,19 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
 
   return (
     <div>
-      <p className="yg-hint">Rewrites stiff or AI-sounding text so it reads like you wrote it. Your meaning and facts stay the same.</p>
-      <ScopeNote scope={scope} limit={limit} planLabel={planLabel} verb="humanizes" />
-      <div className="yg-chips" role="group" aria-label="Voice">
+      <p className="yg-hint">{t("editor.humanize.intro")}</p>
+      <ScopeNote scope={scope} limit={limit} planLabel={planLabel} canUpgrade={false} />
+      <div className="yg-chips" role="group" aria-label={t("editor.voice")}>
         {VOICES.map((v) => (
-          <button key={v.value} type="button" className="yg-chip" aria-pressed={voice === v.value} title={v.hint} onClick={() => setVoice(v.value)}>
-            {v.label}
+          <button key={v.value} type="button" className="yg-chip" aria-pressed={voice === v.value} title={t(v.hint)} onClick={() => setVoice(v.value)}>
+            {t(v.label)}
           </button>
         ))}
       </div>
       {voice === "custom" && (
         <div style={{ marginBottom: 12 }}>
           <label className="yg-label" htmlFor="voice-sample">
-            A sample of your own writing
+            {t("editor.voice.sampleLabel")}
           </label>
           <textarea
             id="voice-sample"
@@ -132,7 +133,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
             rows={5}
             maxLength={MAX_SAMPLE}
             value={sample}
-            placeholder="Paste a paragraph you wrote yourself (at least 50 characters)."
+            placeholder={t("editor.voice.samplePlaceholder")}
             onChange={(e) => {
               setSample(e.target.value);
               try {
@@ -142,13 +143,11 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
               }
             }}
           />
-          <p className="yg-hint">
-            {sample.trim().length} / {MAX_SAMPLE} · kept on this device
-          </p>
+          <p className="yg-hint">{t("editor.voice.sampleCount", { n: sample.trim().length, max: MAX_SAMPLE })}</p>
         </div>
       )}
       <button type="button" className="yg-btn pri block" disabled={!scope.text || tooLong || needsSample || loading || !!result} onClick={run}>
-        {loading ? "Humanizing…" : result ? "Done — see below" : "Humanize"}
+        {loading ? t("editor.humanize.running") : result ? t("editor.humanize.done") : t("editor.humanize.run")}
       </button>
       <div style={{ height: 12 }} />
       <ErrorNote error={error} />
@@ -162,13 +161,13 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
               className="yg-btn pri"
               onClick={() => {
                 if (!scopeStillValid(editor, result.scope)) {
-                  toast.error("Your text changed since this was written. Humanize again.");
+                  toast.error(t("editor.textChanged"));
                   return;
                 }
                 replaceScope(editor, result.scope, result.text);
               }}
             >
-              Replace
+              {t("editor.replace")}
             </button>
             <CopyButton text={result.text} />
           </div>

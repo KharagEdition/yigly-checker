@@ -199,6 +199,27 @@ class ApiClient {
   async getQuota(): Promise<QuotaResponse> {
     return this.request("/v1/user/quota");
   }
+
+  // Documents (shared with the Android app)
+  async listDocuments(): Promise<DocumentSummary[]> {
+    return this.request("/v1/documents");
+  }
+
+  async getDocument(id: string): Promise<SavedDocument> {
+    return this.request(`/v1/documents/${encodeURIComponent(id)}`);
+  }
+
+  async createDocument(data: DocumentInput & { title: string }): Promise<SavedDocument> {
+    return this.request("/v1/documents", { method: "POST", body: JSON.stringify(data) });
+  }
+
+  async updateDocument(id: string, data: DocumentInput): Promise<void> {
+    await this.request(`/v1/documents/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(data) });
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    await this.request(`/v1/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
 }
 
 // --------------------------------------------
@@ -223,6 +244,9 @@ import type {
   ContentGenerateRequest,
   ContentGenerateResponse,
   QuotaResponse,
+  DocumentSummary,
+  SavedDocument,
+  DocumentInput,
 } from "./api-types";
 
 export type {
