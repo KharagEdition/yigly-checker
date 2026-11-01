@@ -159,7 +159,7 @@ public final class TypingEngine {
             if !TibetanScript.canStack(after: before) {
                 // Nothing to stack under: a stray Stack tap does nothing, and doesn't linger.
                 resetStack()
-            } else if isConsonantKey || !subjoinLocked, let stacked = TibetanScript.subjoined(text) {
+            } else if isConsonantKey || !subjoinLocked, let stacked = Self.stacked(text) {
                 // A locked Stack only stacks consonants; the vowel-key variants
                 // (ུ -> wa-zur etc.) need an explicit single tap.
                 doc.insertText(stacked)
@@ -172,6 +172,14 @@ public final class TypingEngine {
         if let scalar = text.unicodeScalars.first, !TibetanScript.isConsonant(scalar) {
             resetStack()
         }
+    }
+
+    /// The Stack form of a key's text. Long-press alternates can be several
+    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it.
+    private static func stacked(_ text: String) -> String? {
+        guard let first = text.unicodeScalars.first,
+              let head = TibetanScript.subjoined(String(first)) else { return nil }
+        return head + String(text.unicodeScalars.dropFirst())
     }
 
     private func space() {
