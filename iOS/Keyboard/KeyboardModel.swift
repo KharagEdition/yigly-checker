@@ -45,11 +45,14 @@ final class KeyboardModel: ObservableObject {
     private let engine: TypingEngine
     private var repeatTimer: Timer?
 
-    // The Tibetan model (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
-    // personal learning lives in the App Group defaults.
+    /// The engine reads and saves `script`/`wylie` in the App Group, so the
+    /// app's Settings choose how the keyboard opens. The Tibetan model
+    /// (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
+    /// personal learning lives in the same App Group defaults.
     init(engine: TypingEngine = TypingEngine(
             english: EnglishEngineFactory.make(),
-            tibetan: TibetanSuggestionEngine.bundled(defaults: UserDefaults(suiteName: AppConfig.appGroupID))),
+            tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
+            settings: KeyboardSettings.sharedDefaults),
          api: APIClient = APIClient()) {
         self.engine = engine
         self.assistant = AssistantModel(api: api)

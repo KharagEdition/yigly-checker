@@ -269,7 +269,9 @@ public final class TypingEngine {
         }
 
         let context = TypingContext(textBeforeCursor: before)
-        if let fix = english.autocorrection(for: context.currentWord, context: context),
+        // Read on each space so the app's switch applies without reloading the keyboard.
+        let autocorrectOn = settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true
+        if autocorrectOn, let fix = english.autocorrection(for: context.currentWord, context: context),
            fix != context.currentWord {
             replaceCurrentWord(context.currentWord, with: fix)
             undoableAutocorrect = (context.currentWord, fix, " ")

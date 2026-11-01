@@ -5,7 +5,7 @@ import FoundationNetworking
 @testable import YiglyCore
 
 /// Scripted transport: returns queued responses in order and records requests.
-private final class StubTransport: @unchecked Sendable {
+final class StubTransport: @unchecked Sendable {
     var responses: [(status: Int, body: String)]
     private(set) var requests: [URLRequest] = []
 
@@ -36,7 +36,7 @@ final class APIClientTests: XCTestCase {
 
     private func client(_ stub: StubTransport, tokens: TokenStoring) -> APIClient {
         APIClient(baseURL: URL(string: "https://example.test/v1/")!, tokens: tokens,
-                  transport: { try await stub.handle($0) })
+                  transport: { try await stub.handle($0) }, history: nil)
     }
 
     func testDecodesCheckV2AndSendsBearerToken() async throws {

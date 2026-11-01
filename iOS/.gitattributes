@@ -1,2 +1,4 @@
 # The English dictionary is binary; never convert line endings.
 *.ygld binary
+# The EWTS vector file is parsed line by line with tabs; keep it LF on Windows checkouts.
+Packages/YiglyCore/Tests/YiglyCoreTests/Resources/*.txt text eol=lf
