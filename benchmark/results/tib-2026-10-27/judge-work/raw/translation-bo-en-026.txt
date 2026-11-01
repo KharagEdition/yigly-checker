@@ -1,0 +1,88 @@
+translation-bo-en-076 A 100 92 100 | clean, slightly fronted purpose clause
+translation-bo-en-076 B,J,L,O,P,R,AB,AC,AD,AK,AN,AO 100 98 100 | clean
+translation-bo-en-076 C 75 90 100 | adds "check", reframes writing as checking
+translation-bo-en-076 D,AF 95 95 100 | clean, "when writing" slight nuance shift
+translation-bo-en-076 E,S,U,X,AH,AP 100 100 100 | clean
+translation-bo-en-076 F 95 80 100 | article "a Yigly Checker" unidiomatic for product name
+translation-bo-en-076 G 25 30 70 | garbled; loses every day and use meaning
+translation-bo-en-076 H 15 70 60 | different statement; drops I, use, every day
+translation-bo-en-076 I,K,Q,Y 100 96 100 | clean
+translation-bo-en-076 M 90 95 100 | adds "app", otherwise clean
+translation-bo-en-076 N 95 92 100 | adds "script" and "the"; minor
+translation-bo-en-076 T 10 50 50 | invents translator and accuracy; wrong meaning
+translation-bo-en-076 V 85 90 100 | "typing" narrows writing
+translation-bo-en-076 W 95 95 100 | adds "script", minor
+translation-bo-en-076 Z,AL 100 97 100 | clean
+translation-bo-en-076 AA 80 95 90 | "We" instead of I
+translation-bo-en-076 AE 95 97 100 | clean, "when writing" slight nuance
+translation-bo-en-076 AG 100 93 100 | clean, fronted clause
+translation-bo-en-076 AI 92 93 100 | "when writing script" slight nuance
+translation-bo-en-076 AJ 95 95 100 | adds "script", minor
+translation-bo-en-076 AM 5 40 50 | fragment; meaning lost
+translation-bo-en-077 A 0 70 0 | unrelated text about a master passing away
+translation-bo-en-077 B,D,E,F,T,V,Z,AO 100 97 100 | clean
+translation-bo-en-077 C 5 20 50 | garbled, misread every term
+translation-bo-en-077 G 5 30 50 | medicine, lock mouth; wrong meaning
+translation-bo-en-077 H 5 70 50 | unrelated; hand misreading
+translation-bo-en-077 I 60 80 100 | adds installing, device ID instead of phone number
+translation-bo-en-077 J 100 97 100 | clean
+translation-bo-en-077 K,AA,AF,AI,AN 100 97 100 | clean
+translation-bo-en-077 L,AB,AK 100 97 100 | clean
+translation-bo-en-077 M 100 95 100 | clean, "own" slightly redundant
+translation-bo-en-077 N,R,AC 100 97 100 | clean
+translation-bo-en-077 O 100 97 100 | clean
+translation-bo-en-077 P 15 80 70 | agreement, ID number; wrong meaning
+translation-bo-en-077 Q 50 85 100 | receiving materials, ID number wrong
+translation-bo-en-077 S 100 100 100 | clean
+translation-bo-en-077 U,AL 100 100 100 | clean
+translation-bo-en-077 W 100 100 100 | clean
+translation-bo-en-077 X 95 95 100 | "enter for registration" fine, minor shift
+translation-bo-en-077 Y 90 97 100 | installing instead of downloading
+translation-bo-en-077 AD 100 98 100 | clean
+translation-bo-en-077 AE 25 90 80 | update, log in, credentials; mostly wrong
+translation-bo-en-077 AG 60 85 100 | "medicine" mistranslation of software
+translation-bo-en-077 AH 100 95 100 | clean
+translation-bo-en-077 AJ 100 97 100 | clean
+translation-bo-en-077 AM 70 90 100 | installing, verify instead of register
+translation-bo-en-077 AP 100 97 100 | clean
+translation-bo-en-078 A 100 95 100 | clean
+translation-bo-en-078 B 75 85 100 | "telegram" for email dated
+translation-bo-en-078 C 0 60 0 | unrelated text
+translation-bo-en-078 D 80 88 100 | "no coverage", present tense, message
+translation-bo-en-078 E 90 97 100 | "a message" for email, minor
+translation-bo-en-078 F 40 75 100 | drops sending email; vague
+translation-bo-en-078 G 100 97 100 | clean
+translation-bo-en-078 H 85 92 100 | present "is down", message, drops I
+translation-bo-en-078 I 10 25 50 | garbled conditional, wrong meaning
+translation-bo-en-078 J 100 97 100 | clean
+translation-bo-en-078 K 92 97 100 | "network", "an email"; minor
+translation-bo-en-078 L 95 95 100 | present "is down" slight tense mismatch
+translation-bo-en-078 M 92 100 100 | "message" for email, minor
+translation-bo-en-078 N 95 90 100 | "internet was cut" slightly unidiomatic
+translation-bo-en-078 O 85 92 100 | present tense, "any messages"
+translation-bo-en-078 P 90 97 100 | message, network; minor
+translation-bo-en-078 Q 100 100 100 | clean
+translation-bo-en-078 R 95 95 100 | present "is down" slight tense mismatch
+translation-bo-en-078 S 100 98 100 | clean
+translation-bo-en-078 T 50 80 100 | broken wire, telegram; partial
+translation-bo-en-078 U 95 95 100 | present "is down", minor
+translation-bo-en-078 V 0 70 0 | unrelated text
+translation-bo-en-078 W 100 100 100 | clean
+translation-bo-en-078 X 5 30 50 | lasso, web; nonsense
+translation-bo-en-078 Y 100 98 100 | clean
+translation-bo-en-078 Z 95 97 100 | passive, drops I; fine
+translation-bo-en-078 AA 75 88 100 | "telegram" for email dated
+translation-bo-en-078 AB 95 95 100 | passive, drops I; fine
+translation-bo-en-078 AC 98 97 100 | "lost" for down, fine
+translation-bo-en-078 AD 98 95 100 | clean, "disconnected" slightly stiff
+translation-bo-en-078 AE 100 97 100 | clean
+translation-bo-en-078 AF 90 88 100 | present tense, passive, slightly stiff
+translation-bo-en-078 AG 88 92 100 | message, passive; minor
+translation-bo-en-078 AH,AJ 98 93 100 | clean, "disconnected" slightly stiff
+translation-bo-en-078 AI 100 100 100 | clean
+translation-bo-en-078 AK 100 100 100 | clean
+translation-bo-en-078 AL 95 90 100 | "internet was cut" slightly unidiomatic
+translation-bo-en-078 AM 90 95 100 | message, no network; minor
+translation-bo-en-078 AN 92 95 100 | "message" for email, minor
+translation-bo-en-078 AO 30 90 100 | power outage instead of internet down
+translation-bo-en-078 AP 95 88 100 | tense mismatch "is down"

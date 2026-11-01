@@ -1,0 +1,716 @@
+[
+ {
+  "model": "gemini-2.5-flash-lite",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 73.80952380952381,
+   "precision": 80,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 66.66666666666667,
+   "recall": 100,
+   "precision": 85.71428571428571,
+   "failed": 0
+  },
+  "usdPer1k": 0.17263333333333333
+ },
+ {
+  "model": "moonshotai/kimi-k2.6",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 72.6190476190476,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 66.66666666666667,
+   "recall": 95.23809523809524,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 1.6831400000000003
+ },
+ {
+  "model": "qwen/qwen3.7-plus",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 72.6190476190476,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 95.23809523809524,
+   "precision": 93.33333333333333,
+   "failed": 0
+  },
+  "usdPer1k": 0.9727999999999999
+ },
+ {
+  "model": "qwen/qwen3.8-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 26.19047619047619,
+   "precision": 72.22222222222221,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 95.23809523809524,
+   "precision": 93.33333333333333,
+   "failed": 0
+  },
+  "usdPer1k": 0.3665573333333333
+ },
+ {
+  "model": "claude-sonnet-5-5",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 40.47619047619048,
+   "precision": 94.44444444444446,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 91.66666666666667,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 25.151999999999997
+ },
+ {
+  "model": "google/gemma-4-26b-a4b-it",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 60.714285714285715,
+   "precision": 71.11111111111111,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 91.66666666666667,
+   "precision": 87.5,
+   "failed": 0
+  },
+  "usdPer1k": 0.14020000000000002
+ },
+ {
+  "model": "google/gemma-4-31b-it",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 40.47619047619048,
+   "precision": 88.88888888888887,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 91.66666666666667,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.19355666666666665
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 44.047619047619044,
+   "precision": 84.99999999999999,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 90.47619047619048,
+   "precision": 93.33333333333333,
+   "failed": 0
+  },
+  "usdPer1k": 3.165
+ },
+ {
+  "model": "gpt-4.1-mini",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 13.095238095238095,
+   "precision": 66.66666666666667,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 1.2596
+ },
+ {
+  "model": "gpt-5.4-nano",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 17.857142857142858,
+   "precision": 72.22222222222221,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.8785999999999999
+ },
+ {
+  "model": "z-ai/glm-5.2",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 70.23809523809524,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 2.7704666666666666
+ },
+ {
+  "model": "deepseek/deepseek-v4.1-flash",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 55.952380952380956,
+   "precision": 75,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.2576018666666667
+ },
+ {
+  "model": "deepseek/deepseek-v4-pro",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 69.04761904761904,
+   "precision": 100,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.8353021283333334
+ },
+ {
+  "model": "bytedance-seed/seed-2-1-turbo",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 35.714285714285715,
+   "precision": 93.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 2.2328333333333332
+ },
+ {
+  "model": "xiaomi/mimo-v2.6-flash",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 54.76190476190476,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.23424566666666666
+ },
+ {
+  "model": "tencent/hy3",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 73.80952380952381,
+   "precision": 100,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.19241750000000002
+ },
+ {
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 65.47619047619048,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.18002730666666666
+ },
+ {
+  "model": "deepseek/deepseek-v4-flash",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 59.52380952380952,
+   "precision": 77.77777777777777,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.18983666666666665
+ },
+ {
+  "model": "deepseek/deepseek-v3.2",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 69.04761904761904,
+   "precision": 88.88888888888887,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.4074933333333333
+ },
+ {
+  "model": "z-ai/glm-5.3",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 70.23809523809524,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 1.6243533333333333
+ },
+ {
+  "model": "qwen/qwen3.7-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 22.61904761904762,
+   "precision": 69.44444444444444,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.09656666666666666
+ },
+ {
+  "model": "qwen/qwen3.8-27b",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 46.42857142857142,
+   "precision": 66.66666666666667,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 1.120025
+ },
+ {
+  "model": "qwen/qwen3.6-35b-a3b",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 65.47619047619048,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.58805
+ },
+ {
+  "model": "tencent/hy4-preview",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 40.47619047619048,
+   "precision": 88.88888888888887,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 2.1309144
+ },
+ {
+  "model": "meituan/longcat-2.0",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 30.952380952380953,
+   "precision": 80.55555555555556,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 86.90476190476191,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.9983680000000001
+ },
+ {
+  "model": "gpt-4o-mini",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 8.333333333333334,
+   "precision": 50,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 82.14285714285715,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.47174999999999995
+ },
+ {
+  "model": "qwen/qwen3-235b-a22b-2507",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 16.666666666666668,
+   "precision": 55.55555555555555,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 82.14285714285715,
+   "precision": 86.11111111111113,
+   "failed": 0
+  },
+  "usdPer1k": 0.51408
+ },
+ {
+  "model": "bytedance-seed/seed-2.0-mini",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 21.428571428571427,
+   "precision": 72.22222222222221,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 82.14285714285715,
+   "precision": 91.66666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.3798666666666667
+ },
+ {
+  "model": "bytedance-seed/seed-1.6-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 8.333333333333334,
+   "precision": 50,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 82.14285714285715,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.284175
+ },
+ {
+  "model": "gemini-3.5-flash-lite",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 55.952380952380956,
+   "precision": 75,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 78.57142857142857,
+   "precision": 88.88888888888887,
+   "failed": 0
+  },
+  "usdPer1k": 0.8617666666666667
+ },
+ {
+  "model": "xiaomi/mimo-v2.6-pro",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 27.38095238095238,
+   "precision": 83.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 78.57142857142857,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.798795
+ },
+ {
+  "model": "meta-llama/llama-4-maverick",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 70.23809523809524,
+   "precision": 73.01587301587301,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 78.57142857142857,
+   "precision": 78.57142857142857,
+   "failed": 0
+  },
+  "usdPer1k": 0.6162966666666666
+ },
+ {
+  "model": "gpt-5-nano",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 0,
+   "precision": 33.333333333333336,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 73.80952380952381,
+   "precision": 94.44444444444446,
+   "failed": 0
+  },
+  "usdPer1k": 0.2697333333333334
+ },
+ {
+  "model": "nvidia/nemotron-3.5-lightning",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 0,
+   "precision": 33.333333333333336,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 73.80952380952381,
+   "precision": 68.25396825396825,
+   "failed": 0
+  },
+  "usdPer1k": 0.21479333333333336
+ },
+ {
+  "model": "z-ai/glm-5.3-flashx",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 60.714285714285715,
+   "precision": 68.33333333333333,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 69.04761904761904,
+   "precision": 73.33333333333334,
+   "failed": 0
+  },
+  "usdPer1k": 0.7958266666666667
+ },
+ {
+  "model": "gemini-3.8-flash",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 58.333333333333336,
+   "precision": 58.333333333333336,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 58.333333333333336,
+   "precision": 58.333333333333336,
+   "failed": 0
+  },
+  "usdPer1k": 1.6159
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "n": 3,
+  "alone": {
+   "exact": 33.333333333333336,
+   "recall": 41.666666666666664,
+   "precision": 50,
+   "failed": 1
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 58.333333333333336,
+   "precision": 58.333333333333336,
+   "failed": 1
+  },
+  "usdPer1k": 1.3911
+ },
+ {
+  "model": "stepfun/step-3.7-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 8.333333333333334,
+   "precision": 50,
+   "failed": 1
+  },
+  "withRules": {
+   "exact": 33.333333333333336,
+   "recall": 58.333333333333336,
+   "precision": 66.66666666666667,
+   "failed": 1
+  },
+  "usdPer1k": 10.617806666666667
+ },
+ {
+  "model": "gemini-3.1-flash-lite",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 53.57142857142858,
+   "precision": 86.90476190476191,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 0,
+   "recall": 66.66666666666667,
+   "precision": 89.16666666666667,
+   "failed": 0
+  },
+  "usdPer1k": 0.5600833333333334
+ },
+ {
+  "model": "inclusionai/ling-3.0-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 13.095238095238095,
+   "precision": 66.66666666666667,
+   "failed": 0
+  },
+  "withRules": {
+   "exact": 0,
+   "recall": 53.57142857142858,
+   "precision": 100,
+   "failed": 0
+  },
+  "usdPer1k": 0.07916720000000001
+ },
+ {
+  "model": "inclusionai/ling-3.1-flash",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 0,
+   "precision": 33.333333333333336,
+   "failed": 2
+  },
+  "withRules": {
+   "exact": 0,
+   "recall": 33.333333333333336,
+   "precision": 33.333333333333336,
+   "failed": 2
+  },
+  "usdPer1k": 0.7672399999999999
+ },
+ {
+  "model": "gpt-4.1-nano",
+  "n": 3,
+  "alone": {
+   "exact": 0,
+   "recall": 0,
+   "precision": 0,
+   "failed": 3
+  },
+  "withRules": {
+   "exact": 0,
+   "recall": 0,
+   "precision": 0,
+   "failed": 3
+  },
+  "usdPer1k": 0
+ }
+]

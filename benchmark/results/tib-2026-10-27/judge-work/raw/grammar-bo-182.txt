@@ -1,0 +1,103 @@
+grammar-bo-725 A,B 0 100 100 45 | input unchanged; none of 4 errors fixed
+grammar-bo-725 C 80 20 70 65 | errors fixed but grong-pa->grong-mi five times, thub->chog, bar-du particle dropped
+grammar-bo-725 D 0 60 75 35 | nothing fixed; paragraphs merged
+grammar-bo-725 E 0 75 95 35 | nothing fixed; tsheg replaced by shad inside a phrase
+grammar-bo-725 F 75 90 100 80 | missed genitive gi; added rang-gi needlessly
+grammar-bo-725 G 100 60 90 90 | all fixed; bsdu-dems changed and bka-dri added needlessly
+grammar-bo-725 H 100 75 95 80 | all fixed; inserted a shad after zhing, breaking the sentence
+grammar-bo-725 I 75 75 95 75 | missed genitive gi; inserted needless de'i
+grammar-bo-725 K,AD 0 60 75 30 | nothing fixed; paragraphs merged
+grammar-bo-725 L,AB 75 100 100 80 | missed tshogs-chung gi
+grammar-bo-725 M 85 80 100 80 | tsheg fixed but 'dzin misspelled as dzin
+grammar-bo-725 N 100 80 100 90 | all fixed; bshad->gsung for candidates is needless
+grammar-bo-725 O 100 75 90 90 | all fixed; 'go-'dzin changed to 'gan-'dzin needlessly
+grammar-bo-725 P 75 50 75 65 | missed bar-du; paragraphs merged with double shad; dgong-mo rang-la reworded
+grammar-bo-725 S 100 70 75 80 | all fixed; paragraphs merged with double shad
+grammar-bo-725 T 50 100 100 65 | missed rnams kyis and bar-du
+grammar-bo-725 U,Y,AF,AK 75 100 100 80 | missed bar tu->du
+grammar-bo-725 W 0 0 10 10 | most of the text deleted; nothing fixed
+grammar-bo-725 X 100 75 90 90 | all fixed; 'go-'dzin changed to 'go-khrid needlessly
+grammar-bo-725 Z 0 90 100 40 | nothing fixed; extra shad after chog
+grammar-bo-725 AC 25 55 80 30 | only one fix; paragraph breaks replaced with stray shads
+grammar-bo-725 AE 100 15 60 55 | errors fixed but honorifics added for villagers and staff throughout; paragraphs merged
+grammar-bo-725 AG 25 50 90 35 | one fix; phebs-gyi wrong particle and honorific for staff
+grammar-bo-725 AH 0 5 30 10 | nothing fixed; sentence deleted, byed->bsad, several new errors
+grammar-bo-725 AI 45 100 100 60 | rnams gis is a wrong fix (needs kyis); missed bar-du
+grammar-bo-725 AJ 25 30 85 35 | one fix; several needless rewordings and wrong particles added
+grammar-bo-726 B 100 60 95 70 | all fixed; ergative tshos wrongly added twice before yong
+grammar-bo-726 C 35 45 75 40 | missed tu and gyi; yi-ge garbled to tsho'i ge; ergative added
+grammar-bo-726 D 100 75 95 80 | all fixed; shad inserted after kyang breaks the sentence
+grammar-bo-726 E 35 100 100 65 | fixed genitive only
+grammar-bo-726 F,O 100 90 100 95 | all fixed; one needless shad after 'dug
+grammar-bo-726 G,AA 65 100 100 80 | missed bod-yig gi
+grammar-bo-726 H,Q,U,V,X,Z,AB,AD,AG 65 100 100 80 | missed khrom tu->du
+grammar-bo-726 J,AK 35 100 100 65 | fixed shad-tsheg only
+grammar-bo-726 L,Y 65 90 100 75 | missed khrom du; needless shad after 'dug
+grammar-bo-726 M,P 35 90 100 60 | fixed shad-tsheg only; needless shad after 'dug
+grammar-bo-726 N 100 70 95 75 | all fixed; rtse-bar changed to rtsed-par, wrong verb form
+grammar-bo-726 R 100 60 100 80 | all fixed; phye-ba->phyes-pa needless; ergative tshos wrongly added
+grammar-bo-726 S 65 75 95 70 | missed khrom du; yi-ge changed to yig
+grammar-bo-726 W 35 5 50 20 | one fix; absurd honorifics (zhal-phye, zhal-shas, phebs-gis) throughout
+grammar-bo-726 AC,AI 0 100 100 55 | input unchanged; none fixed
+grammar-bo-726 AE 65 45 80 55 | missed du; ergative added; na-gzhon garbled to mor gzhon
+grammar-bo-726 AH 35 55 85 45 | one fix; tsheg removed after nga before shad; da-lo->da-lta
+grammar-bo-726 AJ 50 0 30 10 | text corrupted, letters dropped in many syllables
+grammar-bo-727 A 40 30 75 35 | fixed 2-3 of 7; honorifics for parents added, mjal for mother wrong
+grammar-bo-727 B 70 100 100 65 | missed zhing->cing and kho-mos
+grammar-bo-727 C 45 30 80 30 | fixed 3 of 7; yong->yongs errors, chags->byas, paragraph spacing changed
+grammar-bo-727 D 30 85 100 35 | fixed only tsheg errors; dropped po needlessly
+grammar-bo-727 E,H,U,AK,AM 60 100 100 55 | missed cing, skam du and kho-mos
+grammar-bo-727 F 0 0 0 0 | text replaced by an English note; unusable
+grammar-bo-727 G 0 60 75 20 | nothing fixed; sas-phyags error; paragraphs merged
+grammar-bo-727 I 70 75 95 55 | missed cing and du; ergative wrongly added to a-ma with yong
+grammar-bo-727 J 30 10 50 20 | two fixes; honorifics for own bedding, meals, rising; clothes phebs
+grammar-bo-727 K 85 65 90 70 | missed gcig gis; phebs for mother needless; khyer->drangs wrong
+grammar-bo-727 L 45 100 100 45 | fixed 3 of 7
+grammar-bo-727 N 60 10 55 30 | fixed 4 of 7; honorifics for own dorm rooms, bedding, rising added
+grammar-bo-727 O 100 30 70 70 | all fixed (khong gis valid); many needless honorifics, kha-brda glod wrong
+grammar-bo-727 P,AL 70 100 100 65 | missed skam du and kho-mos
+grammar-bo-727 Q 85 35 80 75 | missed skam du; honorifics added for parents throughout
+grammar-bo-727 R 45 60 75 35 | fixed 3 of 7; paragraphs merged with double shad
+grammar-bo-727 S 30 100 100 35 | fixed only the two tsheg-related errors
+grammar-bo-727 T 15 40 70 20 | one fix; removed correct ergative and la-don; paragraphs merged
+grammar-bo-727 V 15 90 100 30 | one fix; needless shad after 'dug
+grammar-bo-727 W 15 75 95 25 | one fix; dropped po, gzigs for mother needless
+grammar-bo-727 X 100 70 95 75 | all fixed; shads inserted after cing and zhing breaking sentences
+grammar-bo-727 Y,AD 45 100 100 45 | fixed 3 of 7
+grammar-bo-727 Z 85 100 100 80 | missed gnas-khang gi
+grammar-bo-727 AA 15 45 75 20 | one fix; added yin after 'dug; paragraphs merged
+grammar-bo-727 AB 45 100 100 45 | fixed 3 of 7
+grammar-bo-727 AC 0 90 100 25 | nothing fixed; spaces added before paragraph breaks
+grammar-bo-727 AE 45 30 70 35 | fixed 3; paragraphs merged; mjal for mother and phul to roommates wrong
+grammar-bo-727 AF 15 25 70 20 | one fix; honorifics for parents; a-ma ergative with mjal wrong
+grammar-bo-727 AG 60 70 75 50 | missed cing, du, kho-mos; paragraphs merged
+grammar-bo-727 AH 100 25 65 60 | all fixed; honorifics for own meals and rising wrong; paragraphs merged
+grammar-bo-727 AI 15 50 85 20 | one fix; honorifics for parents; ergative added to a-ma lags
+grammar-bo-727 AJ 95 75 95 80 | skam-sar is an alternative fix; ergative wrongly added to a-ma
+grammar-bo-728 A,H,K,P 80 85 100 75 | missed cing->zhing; chos gsungs gnang is needless and awkward
+grammar-bo-728 B,AA 0 100 100 40 | input unchanged; no error fixed
+grammar-bo-728 C 60 60 90 55 | missed khong gis and zhing; bzhugs for narrator's own staying wrong
+grammar-bo-728 D 60 75 95 55 | missed zhing and tsheg; bzhugs for narrator wrong
+grammar-bo-728 E,S,AG 80 60 90 60 | missed zhing; gsungs needless; bzhugs for narrator wrong
+grammar-bo-728 F,O,X 80 75 95 65 | missed zhing; bzhugs for narrator's own staying wrong
+grammar-bo-728 G 100 50 90 75 | all fixed; drung-du, zhu needless; bzhugs for narrator wrong
+grammar-bo-728 I,T 20 100 100 45 | fixed only tsheg
+grammar-bo-728 J 80 60 90 65 | missed zhing; chos gsungs reworded; bzhugs for narrator wrong
+grammar-bo-728 L 40 100 100 55 | fixed ergative and tsheg only
+grammar-bo-728 M,AI 80 100 100 80 | missed cing->zhing
+grammar-bo-728 N 75 50 85 65 | missed zhing; gzim-gyi; several needless rewordings near the end
+grammar-bo-728 Q 75 85 100 75 | missed zhing; gzim kyi spelling; chos gsungs reworded
+grammar-bo-728 R 60 40 70 50 | missed gis and zhing; sdod->'gro changes meaning; phyag-phyi gnang wrong
+grammar-bo-728 U 80 65 90 65 | missed zhing; bzhugs for narrator wrong
+grammar-bo-728 V 10 50 90 30 | nothing properly fixed; gsungs-rtsom error, mjal-zhal wrong
+grammar-bo-728 W 0 30 60 20 | nothing fixed; time and place garbled, phyags misspelling
+grammar-bo-728 Y 70 100 100 70 | bzhes and gzims kept wrong particles gi/gyi; missed zhing
+grammar-bo-728 Z 40 75 95 45 | two fixes; khong gis nyal adds wrong ergative instead of gzims
+grammar-bo-728 AB 60 50 90 50 | missed gis and zhing; second khong gis wrongly changed to gyis; bzhugs for narrator
+grammar-bo-728 AC,AL 75 100 100 75 | missed zhing; gzim gyi spelling and particle off
+grammar-bo-728 AD 20 30 70 20 | particles and verbs deleted in several sentences; one fix
+grammar-bo-728 AE 75 80 100 65 | missed tsheg; gzim gyi; sdod misspelled bsdod
+grammar-bo-728 AF 60 85 100 60 | gsol gyi is a valid honorific fix; missed zhing and gzims
+grammar-bo-728 AH 60 40 50 45 | missed zhing; gzims replaced by sku bsnyung (sick); bzhugs for narrator
+grammar-bo-728 AJ 70 100 100 65 | bzhes gi and gzim gyi particles off; missed zhing
+grammar-bo-728 AK 100 50 90 75 | all fixed; sku-grams-du bzhugs for narrator wrong; needless rewordings

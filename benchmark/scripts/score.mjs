@@ -27,6 +27,11 @@ const byId = new Map(datasets.flatMap((d) => d.cases.map((c) => [c.id, c])));
 
 const scriptOf = (c) => (c.task === 'translation' ? c.target_lang : c.language);
 
+/** Blind answer labels: A..Z, then AA, AB, … (a run can have more than 26 models). */
+function blindLabel(i) {
+  return i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + Math.floor(i / 26) - 1) + String.fromCharCode(65 + (i % 26));
+}
+
 /** Automatic criteria for one output row. Returns { scores, flags }. */
 function autoScore(c, row) {
   const flags = [];
@@ -128,7 +133,7 @@ for (const [caseId, rows] of byCase) {
   const outputs = rows.filter((r) => r.ok);
   if (!outputs.length) continue;
   const order = seededShuffle(outputs, hash(caseId));
-  const labels = order.map((_, i) => String.fromCharCode(65 + i));
+  const labels = order.map((_, i) => blindLabel(i));
   mapping[caseId] = Object.fromEntries(order.map((r, i) => [labels[i], r.model]));
   const candidates = order.map((r, i) => {
     const text = readJsonl(join(outputsDir, r.model.replace(/\//g, '__'), `${c._dataset}.jsonl`)).find((x) => x.case === caseId)?.parsed?.text ?? '';
@@ -144,6 +149,7 @@ for (const [caseId, rows] of byCase) {
     input: c.input,
     ...(c.expected !== undefined ? { expected: c.expected, errors: c.errors } : {}),
     ...(c.reference !== undefined ? { reference: c.reference } : {}),
+    ...(c.source_lang !== undefined ? { source_lang: c.source_lang, target_lang: c.target_lang, domain: c.domain } : {}),
     ...(c.criteria !== undefined ? { criteria: c.criteria } : {}),
     ...(c.tone !== undefined ? { tone: c.tone } : {}),
     ...(c.voice !== undefined ? { voice: c.voice, voice_sample: c.voice_sample } : {}),

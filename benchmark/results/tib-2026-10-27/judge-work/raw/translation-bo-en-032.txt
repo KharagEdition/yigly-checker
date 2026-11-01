@@ -1,0 +1,21 @@
+translation-bo-en-094 A 30 60 70 | asks birth year instead of age; awkward
+translation-bo-en-094 B,C,D,F,G,H,I,J,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP 100 100 95 | clean; honorific age has no direct English equivalent
+translation-bo-en-094 E 5 85 30 | statement with invented age, not a question
+translation-bo-en-094 K 0 90 50 | unrelated content
+translation-bo-en-094 AE 0 90 50 | unrelated content
+translation-bo-en-094 AF 95 75 95 | "in years" redundant, unidiomatic
+translation-bo-en-095 A 5 80 50 | wrong meaning: age, not students
+translation-bo-en-095 B,D,F,H,J,K,M,Q,R,S,T,U,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AJ,AK,AL,AN,AO,AP 100 100 100 | clean
+translation-bo-en-095 C,G,I,N,O,P,V,AG,AH,AI,AM 100 100 100 | clean
+translation-bo-en-095 E 100 97 100 | clean; "we have ... in our school" slight redundancy
+translation-bo-en-095 L 40 80 80 | "Tsomo's class" invented, school lost
+translation-bo-en-096 A,D,F,H,J,P,Q,S,U,W,X,Y,AC,AE,AG,AM,AN 100 98 100 | clean
+translation-bo-en-096 B,C,G,I,M,N,O,R,Z,AB,AF,AH,AK,AP 100 100 100 | clean
+translation-bo-en-096 E 5 90 50 | statement, wrong meaning
+translation-bo-en-096 K,V,AI 100 95 100 | clean; slightly less idiomatic
+translation-bo-en-096 L 50 90 90 | "that" for today
+translation-bo-en-096 T,AJ 100 93 100 | clean; "is today" slightly off
+translation-bo-en-096 AA 5 90 50 | wrong meaning
+translation-bo-en-096 AD 0 90 50 | unrelated content
+translation-bo-en-096 AL 0 40 50 | garbled, unrelated
+translation-bo-en-096 AO 10 70 50 | statement, not a question

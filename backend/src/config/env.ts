@@ -34,6 +34,9 @@ const envSchema = z.object({
   // Kill switch for the English model chain. 'false' sends English back to the default
   // model (Gemini) without a code change. The chain is also skipped when no key is set.
   AI_ENGLISH_CHAIN_ENABLED: z.string().transform(val => val !== 'false').default('true'),
+  // Kill switch for the Tibetan grammar chain (DeepSeek -> hy3 -> Gemini). 'false' sends Tibetan
+  // grammar back to the default model (Gemini). Also skipped when no OpenRouter key is set.
+  AI_TIBETAN_CHAIN_ENABLED: z.string().transform(val => val !== 'false').default('true'),
   // Kill switch for the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied
   // to the model's corrected text). 'false' returns the model's text unchanged.
   TIBETAN_RULES_ENABLED: z.string().transform(val => val !== 'false').default('true'),

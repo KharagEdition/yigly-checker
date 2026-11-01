@@ -1,0 +1,121 @@
+translation-bo-en-238 A 78 80 95 | poor soil for landslides; water tank; county tense past; merged
+translation-bo-en-238 B 88 90 95 | "Upper Mar village" headline; water tank
+translation-bo-en-238 C 95 93 95 | "covered" past tense; minor
+translation-bo-en-238 D 15 50 70 | garbled: water dispute, complaints
+translation-bo-en-238 E 70 90 95 | "in the valley", river trip lost, lack of funds, generic diseases
+translation-bo-en-238 F 85 90 95 | rainy season for landslides; water tank
+translation-bo-en-238 G 93 85 95 | "water tap took two years"; "do not reach school"
+translation-bo-en-238 H 10 60 70 | water-carrying, fever: wrong
+translation-bo-en-238 I 93 93 95 | river trip generalized to fetching water
+translation-bo-en-238 J 98 95 95 | clean
+translation-bo-en-238 K 0 30 30 | unrelated monastery text
+translation-bo-en-238 L 98 95 95 | clean
+translation-bo-en-238 M 93 93 95 | highlands for above gorge; village committee
+translation-bo-en-238 N 97 93 95 | clean
+translation-bo-en-238 O 82 85 95 | Rongrong; funding issues for landslides; merged
+translation-bo-en-238 P 72 90 95 | Zayü invented; urinary tract infections wrong
+translation-bo-en-238 Q 98 93 95 | clean
+translation-bo-en-238 R 94 92 95 | "Stodma Village" headline
+translation-bo-en-238 S 95 92 95 | "above Grong" odd
+translation-bo-en-238 T 98 95 95 | clean
+translation-bo-en-238 U 65 90 95 | Mar Chu, Shigatse invented; urinary tract infections
+translation-bo-en-238 V 93 93 95 | "Upper and Lower Villages" headline
+translation-bo-en-238 W 10 75 80 | mostly wrong content
+translation-bo-en-238 X 82 90 95 | 5,000 metres for 5 km; Chongchog invented
+translation-bo-en-238 Y 70 80 95 | Tsangpo headline; spring "constructed"; school causality reversed
+translation-bo-en-238 Z 92 92 95 | "in the valley"; water tank
+translation-bo-en-238 AA 50 82 90 | rejected over land disputes, five ridges, technician lost
+translation-bo-en-238 AB 85 88 95 | 5 miles; terrain; Dzongkhag
+translation-bo-en-238 AC 95 95 95 | Drongtso invented in headline
+translation-bo-en-238 AD 3 40 50 | headline only, rest missing
+translation-bo-en-238 AE 10 55 70 | mostly wrong, Budmed and Jipa as names
+translation-bo-en-238 AF 93 90 95 | county past tense; "water tap constructed"
+translation-bo-en-238 AG 92 92 95 | water well; plateau
+translation-bo-en-238 AH 0 75 70 | unrelated river text
+translation-bo-en-238 AI 98 95 95 | clean
+translation-bo-en-238 AJ 70 80 95 | 5 li, land disputes, labor requests wrong
+translation-bo-en-238 AK 60 75 90 | river trip and school causality reversed
+translation-bo-en-238 AL 98 95 95 | clean
+translation-bo-en-238 AM 98 95 95 | clean
+translation-bo-en-238 AN 96 92 95 | "ridge valleys" odd
+translation-bo-en-238 AO 88 90 95 | "upper and lower", "in the gorge", county past tense
+translation-bo-en-239 A 93 88 85 | "Spo-la" untranslated; "away from there" loses direction
+translation-bo-en-239 B 72 85 95 | stallion for boulder; walk around; two-thirds wrong
+translation-bo-en-239 C 80 92 90 | retreating lost; father; snowfall as cause
+translation-bo-en-239 D 96 92 85 | "Spola" left as name
+translation-bo-en-239 E 93 95 95 | late autumn for late summer
+translation-bo-en-239 F 90 92 90 | father for grandfather; "decades"
+translation-bo-en-239 G 10 70 50 | snowstorm, horses: wrong
+translation-bo-en-239 H 90 90 95 | "below" instead of above
+translation-bo-en-239 I 85 88 95 | "recalling" for retreating; area for length
+translation-bo-en-239 J 88 85 85 | Mr. Po; mass; "summers... late summer" awkward
+translation-bo-en-239 K 65 85 85 | boulder lost, monsoon, late autumn, next year's floods
+translation-bo-en-239 L 5 75 50 | unrelated scenery text
+translation-bo-en-239 M 90 92 90 | father; cliff; size
+translation-bo-en-239 N 0 20 40 | garbled nonsense
+translation-bo-en-239 O 70 85 85 | retreating lost; Bong Valley; volume; "when they melt"
+translation-bo-en-239 P 15 70 70 | dams, wrong
+translation-bo-en-239 Q 97 95 95 | clean
+translation-bo-en-239 R 55 85 70 | grandfather lost; contradictory quarter; snowpack
+translation-bo-en-239 S 65 65 85 | Sopa; garbled opening and final sentence
+translation-bo-en-239 T 96 93 85 | "Spola" left as name
+translation-bo-en-239 U 65 85 85 | elders "aren't worried" reversed; rainfall; river mouth
+translation-bo-en-239 V 95 95 90 | "old folks" for grandfather
+translation-bo-en-239 W 99 95 95 | clean
+translation-bo-en-239 X 88 88 90 | retreating lost; "the elder"
+translation-bo-en-239 Y 85 90 90 | father; hour's walk garbled
+translation-bo-en-239 Z 88 92 85 | Spolak; monsoon as cause
+translation-bo-en-239 AA 60 75 90 | garbled lines; "collect more water"; Lungpa
+translation-bo-en-239 AB 94 95 95 | boulder dropped
+translation-bo-en-239 AC 98 95 95 | clean
+translation-bo-en-239 AD 85 88 90 | juniper tree; "completely gone"
+translation-bo-en-239 AE 85 88 80 | monitoring, Mr. Spole, moraine, snow
+translation-bo-en-239 AF 99 95 95 | clean
+translation-bo-en-239 AG 15 70 60 | snow removed, wrong
+translation-bo-en-239 AH 75 85 95 | town, river, edge walk, rainfall
+translation-bo-en-239 AI 75 80 85 | garbled opening; snowfall; merged
+translation-bo-en-239 AJ 50 80 85 | one-day walk, uncle, yaks' springs
+translation-bo-en-239 AK 99 95 95 | clean
+translation-bo-en-239 AL 80 85 80 | "watching with concern"; Mr. Spokpa; "when they dry out"
+translation-bo-en-239 AM 85 88 85 | Pola; boulder dropped; volume
+translation-bo-en-239 AN 95 93 95 | "from there" loses direction
+translation-bo-en-240 A 88 82 95 | "based on months"; garbled month sentence; New Year months ambiguous
+translation-bo-en-240 B 30 75 80 | most content wrong or missing
+translation-bo-en-240 C 92 88 95 | month "ends" on 15th; calculators
+translation-bo-en-240 D 90 90 95 | full moon on 15th lost; "ends with full moon"
+translation-bo-en-240 E 10 50 60 | garbled, wrong dates
+translation-bo-en-240 F 92 92 95 | month "ends on the fifteenth"
+translation-bo-en-240 G 50 60 85 | garbled date adjustments; helps outsiders
+translation-bo-en-240 H 50 75 90 | new moon on 15th; day counts wrong
+translation-bo-en-240 I 99 95 95 | clean
+translation-bo-en-240 J 15 50 70 | wrong, translator note
+translation-bo-en-240 K 35 80 85 | special days, skip example, Losar wrong
+translation-bo-en-240 L 90 90 95 | month "ends on fifteenth"
+translation-bo-en-240 M 55 85 90 | month start, 4-6 days: wrong
+translation-bo-en-240 N 35 85 85 | lunisolar, 12th month, repeated 8th: wrong
+translation-bo-en-240 O 96 93 95 | "always" for usually
+translation-bo-en-240 P 75 85 95 | 28 or 36 days wrong; month ends 15th
+translation-bo-en-240 Q 94 85 95 | "month of the Common Era" awkward; "so Tibetans"
+translation-bo-en-240 R 70 75 95 | "begins in the sky", day jumps wrong, "look at the year"
+translation-bo-en-240 S 60 75 90 | sky; day counts wrong; lunar month for Losar
+translation-bo-en-240 T 65 85 95 | fasting days; 29 or 30 days; called "calendar"
+translation-bo-en-240 U 93 92 95 | Losar late January wrong
+translation-bo-en-240 V 99 95 95 | clean
+translation-bo-en-240 W 96 90 95 | "manipulation", "glance" slight
+translation-bo-en-240 X 5 30 50 | garbled
+translation-bo-en-240 Y 99 95 95 | clean
+translation-bo-en-240 Z 99 95 95 | clean
+translation-bo-en-240 AA 99 95 95 | clean
+translation-bo-en-240 AB 92 85 95 | "empty sky" calque; "so Tibetans"
+translation-bo-en-240 AC 98 93 95 | clean
+translation-bo-en-240 AD 70 85 95 | month ends 15th; day counts garbled
+translation-bo-en-240 AE 95 88 95 | awkward month sentence
+translation-bo-en-240 AF 90 90 95 | month ends 15th; "first year of reign"
+translation-bo-en-240 AG 70 88 95 | 29-31 days wrong; late February
+translation-bo-en-240 AH 99 95 95 | clean
+translation-bo-en-240 AI 99 95 95 | clean
+translation-bo-en-240 AJ 90 85 95 | "empty sky"; "always"; "so Tibetans"
+translation-bo-en-240 AK 78 92 95 | 15th lost; 29 or 30 days for date jump
+translation-bo-en-240 AL 97 93 95 | "as Tibetans" slight
+translation-bo-en-240 AM 35 75 85 | inauspicious months, week lengths: wrong
+translation-bo-en-240 AN 92 92 95 | "no 4th to 6th" wrong

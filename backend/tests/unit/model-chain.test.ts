@@ -295,8 +295,8 @@ describe('English model chain', () => {
   // ── what does NOT use the chain ────────────────────────────────────────────
 
   describe('requests outside the chain keep the default model', () => {
-    it('Tibetan grammar goes to the default path (Gemini), not the chain', async () => {
-      await expect(run({ language: 'bo' })).resolves.toBe('legacy reply');
+    it('Tibetan content goes to the default path (Gemini), not a chain', async () => {
+      await expect(run({ language: 'bo', task: 'content', service: 'content' })).resolves.toBe('legacy reply');
       expect(calls).toEqual([]);
       expect(mockLegacyInvoke).toHaveBeenCalledTimes(1);
     });
@@ -320,8 +320,85 @@ describe('English model chain', () => {
 
     it('reports the default model through onResult', async () => {
       let result: AiCallResult | undefined;
-      await run({ language: 'bo', onResult: r => { result = r; } });
+      await run({ language: 'fr', onResult: r => { result = r; } });
       expect(result).toMatchObject({ model: 'gemini-2.5-flash-lite', provider: 'gemini', attempts: 1, fallbackUsed: false });
     });
+  });
+});
+
+describe('Tibetan model chain', () => {
+  const DS_1017 = 'deepseek/deepseek-v4.1-flash-1017';
+  const HY3 = 'tencent/hy3';
+  const GEMINI = 'gemini-2.5-flash-lite';
+  const original = {
+    key: env.OPENROUTER_API_KEY,
+    gemini: env.GEMINI_API_KEY,
+    enabled: env.AI_TIBETAN_CHAIN_ENABLED,
+    delay: env.AI_CHAIN_RETRY_DELAY_MS,
+  };
+
+  beforeEach(() => {
+    env.OPENROUTER_API_KEY = 'test-openrouter-key';
+    env.GEMINI_API_KEY = 'test-gemini-key';
+    env.AI_TIBETAN_CHAIN_ENABLED = true;
+    env.AI_CHAIN_RETRY_DELAY_MS = '0';
+    calls.length = 0;
+    factoryArgs.length = 0;
+    Object.keys(behaviors).forEach(k => delete behaviors[k]);
+    mockLegacyInvoke.mockReset().mockResolvedValue('legacy reply');
+  });
+
+  afterAll(() => {
+    env.OPENROUTER_API_KEY = original.key;
+    env.GEMINI_API_KEY = original.gemini;
+    env.AI_TIBETAN_CHAIN_ENABLED = original.enabled;
+    env.AI_CHAIN_RETRY_DELAY_MS = original.delay;
+  });
+
+  const runBo = (extra: Partial<Parameters<typeof executeAiCall>[0]> = {}) => run({ language: 'bo', ...extra });
+
+  it('uses deepseek-v4.1-flash-1017 first and stops there when it answers', async () => {
+    behaviors[DS_1017] = ['1017 reply'];
+    let result: AiCallResult | undefined;
+
+    await expect(runBo({ onResult: r => { result = r; } })).resolves.toBe('1017 reply');
+
+    expect(calls).toEqual([DS_1017]);
+    expect(result).toEqual({ model: DS_1017, provider: 'openrouter', attempts: 1, fallbackUsed: false });
+  });
+
+  it('falls back in order: 1017 -> v4.1-flash -> hy3 -> Gemini, one attempt each', async () => {
+    behaviors[DS_1017] = [boom('down')];
+    behaviors[DS_FLASH_41] = [boom('down')];
+    behaviors[HY3] = [boom('down')];
+    behaviors[GEMINI] = ['gemini reply'];
+    let result: AiCallResult | undefined;
+
+    await expect(runBo({ onResult: r => { result = r; } })).resolves.toBe('gemini reply');
+
+    expect(calls).toEqual([DS_1017, DS_FLASH_41, HY3, GEMINI]);
+    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 4, fallbackUsed: true });
+  });
+
+  it('a rejected reply (broken JSON) moves on to the next model', async () => {
+    behaviors[DS_1017] = ['not json'];
+    behaviors[DS_FLASH_41] = ['{"ok":true}'];
+
+    const validate = (raw: string) => { JSON.parse(raw); };
+    await expect(runBo({ validate })).resolves.toBe('{"ok":true}');
+    expect(calls).toEqual([DS_1017, DS_FLASH_41]);
+  });
+
+  it.each(['tone', 'humanize', 'translation'] as const)('Tibetan %s uses the same chain', async task => {
+    behaviors[DS_1017] = [boom('down')];
+    behaviors[DS_FLASH_41] = ['flash reply'];
+    await expect(runBo({ task, service: task })).resolves.toBe('flash reply');
+    expect(calls).toEqual([DS_1017, DS_FLASH_41]);
+  });
+
+  it('with the kill switch off, Tibetan grammar goes to the default path', async () => {
+    env.AI_TIBETAN_CHAIN_ENABLED = false;
+    await expect(runBo()).resolves.toBe('legacy reply');
+    expect(calls).toEqual([]);
   });
 });

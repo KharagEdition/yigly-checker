@@ -1,0 +1,126 @@
+translation-bo-en-148 A 100 95 100 | clean; slightly wordy glosses
+translation-bo-en-148 B 100 100 100 | clean
+translation-bo-en-148 C 15 85 50 | no fasting or donations, sky description invented
+translation-bo-en-148 D 95 100 100 | make offerings for giving alms
+translation-bo-en-148 E 100 100 100 | clean
+translation-bo-en-148 F 35 95 90 | Saga lost; tea, food and incense invented; meat lost
+translation-bo-en-148 G 95 100 100 | make offerings for giving alms
+translation-bo-en-148 H 70 90 100 | Saga lost; offering departments wrong
+translation-bo-en-148 I 100 100 100 | clean
+translation-bo-en-148 J 75 80 80 | office lost; everything is welcome error
+translation-bo-en-148 K 85 100 100 | scarves instead of donations
+translation-bo-en-148 L 90 100 100 | prayer hall instead of office
+translation-bo-en-148 M 100 100 100 | clean
+translation-bo-en-148 N 80 90 90 | office lost; invitation merged into bring lamps
+translation-bo-en-148 O 90 100 100 | food offerings instead of donations
+translation-bo-en-148 P 60 95 90 | Saga lost, butter lamps lost, charity added
+translation-bo-en-148 Q 95 100 100 | give offerings for alms
+translation-bo-en-148 R 95 95 100 | office named oddly
+translation-bo-en-148 S 5 50 40 | garbled first-person text
+translation-bo-en-148 T 10 85 50 | first month, offering vessels: wrong text
+translation-bo-en-148 U 100 100 100 | clean
+translation-bo-en-148 V 45 90 90 | meat and office lost; food and incense invented
+translation-bo-en-148 W 75 100 100 | Saga lost; office lost
+translation-bo-en-148 X 100 100 100 | clean
+translation-bo-en-148 Y 90 90 100 | a great prayer incomplete; offerings for alms
+translation-bo-en-148 Z 100 100 100 | clean
+translation-bo-en-148 AA 100 100 100 | clean
+translation-bo-en-148 AB 55 95 100 | tsampa instead of no meat; incense; office lost
+translation-bo-en-148 AC 100 100 100 | clean
+translation-bo-en-148 AD 95 100 100 | organization instead of office
+translation-bo-en-148 AE 95 95 100 | organization instead of office
+translation-bo-en-148 AF 40 90 85 | meat lost, food offerings, incense, invitation lost
+translation-bo-en-148 AG 100 100 100 | clean
+translation-bo-en-148 AH 100 95 100 | clean
+translation-bo-en-148 AI 60 95 100 | Saga and butter lamps lost; charity organization
+translation-bo-en-148 AJ 75 100 100 | first month wrong; monastery for office
+translation-bo-en-148 AK 100 100 100 | clean
+translation-bo-en-148 AL 85 100 100 | water offerings; temple for office
+translation-bo-en-148 AM 55 80 90 | Saga lost, Mera invented, butter lamps lost
+translation-bo-en-148 AN 100 100 100 | clean
+translation-bo-en-148 AO 90 100 100 | shrine instead of office
+translation-bo-en-148 AP 85 100 100 | tormas instead of donations
+translation-bo-en-149 A 70 80 100 | banner; head and mouth facing upward garbled
+translation-bo-en-149 B 100 100 100 | clean
+translation-bo-en-149 C 0 30 30 | garbled unrelated text
+translation-bo-en-149 D 0 80 30 | unrelated text about tea
+translation-bo-en-149 E 90 100 100 | mountain passes dropped
+translation-bo-en-149 F 95 100 100 | high places for passes
+translation-bo-en-149 G 95 95 100 | hilltops; aspirations added
+translation-bo-en-149 H 10 50 50 | Dharma Wheel, wrong colours: garbled
+translation-bo-en-149 I 90 100 100 | poles instead of passes
+translation-bo-en-149 J 0 40 30 | unrelated landowner text
+translation-bo-en-149 K 35 70 80 | green as blue, top and bottom, merit: garbled
+translation-bo-en-149 L 50 95 90 | rainbow instead of prayer flag; hanging lost
+translation-bo-en-149 M 100 100 100 | clean
+translation-bo-en-149 N 100 90 100 | mouths of passes slightly literal
+translation-bo-en-149 O 95 100 100 | high places for passes
+translation-bo-en-149 P 100 100 100 | clean
+translation-bo-en-149 Q 100 100 100 | clean
+translation-bo-en-149 R 90 100 100 | doorways instead of passes
+translation-bo-en-149 S 85 100 100 | hanging places dropped
+translation-bo-en-149 T 85 90 100 | between the house and roof; passes lost
+translation-bo-en-149 U 95 95 100 | mountaintops for passes
+translation-bo-en-149 V 80 95 100 | flag not prayer flag; places lost
+translation-bo-en-149 W 90 100 100 | pillars instead of passes
+translation-bo-en-149 X 90 100 100 | high places; hoping lost
+translation-bo-en-149 Y 15 50 50 | threads, past sky: garbled
+translation-bo-en-149 Z 95 100 100 | high places for passes
+translation-bo-en-149 AA 85 95 100 | doorways; blessings for prayers
+translation-bo-en-149 AB 85 80 100 | mouth and top literal and unclear
+translation-bo-en-149 AC 95 100 100 | high places for passes
+translation-bo-en-149 AD 100 100 100 | clean
+translation-bo-en-149 AE 90 100 100 | poles instead of passes
+translation-bo-en-149 AF 95 100 100 | high places for passes
+translation-bo-en-149 AG 100 95 100 | clean; air/wind slash
+translation-bo-en-149 AH 90 100 100 | rooftops dropped; ridges and mountaintops
+translation-bo-en-149 AI 30 85 80 | rainbow, colours swapped, raising heads
+translation-bo-en-149 AJ 100 100 100 | clean
+translation-bo-en-149 AK 90 100 100 | homes instead of passes
+translation-bo-en-149 AL 85 100 100 | between mountains; rooftops dropped
+translation-bo-en-149 AM 20 80 60 | kite flown with mouths: wrong
+translation-bo-en-149 AN 85 85 100 | wave; rooftops lost; mouth and top of passes
+translation-bo-en-149 AO 95 100 100 | high places for passes
+translation-bo-en-149 AP 70 80 100 | raise flag to mouths and heads: wrong
+translation-bo-en-150 A 100 95 100 | clean; slightly formal
+translation-bo-en-150 B 100 95 100 | clean
+translation-bo-en-150 C 100 85 100 | ungrammatical mixed sentence structure
+translation-bo-en-150 D 100 100 100 | clean
+translation-bo-en-150 E 0 70 30 | unrelated story of a king
+translation-bo-en-150 F 100 100 100 | clean
+translation-bo-en-150 G 15 85 80 | mind and own body suffering: wrong
+translation-bo-en-150 H 100 100 100 | clean
+translation-bo-en-150 I 100 100 100 | clean
+translation-bo-en-150 J 100 100 100 | clean
+translation-bo-en-150 K 95 100 100 | and its causes added
+translation-bo-en-150 L 100 80 100 | mixed person and broken sentence
+translation-bo-en-150 M 100 100 100 | clean
+translation-bo-en-150 N 85 85 100 | wish to be free from others' suffering; infinitely vast
+translation-bo-en-150 O 100 100 100 | clean
+translation-bo-en-150 P 100 100 100 | clean
+translation-bo-en-150 Q 5 50 50 | garbled unrelated text
+translation-bo-en-150 R 100 100 100 | clean
+translation-bo-en-150 S 100 85 100 | sentence fragment
+translation-bo-en-150 T 100 100 100 | clean
+translation-bo-en-150 U 100 90 100 | clean; slightly wordy
+translation-bo-en-150 V 100 100 100 | clean
+translation-bo-en-150 W 100 85 100 | person shift oneself to you
+translation-bo-en-150 X 50 85 100 | love, people who know you, peaceful: errors
+translation-bo-en-150 Y 75 85 100 | those one truly knows instead of strangers
+translation-bo-en-150 Z 15 75 70 | garbled meaning: harms oneself
+translation-bo-en-150 AA 100 90 100 | slightly convoluted sentence
+translation-bo-en-150 AB 100 100 100 | clean
+translation-bo-en-150 AC 100 90 100 | contemplate it toward awkward
+translation-bo-en-150 AD 100 100 100 | clean
+translation-bo-en-150 AE 85 95 100 | wish to be free from others' suffering
+translation-bo-en-150 AF 100 100 100 | clean
+translation-bo-en-150 AG 75 95 100 | those you truly know instead of strangers
+translation-bo-en-150 AH 100 85 100 | convoluted word order
+translation-bo-en-150 AI 100 100 100 | clean
+translation-bo-en-150 AJ 90 90 100 | immeasurable vastness overstated; merged steps
+translation-bo-en-150 AK 100 100 100 | clean
+translation-bo-en-150 AL 30 60 80 | garbled middle: unhappy people, harmed themselves
+translation-bo-en-150 AM 100 100 100 | clean
+translation-bo-en-150 AN 100 100 100 | clean
+translation-bo-en-150 AO 100 100 100 | clean
+translation-bo-en-150 AP 100 100 100 | clean

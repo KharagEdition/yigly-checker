@@ -1,0 +1,86 @@
+grammar-bo-701 A 50 30 60 55 | clean control: garbled ergative into gsungs su, misspelled 'debs as 'dabs
+grammar-bo-701 C 80 70 90 80 | changed correct lhing 'jags to lhing chags, a misspelling
+grammar-bo-701 H 80 70 90 85 | needless dad pa rgyag for dad pa byed, unidiomatic
+grammar-bo-701 I 55 25 60 65 | honorific gnang for own monks, dropped red five times
+grammar-bo-701 M 85 30 65 85 | dropped red throughout, red to yod twice; evidential voice changed
+grammar-bo-701 N 60 60 95 60 | added stray hyphen before ni and typo yode
+grammar-bo-701 O 40 10 40 50 | rewritten with honorifics throughout for own monks; register changed
+grammar-bo-701 T 90 40 70 90 | dropped red five times, evidential voice changed
+grammar-bo-701 U 55 45 85 60 | added wrong ergative on intransitive tsho twice, des to gyis
+grammar-bo-701 X 85 55 85 85 | needless gzim shag honorific, dropped zhig
+grammar-bo-701 AA 70 50 75 75 | needless honorifics gnang and gzigs for own monks
+grammar-bo-701 AB 60 55 90 65 | added wrong ergative on intransitive tsho twice
+grammar-bo-701 AE 70 40 70 75 | three needless honorific substitutions for own monks
+grammar-bo-701 AH 80 25 60 80 | dropped red five times, red to yod, des to gyis
+grammar-bo-701 AI 100 75 95 100 | one needless synonym swap grong pa to grong mi
+grammar-bo-701 AJ 70 60 85 70 | needless gzim shag and missing tsheg in shagtu
+grammar-bo-701 AL 60 20 55 65 | dropped red throughout, misspelled chos rwar, red to yin
+grammar-bo-701 AN 85 35 65 85 | dropped red five times, des to gyis
+grammar-bo-702 A,P,AK 0 100 100 40 | returned input unchanged, all three errors left
+grammar-bo-702 B 45 30 65 55 | inserted bogus gtugs, sal left, dropped red five times
+grammar-bo-702 D 0 50 70 30 | no error fixed, inserted pa changing meaning, nas to pas
+grammar-bo-702 E 65 40 70 75 | sal pas left, dropped red five times
+grammar-bo-702 G,S,U,W,AE,AH 35 100 100 60 | only ergative fixed; genitive and gsal left
+grammar-bo-702 H 35 80 95 60 | only ergative fixed; needless pho gzhon for pho gsar
+grammar-bo-702 I,M,N,Y,AA,AB,AL 65 100 100 80 | sal po left unfixed
+grammar-bo-702 J 35 100 100 60 | only genitive fixed; ergative and gsal left
+grammar-bo-702 K 100 35 80 65 | all fixed but colloquial gyin forms five times and shad mid-sentence
+grammar-bo-702 L 30 85 90 55 | ergative left, sal miscorrected to sla
+grammar-bo-702 O 0 70 90 30 | no error fixed, zhib miswritten as zhab
+grammar-bo-702 R 65 35 65 70 | genitive left, dropped red five times, added byed
+grammar-bo-702 T 100 70 90 95 | all fixed; needless added gis and 'bab 'bor to 'bor bsdoms
+grammar-bo-702 X 100 15 50 65 | fixed all but dropped battery word, red removed, shad mid-sentence
+grammar-bo-702 Z 100 55 70 90 | fixed all but battery changed to glog tshad, meaning shift
+grammar-bo-702 AC 65 80 95 70 | genitive left, added needless yod
+grammar-bo-702 AD 65 70 95 75 | genitive left, needless reordering of chag pa
+grammar-bo-702 AF 0 25 55 20 | no fix; wrong honorific phyag, khyer to phebs garbles meaning
+grammar-bo-702 AG 65 50 95 50 | sal left, changed correct yong gi to yong gyi twice
+grammar-bo-702 AI 35 30 65 50 | ergative and sal left, dropped red throughout
+grammar-bo-702 AM 35 20 55 45 | only ergative fixed; lag cha to lag pa, red removed
+grammar-bo-703 A 80 85 100 85 | ending yin to left; needless dang inserted
+grammar-bo-703 B 80 100 100 85 | concessive yang left; ending dropped to yin, valid
+grammar-bo-703 C 80 100 100 85 | ending yin to left unfixed
+grammar-bo-703 D,F,K,AA,AH 60 100 100 70 | concessive yang and ending to left
+grammar-bo-703 E 80 80 95 80 | ending to left; needless bzhag to 'jog
+grammar-bo-703 G,M 20 100 100 35 | only missing tsheg fixed
+grammar-bo-703 H,Q 40 100 100 50 | concessive, honorific and ending left
+grammar-bo-703 I 60 70 90 60 | yang and to left; dropped needed ergative kyis
+grammar-bo-703 J 80 100 100 85 | concessive yang left unfixed
+grammar-bo-703 L,X,AB,AE 0 100 100 25 | returned input unchanged, all five errors left
+grammar-bo-703 N,S 60 70 75 70 | yang and to left; pa ngas to pas drops first person
+grammar-bo-703 O 20 60 75 35 | only tsheg fixed; paragraphs merged
+grammar-bo-703 P 100 15 50 55 | all fixed but heavily reworded, paragraphs merged, odd gnang byung
+grammar-bo-703 R 40 100 100 50 | concessive, tsheg and ending left
+grammar-bo-703 T 0 0 10 10 | nothing fixed, big passage deleted, slob ma swap, garbage character
+grammar-bo-703 U 80 50 75 55 | yang left; paragraphs merged, double shads
+grammar-bo-703 V 60 70 80 60 | yang and to left; paragraphs merged
+grammar-bo-703 W 80 70 80 75 | genitive left; paragraphs merged
+grammar-bo-703 Y 0 70 80 20 | no error fixed; paragraphs merged
+grammar-bo-703 Z 0 70 80 15 | no error fixed; dpe klog garbled to dred
+grammar-bo-703 AC 60 10 50 10 | yang and to left; about twenty spelling corruptions
+grammar-bo-703 AD 40 100 100 50 | genitive, concessive and ending left
+grammar-bo-703 AF 20 30 65 30 | only tsheg fixed; dropped ngas, ending ro, several rewordings
+grammar-bo-703 AG 80 30 70 50 | genitive left; gnang byung yin ungrammatical, several verb changes
+grammar-bo-703 AI 60 60 75 50 | yang and to left; paragraphs merged with spaced shads
+grammar-bo-703 AJ 40 75 75 45 | three errors left; pa ngas to pas drops first person
+grammar-bo-704 A,D,F,M,N,U,V,X,Y,AE,AF,AG,AI,AK 0 100 100 30 | returned input unchanged, all four errors left
+grammar-bo-704 B 75 100 100 85 | mda' phen left unfixed
+grammar-bo-704 C 0 75 85 25 | nothing fixed; dropped me from bonfire
+grammar-bo-704 E,J,T,AC,AH,AO 25 100 100 45 | only la-don fixed
+grammar-bo-704 G 50 75 100 55 | la-don and concessive left; changed correct kyi to gyi
+grammar-bo-704 H,AN 75 100 100 85 | missing ergative tshos left
+grammar-bo-704 I 25 15 55 35 | three left; wrong honorifics, wrong ergative, red dropped
+grammar-bo-704 K 50 100 100 70 | phen and ergative left
+grammar-bo-704 L 50 100 100 70 | phen and concessive left
+grammar-bo-704 O 50 75 100 55 | phen and ergative left; changed correct yong gi to gyi
+grammar-bo-704 P 25 30 70 40 | three left; needless honorifics phebs gzigs gnang
+grammar-bo-704 Q 25 55 80 40 | three left; dropped red three times
+grammar-bo-704 R 25 75 95 35 | three left; misspelled ltad mo as lta mo
+grammar-bo-704 S 0 75 90 20 | nothing fixed; grang miswritten gzhang
+grammar-bo-704 W 0 75 90 25 | nothing fixed; needless honorific gzigs
+grammar-bo-704 Z 50 10 40 30 | two left; phyu pa to phyug pa, gyur endings, gdong typo
+grammar-bo-704 AA 75 75 90 70 | ergative left; bskyod miswritten bskyabs
+grammar-bo-704 AB 50 75 95 60 | phen and concessive left; wrong ergative on 'brog pa tsho
+grammar-bo-704 AJ 25 70 100 40 | three left; changed correct kyi to gyi
+grammar-bo-704 AL 100 75 100 95 | all fixed; needless but valid la-don on dgun khar and dgong mor
+grammar-bo-704 AM 50 100 100 70 | ergative and concessive left

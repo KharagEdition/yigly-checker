@@ -1,0 +1,88 @@
+grammar-bo-437 A,AF 0 100 100 25 | no planted error fixed
+grammar-bo-437 C 100 60 100 60 | all fixed; broke འབབ་ཀྱི to གི, shad added after འདུག
+grammar-bo-437 D 100 80 100 95 | all fixed; needless སྤོས and polite ཁྱེད
+grammar-bo-437 E 70 70 100 45 | tsheg ཚེརིང left; broke སོང་།, shad after འདུག
+grammar-bo-437 G 35 10 40 5 | garbled: ergative left, ཚོ་གྱིར, foreign word genomen, meaning changed
+grammar-bo-437 H 70 100 95 70 | ergative written གི instead of གིས
+grammar-bo-437 J 100 40 85 80 | all fixed; heavy needless honorifics ཞལ, གནང, བཀའ་འདྲི
+grammar-bo-437 K,Y 100 90 100 100 | all fixed; polite ཁྱེད fits ལགས, minor change
+grammar-bo-437 M,P 35 100 100 50 | only genitive fixed; tsheg and ergative left
+grammar-bo-437 N 65 85 95 70 | name misspelled ཚེར་རིང instead of ཚེ་རིང
+grammar-bo-437 O 100 85 100 100 | all fixed; ལམ་ཁར valid, polite ཁྱེད
+grammar-bo-437 Q,AH 70 100 100 75 | missing ergative གནམ་གཤིས་ཁང་གིས left
+grammar-bo-437 R 70 75 100 50 | tsheg left; ungrammatical བཏང་བའི་སོང
+grammar-bo-437 S 70 75 100 75 | ergative left; ཁྱེད, needless ཕུལ
+grammar-bo-437 T 100 75 100 90 | all fixed; shad after པས, ཁྱེད་རང་གིས
+grammar-bo-437 U 0 50 75 10 | nothing fixed; སྤོན and གོང introduced
+grammar-bo-437 V 100 90 100 100 | all fixed; needless སྤོས
+grammar-bo-437 W,AI 70 90 100 75 | ergative left; ཁྱེད change
+grammar-bo-437 Z 70 65 100 55 | ergative left; extra shads after པས and འདུག
+grammar-bo-437 AA,AC 70 90 100 75 | tsheg ཚེརིང left; ཁྱེད change
+grammar-bo-437 AD 0 40 90 15 | nothing fixed; ཁ changed to ཞལ four times
+grammar-bo-437 AE 90 85 100 95 | ablative ཁང་ནས valid alternative; ཁྱེད་རང་གིས
+grammar-bo-437 AJ 60 85 100 65 | ablative ནས ok; genitive ཚོ་གི still wrong
+grammar-bo-437 AK 0 90 100 25 | no planted error fixed; ཁྱེད change
+grammar-bo-437 AL 70 100 100 75 | tsheg ཚེརིང left
+grammar-bo-437 AM 60 50 70 55 | tsheg left; ང་ཚོས ok, but question rewritten as ཡིན་དྲིས་རོགས
+grammar-bo-438 A,F,Q,S,V 0 100 100 40 | neither honorific fixed
+grammar-bo-438 C 100 55 90 95 | both fixed; ཡིན་ནམ, ངོ་ཤེས rewording, dropped ལ
+grammar-bo-438 D 100 85 100 95 | both fixed; dropped ལ before མཇལ
+grammar-bo-438 E 0 85 100 35 | nothing fixed; dropped ལ after salutation
+grammar-bo-438 G 0 70 95 20 | nothing fixed; ཕེབས honorific for own coming
+grammar-bo-438 H 100 70 100 60 | both fixed; inserted stray ང་ངས
+grammar-bo-438 J 0 75 90 25 | nothing fixed; added ལྟ་རང
+grammar-bo-438 K,Y,AE 100 70 95 70 | both fixed; ཕེབས honorific for own coming
+grammar-bo-438 N 100 80 100 95 | both fixed; needless ཡག to བདེ
+grammar-bo-438 O,T 100 60 95 60 | both fixed; self-honorific ཕེབས with wrong allomorph གི
+grammar-bo-438 P 50 40 55 40 | body changed to སྐུ་བསྙུང (illness); self-honorific ཕེབས
+grammar-bo-438 U 0 30 70 10 | nothing fixed; garbled ཀྱེད་པར, inserted ཡོད
+grammar-bo-438 W 100 70 95 75 | both fixed; self-honorific ཕེབས་པ་ཡིན
+grammar-bo-438 Z 0 45 90 15 | nothing fixed; wrong ངས, གུང misspelled གུན
+grammar-bo-438 AB 0 25 70 10 | nothing fixed; wrong ergatives, inserted པའི་ལས་ཀ
+grammar-bo-438 AD 50 85 95 50 | body fixed; གཟིགས honorific for own visit instead of མཇལ
+grammar-bo-438 AG 100 65 95 70 | both fixed; wrong ergative ངས with ཡོད, needless ཅིང
+grammar-bo-438 AH 100 60 95 55 | both fixed; self-honorific ཕེབས with wrong གྱི
+grammar-bo-438 AJ 0 70 95 20 | nothing fixed; self-honorific ཕེབས
+grammar-bo-438 AK 100 75 95 75 | both fixed; wrong ergative ངས with ཡོད
+grammar-bo-438 AM 100 60 95 70 | both fixed; shad after ལ, འགྲོ་གི་ཡོད wrong evidential
+grammar-bo-439 A 35 100 100 50 | only ergative fixed; genitive and honorific left
+grammar-bo-439 B,O,Q,AD,AJ,AO 0 100 100 25 | no planted error fixed
+grammar-bo-439 C,K,W,AG,AL 70 100 100 75 | honorific བཤད་ཅིང left, should be གསུངས་ཤིང
+grammar-bo-439 D 0 30 60 5 | nothing fixed; ཚང to ཚོང, ཀྱིས to ཁོང, added དོན
+grammar-bo-439 E 25 60 85 20 | genitive, ergative left; གསུངས་ཅིང wrong; dropped སྤྲོད
+grammar-bo-439 F,Z 25 100 100 35 | genitive, ergative left; གསུངས with wrong connective ཅིང
+grammar-bo-439 G 35 100 100 45 | genitive changed to གི, still wrong; honorific left
+grammar-bo-439 H 20 35 70 15 | genitive, ergative left; garbled ཚད་ཀྱི་ཕུལ, dropped བཟུང
+grammar-bo-439 I,L,Y,AB 85 100 100 75 | honorific fixed but connective ཅིང should be ཤིང after ས
+grammar-bo-439 J 0 85 100 20 | nothing fixed; ཁ་སང changed to ཞལ་སང
+grammar-bo-439 M 0 85 100 15 | nothing fixed; broke correct སོང་།
+grammar-bo-439 N 15 45 80 10 | genitive, ergative left; ཕེབས for students, garbled ངོས་ཕུལ
+grammar-bo-439 P 50 100 100 55 | archaic ཡི and ཡིས, standard འི and ངས; honorific left
+grammar-bo-439 R 35 100 100 50 | only honorific fixed; genitive and ergative left
+grammar-bo-439 S 0 10 25 10 | sentences truncated and garbled with repeated ཤོག་གྲངས་དུ་ཕྱིན
+grammar-bo-439 T 100 60 90 70 | all fixed; ཕེབས for own group, བཅད to གཅོད
+grammar-bo-439 V,X 100 85 100 100 | all fixed; dropped plural ཚོ
+grammar-bo-439 AC 35 100 100 50 | only genitive fixed; honorific and ergative left
+grammar-bo-439 AE 100 70 100 95 | all fixed; ཚོ to རྣམས, སོང to བྱུང
+grammar-bo-439 AF 55 100 100 45 | genitive left; གསུངས with wrong connective ཅིང
+grammar-bo-439 AH 35 60 80 35 | honorific left; ergative garbled to ང་སེམས་ཀྱིས
+grammar-bo-439 AI 35 60 100 30 | genitive, honorific left; extra shads incl. after ཅིང
+grammar-bo-439 AM 35 45 85 30 | ergative left; ཕྱིན་པ་ཡིན to ཕེབས, ཅིང wrong, ཚང་མ
+grammar-bo-439 AN 0 75 95 15 | nothing fixed; ཕེབས for own group
+grammar-bo-440 C 80 70 100 85 | clean control; shad added after connective ལ
+grammar-bo-440 D 75 45 100 70 | clean control; ཡར, shad after ལ, གམ misspelled གམས
+grammar-bo-440 G 100 75 100 95 | clean control; needless ས་རུ for སར
+grammar-bo-440 H 75 40 50 70 | clean control; pass name གམ་པ་ལ changed to འགྲོ་བ་ལ
+grammar-bo-440 I 75 35 60 75 | clean control; སྤྱི་ཚོགས wrong, miles changed to kilometres
+grammar-bo-440 J 90 40 50 90 | clean control; ཡར, miles changed to kilometres, འདྲེས་པ
+grammar-bo-440 K 50 45 100 55 | clean control; wrong ergative ང་ཚོས on ཕྱིན, double shad
+grammar-bo-440 L,AL 75 70 100 75 | clean control; wrong ergative ང་ཚོས on intransitive ཕྱིན
+grammar-bo-440 M 0 5 70 10 | clean control; self-honorifics throughout and wrong ངས
+grammar-bo-440 O 75 50 95 75 | clean control; self-honorific ཕེབས, needless བླངས
+grammar-bo-440 P 50 45 95 50 | clean control; wrong ང་ཚོས and self-honorific ཕེབས
+grammar-bo-440 R,AA,AE,AF 100 75 100 100 | clean control; ཡམ changed to standard spelling ཡར, needless
+grammar-bo-440 Z 75 40 50 70 | clean control; place name ཡམ་འབྲོག broken to ནས་འབྲོག
+grammar-bo-440 AB 80 50 100 80 | clean control; shads added after ལ and པས
+grammar-bo-440 AD 75 50 90 70 | clean control; ཡར, pass name garbled to ཀཾ
+grammar-bo-440 AI 75 50 100 75 | clean control; wrong ergative ང་ཚོས, needless ནང་དུ
+grammar-bo-440 AM 50 40 70 50 | clean control; སྤྱི་ཚོགས wrong, སར garbled to རིགས

@@ -10,7 +10,6 @@
     { "id": "gpt-5.4-mini", "provider": "openai", "maker": "OpenAI", "note": "mid-size", "price": { "in": 0.75, "out": 4.5 } },
 
     { "id": "gemini-3.1-flash-lite", "provider": "gemini", "maker": "Google", "note": "added 2026-10-19: fast, cheap Gemini", "price": { "in": 0.25, "out": 1.5 }, "price_note": "verify on Google pricing page" },
-    { "id": "gpt-4.1-nano", "provider": "openai", "maker": "OpenAI", "note": "added 2026-10-19: no reasoning, fast", "price": { "in": 0.1, "out": 0.4 } },
     { "id": "gpt-4.1-mini", "provider": "openai", "maker": "OpenAI", "note": "added 2026-10-19: no reasoning, fast", "price": { "in": 0.4, "out": 1.6 } },
     { "id": "gpt-4o-mini", "provider": "openai", "maker": "OpenAI", "note": "added 2026-10-19: no reasoning, fast", "price": { "in": 0.15, "out": 0.6 } },
     { "id": "gpt-5.4-nano", "provider": "openai", "maker": "OpenAI", "note": "added 2026-10-19: newest tiny GPT", "price": { "in": 0.2, "out": 1.25 }, "price_note": "verify on OpenAI pricing page" },

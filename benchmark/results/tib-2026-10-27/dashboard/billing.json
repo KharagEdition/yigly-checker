@@ -1,0 +1,7 @@
+[
+ {"item": "run_recorded", "label": "This run, OpenRouter, sum of per-request bills", "usd": 28.33, "note": "Each OpenRouter answer carries the amount OpenRouter charged for it; this is their sum over 31,392 answers."},
+ {"item": "run_recorded_27", "label": "This run, OpenRouter, requests finished on Oct 27 (UTC)", "usd": 16.86, "note": "The part of the run after midnight UTC, to compare with the key's usage for the day."},
+ {"item": "key_today", "label": "Key …a1d, usage reported by OpenRouter for Oct 27 (UTC)", "usd": 34.20, "note": "Read from OpenRouter's /key endpoint at 05:35 UTC. Higher than the run's own share, so something else used this key the same day."},
+ {"item": "balance_before", "label": "Account balance before the run", "usd": 125.69, "note": "Read from OpenRouter's /credits endpoint before the run started."},
+ {"item": "balance_after", "label": "Account balance after the run", "usd": 77.01, "note": "Read at 05:35 UTC on Oct 27. The drop, $48.68, includes every key on the account, not only this run."}
+]

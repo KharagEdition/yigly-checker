@@ -1,0 +1,109 @@
+grammar-bo-529 A 45 75 90 45 | 3 of 7 fixed; dropped humble བཅར
+grammar-bo-529 B 15 10 40 20 | 1 fixed; honorifics on writer's own actions, garbled phrase, paragraphs merged
+grammar-bo-529 C 65 95 100 60 | 4 fixed plus archaic པདྨ་ཡིས; concessive and honorific left
+grammar-bo-529 D 30 85 100 35 | 2 of 7 fixed; spaced shads added
+grammar-bo-529 E 45 60 90 40 | 3 fixed; signature broken (པདྨས་གིས་འབུལ), inserted དང
+grammar-bo-529 F 0 0 20 10 | dropped the whole second paragraph; corrupted དུས
+grammar-bo-529 G 15 25 85 25 | 1 fixed; wrong ergatives added (ངས with intransitive verbs, ཁྱེད་རང་གིས)
+grammar-bo-529 H 45 85 100 45 | 3 of 7 fixed; dropped ལ in salutation
+grammar-bo-529 I 100 70 85 85 | all fixed; paragraphs merged, salutation ལ dropped
+grammar-bo-529 J 85 70 85 70 | 6 fixed, concessive left; paragraphs merged
+grammar-bo-529 K 0 90 100 30 | no fixes; added shad after ག
+grammar-bo-529 M,R 85 100 100 80 | 6 of 7; concessive ཀྱང left
+grammar-bo-529 N 15 80 95 30 | 1 fixed; wrong ངས added
+grammar-bo-529 O 80 60 85 65 | most fixed but ergative wrongly གྱིས; བཅར to འགྲོ; paragraphs merged
+grammar-bo-529 P,AJ 55 100 100 50 | 4 of 7; concessive, honorific, signature left
+grammar-bo-529 Q 70 75 100 60 | 5 fixed; signature and concessive left; འབུལ to ཕུལ wrong tense
+grammar-bo-529 S 70 90 100 65 | 5 fixed; concessive and ཕ་ཡུལ་ཏུ left; shad added after ག
+grammar-bo-529 U 85 25 85 65 | 6 fixed but ཁྱེད་རང cut to ཁྱེད throughout, other needless changes
+grammar-bo-529 V 70 40 95 40 | 5 fixed; wrong གྱིས and གྱི introduced after ང
+grammar-bo-529 W 65 45 85 45 | 5 fixed; wrong ངས, བཞུགས་གི, paragraphs merged
+grammar-bo-529 X 55 90 100 55 | 4 of 7; honorific, concessive, ཕ་ཡུལ left
+grammar-bo-529 Y 0 60 85 20 | no fixes; wrong ངས, paragraphs merged
+grammar-bo-529 Z 55 75 85 55 | 4 fixed; paragraphs merged
+grammar-bo-529 AA 80 100 100 75 | 5 fixed plus archaic པདྨ་ཡིས; concessive left
+grammar-bo-529 AB 0 100 100 30 | unchanged, all 7 errors left
+grammar-bo-529 AD 55 100 100 50 | 4 of 7 fixed
+grammar-bo-529 AE 15 90 100 30 | only la-don ཏུ fixed; shad added after ག
+grammar-bo-529 AF 55 90 100 50 | 3 fixed plus archaic ཡིས; 3 left
+grammar-bo-529 AG 70 90 100 65 | 5 fixed; concessive and signature left
+grammar-bo-529 AH 30 20 75 20 | 2 fixed; imperative ཞུས་ཤིག, misspelt བཅའ, tsheg removed after ང
+grammar-bo-529 AI 0 60 85 20 | no fixes; misspelt བཅའ, paragraphs merged
+grammar-bo-529 AK 70 85 100 65 | 5 fixed (ཕ་ཡུལ་ལ valid); concessive and signature left
+grammar-bo-530 A,F,K,O,R,AG,AL 70 100 100 70 | both ergatives fixed; double shad left
+grammar-bo-530 B 30 10 50 20 | 1 fixed; honorifics on narrator's own body, dropped ལག
+grammar-bo-530 C 60 70 85 50 | 2 fixed; དྲག changed to དྲོ (meaning); ཁོ་མོས left
+grammar-bo-530 D 60 30 95 35 | ergatives fixed; tsheg removed after ང before shad repeatedly
+grammar-bo-530 E 65 75 95 60 | ergatives fixed; mother's giving wrongly made humble ཕུལ
+grammar-bo-530 H 35 100 100 50 | only ཆོས་སྐྱིད་ཀྱིས fixed
+grammar-bo-530 I 35 100 100 50 | only ཁོ་མོས fixed
+grammar-bo-530 L 100 10 70 35 | all fixed but heavy honorifics on the narrator
+grammar-bo-530 M 35 15 75 30 | 1 fixed; honorifics on narrator, ཉལ་ཤག
+grammar-bo-530 N 30 50 60 35 | 1 fixed; ང་ན changed to ངས, losing "I was sick"
+grammar-bo-530 P 0 0 40 10 | Korean text inserted, ན dropped
+grammar-bo-530 Q 65 70 95 60 | ergatives fixed; added ངའི, ཟས, extra shad
+grammar-bo-530 S 0 60 90 30 | no fixes; needless honorifics
+grammar-bo-530 T 100 85 100 95 | all fixed; ཕུལ-free honorific གནང for mother acceptable
+grammar-bo-530 U,AE,AI 0 100 100 40 | unchanged, all 3 errors left
+grammar-bo-530 V 0 80 100 35 | shad replaced by tsheg, wrong; ergatives left
+grammar-bo-530 W,AD 75 95 100 70 | ergatives fixed; shad only spaced (unsure)
+grammar-bo-530 Z 0 60 70 30 | no fixes; ཁ་པར changed to ཁ་ལག (phone to food)
+grammar-bo-530 AA 70 90 100 70 | ergatives fixed; shad left; གནང acceptable
+grammar-bo-530 AB,AF 70 55 90 60 | ergatives fixed; mother's ཕྱག and མཁྱེན de-honorified
+grammar-bo-530 AC 70 50 90 55 | ergatives fixed, shad spaced; mother's honorifics removed
+grammar-bo-530 AJ 75 20 75 35 | ergatives fixed, shad spaced; honorifics on narrator
+grammar-bo-531 A 40 100 100 40 | 3 of 8 fixed
+grammar-bo-531 B 0 75 95 25 | no fixes; ལེ་ཊི respelled ལེ་ཐི
+grammar-bo-531 C 40 100 100 40 | 3 of 8 fixed
+grammar-bo-531 D 65 100 100 55 | 5 of 8; connective, concessive, missing ergative left
+grammar-bo-531 E,L,M 75 100 100 70 | 6 of 8; connective and concessive left
+grammar-bo-531 F 90 80 95 80 | all addressed (ལམ་ཁར, ཡོད་ལ acceptable); needless ལི་སྨི
+grammar-bo-531 G 75 75 85 65 | 6 of 8; paragraphs merged
+grammar-bo-531 H 90 100 100 85 | 7 of 8; concessive ཡང left
+grammar-bo-531 I 25 100 100 35 | 2 of 8 fixed
+grammar-bo-531 K 25 50 90 30 | 2 fixed; tshegs turned into mid-sentence shads
+grammar-bo-531 N 85 40 75 55 | 7 fixed; ལེ་ཊི་སྨི corrupted to དབར, paragraphs merged
+grammar-bo-531 O,AD 25 100 100 35 | 2 of 8 fixed
+grammar-bo-531 P 50 100 100 45 | 4 of 8 fixed
+grammar-bo-531 Q 15 85 100 30 | 1 fixed; extra shad added
+grammar-bo-531 R 75 70 100 70 | 6 of 8; centimetre respelled needlessly
+grammar-bo-531 S 0 0 20 5 | ཁ syllables corrupted throughout, garbled
+grammar-bo-531 T 100 45 90 85 | all fixed (ཡིན་ཡང valid); several needless rewordings
+grammar-bo-531 U 25 75 85 30 | 2 fixed; paragraphs merged
+grammar-bo-531 V 65 75 85 55 | 5 fixed; paragraphs merged
+grammar-bo-531 W 0 10 50 10 | no fixes; corruptions, dropped རྒྱག, paragraphs merged
+grammar-bo-531 X 50 100 100 45 | 4 of 8 fixed
+grammar-bo-531 Y 40 70 95 40 | 3 fixed; reworded verb to སྐུལ་འདེབས་གནང
+grammar-bo-531 Z 0 50 100 15 | no fixes; removed tsheg before shad after ང four times
+grammar-bo-531 AA 15 100 100 30 | only first ergative fixed
+grammar-bo-531 AB 25 90 100 35 | 2 fixed; dropped ལ
+grammar-bo-531 AC,AE 0 100 100 25 | unchanged, all 8 errors left
+grammar-bo-531 AF 0 75 85 25 | no fixes; paragraphs merged
+grammar-bo-531 AG 70 65 90 55 | 6 addressed; ungrammatical རེད་ཡིན་ནའང, གྲང་ངར left
+grammar-bo-531 AH 50 100 100 45 | 4 of 8 fixed
+grammar-bo-531 AI 75 100 100 70 | 6 of 8; connective and missing ergative left
+grammar-bo-532 A 50 75 100 45 | 2 of 4; centimetre respelled
+grammar-bo-532 B 75 100 100 75 | 3 of 4; connective ཅིང left
+grammar-bo-532 C,L 25 100 100 35 | only genitive fixed
+grammar-bo-532 D 75 85 100 65 | 3 fixed; ergative dodged by changing མ to མི
+grammar-bo-532 E 0 0 30 5 | several syllables corrupted, measurement lost
+grammar-bo-532 F,V,AE 50 85 100 45 | 2 of 4; instrumental སས cut to ས
+grammar-bo-532 G,Z 25 100 100 35 | only la-don fixed
+grammar-bo-532 H,AM 75 100 100 70 | 3 of 4; missing ergative left
+grammar-bo-532 I,T,Y,AI,AK 0 100 100 30 | unchanged, all 4 errors left
+grammar-bo-532 J 25 70 95 35 | 1 fixed; added ཀྱང, archaic ས་ཡིས
+grammar-bo-532 K 50 100 100 45 | 2 of 4 fixed
+grammar-bo-532 M,N,P,AD,AG,AN 50 100 100 45 | 2 of 4; connective and ergative left
+grammar-bo-532 O 50 75 100 45 | 2 of 4; སས to ས, needless པར
+grammar-bo-532 Q 50 60 100 35 | 2 of 4; སས to ས, tsheg removed after ང
+grammar-bo-532 R 50 40 80 35 | 2 fixed; dropped ལེ་ཊི, མནན changed to སྟན
+grammar-bo-532 S 0 80 100 30 | no fixes; སས to ས
+grammar-bo-532 U 100 40 95 75 | all fixed; many needless changes (ལི, བླུག, རྒྱག, གྱི, སུ)
+grammar-bo-532 W 25 60 95 30 | 1 fixed; centimetre corrupted, ས་ཡིས
+grammar-bo-532 X 25 45 95 30 | 1 fixed; wrong སྤྲོད་ཐུབ་གྱི, several needless additions
+grammar-bo-532 AA,AH 25 85 100 30 | 1 fixed; སས to ས
+grammar-bo-532 AB 50 85 100 45 | 2 fixed; མ changed to མི, ergative left
+grammar-bo-532 AC 0 70 95 25 | no fixes; centimetre corrupted
+grammar-bo-532 AF 0 70 95 25 | no fixes; foreign letter in དགོས
+grammar-bo-532 AJ 0 70 90 30 | no fixes; སས to ས, སྤྲོད to སྐྱེད
+grammar-bo-532 AL 50 90 100 45 | 2 of 4; archaic ས་ཡིས

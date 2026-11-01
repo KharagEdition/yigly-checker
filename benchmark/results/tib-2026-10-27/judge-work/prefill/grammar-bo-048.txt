@@ -1,0 +1,4 @@
+grammar-bo-189 B,F,G,I,J,L,N,O,Q,R,U,V,W,X,AD,AE,AF,AG,AH,AJ,AK,AN 100 100 100 100 | equals the answer key
+grammar-bo-190 A,B,D,E,F,G,H,J,K,M,O,P,Q,R,S,T,U,V,W,X,Y,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AN 100 100 100 100 | equals the answer key
+grammar-bo-191 A,P,Q,S,T,AA,AE,AF,AL 100 100 100 100 | equals the answer key
+grammar-bo-192 A,C,D,E,F,H,I,K,L,N,P,Q,R,S,T,U,V,W,X,Y,AA,AB,AC,AD,AF,AG,AI,AK,AM,AN,AO 100 100 100 100 | equals the answer key

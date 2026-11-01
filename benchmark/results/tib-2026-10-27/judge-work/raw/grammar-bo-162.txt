@@ -1,0 +1,71 @@
+grammar-bo-645 A 100 65 85 75 | all 8 fixed; ཞུ→ཞུས་སོ, paragraphs merged, stray extra shads
+grammar-bo-645 B 85 80 100 80 | final སོ left; needless ལ added, བརྒྱབ→རྒྱབ
+grammar-bo-645 C 85 100 100 85 | final particle སོ left unfixed
+grammar-bo-645 D 15 100 100 30 | only one ergative fixed, 7 errors left
+grammar-bo-645 E 85 25 75 35 | Thai characters corrupt first sentence; honorific གསུངས, ཡིན→རེད, ཞུས
+grammar-bo-645 F 70 40 75 55 | ཡང, སོ left; མཚན་གང→མཚན་གཅིག changes meaning, སྦྱོང misspelt
+grammar-bo-645 G 60 50 80 55 | 3 left; ཉར→ཉལ changes meaning; ཞུས; paragraphs merged
+grammar-bo-645 H 100 45 90 75 | all fixed; needless གསུངས x2, ལ added, paragraphs merged
+grammar-bo-645 I 40 85 95 40 | only first 3 fixed; paragraphs merged
+grammar-bo-645 J 85 90 100 85 | སོ left; འགན་འཛིན་པས valid variant
+grammar-bo-645 K,U,W 0 100 100 25 | input returned unchanged
+grammar-bo-645 L 15 95 100 25 | only one ergative fixed; extra double shad
+grammar-bo-645 M,R,Y,AB,AH 70 100 100 70 | ཡང and སོ left unfixed
+grammar-bo-645 N 5 0 10 0 | text garbled throughout (ཁོས་སང, ཁོས་ཁོས, ཕོག་མོ)
+grammar-bo-645 O 60 100 100 60 | ལྷོ་ཕྱོགས་དུ, ཀྱི, ཡང left; ending fixed by dropping སོ
+grammar-bo-645 Q 35 100 100 40 | only 3 fixed, 5 left
+grammar-bo-645 S 70 55 90 60 | ཡང, སོ left; རྒྱབ, བཞག, སྦྱངས changes, merged
+grammar-bo-645 T 60 45 80 55 | 3 left; ཉར→བསྡོམས changes meaning, rewording, extra shad
+grammar-bo-645 V 95 30 80 65 | all fixed but many edits: མེ་གསོད, རྨས་མ error, ending rewritten
+grammar-bo-645 X 25 100 100 35 | only two ergatives fixed
+grammar-bo-645 Z 25 85 95 30 | only two ergatives fixed; paragraphs merged
+grammar-bo-645 AA 70 45 85 55 | ཡང, སོ left; needless གསུངས x3; merged
+grammar-bo-645 AC 85 15 75 45 | ཡང left; heavy honorifics for firemen and officials
+grammar-bo-645 AD 0 70 90 15 | nothing fixed; སྙན→སན new error; merged
+grammar-bo-645 AE 0 70 90 15 | nothing fixed; ལས་ཀ→ལ་ཀ new error; merged
+grammar-bo-645 AF 70 90 100 70 | ཡང, སོ left; needless ཚང་མར
+grammar-bo-645 AG 85 100 100 85 | གནམ་གཤིས ལས་ཁུངས་གྱིས left unfixed
+grammar-bo-645 AI 70 85 95 65 | ཡང, སོ left; paragraphs merged
+grammar-bo-645 AJ 25 60 90 30 | 6 left; མཚན་གང→མཚན་གུང new error; གསུངས
+grammar-bo-646 E 90 75 100 95 | clean control: ཙམ་པ→རྩམ་པ, a needless though standard spelling change
+grammar-bo-646 G 50 25 80 50 | clean control: གཞུག→གཞུང and དྲོ→དྲོད errors added, རྩམ་པ
+grammar-bo-646 R 50 25 85 50 | clean control: གཞུག→གཞུང and ཟ→ཟོ errors added
+grammar-bo-646 S 90 75 100 95 | clean control: needless ཟ→ཟོས
+grammar-bo-646 U 60 50 95 60 | clean control: correct ཀྱིས changed to wrong གིས
+grammar-bo-646 W 60 40 70 60 | clean control: inserted མར་ཁྱོར, adds butter to tsampa
+grammar-bo-646 AC 70 50 90 70 | clean control: གཞུག→གཞུང error added
+grammar-bo-647 A,H,K,L,P,V,X,Z,AA,AB,AH 65 100 100 70 | honorific ཟ→བཞེས not fixed
+grammar-bo-647 D,U 0 100 100 25 | input returned unchanged
+grammar-bo-647 E,I 100 85 100 95 | all fixed; needless ངར→ང་ལ
+grammar-bo-647 F,AD 65 100 100 70 | name བཀྲ་ཤི not fixed
+grammar-bo-647 G 60 60 70 60 | honorific not fixed; གྱིས→ཡིན changes the request
+grammar-bo-647 J 100 35 85 60 | all fixed; writer's own body and house made honorific
+grammar-bo-647 N 50 30 85 40 | name left; ཕྱག་ལས, སྐུ་གཟུགས, གཟིམ་ཤག wrong honorifics for self
+grammar-bo-647 O 0 75 100 20 | nothing fixed; double shad after འདུག added
+grammar-bo-647 Q 75 15 75 45 | errors fixed but honorifics for self and sister (གནང, ཕྱག་ལས, སྐུ་གཟུགས)
+grammar-bo-647 R 30 75 90 30 | only tsheg fixed; རྒྱུག→རྒྱུགས new error
+grammar-bo-647 S,AG 100 70 90 75 | all fixed; གྱིས→གནང changes the request ending
+grammar-bo-647 T 65 75 90 65 | honorific not fixed; གྱིས→བྱེད
+grammar-bo-647 W 60 50 65 60 | honorific not fixed; གྱིས→བྱུང changes meaning
+grammar-bo-647 Y 30 35 75 30 | only tsheg fixed; signature garbled to བཀྲ་ཤི་ནས; tsheg before shad
+grammar-bo-647 AC,AI 35 100 100 45 | only tsheg fixed
+grammar-bo-647 AE 0 5 30 5 | several sentences dropped; nothing fixed
+grammar-bo-647 AF 60 55 90 55 | ཕྱག་ལས for self; signature lost ergative (བཀྲ་ཤིས་བྲིས)
+grammar-bo-647 AJ 50 25 80 40 | honorific not fixed; self honorifics མཁྱེན, ཕྱག་ལས, སྐུ་གཟུགས
+grammar-bo-647 AL 60 80 100 55 | name not fixed; tsheg before shad added after སྒྲོལ་མར
+grammar-bo-648 A,F,H,K,L,O,P,R,U,Y,Z,AA,AB,AC,AD,AE,AF,AG,AI,AJ,AK 35 100 100 50 | only shad fixed; ཅིང and missing ergative left
+grammar-bo-648 B 45 50 90 55 | ergative left; added གནང, བཅོ་ལྔ་ལ, elders' speech honorific
+grammar-bo-648 C 0 100 100 30 | input returned unchanged
+grammar-bo-648 D 65 40 90 55 | ergative left; ཡོད་རེད→ཡོད་པ་རེད throughout
+grammar-bo-648 E,G,M 35 70 95 45 | ཅིང, ergative left; བཤད→གསུངས needless
+grammar-bo-648 I 35 45 90 40 | ཅིང, ergative left; འཚོག, བུ་བཏང, གསུངས changes
+grammar-bo-648 J 65 30 85 55 | ཅིང left; dropped རེད throughout, extra shads, བསྟར
+grammar-bo-648 N 0 80 100 20 | nothing fixed; tsheg lost in གྲྭ་པཚོས
+grammar-bo-648 Q 35 75 95 45 | ཅིང, ergative left; villagers given honorific ཕེབས
+grammar-bo-648 S 100 35 85 65 | all fixed; dropped རེད x4, ཕེབས, གསུང honorifics
+grammar-bo-648 T 100 65 95 80 | all fixed; བུས→འབུད, needless གསུང
+grammar-bo-648 V,AH 30 75 95 35 | only shad fixed; duplicated མར་མར་མེ
+grammar-bo-648 W 30 80 100 35 | only shad fixed; corrupted letter in གྲྭ་པ
+grammar-bo-648 X 30 80 100 40 | only shad fixed; བུས→བུད
+grammar-bo-648 AL 30 75 100 40 | only shad fixed; ཁ་བཏགས→ཞལ་བཏགས error
+grammar-bo-648 AM 35 60 90 45 | only shad fixed; ཕེབས and གསུངས honorifics added

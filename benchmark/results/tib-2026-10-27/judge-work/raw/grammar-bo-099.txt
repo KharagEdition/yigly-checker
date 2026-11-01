@@ -1,0 +1,71 @@
+grammar-bo-393 A,F,G,H,J,N,T,Y,AF 50 100 100 75 | shad fixed; ཚོ་གིས left
+grammar-bo-393 B 40 75 95 55 | shad handled by odd added པ; ergative left
+grammar-bo-393 C 50 85 100 70 | shad fixed; ergative left; added ལ
+grammar-bo-393 D 70 40 75 70 | shad fixed; second sentence restructured
+grammar-bo-393 E 0 100 100 40 | returned unchanged
+grammar-bo-393 K 100 75 95 75 | both fixed; སྐྱུར་ཙི→ཅི misspelling
+grammar-bo-393 L 90 70 95 85 | ཚོའི་རྗེས valid alternative; གཏུབས, རྩི spelling changes
+grammar-bo-393 M 100 70 100 85 | both fixed; རྩི and ཡོད→ཡོང needless
+grammar-bo-393 O 40 50 80 45 | shad fixed; ཚོགས་ཀྱིས changes word, extra shads
+grammar-bo-393 S 70 85 90 75 | shad fixed; ཚོ་ལ partial alternative to ergative
+grammar-bo-393 U 0 60 70 35 | unchanged errors; བཟོ་བར→བཟོ་རྗེས meaning shift
+grammar-bo-393 W,AJ 90 85 100 90 | shad fixed; ཚོའི་རྗེས valid alternative reading
+grammar-bo-393 Z 90 80 100 95 | shad fixed; ཚོའི་རྗེས་སུ valid alternative
+grammar-bo-393 AB 50 75 90 60 | shad fixed; ergative left; བཏུམས error
+grammar-bo-393 AG 50 40 70 45 | shad fixed; dropped གིས and ལ of ལ་ཕུག
+grammar-bo-393 AH 75 40 85 65 | shad fixed; ཚོང misspelling, བཙོས added, རྩི, ཡོང
+grammar-bo-393 AK 60 50 80 45 | shad fixed; ཚོ་ཚོས and རྩབ garbled
+grammar-bo-393 AL 60 80 95 60 | shad fixed; ཚོ་གི wrong genitive form
+grammar-bo-393 AM 90 45 80 75 | fixed; ཙོང→ཚལ changes ingredient, རྩི, ཡོང
+grammar-bo-394 A 0 75 100 30 | no fixes; added shad after ཞིང
+grammar-bo-394 B,R,AA,AJ 0 100 100 40 | returned unchanged
+grammar-bo-394 C 100 40 85 60 | all fixed; honorific བཞེངས for own family, བཏང་བྱས
+grammar-bo-394 D 100 75 100 90 | all fixed; needless honorific གནང
+grammar-bo-394 E,O,AE,AM 35 100 100 50 | genitive fixed only
+grammar-bo-394 F,AH 35 100 100 50 | ergative fixed only
+grammar-bo-394 G 100 85 100 95 | all fixed; ཨ་ཕ་ལགས་ཀྱིས valid
+grammar-bo-394 H,K,U,X,AI 70 100 100 75 | 2 of 3; missing ergative on ཨ་ཕ
+grammar-bo-394 I 70 70 95 65 | 2 of 3; genitive left; honorific བཞེངས for own group
+grammar-bo-394 L,N,P,V,Y 70 100 100 75 | 2 of 3; སྤྲད honorific left
+grammar-bo-394 M 0 50 90 30 | no fixes; added ལགས, removed ergative on ཨ་མ
+grammar-bo-394 Q 0 75 100 30 | no fixes; dropped tsheg after ང
+grammar-bo-394 S 100 75 95 90 | all fixed; སོང→བ་ཡིན evidential change
+grammar-bo-394 T 35 100 100 50 | honorific fixed only
+grammar-bo-394 Z 100 35 85 60 | all fixed; བཞེངས for us, གཟིམ་ཤག, གནང overdone
+grammar-bo-394 AB 30 10 50 15 | only ཕུལ; ངས་ཚོ, ཕྱག, ཞལ་བཏགས garbled
+grammar-bo-394 AD 30 40 75 35 | ཕུལ་པ wrong; ergative, genitive left; ཕེབས garbled
+grammar-bo-394 AG 100 75 95 90 | all fixed; སོང→བ་ཡིན evidential change
+grammar-bo-394 AK 35 50 85 40 | genitive only; གཟིམ་ཤག with space breaks phrase
+grammar-bo-394 AL 0 40 60 25 | no fixes; verb garbled to སྤོ་ལགས
+grammar-bo-395 A,Q,AA 20 100 100 45 | only tsheg fixed
+grammar-bo-395 B 80 90 100 75 | 4 of 5; དབྱར་ཁ་དུ left; ཤོ་སྟོན variant
+grammar-bo-395 C 40 80 100 50 | genitive and la-don fixed; three left
+grammar-bo-395 D,H,I,W,AM 0 100 100 35 | returned unchanged
+grammar-bo-395 E 60 70 90 55 | 3 of 5; མཚེའུ→མཚེ་ཆུ changes word
+grammar-bo-395 F,J,N,AE,AG 60 100 100 60 | 3 of 5; la-don and connective left
+grammar-bo-395 G 40 60 90 40 | 2 of 5; ཚོ→ཚོགས, གི→བ
+grammar-bo-395 L,X 75 85 100 70 | 4 of 5 incl. དབྱར་ཁ་དུས; ཅིང left
+grammar-bo-395 M 95 85 100 90 | all fixed; la-don via དུས
+grammar-bo-395 O 100 90 100 95 | all fixed; ཞོ་སྟོན standard spelling
+grammar-bo-395 P 80 75 100 75 | 4 of 5; ཅིང left; added ཚོས, ལྷ་མོའི
+grammar-bo-395 R 80 55 90 65 | 4 of 5; ཚོ→པོ changes meaning, རེད→ཡོད
+grammar-bo-395 S,V,Y,Z,AJ,AN 80 100 100 75 | 4 of 5; ཅིང left
+grammar-bo-395 T,AK 60 100 100 60 | 3 of 5; ཅིང and ཀྱིས left
+grammar-bo-395 U,AI,AL 40 100 100 50 | 2 of 5; genitive and tsheg only
+grammar-bo-395 AB 40 85 100 50 | 2 of 5; needless རེད→ཡོད
+grammar-bo-395 AC 95 60 90 70 | all fixed; གང་པོར, ཤོག་སྟོན misspellings
+grammar-bo-395 AD 20 100 100 40 | only ergative fixed
+grammar-bo-395 AF 100 90 100 95 | all fixed; ཤོ་སྟོན variant
+grammar-bo-395 AH 60 90 100 60 | 3 of 5; ཅིང and ཀྱིས left
+grammar-bo-395 AO 60 75 100 55 | 3 of 5; གང་པོར misspelling, ཤོ་སྟོན
+grammar-bo-396 B 60 70 75 70 | clean control; བཞེངས→བཞེས wrong word
+grammar-bo-396 E 60 60 80 60 | clean control; inserted garbled ཆོག་པ
+grammar-bo-396 F,AE 90 75 100 95 | clean control; one needless རེད→ཡོད
+grammar-bo-396 H 85 75 100 80 | clean control; added shad after ཞིང
+grammar-bo-396 Q 60 50 95 65 | clean control; wrong ergative added, dropped གསོལ
+grammar-bo-396 R 85 50 100 90 | clean control; རེད→ཡོད, སྔ་པོར
+grammar-bo-396 W 80 50 100 80 | clean control; added shad after ཞིང, རེད→ཡོད
+grammar-bo-396 Y 30 50 50 40 | clean control; བླ་མ garbled to བླ་པ་མདོན
+grammar-bo-396 Z 75 50 100 70 | clean control; added shad, double shad at end
+grammar-bo-396 AB,AJ 90 75 100 95 | clean control; ཉིན་ལྟར→ཉིན་རེར needless
+grammar-bo-396 AK 70 75 95 70 | clean control; ཁོང→ཁོངས misspelling

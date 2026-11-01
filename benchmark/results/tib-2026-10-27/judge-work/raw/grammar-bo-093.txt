@@ -1,0 +1,87 @@
+grammar-bo-369 A 0 70 85 15 | nothing fixed; introduced ཁང་གིས typo for ཁོང
+grammar-bo-369 C,R 65 70 95 60 | both honorifics fixed; གམ left; གནང for friend's study
+grammar-bo-369 D,G,S,Z,AD,AF 0 100 100 25 | input returned unchanged
+grammar-bo-369 E,Y,AK 70 100 100 70 | both honorifics fixed; final particle གམ left
+grammar-bo-369 F 50 10 60 25 | honorifics fixed; garbled ཞལ་སང, ཕྱག་ལགས, བཞེངས; གམ left
+grammar-bo-369 H 65 45 95 55 | honorifics fixed; ཁྱེད throughout, ཕེབས for friend; གམ left
+grammar-bo-369 I 55 35 90 45 | honorifics fixed (གནངས misspelt); honorifics for friend; གམ left
+grammar-bo-369 J 100 25 85 70 | all fixed; heavy honorific rewrite for friend, ང་ཡིས, added སྐུ་གཟུགས
+grammar-bo-369 K 65 50 95 55 | honorifics fixed; ཁྱེད and གནང for friend; གམ left
+grammar-bo-369 L 35 50 85 25 | malformed སྐད་ཆ་དྲིས་གནང, གསུངས་། tsheg error; གམ left
+grammar-bo-369 M 60 25 85 50 | said fixed, asked reworded; many friend honorifics; གམ left
+grammar-bo-369 N 60 70 95 60 | honorifics fixed with altered endings; གམ left
+grammar-bo-369 O 55 30 70 50 | honorifics fixed; teacher changed to རྒན་པོ; ཁྱེད, གནང; གམ left
+grammar-bo-369 P,AE 65 55 95 55 | honorifics fixed; ཕེབས and གནང for friend; གམ left
+grammar-bo-369 Q 65 30 90 50 | honorifics fixed; ཁྱེད, ཕེབས, སྐུ་བསྙུངས, གནང for friend; གམ left
+grammar-bo-369 T 85 15 70 45 | all fixed; heavy rewrite with garbled དྭངས་སྐྱེད་བྱུང
+grammar-bo-369 U 70 95 100 70 | both honorifics fixed (བྱུང ending fine); གམ left
+grammar-bo-369 V 60 85 100 55 | honorifics fixed but redundant སྐད་ཆ left; གམ left
+grammar-bo-369 W 65 65 95 55 | honorifics fixed; གནང for friend's study; གམ left
+grammar-bo-369 X 50 15 40 35 | honorifics fixed; negation མ dropped, reversing meaning; གམ left
+grammar-bo-369 AA 65 30 90 50 | honorifics fixed; ཁྱེད, ཕེབས, སྐུ་བསྙུང, གནང for friend; གམ left
+grammar-bo-369 AB 65 35 90 50 | honorifics fixed; ཕེབས, སྐུ་བསྙུང, གནང for friend; གམ left
+grammar-bo-369 AC 55 55 90 40 | honorifics fixed; garbled གནང་ངས, གསུངས་པ་བྱུང; གམ left
+grammar-bo-369 AH 35 100 100 40 | only གསུངས fixed; asked and གམ left
+grammar-bo-369 AJ 60 35 80 45 | honorifics fixed; ཕེབས; dropped སྦྱོང (meaning lost); གམ left
+grammar-bo-369 AL 0 70 85 15 | nothing fixed; ཁ་སང garbled to ཞལ་སང
+grammar-bo-369 AM 65 35 95 50 | honorifics fixed; ཁྱེད, ཕེབས, གནང for friend; གམ left
+grammar-bo-369 AN 100 25 85 70 | all fixed; heavy friend honorifics, added སྐུ་གཟུགས
+grammar-bo-370 A,C,D,E,N,Q,S,W,AA,AB,AE,AF,AG,AJ,AK 50 100 100 60 | ང་ཚོས fixed; ཚང་མས missing
+grammar-bo-370 G 50 80 100 55 | ང་ཚོས fixed; ཚང་མས missing; shads added after ཤིང
+grammar-bo-370 H 0 0 25 5 | garbled: duplicated clause, ང་ཚོ་གསུངས, རྒྱད
+grammar-bo-370 I 100 80 100 95 | both fixed; needless གཞས to གླུ་གཞས
+grammar-bo-370 J,M,P,AD 0 100 100 25 | input returned unchanged
+grammar-bo-370 O 100 45 90 85 | both fixed; གཟིམ་ཤག, འདུས, ཚོ་ལ needless changes
+grammar-bo-370 R 100 75 95 90 | both fixed; needless ཡིན to རེད evidential change
+grammar-bo-370 Y 0 70 95 20 | nothing fixed; ཁ་བཏགས changed to ཞལ་བཏགས
+grammar-bo-370 Z 0 35 80 15 | nothing fixed; མཇལ, ཞལ་བཏགས, གཞས་གནང needless honorifics
+grammar-bo-370 AL 0 40 85 10 | nothing fixed; Latin R inserted, ཁ་པཏགས typo
+grammar-bo-371 A,D,AD,AE 35 100 100 45 | tsheg fixed; རླང and ཁང་ཏུ left
+grammar-bo-371 C,I 65 50 95 55 | tsheg and དུ fixed; རླང left; ཁྱེད and ཕེབས for friend
+grammar-bo-371 E 10 60 90 20 | tsheg added but introduced སྒྲུ misspelling; rest left
+grammar-bo-371 G 35 75 95 40 | tsheg fixed; others left; ཕེབས needless
+grammar-bo-371 H,L,N,O,P,AF,AL 70 100 100 70 | tsheg and དུ fixed; རླང left
+grammar-bo-371 J 100 35 90 70 | all fixed; ཁྱེད, ཕེབས, བཞེས for own eating
+grammar-bo-371 K 100 70 100 90 | all fixed; needless ཁྱེད་རང twice
+grammar-bo-371 M 100 40 95 80 | all fixed; ཁྱེད, བསུ་བར་ཕེབས, མཇལ་རྒྱུར rewording
+grammar-bo-371 Q 0 5 40 10 | nothing fixed; dropped a sentence; question garbled as མགོན
+grammar-bo-371 R 70 70 100 65 | tsheg and དུ fixed; རླང left; ཁྱེད twice
+grammar-bo-371 S 100 50 95 80 | all fixed; ཁྱེད་རང dropping ཀྱིས, ཕེབས
+grammar-bo-371 T 100 55 95 85 | all fixed; ཁྱེད and ཕེབས for friend
+grammar-bo-371 U,AK 35 75 100 40 | tsheg fixed; others left; ཁྱེད twice
+grammar-bo-371 W 70 35 95 55 | tsheg and དུ fixed; རླང left; ཁྱེད་རང, ཕེབས, ཁ་ཟས, མཇལ
+grammar-bo-371 X 0 25 85 15 | nothing fixed; ཕེབས, བཞེས for friend and self
+grammar-bo-371 Y 100 60 85 75 | all fixed; དགོང་དྲོ garbled to དགོངས
+grammar-bo-371 Z 35 75 100 40 | tsheg fixed; others left; ཁྱེད་རང twice
+grammar-bo-371 AA 0 35 85 15 | nothing fixed; རློ་འཁོར garbled; ཁྱེད, ཕེབས
+grammar-bo-371 AB 100 45 95 75 | all fixed; ཁྱེད, བསུ་དུ ཕེབས rewording
+grammar-bo-371 AC 0 0 50 5 | nothing fixed; garbled ཅ་ཕྱག་ལག, ཕྱེབས, ཕྱག་ལགས
+grammar-bo-371 AG 35 50 95 40 | tsheg fixed; others left; ཁྱེད, ཕེབས, མཇལ
+grammar-bo-371 AH 35 50 60 35 | tsheg fixed; question turned into statement
+grammar-bo-371 AI 70 65 95 60 | tsheg and དུ fixed; རླང left; ཕེབས, མཇལ
+grammar-bo-371 AM 100 35 90 70 | all fixed; ཁྱེད, ཕེབས, བཞེས for self, མཇལ
+grammar-bo-372 A 0 30 80 15 | nothing fixed; བཞེངས for self, garbled ཕྱག་ལག
+grammar-bo-372 B,AJ 35 100 100 45 | only ངས fixed
+grammar-bo-372 C,I,AA,AE,AF 65 100 100 65 | ངས and ཨ་ཕས fixed; ང་ཚོ་སུ left
+grammar-bo-372 D,L,O,P,U,V,Y,AI 0 100 100 25 | input returned unchanged
+grammar-bo-372 E 65 45 90 55 | ཨ་ཕས and ཚོར fixed; ང left; ཞལ་ལག, གནང, འོ་ཞིག needless
+grammar-bo-372 F 65 100 100 65 | ཨ་ཕས and ཚོར fixed; ངས missing
+grammar-bo-372 G,R,AM 35 90 100 40 | only ཨ་ཕས fixed; shad after ཤིང
+grammar-bo-372 H 65 65 95 55 | ངས and ཨ་ཕས fixed; སུ left; བཞེངས for self
+grammar-bo-372 J 35 40 60 30 | ཨ་ཕས fixed; སུ་ལ་སྐྱེལ garbles last clause
+grammar-bo-372 K 0 40 60 20 | nothing fixed; mother changed to ཨ་མེས
+grammar-bo-372 M 0 25 80 10 | nothing fixed; garbled ཁོས་མོར, ང་ཚོས་སུ
+grammar-bo-372 N 60 75 90 60 | ཨ་ཕས fixed; la-don via added ཚང་མ་ལ; ངས missing
+grammar-bo-372 Q,X 35 100 100 45 | only ཨ་ཕས fixed
+grammar-bo-372 S 65 75 95 60 | ཨ་ཕས and ཚོར fixed; ངས missing; འོ་བྱས needless
+grammar-bo-372 T 35 65 100 30 | only ངས fixed; སོང། tsheg dropped twice
+grammar-bo-372 W 60 50 85 45 | ངས and ཨ་ཕས fixed; la-don dropped, འོ་སྐྱོར་གནང wrong
+grammar-bo-372 Z 0 75 100 15 | nothing fixed; garbled ཨ་མ་འི
+grammar-bo-372 AB 60 25 90 50 | ཨ་ཕས and ཚོར fixed; ངས missing; heavy honorific rewrite
+grammar-bo-372 AC 75 85 100 60 | ངས and ཨ་ཕས fixed; ང་ཚོར་སུ keeps stray སུ
+grammar-bo-372 AD 0 60 100 20 | nothing fixed; ཨ་མ་ལགས needless
+grammar-bo-372 AG 60 45 90 40 | ངས and ཨ་ཕས fixed; སུ left; ཞིག་དུ error, ཨ་མ་ལ wrong
+grammar-bo-372 AH 50 85 100 45 | ཨ་ཕས fixed; ང་ཚོར་སུ keeps stray སུ; ངས missing
+grammar-bo-372 AK 0 10 70 5 | nothing fixed; garbled ཁོས་མོར, ནུའི་མོས, ངས་ཚོ
+grammar-bo-372 AL 20 100 100 30 | only removed སུ, la-don still missing; ergatives left
+grammar-bo-372 AN 35 15 40 35 | ཨ་ཕས fixed; last sentence rewritten with different meaning

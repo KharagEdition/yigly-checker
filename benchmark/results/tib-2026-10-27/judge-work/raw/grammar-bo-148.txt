@@ -1,0 +1,84 @@
+grammar-bo-589 A,B,E,S,T,AG,AJ 0 100 100 40 | returned unchanged
+grammar-bo-589 C,F,H,O,P,R,Y,Z,AD,AM 75 100 100 80 | ཕེབས honorific left
+grammar-bo-589 D 100 45 75 70 | all fixed; own house made གཟིམ་ཤག, soup made→eaten, extra གནང
+grammar-bo-589 G 75 60 95 55 | ཕེབས left; own house གཟིམ་ཤག, broken spacing
+grammar-bo-589 I 75 95 100 80 | ཕེབས left; ཚེས་གསུམ་པའི valid alternative
+grammar-bo-589 J,X,AK 50 100 100 60 | ཀྱི genitive and ཕེབས left
+grammar-bo-589 K 0 10 40 10 | nothing fixed; several words garbled
+grammar-bo-589 L 75 70 85 65 | ཆེད་ཏུ left; བཟོ→བཞེངས wrong verb
+grammar-bo-589 M,AA 75 100 100 80 | ཆེད་ཏུ left
+grammar-bo-589 N,U 50 100 100 60 | missing ergative and ཕེབས left
+grammar-bo-589 Q 25 100 100 40 | only ergative fixed
+grammar-bo-589 AB 100 80 100 90 | all fixed; added ལ and two གནང
+grammar-bo-589 AC 75 100 100 80 | ཀྱི genitive left
+grammar-bo-589 AH 25 75 100 35 | only ergative; བཟོས, tsheg before shad after ང removed
+grammar-bo-589 AI 0 70 90 25 | nothing fixed; ང་ཚོའི broken to ངས་ཚོའི
+grammar-bo-589 AL 75 60 90 60 | ཕེབས left; ང་ཚོས wrong, needless ཁྱིམ་ཚང, མོར
+grammar-bo-590 A 55 90 100 55 | ergative, ཅིང left; ས་རུ wrong
+grammar-bo-590 B 0 20 60 10 | nothing fixed; several words garbled, གྲང་མོ dropped
+grammar-bo-590 C,J,L,Y,AI 15 100 100 30 | only tsheg fixed
+grammar-bo-590 D,S,X,AE,AF 30 100 100 35 | genitive and tsheg only
+grammar-bo-590 E 40 30 70 30 | 3 fixed; shads inserted mid-sentence, གཤམ dropped, paragraphs merged
+grammar-bo-590 F 45 100 100 45 | ཅིང, ཤིང, ས་དུ, ཐུགས left
+grammar-bo-590 G 0 40 70 15 | nothing fixed; a phrase garbled
+grammar-bo-590 H 0 60 80 15 | nothing fixed; ཁྱབ→ཁྱེད, paragraphs merged
+grammar-bo-590 I 30 100 100 35 | ergative, connectives, ladon, ཐུགས left
+grammar-bo-590 K 40 85 95 45 | སྨན་ཁང་གི half-fix dropping གཤམ; 4 left
+grammar-bo-590 M 55 85 95 55 | སྨན་ཁང་གི half-fix; connectives, ཐུགས left
+grammar-bo-590 N 100 10 55 40 | errors fixed; honorific rewriting throughout, number garbled
+grammar-bo-590 O 40 15 50 25 | number garbled, Latin M, honorific rewriting; connectives left
+grammar-bo-590 P 45 70 95 45 | 4 left; སྲུང→གནང, བརྒྱབ→བྱས needless
+grammar-bo-590 Q 100 85 100 90 | all fixed (དོ་སྣང valid); ཡོད→ཡིན needless
+grammar-bo-590 R 0 90 85 15 | nothing fixed; paragraphs merged
+grammar-bo-590 T 70 95 100 70 | སྨན་ཁང་ནས valid; ཅིང, ཤིང left
+grammar-bo-590 U 85 50 70 60 | ཐུགས left; 3500 garbled to སུམ, ལ→པར, paragraphs merged
+grammar-bo-590 V 55 80 85 55 | half-fix of ergative; connectives, ཐུགས left; paragraphs merged
+grammar-bo-590 W 0 60 85 10 | nothing fixed; ནད་ཕ garbled, བར→པར
+grammar-bo-590 Z 0 100 100 25 | returned unchanged
+grammar-bo-590 AA 40 20 70 30 | 4 left; honorifics added throughout
+grammar-bo-590 AB 75 40 50 60 | 3500 changed to 3000, hospital dropped; ཐུགས left
+grammar-bo-590 AC 45 100 100 45 | genitive, connectives, ཐུགས left; དམའ་བར valid
+grammar-bo-590 AD 35 85 95 40 | half ergative fix; connectives, ladon, ཐུགས left
+grammar-bo-590 AG 45 90 85 45 | ergative, connectives, ཐུགས left; paragraphs merged
+grammar-bo-590 AH 30 65 95 25 | 5 left; པོར→པོས, tsheg before shad removed
+grammar-bo-590 AJ 45 70 75 40 | 4 left; number 3500 garbled
+grammar-bo-590 AK 15 50 85 20 | only tsheg; shad mid-sentence, མེར→མར
+grammar-bo-590 AL 30 30 85 20 | 5 left; double shads inserted after every sentence
+grammar-bo-591 I 90 40 90 90 | clean control; three needless edits (རམ, ཡོད, འཆམ་པོ་བྱེད)
+grammar-bo-591 K 50 40 90 50 | clean control; added wrong ergative ཁོས twice
+grammar-bo-591 M 100 75 100 95 | clean control; needless རོགས་པ→རོགས་རམ
+grammar-bo-591 Q 100 75 100 95 | clean control; needless རེད→ཡོད
+grammar-bo-591 T 70 60 60 65 | clean control; dropped ན, losing "was sick"
+grammar-bo-591 AH,AN 50 40 85 55 | clean control; honorifics ཕེབས, གསུངས for a friend
+grammar-bo-591 AI 40 40 85 35 | clean control; Latin "ant" garbage, གྱི→ཀྱི wrong
+grammar-bo-591 AJ 30 20 60 30 | clean control; dropped ན, གཟིམ་ཤར garbled, ཕེབས for friend
+grammar-bo-591 AL 30 20 75 30 | clean control; self-honorific སྐུ་བསྙུང, ཕེབས, ངས
+grammar-bo-592 A 45 100 100 45 | ergative, ཅིང, སུ, ཀྱང left
+grammar-bo-592 B,Q 70 100 100 70 | རྗེས་དུ and ཡང left
+grammar-bo-592 C 100 75 85 90 | all fixed; ཉི→ཉིན twice, paragraphs merged
+grammar-bo-592 D,V,Y,AB 15 100 100 30 | only tsheg fixed
+grammar-bo-592 E 100 75 95 90 | all fixed; added ལགས, བཤད→གསུངས needless
+grammar-bo-592 F 0 75 100 20 | nothing fixed; ཡོང→ཕེབས needless
+grammar-bo-592 G 85 100 100 85 | ཞིང connective left
+grammar-bo-592 H,AD 70 90 85 65 | ཞིང, ཡང left; paragraphs merged
+grammar-bo-592 I 30 75 100 30 | 5 left; ཕོད→ཕྱོད garbled
+grammar-bo-592 J 60 90 85 55 | ཞིང, དུ, ཡང left; paragraphs merged
+grammar-bo-592 K 100 65 90 85 | all fixed; སྔ་མོ, ཡོང→བྱུང, stray གི added
+grammar-bo-592 M 70 55 95 55 | ཞིང, ཡང left; གྱི→གི new error, ཉིན་རྟག
+grammar-bo-592 N 0 90 85 15 | nothing fixed; paragraphs merged
+grammar-bo-592 O,AI 0 100 100 20 | returned unchanged
+grammar-bo-592 P 15 90 85 25 | only tsheg; paragraphs merged
+grammar-bo-592 S 85 85 100 85 | ཞིང left; ཉི→ཉིན twice
+grammar-bo-592 T 85 15 40 35 | most fixed; dropped negation མི, ཀྱིས, ཀྱང, འཁྱེར errors
+grammar-bo-592 U 45 100 100 45 | ཞིང, དུ, ཡང, མ་གི left
+grammar-bo-592 W 45 75 90 40 | 4 left; བཟའ→བཟང
+grammar-bo-592 X 0 40 80 15 | nothing fixed; ཕུལ, ཕེབས added, paragraphs merged
+grammar-bo-592 Z 30 100 100 35 | only genitive ཀྱི and tsheg fixed
+grammar-bo-592 AA 60 100 100 55 | ergative, ཞིང, ཡང left
+grammar-bo-592 AC 70 100 100 70 | ergative and ཡང left
+grammar-bo-592 AE 0 0 30 10 | sentences dropped, numbers and words garbled
+grammar-bo-592 AF 30 70 85 30 | 5 left; སྔ་པོ→སྔ་མ changes meaning
+grammar-bo-592 AG 85 100 100 85 | ཡང concessive left
+grammar-bo-592 AH 70 100 100 70 | ཞིང and ཡང left
+grammar-bo-592 AJ 90 85 100 85 | སྒྲོལ་མ་ཡིས archaic half-fix; ཉི→ཉིན twice
+grammar-bo-592 AL 30 90 85 30 | 5 left; paragraphs merged

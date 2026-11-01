@@ -1,0 +1,126 @@
+translation-bo-en-109 A 95 88 100 | "certainly enough", "found friends" slightly off
+translation-bo-en-109 B 92 92 100 | "still hurting" shifts "better now" slightly
+translation-bo-en-109 C 85 92 85 | beds for bedding; Mom/Dad loses the honorific ལགས
+translation-bo-en-109 D 80 90 100 | neck instead of back, still painful
+translation-bo-en-109 E 30 85 90 | far away, study hall, temper: largely wrong
+translation-bo-en-109 F 92 92 100 | "still hurting" shifts question slightly
+translation-bo-en-109 G 100 95 100 | clean
+translation-bo-en-109 H 65 90 100 | "will bring bedding" wrong, leg instead of back
+translation-bo-en-109 I 92 92 100 | "still hurting" shifts question slightly
+translation-bo-en-109 J 75 88 85 | shoulder, addresses Father directly
+translation-bo-en-109 K 75 90 100 | leg instead of back
+translation-bo-en-109 L 100 92 95 | clean; lowercase father
+translation-bo-en-109 M 97 93 100 | "school" dropped, otherwise clean
+translation-bo-en-109 N 100 95 100 | clean
+translation-bo-en-109 O 100 90 100 | clean; "has gotten better" slightly stiff
+translation-bo-en-109 P 97 92 100 | "healed" slightly strong
+translation-bo-en-109 Q 85 85 80 | "facilities for sleeping", pain severe; Mom/Dad casual
+translation-bo-en-109 R 10 30 50 | garbled, mostly wrong
+translation-bo-en-109 S 95 85 100 | "waist" calque, "definitely"
+translation-bo-en-109 T 100 95 100 | clean
+translation-bo-en-109 U 55 85 90 | friends "have come", father's question turned into statement
+translation-bo-en-109 V 20 85 40 | uncle, spacious, wrong content
+translation-bo-en-109 W 98 93 100 | clean
+translation-bo-en-109 X 55 92 90 | old not cold, clean bedding, cough
+translation-bo-en-109 Y 45 90 70 | auntie, small, "Uncle Apa"
+translation-bo-en-109 Z 98 88 100 | "enough bedding supplies" slightly awkward
+translation-bo-en-109 AA 0 80 60 | unrelated text
+translation-bo-en-109 AB 90 85 100 | "waist" calque, still hurting
+translation-bo-en-109 AC 100 95 100 | clean
+translation-bo-en-109 AD 100 93 100 | clean
+translation-bo-en-109 AE 25 75 80 | spacious, uncomfortable, back question lost
+translation-bo-en-109 AF 100 88 85 | "back well now" awkward; Mom/Dad casual
+translation-bo-en-109 AG 98 88 100 | "there are enough bedding" agreement
+translation-bo-en-109 AH 95 90 85 | "okay right now"; Mom/Dad casual
+translation-bo-en-109 AI 97 93 100 | "eating well" slight shift
+translation-bo-en-109 AJ 100 95 100 | clean
+translation-bo-en-109 AK 85 75 80 | "worry about my behalf", addresses Dad, severe
+translation-bo-en-109 AL 90 92 100 | health instead of back
+translation-bo-en-109 AM 100 90 95 | clean; lowercase father/mother
+translation-bo-en-109 AN 97 93 100 | "eating well" slight shift
+translation-bo-en-109 AO 100 95 100 | clean
+translation-bo-en-109 AP 0 60 40 | unrelated text
+translation-bo-en-110 A 100 90 100 | clean; "reached the age of" slightly stiff
+translation-bo-en-110 B 92 95 100 | mani unspecified, otherwise clean
+translation-bo-en-110 C 100 92 100 | clean
+translation-bo-en-110 D 10 40 40 | son-in-law, funeral rites, garbled
+translation-bo-en-110 E 70 92 100 | mother instead of grandmother, morning dropped
+translation-bo-en-110 F 5 85 40 | death invented, wrong content
+translation-bo-en-110 G 100 90 100 | clean; "reached the age of" slightly stiff
+translation-bo-en-110 H 50 88 90 | aunt, daytime, shrine
+translation-bo-en-110 I 100 93 100 | clean
+translation-bo-en-110 J 98 90 100 | "early evening" fine
+translation-bo-en-110 K 100 90 100 | clean
+translation-bo-en-110 L 100 95 100 | clean
+translation-bo-en-110 M 25 90 70 | grandfather, memory, takes Mama, temple
+translation-bo-en-110 N 100 95 100 | clean
+translation-bo-en-110 O 0 40 20 | unrelated, repetitive
+translation-bo-en-110 P 55 92 100 | uncle instead of grandmother
+translation-bo-en-110 Q 100 93 100 | clean
+translation-bo-en-110 R 100 92 100 | clean
+translation-bo-en-110 S 100 90 100 | clean; "performs circumambulation" wordy
+translation-bo-en-110 T 95 95 100 | mani unspecified
+translation-bo-en-110 U 35 90 90 | aunt, altar, incense invented
+translation-bo-en-110 V 100 93 100 | clean
+translation-bo-en-110 W 60 92 100 | grandfather instead of grandmother
+translation-bo-en-110 X 95 93 100 | mani unspecified
+translation-bo-en-110 Y 100 92 100 | clean
+translation-bo-en-110 Z 0 80 30 | unrelated, death invented
+translation-bo-en-110 AA 100 93 100 | clean
+translation-bo-en-110 AB 60 92 100 | grandfather, eyesight "failed"
+translation-bo-en-110 AC 100 95 100 | clean
+translation-bo-en-110 AD 30 85 80 | sees clearly, temple, offerings: largely wrong
+translation-bo-en-110 AE 55 92 100 | grandfather instead of grandmother
+translation-bo-en-110 AF 85 85 100 | "eyes have gone" overstated
+translation-bo-en-110 AG 15 85 70 | grandfather, hearing declined, mace, altar
+translation-bo-en-110 AH 95 92 100 | mani unspecified
+translation-bo-en-110 AI 0 30 30 | garbled, unrelated
+translation-bo-en-110 AJ 100 95 100 | clean
+translation-bo-en-110 AK 95 93 100 | mani unspecified
+translation-bo-en-110 AL 45 90 100 | uncle, Manjushri mantra invented
+translation-bo-en-110 AM 55 92 100 | grandfather, mani unspecified
+translation-bo-en-110 AN 60 92 100 | grandfather instead of grandmother
+translation-bo-en-110 AO 95 95 100 | mani unspecified
+translation-bo-en-110 AP 0 70 30 | unrelated text
+translation-bo-en-111 A 50 90 100 | "I have two siblings" wrong subject
+translation-bo-en-111 B 85 93 100 | brother vs sister inconsistent
+translation-bo-en-111 C 45 85 80 | "I have two children", sister dropped
+translation-bo-en-111 D 0 50 30 | unrelated, repetitive
+translation-bo-en-111 E 85 93 100 | brother and sister-in-law, reinterpretation
+translation-bo-en-111 F 65 88 80 | "the older one goes to work", "the mother"
+translation-bo-en-111 G 80 85 100 | brother vs sister, redundant baby clause
+translation-bo-en-111 H 85 95 100 | brother vs sister inconsistent
+translation-bo-en-111 I 100 93 100 | clean
+translation-bo-en-111 J 100 93 100 | clean
+translation-bo-en-111 K 85 93 100 | brother vs sister inconsistent
+translation-bo-en-111 L 85 95 100 | brother vs sister inconsistent
+translation-bo-en-111 M 80 85 85 | brother/sister, "the sister", "the mother"
+translation-bo-en-111 N 50 90 100 | "two older siblings" wrong subject
+translation-bo-en-111 O 85 93 100 | brother and sister-in-law, reinterpretation
+translation-bo-en-111 P 45 88 90 | "about to start", mother goes to work
+translation-bo-en-111 Q 100 93 100 | clean
+translation-bo-en-111 R 100 93 100 | clean
+translation-bo-en-111 S 65 80 85 | "not yet a few months" garbled, "the mother"
+translation-bo-en-111 T 65 80 85 | eldest, "his sister", "his mother"
+translation-bo-en-111 U 85 95 100 | brother vs sister inconsistent
+translation-bo-en-111 V 95 80 100 | "has only been a few months old so far" awkward
+translation-bo-en-111 W 70 80 100 | "not yet a few months" garbled, brother
+translation-bo-en-111 X 85 93 100 | brother vs elder sister inconsistent
+translation-bo-en-111 Y 85 93 100 | brother and sister-in-law, reinterpretation
+translation-bo-en-111 Z 85 93 100 | brother vs sister inconsistent
+translation-bo-en-111 AA 5 60 50 | unrelated content
+translation-bo-en-111 AB 5 5 0 | reasoning notes, no translation
+translation-bo-en-111 AC 65 85 90 | "not even a few months", aunt looks after
+translation-bo-en-111 AD 45 50 80 | "not yet born", aunt, garbled
+translation-bo-en-111 AE 80 88 85 | brother/older sister, "the mother"
+translation-bo-en-111 AF 75 93 100 | elder brother goes to work, sister lost
+translation-bo-en-111 AG 30 30 70 | garbled, wrong relations
+translation-bo-en-111 AH 100 93 100 | clean
+translation-bo-en-111 AI 75 88 100 | Lhasa instead of work
+translation-bo-en-111 AJ 0 75 50 | unrelated content
+translation-bo-en-111 AK 85 90 100 | "this year" dropped, "still a few months old"
+translation-bo-en-111 AL 15 85 70 | younger siblings, sixth grade, wrong
+translation-bo-en-111 AM 100 93 100 | clean
+translation-bo-en-111 AN 100 95 100 | clean
+translation-bo-en-111 AO 100 93 100 | clean
+translation-bo-en-111 AP 0 75 40 | unrelated content

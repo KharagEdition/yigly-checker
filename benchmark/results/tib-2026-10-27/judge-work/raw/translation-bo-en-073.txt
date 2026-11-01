@@ -1,0 +1,123 @@
+translation-bo-en-217 A 5 30 30 | garbled, different content
+translation-bo-en-217 B 95 95 95 | "inside the temple" only, outside lost
+translation-bo-en-217 C 55 85 90 | gate opens earlier, shoes invented, photo rule lost
+translation-bo-en-217 D 60 65 85 | open during ceremonies inverted, prayer banners, clumsy
+translation-bo-en-217 E 97 95 95 | clean; "step on" for step over
+translation-bo-en-217 F 95 96 95 | "inside the temple" only, outside lost
+translation-bo-en-217 G 96 94 95 | offering box for altar, minor
+translation-bo-en-217 H 82 92 95 | offering tables, courtyard permission lost
+translation-bo-en-217 I 99 96 95 | clean
+translation-bo-en-217 J 0 60 0 | unrelated text
+translation-bo-en-217 K 95 95 95 | "inside the temple" only, outside lost
+translation-bo-en-217 L 99 96 95 | clean
+translation-bo-en-217 M 95 95 95 | corridors for courtyard
+translation-bo-en-217 N 88 95 95 | "may be closed", donation to attendant
+translation-bo-en-217 O 96 95 95 | offering box for altar, minor
+translation-bo-en-217 P 98 95 95 | clean
+translation-bo-en-217 Q 99 95 95 | clean
+translation-bo-en-217 R 90 93 95 | outside only, veranda for courtyard
+translation-bo-en-217 S 92 94 95 | butter lamp fuel invented
+translation-bo-en-217 T 20 80 60 | mostly invented rules
+translation-bo-en-217 U 88 90 95 | prayer flags for cushions; paragraphs merged
+translation-bo-en-217 V 90 95 95 | inside/outside and altar dropped
+translation-bo-en-217 W 15 60 60 | garbled
+translation-bo-en-217 X 99 95 95 | clean
+translation-bo-en-217 Y 95 92 95 | "prayer" added; paragraphs merged
+translation-bo-en-217 Z 99 96 95 | clean
+translation-bo-en-217 AA 96 95 95 | corridors for courtyard
+translation-bo-en-217 AB 10 80 50 | mostly invented content
+translation-bo-en-217 AC 98 93 95 | clean
+translation-bo-en-217 AD 10 80 50 | mostly invented content
+translation-bo-en-217 AE 99 95 95 | clean
+translation-bo-en-217 AF 96 93 95 | clean, paragraphs merged
+translation-bo-en-217 AG 35 80 80 | ceremony rule inverted; several rules dropped
+translation-bo-en-217 AH 99 96 95 | clean
+translation-bo-en-217 AI 82 92 95 | "opens during ceremonies" inverted; food offerings
+translation-bo-en-217 AJ 85 95 95 | thresholds, interior only, "outside" for courtyard
+translation-bo-en-217 AK 92 92 95 | carpets for cushions; "right side" slightly odd
+translation-bo-en-217 AL 99 96 95 | clean
+translation-bo-en-217 AM 82 92 95 | clockwise and altar lost, staff for monks
+translation-bo-en-217 AN 87 93 95 | "may be closed", prostration for offering
+translation-bo-en-217 AO 95 95 95 | "inside the temple" only, outside lost
+translation-bo-en-218 A 78 85 92 | "mothers in labor", visit sentence garbled
+translation-bo-en-218 B 65 92 95 | postpartum instead of pregnancy; foods changed
+translation-bo-en-218 C 35 50 80 | garbled, cucumbers, postpartum
+translation-bo-en-218 D 65 88 95 | "at least" lost, rest and heavy loads lost, fish
+translation-bo-en-218 E 60 75 90 | during childbirth, "metal tablets", eggs lost
+translation-bo-en-218 F 45 65 90 | postpartum, untranslated words, butter, dizziness
+translation-bo-en-218 G 88 90 95 | title "with babies", vegetable soup
+translation-bo-en-218 H 5 75 40 | different content
+translation-bo-en-218 I 92 90 95 | title "with children around them" off
+translation-bo-en-218 J 98 95 95 | clean
+translation-bo-en-218 K 99 96 95 | clean
+translation-bo-en-218 L 88 95 95 | "even if you feel well" lost; fish for meat
+translation-bo-en-218 M 94 94 95 | "at least" lost
+translation-bo-en-218 N 88 92 95 | title wrong; "healthy individuals"
+translation-bo-en-218 O 98 95 95 | clean
+translation-bo-en-218 P 99 96 95 | clean
+translation-bo-en-218 Q 99 96 95 | clean
+translation-bo-en-218 R 85 90 95 | title off; "during labor" wrong
+translation-bo-en-218 S 80 92 95 | title off; fish for eggs; "end of the month"
+translation-bo-en-218 T 99 96 95 | clean
+translation-bo-en-218 U 5 70 30 | different content
+translation-bo-en-218 V 98 94 95 | clean
+translation-bo-en-218 W 95 90 95 | merged into one paragraph; "when tired" lost
+translation-bo-en-218 X 96 94 95 | "for a healthy pregnancy" slight shift
+translation-bo-en-218 Y 0 40 0 | unrelated text
+translation-bo-en-218 Z 94 90 95 | odd title "on the Move"
+translation-bo-en-218 AA 99 96 95 | clean
+translation-bo-en-218 AB 93 93 95 | meat dropped
+translation-bo-en-218 AC 88 85 95 | rest duplicated, "even if well" lost
+translation-bo-en-218 AD 88 88 95 | "at least" lost; "during the check-up" wrong
+translation-bo-en-218 AE 99 96 95 | clean
+translation-bo-en-218 AF 98 94 95 | clean
+translation-bo-en-218 AG 10 75 40 | infant care, wine: different content
+translation-bo-en-218 AH 98 94 95 | clean
+translation-bo-en-218 AI 99 96 95 | clean
+translation-bo-en-218 AJ 98 95 95 | clean
+translation-bo-en-218 AK 98 94 95 | clean
+translation-bo-en-218 AL 88 88 95 | title wrong, "at least" lost, "long months" odd
+translation-bo-en-218 AM 5 75 40 | circumcision: different content
+translation-bo-en-218 AN 97 93 95 | clean; doctor for nurse
+translation-bo-en-218 AO 0 30 20 | garbled
+translation-bo-en-219 A 75 90 95 | sister for aunt; "cutting corners"; merged
+translation-bo-en-219 B 50 88 90 | sister, momos instead of bread
+translation-bo-en-219 C 0 60 0 | unrelated text
+translation-bo-en-219 D 10 55 40 | garbled, grocery store
+translation-bo-en-219 E 10 80 40 | bookstore, different story
+translation-bo-en-219 F 99 96 95 | clean
+translation-bo-en-219 G 90 95 95 | "not skimping on the dough" misreads
+translation-bo-en-219 H 10 85 40 | carpets, different story
+translation-bo-en-219 I 40 85 85 | cookies, lost money, late staff, oven
+translation-bo-en-219 J 50 75 85 | several misreadings: tough times, workplace
+translation-bo-en-219 K 85 95 95 | mother for aunt
+translation-bo-en-219 L 10 70 50 | bags, different story
+translation-bo-en-219 M 5 80 40 | carpets, different story
+translation-bo-en-219 N 90 94 95 | "not being stingy with the dough" misreads
+translation-bo-en-219 O 98 94 95 | clean
+translation-bo-en-219 P 97 95 95 | clean, "dough" dropped
+translation-bo-en-219 Q 72 93 95 | sister, flour, "not being lazy"
+translation-bo-en-219 R 88 90 95 | "skimp on the dough" misreads; merged
+translation-bo-en-219 S 90 93 95 | "good ingredients" for butter
+translation-bo-en-219 T 68 92 92 | steamed buns, morning lost, flour corners
+translation-bo-en-219 U 99 96 95 | clean
+translation-bo-en-219 V 85 92 95 | "skimping on sugar" wrong
+translation-bo-en-219 W 99 95 95 | clean
+translation-bo-en-219 X 72 93 95 | grandmother, stingy with flour
+translation-bo-en-219 Y 80 88 95 | good ingredients, decorations wrong
+translation-bo-en-219 Z 72 94 95 | uncle, "not adding sugar"
+translation-bo-en-219 AA 95 94 95 | clean, slight rephrase
+translation-bo-en-219 AB 88 94 95 | "no additives" wrong
+translation-bo-en-219 AC 90 94 95 | "stingy with the dough" misreads
+translation-bo-en-219 AD 15 80 50 | clothing store, bankrupt: different story
+translation-bo-en-219 AE 65 90 95 | grocery, construction workers, "on their way out"
+translation-bo-en-219 AF 65 92 95 | grandmother, biscuits
+translation-bo-en-219 AG 50 78 90 | "made mistakes", employees, wrong secret
+translation-bo-en-219 AH 99 95 95 | clean
+translation-bo-en-219 AI 95 92 95 | "when the morning rush starts" odd
+translation-bo-en-219 AJ 98 93 95 | clean, "breads"
+translation-bo-en-219 AK 99 96 95 | clean
+translation-bo-en-219 AL 99 96 95 | clean
+translation-bo-en-219 AM 99 96 95 | clean
+translation-bo-en-219 AN 68 92 95 | pancakes, honey
+translation-bo-en-219 AO 99 96 95 | clean

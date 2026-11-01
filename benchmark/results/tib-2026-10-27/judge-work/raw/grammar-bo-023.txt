@@ -1,0 +1,33 @@
+grammar-bo-089 A 100 75 100 90 | tsheg fixed; needless but valid genitive གི added
+grammar-bo-089 D,G,L,AH,AI,AM 0 100 100 50 | returned unchanged, tsheg missing
+grammar-bo-089 E 0 10 20 15 | tsheg missing, second sentence garbled
+grammar-bo-089 F 100 35 40 70 | tsheg fixed, question turned into a wish
+grammar-bo-089 K 100 35 40 65 | tsheg fixed, question turned into a statement
+grammar-bo-089 Q 100 50 70 65 | tsheg fixed, honorific སྐུ་གཟུགས replaced with གཟུགས་པོ
+grammar-bo-089 R 100 75 100 90 | tsheg fixed; needless drop of རང, still valid
+grammar-bo-089 T 100 75 95 90 | tsheg fixed; needless but valid པས->ནམ
+grammar-bo-089 Y 0 30 50 30 | tsheg missing, dropped སྐུ and the question particle
+grammar-bo-089 AD 100 40 50 70 | tsheg fixed, genitive added, question turned into statement
+grammar-bo-089 AJ 0 50 50 35 | tsheg missing, question particle dropped
+grammar-bo-089 AL 0 20 30 20 | tsheg missing, སྐུ་གཟུགས garbled to སུམ་སུམ
+grammar-bo-090 C 0 70 85 40 | spelling unfixed, needless ཁོང་གིས
+grammar-bo-090 D,H,I,J,K,L,M,N,O,P,R,T,U,Y,Z,AA,AB,AD,AF,AK,AL,AM,AN 0 100 100 50 | returned unchanged, རླངས misspelling left
+grammar-bo-090 G 0 30 50 30 | spelling unfixed, verb changed to honorific བཞེས
+grammar-bo-090 AE 100 60 80 70 | spelling fixed, verb changed to ཉོ་བ (tense shift)
+grammar-bo-090 AI 0 50 80 30 | spelling unfixed, ཁོས changed to invalid ཁོངས
+grammar-bo-091 C 0 70 100 35 | ergative unfixed, required tsheg after ང removed
+grammar-bo-091 E,F,K,L,N,O,S,T,U,Z,AF,AI,AL,AN,AO 0 100 100 50 | returned unchanged, གིས not fixed
+grammar-bo-091 R 25 95 100 45 | changed to ཀྱིས, still wrong allomorph after ན
+grammar-bo-091 Y 0 60 80 40 | ergative unfixed, verb changed to བརྡུང
+grammar-bo-091 AB 0 60 85 35 | ergative unfixed, པི misspelled as ཕི
+grammar-bo-091 AD 0 60 100 30 | ergative unfixed, stray spaces inserted
+grammar-bo-091 AE 100 30 50 40 | ergative fixed, ending replaced with wrong honorific བཞུགས
+grammar-bo-092 A,S,AE,AJ 0 70 80 40 | particle unfixed, ཁྱོད changed to honorific ཁྱེད
+grammar-bo-092 B 0 40 50 20 | particle garbled to དམིགས
+grammar-bo-092 D,E,I,J,M,N,O,T,W,X,Y,AF,AI,AK,AL,AO 0 100 100 50 | returned unchanged, དམ not fixed
+grammar-bo-092 G,Q,AB,AC,AM 100 70 80 85 | particle fixed, needless register change ཁྱོད->ཁྱེད
+grammar-bo-092 K 100 45 70 80 | particle fixed, register changed and སློབ་ཕྲུག->སློབ་མ
+grammar-bo-092 P 100 70 80 85 | particle fixed, needless register change to ཁྱེད་རང
+grammar-bo-092 R 0 70 80 40 | particle unfixed, register changed to ཁྱེད་རང
+grammar-bo-092 U 90 55 75 75 | colloquial པས question instead of ནམ, register changed
+grammar-bo-092 Z 10 30 30 25 | question rewritten as ཡིན་མཁན་རེད, no longer a question

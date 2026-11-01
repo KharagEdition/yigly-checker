@@ -1,7 +1,7 @@
 /**
  * The English chain through the real grammar, tone and humanize services (AI providers are
  * fakes, no network): which model answers, what happens when a model fails or returns broken
- * JSON, that Tibetan keeps the default model, and that premium users get the same models.
+ * JSON, that Tibetan never reaches the English chain (the Tibetan chain is off in this file), and that premium users get the same models.
  */
 
 type Behavior = string | Error;
@@ -161,7 +161,7 @@ describe('grammar (English)', () => {
   });
 });
 
-describe('grammar (Tibetan keeps the default model)', () => {
+describe('grammar (Tibetan, with the Tibetan chain off, keeps the default model)', () => {
   it('goes to the default Gemini path and never touches the chain', async () => {
     const original = 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།';
     legacyInvoke.mockResolvedValue(grammarJson('ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།'));

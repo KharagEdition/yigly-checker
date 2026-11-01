@@ -1,0 +1,126 @@
+translation-bo-en-151 A 50 80 90 | omits opening store and pressing install; keyboard permission mistranslated as approving settings
+translation-bo-en-151 B 85 95 100 | keyboard permission generalized to necessary permissions
+translation-bo-en-151 C 75 90 100 | permission for folder is wrong detail, keyboard lost
+translation-bo-en-151 D 45 75 90 | install press dropped; font selection and printer settings invented; stilted one must
+translation-bo-en-151 E 100 95 100 | clean
+translation-bo-en-151 F 80 95 100 | mouse permissions instead of keyboard
+translation-bo-en-151 G 70 70 95 | Tibetan script left in; permission for language settings by clicking button wrong
+translation-bo-en-151 H 100 95 100 | clean
+translation-bo-en-151 I 80 95 100 | mouse permission instead of keyboard
+translation-bo-en-151 J 100 90 100 | clean; missing article in select Tibetan language
+translation-bo-en-151 K 10 60 40 | mostly different text about supplies and authority approval
+translation-bo-en-151 L 5 55 40 | hallucinated text about garments and documents
+translation-bo-en-151 M 100 95 100 | clean
+translation-bo-en-151 N 100 92 100 | clean; select the language as Tibetan slightly awkward
+translation-bo-en-151 O 100 100 100 | clean
+translation-bo-en-151 P 0 40 20 | unrelated Buddhist text
+translation-bo-en-151 Q 100 92 100 | clean; slightly wordy
+translation-bo-en-151 R 85 95 100 | keyboard permission generalized
+translation-bo-en-151 S 65 90 100 | click on the settings wrong; keyboard permission lost
+translation-bo-en-151 T 10 55 40 | mostly wrong content, printing and symbols
+translation-bo-en-151 U 100 92 100 | clean
+translation-bo-en-151 V 100 98 100 | clean
+translation-bo-en-151 W 100 95 100 | clean
+translation-bo-en-151 X 100 98 100 | clean
+translation-bo-en-151 Y 100 95 100 | clean
+translation-bo-en-151 Z 10 60 40 | different text about course registration
+translation-bo-en-151 AA 100 95 100 | clean
+translation-bo-en-151 AB 95 95 100 | search by name dropped, minor
+translation-bo-en-151 AC 82 95 100 | name and keyboard permission dropped
+translation-bo-en-151 AD 100 92 100 | clean
+translation-bo-en-151 AE 100 95 100 | clean
+translation-bo-en-151 AF 40 65 80 | implement, install press dropped, terms and conditions invented
+translation-bo-en-151 AG 100 92 100 | clean
+translation-bo-en-151 AH 85 95 100 | keyboard permission generalized
+translation-bo-en-151 AI 78 92 100 | background operations permission wrong
+translation-bo-en-151 AJ 100 92 100 | clean
+translation-bo-en-151 AK 5 55 40 | unrelated text about business license
+translation-bo-en-151 AL 85 98 100 | keyboard permission generalized
+translation-bo-en-151 AM 85 98 100 | keyboard permission generalized
+translation-bo-en-151 AN 35 65 80 | device setup; install and download wrong; keyboard settings explained
+translation-bo-en-151 AO 100 95 100 | clean
+translation-bo-en-151 AP 100 95 100 | clean
+translation-bo-en-152 A 10 55 30 | different meaning about language representation, no phone or fix request
+translation-bo-en-152 B 100 95 100 | clean; parenthetical slightly awkward
+translation-bo-en-152 C 85 95 100 | yesterday became recently
+translation-bo-en-152 D 92 95 100 | resetting rather than restarting
+translation-bo-en-152 E 85 95 100 | vowel signs called tone marks
+translation-bo-en-152 F 45 85 90 | yesterday dropped, no Tibetan shown, tilted symbols wrong
+translation-bo-en-152 G 100 95 100 | clean
+translation-bo-en-152 H 100 98 100 | clean
+translation-bo-en-152 I 65 85 100 | yesterday lost, tone marks, restoring instead of restarting
+translation-bo-en-152 J 90 95 100 | repairing instead of restarting
+translation-bo-en-152 K 10 60 40 | different text about keyboard layout
+translation-bo-en-152 L 100 98 100 | clean
+translation-bo-en-152 M 75 92 100 | yesterday lost; vowel signs vague, within text wrong
+translation-bo-en-152 N 92 95 100 | reset instead of restart
+translation-bo-en-152 O 100 95 100 | clean
+translation-bo-en-152 P 100 98 100 | clean
+translation-bo-en-152 Q 100 95 100 | clean
+translation-bo-en-152 R 100 98 100 | clean
+translation-bo-en-152 S 100 92 100 | clean; slightly wordy
+translation-bo-en-152 T 100 92 100 | clean; it didn't change slightly awkward
+translation-bo-en-152 U 0 20 0 | garbled unrelated text
+translation-bo-en-152 V 40 85 90 | Chinese characters instead of Tibetan, corner
+translation-bo-en-152 W 10 50 20 | garbled, ends saying no adjustment needed
+translation-bo-en-152 X 100 95 100 | clean
+translation-bo-en-152 Y 92 95 100 | yesterday became recent
+translation-bo-en-152 Z 85 85 100 | updated the news mistranslation
+translation-bo-en-152 AA 92 92 100 | adds at all; bracketed insertion
+translation-bo-en-152 AB 100 95 100 | clean
+translation-bo-en-152 AC 95 95 100 | resetting instead of restarting
+translation-bo-en-152 AD 85 92 100 | day before yesterday wrong
+translation-bo-en-152 AE 90 95 100 | vowel signs vaguened to symbols
+translation-bo-en-152 AF 100 95 100 | clean
+translation-bo-en-152 AG 0 50 20 | unrelated text about Tibetan generosity
+translation-bo-en-152 AH 40 55 70 | wrapper and notes; new input method and below letters wrong
+translation-bo-en-152 AI 70 95 100 | yesterday lost; below instead of beside
+translation-bo-en-152 AJ 92 92 100 | attached instead of above, slight shift
+translation-bo-en-152 AK 98 92 100 | clean; bracket insertion
+translation-bo-en-152 AL 75 95 100 | today instead of yesterday; tone marks
+translation-bo-en-152 AM 100 95 100 | clean
+translation-bo-en-152 AN 100 95 100 | clean
+translation-bo-en-152 AO 35 75 70 | computer, font fix, asks if it need not be fixed
+translation-bo-en-152 AP 70 90 100 | only Tibetan text appears is wrong
+translation-bo-en-153 A 40 95 90 | Friday wrong, online dropped, attendance mandatory invented
+translation-bo-en-153 B 70 95 100 | Thursday instead of Wednesday
+translation-bo-en-153 C 30 75 80 | every other week, no Wednesday, mic sentence wrong
+translation-bo-en-153 D 55 95 100 | Monday wrong; schedule instead of link
+translation-bo-en-153 E 70 95 100 | Saturday instead of Wednesday
+translation-bo-en-153 F 100 98 100 | clean
+translation-bo-en-153 G 100 98 100 | clean
+translation-bo-en-153 H 5 60 40 | unrelated meeting on language preservation
+translation-bo-en-153 I 100 95 100 | clean
+translation-bo-en-153 J 0 60 30 | unrelated self-introduction
+translation-bo-en-153 K 70 95 100 | Saturday instead of Wednesday
+translation-bo-en-153 L 70 92 100 | Tuesday instead of Wednesday
+translation-bo-en-153 M 70 95 100 | Tuesday instead of Wednesday
+translation-bo-en-153 N 100 98 100 | clean
+translation-bo-en-153 O 20 40 60 | Thursday; mic and recording sentences garbled
+translation-bo-en-153 P 100 98 100 | clean
+translation-bo-en-153 Q 88 90 100 | one link per week misreads same link
+translation-bo-en-153 R 20 85 70 | Saturday morning 7-9 and chat function invented
+translation-bo-en-153 S 100 95 100 | clean
+translation-bo-en-153 T 70 95 100 | Saturday instead of Wednesday
+translation-bo-en-153 U 100 95 100 | clean
+translation-bo-en-153 V 100 98 100 | clean
+translation-bo-en-153 W 100 98 100 | clean
+translation-bo-en-153 X 100 98 100 | clean
+translation-bo-en-153 Y 85 92 100 | same link lost as once a week
+translation-bo-en-153 Z 85 95 100 | same link lost as one class per week
+translation-bo-en-153 AA 40 70 90 | Saturday; mic sentence garbled
+translation-bo-en-153 AB 100 95 100 | clean
+translation-bo-en-153 AC 100 97 100 | clean
+translation-bo-en-153 AD 70 95 100 | Saturday instead of Wednesday
+translation-bo-en-153 AE 10 45 40 | garbled festival workshop text
+translation-bo-en-153 AF 100 97 100 | clean
+translation-bo-en-153 AG 70 95 100 | Tuesday instead of Wednesday
+translation-bo-en-153 AH 70 97 100 | Thursday instead of Wednesday
+translation-bo-en-153 AI 100 97 100 | clean
+translation-bo-en-153 AJ 100 97 100 | clean
+translation-bo-en-153 AK 30 75 80 | every other Friday; mic sentence garbled
+translation-bo-en-153 AL 25 75 70 | Sunday; link and mic sentences wrong
+translation-bo-en-153 AM 70 97 100 | Friday instead of Wednesday
+translation-bo-en-153 AN 5 50 40 | garbled New Year meeting text
+translation-bo-en-153 AO 40 85 90 | every evening; turn on mic is opposite; online dropped
+translation-bo-en-153 AP 65 95 100 | Friday; study group, online dropped

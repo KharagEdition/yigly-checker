@@ -1,0 +1,77 @@
+translation-bo-en-010 A,B,G,H,I,J,M,N,O,P,Q,S,T,U,V,X,Y,Z,AA,AD,AE,AF,AG,AH,AI,AJ,AL,AN,AO,AP 100 100 100 | clean
+translation-bo-en-010 C 100 100 100 | clean
+translation-bo-en-010 D 0 40 20 | unrelated fragment
+translation-bo-en-010 E 0 70 20 | unrelated
+translation-bo-en-010 F,R,AB,AC 60 100 100 | door instead of window
+translation-bo-en-010 K 0 0 0 | romanized Tibetan, not English
+translation-bo-en-010 L 0 50 20 | unrelated fragment
+translation-bo-en-010 W 40 90 90 | doorway instead of window, "let me in" added
+translation-bo-en-010 AK 0 90 20 | unrelated
+translation-bo-en-010 AM 60 100 100 | door instead of window
+translation-bo-en-011 A,D 100 75 100 | correct, wordy "all of us family members", redundant evening/dinner
+translation-bo-en-011 B 85 50 100 | "again and again" calque, "every evening" shift
+translation-bo-en-011 C 85 60 100 | "again and again" calque
+translation-bo-en-011 E 100 85 100 | correct, slightly wordy
+translation-bo-en-011 F 100 80 100 | correct, wordy
+translation-bo-en-011 G 60 50 90 | "movie", progressive tense, calque
+translation-bo-en-011 H 100 100 100 | clean
+translation-bo-en-011 I 70 70 100 | "often" became "again", progressive tense
+translation-bo-en-011 J 75 95 100 | "delicious" added, movies instead of TV
+translation-bo-en-011 K 5 70 60 | unrelated meaning
+translation-bo-en-011 L 100 95 100 | clean
+translation-bo-en-011 M,AF 100 85 100 | correct, "all of us family members" stiff
+translation-bo-en-011 N 80 85 100 | movies instead of TV, slightly wordy
+translation-bo-en-011 O,AE 85 100 100 | "often" dropped
+translation-bo-en-011 P 100 75 100 | correct, wordy
+translation-bo-en-011 Q 0 90 20 | unrelated
+translation-bo-en-011 R 100 85 100 | correct, slightly wordy
+translation-bo-en-011 S 75 80 100 | "videos", often dropped
+translation-bo-en-011 T 5 85 50 | wrong meaning
+translation-bo-en-011 U 5 10 30 | garbled
+translation-bo-en-011 V 30 60 80 | neighborhood and movies wrong
+translation-bo-en-011 W 0 70 0 | unrelated
+translation-bo-en-011 X 85 95 100 | "often" dropped
+translation-bo-en-011 Y 100 90 100 | clean, slightly wordy
+translation-bo-en-011 Z 0 80 50 | unrelated meaning
+translation-bo-en-011 AA 75 50 90 | "keep watching again and again" calque, wordy
+translation-bo-en-011 AB 100 95 100 | clean
+translation-bo-en-011 AC 85 95 100 | "often" dropped
+translation-bo-en-011 AD,AP 85 60 100 | "again and again" calque
+translation-bo-en-011 AG 100 90 100 | clean
+translation-bo-en-011 AH 85 85 100 | "often" dropped, wordy
+translation-bo-en-011 AI 85 95 100 | "every evening" for often
+translation-bo-en-011 AJ 100 85 100 | correct, stiff phrasing
+translation-bo-en-011 AK,AM 100 100 100 | clean
+translation-bo-en-011 AL 85 50 100 | "again and again" calque
+translation-bo-en-011 AN 85 50 100 | "again and again" calque
+translation-bo-en-011 AO 60 55 70 | invented "Good evening", "again" wrong
+translation-bo-en-012 A 0 40 20 | unrelated
+translation-bo-en-012 B,AH 100 100 100 | clean
+translation-bo-en-012 C,M,O,S,U,AI,AL 100 100 100 | clean
+translation-bo-en-012 D 95 95 100 | "gate" slight shift
+translation-bo-en-012 E 0 90 20 | unrelated
+translation-bo-en-012 F 80 95 100 | invented "office"
+translation-bo-en-012 G,T,AA,AC 100 100 100 | clean
+translation-bo-en-012 H 60 85 100 | "lost", present tense, yesterday dropped
+translation-bo-en-012 I 95 100 100 | "door" dropped
+translation-bo-en-012 J 100 100 100 | clean
+translation-bo-en-012 K 100 95 100 | clean
+translation-bo-en-012 L 100 95 100 | clean
+translation-bo-en-012 N 100 95 100 | clean
+translation-bo-en-012 P 30 85 90 | "whole night" wrong, yesterday dropped
+translation-bo-en-012 Q,AF 100 95 100 | clean
+translation-bo-en-012 R 40 70 90 | wrong place and duration
+translation-bo-en-012 V 100 95 100 | clean
+translation-bo-en-012 W,AD 95 100 100 | "door" dropped
+translation-bo-en-012 X 100 90 100 | clean, slightly stiff
+translation-bo-en-012 Y 0 50 20 | unrelated
+translation-bo-en-012 Z 0 70 20 | unrelated
+translation-bo-en-012 AB 10 90 80 | wrong meaning
+translation-bo-en-012 AE 30 90 90 | sunglasses instead of key
+translation-bo-en-012 AG 100 95 100 | clean
+translation-bo-en-012 AJ 85 95 100 | "today" instead of yesterday
+translation-bo-en-012 AK 85 100 100 | "yesterday" dropped
+translation-bo-en-012 AM 95 80 100 | odd "lock key"
+translation-bo-en-012 AN 0 40 20 | unrelated, garbled
+translation-bo-en-012 AO 100 100 100 | clean
+translation-bo-en-012 AP 30 85 90 | wrong: "change the lock", today

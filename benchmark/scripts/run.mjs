@@ -125,7 +125,14 @@ const manifest = {
     ...(prev.models ?? []).filter((p) => !models.some((m) => m.id === p.id)),
     ...models.map(({ id, provider, maker, note, maxConcurrent, tasks }) => ({ id, provider, maker, note, maxConcurrent, tasks: tasks ?? 'all' })),
   ],
-  datasets: datasets.map((d) => ({ key: d.key, task: d.task, count: d.cases.length, case_ids: d.cases.map((c) => c.id) })),
+  // Datasets merge the same way: a retry of one dataset (or --ids/--limit) must not drop the others' cases.
+  datasets: [
+    ...(prev.datasets ?? []).filter((p) => !datasets.some((d) => d.key === p.key)),
+    ...datasets.map((d) => {
+      const ids = [...new Set([...((prev.datasets ?? []).find((p) => p.key === d.key)?.case_ids ?? []), ...d.cases.map((c) => c.id)])];
+      return { key: d.key, task: d.task, count: ids.length, case_ids: ids };
+    }),
+  ],
 };
 writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
 // What the hosts publicly list right now (price, hosts, uptime), for the report's listed-vs-measured table.

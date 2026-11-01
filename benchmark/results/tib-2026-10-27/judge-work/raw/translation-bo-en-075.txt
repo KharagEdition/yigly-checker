@@ -1,0 +1,123 @@
+translation-bo-en-223 A 99 96 95 | clean
+translation-bo-en-223 B 92 95 95 | "damaged" for lost
+translation-bo-en-223 C 0 70 0 | unrelated text
+translation-bo-en-223 D 99 96 95 | clean
+translation-bo-en-223 E 0 45 0 | unrelated text
+translation-bo-en-223 F 98 96 95 | clean
+translation-bo-en-223 G 97 88 95 | "open automatic upload" calque
+translation-bo-en-223 H 85 90 95 | damaged; "via the internet" loses Wi-Fi
+translation-bo-en-223 I 88 90 95 | "over the network" loses Wi-Fi; "in progress"
+translation-bo-en-223 J 99 96 95 | clean
+translation-bo-en-223 K 97 96 95 | clean, "or damaged" added
+translation-bo-en-223 L 40 90 90 | contacts instead of photos
+translation-bo-en-223 M 85 90 95 | "many files", cable dropped, "select" for drag
+translation-bo-en-223 N 99 96 95 | clean
+translation-bo-en-223 O 99 96 95 | clean
+translation-bo-en-223 P 88 92 95 | "network only" loses Wi-Fi; damaged added
+translation-bo-en-223 Q 92 96 95 | "breaks" for lost
+translation-bo-en-223 R 93 90 95 | "store" for back up; merged
+translation-bo-en-223 S 96 95 95 | "many" for thousands
+translation-bo-en-223 T 0 60 0 | unrelated text
+translation-bo-en-223 U 25 60 70 | files, gigabytes, garbled upload step
+translation-bo-en-223 V 15 70 70 | hard drives, cloud swapped: mostly wrong
+translation-bo-en-223 W 98 95 95 | clean
+translation-bo-en-223 X 0 80 0 | unrelated text
+translation-bo-en-223 Y 85 85 95 | "to the cloud only" loses Wi-Fi; merged
+translation-bo-en-223 Z 99 96 95 | clean
+translation-bo-en-223 AA 98 93 95 | clean, "actual upload" slight
+translation-bo-en-223 AB 50 60 85 | cloud instead of computer, garbled
+translation-bo-en-223 AC 98 96 95 | clean
+translation-bo-en-223 AD 98 96 95 | clean
+translation-bo-en-223 AE 5 40 30 | garbled, PDFs
+translation-bo-en-223 AF 82 92 95 | damaged; "internet" inverts Wi-Fi-only point
+translation-bo-en-223 AG 97 95 95 | clean, "or broken" added
+translation-bo-en-223 AH 99 96 95 | clean
+translation-bo-en-223 AI 70 88 95 | damaged, sign-in and data point lost
+translation-bo-en-223 AJ 50 70 85 | flash drive, "raw data"
+translation-bo-en-223 AK 92 92 95 | "hundreds", "download" for drag
+translation-bo-en-223 AL 96 92 95 | "install to log in" slight
+translation-bo-en-223 AM 98 95 95 | clean
+translation-bo-en-223 AN 0 40 0 | unrelated text
+translation-bo-en-224 A 98 94 95 | clean, "great pass" literal
+translation-bo-en-224 B 99 96 95 | clean
+translation-bo-en-224 C 40 70 85 | no day, "six water-measures", residents, snacks
+translation-bo-en-224 D 60 90 95 | Monday, "smoothly", ropes tying vehicles
+translation-bo-en-224 E 99 96 95 | clean
+translation-bo-en-224 F 65 92 95 | Tuesday, tourists, snow on Wednesday
+translation-bo-en-224 G 65 90 95 | Friday, ropes, "Laze" as place
+translation-bo-en-224 H 99 96 95 | clean
+translation-bo-en-224 I 99 96 95 | clean
+translation-bo-en-224 J 85 94 95 | Thursday; section for lane
+translation-bo-en-224 K 35 70 85 | caravans, advice inverted
+translation-bo-en-224 L 99 96 95 | clean
+translation-bo-en-224 M 72 92 95 | Tuesday, ropes, noodles
+translation-bo-en-224 N 85 93 95 | Tuesday; section for lane
+translation-bo-en-224 O 75 90 95 | Saturday, Sunday, overnight lost
+translation-bo-en-224 P 55 90 95 | Tuesday, iron barrier, Wednesday
+translation-bo-en-224 Q 88 94 95 | Thursday for Wednesday
+translation-bo-en-224 R 88 95 95 | Friday for weekend
+translation-bo-en-224 S 15 75 70 | mostly invented
+translation-bo-en-224 T 80 92 95 | Tuesday, side path, overnight lost
+translation-bo-en-224 U 82 93 95 | "Lhatse" place misread, highway, overnight lost
+translation-bo-en-224 V 35 80 85 | last week, hospital, water, barriers
+translation-bo-en-224 W 99 96 95 | clean
+translation-bo-en-224 X 82 90 95 | Thursday, "fortresses"
+translation-bo-en-224 Y 82 90 95 | Thursday, Saturday; merged
+translation-bo-en-224 Z 99 96 95 | clean
+translation-bo-en-224 AA 88 95 95 | Saturday for Wednesday
+translation-bo-en-224 AB 92 95 95 | Sunday for weekend
+translation-bo-en-224 AC 30 85 85 | yesterday, 6 hours, monastery, thousand
+translation-bo-en-224 AD 99 96 95 | clean
+translation-bo-en-224 AE 97 96 95 | clean, "section" for lane
+translation-bo-en-224 AF 82 90 95 | Saturday, Sunday; merged
+translation-bo-en-224 AG 88 95 95 | Tuesday for Wednesday
+translation-bo-en-224 AH 94 95 95 | shelter location lost; highway
+translation-bo-en-224 AI 5 40 30 | garbled
+translation-bo-en-224 AJ 50 88 95 | Friday, six feet, bridge invented
+translation-bo-en-224 AK 5 85 40 | rockslide, different story
+translation-bo-en-224 AL 96 96 95 | "around 30" for more than 30
+translation-bo-en-224 AM 0 70 0 | unrelated text
+translation-bo-en-224 AN 99 96 95 | clean
+translation-bo-en-224 AO 0 25 20 | garbled
+translation-bo-en-225 A 72 88 95 | 11th month, "water" for pipe, grass "on his sheep"
+translation-bo-en-225 B 88 92 95 | "lunar calendar" wrong
+translation-bo-en-225 C 0 25 20 | garbled
+translation-bo-en-225 D 97 95 95 | clean
+translation-bo-en-225 E 50 82 90 | lunar, stream, shepherd unnamed, "a moment later"
+translation-bo-en-225 F 82 85 95 | "Tibetan calendar" wrong; tense shifts
+translation-bo-en-225 G 0 70 0 | unrelated text
+translation-bo-en-225 H 72 92 95 | snowman, spring purpose lost, slippery path invented
+translation-bo-en-225 I 45 60 85 | several garbled sentences, name lost
+translation-bo-en-225 J 15 55 60 | garbled
+translation-bo-en-225 K 92 88 95 | "outer [calendar]" literal
+translation-bo-en-225 L 80 92 95 | "stark and cold", leading sheep
+translation-bo-en-225 M 30 70 80 | wrong date, pond, mostly off
+translation-bo-en-225 N 62 88 95 | buried, jar, cold, herder with yaks
+translation-bo-en-225 O 82 93 95 | Sunday invented; mist
+translation-bo-en-225 P 70 82 95 | well, snow-covered mountains, name lost
+translation-bo-en-225 Q 99 96 95 | clean
+translation-bo-en-225 R 99 96 95 | clean
+translation-bo-en-225 S 55 80 90 | came back from tea, porridge, evening, well
+translation-bo-en-225 T 0 70 0 | unrelated text
+translation-bo-en-225 U 72 85 95 | spring "not frozen like a pipe", steep, "Noru"
+translation-bo-en-225 V 75 93 95 | spring frozen solid, slippery path invented
+translation-bo-en-225 W 35 80 80 | throat blocked, tears: middle invented
+translation-bo-en-225 X 65 90 95 | lake, mist, nomad
+translation-bo-en-225 Y 55 85 95 | April, pond, "snowing in the sky", name lost
+translation-bo-en-225 Z 97 94 95 | clean
+translation-bo-en-225 AA 85 85 95 | merged; snow-covered beautiful hills
+translation-bo-en-225 AB 99 96 95 | clean
+translation-bo-en-225 AC 70 93 95 | February, "Norpu" herding, cold ridge
+translation-bo-en-225 AD 95 94 95 | herding and carrying grass, minor
+translation-bo-en-225 AE 99 96 95 | clean
+translation-bo-en-225 AF 0 40 0 | unrelated text
+translation-bo-en-225 AG 35 85 85 | tears, turquoise: much invented
+translation-bo-en-225 AH 99 96 95 | clean
+translation-bo-en-225 AI 80 85 95 | "village of Karpo has frozen"; tense
+translation-bo-en-225 AJ 90 93 95 | "mountain pass"; "snow seemed to be falling"
+translation-bo-en-225 AK 5 80 30 | different content
+translation-bo-en-225 AL 94 90 95 | "outer calendar" literal
+translation-bo-en-225 AM 95 95 95 | "first month" for January
+translation-bo-en-225 AN 95 96 95 | grass for sheep lost
+translation-bo-en-225 AO 15 70 50 | mostly wrong
+translation-bo-en-225 AP 88 95 95 | "lunar month" wrong

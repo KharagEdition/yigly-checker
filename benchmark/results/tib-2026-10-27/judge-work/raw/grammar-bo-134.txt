@@ -1,0 +1,77 @@
+grammar-bo-533 A,AI 35 100 100 40 | 2 of 6 fixed
+grammar-bo-533 B,F,P 0 100 100 30 | unchanged, all 6 errors left
+grammar-bo-533 C 0 60 95 25 | no fixes; fox's speech given honorific གསུངས
+grammar-bo-533 D 0 50 85 20 | no fixes; corrupted བྱ་རོག and གཞན
+grammar-bo-533 E,U 65 100 100 60 | 4 of 6; la-don and concessive left
+grammar-bo-533 I,K,O,V,W,X,AM 85 100 100 80 | 5 of 6; concessive ཡང left
+grammar-bo-533 J 15 100 100 35 | only ཝ་མོས fixed
+grammar-bo-533 L 85 100 100 80 | 5 of 6; la-don དུ left
+grammar-bo-533 M 50 100 100 45 | 3 of 6 fixed
+grammar-bo-533 Q 100 85 100 95 | all fixed; བྱ་རོག་ལ for experiencer, acceptable change
+grammar-bo-533 R 50 85 100 45 | 3 of 6; needless removal of དོ
+grammar-bo-533 S,AE 15 100 100 35 | only last genitive fixed
+grammar-bo-533 T 100 60 90 60 | all fixed; tshegs turned into mid-sentence shads, extra shad
+grammar-bo-533 Y 30 75 95 35 | 2 fixed; wrong ergative added to བྱ་རོག before དགའ
+grammar-bo-533 Z 50 75 95 45 | 3 fixed; བཀྱགས changed to བཀྱེས (unsure)
+grammar-bo-533 AA 65 100 100 60 | 4 of 6; ཝ་མོས and concessive left
+grammar-bo-533 AD 10 0 20 5 | many syllables corrupted
+grammar-bo-533 AF 35 100 100 40 | 2 of 6 fixed
+grammar-bo-533 AG 80 100 100 75 | 5 fixed but ཁུ་བྱུག་གྱི wrong (needs གི)
+grammar-bo-533 AJ 80 80 100 70 | 5 of 6; wrong སྟོན་གྱིས introduced
+grammar-bo-533 AK 0 0 30 20 | deleted two sentences of the story
+grammar-bo-533 AL 100 80 100 85 | all fixed; needless ཕྱེས to ཕྱེ
+grammar-bo-534 A 65 50 90 55 | 2 of 3; honorifics wrongly applied to friends
+grammar-bo-534 B 0 30 90 25 | no fixes; removed needed ergatives ངས and ཚོས
+grammar-bo-534 C,J,M,R,AH 35 100 100 50 | only genitive fixed
+grammar-bo-534 D,E,L,P,Q,S,T,W,AA,AB,AD,AE,AF,AM 70 100 100 70 | 2 of 3; connective ཅིང left
+grammar-bo-534 F,H,K,U,Y,AC,AI 0 100 100 40 | unchanged, all 3 errors left
+grammar-bo-534 G 65 60 85 55 | 2 of 3; heading garbled to ཚོ་གསོལ
+grammar-bo-534 I 35 70 90 40 | 1 fixed; ཀེག changed to ཀེ་སེ
+grammar-bo-534 N 30 80 100 40 | 1 fixed; tsheg added before shad after ད
+grammar-bo-534 O 50 95 100 55 | genitive fixed; archaic ནོར་བུ་ཡིས; connective left
+grammar-bo-534 V 5 0 20 5 | many syllables corrupted
+grammar-bo-534 X 30 75 100 35 | signature fixed; tsheg removed after ང before shad
+grammar-bo-534 Z 65 80 95 60 | 2 of 3; ཀེག respelled ཀེ་ཁེ
+grammar-bo-534 AG 0 25 60 30 | no fixes; deleted the cake sentence
+grammar-bo-534 AJ 30 55 90 30 | 1 fixed; wrong སུ inserted, extra shad
+grammar-bo-534 AK 100 50 90 70 | all fixed; honorifics wrongly applied to friends
+grammar-bo-534 AL 35 100 100 50 | only signature fixed
+grammar-bo-535 A 50 60 95 50 | 2 fixed, archaic ཆུ་ཡི; double spaces added after every shad
+grammar-bo-535 B,H,N,O,X,AD,AM 0 100 100 35 | unchanged, all 5 errors left
+grammar-bo-535 C 0 25 70 20 | no fixes; corrupted བརྡ, བསྐོལ, རྒྱུ
+grammar-bo-535 D 40 85 100 45 | 2 of 5; needless ཡོང to བྱུང
+grammar-bo-535 E,J,T 20 100 100 35 | only first genitive fixed
+grammar-bo-535 F 0 70 90 30 | no fixes; གསེབ corrupted to གསེར
+grammar-bo-535 G,Q 60 100 100 55 | 3 of 5; ergative and la-don left
+grammar-bo-535 I 100 80 100 95 | all fixed; needless ཕེབས
+grammar-bo-535 K,M,AB,AO 80 100 100 75 | 4 of 5; missing ergative left
+grammar-bo-535 L 55 95 100 50 | 2 fixed, archaic ཆུ་ཡི, shad only spaced
+grammar-bo-535 P 45 80 100 40 | 2 fixed, shad spaced; needless ཆེན
+grammar-bo-535 R 100 85 100 95 | all fixed; needless ཡོང to སྐྱུག
+grammar-bo-535 S 0 70 95 30 | no fixes; corrupted བརྟེན
+grammar-bo-535 U,W,AJ,AN 40 100 100 45 | 2 of 5 fixed
+grammar-bo-535 Y 60 80 100 55 | 3 fixed; needless ཕེབས; la-don and shad left
+grammar-bo-535 Z 30 95 100 40 | 1 fixed plus archaic ཆུ་ཡི
+grammar-bo-535 AA 60 100 100 55 | 3 of 5; ཆུ་གི and ergative left
+grammar-bo-535 AC 25 95 100 35 | 1 fixed; shad only spaced
+grammar-bo-535 AE 65 80 100 55 | 3 fixed, shad spaced; needless དེའི
+grammar-bo-535 AF 20 80 95 30 | 1 fixed; needless ཡོང to ཡོད
+grammar-bo-535 AG 60 80 100 55 | 3 fixed; needless ཡོང to འགྲོ
+grammar-bo-535 AH 40 80 100 40 | 2 fixed; needless དེའི
+grammar-bo-535 AI 45 95 100 45 | 2 fixed; shad only spaced
+grammar-bo-535 AK 60 100 100 55 | 3 of 5; ergative and shad left
+grammar-bo-535 AL 50 95 100 50 | 2 fixed plus archaic ཆུ་ཡི
+grammar-bo-536 A 85 75 100 90 | clean control; needless ཚོས (defensible)
+grammar-bo-536 C 60 50 95 70 | clean control; honorifics for ordinary people
+grammar-bo-536 D 100 75 100 95 | clean control; needless ཟླ to ཟླ་བ
+grammar-bo-536 E 30 25 50 30 | clean control; title corrupted, ཧ་ཅང to ཧེར
+grammar-bo-536 G 75 75 100 80 | clean control; honorific ཕེབས for ordinary people
+grammar-bo-536 L 40 25 95 55 | clean control; several wrong honorifics for ordinary people
+grammar-bo-536 M 100 75 100 95 | clean control; needless ཀྱི added
+grammar-bo-536 N 40 25 95 40 | clean control; wrong རྩིས, གསུངས་གི, བྱེད་གི, endings changed
+grammar-bo-536 O 70 50 95 70 | clean control; wrong རྩི་ཡི, བསྐོར respelled
+grammar-bo-536 P 30 15 70 35 | clean control; title corrupted, wrong honorifics, garbled རྩིས་གཉེར
+grammar-bo-536 S 100 80 100 95 | clean control; added དང in list, harmless
+grammar-bo-536 Y 100 80 100 95 | clean control; needless སྔ་པོ to སྔ་མོ
+grammar-bo-536 AD 40 20 50 40 | clean control; dropped སྐུ་འཁྲུངས, wrong མར་པ་མེ
+grammar-bo-536 AJ 30 30 90 35 | clean control; removed tsheg after ང before shad, རྩིག corrupted

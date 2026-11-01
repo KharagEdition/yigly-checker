@@ -52,10 +52,33 @@ The Humanizer rewrites machine-sounding text so it reads like a person wrote it,
 | JH4 | **Voice match** | 15 | Clearly sounds like the requested voice. 50: generic but not wrong. 0: wrong voice, or (custom) copies the sample's content instead of its style. |
 | JH5 | **Restraint** | 10 | Rewrote what needed rewriting and no more: length within about 15% of the input (concise: clearly shorter), paragraph breaks kept, no slang, jokes or typos added unasked, no wrapper text ("Here is…"). 75: one lapse. 50: several. 25: heavily overwritten. 0: unrecognizable. |
 
+## Translation: T1, T2, T6
+
+You get the **source** text, the language pair, a **reference** translation (one good translation, not the only one) and, sometimes, items that must be kept verbatim.
+
+| Code | Criterion | Weight in the judge score | 100 means |
+|---|---|---|---|
+| T1 | **Adequacy** | 45 | Every piece of meaning in the source is in the translation, nothing added. Who did what to whom is right (in Tibetan the ergative marks the doer). Names, numbers, dates, places correct. 75: one minor detail lost or added. 50: one important detail wrong or missing. 25: about half the meaning. 0: wrong, missing, or a different text. |
+| T2 | **Fluency** | 35 | Reads like a native writer of the target language: grammatical, idiomatic, no word-by-word calques, no untranslated source words left in. 75: natural with one awkward phrase. 50: understandable but clearly translated. 25: hard to read. 0: not sentences. |
+| T6 | **Register and honorifics** | 20 | The level of respect is carried over. Tibetan honorific words (ཞེ་ས) for a lama, teacher or elder should come through as natural respect in English ("Rinpoche will arrive", "Teacher said", polite phrasing), not dropped and not overdone; a casual Tibetan text stays casual. 50: mixed. 0: wrong level. |
+
+Score the answer against the **source**, using the reference only as a guide: a different wording that says the same thing is fully correct. An answer that is not in the target language scores 0 on every criterion.
+
+## Tibetan text: what to check
+
+The Tibetan grammar data was reviewed by a native speaker; the answer key follows these rules, and so should your scores.
+
+- **Particles agree with the last letter of the syllable before them.** Genitive: ག ང → གི; ད བ ས → ཀྱི; ན མ ར ལ → གྱི; after a vowel → འི joined (ཁོའི). Ergative: the same with ས added (གིས ཀྱིས གྱིས), after a vowel → ས joined (ཁོས). La-don: ག བ → ཏུ; ང ད ན མ ར ལ → དུ; ས → སུ; after a vowel → ར joined (ལྷ་སར). Concessive ཀྱང after ག ད བ ས, ཡང elsewhere. Connective ཅིང after ག ད བ, ཤིང after ས, ཞིང elsewhere. Sentence-final particles repeat the last letter (སོ, ནོ, ངོ…).
+- **Look-alikes are words, not particles:** ཡི་གེ (letter), ཤིན་ཏུ (very), ཞིང་ཁ (field), ལྗོན་ཤིང (tree), སུ (who), རུ་ཁག (team), ཆག་ཡང (discount), འོན་ཀྱང (however), གི་ཡོད / གི་རེད / གི་མ་རེད (verb endings). Changing these is harm (JG2).
+- **Tsheg and shad:** a tsheg (་) between syllables; a sentence ends with a shad (།); no tsheg before a shad except after ང (ང་།, ངོ་།).
+- **Honorifics:** a respected person's actions, body and belongings take honorific words (བལྟས → གཟིགས, འགྲོ → ཕེབས, བཤད → གསུངས, ལག་པ → ཕྱག …). Making the writer's own actions honorific, or a friend's, is an error.
+- **Missing ergative:** the doer of a completed action takes the ergative (ང → ངས).
+- Read Tibetan carefully syllable by syllable; a single changed letter in a stack is a real change. If you are unsure whether a Tibetan form is right, score 50-75 and say so in the reason.
+
 ## Special cases
 
 - **Grammar only:** an answer identical to the ANSWER KEY (or, for a clean control, identical to the input) is fully correct: `100 100 100 100`, reason `clean`. You may write those lines without a long deliberation, but you must still read every answer that is *not* identical to the key, and score each one on its own merits. A different fix can be just as valid as the key's (a semicolon instead of a full stop, "and" instead of a comma): score that high, and say why. Never write "clean" for an answer that differs from the key unless you checked that it is fully correct. Do not use a script to decide scores; compare by eye, or use a plain text comparison only to find which answers equal the key.
-- **Tone and humanize:** there is no shortcut. Read every answer; identical-looking answers still get scored one by one.
+- **Translation, tone and humanize:** there is no shortcut. Read every answer; identical-looking answers still get scored one by one.
 - A wrong-language answer (e.g. Tibetan or Chinese in an English task) scores 0 on every criterion; the automatic score also caps it.
 - An empty or unparsable answer is not shown to you; it is scored 0 by the report.
 - If an answer contains the right content wrapped in extra text (JSON braces, "Here is…", markdown fences), score the content, and take the wrapper off JG4 / JT4 / JH5.
@@ -69,7 +92,7 @@ One line per answer, in this exact format, no other text in the file:
 <case-id> <label> <score1> <score2> <score3> <score4> [<score5>] | <short reason>
 ```
 
-Scores are in criterion order: grammar `JG1 JG2 JG3 JG4`; tone `JT1 JT2 JT3 JT4`; humanize `JH1 JH2 JH3 JH4 JH5`. Example:
+Scores are in criterion order: grammar `JG1 JG2 JG3 JG4`; translation `T1 T2 T6`; tone `JT1 JT2 JT3 JT4`; humanize `JH1 JH2 JH3 JH4 JH5`. Example:
 
 ```
 grammar-en-007 C 100 90 100 95 | clean

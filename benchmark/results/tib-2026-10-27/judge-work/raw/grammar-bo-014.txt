@@ -1,0 +1,44 @@
+grammar-bo-053 A,B,I,U,V,AB,AG,AO 100 75 95 90 | fixed, needless honorific གནང for the daughter
+grammar-bo-053 G 0 50 60 40 | not fixed, university changed to སློབ་ཁང
+grammar-bo-053 H,AC,AE,AK,AN 0 100 100 50 | unchanged, error left
+grammar-bo-053 J 30 40 50 40 | wrong ergative གིས instead of genitive, needless གནང, dropped རེད
+grammar-bo-053 O 0 75 95 45 | not fixed, needless honorific གནང
+grammar-bo-053 P 0 10 30 15 | not fixed, garbled verb phrase
+grammar-bo-053 X 100 75 90 85 | fixed, dropped རེད
+grammar-bo-053 AA 100 50 90 75 | fixed, needless གནང and ཡོད་པ་རེད
+grammar-bo-053 AF 100 60 95 65 | fixed, needless གནང with wrong allomorph ཀྱི
+grammar-bo-053 AH,AM 0 50 95 30 | not fixed, needless གནང with wrong allomorph ཀྱི
+grammar-bo-054 A,E,J,AA 50 100 100 60 | verb fixed, ཁ་ལག left
+grammar-bo-054 B,C,F,G,N,Q,U,V,X,Y,Z,AC,AD,AF,AJ,AK,AN 0 100 100 40 | unchanged, both errors left
+grammar-bo-054 D 0 75 100 40 | nothing fixed, ཁ་ལག swapped for plain ཁ་ཟས
+grammar-bo-054 L 0 10 20 20 | ཁ་ལག changed to ལག་པ (hand), nonsense
+grammar-bo-054 O 25 0 25 40 | rewritten as please have tea, meaning changed
+grammar-bo-054 R 0 0 0 20 | different sentence (please help)
+grammar-bo-054 T 15 50 60 25 | dubious ཞལ་ཕྱག, verb ཟ left
+grammar-bo-054 AB 50 60 70 50 | verb fixed, noun changed to dubious ཞལ་ཕྱག
+grammar-bo-054 AG 0 0 0 20 | different sentence (please speak)
+grammar-bo-054 AH 100 70 100 85 | valid honorific ཞལ་ཟས བཞེས, needless ergative གིས
+grammar-bo-054 AI 95 90 100 90 | ཞལ་ལག fixed, མཆོད valid honorific eat
+grammar-bo-054 AL 0 20 25 20 | ཁ་ལག changed to ཕྱག (hand), verb left
+grammar-bo-054 AM 50 75 100 55 | verb fixed, ཁ་ལག left, needless ergative
+grammar-bo-055 A 75 70 100 95 | needless synonym ལོ་རེར
+grammar-bo-055 D,AK 75 70 95 75 | needless བྱེད added
+grammar-bo-055 E,R 50 40 95 75 | needless ergative and verb changed to གཏོང
+grammar-bo-055 F 40 40 75 45 | needless ergative, dropped ཀྱི changes aspect
+grammar-bo-055 H 50 40 80 50 | verb changed to རྩེ, dubious
+grammar-bo-055 J,M,AC,AO 75 75 100 85 | needless ergative ང་ཚོས
+grammar-bo-055 N 25 15 60 20 | broke ང་ཚོ into ངས་ཚོ, wrong ཀྱིས
+grammar-bo-055 S 50 50 75 45 | misspelled verb རྩེས
+grammar-bo-055 AB 60 70 80 55 | dropped ཀྱི, aspect changed
+grammar-bo-055 AL 75 70 100 80 | needless verb change to རྒྱག
+grammar-bo-056 A,D,E,F,G,H,J,M,P,S,U,V,W,Z,AD,AF,AI,AK,AO 0 100 100 50 | unchanged, error left
+grammar-bo-056 B 0 40 60 30 | not fixed, dropped ཚལ
+grammar-bo-056 C 95 100 100 95 | valid la-don fix with ལ
+grammar-bo-056 L 100 60 85 85 | fixed, needless ཨ་ཅག to ང་ཚོ
+grammar-bo-056 N,Q 100 50 85 60 | fixed, wrongly made own action honorific ཕེབས
+grammar-bo-056 O 0 75 100 30 | not fixed, tsheg dropped before shad after ང
+grammar-bo-056 R,AC 90 100 100 90 | ར་རུ valid la-don variant after vowel
+grammar-bo-056 X 0 75 100 25 | not fixed, tsheg dropped in ཕྱིནསོང
+grammar-bo-056 AA 100 60 90 70 | fixed, wrong ergative on intransitive subject
+grammar-bo-056 AB,AN 0 50 85 25 | not fixed, own action made honorific ཕེབས
+grammar-bo-056 AH 40 75 95 30 | doubled particle རར་ཏུ

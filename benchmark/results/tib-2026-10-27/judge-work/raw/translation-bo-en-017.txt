@@ -1,0 +1,96 @@
+translation-bo-en-049 A 95 95 100 | "reasonably priced" softens cheap
+translation-bo-en-049 B,P 90 95 100 | noodles for thukpa, "reasonable" for cheap
+translation-bo-en-049 C 93 95 100 | "reasonable" softens cheap
+translation-bo-en-049 D 40 75 100 | price dropped, redundant "very good"
+translation-bo-en-049 E 30 90 100 | generic food, "clean" invented, price dropped
+translation-bo-en-049 F 85 95 100 | generic soup, "very reasonable" for cheap
+translation-bo-en-049 G 100 88 100 | accurate; "prices are also cheap" slightly off
+translation-bo-en-049 H 40 85 100 | expensive instead of cheap, generic food
+translation-bo-en-049 I 0 85 50 | unrelated text
+translation-bo-en-049 J 95 85 100 | noodles; loose "it's also cheap"
+translation-bo-en-049 K,AP 90 95 100 | noodles, "reasonable" for cheap
+translation-bo-en-049 L 0 85 50 | unrelated text
+translation-bo-en-049 M 85 95 100 | "good" weaker than tasty, reasonable for cheap
+translation-bo-en-049 N 85 95 100 | generic "food" for thukpa
+translation-bo-en-049 O,AI 95 90 100 | noodles for thukpa, "prices are cheap" slight
+translation-bo-en-049 Q,S 95 85 100 | noodles; "price is also cheap" awkward
+translation-bo-en-049 R 30 85 100 | "profitable" wrong, generic food
+translation-bo-en-049 T 85 95 100 | generic "food" for thukpa
+translation-bo-en-049 U 90 90 100 | generic "soup" for thukpa
+translation-bo-en-049 V 97 85 100 | "price is also cheap" awkward
+translation-bo-en-049 W 97 95 100 | clean
+translation-bo-en-049 X 90 95 100 | noodles, "reasonable" for cheap
+translation-bo-en-049 Y 80 95 100 | generic food, reasonable for cheap
+translation-bo-en-049 Z 87 95 100 | generic soup, "very" added
+translation-bo-en-049 AA 0 70 50 | unrelated text
+translation-bo-en-049 AB 100 95 100 | clean
+translation-bo-en-049 AC 20 90 100 | no restaurant, expensive instead of cheap
+translation-bo-en-049 AD 0 85 50 | unrelated text
+translation-bo-en-049 AE 90 95 100 | noodles, "reasonable" for cheap
+translation-bo-en-049 AF 85 90 100 | generic food, restaurant "affordable"
+translation-bo-en-049 AG 97 95 100 | "reasonable" softens cheap
+translation-bo-en-049 AH 80 95 100 | generic food, reasonable for cheap
+translation-bo-en-049 AJ 85 95 100 | generic soup, reasonable for cheap
+translation-bo-en-049 AK 40 95 100 | "service" instead of price
+translation-bo-en-049 AL 100 85 100 | accurate; "price is also cheap" awkward
+translation-bo-en-049 AM 97 85 100 | "price is also cheap" awkward
+translation-bo-en-049 AN 85 95 100 | generic "food" for thukpa
+translation-bo-en-049 AO 0 90 50 | unrelated text
+translation-bo-en-050 A 95 92 100 | tea leaves for brick tea, otherwise accurate
+translation-bo-en-050 B 95 90 100 | tea leaves for brick tea, "tea broth"
+translation-bo-en-050 C 92 88 100 | "long-leaf tea" mistranslates brick tea
+translation-bo-en-050 D 90 92 100 | adds to teapot then churn, slight restructure
+translation-bo-en-050 E 25 75 100 | butter, salt, churn, energy lost; skill invented
+translation-bo-en-050 F 15 85 100 | different text: history of drinking tea
+translation-bo-en-050 G 50 70 100 | simmer in pot, no churn; "to provide" purpose
+translation-bo-en-050 H 95 92 100 | tea leaves for brick tea
+translation-bo-en-050 I 95 90 100 | tea leaves for brick tea, slightly heavy
+translation-bo-en-050 J 85 85 100 | churn dropped, "stirred into the tea"
+translation-bo-en-050 K 95 92 100 | tea leaves for brick tea
+translation-bo-en-050 L 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 M 0 25 50 | garbled unrelated text
+translation-bo-en-050 N 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 O 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 P 95 90 100 | "tea decoction" slightly odd
+translation-bo-en-050 Q 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 R 95 88 100 | mixed passive, slightly heavy
+translation-bo-en-050 S 82 90 100 | yak added, churn vessel dropped, "smooth" added
+translation-bo-en-050 T 100 95 100 | clean
+translation-bo-en-050 U 85 85 100 | milk replaced by "other ingredients"
+translation-bo-en-050 V 40 60 100 | milk and churn dropped, skill invented, garbled "tea butter tea"
+translation-bo-en-050 W 95 88 100 | "flat tea leaves" literal
+translation-bo-en-050 X 95 90 100 | tea leaves for brick tea
+translation-bo-en-050 Y 85 92 100 | teapot instead of churn
+translation-bo-en-050 Z 95 92 100 | tea leaves for brick tea
+translation-bo-en-050 AA 95 92 100 | tea leaves for brick tea
+translation-bo-en-050 AB 95 88 100 | "in the high plateau" slightly off
+translation-bo-en-050 AC 55 85 100 | butter and churn dropped, energy changed to "useful"
+translation-bo-en-050 AD 95 92 100 | tea leaves for brick tea
+translation-bo-en-050 AE 100 88 100 | accurate; "on the highlands" slightly awkward
+translation-bo-en-050 AF 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 AG 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 AH 0 70 50 | unrelated text
+translation-bo-en-050 AI 95 90 100 | tea leaves for brick tea
+translation-bo-en-050 AJ 100 88 100 | accurate; clunky "tea brew along with"
+translation-bo-en-050 AK 95 90 100 | tea leaves for brick tea
+translation-bo-en-050 AL 55 90 100 | sugar instead of butter, teapot not churn
+translation-bo-en-050 AM 95 95 100 | tea leaves for brick tea
+translation-bo-en-050 AN 95 90 100 | "tea liquor" slightly odd
+translation-bo-en-050 AO 0 60 50 | unrelated text
+translation-bo-en-050 AP 65 88 100 | milk replaced by yak butter, teapot not churn
+translation-bo-en-051 A,B,D,E,H,J,L,M,N,O,P,R,Y,Z,AB,AC,AE,AF,AH,AL,AM,AO 100 98 100 | clean
+translation-bo-en-051 C,X,AA,AP 92 98 100 | "work" for office, acceptable
+translation-bo-en-051 F 0 80 50 | labor camp, anymore: wrong
+translation-bo-en-051 G 0 80 50 | unrelated meaning
+translation-bo-en-051 I 15 80 50 | office and today lost
+translation-bo-en-051 K 92 92 100 | "work" for office, stiff "will not go"
+translation-bo-en-051 Q 100 100 100 | clean
+translation-bo-en-051 S,U,AJ 100 92 100 | stiff "will not go"
+translation-bo-en-051 T 100 95 100 | clean
+translation-bo-en-051 V 92 100 100 | "work" for office, acceptable
+translation-bo-en-051 W 30 80 50 | tomorrow and "the place" wrong
+translation-bo-en-051 AD 0 80 50 | unrelated meaning
+translation-bo-en-051 AG 15 75 50 | office and today lost
+translation-bo-en-051 AI 10 80 50 | school, from tomorrow: wrong
+translation-bo-en-051 AK 92 95 100 | "work" for office, acceptable
+translation-bo-en-051 AN 100 100 100 | clean

@@ -1,0 +1,77 @@
+grammar-bo-417 A,C,M,Q,R,S,W,AF,AG 50 100 100 60 | honorifics fixed; ergative ཁྱེད་རང་གིས and ཀྱང to ཡང missed
+grammar-bo-417 B 50 70 80 55 | honorifics fixed; གནང changed to ཕེབས, loses gave; ergative, ཀྱང left
+grammar-bo-417 D 0 75 100 25 | nothing fixed; ཞུ་རྒྱུར changed to ཞུ་རྒྱུ
+grammar-bo-417 E 25 60 90 30 | only ergative fixed; ཀྱིས, དྲན་པ, ཅེས changes
+grammar-bo-417 F 55 75 100 65 | honorifics fixed, ཕེབས་ནས restructure; ཀྱང left
+grammar-bo-417 G 85 85 100 85 | three fixed; ergative avoided via ཕེབས་ནས restructure
+grammar-bo-417 H 25 100 100 40 | only སྐུ་ལུས honorific fixed
+grammar-bo-417 I,V,AA,AI,AM 0 100 100 30 | input returned unchanged
+grammar-bo-417 J 40 60 75 45 | སྐུ་བཞུགས nonstandard; གནང to ཕེབས; ergative, ཀྱང left
+grammar-bo-417 K 75 100 100 80 | three fixed; missing ergative left
+grammar-bo-417 L 75 60 95 65 | ཀྱང left; ཁྱེད་རང to ཁྱེད, wrong ཀྱིས on ཕེབས
+grammar-bo-417 N 50 75 95 45 | honorifics fixed; ཟེར truncated to ཅེ
+grammar-bo-417 O 50 50 75 40 | honorifics fixed; བདེ་ཐུབ error, གནང to ཕེབས
+grammar-bo-417 P,X 50 95 100 60 | honorifics fixed; ergative and ཀྱང left
+grammar-bo-417 T 50 80 95 60 | honorifics fixed; ergative, ཀྱང left; ཟེར to ཅེས་གསུངས
+grammar-bo-417 U 0 20 50 15 | nothing fixed; garbled སྐུར་མར་མ་དྲག, བྱུང་གིས
+grammar-bo-417 Y 25 95 100 40 | only ཕེབས fixed; ལུས་པོ left
+grammar-bo-417 Z 50 80 95 55 | honorifics fixed; ergative, ཀྱང left; འདུག་ཅེས change
+grammar-bo-417 AB 80 75 95 80 | three fixed; agent restructured, ཁྱེད་རང dropped
+grammar-bo-417 AC,AL 25 100 100 40 | only ཕེབས fixed
+grammar-bo-417 AD 85 45 85 70 | three fixed; ཡོང་བའི, ཅེས་གསུངས་ཀྱི་འདུག, གྲུབ, reworded
+grammar-bo-417 AE 100 70 95 85 | all fixed (ད་ལྟའང valid); ཟེར to གསུངས, ཚར to གྲུབ
+grammar-bo-417 AH 75 100 100 80 | three fixed; ད་ལྟ་ཀྱང left
+grammar-bo-417 AJ 75 95 100 80 | three fixed (ད་ལྟའང); ergative missed
+grammar-bo-417 AK 50 55 85 45 | honorifics fixed; ཆོས་ཁྲིད་གནང་བའི་དེས ungrammatical, གསུངས
+grammar-bo-417 AN 50 75 85 55 | honorifics fixed; གནང to ཕེབས loses gave
+grammar-bo-418 A 90 55 95 85 | clean control: ཉིན་ལྟར to ཉིན་རེ, added shad
+grammar-bo-418 B,O 95 75 100 95 | clean control: ཉིན་ལྟར to ཉིན་རེར, needless
+grammar-bo-418 E 70 70 95 70 | clean control: introduced ཕྱེས་ཀྱི, wrong stem
+grammar-bo-418 G 60 45 90 50 | clean control: རེད to ཡོད twice, ཕྱེ་གྱི wrong allomorph
+grammar-bo-418 N 85 25 90 80 | clean control: reworded in several places
+grammar-bo-418 S 70 45 90 55 | clean control: རེད to ཡོད twice, བརྒྱབ་གི wrong
+grammar-bo-418 X,AJ 95 75 100 90 | clean control: one added shad
+grammar-bo-418 AA 30 10 60 15 | clean control: syllables corrupted (ོས, ྱེ, བརྒབ)
+grammar-bo-418 AD 75 70 100 70 | clean control: ཕྱེ་གི changed to ཕྱེ་ཡི
+grammar-bo-418 AE 90 55 100 85 | clean control: ཚོས to པས, added shad
+grammar-bo-418 AN 85 45 90 75 | clean control: རེད to ཡོད twice, shad, double final shad
+grammar-bo-419 A,AJ 50 100 100 65 | ནང་དུ fixed, ཁྱེད་རང་གྱིས left
+grammar-bo-419 B 0 70 95 20 | nothing fixed; wrong ergative ངས on འགྲོ
+grammar-bo-419 C,AE,AG 0 100 100 35 | input returned unchanged
+grammar-bo-419 E 100 75 100 90 | both fixed; སླེབས changed to ཡོང
+grammar-bo-419 F 100 85 100 95 | both fixed; ཁྱེད་རང shortened to ཁྱེད་ཀྱིས
+grammar-bo-419 I,M,R 50 100 100 65 | ergative fixed, ནང་ཏུ left
+grammar-bo-419 J 0 25 70 10 | nothing fixed; wrong ཚོང་ཁང་གིས, ལྕགས་ཀྱིས, སླེབས་ཀྱིས
+grammar-bo-419 L 10 50 90 25 | ཀྱིས still wrong, ཏུ left; dropped ཀྱི in སླེབས་ཀྱི་ཡིན
+grammar-bo-419 O 25 0 40 5 | garbled syllables (གས, ྡེ་ིག, སན, ེབས), ཕེབས for self
+grammar-bo-419 T 100 80 100 90 | both fixed; needless སྒོའི
+grammar-bo-419 U 100 85 100 90 | both fixed; ཕྱེ to ཕྱེས needless
+grammar-bo-419 X 100 80 100 90 | both fixed; added རོགས་གནང
+grammar-bo-419 Y,AM 85 85 100 85 | ergative fixed; ཏུ dropped instead of fixed, acceptable
+grammar-bo-419 AC 0 75 95 25 | nothing fixed; ཡིན changed to ཡོད
+grammar-bo-419 AF 0 75 100 30 | nothing fixed; ཞོགས་པ་ལ, རོགས་གནང added
+grammar-bo-419 AN 100 80 100 85 | both fixed; ཞོགས་པར, double final shad
+grammar-bo-420 A 100 75 95 90 | all fixed; added shad, mother's བཤད made གསུངས
+grammar-bo-420 B,C,F,I,Y 0 100 100 30 | input returned unchanged
+grammar-bo-420 D 30 75 100 30 | only ཨ་མ fixed; removed tsheg in བྱུང་།
+grammar-bo-420 E,H 35 100 100 45 | only ཨ་མ fixed
+grammar-bo-420 G 100 60 90 75 | all fixed; writer's own going made ཕེབས
+grammar-bo-420 J 0 50 85 20 | ཨོ་མ wrong; removed correct ergative in ཨ་མས
+grammar-bo-420 K,AA,AE,AJ,AK,AM 65 100 100 70 | missing ergative ང་ཚོས left
+grammar-bo-420 L,Z 35 100 100 45 | only སོང་། fixed
+grammar-bo-420 M 65 85 100 65 | ergative missed; རེད་ཅེས to པར
+grammar-bo-420 N 85 55 85 75 | fixed; literary endings བསྐོར་རོ, གསུངས་སོ, བཤད་པ shift register
+grammar-bo-420 O 35 100 100 45 | only ང་ཚོས fixed
+grammar-bo-420 Q 90 85 100 85 | fixed; སོང dropped instead of tsheg fix, acceptable
+grammar-bo-420 R 100 40 90 65 | fixed; wrong ངས on ཕྱིན, several rewordings
+grammar-bo-420 S,AH 0 85 100 30 | nothing fixed; mother's བཤད made གསུངས
+grammar-bo-420 T 0 75 90 20 | nothing fixed; introduced ཨད་མས
+grammar-bo-420 U 35 75 90 40 | only ཨ་མ fixed; dropped སྐོར་བ
+grammar-bo-420 W 35 35 80 25 | only ཨ་མ fixed; own ཕེབས, རྒན་པའིས error, dropped དེའི
+grammar-bo-420 X 0 55 95 15 | nothing fixed; wrong ངས, tsheg removed in བྱུང་།
+grammar-bo-420 AB 100 55 90 75 | all fixed; wrong ངས on ཕྱིན, mother's གསུངས
+grammar-bo-420 AF 35 85 100 40 | only ཨ་མ fixed; mother's བཤད made གསུངས
+grammar-bo-420 AG 65 100 100 70 | སོང་། tsheg left
+grammar-bo-420 AI 35 80 100 40 | ཨམ and ergative left; སོ།། literary ending
+grammar-bo-420 AL 100 85 100 90 | all fixed; mother's བཤད made གསུངས
+grammar-bo-420 AN 65 45 90 40 | སོང left; ཡིཌྷ corruption, word order change, གྲྭ་བ

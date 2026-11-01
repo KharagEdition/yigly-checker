@@ -1,0 +1,107 @@
+grammar-bo-585 A 100 50 90 85 | all fixed; བསྐོར→སྐོར thrice, རྒྱག→བྱེད, རེད→ཡོད needless
+grammar-bo-585 B,C,AF 0 85 85 25 | nothing fixed; paragraphs merged
+grammar-bo-585 D,AK 60 100 100 55 | ར་མོས, ཅིང, ནོ left
+grammar-bo-585 E 40 25 75 25 | 3 of 7; shads inserted mid-sentence, ར་མོའི, གིན/གྱིན forms, པོས errors
+grammar-bo-585 F 60 75 85 45 | ར་མོས, ཅིང, ནོ left; paragraphs merged with stray shads
+grammar-bo-585 G,I,R,Y 70 100 100 70 | ར་མོས ergative and ནོ left
+grammar-bo-585 H 40 15 60 35 | 3 of 7; verb endings rewritten to classical style, ཤཱཀྱ་མུ་ནི
+grammar-bo-585 J,AH 15 100 100 30 | only ergative allomorph fixed
+grammar-bo-585 K 70 75 80 65 | ཁབ་དུ left; ར་མོ་ཆེའི wrong word and case
+grammar-bo-585 L 0 100 100 25 | returned unchanged
+grammar-bo-585 M 85 90 100 80 | ར་མོས left; extra shad at end
+grammar-bo-585 N 30 90 100 35 | 2 of 7; extra shad at end
+grammar-bo-585 O 85 65 85 70 | ར་མོས left; འཁྱེར→ཁྱེར, པོས error, paragraphs merged
+grammar-bo-585 P 0 25 70 10 | nothing fixed; ལྷ་ས་གྲོང and རྒྱལ garbled, འཁོར, ཀྱི errors
+grammar-bo-585 Q 30 70 85 35 | 2 of 7; ཟེར→གསུངས needless, paragraphs merged
+grammar-bo-585 S 25 30 70 25 | dropped སྒམ from king's name; tsheg fix garbled to རྒྱབ་རིགས; most left
+grammar-bo-585 T 15 90 85 30 | only ergative allomorph; paragraphs merged
+grammar-bo-585 U 30 100 100 35 | 2 of 7 fixed
+grammar-bo-585 V 85 100 100 85 | ར་མོས ergative left
+grammar-bo-585 W 70 100 100 70 | ཁབ་དུ and ར་མོས left
+grammar-bo-585 X 85 90 85 80 | ར་མོས left; ནོ removed (valid); paragraphs merged
+grammar-bo-585 Z 45 90 85 45 | ཁབ་དུ, ར་མོས, ཞིང, སོ left; paragraphs merged
+grammar-bo-585 AA 30 80 100 30 | 2 of 7; stray shad before ཟེར
+grammar-bo-585 AB 15 40 70 30 | 1 of 7; tsheg fix became རྒྱལ་མཚན, ཤཱཀྱ་ཐུབ་པ needless
+grammar-bo-585 AC 55 100 100 55 | ཁབ་དུ, ར་མོས, ཞིང left
+grammar-bo-585 AD 15 75 90 25 | 1 of 7; རྒྱབ་ཕྱིབས garbled
+grammar-bo-585 AE 70 75 95 70 | ཁབ་ཏུ reworded ཆུང་མར; དབུས་གྱི, ཞིང left
+grammar-bo-585 AG 0 0 40 5 | digit 0 replaces letters, phrases dropped, nothing fixed
+grammar-bo-585 AI 45 100 100 45 | ར་མོས, tsheg, ཞིང, སོ left
+grammar-bo-585 AJ 45 100 100 45 | ཁབ་དུ, ར་མོས, ཞིང, སོ left
+grammar-bo-585 AL 30 75 90 30 | 2 of 7; tsheg fix garbled to ཕྱི་བུ
+grammar-bo-586 A 30 75 100 40 | only ergative; ཡི་ཙི→ཡི་ཅི wrong
+grammar-bo-586 B 30 15 70 30 | ལག་པ→ཕྱག throughout, wrong register; 2 errors left
+grammar-bo-586 D,E,N,O,P,AH,AK 0 100 100 40 | returned unchanged
+grammar-bo-586 F,G,L,Q,W 35 100 100 50 | missing ergative and ཏུ left
+grammar-bo-586 I,J,S,Z,AC 65 100 100 75 | missing ergative མས left
+grammar-bo-586 M 65 100 100 75 | ཁྱིམ་ཏུ left
+grammar-bo-586 R 100 50 85 60 | all fixed; བརློན, པར, ཡི་ཙི→ཡིད garbled
+grammar-bo-586 T 35 70 95 45 | ergative, ཏུ left; པར and དང added
+grammar-bo-586 U 35 100 100 50 | ཀྱིས and ཏུ left
+grammar-bo-586 V 0 55 90 30 | nothing fixed; several needless edits
+grammar-bo-586 X,AD,AI 35 100 100 50 | missing ergative and ཀྱིས left
+grammar-bo-586 AA 35 85 100 45 | ergative, ཏུ left; པར needless
+grammar-bo-586 AB 100 15 65 40 | all fixed; honorifics everywhere, wrong register
+grammar-bo-586 AE,AF 100 80 100 95 | all fixed; རྐུབ་ཁང→གསང་སྤྱོད needless
+grammar-bo-586 AG 65 60 80 60 | ergative left; soap word changed to སྦྱར་བ
+grammar-bo-586 AJ 0 80 100 30 | nothing fixed; པོས error
+grammar-bo-586 AL 100 85 95 95 | all fixed; རྐུབ་ཁང→ཁྲུས་ཁང needless
+grammar-bo-586 AM 65 90 100 75 | ཁྱིམ་ཏུ left; རློན→བརླན
+grammar-bo-587 A 85 55 80 75 | ངས left; རྐུ→རྐུན wrong, needless edits, paragraphs merged
+grammar-bo-587 B 25 100 100 30 | only 2 of 8 fixed
+grammar-bo-587 C 60 60 90 50 | བཞུགས, ཀྱང, ངས left; སྤྲོད→འབུལ wrong, རྐུན error
+grammar-bo-587 D 85 70 95 80 | ངས left; needless གཟིམ་ཤག, སྐུ་གོས, སོང
+grammar-bo-587 E 75 60 95 60 | ཀྱང, ངས left; tea བཞེས for thief, lama's self-honorific room
+grammar-bo-587 F 60 30 85 40 | 3 left; ཕེབས for thief, གནང→སྤྲད
+grammar-bo-587 G 0 60 85 15 | nothing fixed; Gurmukhi letter, ཁུང→ཞུང
+grammar-bo-587 H 60 40 85 45 | ཏུ, ཀྱང, ངས left; ཕེབས for thief thrice
+grammar-bo-587 I 85 80 100 75 | ངས left; ཅིག→ཞིག wrong, needless གཟིམ་ཤག
+grammar-bo-587 J 75 75 100 70 | ཏུ, ངས left; needless གཟིམ་ཤག incl. lama's own
+grammar-bo-587 K 40 5 40 25 | rewritten with honorifics for thief; several errors left
+grammar-bo-587 L 0 70 80 20 | nothing fixed; dropped དེ, paragraphs merged
+grammar-bo-587 M 75 75 100 70 | ཀྱང, ངས left; needless གཟིམ་ཤག
+grammar-bo-587 N 50 45 90 40 | 4 left; ཕེབས for thief
+grammar-bo-587 O 60 25 70 35 | 3 left; honorifics for thief throughout
+grammar-bo-587 P 85 95 100 85 | ངས left
+grammar-bo-587 Q 0 100 100 20 | returned unchanged
+grammar-bo-587 R 25 40 90 20 | 2 of 8; tshegs before shad after ང removed, རྐུན
+grammar-bo-587 S 0 50 85 15 | nothing fixed; གི→གིས errors twice
+grammar-bo-587 T 50 25 80 30 | 4 left; Sinhala letter, ཕེབས for thief, ཕུལ, རྐུན
+grammar-bo-587 U 75 40 90 50 | ཀྱང, ངས left; ཕེབས for thief, lama ཕུལ to thief
+grammar-bo-587 V 65 55 90 50 | ཀྱང, ངས left; ཀྱིས་བྱམས་པས wrong, རྐུན, ཕེབས
+grammar-bo-587 W 75 25 75 45 | ཀྱང, ངས left; honorifics for thief, paragraphs merged
+grammar-bo-587 X 55 10 60 30 | 3 left; heavy honorific rewriting, མཇལ for moon, sentence reordered
+grammar-bo-587 Y 0 0 10 5 | most of text dropped
+grammar-bo-587 Z 60 20 75 35 | ཏུ, ཀྱང, ངས left; honorifics for thief
+grammar-bo-587 AA 60 90 85 55 | བཞུགས, ཀྱང, ངས left; paragraphs merged
+grammar-bo-587 AB 50 25 80 30 | 4 left; ཕེབས for thief repeatedly
+grammar-bo-587 AC 75 10 65 35 | ཀྱང, ངས left; honorifics for thief throughout
+grammar-bo-587 AD 75 10 60 30 | བླ་མ་གིས, ངས left; honorifics for thief, paragraphs merged
+grammar-bo-587 AE 60 80 100 55 | བཞུགས, བླ་མས, ངས left; གནང→སྤྲད
+grammar-bo-587 AF 25 90 85 30 | 2 of 8; paragraphs merged
+grammar-bo-587 AG 10 5 40 10 | ཅ་ལག→ཕྱག garbles, many errors left
+grammar-bo-587 AH 0 90 85 15 | nothing fixed; paragraphs merged
+grammar-bo-587 AI 60 25 80 35 | ཏུ, ཀྱང, ངས left; ཕེབས and ཕུལ toward thief
+grammar-bo-588 A,T 75 100 100 80 | shad after འདུག left
+grammar-bo-588 B,AC,AF 50 100 100 60 | ཀྱིས and shad left
+grammar-bo-588 C 100 75 100 90 | all fixed; ནས→ཏེ, བཅུའི needless
+grammar-bo-588 E 25 95 100 40 | only tsheg fixed
+grammar-bo-588 F 100 70 90 80 | all fixed; water སླེབས→ཕེབས wrong honorific
+grammar-bo-588 G,M,Q,AI 0 100 100 40 | returned unchanged
+grammar-bo-588 H,W,X 25 100 100 40 | only tsheg fixed
+grammar-bo-588 I 50 95 100 60 | ཀྱིས and shad left
+grammar-bo-588 J 50 100 100 60 | ཀྱིས and shad left
+grammar-bo-588 K 100 45 90 80 | all fixed; ཡོད→པ་ཡིན four times, འདུག needless
+grammar-bo-588 L 75 100 100 80 | ཀྱིས left
+grammar-bo-588 O 75 60 70 60 | shad left; wall གྱང changed to ཀྱང
+grammar-bo-588 P 25 60 85 35 | only tsheg; སྤྱི་ལེ→སྤྱི་ལེགས twice
+grammar-bo-588 R 50 70 85 50 | ཀྱིས, shad left; ང་ཚོའི→ང་ཚོས wrong
+grammar-bo-588 S 50 100 100 60 | གྱི and ཀྱིས left
+grammar-bo-588 U,AB,AD,AH,AL,AM 75 100 100 80 | shad after འདུག left
+grammar-bo-588 V 0 50 75 20 | nothing fixed; several words garbled
+grammar-bo-588 Y 75 100 100 80 | གྱི genitive left
+grammar-bo-588 AA 50 100 100 60 | གྱི and shad left
+grammar-bo-588 AE 75 70 80 65 | shad left; dropped ཨར (cement)
+grammar-bo-588 AG 75 85 100 70 | ཀྱིས left; སླེབས→སླེབ
+grammar-bo-588 AJ 25 100 100 40 | 3 of 4 left
+grammar-bo-588 AK 50 85 100 55 | ཀྱིས, shad left; སླེབས→སླེབ

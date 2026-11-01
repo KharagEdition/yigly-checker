@@ -1,0 +1,108 @@
+grammar-bo-581 A 55 90 100 50 | 4 of 7; ཀྱང, ཟ honorific, གྱིས left; added ལ
+grammar-bo-581 B 60 50 80 45 | ཀྱང, ཟ left; གསུངས་གྱི wrong; introduced གནང་གྱི, ཟ་གྱི; paragraphs merged
+grammar-bo-581 C 100 50 90 75 | all fixed; many needless honorifics; བསྡད→བཞུགས self-honorific wrong
+grammar-bo-581 D 0 60 80 25 | nothing fixed; paragraphs merged, stray tshegs added
+grammar-bo-581 E 85 85 100 85 | 6 of 7; གྱིས→གིས wrong allomorph; needless ཕྱག་ལས, ཞལ་ལག
+grammar-bo-581 F 50 95 100 45 | ཀྱང, tsheg, ཟ left; གསུངས་གྱི wrong allomorph
+grammar-bo-581 G 0 100 100 30 | returned unchanged
+grammar-bo-581 H 15 50 75 25 | only tsheg fixed; གསེབ→གསེར error; paragraphs merged
+grammar-bo-581 I 55 70 95 50 | ས་སུ wrong; ཡང left; གྱི/གི allomorphs wrong; dropped ལ, ཕུལ needless
+grammar-bo-581 J 85 45 70 50 | 6 of 7; ཉོས replaced by garbage with Armenian letter; paragraphs merged
+grammar-bo-581 K 55 80 100 50 | ས་རུ wrong; ཀྱང, ཟེར left; སྒུག→སྒུགས
+grammar-bo-581 L 100 50 80 65 | all fixed; བཀླགས→ཀློག, ཉོས→ཉོ tense changes, བཏང→གནང wrong
+grammar-bo-581 M 20 75 85 30 | only genitive fixed, honorific with wrong གྱི; paragraphs merged
+grammar-bo-581 N 15 90 85 30 | only tsheg fixed; paragraphs merged
+grammar-bo-581 O 60 100 100 55 | 4 of 7; ལྷ་ས་དུ, ཡང, ཟ left
+grammar-bo-581 P 15 100 100 30 | only genitive fixed
+grammar-bo-581 Q 30 55 85 35 | tsheg fixed, partial honorifics; ཁང་པ→གཟིམ་ཤག wrong; most errors left
+grammar-bo-581 R 85 90 85 85 | 6 of 7; ཡང left; paragraphs merged
+grammar-bo-581 S 15 100 100 30 | only tsheg fixed
+grammar-bo-581 T 0 0 20 10 | second paragraph dropped; first-paragraph errors left; སྟོངང typo
+grammar-bo-581 U 75 85 100 70 | ཟ left, གསུངས་གྱི wrong; ཉིན་ལྟར→ཉིན་རེ་བཞིན needless
+grammar-bo-581 V 0 40 85 20 | nothing fixed; བཀླགས→བཀོགས, tsheg dropped, བསྡོད errors
+grammar-bo-581 W 85 100 100 85 | 6 of 7; ཟ་གི honorific left
+grammar-bo-581 X 60 75 100 50 | ལྷ་ས་དུ, ཟ, ཀྱིས left; བཞུགས self-honorific wrong
+grammar-bo-581 Y 65 85 100 55 | tsheg, ཀྱིས left; བཞེས་གི wrong allomorph; needless ཕྱག་ལས, ཞལ་ལག
+grammar-bo-581 Z 40 70 75 40 | ལྷ་ས་ནས changes meaning; ཟེར, ཟ, ཀྱིས left
+grammar-bo-581 AA 45 100 100 45 | 3 of 7; ལྷ་ས་དུ, ཟེར, ཟ, ཀྱིས left
+grammar-bo-581 AB 85 100 100 80 | all fixed but གསུངས་གྱི and བཞེས་གི wrong allomorphs
+grammar-bo-581 AC 55 40 55 40 | ཡང, ཟེར, ཟ left; གློག་གསར་པ→གློག་བརྙན changes meaning; paragraphs merged
+grammar-bo-581 AD 65 35 80 55 | ལྷ་ས་དུ, ཀྱིས left; བཞེས་གི; dropped རང throughout
+grammar-bo-581 AE 100 40 70 70 | all fixed; ཡོད→འདུག, dropped ཕྱིན, བསྐུར, paragraphs merged
+grammar-bo-581 AF 100 65 85 75 | all fixed; ཞལ་ཚོམ not a word; needless ཕྱག་ལས
+grammar-bo-581 AG 50 100 100 45 | ཡང, tsheg, ཀྱིས left; བཞེས་གི wrong allomorph
+grammar-bo-581 AH 25 30 75 25 | only 2 fixed; ཞུས་ཤིག, ཅིང། inserted; tshegs before shad after ང removed
+grammar-bo-581 AI 100 55 80 75 | all fixed; ཡོད→འདུག, བཞུགས self-honorific, extra shad, paragraphs merged
+grammar-bo-581 AJ 15 85 100 25 | only tsheg fixed; shads added after ག
+grammar-bo-581 AK 70 90 85 65 | ཡང, ཟ honorific left; paragraphs merged
+grammar-bo-581 AL 55 40 80 45 | ལྷ་ས་དུ, ཡང left; wrong allomorphs; གཟིམ་ཤག, ཕུལ, བཞུགས needless/wrong
+grammar-bo-582 A,F 65 100 100 75 | ཀྱི genitive left
+grammar-bo-582 B 85 50 85 70 | errors fixed; ངས་གྲོགས་པོ་ཚོ་དང with intransitive wrong; rubbish clause reworded
+grammar-bo-582 C,T,AB 65 100 100 75 | གདསྙིགས tsheg left
+grammar-bo-582 E,H 35 100 100 50 | ergative and tsheg left
+grammar-bo-582 G 30 70 100 40 | only ergative; ཚོས added to intransitive ཕྱིན
+grammar-bo-582 I,O,S,V,Z 65 100 100 75 | ergative ཚོས left
+grammar-bo-582 J 0 70 90 30 | genitive, ergative left; གདས་ཉིག garbled
+grammar-bo-582 K,Q 0 100 100 40 | returned unchanged
+grammar-bo-582 L,Y,AA 35 100 100 50 | only tsheg fixed
+grammar-bo-582 M 0 60 70 25 | nothing fixed; ཚོའི inserted twice wrongly
+grammar-bo-582 N 30 60 85 35 | ergative left; Malayalam garbage in གད་སྙིགས
+grammar-bo-582 P 65 60 95 70 | ergative left; རེད→ཡོད twice needless
+grammar-bo-582 R 0 30 85 20 | nothing fixed; wrong honorific ཕེབས added three times
+grammar-bo-582 W 55 60 90 70 | genitive left; rubbish clause reworded
+grammar-bo-582 AC 65 80 95 70 | tsheg fix garbled as གདེངས
+grammar-bo-582 AE 0 70 85 25 | nothing fixed; དབྱར→དགས garbled
+grammar-bo-582 AF 100 55 95 75 | all fixed; རྩེ་ཡི wrong, རེད→ཡོད twice
+grammar-bo-582 AI 0 20 60 10 | nothing fixed; several words garbled
+grammar-bo-582 AJ 30 40 70 35 | ergative left; གད་སྙིགས garbled, verb altered
+grammar-bo-582 AL 30 20 25 30 | genitive left and correct one broken; མེད→ཡོད reverses meaning
+grammar-bo-582 AN 65 80 95 70 | tsheg fix garbled as གདུག
+grammar-bo-583 A 65 75 100 65 | ཡང left; ངས with intransitive འགྲོ wrong
+grammar-bo-583 B 0 80 100 30 | nothing fixed; extra shad added after འདུག
+grammar-bo-583 C,D 0 80 100 30 | nothing fixed; extra shad added after འདུག
+grammar-bo-583 E 65 40 60 45 | ཡང left; ལྷམ→ལམ and ངལ→ཙམ change meaning
+grammar-bo-583 F,N,O,Y,AG,AH 0 100 100 40 | returned unchanged
+grammar-bo-583 G 100 85 100 95 | all fixed; needless བཅུའི
+grammar-bo-583 H,AC,AI,AJ,AM 65 100 100 75 | ཡང left
+grammar-bo-583 I 65 85 100 70 | ཆར་པ་གིས left; རྩེད་མོའི་ཐང needless
+grammar-bo-583 J 35 100 100 50 | ergative and ཡང left
+grammar-bo-583 K,M,AB 35 100 100 50 | shad and ཡང left
+grammar-bo-583 L 0 65 100 25 | nothing fixed; ངས wrong; extra shad
+grammar-bo-583 Q 35 75 100 40 | shad, ཡང left; ངས wrong
+grammar-bo-583 R 100 70 100 80 | all fixed; ངས wrong, བཅུའི needless
+grammar-bo-583 S 0 90 100 30 | nothing fixed; stray tsheg added
+grammar-bo-583 T 100 85 100 95 | all fixed; ཡོང→བྱུང needless
+grammar-bo-583 U 0 95 100 35 | nothing fixed
+grammar-bo-583 V 0 0 10 5 | middle replaced with unrelated garbled text
+grammar-bo-583 W 30 60 100 35 | only ergative; ང་ཚོས wrong, extra shad, ཡང left
+grammar-bo-583 X 0 85 100 30 | nothing fixed; བརླན→རླན
+grammar-bo-583 Z 50 95 100 60 | ཆར་པ་ཡིས archaic half-fix; ཡང left
+grammar-bo-583 AA 35 75 100 45 | ergative, ཡང left; ངས wrong
+grammar-bo-583 AD 100 85 100 90 | all fixed; redundant གནང added
+grammar-bo-583 AE 0 40 100 15 | nothing fixed; tshegs removed before shad after ང, extra shad
+grammar-bo-583 AK 30 80 100 40 | shad only moved; ཡང left; བཅུར needless
+grammar-bo-583 AL 65 70 80 60 | ཡང left; ལྷམ→ལམ changes meaning
+grammar-bo-583 AN 30 80 100 40 | shad not removed, extra shad added; ཡང left
+grammar-bo-584 A,F,M,N,R,W,X,AA,AE,AG 75 100 100 80 | སློབ་སྤྱིས ergative left
+grammar-bo-584 B 0 0 30 20 | whole sentence dropped; ergative, honorific left
+grammar-bo-584 C 50 70 90 45 | ergative, ཐུགས left; shad inserted mid-sentence
+grammar-bo-584 D 25 100 100 40 | only ཐུགས fixed
+grammar-bo-584 E 50 40 60 45 | ergative, ཐུགས left; ཁོང་ལ→ཁོང་གིས garbles; འབུལ needless
+grammar-bo-584 H,I,O,AB,AL 50 100 100 60 | ergative and ཐུགས left
+grammar-bo-584 J,T,AK 0 100 100 35 | returned unchanged
+grammar-bo-584 K 25 100 100 40 | only honorific fixed
+grammar-bo-584 L 0 70 85 25 | nothing fixed; གསེབ→གསེར error
+grammar-bo-584 P 100 85 100 95 | all fixed; needless གྲྭར and ཡོད
+grammar-bo-584 Q 0 0 20 10 | nothing fixed; number 500 changed, words garbled
+grammar-bo-584 S 75 70 95 65 | ergative left; added quote marks, lost tsheg
+grammar-bo-584 U 50 80 95 55 | ergative, ཐུགས left; ཕུལ་བ for ཞལ་འདེབས
+grammar-bo-584 V 75 50 90 70 | ergative left; ཡོད→བ་ཡིན three times
+grammar-bo-584 Y 45 45 75 40 | གིས wrong allomorph, broke correct ཀྱིས; ཁོང་གིས wrong
+grammar-bo-584 Z 75 100 100 80 | ཐུགས spelling left
+grammar-bo-584 AC 75 75 90 75 | ergative left; ངའི→རང་གི needless
+grammar-bo-584 AD 50 100 100 60 | གྱིས and ཐུགས left
+grammar-bo-584 AF 25 100 100 40 | only ཀྱིས fixed
+grammar-bo-584 AH 0 0 30 10 | name garbled with ཕྱག་གསུངས; ཁོངས errors; nothing fixed
+grammar-bo-584 AI 50 30 85 40 | honorific, ཐུགས left; tshegs removed after ང, several needless edits
+grammar-bo-584 AJ 100 55 85 80 | all fixed; ཡོད→ལས་མེད, dropped ཡོད, ཞལ་བཞེས needless
+grammar-bo-584 AM 50 80 95 55 | ergative, ཐུགས left; ཞལ་འདེབས→ཕུལ

@@ -1,0 +1,28 @@
+grammar-bo-149 C,Z,AB,AK,AN 0 75 100 50 | honorific not fixed, added genitive གི
+grammar-bo-149 E,G,H,M,R,S,W,Y,AG,AH,AL,AO 0 100 100 50 | unchanged, honorific error left
+grammar-bo-149 F,J 100 80 100 95 | honorific fixed, added genitive གི, valid but needless
+grammar-bo-149 I 0 40 50 30 | not fixed, dropped question particle པས, question becomes statement
+grammar-bo-150 B,R,T,AF,AH,AN 0 100 100 50 | unchanged, tsheg before shad left
+grammar-bo-150 J 0 30 70 15 | not fixed, garbage ཞིམ་བོ་པོ
+grammar-bo-150 U,W 100 70 95 90 | fixed, needless synonym ཁ་ཟས for ཁ་ལག
+grammar-bo-150 V 0 0 10 10 | subject replaced with ཁོས, meaning lost, not fixed
+grammar-bo-150 AD 100 55 85 80 | fixed, needless honorific ཞལ་ཟས
+grammar-bo-150 AE 60 35 80 40 | needless honorific, evidential change, wrong double shad after ག
+grammar-bo-150 AI 100 10 20 30 | shad fixed, but ཞལ (face) replaces ཁ་ལག, meaning broken
+grammar-bo-150 AJ 0 10 25 20 | not fixed, ཕྱག་ལག changes meaning
+grammar-bo-151 A 60 55 85 60 | ཕྲུག valid but added ལ, awkward
+grammar-bo-151 B,D,E,F,H,I,N,T,AA,AD,AL,AO 0 100 100 50 | unchanged, missing tsheg left
+grammar-bo-151 G,L,O,S,W,Z,AF 90 80 100 90 | different valid fix: ཕྲུག is a correct word for child
+grammar-bo-151 Q,AI 40 70 95 50 | ཕྲུག་གུ is a misspelling
+grammar-bo-151 AK 85 70 100 85 | replaced with valid བུ་ཕྲུག, wording change
+grammar-bo-151 AM 40 55 95 35 | misspelling ཕྲུག་གུ, removed tsheg in སོང་།
+grammar-bo-152 B,AI 70 40 75 65 | dropped la-don and རེད, evidential shift
+grammar-bo-152 E 0 50 90 30 | not fixed, verb changed to རྩེད་ཀྱི
+grammar-bo-152 F,AC 0 50 90 25 | not fixed, introduced wrong གིས
+grammar-bo-152 I 100 40 85 70 | fixed, but added ergative ཚོས and changed ending to བཞིན་ཡོད
+grammar-bo-152 J,P,Q 100 55 90 85 | fixed, ending rewritten as literary བཞིན་ཡོད
+grammar-bo-152 L 0 55 90 40 | not fixed, ending rewritten as བཞིན་ཡོད
+grammar-bo-152 N 0 50 85 20 | not fixed, misspelling རྩེས་མོ introduced
+grammar-bo-152 O,R,T,U,V,W,AK,AL,AN 0 100 100 50 | unchanged, wrong la-don left
+grammar-bo-152 X 100 25 40 30 | fixed, but རྩེ་གཅིག garbles the ending
+grammar-bo-152 AH 95 90 100 95 | valid alternative fix with ལ

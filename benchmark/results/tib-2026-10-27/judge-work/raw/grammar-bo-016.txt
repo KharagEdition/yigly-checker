@@ -1,0 +1,39 @@
+grammar-bo-061 A,C,E,H,N,Q,W,AC,AD,AE,AK 0 100 100 60 | input unchanged, genitive error left
+grammar-bo-061 M 75 90 100 80 | ཚོ་ཡི is a valid but less standard genitive after vowel
+grammar-bo-061 O 100 75 100 90 | genitive fixed; needless ཐོག to ཏོག spelling change (valid variant)
+grammar-bo-061 R 10 75 60 40 | replaced with ergative ཚོས, wrong particle
+grammar-bo-061 AA 100 40 50 70 | genitive fixed but dropped ལོ, meaning changed
+grammar-bo-061 AB 0 25 25 30 | error left, dropped ལོ་ཐོག
+grammar-bo-061 AH 0 70 100 40 | error left, tsheg replaced by double space
+grammar-bo-061 AJ 0 75 80 40 | ཚོས་ཀྱི stacked particles, still wrong
+grammar-bo-061 AL 100 50 50 70 | genitive fixed but དེ་ལོ changed to ད་ལོ, meaning changed
+grammar-bo-061 AN 0 75 80 40 | ཚོར་ཀྱི wrong particles
+grammar-bo-062 A,J,AB,AD 0 100 100 60 | input unchanged, honorific not fixed
+grammar-bo-062 G 100 70 100 80 | honorific fixed, needless drop of ལ
+grammar-bo-062 I 100 50 90 60 | honorific fixed but dropped ergative of བླ་མས
+grammar-bo-062 S,AK 0 40 70 30 | honorific not fixed, introduced ངས་ཚོར error
+grammar-bo-062 AE 85 50 90 50 | valid honorific rephrase, but spaces added after tshegs throughout
+grammar-bo-063 A,B,D,G,I,J,K,L,N,Q,T,U,V,X,AC,AF,AH,AI,AK,AL 0 100 100 60 | input unchanged, concessive error left
+grammar-bo-063 H 100 70 85 85 | concessive fixed, needless ཁོ to ཁོང pronoun change
+grammar-bo-063 M 10 25 65 25 | ergative with intransitive verb, honorific ཕེབས for ཁོ, wrong ending
+grammar-bo-063 O,AN 0 30 70 30 | error left, honorific ཕེབས mismatched with ཁོ
+grammar-bo-063 R 0 0 0 0 | garbled text
+grammar-bo-063 W 0 40 70 40 | ཀྱང after ང still wrong, needless honorific upgrade
+grammar-bo-063 Y,AD 20 60 85 50 | particle agrees only via wrong ergative ཁོས with intransitive verb
+grammar-bo-063 AB 0 15 60 15 | still wrong, added ང་ཚོའི་དང error, honorific upgrade
+grammar-bo-063 AE 0 70 85 40 | ཀྱང after ང still wrong, needless pronoun change
+grammar-bo-063 AG 10 10 50 10 | multiple new errors: ཁོས, ངས་ཚོ, ཕེབས་གིས
+grammar-bo-063 AJ 20 35 70 35 | added wrong ergative, needless honorific upgrade
+grammar-bo-063 AO 0 40 70 35 | ཀྱང after ང still wrong, honorific upgrade, ཕེབས་གི ending
+grammar-bo-064 B,D,E,G,K,P,T,Y,AG,AJ,AM,AN 0 100 100 60 | input unchanged, la-don error left
+grammar-bo-064 I 60 60 85 70 | ཏུ removed by rewording to ལམ་ཁ་རུ, needless change
+grammar-bo-064 M 0 10 30 10 | error left, garbled words and new errors
+grammar-bo-064 N,W 0 65 95 45 | error left, needless ergative ངས added
+grammar-bo-064 S 0 50 70 30 | error left, བྱུང misspelled as བྱང
+grammar-bo-064 U 0 20 50 15 | error left, garbage appended
+grammar-bo-064 V 0 75 95 50 | error left, needless རྙིང་པ to རྙིང་པོ
+grammar-bo-064 Z 100 50 50 75 | fixed, but old friend changed to elderly friend
+grammar-bo-064 AA 90 90 100 90 | ལམ་ལ is a valid alternative la-don
+grammar-bo-064 AC 100 70 100 80 | fixed, needless པ added before བྱུང
+grammar-bo-064 AF 0 50 75 30 | error left, ཐུག changed to ཐུགས
+grammar-bo-064 AL 100 70 95 80 | fixed, needless ergative ངས added

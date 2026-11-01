@@ -1,0 +1,98 @@
+grammar-bo-613 D 50 40 90 60 | clean control: shads inserted after connectives, ངལ་སོས reworded
+grammar-bo-613 F 85 75 100 90 | needless ངལ་སོས->ངལ་གསོས spelling change
+grammar-bo-613 H 85 70 100 90 | needless honorific གནང་གི་ཡོད for café owner
+grammar-bo-613 L,AC 90 80 100 95 | needless ཉི་གུང->ཉིན་གུང spelling swap
+grammar-bo-613 M 70 70 100 70 | correct གྱིས changed to wrong གིས after མ
+grammar-bo-613 N,S 90 80 100 95 | needless ཀྱི་ཡོད added
+grammar-bo-613 O 40 30 95 40 | verb endings གི->གིས errors three times, needless གནང
+grammar-bo-613 P 85 75 100 90 | needless honorific ཕེབས for drivers
+grammar-bo-613 R 50 50 100 50 | verb endings གི->གྱི errors three times
+grammar-bo-613 T 25 10 60 30 | ཁོ་མོས->ཁོས, garbles ལྟགས and ཡུལ, meaning changed
+grammar-bo-613 W 40 10 85 60 | many needless honorifics and rewordings
+grammar-bo-613 Y 80 60 100 90 | two needless changes (ཉིན, ངལ་གསོ་གི)
+grammar-bo-613 AD 40 25 70 35 | ཁ་ལོ་བ and ཉི་གུང garbled
+grammar-bo-613 AI 50 40 90 55 | shads inserted after connectives and བས
+grammar-bo-613 AJ 70 70 100 70 | ergative ཚོས added to intransitive ཡོང
+grammar-bo-613 AK 50 40 95 45 | ergatives མོས and གྱིས wrongly dropped
+grammar-bo-613 AN 35 5 70 55 | many needless honorifics, ཉུང->ཁེ changes meaning
+grammar-bo-614 A,AI 75 100 100 80 | missing ergative པོས left
+grammar-bo-614 B 40 100 100 45 | tsheg and genitive fixed; three missed
+grammar-bo-614 C 15 85 100 20 | only tsheg fixed; double shad added
+grammar-bo-614 D 0 50 90 10 | nothing fixed; ཚས and མཐོས errors introduced
+grammar-bo-614 E,G,H,AH 60 100 100 65 | missing ergative and final particle left
+grammar-bo-614 F,AC 80 100 100 85 | final particle ནོ->དོ missed
+grammar-bo-614 I 60 55 95 50 | two missed; shads added after ག, needless གནང
+grammar-bo-614 J 0 40 85 10 | nothing fixed; sentence breaks lost, paragraphs merged
+grammar-bo-614 K 80 70 90 75 | final particle missed; dropped ཡོ་བྱད
+grammar-bo-614 L 75 80 90 75 | ergative missed; particle dropped validly, paragraphs merged
+grammar-bo-614 M,AB 40 100 100 45 | three missed
+grammar-bo-614 N 0 30 85 10 | nothing fixed; སྤྲད tense errors, sentence breaks lost
+grammar-bo-614 O 15 10 50 15 | only tsheg fixed; humble ཕུལ for government, garbled clause
+grammar-bo-614 P 60 70 90 50 | genitive and particle missed; paragraphs merged, double shads
+grammar-bo-614 Q 100 70 100 90 | all fixed; needless ཆུར and འདིས changes
+grammar-bo-614 R 15 15 60 10 | only ergative fixed; number བརྒྱ corrupted, བརྡ garbled
+grammar-bo-614 S 40 100 100 45 | three missed; particle dropped validly
+grammar-bo-614 T 60 95 100 55 | ergative and particle missed; double shad at end
+grammar-bo-614 U 60 70 90 50 | two missed; དང་བླངས->དངོས་བླངས error
+grammar-bo-614 V 40 35 85 35 | three missed; several added endings, paragraphs merged
+grammar-bo-614 W 80 75 85 75 | particle missed; paragraphs merged
+grammar-bo-614 X 80 85 100 80 | particle missed; needless ཆུར
+grammar-bo-614 Y 20 60 100 20 | only tsheg fixed; tsheg added before spaces after ག
+grammar-bo-614 Z,AA 20 75 85 20 | only tsheg fixed; paragraphs merged
+grammar-bo-614 AD 95 60 85 80 | all fixed (particle dropped); ཆུར, paragraphs merged
+grammar-bo-614 AE,AG 95 85 100 90 | all fixed (particle dropped); needless ཆུར
+grammar-bo-614 AF 75 85 100 80 | ergative missed; particle dropped validly, འཕྲལ་དུ swap
+grammar-bo-614 AJ 60 50 95 40 | two missed; ལོགས misspelling, tsheg before shad, double shad
+grammar-bo-615 A 35 65 95 40 | only ergative fixed; ཀྱི་ཡོད added, སློབ་གནང change
+grammar-bo-615 B 65 30 75 50 | two fixed; dropped སློབ་གྲྭའི, སློབ་གསོ and རྩེས changes
+grammar-bo-615 C 0 40 85 10 | nothing fixed; སྤོ corrupted with bracket character
+grammar-bo-615 D,H,J,K,N,S,V,W,Z,AF,AK,AM 65 100 100 70 | spelling འབད་རྩོན->འབད་བརྩོན missed
+grammar-bo-615 E,Q,AG 35 100 100 40 | only ergative fixed
+grammar-bo-615 F,Y,AC,AH 35 100 100 40 | only genitive fixed
+grammar-bo-615 G 10 0 20 5 | heavily garbled, words inserted and deleted
+grammar-bo-615 I 35 85 100 40 | only genitive fixed; needless གནང་གི
+grammar-bo-615 L,U,AB 0 100 100 25 | input returned unchanged
+grammar-bo-615 O 35 85 100 40 | only genitive fixed; added ལོའི
+grammar-bo-615 P,R 65 85 100 70 | spelling missed; needless ཀྱི་ཡོད
+grammar-bo-615 T,AI 35 85 100 40 | only ergative fixed; needless གནང་གི
+grammar-bo-615 X 0 10 50 15 | nothing fixed; sentence deleted, སྔོན->སངས garble
+grammar-bo-615 AA 0 85 100 15 | nothing fixed; double shad added
+grammar-bo-615 AD 0 50 95 10 | nothing fixed; ཚོས added to intransitives twice
+grammar-bo-615 AE 35 40 90 30 | only genitive fixed; རྩེད, བཞིན, ཀྱིན changes
+grammar-bo-615 AJ 65 85 100 70 | spelling missed; needless གནང་གི
+grammar-bo-615 AL 0 60 90 10 | nothing fixed; ཞིབ->ཞབས error
+grammar-bo-615 AN 65 80 100 70 | spelling missed; needless ཁྲིད་གནང
+grammar-bo-616 A 70 75 100 65 | two missed; self-honorific ཕེབས for writer's visit
+grammar-bo-616 B 40 50 100 35 | four missed; ཏུ->དུ error, self-honorific ཕེབས
+grammar-bo-616 C 100 80 100 95 | all fixed; dropped ལ, གསུང->གསུངས
+grammar-bo-616 E 100 20 80 55 | all fixed; ཟགས->བཟོད error, misplaced honorifics
+grammar-bo-616 F 25 75 100 25 | five missed; self-honorific ཕེབས
+grammar-bo-616 G 100 90 100 95 | all fixed; needless གསུང->གསུངས
+grammar-bo-616 H 100 60 90 85 | all fixed; paragraphs merged, མཚན for nuns' names
+grammar-bo-616 I 85 15 80 60 | mostly fixed; ཁྱེད་རང replaced throughout, phrase dropped
+grammar-bo-616 J 40 30 80 30 | four missed; ཚོས་ཀྱི error, invented གཟིས་བཀྲའི
+grammar-bo-616 K 0 40 75 10 | nothing fixed; number བདུན garbled, paragraphs merged
+grammar-bo-616 L 40 50 90 35 | four missed; self-honorific ཕེབས, paragraphs merged
+grammar-bo-616 M 100 55 85 75 | all fixed; བདེ་ཐང->བདེ་ཐུགས error, needless གསུངས
+grammar-bo-616 N 85 75 90 75 | la-don missed; paragraphs merged
+grammar-bo-616 O 0 0 30 10 | nothing fixed; second paragraph deleted
+grammar-bo-616 P 30 30 90 25 | four missed; གི->གིས errors, ཚོའིས garble
+grammar-bo-616 Q 85 90 100 85 | la-don missed; needless གསུངས
+grammar-bo-616 R 0 100 100 20 | input returned unchanged
+grammar-bo-616 S 70 100 100 75 | honorific ཕེབས and shad tsheg missed
+grammar-bo-616 T 100 10 80 60 | all fixed; heavy rewording, ཨ་ནེ, ཐུགས for nuns, paragraphs merged
+grammar-bo-616 U 0 75 85 15 | nothing fixed; paragraphs merged
+grammar-bo-616 V 55 100 100 55 | three missed incl. genitive changed to གྱི
+grammar-bo-616 W 40 75 100 35 | four missed; self-honorific ཕེབས
+grammar-bo-616 X 10 20 75 15 | only tsheg fixed; imperative ཞུས་ཤིག to Rinpoche, garbles
+grammar-bo-616 Y 0 0 40 10 | nothing fixed; text title garbled, sentence deleted
+grammar-bo-616 Z 70 100 100 70 | la-don and shad tsheg missed
+grammar-bo-616 AA 85 75 100 75 | la-don missed; self-honorific ཕེབས
+grammar-bo-616 AB 100 40 90 75 | all fixed; ཁྱེད་རང་གི->ཁྱེད་ཀྱི six times, self ཕེབས
+grammar-bo-616 AC 70 70 100 65 | two missed; needless གསུངས and གནང
+grammar-bo-616 AD 70 100 100 75 | honorific ཕེབས and la-don missed
+grammar-bo-616 AF 85 70 90 75 | la-don missed; paragraphs merged with double shad
+grammar-bo-616 AG 100 85 100 95 | all fixed; needless གསུངས and དེ
+grammar-bo-616 AH 70 60 100 55 | two missed; ཀྱིན, self-honorific ཕེབས
+grammar-bo-616 AI 70 40 85 45 | genitive missed; self ཕེབས, garbled ཕེབས་། ཡོད ending
+grammar-bo-616 AJ 85 30 85 50 | shad tsheg missed; ཨ་ནི misspelled ཨེ་ནི six times

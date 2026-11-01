@@ -1,0 +1,54 @@
+translation-bo-en-022 A 25 70 100 | misread as fourth class period ending
+translation-bo-en-022 B 100 95 100 | clean
+translation-bo-en-022 C 10 85 100 | "free for four hours" wrong
+translation-bo-en-022 D,X,AC 100 100 100 | clean
+translation-bo-en-022 E 100 85 100 | correct; "school will dismiss" unidiomatic
+translation-bo-en-022 F,AB,AD 100 95 100 | clean
+translation-bo-en-022 G 0 60 50 | unrelated sentence
+translation-bo-en-022 H 90 95 100 | "closes" slightly shifts meaning
+translation-bo-en-022 I,AI,AO 100 95 100 | clean
+translation-bo-en-022 J 0 70 50 | unrelated sentence
+translation-bo-en-022 K,U,V,W,AE,AK,AM 100 100 100 | clean
+translation-bo-en-022 L 100 100 100 | clean
+translation-bo-en-022 M 100 100 100 | clean
+translation-bo-en-022 N,T 100 100 100 | clean
+translation-bo-en-022 O,AG,AJ 100 100 100 | clean
+translation-bo-en-022 P 0 40 50 | unrelated, garbled
+translation-bo-en-022 Q 0 60 50 | unrelated sentence
+translation-bo-en-022 R,AL 100 100 100 | clean
+translation-bo-en-022 S 100 100 100 | clean
+translation-bo-en-022 Y 100 100 100 | clean
+translation-bo-en-022 Z 40 90 100 | "in four hours" instead of at four
+translation-bo-en-022 AA 0 20 30 | wrong translation plus chat wrapper
+translation-bo-en-022 AF 10 90 100 | "four classes" wrong
+translation-bo-en-022 AH 100 95 100 | clean
+translation-bo-en-022 AN 0 80 50 | unrelated sentence
+translation-bo-en-022 AP 100 95 100 | clean
+translation-bo-en-023 A 100 100 100 | clean
+translation-bo-en-023 B 60 70 100 | vague "practice", slash alternatives
+translation-bo-en-023 C 20 70 100 | meditation session, not homework
+translation-bo-en-023 D,AB,AN 35 60 100 | "internal practice" calque, homework lost
+translation-bo-en-023 E 30 80 100 | statement not question, homework lost
+translation-bo-en-023 F,H,AA,AI,AK,AO 60 95 100 | "practice" vague, homework sense weak
+translation-bo-en-023 G 5 60 60 | unrelated meaning
+translation-bo-en-023 I,L,AH,AJ,AP 35 65 100 | "inner practice" calque, homework lost
+translation-bo-en-023 J,N,Q,T,V,AC,AD,AE 100 100 100 | clean
+translation-bo-en-023 K,M,AM 55 95 100 | "training" misses homework
+translation-bo-en-023 O 5 90 100 | shrine room, wrong
+translation-bo-en-023 P 35 60 100 | "internal training" calque
+translation-bo-en-023 R 70 95 100 | "studies" near but not homework
+translation-bo-en-023 S 0 60 50 | unrelated sentence
+translation-bo-en-023 U 25 60 100 | "internal preparation" wrong, calque
+translation-bo-en-023 W 35 65 100 | "inner training" calque
+translation-bo-en-023 X 0 20 50 | fragment, meaning lost
+translation-bo-en-023 Y,AF 35 60 100 | "internal training" calque
+translation-bo-en-023 Z 5 40 50 | wrong meaning, odd
+translation-bo-en-023 AG 40 65 100 | practice/retreat, slash alternatives
+translation-bo-en-023 AL 20 95 100 | meditation practice, wrong sense
+translation-bo-en-024 A,B,C,D,E,F,G,H,I,K,L,M,N,O,P,Q,R,S,T,U,X,Y,Z,AA,AB,AC,AD,AE,AG,AH,AI,AK,AL,AM,AO,AP 100 100 100 | clean
+translation-bo-en-024 J 95 100 100 | "great" slightly stronger
+translation-bo-en-024 V 50 90 100 | book lost
+translation-bo-en-024 W 75 100 100 | "interesting" shifts "good"
+translation-bo-en-024 AF 80 100 100 | "notebook" possible but less likely
+translation-bo-en-024 AJ 100 100 100 | clean
+translation-bo-en-024 AN 10 80 100 | "very large", book lost

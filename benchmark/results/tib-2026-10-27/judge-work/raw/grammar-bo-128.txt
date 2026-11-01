@@ -1,0 +1,95 @@
+grammar-bo-509 A 80 75 100 75 | honorific སྤྲད left; བཟས wrongly changed to ཟས
+grammar-bo-509 B,O 40 85 90 45 | wrong-direction ཕུལ for teacher; genitive and བསོད་ནམས ergative left
+grammar-bo-509 C,H,AG 60 100 100 65 | honorific སྤྲད and missing ergative on བསོད་ནམས left
+grammar-bo-509 D 20 40 75 25 | most errors left; ཕྱག་ཁྱེར and self honorific ཁས་ལེན་གནང introduced
+grammar-bo-509 E 45 70 100 50 | honorific and བསོད་ནམས left; double ergative ང་ཚོས་ཀྱིས, ཡག་པོ
+grammar-bo-509 F 15 90 100 30 | only genitive changed to archaic ཡི; other four errors left
+grammar-bo-509 I,L,AC 40 100 100 50 | only shad and ང་ཚོས fixed; three errors left
+grammar-bo-509 J 40 90 100 45 | honorific left, genitive wrongly གི, ང་ཚོ་ཀྱིས left
+grammar-bo-509 K,N 0 100 100 30 | returned input unchanged
+grammar-bo-509 P,AF 80 100 100 80 | missing ergative on བསོད་ནམས not added, rest clean
+grammar-bo-509 Q 0 85 90 25 | no error fixed; wrong-direction ཕུལ for teacher
+grammar-bo-509 R 75 65 90 65 | ཕུལ instead of གནང; wrong honorific གསུངས for classmate
+grammar-bo-509 S,AH 80 100 100 80 | honorific སྤྲད not changed to གནང, rest clean
+grammar-bo-509 T 55 70 90 55 | ཕུལ wrong, བསོད་ནམས ergative left, གསུངས for classmate
+grammar-bo-509 U,AI 40 100 100 50 | honorific and both ergatives left
+grammar-bo-509 V 80 75 95 70 | བསོད་ནམས ergative left; wrong honorific གསུངས for classmate
+grammar-bo-509 W 0 10 60 10 | no error fixed; wrong honorifics throughout for self and friends, བསོང
+grammar-bo-509 X 70 40 80 50 | ཕྱག་ཁྱེར, ཕུལ, self honorific བཞེས, གསུངས for classmate
+grammar-bo-509 Y 60 100 100 65 | honorific and genitive འཛིན་གྲྭ་གྱི left
+grammar-bo-509 Z 20 70 100 20 | only shad fixed; tsheg wrongly removed after ང twice
+grammar-bo-509 AA,AD 20 100 100 35 | only shad fixed; four errors left
+grammar-bo-509 AB 15 20 40 15 | only shad fixed; final sentence dropped, typo ཁྱའི, tshegs removed
+grammar-bo-509 AE 30 10 60 15 | many wrong honorifics for self, endings dropped, tshegs removed
+grammar-bo-509 AJ 40 40 80 35 | garbled རེད་པ་རེད, ཕུལ, wrong genitive གི, ergative left
+grammar-bo-509 AK 40 35 80 40 | ཕྱག་ཁྱེར, ཕུལ, self honorific བཞེས, genitive and ergative left
+grammar-bo-509 AM 95 75 90 80 | honorific done as སྤྲད་གནང but dropped སོང
+grammar-bo-510 A 50 55 95 55 | ergative left; needless གནང for mother, wrong ཕེབས for friends
+grammar-bo-510 B 100 60 100 85 | both fixed; needless གནང, ཞིང, དགོང་མོར edits
+grammar-bo-510 C 50 35 90 45 | ergative left; གནང, extra shad, ཕུལ, ཕེབས for friends
+grammar-bo-510 D,L 100 60 95 70 | both fixed; extra shad, wrong ergative ཚོས on intransitive ཡོང
+grammar-bo-510 E 100 75 100 90 | both fixed; extra shad and needless དགོང་མོར
+grammar-bo-510 F,K,P,R,AD 50 100 100 70 | missing ergative ཨ་མས not added
+grammar-bo-510 H 50 75 95 60 | ergative left; needless ཕུལ for the sister giving
+grammar-bo-510 I,AC,AH 100 85 100 95 | both fixed; needless shad after ཤིང
+grammar-bo-510 J,AA,AF 0 100 100 35 | returned input unchanged
+grammar-bo-510 M 100 65 85 75 | both fixed; སྤྲད་བྱུང changed to སྤྲད་པ་ཡིན, wrong evidential
+grammar-bo-510 N 50 85 100 60 | ergative left; tsheg fixed via archaic ང་ཡིས
+grammar-bo-510 O 50 20 85 35 | ergative left; many needless honorifics, wrong ཚོས
+grammar-bo-510 S 100 75 100 75 | both fixed; བཟས wrongly changed to ཟས
+grammar-bo-510 T 50 75 100 60 | ergative left; ང་ཡི and extra shad
+grammar-bo-510 U 50 65 95 55 | ergative left; སྤྲད་པ་བྱུང, ཡོང to ཡོངས
+grammar-bo-510 V 50 60 80 40 | ergative left; wrong ངས added to dative ང་ལ
+grammar-bo-510 W 0 75 90 20 | no error fixed; typo གྲགས introduced
+grammar-bo-510 X 100 75 100 90 | both fixed; needless honorific གནང་ཞིང for mother
+grammar-bo-510 Y 100 60 100 70 | both fixed; wrong genitive སྐར་གི, ཟོས
+grammar-bo-510 AE,AK 100 80 100 90 | both fixed; needless honorific གནང for mother
+grammar-bo-510 AG 50 80 100 65 | ergative left; needless གནང
+grammar-bo-510 AJ 0 25 70 20 | ergative left; ངའི turned into ངས, ཕུལ, ཚོས, ཕེབས
+grammar-bo-510 AL 100 60 85 70 | both fixed; སྤྲད་པ་ཡིན wrong evidential, ཀེ་ཀ spelling
+grammar-bo-510 AN 50 75 100 65 | ergative left; སྔ་མོར and ཟོས needless
+grammar-bo-511 A,J,N,Q,U,V,AD,AG,AK 0 100 100 30 | returned input unchanged
+grammar-bo-511 B 65 35 90 60 | གྲ left; ནང་དུ, འབུལ, གནང, ཅིང to ནས rewording
+grammar-bo-511 C 65 75 100 70 | genitive དྲ་རྒྱ་ཀྱི left; needless གནང
+grammar-bo-511 E,Y 65 100 100 75 | spelling སློབ་གྲ not corrected, rest clean
+grammar-bo-511 G 65 60 100 65 | དྲ་རྒྱ་ཀྱི left; གནང་ཞིང and extra shad
+grammar-bo-511 I 30 85 100 45 | only ལོ་འདི fixed by dropping particle; extra shad
+grammar-bo-511 K 100 85 100 95 | all fixed; needless shad after ཅིང
+grammar-bo-511 L 100 75 100 90 | all fixed; needless honorific གནང་ཞིང
+grammar-bo-511 P 100 40 95 75 | all fixed; ལོ་འདིར, སྤྲོད་པའི, གནང, shad, བྱེད added
+grammar-bo-511 R 0 60 100 20 | no error fixed; tsheg removed after སོང, ནང་དུ, shad
+grammar-bo-511 S 65 100 100 70 | དྲ་རྒྱ་ཀྱི left; ལོ་འདི fixed by dropping particle
+grammar-bo-511 AA,AN 100 80 100 90 | all fixed; ཀྱི་རེད changed to རྒྱུ་རེད
+grammar-bo-511 AC 70 75 95 70 | ལོ་འདི fixed oddly as འདི་གའི
+grammar-bo-511 AF 0 55 90 25 | no error fixed; ཕུལ introduced twice
+grammar-bo-511 AH 0 20 45 15 | no error fixed; number ལྔ dropped, garbled སྦྱོང་རེས, ཟླབས
+grammar-bo-511 AI 0 0 15 5 | no error fixed; sentences garbled, meaning lost
+grammar-bo-511 AL 75 100 100 75 | genitive དྲ་རྒྱ་ཀྱི not corrected, rest clean
+grammar-bo-512 A 100 70 100 75 | all fixed; needless གསུངས, wrong shad after འདུག
+grammar-bo-512 B,I,AH 80 100 100 80 | honorific བྱས not changed to གནང, rest clean
+grammar-bo-512 C 40 85 100 40 | ergative, honorific, གུངསེང left; wrong shad after འདུག
+grammar-bo-512 D,E,O,R,AG 60 100 100 65 | missing ergative and honorific left
+grammar-bo-512 F 100 45 95 75 | all fixed (ཁྱེད་ཀྱིས valid); reworded ཞེས་གསུངས, shad, dropped རང
+grammar-bo-512 G 100 65 100 75 | all fixed; wrong honorific གནང for the writer's own use
+grammar-bo-512 H 20 70 90 25 | only ལགས tsheg fixed; གུངས garbled
+grammar-bo-512 J 20 100 100 35 | only ལགས tsheg fixed; four errors left
+grammar-bo-512 K 100 80 100 90 | all fixed; needless honorific གསུང for other teachers
+grammar-bo-512 L 60 50 90 55 | ergative and honorific left; ཕེབས wrongly for self
+grammar-bo-512 M 80 50 95 60 | ergative left; wrong སྦྱོང་གིས, shad, གསུངས, ཉིན་རེ་བཞིན
+grammar-bo-512 N 30 15 40 20 | ergative, honorific left; garbled ལོར་གྱུར, winter break phrase deleted
+grammar-bo-512 P 80 75 95 65 | ergative left; wrong ངས on intransitive ང
+grammar-bo-512 Q 40 100 100 50 | ergative, honorific, གུངསེང left
+grammar-bo-512 S 100 65 100 85 | all fixed; needless shad, གསུང, humble བཅར
+grammar-bo-512 T,AD,AE 0 100 100 30 | returned input unchanged
+grammar-bo-512 U,AI 80 80 100 75 | ergative left; needless གསུང
+grammar-bo-512 V 20 75 95 25 | only ལགས fixed; wrong ངས added
+grammar-bo-512 W 40 55 85 40 | ergative and honorific left; གུངས་ངེས garbled
+grammar-bo-512 X 90 45 90 60 | honorific moved to བཀའ་དྲིན་གནང; ཕེབས for self, གསུངས
+grammar-bo-512 Y 100 50 100 55 | all fixed; ཕེབས for self, wrong གྱི after ཕེབས, གསུངས
+grammar-bo-512 Z 80 55 95 60 | ergative left; གསུངས, wrong self honorific གནང
+grammar-bo-512 AA 55 65 95 55 | genitive གི instead of ergative, honorific left, opening changed
+grammar-bo-512 AB 55 65 100 55 | genitive གི instead of ergative, honorific left, needless གསུངས
+grammar-bo-512 AC 60 75 100 60 | ergative and honorific left; needless གསུངས
+grammar-bo-512 AF,AL 80 75 100 75 | ergative left; needless གསུངས
+grammar-bo-512 AJ 60 85 100 60 | ergative and honorific left; extra shad
+grammar-bo-512 AK 100 70 100 85 | all fixed; extra shad and needless གསུངས

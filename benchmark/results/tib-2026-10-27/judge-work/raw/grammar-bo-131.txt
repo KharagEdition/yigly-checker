@@ -1,0 +1,107 @@
+grammar-bo-521 A,P,S,AB,AJ,AK 0 100 100 40 | unchanged, all 3 errors left
+grammar-bo-521 B,Z 35 100 100 60 | only ergative fixed; genitive and double shad left
+grammar-bo-521 C,M 35 100 100 60 | only genitive fixed; ergative and double shad left
+grammar-bo-521 D 0 60 90 25 | no fixes; corrupted ཙམ with Latin letters
+grammar-bo-521 E 45 90 100 50 | genitive wrongly to གྱི; ergative fixed; shad spaced not removed (unsure)
+grammar-bo-521 F 60 70 90 55 | double shad left; ཚར changed to ཏེ, ungrammatical
+grammar-bo-521 G 60 70 85 60 | double shad left; dropped ཆུ from མར་ཆུ
+grammar-bo-521 H 0 0 10 10 | replaced ཇ with ཡུལ throughout, wrong particles; garbled
+grammar-bo-521 I,X,AM 70 100 100 75 | genitive and ergative fixed; double shad left
+grammar-bo-521 K 85 30 70 30 | all fixed but ཇ་ཐང to ཇ་ཕྱེ and inserted garbage with Korean letter
+grammar-bo-521 N 65 75 95 60 | shad only spaced; needless འོས to འཚམ
+grammar-bo-521 O,AG,AI 70 100 100 75 | genitive and shad fixed; ergative གྱིས left
+grammar-bo-521 Q 100 45 80 60 | all fixed but ཇ་ཐང to ཇ་ཐུག, added གྱི, changed དཀྲུགས
+grammar-bo-521 R 0 70 85 30 | no errors fixed; changed final verb ending to ཡོད
+grammar-bo-521 T 100 70 95 75 | all fixed; but ཇ་དམ་གྱི wrongly changed to ཇ་དམའི
+grammar-bo-521 U 35 100 100 60 | only double shad fixed
+grammar-bo-521 W 70 90 100 65 | genitive and ergative fixed; shad only spaced, still doubled
+grammar-bo-521 Y 100 75 95 85 | all fixed; needless ཡོད to ཡིན
+grammar-bo-521 AA 0 20 40 20 | no fixes; deleted a phrase and broke དྲོ་པོར
+grammar-bo-521 AC 70 65 95 55 | shad left; needless ཕོར་བ, wrong ཇ་དམའི
+grammar-bo-521 AF 65 95 100 70 | genitive wrongly to གྱི (needs འི); other two fixed
+grammar-bo-521 AH 70 75 85 65 | ergative left; inserted དང, splitting butter-water
+grammar-bo-521 AL 35 70 90 50 | ergative to wrong གིས; shad left; needless ཡོད to འདུག
+grammar-bo-522 A,E,R,AH 0 100 100 30 | unchanged, all 7 errors left
+grammar-bo-522 B 15 15 65 25 | one fix; heavy needless honorifics, རྒན་པ, extra shad
+grammar-bo-522 C 0 85 95 30 | no fixes; needless བཤད to གསུངས
+grammar-bo-522 D 70 40 85 55 | 5 of 7 fixed; wrong verb forms ཀྱིན, བལྟས
+grammar-bo-522 F 50 35 80 45 | 3 fixed, shad only spaced; many needless honorifics
+grammar-bo-522 G,AD 30 100 100 45 | 2 of 7 fixed
+grammar-bo-522 H 40 35 70 35 | 3 fixed; garbled ལོག་པར་གྱིས, needless honorifics
+grammar-bo-522 I,AB 45 100 100 50 | 3 of 7 fixed
+grammar-bo-522 J 85 30 80 55 | most fixed; heavy honorifics, wrong ལྟ་ཀྱི, extra shad
+grammar-bo-522 K 70 80 95 60 | 5 of 7 fixed; connective and shad left; needless གསུངས
+grammar-bo-522 L 95 25 75 35 | all fixed but heavy honorifics, added སྐུ, Latin in ཐub
+grammar-bo-522 M,AA 45 100 100 50 | 3 of 7 fixed
+grammar-bo-522 N 50 90 100 50 | 3 fixed, shad only spaced; extra shad at end
+grammar-bo-522 O 30 15 45 30 | 2 fixed; honorifics, རྐང་པ changed to ཕྱག (foot to hand)
+grammar-bo-522 P 10 0 20 5 | many syllables corrupted, garbled text
+grammar-bo-522 Q 55 70 95 50 | 4 fixed; needless ཚ་བོར, བོ་ལ, གསུངས
+grammar-bo-522 S 0 75 90 25 | no fixes; corrupted བཤད to ཤད
+grammar-bo-522 T 15 100 100 35 | only la-don fixed
+grammar-bo-522 U 100 90 100 95 | all fixed (final ཡོད། valid); harmless རྐང་པར
+grammar-bo-522 V 40 30 75 30 | some fixed; wrong བྱས, བསྡད, ཡོད་སོང, dropped genitive
+grammar-bo-522 W 100 65 95 70 | all fixed; wrong ལྟ་ཡི, needless ཚ་བོར, དལ་བུར
+grammar-bo-522 X 40 100 100 45 | 2 fixed, shad only spaced
+grammar-bo-522 Y 40 55 90 40 | 2 fixed, shad spaced; needless honorifics
+grammar-bo-522 Z 55 70 95 55 | 4 fixed; dropped ནས, needless གསུངས
+grammar-bo-522 AC 70 85 100 60 | 5 fixed; ཅིང and སོ left; extra shad at end
+grammar-bo-522 AE 30 30 85 35 | 2 fixed; many needless honorifics
+grammar-bo-522 AF 0 0 20 5 | middle sentence garbled, words lost
+grammar-bo-522 AG 70 80 100 60 | 5 fixed, shad spaced; wrong ལྟ་གྱི
+grammar-bo-522 AI 15 15 80 30 | only ergative fixed; ལགས and honorifics added throughout
+grammar-bo-522 AJ 45 80 90 40 | 3 fixed; wrong ergative ཚ་བོས added
+grammar-bo-522 AK 60 20 80 35 | several fixed, connective wrong ཞིང; many needless changes
+grammar-bo-522 AL 75 90 100 65 | 5 fixed; connective and missing ergative left; needless དལ་བུར
+grammar-bo-523 A,B 50 100 100 50 | 3 of 6 fixed; connective, la-don, final ergative left
+grammar-bo-523 C 65 90 100 60 | 4 fixed (ལགས་ཀྱིས valid); connective and ང་ཚོས left
+grammar-bo-523 D,H,Z 0 100 100 30 | unchanged, all 6 errors left
+grammar-bo-523 E 65 90 100 60 | 4 fixed (འཛིན་པས valid); connective and ང་ཚོས left
+grammar-bo-523 F,V,AL 50 100 100 50 | 3 of 6 fixed
+grammar-bo-523 G 15 80 100 35 | 1 fixed; needless འདིར to འདི
+grammar-bo-523 I 0 50 95 25 | no fixes; needless changes incl. ཉིས་བརྒྱ to གཉིས་བརྒྱ
+grammar-bo-523 J 0 30 70 25 | no fixes; ལས to ལེན and དཔེདེབ to དཔེ་མཛོད change meaning
+grammar-bo-523 K,M,AC 85 100 100 80 | 5 of 6 fixed; connective ཅིང left
+grammar-bo-523 L 85 75 95 75 | 5 fixed; ང་ཚོས missing; needless གནང to སྤྲད
+grammar-bo-523 N,S,Y,AB,AD,AH 70 100 100 65 | 4 fixed; connective and ང་ཚོས left
+grammar-bo-523 O 35 70 85 40 | 2 fixed; ཀྱིས to ལ changes doer; needless འདི
+grammar-bo-523 P,AM 85 100 100 80 | 5 of 6 fixed; ང་ཚོས left
+grammar-bo-523 Q 85 90 100 80 | 5 fixed (ལགས་ཀྱིས valid); connective left
+grammar-bo-523 R 35 100 100 40 | 2 of 6 fixed
+grammar-bo-523 T 60 60 80 50 | 4 fixed but ང་ཚོའི wrongly to ང་ཚོས; first ergative left
+grammar-bo-523 U,AE 70 100 100 65 | 4 fixed; connective and la-don left
+grammar-bo-523 W 100 75 95 85 | all fixed; needless གནང to སྤྲད
+grammar-bo-523 X 0 20 60 20 | no fixes; corrupted ཁྱིམ and ཉིས་བརྒྱ་ལྷག
+grammar-bo-523 AA 100 75 95 85 | all fixed; needless གནང to བྱས
+grammar-bo-523 AF 50 100 100 50 | 3 of 6 fixed
+grammar-bo-523 AG 70 60 95 45 | 4 fixed; Latin letter in གཉིས
+grammar-bo-523 AI 35 100 100 40 | 2 of 6 fixed
+grammar-bo-523 AJ 15 100 100 35 | only tsheg fixed
+grammar-bo-523 AK 50 90 100 50 | 3 fixed (ལགས་ཀྱིས valid); tsheg, connective, ང་ཚོས left
+grammar-bo-524 A 60 100 100 55 | 3 of 5; honorific and ཐུགས left
+grammar-bo-524 B 20 100 100 35 | only ཐུགས fixed
+grammar-bo-524 C 80 90 100 75 | 4 fixed (genitive dropped, acceptable); ཐུགས left
+grammar-bo-524 D,X,AH 80 100 100 75 | 4 of 5; honorific ཡོང left
+grammar-bo-524 E 75 85 100 70 | 4 fixed; ཐུགས left; needless གི inserted
+grammar-bo-524 F,AB,AI 20 100 100 35 | only ergative fixed
+grammar-bo-524 H 80 60 90 60 | 4 fixed (ལྷ་ས་གྲོང་ཁྱེར་དུ ok); odd inserted དེའི; honorific left
+grammar-bo-524 I,R,W,AA,AE 0 100 100 35 | unchanged, all 5 errors left
+grammar-bo-524 J 90 100 100 85 | all fixed except nominalizer left as ཕེབས་བའི
+grammar-bo-524 K 80 85 100 75 | 4 fixed (རུ acceptable); honorific left; needless གུས་པ
+grammar-bo-524 L,P,AG 40 100 100 45 | 2 of 5 fixed
+grammar-bo-524 M 60 100 100 55 | 3 fixed (རུ acceptable); honorific and ཐུགས left
+grammar-bo-524 N 100 40 90 70 | all fixed; several needless changes (གནས་ཡུལ, གླུ་གཞས, ཞུ་གི་ཡིན)
+grammar-bo-524 O 100 75 100 90 | all fixed; needless བྱེད་རྒྱུ་རེད
+grammar-bo-524 Q 40 100 100 45 | 2 of 5 fixed
+grammar-bo-524 S 40 85 100 45 | 2 fixed; needless གུས་པ
+grammar-bo-524 T 0 70 90 25 | no fixes; added wrong ཞིང to closing
+grammar-bo-524 V 80 100 100 75 | 4 of 5; ལྷ་ས་དུ left
+grammar-bo-524 Y 60 100 100 55 | 3 of 5; genitive and honorific left
+grammar-bo-524 Z 100 70 100 85 | all fixed; needless ཚོའི and རྒྱུ་རེད
+grammar-bo-524 AC 55 45 90 40 | ergative left; wrong གི twice, needless changes
+grammar-bo-524 AD 40 100 100 45 | 2 of 5 fixed
+grammar-bo-524 AF 20 60 95 35 | 1 fixed; needless ཞུས་སོ, རྒྱུ་ཡིན
+grammar-bo-524 AJ 80 85 100 75 | 4 fixed; honorific left; needless གུས་པ
+grammar-bo-524 AK 80 75 100 75 | 4 fixed; honorific left; needless གུས་པ, ཚོའི
+grammar-bo-524 AL 100 85 100 95 | all fixed; needless གུས་པ
+grammar-bo-524 AM 95 40 80 70 | all fixed but dropped ངེས་པར་དུ and སྣ, needless changes

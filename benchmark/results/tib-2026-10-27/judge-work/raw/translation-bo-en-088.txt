@@ -1,0 +1,124 @@
+translation-bo-en-262 A 97 94 100 | clean; "morning urine" drops the light detail
+translation-bo-en-262 B 10 60 50 | garbled: smearing, eyes, poultice, moon day
+translation-bo-en-262 C 93 90 100 | "shook his head" reads negative; otherwise accurate
+translation-bo-en-262 D 85 93 100 | "how effective" for understood; nourishing for oily
+translation-bo-en-262 E 75 85 100 | merged; urine replaced by lamp; "light food" wrong
+translation-bo-en-262 F 88 93 100 | "phlegm in my mouth" wrong; appetite for digestion
+translation-bo-en-262 G 82 90 100 | urine dropped; "liquid foods" for oily
+translation-bo-en-262 H 88 95 100 | "how effective these treatments are" wrong
+translation-bo-en-262 I 98 95 100 | clean
+translation-bo-en-262 J 97 95 100 | clean
+translation-bo-en-262 K 0 30 20 | unrelated garbled text
+translation-bo-en-262 L 88 94 100 | "how much was effective" for understood
+translation-bo-en-262 M 55 85 100 | three fingers dropped, mouth cold/hot, urine dropped, candies
+translation-bo-en-262 N 0 30 20 | unrelated garbled text
+translation-bo-en-262 O 55 90 100 | urine dropped; "three days" twice; soft food
+translation-bo-en-262 P 93 95 100 | "color of urine" drops morning light
+translation-bo-en-262 Q 95 95 100 | "recovered well" slightly strong
+translation-bo-en-262 R 93 92 100 | "first came to check" odd; morning dropped
+translation-bo-en-262 S 95 92 100 | "shook his head" reads negative
+translation-bo-en-262 T 92 92 100 | nourishing for oily
+translation-bo-en-262 U 10 70 50 | generic invented text
+translation-bo-en-262 V 97 94 100 | clean
+translation-bo-en-262 W 10 70 50 | garbled: dots, walking around, headache
+translation-bo-en-262 X 98 95 100 | clean
+translation-bo-en-262 Y 98 95 100 | clean
+translation-bo-en-262 Z 95 93 100 | "shook his head" reads negative
+translation-bo-en-262 AA 20 80 70 | relative, stones, rosary: mostly wrong
+translation-bo-en-262 AB 95 93 100 | "shook his head" reads negative
+translation-bo-en-262 AC 98 95 100 | clean
+translation-bo-en-262 AD 97 95 100 | clean
+translation-bo-en-262 AE 93 90 100 | shaking head, "seemed to be" hedge
+translation-bo-en-262 AF 97 94 100 | clean
+translation-bo-en-262 AG 88 85 100 | "appetite was cold or hot" garbled; shook head
+translation-bo-en-262 AH 62 92 100 | thirst, mouth exam, dry foods: several errors
+translation-bo-en-262 AI 92 88 100 | nod dropped; tense stiff
+translation-bo-en-262 AJ 98 95 100 | clean
+translation-bo-en-262 AK 40 70 80 | fingers, neck, food not pills, sweet: many errors
+translation-bo-en-262 AL 95 94 100 | "shook his head" reads negative
+translation-bo-en-262 AM 94 93 100 | "urine in a cup" drops morning light
+translation-bo-en-262 AN 88 90 100 | urine examination dropped
+translation-bo-en-262 AO 45 70 100 | drowsiness, avoid greasy, slept poorly inverted
+translation-bo-en-263 A 68 85 100 | lotus roots, chili; buyer tastes; dogs and sun misparse
+translation-bo-en-263 B 0 50 20 | unrelated Buddhist text
+translation-bo-en-263 C 45 82 100 | weekend, milk, goats, names wrong; many errors
+translation-bo-en-263 D 75 88 100 | farmer goods wrong; pears; dogs and sun misparse
+translation-bo-en-263 E 45 85 100 | location dropped, tsampa, vegetables for yogurt
+translation-bo-en-263 F 40 85 100 | Wednesday, Sonam, cucumbers, butter tea
+translation-bo-en-263 G 93 88 100 | accurate; odd paragraph split; talking to the sun
+translation-bo-en-263 H 72 85 100 | yogurt, peaches, melons; "bagleb" untranslated
+translation-bo-en-263 I 88 90 100 | turnips for potatoes; dogs and sun misparse
+translation-bo-en-263 J 72 90 100 | Friday wrong; yogurt; chili powder
+translation-bo-en-263 K 35 88 100 | Sunday, wheat, yak, dancing, pickles
+translation-bo-en-263 L 15 75 70 | mostly invented content
+translation-bo-en-263 M 78 92 100 | riverbank, turnips, walnuts
+translation-bo-en-263 N 85 92 100 | lotus roots, turnips; dogs and sun misparse
+translation-bo-en-263 O 40 85 100 | Sunday, winter mutton, mushrooms, momos, butter
+translation-bo-en-263 P 5 50 40 | garbled unrelated text
+translation-bo-en-263 Q 92 92 100 | turnips for potatoes; otherwise clean
+translation-bo-en-263 R 5 80 40 | invented generic text
+translation-bo-en-263 S 60 88 100 | farmer goods wrong, milk vendor, potatoes for oranges
+translation-bo-en-263 T 90 88 100 | peaches for oranges; awkward final sentence
+translation-bo-en-263 U 70 88 100 | yogurt, peanuts, lotus roots, pears, milk
+translation-bo-en-263 V 72 90 100 | yogurt, lotus roots, pomegranates; basking
+translation-bo-en-263 W 50 85 100 | carrots, meat, Shengma, dogs dropped
+translation-bo-en-263 X 96 95 100 | clean
+translation-bo-en-263 Y 30 80 100 | school, orchards, dumplings, fields: many errors
+translation-bo-en-263 Z 75 90 100 | yogurt; "afternoon" for autumn; peaches
+translation-bo-en-263 AA 55 88 100 | Wednesday, Shigatse, apricots, barley flakes
+translation-bo-en-263 AB 88 92 100 | turnips, spinach; dogs and sun misparse
+translation-bo-en-263 AC 60 75 100 | merged; building; cheese tasting; untranslated words
+translation-bo-en-263 AD 35 88 100 | temple, mutton vendor, Lhasa, tripe
+translation-bo-en-263 AE 95 93 100 | clean
+translation-bo-en-263 AF 55 85 100 | milk, meat vendor, pears, vegetables for yogurt
+translation-bo-en-263 AG 30 88 100 | Sunday, stadium, Lhasa, mutton vendor
+translation-bo-en-263 AH 62 85 100 | behind the town, stems, Chinese man, mid-afternoon
+translation-bo-en-263 AI 10 85 50 | invented festival text
+translation-bo-en-263 AJ 82 92 100 | buyer tastes butter (subject wrong); pears
+translation-bo-en-263 AK 96 94 100 | clean
+translation-bo-en-263 AL 0 85 40 | unrelated text about a house
+translation-bo-en-263 AM 97 95 100 | clean
+translation-bo-en-263 AN 0 60 30 | unrelated festival text
+translation-bo-en-263 AO 30 70 100 | Sunday, grain, Dronma not bargaining, grapes
+translation-bo-en-264 A 88 85 100 | "some support" for volunteer; stiff phrasing
+translation-bo-en-264 B 98 96 100 | clean
+translation-bo-en-264 C 75 92 100 | month garbled, make-up exams, volunteer dropped
+translation-bo-en-264 D 50 88 100 | measles, not above 85, performance, chores, door
+translation-bo-en-264 E 75 90 100 | measles; "window and donation" wrong
+translation-bo-en-264 F 72 92 100 | measles; building and funding; "most students"
+translation-bo-en-264 G 75 85 100 | month garbled; "qualified for" exams wrong
+translation-bo-en-264 H 98 94 100 | clean
+translation-bo-en-264 I 98 95 100 | clean
+translation-bo-en-264 J 88 94 100 | "two months" wrong
+translation-bo-en-264 K 60 88 100 | malaria, not above 85, teacher, dormitory
+translation-bo-en-264 L 88 94 100 | "two months" wrong
+translation-bo-en-264 M 5 50 50 | garbled unrelated content
+translation-bo-en-264 N 98 95 100 | clean
+translation-bo-en-264 O 20 75 80 | only three passed, winter classes, plants: mostly wrong
+translation-bo-en-264 P 78 85 100 | two months; chores for homework
+translation-bo-en-264 Q 0 20 20 | garbled monastery text
+translation-bo-en-264 R 0 60 30 | unrelated content
+translation-bo-en-264 S 75 88 100 | two months; illness; room/volunteer condition dropped
+translation-bo-en-264 T 50 70 100 | "class work is the best", cooking equipment, committee
+translation-bo-en-264 U 75 90 100 | two months; "partner and roommate" wrong
+translation-bo-en-264 V 40 85 90 | measles, grant, career club, playground; merged
+translation-bo-en-264 W 40 85 90 | COVID, performance, winter break, dormitories, trees
+translation-bo-en-264 X 0 60 20 | unrelated biography
+translation-bo-en-264 Y 98 95 100 | clean
+translation-bo-en-264 Z 70 90 100 | COVID two months; promotion; teacher
+translation-bo-en-264 AA 65 88 100 | "healthy enough" wrong; funding; after leaving school
+translation-bo-en-264 AB 98 94 100 | clean
+translation-bo-en-264 AC 85 92 100 | "two months following" wrong
+translation-bo-en-264 AD 65 82 100 | "Cham-pa" untranslated; vocational group after graduation
+translation-bo-en-264 AE 98 95 100 | clean
+translation-bo-en-264 AF 70 88 100 | cholera; room dropped; committee
+translation-bo-en-264 AG 62 88 100 | cholera; career group after graduation
+translation-bo-en-264 AH 98 95 100 | clean
+translation-bo-en-264 AI 98 95 100 | clean
+translation-bo-en-264 AJ 88 92 100 | month garbled; "daily attendance"
+translation-bo-en-264 AK 15 70 80 | one girl, three teachers, scriptures: mostly wrong
+translation-bo-en-264 AL 75 85 100 | COVID two months; chores for homework
+translation-bo-en-264 AM 70 92 100 | February dropped; "will take" exams; funding only
+translation-bo-en-264 AN 95 95 100 | clean
+translation-bo-en-264 AO 20 80 50 | rewritten as a student's first-person letter
+translation-bo-en-264 AP 5 85 50 | unrelated content

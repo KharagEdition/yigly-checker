@@ -1,0 +1,25 @@
+grammar-bo-105 D,E,H,X,AC,AO 0 100 100 50 | returned unchanged; missing tsheg in དགོནཔ
+grammar-bo-106 A,H,I,N,T,AD,AE 100 70 90 85 | ergative fixed; བྱས made honorific གནང unasked
+grammar-bo-106 C,AL 20 100 100 45 | changed to གྱིས, still wrong allomorph after ང
+grammar-bo-106 J,M,Q,U,Y,AC,AI,AJ,AN 0 100 100 50 | returned unchanged; ཀྱིས not fixed
+grammar-bo-106 L 0 70 90 45 | error left; བྱས made honorific གནང
+grammar-bo-106 P,AG,AM 0 25 50 25 | error left; ང ལ broken into ངས་ལ
+grammar-bo-106 S 100 75 100 60 | fixed; removed required tsheg after ང before shad
+grammar-bo-106 AB 100 50 85 50 | fixed; inserted redundant གནང before བྱས
+grammar-bo-106 AO 0 75 100 30 | error left; removed tsheg after ང before shad
+grammar-bo-107 A 0 30 50 25 | particle left; verb changed to non-word གནངས
+grammar-bo-107 C,D,G,L,N,P,R,S,Y,Z,AA,AB,AC,AD,AG,AI,AJ,AL,AM,AN 0 100 100 50 | returned unchanged; ཏོ not fixed
+grammar-bo-107 E 0 20 25 35 | particle left; made becomes ate (བཞེས), honorific food
+grammar-bo-107 F 30 30 70 35 | ཏོ removed but གནང་སོ wrong (should be ངོ); several honorific additions
+grammar-bo-107 H 60 60 75 75 | ending replaced with པ་ཡིན; grammatical but changes evidential
+grammar-bo-107 K 0 10 20 30 | rewritten: made her eat; meaning changed
+grammar-bo-107 M 0 30 30 30 | particle left; made changed to ate (བཟས)
+grammar-bo-107 T 100 70 90 80 | particle fixed; ཁ་ལག made honorific ཞལ་ལག unasked
+grammar-bo-107 U 0 10 25 15 | ཞིམ corrupted to གཟིམ, verb changed to ate; particle left
+grammar-bo-107 X 75 75 90 75 | dropped final particle; grammatical but removes rather than fixes
+grammar-bo-107 AF 75 45 75 70 | ending changed to གནང་སོང with ཞལ་ལག; register shifted
+grammar-bo-107 AK 0 10 20 20 | ཁ་ལག replaced by ཁོས; garbled, particle left
+grammar-bo-108 A,H,M,P,AC,AD 0 75 90 45 | concessive not fixed; ཁྱོད changed to honorific ཁྱེད
+grammar-bo-108 B,C,D,F,G,I,J,K,L,N,O,Q,R,S,T,U,V,X,Y,Z,AA,AB,AE,AF,AG,AH,AI,AJ,AK,AL,AM 0 100 100 50 | returned unchanged; ཡང not fixed to ཀྱང
+grammar-bo-108 W 100 75 90 85 | concessive fixed; ཁྱོད changed to ཁྱེད unasked
+grammar-bo-108 AO 0 50 90 25 | concessive left; introduced misspelling ཡིག་གེ

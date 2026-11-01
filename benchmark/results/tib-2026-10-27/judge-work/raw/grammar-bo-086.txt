@@ -1,0 +1,61 @@
+grammar-bo-341 E 75 25 50 60 | dropped ཤོ (dice) from clean control, meaning lost
+grammar-bo-341 F 100 50 95 90 | clean control, two needless shads added
+grammar-bo-341 Q 90 65 90 80 | needless ལ to པ་དང change, slightly awkward
+grammar-bo-341 R 25 10 25 30 | park became ལྟོ་ཁ, wrong honorific བཞུགས, རྒན་པ; meaning garbled
+grammar-bo-341 S,AM 100 75 100 95 | one needless shad after ཡོད་ལ
+grammar-bo-341 V 10 5 20 15 | misspellings introduced and sentence garbled
+grammar-bo-341 AG 50 20 50 50 | dropped ཉི་འོད་ལ, wrong honorific བཞུགས for ordinary people
+grammar-bo-341 AH 50 40 80 50 | wrong ergative ངས and ཀྱིས added to clean text
+grammar-bo-341 AI 60 25 60 50 | reworded sunbathing clause ungrammatically, extra shads
+grammar-bo-341 AJ 90 70 95 85 | needless verb change ཤོ་རྒྱག to ཤོ་རྩེ
+grammar-bo-341 AN 75 40 85 70 | extra shads, past stem བསྡད wrong with habitual ending
+grammar-bo-342 D 100 50 95 80 | both fixed; needless ཞོགས་པར, wrong ergative on intransitive, extra shad
+grammar-bo-342 E,K,AK 0 100 100 40 | unchanged, neither honorific fixed
+grammar-bo-342 F,O,AE 75 85 100 75 | honorifics fixed but གནང་ཀྱི wrong allomorph (should be གི)
+grammar-bo-342 L 100 80 100 95 | both fixed, one extra shad
+grammar-bo-342 P 50 25 50 40 | ཁ་བཏགས to ཕྱག wrong, གནང་བྱེད ungrammatical, extra shad
+grammar-bo-342 Q 0 40 85 25 | nothing fixed, dropped tsheg before shad after ང, changed ending
+grammar-bo-342 S 40 50 80 45 | one fixed; ཞལ་བཏགས wrong; བྱེད left
+grammar-bo-342 T 0 60 90 25 | nothing fixed, introduced ཁོངས་གིས error
+grammar-bo-342 V 90 50 90 65 | fixed both (གནང་རྒྱུ valid), misspelled འཚོམས, extra shad
+grammar-bo-342 X 90 60 90 75 | fixed; needless བྱུང and honorific བསྣམས for monks
+grammar-bo-342 Y 0 40 70 20 | nothing fixed, garbage syllable རའོད inserted
+grammar-bo-342 AC 90 75 90 85 | fixed both but dropped སོང tense ending
+grammar-bo-342 AF 0 50 80 20 | nothing fixed, བྱེད་པར་རེད ungrammatical
+grammar-bo-343 A 70 40 80 50 | fixed 2, dropped genitive, rewrote ending without final shad
+grammar-bo-343 B,AL 35 75 100 45 | only shad fixed; སུ and གྱི left; shad after ཆོག added
+grammar-bo-343 C 50 40 75 40 | ལ for la-don, ཕྱེ་བ change, ending reworded without shad
+grammar-bo-343 E,AM 0 100 100 30 | unchanged, no errors fixed
+grammar-bo-343 F,O,AI,AK 70 100 100 70 | fixed 2 of 3, ཁྱེར་སུ left
+grammar-bo-343 G 30 50 90 40 | only shad fixed; ཀི་ལོ change, shad after ཆོག
+grammar-bo-343 H 100 50 75 80 | all fixed but added ཙམ་རིང་པོ changing distance nuance
+grammar-bo-343 I 35 70 95 45 | only shad fixed; ལ to ཅིང་། change
+grammar-bo-343 K,N,T,V,Z,AG,AH,AJ 35 100 100 45 | only final shad fixed, two particle errors left
+grammar-bo-343 M 100 80 100 95 | all fixed, one extra shad
+grammar-bo-343 P 90 25 85 35 | all fixed but correct གྱི changed to wrong ཀྱི twice, other edits
+grammar-bo-343 Q 30 30 70 30 | only shad fixed; wrong honorifics ཞལ་སང, ཕེབས for cars
+grammar-bo-343 X 30 30 70 30 | particles unfixed; restructured ending and clause
+grammar-bo-343 Y 100 75 100 90 | all fixed, needless པ་རེད added
+grammar-bo-343 AA 30 85 100 40 | only shad fixed; གྱི to ཀྱི still wrong
+grammar-bo-343 AD 100 75 95 90 | all fixed, needless དགོང་མོ synonym
+grammar-bo-343 AE 95 85 100 90 | all fixed, ནང valid alternative for la-don
+grammar-bo-343 AF 65 85 100 65 | ནང for la-don and shad fixed, སྐྱིད་ཆུ་གྱི left
+grammar-bo-343 AN 60 40 70 50 | genitive left; ཁ་སང changed to སྔོན་མ
+grammar-bo-344 A 100 50 100 85 | all fixed, three needless shads
+grammar-bo-344 B,D,G,M,O,Q,R,S,T,V,W,Z,AB,AG,AI 0 100 100 30 | unchanged, no errors fixed
+grammar-bo-344 C 30 60 90 30 | only ཞིང fixed, duplicated མར
+grammar-bo-344 E,L,N 35 50 100 40 | only མདུན་དུ fixed, needless shads
+grammar-bo-344 F,AD,AH 35 100 100 45 | only མདུན་དུ fixed
+grammar-bo-344 I 30 40 60 30 | one fixed, ས་ག changed to ས་གསར
+grammar-bo-344 J 0 75 100 20 | nothing fixed, dropped tsheg in ཁྲི་ཕྲག
+grammar-bo-344 K 30 50 80 35 | one fixed, མར་མེ reordered to མེ་མར
+grammar-bo-344 P 0 60 100 25 | nothing fixed, needless shads
+grammar-bo-344 U 35 100 100 45 | only ཁག་ཏུ fixed
+grammar-bo-344 Y 65 50 85 45 | two fixed, garbled མར་མཆོད་མེ
+grammar-bo-344 AA 65 50 75 50 | two fixed, མར་མེ reduced to མེ
+grammar-bo-344 AC 70 85 100 70 | two fixed, ཟ་ཅིང left, added ལ
+grammar-bo-344 AE,AF 70 100 100 70 | two fixed, ཟ་ཅིང left
+grammar-bo-344 AJ 35 40 90 40 | one fixed, needless shads, རེད to ཡོད twice
+grammar-bo-344 AK 65 30 85 40 | two fixed, many shads incl. after ཉིན, རེད to ཡོད
+grammar-bo-344 AL 30 50 75 35 | one fixed, མར་མེ reduced to མེ
+grammar-bo-344 AM 0 40 60 20 | nothing fixed, dropped ས་ག

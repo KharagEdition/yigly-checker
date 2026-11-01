@@ -1,0 +1,80 @@
+grammar-bo-385 B 75 75 90 85 | clean control; needless ཀྱི་རེད→པ་རེད
+grammar-bo-385 F 85 40 90 80 | clean control; four needless particle edits
+grammar-bo-385 G 70 50 90 65 | clean control; inserted two shads splitting sentences
+grammar-bo-385 N 60 50 85 65 | clean control; honorific བཞུགས for villagers, རེད→འདུག
+grammar-bo-385 O 75 75 75 85 | clean control; བ་མོ→ཁ་བ changes frost to snow
+grammar-bo-385 P 60 50 90 60 | clean control; པ་རེད and dropped ཀྱི in སྡོད་ཡོད
+grammar-bo-385 S 75 75 90 75 | clean control; honorific བཞུགས for ordinary people
+grammar-bo-385 U,AO 90 75 95 90 | clean control; one needless རེད→ཡོད
+grammar-bo-385 V 75 75 95 75 | clean control; introduced misspelling འཁྱེངས
+grammar-bo-385 X 70 70 75 75 | clean control; འཁེངས→འཁྱགས changes meaning
+grammar-bo-385 Y 25 25 70 30 | clean control; added ངས, ཁའི, wrong ཀྱིས twice
+grammar-bo-385 Z 75 75 80 75 | clean control; གསེབ→གསེར misspelling
+grammar-bo-385 AD 50 40 70 60 | clean control; ཁ་ལ, བ་མོ→གངས, honorific བཞུགས
+grammar-bo-385 AF 10 10 20 15 | last sentence garbled into nonsense
+grammar-bo-385 AI 60 50 95 65 | clean control; ཁར added, ལོགས་ཏུ wrong la-don after ས
+grammar-bo-385 AJ 80 40 90 80 | clean control; ཞེ་དྲག→ཧ་ཅང, dropped འི, added དུ
+grammar-bo-385 AM 90 75 100 90 | clean control; ལོགས་སུ spelling variant, needless
+grammar-bo-386 A 0 25 75 20 | no fixes; introduced རྒྱུས, འགྲོས, dropped སྣའི
+grammar-bo-386 B,E,I,L,R,X,AE,AG,AJ,AL 75 100 100 75 | 3 of 4 fixed; བྱེད་གི left
+grammar-bo-386 C 100 70 100 90 | all fixed; added shad after ལ, མོ→པོ
+grammar-bo-386 F 75 75 95 65 | 3 of 4; genitive left; wrong ergative on ང་ཚོས
+grammar-bo-386 G 50 90 100 50 | ལས་ཁུང left with adapted གི; genitive left
+grammar-bo-386 H 75 85 100 70 | 3 of 4; genitive left; added shad after ལ
+grammar-bo-386 J 50 75 95 45 | ལས་ཁུང, genitive left; added ནང་གི
+grammar-bo-386 O 100 75 100 75 | all fixed; added tsheg before shad after ཚང་མར
+grammar-bo-386 P 50 80 100 50 | two fixed; genitive left, ergative ཚོ་གིས wrong
+grammar-bo-386 Q 50 85 100 50 | two fixed; genitive and ergative left; added shad
+grammar-bo-386 S,W,Y,Z 25 100 100 40 | only shad-tsheg fixed
+grammar-bo-386 U 100 75 100 90 | all fixed; needless འཁྱེར→ཁྱེར
+grammar-bo-386 V 0 10 30 10 | no fixes; ཚོང, གོགས errors, dropped last sentence
+grammar-bo-386 AA 100 75 100 90 | all fixed; dropped ལ and split sentence
+grammar-bo-386 AB,AN 100 85 100 90 | all fixed; added shad after ལ
+grammar-bo-386 AC,AK 75 75 100 70 | 3 of 4; genitive left; dropped ལ, split sentence
+grammar-bo-386 AF 75 90 100 75 | ལས་ཁུང left with adapted གི; rest fixed
+grammar-bo-386 AH 80 95 100 75 | genitive changed to nonexistent ཀི; rest fixed
+grammar-bo-386 AI 25 60 100 30 | only shad fixed; new tsheg before shad, split sentence
+grammar-bo-387 A 100 30 75 45 | all fixed; added བུ, garbled བྱུགས་ཀྱིས་བྱུག, བསྐྱོད
+grammar-bo-387 C 10 70 95 25 | no fixes; double ergative ཚོས་གྱིས
+grammar-bo-387 F 100 85 100 95 | all fixed; སྨྱུ་གུ spelling variant
+grammar-bo-387 G,X,AI 70 100 100 75 | 2 of 3; རིམོ left
+grammar-bo-387 I 25 40 60 30 | རིམ་པ wrong word, ergative left, dropped ཁ
+grammar-bo-387 J 35 100 100 50 | ergative fixed only
+grammar-bo-387 K 100 75 95 85 | all fixed; needless honorific གསུང for painters
+grammar-bo-387 P,T,AL 0 100 100 40 | returned unchanged
+grammar-bo-387 S 0 75 90 30 | no fixes; སྨྱུག་གུར error added
+grammar-bo-387 Y 0 25 60 20 | no fixes; ཁ→ཞལ twice garbles words
+grammar-bo-387 AA 0 25 60 20 | no fixes; ལྷ་སྐུའི→བཀློག་གི, stray space
+grammar-bo-387 AB 0 50 90 25 | no fixes; ཀྱི→ཀྱིས twice in verb endings
+grammar-bo-387 AD 50 50 75 40 | ergative fixed; ཟླ་བ but dropped ཁ; ཀྱིས error; རིམོ left
+grammar-bo-387 AE 100 75 95 85 | all fixed; needless honorific གསུངས
+grammar-bo-387 AG 95 90 100 95 | all fixed; ཟླ་ཁ་ཤས valid alternative
+grammar-bo-387 AJ 100 80 100 95 | all fixed; needless བྱུག་གི
+grammar-bo-387 AM 100 80 100 95 | all fixed; needless རེད→ཡོད
+grammar-bo-388 A,Q,AD,AH,AK 0 100 100 40 | returned unchanged
+grammar-bo-388 B,C,F,N,P,T,W,AE,AN 70 100 100 75 | 2 of 3; སྐུ་ཚེ missed
+grammar-bo-388 D 60 40 70 65 | སྦྱངས changes verb meaning, ཤེས་རིག; སྐུ་ཚེ missed
+grammar-bo-388 E 35 50 85 40 | only གསུངས; རྒྱུད misspelling, ཕེབས odd
+grammar-bo-388 G 90 40 85 80 | all fixed loosely; ངས, verb→གསུངས, བཀའ་སློབ rewording
+grammar-bo-388 H,V 35 100 100 50 | only གསུངས fixed
+grammar-bo-388 I 0 75 95 30 | no fixes; བརྗད misspelling
+grammar-bo-388 J,K 35 100 100 50 | genitive fixed only
+grammar-bo-388 L 100 55 95 85 | all fixed; added བསླབས, བཀའ་སློབ twice, dropped གི
+grammar-bo-388 M 70 75 100 65 | 2 of 3; རྒྱུག misspelling; སྐུ་ཚེ missed
+grammar-bo-388 O 35 70 95 50 | only གསུངས; སྐད་ཆ→བཀའ twice
+grammar-bo-388 R 100 85 100 95 | all fixed; added སློབ to verb
+grammar-bo-388 S 35 50 75 40 | only གསུངས; གནང→སྦྱོང changes meaning, genitive left
+grammar-bo-388 U 70 50 75 60 | 2 of 3; བཀའ་འདྲི wrong word twice
+grammar-bo-388 X 70 60 95 70 | 2 of 3; སྐད་ཆ→གསུང་གི་དོན twice
+grammar-bo-388 Y 100 55 95 90 | all fixed; ཁྱེད་རང→ཁྱེད thrice, added སློབ་ཁྲིད
+grammar-bo-388 Z 70 50 75 55 | 2 of 3; བཀའ་དྲི wrong word twice
+grammar-bo-388 AA 70 70 95 65 | 2 of 3; ཚེ not honorific, dropped གི; added བསླབས
+grammar-bo-388 AB 100 55 95 80 | all fixed; བཀའ་མོལ/གསུང inconsistent rewording
+grammar-bo-388 AC 0 30 85 20 | no fixes; dropped ཞུ, added གྱིས, stray shad and break
+grammar-bo-388 AF 65 50 85 60 | 2 of 3; ངས, verb→གསུངས, double shad at end
+grammar-bo-388 AG 70 75 95 65 | 2 of 3; ཡོང→ཕེབས odd
+grammar-bo-388 AI 65 70 90 70 | 2 of 3; teaching verb changed to གསུངས
+grammar-bo-388 AJ 70 70 95 65 | 2 of 3; added སློབ་སྟོན, ཕེབས odd
+grammar-bo-388 AL 35 85 100 50 | only གསུངས; genitive left
+grammar-bo-388 AM 70 70 95 70 | 2 of 3; སྐད་ཆ→བཀའ twice
+grammar-bo-388 AO 100 90 100 95 | all fixed; dropped གི before སྐུ་ཚེ
