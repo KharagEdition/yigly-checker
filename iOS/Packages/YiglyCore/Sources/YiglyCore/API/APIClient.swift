@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Backend client shared by the app and the keyboard.
 ///
@@ -17,7 +20,7 @@ public final class APIClient: @unchecked Sendable {
     private let decoder = JSONDecoder()
 
     public init(baseURL: URL = AppConfig.apiBaseURL,
-                tokens: TokenStoring = KeychainTokenStore.shared,
+                tokens: TokenStoring = APIClient.defaultTokenStore,
                 transport: Transport? = nil) {
         self.baseURL = baseURL
         self.tokens = tokens
@@ -29,6 +32,15 @@ public final class APIClient: @unchecked Sendable {
             let session = URLSession(configuration: config)
             self.transport = { try await session.data(for: $0) }
         }
+    }
+
+    /// The shared Keychain on Apple platforms; in memory elsewhere (Linux CI).
+    public static var defaultTokenStore: TokenStoring {
+        #if canImport(Security)
+        return KeychainTokenStore.shared
+        #else
+        return MemoryTokenStore()
+        #endif
     }
 
     public var isSignedIn: Bool { tokens.accessToken != nil }

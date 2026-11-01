@@ -1,26 +1,7 @@
 import CoreGraphics
+import YiglyCore
 
-enum KeyAction: Equatable {
-    /// Inserts text. In English letter mode the model applies Shift.
-    case text(String)
-    case backspace
-    case shift
-    case space
-    case returnKey
-    /// The 🌐 key: next system keyboard (App Review requires it).
-    case nextKeyboard
-    case page(KeyboardPage)
-    /// English ⇄ Tibetan.
-    case switchScript
-    /// Tibetan standard layout ⇄ Wylie (type Latin, get Tibetan).
-    case toggleWylie
-    /// Tibetan: the next consonant is typed in its subjoined (stacked) form.
-    case subjoin
-}
-
-enum KeyboardPage: Equatable {
-    case letters, numbers, symbols
-}
+// KeyAction and KeyboardPage live in YiglyCore (Typing/KeyAction.swift).
 
 struct KeySpec: Identifiable {
     enum Style { case character, function, primary }

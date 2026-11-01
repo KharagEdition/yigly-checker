@@ -57,9 +57,18 @@ Typing and English suggestions work offline and without Full Access.
    Keyboard › Yigly, then turn on *Allow Full Access* for the ✨ features.
 
 Core tests (no simulator needed): `cd iOS/Packages/YiglyCore && swift test`.
+They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 
-This code was written on Windows without a Swift compiler, so the **first build
-will likely need small fixes**. Start with `swift test` (core), then the app.
+```bash
+docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
+```
+
+57 tests cover the API client (token refresh, error mapping), correction
+locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
+`TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
+autocorrect + undo). They pass on Swift 6.0 (Linux). The keyboard and app
+targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
+type-checked, so the **first Xcode build may need small fixes**.
 
 ## Check on a real device
 

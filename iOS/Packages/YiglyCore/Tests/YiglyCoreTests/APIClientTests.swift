@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import YiglyCore
 
 /// Scripted transport: returns queued responses in order and records requests.

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(Security)
 import Security
+#endif
 
 /// Where the backend JWTs live. The app writes them after sign-in; the keyboard
 /// reads them. Both targets share one Keychain access group, so the keyboard
@@ -11,6 +13,7 @@ public protocol TokenStoring: AnyObject, Sendable {
     func clear()
 }
 
+#if canImport(Security)
 public final class KeychainTokenStore: TokenStoring, @unchecked Sendable {
     public static let shared = KeychainTokenStore()
 
@@ -84,6 +87,8 @@ public final class KeychainTokenStore: TokenStoring, @unchecked Sendable {
         SecItemDelete(baseQuery(account) as CFDictionary)
     }
 }
+
+#endif
 
 /// In-memory store for tests and previews.
 public final class MemoryTokenStore: TokenStoring, @unchecked Sendable {
