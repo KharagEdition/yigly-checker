@@ -2,6 +2,7 @@
  * Word-based plan limits for AI endpoints.
  *
  * Before the AI call:
+ *   0. On plans with an extras allowance (Free), tone/translation/content stop at that allowance.
  *   1. TEXT_TOO_LONG_FOR_PLAN (413) if the text is longer than the plan's characters-per-request.
  *   2. WORD_LIMIT_REACHED (429) if the plan's words for this period are already used up
  *      (or, on unlimited plans, the hidden daily fair-use cap).
@@ -14,6 +15,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { accessService } from '../services/access.service';
 import { buildWordStatus, wordUsageRepository } from '../repositories/word-usage.repository';
 import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
+import { EXTRA_TASKS } from '../domain/plans';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
@@ -52,6 +54,7 @@ export function wordQuota(task: WordTask) {
     if (!uid) return next();
 
     const { text, words } = wordsForRequest(task, req.body ?? {});
+    const isExtra = (EXTRA_TASKS as readonly string[]).includes(task);
 
     try {
       const access = await accessService.getAccess(uid);
@@ -73,6 +76,20 @@ export function wordQuota(task: WordTask) {
       const status = buildWordStatus(access.plan, limits, counts);
       const overFairUse =
         limits.words === null && limits.fairUseWordsPerDay !== undefined && counts.today >= limits.fairUseWordsPerDay;
+
+      if (isExtra && status.extras?.isExceeded) {
+        logger.warn('Extra-tools limit reached', { request_id: req.id, uid, plan: access.plan, task, used: status.extras.used });
+        return next(
+          new AppError(
+            'WORD_LIMIT_REACHED',
+            `Your plan includes ${status.extras.limit.toLocaleString('en-US')} words ` +
+              `a ${status.period} for Rewrite, Translate and Write, and they are used up. Upgrade to keep using them, ` +
+              'or try again when it resets. Grammar checks still work.',
+            429,
+            { plan: access.plan, scope: 'extras', used: status.extras.used, limit: status.extras.limit, resetAt: status.resetAt },
+          ),
+        );
+      }
 
       if (status.isExceeded || overFairUse) {
         logger.warn('Word limit reached', { request_id: req.id, uid, plan: access.plan, used: status.used, limit: status.limit, overFairUse });
@@ -96,7 +113,7 @@ export function wordQuota(task: WordTask) {
     req.chargedWords = words;
     res.on('finish', () => {
       if (res.statusCode >= 400) return;
-      wordUsageRepository.add(uid, words).catch((err) =>
+      wordUsageRepository.add(uid, words, new Date(), isExtra).catch((err) =>
         logger.error('Failed to record word usage', { request_id: req.id, uid, words, err: (err as Error).message }),
       );
     });

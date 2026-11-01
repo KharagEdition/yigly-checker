@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Formatted document from the web editor (TipTap JSON, serialized). `content` stays plain text for the apps. */
+const richContent = z.string().max(400_000, 'richContent must not exceed 400,000 characters');
+
 export const createDocumentSchema = z.object({
   title: z
     .string()
@@ -10,15 +13,17 @@ export const createDocumentSchema = z.object({
     .string()
     .max(50000, 'content must not exceed 50,000 characters')
     .default(''),
+  richContent: richContent.optional(),
 });
 
 export const updateDocumentSchema = z
   .object({
     title: z.string().trim().min(1).max(200).optional(),
     content: z.string().max(50000).optional(),
+    richContent: richContent.optional(),
   })
-  .refine((data) => data.title !== undefined || data.content !== undefined, {
-    message: 'At least one field (title or content) must be provided',
+  .refine((data) => data.title !== undefined || data.content !== undefined || data.richContent !== undefined, {
+    message: 'At least one field (title, content or richContent) must be provided',
   });
 
 export const incrementCorrectionsSchema = z.object({

@@ -1,7 +1,8 @@
 /**
  * Plans — what each paid level allows, in words (see utils/word-count.ts).
  *
- *   Free     2,000 words a day,       500 characters per request
+ *   Free     5,000 words a day (of which at most 200 for Rewrite, Translate and Write),
+ *            500 characters per request
  *   Starter  200,000 words a month,   2,000 characters per request
  *   Premium  no word limit (a hidden fair-use cap per day), no per-request cap beyond each endpoint's own maximum
  *
@@ -26,12 +27,17 @@ export interface PlanLimits {
   maxChars: number | null;
   /** Abuse guard for unlimited plans: words per day. Not shown to users. */
   fairUseWordsPerDay?: number;
+  /** Cap per period for the extra tools (tone, translation, content), within `words`. Unset = no separate cap. */
+  extrasWords?: number;
 }
+
+/** Tasks that count against `extrasWords`. Grammar (and Humanize, Premium-only) do not. */
+export const EXTRA_TASKS = ['tone', 'translation', 'content'] as const;
 
 export type WordLimitsConfig = Record<Plan, PlanLimits>;
 
 export const DEFAULT_WORD_LIMITS: WordLimitsConfig = {
-  free: { period: 'day', words: 2_000, maxChars: 500 },
+  free: { period: 'day', words: 5_000, maxChars: 500, extrasWords: 200 },
   starter: { period: 'month', words: 200_000, maxChars: 2_000 },
   premium: { period: 'month', words: null, maxChars: null, fairUseWordsPerDay: 100_000 },
 };
