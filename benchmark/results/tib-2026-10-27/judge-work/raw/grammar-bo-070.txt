@@ -1,0 +1,109 @@
+grammar-bo-277 A,L,AO 65 100 100 70 | genitive མཐོང་གྱི left
+grammar-bo-277 B 100 70 95 75 | all fixed; final ཡོད changed to འདུག།
+grammar-bo-277 C,E,V,W,Z,AF 35 100 100 40 | only དགོན་པ tsheg fixed
+grammar-bo-277 F,AE,AI 65 100 100 60 | la-don made དུ, still wrong
+grammar-bo-277 G 30 55 90 25 | one fix; introduced ཕྱེད་ཀྱི and སོང། without tsheg
+grammar-bo-277 K 65 100 100 60 | la-don པ་ཏུ left
+grammar-bo-277 M 0 5 50 5 | nothing fixed; ངས་ཚོ, ཞལ་སང, ཕེབས, བཞེངས་འཁོར
+grammar-bo-277 N 65 70 100 55 | genitive left; wrong ང་ཚོས on ཕྱིན
+grammar-bo-277 P 100 40 90 60 | all fixed; wrong ང་ཚོས and ཕེབས for self
+grammar-bo-277 Q,AC 0 100 100 25 | returned unchanged
+grammar-bo-277 R,AJ 65 90 100 60 | la-don left; needless རི་རྩེར
+grammar-bo-277 U 65 95 100 65 | la-don རུ valid; genitive left
+grammar-bo-277 X 100 90 100 95 | all fixed (དགོན་པ་ལ valid)
+grammar-bo-277 AA 100 85 100 95 | all fixed (པ་ལ valid); needless རི་རྩེར
+grammar-bo-277 AD 35 55 95 25 | one fix; wrong ང་ཚོས, tsheg removed in རྩེནས
+grammar-bo-277 AG 0 55 90 10 | nothing fixed; garbled ཕྱིན་པ་པའི
+grammar-bo-277 AK 100 50 90 60 | all fixed; ungrammatical གི་ཡོད, ཤིན་ཏུ reword
+grammar-bo-277 AL 35 60 90 25 | one fix; wrong མཐོང་གིས, ལྟ་མོ
+grammar-bo-277 AM 100 90 100 95 | all fixed; needless རི་རྩེར
+grammar-bo-277 AN 65 70 85 55 | la-don left; འགོར changed to འགྲོ
+grammar-bo-278 A 25 80 95 30 | ergative dropped not fixed; misspelled གཟིམ་ཤར; ནམ left
+grammar-bo-278 B,H,U,AA,AD,AF,AH,AI,AK 35 100 100 40 | only ཚང་མས fixed
+grammar-bo-278 C 0 15 60 10 | nothing fixed; ངའི, གནང, བྱེད errors introduced
+grammar-bo-278 D 100 80 95 95 | all fixed; བསྐུར་གནང, ཟོས, ཡིན་ནམ acceptable
+grammar-bo-278 E,F,L,Y 0 100 100 25 | returned unchanged
+grammar-bo-278 G,P 65 65 95 55 | ནམ left; ཕེབས for own going
+grammar-bo-278 I,AN 65 100 100 65 | ནམ left (གཟིམ་ཤག་ལ valid)
+grammar-bo-278 J 35 100 100 40 | only གཟིམ་ཤག fixed
+grammar-bo-278 K,AL 65 70 95 55 | ནམ left; བཞེས for own eating
+grammar-bo-278 M 35 70 85 40 | only ཚང་མས fixed; odd ཡིན་པར་མཁྱེན
+grammar-bo-278 N 100 95 100 100 | all fixed; ཡིན་ནམ improves the question
+grammar-bo-278 O 100 70 95 80 | all fixed; བཞེས for own eating
+grammar-bo-278 Q 35 65 95 35 | only གཟིམ་ཤག fixed; ཕེབས for self
+grammar-bo-278 R 0 50 90 15 | nothing fixed; ཞལ་སང and ཕེབས added
+grammar-bo-278 S 65 70 95 55 | ནམ left; ཕེབས for self
+grammar-bo-278 T 100 70 90 85 | all fixed; དེ་ལ and dropped གི
+grammar-bo-278 V 65 100 100 65 | question particle ནམ left
+grammar-bo-278 W 35 45 85 35 | only ཚང་མས fixed; བཟོས made གསོས, བཞེས for self
+grammar-bo-278 X 100 80 100 95 | all fixed; humble བཅར and ཡིན་ནམ acceptable
+grammar-bo-278 Z 65 100 100 65 | ཁང་པར honorific left
+grammar-bo-278 AB 0 40 90 15 | nothing fixed; wrong གིས, ཚོས, ང་ཚོས added
+grammar-bo-278 AC 20 30 75 20 | aunt addressed ཁྱོད; malformed གཟིམ་ཤགར
+grammar-bo-278 AE 65 45 85 45 | ནམ left; meat ཕེབས, བཞེས for self
+grammar-bo-278 AG 65 100 100 65 | ergative ཚང་མ་ཀྱིས left
+grammar-bo-278 AJ 100 50 90 70 | all fixed; བཞེས and ཕེབས for self
+grammar-bo-278 AM 65 50 90 45 | ནམ left; བཞེས and ཕེབས for self
+grammar-bo-279 A 60 75 90 55 | connectives left; play title changed to གྲོགས་པོའི
+grammar-bo-279 B,H,I,J,P,R,T,U,V,Z,AA,AC,AE,AM,AO 40 100 100 40 | fixed 2 of 5; connectives and la-don left
+grammar-bo-279 C 40 50 85 35 | fixed 2; ཕུབ made ཕེབས, sentence split
+grammar-bo-279 D 60 85 90 55 | connectives left; དགོན་པའི acceptable alternative
+grammar-bo-279 E 50 25 40 40 | thangka changed to a lama སྐུ་རྗེ, ལྷ་མོ swap
+grammar-bo-279 F 20 100 100 25 | only shad-tsheg fixed
+grammar-bo-279 G 0 100 100 20 | returned unchanged
+grammar-bo-279 K 45 85 90 40 | fixed ཞིང and དུས་ཆེན; ནས changes meaning; others left
+grammar-bo-279 L 60 60 95 45 | connectives left; གཟིགས for public
+grammar-bo-279 M 55 90 100 45 | འཁྲབ made ཞིང, wrong; la-don left
+grammar-bo-279 N 100 20 50 45 | fixed but play title replaced, ཡི particles wrong
+grammar-bo-279 O 40 75 95 30 | fixed 2; worse དགོན་པས་སུ
+grammar-bo-279 Q 40 50 70 30 | fixed 2; གོས corrupted to གིས
+grammar-bo-279 S 40 65 90 30 | fixed 2; festival name misspelled ཤོག་ཏོན
+grammar-bo-279 W 60 100 100 60 | both connectives left
+grammar-bo-279 X 40 55 95 30 | fixed 2; གཟིགས for public, ལྟ་མོ error
+grammar-bo-279 Y 20 100 100 25 | only དུས་ཆེན fixed
+grammar-bo-279 AB 60 55 85 45 | connectives left; added ཤུགས, wrong མང་པོས
+grammar-bo-279 AD 40 75 95 30 | fixed 2; introduced ལྟ་མོ
+grammar-bo-279 AF 60 85 100 60 | connectives left; རུ valid; needless ཞོ་སྟོན
+grammar-bo-279 AG 60 45 60 45 | ལྟ་ཅིང left; ནས and dropped གོས lose thangka
+grammar-bo-279 AH 40 40 65 35 | fixed 2; dropped thangka, ནས, split sentence
+grammar-bo-279 AI 100 20 60 50 | fixed but thangka made སྐུ་གོས, tense and aspect rewrites
+grammar-bo-279 AJ 20 10 40 10 | one fix; honorific misuse, garbled གོས་པ, གསུངས
+grammar-bo-279 AK 50 60 80 35 | fixed 2; garbled སྐུ་གོས་སྐུ
+grammar-bo-279 AL 0 60 85 10 | nothing fixed; garbled མཇལ་རའི
+grammar-bo-279 AN 90 30 85 60 | fixed; honorific གཟིགས བཞེས ཕེབས for public
+grammar-bo-280 A 5 95 100 20 | tsheg added but no shad; nothing else fixed
+grammar-bo-280 B,K,AH 0 100 100 25 | returned unchanged
+grammar-bo-280 C 50 15 75 45 | ཡིན་དམ left; honorific rewrite throughout, ཞལ་ཟས
+grammar-bo-280 D 65 90 100 65 | ཡིན་དམ left; ལགས། acceptable
+grammar-bo-280 E 50 20 75 35 | ཡིན་དམ left; honorific rewrite, ཟ་མ, wrong གསུངས་གྱི
+grammar-bo-280 F 35 90 100 35 | only shad fixed; shad after ལ
+grammar-bo-280 G,H,AG 65 100 100 65 | question particle དམ left
+grammar-bo-280 I 0 70 95 15 | no shad; ཕེབས for brother
+grammar-bo-280 J 30 60 95 25 | space removed (ལཁྱོད); dropped ཀྱིས
+grammar-bo-280 L 35 95 100 35 | tsheg not shad; only ཁ་ལག fixed
+grammar-bo-280 M 65 10 40 35 | food advice changed to washing hands; honorific rewrite
+grammar-bo-280 N 65 90 100 60 | དམ left; extra shad after འདུག
+grammar-bo-280 O 5 85 100 15 | no shad; nothing fixed; shad after ལ
+grammar-bo-280 P 100 25 80 60 | all fixed; honorific rewrite, ཁྱོད་ཀྱིས, dropped ལོག
+grammar-bo-280 Q 35 35 85 30 | only ཁ་ལག fixed; honorific swaps
+grammar-bo-280 R 35 25 80 30 | dropped ཁྱོད, no shad; honorific swaps, འབུལ
+grammar-bo-280 S 65 90 100 60 | དམ left; shad after ལ
+grammar-bo-280 T 0 40 85 15 | nothing fixed; ཁྱོད་ཀྱིས, གོས error
+grammar-bo-280 U 65 65 95 55 | དམ left; ཕྱག་ལས and shads
+grammar-bo-280 V 0 70 95 20 | nothing fixed; གསུངས་པ added
+grammar-bo-280 W 65 20 80 40 | དམ left; honorific rewrite, wrong གསུངས་གྱི
+grammar-bo-280 X 100 45 90 75 | all fixed; ཕེབས, བཞེས, གསུང swaps
+grammar-bo-280 Y 65 55 95 60 | དམ left; ཕེབས and གསུངས
+grammar-bo-280 Z 0 70 90 10 | nothing fixed; garbled ཡིན་དམིགས
+grammar-bo-280 AA 65 75 95 55 | shad left; introduced རྒྱུག
+grammar-bo-280 AB 65 90 100 55 | དམ left; stray shad after འདུག
+grammar-bo-280 AC 35 15 45 30 | food changed to hands; ཕྱག་ལས, honorific swaps
+grammar-bo-280 AD 0 0 5 0 | garbled throughout
+grammar-bo-280 AE 0 15 45 15 | nothing fixed; garbled ཕྱག་ཡག་པོ, honorific swaps
+grammar-bo-280 AF 65 15 75 40 | དམ left; honorific rewrite, double ergative
+grammar-bo-280 AI 100 25 80 65 | all fixed; honorific rewrite throughout
+grammar-bo-280 AJ 65 95 100 60 | tsheg instead of shad after ལ
+grammar-bo-280 AK 65 80 100 55 | དམ left; two shads added
+grammar-bo-280 AL 0 25 50 15 | nothing fixed; food made hands, honorifics
+grammar-bo-280 AM 100 90 100 95 | all fixed; needless shad after ལ
+grammar-bo-280 AN 65 25 80 50 | no shad after ལགས; honorific rewrite

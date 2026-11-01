@@ -1,0 +1,123 @@
+translation-bo-en-139 A 100 85 100 | accurate; missing article in using computer
+translation-bo-en-139 B 100 100 100 | clean
+translation-bo-en-139 C 0 10 10 | unrelated text about Tibetan script history
+translation-bo-en-139 D 95 100 100 | email address slightly added
+translation-bo-en-139 E 95 90 100 | three spelled out; sample writing awkward
+translation-bo-en-139 F 100 100 100 | clean
+translation-bo-en-139 G 75 90 100 | typesetter instead of editor; currency dropped
+translation-bo-en-139 H 80 70 100 | typesetter/editor hedge; odd paste/processing tools phrase
+translation-bo-en-139 I 100 100 100 | clean
+translation-bo-en-139 J 100 100 100 | clean
+translation-bo-en-139 K 100 95 100 | a sample writing slightly off
+translation-bo-en-139 L,M,Y 100 100 100 | clean
+translation-bo-en-139 N 100 100 100 | clean
+translation-bo-en-139 O 45 60 90 | typist, Kamboodra untranslated, last sentence wrong
+translation-bo-en-139 P 100 100 100 | clean
+translation-bo-en-139 Q 100 100 100 | clean
+translation-bo-en-139 R 70 95 100 | computer skill replaced by editing/proofreading; address dropped
+translation-bo-en-139 S 100 100 100 | clean
+translation-bo-en-139 T 10 60 50 | mostly invented: transcription, page count, exhibition
+translation-bo-en-139 U 100 100 100 | clean
+translation-bo-en-139 V 100 100 100 | clean
+translation-bo-en-139 W 95 95 100 | currency dropped; set of writing samples
+translation-bo-en-139 X 95 95 100 | biography and contact slightly off
+translation-bo-en-139 Z 90 100 100 | dollars unlikely currency
+translation-bo-en-139 AA 100 100 100 | clean
+translation-bo-en-139 AB 40 75 90 | Chinese editor, Word, refer to title below
+translation-bo-en-139 AC 80 100 100 | InDesign instead of computer; email
+translation-bo-en-139 AD 5 50 30 | unrelated textbook and teaching text
+translation-bo-en-139 AE 95 100 100 | currency dropped
+translation-bo-en-139 AF 95 100 100 | three spelled out
+translation-bo-en-139 AG 60 95 100 | typesetting worker, address dropped
+translation-bo-en-139 AH 95 90 100 | script editor; a sample writing awkward
+translation-bo-en-139 AI 100 100 100 | clean
+translation-bo-en-139 AJ 95 100 100 | editing experience added; three spelled out
+translation-bo-en-139 AK 100 100 100 | clean
+translation-bo-en-139 AL 90 100 100 | dollars unlikely currency
+translation-bo-en-139 AM 90 95 100 | ngultrum unlikely; sample writing piece
+translation-bo-en-139 AN 90 100 100 | ngultrum unlikely currency
+translation-bo-en-139 AO 70 90 100 | typesetter instead of editor; address on the right
+translation-bo-en-139 AP 100 100 100 | clean
+translation-bo-en-140 A 85 95 100 | computer instead of printer
+translation-bo-en-140 B 70 85 100 | lunch break lost as office hours; Zhaxi pinyin
+translation-bo-en-140 C 95 100 100 | absent for sent apologies; otherwise clean
+translation-bo-en-140 D 50 70 100 | resigned, 1 to 2 hours, Zha Xi
+translation-bo-en-140 E 30 80 100 | opinions, factory building, one to two years invented
+translation-bo-en-140 F 90 95 100 | of the coming year added
+translation-bo-en-140 G 55 95 100 | Tibetan calendar, working hours, phone
+translation-bo-en-140 H 0 10 10 | garbled unrelated text
+translation-bo-en-140 I 90 95 100 | machine vague for printer
+translation-bo-en-140 J 55 75 100 | 1 to 2 hours, computer, fourth month
+translation-bo-en-140 K 100 100 100 | clean
+translation-bo-en-140 L 0 10 10 | garbled unrelated text
+translation-bo-en-140 M 60 95 100 | resignations, working hours instead of lunch
+translation-bo-en-140 N 100 100 100 | clean
+translation-bo-en-140 O 100 100 100 | clean
+translation-bo-en-140 P 85 100 100 | computer instead of printer
+translation-bo-en-140 Q 95 95 100 | fourth month for April; clean otherwise
+translation-bo-en-140 R 90 100 100 | machine vague; fourth month
+translation-bo-en-140 S 0 5 10 | unrelated list of calendar months
+translation-bo-en-140 T 80 100 100 | resigned instead of sent apologies
+translation-bo-en-140 U 50 95 100 | reports, working hours, proposed, computer
+translation-bo-en-140 V 100 95 100 | clean; minute-style phrasing
+translation-bo-en-140 W 85 100 100 | computer instead of printer
+translation-bo-en-140 X 20 85 80 | invited, two-hour meeting, auspicious item, wrong date
+translation-bo-en-140 Y 35 75 100 | one-to-two-hour meeting, gadget; lunch break lost
+translation-bo-en-140 Z 70 100 100 | working hours, piece of equipment
+translation-bo-en-140 AA 15 85 80 | Water Rabbit year, 10 to 12, lunar proposal, next Monday
+translation-bo-en-140 AB 30 70 100 | Tibetan month, one to two hours, fan, wrong next meeting
+translation-bo-en-140 AC 95 85 100 | outer calendar literal and awkward
+translation-bo-en-140 AD 65 90 100 | lunar month, camera
+translation-bo-en-140 AE 25 90 100 | proposals, budget review, appliance, Tuesday
+translation-bo-en-140 AF 95 95 100 | fourth month for April
+translation-bo-en-140 AG 85 100 100 | computer instead of printer
+translation-bo-en-140 AH 60 85 100 | 8th meeting of April, office hours, computer
+translation-bo-en-140 AI 75 80 100 | outer calendar, camera
+translation-bo-en-140 AJ 90 95 100 | machine vague; fourth month
+translation-bo-en-140 AK 90 100 100 | machine vague for printer
+translation-bo-en-140 AL 25 85 90 | deadline months, lunar calendar copy invented
+translation-bo-en-140 AM 100 100 100 | clean
+translation-bo-en-140 AN 10 40 50 | seven men two women, magic mirror, garbled
+translation-bo-en-140 AO 75 95 100 | lunar month, working hours instead of lunch
+translation-bo-en-141 A 100 100 100 | clean
+translation-bo-en-141 B 20 50 70 | offering of food; guests, weddings, farewells, bowing lost
+translation-bo-en-141 C 0 10 20 | unrelated religious text
+translation-bo-en-141 D 80 95 100 | engagements and on journeys for weddings and send-offs
+translation-bo-en-141 E 100 95 100 | clean; slightly stilted last sentence
+translation-bo-en-141 F 100 100 100 | clean
+translation-bo-en-141 G 100 95 100 | farewell send-offs redundant
+translation-bo-en-141 H 50 95 100 | guests and weddings dropped, religious ceremonies added
+translation-bo-en-141 I 80 100 100 | weddings dropped
+translation-bo-en-141 J 100 100 100 | clean
+translation-bo-en-141 K 100 100 100 | clean
+translation-bo-en-141 L 70 95 100 | providing guidance wrong; weddings dropped
+translation-bo-en-141 M 100 100 100 | clean
+translation-bo-en-141 N 40 80 80 | snow for khata, monks, funerals for farewells
+translation-bo-en-141 O 100 100 100 | clean
+translation-bo-en-141 P 100 100 100 | clean
+translation-bo-en-141 Q 100 100 100 | clean
+translation-bo-en-141 R 75 95 100 | weddings dropped, beautiful tradition added
+translation-bo-en-141 S 100 100 100 | clean
+translation-bo-en-141 T 90 100 100 | celebrations vague for weddings
+translation-bo-en-141 U 60 90 100 | white flag; farewells replaced by ceremonial occasions
+translation-bo-en-141 V 100 95 100 | clean; occasions of weddings slightly stiff
+translation-bo-en-141 W 100 100 100 | clean
+translation-bo-en-141 X 100 100 100 | clean
+translation-bo-en-141 Y 100 100 100 | clean
+translation-bo-en-141 Z 0 20 30 | unrelated text about the white lotus
+translation-bo-en-141 AA 70 85 100 | teacher-student farewells wrong; weddings dropped
+translation-bo-en-141 AB 100 100 100 | clean
+translation-bo-en-141 AC 100 100 100 | clean
+translation-bo-en-141 AD 100 100 100 | clean
+translation-bo-en-141 AE 100 100 100 | clean
+translation-bo-en-141 AF 100 100 100 | clean
+translation-bo-en-141 AG 90 95 100 | khabtag spelling; service added
+translation-bo-en-141 AH 100 95 100 | clean; bowing slightly without head
+translation-bo-en-141 AI 50 90 100 | purity, teachings; weddings and farewells dropped
+translation-bo-en-141 AJ 100 90 100 | clean; Tibetan script left in parentheses
+translation-bo-en-141 AK 100 100 100 | clean
+translation-bo-en-141 AL 45 85 90 | hat, forehead without bowing, weddings dropped
+translation-bo-en-141 AM 100 95 100 | clean
+translation-bo-en-141 AN 5 15 30 | garbled text
+translation-bo-en-141 AO 90 75 100 | wordy; escort to the wedding muddled
+translation-bo-en-141 AP 100 100 100 | clean

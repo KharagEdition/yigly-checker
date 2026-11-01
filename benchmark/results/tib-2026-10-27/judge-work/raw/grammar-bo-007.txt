@@ -1,0 +1,38 @@
+grammar-bo-025 A 0 100 100 70 | returned unchanged, final shad missing
+grammar-bo-025 C,AH 100 50 80 70 | shad added; needless honorific ཞལ་ལག་བཞེས for Tashi
+grammar-bo-025 H,N 100 60 85 65 | shad added; ཟ changed to noun ཟས, new error
+grammar-bo-025 P 100 75 95 80 | shad added; dropped བ, needless change
+grammar-bo-025 S 100 25 60 40 | shad added; inserted ཁོས and honorific, garbled
+grammar-bo-025 T 100 30 60 40 | shad added; ཁ་ལག changed to nonsense ཞལ་ཕྱག
+grammar-bo-025 AA 100 75 95 80 | shad added; ཟ changed to ཟོས, needless
+grammar-bo-025 AC 100 40 75 55 | shad added; mixed honorific ཁ་ཟས་བཞེས, needless
+grammar-bo-025 AF 100 50 80 60 | shad added; mixed honorific ཁ་ལག་བཞེས, needless
+grammar-bo-025 AJ 100 30 50 35 | shad added; ཁ་ལག replaced by ཕྱག (hand), meaning broken
+grammar-bo-025 AK 100 70 95 75 | shad added; ཟ changed to བཟས, needless
+grammar-bo-025 AL 100 55 80 75 | shad added; needless full honorific for Tashi
+grammar-bo-025 AM 50 90 100 65 | shad added but with tsheg before it after ད, still wrong
+grammar-bo-026 B,P,AI 100 45 75 75 | fixed; needless honorific ཁོང and ཕེབས
+grammar-bo-026 C,D,U,AD,AF,AM 0 100 100 70 | returned unchanged, tsheg before shad left
+grammar-bo-026 G 100 25 50 40 | shad fixed but ཁོ་ཚོ garbled to ཁོ་ོ
+grammar-bo-026 J 100 30 70 50 | shad fixed; wrong ergative and needless honorific
+grammar-bo-026 R 0 30 60 35 | error left; ཁོ changed to ཁོས, breaking ཁོ་ཚོ
+grammar-bo-026 AA 100 20 60 40 | honorific rewrite with garbled ending ཡོད་པའི་རེད
+grammar-bo-026 AL 0 60 80 50 | error left; needless honorific ཕེབས
+grammar-bo-026 AN 100 60 90 70 | shad fixed; wrong ergative on intransitive verb
+grammar-bo-027 B,C,D,F,H,I,J,L,M,N,O,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AF,AH,AI,AJ,AK,AN,AO 0 100 100 70 | returned unchanged, connective error left
+grammar-bo-027 G 50 60 85 60 | connective removed, ཆུང་པོ་དཀར་པོ awkward without link
+grammar-bo-027 K 90 85 100 90 | valid alternative: colloquial connective ལ instead of ཞིང
+grammar-bo-027 AG 0 20 70 20 | error left; དཀར་ོ garbled, shad dropped
+grammar-bo-028 A 0 75 100 60 | final particle left; ལྷ་སར expanded to ལྷ་ས་ལ needlessly
+grammar-bo-028 D,H,U,AF 0 50 80 50 | final particle left; honorific ཕེབས mismatched with ཁོ
+grammar-bo-028 E,T,V 25 40 25 60 | question turned into a statement with སོང
+grammar-bo-028 F,K,L,M,O,R,S,W,X,AB,AC,AE,AJ,AL 0 100 100 70 | returned unchanged, wrong final particle left
+grammar-bo-028 G 85 75 95 90 | valid alternative question སླེབས་སོང་ངམ, adds སོང
+grammar-bo-028 I,J 0 45 80 50 | final particle left; needless honorific ཁོང and ཕེབས
+grammar-bo-028 P 0 15 30 25 | wrong ergative, honorific, question lost with དང
+grammar-bo-028 AD 0 60 60 40 | error left; garbled དམ་པ
+grammar-bo-028 AG 10 40 30 30 | question lost; སླེབས་པས changes meaning
+grammar-bo-028 AI 0 10 20 15 | garbled: ཁོས་ཚོ and དམིགས
+grammar-bo-028 AK 100 50 80 80 | particle fixed; needless honorific ཁོང and ཕེབས
+grammar-bo-028 AM 25 50 50 50 | question particle dropped, reads as statement
+grammar-bo-028 AN 25 40 25 55 | question turned into statement with ཟིན

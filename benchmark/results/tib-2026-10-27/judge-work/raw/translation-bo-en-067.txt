@@ -1,0 +1,125 @@
+translation-bo-en-199 A 45 55 90 | hands instead of back, ten breaths, thought clause garbled
+translation-bo-en-199 B 100 98 100 | clean
+translation-bo-en-199 C 92 97 100 | "thought arises" loses carried away; "good to begin" softens enough
+translation-bo-en-199 D 60 85 100 | back straight lost, "ten o'clock", mindfulness added
+translation-bo-en-199 E 95 95 100 | "acknowledge the feeling" slightly off
+translation-bo-en-199 F 0 25 50 | unrelated garbled text
+translation-bo-en-199 G 0 25 30 | unrelated nonsense about sky and hoof
+translation-bo-en-199 H 0 40 40 | unrelated text about teachings
+translation-bo-en-199 I 100 98 100 | clean
+translation-bo-en-199 J 72 85 100 | "Let your thoughts guide you" reverses the instruction
+translation-bo-en-199 K 97 88 100 | "Starting for ten minutes" awkward
+translation-bo-en-199 L 95 95 100 | "would be about right" softens enough
+translation-bo-en-199 M 100 98 100 | clean
+translation-bo-en-199 N,O 100 98 100 | clean
+translation-bo-en-199 P 100 98 100 | clean
+translation-bo-en-199 Q 98 98 100 | clean
+translation-bo-en-199 R 75 95 100 | last sentence turned into "I intend to start"
+translation-bo-en-199 S 97 96 100 | clean
+translation-bo-en-199 T 100 98 100 | clean
+translation-bo-en-199 U 80 95 100 | ten minutes mistranslated as ten o'clock
+translation-bo-en-199 V 5 50 50 | mostly invented content
+translation-bo-en-199 W 72 95 100 | last sentence replaced by "even a moment" claim
+translation-bo-en-199 X 72 93 100 | "tomorrow morning at 10 o'clock" wrong
+translation-bo-en-199 Y 93 88 100 | "guided by a thought" calque
+translation-bo-en-199 Z 72 85 100 | "Let your thoughts guide you" reverses meaning
+translation-bo-en-199 AA 88 97 100 | morning changed to daily; "to begin" lost
+translation-bo-en-199 AB 100 98 100 | clean
+translation-bo-en-199 AC 99 95 100 | clean; slightly wordy thought clause
+translation-bo-en-199 AD 78 88 100 | ten o'clock instead of ten minutes; "as a feeling"
+translation-bo-en-199 AE 100 98 100 | clean
+translation-bo-en-199 AF 65 80 100 | "pose"; thought sentence garbled
+translation-bo-en-199 AG 72 85 100 | "Let your mind guide you" wrong; practice not meditation
+translation-bo-en-199 AH 97 98 100 | thought carrying away generalized to wandering
+translation-bo-en-199 AI 45 65 85 | "sleep", thought sentence garbled
+translation-bo-en-199 AJ 85 95 100 | calm abiding added; morning dropped
+translation-bo-en-199 AK 100 97 100 | clean
+translation-bo-en-199 AL 100 98 100 | clean
+translation-bo-en-199 AM 100 98 100 | clean
+translation-bo-en-199 AN 5 55 50 | invented content, says meditation is not sufficient
+translation-bo-en-199 AO 100 98 100 | clean
+translation-bo-en-199 AP 70 90 100 | cushion added; ten o'clock instead of ten minutes
+translation-bo-en-200 A 50 80 80 | travel for a month, illness, boss, brother lost; "Mor"
+translation-bo-en-200 B 30 60 50 | son's fees, his mother, fever; letter garbled
+translation-bo-en-200 C 45 95 100 | London, cold weather, strict boss invented
+translation-bo-en-200 D 72 85 100 | boss strict breaks logic; grandmother as Uncle
+translation-bo-en-200 E 90 82 95 | "Rmo lags" left untranslated; otherwise correct
+translation-bo-en-200 F 92 96 100 | grandmother rendered as Uncle
+translation-bo-en-200 G 100 98 100 | clean
+translation-bo-en-200 H 100 96 100 | clean; slightly wordy
+translation-bo-en-200 I 100 97 100 | clean
+translation-bo-en-200 J 0 40 20 | unrelated religious text
+translation-bo-en-200 K 92 97 100 | grandmother rendered as Uncle
+translation-bo-en-200 L 80 78 90 | "Mr. Nmo", brother lost, awkward "after one month has passed"
+translation-bo-en-200 M 65 85 100 | quite ill, harsh employer breaks logic, Chongpo as name
+translation-bo-en-200 N 100 98 100 | clean
+translation-bo-en-200 O 75 88 95 | "eldest in my generation" for kind boss; "Mo"
+translation-bo-en-200 P 100 98 100 | clean
+translation-bo-en-200 Q 5 30 40 | garbled, mostly invented
+translation-bo-en-200 R 88 92 95 | "Rampa" for grandmother; younger dropped
+translation-bo-en-200 S 100 97 100 | clean
+translation-bo-en-200 T 100 98 100 | clean
+translation-bo-en-200 U 100 98 100 | clean
+translation-bo-en-200 V 100 94 100 | clean; "your medicine expenses, mother" a bit odd
+translation-bo-en-200 W 88 93 92 | "Mr. Ramo" for grandmother
+translation-bo-en-200 X 100 96 100 | clean
+translation-bo-en-200 Y 100 98 100 | clean
+translation-bo-en-200 Z 100 98 100 | clean
+translation-bo-en-200 AA 100 96 100 | clean
+translation-bo-en-200 AB 100 96 100 | clean
+translation-bo-en-200 AC 100 98 100 | clean
+translation-bo-en-200 AD 92 97 100 | grandmother rendered as Uncle
+translation-bo-en-200 AE 90 97 100 | grandmother as Auntie; sibling vague
+translation-bo-en-200 AF 100 98 100 | clean
+translation-bo-en-200 AG 95 96 100 | "your medical expenses" blurs mother; sign-off added
+translation-bo-en-200 AH 100 98 100 | clean
+translation-bo-en-200 AI 10 40 50 | garbled, mostly invented
+translation-bo-en-200 AJ 65 92 80 | Lille, strict boss; Dad/Mom too casual
+translation-bo-en-200 AK 72 92 100 | "I am a responsible person" for kind boss; Chungpo as name
+translation-bo-en-200 AL 30 85 90 | Lhasa, water, 20 yuan, aunt; illness and boss lost
+translation-bo-en-200 AM 15 65 60 | addressed to uncle and aunt; mostly wrong
+translation-bo-en-200 AN 82 95 75 | strict boss breaks logic; Dad/Mom/Grandma too casual
+translation-bo-en-200 AO 100 98 100 | clean
+translation-bo-en-200 AP 30 92 85 | sent last month, gifts invented, illness and boss lost
+translation-bo-en-201 A 99 97 100 | clean
+translation-bo-en-201 B 100 98 100 | clean
+translation-bo-en-201 C 100 98 100 | clean
+translation-bo-en-201 D 5 60 70 | mostly invented content
+translation-bo-en-201 E 88 93 100 | fox for wolf; paragraphs merged
+translation-bo-en-201 F 0 50 20 | unrelated Dalai Lama quote
+translation-bo-en-201 G 60 92 100 | morning class, Mondays, fox and wolf, captivated
+translation-bo-en-201 H 100 96 100 | clean
+translation-bo-en-201 I 85 97 100 | pond for garden, fox for wolf
+translation-bo-en-201 J 20 30 60 | garbled, contains "Wait."; mostly invented
+translation-bo-en-201 K 100 98 100 | clean
+translation-bo-en-201 L 100 98 100 | clean
+translation-bo-en-201 M 78 90 100 | small building, on foot lost, crow for wolf
+translation-bo-en-201 N 99 98 100 | clean
+translation-bo-en-201 O 80 92 100 | garden lost, jackal and goat
+translation-bo-en-201 P 82 97 100 | weekend, duck and goat
+translation-bo-en-201 Q 100 98 100 | clean
+translation-bo-en-201 R 88 92 100 | sheep and goat instead of wolf and sheep
+translation-bo-en-201 S 97 98 100 | river for stream, minor
+translation-bo-en-201 T 80 95 100 | town, morning exercises instead of walking
+translation-bo-en-201 U 92 98 100 | courtyard for garden; every day for morning
+translation-bo-en-201 V 100 98 100 | clean
+translation-bo-en-201 W 85 97 100 | Monday, rabbit for wolf
+translation-bo-en-201 X 30 85 100 | stream, garden, story, helping mother lost; much invented
+translation-bo-en-201 Y 100 98 100 | clean
+translation-bo-en-201 Z 100 98 100 | clean
+translation-bo-en-201 AA 85 97 100 | pond for garden, fox for wolf
+translation-bo-en-201 AB 70 95 100 | river, town, monkey and fox, Auntie
+translation-bo-en-201 AC 100 98 100 | clean
+translation-bo-en-201 AD 92 97 100 | fox for wolf
+translation-bo-en-201 AE 100 98 100 | clean
+translation-bo-en-201 AF 88 94 100 | monkey for wolf; paragraphs merged
+translation-bo-en-201 AG 55 92 100 | Chinese class, stream and garden lost, monkeys
+translation-bo-en-201 AH 97 98 100 | morning dropped; lamb fine
+translation-bo-en-201 AI 92 97 100 | fox for wolf
+translation-bo-en-201 AJ 35 55 80 | twenty-two students, story part garbled
+translation-bo-en-201 AK 93 97 100 | jackal for wolf
+translation-bo-en-201 AL 100 98 100 | clean
+translation-bo-en-201 AM 82 97 100 | greenhouse, crow for wolf
+translation-bo-en-201 AN 30 85 90 | past tense, storage rooms, sheep pen, tears, sister
+translation-bo-en-201 AO 100 98 100 | clean
+translation-bo-en-201 AP 35 88 90 | twenty students, grammar lesson, story lost

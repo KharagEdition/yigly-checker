@@ -1,0 +1,126 @@
+translation-bo-en-193 A 98 97 95 | clean; currency unit omitted
+translation-bo-en-193 B 100 97 95 | clean
+translation-bo-en-193 C 90 85 90 | Ngultrum odd; "stored in Tibetan" calque
+translation-bo-en-193 D 0 0 0 | unrelated population text
+translation-bo-en-193 E 70 75 85 | letter not manuscript; "convert at a rate"; "stored"
+translation-bo-en-193 F 65 85 70 | "Please don't send" reverses thanks; convert
+translation-bo-en-193 G 5 50 50 | mostly invented
+translation-bo-en-193 H 5 40 40 | garbled
+translation-bo-en-193 I 40 65 70 | thanks reversed; chapters "converted into payment"
+translation-bo-en-193 J 30 65 75 | lessons converted into yuan; past tense; garbled
+translation-bo-en-193 K 5 60 50 | lease, PDF, won; unrelated
+translation-bo-en-193 L 35 70 75 | translation lost; fee changed; release
+translation-bo-en-193 M 70 75 90 | chapters "converted to a fee"; "standardized"
+translation-bo-en-193 N 80 92 85 | "not sending" reverses thanks
+translation-bo-en-193 O 90 90 95 | Ngultrum odd; "or noted" added
+translation-bo-en-193 P 70 92 85 | "not sending"; translating into Tibetan wrong
+translation-bo-en-193 Q 30 70 75 | images converted into yuan
+translation-bo-en-193 R 40 90 85 | 2,500 words, two months, revise invented
+translation-bo-en-193 S 25 75 70 | calligraphy; chapters into yuan; sender reversed
+translation-bo-en-193 T 90 97 95 | letter for manuscript; otherwise clean
+translation-bo-en-193 U 40 85 80 | "I can pay" reverses fee; not sending
+translation-bo-en-193 V 40 85 85 | payment converted; second month; translation lost
+translation-bo-en-193 W 15 70 60 | mostly wrong
+translation-bo-en-193 X 10 55 60 | rent, letters; garbled
+translation-bo-en-193 Y 45 75 80 | not sending; fee converted; lessons
+translation-bo-en-193 Z 100 97 95 | clean
+translation-bo-en-193 AA 55 80 80 | not sending; chapters converted into rupees
+translation-bo-en-193 AB 92 94 95 | "handwritten letter" slightly off
+translation-bo-en-193 AC 80 95 90 | not sending yet; "complete" for translate
+translation-bo-en-193 AD 50 85 85 | not sending; return chapters; next month
+translation-bo-en-193 AE 92 95 95 | notes for manuscript; Ngultrum odd
+translation-bo-en-193 AF 80 95 90 | "not sending" reverses thanks
+translation-bo-en-193 AG 60 80 85 | not sending; chapters converted into a fee
+translation-bo-en-193 AH 82 96 90 | "not sending" reverses thanks
+translation-bo-en-193 AI 92 88 95 | "convert" for translate
+translation-bo-en-193 AJ 75 95 90 | "not sending the letter yet"
+translation-bo-en-193 AK 60 85 90 | chapters converted into rupees
+translation-bo-en-193 AL 0 30 30 | unrelated calendar text
+translation-bo-en-193 AM 10 40 50 | garbled
+translation-bo-en-193 AN 55 75 85 | not sending; "translate into rupees"
+translation-bo-en-193 AO 92 97 95 | letter for manuscript; otherwise clean
+translation-bo-en-193 AP 55 75 70 | "Please don't send"; convert at a rate
+translation-bo-en-194 A 88 92 95 | "after Tuesday" instead of next Tuesday
+translation-bo-en-194 B 30 50 70 | "red sun" day; garbled
+translation-bo-en-194 C 75 60 90 | "after Mars (Tuesday/Mars day)" garbled
+translation-bo-en-194 D 85 97 95 | afternoon instead of next
+translation-bo-en-194 E 88 95 95 | "after Tuesday"
+translation-bo-en-194 F 82 97 95 | Friday instead of Tuesday
+translation-bo-en-194 G 82 97 95 | Friday instead of Tuesday
+translation-bo-en-194 H 5 30 40 | red-eyed cow; garbled
+translation-bo-en-194 I 25 50 60 | red moon; mostly garbled
+translation-bo-en-194 J 95 97 95 | premises for shelves
+translation-bo-en-194 K 98 98 95 | clean; tidy for clean
+translation-bo-en-194 L 100 98 95 | clean
+translation-bo-en-194 M 75 90 95 | Sunday; shopping center
+translation-bo-en-194 N 100 98 95 | clean
+translation-bo-en-194 O 100 98 95 | clean
+translation-bo-en-194 P 100 98 95 | clean
+translation-bo-en-194 Q 100 98 95 | clean
+translation-bo-en-194 R 100 98 95 | clean
+translation-bo-en-194 S 97 98 95 | counters for shelves
+translation-bo-en-194 T 35 90 85 | afternoon, stairs, lighting; boxes dropped
+translation-bo-en-194 U 0 0 0 | unrelated religious text
+translation-bo-en-194 V 88 93 95 | "after this coming Tuesday"
+translation-bo-en-194 W 100 98 95 | clean
+translation-bo-en-194 X 97 98 95 | counters for shelves
+translation-bo-en-194 Y 65 95 95 | Monday; prices dropped
+translation-bo-en-194 Z 88 96 95 | "after Tuesday"
+translation-bo-en-194 AA 100 98 95 | clean
+translation-bo-en-194 AB 75 96 95 | afternoon; steps for shelves
+translation-bo-en-194 AC 45 92 85 | Labor Department, Friday, genuine products
+translation-bo-en-194 AD 95 98 95 | premises for shelves
+translation-bo-en-194 AE 97 98 95 | counters for shelves
+translation-bo-en-194 AF 0 0 0 | unrelated religious text
+translation-bo-en-194 AG 97 98 95 | counters for shelves
+translation-bo-en-194 AH 82 95 95 | Sunday instead of Tuesday
+translation-bo-en-194 AI 100 97 95 | clean
+translation-bo-en-194 AJ 40 80 85 | red day, storeroom, drum
+translation-bo-en-194 AK 25 80 75 | Red Eye Market; mostly wrong
+translation-bo-en-194 AL 85 98 95 | Monday instead of Tuesday
+translation-bo-en-194 AM 0 15 20 | garbled
+translation-bo-en-194 AN 0 0 0 | unrelated religious text
+translation-bo-en-194 AO 82 82 90 | Tuesday lost; "on stores" awkward
+translation-bo-en-194 AP 100 98 95 | clean
+translation-bo-en-195 A 100 98 95 | clean
+translation-bo-en-195 B 98 93 95 | clean; gloss slightly clunky
+translation-bo-en-195 C 10 30 50 | garbled
+translation-bo-en-195 D 88 96 95 | chili instead of charcoal
+translation-bo-en-195 E 15 85 70 | feast, butter, cheese; mostly wrong
+translation-bo-en-195 F 5 40 50 | garbled
+translation-bo-en-195 G 0 0 0 | unrelated text
+translation-bo-en-195 H 40 65 75 | nine dishes, rice, butter
+translation-bo-en-195 I 82 80 95 | thukpa; tea for salt; awkward joke phrase
+translation-bo-en-195 J 88 90 95 | thugpa; meatball for dough ball
+translation-bo-en-195 K 70 88 95 | strands, mustard; wool and charcoal lost
+translation-bo-en-195 L 95 92 95 | "dug thug" spelling odd
+translation-bo-en-195 M 100 98 95 | clean
+translation-bo-en-195 N 98 95 95 | clean
+translation-bo-en-195 O 100 95 95 | clean
+translation-bo-en-195 P 90 97 95 | guthuk reduced to "a soup"
+translation-bo-en-195 Q 0 0 0 | unrelated text
+translation-bo-en-195 R 100 98 95 | clean
+translation-bo-en-195 S 10 70 60 | breakfast, chili, dance; mostly wrong
+translation-bo-en-195 T 0 15 30 | garbled
+translation-bo-en-195 U 98 92 95 | clean; markdown asterisks
+translation-bo-en-195 V 30 30 70 | truncated with ellipses
+translation-bo-en-195 W 100 97 95 | clean
+translation-bo-en-195 X 70 92 95 | cotton and meat instead of wool and charcoal
+translation-bo-en-195 Y 80 92 95 | cotton added; charcoal dropped
+translation-bo-en-195 Z 100 98 95 | clean
+translation-bo-en-195 AA 50 85 85 | silk, wood; character meaning lost
+translation-bo-en-195 AB 95 97 95 | guthuk generalized to dumplings
+translation-bo-en-195 AC 75 90 95 | thukpa; cotton; wool and charcoal lost
+translation-bo-en-195 AD 0 0 0 | unrelated religious text
+translation-bo-en-195 AE 10 70 60 | ancient times; mostly wrong
+translation-bo-en-195 AF 5 60 55 | mostly wrong
+translation-bo-en-195 AG 88 90 95 | coin instead of charcoal
+translation-bo-en-195 AH 100 95 95 | clean
+translation-bo-en-195 AI 92 93 95 | meatball for dough ball
+translation-bo-en-195 AJ 100 97 95 | clean
+translation-bo-en-195 AK 100 97 95 | clean
+translation-bo-en-195 AL 75 92 95 | butter; wool and charcoal lost
+translation-bo-en-195 AM 100 96 95 | clean
+translation-bo-en-195 AN 100 90 95 | clean; clumsy "Because ... they"
+translation-bo-en-195 AO 98 90 95 | "as a kind of game" slightly off
+translation-bo-en-195 AP 95 97 95 | ash instead of charcoal

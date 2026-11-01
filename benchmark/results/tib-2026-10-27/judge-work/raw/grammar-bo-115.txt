@@ -1,0 +1,68 @@
+grammar-bo-457 A,E,I,N,U,AJ,AM 25 100 100 40 | only final shad added
+grammar-bo-457 B 0 10 40 10 | no fixes; sbyong brdar corrupted; last clause dropped
+grammar-bo-457 C 75 75 95 75 | las khungs nas, kyis and shad fixed; teacher honorific missed; leader verb changed
+grammar-bo-457 D,J,L,R,W,X,Y,AA,AC,AI,AL 50 100 100 60 | khrid kyis and shad fixed; missing ergative and honorific left
+grammar-bo-457 F 70 55 90 60 | three fixed; dropped go in go sgrig; slob ston byas pa yod not honorific
+grammar-bo-457 G 100 60 95 85 | all fixed; leader honorific, tshang mas and slob sbyong byed added
+grammar-bo-457 H 75 75 100 70 | three fixed; honorific missed; 'dug and tshang mas changes
+grammar-bo-457 K 75 85 100 70 | honorific and two fixed; las khungs gyis wrong allomorph; added rgyu
+grammar-bo-457 M,P 75 100 100 75 | three fixed; teacher honorific missed
+grammar-bo-457 O 40 70 90 35 | gnang added without gi; go changed to gi; ergatives left
+grammar-bo-457 Q 75 85 100 65 | three fixed; honorific missed; stray shad after la
+grammar-bo-457 S,AG 0 100 100 25 | returned unchanged
+grammar-bo-457 T 25 80 100 30 | only shad added; wrong ergative on dgong mo
+grammar-bo-457 V 75 70 100 70 | three fixed; honorific missed; added pa and office gnang
+grammar-bo-457 Z 75 65 100 70 | three fixed; teacher honorific missed; office and leader honorific added
+grammar-bo-457 AB 50 100 100 55 | office ergative and shad fixed; two left
+grammar-bo-457 AD 50 85 100 55 | kyis and shad fixed; leader verb made honorific
+grammar-bo-457 AE 50 65 90 50 | two fixed; slob bzhin pa yin wrong for teacher
+grammar-bo-457 AF 25 75 95 30 | only shad added; dropped go in go sgrig
+grammar-bo-457 AH 50 85 100 55 | honorific and shad fixed; two ergatives left; office gnang added
+grammar-bo-457 AK 50 85 100 55 | kyis and shad fixed; slob kyi 'dug, honorific missed
+grammar-bo-458 A 65 70 95 55 | two fixed; bskor gi left; lag changed to honorific phyag
+grammar-bo-458 B,G,H,Q,U,X,Y,AA,AC,AD,AF,AG,AJ,AM 35 100 100 50 | only yod pa'i fixed
+grammar-bo-458 C 35 75 100 40 | only bskor gyi fixed; gi red changed to gi yod twice
+grammar-bo-458 D,M,N,S,Z,AH,AL 65 100 100 70 | two fixed; bskor gi left
+grammar-bo-458 E,I,K,T 0 100 100 30 | returned unchanged
+grammar-bo-458 J 35 50 95 40 | one fixed; phyag wrong; extra shads and dropped dang
+grammar-bo-458 L 35 85 100 45 | one fixed; rgyag changed to byed
+grammar-bo-458 O 35 40 90 35 | one fixed; verb endings rewritten
+grammar-bo-458 P 35 65 100 30 | one fixed; gis yod wrong; rnying misspelled
+grammar-bo-458 R 0 50 90 15 | no fixes; Latin R inserted; added dper
+grammar-bo-458 W 35 80 100 45 | one fixed; red changed to yod twice
+grammar-bo-458 AB,AK 65 100 100 70 | two fixed; lha sa kyi left
+grammar-bo-458 AE 65 40 100 40 | two fixed; correct gi changed to wrong gyi twice
+grammar-bo-458 AI 0 35 80 20 | no fixes; verb auxiliaries dropped; la changed to pas
+grammar-bo-458 AN 0 30 70 15 | no fixes; brgya and rnying pa corrupted
+grammar-bo-459 A 50 85 100 50 | spelling fixed; kyang left; correct kyi changed to gi
+grammar-bo-459 B,G,AH 50 100 100 65 | spelling fixed; du kyang left
+grammar-bo-459 D,E,H,O,X,Y,AA,AD,AF,AG,AI,AK,AM 0 100 100 40 | returned unchanged
+grammar-bo-459 F 50 80 100 50 | spelling fixed; kyang left; stug misspelled thug
+grammar-bo-459 I 50 85 100 60 | spelling fixed; kyang left; ri mgo changed to ri rtse
+grammar-bo-459 J,Z 0 80 100 30 | no fixes; removed tsheg before shad after nga
+grammar-bo-459 N 0 30 80 15 | no fixes; gis/kyis wrong; kha ba garbled
+grammar-bo-459 Q 40 80 100 60 | dropped shis; gnam grang is acceptable; kyang left
+grammar-bo-459 R 0 75 95 30 | no fixes; honorific gsungs wrong for news
+grammar-bo-459 S 100 75 100 90 | both fixed; song to 'dug and ri mgor changes
+grammar-bo-459 U 50 70 90 45 | spelling fixed; grang du corrupted to grang ngur
+grammar-bo-459 V 50 75 95 55 | spelling fixed; kyang left; gsungs wrong for news
+grammar-bo-459 AB 0 40 70 20 | no fixes; dropped bshad song and stug
+grammar-bo-459 AC 0 50 85 20 | no fixes; honorific phebs and gsungs wrongly added
+grammar-bo-459 AE,AJ 100 100 100 100 | clean; du'ang is the valid contracted concessive
+grammar-bo-460 B 100 55 95 75 | both fixed; phebs on own going; shopkeeper gnang
+grammar-bo-460 D,E,M,AM 50 100 100 70 | ched du fixed; missing ergative left
+grammar-bo-460 G,V,W,AB,AD,AO 0 100 100 40 | returned unchanged
+grammar-bo-460 I 50 45 90 50 | ched du fixed; ergative left; phebs, nyo gnang, dga' tshor changes
+grammar-bo-460 J 100 70 90 70 | both fixed; discount word chag yang changed to kyang
+grammar-bo-460 L 100 85 100 95 | both fixed; rin gong changed to rin thang
+grammar-bo-460 O 0 75 90 25 | no fixes; ched corrupted to che
+grammar-bo-460 P 85 35 85 55 | fixed via lags kyis; many honorifics; bzhes wrong for buying
+grammar-bo-460 S,AI 50 100 100 70 | ergative fixed; ched su left
+grammar-bo-460 T 0 80 100 30 | no fixes; pas changed to pa nas
+grammar-bo-460 X 50 50 90 35 | ched du fixed; tsheg before shad removed; smyug gu garbled
+grammar-bo-460 AC 0 70 90 25 | no fixes; kha sang changed to zhal sang
+grammar-bo-460 AE 0 50 90 20 | no fixes; ngas dang wrong; phebs on own going
+grammar-bo-460 AF 100 90 100 95 | both fixed; smyu gu variant spelling
+grammar-bo-460 AG 65 80 100 60 | ergative fixed; ched du su keeps stray su
+grammar-bo-460 AJ 100 85 100 95 | both fixed; added la before dga' po
+grammar-bo-460 AL 85 35 60 55 | fixed; buying changed to gzigs, honorifics added

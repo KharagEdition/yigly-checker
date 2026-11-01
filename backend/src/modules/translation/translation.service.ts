@@ -1,11 +1,11 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { HumanMessage } from '@langchain/core/messages';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { detectLanguage } from '../../utils/language.detector';
+import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { languageName } from '../../utils/language-names';
 import { AppError } from '../../middleware/error.middleware';
@@ -77,6 +77,9 @@ export const translationService = {
       };
     }
 
+    // Tibetan source text runs through the Tibetan model chain; other text uses the default model.
+    const routingLang = languageForRouting(sanitizedText, sourceLang);
+
     // Build cache key params
     const cacheParams = {
       text: sanitizedText,
@@ -88,6 +91,8 @@ export const translationService = {
     const result = await withCache('translation', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
+        // Which model answered (the Tibetan chain may fall back to a later model).
+        const answered: { value?: AiCallResult } = {};
 
         // One model call. `extra` is appended as a follow-up instruction for the retry below.
         const callModel = async (extra?: string) => {
@@ -104,6 +109,12 @@ export const translationService = {
             textLength: sanitizedText.length,
             task: 'translation',
             requestId,
+            language: routingLang,
+            // A reply that is not valid translation JSON counts as a failed attempt, so the next model gets a turn.
+            validate: async (raw) => {
+              await parseAiJson(parser, cleanAiJsonResponse(raw), 'translation', requestId);
+            },
+            onResult: (r) => { answered.value = r; },
             usageOptions: tokenTracking ? {
               uid: tokenTracking.uid,
               reservationId: tokenTracking.reservationId,
@@ -149,12 +160,14 @@ export const translationService = {
           elapsed_ms: processingTimeMs,
         });
 
-        return { parsed, processingTimeMs };
+        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
     });
 
-    // Get model info from task-based routing
-    const { model, provider } = getAiModelInfo('translation');
+    // The model that actually answered; the routed model when a cached result has none.
+    const routed = getAiModelInfo('translation', routingLang);
+    const model = result.model ?? routed.model;
+    const provider = result.provider ?? routed.provider;
 
     return {
       original: sanitizedText,

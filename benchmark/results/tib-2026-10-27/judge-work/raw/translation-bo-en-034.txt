@@ -1,0 +1,124 @@
+translation-bo-en-100 A 95 80 100 | accurate; gloss repeats 60, "has 60 years" redundant
+translation-bo-en-100 B 100 95 100 | clean
+translation-bo-en-100 C 100 95 100 | clean
+translation-bo-en-100 D 55 85 100 | "number 1 to 60", "multiplying" misstates cycle
+translation-bo-en-100 E 100 95 100 | clean
+translation-bo-en-100 F 35 75 100 | rabjung lost; "twelve years and five cycles" wrong
+translation-bo-en-100 G 100 95 100 | clean
+translation-bo-en-100 H 0 40 50 | garbled, contradicts source
+translation-bo-en-100 I,N 100 95 100 | clean
+translation-bo-en-100 J 100 95 100 | clean
+translation-bo-en-100 K 100 97 100 | clean
+translation-bo-en-100 L 92 95 100 | rabjung name generalized to sexagenary
+translation-bo-en-100 M 100 95 100 | clean
+translation-bo-en-100 O 5 20 50 | garbled; metal horse wrong
+translation-bo-en-100 P 100 90 100 | clean; glosses slightly wordy
+translation-bo-en-100 Q 100 95 100 | clean
+translation-bo-en-100 R 5 60 50 | wrong content, Fire Tiger wrong
+translation-bo-en-100 S 100 95 100 | clean
+translation-bo-en-100 T 100 92 100 | clean
+translation-bo-en-100 U 25 50 80 | "every year 60 years", elements lost, Fire missing
+translation-bo-en-100 V 35 65 80 | "cycle of rebirth", elements mistranslated
+translation-bo-en-100 W,AJ 60 92 100 | stems/branches replace animals and elements
+translation-bo-en-100 X 100 97 100 | clean
+translation-bo-en-100 Y 100 92 100 | clean; "year-animals" slightly literal
+translation-bo-en-100 Z 100 95 100 | clean
+translation-bo-en-100 AA 100 88 100 | gloss redundant with "60 years"
+translation-bo-en-100 AB 92 97 100 | rabjung name dropped
+translation-bo-en-100 AC 90 88 100 | rabjung dropped; "year signs" literal
+translation-bo-en-100 AD 100 95 100 | clean
+translation-bo-en-100 AE 100 88 100 | gloss redundant with "has 60 years"
+translation-bo-en-100 AF 60 92 100 | ten stems/twelve branches instead of animals/elements
+translation-bo-en-100 AG 100 88 100 | clean; "year-signs", gloss slightly clunky
+translation-bo-en-100 AH 88 92 100 | rabjung generalized; "will be"; "signs" vague
+translation-bo-en-100 AI 100 95 100 | clean
+translation-bo-en-100 AK 100 95 100 | clean
+translation-bo-en-100 AL 90 70 100 | "cycle of the cycle" redundant; rabjung dropped
+translation-bo-en-100 AM 100 95 100 | clean
+translation-bo-en-100 AN 65 75 100 | "each zodiac year lasts 60 years" wrong
+translation-bo-en-100 AO 100 95 100 | clean
+translation-bo-en-100 AP 30 85 100 | "12 years and 5 months" wrong, elements lost
+translation-bo-en-101 A 100 90 100 | clean; "if I come" tense slip
+translation-bo-en-101 B 100 92 100 | clean; "convenient" repeated
+translation-bo-en-101 C 100 97 100 | clean
+translation-bo-en-101 D 100 93 95 | clean; "Can I" slightly less polite
+translation-bo-en-101 E 100 93 95 | clean; "okay", contraction slightly casual
+translation-bo-en-101 F 85 88 90 | "went to" instead of arrived; bare "Teacher"
+translation-bo-en-101 G 100 97 100 | clean
+translation-bo-en-101 H 100 95 100 | clean
+translation-bo-en-101 I 55 70 65 | request turned into "I will come... It is certain"
+translation-bo-en-101 J 100 92 100 | clean; "if I come" tense slip
+translation-bo-en-101 K 100 88 100 | "convenient if I come" slightly awkward
+translation-bo-en-101 L 100 92 92 | clean; bare "Teacher"
+translation-bo-en-101 M 0 70 30 | unrelated content
+translation-bo-en-101 N 100 97 100 | clean; added line break harmless
+translation-bo-en-101 O 15 50 60 | today, health assumption, last line wrong
+translation-bo-en-101 P 100 98 100 | clean
+translation-bo-en-101 Q 30 50 50 | "beautiful body", "necessary to meet" wrong
+translation-bo-en-101 R 100 92 85 | clean; casual contractions, bare "Teacher"
+translation-bo-en-101 S 100 98 100 | clean
+translation-bo-en-101 T 75 88 100 | "if you are not busy" flips condition
+translation-bo-en-101 U 75 92 95 | "today" for yesterday
+translation-bo-en-101 V 100 97 100 | clean
+translation-bo-en-101 W 75 90 90 | "today" for yesterday; bare "Teacher"
+translation-bo-en-101 X 100 92 92 | clean; bare "Teacher"
+translation-bo-en-101 Y 75 92 100 | "today" for yesterday
+translation-bo-en-101 Z 100 93 100 | clean; "schedule is full" slight paraphrase
+translation-bo-en-101 AA 100 80 100 | "have arrived ... yesterday" ungrammatical
+translation-bo-en-101 AB 100 75 85 | awkward "fine for another day"; casual
+translation-bo-en-101 AC 100 92 100 | clean; "if I come" tense slip
+translation-bo-en-101 AD 100 95 100 | clean
+translation-bo-en-101 AE 100 92 100 | clean
+translation-bo-en-101 AF 100 93 100 | clean
+translation-bo-en-101 AG 65 93 100 | "will be arriving soon" wrong
+translation-bo-en-101 AH 100 92 100 | clean
+translation-bo-en-101 AI 100 92 80 | contractions and "okay" too casual for teacher
+translation-bo-en-101 AJ 80 93 100 | "day before yesterday" wrong
+translation-bo-en-101 AK 10 80 40 | friends, Shigatse: wrong content
+translation-bo-en-101 AL 100 95 100 | clean
+translation-bo-en-101 AM 100 98 100 | clean
+translation-bo-en-101 AN 60 85 60 | addressee "elder brother/sister", yesterday lost, request recast
+translation-bo-en-101 AO 100 97 100 | clean
+translation-bo-en-101 AP 0 50 40 | unrelated garbled content
+translation-bo-en-102 A 95 95 95 | "success in endeavors" for wishes; minor
+translation-bo-en-102 B 95 95 95 | "kindness" for help; "success" for wishes
+translation-bo-en-102 C 100 85 100 | clean; wordy "hopes and intentions"
+translation-bo-en-102 D 98 95 100 | clean
+translation-bo-en-102 E 100 97 100 | clean
+translation-bo-en-102 F 98 80 95 | "many helps" ungrammatical
+translation-bo-en-102 G 60 90 70 | New Year's Day and "a drink" wrong; casual
+translation-bo-en-102 H 100 90 100 | clean; "pray ... may" slight clash
+translation-bo-en-102 I 100 95 100 | clean
+translation-bo-en-102 J 100 97 100 | clean
+translation-bo-en-102 K 98 97 100 | clean
+translation-bo-en-102 L 97 95 100 | clean; "kindnesses" for help
+translation-bo-en-102 M 100 90 100 | "From the bottom ... sincerely" redundant
+translation-bo-en-102 N 95 95 100 | "success" for wishes fulfilled
+translation-bo-en-102 O 100 97 100 | clean
+translation-bo-en-102 P 100 92 100 | clean; "wishes be fulfilled" slightly stiff
+translation-bo-en-102 Q 95 95 100 | "all" family lost; minor
+translation-bo-en-102 R 100 88 95 | "helping our family a lot" plain
+translation-bo-en-102 S 100 97 100 | clean
+translation-bo-en-102 T 85 80 100 | "meal" for tea; clunky order
+translation-bo-en-102 U 92 97 100 | wishes fulfilled lost into "prosperous"
+translation-bo-en-102 V 100 95 100 | clean; our/I mix minor
+translation-bo-en-102 W 100 92 100 | clean
+translation-bo-en-102 X 65 95 100 | New Year's Day wrong; "success"
+translation-bo-en-102 Y 55 95 90 | specific tea invitation lost
+translation-bo-en-102 Z 100 88 100 | "pray for ... for you" slightly clunky
+translation-bo-en-102 AA 100 95 100 | clean
+translation-bo-en-102 AB 0 70 40 | unrelated content
+translation-bo-en-102 AC 100 97 100 | clean
+translation-bo-en-102 AD 98 92 100 | clean; "all" family dropped
+translation-bo-en-102 AE 100 90 100 | clean; "much" lost, order slightly stiff
+translation-bo-en-102 AF 15 60 70 | thanks and invitation garbled, reversed
+translation-bo-en-102 AG 95 97 100 | "success" for wishes
+translation-bo-en-102 AH 98 95 100 | clean
+translation-bo-en-102 AI 100 95 100 | clean
+translation-bo-en-102 AJ 100 97 100 | clean
+translation-bo-en-102 AK 100 88 95 | "a lot", "to drink tea" plain
+translation-bo-en-102 AL 35 75 70 | thanks replaced by garbled blessing
+translation-bo-en-102 AM 100 97 100 | clean
+translation-bo-en-102 AN 100 92 100 | clean; slightly stiff
+translation-bo-en-102 AO 100 97 100 | clean
+translation-bo-en-102 AP 10 45 50 | garbled; invitation lost

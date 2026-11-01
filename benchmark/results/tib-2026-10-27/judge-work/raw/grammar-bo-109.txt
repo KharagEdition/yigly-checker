@@ -1,0 +1,72 @@
+grammar-bo-433 A 100 50 85 55 | both fixed; ཞུ་གྱི་ཡོད wrong allomorph, དེར་ཀ misspelled དེ་ཀ
+grammar-bo-433 C,G,K,N,O,Z,AD,AE,AL 50 100 100 75 | ergative ཚང་མ་གྱིས left, should be ཚང་མས
+grammar-bo-433 E,J,L,T 0 100 100 40 | no planted error fixed
+grammar-bo-433 I 100 20 80 55 | both fixed; heavy literary rewrite, ཆེན་པོ་ཤོས and འབུལ་ལྟར odd
+grammar-bo-433 S 100 75 100 85 | both fixed; དེར་ཀ changed to དེར་ཁ, unsure if valid variant
+grammar-bo-433 W 100 50 75 85 | both fixed; དེར་ཀ changed to སྡེར་ཁ, added པ་རེད twice
+grammar-bo-433 X 100 80 100 95 | both fixed; needless རེད to ཡོད
+grammar-bo-433 AC 50 50 85 40 | ergative left; དེར to དེ་ར, broke འབུལ་གྱི to གི
+grammar-bo-433 AF 100 55 70 90 | both fixed; དེར་ཀ pastries replaced by མཆོད་པ
+grammar-bo-433 AI 50 45 70 55 | ergative left; དེར་ཀ to ཁ་ལག, dropped ཕུད
+grammar-bo-433 AK 100 50 70 90 | both fixed; དེར་ཀ changed to cups དཀར་ཡོལ, ཡོད་རེད to ཡོད
+grammar-bo-433 AM 100 60 70 90 | both fixed; དེར་ཀ changed to དཀར་གཏོར
+grammar-bo-434 A 100 60 80 70 | both fixed; ས་ག broken to ས་གཟའ
+grammar-bo-434 C,D,S,AA,AE,AF,AG,AH,AM 0 100 100 40 | no planted error fixed
+grammar-bo-434 F,V,X,AI,AN 50 100 100 75 | genitive གཏོང་གྱི left, should be གི
+grammar-bo-434 G,O,P 50 100 100 75 | ergative མི་མང་གྱིས left, should be གིས
+grammar-bo-434 I 50 75 100 55 | genitive left; broke correct ཟ་གི to ཟ་གྱི
+grammar-bo-434 K 100 75 100 75 | both fixed; broke correct བསྐོར་གྱི to གི
+grammar-bo-434 L 50 75 95 65 | genitive left; འབུལ changed to past ཕུལ
+grammar-bo-434 Q 100 85 100 90 | both fixed; བསྐོར changed to སྐོར
+grammar-bo-434 R 100 75 95 95 | both fixed; ཟ་གི་རེད recast as ཟ་བ་ཡིན
+grammar-bo-434 W 50 55 95 45 | genitive left; evidentials changed, ཟ་གྱི wrong allomorph
+grammar-bo-434 Y 0 75 95 25 | nothing fixed; ཁོང broken to ཁོངས
+grammar-bo-434 Z 50 85 100 75 | ergative left; needless ལྔ་ལ for ལྔར
+grammar-bo-434 AB 0 75 100 25 | nothing fixed; broke ཟ་གི to ཟ་གྱི
+grammar-bo-434 AK 100 70 95 95 | both fixed; རེད changed to ཡོད twice
+grammar-bo-435 A 100 70 100 90 | all fixed; shads after ལ twice, needless མང་པོས
+grammar-bo-435 B,C,Y 90 100 100 90 | སློབ་གྲྭ་རུ valid but less standard than སློབ་གྲྭར
+grammar-bo-435 D 80 100 100 80 | la-don སློབ་གྲྭ་སུ left
+grammar-bo-435 E,G,K,M,P,S,V,AA,AB,AC,AH 40 100 100 40 | connective, la-don and concessive left
+grammar-bo-435 F 20 100 100 25 | only tsheg fixed; four errors left
+grammar-bo-435 H,X 60 100 100 60 | la-don སུ and concessive ཀྱང left
+grammar-bo-435 I 40 85 100 30 | three errors left; སུ duplicated
+grammar-bo-435 J 20 50 70 20 | tsheg, connective, la-don, concessive left; དེང་སང to དེ་སྔོན
+grammar-bo-435 L,O 40 85 100 40 | three errors left; needless རེད to ཡོད
+grammar-bo-435 N 80 65 100 60 | concessive ཀྱང left; shads after ལ and ཅིང
+grammar-bo-435 Q 70 65 100 55 | ཀྱང left; དལ་བོ, དགའ་བོ misspelled; སློབ་གྲྭ་རུ
+grammar-bo-435 R 60 90 100 60 | connective and concessive left; སློབ་གྲྭའི་ནང valid
+grammar-bo-435 T 100 90 100 100 | all fixed; སློབ་གྲྭའི་ནང་དུ valid alternative
+grammar-bo-435 U 0 40 85 5 | nothing fixed; ས to སར, corrupted ག྾ྭ
+grammar-bo-435 W 40 80 100 30 | three errors left; broke སྦྱོང་གི to གྱི
+grammar-bo-435 AD 100 90 100 100 | all fixed; དུའང valid contraction of དུ་ཡང
+grammar-bo-435 AE 0 50 85 5 | nothing fixed; ལ corrupted to ལྷེ, extra shad
+grammar-bo-435 AF 40 80 95 35 | three errors left; wrong ergative མང་པོས on ལངས
+grammar-bo-435 AG,AL,AO 60 100 100 60 | connective བྱེད་ཞིང and concessive ཀྱང left
+grammar-bo-435 AI 80 65 85 75 | ཀྱང left; སྐྱེས to ནུ, added སོགས
+grammar-bo-435 AK 40 75 100 35 | three errors left; shads after ལ twice
+grammar-bo-435 AM 100 70 95 80 | all fixed; dropped la-don in སྒོར་མོར, needless མང་པོ
+grammar-bo-436 A,B,L,Y 25 100 100 30 | only shad fixed; la-don, honorific, ergative left
+grammar-bo-436 C 75 75 90 60 | honorific left; wrong ལྷ་ཁང་ཚོར
+grammar-bo-436 D,J,U,V,AG 75 100 100 75 | honorific བསྟན་གནང left unfixed
+grammar-bo-436 E,I,K,M,X,AE,AI 50 100 100 50 | la-don དགོན་པ་ཏུ and honorific left
+grammar-bo-436 F 50 65 95 35 | la-don, honorific left; wrong ང་ཚོས on ཕྱིན, broke སོང་།
+grammar-bo-436 G 65 85 100 65 | la-don dropped instead of དགོན་པར; honorific left
+grammar-bo-436 H 75 85 100 75 | honorific left; needless ཚོ to ཁག
+grammar-bo-436 N,T,W,AD 50 100 100 50 | wrong la-don དགོན་པ་དུ; honorific left
+grammar-bo-436 O 50 80 95 40 | la-don, honorific left; wrong ergative on ཕྱིན
+grammar-bo-436 P 75 65 95 65 | honorific left; ལྷ་ཁང་སྟོན dropped plural, shad after ལ
+grammar-bo-436 Q 70 100 100 70 | དགོན་པ་རུ valid variant; honorific left
+grammar-bo-436 R 25 80 95 20 | only shad fixed; broke སར to ས
+grammar-bo-436 S 75 90 100 70 | honorific left; གྲྭ་པ changed to variant གྲྭ་བ
+grammar-bo-436 Z 25 40 85 10 | only shad fixed; ཚོ to པོ, shad after ཅིང, ད་དུང broken
+grammar-bo-436 AA 75 65 100 65 | honorific left; shads after ལ and ཤིང, needless དུ
+grammar-bo-436 AB 75 35 50 70 | honorific left; miles changed to kilometres, ཟོས
+grammar-bo-436 AC 50 75 90 40 | la-don, honorific left; monk's གསུངས downgraded to བཤད
+grammar-bo-436 AF 50 85 100 45 | la-don, honorific left; shad after connective ལ
+grammar-bo-436 AH 50 100 100 50 | honorific and ergative ང་ཚོ་གྱིས left
+grammar-bo-436 AJ 75 70 95 60 | honorific left; ཕེབས for own action
+grammar-bo-436 AK 0 30 70 5 | nothing fixed; བརྒྱ to རབས, garbage སོང་ཞིག་ཡོད
+grammar-bo-436 AL 50 50 60 45 | la-don, honorific left; miles changed to kilometres
+grammar-bo-436 AM 75 45 95 55 | honorific left; ཁ་ཟས, དྲི, ཤིང། and extra shad
+grammar-bo-435 AN 0 100 100 15 | no planted error fixed

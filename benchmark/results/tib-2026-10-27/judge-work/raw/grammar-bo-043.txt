@@ -1,0 +1,24 @@
+grammar-bo-169 A 100 40 50 60 | tsheg fixed; sister changed to brother a co
+grammar-bo-169 B 100 75 95 85 | tsheg fixed; added dative la, grammatical but needless
+grammar-bo-169 D 50 25 40 45 | slob tshan replaced with slob dpon (teacher), meaning changed
+grammar-bo-169 E,F,I,L,Q,V,Z,AA,AD,AH,AM 100 75 95 85 | tsheg fixed; needless ergative gis added, grammatical
+grammar-bo-169 J,M,O,AB,AL,AN 0 100 100 30 | unchanged; missing tsheg not fixed
+grammar-bo-169 P 40 35 50 40 | subjects changed to slob pa, wrong word
+grammar-bo-169 W 100 75 95 85 | tsheg fixed; a cag changed to variant a ce
+grammar-bo-169 Y 40 0 15 20 | rewritten: ngas, uncle, school; meaning changed
+grammar-bo-169 AE 100 75 100 70 | tsheg fixed; tsheg before shad after nga dropped
+grammar-bo-170 B,K,N,P,Y,AA,AC,AE,AF,AH,AM,AO 0 100 100 30 | unchanged; du after s not fixed
+grammar-bo-170 F,AB 90 90 100 90 | locative la is a valid alternative to su
+grammar-bo-170 AK 90 90 100 90 | locative na is a valid alternative to su
+grammar-bo-171 B 0 75 100 20 | ergative not fixed; tsheg before shad after nga dropped
+grammar-bo-171 C,G,K,L,N,O,P,Q,T,V,Y,Z,AA,AC,AE,AF,AG,AI,AJ,AM,AN,AO 0 100 100 30 | unchanged; kyis after vowel not fixed
+grammar-bo-171 F 0 25 40 15 | ergative not fixed; verb changed to bzhed, wrong
+grammar-bo-171 R,AL 25 100 100 30 | changed to gis, still wrong after vowel
+grammar-bo-171 W 25 100 100 30 | changed to gyis, still wrong after vowel
+grammar-bo-171 X 80 90 100 75 | yis is the literary ergative after vowel; valid but unusual in prose
+grammar-bo-172 D,S 100 50 70 55 | shad added; yin changed to yod, unidiomatic future
+grammar-bo-172 U,AI,AJ 100 50 90 60 | shad added; wrong ergative on intransitive verb
+grammar-bo-172 W 100 60 100 50 | shad added; verb ending gi changed to wrong kyi after g
+grammar-bo-172 AA 0 100 100 30 | unchanged; shad still missing
+grammar-bo-172 AD 100 15 50 20 | shad added; garbled ngas tsho and gis
+grammar-bo-172 AM 75 15 40 25 | future ending replaced by logs, tense lost; wrong ergative

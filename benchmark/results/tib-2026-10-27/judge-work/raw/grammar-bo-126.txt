@@ -1,0 +1,66 @@
+grammar-bo-501 A,E 0 100 100 30 | returned input unchanged, no error fixed
+grammar-bo-501 B,D,H,K,S,W,Y,AB,AE,AM 80 100 100 80 | connective ཤིང not corrected to ཅིང, rest clean
+grammar-bo-501 F,AJ 60 100 100 65 | genitive བོད་གི and connective ཤིང left uncorrected
+grammar-bo-501 G 60 75 95 60 | གི and ཤིང left; needless ཡོད added before final རེད
+grammar-bo-501 J 80 75 90 75 | ཤིང left; final གི་རེད changed to གི་ཡོད needlessly
+grammar-bo-501 L,O,T 20 100 100 35 | only shad tsheg fixed; four errors left
+grammar-bo-501 M 100 40 80 55 | all fixed but བརྩམས་གནང་མཛད odd honorific rewrite, added shads, རེད to ཡོད
+grammar-bo-501 R 80 50 85 55 | ཤིང left; verb endings changed to གིན and odd གི་བཞིན་ཡོད
+grammar-bo-501 U 100 75 90 85 | all fixed; final རེད changed to ཡོད needlessly
+grammar-bo-501 V 80 45 90 55 | ཤིང left; added ནང་དུ, ལྷ་ས་ལ, introduced wrong བཟོས་གི
+grammar-bo-501 AC 80 70 95 70 | ཤིང left; needless honorific མཛད added to verb
+grammar-bo-501 AD 15 10 25 15 | most errors left; name altered, clause replaced with garbled words
+grammar-bo-501 AF 100 55 90 80 | all fixed; extra shads added and final རེད changed to ཡོད
+grammar-bo-501 AH 100 45 85 65 | all fixed; added གནང་བ, wrong verb ending ཡི, རེད to ཡོད
+grammar-bo-501 AK 60 90 100 60 | ergative ཚོ་ཀྱིས and ཤིང left; double space after shad
+grammar-bo-501 AL 80 50 90 50 | ཤིང left; verb endings wrongly changed to གིས twice
+grammar-bo-502 A,M,P,Q,S,V,W,Z,AA,AF,AL 35 100 100 45 | only shad tsheg fixed; རླང and ཡང left
+grammar-bo-502 B,D,J 35 75 95 40 | རླང and ཡང left; needless honorific གསུངས for weather office
+grammar-bo-502 C,AC,AG 70 100 100 70 | concessive ཡང not corrected to ཀྱང, rest clean
+grammar-bo-502 E 25 15 70 15 | two errors left; several syllables corrupted (ོ, བརྒབ, ང, ེས)
+grammar-bo-502 G 35 50 70 50 | ཡང and shad tsheg left; ཤར་གྱི་རེད rewritten to ཤར་རོ, added དུ
+grammar-bo-502 H,I,N,U,X,AB,AM 0 100 100 35 | returned input unchanged
+grammar-bo-502 K 100 60 95 85 | all fixed; plural ཚོ needlessly changed to རྣམས twice
+grammar-bo-502 O 0 0 20 5 | no error fixed; ཁ wrongly replaced by ཞལ throughout, nonsense words, ཕེབས for cars
+grammar-bo-502 R 35 50 75 40 | ཡང left; final སོང་ corrupted to སོགས
+grammar-bo-502 T 100 75 95 85 | all fixed; needless honorific གསུངས for weather office
+grammar-bo-502 Y 0 70 90 25 | no error fixed; wrong ergative ཚོས added
+grammar-bo-502 AD,AH 0 75 95 30 | no error fixed; needless honorific གསུངས
+grammar-bo-502 AE 0 70 100 20 | no error fixed; double tsheg and hidden soft hyphen inserted
+grammar-bo-502 AI,AJ 35 100 100 45 | only རླངས fixed; ཡང and shad tsheg left
+grammar-bo-502 AK 0 70 90 30 | no error fixed; final སོང changed to ཡོད
+grammar-bo-502 AN 70 100 100 70 | spelling རླང not corrected, rest clean
+grammar-bo-503 A,B,G,I,J,K,L,N,P,Q,R,W,AA,AB,AC,AF,AH,AJ,AK 55 100 100 70 | missing ergative ང to ངས not fixed
+grammar-bo-503 C 50 50 70 55 | ergative fixed but རྒན་ལག turned into wrong རྒན་ཕྱག་གིས
+grammar-bo-503 D,H,S,V 0 100 100 35 | returned input unchanged
+grammar-bo-503 E 55 75 90 65 | ergative not fixed; གསུངས་བྱུང changed to གསུངས་པ་རེད
+grammar-bo-503 Y 100 60 100 70 | both fixed but correct ཀྱིས after ལགས changed to wrong གྱིས
+grammar-bo-503 AD 55 100 100 70 | spelling རྒན་ལག not corrected, rest clean
+grammar-bo-503 AM 0 70 90 25 | no error fixed; wrong honorific ཕེབས for language progress
+grammar-bo-504 A,N,P 75 100 100 80 | genitive སྡོམ་གི not corrected, rest clean
+grammar-bo-504 B 75 50 80 60 | ཏུ left; changed ཟན་བརྫི to ཟས་བཟོ, altering words
+grammar-bo-504 C 25 45 85 30 | only final shad fixed; dropped གི, wrong ergative གཏུབ་གིས introduced
+grammar-bo-504 D 50 100 100 60 | ཏུ and སྡོམ་གི left
+grammar-bo-504 E 50 25 70 25 | ཏུ and གི left; typos introduced (གའ, སོམ, རོ for grandma, ོག)
+grammar-bo-504 F 75 55 90 70 | སྡོམ་གི left; extra shad, རང་གིས and ཡོད་མེད rewording
+grammar-bo-504 G 50 30 60 50 | གི and honorific left; grandmother changed to ཨ་མ, རང་གིས
+grammar-bo-504 H,Q,T,V,AC,AH,AK 25 100 100 40 | only final shad fixed; three errors left
+grammar-bo-504 I 100 55 90 70 | all fixed (གསུང valid); wrong honorific བཞེས for family, extra shad, རང་གིས
+grammar-bo-504 J 100 35 85 55 | all fixed; verb endings changed (གྱི, ཡོད x3), བརྫིས
+grammar-bo-504 K 50 70 95 50 | ཏུ and གི left; wrong honorific བཞེས for family eating
+grammar-bo-504 L 100 30 85 60 | all fixed; many needless edits: ཡོད x3, ཐབ་ཚང, shad, ཡོད་མེད
+grammar-bo-504 M 100 40 90 65 | all fixed; རེད to ཡོད x3, རང་གིས, ཡོད་པ rewording
+grammar-bo-504 O,X,AD 50 100 100 60 | genitive and honorific errors left
+grammar-bo-504 R 50 85 100 60 | genitive and honorific left; extra shad mid-sentence
+grammar-bo-504 S 0 15 40 15 | no error fixed; garbled སྟོངས, inserted དང and shads, dropped final shad
+grammar-bo-504 U 50 90 100 60 | genitive and honorific left; double shad at end
+grammar-bo-504 W 75 75 95 70 | སྡོམ་གི left; needless སྡོམ inserted
+grammar-bo-504 Y,AA 0 100 100 30 | returned input unchanged
+grammar-bo-504 Z 50 45 80 45 | ཏུ and honorific left; verb ending gi to གྱི, final clause reworded
+grammar-bo-504 AB 50 50 90 50 | genitive, honorific left; ཡོད་པ་དང rewording, wrong འགྲན་གི
+grammar-bo-504 AE 25 60 90 30 | three errors left; wrong honorific ཞལ་ལག for family meal
+grammar-bo-504 AF 25 50 90 35 | three errors left; verb endings རེད to ཡོད x3, ཡོད་པ
+grammar-bo-504 AG 25 75 100 40 | three errors left; extra shads added
+grammar-bo-504 AI 75 100 100 80 | honorific བཤད not changed to གསུངས, rest clean
+grammar-bo-504 AJ 75 100 100 80 | སྡོམ་གི left; honorific fixed validly as གསུང་གི
+grammar-bo-504 AL 100 100 100 100 | valid alternative honorific fix གསུང་གི, otherwise clean

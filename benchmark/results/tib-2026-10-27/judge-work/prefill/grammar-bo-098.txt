@@ -1,0 +1,4 @@
+grammar-bo-389 K,R,S,Z,AA,AK 100 100 100 100 | equals the answer key
+grammar-bo-390 N,AG,AL,AO 100 100 100 100 | equals the answer key
+grammar-bo-391 J,P,Z,AI,AN 100 100 100 100 | equals the answer key
+grammar-bo-392 AF 100 100 100 100 | equals the answer key

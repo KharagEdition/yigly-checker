@@ -1,0 +1,99 @@
+grammar-bo-649 A,AN 30 75 95 40 | only གྲོང་དཔོན ergative fixed; needless གསུངས for elders
+grammar-bo-649 B 95 85 100 95 | all fixed; ཞིང་ཁའི་ནང་དུ valid alternative but rewords
+grammar-bo-649 C 65 100 100 70 | གྲོང་དཔོན་གིས left unfixed
+grammar-bo-649 D 0 30 80 20 | nothing fixed; endings changed to ཡིན / dropped རེད
+grammar-bo-649 E,H,I,K,P,AC 65 100 100 70 | ཞིང་ཁ་དུ left unfixed
+grammar-bo-649 G,R 35 100 100 45 | only one ergative fixed
+grammar-bo-649 J,T,Y,AM 0 100 100 25 | input returned unchanged
+grammar-bo-649 L 100 80 100 95 | all fixed; dropped ཀྱི in རྗེས་ནས་ཀྱི
+grammar-bo-649 M 65 80 100 70 | ཞིང་ཁར་དུ doubled particle; dropped ནས
+grammar-bo-649 N,AG 65 75 95 65 | ཞིང་ཁ་དུ left; needless གསུངས
+grammar-bo-649 Q 65 85 100 60 | རླུང་ཀྱིས left; double shad after འདུག added
+grammar-bo-649 S 100 85 100 95 | all fixed; dropped ནས in རྗེས་ཀྱི
+grammar-bo-649 U 100 60 90 85 | all fixed; ནས→སྟེ, སྔོན་པོ→སྔོ་ལྗང་དུ rewording
+grammar-bo-649 V 0 10 50 10 | nothing fixed; shad dropped and sentence garbled (གིས་རེད་བྱུང)
+grammar-bo-649 W 0 85 100 20 | nothing fixed; sentence boundary after འདུག lost
+grammar-bo-649 X 100 85 100 95 | all fixed; needless སྔོན་པོར
+grammar-bo-649 Z 65 85 100 70 | གྲོང་དཔོན་གིས left; dropped ནས
+grammar-bo-649 AB 35 85 95 45 | only one ergative fixed; ཚིགས→ཚོད
+grammar-bo-649 AD 0 80 95 15 | nothing fixed; ཞིང་པ→ཞིང་མ error
+grammar-bo-649 AE 65 80 95 65 | ཞིང་ཁ་དུ left; needless གསུང
+grammar-bo-649 AF 65 85 100 70 | ཞིང་ཁ་དུ left; dropped ནས
+grammar-bo-649 AH 0 5 30 5 | nothing fixed; ཟླ→ཟྲ, a sentence replaced by garbled text
+grammar-bo-649 AI 100 80 100 95 | all fixed; dropped ནས་ཀྱི
+grammar-bo-649 AJ 0 50 90 15 | nothing fixed; dropped གྱི, double shad, dropped ཀྱི
+grammar-bo-649 AK 0 60 85 15 | nothing fixed; གསེབ→གསེར, ཚིགས→ཚོད
+grammar-bo-649 AL 100 60 95 70 | all fixed; doubled རྗེས་སུ་ནས་ཀྱི error
+grammar-bo-650 A 25 20 80 30 | only གཟིགས fixed; ཕེབས for self x3, shopkeeper གསུངས
+grammar-bo-650 B,D,I,J,K,O,S,V,Z,AJ 50 100 100 55 | ཆག་དུ and ཞིང left unfixed
+grammar-bo-650 C 100 65 95 80 | all fixed; བཏུང→བཞེས for we (self honorific)
+grammar-bo-650 E 50 50 80 45 | 2 left; ངར→ངས changes who bought; extra shad
+grammar-bo-650 F,AC 0 100 100 25 | input returned unchanged
+grammar-bo-650 G 0 80 95 15 | nothing fixed; མཐོ→ཐོ error
+grammar-bo-650 H,M 50 90 100 55 | ཆག་དུ and ཞིང left; added གནང
+grammar-bo-650 L 50 50 75 45 | 2 left; ངར→ངའི twice changes meaning
+grammar-bo-650 N 100 80 100 85 | all fixed; ཉོས→ཉོ, added གནང
+grammar-bo-650 P 50 85 100 45 | 2 left; stray double shads
+grammar-bo-650 Q 25 100 100 35 | only གསུངས fixed
+grammar-bo-650 R 75 45 70 55 | ཆག་དུ left; ངར→ངས twice changes meaning
+grammar-bo-650 T 75 35 85 55 | ཆག་དུ left; ཕྱིན→ཕེབས for self x3
+grammar-bo-650 U 50 50 95 40 | ཞིང left; ཆུང་དུ ok; tsheg dropped before shad after སོང x4
+grammar-bo-650 W 50 45 80 45 | 2 left; shopkeeper གསུངས, prices འགྲོ→ཕེབས
+grammar-bo-650 X 90 65 85 75 | all fixed; dropped ཉོས (bought), ང་ལ
+grammar-bo-650 Y,AK 75 100 100 80 | བལྟས→གཟིགས not fixed
+grammar-bo-650 AA 50 60 95 45 | 2 left; shopkeeper གསུངས; stray shad
+grammar-bo-650 AD 50 75 95 50 | 2 left; shopkeeper གསུངས
+grammar-bo-650 AE 75 65 95 65 | ཆག་དུ left; shopkeeper གསུངས, added གནང
+grammar-bo-650 AF 0 15 60 10 | nothing fixed; ཁོས་སང garble, wrong ངས x3
+grammar-bo-650 AH 25 100 100 35 | only ཆག་ཏུ fixed
+grammar-bo-650 AI 85 55 85 70 | ཆག→གཅོག; shoe purchase reassigned to father, extra གནང
+grammar-bo-650 AL 50 50 70 45 | 2 left; ངར→རང twice changes meaning
+grammar-bo-651 A,F,R,X,AI 75 100 100 80 | ལུས་པོ→སྐུ་གཟུགས not fixed
+grammar-bo-651 C 0 10 50 10 | nothing fixed; སླེབས→སློབ, ད་ལེའུ garble, a sentence dropped
+grammar-bo-651 D 75 100 100 80 | རང་ཉིད་གྱིས left unfixed
+grammar-bo-651 E,W 0 100 100 25 | input returned unchanged
+grammar-bo-651 G 50 100 100 55 | ergative and honorific left
+grammar-bo-651 H 50 25 70 40 | 2 left; greeting cut, ཕེབས for self, signature lost ཕུལ
+grammar-bo-651 I,M 75 100 100 80 | སོང། tsheg not fixed
+grammar-bo-651 J 100 60 95 80 | all fixed; ཟ→བཞེས for self is wrong
+grammar-bo-651 K 0 50 85 15 | nothing fixed; ཁ་ལག→ཁ་ཞལ twice
+grammar-bo-651 L 15 50 80 25 | only tsheg issue removed by dropping ཡིག; sentences reordered
+grammar-bo-651 O 100 70 100 85 | all fixed; classmates' help made honorific གནང
+grammar-bo-651 P 50 55 95 35 | 2 left; new tsheg loss in ཆགས་སོང།, stray shads
+grammar-bo-651 Q 0 75 95 20 | nothing fixed; སླེབས→ཕེབས for self
+grammar-bo-651 S 25 100 100 35 | only སྐད་ཡིག fixed
+grammar-bo-651 T 100 90 100 95 | all fixed; ཙམ་པ→རྩམ་པ standard spelling
+grammar-bo-651 Z 75 55 90 70 | སོང། left; rewrote ཁ་ཤས་ཙམ as དཀའ་ངལ་ཁ་ཤས་བྱུང
+grammar-bo-651 AA 100 45 95 70 | all fixed; honorific གནང for classmates, བཞེས for self
+grammar-bo-651 AB 75 90 100 80 | ལུས་པོ not fixed; needless ཀྱི added
+grammar-bo-651 AC 100 70 85 80 | all fixed; ངར→ང་རང wrong meaning
+grammar-bo-651 AD 75 45 95 60 | སོང། left; གནང for classmates, བཞེས for self
+grammar-bo-651 AE 70 85 100 65 | སོང། left; new tsheg loss in ཆགས་སོང།
+grammar-bo-651 AF 100 70 85 85 | all fixed; སྐད་ཡིག→བོད་ཡིག changes meaning
+grammar-bo-651 AH 100 90 100 95 | all fixed; needless ངར→ང་ལ
+grammar-bo-651 AJ 75 90 100 80 | སོང། left; needless ང་ལ
+grammar-bo-651 AK 40 40 90 35 | ergative and honorific left; wrong ངས x2, stray double shads
+grammar-bo-652 A 80 75 100 70 | སྙིང་གྱི left; ཕྱག གཡབ broken spacing; བཀའ་འདྲི
+grammar-bo-652 B 20 100 100 35 | only genitive fixed
+grammar-bo-652 C 80 85 95 75 | སྙིང་གྱི left; paragraphs merged
+grammar-bo-652 E 100 25 80 70 | all fixed; many rewordings, dropped འཛོམས་ནས, merged
+grammar-bo-652 F 80 70 95 75 | སྙིང་གྱི left; ཡོད་རེད→ཡོད་པ་རེད twice
+grammar-bo-652 G 40 35 75 40 | 3 left; བཞུགས་སོང rewrite drops དགོས; ཆེན་པོ edits
+grammar-bo-652 I 100 75 95 85 | all fixed; བཀའ་འདྲི, paragraphs merged
+grammar-bo-652 J 0 5 20 5 | second paragraph dropped; ཞས་བར garbled; nothing fixed
+grammar-bo-652 K,M,AE 0 100 100 25 | input returned unchanged
+grammar-bo-652 L 80 65 95 65 | སྙིང་གྱི left; ཕེབས→ཕྱིན, ཞུས→གསུངས, double shad
+grammar-bo-652 O 80 90 100 80 | སྙིང་གྱི left; added གནང
+grammar-bo-652 Q 100 85 100 95 | all fixed; སྙིང་ལ valid alternative to སྙིང་གི
+grammar-bo-652 R 80 100 100 80 | སྐུཚེ tsheg not fixed
+grammar-bo-652 S,W,Y 80 100 100 80 | སྙིང་གྱི left unfixed
+grammar-bo-652 U 75 75 95 65 | བསྡད left; གྲྭ→གྲོ error
+grammar-bo-652 V 100 55 90 70 | all fixed; ཞུ→ཞུས error, ཁོང་ལ→ཁོང, ཆེན་པོ edits
+grammar-bo-652 X 100 75 95 85 | all fixed; བླ་མའི, paragraphs merged
+grammar-bo-652 Z 95 30 85 70 | fixed (ཕྱག་གཡུག); many rewordings ཐུགས་རྗེ་ཆེ, འདེབས, སྐུ་ངལ་གསོ
+grammar-bo-652 AA 0 85 95 20 | nothing fixed; paragraphs merged
+grammar-bo-652 AB,AD,AI 65 90 100 65 | སྙིང་གྱི left; malformed ཕྱག་པ
+grammar-bo-652 AC 0 30 80 10 | nothing fixed; spaces inserted throughout, རིང་པའི error
+grammar-bo-652 AG 100 85 100 95 | all fixed; needless ཀྱི་རྗེས་སུ
+grammar-bo-652 AH 20 50 85 25 | only བཞུགས fixed; ཁོང་གི→ཁོང་གིས errors
+grammar-bo-652 AJ 85 85 100 80 | malformed ཕྱག་པ; བསུ་བ variant

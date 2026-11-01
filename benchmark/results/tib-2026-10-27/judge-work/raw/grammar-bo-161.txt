@@ -1,0 +1,95 @@
+grammar-bo-641 B 100 25 65 70 | all 4 fixed but ཁོ་མོ cut to མོ throughout, སློབ་གྲྭར, dropped རེད, paragraphs merged
+grammar-bo-641 C 25 30 75 35 | only genitive fixed; ཞལ་ལག honorific, needless ergatives ཁོ་མོས added
+grammar-bo-641 D 100 65 80 75 | all fixed; dropped རེད, paragraphs merged with double shad
+grammar-bo-641 G 0 10 15 10 | second paragraph dropped; genitive wrongly made ཁོ་མོས; འདེམས→འདམས
+grammar-bo-641 H 75 100 100 80 | ergative དགེ་རྒན་གིས left unfixed
+grammar-bo-641 I 25 20 50 35 | only genitive fixed; དེས→གིས, གཞིགས→བལྟས, གུང་སེང→དགུན changes meaning
+grammar-bo-641 J 0 0 30 10 | ཁོ་མོ garbled to ཁོས་མོས throughout; nothing fixed; ཞལ་ལག
+grammar-bo-641 K 85 100 100 85 | all fixed but genitive as literary ཡི instead of འི
+grammar-bo-641 M,AE 75 100 100 80 | རི་ལྗོངས་དུ left unfixed
+grammar-bo-641 N 100 45 80 75 | all fixed; སློབ་གྲྭར, dropped རེད, དེར, paragraphs merged
+grammar-bo-641 O 100 55 80 70 | all fixed; གཞིགས wrongly changed to གཟིགས, paragraphs merged
+grammar-bo-641 P,AK,AM 0 100 100 25 | input returned unchanged, 4 errors remain
+grammar-bo-641 R 0 90 100 20 | unchanged; final shad replaced by odd ༕ character
+grammar-bo-641 U 75 80 90 70 | རི་ལྗོངས་དུ left; paragraphs merged
+grammar-bo-641 V 50 85 100 50 | genitive and རི་ལྗོངས་དུ left; stray double shad added
+grammar-bo-641 X 100 75 90 85 | all fixed; ཅིག needlessly changed to གཅིག
+grammar-bo-641 Y 25 100 100 45 | only genitive fixed, 3 errors left
+grammar-bo-641 AA 75 20 70 40 | ergative left; student's own actions made honorific (གནང, ཕེབས, ཞལ་ལག)
+grammar-bo-641 AB,AH,AL 50 100 100 55 | two la-don errors (ཅིག་དུ, རི་ལྗོངས་དུ) left
+grammar-bo-641 AD 75 60 90 70 | རི་ལྗོངས་དུ left; needless དེས→གྱིས and added ནང་དུ
+grammar-bo-641 AG 70 60 85 55 | ཅིག་གི་དུ broken fix; paragraphs merged
+grammar-bo-641 AI 0 85 95 25 | nothing fixed; paragraphs merged
+grammar-bo-642 A 30 30 65 35 | ergative misplaced to ཁོས; dropped ར and ངར; 4 errors left
+grammar-bo-642 B,D 50 70 95 50 | ཅིང, ཀྱང, རྗེས་སུ left; wrong ergative ངས on ཕྱིན
+grammar-bo-642 C 55 30 60 40 | 3 left; ཁོར→ཁོ, དཔེ་ཆ, བསྐྱར→བརྩོན changes meaning
+grammar-bo-642 E 50 100 100 50 | ནད་ཁང་ཏུ, ཞིང, ཡང left
+grammar-bo-642 F,L 85 100 100 85 | ནད་ཁང་ཏུ left unfixed
+grammar-bo-642 H 30 70 90 30 | 4 left; དཔེདེབ garbled to དཔེད་ེབ
+grammar-bo-642 I 0 60 85 15 | nothing fixed; ergative wrongly put on ཁོས twice
+grammar-bo-642 J 0 50 80 5 | nothing fixed; garbage Latin characters inserted; paragraphs merged
+grammar-bo-642 K,N 20 100 100 30 | only tsheg fixed, 5 errors left
+grammar-bo-642 M 85 85 95 80 | ཡང left; paragraphs merged
+grammar-bo-642 O 0 40 75 10 | nothing fixed; བཤད་པ་རེད corrupted, བཤད་བྱུང་བ
+grammar-bo-642 Q 0 10 55 10 | nothing fixed; ཁ→ཞལ garbles words, wrong ergatives, merged
+grammar-bo-642 R 60 45 75 50 | ཁོའི→ཁོས wrong; ཅིང left; doctor made honorific
+grammar-bo-642 S 100 40 90 80 | all fixed; many needless edits (སྟེ, ཁོ་རང, ཁྲིད, ཁོས→ཁོ, གི་རྗེས་སུ), merged
+grammar-bo-642 T 45 80 95 45 | ergative, ཅིང, ཀྱང left; དཔེ་ཆ substituted
+grammar-bo-642 U 75 25 65 45 | ergative left; doctor and friend made honorific (གསུངས, བཞུགས)
+grammar-bo-642 V 0 85 95 20 | nothing fixed; paragraphs merged
+grammar-bo-642 W 30 85 95 35 | only two la-don fixed; paragraphs merged
+grammar-bo-642 X 35 85 100 40 | 4 left; needless རྗེས་སུ added
+grammar-bo-642 Y 50 30 65 40 | 3 left; ངར→ངའི changes meaning; honorific doctor; ཁོར→ཁོ
+grammar-bo-642 Z 0 5 40 10 | nothing fixed; honorifics on self and friend, garbled ཁོར་ལ་ཕེབས
+grammar-bo-642 AA 40 30 50 35 | ཨ་ཇོ→ཨ་མ changes person; ergative missing; ཁོར་ལ doubled
+grammar-bo-642 AB,AK 85 100 100 85 | concessive ཡང left unfixed
+grammar-bo-642 AC 85 90 100 85 | ཞིང left; needless གི added
+grammar-bo-642 AD 65 50 85 55 | ཞིང, ཡང left; doctor and friend made honorific
+grammar-bo-642 AE 10 90 100 20 | ergative as wrong ཨ་ཇོ་གྱིས; nothing else fixed
+grammar-bo-642 AF 65 85 95 65 | ཞིང, ཡང left; paragraphs merged
+grammar-bo-642 AG 0 100 100 25 | input returned unchanged
+grammar-bo-642 AH 100 45 85 75 | all fixed; doctor made honorific, བཟང་པོ→ཡག་པོ, added གི...སུ
+grammar-bo-642 AJ 100 25 80 65 | all fixed; heavy edits: ལས, སྟེ, དེ, honorifics for friend, merged
+grammar-bo-642 AL 65 100 100 65 | ergative and ནད་ཁང་ཏུ left
+grammar-bo-642 AM 30 70 95 30 | 4 left; དཔེདེབ garbled to དཔེལ་དེབ
+grammar-bo-643 A,H,L,M,W,Z,AH,AK,AM,AO 35 100 100 50 | only spelling fixed; ཡང and གི left
+grammar-bo-643 F 35 100 100 50 | only genitive fixed; ཡང and གནམ་ཤིས left
+grammar-bo-643 G,I,N,O,T,V,AA,AE,AF,AG 70 100 100 75 | concessive ཡང left unfixed
+grammar-bo-643 J,P,X,Y 0 100 100 30 | input returned unchanged
+grammar-bo-643 K 65 40 90 60 | genitive left; extra shads inserted, གཟབ་ནན, ཡག་པོར rewording
+grammar-bo-643 R 0 50 50 15 | nothing fixed; ལྷ་ས garbled to ལོད་པ
+grammar-bo-643 S 100 80 95 90 | all fixed; needless བྱེད→གནང
+grammar-bo-643 AB 65 75 95 70 | genitive left; ཞུ་རྒྱུར→ཞུ་རྒྱུ་ཡིན changed
+grammar-bo-643 AC 0 75 95 20 | nothing fixed; མཐོན་པོའི→མཐོན་པའི new error
+grammar-bo-643 AJ 30 40 70 30 | only spelling fixed; place name གཞིས་ཀ་རྩེ corrupted
+grammar-bo-643 AL 70 100 100 75 | genitive གི left unfixed
+grammar-bo-644 A,U,W,AD 0 100 100 25 | input returned unchanged
+grammar-bo-644 B 75 80 95 75 | ergative གྱིས left; child's head and name made honorific
+grammar-bo-644 C,G,Z 20 100 100 35 | only ergative fixed, honorific and la-don left
+grammar-bo-644 D 0 70 95 20 | nothing fixed; wrong ཚ་བོས, སྔ་པོར
+grammar-bo-644 E 75 10 55 40 | heavy rewrite: own actions honorific, གཟིམ་ཤག, གཟིམས, merged; མིང left
+grammar-bo-644 F,V 40 85 100 50 | only ཕྱག and ergative fixed; དབུ for child
+grammar-bo-644 H 20 15 60 20 | all རེད changed to ཡིན, བླ་མལ garbled; only ergative fixed
+grammar-bo-644 I 75 75 100 80 | མིང left; ཉིན་གང་བོ and child དབུ needless
+grammar-bo-644 J 60 100 100 65 | མིང and ergative གྱིས left
+grammar-bo-644 K 20 85 95 30 | only ཕྱག fixed; paragraphs merged
+grammar-bo-644 L 75 70 100 75 | མིང left; needless ergatives ཀྱིས and བླ་མས added
+grammar-bo-644 M 0 0 10 0 | text dropped and repeated four times; garbled
+grammar-bo-644 N 60 85 95 60 | མིང and བལྟས left; paragraphs merged
+grammar-bo-644 O 30 90 100 35 | ཕྱག་པ malformed; only ergative fixed
+grammar-bo-644 P 40 85 95 40 | honorifics not fixed; paragraphs merged
+grammar-bo-644 Q 60 85 100 60 | མིང and བལྟས left; child དབུ
+grammar-bo-644 R 75 65 85 70 | མིང left; མི→དེ drops "people"
+grammar-bo-644 S 60 80 100 60 | མིང and ལམ་བར་ཏུ left; child honorifics
+grammar-bo-644 T 0 10 15 10 | only first paragraph returned, nothing fixed
+grammar-bo-644 X 0 5 15 5 | only first paragraph; སྔོན→སྨོན new error
+grammar-bo-644 Y 60 100 100 65 | མིང and ལམ་བར་ཏུ left
+grammar-bo-644 AA,AB 60 80 100 60 | མིང and བལྟས left; child honorifics
+grammar-bo-644 AC 75 70 95 75 | ལམ་བར་ཏུ left; child honorifics; paragraphs merged
+grammar-bo-644 AE 95 45 90 75 | all fixed (མཚན་གནང); needless honorifics and rewording elsewhere
+grammar-bo-644 AF 100 30 85 60 | all fixed; family's own house/act made honorific (གཟིམ་ཤག, གནང)
+grammar-bo-644 AG 100 80 100 90 | all fixed; child's head and name needlessly honorific
+grammar-bo-644 AH 40 40 85 35 | 3 left; misspelled གཟིམ་ཤར for own house
+grammar-bo-644 AI 20 80 95 30 | only ཕྱག fixed; paragraphs merged
+grammar-bo-644 AJ 60 80 100 60 | བལྟས and ལམ་བར་ཏུ left; child honorifics
+grammar-bo-644 AK 60 40 50 55 | ཚ་བོ→བུ changes grandson to son; 2 errors left

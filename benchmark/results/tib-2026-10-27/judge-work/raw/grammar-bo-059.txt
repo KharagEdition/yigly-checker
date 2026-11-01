@@ -1,0 +1,68 @@
+grammar-bo-233 B,W 100 70 100 70 | both fixed; correct ཉན་ནོ wrongly changed to ཉན་སོ
+grammar-bo-233 C,D,K,N,O,P,Z,AD,AI,AL 0 100 100 30 | returned unchanged
+grammar-bo-233 E 60 15 70 40 | literary finals replaced by ཡོད throughout; གསན for students
+grammar-bo-233 H,X,AA,AE,AO 100 75 95 80 | both fixed; ཉན→གསན honorific for students, unneeded
+grammar-bo-233 Q 0 75 95 25 | nothing fixed; ཉན→གསན for students
+grammar-bo-233 T 100 55 85 70 | both fixed; dropped ཆོས, གསན for students
+grammar-bo-233 U 100 60 80 65 | both fixed; ཞོགས→ཚོགས changes meaning
+grammar-bo-233 Y 100 55 95 70 | both fixed; honorific གསན and གནང for students
+grammar-bo-233 AB 80 35 90 50 | fixed; honorifics for students, བཀའ་སྩལ་ཏོ wrong final particle
+grammar-bo-233 AF 100 40 90 65 | both fixed; ཐུགས, གསན, གནང for students
+grammar-bo-233 AG 0 20 60 15 | nothing fixed; པ inserted before every final particle, ཤགདུ
+grammar-bo-233 AH 0 50 85 20 | nothing fixed; genitive ཁོང་གི changed to ergative twice
+grammar-bo-233 AJ 0 50 80 20 | nothing fixed; ཁོང་གིས→ཁོང་གསུངས garbled
+grammar-bo-234 A,E,G,M,AJ 0 100 100 30 | returned unchanged
+grammar-bo-234 B,C,F,K,P,Q,R,T,U,AC,AD,AM,AN 35 100 100 45 | only ergative fixed; final particle and concessive left
+grammar-bo-234 H 40 15 55 30 | rewritten; སུམ་ཅུ་རྩ་བཞི changes meaning; concessive left
+grammar-bo-234 I,J,L,W,AA 70 100 100 70 | two fixed; concessive ཀྱང left
+grammar-bo-234 N 65 50 85 45 | ergative and concessive fixed; final garbled བཟོས་གནང་མཛད
+grammar-bo-234 O 35 75 95 35 | ergative fixed; final made བཟོས་པ་དོ (wrong)
+grammar-bo-234 V 45 85 95 45 | ergative fixed; sentence ends with ཏེ, wrong
+grammar-bo-234 X 55 85 95 55 | ergative fixed; final changed to bare པ, weak; concessive left
+grammar-bo-234 Y 70 70 95 70 | final (as མཛད་པ་རེད) and ergative fixed; concessive left; extra honorifics
+grammar-bo-234 Z,AE 70 90 100 70 | final as པ་རེད and ergative fixed; concessive left
+grammar-bo-234 AB 70 85 100 70 | final as བཟོ་གནང་བ་རེད and ergative fixed; concessive left
+grammar-bo-234 AF 0 40 80 20 | nothing fixed; verbs replaced by misspelt གནངས
+grammar-bo-234 AG 35 90 100 40 | only final fixed (པ་རེད); ergative and concessive left
+grammar-bo-234 AH 35 70 95 40 | final fixed via མཛད་དོ; ergative and concessive left
+grammar-bo-234 AI 0 75 95 25 | nothing fixed; བོད་ཕྲུག→བོད་པའི་ཕྲུག
+grammar-bo-234 AK,AL 70 100 100 65 | ergative and concessive fixed; བཟོས་དོ left
+grammar-bo-235 A 100 25 60 60 | both fixed; སྒོ་བརྒྱབ→ཁ་བརྒྱབ changes meaning, other rewording
+grammar-bo-235 E 0 10 50 10 | nothing fixed; garbled words, dropped verb ending
+grammar-bo-235 F,I,AK,AN 50 100 100 60 | tsheg fixed; ergative གིས left
+grammar-bo-235 G,S 100 70 100 70 | both fixed; introduced genitive error སྒྲོམ་གི
+grammar-bo-235 H 100 55 95 75 | both fixed; ཚོ→རྣམས, ཕེབས for students
+grammar-bo-235 J,V,Z,AD,AH,AL 0 100 100 30 | returned unchanged
+grammar-bo-235 K 100 50 95 70 | both fixed; ཚོ→འདི་དག, ཕེབས for students
+grammar-bo-235 L 45 40 70 40 | ergative fixed; ཁཔར→དེབ་ལ changes meaning
+grammar-bo-235 M 0 10 50 15 | nothing fixed; third rule garbled to རབས
+grammar-bo-235 N 50 100 100 60 | ergative fixed; ཁཔར tsheg left
+grammar-bo-235 O 50 80 100 55 | ergative fixed; tsheg left; shads after list numbers
+grammar-bo-235 U 50 60 95 50 | ergative fixed; tsheg left; ཚོ→འདི, ལས་ཀ, shads
+grammar-bo-235 X 45 40 70 35 | ergative fixed; ཁཔར→ཁྲི་འབུར wrong word
+grammar-bo-235 Y 100 75 100 85 | both fixed; ཚོ→རྣམས and shads after list numbers
+grammar-bo-235 AB 45 50 75 40 | ergative fixed; ཁཔར→ཁུར wrong word
+grammar-bo-235 AC 100 85 100 90 | both fixed; dropped ཚོ
+grammar-bo-235 AE 100 55 95 75 | both fixed; ཕེབས for students, ཚོ→རྣམས, shads
+grammar-bo-235 AG 50 70 100 55 | ergative fixed; tsheg left; འདི་རྣམས and shads
+grammar-bo-235 AM 50 25 80 35 | tsheg fixed; ergative left; པར/བར inserted throughout, ending ངོ
+grammar-bo-236 A,F,G,M,N,P,AF,AI 100 85 100 90 | all fixed; ཁྱོད→ཁྱེད needless register change
+grammar-bo-236 B 35 50 80 35 | first fixed; ཁྱོད་ཚོས makes plural; ང་གྱིས left
+grammar-bo-236 C,AC 60 40 70 45 | two fixed; ང་གིས wrong; evening changed to morning
+grammar-bo-236 D 65 100 100 60 | two fixed; ང་གྱིས left
+grammar-bo-236 H,K,AG,AH,AK 0 100 100 25 | returned unchanged
+grammar-bo-236 J,AN 65 85 100 60 | two fixed; འགོ་ཁྲིད་གྱིས left; ཁྱེད
+grammar-bo-236 O 0 0 30 0 | nothing fixed; nonsense phrase inserted
+grammar-bo-236 Q,U,AA 65 100 100 60 | two fixed; ཁྱོད་གྱིས left
+grammar-bo-236 R,AJ 90 90 100 85 | all fixed; ང་ཡིས literary variant rather than ངས
+grammar-bo-236 S 90 75 100 80 | all fixed (ང་ཡིས literary); ཚོགས་འདུའི་ནང and ཁྱེད needless
+grammar-bo-236 T 100 40 95 50 | all fixed; introduced two genitive errors ཀྱི after ཉིན and ཚན
+grammar-bo-236 V 100 65 100 65 | all fixed; བཟོ་གི→བཟོ་ཡི error; ཁྱེད
+grammar-bo-236 W 65 85 100 60 | two fixed; འགོ་ཁྲིད་གྱིས left; མཚན་མོར
+grammar-bo-236 X 100 85 100 95 | all fixed; ཁྱེད་རང་གིས polite variant
+grammar-bo-236 Y 65 85 100 60 | two fixed; ང་གྱིས left; ཁྱེད
+grammar-bo-236 Z 65 85 100 60 | two fixed; འགོ་ཁྲིད་གྱིས left; ཁྱེད་རང
+grammar-bo-236 AB 35 70 95 35 | one fixed; ང་གིས still wrong; first left; དགོས་པ་རེད
+grammar-bo-236 AD 100 85 100 95 | all fixed; དགོང་དྲོ→དགོང་མོ synonym
+grammar-bo-236 AE 30 55 85 30 | one fixed; སྡེ་ཚན་གྱི→གྱིས error; two ergatives left
+grammar-bo-236 AL 100 55 95 60 | all fixed; སོང→སོ, ནང་དུ, བཟོ་གྱི error

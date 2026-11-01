@@ -1,0 +1,55 @@
+grammar-bo-273 A,C,H,I,R,S,AD,AI,AM 35 100 100 40 | only དུས་ཆེན fixed; genitive and honorific left
+grammar-bo-273 B,D,E,K,M,N,O,U,V,W,Y,Z,AA,AK,AL 65 100 100 65 | teacher's verb སྦྱོང not made honorific
+grammar-bo-273 F 0 10 50 5 | nothing fixed; ང changed to ངས throughout
+grammar-bo-273 G 95 80 95 90 | all fixed via སློབ་འཁྲིད་གནང; རེད changed to ཡོད
+grammar-bo-273 J 0 50 90 10 | nothing fixed; introduced གསརཔ and དགེ་རྒྱན
+grammar-bo-273 L 65 90 100 65 | honorific སྦྱོང་བ་གནང valid; genitive སྦྱོང་ཀྱི left
+grammar-bo-273 P 65 50 90 60 | honorific left; འདུས, ང་ཚོ་ལ, added གཞས་ཀྱི
+grammar-bo-273 Q 75 90 100 75 | སློབ fixes sense but not honorific
+grammar-bo-273 T,AH 95 95 100 90 | all fixed; སྦྱོང་གནང acceptable honorific form
+grammar-bo-273 X,AJ 0 100 100 25 | returned unchanged
+grammar-bo-273 AB 95 85 100 90 | all fixed; སྦྱོང་བཞིན་ཡོད and སློབ་གནང valid rewordings
+grammar-bo-273 AC 75 60 90 55 | genitive reworded to ཡིན; གནང། missing tsheg
+grammar-bo-273 AE 35 75 95 35 | only དུས་ཆེན fixed; wrong ང་ཚོས on intransitive
+grammar-bo-273 AF 90 40 85 80 | fixed; གཞས replaced by གླུ་གཞས throughout, causative reword
+grammar-bo-273 AG 100 70 100 70 | all fixed; introduced ལགས་གིས error
+grammar-bo-274 A,M,AC,AG,AH 0 100 100 30 | returned unchanged
+grammar-bo-274 B,E,H,L,P,U,Y,AA,AB,AD,AI,AK,AL,AN 50 100 100 50 | missing ergative ང་ཚོས left
+grammar-bo-274 C,G 50 90 100 50 | ergative left; རིར made རི་ལ
+grammar-bo-274 D 100 45 90 60 | both fixed; wrong ང་ཚོས on ཕྱིན, dropped la-don, added དུ
+grammar-bo-274 F 100 85 100 95 | both fixed; needless རྩེ་མོ
+grammar-bo-274 I 50 80 100 50 | ergative left; needless ནང་ལ and རི་ལ
+grammar-bo-274 J 0 85 100 25 | nothing fixed; རི་རུ
+grammar-bo-274 N 0 50 90 15 | nothing fixed; honorific གཟིགས for self
+grammar-bo-274 O 0 15 70 5 | nothing fixed; ངས་ཚོ and ཞལ་སང introduced
+grammar-bo-274 Q 0 50 70 15 | place name corrupted to བྲག་ཡར; ergative left
+grammar-bo-274 R 100 40 90 60 | both fixed; ཕེབས and གཟིགས for self wrong
+grammar-bo-274 S,V 100 70 100 75 | both fixed; wrong ང་ཚོས added on ཕྱིན
+grammar-bo-274 T 50 85 100 45 | ergative left; shad after ལ
+grammar-bo-274 W 50 60 95 40 | ergative left; གཟིགས for self
+grammar-bo-274 X 0 60 95 15 | nothing fixed; གཟིགས for self
+grammar-bo-274 Z 50 70 95 40 | ergative left; ལྟད་མོ corrupted
+grammar-bo-274 AE 50 70 100 40 | ཡེརཔར left; wrong ང་ཚོས on ཕྱིན
+grammar-bo-274 AJ 100 55 90 70 | both fixed; wrong ང་ཚོས on ཕྱིན, added ཙམ
+grammar-bo-275 C 70 70 95 70 | clean control; introduced wrong ཁོས་ལ
+grammar-bo-275 G 95 75 100 90 | clean control; needless shad after ཞིང
+grammar-bo-275 K,Q,AD 75 70 95 75 | past stem སྤྲད with future ཀྱི་ཡིན
+grammar-bo-275 N 100 75 100 100 | clean control; needless དུ added
+grammar-bo-275 S 25 25 75 25 | introduced ཞལ་སང, ངས་ལ, ཁོས་ལ
+grammar-bo-275 X 60 40 50 50 | page count བརྒྱ corrupted to རྒྱལ
+grammar-bo-275 Z 70 40 50 70 | lent changed to ཕུལ (gave)
+grammar-bo-275 AC 85 50 95 85 | needless བྱིན and ཀྱི
+grammar-bo-275 AE 70 65 95 60 | introduced garbage བྱུང་འད
+grammar-bo-275 AG 70 40 55 70 | lent changed to སྤྲད (gave)
+grammar-bo-276 A,C,D,E,F,T,Z,AJ 65 100 100 70 | missing ergative འགོ་ཁྲིད་ཀྱིས left
+grammar-bo-276 B,L,AA,AL 0 100 100 25 | returned unchanged
+grammar-bo-276 G 30 60 80 30 | shad fixed; ཞུས corrupted to ཆེ
+grammar-bo-276 H 60 60 95 60 | ergative left; ཐུབ་པར་འགྱུར reword, གནང for staff
+grammar-bo-276 I 35 90 100 35 | shad fixed; ཀི still wrong; ergative left
+grammar-bo-276 J,K,M,O,Q,W,X,Y,AB,AC,AE,AI,AK,AM 35 100 100 40 | only shad fixed
+grammar-bo-276 P 35 50 60 40 | added དང, changing who thanks whom
+grammar-bo-276 R,AF 65 70 95 65 | ergative left; ཕྱག་ལས་གནང for staff
+grammar-bo-276 S 15 60 95 20 | shad without tsheg; ཆེན་པོ, final tsheg removed
+grammar-bo-276 V 30 85 95 30 | ཀྱི fixed; space removed with no shad
+grammar-bo-276 AD 100 75 95 90 | all fixed; ཞུས changed to གསུངས
+grammar-bo-276 AH 35 80 100 35 | only shad fixed; dropped final སོང

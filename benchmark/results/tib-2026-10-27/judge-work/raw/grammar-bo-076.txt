@@ -1,0 +1,71 @@
+grammar-bo-301 A 65 75 75 70 | shad fixed; ergative fixed but plural ཚོ dropped; honorific ལུས་པོ missed
+grammar-bo-301 B 90 25 70 55 | all three fixed but many needless rewordings (ལགས་ལགས, གློད, ཡག, ནང, གི་ཡོད)
+grammar-bo-301 C,AC 0 100 100 30 | returned input unchanged, no error fixed
+grammar-bo-301 D,E,I,K,N,U,AJ,AM 70 100 100 75 | shad and ergative fixed; honorific ལུས་པོ missed
+grammar-bo-301 F 60 15 60 30 | honorific missed; wrong ངས added four times, garbling ང་ཚོ
+grammar-bo-301 G 30 75 90 40 | only shad fixed; wrong ངས with intransitive verb
+grammar-bo-301 H 30 60 85 35 | only shad fixed; writer's own ལངས made honorific བཞེངས
+grammar-bo-301 J,Q 100 60 95 60 | all fixed; wrong shad inserted after ཅིང twice
+grammar-bo-301 L 30 35 70 25 | only shad fixed; typo བདོད introduced, ཡིན->ཡོད
+grammar-bo-301 P 55 15 65 25 | honorific missed; wrong ergatives added on ང, ང་ཚོ, དགེ་རྒན་ཚོ
+grammar-bo-301 R 100 45 85 55 | all fixed; wrong ངས and own action made honorific བཞེངས
+grammar-bo-301 T 20 0 10 10 | teacher sentence replaced by garbled text; honorific missed
+grammar-bo-301 V 65 70 90 60 | honorific missed; wrong ངས added at start
+grammar-bo-301 W 30 100 100 40 | only shad fixed; ergative and honorific missed
+grammar-bo-301 Z 100 70 95 75 | all fixed; wrong ངས added with intransitive verb
+grammar-bo-301 AA 100 80 95 90 | all fixed; dropped ལ from salutation
+grammar-bo-301 AB 60 25 70 35 | honorific missed, wrong ངས, shads after ཅིང, last clause reworded
+grammar-bo-301 AD 100 60 80 80 | all fixed; needless གི added and statement turned into question ནམ
+grammar-bo-301 AE 45 45 55 35 | ergative missed; སྐུ་བསྙུང (illness) instead of body, question form
+grammar-bo-301 AG 65 100 100 70 | ཚོ་གྱིས still wrong allomorph; shad and honorific fixed
+grammar-bo-301 AH 100 70 95 80 | all fixed; needless ergative ང་ཚོས added
+grammar-bo-301 AI 100 60 95 60 | all fixed (སྐུ་ཁམས valid); wrong shads after ཅིང twice
+grammar-bo-301 AK 65 40 80 45 | shad lost again via འདུག rewrite; ཉིན་རེ, ཀྱིན needless dialect changes
+grammar-bo-301 AL 100 85 100 95 | all fixed; needless spelling change ཡོང->འོང
+grammar-bo-302 A,L,AI,AJ,AL,AM 80 100 100 80 | connective ཅིང->ཤིང missed; rest fixed
+grammar-bo-302 B,H,K,S,Y,AD,AF 25 100 100 35 | only shad fixed; four particle errors left
+grammar-bo-302 C 20 70 85 25 | only shad fixed; སྤོས་བསྣན garbled to སུངས
+grammar-bo-302 D,O,P,AN 40 100 100 45 | shad and མཉམ་དུ fixed; three errors left
+grammar-bo-302 E,J,Q 60 100 100 60 | ཅིང and ནང་སུ left; three fixed
+grammar-bo-302 F 55 80 100 55 | ཅིང and གྱི left; needless ཡག་པོར
+grammar-bo-302 G 0 65 75 15 | nothing fixed; བརྫིས changed to བཏུབས
+grammar-bo-302 I 60 100 100 55 | ཅིང left; གྱི changed to wrong ཀྱི
+grammar-bo-302 M 35 60 90 30 | ཅིང and གྱི left; ནང་ུ broken
+grammar-bo-302 N 75 85 100 75 | ཅིང left; ནང་སུ fixed by dropping particle
+grammar-bo-302 R 100 40 70 60 | all fixed; ཙོང (onion) -> ཚོང changes meaning, other needless edits
+grammar-bo-302 T,U,AK 60 100 100 60 | ཅིང and གྱི left; three fixed
+grammar-bo-302 V 80 85 100 70 | ཅིང left; double shad added at end
+grammar-bo-302 X 100 40 90 75 | all fixed; needless verb stem changes, སྤོད, རྣམས
+grammar-bo-302 AA 20 75 95 25 | only shad fixed; new wrong ཤུ
+grammar-bo-302 AB 60 85 100 55 | shad and ཅིང left; ནང particle dropped
+grammar-bo-302 AE 80 65 90 60 | ཅིང left; དྲོན changed to wrong དྲོད, ཞེ་དྲགས
+grammar-bo-302 AG 100 70 85 85 | all fixed; སྤོས reworded to བྲོ་བ
+grammar-bo-302 AH 60 60 75 50 | ཅིང and གྱི left; ཙོང (onion) changed to ཚོང
+grammar-bo-303 A 25 15 50 20 | ཁང་སུ left; ཁོངས invalid, སྤོ->ཕོ, negation garbled
+grammar-bo-303 C,H 100 75 95 90 | both fixed; needless ཨ་ཕ་ལགས་ཀྱིས
+grammar-bo-303 F,R,Z,AG 50 100 100 60 | ergative fixed; ཁང་སུ left
+grammar-bo-303 G,J,K,X,AA,AI,AK 0 100 100 25 | returned input unchanged
+grammar-bo-303 I 100 15 35 45 | both fixed; grandfather made བླ་མ, eye changed to face
+grammar-bo-303 L 100 40 40 70 | both fixed; father replaced by ངས, meaning changed
+grammar-bo-303 O 50 70 90 45 | ergative left; shad inserted mid-sentence
+grammar-bo-303 W 100 85 95 90 | both fixed; ན་ཚ upgraded to honorific སྐུ་བསྙུང, reasonable
+grammar-bo-303 AB 100 40 85 55 | both fixed; ཞུ་ཡི་ཡོད wrong, needless བཀླགས, བསྙུང་གཞི
+grammar-bo-303 AD 50 50 85 35 | ergative fixed; ཁང་ལ་སུ garbled; needless ཨ་ཕ་ལགས
+grammar-bo-303 AE 0 15 50 15 | nothing fixed; object replaced by གྱིས, own reading made honorific
+grammar-bo-303 AF,AL 50 100 100 60 | ཁང་དུ fixed; ergative གྱིས left
+grammar-bo-303 AJ 40 0 30 0 | letters dropped throughout, text broken
+grammar-bo-303 AM 95 95 100 95 | both fixed; ལ is a valid alternative to དུ
+grammar-bo-304 A,K,L,O,AA,AC,AG,AL 35 100 100 40 | only ergative fixed; ཅིང and སུ left
+grammar-bo-304 C,D,H,J,R,T,Z,AB,AE,AH,AM 70 100 100 70 | connective ཅིང->ཞིང missed; rest fixed
+grammar-bo-304 E 100 75 100 90 | all fixed; reworded to སྐོར་བ་རྒྱག་གི་ཡོད
+grammar-bo-304 F 30 25 75 25 | only ergative fixed; དགོང->གོང error, several needless rewordings
+grammar-bo-304 G,I,M,N,W,X,AF,AI 0 100 100 25 | returned input unchanged
+grammar-bo-304 P 65 50 90 45 | ཅིང left; shad wrongly inserted before ལ, needless མང་པོས
+grammar-bo-304 Q 0 80 100 20 | nothing fixed; ཆེམ changed to ཆེམས
+grammar-bo-304 S 70 100 100 70 | སྐོར་སུ left; rest fixed
+grammar-bo-304 Y 0 40 60 15 | nothing fixed; བར་སྐོར garbled
+grammar-bo-304 AD 35 70 95 35 | only ergative fixed; needless ཉིན་རེའི
+grammar-bo-304 AJ 0 70 95 15 | nothing fixed; typo ཤོགས introduced
+grammar-bo-304 AK 70 80 95 65 | ཅིང left; needless རེད->ཡོད
+grammar-bo-302 AC 0 100 100 25 | returned input unchanged
+grammar-bo-304 V,AN 35 100 100 40 | only སྐོར་དུ fixed; ཅིང and འོད་གྱིས left

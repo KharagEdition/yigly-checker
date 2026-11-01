@@ -1,0 +1,22 @@
+grammar-bo-037 E,H,M,N,O,P,R,S,Y,AC,AJ,AL,AN 0 100 100 70 | returned unchanged, genitive allomorph left
+grammar-bo-037 Q 100 75 90 90 | fixed; needless ལགས added
+grammar-bo-038 B,Q,X,AE,AH 0 100 100 70 | returned unchanged, honorific mismatch left
+grammar-bo-038 D 100 40 85 50 | honorific fixed; wrong ergative added, སོང dropped
+grammar-bo-038 N 50 70 60 70 | honorific used but བཞུགས means stayed, not slept
+grammar-bo-038 O 100 50 80 55 | honorific fixed; garbled ལགས་ས
+grammar-bo-038 AK 100 75 100 70 | honorific fixed; tsheg after ང before shad dropped
+grammar-bo-039 B,E,Z,AH,AN 0 100 100 70 | returned unchanged, ergative allomorph left
+grammar-bo-039 C 0 60 75 55 | error left; བྱུང changed to སོང, perspective lost
+grammar-bo-039 I,AL 0 30 50 35 | error left; བཟོས changed to བཟས (ate)
+grammar-bo-039 J 100 70 95 70 | ergative fixed; needless པ added before བྱུང
+grammar-bo-039 U 0 20 70 20 | ergative garbled to ཀུས, ཁ་ཞལ garbled
+grammar-bo-039 V 0 50 90 30 | error left; garbled ending བྱུང་བ་།
+grammar-bo-039 AA 0 40 90 30 | error left; garbled ending པ་བྱུང་བ
+grammar-bo-039 AB 0 50 70 40 | error left; dative ར dropped from ང་ཚོར
+grammar-bo-039 AC 0 30 70 30 | error left; ང་ཚོར garbled to ངས་ཚོར
+grammar-bo-040 A,B,D,E,F,J,K,L,M,N,P,Q,S,T,U,W,X,AC,AD,AE,AH,AI,AJ,AK,AL,AM,AN 0 100 100 70 | returned unchanged, concessive allomorph left
+grammar-bo-040 C 0 75 100 55 | error left; tsheg after ང before shad dropped
+grammar-bo-040 O 0 0 30 15 | error left; ཁོས, དེས, ཀྱིས garbled
+grammar-bo-040 R 0 70 90 50 | error left; བབས misspelled པབས
+grammar-bo-040 V 0 70 100 60 | error left; verb ending ཀྱི changed to གི, needless
+grammar-bo-040 Y 0 75 95 60 | error left; dropped སོང

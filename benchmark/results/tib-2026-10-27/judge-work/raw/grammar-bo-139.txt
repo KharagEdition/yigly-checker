@@ -1,0 +1,99 @@
+grammar-bo-553 A 65 80 95 70 | ergative ཚོས missed; dropped ཤུགས
+grammar-bo-553 B,L,U,W,Z,AA,AE 70 100 100 75 | missing ergative ཚོས not added
+grammar-bo-553 D 60 50 100 55 | ergative missed; shads added after ordinals and after ག
+grammar-bo-553 E 0 40 85 10 | no fixes; wrong ཁང་པས and ཚོས added
+grammar-bo-553 F 30 85 100 30 | only tsheg fixed; shad added after གཡུག
+grammar-bo-553 G,I,R,AF,AG 0 100 100 25 | input returned unchanged
+grammar-bo-553 H,J,M,Q 35 100 100 40 | only tsheg fixed
+grammar-bo-553 K 100 80 100 95 | all fixed; ཤུགས→ཐལ needless
+grammar-bo-553 N 95 80 100 80 | all fixed; wrong shad after གཡུག
+grammar-bo-553 O 0 85 100 15 | no fixes; shad added after གཡུག
+grammar-bo-553 P 30 35 90 30 | ergative, tsheg missed; several rewordings
+grammar-bo-553 T 100 30 80 60 | fixed but many words changed or dropped
+grammar-bo-553 V 35 85 100 35 | ergative missed; tsheg misplaced as མེག་སོད
+grammar-bo-553 X 0 25 60 10 | no fixes; last sentences garbled
+grammar-bo-553 Y 60 60 100 60 | tsheg missed; shads added after ordinals
+grammar-bo-553 AB,AD 60 60 100 60 | ergative missed; shads added after ordinals
+grammar-bo-553 AC 100 75 85 90 | fixed; first instruction reworded
+grammar-bo-553 AI 30 30 100 25 | only tsheg; double shads added throughout
+grammar-bo-553 AJ 0 70 80 10 | no fixes; ཁ་པར corrupted to ཁ་དག
+grammar-bo-553 AL 70 100 100 70 | tsheg in མེགསོད missed
+grammar-bo-553 AM 30 55 85 25 | only tsheg; གཡུག, རློན corrupted
+grammar-bo-553 AN 65 55 75 60 | ergative missed; prohibitive མ changed to མི
+grammar-bo-553 AO 0 85 100 15 | no fixes; tsheg added after གཡུག
+grammar-bo-554 A,K,AC,AE,AG,AH 85 100 100 85 | missing ergative སེང་གེས not added
+grammar-bo-554 B 55 85 85 50 | 3 missed; paragraphs merged
+grammar-bo-554 C 80 60 100 65 | ergative missed; wrong གྱི after ཟ, ཤིག→ཞིག
+grammar-bo-554 D 85 10 70 45 | heavily rewritten, shads added, paragraphs merged
+grammar-bo-554 E 60 40 85 45 | 2 missed; ཟ་བ་ཡིས garbled, ཕྱི་པོར dropped
+grammar-bo-554 F 70 85 85 65 | ladon and ergative missed; paragraphs merged
+grammar-bo-554 G 55 100 100 55 | ladon, སེང་གེས, ཁོས missed
+grammar-bo-554 H 95 75 100 80 | ergative via དེས valid; tsheg before shad after ས
+grammar-bo-554 I 85 40 85 55 | ergative missed; several word changes, ཟ་ཡི wrong
+grammar-bo-554 J 25 70 100 25 | 5 missed; wrong ཁོས added
+grammar-bo-554 L 15 85 85 15 | only tsheg fixed; paragraphs merged
+grammar-bo-554 M,O 70 100 100 70 | ladon and ergative missed
+grammar-bo-554 N 30 100 100 30 | 5 errors left
+grammar-bo-554 P,Q 85 50 60 70 | ergative missed; dropped 'arrived late', a plot point
+grammar-bo-554 R,AB 85 85 85 80 | ergative missed; paragraphs merged
+grammar-bo-554 S 45 35 80 35 | 3 missed; wrong ཁོས added, garbled ཀྱིས
+grammar-bo-554 T 30 85 100 30 | 5 missed; double shad added
+grammar-bo-554 U 95 60 85 70 | ergative via དེས; ཕྱི corrupted to ཕྱིན
+grammar-bo-554 V 25 70 100 25 | 5 missed; wrong ཁོས added
+grammar-bo-554 W 85 85 100 80 | ergative missed; dropped ལ
+grammar-bo-554 X 85 80 85 75 | ergative missed; paragraphs merged, double shad
+grammar-bo-554 Y 70 90 100 70 | ladon and ergative missed; ཁོ་རང་གིས valid
+grammar-bo-554 Z 0 70 95 5 | no fixes; ཕྱྱིར corrupted
+grammar-bo-554 AA 100 55 95 75 | fixed; needless ཉིན་རེར, wrong ཁོས added
+grammar-bo-554 AD 15 100 100 15 | only tsheg fixed
+grammar-bo-554 AF 40 100 100 40 | 4 errors left
+grammar-bo-554 AI 0 85 85 5 | no fixes; paragraphs merged
+grammar-bo-555 A,E 40 100 100 40 | ergative, spelling, ladon missed
+grammar-bo-555 B,L,Y 20 100 100 20 | only honorific fixed
+grammar-bo-555 C,D,O,AF 0 100 100 15 | input returned unchanged
+grammar-bo-555 F 60 75 100 55 | spelling and ladon missed; needless ཕེབས for patients
+grammar-bo-555 G 80 50 95 60 | spelling missed; ཕེབས for patients and water
+grammar-bo-555 H 60 100 100 60 | ergative and ladon missed
+grammar-bo-555 I,M,N,P,R,AJ 80 100 100 80 | spelling འཕྲོད་བསྟེན missed
+grammar-bo-555 J 40 75 100 35 | 3 missed; tsheg before shad after ང removed
+grammar-bo-555 K 0 20 90 10 | no fixes; shads doubled, གཟིགས→མཇལ
+grammar-bo-555 Q 100 50 90 85 | fixed; verb endings changed, ཡོད dropped
+grammar-bo-555 S 100 75 100 95 | all fixed; needless ཨ་མ, འབྱོར
+grammar-bo-555 T,AA 60 100 100 60 | spelling and ladon missed
+grammar-bo-555 U 20 100 100 20 | only ergative fixed
+grammar-bo-555 V 0 85 95 5 | no fixes; རྐྱེན corrupted
+grammar-bo-555 W 40 100 100 40 | spelling, ladon, genitive missed
+grammar-bo-555 X 60 100 100 60 | spelling and honorific missed
+grammar-bo-555 Z 80 100 100 80 | ladon ཏུ missed
+grammar-bo-555 AC 100 60 95 85 | fixed; needless honorifics ཕེབས, ཕྱག་ལས
+grammar-bo-555 AD 80 90 100 80 | spelling missed; needless ཨ་མ
+grammar-bo-555 AE 40 30 85 30 | 3 missed; mid-sentence shads, honorific for water
+grammar-bo-555 AG 20 100 100 20 | only ladon fixed
+grammar-bo-555 AH 80 70 90 65 | ergative missed; བཙོག corrupted
+grammar-bo-555 AI 80 80 100 75 | spelling missed; needless ཕེབས
+grammar-bo-555 AK 20 80 100 20 | only honorific fixed; needless ཕེབས
+grammar-bo-555 AL 80 100 100 80 | ergative ང་ཚོས missed
+grammar-bo-555 AM 0 30 60 5 | no fixes; dropped ཆུ་བཙོག, བྱེས corrupted
+grammar-bo-555 AN 40 80 100 40 | 3 missed; needless ཕེབས
+grammar-bo-555 AO 0 30 85 5 | no fixes; wrong honorifics added
+grammar-bo-556 A 50 65 85 45 | ཕུལ missed; concessive turned into wrong ཅིང
+grammar-bo-556 B 30 0 40 5 | many letters dropped throughout
+grammar-bo-556 C,R,S,AE 75 100 100 75 | concessive ཀྱང missed; མཆོག་གིས valid
+grammar-bo-556 D 0 80 90 10 | no fixes; time corrupted to དར
+grammar-bo-556 E 100 85 100 95 | fixed; འབུལ valid, needless དུ
+grammar-bo-556 F 75 85 100 75 | concessive missed; needless བཞུགས
+grammar-bo-556 G,M,O,AC,AN 0 100 100 20 | input returned unchanged
+grammar-bo-556 H,W 75 100 100 75 | concessive ཀྱང missed
+grammar-bo-556 I,J,Q,AL,AM 50 100 100 50 | ཕུལ and concessive missed
+grammar-bo-556 K 75 85 100 75 | concessive missed; needless ཡོད→ཡིན
+grammar-bo-556 L 0 40 70 5 | no fixes; time and ས corrupted
+grammar-bo-556 N,AA,AB,AH 100 95 100 100 | all fixed; རིན་པོ་ཆེ་མཆོག་གིས valid
+grammar-bo-556 P 75 60 85 70 | ཕུལ missed; ཆོས་འབྲེལ→འགྲེལ changes meaning
+grammar-bo-556 T,V,X,AG 75 100 100 75 | humble ཕུལ missed
+grammar-bo-556 U 75 100 100 75 | honorific ཕེབས missed
+grammar-bo-556 Z 50 85 100 50 | ergative, concessive missed
+grammar-bo-556 AD 50 100 100 50 | ergative and ཕུལ missed
+grammar-bo-556 AF 75 85 100 75 | concessive missed; ཞབས་སོར་འཁོད→བཞུགས
+grammar-bo-556 AI 75 80 100 75 | ergative missed; title padded
+grammar-bo-556 AJ 50 85 100 50 | ergative and concessive missed
+grammar-bo-556 AK 50 100 100 50 | ཕེབས and ཕུལ missed

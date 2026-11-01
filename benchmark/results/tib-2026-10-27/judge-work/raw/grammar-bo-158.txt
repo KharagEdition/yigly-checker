@@ -1,0 +1,103 @@
+grammar-bo-629 A,M,Y 65 100 100 70 | missed གཟིམ་ཤག་ཏུ
+grammar-bo-629 B 0 65 90 15 | nothing fixed; wrong ཕེབས for health improving, བརྒྱབ
+grammar-bo-629 D,AH 65 90 100 70 | missed ཏུ; optional honorific གནང
+grammar-bo-629 E 65 85 100 70 | missed གསུངས; needless རྩ་བཟུང
+grammar-bo-629 F 65 65 90 60 | missed ཏུ; wrong ཕེབས for health, shad after འདུག
+grammar-bo-629 G,AA 100 90 100 95 | all fixed; minor needless བྱེད
+grammar-bo-629 H 100 70 95 85 | all fixed; doctor's གཟིགས downgraded to བལྟས, བྱེད
+grammar-bo-629 I 100 90 100 95 | all fixed; optional honorific གནང
+grammar-bo-629 J,N,X 0 100 100 20 | input returned unchanged
+grammar-bo-629 K 65 30 40 50 | missed ཏུ; hospital changed to གཟིམ་ཤག, ཕྱག→སྐུ་གཟུགས
+grammar-bo-629 L,P,AJ 35 100 100 40 | only genitive fixed
+grammar-bo-629 O,AI 0 90 100 15 | nothing fixed; shad added after འདུག
+grammar-bo-629 Q 35 75 95 40 | missed གི and ཏུ; reworded དྲག་ཏུ to བདེ་བར
+grammar-bo-629 R 100 80 100 90 | all fixed; needless སྤྲད and གནང
+grammar-bo-629 S 65 65 95 55 | missed ཏུ; typo བཟིགས, བརྒྱབ
+grammar-bo-629 T 100 90 100 90 | all fixed; shad added after འདུག
+grammar-bo-629 U 0 10 50 5 | nothing fixed; pronouns and particles garbled throughout
+grammar-bo-629 V 65 85 100 70 | missed ཏུ; ཕུལ, shad after འདུག
+grammar-bo-629 W 65 90 100 70 | missed སྨན་ཁང་གི; optional གནང
+grammar-bo-629 Z 100 85 100 95 | all fixed; needless ཕུལ, གནང
+grammar-bo-629 AB 100 85 100 90 | all fixed; needless པར, shad after འདུག
+grammar-bo-629 AC 65 95 100 70 | missed སྨན་ཁང་གི; respelled རྒྱག
+grammar-bo-629 AD 35 75 95 30 | missed གི and ཏུ; shad breaks clause after པས
+grammar-bo-629 AE 65 100 100 70 | missed གསུངས
+grammar-bo-629 AF 0 90 100 20 | nothing fixed; respelled རྒྱབ
+grammar-bo-629 AG 35 15 80 20 | only གི fixed; wrong གིས, tsheg dropped before shads, many edits
+grammar-bo-629 AK 65 85 100 65 | missed གསུངས; བརྒྱབ
+grammar-bo-629 AM 100 55 85 80 | all fixed; dropped ལ, reworded last sentence, ཕུལ
+grammar-bo-630 A,C,T,V 50 100 100 50 | missed ཡང, ཚོས, ཀྱི
+grammar-bo-630 B,Q,AC 15 90 90 15 | only final tsheg fixed; paragraphs merged
+grammar-bo-630 D,I,Y,AH 85 100 100 80 | missed concessive ཡང
+grammar-bo-630 E 15 75 85 10 | only final tsheg fixed; བཤད garbled to ཤད, merged
+grammar-bo-630 F 85 75 90 75 | missed ཡང; paragraphs merged, ཡོད་རེད→ཡོད
+grammar-bo-630 G 65 60 100 50 | missed ཡང, ཀྱི; verb endings ཀྱི→གི twice
+grammar-bo-630 H 35 60 90 30 | missed སུ, ཡང; wrong གསུངས་གྱི, duplicated དྲོ་པོ
+grammar-bo-630 J,P 35 100 100 35 | missed སུ, ཡང, མའི, ཀྱི
+grammar-bo-630 K 65 100 100 65 | missed ཡང and ཀྱི
+grammar-bo-630 L,AK 15 75 95 15 | only final tsheg fixed; wrong གསུངས་གྱི
+grammar-bo-630 M 65 85 100 65 | missed ཡང, ཚོས; གསུང་གི valid
+grammar-bo-630 N 0 100 100 10 | input returned unchanged
+grammar-bo-630 O 35 45 95 25 | most missed; verb endings changed to གི three times
+grammar-bo-630 R 65 90 100 60 | missed ཡང, ཚོས; double shad at end
+grammar-bo-630 S 85 85 100 80 | missed ཡང; needless ཁའི, གསུང་གི
+grammar-bo-630 U 65 90 90 60 | missed ཡང, ཚོས; paragraphs merged
+grammar-bo-630 W 65 100 100 65 | missed ཡང and ཚོས
+grammar-bo-630 X 50 90 90 45 | missed ཡང, ཚོས, མའི; paragraphs merged
+grammar-bo-630 Z 0 20 60 5 | nothing fixed; many garbles, negation changed to མེད
+grammar-bo-630 AA,AF 15 100 100 20 | only final tsheg fixed
+grammar-bo-630 AB 85 75 90 75 | missed ཡང; merged paragraphs, གསུང་གི
+grammar-bo-630 AD,AL 85 85 100 80 | missed ཡང; needless but valid གསུང་གི
+grammar-bo-630 AE 50 100 100 50 | missed སུ, ཡང, ཀྱི
+grammar-bo-630 AG 50 75 100 45 | missed ཡང, མའི, ཀྱི; verb ending ཀྱི→གི
+grammar-bo-630 AI 35 90 90 30 | missed 4; paragraphs merged
+grammar-bo-630 AJ 50 60 85 45 | missed སུ, ཡང, ཚོས; ཀར, ཀའི changed, merged
+grammar-bo-631 A 50 100 100 50 | missed གིས and ཡང
+grammar-bo-631 B 75 100 100 75 | missed concessive ཡང
+grammar-bo-631 C 75 85 100 75 | missed ཏུ; needless གསུངས
+grammar-bo-631 D 0 60 85 10 | nothing fixed; typo སྐྱས, paragraphs merged
+grammar-bo-631 E,P 0 100 100 25 | input returned unchanged
+grammar-bo-631 F 50 65 90 45 | missed ཏུ, ཡང; merged paragraphs, གསུངས
+grammar-bo-631 G,O,R,S,V,Y,AE 50 100 100 50 | missed ཏུ and ཡང
+grammar-bo-631 I 75 60 90 70 | missed ཡང; paragraphs merged, གཞོན་ནུ
+grammar-bo-631 J 25 45 90 25 | only གིས fixed; needless honorifics ཕེབས, གསུངས
+grammar-bo-631 K 75 75 95 60 | missed ཏུ; shad breaks concessive clause
+grammar-bo-631 L 0 20 70 5 | nothing fixed; corrupted characters in several words
+grammar-bo-631 M 50 75 100 50 | missed ཏུ, ཡང; གྲོང་མི, གསུངས
+grammar-bo-631 N 0 80 90 20 | nothing fixed; paragraphs merged
+grammar-bo-631 Q 25 100 100 30 | only གིས fixed
+grammar-bo-631 T 25 85 100 30 | only genitive fixed; needless ཕེབས
+grammar-bo-631 W 0 75 90 15 | nothing fixed; typo སྐྱད
+grammar-bo-631 X 10 10 40 10 | ergative dropped, sentences reordered, garbled characters
+grammar-bo-631 Z 50 80 90 45 | missed ཏུ, ཡང; paragraphs merged
+grammar-bo-631 AA 50 35 40 45 | missed ཏུ, ཡང; added གྲོགས་པོ (changes whose wedding)
+grammar-bo-631 AB 50 35 40 40 | missed ཏུ, ཡང; added གྲོགས་པོ, changes meaning
+grammar-bo-631 AC 75 85 95 75 | missed ཡང; དྲངས→བཏང
+grammar-bo-631 AF 25 40 60 20 | only genitive fixed; ཁ་བཏགས changed to ཁ་བཟས twice
+grammar-bo-631 AG 95 10 65 55 | errors fixed; rewritten with heavy honorifics, wrong shad, merged
+grammar-bo-631 AH 100 85 100 95 | all fixed; needless ཕེབས
+grammar-bo-631 AI 25 40 90 25 | only genitive fixed; many honorific rewrites
+grammar-bo-632 A 65 70 95 60 | missed འདིས; typo འཚམ
+grammar-bo-632 B,Q 65 95 100 65 | missed ཐུགས; optional དེའི
+grammar-bo-632 C,H,K,L,N,T,W,Y,AA,AF,AI,AL,AM 0 100 100 20 | input returned unchanged
+grammar-bo-632 D 100 95 100 98 | all fixed; optional valid པའི
+grammar-bo-632 E 65 100 100 70 | missed ergative འདིས
+grammar-bo-632 F 65 85 100 65 | missed འདིས; needless ཁྱེར
+grammar-bo-632 G 65 75 95 65 | missed གིས; reworded ཡོང་རྒྱུ་ཡིན་པ
+grammar-bo-632 I 35 100 100 40 | only གིས fixed
+grammar-bo-632 J 100 85 100 95 | all fixed; optional དེའི, བར, པའི
+grammar-bo-632 M,AH 65 90 100 65 | missed ཐུགས; optional དེའི, པའི
+grammar-bo-632 O 65 85 100 65 | missed གིས; dropped སྦྱང
+grammar-bo-632 P 65 95 100 65 | missed གིས; optional དེའི
+grammar-bo-632 R 35 85 95 40 | only གིས fixed; needless དེར
+grammar-bo-632 S 100 95 100 98 | all fixed; optional དེའི
+grammar-bo-632 U 65 90 100 65 | missed འདིས; སྦྱང→སྦྱོང
+grammar-bo-632 V 35 100 100 40 | only spelling fixed
+grammar-bo-632 X 35 35 65 30 | only གིས fixed; ཚལ→ཚོང changes meaning, rewordings
+grammar-bo-632 Z,AC 35 95 100 40 | only གིས fixed; optional དེའི
+grammar-bo-632 AB 0 50 75 10 | nothing fixed; dropped གསུངས་པ, ཆེ→པོ
+grammar-bo-632 AD 35 90 100 35 | only གིས fixed; སྦྱངས
+grammar-bo-632 AE 65 95 100 70 | missed འདིས; optional དེའི
+grammar-bo-632 AG 65 75 95 60 | missed འདིས; needless བར, པར, སྦྱོར
+grammar-bo-632 AJ 35 85 100 35 | only གིས fixed; སྦྱང→གནང
+grammar-bo-632 AK 65 90 100 70 | missed འདིས; སྦྱང→སྤེལ

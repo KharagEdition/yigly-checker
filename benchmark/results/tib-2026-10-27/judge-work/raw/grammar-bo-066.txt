@@ -1,0 +1,75 @@
+grammar-bo-261 C 65 80 95 70 | genitive ཟོག་ཀྱི left; added shad after ལ
+grammar-bo-261 D,M,O,U,X,Z,AE,AI,AJ 0 100 100 30 | returned unchanged, no error fixed
+grammar-bo-261 H 0 60 85 25 | nothing fixed; ཚོ changed to ཚོགས
+grammar-bo-261 J 65 55 75 60 | genitive left; greeting ཚོར wrongly made ཚོས; shad added
+grammar-bo-261 K,Q,R,AC,AH,AL 65 100 100 75 | both ergatives fixed, genitive ཟོག་ཀྱི left
+grammar-bo-261 N 100 75 90 95 | all fixed; needless ཚོར changed to ཚང་མར
+grammar-bo-261 V 100 85 100 90 | all fixed; needless shad after ལ
+grammar-bo-261 Y 0 60 85 20 | nothing fixed; introduced ཡོད་གི error
+grammar-bo-261 AF 100 20 30 50 | all fixed but 5% made 50%, ཆག་ཡང changed to ཀྱང
+grammar-bo-262 A 50 100 100 60 | fixed ergative and missing ergative; genitive and ཀྱང left
+grammar-bo-262 B 50 55 85 60 | fixed 2 of 4; dropped སོང་ twice, ཡོང to ཕེབས
+grammar-bo-262 C 0 10 30 10 | nothing fixed; garbled ང་། ཚོ་པས, stray shads
+grammar-bo-262 D,M,AG 100 85 95 95 | all fixed; needless ཡོང to ཕེབས
+grammar-bo-262 E 70 45 80 55 | ཀྱང left; added ལགས, ཕེབས, wrong དགྱེས་པོ་གནང
+grammar-bo-262 F 25 50 90 35 | only ང་ཚོས fixed; introduced ཕུལ་བ་སོང, ཕེབས
+grammar-bo-262 G,I,K,T,AE,AJ 75 100 100 75 | concessive ཀྱང left, else clean
+grammar-bo-262 H,Y,AF 75 85 95 75 | concessive ཀྱང left; needless ཡོང to ཕེབས
+grammar-bo-262 J,O,Q,W,Z,AH 0 100 100 30 | returned unchanged
+grammar-bo-262 L 50 75 95 60 | fixed 2 of 4; shad after ཤིང, ཕེབས
+grammar-bo-262 N 100 85 100 90 | all fixed; needless shad after ཤིང
+grammar-bo-262 P 75 75 95 70 | ཀྱང left; shad after ཤིང, ཕེབས
+grammar-bo-262 R 25 70 90 35 | only ང་ཚོས fixed; wrong ཚོས་ཀྱང introduced
+grammar-bo-262 S 100 40 85 75 | all fixed; reworded clause, tense changes བཏང བཏུངས, ཕེབས
+grammar-bo-262 U 100 60 90 70 | all fixed; added odd སྐུ་འཁྲུངས་སྐར and ཐུགས
+grammar-bo-262 V 100 30 70 50 | all fixed; dropped མོག, ཀེ་ཀེ, བཞེས for own drinking
+grammar-bo-262 X,AB 50 85 95 55 | fixed 2 of 4; ཨ་མ and ཀྱང left; ཕེབས
+grammar-bo-262 AA 100 50 90 75 | all fixed; needless གནང, བཏང, བཏུངས
+grammar-bo-262 AC 100 30 70 55 | all fixed; our home made གཟིམ་ཤག, བཞེས for all, shad
+grammar-bo-262 AD 75 85 100 70 | ཀྱང left; needless དགའ་པོར
+grammar-bo-262 AI 100 60 90 75 | all fixed; dropped ཁོང་གིས ergative, honorific swaps
+grammar-bo-262 AK 75 45 85 65 | ཀྱང left; added ང་ཚོའི, dropped སོང་ x3, ཕེབས
+grammar-bo-262 AL 100 65 90 80 | all fixed; father's དགྱེས lowered to དགའ, ཕེབས
+grammar-bo-263 A,AH 0 100 100 25 | returned unchanged
+grammar-bo-263 B 20 100 100 30 | only ཁོས fixed
+grammar-bo-263 C 55 65 85 50 | fixed 3; added རབས with wrong དུ; ཞིང left
+grammar-bo-263 D 100 70 100 90 | all fixed; added དེ, needless དྲགས
+grammar-bo-263 E 80 50 70 65 | ཞིང left; dropped དྲག (healing) changing meaning
+grammar-bo-263 F 100 75 100 80 | all fixed; tsheg removed from ངོ་། twice
+grammar-bo-263 G 40 100 100 45 | fixed 2 of 5
+grammar-bo-263 H,N,AL 80 100 100 80 | connective ཞིང left, else clean
+grammar-bo-263 I,J 40 100 100 45 | fixed 2 of 5
+grammar-bo-263 K 40 70 100 35 | fixed 2 of 5; ངོ། and ངོ།། tsheg changes
+grammar-bo-263 L 0 5 30 5 | nothing fixed; garbled ནདས, བྱའ, རྒན་མོ, added words
+grammar-bo-263 M 0 75 100 20 | nothing fixed; ཤིང changed to ནས
+grammar-bo-263 P,W,Y 60 100 100 60 | fixed 3 of 5; གསོས་དོ and ཤིང left
+grammar-bo-263 Q 60 25 70 45 | fixed 3; honorific བཞུགས ཕེབས for old man and bird, tsheg dropped
+grammar-bo-263 R 45 35 80 40 | ཁྱིམ་སུ and ཤིང left; reworded གསོས་པར་བྱས, bird ཕེབས
+grammar-bo-263 S 90 80 95 90 | all fixed; དུས་དེར instead of དུས་སུ, acceptable but reworded
+grammar-bo-263 T,AA 40 75 100 35 | fixed 2 of 5; tsheg dropped before shad twice
+grammar-bo-263 U 100 85 100 95 | all fixed; added དེ
+grammar-bo-263 V 80 50 85 60 | ཞིང left; honorific བཞུགས and ཕེབས for bird
+grammar-bo-263 X 0 75 100 15 | nothing fixed; tsheg dropped twice
+grammar-bo-263 Z 60 95 100 55 | fixed 3 (ཁྱིམ་ལ valid); གསོས་དོ and ཤིང left
+grammar-bo-263 AB 80 50 75 70 | ཞིང left; dropped རི་གསེབ་ཀྱི, needless རྒན་པོར
+grammar-bo-263 AC 20 35 80 20 | only ཁོས fixed; ཕེབས added, wrong ཕེབས་ངོ, tsheg dropped
+grammar-bo-263 AD 60 85 100 50 | ཁོས and la-don fixed; གསོ་དོ still wrong; ཤིང left
+grammar-bo-263 AE 5 45 95 10 | ཁོ་གིས still wrong; removed ergative from ཁོས; tsheg dropped
+grammar-bo-263 AF 60 100 100 55 | fixed 3; ཁྱིམ་སུ and ཤིང left
+grammar-bo-263 AG 80 65 100 70 | ཞིང left; added spaced double shads throughout
+grammar-bo-263 AI 60 85 100 55 | དུས་དུ and ཤིང left; added དེ
+grammar-bo-263 AJ 80 45 90 65 | ཞིང left; double shads added, མཇལ་དུ reworded ལྟ་བར
+grammar-bo-263 AM 80 80 95 75 | ཞིང left; needless གནས to བཞུགས
+grammar-bo-263 AN 80 75 100 70 | ཞིང left; tsheg dropped from ངོ་། twice
+grammar-bo-264 A,U 70 70 95 75 | clean control; wrong ergative ཚོས added on intransitive
+grammar-bo-264 D 100 75 100 100 | clean control; needless synonym ཉིན་རེར
+grammar-bo-264 F 40 35 70 40 | added བཞེས་པ་ཤིང། and dropped ཆུ from ཆུ་ཚོད
+grammar-bo-264 J,AG 95 75 100 95 | clean control; needless རྒྱག to གནང
+grammar-bo-264 O 50 40 75 45 | added garbage རྒྱགས in time, needless གནང
+grammar-bo-264 Q 40 15 45 40 | daily made one day, ཆོས་ཉིད garbled, shad, གནང
+grammar-bo-264 T 40 20 40 40 | debate changed to work, wrong བྱེད་གི
+grammar-bo-264 X 40 25 60 40 | wrong ergative ཚོས, garbled ཆོས་རྒྱུར, གནང
+grammar-bo-264 AB 90 55 100 85 | clean control; shad after ཤིང and གནང added
+grammar-bo-264 AE,AK 90 75 95 90 | needless རེད to ཡོད
+grammar-bo-264 AJ 100 75 100 100 | needless synonym དེ་ནས
+grammar-bo-264 AM 70 70 95 65 | typo ཁོངས introduced

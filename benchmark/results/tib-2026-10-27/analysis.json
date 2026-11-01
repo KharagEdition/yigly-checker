@@ -1,0 +1,4546 @@
+{
+ "run": "tib-2026-10-27",
+ "generated_at": "2026-10-27T05:44:25.536Z",
+ "truncated_at": 4000,
+ "providers": {
+  "gemini": {
+   "models": 4,
+   "requests": 4072,
+   "cost_usd": 4.36,
+   "in_tokens": 4899720,
+   "out_tokens": 1014214
+  },
+  "openai": {
+   "models": 5,
+   "requests": 5090,
+   "cost_usd": 5.92,
+   "in_tokens": 8747016,
+   "out_tokens": 1932938
+  },
+  "anthropic": {
+   "models": 2,
+   "requests": 1468,
+   "cost_usd": 17,
+   "in_tokens": 2965360,
+   "out_tokens": 3126840
+  },
+  "openrouter": {
+   "models": 33,
+   "requests": 31392,
+   "cost_usd": 28.33,
+   "in_tokens": 49765240,
+   "out_tokens": 20113584
+  }
+ },
+ "models": [
+  {
+   "id": "gemini-2.5-flash-lite",
+   "provider": "gemini",
+   "maker": "Google",
+   "note": "CURRENT PRODUCTION MODEL",
+   "price_in": 0.1,
+   "price_out": 0.4,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.81,
+     "p90_s": 3.41,
+     "fastest_s": 0.91,
+     "total_min": 25.1,
+     "out_tok_per_s": 103.7,
+     "avg_in_tokens": 1321,
+     "avg_out_tokens": 246,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.627,
+     "cost_usd": 0.1694,
+     "cost_per_1k_req": 0.231,
+     "cost_per_1m_chars": 0.72,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.676,
+     "prompt_tokens": 1104,
+     "out_tok_per_char": 0.679,
+     "hidden_share": 0.037,
+     "combined": 74.5,
+     "judge": 79.5,
+     "auto": 62.9,
+     "by_bucket": {
+      "short": 79.9,
+      "medium": 73.9,
+      "long": 70
+     },
+     "criteria_judge": {
+      "JG1": 68.5,
+      "JG2": 88.2,
+      "JG3": 95.4,
+      "JG4": 71.9
+     },
+     "criteria_auto": {
+      "G1": 24.4,
+      "G2": 58.5,
+      "G3": 80.6,
+      "G6": 93.5,
+      "G7": 97.3,
+      "G4": 77.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.45,
+     "p90_s": 2.3,
+     "fastest_s": 1.03,
+     "total_min": 7.8,
+     "out_tok_per_s": 41.5,
+     "avg_in_tokens": 899,
+     "avg_out_tokens": 88,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0355,
+     "cost_per_1k_req": 0.125,
+     "cost_per_1m_chars": 0.41,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 695,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 91.4,
+     "judge": 93.8,
+     "auto": 85.6,
+     "by_bucket": {
+      "short": 93.5,
+      "medium": 91.9,
+      "long": 88.5
+     },
+     "criteria_judge": {
+      "T1": 92.4,
+      "T2": 93.5,
+      "T6": 97.5
+     },
+     "criteria_auto": {
+      "T3": 69.1,
+      "T4": 95.9,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 29.3,
+    "exact_rules": 39.5,
+    "found_alone": 58.5,
+    "found_rules": 72.1,
+    "precision_alone": 80.6,
+    "precision_rules": 85.7
+   },
+   "cost_usd": 0.2049
+  },
+  {
+   "id": "gemini-3.5-flash-lite",
+   "provider": "gemini",
+   "maker": "Google",
+   "note": "newer lite",
+   "price_in": 0.3,
+   "price_out": 2.5,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.18,
+     "p90_s": 2.12,
+     "fastest_s": 0.71,
+     "total_min": 16.3,
+     "out_tok_per_s": 160.8,
+     "avg_in_tokens": 1321,
+     "avg_out_tokens": 241,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.7335,
+     "cost_per_1k_req": 0.999,
+     "cost_per_1m_chars": 3.11,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.676,
+     "prompt_tokens": 1104,
+     "out_tok_per_char": 0.678,
+     "hidden_share": 0.032,
+     "combined": 82.6,
+     "judge": 86.7,
+     "auto": 73,
+     "by_bucket": {
+      "short": 90.8,
+      "medium": 80.6,
+      "long": 77.2
+     },
+     "criteria_judge": {
+      "JG1": 82.5,
+      "JG2": 88.8,
+      "JG3": 96.7,
+      "JG4": 81.7
+     },
+     "criteria_auto": {
+      "G1": 38.5,
+      "G2": 75.2,
+      "G3": 89.9,
+      "G6": 94.8,
+      "G7": 98.6,
+      "G4": 83.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.3,
+     "p90_s": 1.82,
+     "fastest_s": 0.67,
+     "total_min": 6.3,
+     "out_tok_per_s": 50.3,
+     "avg_in_tokens": 899,
+     "avg_out_tokens": 89,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.14,
+     "cost_per_1k_req": 0.493,
+     "cost_per_1m_chars": 1.61,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 695,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 93.2,
+     "judge": 96.6,
+     "auto": 85.2,
+     "by_bucket": {
+      "short": 94.5,
+      "medium": 94.1,
+      "long": 90.7
+     },
+     "criteria_judge": {
+      "T1": 97.6,
+      "T2": 94.6,
+      "T6": 98.1
+     },
+     "criteria_auto": {
+      "T3": 71.1,
+      "T4": 91.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 42.6,
+    "exact_rules": 49.6,
+    "found_alone": 75.2,
+    "found_rules": 83,
+    "precision_alone": 89.9,
+    "precision_rules": 91.5
+   },
+   "cost_usd": 0.8735
+  },
+  {
+   "id": "gemini-3.8-flash",
+   "provider": "gemini",
+   "maker": "Google",
+   "note": "newest flash",
+   "price_in": 0.825,
+   "price_out": 4.125,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 4.19,
+     "p90_s": 10.24,
+     "fastest_s": 1.4,
+     "total_min": 65.9,
+     "out_tok_per_s": 77.7,
+     "avg_in_tokens": 1321,
+     "avg_out_tokens": 485,
+     "avg_reasoning_tokens": 244,
+     "cached_share": 0,
+     "cost_usd": 2.2688,
+     "cost_per_1k_req": 3.091,
+     "cost_per_1m_chars": 9.61,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.676,
+     "prompt_tokens": 1104,
+     "out_tok_per_char": 0.68,
+     "hidden_share": 0.517,
+     "combined": 83.1,
+     "judge": 88.2,
+     "auto": 71.3,
+     "by_bucket": {
+      "short": 94.3,
+      "medium": 80.6,
+      "long": 75.3
+     },
+     "criteria_judge": {
+      "JG1": 94.6,
+      "JG2": 75.8,
+      "JG3": 94.4,
+      "JG4": 86.2
+     },
+     "criteria_auto": {
+      "G1": 39,
+      "G2": 87.2,
+      "G3": 85.4,
+      "G6": 94.7,
+      "G7": 97.3,
+      "G4": 38.8
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.96,
+     "p90_s": 4.62,
+     "fastest_s": 1.31,
+     "total_min": 14.7,
+     "out_tok_per_s": 41.7,
+     "avg_in_tokens": 899,
+     "avg_out_tokens": 159,
+     "avg_reasoning_tokens": 63,
+     "cached_share": 0,
+     "cost_usd": 0.3967,
+     "cost_per_1k_req": 1.397,
+     "cost_per_1m_chars": 4.55,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 695,
+     "out_tok_per_char": null,
+     "hidden_share": 0.219,
+     "combined": 94,
+     "judge": 97.6,
+     "auto": 85.5,
+     "by_bucket": {
+      "short": 95.1,
+      "medium": 94.8,
+      "long": 91.7
+     },
+     "criteria_judge": {
+      "T1": 98.7,
+      "T2": 95.7,
+      "T6": 98.4
+     },
+     "criteria_auto": {
+      "T3": 72.6,
+      "T4": 90.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 39,
+    "exact_rules": 40.2,
+    "found_alone": 87.2,
+    "found_rules": 88.7,
+    "precision_alone": 85.4,
+    "precision_rules": 85.6
+   },
+   "cost_usd": 2.6655
+  },
+  {
+   "id": "gpt-5-nano",
+   "provider": "openai",
+   "maker": "OpenAI",
+   "note": "app's OPENAI_MODEL",
+   "price_in": 0.05,
+   "price_out": 0.4,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.92,
+     "p90_s": 6.68,
+     "fastest_s": 1.02,
+     "total_min": 43,
+     "out_tok_per_s": 131.4,
+     "avg_in_tokens": 1934,
+     "avg_out_tokens": 489,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.698,
+     "cost_usd": 0.2147,
+     "cost_per_1k_req": 0.292,
+     "cost_per_1m_chars": 0.91,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 1466,
+     "out_tok_per_char": 1.455,
+     "hidden_share": 0.037,
+     "combined": 40,
+     "judge": 43.1,
+     "auto": 32.9,
+     "by_bucket": {
+      "short": 50.7,
+      "medium": 36.5,
+      "long": 34.1
+     },
+     "criteria_judge": {
+      "JG1": 10,
+      "JG2": 67.4,
+      "JG3": 82.1,
+      "JG4": 31.6
+     },
+     "criteria_auto": {
+      "G1": 1.2,
+      "G2": 4,
+      "G3": 35,
+      "G6": 88.9,
+      "G7": 92.8,
+      "G4": 50.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 1.41,
+     "p90_s": 2.17,
+     "fastest_s": 0.78,
+     "total_min": 7.2,
+     "out_tok_per_s": 62.3,
+     "avg_in_tokens": 1160,
+     "avg_out_tokens": 107,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0286,
+     "cost_per_1k_req": 0.101,
+     "cost_per_1m_chars": 0.33,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 713,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 37.7,
+     "judge": 26.7,
+     "auto": 63.4,
+     "by_bucket": {
+      "short": 46.9,
+      "medium": 35.7,
+      "long": 31.1
+     },
+     "criteria_judge": {
+      "T1": 6.7,
+      "T2": 44.1,
+      "T6": 41.5
+     },
+     "criteria_auto": {
+      "T3": 31.4,
+      "T4": 76.1,
+      "T5": 99.6
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 5.7,
+    "exact_rules": 20.2,
+    "found_alone": 4,
+    "found_rules": 53.1,
+    "precision_alone": 35.1,
+    "precision_rules": 71.2
+   },
+   "cost_usd": 0.2433
+  },
+  {
+   "id": "gpt-5.4-mini",
+   "provider": "openai",
+   "maker": "OpenAI",
+   "note": "mid-size",
+   "price_in": 0.75,
+   "price_out": 4.5,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 676,
+     "api_failed": 0,
+     "unusable": 58,
+     "truncated": 0,
+     "median_s": 2.96,
+     "p90_s": 6.5,
+     "fastest_s": 1.06,
+     "total_min": 42.1,
+     "out_tok_per_s": 128.1,
+     "avg_in_tokens": 1934,
+     "avg_out_tokens": 485,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.467,
+     "cost_usd": 2.6677,
+     "cost_per_1k_req": 3.634,
+     "cost_per_1m_chars": 11.3,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 1466,
+     "out_tok_per_char": 1.461,
+     "hidden_share": 0.015,
+     "combined": 76.4,
+     "judge": 80.2,
+     "auto": 67.5,
+     "by_bucket": {
+      "short": 91.6,
+      "medium": 79.3,
+      "long": 57.5
+     },
+     "criteria_judge": {
+      "JG1": 80.1,
+      "JG2": 92.2,
+      "JG3": 98.3,
+      "JG4": 82
+     },
+     "criteria_auto": {
+      "G1": 40.1,
+      "G2": 75.1,
+      "G3": 91.1,
+      "G6": 94.6,
+      "G7": 98.8,
+      "G4": 79
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.52,
+     "p90_s": 2.38,
+     "fastest_s": 0.88,
+     "total_min": 7.7,
+     "out_tok_per_s": 41.8,
+     "avg_in_tokens": 1160,
+     "avg_out_tokens": 85,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.3558,
+     "cost_per_1k_req": 1.253,
+     "cost_per_1m_chars": 4.08,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 713,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 92.2,
+     "judge": 95.5,
+     "auto": 84.5,
+     "by_bucket": {
+      "short": 93.2,
+      "medium": 93.6,
+      "long": 89.4
+     },
+     "criteria_judge": {
+      "T1": 95.4,
+      "T2": 94.5,
+      "T6": 97.6
+     },
+     "criteria_auto": {
+      "T3": 71,
+      "T4": 89.1,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 40.2,
+    "exact_rules": 48.2,
+    "found_alone": 69.1,
+    "found_rules": 76.8,
+    "precision_alone": 83.9,
+    "precision_rules": 85.2
+   },
+   "cost_usd": 3.0235
+  },
+  {
+   "id": "gemini-3.1-flash-lite",
+   "provider": "gemini",
+   "maker": "Google",
+   "note": "added 2026-10-19: fast, cheap Gemini",
+   "price_in": 0.25,
+   "price_out": 1.5,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.53,
+     "p90_s": 2.76,
+     "fastest_s": 0.77,
+     "total_min": 21.3,
+     "out_tok_per_s": 122.8,
+     "avg_in_tokens": 1321,
+     "avg_out_tokens": 243,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.5098,
+     "cost_per_1k_req": 0.695,
+     "cost_per_1m_chars": 2.16,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.676,
+     "prompt_tokens": 1104,
+     "out_tok_per_char": 0.678,
+     "hidden_share": 0.033,
+     "combined": 78.4,
+     "judge": 84,
+     "auto": 65.4,
+     "by_bucket": {
+      "short": 85.9,
+      "medium": 78,
+      "long": 71.6
+     },
+     "criteria_judge": {
+      "JG1": 91.8,
+      "JG2": 69.8,
+      "JG3": 91,
+      "JG4": 81.1
+     },
+     "criteria_auto": {
+      "G1": 30.6,
+      "G2": 83.2,
+      "G3": 80.6,
+      "G6": 94.3,
+      "G7": 96.2,
+      "G4": 19.4
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.31,
+     "p90_s": 2.13,
+     "fastest_s": 0.77,
+     "total_min": 6.9,
+     "out_tok_per_s": 53.8,
+     "avg_in_tokens": 899,
+     "avg_out_tokens": 95,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.1041,
+     "cost_per_1k_req": 0.367,
+     "cost_per_1m_chars": 1.19,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 695,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 93.8,
+     "judge": 97.5,
+     "auto": 85.4,
+     "by_bucket": {
+      "short": 94.9,
+      "medium": 94.8,
+      "long": 91.5
+     },
+     "criteria_judge": {
+      "T1": 98.2,
+      "T2": 96.1,
+      "T6": 98.2
+     },
+     "criteria_auto": {
+      "T3": 72.7,
+      "T4": 89.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 29.6,
+    "exact_rules": 30.8,
+    "found_alone": 83.2,
+    "found_rules": 84.6,
+    "precision_alone": 80.5,
+    "precision_rules": 80.9
+   },
+   "cost_usd": 0.6139
+  },
+  {
+   "id": "gpt-4.1-mini",
+   "provider": "openai",
+   "maker": "OpenAI",
+   "note": "added 2026-10-19: no reasoning, fast",
+   "price_in": 0.4,
+   "price_out": 1.6,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 3.49,
+     "p90_s": 8.35,
+     "fastest_s": 0.97,
+     "total_min": 50,
+     "out_tok_per_s": 113.8,
+     "avg_in_tokens": 1935,
+     "avg_out_tokens": 490,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.165,
+     "cost_usd": 1.1433,
+     "cost_per_1k_req": 1.558,
+     "cost_per_1m_chars": 4.84,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 1467,
+     "out_tok_per_char": 1.458,
+     "hidden_share": 0.017,
+     "combined": 49.8,
+     "judge": 54,
+     "auto": 40.1,
+     "by_bucket": {
+      "short": 53.6,
+      "medium": 50.9,
+      "long": 44.7
+     },
+     "criteria_judge": {
+      "JG1": 27.4,
+      "JG2": 73.1,
+      "JG3": 89.4,
+      "JG4": 41.4
+     },
+     "criteria_auto": {
+      "G1": 4.2,
+      "G2": 19.8,
+      "G3": 52,
+      "G6": 91,
+      "G7": 95.3,
+      "G4": 43.3
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.28,
+     "p90_s": 2.43,
+     "fastest_s": 0.67,
+     "total_min": 7.1,
+     "out_tok_per_s": 49.9,
+     "avg_in_tokens": 1161,
+     "avg_out_tokens": 87,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.1716,
+     "cost_per_1k_req": 0.604,
+     "cost_per_1m_chars": 1.97,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 714,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 61.2,
+     "judge": 56.2,
+     "auto": 72.8,
+     "by_bucket": {
+      "short": 71.9,
+      "medium": 61,
+      "long": 50.7
+     },
+     "criteria_judge": {
+      "T1": 34.3,
+      "T2": 74.7,
+      "T6": 72.9
+     },
+     "criteria_auto": {
+      "T3": 44.7,
+      "T4": 88,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 7.8,
+    "exact_rules": 20.3,
+    "found_alone": 19.8,
+    "found_rules": 61.5,
+    "precision_alone": 52,
+    "precision_rules": 78.4
+   },
+   "cost_usd": 1.3149
+  },
+  {
+   "id": "gpt-4o-mini",
+   "provider": "openai",
+   "maker": "OpenAI",
+   "note": "added 2026-10-19: no reasoning, fast",
+   "price_in": 0.15,
+   "price_out": 0.6,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 4.3,
+     "p90_s": 11.56,
+     "fastest_s": 1.1,
+     "total_min": 66.2,
+     "out_tok_per_s": 86.8,
+     "avg_in_tokens": 1935,
+     "avg_out_tokens": 488,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.572,
+     "cost_usd": 0.4281,
+     "cost_per_1k_req": 0.583,
+     "cost_per_1m_chars": 1.81,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 1467,
+     "out_tok_per_char": 1.457,
+     "hidden_share": 0.017,
+     "combined": 52.1,
+     "judge": 57.3,
+     "auto": 40,
+     "by_bucket": {
+      "short": 56.4,
+      "medium": 51.1,
+      "long": 49.1
+     },
+     "criteria_judge": {
+      "JG1": 12.4,
+      "JG2": 98.6,
+      "JG3": 99.4,
+      "JG4": 42
+     },
+     "criteria_auto": {
+      "G1": 0.7,
+      "G2": 4.2,
+      "G3": 50.7,
+      "G6": 90.7,
+      "G7": 96.5,
+      "G4": 98.5
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 1,
+     "median_s": 1.63,
+     "p90_s": 3.4,
+     "fastest_s": 0.77,
+     "total_min": 9.8,
+     "out_tok_per_s": 40.2,
+     "avg_in_tokens": 1161,
+     "avg_out_tokens": 106,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0675,
+     "cost_per_1k_req": 0.238,
+     "cost_per_1m_chars": 0.77,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 714,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 52.5,
+     "judge": 45.6,
+     "auto": 68.7,
+     "by_bucket": {
+      "short": 62.5,
+      "medium": 51,
+      "long": 44.6
+     },
+     "criteria_judge": {
+      "T1": 19.5,
+      "T2": 70.8,
+      "T6": 60.9
+     },
+     "criteria_auto": {
+      "T3": 36.5,
+      "T4": 86.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 9.7,
+    "exact_rules": 32.7,
+    "found_alone": 4.2,
+    "found_rules": 58,
+    "precision_alone": 50.7,
+    "precision_rules": 87
+   },
+   "cost_usd": 0.4956
+  },
+  {
+   "id": "gpt-5.4-nano",
+   "provider": "openai",
+   "maker": "OpenAI",
+   "note": "added 2026-10-19: newest tiny GPT",
+   "price_in": 0.2,
+   "price_out": 1.25,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 730,
+     "api_failed": 0,
+     "unusable": 4,
+     "truncated": 0,
+     "median_s": 3.25,
+     "p90_s": 7.9,
+     "fastest_s": 1.03,
+     "total_min": 48.5,
+     "out_tok_per_s": 117.5,
+     "avg_in_tokens": 1934,
+     "avg_out_tokens": 493,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.736,
+     "cost_per_1k_req": 1.003,
+     "cost_per_1m_chars": 3.12,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 1466,
+     "out_tok_per_char": 1.458,
+     "hidden_share": 0.024,
+     "combined": 59.1,
+     "judge": 63.7,
+     "auto": 48.3,
+     "by_bucket": {
+      "short": 65,
+      "medium": 58.9,
+      "long": 53.5
+     },
+     "criteria_judge": {
+      "JG1": 34.2,
+      "JG2": 90.7,
+      "JG3": 97,
+      "JG4": 50.1
+     },
+     "criteria_auto": {
+      "G1": 7.5,
+      "G2": 27.2,
+      "G3": 67.8,
+      "G6": 92.8,
+      "G7": 96.8,
+      "G4": 76.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.4,
+     "p90_s": 2.57,
+     "fastest_s": 0.77,
+     "total_min": 7.5,
+     "out_tok_per_s": 50.9,
+     "avg_in_tokens": 1160,
+     "avg_out_tokens": 102,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.1023,
+     "cost_per_1k_req": 0.36,
+     "cost_per_1m_chars": 1.17,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.456,
+     "prompt_tokens": 713,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 71.5,
+     "judge": 69.5,
+     "auto": 76.1,
+     "by_bucket": {
+      "short": 76.6,
+      "medium": 74.4,
+      "long": 62.5
+     },
+     "criteria_judge": {
+      "T1": 59.6,
+      "T2": 72,
+      "T6": 87.4
+     },
+     "criteria_auto": {
+      "T3": 52,
+      "T4": 88.2,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 13.8,
+    "exact_rules": 33.9,
+    "found_alone": 27,
+    "found_rules": 65.4,
+    "precision_alone": 67.4,
+    "precision_rules": 86.4
+   },
+   "cost_usd": 0.8383
+  },
+  {
+   "id": "claude-haiku-5-5",
+   "provider": "anthropic",
+   "maker": "Anthropic",
+   "note": "cheap Claude",
+   "price_in": 0.1,
+   "price_out": 0.5,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 568,
+     "api_failed": 0,
+     "unusable": 166,
+     "truncated": 164,
+     "median_s": 11.94,
+     "p90_s": 18.75,
+     "fastest_s": 1.91,
+     "total_min": 143.4,
+     "out_tok_per_s": 209.8,
+     "avg_in_tokens": 2020,
+     "avg_out_tokens": 2493,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 1.0631,
+     "cost_per_1k_req": 1.448,
+     "cost_per_1m_chars": 4.5,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.347,
+     "prompt_tokens": 1587,
+     "out_tok_per_char": 5.358,
+     "hidden_share": 0.886,
+     "combined": 49.3,
+     "judge": 53,
+     "auto": 40.7,
+     "by_bucket": {
+      "short": 71.4,
+      "medium": 55,
+      "long": 19.9
+     },
+     "criteria_judge": {
+      "JG1": 48.1,
+      "JG2": 83.7,
+      "JG3": 94.5,
+      "JG4": 59.1
+     },
+     "criteria_auto": {
+      "G1": 14.3,
+      "G2": 39.1,
+      "G3": 71.8,
+      "G6": 95,
+      "G7": 96.7,
+      "G4": 56.9
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 14.4,
+    "exact_rules": 34.5,
+    "found_alone": 29.9,
+    "found_rules": 61,
+    "precision_alone": 54.9,
+    "precision_rules": 67.8
+   },
+   "cost_usd": 1.0631
+  },
+  {
+   "id": "claude-sonnet-5-5",
+   "provider": "anthropic",
+   "maker": "Anthropic",
+   "note": "strong Claude",
+   "price_in": 2,
+   "price_out": 10,
+   "billed_by": "list price",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 675,
+     "api_failed": 0,
+     "unusable": 59,
+     "truncated": 53,
+     "median_s": 12.1,
+     "p90_s": 25.27,
+     "fastest_s": 1.41,
+     "total_min": 163.5,
+     "out_tok_per_s": 128.5,
+     "avg_in_tokens": 2020,
+     "avg_out_tokens": 1767,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 15.9373,
+     "cost_per_1k_req": 21.713,
+     "cost_per_1m_chars": 67.52,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.347,
+     "prompt_tokens": 1587,
+     "out_tok_per_char": 3.378,
+     "hidden_share": 0.77,
+     "combined": 71.4,
+     "judge": 76.1,
+     "auto": 60.5,
+     "by_bucket": {
+      "short": 83,
+      "medium": 77.2,
+      "long": 52.3
+     },
+     "criteria_judge": {
+      "JG1": 75.1,
+      "JG2": 86.5,
+      "JG3": 97.4,
+      "JG4": 76.6
+     },
+     "criteria_auto": {
+      "G1": 27.9,
+      "G2": 67.6,
+      "G3": 86.8,
+      "G6": 92.3,
+      "G7": 98,
+      "G4": 63.6
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 28.9,
+    "exact_rules": 45,
+    "found_alone": 61.7,
+    "found_rules": 78.6,
+    "precision_alone": 79.2,
+    "precision_rules": 83.3
+   },
+   "cost_usd": 15.9373
+  },
+  {
+   "id": "z-ai/glm-5.2",
+   "provider": "openrouter",
+   "maker": "Zhipu",
+   "note": "shootout winner",
+   "price_in": 1.4,
+   "price_out": 4.4,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 733,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 2.16,
+     "p90_s": 2.88,
+     "fastest_s": 1.66,
+     "total_min": 31.6,
+     "out_tok_per_s": 114.5,
+     "avg_in_tokens": 1518,
+     "avg_out_tokens": 347,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.332,
+     "cost_usd": 2.2423,
+     "cost_per_1k_req": 3.055,
+     "cost_per_1m_chars": 9.5,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.012,
+     "prompt_tokens": 1193,
+     "out_tok_per_char": 1.013,
+     "hidden_share": 0.016,
+     "combined": 83.2,
+     "judge": 88.1,
+     "auto": 71.9,
+     "by_bucket": {
+      "short": 88.5,
+      "medium": 82.3,
+      "long": 79.1
+     },
+     "criteria_judge": {
+      "JG1": 87,
+      "JG2": 86.3,
+      "JG3": 95.9,
+      "JG4": 85.1
+     },
+     "criteria_auto": {
+      "G1": 40.1,
+      "G2": 79.5,
+      "G3": 88.1,
+      "G6": 94.7,
+      "G7": 98.2,
+      "G4": 58.2
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 2.35,
+     "p90_s": 3.16,
+     "fastest_s": 1.39,
+     "total_min": 12.9,
+     "out_tok_per_s": 26.2,
+     "avg_in_tokens": 1019,
+     "avg_out_tokens": 93,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.136,
+     "cost_usd": 0.4743,
+     "cost_per_1k_req": 1.67,
+     "cost_per_1m_chars": 5.44,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.007,
+     "prompt_tokens": 710,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 92.9,
+     "judge": 96,
+     "auto": 85.7,
+     "by_bucket": {
+      "short": 94.2,
+      "medium": 94.1,
+      "long": 90.1
+     },
+     "criteria_judge": {
+      "T1": 96.6,
+      "T2": 95.1,
+      "T6": 97.9
+     },
+     "criteria_auto": {
+      "T3": 71.8,
+      "T4": 93.2,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 41.7,
+    "exact_rules": 47.4,
+    "found_alone": 79.3,
+    "found_rules": 84.8,
+    "precision_alone": 87.9,
+    "precision_rules": 89.7
+   },
+   "cost_usd": 2.7166
+  },
+  {
+   "id": "deepseek/deepseek-v4.1-flash",
+   "provider": "openrouter",
+   "maker": "DeepSeek",
+   "note": "best value",
+   "price_in": 0.14,
+   "price_out": 0.42,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 732,
+     "api_failed": 0,
+     "unusable": 2,
+     "truncated": 0,
+     "median_s": 0.71,
+     "p90_s": 1.25,
+     "fastest_s": 0.62,
+     "total_min": 10.5,
+     "out_tok_per_s": 356.7,
+     "avg_in_tokens": 1568,
+     "avg_out_tokens": 385,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.733,
+     "cost_usd": 0.1652,
+     "cost_per_1k_req": 0.225,
+     "cost_per_1m_chars": 0.7,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.129,
+     "prompt_tokens": 1205,
+     "out_tok_per_char": 1.132,
+     "hidden_share": 0.021,
+     "combined": 80.1,
+     "judge": 84,
+     "auto": 70.9,
+     "by_bucket": {
+      "short": 87.5,
+      "medium": 78.7,
+      "long": 74.6
+     },
+     "criteria_judge": {
+      "JG1": 70.2,
+      "JG2": 98,
+      "JG3": 99.4,
+      "JG4": 76.5
+     },
+     "criteria_auto": {
+      "G1": 33.8,
+      "G2": 65.9,
+      "G3": 91.7,
+      "G6": 94.4,
+      "G7": 98.8,
+      "G4": 98.5
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.83,
+     "p90_s": 1.45,
+     "fastest_s": 0.63,
+     "total_min": 4.5,
+     "out_tok_per_s": 81.6,
+     "avg_in_tokens": 1047,
+     "avg_out_tokens": 99,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.609,
+     "cost_usd": 0.0289,
+     "cost_per_1k_req": 0.102,
+     "cost_per_1m_chars": 0.33,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 703,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 91.1,
+     "judge": 93.7,
+     "auto": 85,
+     "by_bucket": {
+      "short": 91.1,
+      "medium": 92.9,
+      "long": 88.5
+     },
+     "criteria_judge": {
+      "T1": 92.8,
+      "T2": 92.6,
+      "T6": 97.5
+     },
+     "criteria_auto": {
+      "T3": 69.9,
+      "T4": 92.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 39.6,
+    "exact_rules": 58,
+    "found_alone": 65.7,
+    "found_rules": 82.9,
+    "precision_alone": 91.5,
+    "precision_rules": 94.7
+   },
+   "cost_usd": 0.1941
+  },
+  {
+   "id": "deepseek/deepseek-v4-pro",
+   "provider": "openrouter",
+   "maker": "DeepSeek",
+   "note": "best BO grammar",
+   "price_in": 0.209,
+   "price_out": 0.418,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 730,
+     "api_failed": 0,
+     "unusable": 4,
+     "truncated": 0,
+     "median_s": 1.32,
+     "p90_s": 2.19,
+     "fastest_s": 0.9,
+     "total_min": 21,
+     "out_tok_per_s": 211.5,
+     "avg_in_tokens": 1567,
+     "avg_out_tokens": 385,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.86,
+     "cost_usd": 0.7094,
+     "cost_per_1k_req": 0.966,
+     "cost_per_1m_chars": 3.01,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.129,
+     "prompt_tokens": 1204,
+     "out_tok_per_char": 1.131,
+     "hidden_share": 0.02,
+     "combined": 77.5,
+     "judge": 81.7,
+     "auto": 67.7,
+     "by_bucket": {
+      "short": 80.7,
+      "medium": 78.4,
+      "long": 73.1
+     },
+     "criteria_judge": {
+      "JG1": 71,
+      "JG2": 90.9,
+      "JG3": 97,
+      "JG4": 75.8
+     },
+     "criteria_auto": {
+      "G1": 29.9,
+      "G2": 64.6,
+      "G3": 89.3,
+      "G6": 94.4,
+      "G7": 98.1,
+      "G4": 85.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 278,
+     "api_failed": 0,
+     "unusable": 6,
+     "truncated": 0,
+     "median_s": 1.61,
+     "p90_s": 2.48,
+     "fastest_s": 0.88,
+     "total_min": 9.9,
+     "out_tok_per_s": 38.5,
+     "avg_in_tokens": 1046,
+     "avg_out_tokens": 86,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.857,
+     "cost_usd": 0.1116,
+     "cost_per_1k_req": 0.393,
+     "cost_per_1m_chars": 1.28,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 702,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 90.1,
+     "judge": 93.1,
+     "auto": 83,
+     "by_bucket": {
+      "short": 93.3,
+      "medium": 92.9,
+      "long": 83.1
+     },
+     "criteria_judge": {
+      "T1": 94.1,
+      "T2": 94.8,
+      "T6": 97.9
+     },
+     "criteria_auto": {
+      "T3": 71,
+      "T4": 90.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 34.7,
+    "exact_rules": 53.7,
+    "found_alone": 64.2,
+    "found_rules": 82.9,
+    "precision_alone": 88.7,
+    "precision_rules": 91.8
+   },
+   "cost_usd": 0.821
+  },
+  {
+   "id": "qwen/qwen3.7-plus",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "best EN->BO",
+   "price_in": 0.32,
+   "price_out": 1.28,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.84,
+     "p90_s": 2.46,
+     "fastest_s": 1.27,
+     "total_min": 24.4,
+     "out_tok_per_s": 193.3,
+     "avg_in_tokens": 1869,
+     "avg_out_tokens": 473,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.615,
+     "cost_usd": 0.6675,
+     "cost_per_1k_req": 0.909,
+     "cost_per_1m_chars": 2.83,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.397,
+     "prompt_tokens": 1420,
+     "out_tok_per_char": 1.399,
+     "hidden_share": 0.021,
+     "combined": 77.6,
+     "judge": 82.5,
+     "auto": 66.1,
+     "by_bucket": {
+      "short": 85.6,
+      "medium": 75.9,
+      "long": 71.8
+     },
+     "criteria_judge": {
+      "JG1": 78.8,
+      "JG2": 81.5,
+      "JG3": 95.7,
+      "JG4": 77.1
+     },
+     "criteria_auto": {
+      "G1": 28.6,
+      "G2": 72.3,
+      "G3": 84,
+      "G6": 94.4,
+      "G7": 97.6,
+      "G4": 55.2
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 281,
+     "api_failed": 0,
+     "unusable": 3,
+     "truncated": 0,
+     "median_s": 1.96,
+     "p90_s": 2.58,
+     "fastest_s": 1.36,
+     "total_min": 9.9,
+     "out_tok_per_s": 29.8,
+     "avg_in_tokens": 1184,
+     "avg_out_tokens": 87,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.367,
+     "cost_usd": 0.1061,
+     "cost_per_1k_req": 0.374,
+     "cost_per_1m_chars": 1.22,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.386,
+     "prompt_tokens": 759,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 90.7,
+     "judge": 94.6,
+     "auto": 81.6,
+     "by_bucket": {
+      "short": 93.4,
+      "medium": 92.1,
+      "long": 86.2
+     },
+     "criteria_judge": {
+      "T1": 94.8,
+      "T2": 95.4,
+      "T6": 97.8
+     },
+     "criteria_auto": {
+      "T3": 68.9,
+      "T4": 85.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 31.1,
+    "exact_rules": 40.1,
+    "found_alone": 72.3,
+    "found_rules": 84.1,
+    "precision_alone": 84,
+    "precision_rules": 87.1
+   },
+   "cost_usd": 0.7736
+  },
+  {
+   "id": "qwen/qwen3.8-flash",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "fast Qwen, good grammar",
+   "price_in": 0.15,
+   "price_out": 0.47,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.44,
+     "p90_s": 7.41,
+     "fastest_s": 1.16,
+     "total_min": 48.1,
+     "out_tok_per_s": 115.3,
+     "avg_in_tokens": 1869,
+     "avg_out_tokens": 472,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.684,
+     "cost_usd": 0.2431,
+     "cost_per_1k_req": 0.331,
+     "cost_per_1m_chars": 1.03,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.397,
+     "prompt_tokens": 1420,
+     "out_tok_per_char": 1.399,
+     "hidden_share": 0.021,
+     "combined": 75.5,
+     "judge": 80.2,
+     "auto": 64.6,
+     "by_bucket": {
+      "short": 80.7,
+      "medium": 73.9,
+      "long": 72.3
+     },
+     "criteria_judge": {
+      "JG1": 66.8,
+      "JG2": 91.1,
+      "JG3": 97.8,
+      "JG4": 72.2
+     },
+     "criteria_auto": {
+      "G1": 24.3,
+      "G2": 59.2,
+      "G3": 85.5,
+      "G6": 94.4,
+      "G7": 97.9,
+      "G4": 85.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 2.07,
+     "p90_s": 7.39,
+     "fastest_s": 1.21,
+     "total_min": 17.3,
+     "out_tok_per_s": 22.5,
+     "avg_in_tokens": 1186,
+     "avg_out_tokens": 87,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.436,
+     "cost_usd": 0.0423,
+     "cost_per_1k_req": 0.149,
+     "cost_per_1m_chars": 0.48,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.392,
+     "prompt_tokens": 758,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 88.8,
+     "judge": 92.5,
+     "auto": 80,
+     "by_bucket": {
+      "short": 90.2,
+      "medium": 90.9,
+      "long": 84.4
+     },
+     "criteria_judge": {
+      "T1": 89.9,
+      "T2": 93.9,
+      "T6": 97.7
+     },
+     "criteria_auto": {
+      "T3": 65,
+      "T4": 83.5,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 29.8,
+    "exact_rules": 46.6,
+    "found_alone": 59.2,
+    "found_rules": 77.7,
+    "precision_alone": 85.5,
+    "precision_rules": 90.9
+   },
+   "cost_usd": 0.2854
+  },
+  {
+   "id": "moonshotai/kimi-k2.6",
+   "provider": "openrouter",
+   "maker": "Moonshot",
+   "note": "Kimi",
+   "price_in": 0.95,
+   "price_out": 4,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.51,
+     "p90_s": 1.94,
+     "fastest_s": 1.25,
+     "total_min": 20,
+     "out_tok_per_s": 146.2,
+     "avg_in_tokens": 1482,
+     "avg_out_tokens": 300,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.024,
+     "cost_usd": 1.5691,
+     "cost_per_1k_req": 2.138,
+     "cost_per_1m_chars": 6.65,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.879,
+     "prompt_tokens": 1199,
+     "out_tok_per_char": 0.891,
+     "hidden_share": 0.008,
+     "combined": 77.8,
+     "judge": 82.7,
+     "auto": 66.4,
+     "by_bucket": {
+      "short": 83.1,
+      "medium": 76.3,
+      "long": 74.5
+     },
+     "criteria_judge": {
+      "JG1": 71.1,
+      "JG2": 92.3,
+      "JG3": 98,
+      "JG4": 75.4
+     },
+     "criteria_auto": {
+      "G1": 27.6,
+      "G2": 62.5,
+      "G3": 87.7,
+      "G6": 94.6,
+      "G7": 98.1,
+      "G4": 80.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.58,
+     "p90_s": 2.02,
+     "fastest_s": 1.23,
+     "total_min": 7.9,
+     "out_tok_per_s": 69.9,
+     "avg_in_tokens": 971,
+     "avg_out_tokens": 128,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.014,
+     "cost_usd": 0.3333,
+     "cost_per_1k_req": 1.174,
+     "cost_per_1m_chars": 3.83,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.876,
+     "prompt_tokens": 702,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 90.9,
+     "judge": 94,
+     "auto": 83.8,
+     "by_bucket": {
+      "short": 92.2,
+      "medium": 92.6,
+      "long": 87.4
+     },
+     "criteria_judge": {
+      "T1": 92.7,
+      "T2": 93.6,
+      "T6": 97.5
+     },
+     "criteria_auto": {
+      "T3": 69.7,
+      "T4": 88.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 32.4,
+    "exact_rules": 47,
+    "found_alone": 62.5,
+    "found_rules": 78,
+    "precision_alone": 87.7,
+    "precision_rules": 91.5
+   },
+   "cost_usd": 1.9024
+  },
+  {
+   "id": "bytedance-seed/seed-2-1-turbo",
+   "provider": "openrouter",
+   "maker": "ByteDance",
+   "note": "Seed",
+   "price_in": 0.5,
+   "price_out": 2.5,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.48,
+     "p90_s": 2.67,
+     "fastest_s": 0.77,
+     "total_min": 20.5,
+     "out_tok_per_s": 318.3,
+     "avg_in_tokens": 2216,
+     "avg_out_tokens": 604,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.601,
+     "cost_usd": 1.9219,
+     "cost_per_1k_req": 2.618,
+     "cost_per_1m_chars": 8.14,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.803,
+     "prompt_tokens": 1636,
+     "out_tok_per_char": 1.805,
+     "hidden_share": 0.021,
+     "combined": 75.1,
+     "judge": 79.7,
+     "auto": 64.4,
+     "by_bucket": {
+      "short": 80.1,
+      "medium": 73.3,
+      "long": 72.7
+     },
+     "criteria_judge": {
+      "JG1": 65.3,
+      "JG2": 92.1,
+      "JG3": 97.8,
+      "JG4": 71.4
+     },
+     "criteria_auto": {
+      "G1": 23.2,
+      "G2": 58.5,
+      "G3": 87.1,
+      "G6": 94,
+      "G7": 98.1,
+      "G4": 85.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 281,
+     "api_failed": 0,
+     "unusable": 3,
+     "truncated": 0,
+     "median_s": 1.78,
+     "p90_s": 2.98,
+     "fastest_s": 0.89,
+     "total_min": 9.5,
+     "out_tok_per_s": 46,
+     "avg_in_tokens": 1351,
+     "avg_out_tokens": 117,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.2753,
+     "cost_per_1k_req": 0.969,
+     "cost_per_1m_chars": 3.16,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.791,
+     "prompt_tokens": 802,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 87.9,
+     "judge": 90.8,
+     "auto": 81.2,
+     "by_bucket": {
+      "short": 90.8,
+      "medium": 89.7,
+      "long": 82.7
+     },
+     "criteria_judge": {
+      "T1": 87.8,
+      "T2": 93.4,
+      "T6": 97.5
+     },
+     "criteria_auto": {
+      "T3": 67.1,
+      "T4": 86.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 28.9,
+    "exact_rules": 50,
+    "found_alone": 58.5,
+    "found_rules": 80.7,
+    "precision_alone": 87.1,
+    "precision_rules": 92.9
+   },
+   "cost_usd": 2.1972
+  },
+  {
+   "id": "xiaomi/mimo-v2.6-flash",
+   "provider": "openrouter",
+   "maker": "Xiaomi",
+   "note": "cheap",
+   "price_in": 0.14,
+   "price_out": 0.28,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.41,
+     "p90_s": 5.49,
+     "fastest_s": 0.86,
+     "total_min": 27.3,
+     "out_tok_per_s": 191.9,
+     "avg_in_tokens": 1801,
+     "avg_out_tokens": 451,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.724,
+     "cost_usd": 0.1429,
+     "cost_per_1k_req": 0.195,
+     "cost_per_1m_chars": 0.61,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.337,
+     "prompt_tokens": 1371,
+     "out_tok_per_char": 1.341,
+     "hidden_share": 0.018,
+     "combined": 71.9,
+     "judge": 76.5,
+     "auto": 61.4,
+     "by_bucket": {
+      "short": 77.3,
+      "medium": 71.9,
+      "long": 66.7
+     },
+     "criteria_judge": {
+      "JG1": 59.2,
+      "JG2": 91.9,
+      "JG3": 97,
+      "JG4": 66.9
+     },
+     "criteria_auto": {
+      "G1": 19,
+      "G2": 51.6,
+      "G3": 82.4,
+      "G6": 93.9,
+      "G7": 97.7,
+      "G4": 92.5
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.93,
+     "p90_s": 5.58,
+     "fastest_s": 0.88,
+     "total_min": 12.7,
+     "out_tok_per_s": 30.4,
+     "avg_in_tokens": 1138,
+     "avg_out_tokens": 97,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.499,
+     "cost_usd": 0.0305,
+     "cost_per_1k_req": 0.107,
+     "cost_per_1m_chars": 0.35,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.334,
+     "prompt_tokens": 729,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 91.2,
+     "judge": 94.1,
+     "auto": 84.4,
+     "by_bucket": {
+      "short": 94,
+      "medium": 92.1,
+      "long": 87.2
+     },
+     "criteria_judge": {
+      "T1": 92.7,
+      "T2": 94,
+      "T6": 97.7
+     },
+     "criteria_auto": {
+      "T3": 71,
+      "T4": 88.8,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 25.7,
+    "exact_rules": 46,
+    "found_alone": 51.6,
+    "found_rules": 76.9,
+    "precision_alone": 82.4,
+    "precision_rules": 90.8
+   },
+   "cost_usd": 0.1734
+  },
+  {
+   "id": "tencent/hy3",
+   "provider": "openrouter",
+   "maker": "Tencent",
+   "note": "Hunyuan general",
+   "price_in": 0.083,
+   "price_out": 0.33,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.5,
+     "p90_s": 2,
+     "fastest_s": 1.22,
+     "total_min": 19.7,
+     "out_tok_per_s": 183.7,
+     "avg_in_tokens": 1528,
+     "avg_out_tokens": 365,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.683,
+     "cost_usd": 0.1775,
+     "cost_per_1k_req": 0.242,
+     "cost_per_1m_chars": 0.75,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.07,
+     "prompt_tokens": 1184,
+     "out_tok_per_char": 1.072,
+     "hidden_share": 0.019,
+     "combined": 76.4,
+     "judge": 80.9,
+     "auto": 65.9,
+     "by_bucket": {
+      "short": 81.9,
+      "medium": 76.2,
+      "long": 71.3
+     },
+     "criteria_judge": {
+      "JG1": 71.8,
+      "JG2": 87.6,
+      "JG3": 95.6,
+      "JG4": 74
+     },
+     "criteria_auto": {
+      "G1": 27.6,
+      "G2": 65.4,
+      "G3": 87.1,
+      "G6": 94.6,
+      "G7": 98,
+      "G4": 68.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 1.74,
+     "p90_s": 2.29,
+     "fastest_s": 1.26,
+     "total_min": 8.5,
+     "out_tok_per_s": 40.8,
+     "avg_in_tokens": 1048,
+     "avg_out_tokens": 96,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.554,
+     "cost_usd": 0.0373,
+     "cost_per_1k_req": 0.131,
+     "cost_per_1m_chars": 0.43,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.063,
+     "prompt_tokens": 721,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 89.7,
+     "judge": 91.9,
+     "auto": 84.6,
+     "by_bucket": {
+      "short": 90.5,
+      "medium": 91.4,
+      "long": 86.6
+     },
+     "criteria_judge": {
+      "T1": 90.7,
+      "T2": 91.3,
+      "T6": 97.1
+     },
+     "criteria_auto": {
+      "T3": 67.6,
+      "T4": 95.8,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 31.3,
+    "exact_rules": 44.6,
+    "found_alone": 65.4,
+    "found_rules": 80.5,
+    "precision_alone": 87.1,
+    "precision_rules": 90.5
+   },
+   "cost_usd": 0.2148
+  },
+  {
+   "id": "google/gemma-4-26b-a4b-it",
+   "provider": "openrouter",
+   "maker": "Google (open weights)",
+   "note": "open-weight, fast",
+   "price_in": 0.15,
+   "price_out": 0.6,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 732,
+     "api_failed": 0,
+     "unusable": 2,
+     "truncated": 0,
+     "median_s": 1.32,
+     "p90_s": 2.93,
+     "fastest_s": 0.74,
+     "total_min": 22.2,
+     "out_tok_per_s": 145.5,
+     "avg_in_tokens": 1339,
+     "avg_out_tokens": 243,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.315,
+     "cost_usd": 0.2091,
+     "cost_per_1k_req": 0.285,
+     "cost_per_1m_chars": 0.89,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.677,
+     "prompt_tokens": 1121,
+     "out_tok_per_char": 0.68,
+     "hidden_share": 0.037,
+     "combined": 59.9,
+     "judge": 64.8,
+     "auto": 48.5,
+     "by_bucket": {
+      "short": 68.7,
+      "medium": 57.1,
+      "long": 54.9
+     },
+     "criteria_judge": {
+      "JG1": 47.4,
+      "JG2": 76.5,
+      "JG3": 91.2,
+      "JG4": 55.2
+     },
+     "criteria_auto": {
+      "G1": 10.1,
+      "G2": 37,
+      "G3": 64.9,
+      "G6": 92.3,
+      "G7": 95.9,
+      "G4": 49.3
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.07,
+     "p90_s": 1.65,
+     "fastest_s": 0.75,
+     "total_min": 5.6,
+     "out_tok_per_s": 62,
+     "avg_in_tokens": 916,
+     "avg_out_tokens": 96,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.319,
+     "cost_usd": 0.0547,
+     "cost_per_1k_req": 0.193,
+     "cost_per_1m_chars": 0.63,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 712,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 84.9,
+     "judge": 86.5,
+     "auto": 81.2,
+     "by_bucket": {
+      "short": 86.7,
+      "medium": 86.9,
+      "long": 80.2
+     },
+     "criteria_judge": {
+      "T1": 79.6,
+      "T2": 89.8,
+      "T6": 96
+     },
+     "criteria_auto": {
+      "T3": 62.3,
+      "T4": 90.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 13.6,
+    "exact_rules": 26.3,
+    "found_alone": 36.9,
+    "found_rules": 68.4,
+    "precision_alone": 64.7,
+    "precision_rules": 81.3
+   },
+   "cost_usd": 0.2638
+  },
+  {
+   "id": "tencent/hy-mt2-7b",
+   "provider": "openrouter",
+   "maker": "Tencent",
+   "note": "translation-only model",
+   "price_in": 0.074,
+   "price_out": 0.295,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.71,
+     "p90_s": 0.75,
+     "fastest_s": 0.64,
+     "total_min": 3.6,
+     "out_tok_per_s": 73.2,
+     "avg_in_tokens": 358,
+     "avg_out_tokens": 76,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0139,
+     "cost_per_1k_req": 0.049,
+     "cost_per_1m_chars": 0.16,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.124,
+     "prompt_tokens": 13,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 81.8,
+     "judge": 82.2,
+     "auto": 81,
+     "by_bucket": {
+      "short": 85.6,
+      "medium": 83.1,
+      "long": 76.3
+     },
+     "criteria_judge": {
+      "T1": 72.4,
+      "T2": 89,
+      "T6": 92.1
+     },
+     "criteria_auto": {
+      "T3": 58.8,
+      "T4": 95.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": null,
+   "cost_usd": 0.0139
+  },
+  {
+   "id": "deepseek/deepseek-v4.1-flash-1017",
+   "provider": "openrouter",
+   "maker": "DeepSeek",
+   "note": "added 2026-10-19: newest DeepSeek",
+   "price_in": 0.147,
+   "price_out": 0.441,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 730,
+     "api_failed": 0,
+     "unusable": 4,
+     "truncated": 0,
+     "median_s": 0.73,
+     "p90_s": 1.33,
+     "fastest_s": 0.61,
+     "total_min": 11,
+     "out_tok_per_s": 342.8,
+     "avg_in_tokens": 1568,
+     "avg_out_tokens": 385,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.733,
+     "cost_usd": 0.1162,
+     "cost_per_1k_req": 0.158,
+     "cost_per_1m_chars": 0.49,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.129,
+     "prompt_tokens": 1205,
+     "out_tok_per_char": 1.132,
+     "hidden_share": 0.021,
+     "combined": 82.6,
+     "judge": 86.3,
+     "auto": 74,
+     "by_bucket": {
+      "short": 88.5,
+      "medium": 82.2,
+      "long": 77.3
+     },
+     "criteria_judge": {
+      "JG1": 75.8,
+      "JG2": 97.1,
+      "JG3": 99.3,
+      "JG4": 80.6
+     },
+     "criteria_auto": {
+      "G1": 40.3,
+      "G2": 72.4,
+      "G3": 93.5,
+      "G6": 94.7,
+      "G7": 99,
+      "G4": 94
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.86,
+     "p90_s": 1.39,
+     "fastest_s": 0.62,
+     "total_min": 4.6,
+     "out_tok_per_s": 75.5,
+     "avg_in_tokens": 1047,
+     "avg_out_tokens": 95,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.607,
+     "cost_usd": 0.02,
+     "cost_per_1k_req": 0.07,
+     "cost_per_1m_chars": 0.23,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 703,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 91.3,
+     "judge": 93.9,
+     "auto": 85.2,
+     "by_bucket": {
+      "short": 92.1,
+      "medium": 92.6,
+      "long": 88.8
+     },
+     "criteria_judge": {
+      "T1": 93.2,
+      "T2": 92.8,
+      "T6": 97.5
+     },
+     "criteria_auto": {
+      "T3": 70.4,
+      "T4": 92.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 45,
+    "exact_rules": 61.7,
+    "found_alone": 71.9,
+    "found_rules": 86.4,
+    "precision_alone": 93,
+    "precision_rules": 95.1
+   },
+   "cost_usd": 0.1362
+  },
+  {
+   "id": "deepseek/deepseek-v4-flash",
+   "provider": "openrouter",
+   "maker": "DeepSeek",
+   "note": "added 2026-10-19: very cheap",
+   "price_in": 0.09,
+   "price_out": 0.18,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 708,
+     "api_failed": 0,
+     "unusable": 26,
+     "truncated": 0,
+     "median_s": 2.09,
+     "p90_s": 4.45,
+     "fastest_s": 0.35,
+     "total_min": 32.8,
+     "out_tok_per_s": 119,
+     "avg_in_tokens": 1567,
+     "avg_out_tokens": 384,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.259,
+     "cost_usd": 0.1962,
+     "cost_per_1k_req": 0.267,
+     "cost_per_1m_chars": 0.83,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.129,
+     "prompt_tokens": 1204,
+     "out_tok_per_char": 1.133,
+     "hidden_share": 0.019,
+     "combined": 68.8,
+     "judge": 73,
+     "auto": 59,
+     "by_bucket": {
+      "short": 71.8,
+      "medium": 72.3,
+      "long": 61.3
+     },
+     "criteria_judge": {
+      "JG1": 52.8,
+      "JG2": 96.6,
+      "JG3": 99.1,
+      "JG4": 66.2
+     },
+     "criteria_auto": {
+      "G1": 19.5,
+      "G2": 46.3,
+      "G3": 84.8,
+      "G6": 94.1,
+      "G7": 97.7,
+      "G4": 95.5
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.21,
+     "p90_s": 4.1,
+     "fastest_s": 0.48,
+     "total_min": 13.1,
+     "out_tok_per_s": 27.8,
+     "avg_in_tokens": 1046,
+     "avg_out_tokens": 87,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.184,
+     "cost_usd": 0.0398,
+     "cost_per_1k_req": 0.14,
+     "cost_per_1m_chars": 0.46,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 702,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 89.7,
+     "judge": 92.5,
+     "auto": 83.4,
+     "by_bucket": {
+      "short": 90.8,
+      "medium": 91.6,
+      "long": 86.2
+     },
+     "criteria_judge": {
+      "T1": 89.7,
+      "T2": 93.4,
+      "T6": 97.2
+     },
+     "criteria_auto": {
+      "T3": 67.9,
+      "T4": 90,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 25.7,
+    "exact_rules": 47.4,
+    "found_alone": 44.5,
+    "found_rules": 72.2,
+    "precision_alone": 81.5,
+    "precision_rules": 88.6
+   },
+   "cost_usd": 0.236
+  },
+  {
+   "id": "deepseek/deepseek-v3.2",
+   "provider": "openrouter",
+   "maker": "DeepSeek",
+   "note": "added 2026-10-19: older strong DeepSeek",
+   "price_in": 0.28,
+   "price_out": 0.42,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 3.17,
+     "p90_s": 6.6,
+     "fastest_s": 0.88,
+     "total_min": 42.2,
+     "out_tok_per_s": 83.3,
+     "avg_in_tokens": 1569,
+     "avg_out_tokens": 385,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.72,
+     "cost_usd": 0.2677,
+     "cost_per_1k_req": 0.365,
+     "cost_per_1m_chars": 1.13,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.133,
+     "prompt_tokens": 1205,
+     "out_tok_per_char": 1.131,
+     "hidden_share": 0.018,
+     "combined": 72.9,
+     "judge": 77.7,
+     "auto": 61.7,
+     "by_bucket": {
+      "short": 77.3,
+      "medium": 72.6,
+      "long": 69
+     },
+     "criteria_judge": {
+      "JG1": 69.3,
+      "JG2": 82,
+      "JG3": 94.6,
+      "JG4": 70.2
+     },
+     "criteria_auto": {
+      "G1": 21.7,
+      "G2": 61.7,
+      "G3": 81.6,
+      "G6": 93.9,
+      "G7": 97.2,
+      "G4": 61.2
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 4.23,
+     "p90_s": 6.8,
+     "fastest_s": 2.25,
+     "total_min": 21.6,
+     "out_tok_per_s": 15.9,
+     "avg_in_tokens": 1049,
+     "avg_out_tokens": 91,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.612,
+     "cost_usd": 0.0636,
+     "cost_per_1k_req": 0.224,
+     "cost_per_1m_chars": 0.73,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 705,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 88.5,
+     "judge": 91.1,
+     "auto": 82.5,
+     "by_bucket": {
+      "short": 91.3,
+      "medium": 89.4,
+      "long": 84.4
+     },
+     "criteria_judge": {
+      "T1": 86.9,
+      "T2": 93.2,
+      "T6": 96.7
+     },
+     "criteria_auto": {
+      "T3": 67.1,
+      "T4": 88.1,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 25.3,
+    "exact_rules": 35.4,
+    "found_alone": 61.6,
+    "found_rules": 78.2,
+    "precision_alone": 81.6,
+    "precision_rules": 87
+   },
+   "cost_usd": 0.3313
+  },
+  {
+   "id": "z-ai/glm-5.3",
+   "provider": "openrouter",
+   "maker": "Zhipu",
+   "note": "added 2026-10-19: newer GLM",
+   "price_in": 0.7,
+   "price_out": 2.2,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 725,
+     "api_failed": 0,
+     "unusable": 9,
+     "truncated": 0,
+     "median_s": 1.55,
+     "p90_s": 2.98,
+     "fastest_s": 1.19,
+     "total_min": 25.3,
+     "out_tok_per_s": 251.6,
+     "avg_in_tokens": 1524,
+     "avg_out_tokens": 514,
+     "avg_reasoning_tokens": 168,
+     "cached_share": 0.663,
+     "cost_usd": 1.1896,
+     "cost_per_1k_req": 1.621,
+     "cost_per_1m_chars": 5.04,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.012,
+     "prompt_tokens": 1199,
+     "out_tok_per_char": 1.015,
+     "hidden_share": 0.338,
+     "combined": 79.8,
+     "judge": 85.1,
+     "auto": 67.4,
+     "by_bucket": {
+      "short": 86.5,
+      "medium": 78.9,
+      "long": 74.3
+     },
+     "criteria_judge": {
+      "JG1": 83.5,
+      "JG2": 85,
+      "JG3": 96.4,
+      "JG4": 81.9
+     },
+     "criteria_auto": {
+      "G1": 33,
+      "G2": 75.1,
+      "G3": 86.6,
+      "G6": 94.4,
+      "G7": 97.7,
+      "G4": 53.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.09,
+     "p90_s": 3.54,
+     "fastest_s": 1.25,
+     "total_min": 11.6,
+     "out_tok_per_s": 32.6,
+     "avg_in_tokens": 1025,
+     "avg_out_tokens": 100,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.494,
+     "cost_usd": 0.184,
+     "cost_per_1k_req": 0.648,
+     "cost_per_1m_chars": 2.11,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.007,
+     "prompt_tokens": 716,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 93.3,
+     "judge": 96.6,
+     "auto": 85.7,
+     "by_bucket": {
+      "short": 94.2,
+      "medium": 94.2,
+      "long": 91.3
+     },
+     "criteria_judge": {
+      "T1": 96.9,
+      "T2": 95.3,
+      "T6": 97.9
+     },
+     "criteria_auto": {
+      "T3": 73.4,
+      "T4": 89.8,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 34.5,
+    "exact_rules": 41.6,
+    "found_alone": 74.1,
+    "found_rules": 81.3,
+    "precision_alone": 85.4,
+    "precision_rules": 87.4
+   },
+   "cost_usd": 1.3736
+  },
+  {
+   "id": "z-ai/glm-5.3-flashx",
+   "provider": "openrouter",
+   "maker": "Zhipu",
+   "note": "added 2026-10-19: fast GLM",
+   "price_in": 0.37,
+   "price_out": 1.25,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 724,
+     "api_failed": 0,
+     "unusable": 10,
+     "truncated": 0,
+     "median_s": 1.95,
+     "p90_s": 2.54,
+     "fastest_s": 1.53,
+     "total_min": 26.1,
+     "out_tok_per_s": 183,
+     "avg_in_tokens": 1524,
+     "avg_out_tokens": 454,
+     "avg_reasoning_tokens": 104,
+     "cached_share": 0.754,
+     "cost_usd": 0.5938,
+     "cost_per_1k_req": 0.809,
+     "cost_per_1m_chars": 2.52,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.012,
+     "prompt_tokens": 1199,
+     "out_tok_per_char": 1.022,
+     "hidden_share": 0.253,
+     "combined": 79.3,
+     "judge": 84.3,
+     "auto": 67.8,
+     "by_bucket": {
+      "short": 87.2,
+      "medium": 78,
+      "long": 73.2
+     },
+     "criteria_judge": {
+      "JG1": 78.1,
+      "JG2": 90.2,
+      "JG3": 97.7,
+      "JG4": 80.1
+     },
+     "criteria_auto": {
+      "G1": 32.1,
+      "G2": 70.1,
+      "G3": 87.5,
+      "G6": 94.8,
+      "G7": 98.2,
+      "G4": 72.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 2.16,
+     "p90_s": 2.74,
+     "fastest_s": 1.4,
+     "total_min": 10.7,
+     "out_tok_per_s": 33.9,
+     "avg_in_tokens": 1025,
+     "avg_out_tokens": 103,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.68,
+     "cost_usd": 0.089,
+     "cost_per_1k_req": 0.313,
+     "cost_per_1m_chars": 1.02,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.007,
+     "prompt_tokens": 716,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 92.3,
+     "judge": 95.8,
+     "auto": 84,
+     "by_bucket": {
+      "short": 93.3,
+      "medium": 93.9,
+      "long": 89.1
+     },
+     "criteria_judge": {
+      "T1": 96.5,
+      "T2": 94.7,
+      "T6": 98
+     },
+     "criteria_auto": {
+      "T3": 72.6,
+      "T4": 86.2,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 35.3,
+    "exact_rules": 45.5,
+    "found_alone": 69.2,
+    "found_rules": 78.2,
+    "precision_alone": 86.3,
+    "precision_rules": 88.1
+   },
+   "cost_usd": 0.6828
+  },
+  {
+   "id": "qwen/qwen3.7-flash",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "added 2026-10-19: cheapest Qwen",
+   "price_in": 0.03,
+   "price_out": 0.13,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.61,
+     "p90_s": 1.12,
+     "fastest_s": 0.43,
+     "total_min": 9.1,
+     "out_tok_per_s": 560.4,
+     "avg_in_tokens": 1869,
+     "avg_out_tokens": 472,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.683,
+     "cost_usd": 0.0637,
+     "cost_per_1k_req": 0.087,
+     "cost_per_1m_chars": 0.27,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.397,
+     "prompt_tokens": 1420,
+     "out_tok_per_char": 1.399,
+     "hidden_share": 0.02,
+     "combined": 70.6,
+     "judge": 75.4,
+     "auto": 59.3,
+     "by_bucket": {
+      "short": 76.3,
+      "medium": 67.6,
+      "long": 68.9
+     },
+     "criteria_judge": {
+      "JG1": 59.9,
+      "JG2": 88.4,
+      "JG3": 95.6,
+      "JG4": 66.2
+     },
+     "criteria_auto": {
+      "G1": 16.6,
+      "G2": 52.1,
+      "G3": 80.6,
+      "G6": 94.5,
+      "G7": 97.3,
+      "G4": 77.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 0.73,
+     "p90_s": 1.18,
+     "fastest_s": 0.46,
+     "total_min": 4,
+     "out_tok_per_s": 77.4,
+     "avg_in_tokens": 1186,
+     "avg_out_tokens": 85,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.044,
+     "cost_usd": 0.0128,
+     "cost_per_1k_req": 0.045,
+     "cost_per_1m_chars": 0.15,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.392,
+     "prompt_tokens": 758,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 84.1,
+     "judge": 86.5,
+     "auto": 78.6,
+     "by_bucket": {
+      "short": 87.5,
+      "medium": 86.3,
+      "long": 77.8
+     },
+     "criteria_judge": {
+      "T1": 78.9,
+      "T2": 91.7,
+      "T6": 95.7
+     },
+     "criteria_auto": {
+      "T3": 60.6,
+      "T4": 85.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 22.2,
+    "exact_rules": 40.2,
+    "found_alone": 52.1,
+    "found_rules": 75.5,
+    "precision_alone": 80.6,
+    "precision_rules": 88.9
+   },
+   "cost_usd": 0.0765
+  },
+  {
+   "id": "qwen/qwen3-235b-a22b-2507",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "added 2026-10-19: big open Qwen",
+   "price_in": 0.114,
+   "price_out": 0.8,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 733,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 0.96,
+     "p90_s": 1.54,
+     "fastest_s": 0.73,
+     "total_min": 13.5,
+     "out_tok_per_s": 336.8,
+     "avg_in_tokens": 1801,
+     "avg_out_tokens": 453,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.733,
+     "cost_usd": 0.36,
+     "cost_per_1k_req": 0.491,
+     "cost_per_1m_chars": 1.53,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.337,
+     "prompt_tokens": 1371,
+     "out_tok_per_char": 1.339,
+     "hidden_share": 0.018,
+     "combined": 54.7,
+     "judge": 59.1,
+     "auto": 44.4,
+     "by_bucket": {
+      "short": 64.5,
+      "medium": 53.2,
+      "long": 47
+     },
+     "criteria_judge": {
+      "JG1": 43,
+      "JG2": 66.1,
+      "JG3": 90,
+      "JG4": 48.1
+     },
+     "criteria_auto": {
+      "G1": 7.1,
+      "G2": 34.9,
+      "G3": 58.2,
+      "G6": 91.8,
+      "G7": 95.4,
+      "G4": 29.9
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 283,
+     "api_failed": 0,
+     "unusable": 1,
+     "truncated": 0,
+     "median_s": 1.12,
+     "p90_s": 1.74,
+     "fastest_s": 0.76,
+     "total_min": 5.9,
+     "out_tok_per_s": 55.2,
+     "avg_in_tokens": 1139,
+     "avg_out_tokens": 90,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.611,
+     "cost_usd": 0.0473,
+     "cost_per_1k_req": 0.167,
+     "cost_per_1m_chars": 0.54,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.334,
+     "prompt_tokens": 729,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 74.7,
+     "judge": 74.4,
+     "auto": 75.4,
+     "by_bucket": {
+      "short": 78.2,
+      "medium": 77,
+      "long": 68.2
+     },
+     "criteria_judge": {
+      "T1": 59.1,
+      "T2": 86.8,
+      "T6": 88.6
+     },
+     "criteria_auto": {
+      "T3": 53.7,
+      "T4": 84.2,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 9.1,
+    "exact_rules": 24.7,
+    "found_alone": 34.9,
+    "found_rules": 67.2,
+    "precision_alone": 58.1,
+    "precision_rules": 77.1
+   },
+   "cost_usd": 0.4073
+  },
+  {
+   "id": "qwen/qwen3.8-27b",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "added 2026-10-19: open-weight Qwen",
+   "price_in": 0.15,
+   "price_out": 1.875,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.71,
+     "p90_s": 1.33,
+     "fastest_s": 0.6,
+     "total_min": 10.9,
+     "out_tok_per_s": 432.5,
+     "avg_in_tokens": 1869,
+     "avg_out_tokens": 473,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.317,
+     "cost_usd": 0.8761,
+     "cost_per_1k_req": 1.194,
+     "cost_per_1m_chars": 3.71,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.397,
+     "prompt_tokens": 1420,
+     "out_tok_per_char": 1.403,
+     "hidden_share": 0.025,
+     "combined": 65.4,
+     "judge": 69.1,
+     "auto": 57,
+     "by_bucket": {
+      "short": 73.1,
+      "medium": 64.8,
+      "long": 58.7
+     },
+     "criteria_judge": {
+      "JG1": 50.5,
+      "JG2": 85.2,
+      "JG3": 92.5,
+      "JG4": 58
+     },
+     "criteria_auto": {
+      "G1": 15.9,
+      "G2": 44,
+      "G3": 79.5,
+      "G6": 93.7,
+      "G7": 97.4,
+      "G4": 77.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.94,
+     "p90_s": 1.45,
+     "fastest_s": 0.63,
+     "total_min": 4.8,
+     "out_tok_per_s": 86.1,
+     "avg_in_tokens": 1189,
+     "avg_out_tokens": 116,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.116,
+     "cost_per_1k_req": 0.409,
+     "cost_per_1m_chars": 1.33,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.393,
+     "prompt_tokens": 762,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 85,
+     "judge": 87,
+     "auto": 80.4,
+     "by_bucket": {
+      "short": 87.8,
+      "medium": 87.5,
+      "long": 78.9
+     },
+     "criteria_judge": {
+      "T1": 79.4,
+      "T2": 91.9,
+      "T6": 95.6
+     },
+     "criteria_auto": {
+      "T3": 64.1,
+      "T4": 85.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 21.5,
+    "exact_rules": 40.6,
+    "found_alone": 44,
+    "found_rules": 72.3,
+    "precision_alone": 79.5,
+    "precision_rules": 88.9
+   },
+   "cost_usd": 0.9921
+  },
+  {
+   "id": "qwen/qwen3.6-35b-a3b",
+   "provider": "openrouter",
+   "maker": "Alibaba",
+   "note": "added 2026-10-19: small open Qwen",
+   "price_in": 0.1,
+   "price_out": 0.95,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1,
+     "p90_s": 1.68,
+     "fastest_s": 0.71,
+     "total_min": 13.9,
+     "out_tok_per_s": 328.7,
+     "avg_in_tokens": 1869,
+     "avg_out_tokens": 473,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.527,
+     "cost_usd": 0.412,
+     "cost_per_1k_req": 0.561,
+     "cost_per_1m_chars": 1.75,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.397,
+     "prompt_tokens": 1420,
+     "out_tok_per_char": 1.399,
+     "hidden_share": 0.022,
+     "combined": 72.2,
+     "judge": 77,
+     "auto": 61.1,
+     "by_bucket": {
+      "short": 78.3,
+      "medium": 68.9,
+      "long": 70.6
+     },
+     "criteria_judge": {
+      "JG1": 62.3,
+      "JG2": 89.4,
+      "JG3": 95.8,
+      "JG4": 68.2
+     },
+     "criteria_auto": {
+      "G1": 18.7,
+      "G2": 54.1,
+      "G3": 82.5,
+      "G6": 94.7,
+      "G7": 97.5,
+      "G4": 82.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.16,
+     "p90_s": 1.67,
+     "fastest_s": 0.8,
+     "total_min": 5.8,
+     "out_tok_per_s": 50.6,
+     "avg_in_tokens": 1186,
+     "avg_out_tokens": 90,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.058,
+     "cost_per_1k_req": 0.204,
+     "cost_per_1m_chars": 0.67,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.393,
+     "prompt_tokens": 759,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 85,
+     "judge": 87.3,
+     "auto": 79.5,
+     "by_bucket": {
+      "short": 87.6,
+      "medium": 87.1,
+      "long": 79.5
+     },
+     "criteria_judge": {
+      "T1": 80.1,
+      "T2": 91.9,
+      "T6": 95.6
+     },
+     "criteria_auto": {
+      "T3": 61.7,
+      "T4": 85.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 24.5,
+    "exact_rules": 42.6,
+    "found_alone": 54.1,
+    "found_rules": 75.2,
+    "precision_alone": 82.5,
+    "precision_rules": 89.3
+   },
+   "cost_usd": 0.47
+  },
+  {
+   "id": "xiaomi/mimo-v2.6-pro",
+   "provider": "openrouter",
+   "maker": "Xiaomi",
+   "note": "added 2026-10-19: stronger MiMo",
+   "price_in": 0.435,
+   "price_out": 0.87,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.9,
+     "p90_s": 3.09,
+     "fastest_s": 0.87,
+     "total_min": 25.1,
+     "out_tok_per_s": 187.3,
+     "avg_in_tokens": 1801,
+     "avg_out_tokens": 448,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.69,
+     "cost_usd": 0.4673,
+     "cost_per_1k_req": 0.637,
+     "cost_per_1m_chars": 1.98,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.337,
+     "prompt_tokens": 1371,
+     "out_tok_per_char": 1.339,
+     "hidden_share": 0.015,
+     "combined": 78.5,
+     "judge": 82.9,
+     "auto": 68.2,
+     "by_bucket": {
+      "short": 83.2,
+      "medium": 75.9,
+      "long": 77.3
+     },
+     "criteria_judge": {
+      "JG1": 73,
+      "JG2": 90.5,
+      "JG3": 97.7,
+      "JG4": 76.2
+     },
+     "criteria_auto": {
+      "G1": 31,
+      "G2": 66.2,
+      "G3": 88.2,
+      "G6": 94.7,
+      "G7": 98.1,
+      "G4": 79.1
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 3.58,
+     "p90_s": 5.87,
+     "fastest_s": 0.85,
+     "total_min": 17.7,
+     "out_tok_per_s": 21.9,
+     "avg_in_tokens": 1138,
+     "avg_out_tokens": 109,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.509,
+     "cost_usd": 0.0962,
+     "cost_per_1k_req": 0.339,
+     "cost_per_1m_chars": 1.1,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.334,
+     "prompt_tokens": 729,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 92.4,
+     "judge": 95.8,
+     "auto": 84.4,
+     "by_bucket": {
+      "short": 93.5,
+      "medium": 93.6,
+      "long": 89.7
+     },
+     "criteria_judge": {
+      "T1": 95.6,
+      "T2": 94.9,
+      "T6": 97.9
+     },
+     "criteria_auto": {
+      "T3": 73.3,
+      "T4": 85.4,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 35.4,
+    "exact_rules": 49.5,
+    "found_alone": 66.2,
+    "found_rules": 81.2,
+    "precision_alone": 88.2,
+    "precision_rules": 91.9
+   },
+   "cost_usd": 0.5635
+  },
+  {
+   "id": "tencent/hy4-preview",
+   "provider": "openrouter",
+   "maker": "Tencent",
+   "note": "added 2026-10-19: newest Hunyuan",
+   "price_in": 0.751,
+   "price_out": 2.251,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.11,
+     "p90_s": 3.44,
+     "fastest_s": 1.13,
+     "total_min": 29.9,
+     "out_tok_per_s": 193.3,
+     "avg_in_tokens": 1998,
+     "avg_out_tokens": 543,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.653,
+     "cost_usd": 1.4003,
+     "cost_per_1k_req": 1.908,
+     "cost_per_1m_chars": 5.93,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.62,
+     "prompt_tokens": 1477,
+     "out_tok_per_char": 1.622,
+     "hidden_share": 0.019,
+     "combined": 77.2,
+     "judge": 81.8,
+     "auto": 66.4,
+     "by_bucket": {
+      "short": 80.7,
+      "medium": 76.4,
+      "long": 74.7
+     },
+     "criteria_judge": {
+      "JG1": 67.8,
+      "JG2": 93.9,
+      "JG3": 98.6,
+      "JG4": 74.3
+     },
+     "criteria_auto": {
+      "G1": 26.2,
+      "G2": 60.5,
+      "G3": 89.2,
+      "G6": 93.9,
+      "G7": 98.2,
+      "G4": 89.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 282,
+     "api_failed": 0,
+     "unusable": 2,
+     "truncated": 0,
+     "median_s": 2.7,
+     "p90_s": 3.98,
+     "fastest_s": 1.48,
+     "total_min": 13.7,
+     "out_tok_per_s": 27.3,
+     "avg_in_tokens": 1239,
+     "avg_out_tokens": 101,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.472,
+     "cost_usd": 0.2337,
+     "cost_per_1k_req": 0.823,
+     "cost_per_1m_chars": 2.68,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.607,
+     "prompt_tokens": 746,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 91.2,
+     "judge": 94,
+     "auto": 84.5,
+     "by_bucket": {
+      "short": 92.8,
+      "medium": 91.8,
+      "long": 88.7
+     },
+     "criteria_judge": {
+      "T1": 94,
+      "T2": 93.9,
+      "T6": 97.6
+     },
+     "criteria_auto": {
+      "T3": 70.8,
+      "T4": 91.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 32,
+    "exact_rules": 51.2,
+    "found_alone": 60.5,
+    "found_rules": 80.9,
+    "precision_alone": 89.2,
+    "precision_rules": 93
+   },
+   "cost_usd": 1.634
+  },
+  {
+   "id": "tencent/hy-mt2-30b-a3b",
+   "provider": "openrouter",
+   "maker": "Tencent",
+   "note": "added 2026-10-19: translation-only model",
+   "price_in": 0.074,
+   "price_out": 0.295,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "translation": {
+     "n": 284,
+     "usable": 281,
+     "api_failed": 0,
+     "unusable": 3,
+     "truncated": 0,
+     "median_s": 0.74,
+     "p90_s": 0.85,
+     "fastest_s": 0.66,
+     "total_min": 3.7,
+     "out_tok_per_s": 67.1,
+     "avg_in_tokens": 349,
+     "avg_out_tokens": 73,
+     "avg_reasoning_tokens": 2,
+     "cached_share": 0,
+     "cost_usd": 0.0134,
+     "cost_per_1k_req": 0.047,
+     "cost_per_1m_chars": 0.15,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.063,
+     "prompt_tokens": 23,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 83.8,
+     "judge": 85.5,
+     "auto": 79.9,
+     "by_bucket": {
+      "short": 87.1,
+      "medium": 85.9,
+      "long": 77.7
+     },
+     "criteria_judge": {
+      "T1": 79,
+      "T2": 91.6,
+      "T6": 94
+     },
+     "criteria_auto": {
+      "T3": 62,
+      "T4": 89.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": null,
+   "cost_usd": 0.0134
+  },
+  {
+   "id": "tencent/hy-mt2-1.8b",
+   "provider": "openrouter",
+   "maker": "Tencent",
+   "note": "added 2026-10-19: tiny translation-only model",
+   "price_in": 0.044,
+   "price_out": 0.177,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.44,
+     "p90_s": 0.49,
+     "fastest_s": 0.38,
+     "total_min": 2.2,
+     "out_tok_per_s": 121.1,
+     "avg_in_tokens": 340,
+     "avg_out_tokens": 75,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.008,
+     "cost_per_1k_req": 0.028,
+     "cost_per_1m_chars": 0.09,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.063,
+     "prompt_tokens": 14,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 72.9,
+     "judge": 70.9,
+     "auto": 77.6,
+     "by_bucket": {
+      "short": 81.3,
+      "medium": 74.5,
+      "long": 62.3
+     },
+     "criteria_judge": {
+      "T1": 56.7,
+      "T2": 80.8,
+      "T6": 85.2
+     },
+     "criteria_auto": {
+      "T3": 51.3,
+      "T4": 94.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": null,
+   "cost_usd": 0.008
+  },
+  {
+   "id": "bytedance-seed/seed-2.0-mini",
+   "provider": "openrouter",
+   "maker": "ByteDance",
+   "note": "added 2026-10-19: fastest in shootout",
+   "price_in": 0.1,
+   "price_out": 0.4,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.74,
+     "p90_s": 1.13,
+     "fastest_s": 0.58,
+     "total_min": 10.3,
+     "out_tok_per_s": 562.9,
+     "avg_in_tokens": 2216,
+     "avg_out_tokens": 605,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.689,
+     "cost_usd": 0.3402,
+     "cost_per_1k_req": 0.463,
+     "cost_per_1m_chars": 1.44,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.803,
+     "prompt_tokens": 1636,
+     "out_tok_per_char": 1.804,
+     "hidden_share": 0.021,
+     "combined": 62.6,
+     "judge": 67,
+     "auto": 52.5,
+     "by_bucket": {
+      "short": 68.8,
+      "medium": 61.2,
+      "long": 58.4
+     },
+     "criteria_judge": {
+      "JG1": 54.2,
+      "JG2": 74.9,
+      "JG3": 89.2,
+      "JG4": 57.2
+     },
+     "criteria_auto": {
+      "G1": 12.3,
+      "G2": 45,
+      "G3": 67.4,
+      "G6": 94.2,
+      "G7": 95.5,
+      "G4": 59.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.86,
+     "p90_s": 1.31,
+     "fastest_s": 0.59,
+     "total_min": 4.4,
+     "out_tok_per_s": 77.7,
+     "avg_in_tokens": 1351,
+     "avg_out_tokens": 91,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0487,
+     "cost_per_1k_req": 0.171,
+     "cost_per_1m_chars": 0.56,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.791,
+     "prompt_tokens": 802,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 84.1,
+     "judge": 85.7,
+     "auto": 80.5,
+     "by_bucket": {
+      "short": 87.2,
+      "medium": 86.4,
+      "long": 78.1
+     },
+     "criteria_judge": {
+      "T1": 77.7,
+      "T2": 90.5,
+      "T6": 95.3
+     },
+     "criteria_auto": {
+      "T3": 62,
+      "T4": 88.7,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 16.6,
+    "exact_rules": 28.3,
+    "found_alone": 45,
+    "found_rules": 69.7,
+    "precision_alone": 67.4,
+    "precision_rules": 81.1
+   },
+   "cost_usd": 0.3889
+  },
+  {
+   "id": "bytedance-seed/seed-1.6-flash",
+   "provider": "openrouter",
+   "maker": "ByteDance",
+   "note": "added 2026-10-19: cheap fast Seed",
+   "price_in": 0.075,
+   "price_out": 0.3,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 732,
+     "api_failed": 0,
+     "unusable": 2,
+     "truncated": 0,
+     "median_s": 0.62,
+     "p90_s": 1,
+     "fastest_s": 0.53,
+     "total_min": 8.9,
+     "out_tok_per_s": 677.4,
+     "avg_in_tokens": 2197,
+     "avg_out_tokens": 608,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.2548,
+     "cost_per_1k_req": 0.347,
+     "cost_per_1m_chars": 1.08,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.803,
+     "prompt_tokens": 1617,
+     "out_tok_per_char": 1.807,
+     "hidden_share": 0.023,
+     "combined": 40.6,
+     "judge": 43.9,
+     "auto": 32.9,
+     "by_bucket": {
+      "short": 42.7,
+      "medium": 39,
+      "long": 40.5
+     },
+     "criteria_judge": {
+      "JG1": 12.1,
+      "JG2": 67.7,
+      "JG3": 83.5,
+      "JG4": 30.7
+     },
+     "criteria_auto": {
+      "G1": 0.9,
+      "G2": 6.5,
+      "G3": 38.6,
+      "G6": 89.1,
+      "G7": 94.6,
+      "G4": 35.8
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 259,
+     "api_failed": 0,
+     "unusable": 25,
+     "truncated": 0,
+     "median_s": 0.74,
+     "p90_s": 1.17,
+     "fastest_s": 0.53,
+     "total_min": 3.8,
+     "out_tok_per_s": 96.6,
+     "avg_in_tokens": 1332,
+     "avg_out_tokens": 96,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0366,
+     "cost_per_1k_req": 0.129,
+     "cost_per_1m_chars": 0.42,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.791,
+     "prompt_tokens": 783,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 36.5,
+     "judge": 26.4,
+     "auto": 60.2,
+     "by_bucket": {
+      "short": 45.7,
+      "medium": 38.2,
+      "long": 25.1
+     },
+     "criteria_judge": {
+      "T1": 3.5,
+      "T2": 55.9,
+      "T6": 38.9
+     },
+     "criteria_auto": {
+      "T3": 26.3,
+      "T4": 91.7,
+      "T5": 99.8
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 4.1,
+    "exact_rules": 15.3,
+    "found_alone": 6.5,
+    "found_rules": 53.3,
+    "precision_alone": 38.5,
+    "precision_rules": 74.8
+   },
+   "cost_usd": 0.2914
+  },
+  {
+   "id": "inclusionai/ling-3.1-flash",
+   "provider": "openrouter",
+   "maker": "Ant Group",
+   "note": "added 2026-10-19: very cheap",
+   "price_in": 0.075,
+   "price_out": 0.225,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 362,
+     "api_failed": 0,
+     "unusable": 372,
+     "truncated": 363,
+     "median_s": 1.72,
+     "p90_s": 2.19,
+     "fastest_s": 1.28,
+     "total_min": 22.2,
+     "out_tok_per_s": 1822.3,
+     "avg_in_tokens": 2441,
+     "avg_out_tokens": 2900,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.676,
+     "cost_usd": 0.5405,
+     "cost_per_1k_req": 0.736,
+     "cost_per_1m_chars": 2.29,
+     "input_chars": 236023,
+     "in_tok_per_char": 2.316,
+     "prompt_tokens": 1696,
+     "out_tok_per_char": 1.248,
+     "hidden_share": 0,
+     "combined": 26.3,
+     "judge": 28.3,
+     "auto": 21.7,
+     "by_bucket": {
+      "short": 45.6,
+      "medium": 13.1,
+      "long": 24.6
+     },
+     "criteria_judge": {
+      "JG1": 26.6,
+      "JG2": 82,
+      "JG3": 91.2,
+      "JG4": 46.9
+     },
+     "criteria_auto": {
+      "G1": 5.6,
+      "G2": 17.4,
+      "G3": 66.4,
+      "G6": 92.4,
+      "G7": 95.4,
+      "G4": 57.9
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.62,
+     "p90_s": 2.13,
+     "fastest_s": 1,
+     "total_min": 8,
+     "out_tok_per_s": 60.3,
+     "avg_in_tokens": 1509,
+     "avg_out_tokens": 226,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.502,
+     "cost_usd": 0.0337,
+     "cost_per_1k_req": 0.119,
+     "cost_per_1m_chars": 0.39,
+     "input_chars": 87127,
+     "in_tok_per_char": 2.301,
+     "prompt_tokens": 803,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 63.7,
+     "judge": 59.5,
+     "auto": 73.6,
+     "by_bucket": {
+      "short": 67.6,
+      "medium": 66.8,
+      "long": 55.7
+     },
+     "criteria_judge": {
+      "T1": 39.4,
+      "T2": 75.6,
+      "T6": 76.4
+     },
+     "criteria_auto": {
+      "T3": 47,
+      "T4": 87.9,
+      "T5": 99.3
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 5.4,
+    "exact_rules": 18.7,
+    "found_alone": 8.4,
+    "found_rules": 33.8,
+    "precision_alone": 32.2,
+    "precision_rules": 43.1
+   },
+   "cost_usd": 0.5742
+  },
+  {
+   "id": "inclusionai/ling-3.0-flash",
+   "provider": "openrouter",
+   "maker": "Ant Group",
+   "note": "added 2026-10-19: cheapest",
+   "price_in": 0.06,
+   "price_out": 0.18,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.21,
+     "p90_s": 1.83,
+     "fastest_s": 0.34,
+     "total_min": 15.8,
+     "out_tok_per_s": 466.3,
+     "avg_in_tokens": 2441,
+     "avg_out_tokens": 750,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.67,
+     "cost_usd": 0.0535,
+     "cost_per_1k_req": 0.073,
+     "cost_per_1m_chars": 0.23,
+     "input_chars": 236023,
+     "in_tok_per_char": 2.316,
+     "prompt_tokens": 1696,
+     "out_tok_per_char": 2.318,
+     "hidden_share": 0.021,
+     "combined": 50,
+     "judge": 54.4,
+     "auto": 39.8,
+     "by_bucket": {
+      "short": 57.4,
+      "medium": 49,
+      "long": 44.1
+     },
+     "criteria_judge": {
+      "JG1": 18.2,
+      "JG2": 85.6,
+      "JG3": 92.3,
+      "JG4": 41
+     },
+     "criteria_auto": {
+      "G1": 3,
+      "G2": 9.5,
+      "G3": 46.8,
+      "G6": 92.7,
+      "G7": 95.4,
+      "G4": 80.6
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.31,
+     "p90_s": 1.92,
+     "fastest_s": 0.34,
+     "total_min": 6.4,
+     "out_tok_per_s": 48.9,
+     "avg_in_tokens": 1509,
+     "avg_out_tokens": 90,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.495,
+     "cost_usd": 0.0072,
+     "cost_per_1k_req": 0.025,
+     "cost_per_1m_chars": 0.08,
+     "input_chars": 87127,
+     "in_tok_per_char": 2.301,
+     "prompt_tokens": 803,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 53.5,
+     "judge": 46.8,
+     "auto": 69.1,
+     "by_bucket": {
+      "short": 60,
+      "medium": 53.6,
+      "long": 46.9
+     },
+     "criteria_judge": {
+      "T1": 19.5,
+      "T2": 74,
+      "T6": 60.7
+     },
+     "criteria_auto": {
+      "T3": 36.4,
+      "T4": 87.3,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 10.1,
+    "exact_rules": 30.1,
+    "found_alone": 9.5,
+    "found_rules": 61,
+    "precision_alone": 46.8,
+    "precision_rules": 83.4
+   },
+   "cost_usd": 0.0607
+  },
+  {
+   "id": "meituan/longcat-2.0",
+   "provider": "openrouter",
+   "maker": "Meituan",
+   "note": "added 2026-10-19: untested maker",
+   "price_in": 0.3,
+   "price_out": 1.2,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.92,
+     "p90_s": 2.7,
+     "fastest_s": 1.39,
+     "total_min": 26.5,
+     "out_tok_per_s": 212,
+     "avg_in_tokens": 2093,
+     "avg_out_tokens": 545,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.728,
+     "cost_usd": 0.6116,
+     "cost_per_1k_req": 0.833,
+     "cost_per_1m_chars": 2.59,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.621,
+     "prompt_tokens": 1572,
+     "out_tok_per_char": 1.624,
+     "hidden_share": 0.019,
+     "combined": 69,
+     "judge": 73.6,
+     "auto": 58.1,
+     "by_bucket": {
+      "short": 77.9,
+      "medium": 67.1,
+      "long": 62.6
+     },
+     "criteria_judge": {
+      "JG1": 62.4,
+      "JG2": 79.9,
+      "JG3": 93.9,
+      "JG4": 65
+     },
+     "criteria_auto": {
+      "G1": 17.4,
+      "G2": 55.5,
+      "G3": 79.6,
+      "G6": 94,
+      "G7": 97.3,
+      "G4": 53.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 2.1,
+     "p90_s": 3.27,
+     "fastest_s": 1.54,
+     "total_min": 12.2,
+     "out_tok_per_s": 37.2,
+     "avg_in_tokens": 1246,
+     "avg_out_tokens": 115,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.503,
+     "cost_usd": 0.093,
+     "cost_per_1k_req": 0.327,
+     "cost_per_1m_chars": 1.07,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.614,
+     "prompt_tokens": 751,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 87.3,
+     "judge": 89.4,
+     "auto": 82.4,
+     "by_bucket": {
+      "short": 90.6,
+      "medium": 89,
+      "long": 81.7
+     },
+     "criteria_judge": {
+      "T1": 85.3,
+      "T2": 90.7,
+      "T6": 96.5
+     },
+     "criteria_auto": {
+      "T3": 65,
+      "T4": 91,
+      "T5": 99.8
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 20.7,
+    "exact_rules": 34.5,
+    "found_alone": 55.5,
+    "found_rules": 76,
+    "precision_alone": 79.6,
+    "precision_rules": 87.2
+   },
+   "cost_usd": 0.7046
+  },
+  {
+   "id": "stepfun/step-3.7-flash",
+   "provider": "openrouter",
+   "maker": "StepFun",
+   "note": "added 2026-10-19: newer Step",
+   "price_in": 0.2,
+   "price_out": 1.15,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 535,
+     "api_failed": 0,
+     "unusable": 199,
+     "truncated": 199,
+     "median_s": 2.77,
+     "p90_s": 5.52,
+     "fastest_s": 1.59,
+     "total_min": 41.2,
+     "out_tok_per_s": 2258.5,
+     "avg_in_tokens": 1585,
+     "avg_out_tokens": 8634,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.59,
+     "cost_usd": 7.4108,
+     "cost_per_1k_req": 10.096,
+     "cost_per_1m_chars": 31.4,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.129,
+     "prompt_tokens": 1222,
+     "out_tok_per_char": 13.966,
+     "hidden_share": 0.975,
+     "combined": 37.6,
+     "judge": 41,
+     "auto": 29.7,
+     "by_bucket": {
+      "short": 55.8,
+      "medium": 37.6,
+      "long": 19.6
+     },
+     "criteria_judge": {
+      "JG1": 26.2,
+      "JG2": 79.4,
+      "JG3": 91.1,
+      "JG4": 45.1
+     },
+     "criteria_auto": {
+      "G1": 5,
+      "G2": 16.4,
+      "G3": 53.8,
+      "G6": 92.6,
+      "G7": 94.9,
+      "G4": 50.9
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 282,
+     "api_failed": 0,
+     "unusable": 2,
+     "truncated": 2,
+     "median_s": 2.75,
+     "p90_s": 3.37,
+     "fastest_s": 1.8,
+     "total_min": 13.4,
+     "out_tok_per_s": 1046.4,
+     "avg_in_tokens": 1064,
+     "avg_out_tokens": 3974,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.351,
+     "cost_usd": 1.3415,
+     "cost_per_1k_req": 4.723,
+     "cost_per_1m_chars": 15.4,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.119,
+     "prompt_tokens": 720,
+     "out_tok_per_char": null,
+     "hidden_share": 0.97,
+     "combined": 74.2,
+     "judge": 72.9,
+     "auto": 77.4,
+     "by_bucket": {
+      "short": 77.7,
+      "medium": 76.8,
+      "long": 67.3
+     },
+     "criteria_judge": {
+      "T1": 57.3,
+      "T2": 85.1,
+      "T6": 89.1
+     },
+     "criteria_auto": {
+      "T3": 53.4,
+      "T4": 92.8,
+      "T5": 99.8
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 6.9,
+    "exact_rules": 25.1,
+    "found_alone": 11.9,
+    "found_rules": 49,
+    "precision_alone": 38.9,
+    "precision_rules": 60.9
+   },
+   "cost_usd": 8.7523
+  },
+  {
+   "id": "nvidia/nemotron-3.5-lightning",
+   "provider": "openrouter",
+   "maker": "NVIDIA",
+   "note": "added 2026-10-19: speed",
+   "price_in": 0.06,
+   "price_out": 0.16,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 725,
+     "api_failed": 0,
+     "unusable": 9,
+     "truncated": 8,
+     "median_s": 0.41,
+     "p90_s": 1.02,
+     "fastest_s": 0.34,
+     "total_min": 7,
+     "out_tok_per_s": 1142.6,
+     "avg_in_tokens": 2417,
+     "avg_out_tokens": 759,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.001,
+     "cost_usd": 0.1969,
+     "cost_per_1k_req": 0.268,
+     "cost_per_1m_chars": 0.83,
+     "input_chars": 236023,
+     "in_tok_per_char": 2.315,
+     "prompt_tokens": 1673,
+     "out_tok_per_char": 2.317,
+     "hidden_share": 0.016,
+     "combined": 39.3,
+     "judge": 42.3,
+     "auto": 32.1,
+     "by_bucket": {
+      "short": 51,
+      "medium": 38.6,
+      "long": 28.5
+     },
+     "criteria_judge": {
+      "JG1": 8.4,
+      "JG2": 68.9,
+      "JG3": 81,
+      "JG4": 32.6
+     },
+     "criteria_auto": {
+      "G1": 0.2,
+      "G2": 1.3,
+      "G3": 34.3,
+      "G6": 90.1,
+      "G7": 92.6,
+      "G4": 56.7
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 241,
+     "api_failed": 0,
+     "unusable": 43,
+     "truncated": 43,
+     "median_s": 0.74,
+     "p90_s": 1.2,
+     "fastest_s": 0.34,
+     "total_min": 3.7,
+     "out_tok_per_s": 107.6,
+     "avg_in_tokens": 1490,
+     "avg_out_tokens": 698,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0,
+     "cost_usd": 0.0593,
+     "cost_per_1k_req": 0.209,
+     "cost_per_1m_chars": 0.68,
+     "input_chars": 87127,
+     "in_tok_per_char": 2.297,
+     "prompt_tokens": 786,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 32.4,
+     "judge": 23.5,
+     "auto": 53.2,
+     "by_bucket": {
+      "short": 43.5,
+      "medium": 36,
+      "long": 16.6
+     },
+     "criteria_judge": {
+      "T1": 0.6,
+      "T2": 61.3,
+      "T6": 29.9
+     },
+     "criteria_auto": {
+      "T3": 19.3,
+      "T4": 90.5,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 5.3,
+    "exact_rules": 21,
+    "found_alone": 1.3,
+    "found_rules": 50.7,
+    "precision_alone": 33.8,
+    "precision_rules": 69.1
+   },
+   "cost_usd": 0.2562
+  },
+  {
+   "id": "meta-llama/llama-4-maverick",
+   "provider": "openrouter",
+   "maker": "Meta",
+   "note": "added 2026-10-19: widely used open model",
+   "price_in": 0.35,
+   "price_out": 1,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 0.94,
+     "p90_s": 1.27,
+     "fastest_s": 0.72,
+     "total_min": 12.2,
+     "out_tok_per_s": 289.4,
+     "avg_in_tokens": 1560,
+     "avg_out_tokens": 353,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.772,
+     "cost_usd": 0.501,
+     "cost_per_1k_req": 0.683,
+     "cost_per_1m_chars": 2.12,
+     "input_chars": 236023,
+     "in_tok_per_char": 1.037,
+     "prompt_tokens": 1226,
+     "out_tok_per_char": 1.04,
+     "hidden_share": 0.016,
+     "combined": 67.1,
+     "judge": 72.1,
+     "auto": 55.5,
+     "by_bucket": {
+      "short": 77.2,
+      "medium": 63.7,
+      "long": 61.6
+     },
+     "criteria_judge": {
+      "JG1": 71.1,
+      "JG2": 65.8,
+      "JG3": 89.4,
+      "JG4": 64.5
+     },
+     "criteria_auto": {
+      "G1": 16.6,
+      "G2": 63.9,
+      "G3": 74.2,
+      "G6": 93.4,
+      "G7": 96.5,
+      "G4": 13.4
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 280,
+     "api_failed": 0,
+     "unusable": 4,
+     "truncated": 0,
+     "median_s": 0.99,
+     "p90_s": 1.38,
+     "fastest_s": 0.78,
+     "total_min": 5.1,
+     "out_tok_per_s": 60.9,
+     "avg_in_tokens": 1017,
+     "avg_out_tokens": 85,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.665,
+     "cost_usd": 0.0906,
+     "cost_per_1k_req": 0.319,
+     "cost_per_1m_chars": 1.04,
+     "input_chars": 87127,
+     "in_tok_per_char": 1.034,
+     "prompt_tokens": 700,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 86.4,
+     "judge": 88.7,
+     "auto": 81.1,
+     "by_bucket": {
+      "short": 90.8,
+      "medium": 89.7,
+      "long": 77.6
+     },
+     "criteria_judge": {
+      "T1": 86.7,
+      "T2": 90.4,
+      "T6": 96.6
+     },
+     "criteria_auto": {
+      "T3": 64.3,
+      "T4": 91.6,
+      "T5": 100
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 16.3,
+    "exact_rules": 19.8,
+    "found_alone": 63.9,
+    "found_rules": 77,
+    "precision_alone": 74.2,
+    "precision_rules": 80.1
+   },
+   "cost_usd": 0.5916
+  },
+  {
+   "id": "google/gemma-4-31b-it",
+   "provider": "openrouter",
+   "maker": "Google (open weights)",
+   "note": "added 2026-10-19: bigger open Gemma (Google API free quota too small)",
+   "price_in": 0.15,
+   "price_out": 0.4,
+   "billed_by": "provider (per request)",
+   "tasks": {
+    "grammar": {
+     "n": 734,
+     "usable": 734,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.32,
+     "p90_s": 2.85,
+     "fastest_s": 0.75,
+     "total_min": 21.4,
+     "out_tok_per_s": 137.5,
+     "avg_in_tokens": 1338,
+     "avg_out_tokens": 243,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.397,
+     "cost_usd": 0.1882,
+     "cost_per_1k_req": 0.256,
+     "cost_per_1m_chars": 0.8,
+     "input_chars": 236023,
+     "in_tok_per_char": 0.676,
+     "prompt_tokens": 1121,
+     "out_tok_per_char": 0.68,
+     "hidden_share": 0.037,
+     "combined": 67.8,
+     "judge": 72.8,
+     "auto": 55.9,
+     "by_bucket": {
+      "short": 75.4,
+      "medium": 65.9,
+      "long": 62.6
+     },
+     "criteria_judge": {
+      "JG1": 59.4,
+      "JG2": 81.7,
+      "JG3": 94.2,
+      "JG4": 64
+     },
+     "criteria_auto": {
+      "G1": 15.7,
+      "G2": 49.2,
+      "G3": 77.8,
+      "G6": 93.1,
+      "G7": 97.1,
+      "G4": 55.2
+     }
+    },
+    "translation": {
+     "n": 284,
+     "usable": 284,
+     "api_failed": 0,
+     "unusable": 0,
+     "truncated": 0,
+     "median_s": 1.76,
+     "p90_s": 3.13,
+     "fastest_s": 0.78,
+     "total_min": 9.8,
+     "out_tok_per_s": 36,
+     "avg_in_tokens": 916,
+     "avg_out_tokens": 93,
+     "avg_reasoning_tokens": 0,
+     "cached_share": 0.556,
+     "cost_usd": 0.038,
+     "cost_per_1k_req": 0.134,
+     "cost_per_1m_chars": 0.44,
+     "input_chars": 87127,
+     "in_tok_per_char": 0.665,
+     "prompt_tokens": 712,
+     "out_tok_per_char": null,
+     "hidden_share": 0,
+     "combined": 88,
+     "judge": 90.2,
+     "auto": 82.6,
+     "by_bucket": {
+      "short": 89.8,
+      "medium": 90,
+      "long": 83.4
+     },
+     "criteria_judge": {
+      "T1": 85.3,
+      "T2": 92.6,
+      "T6": 97.2
+     },
+     "criteria_auto": {
+      "T3": 65.6,
+      "T4": 90.8,
+      "T5": 99.8
+     }
+    }
+   },
+   "rules": {
+    "exact_alone": 19.3,
+    "exact_rules": 35.1,
+    "found_alone": 49.2,
+    "found_rules": 74.9,
+    "precision_alone": 77.8,
+    "precision_rules": 86.3
+   },
+   "cost_usd": 0.2262
+  }
+ ]
+}

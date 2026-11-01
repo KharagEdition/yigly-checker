@@ -1,0 +1,72 @@
+grammar-bo-353 A,B,D,K,L,N,O,Q,R,X,AE,AG,AH,AM 50 100 100 60 | ergative fixed, connective ཤིང left
+grammar-bo-353 E,J,M,AB,AC 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-353 F 0 30 80 15 | nothing fixed; ཁོས་མོ errors introduced twice
+grammar-bo-353 G 10 60 90 25 | ཤིང changed to wrong དང; ergative missing
+grammar-bo-353 H 0 75 100 25 | nothing fixed; shad with odd tsheg added
+grammar-bo-353 I 50 20 50 45 | ergative fixed; sister became daughter, humble ཕུལ wrong
+grammar-bo-353 P,Z,AA,AL 100 80 100 95 | both fixed, one extra shad
+grammar-bo-353 S 90 75 100 85 | ergative fixed, ཤིང to valid ལ; needless རྒྱུར
+grammar-bo-353 T 0 10 60 10 | nothing fixed; many misspellings and duplication
+grammar-bo-353 V,W,AI 0 70 90 25 | nothing fixed; wrong humble ཕུལ
+grammar-bo-353 AD 100 50 100 70 | both fixed; extra shad, verb ending གི wrongly changed to ཡི
+grammar-bo-353 AF,AK 50 85 100 60 | ergative fixed, ཤིང left; needless བྱའི
+grammar-bo-353 AJ 40 80 100 45 | ergative added but tsheg dropped in ཁོམོས; ཤིང left
+grammar-bo-353 AN 100 45 90 75 | both fixed; ཁོ་མོ cut to མོ twice, extra shad, བྱའི
+grammar-bo-353 AO 50 100 100 55 | ཅིང fixed, ergative missing
+grammar-bo-354 A 0 50 75 20 | nothing fixed; ཁོ་མོའི changed to ཁོའི
+grammar-bo-354 B,AK 0 90 100 25 | unchanged, double shad added
+grammar-bo-354 C,D,H,I,L,U,X,Y,Z,AB,AF 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-354 E,AC 0 80 100 25 | nothing fixed, extra shad
+grammar-bo-354 F 100 55 95 75 | both fixed; wrong honorific བཞེས for family, double shad
+grammar-bo-354 G,T,AH 50 100 100 60 | genitive fixed, ergative སྒྲོལ་མས missing
+grammar-bo-354 K 50 100 100 55 | ergative fixed, ཅོག་ཙེ་ཀྱི left
+grammar-bo-354 M 0 20 40 20 | nothing fixed; elder sister changed to mother
+grammar-bo-354 N 0 10 60 10 | nothing fixed; wrong ergatives inserted throughout
+grammar-bo-354 O 45 30 50 40 | genitive fixed; sister to mother, ཙོང misspelled
+grammar-bo-354 P 50 40 50 45 | genitive fixed; ergative put on family, meaning changed
+grammar-bo-354 R 0 60 90 20 | nothing fixed; ཟོས to wrong stem བཟའ
+grammar-bo-354 S,AA,AI 100 90 100 95 | both fixed; ཕྱི་ལོགས་སུ standard spelling
+grammar-bo-354 V 55 90 100 60 | genitive fixed, ergative missing; ཕྱི་ལོགས་སུ
+grammar-bo-354 W 50 90 100 55 | genitive fixed, ergative missing; double shad
+grammar-bo-354 AD 100 50 80 75 | both fixed; onions changed to vegetables
+grammar-bo-354 AE 50 80 100 55 | genitive fixed, ergative missing; extra shad
+grammar-bo-354 AJ 0 70 95 20 | nothing fixed; misspelled ཨ་ཅིས
+grammar-bo-354 AL 40 30 75 35 | ergative fixed; བཏུམས wrong verb, honorific བཞེས
+grammar-bo-355 A 65 80 100 65 | 2 fixed, སྨོན་ལམ་རྒྱག left; needless འབུལ
+grammar-bo-355 B 0 10 50 10 | nothing fixed; garbled phrase and wrong particles
+grammar-bo-355 C 50 30 75 40 | 1 fixed; wrong ཁྱོད་ཀྱིས, double shad, ལོག་ཕྱིན shifts meaning
+grammar-bo-355 D 30 50 90 30 | only genitive fixed; honorific ཕེབས for younger brother
+grammar-bo-355 E,Q,X,AD,AM 0 100 100 30 | unchanged, no errors fixed
+grammar-bo-355 F,I,J,L,N,O,P,U,Z,AF,AG 35 100 100 45 | only ergative ཀྱིས fixed
+grammar-bo-355 G 100 50 80 75 | all fixed; name changed, ལུས་པོ, dropped ཡོང
+grammar-bo-355 H,AE,AK 65 100 100 70 | 2 fixed, honorific སྨོན་ལམ་གནང missing
+grammar-bo-355 K 65 100 100 70 | 2 fixed, དྲན་ཀྱི left
+grammar-bo-355 M 60 60 80 55 | 2 fixed; name ཀྱ changed to ཟླ
+grammar-bo-355 R 60 35 75 55 | 2 fixed; ཁྱོད to ཁྱེད throughout, name changed
+grammar-bo-355 S 0 70 90 20 | nothing fixed; name changed, double shad
+grammar-bo-355 T 60 60 80 55 | 2 fixed; name ཀྱ changed to དྲ
+grammar-bo-355 V 30 70 85 35 | only ergative fixed; name changed
+grammar-bo-355 W 70 55 95 65 | 2 fixed, འདེབས not honorific; wrong གནང for brother
+grammar-bo-355 Y 100 50 95 70 | all fixed; honorific གནང and ཕེབས for younger brother
+grammar-bo-355 AA 35 80 100 45 | only ergative fixed; ལུས་པོ change
+grammar-bo-355 AB 25 15 50 20 | 1 fixed; wrong དྲན་གི, register and meaning changes
+grammar-bo-355 AC 60 40 90 45 | 2 fixed, དྲན་ཀྱི left; stray shads, གནང for brother
+grammar-bo-355 AH 0 70 100 20 | nothing fixed; extra shad and double shad
+grammar-bo-355 AI 20 20 85 15 | 1 fixed; new errors ལགས་གིས, དྲན་གི, གསུངས་གི
+grammar-bo-355 AJ 70 50 90 60 | 2 fixed, འདེབས not honorific; ལ to རང, གནང for brother
+grammar-bo-355 AL 60 25 75 45 | 2 fixed; restructured health line, ཕེབས for brother
+grammar-bo-355 AN 60 60 85 55 | 2 fixed; name ཀྱ changed to ཀྱིས
+grammar-bo-356 A 100 75 100 90 | both fixed; needless ཆེ་གྲས
+grammar-bo-356 B,E,H,L,P,AE,AG 50 100 100 60 | ergative fixed, honorific གསུངས missing
+grammar-bo-356 C,M,W,AA,AM 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-356 F 100 70 100 90 | both fixed; needless ས་ཁྲའི and བསྟན་གནང
+grammar-bo-356 I 50 50 90 50 | ergative fixed; བཤད left, སོགས་པའི, བསྟན་ཏོ
+grammar-bo-356 J 50 60 100 40 | ergative fixed; བཤད left, wrong final གོ added
+grammar-bo-356 N,AI 100 30 50 60 | both fixed; བསྟན changed to གཟིགས, meaning changed
+grammar-bo-356 O,AD 100 85 100 95 | both fixed; honorific བསྟན་གནང acceptable extra
+grammar-bo-356 Q,S,T,AF,AJ 100 85 100 95 | both fixed; needless ས་ཁྲའི
+grammar-bo-356 R 40 30 70 25 | honorific fixed; ཁོངས, misspelled place name, ergative left
+grammar-bo-356 U 100 70 100 85 | both fixed; awkward བསྟན་པར་གནང
+grammar-bo-356 Y,AK 50 100 100 55 | honorific fixed, ང་ཚོ་ཀྱིས left
+grammar-bo-356 Z 35 20 40 25 | honorific fixed; བསྟན changed to བཞུགས, ergative left
+grammar-bo-356 AN 90 85 100 85 | both fixed; བཤད་གནང valid honorific alternative

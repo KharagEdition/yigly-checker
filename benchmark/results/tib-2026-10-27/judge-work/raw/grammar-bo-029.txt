@@ -1,0 +1,24 @@
+grammar-bo-113 A,B,E,V,Z,AF,AI,AK 50 100 100 50 | tsheg fixed; genitive མ་གི left
+grammar-bo-113 D 100 45 80 70 | both fixed; added ལགས and honorific གཟིམ་ཤག unasked
+grammar-bo-113 F 55 100 100 50 | tsheg fixed; genitive changed to གྱི, still wrong
+grammar-bo-113 I 45 50 80 30 | tsheg fixed; genitive left; ལྷ་སར corrupted to ལྷ་སལ
+grammar-bo-113 N 15 25 70 20 | genitive left; ཁངཔ cut to ཁང, ལྷ་སར lost tsheg
+grammar-bo-113 S 0 100 100 25 | returned unchanged; both errors left
+grammar-bo-113 Y 90 25 70 50 | genitive fixed; གཟིམ་ཤག and བཞུགས (for persons) wrongly applied to house
+grammar-bo-113 AE 30 25 70 25 | genitive left; གཟིམ་ཤག plus stray shad
+grammar-bo-113 AL 0 75 80 15 | genitive turned into ergative གིས; tsheg left
+grammar-bo-114 Z,AC,AF 0 100 100 50 | returned unchanged; missing tsheg in གནམགཤིས
+grammar-bo-114 AN 0 0 10 20 | weather replaced by nonsense གནམ་མཁལ; ཡག་པོ dropped
+grammar-bo-115 B 90 50 90 55 | both fixed; ལགས added, missing tsheg in ལགསཀྱི
+grammar-bo-115 D 50 25 60 35 | genitive fixed via ལགས་ཀྱི; ergative གྱིས wrong; invented ཕྱག་འཁོར
+grammar-bo-115 E 90 0 30 5 | particles fixed; verb replaced by Chinese characters
+grammar-bo-115 G,J,K,Q,AB,AF,AI,AK,AM 0 100 100 25 | returned unchanged; both errors left
+grammar-bo-115 H,I,S,AG 50 100 100 50 | ergative fixed; genitive ཨ་ཕ་གི left
+grammar-bo-115 L 100 60 95 80 | both fixed; ཨ་ཕ changed to ཕ་ལགས
+grammar-bo-115 M,N,O,R,U,V,AA,AC,AD,AL,AN 100 75 95 90 | both fixed; genitive via added ལགས་ཀྱི, unasked honorific
+grammar-bo-115 Z 50 100 100 50 | genitive fixed; ergative changed to གྱིས, still wrong
+grammar-bo-115 AJ 100 45 80 60 | both fixed; ལགས and honorific གནང wrongly on Tsering's action
+grammar-bo-116 B,J 95 95 100 95 | ལ is a valid alternative locative; clean
+grammar-bo-116 F,L,P,S,U,V,W,Y,Z,AB,AE,AG,AH,AI,AM 0 100 100 50 | returned unchanged; དུ after ག not fixed
+grammar-bo-116 H 0 10 30 30 | dropped ཅོག་ཙེའི (table); error left
+grammar-bo-116 T 85 70 95 85 | ཐོག replaced by synonym སྟེང with correct དུ; needless swap

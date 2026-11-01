@@ -1,0 +1,32 @@
+grammar-bo-093 B,C,D,G,P,Q,W,X,Z,AA,AB,AC,AN 0 100 100 50 | returned unchanged, ཨ་མ་གིས not fixed
+grammar-bo-093 E,Y 95 70 90 85 | correct ཀྱིས after added ལགས; honorific ལགས is a needless addition
+grammar-bo-093 K,L,AH 0 30 40 30 | ergative unfixed, made changed to ate (བཟས)
+grammar-bo-093 R 30 70 80 40 | ergative rendered as invalid ཨ་མིས
+grammar-bo-093 AE 0 20 40 20 | ergative unfixed, verb replaced with invalid གནངས
+grammar-bo-093 AJ 80 40 75 50 | ergative right with ལགས, but བཟོས་གནང་བ ungrammatical
+grammar-bo-094 A,B,D,G,H,K,L,O,P,Q,V,X,Z,AA,AB,AC,AG,AH,AJ,AK,AL,AM,AN 0 100 100 50 | returned unchanged, honorific not fixed
+grammar-bo-094 C,J,N,W 75 95 100 65 | honorific fixed but ཕེབས་གི should be ཀྱི
+grammar-bo-094 I 0 10 20 30 | rewritten as will you come or not
+grammar-bo-094 T 70 70 95 60 | honorific fixed; needless ག་དུས, ཕེབས་གི wrong particle
+grammar-bo-094 Y 0 70 90 35 | honorific unfixed, wrong གིས introduced
+grammar-bo-094 AE 0 70 85 35 | honorific unfixed, ཡིན changed to ཡོད
+grammar-bo-094 AF 0 30 30 30 | honorific unfixed, ནམ་ཡང changes meaning
+grammar-bo-094 AI 75 95 100 65 | honorific fixed but ཕེབས་གྱི should be ཀྱི
+grammar-bo-095 E,G,J,N,V,AJ 0 100 100 50 | returned unchanged, སྐུ་གཟུགས misspelling left
+grammar-bo-095 H 100 45 85 60 | fixed; added གི and awkward ཡིན་པ་ཡིན་ནམ ending
+grammar-bo-095 L 60 60 75 65 | replaced with non-honorific གཟུགས་པོ instead of fixing
+grammar-bo-095 M 50 60 75 65 | dropped honorific སྐུ rather than fixing spelling
+grammar-bo-095 P 100 60 95 85 | fixed; needless གི and ཡིན་ནམ ending, both valid
+grammar-bo-096 A,C,H,K,O,V,W,AH,AL,AN 50 100 100 60 | ergative fixed, concessive ཡང left
+grammar-bo-096 B,Q 45 75 95 50 | ergative fixed, concessive left, needless པོར
+grammar-bo-096 E 0 60 85 25 | nothing fixed, བརྩོན changed to རྩོན
+grammar-bo-096 F,G,L,P,AC 0 100 100 40 | returned unchanged, both errors left
+grammar-bo-096 I,Y,AB,AF,AI 100 80 100 90 | both fixed; needless but acceptable པོར
+grammar-bo-096 J 10 80 70 30 | genitive ཁོ་མོའི instead of ergative, concessive left
+grammar-bo-096 R 0 10 40 15 | subject garbled, honorific བཞེས, nothing fixed
+grammar-bo-096 S 50 30 80 40 | ergative replaced by ནི, reworded, tsheg before shad
+grammar-bo-096 U 85 40 60 80 | particles correct but she changed to ཁོང
+grammar-bo-096 Z 0 15 40 15 | subject garbled, honorific གནང, nothing fixed
+grammar-bo-096 AG 50 70 95 55 | ergative fixed, concessive left, པ་རེད added
+grammar-bo-096 AK 50 100 100 60 | concessive fixed, ergative ཀྱིས left
+grammar-bo-096 AM 90 70 90 80 | both fixed but ཁོ dropped from ཁོ་མོ

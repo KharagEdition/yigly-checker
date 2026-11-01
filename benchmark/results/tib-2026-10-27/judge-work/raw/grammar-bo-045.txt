@@ -1,0 +1,33 @@
+grammar-bo-177 A,I,R,AF,AG 100 55 80 65 | tsheg fixed; verb changed to humble phul, wrong register for giver
+grammar-bo-177 B,N,W 0 100 100 30 | unchanged; missing tsheg not fixed
+grammar-bo-177 C 0 30 50 15 | tsheg not fixed; ngas la introduced, ungrammatical
+grammar-bo-177 H 100 40 80 50 | tsheg fixed; cig wrong after s, humble phul wrong
+grammar-bo-177 O,AE 100 65 95 70 | tsheg fixed; needless pa inserted before byung
+grammar-bo-177 Z 100 55 85 75 | tsheg fixed; needless honorific phyag rtags and gnang
+grammar-bo-177 AC 40 30 40 40 | lag dropped, gift became sign; meaning changed
+grammar-bo-177 AI 0 20 50 10 | tsheg wrongly placed, lagar tags garbled
+grammar-bo-177 AM 60 0 20 15 | subject changed to we; stray spaces; humble phul
+grammar-bo-178 B,F,G,H,J,K,M,N,W,AC,AH,AL 90 75 95 90 | correct genitive via a pha lags kyi; added lags needlessly
+grammar-bo-178 L,O,P,S,T,V,Y,AD,AE,AF,AG,AJ,AK,AN 0 100 100 25 | unchanged; gi after vowel not fixed
+grammar-bo-178 R 0 0 0 0 | garbled, unrelated text
+grammar-bo-178 X 20 70 95 25 | lags added but gi wrong after s
+grammar-bo-178 AA 75 70 95 50 | correct kyi but tsheg missing in lagskyi
+grammar-bo-178 AB 15 50 40 20 | genitive turned into ergative a phas, meaning broken
+grammar-bo-178 AM 10 80 60 20 | gi changed to ergative gis, wrong
+grammar-bo-179 C,E,G,J,O,U,AB,AG 0 100 100 30 | unchanged; tu after d not fixed
+grammar-bo-179 H,I 100 55 70 65 | la-don fixed; gsol tshigs misspelled as gsol tshig
+grammar-bo-179 K 100 75 95 90 | la-don fixed; a ma lags kyi needless but correct
+grammar-bo-179 S 100 70 95 85 | la-don fixed; byas changed to humble zhus, valid but needless
+grammar-bo-179 T 100 40 70 50 | la-don fixed; gsol tshig misspelled, zhig wrong after g
+grammar-bo-179 V 0 25 70 15 | la-don not fixed; ngas tshos garbled
+grammar-bo-179 AA 0 25 30 20 | la-don not fixed; feast changed to prayer gsol 'debs
+grammar-bo-179 AD 100 80 100 75 | la-don fixed; double shad added
+grammar-bo-179 AE 0 10 20 10 | la-don not fixed; a mi skyes pa'i garbled
+grammar-bo-179 AF 100 70 90 85 | la-don fixed; gsol tshigs swapped for synonym gsol ston
+grammar-bo-179 AH 100 40 85 55 | la-don fixed; honorific gnang for own action, wrong
+grammar-bo-179 AI 0 55 70 20 | la-don not fixed; gsol tshig misspelled
+grammar-bo-179 AJ 100 50 90 85 | la-don fixed; needless honorific 'khrungs skar and gsol ston
+grammar-bo-179 AO 0 10 20 15 | la-don not fixed; feast and preparation dropped
+grammar-bo-180 A,B,C,E,G,H,I,K,N,O,P,Q,R,S,U,W,X,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO 0 100 100 30 | unchanged; kyang after ng not fixed
+grammar-bo-180 D 0 30 70 15 | concessive not fixed; ngas tsho'i garbled
+grammar-bo-180 M 100 80 100 75 | concessive fixed; double shad added

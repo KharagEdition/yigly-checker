@@ -1,0 +1,72 @@
+grammar-bo-397 A,D,E,F,L,AH 0 100 100 40 | returned unchanged
+grammar-bo-397 B 85 75 95 90 | all handled; མི་མང→མི་དམངས rewording to fit ཀྱི
+grammar-bo-397 C,U 35 100 100 50 | only འདྲེན་གྱི fixed
+grammar-bo-397 G 65 80 100 70 | 2 of 3; ergative left; needless ཕེབས
+grammar-bo-397 H,K,P,Y,Z,AA,AM 70 100 100 75 | 2 of 3; འདྲེན་གི left
+grammar-bo-397 J 90 65 80 90 | all fixed; མི་མང→མི་མང་པོའི shifts meaning
+grammar-bo-397 M 15 75 95 40 | none fixed properly; འདྲེན་པ་ཡོད
+grammar-bo-397 N 65 70 95 65 | 2 of 3; ergative left; wrong honorific བཞུགས
+grammar-bo-397 S 100 55 100 75 | all fixed; added three shads mid-sentence
+grammar-bo-397 AC 70 60 95 65 | 2 of 3; འདྲེན་གི left; ཕེབས, བཞུགས
+grammar-bo-397 AD 0 85 100 40 | no fixes; needless ཕེབས
+grammar-bo-397 AF 100 50 90 85 | all fixed; ཕེབས, འདྲེན→འབུལ, བཞུགས
+grammar-bo-397 AG 100 85 100 95 | all fixed; needless ཕེབས
+grammar-bo-397 AI 45 30 75 35 | genitive fixed; ཚོགས་ཀྱིས, འདྲེན་པོ, བསྣན་པོ garbled
+grammar-bo-397 AK 35 70 95 50 | only ergative; ཕེབས, བཞུགས needless
+grammar-bo-397 AL 0 75 95 35 | no fixes; མགྲོན་པ misspelling
+grammar-bo-398 A 100 50 90 60 | both fixed; honorific ཕེབས on own arrival, double shad
+grammar-bo-398 B 100 40 90 45 | both fixed; own ཕེབས, stray digit in ཁྱེད
+grammar-bo-398 C,D,F,M,O,X,Z 0 100 100 40 | returned unchanged
+grammar-bo-398 E 50 50 90 45 | honorific fixed; ཁྱིམ་ཏུ left; own ཕེབས་གི wrong
+grammar-bo-398 G 50 100 100 75 | honorific fixed; ཁྱིམ་ཏུ left
+grammar-bo-398 H,S,U,AK 50 100 100 75 | la-don fixed; ཡོང honorific missed
+grammar-bo-398 J 100 80 95 95 | both fixed; དགོང་དྲོ→དགོང་མོ needless
+grammar-bo-398 N 0 25 25 30 | no fixes; changed seven to དང་པོ
+grammar-bo-398 P,V 50 50 90 50 | honorific fixed; la-don left; own ཕེབས twice
+grammar-bo-398 Q 0 80 100 35 | no fixes; dropped དེ
+grammar-bo-398 R 50 30 85 40 | honorific fixed; གཟིམ་ཤག and ཕེབས for own family
+grammar-bo-398 T,AL 50 70 95 55 | honorific fixed; la-don left; own ཕེབས
+grammar-bo-398 Y,AB,AF 100 70 95 75 | both fixed; honorific ཕེབས on own arrival
+grammar-bo-398 AA 0 50 70 35 | no fixes; dropped དགོང་དྲོ, འགོར→འགྲོ
+grammar-bo-398 AC 0 50 85 30 | no fixes; གདོང misspelling, dropped ཀྱི
+grammar-bo-398 AD 100 85 100 95 | both fixed; དགོས་མེད valid variant
+grammar-bo-398 AE 50 20 75 30 | honorific fixed; ངས་དང, ཚོས, own ཕེབས twice
+grammar-bo-398 AG 45 60 95 55 | ཁྱིམ་ལ acceptable; honorific missed; own ཕེབས
+grammar-bo-398 AI 50 70 80 55 | honorific fixed; la-don left; འགོར→འགྲོ meaning change
+grammar-bo-399 A,P,R,AA,AD,AN 70 100 100 75 | 2 of 3; ཚང་མ་གིས left
+grammar-bo-399 D 35 100 100 50 | only ཚང་མས fixed
+grammar-bo-399 E,H,AL 0 100 100 40 | returned unchanged
+grammar-bo-399 G 35 70 80 45 | only ང་ཚོས; སྔོན→སྐྱིད garbled
+grammar-bo-399 L 35 50 90 35 | only སྐུ་གཟུགས; added wrong ཀྱིས twice
+grammar-bo-399 N 35 100 100 50 | only སྐུ་གཟུགས fixed
+grammar-bo-399 Q 70 70 100 65 | ergatives fixed; ལུས་པོ left; གྱི→པ, ཞུས
+grammar-bo-399 U 70 100 100 75 | ergatives fixed; ལུས་པོ left
+grammar-bo-399 Z 35 85 100 45 | only སྐུ་གཟུགས; dropped གྱི
+grammar-bo-399 AC 0 75 95 30 | no fixes; ཡོང→ཡང error
+grammar-bo-399 AE 100 60 80 75 | all fixed; ང་ཚོའི→ང་ཚོས breaks phrase
+grammar-bo-399 AF 100 70 100 95 | all fixed; ཁྱེད་རང→ཁྱེད་ཉིད thrice
+grammar-bo-399 AG 95 90 100 95 | all fixed; སྐུ་བདེ་ཐང valid honorific
+grammar-bo-399 AH 100 65 100 85 | all fixed; ཁྱེད་ཀྱིས, ཁྱེད་ཀྱི, added shad
+grammar-bo-399 AI 35 70 95 45 | honorific only; ergatives left; ཡོང→ཕེབས
+grammar-bo-399 AK 70 100 100 75 | 2 of 3; ང་ཚོ་ཀྱིས left
+grammar-bo-399 AM 100 75 95 80 | all fixed; ཡོང→ཕེབས odd
+grammar-bo-399 AO 65 70 90 45 | 2 of 3; ཚང་མ corrupted with Armenian letters, གིས left
+grammar-bo-400 A 25 100 100 45 | only སྡེ་ཚན་གྱིས fixed
+grammar-bo-400 B,G,AC,AD 75 100 100 75 | 3 of 4; སྡེ་ཚན ergative missed
+grammar-bo-400 C 50 40 75 50 | 2 of 4; ང་ཚོས breaks phrase, Drolkar missed, མི་མང་པོས
+grammar-bo-400 D 75 75 90 70 | 3 of 4; genitive left; ལས→གིས
+grammar-bo-400 E,L,N,O,P,S,Z,AF,AK 0 100 100 40 | returned unchanged
+grammar-bo-400 H,I 100 75 90 90 | all fixed; ཀྱི→དང needless
+grammar-bo-400 J 50 85 90 50 | 2 of 4; སྡེ་ཚན་གྱི genitive not ergative; Drolkar missed
+grammar-bo-400 K 100 40 90 65 | all fixed; honorific གནང twice, added shads
+grammar-bo-400 M 50 100 100 60 | both ergatives fixed; genitive, la-don left
+grammar-bo-400 Q,Y,AN 25 100 100 45 | only la-don fixed
+grammar-bo-400 T 100 85 100 95 | all fixed; ལས→གི needless
+grammar-bo-400 U 0 40 75 30 | no fixes; ཁ, ཁྲོམ་ར, དཔར errors
+grammar-bo-400 X 50 75 90 55 | 2 of 4; genitive, Drolkar missed; ལས→གིས
+grammar-bo-400 AB 100 75 90 90 | all fixed; added པོའི before ལས
+grammar-bo-400 AE,AI,AL 50 100 100 60 | genitive and la-don; both ergatives missed
+grammar-bo-400 AG 50 100 100 60 | genitive and Drolkar; སྡེ་ཚན and la-don missed
+grammar-bo-400 AH 0 25 40 25 | no fixes; བརྒྱ་ཆ→རྒྱལ་ཆེན garbles percentage
+grammar-bo-400 AJ 100 75 100 85 | all fixed; added two shads
+grammar-bo-400 AM 75 100 100 75 | 3 of 4; ཆེད་ཏུ left

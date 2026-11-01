@@ -1,0 +1,79 @@
+grammar-bo-357 A,C,G,J,O,Q,X,AA,AG,AJ,AM 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-357 B 100 60 85 80 | both fixed; བྱས་སོང changed to རེད, nuance lost
+grammar-bo-357 D,F,L,P,R,W,Y,AC,AE,AF,AK,AL,AN 50 100 100 60 | ergative fixed, concessive ཀྱང left
+grammar-bo-357 E 50 100 100 55 | ཡང fixed, ང་གིས left
+grammar-bo-357 H 100 60 85 80 | both fixed; བྱས་སོང changed to འདུག
+grammar-bo-357 M 45 70 95 50 | ergative fixed; ཀྱང left; wrong honorific གསུངས for seller
+grammar-bo-357 N 0 10 40 10 | nothing fixed; first and last clauses garbled
+grammar-bo-357 S 35 15 50 25 | ergative fixed; pair became big, གསུངས, wrong ངས on འགྲོ
+grammar-bo-357 T 0 70 90 25 | nothing fixed; dropped subject ང
+grammar-bo-357 U 0 70 95 20 | nothing fixed; misspelled རིན་གྱོང
+grammar-bo-357 V 0 60 80 25 | nothing fixed; ཆ་གཅིག reduced to ཅིག
+grammar-bo-357 AB 40 25 60 30 | ergative fixed; dropped tsheg after ང, dropped སང tomorrow
+grammar-bo-357 AD 100 70 100 80 | both fixed; wrong ergative ངས added on intransitive འགྲོ
+grammar-bo-357 AH 0 70 95 25 | nothing fixed; wrong honorific གསུངས
+grammar-bo-357 AO 45 70 100 40 | ergative fixed, ཀྱང left; stray tsheg characters
+grammar-bo-358 B 40 20 60 35 | ཕེབས fixed; genitive left, station dropped, བཞུགས for self
+grammar-bo-358 C,M,T,V,Z,AC,AH,AJ 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-358 D 100 50 60 75 | both fixed; departs ཐོན changed to arrives འབྱོར
+grammar-bo-358 H 0 60 80 25 | nothing fixed; ཕེབས put on wrong verb
+grammar-bo-358 J,O,P,X,AD,AG,AK,AL,AM 50 100 100 60 | genitive fixed, ཡོང not made honorific
+grammar-bo-358 Q 100 90 100 95 | both fixed; added གནང, acceptable honorific
+grammar-bo-358 S 50 100 100 60 | ཕེབས fixed, འཁོར་ཀྱི left
+grammar-bo-358 W 0 60 80 20 | nothing fixed; ཉོས changed to ཉན
+grammar-bo-358 Y 0 80 95 25 | nothing fixed; ཡིན changed to ཡོད
+grammar-bo-358 AB 100 80 100 95 | both fixed, one extra shad
+grammar-bo-358 AE 100 70 90 75 | both fixed; misspelled འཛིན་ཤོག
+grammar-bo-358 AN 100 75 100 90 | both fixed; needless ཚར་བ་ཡིན
+grammar-bo-359 A,E 0 100 100 25 | unchanged, no errors fixed
+grammar-bo-359 B,AH 25 100 100 35 | only genitive fixed
+grammar-bo-359 C 40 70 85 40 | genitive fixed, time fixed with added ཙམ; ergatives missing
+grammar-bo-359 D,V,AJ 100 95 100 100 | all fixed; ཡར་འབྲོག is the standard spelling
+grammar-bo-359 F 25 60 85 30 | only time fixed via ལ; dropped pass ལ, ཐོན་ཏེ
+grammar-bo-359 G 15 10 40 15 | one fixed; destination and photos dropped, garbled
+grammar-bo-359 H 45 70 85 45 | 2 fixed; སྟེ wrong for time, ང་ཚོས missing
+grammar-bo-359 I 45 50 75 40 | 2 fixed; སྟེ wrong, pass name ལ dropped
+grammar-bo-359 J 100 60 85 85 | all fixed; pass name ལ dropped, extra shad
+grammar-bo-359 K 45 40 80 40 | 2 fixed; པའི་སྟེང wrong, གཡམ misspelling, pass ལ dropped
+grammar-bo-359 L 90 85 100 85 | 3 fixed, time as colloquial པའི་ཐོག acceptable
+grammar-bo-359 M 100 80 100 90 | all fixed (ལ valid); needless སྐྱེལ་མ་པ
+grammar-bo-359 N 0 80 95 20 | nothing fixed; misspelled སྱེལ
+grammar-bo-359 P 75 100 100 75 | 3 fixed, ང་ཚོས missing
+grammar-bo-359 Q 0 15 50 15 | nothing fixed; grammar broken, words dropped
+grammar-bo-359 R 75 100 100 75 | 3 fixed, ང་ཚོས missing
+grammar-bo-359 S 70 50 85 60 | 3 fixed; genitive wrongly ergative ང་ཚོས, clause ending changed
+grammar-bo-359 T 0 85 100 25 | nothing fixed; སྐྱེལ་མ་བ shortened
+grammar-bo-359 U 100 80 100 95 | all fixed (ལར valid), one extra shad
+grammar-bo-359 W 45 75 90 45 | 2 fixed incl. ཡར་འབྲོག; ང་ཚོ་ཀྱི and ང་ཚོས left
+grammar-bo-359 X 75 70 95 70 | 3 fixed; time as wrong པ་སྟེང
+grammar-bo-359 Y 50 25 60 35 | 3 fixed; place names misspelled, extra shads, ང་ཚོས missing
+grammar-bo-359 Z 0 15 70 15 | nothing fixed; honorifics added for self and guide
+grammar-bo-359 AA 30 10 70 20 | 2 fixed; wrong ergatives on intransitives, self honorifics
+grammar-bo-359 AB 70 80 90 70 | 3 fixed; pass ལ dropped, ང་ཚོས missing
+grammar-bo-359 AC 40 25 60 35 | 2 fixed; photos garbled, evidential changed, pass ལ dropped
+grammar-bo-359 AD 45 10 30 30 | 3 fixed; place garbled, pass changed to bus window
+grammar-bo-359 AE 55 30 50 45 | 3 fixed; གམ་པ to ཁམས་པ, ལ་ཁ to ལམ་ཁ
+grammar-bo-359 AF 100 75 90 90 | all fixed; pass name ལ dropped
+grammar-bo-359 AG 100 65 90 85 | all fixed; ནང་ནས shifts meaning, སྐྱེལ་མ་པ
+grammar-bo-359 AI 35 25 60 35 | 2 fixed; genitive dropped, lake name garbled, pass ལ dropped
+grammar-bo-359 AK 50 100 100 55 | 2 fixed, བདུན་པ་སུ and ང་ཚོས left
+grammar-bo-359 AL 100 85 100 95 | all fixed; ཡར་འབྲོག correct; needless ཐོན་ཏེ, ལར
+grammar-bo-360 A 100 70 95 85 | all fixed; needless honorific གསུངས for scientists
+grammar-bo-360 B,M,N,T 75 100 100 75 | 3 of 4 fixed, གནམ་ཤིས left
+grammar-bo-360 C 75 95 100 75 | 3 fixed; གཞུང་གྱིས wrong allomorph
+grammar-bo-360 E 100 50 80 75 | all fixed; ལས་གཞི changed to ཕྱག་ལས
+grammar-bo-360 G,J 0 85 100 20 | nothing fixed; double shad after འདུག
+grammar-bo-360 K 100 55 85 75 | all fixed; བཤད and ཟེར changed to གསུངས
+grammar-bo-360 O 25 100 100 35 | only ལྗོངས་ཀྱི fixed
+grammar-bo-360 P 75 70 90 60 | 3 fixed; གནམ་ཤིས changed to wrong གནམ་གཞི
+grammar-bo-360 Q,R,AB 0 100 100 25 | unchanged, no errors fixed
+grammar-bo-360 V 0 75 90 20 | nothing fixed; misspelled འཚོ་རབ
+grammar-bo-360 X 100 60 85 80 | all fixed; ཟེར changed to ཡིན་པར་གསུངས
+grammar-bo-360 Y 45 30 80 35 | 2 fixed; wrong གྱི, garbled གནམ་གྱི་ཤིས, གསུངས
+grammar-bo-360 Z 0 30 60 15 | nothing fixed; བས and པས changed to genitive, meaning garbled
+grammar-bo-360 AC 75 100 100 75 | 3 fixed, ལྗོངས་གི left
+grammar-bo-360 AD,AI 75 100 100 75 | 3 fixed, མང་གྱི left
+grammar-bo-360 AE 100 85 100 85 | all fixed; double shad after འདུག
+grammar-bo-360 AF 20 70 85 25 | 1 fixed; garbled གནམ་གྱི
+grammar-bo-360 AG 50 100 100 55 | 2 fixed, གནམ་ཤིས and མང་གྱི left
+grammar-bo-360 AH 50 100 100 55 | 2 fixed, ལྗོངས་གི and གནམ་ཤིས left

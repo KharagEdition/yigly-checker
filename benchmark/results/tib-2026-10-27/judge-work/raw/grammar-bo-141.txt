@@ -1,0 +1,108 @@
+grammar-bo-561 A 40 45 60 40 | 2 of 5 fixed; ལསརོགས turned into ལ་ཞུགས (meaning lost); shad added after འདུག
+grammar-bo-561 B 80 80 100 70 | 4 of 5 fixed, concessive ཡང left; shads added after ga-final འདུག
+grammar-bo-561 C,E,U,AB 40 100 100 45 | only 2 of 5 fixed; la-don, ergative ཁོ་མོས and ཀྱང missed
+grammar-bo-561 D,AJ 100 90 100 95 | all fixed; ཟས changed to ཟོས, valid but needless
+grammar-bo-561 F,Y,AD 80 100 100 80 | 4 of 5 fixed; concessive ཡང->ཀྱང missed
+grammar-bo-561 G 60 100 100 65 | 3 of 5 fixed; missing ergative and ཀྱང missed
+grammar-bo-561 H 0 50 85 20 | no planted error fixed; self action made honorific ཕེབས
+grammar-bo-561 I 60 100 100 65 | 3 of 5 fixed; la-don སུ and ergative ཁོ་མོས missed
+grammar-bo-561 J 60 100 100 65 | 3 of 5 fixed; la-don སུ and concessive ཀྱང missed
+grammar-bo-561 K 100 90 100 95 | all fixed; ཟས changed to བཟས, valid but needless
+grammar-bo-561 L 20 100 100 35 | only ergative allomorph fixed; 4 errors left
+grammar-bo-561 M 80 90 100 75 | 4 of 5 fixed, ཀྱང missed; needless ཟོས
+grammar-bo-561 O,AA 0 100 100 20 | input returned unchanged; no error fixed
+grammar-bo-561 P 40 75 90 40 | 2 of 5 fixed; reworded ཁ་ལག་ཟས་པ to ཁ་ཟས་ཟ་བ
+grammar-bo-561 Q 60 50 100 45 | 3 of 5 fixed; removed tsheg before shad after ང, shads after འདུག
+grammar-bo-561 R 0 75 95 15 | no error fixed; ཆུ wrongly changed to ཆུའི
+grammar-bo-561 S 55 55 75 45 | 3 fixed; ལས་རོགས became ལ་རོགས; self honorific ཕེབས; ཀྱང missed
+grammar-bo-561 T 100 20 70 40 | errors fixed but self honorifics བཞེངས/བཞེས, ཀློགས, སྐར་ཁུངས introduced
+grammar-bo-561 V 0 20 40 10 | no error fixed; dropped clause about the view and མཉམ་དུ
+grammar-bo-561 W 85 10 45 25 | errors fixed but heavy honorific rewrite of own actions, lunch turned to tea
+grammar-bo-561 X 40 100 100 45 | 2 of 5 fixed; ergative allomorph, ཁོ་མོས, ཀྱང missed
+grammar-bo-561 Z 40 70 85 45 | 2 fixed; ལས་རོགས became ལ་རོགས; ཀྱང, la-don missed; needless སྔ་པོར
+grammar-bo-561 AC 100 75 85 85 | all fixed; ལས་ཁང changed to ལས་ཁུངས (meaning shift), ལས་གྲོགས variant
+grammar-bo-561 AE 80 75 95 75 | 4 of 5 fixed, ergative allomorph missed; needless སྒེའུ་ཁུང swap
+grammar-bo-561 AF 20 100 100 30 | only tsheg fixed; 4 errors left
+grammar-bo-561 AG 100 90 100 90 | all fixed; extra shad after final འདུག
+grammar-bo-561 AH 40 100 100 45 | 2 of 5 fixed; la-don, ergative allomorph, ཀྱང missed
+grammar-bo-561 AI 40 60 85 35 | 2 fixed; སྐར་ཁུང garbled to སྒྲོག, self honorific བཞེས
+grammar-bo-561 AL 60 75 95 55 | 3 fixed; ཁོ་མོས and ཀྱང missed; colleague's speech made honorific
+grammar-bo-561 AM 0 15 50 10 | no error fixed; garbled ཕུལ་བཟོའི, self honorifics added
+grammar-bo-562 A 0 10 40 5 | no error fixed; garbage inserted (Devanagari, བཤདྀ), words dropped
+grammar-bo-562 B 0 0 10 5 | dropped entire second paragraph; no error fixed
+grammar-bo-562 C 57 100 100 60 | 4 of 7 fixed; ergative, ཐུགས, connective ཅིང missed
+grammar-bo-562 D,F 0 100 100 25 | input returned unchanged
+grammar-bo-562 E 30 95 100 40 | 2 of 7 fixed; extra final shad
+grammar-bo-562 G,K 30 100 100 40 | 2 of 7 fixed
+grammar-bo-562 H 85 100 100 80 | 6 of 7 fixed; connective ཞིང->ཅིང missed
+grammar-bo-562 I 43 85 85 50 | 3 of 7 fixed; paragraphs merged
+grammar-bo-562 J 100 40 75 60 | all fixed; paragraphs merged, needless honorifics བཞེས/གསུང, added words
+grammar-bo-562 L,T,W 70 100 100 70 | 5 of 7 fixed; ergative རེ་རེས and connective ཅིང missed
+grammar-bo-562 M 0 90 100 20 | no error fixed; needless ཚོས added
+grammar-bo-562 N,P,AA 15 100 100 30 | only tsheg fixed
+grammar-bo-562 O 0 30 50 10 | no error fixed; གསེབ changed to གསེར (village to gold), paragraphs merged
+grammar-bo-562 Q 70 80 100 65 | 5 of 7 fixed; ergative and ཐུགས missed; added པ་རེད
+grammar-bo-562 R 70 30 70 45 | 5 of 7 fixed; aspect changes གི་རེད->ཡོད, inserted མོ, synonym swaps
+grammar-bo-562 S 15 25 60 20 | 1 fixed; ད་ལོ changed to ད་ལྟ, ཡོངས wrong, many needless edits
+grammar-bo-562 U 43 85 85 50 | 3 of 7 fixed; paragraphs merged
+grammar-bo-562 V,AD 43 100 100 50 | 3 of 7 fixed
+grammar-bo-562 X,Y 30 100 100 40 | 2 of 7 fixed
+grammar-bo-562 Z 30 85 85 40 | 2 of 7 fixed; paragraphs merged
+grammar-bo-562 AB 43 100 100 50 | 3 of 7 fixed
+grammar-bo-562 AC 57 100 100 60 | 4 of 7 fixed; la-don, ergative, connective missed
+grammar-bo-562 AE 43 100 100 50 | 3 of 7 fixed
+grammar-bo-562 AF 0 50 70 15 | no error fixed; སྒོར་གཞས garbled to སྒོར་འབུམ་གྱི
+grammar-bo-562 AG 43 100 100 50 | 3 of 7 fixed
+grammar-bo-562 AH 30 100 100 40 | 2 of 7 fixed
+grammar-bo-562 AI 15 75 100 25 | only tsheg fixed; correct ཀྱི changed to wrong གྱི
+grammar-bo-562 AJ,AK 57 100 100 60 | 4 of 7 fixed; ergative, connective, honorific ཕེབས missed
+grammar-bo-562 AL 100 60 90 75 | all fixed; but ཞུ་གི་རེད->ཞུ་ཡི་ཡོད and གི་རེད->གི་ཡོད introduced
+grammar-bo-562 AM 0 75 85 15 | no error fixed; paragraphs merged, shad added
+grammar-bo-563 D,F,W,AC,AH 67 100 100 75 | 2 of 3 fixed; la-don དུ->སུ missed
+grammar-bo-563 E 0 25 70 10 | no error fixed; garbage inserted (ༀ, ལྷའ, ལོར, shad for tsheg)
+grammar-bo-563 H 67 70 75 70 | 2 fixed; དཔེཆར turned into དཔེར, changing the meaning
+grammar-bo-563 I,L,Z 100 85 100 95 | all fixed; needless reorder to ཕྱོགས་གཉིས
+grammar-bo-563 K 50 40 80 35 | partial; la-don missed, སར split, དཔེ་ཆ and misspelt བརྲིས
+grammar-bo-563 N 100 75 100 90 | all fixed; needless དལ་བུར and ཕྱོགས་གཉིས reorder
+grammar-bo-563 O 67 50 95 50 | la-don missed; removed shad, wrong ergative on ཕེབས, dropped ཚོས
+grammar-bo-563 P 100 75 100 90 | all fixed; needless rewording ཡིན->སུ་གཏོགས
+grammar-bo-563 R 0 0 40 10 | no error fixed; dropped a whole sentence, སས typo
+grammar-bo-563 Y,AA,AF,AL,AM 0 100 100 25 | input returned unchanged
+grammar-bo-563 AE 100 85 100 95 | all fixed; needless དལ་བུས->དལ་བུར
+grammar-bo-563 AG 33 75 95 45 | only genitive fixed; pilgrims given honorific ཕེབས
+grammar-bo-563 AI 33 40 85 35 | only tsheg fixed; tsheg before shad after ང removed, verb ending changed, ཞེས added
+grammar-bo-563 AJ 100 75 95 80 | all fixed; wrong ergative པོས added to intransitive ཕེབས
+grammar-bo-563 AK 100 60 95 75 | all fixed; needless བུར, reorder, and གི་རེད->གི་ཡོད
+grammar-bo-564 A 0 70 85 15 | no error fixed; རླངསས wrong; མཉེ changed to མཉེན (knead to soft)
+grammar-bo-564 B 80 85 100 70 | 4 of 5 fixed, shad after བཞག left; shad after ཆོག, ཚོ added
+grammar-bo-564 C 60 85 100 65 | 3 fixed (shad via བཞག་པ།); ergative and la-don missed
+grammar-bo-564 D,P,U,W,X,AG,AN 20 100 100 30 | only tsheg fixed
+grammar-bo-564 E 20 90 100 25 | only tsheg fixed; shad added after ཆོག
+grammar-bo-564 F 20 30 75 20 | only tsheg fixed; མཉེས, བྱ, བའི, གྱི errors introduced
+grammar-bo-564 G 0 90 100 15 | no error fixed; shad added after ཆོག
+grammar-bo-564 H 60 45 85 45 | 3 fixed; མཉེན and past བཙེམས introduced, words added
+grammar-bo-564 I 80 65 85 65 | 4 fixed, shad after བཞག left; ཚོས->ཚོ loses the word cooked
+grammar-bo-564 J 60 100 100 65 | 3 of 5 fixed; shad after བཞག and རེ་རེའི missed
+grammar-bo-564 K 100 75 100 90 | all fixed; needless rewording ཚོས->དེ་ཚོ་བཙོས
+grammar-bo-564 L,AD 0 100 100 20 | input returned unchanged
+grammar-bo-564 M 20 55 90 25 | only tsheg fixed; wrong shads inserted, ཚོ་བཙོས rewording
+grammar-bo-564 O 80 85 100 80 | 4 fixed (shad via བཞག་པ།); ergative missed; guests honorific ཕེབས needless
+grammar-bo-564 Q 100 55 85 70 | all fixed; མཉེས and past forms ལྟེབས/བཙེམས introduced
+grammar-bo-564 R 40 100 100 45 | 2 of 5 fixed
+grammar-bo-564 S 20 100 100 30 | only ergative fixed
+grammar-bo-564 T 20 40 80 20 | only tsheg fixed; མཉེན, ཙོམ, སྲབས introduced
+grammar-bo-564 V 80 90 100 80 | 4 fixed, shad after བཞག left; needless ཚོ added
+grammar-bo-564 Y 0 90 100 15 | no error fixed; སྤེན broken to སཔེན
+grammar-bo-564 Z 60 100 100 60 | 3 fixed; shad after བཞག kept with space, རེ་རེའི missed
+grammar-bo-564 AA 100 80 100 90 | all fixed; ཚོས changed to བཙོ
+grammar-bo-564 AB 100 35 60 55 | all fixed; སླེབ་སླེབ changed to ལོ་མ, སྤེན to སྤོང
+grammar-bo-564 AC 100 80 95 85 | all fixed; སྤེན changed to སྤོན
+grammar-bo-564 AE 80 30 65 50 | 4 fixed; སླེབ replaced with སྒོར x4, སྤོད, ཅུའི, བཙོས
+grammar-bo-564 AF 100 20 60 25 | all fixed; ཙོང->ཚོང (onion to trade), Latin M garbage, ལེབ x4
+grammar-bo-564 AH 100 45 85 60 | all fixed; ལེབ x4, སྤོད, བཟོ་ཡི introduced, added དགོས
+grammar-bo-564 AI 80 100 100 80 | 4 of 5 fixed; shad after བཞག left
+grammar-bo-564 AJ 60 100 100 65 | 3 of 5 fixed; shad after བཞག and རེ་རེའི missed
+grammar-bo-564 AK 20 60 85 25 | only tsheg fixed; ginger སྒ changed to སྒོ, needless ཕེབས
+grammar-bo-564 AL 20 90 100 30 | only tsheg fixed; needless ཕེབས
+grammar-bo-564 AM 80 80 95 70 | 4 fixed, shad after བཞག left; སྤེན changed to སྤག
+grammar-bo-564 AO 0 85 95 15 | no error fixed; space after ཆོག replaced with tsheg

@@ -1,0 +1,124 @@
+translation-bo-en-181 A 95 95 90 | clean; "whole" family slightly weakened
+translation-bo-en-181 B 0 0 0 | unrelated text about a king
+translation-bo-en-181 C 50 75 70 | thanks for last year's help dropped; happiness added; "We" not "I"
+translation-bo-en-181 D 98 95 90 | clean
+translation-bo-en-181 E 100 95 90 | clean
+translation-bo-en-181 F 80 90 85 | "this year" instead of last year; support added
+translation-bo-en-181 G 100 90 90 | clean; Losar parenthetical slightly clunky
+translation-bo-en-181 H 98 85 85 | "smooth work" awkward
+translation-bo-en-181 I 45 60 70 | last year dropped, "good path" calque, last sentence invented
+translation-bo-en-181 J 100 92 90 | clean
+translation-bo-en-181 K 45 85 70 | thanks dropped, blessings invented
+translation-bo-en-181 L 100 95 85 | clean
+translation-bo-en-181 M 98 95 90 | clean
+translation-bo-en-181 N 97 95 85 | clean; "whole" dropped
+translation-bo-en-181 O 98 92 90 | clean
+translation-bo-en-181 P 75 88 85 | last year dropped, purpose/prosperity added
+translation-bo-en-181 Q 100 95 85 | clean
+translation-bo-en-181 R 100 92 90 | clean; Losar kept
+translation-bo-en-181 S 100 95 85 | clean
+translation-bo-en-181 T 100 95 90 | clean
+translation-bo-en-181 U 90 75 85 | Tashi Delek left untranslated; "health will be well" awkward
+translation-bo-en-181 V 75 88 85 | last year dropped, prosperous added
+translation-bo-en-181 W 98 95 85 | clean
+translation-bo-en-181 X 95 95 85 | "We" instead of I
+translation-bo-en-181 Y 98 88 85 | "smooth work" slightly awkward
+translation-bo-en-181 Z 92 75 80 | "Wish you" missing subject; redundant new year
+translation-bo-en-181 AA 80 75 80 | last year and "soon" dropped; "smooth path" calque
+translation-bo-en-181 AB,AM 100 95 85 | clean
+translation-bo-en-181 AC 95 85 85 | "smooth career" slightly off
+translation-bo-en-181 AD 82 85 85 | "at this time" instead of last year
+translation-bo-en-181 AE 90 92 85 | "in the new year" dropped
+translation-bo-en-181 AF 85 88 90 | work generalized to everything; happiness added
+translation-bo-en-181 AG 100 92 85 | clean
+translation-bo-en-181 AH 100 92 90 | clean
+translation-bo-en-181 AI 100 92 90 | clean
+translation-bo-en-181 AJ 78 85 85 | "this year" instead of last; "smooth work"
+translation-bo-en-181 AK 95 80 85 | "smooth work path" calque
+translation-bo-en-181 AL 15 60 50 | mostly invented wishes; thanks and meeting dropped
+translation-bo-en-181 AN 100 95 90 | clean
+translation-bo-en-181 AO 98 95 90 | clean
+translation-bo-en-181 AP 100 95 85 | clean
+translation-bo-en-182 A 40 35 70 | "six hours", "offer a meal", "eight hours", "serving children" garbled
+translation-bo-en-182 B 100 98 100 | clean
+translation-bo-en-182 C 15 85 70 | mostly invented: 8 AM shop, lunch at 2 PM
+translation-bo-en-182 D 100 92 100 | clean
+translation-bo-en-182 E 92 95 100 | offerings rendered as prayers
+translation-bo-en-182 F 100 98 100 | clean
+translation-bo-en-182 G 100 98 100 | clean
+translation-bo-en-182 H 100 98 100 | clean
+translation-bo-en-182 I 92 98 100 | offerings rendered as prayers
+translation-bo-en-182 J 100 92 100 | clean; repeated "make"
+translation-bo-en-182 K 0 0 0 | unrelated text about illness
+translation-bo-en-182 L 92 95 100 | offerings rendered as prayers
+translation-bo-en-182 M 100 97 100 | clean
+translation-bo-en-182 N 92 93 100 | offerings rendered as prayers
+translation-bo-en-182 O 100 97 100 | clean
+translation-bo-en-182 P 45 80 80 | past tense; midday, opened door, lunch wrong
+translation-bo-en-182 Q 25 70 75 | offerings, school, family dinner lost; future tense
+translation-bo-en-182 R 100 96 100 | clean
+translation-bo-en-182 S,AM 100 98 100 | clean
+translation-bo-en-182 T 90 80 100 | "stand up" calque; offerings as prayers
+translation-bo-en-182 U 100 98 100 | clean
+translation-bo-en-182 V 100 98 100 | clean
+translation-bo-en-182 W 55 65 90 | eight o'clock opening door and breakfast wrong
+translation-bo-en-182 X 100 95 100 | clean
+translation-bo-en-182 Y 100 98 100 | clean
+translation-bo-en-182 Z 100 98 100 | clean
+translation-bo-en-182 AA 100 96 100 | clean
+translation-bo-en-182 AB 90 95 100 | offerings as prayers; family loosened to "everyone at home"
+translation-bo-en-182 AC 100 97 100 | clean
+translation-bo-en-182 AD 98 95 100 | clean; "as usual" slightly loose
+translation-bo-en-182 AE 10 10 20 | garbled with meta commentary
+translation-bo-en-182 AF 92 98 100 | offerings rendered as prayers
+translation-bo-en-182 AG 92 98 100 | offerings rendered as prayers
+translation-bo-en-182 AH 88 80 100 | "am making tea" awkward; evening dropped
+translation-bo-en-182 AI 100 98 100 | clean
+translation-bo-en-182 AJ 100 96 100 | clean
+translation-bo-en-182 AK 100 98 100 | clean
+translation-bo-en-182 AL 92 96 100 | offerings rendered as prayers
+translation-bo-en-182 AN 0 0 0 | unrelated text about water offerings
+translation-bo-en-182 AO 75 90 100 | offerings dropped
+translation-bo-en-182 AP 100 98 100 | clean
+translation-bo-en-183 A 85 97 100 | leash instead of key
+translation-bo-en-183 B 55 90 90 | key dropped; leaving food reversed to listener
+translation-bo-en-183 C 65 95 100 | Saturday for weekend; Saturday morning for Friday
+translation-bo-en-183 D 100 93 100 | clean
+translation-bo-en-183 E 100 97 100 | clean
+translation-bo-en-183 F 70 95 100 | leash instead of key; Saturday instead of Friday
+translation-bo-en-183 G 100 96 100 | clean
+translation-bo-en-183 H 88 97 100 | Saturday instead of weekend
+translation-bo-en-183 I 100 94 100 | clean
+translation-bo-en-183 J 100 97 100 | clean
+translation-bo-en-183 K 88 96 100 | Saturday instead of Friday
+translation-bo-en-183 L 65 85 100 | toys and next week wrong; key dropped
+translation-bo-en-183 M 60 92 100 | grave, leash, Sunday wrong
+translation-bo-en-183 N 70 96 100 | water instead of key; Saturday instead of Friday
+translation-bo-en-183 O 30 90 90 | grandmother's birthday, eye drops, Saturday, Sunday all wrong
+translation-bo-en-183 P 70 96 100 | Saturday for weekend; Thursday for Friday
+translation-bo-en-183 Q 60 96 100 | aunt, leash, Sunday wrong
+translation-bo-en-183 R 88 96 100 | Saturday instead of Friday
+translation-bo-en-183 S 100 97 100 | clean
+translation-bo-en-183 T 0 0 0 | unrelated text about a market
+translation-bo-en-183 U 0 0 0 | unrelated text about homework and hands
+translation-bo-en-183 V 55 92 100 | funeral dropped; water instead of key; Saturday
+translation-bo-en-183 W 88 97 100 | "tomorrow" instead of Friday
+translation-bo-en-183 X 65 82 100 | "no one available" wrong; leash instead of key
+translation-bo-en-183 Y 100 92 100 | clean; "eats food" slightly redundant
+translation-bo-en-183 Z 100 93 100 | clean
+translation-bo-en-183 AA 30 40 70 | "end of the day", garbled ending, medicine
+translation-bo-en-183 AB 10 60 60 | mostly wrong content
+translation-bo-en-183 AC 100 98 100 | clean
+translation-bo-en-183 AD 100 98 100 | clean
+translation-bo-en-183 AE 100 97 100 | clean
+translation-bo-en-183 AF 10 60 60 | mostly wrong content
+translation-bo-en-183 AG 100 97 100 | clean
+translation-bo-en-183 AH 35 70 80 | end of day, full moon, offering wrong; funeral dropped
+translation-bo-en-183 AI 5 60 50 | unrelated invented content
+translation-bo-en-183 AJ 100 97 100 | clean
+translation-bo-en-183 AK 5 40 50 | garbled, unrelated
+translation-bo-en-183 AL 75 94 100 | leash instead of key; Sunday instead of Friday
+translation-bo-en-183 AM 88 95 100 | Sunday instead of Friday
+translation-bo-en-183 AN 50 88 100 | grave; food reversed; key dropped
+translation-bo-en-183 AO 90 95 100 | Saturday instead of Friday
+translation-bo-en-183 AP 90 97 100 | Saturday instead of Friday

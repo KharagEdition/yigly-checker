@@ -5,7 +5,7 @@
  *
  *     RUN_LIVE_AI=1 npx jest tests/eval/english-chain.live.test.ts --runInBand
  *
- * Needs backend/.env with OPENROUTER_API_KEY (and GEMINI_API_KEY for the Tibetan check).
+ * Needs backend/.env with OPENROUTER_API_KEY.
  * Only Firestore is faked (usage budget), so nothing is written to the database.
  *
  * What it proves:
@@ -13,7 +13,7 @@
  *  2. Prompt caching works: repeated requests are billed less than the same tokens uncached.
  *  3. The fallback chain works against real servers: when ling's host fails, deepseek-v4-flash
  *     answers; when that fails too, deepseek-v4.1-flash answers.
- *  4. Tibetan still goes to Gemini.
+ *  4. Tibetan goes to the Tibetan chain (DeepSeek v4.1-flash-1017 first), not the English one.
  */
 
 import dotenv from 'dotenv';
@@ -151,15 +151,14 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
     expect(result.corrected.length).toBeGreaterThan(10);
   });
 
-  it('7. Tibetan still goes to Gemini, not the chain', async () => {
-    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.startsWith('test-')) return;
-    env.GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  it('7. Tibetan goes to the Tibetan chain, not the English one', async () => {
+    env.AI_TIBETAN_CHAIN_ENABLED = true;
 
     // No cache-busting tag here: Latin letters would stop it being recognised as Tibetan.
     const result = await grammarService.check({ text: 'ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།', language: 'auto' });
 
     console.log('tibetan ->', JSON.stringify({ model: result.meta.model, provider: result.meta.provider }));
     expect(result.language).toBe('bo');
-    expect(result.meta).toMatchObject({ model: 'gemini-2.5-flash-lite', provider: 'gemini' });
+    expect(result.meta).toMatchObject({ model: 'deepseek/deepseek-v4.1-flash-1017', provider: 'openrouter' });
   });
 });

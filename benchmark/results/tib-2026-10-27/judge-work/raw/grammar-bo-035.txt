@@ -1,0 +1,37 @@
+grammar-bo-137 D 100 80 100 85 | fixed; needless shad after ཁ་སང
+grammar-bo-137 K,R,Y,AK 0 100 100 50 | unchanged; ཆརཔ not fixed
+grammar-bo-137 O 0 20 30 25 | not fixed; ཁ་སང garbled to ཁོས་སང
+grammar-bo-137 V 30 80 90 35 | tsheg misplaced: ཆར་པདྲག
+grammar-bo-137 AA 85 75 100 90 | resolved as ཆར, valid but drops པ
+grammar-bo-137 AB 30 75 90 40 | wrong form ཆར་པུ
+grammar-bo-137 AL 100 70 90 90 | fixed; needless ending change to བབས་སོ
+grammar-bo-137 AM 100 85 100 70 | fixed; dropped required tsheg before shad after ང
+grammar-bo-138 A,C,J,K,P,T,V,Y,Z,AB,AC,AD,AG,AH,AK,AL 50 100 100 70 | tsheg fixed; final particle ཏོ not fixed
+grammar-bo-138 D,F,L,AE,AO 0 100 100 45 | unchanged, both errors remain
+grammar-bo-138 E 0 30 40 25 | ལོརྒྱུས garbled to ལོར་གྱི; particle not fixed
+grammar-bo-138 G 50 100 100 70 | final particle fixed; tsheg not fixed
+grammar-bo-138 H,I,W,AM 50 80 85 50 | tsheg fixed; ཏོ changed to wrong continuative ཏེ
+grammar-bo-138 R,U 100 85 100 85 | both fixed; double shad added
+grammar-bo-138 AA 0 50 85 20 | neither fixed; broken ངས་ཚོས
+grammar-bo-138 AF 90 75 100 95 | tsheg fixed; ending rewritten as valid པ་ཡིན
+grammar-bo-139 A,AN 75 70 80 85 | ergative fixed; ཡི་གེ replaced by ཡིག་ཆ, meaning shift
+grammar-bo-139 C,H,U 35 70 80 45 | ergative not fixed; ཡིག་ཆ for ཡི་གེ
+grammar-bo-139 D 25 70 85 40 | ergative not fixed; truncated ཡིག
+grammar-bo-139 E 15 80 90 30 | ergative not fixed; misspelled ཡིག་གེ
+grammar-bo-139 F,W,AO 60 75 85 60 | ergative fixed; truncated ཡིག for ཡི་གེ
+grammar-bo-139 G 55 55 75 50 | ergative fixed; ཡིག་ཚག questionable word
+grammar-bo-139 K,O,AH,AL 50 100 100 70 | tsheg fixed; ergative གིས not fixed
+grammar-bo-139 M 10 70 80 25 | ergative not fixed; wrong ཡིག་གི
+grammar-bo-139 N,AA,AD,AI 0 100 100 40 | unchanged, both errors remain
+grammar-bo-139 P 25 50 75 35 | wrong ergative གྱིས; ཡིག་ཆ; ending changed to སོ
+grammar-bo-139 R,AM 65 70 85 65 | ergative fixed; ཡིག་ཅིག short form, uncertain
+grammar-bo-139 Y 25 60 85 30 | ergative not fixed; ཡིག; dropped tsheg before shad
+grammar-bo-139 Z 30 55 75 40 | ergative not fixed; ཡིག་ཚགས replaces ཡི་གེ, uncertain
+grammar-bo-139 AF,AJ 50 100 100 70 | ergative fixed; ཡིགེ tsheg not fixed
+grammar-bo-139 AG 60 80 95 55 | ergative fixed; misspelled ཡིག་གེ
+grammar-bo-140 A 0 60 70 30 | error kept; wrong genitive ཚོའི added
+grammar-bo-140 D,I,N,T,X,Z,AG,AI,AJ,AM 0 100 100 50 | unchanged; ཀྱིས not fixed
+grammar-bo-140 K 100 85 100 70 | fixed; dropped required tsheg before shad after ང
+grammar-bo-140 Q 100 40 50 60 | fixed; ཕྱུགས་ཚོ changed to ཕྱུགས་ཚང, meaning shift
+grammar-bo-140 AB 100 70 85 90 | fixed; needless synonym ཕྱུགས་ཟོག
+grammar-bo-140 AF 0 80 100 30 | error kept; dropped required tsheg before shad

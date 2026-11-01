@@ -1,0 +1,68 @@
+grammar-bo-313 A,AC 100 65 90 60 | both fixed; dropped ཟེར and the final shad
+grammar-bo-313 B 50 50 80 50 | ཅིང left; ཡོད་ཅེས་བཤད་ཀྱི reworded away
+grammar-bo-313 C,E,F,G,I,J,L,P,U,Y,Z,AB,AH,AI,AK,AM,AN 50 100 100 60 | tsheg fixed; connective ཅིང->ཞིང missed
+grammar-bo-313 D 100 95 100 95 | both fixed; ལྔ་ལ valid alternative
+grammar-bo-313 H,N,O,AD,AE,AF,AJ 0 100 100 30 | returned input unchanged
+grammar-bo-313 K 50 65 90 45 | ཅིང left; dropped ཟེར and final shad
+grammar-bo-313 M 50 75 90 55 | ཅིང left; dropped ཟེར
+grammar-bo-313 Q 100 80 95 90 | both fixed; needless ཁྲིན->ཁྲེང
+grammar-bo-313 R 100 40 85 60 | both fixed; several needless verb and ending changes, final shad lost
+grammar-bo-313 S 50 70 95 45 | ཅིང left; la-don dropped in སར
+grammar-bo-313 T 50 75 100 50 | ཅིང left; needless ཕྱེ
+grammar-bo-313 V 50 45 80 40 | ཅིང left; འཕུར་རོ and སྙམ་དུ garble the ending
+grammar-bo-313 X 100 50 90 55 | both fixed; ཡོད->འདུག, ཟེར and final shad dropped
+grammar-bo-313 AA 40 35 80 30 | ཅིང left; typo ཀྲུ, ཁྲིན་ཏུ, unit reworded
+grammar-bo-313 AG 50 40 70 35 | ཅིང left; garbled duplicated phrase inserted
+grammar-bo-313 AL 50 40 85 35 | ཅིང left; passengers given honorific གསུངས, final shad lost
+grammar-bo-314 A 30 50 90 30 | only ནོ fixed; སྤྲོས་ཀྱི, བསྡུད wrong
+grammar-bo-314 B 95 85 100 90 | all fixed; ཡིན་ནོ resolved by dropping particle, valid
+grammar-bo-314 C,D,G,M,O,P,U,AA,AB,AC,AF,AG,AJ,AN 0 100 100 25 | returned input unchanged
+grammar-bo-314 E,L,V,AM 65 100 100 70 | connective ཅིང->ཞིང missed; finals fixed
+grammar-bo-314 F,J,N,Q,T 35 100 100 40 | only ཡིན་ནོ fixed; ཅིང and ཏོ left
+grammar-bo-314 H 65 70 100 50 | ཅིང left; correct གྱུར་རོ changed to wrong ཏོ
+grammar-bo-314 I 60 30 90 30 | ཅིང left; stray shads after connectives, final particles dropped
+grammar-bo-314 K 0 30 85 10 | nothing fixed; ཡིས, ཀྱིས changed to wrong forms, ཀར->དཀར
+grammar-bo-314 S,AH 0 85 100 20 | nothing fixed; ཡིན་དོ changed to wrong ཏོ
+grammar-bo-314 W 0 70 80 15 | nothing fixed; བསྡུས changed to བཞུགས
+grammar-bo-314 X 0 75 95 20 | nothing fixed; extra བསྡུ inserted
+grammar-bo-314 Y,Z,AD,AE 65 50 90 60 | ཅིང left; all literary final particles dropped
+grammar-bo-314 AI 0 65 85 10 | nothing fixed; ཡིན་ཏོ wrong, གཡོགས changed
+grammar-bo-314 AK 65 70 100 60 | ཅིང left; double shads added after each sentence
+grammar-bo-314 AL 35 60 95 25 | ཅིང and ཏོ left; Latin letters in ཞིng
+grammar-bo-315 A,C,H,I,L,N,V,AB,AJ,AM,AN 0 100 100 25 | returned input unchanged
+grammar-bo-315 B,D,G,M,AH 50 100 100 55 | ཁོང་གིས added; རྒན་ལགས་ཀྱིས missing
+grammar-bo-315 K 50 85 100 45 | ཁོང་གིས added; ཀྱིས missing, double shad at end
+grammar-bo-315 O 0 85 95 25 | no ergative added; ཀློག changed to honorific གསུངས
+grammar-bo-315 P,U 100 85 100 95 | both fixed; honorific གསུངས for teacher reading, valid
+grammar-bo-315 Q,W 50 100 100 55 | རྒན་ལགས་ཀྱིས added; ཁོང་གིས missing
+grammar-bo-315 S 100 75 100 90 | both fixed; needless གི and honorific གསུངས
+grammar-bo-315 X 0 60 100 15 | nothing fixed; tsheg before shad after ང removed twice
+grammar-bo-315 Y 25 75 95 20 | ཀྱིས missing; ཁོངས nonstandard ergative
+grammar-bo-315 Z 10 15 40 15 | ཀྱིས replaced by wrong ངས, ཁོངས, ངས་ཚོས garbled
+grammar-bo-315 AC 100 60 100 50 | both fixed; tsheg before shad after ང removed twice
+grammar-bo-315 AD 100 75 100 90 | both fixed; honorific ལྗགས་ཀློག་གནང, needless བློ
+grammar-bo-315 AE 0 65 90 25 | nothing fixed; honorific rewording of verbs
+grammar-bo-315 AF 0 10 35 10 | ergatives wrong, ངས garbles, typo བུང
+grammar-bo-315 AG 100 25 40 45 | both fixed; Milarepa's name broken (ང་ཚོར་རས་པ)
+grammar-bo-315 AI 50 45 75 45 | ཀྱིས missing; གསུངས་པ་དང, གླེང reword
+grammar-bo-315 AK 100 80 100 95 | both fixed; honorific ཞལ་ཀློག་གནང, valid
+grammar-bo-315 AL 0 70 90 15 | nothing fixed; la-don dropped in ང་ཚོ
+grammar-bo-316 B,F,H,K,P,R,X,AD,AE,AG 0 100 100 25 | returned input unchanged
+grammar-bo-316 C,G 50 100 100 55 | པ་ལ valid fix; ཆད་གི left
+grammar-bo-316 D 100 30 70 20 | errors fixed; ལྟད་མོ replaced by foreign-script garbage
+grammar-bo-316 E,AA 0 70 95 15 | nothing fixed; own action made honorific གཟིགས
+grammar-bo-316 I 50 45 85 20 | ཀྱི fixed; Sinhala garbage in time phrase
+grammar-bo-316 J 50 100 100 55 | པར fixed; ཆད་གི left
+grammar-bo-316 L 0 20 70 10 | nothing fixed; wrong ངས, garbled ending
+grammar-bo-316 N 100 15 70 35 | fixed; wrong honorifics གཟིགས, ཕེབས for selves, ལྟད garbled
+grammar-bo-316 S 0 75 95 15 | nothing fixed; wrong ང་ཚོས
+grammar-bo-316 T 100 90 100 95 | all fixed; needless ཞོགས་པ
+grammar-bo-316 U 50 75 100 45 | དྲུག་ཏུ fixed; ཀི wrong
+grammar-bo-316 V 90 30 80 50 | errors resolved; several rewordings, ཙམ added, stray shad
+grammar-bo-316 W 0 50 95 20 | nothing fixed; dialect འདུག changes
+grammar-bo-316 Y 50 70 95 40 | ཀྱི fixed; ཏུ left, ལྟད typo
+grammar-bo-316 Z 0 85 100 25 | nothing fixed; needless བལྟ
+grammar-bo-316 AC 50 55 95 35 | ཏུ left; own action made honorific, double shad
+grammar-bo-316 AF,AJ,AK,AL,AO 50 100 100 55 | ཀྱི fixed; པ་ཏུ left
+grammar-bo-316 AI 0 25 85 10 | nothing fixed; wrong honorifics and ergative
+grammar-bo-316 AN 95 90 100 90 | both fixed; པ་དུས valid alternative

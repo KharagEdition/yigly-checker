@@ -1,0 +1,43 @@
+translation-bo-en-073 A,B,C,F,G,H,J,K,L,M,O,Q,R,S,U,V,W,X,Y,Z,AA,AC,AE,AF,AG,AH,AI,AJ,AL,AM,AO,AP 100 95 100 | clean
+translation-bo-en-073 D 15 70 100 | "how much encryption" wrong
+translation-bo-en-073 E,I 10 90 100 | statement, password lost
+translation-bo-en-073 N 100 75 100 | missing article
+translation-bo-en-073 P,AB 100 100 100 | clean
+translation-bo-en-073 T 20 70 100 | statement, password misread
+translation-bo-en-073 AD 25 90 100 | password lost
+translation-bo-en-073 AK 30 90 100 | encryption instead of password
+translation-bo-en-073 AN 100 95 100 | clean, non-breaking hyphen harmless
+translation-bo-en-074 A,AG 100 90 100 | clean, "ran out" slightly less natural
+translation-bo-en-074 B,C,L,N,P,AI,AN,AO 100 95 100 | clean
+translation-bo-en-074 D 100 90 100 | clean
+translation-bo-en-074 E,AH 100 95 100 | clean
+translation-bo-en-074 F 0 20 50 | garbled
+translation-bo-en-074 G,J,S,AB,AE,AF 100 100 100 | clean
+translation-bo-en-074 H 100 75 100 | stiff "battery power ... exhausted"
+translation-bo-en-074 I 50 90 100 | camera instead of phone
+translation-bo-en-074 K 0 40 50 | unrelated
+translation-bo-en-074 M 0 40 50 | literal nonsense, untranslated name
+translation-bo-en-074 O,Y,AC 100 100 100 | clean
+translation-bo-en-074 Q 0 60 50 | unrelated
+translation-bo-en-074 R 0 90 50 | unrelated
+translation-bo-en-074 T,V 100 95 100 | clean
+translation-bo-en-074 U 100 100 100 | clean
+translation-bo-en-074 W,AL 100 100 100 | clean
+translation-bo-en-074 X 20 90 100 | house electricity instead of phone battery
+translation-bo-en-074 Z 100 95 100 | clean
+translation-bo-en-074 AA,AM 100 95 100 | clean
+translation-bo-en-074 AD 0 90 50 | unrelated
+translation-bo-en-074 AJ 100 95 100 | clean
+translation-bo-en-074 AK 100 95 100 | clean
+translation-bo-en-074 AP 100 85 100 | "depleted" slightly stiff
+translation-bo-en-075 A 85 100 100 | laptop narrows computer
+translation-bo-en-075 B 30 95 100 | motherboard wrong
+translation-bo-en-075 C 10 95 100 | email wrong
+translation-bo-en-075 D,E,G,H,I,K,L,M,N,O,T,U,V,W,X,Y,Z,AA,AC,AD,AE,AF,AG,AH,AJ,AK,AL,AM,AN,AO,AP 100 100 100 | clean
+translation-bo-en-075 F 80 90 100 | laptop, demonstrative shifted
+translation-bo-en-075 J 10 95 100 | light bulb wrong
+translation-bo-en-075 P 0 90 50 | unrelated
+translation-bo-en-075 Q 20 95 100 | phone wrong
+translation-bo-en-075 R,S 95 95 100 | "this is a new computer" slight shift
+translation-bo-en-075 AB 10 95 100 | document wrong
+translation-bo-en-075 AI 5 90 100 | log wrong

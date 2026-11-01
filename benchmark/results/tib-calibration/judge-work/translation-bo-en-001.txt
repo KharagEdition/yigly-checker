@@ -1,0 +1,254 @@
+JUDGE CHUNK translation-bo-en-001: 2 cases (translation-bo-en-056 to translation-bo-en-196), task translation.
+Score every answer shown on T1 T2 T6 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per ANSWER block: <case-id> <label>[,<label>...] T1 T2 T6 | <short reason>
+When a block lists several labels (identical answers), write them all, comma-separated with no spaces, on one line.
+
+=== CASE translation-bo-en-056 | translation | short text | 44 answers, 33 distinct to score
+INPUT:
+འགོ་འཛིན་ལགས་ད་ལྟ་ཚོགས་འདུ་ནང་བཞུགས་ཡོད། ཁོང་ལ་འཕྲིན་ཞིག་བཞག་འདོད་དམ།
+
+TRANSLATE FROM Tibetan TO English (work)
+
+REFERENCE (one good translation, not the only one):
+The director is in a meeting at the moment. Would you like to leave a message?
+
+----- ANSWER A, E, F, G, H, I, N, P, AK, AM (identical answers)
+The director is currently in a meeting. Would you like to leave a message for him?
+
+----- ANSWER B
+The president is currently in a meeting. Would you like to leave a message for him?
+
+----- ANSWER C
+The guests are now seated in the assembly hall. He would like to send a message.
+
+----- ANSWER D
+Mr. Gojin is currently attending the meeting. Would you like to leave a message for him?
+
+----- ANSWER J
+The chairman is currently in a meeting. Would you like to leave a message for him?
+
+----- ANSWER K
+The leader is currently present at the meeting. Would you like to send him a message?
+
+----- ANSWER L
+Leader, now we are gathered together. He wants to send a message.
+
+----- ANSWER M
+The director is currently in the meeting. Would you like to leave a message for him?
+
+----- ANSWER O
+The leader is currently residing in the assembly. He wishes to establish a connection.
+
+----- ANSWER Q
+Director, he is presently attending the meeting. Would you like to leave a message for him?
+
+----- ANSWER R
+The chairperson is currently in a meeting. Would you like to leave a message for them?
+
+----- ANSWER S
+There are many types of offerings placed inside. Please bring a small gift for them.
+
+----- ANSWER T
+The director is currently in a meeting. Would you like to leave him a message?
+
+----- ANSWER U
+The chairman is currently in a meeting. Would you like to leave him a message?
+
+----- ANSWER V
+The director is currently present in the meeting. Would you like to leave a message for him?
+
+----- ANSWER W, AB (identical answers)
+The leader is currently in the meeting. Would you like to leave him a message?
+
+----- ANSWER X
+Director Go is currently in the meeting. Would you like to leave a message for him?
+
+----- ANSWER Y, AP (identical answers)
+The leader is currently in the meeting. Would you like to leave a message for him?
+
+----- ANSWER Z
+Please be seated inside the hall for a moment. I wish to place a friendship token with him.
+
+----- ANSWER AA
+The Director is currently attending a meeting. Would you like to leave him a message?
+
+----- ANSWER AC
+The chairperson is currently in the meeting. Would you like to leave a message for him?
+
+----- ANSWER AD
+The founder is currently attending the assembly. Would you like to send him a message?
+
+----- ANSWER AE
+The Chairman is currently in a meeting. Would you like to leave a message for him?
+
+----- ANSWER AF
+The director is currently in the meeting. Would you like to leave a message?
+
+----- ANSWER AG
+The leader is currently in a meeting. Would you like to leave a message for him?
+
+----- ANSWER AH
+Sir, are you currently seated inside the meeting hall? Do you want to leave a message for him?
+
+----- ANSWER AI
+The government has announced a new policy. The people are happy.
+
+----- ANSWER AJ
+The chairperson is currently present in the meeting. Would you like to send him a message?
+
+----- ANSWER AL
+The leader is currently in the meeting. Do you want to give him some news?
+
+----- ANSWER AN
+The manager is in a meeting right now. Do you want to leave him a message?
+
+----- ANSWER AO
+The director is currently in a meeting. Would you like to leave a message for them?
+
+----- ANSWER AQ
+The Chairperson is currently in a meeting. Would you like to leave a message?
+
+----- ANSWER AR
+The chairperson is currently attending the meeting. Would you like to leave a message for them?
+
+=== END CASE translation-bo-en-056
+
+=== CASE translation-bo-en-196 | translation | medium text | 43 answers, 43 distinct to score
+INPUT:
+ཞོ་སྟོན་དུས་ཆེན་སྐབས་ནོར་བུ་གླིང་ཁར་ལྷ་མོ་འཁྲབ་ཀྱི་ཡོད། འཁྲབ་སྟོན་པ་ཚོས་འབག་དང་ཆས་གོས་ཚོན་མདོག་ཅན་གྱོན་ནས་ཉིན་གང་པོར་འཁྲབ་ཀྱི་ཡོད། ཁྱིམ་ཚང་ཚོས་ཇ་དང་ཁ་ལག་ཁྱེར་ནས་རྩྭ་ཐོག་ཏུ་སྡོད་ཀྱི་ཡོད། བྱིས་པ་ཚོས་ཀྱང་གཞས་གྲགས་ཅན་དེ་དག་ཤེས་ཀྱི་ཡོད།
+
+TRANSLATE FROM Tibetan TO English (culture)
+
+REFERENCE (one good translation, not the only one):
+During the Shoton festival, Tibetan opera is performed at the Norbulingka. The performers wear masks and colourful costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know the famous songs.
+
+----- ANSWER A
+During the Shoton Festival, a goddess dance is performed at Norbulingka. The performers wear masks and colorful costumes and dance all day long. Families bring tea and food and sit on the grass to watch. The children also know these famous songs.
+
+----- ANSWER B
+During the Shoton Festival, opera (Lhamo) is performed at Norbulingka. The performers wear masks and colorful costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER C
+During the Shoton festival, lhamo opera is performed at Norbulingka. The performers wear masks and colorful costumes and perform all day long. Families bring tea and food and stay on the grass. The children also know those famous songs.
+
+----- ANSWER D
+During the Shoton festival, opera performances are held at Norbulingka. The performers wear colorful masks and costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER E
+During the Shoton Festival, Lhamo (Tibetan opera) is performed at Norbulingka. The performers wear colorful masks and costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER F
+During the Losar festival, dances are being performed at Norbulingka. The dancers are wearing colorful costumes and accessories, dancing all day long. Families are sitting on the grass with tea and snacks. The children also know those famous songs.
+
+----- ANSWER G
+During the Shoton Festival, Lhamo (Tibetan opera) is performed at Norbulingka. The performers wear masks and colorful costumes and perform throughout the day. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER H
+The great scholar Tsoknyi Rinpoche was born in the Land of Snows. He has traveled extensively and taught the Dharma in many places. Wherever he goes, people gather to listen to his teachings. He is a master who benefits beings.
+
+----- ANSWER I
+During the Sho Dun festival, there are lhamo performances at Norbulingka. The performers wear masks and colorful costumes and perform throughout the day. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER J
+During the Shoton festival, there are goddesses acting at Norbu Ling. The performers wear brightly colored robes and costumes and act for the whole day. Household families bring tea and snacks and sit on the grass. Even the children know those popular songs.
+
+----- ANSWER K
+During the great Losar festival period, the offering ritual to the goddess is held in Treasure Valley. The ritual officiants don ritual robes and colorful ceremonial garments, and perform the offering ritual for many days. Families prepare tea and food, then gather to sit on the grass. The children also know those melodious songs.
+
+----- ANSWER L
+During the Shoton Festival, lhamo (Tibetan opera) is performed at Norbulingka. The performers wear masks and colorful costumes and perform all day long. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER M
+During the Shoton festival, Lhamo opera is performed at Norbulingka. The performers wear masks and colorful costumes and perform throughout the whole day. Families bring tea and snacks and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER N
+In the autumn season, there are goddesses dancing on the Norling meadow. The dancers, having brought colorful silk scarves and ceremonial scarves, dance on whichever day they choose. The families, having brought tea and butter, sit on the grass. The children, too, know those famous songs.
+
+----- ANSWER O
+During the Shoton Festival, Lhamo (Tibetan opera) performances are held at Norbulingka. The performers wear colorful masks and costumes and perform throughout the day. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER P
+During the Shoton Festival, traditional opera performances are held at Norbulingka. The performers wear colorful costumes and masks and perform throughout the day. Families bring tea and food and gather on the grass. The children also know those famous songs.
+
+----- ANSWER Q
+During the Shoton Festival, there are opera performances at Norbulingka. The performers wear masks and colorful costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER R
+At the great auspicious time of Shon-ston, gold and gems are gathered wherever the lady lha mo is present. The thieves performed thefts at night, stealing from the item-bearing tents and from the trader’s chests. The merchants and shopkeepers keep cash and valuables safe within the treasury. The entertainers and messengers also know all about this carefully.
+
+----- ANSWER S
+During the Shoton Festival, there is a cham dance performance at Norbulingka. The performers wear masks and colorful costumes and perform throughout the day. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER T
+During the time of the great teachings, there is a place called Norbu Lingka where the goddess resides. It is said that the teachings are preserved and adorned with beautiful decorations, and there is a daily practice of offerings. The householders prepare tea and food, and there is a gathering of people who come to listen to the teachings.
+
+----- ANSWER U
+During the Shoton festival, dances are performed at Norbulingka. The performers wear colorful masks and costumes and dance all day. Families sit on the grass with tea and snacks. The children also know those popular songs.
+
+----- ANSWER V
+During the Dairy Festival, Noryu Island hosts a dance performance. The dancers wear colorful costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those popular songs.
+
+----- ANSWER W
+During the Shoton Festival, a Lhamo performance is held at Norbulingka. The performers wear colorful costumes and masks and perform throughout the day. Families sit on the grass bringing tea and snacks. Children also know these famous songs.
+
+----- ANSWER X
+During the Shoton Festival, performances are held on the island. The performers wear colorful costumes and act all day long. Families bring tea and food and sit in the grass. Even children know those famous songs.
+
+----- ANSWER Y
+During the grand festival of Yoston, Lhamo performances are held at Norbulingka. The performers wear colorful masks and costumes and perform throughout the entire day. Families bring tea and snacks to sit on the grass. Even children know those famous songs.
+
+----- ANSWER Z
+During the Shoton Festival, a lhamo (Tibetan opera) performance is held at Norbulingka. The performers wear masks and colorful costumes and perform throughout the entire day. Families bring tea and snacks and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER AA
+During the Shoton Festival, Tibetan opera (Ache Lhamo) is performed at Norbulingka. The performers wear masks and colorful costumes, performing for the entire day. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER AB
+During the Shoton Festival, the Lhamo opera is performed at Norbulingka. The performers, dressed in colorful costumes and makeup, perform throughout the day. Families sit on the grass, bringing tea and snacks. The children also know these famous songs.
+
+----- ANSWER AC
+During the Autumn Festival, goddesses are performing in Norbuling (Norbu Ling). The performers are wearing colorful traditional clothes and performing all day long. Families are sitting on the grass, bringing tea and food. The children are also enjoying those famous songs.
+
+----- ANSWER AD
+During the Sho Töndu festival, the goddess Akhrab is present at Norbu Lingka. The performers of Akhrab wear colorful costumes and masks and dance throughout the day. Families bring tea and food and sit on the grass. Children also know those famous songs.
+
+----- ANSWER AE
+During the Shoton Festival, lhamo (Tibetan opera) is performed at Norbulingka. The performers wear colorful costumes and masks and perform throughout the day. Families bring tea and snacks and sit on the grass to watch. Children also know the popular songs from the performances.
+
+----- ANSWER AF
+During the great teaching period, there was a goddess residing at Norbu Ling. The performers wore colorful costumes and ornaments and performed every day. The household members served tea and food and sat at the edge of the courtyard. The dancers were also skilled singers.
+
+----- ANSWER AG
+During the Joetön Festival, the Lhamo opera is performed in Norbu Lingka. The performers wear masks and colorful costumes and perform on specific days. Families bring tea and snacks and sit on the grass. The children also know these famous songs.
+
+----- ANSWER AH
+During the Shoton (Yogurt) Festival, Lhamo opera is performed at Norbulingka. The performers wear traditional garments and colorful costumes and perform all day long. Families bring tea and food and sit on the grass. Children also know those famous songs.
+
+----- ANSWER AI
+During the Shoton Festival, opera is performed at Norbulingka. The performers wear masks and colorful costumes and perform throughout the entire day. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER AJ
+During the Shoton Festival, lhamo opera is performed at Norbulingka. The performers wear masks and colorful costumes and dance all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER AK
+There is a large temple known as Zholton. The temple is adorned with murals and statues of various Buddhas and Bodhisattvas. The walls are decorated with paintings and carvings of different designs. The pillars are also painted with various patterns.
+
+----- ANSWER AL
+During the Qingming Festival, people perform various rituals and ceremonies. The performers wear colorful clothes and costumes, and they perform all day long. Families gather together, eating and drinking, and sitting on the grass. The children also know those songs and melodies.
+
+----- ANSWER AM
+There is a long-life offering of Norbu Lingkar (the circle of precious gems) in the central region. The offering master, along with the assembly of monks and laypeople, has prepared a complete set of offerings. From the four directions (east, south, west, north), they have collected the finest materials. The assembled people also have a deep understanding of the essence of these offerings.
+
+----- ANSWER AN
+During the Shoton Festival, Lhamo performances are held at Norbulingka. The performers wear masks and colorful costumes and perform all day long. Families bring tea and food and sit on the grass. Even the children know those famous songs.
+
+----- ANSWER AO
+During the Shoton Festival, Lhamo (Tibetan opera) is performed at Norbulingka. The performers wear masks and colorful costumes and perform throughout the day. Families bring tea and snacks and sit on the grass. The children also know those famous songs.
+
+----- ANSWER AP
+During the Shoton Festival, lhamo opera is performed at Norbulingka. The performers wear masks and colorful costumes, performing throughout the entire day. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+----- ANSWER AQ
+During the Sho Dun festival, there are goddess dances at Norbulingka. The performers wear masks and colorful costumes and dance all day long. Families bring tea and food and sit on the grass. The children also know those famous songs.
+
+=== END CASE translation-bo-en-196

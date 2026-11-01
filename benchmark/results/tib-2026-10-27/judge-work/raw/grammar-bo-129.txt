@@ -1,0 +1,84 @@
+grammar-bo-513 B,H,J,T,V,X,AG 65 100 100 75 | la-don པ་ཏུ not corrected to པར, rest clean
+grammar-bo-513 C 0 75 85 20 | no error fixed; spurious རྒྱལ inserted in time
+grammar-bo-513 E 60 50 95 50 | འཛིནགྲྭ left; wrong ཕེབས for students, ལྟ་མོར spelling
+grammar-bo-513 F,N,AH 35 100 100 45 | only འཛིན་གྲྭ tsheg fixed; two errors left
+grammar-bo-513 G 100 85 100 95 | all fixed; needless shad after ལ
+grammar-bo-513 I 100 60 100 65 | all fixed; wrong གི after འཛུགས, wrong shad after ཆོག
+grammar-bo-513 K 100 70 100 80 | all fixed; dropped correct honorific ཕེབས for parents
+grammar-bo-513 L 35 100 100 45 | only ལྟད་མོ tsheg fixed; two errors left
+grammar-bo-513 M 100 85 100 90 | all fixed (པ་ལ valid); needless shad after ལ
+grammar-bo-513 O 60 65 95 60 | ཏུ left; ལྟ་གཟིགས replaces ལྟད་མོ
+grammar-bo-513 P 15 50 70 35 | ཏུ and ལྟདམོ left; འཛིན changed to སློབ, altering meaning
+grammar-bo-513 Q 50 75 100 50 | ཏུ left; ལྟ་མོ spelling, wrong shad after ཆོག
+grammar-bo-513 S 60 70 95 55 | ཏུ left; ལྟ་བ rewording, wrong shad after ཆོག
+grammar-bo-513 U 100 95 100 95 | all fixed with valid alternative པ་ལ
+grammar-bo-513 Y 40 35 90 40 | wrong པར་ཏུ; added པར twice, སྟེ, བར་གྱི rewording
+grammar-bo-513 AC 100 90 100 95 | all fixed; ལྟད་མོར equivalent contraction
+grammar-bo-513 AD 15 5 20 10 | garbled: པ་ཏུ་པར, nonsense inserted, teacher clause destroyed
+grammar-bo-513 AF 0 100 100 30 | returned input unchanged
+grammar-bo-513 AI 0 85 100 25 | no error fixed; space after ཆོག turned into tsheg
+grammar-bo-513 AJ 35 85 100 35 | only ལྟད་མོ fixed; wrong shad after ཆོག
+grammar-bo-513 AL 100 50 85 55 | all fixed; list items split with shads, extra shad
+grammar-bo-513 AM 35 45 80 35 | ཏུ and འཛིནགྲྭ left; ཕེབས for students, མཇལ་བར
+grammar-bo-514 E 70 25 90 70 | clean control: four needless edits (བསིལ་བ, ཡིན་པས, ཡོད, ཞིང)
+grammar-bo-514 G 85 50 100 85 | clean control: needless honorifics གསུང་ཆ་གསུང for elders
+grammar-bo-514 J 60 50 100 60 | clean control: doubled shads, wrong genitive ཆུ་མིག་ཀྱི
+grammar-bo-514 K,S 85 50 100 85 | clean control: needless honorifics བཞེས, གསུངས
+grammar-bo-514 R 80 35 100 80 | clean control: several needless honorifics བཞེས, གསུང་མོལ་གནང
+grammar-bo-514 T 50 70 70 50 | clean control: typo གསེར for གསེབ changes village
+grammar-bo-514 V,X 90 75 100 90 | clean control: needless ergative ཕྲུ་གུ་ཚོས
+grammar-bo-514 Y 20 15 70 20 | clean control: errors added ངས་ཚོའི, དེས, གིས, ཀྱིས
+grammar-bo-514 Z 85 50 100 85 | clean control: needless ཚོས and honorific གསུངས
+grammar-bo-514 AG 80 25 95 75 | clean control: many edits ཡོད, གསོལ་ཇ་བཞེས, བཀའ་མོལ་གསུང
+grammar-bo-514 AH 90 75 100 90 | clean control: needless genitive drop རིའི to རི
+grammar-bo-515 A 100 35 75 55 | all fixed; self honorifics བཞེས and གནང, paragraphs merged, double shad
+grammar-bo-515 B 15 55 80 30 | only honorific fixed; ཐུགས to གཟིགས wrong, paragraphs merged
+grammar-bo-515 C 65 90 100 70 | ཐོག་དུ and ཁྱིམ་ཏུ left; བཟས spelling fine
+grammar-bo-515 D 0 85 100 20 | no error fixed; final shad replaced by tsheg
+grammar-bo-515 E,W,X 85 75 100 70 | ཐོག་དུ left; self honorific བཞེས for eating
+grammar-bo-515 F,K 0 75 85 25 | no error fixed; paragraphs merged
+grammar-bo-515 G 65 75 100 60 | ཐོག་དུ and བློ་བཟང་ཀྱིས left; self honorific བཞེས
+grammar-bo-515 I 85 30 85 45 | ཁྱིམ་ཏུ left; self honorific གནང, tsheg removed, several rewordings
+grammar-bo-515 J 15 75 100 25 | only honorific fixed; five errors left, self honorific བཞེས
+grammar-bo-515 L 85 100 100 80 | la-don ཁྱིམ་ཏུ not corrected, rest clean
+grammar-bo-515 M 0 100 100 25 | returned input unchanged
+grammar-bo-515 N,Z 85 75 100 70 | ཁྱིམ་ཏུ left; self honorific བཞེས
+grammar-bo-515 O 100 40 70 55 | all fixed; food changed to tea ཞལ་ཇ, self honorific བཞེས
+grammar-bo-515 P 85 40 90 50 | ཁྱིམ་ཏུ left; humble ཕུལ for mother, ཞལ་ལག, self བཞེས
+grammar-bo-515 Q 65 80 85 60 | ཐོག་དུ and ཁྱིམ་ཏུ left; paragraphs merged
+grammar-bo-515 R 100 55 90 70 | all fixed; ཞལ་ལག, ཟོས, dropped ལ, odd ཐུགས་ཅག
+grammar-bo-515 S 15 85 100 25 | only ཐོག་ཏུ fixed; five errors left
+grammar-bo-515 T 85 65 100 65 | ཁྱིམ་ཏུ left; ཉིན་རེར, self honorific བཞེས
+grammar-bo-515 U 85 50 85 60 | བློ་བཟང་ཀྱིས left; བཟའ་བཅའ, self བཞེས, paragraphs merged
+grammar-bo-515 V 85 70 85 60 | ང་ཚོ་ཀྱིས left; paragraphs merged, གུང་གསེང spelling
+grammar-bo-515 Y 50 55 85 45 | three errors left; ཁྱེད་རང་གི, self བཞེས, paragraphs merged
+grammar-bo-515 AA 85 65 85 60 | ཁྱིམ་ཏུ left; self བཞེས, paragraphs merged
+grammar-bo-515 AB 100 50 85 60 | all fixed; ཁ་ལག garbled to བཞེས་ཆ, self བཞེས
+grammar-bo-515 AC 100 45 85 60 | all fixed; བཞེས་ལག, self བཞེས, paragraphs merged
+grammar-bo-515 AD 15 55 95 20 | only ང་ཚོས fixed; wrong ergatives ང་ཚོས་འདིར, ཨ་ཕ་ལགས་ཀྱིས added
+grammar-bo-515 AE 0 95 100 25 | no error fixed; trailing space added
+grammar-bo-515 AF 65 55 100 50 | ང་ཚོ་ཀྱིས and ཁྱིམ་ཏུ left; self honorifics བཞེས, གནང
+grammar-bo-515 AG 65 90 100 60 | ཐོག་དུ and ཁྱིམ་ཏུ left; dropped ལ
+grammar-bo-515 AH 85 100 100 80 | ergative རྒན་ལགས་གྱིས not corrected, rest clean
+grammar-bo-515 AI 85 60 100 65 | ཁྱིམ་ཏུ left; self བཞེས, དུས་ཚོད་བཞིན་དུ rewording
+grammar-bo-515 AJ 100 85 100 95 | all fixed; needless but fitting honorific གནང for mother
+grammar-bo-516 A 100 75 100 75 | all fixed; verb ending བསྡུ་གི wrongly changed to ཡི
+grammar-bo-516 B,H,K,N,S,AA,AK 65 100 100 75 | connective འདེབས་ཅིང not corrected to ཤིང
+grammar-bo-516 C 65 55 95 65 | ཅིང left; needless honorific ཕྱག་ལས་གནང for parents
+grammar-bo-516 D 100 80 100 90 | all fixed; needless བསྡུ་བཞིན་ཡོད
+grammar-bo-516 E 35 70 95 40 | ཅིང and ཏུ left; wrong གི inserted after ཞིག
+grammar-bo-516 F,Q 0 80 100 30 | no error fixed; connective ཅིང after ཡོད dropped
+grammar-bo-516 G,I,P,AD,AE 0 100 100 30 | returned input unchanged
+grammar-bo-516 J,L,O,U,X,Z,AF,AG 35 100 100 45 | only genitive fixed; ཅིང and ཏུ left
+grammar-bo-516 M 65 55 100 65 | ཅིང left; བཞིན, པའི, ལས་ཀ needless edits
+grammar-bo-516 R 35 70 100 40 | ཅིང and ཏུ left; needless honorific གནང for parents
+grammar-bo-516 T 65 80 100 75 | ཅིང left; needless ལ inserted
+grammar-bo-516 V 0 55 95 20 | no error fixed; tsheg dropped after ཅིང twice, བསྡུ་བ
+grammar-bo-516 W 65 75 100 60 | ཅིང left; misspelling དགའ་བོ introduced
+grammar-bo-516 Y 95 65 100 80 | all fixed via restructured ཀྱི་ཡོད་ཅིང; needless ངས to ང
+grammar-bo-516 AB 65 65 100 70 | ཅིང left; needless བཞིན and པའི
+grammar-bo-516 AC 0 20 80 10 | no error fixed; shads doubled throughout, Latin R in རེད
+grammar-bo-516 AH 0 50 60 20 | no error fixed; harvest verb replaced by བཞུགས
+grammar-bo-516 AI 35 75 100 35 | only genitive fixed; wrong སྟོན་ཀྱི introduced
+grammar-bo-516 AJ 55 70 100 55 | ཏུ left; connective replaced with པ་དང, བསྡུ་བ
+grammar-bo-516 AL 100 55 95 65 | all fixed; wrong verb ending ཀྱི, ཞིག་ཏུ་ཞིང rewording

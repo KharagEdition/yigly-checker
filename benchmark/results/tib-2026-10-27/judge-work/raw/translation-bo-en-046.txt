@@ -1,0 +1,126 @@
+translation-bo-en-136 A 0 10 10 | unrelated text about a temple; not a translation of the source
+translation-bo-en-136 B 85 85 100 | shapta rendered as momo filling; slightly stiff ending
+translation-bo-en-136 C 100 95 100 | clean; stir-fried meat correct
+translation-bo-en-136 D 85 95 100 | shapta rendered as meat filling; otherwise accurate
+translation-bo-en-136 E 40 85 90 | noodles for momos, waiters rude (polite), contrast lost
+translation-bo-en-136 F 95 100 100 | clean
+translation-bo-en-136 G 55 90 100 | momos hot instead of cold; dollars
+translation-bo-en-136 H 90 90 100 | waiters decent (polite) slight; missing comma
+translation-bo-en-136 I 75 85 100 | shapta rendered as momos, momos as dumplings; confusing
+translation-bo-en-136 J 90 95 100 | ngultrum is an unlikely currency; otherwise accurate
+translation-bo-en-136 K 50 85 85 | momos cold dropped, dollars, ending changed to maybe go again
+translation-bo-en-136 L 95 100 100 | clean
+translation-bo-en-136 M 95 100 100 | clean; rupees acceptable
+translation-bo-en-136 N 95 100 100 | clean
+translation-bo-en-136 O 50 85 100 | last night dropped, invented spicy dishes, momos cold missing
+translation-bo-en-136 P 5 10 10 | hallucinated text about opening a restaurant
+translation-bo-en-136 Q 95 100 100 | clean; grilled meat acceptable
+translation-bo-en-136 R 60 80 100 | invented salty seasoning, momos cold missing
+translation-bo-en-136 S 85 95 100 | steak is wrong dish for shapta
+translation-bo-en-136 T 35 75 80 | last night read as a name, momos delicious, staff young, currency lost
+translation-bo-en-136 U 95 100 100 | clean
+translation-bo-en-136 V 95 90 100 | clean meaning; awkward final sentence
+translation-bo-en-136 W 95 100 100 | clean
+translation-bo-en-136 X 60 90 100 | steak and momos merged; momos missing
+translation-bo-en-136 Y 95 100 100 | clean
+translation-bo-en-136 Z 60 90 100 | last night vague, noodles for momos
+translation-bo-en-136 AA 90 100 100 | mutton specific; otherwise accurate
+translation-bo-en-136 AB 0 10 10 | unrelated text about an office building
+translation-bo-en-136 AC 45 85 90 | last night dropped, momos tasty, service excellent, about 60
+translation-bo-en-136 AD 90 100 100 | ngultrum unlikely currency; otherwise accurate
+translation-bo-en-136 AE 95 90 100 | clean meaning; slightly awkward ending
+translation-bo-en-136 AF 10 30 20 | garbled: dining hall, doughnuts, vegetarian meal, sure to return
+translation-bo-en-136 AG 80 90 90 | steak wrong dish, waiters good for polite
+translation-bo-en-136 AH 85 95 100 | shapta as meat filling
+translation-bo-en-136 AI 70 95 100 | noodles for momos
+translation-bo-en-136 AJ 35 70 50 | noodles tasty, invented thank-you line, momos cold lost
+translation-bo-en-136 AK 35 70 60 | beer cold, waiters rude, illogical although clause
+translation-bo-en-136 AL 80 85 100 | contrast lost with and; dollars
+translation-bo-en-136 AM 95 100 100 | clean
+translation-bo-en-136 AN 0 10 10 | unrelated text about a 60-year-old man
+translation-bo-en-136 AO 70 100 100 | soup for momos
+translation-bo-en-136 AP 90 100 95 | staff excellent instead of polite
+translation-bo-en-137 A 95 95 90 | added for reference; greeting terse
+translation-bo-en-137 B 75 100 100 | Sunday instead of Friday
+translation-bo-en-137 C 75 95 90 | Monday instead of Friday
+translation-bo-en-137 D 45 80 60 | Assistant label, purchased books, Sunday
+translation-bo-en-137 E 100 100 100 | clean
+translation-bo-en-137 F 5 20 10 | garbled: Tsos Tsonggron, blue lotus, Buddha's assembly
+translation-bo-en-137 G 65 95 90 | updated not attached, four spelled out, Monday
+translation-bo-en-137 H 100 100 100 | clean
+translation-bo-en-137 I 95 90 100 | reports plural, awkward comma
+translation-bo-en-137 J 25 60 40 | merchants, purchased, library, Sunday sangha meeting
+translation-bo-en-137 K 100 100 100 | clean
+translation-bo-en-137 L 100 100 100 | clean
+translation-bo-en-137 M 80 90 100 | Friday lost (next week); fails tense
+translation-bo-en-137 N 80 90 70 | greeting turned into heading; prepared not attached
+translation-bo-en-137 O 65 90 70 | heading instead of greeting; Saturday
+translation-bo-en-137 P 100 100 100 | clean
+translation-bo-en-137 Q 100 100 100 | clean
+translation-bo-en-137 R 50 60 60 | garbled opening, Wednesday, invented name Sangye
+translation-bo-en-137 S 100 100 100 | clean
+translation-bo-en-137 T 100 100 95 | clean; to the team slightly less respectful
+translation-bo-en-137 U 10 50 30 | donations, temple hall, Sangha gathering invented
+translation-bo-en-137 V 20 50 30 | companions purchased, bookstore, mostly wrong
+translation-bo-en-137 W 100 100 100 | clean
+translation-bo-en-137 X 100 95 100 | clean; capital after comma
+translation-bo-en-137 Y 100 100 100 | clean
+translation-bo-en-137 Z 100 100 100 | clean
+translation-bo-en-137 AA 100 90 90 | stiff greeting To colleagues.
+translation-bo-en-137 AB 100 100 100 | clean
+translation-bo-en-137 AC 100 100 100 | clean
+translation-bo-en-137 AD 90 95 85 | compiled not attached; staff members greeting
+translation-bo-en-137 AE 25 80 50 | cultural event, sponsors, venue, Saturday invented
+translation-bo-en-137 AF 65 85 60 | greeting lost, invented Sang's group meeting
+translation-bo-en-137 AG 25 75 50 | sales manager with 4 years, report delay, Saturday
+translation-bo-en-137 AH 75 100 100 | Saturday instead of Friday
+translation-bo-en-137 AI 65 100 100 | summary prepared not attached; Saturday
+translation-bo-en-137 AJ 75 100 100 | Wednesday instead of Friday
+translation-bo-en-137 AK 45 85 60 | ordered books, board meeting, greeting lost
+translation-bo-en-137 AL 75 95 90 | Saturday instead of Friday
+translation-bo-en-137 AM 0 10 10 | unrelated religious text
+translation-bo-en-137 AN 100 100 100 | clean
+translation-bo-en-137 AO 100 100 100 | clean
+translation-bo-en-137 AP 70 100 100 | prepared not attached; Monday
+translation-bo-en-138 A 80 95 100 | next month instead of September
+translation-bo-en-138 B 95 95 100 | colleague added; otherwise accurate
+translation-bo-en-138 C 35 85 60 | sponsor, mother and father, five days and Dolma dropped
+translation-bo-en-138 D 0 10 10 | unrelated text about a master
+translation-bo-en-138 E 90 90 100 | next month, September redundant
+translation-bo-en-138 F 80 85 100 | name garbled as Srom with gloss
+translation-bo-en-138 G 100 95 100 | clean; 9th month rather than September
+translation-bo-en-138 H 100 100 100 | clean
+translation-bo-en-138 I 5 20 30 | garbled lunar calendar blessing
+translation-bo-en-138 J 90 95 90 | name as Duolma; generic Sir/Madam
+translation-bo-en-138 K 70 95 100 | Tsering instead of Dolma; sick leave
+translation-bo-en-138 L 100 100 95 | clean
+translation-bo-en-138 M 80 95 100 | next month instead of September
+translation-bo-en-138 N 100 100 100 | clean
+translation-bo-en-138 O 0 10 10 | unrelated text addressed to mother
+translation-bo-en-138 P 75 85 100 | lunar month wrong; awkward approval phrasing
+translation-bo-en-138 Q 80 100 100 | next month instead of September
+translation-bo-en-138 R 100 100 100 | clean
+translation-bo-en-138 S 100 100 100 | clean
+translation-bo-en-138 T 80 95 90 | next month; Sir/Madam generic
+translation-bo-en-138 U 100 95 100 | clean
+translation-bo-en-138 V 100 75 90 | calque Thank you if you can grant approval
+translation-bo-en-138 W 80 100 100 | next month instead of September
+translation-bo-en-138 X 25 80 60 | mother takes leave; Dolma dropped
+translation-bo-en-138 Y 95 85 100 | next month (the ninth month); slightly clunky
+translation-bo-en-138 Z 80 100 100 | next month instead of September
+translation-bo-en-138 AA 35 80 80 | mother takes leave; Dolma unnamed
+translation-bo-en-138 AB 70 90 100 | next month; Dolma unnamed
+translation-bo-en-138 AC 90 95 100 | name as Shrolma
+translation-bo-en-138 AD 100 80 100 | awkward closing phrase
+translation-bo-en-138 AE 15 70 60 | mother passed away, prayers invented
+translation-bo-en-138 AF 85 100 100 | Principal; Tsolma for Dolma
+translation-bo-en-138 AG 100 100 100 | clean
+translation-bo-en-138 AH 100 100 100 | clean
+translation-bo-en-138 AI 30 85 80 | mother takes leave; five days and Dolma dropped
+translation-bo-en-138 AJ 100 95 100 | clean
+translation-bo-en-138 AK 100 100 100 | clean
+translation-bo-en-138 AL 50 90 100 | lunar month, colleagues, five days dropped, invented smoothly
+translation-bo-en-138 AM 100 95 95 | clean; Respected Leader slightly odd
+translation-bo-en-138 AN 100 100 100 | clean
+translation-bo-en-138 AO 100 100 100 | clean
+translation-bo-en-138 AP 80 95 100 | Tibetan calendar wrong; September is Western

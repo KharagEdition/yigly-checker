@@ -1,0 +1,4 @@
+grammar-bo-185 C,F,G,H,I,K,M,N,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AC,AD,AF,AH,AI,AJ,AK,AL,AM,AN 100 100 100 100 | equals the answer key
+grammar-bo-186 C,F,H,I,J,L,N,P,Q,T,X,Z,AA,AD,AE,AF 100 100 100 100 | equals the answer key
+grammar-bo-187 A,C,E,F,I,J,K,L,N,O,P,R,U,V,X,Z,AC,AF,AG,AH,AJ,AK,AL,AM,AN 100 100 100 100 | equals the answer key
+grammar-bo-188 E,F,I,K,L,O,P,R,T,U,V,W,Z,AA,AB,AD,AG,AH,AK,AL 100 100 100 100 | equals the answer key

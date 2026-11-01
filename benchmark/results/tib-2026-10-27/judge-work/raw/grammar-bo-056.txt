@@ -1,0 +1,87 @@
+grammar-bo-221 A 100 60 90 75 | all fixed, but added wrong ergative ངས with intransitive ཡོང
+grammar-bo-221 B 65 55 90 55 | ལྟ not fixed, added wrong ergative ངས
+grammar-bo-221 C 0 30 75 20 | nothing fixed, introduced ཡོང་གིས and གྱིས errors
+grammar-bo-221 D 0 0 20 0 | garbled: greeting and second sentence rewritten nonsensically
+grammar-bo-221 E 65 85 85 70 | ལྟ changed to གཟིགས, honorific on writer's own action; other fixes right
+grammar-bo-221 F,J,W,AE 35 100 100 45 | only tsheg fixed; honorific and ergative left
+grammar-bo-221 G 100 70 85 85 | all fixed, but ཡོང changed to འགྲོ needlessly
+grammar-bo-221 H 60 40 80 40 | ergative left; ཕེབས honorific on self with wrong particle གི
+grammar-bo-221 I 30 40 60 30 | only tsheg fixed; future changed to past ཡོང་སོང
+grammar-bo-221 K 50 20 60 25 | གཟིགས/ཕེབས on self, ཕེབས་གི, dropped ལག, རེད→ཡིན, double shad
+grammar-bo-221 M 90 45 80 60 | errors fixed but ཕེབས on self and སྐུར→ཕུལ needless
+grammar-bo-221 N 60 40 70 50 | ergative left; སྤོ changed to ཕོ, ཞལ་ལག→ཞལ་ཟས
+grammar-bo-221 Q,X,Z,AB,AK,AL 65 100 100 70 | honorific ལྟ→མཇལ not fixed; other two fixed
+grammar-bo-221 T 90 50 80 60 | ཕེབས་པ་ཡིན: honorific on self and aspect changed
+grammar-bo-221 U 100 75 95 80 | all fixed but dropped ལ after ཁྱེད་རང
+grammar-bo-221 Y 95 60 85 70 | all fixed but ཡོང→ཕེབས, honorific on writer's own action
+grammar-bo-221 AA 100 65 85 70 | all fixed; སྤོ→སྤོ་བོ and stray space added
+grammar-bo-221 AC 30 50 85 30 | only tsheg fixed; ཕེབས་གི added (wrong honorific and particle)
+grammar-bo-221 AD 35 40 75 35 | གཟིགས/ཕེབས on self; ergative dropped entirely
+grammar-bo-221 AF 65 70 90 60 | ལྟ not fixed; གི→བ changed verb ending
+grammar-bo-221 AG 90 45 85 55 | ཕེབས on self with wrong particle གྱི
+grammar-bo-221 AH 75 75 95 70 | tsheg fix misspelled as སེམ་ཁྲལ
+grammar-bo-221 AI 100 60 90 80 | all fixed; extra changes བཅར, ཐུགས, བསྐུར (plausible but unasked)
+grammar-bo-221 AJ 0 100 100 30 | returned unchanged, no error fixed
+grammar-bo-222 A,D 50 45 80 45 | shad fixed, ཤེས left; བཞུགས added, ཕེབས on writer's own coming
+grammar-bo-222 B,K,M,O,AC,AH,AI,AL 50 100 100 60 | shad fixed; ཤེས→མཁྱེན honorific not fixed
+grammar-bo-222 C 100 55 90 85 | both fixed; ལས་བྱ→ལས་ཀ and ཁྱེད་རང→རྒན་ལགས needless
+grammar-bo-222 E,AD,AJ,AN 100 80 95 90 | both fixed; བསྡད→བཞུགས needless but acceptable
+grammar-bo-222 F 100 50 85 80 | both fixed; many unasked honorific edits (སྐུ་བསྙུངས, བཞུགས, བཅར, འབུལ)
+grammar-bo-222 G,L,N,AA,AF,AK 50 85 95 60 | shad fixed, ཤེས left; བཞུགས needless
+grammar-bo-222 H 0 40 85 20 | nothing fixed; ASCII comma and ཚང་མ་པ introduced
+grammar-bo-222 I 50 60 90 50 | shad fixed, ཤེས left; odd སྐུ་བསྙུང་ཕོག and བཞུགས
+grammar-bo-222 J 50 70 95 60 | shad fixed, ཤེས left; བཞུགས and འབུལ needless
+grammar-bo-222 P,Q 0 100 100 40 | returned unchanged
+grammar-bo-222 R 50 85 100 60 | shad fixed, ཤེས left; added ལ
+grammar-bo-222 S 100 40 80 60 | both fixed; ཕེབས on self, ཕྱག་ལས for own work, བཞུགས
+grammar-bo-222 T 0 60 80 20 | nothing fixed; བར→རབ introduced error
+grammar-bo-222 U 75 35 80 55 | ཤེས→བཞེས unsure; ཕེབས on self, many needless honorific edits
+grammar-bo-222 V 50 70 95 55 | shad fixed, ཤེས left; བཞུགས and ལས་ཀ needless
+grammar-bo-222 W 100 70 95 85 | both fixed; བཞུགས and འབུལ needless
+grammar-bo-222 X 50 55 80 45 | shad fixed, ཤེས left; ཞུ་གི→བཤད་པ lowers register
+grammar-bo-222 Y 50 75 95 60 | shad fixed, ཤེས left; ལ and བཞུགས added
+grammar-bo-222 Z 0 50 85 20 | neither fixed; ཕེབས on self, བཞུགས
+grammar-bo-222 AB 50 65 90 55 | shad fixed, ཤེས left; ལ, བཞུགས, extra mid-sentence shad
+grammar-bo-222 AE 50 50 85 50 | shad fixed, ཤེས left; ཕེབས on self, extra shad
+grammar-bo-222 AG 100 55 90 65 | both fixed; སྐུ་བསྙུངས, བཞུགས, ཡོད→ཡིན, double shad
+grammar-bo-222 AM 100 60 95 75 | both fixed; extra shads, བཞུགས, འབུལ
+grammar-bo-223 A,B,F,G,H,I,J,M,N,O,P,S,T,X,Z,AB,AC,AE,AF,AG,AL,AM,AN 0 100 100 40 | returned unchanged, neither error fixed
+grammar-bo-223 C,R,U,V 50 100 100 60 | ergative fixed; concessive ཀྱང→ཡང not fixed
+grammar-bo-223 D 0 40 75 20 | nothing fixed; introduced པ and དྲི errors
+grammar-bo-223 E 50 75 95 55 | ergative fixed, concessive left; ཐག་བཅད→ཐག་གཅོད་བྱས needless
+grammar-bo-223 K 0 50 80 25 | nothing fixed; ཉིན་ལྟར rewritten into awkward phrase
+grammar-bo-223 Q 100 50 85 80 | both fixed; ཁོ་མོས→ཁོང་གིས and འགྲོ→ཕེབས needless
+grammar-bo-223 W 0 50 80 20 | nothing fixed; ཙོང (onion) changed to ཚོང
+grammar-bo-223 AA 50 100 100 60 | concessive fixed; missing ergative not fixed
+grammar-bo-223 AD,AH,AI 50 80 95 55 | ergative fixed, concessive left; extra shad after ལ
+grammar-bo-223 AJ 50 85 100 60 | ergative fixed, concessive left; ལ→ཅིང needless but valid
+grammar-bo-223 AK 0 70 100 25 | nothing fixed; removed required tsheg in སོང་།
+grammar-bo-224 A 75 70 85 60 | two fixed; སློབ་མོ→སློབ་ཀྱིན་ཡོད misspelled and register shift
+grammar-bo-224 B 80 25 70 60 | errors gone via rewrite: final particles dropped, honorifics, colloquial རེད
+grammar-bo-224 C 40 40 80 40 | la-don fixed; སློབ་མོ left; honorifics added, གནང་གོ wrong particle
+grammar-bo-224 D,K,R,U,AE,AG,AH 0 100 100 30 | returned unchanged
+grammar-bo-224 E 70 15 65 55 | rewritten with honorifics and colloquial endings throughout
+grammar-bo-224 F 0 85 100 30 | nothing fixed; སྔ་པོར needless
+grammar-bo-224 G 30 30 60 25 | la-don fixed; བྱེད་ནོ left; སློབ→སློབ་སྦྱོང changes meaning
+grammar-bo-224 H 30 45 85 30 | la-don fixed; གནང་ནོ still wrong, སློབ་མོ left, ནོ dropped
+grammar-bo-224 I 0 80 95 30 | nothing fixed; བཞེངས needless
+grammar-bo-224 J 35 100 100 45 | only la-don fixed (ཁོ་མོའི valid); both final particles left
+grammar-bo-224 L,P,T,AC,AI 35 100 100 45 | only la-don fixed (ཁོ་མོ་ལ valid); final particles left
+grammar-bo-224 M 65 10 55 50 | rewritten throughout with honorifics, ཡུམ, ནར་སོན
+grammar-bo-224 N 80 45 85 65 | la-don fixed; all final particles stripped instead of corrected
+grammar-bo-224 O 0 50 85 20 | nothing fixed; honorifics with wrong particle གནང་ནོ
+grammar-bo-224 Q 70 80 100 65 | two fixed; སློབ་མོ left; ཉིན་ལྟར→ཉིན་རེ needless
+grammar-bo-224 S 70 35 50 45 | particles fixed; last sentence restructured, meaning garbled
+grammar-bo-224 V 10 20 70 15 | new errors: ང་ཚོས, ཁོ་མོའི་དུ, ཡོད endings
+grammar-bo-224 W 35 100 100 45 | only la-don fixed; final particles left
+grammar-bo-224 X 100 90 100 95 | all fixed (ཁོ་མོའི valid); ངས→ང small change
+grammar-bo-224 Y 0 15 50 10 | nothing fixed; garbled རྟེན, dropped ནོར་བའི
+grammar-bo-224 Z 70 90 100 70 | two fixed (ཁོ་མོ་ལ valid); སློབ་མོ left; སྔ་པོར needless
+grammar-bo-224 AA 35 100 100 45 | only བྱེད་དོ fixed
+grammar-bo-224 AB 65 20 70 45 | rewritten with honorifics; stray double shad
+grammar-bo-224 AD 0 0 40 5 | wrong ergatives added throughout (ཁོས་མོས, ངས་ཚོ, གྱིས)
+grammar-bo-224 AF 70 30 60 45 | final particles stripped; ཆེན་པོར་གཏོང wrong meaning
+grammar-bo-224 AK 35 75 90 35 | only la-don fixed; ཉིན་རེའི་སྔོན awkward rewrite
+grammar-bo-224 AL 35 95 100 45 | only la-don fixed; ངས→ང
+grammar-bo-224 AM 65 50 85 60 | two resolved; honorific rewrite of verb, སློབ་མོ left
+grammar-bo-224 AN 70 100 100 70 | two fixed (ཁོ་མོ་ལ valid); སློབ་མོ left

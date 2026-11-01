@@ -1,0 +1,101 @@
+grammar-bo-693 B 0 0 30 0 | letters dropped throughout; shads deleted; nothing fixed
+grammar-bo-693 C,AG,AO 0 100 100 35 | returned input unchanged
+grammar-bo-693 D 33 95 100 45 | only shad tsheg fixed; double space added
+grammar-bo-693 F 67 85 100 70 | ཚོག not fixed to ཚོགས; dropped བྱེད
+grammar-bo-693 H,J,K,N,AD,AL,AN 33 100 100 45 | only shad fixed; ergative and ཚོགས missed
+grammar-bo-693 L,M,T 67 100 100 70 | spelling ཚོག not fixed to ཚོགས
+grammar-bo-693 O 100 85 100 95 | all fixed; needless བྱེད to བྱ
+grammar-bo-693 P,V 100 95 100 95 | ergative fixed as སློབ་གྲྭ་ནས, valid
+grammar-bo-693 Q 100 70 95 90 | all fixed; dropped བ and བྱེད
+grammar-bo-693 R 100 85 100 95 | all fixed; dropped redundant བྱེད
+grammar-bo-693 S 100 55 95 85 | fixed; reworded ཁ་ལག to ལྟོ་ཆས, བྱ, ཁྱེར
+grammar-bo-693 U 100 45 90 75 | fixed; needless honorifics མཚན, ཞལ་ཟས for children
+grammar-bo-693 W 90 80 95 90 | fixed with སློབ་གྲྭར (acceptable); ཁྱེར, closing shad
+grammar-bo-693 Y,AB 67 100 100 70 | missing ergative སློབ་གྲྭས not added
+grammar-bo-693 AE 0 85 100 30 | nothing fixed; dropped བྱེད
+grammar-bo-693 AI 10 10 50 20 | dropped the teachers sentence; ergative and ཚོགས missed
+grammar-bo-693 AJ 100 70 90 85 | fixed, but teachers' ཕེབས lowered to ཡོང
+grammar-bo-694 A 50 70 85 45 | ཏུ, འོ left; ངས changed to ངེས
+grammar-bo-694 B 95 90 95 95 | all fixed; final as འདུག, slight shift
+grammar-bo-694 C,F,Z,AF 50 100 100 50 | la-don ཏུ and final འོ not fixed
+grammar-bo-694 D,R,W,Y 75 100 100 75 | final particle འོ not fixed
+grammar-bo-694 E 100 55 80 75 | fixed, but ངས changed to གྱིས, ཚོས
+grammar-bo-694 G,X,AA 75 85 100 75 | final འོ missed; optional ཚོས added
+grammar-bo-694 H,S 100 85 100 95 | all fixed (final dropped, valid); optional ཚོས
+grammar-bo-694 I,V 50 85 100 50 | ཏུ, འོ left; ཚོས added
+grammar-bo-694 J,N,P,AG,AM 25 100 100 30 | only tsheg fixed
+grammar-bo-694 K 100 45 90 70 | fixed; རྒྱུགས misspelt, སྤྲད to བྱས, ཁྲིད
+grammar-bo-694 L 100 85 100 95 | all fixed; optional ཚོས added
+grammar-bo-694 M 25 60 90 25 | only tsheg fixed; wrong གྱིས added, dropped མར
+grammar-bo-694 O 0 100 100 20 | returned input unchanged
+grammar-bo-694 Q 95 90 95 95 | all fixed; final as འདུག, slight shift
+grammar-bo-694 T 75 80 95 70 | final made ཡོད་ལ, wrong; added གྱི
+grammar-bo-694 U 50 90 100 50 | ཏུ, འོ left; added གྱི
+grammar-bo-694 AB 100 50 90 75 | fixed; honorific སྐུ་གཟུགས for students twice
+grammar-bo-694 AC 0 50 70 10 | nothing fixed; མེད garbled to མ་ཡོད་པ་ཡོད
+grammar-bo-694 AD 75 20 80 50 | final missed; honorific གནང for writer, སྐུ་གཟུགས for students
+grammar-bo-694 AE 50 55 90 40 | ཏུ, འོ left; wrong གྱིས added, སྤྲད to བྱས
+grammar-bo-694 AH 95 75 100 90 | fixed (འདུག); ཚོས, འཆར to རྩིས
+grammar-bo-694 AI 75 25 85 50 | final missed; wrong honorifics གནང, སྐུ་བསྙུང
+grammar-bo-694 AJ 75 70 100 60 | ergative missed; correct དོན་གྲུབ་ཀྱིས made wrong གྱིས
+grammar-bo-694 AK 25 90 100 30 | only tsheg fixed; བྱེད to བྱ
+grammar-bo-694 AL 75 85 100 75 | la-don ཏུ missed; ཚོས added
+grammar-bo-695 A 75 75 90 70 | ངས missed; ང་ལ twice, paragraph merged
+grammar-bo-695 B,E,W 0 85 90 15 | nothing fixed; paragraph break replaced by shad
+grammar-bo-695 C 50 5 25 20 | dropped the whole second paragraph
+grammar-bo-695 D 75 80 100 65 | ངས missed; shad after འདུག
+grammar-bo-695 F 50 45 85 40 | གྱི, ངས missed; dropped རྒན་པ, writer's ཉན made གསན
+grammar-bo-695 G 100 25 85 75 | fixed, but much rewording (སྐུ་མདུན, གསོལ་ཇ, ཡོད, བྱུང)
+grammar-bo-695 H 75 50 85 55 | ངས missed; རྒན་ལགས, writer's སླེབས made ཕེབས
+grammar-bo-695 I 50 70 90 45 | གཟིམ་ཤག, ངས missed; paragraph merged, རེད to ཡོད
+grammar-bo-695 J,AA 50 100 100 50 | genitive and ergative ངས not fixed
+grammar-bo-695 K,S 50 100 100 50 | གཟིམ་ཤག and ངས not fixed
+grammar-bo-695 L 75 85 100 75 | ངས missed; ང་ལ twice
+grammar-bo-695 M 100 60 95 90 | fixed; reworded སྒྲུང to གཏམ་རྒྱུད, འདུག
+grammar-bo-695 N 75 40 75 50 | ངས missed; ཙམ་པ garbled to བཞེས་ཟ, paragraph merged
+grammar-bo-695 O 25 5 20 10 | dropped most of the text; new errors
+grammar-bo-695 P 25 0 40 5 | ཁོང changed to ཁོངས throughout, ང to ངས wrongly
+grammar-bo-695 Q 50 45 85 40 | གྱི, ངས missed; writer's ཉན, སླེབས made honorific
+grammar-bo-695 R 25 100 100 30 | only genitive fixed
+grammar-bo-695 T 75 25 60 45 | ངས missed; teacher's གནང changed to ཕུལ (meaning flips)
+grammar-bo-695 U 100 20 85 45 | fixed, but ངས added wrongly, གསུངས་གི, བརྗེད་གྱི errors
+grammar-bo-695 V,X,AK 75 100 100 75 | missing ergative ངས not added
+grammar-bo-695 Y 50 75 100 45 | གཟིམ་ཤག, ངས missed; writer's ཉན made གསན
+grammar-bo-695 Z 75 55 90 60 | ངས missed; གསུང་གསན, dropped ཕྱིར
+grammar-bo-695 AB 75 85 100 70 | ངས missed; shad after འདུག
+grammar-bo-695 AC 60 0 30 5 | letters dropped throughout the text
+grammar-bo-695 AD 50 85 100 50 | གཟིམ་ཤག, ངས missed; ང་ལ twice
+grammar-bo-695 AE 75 30 75 50 | ངས missed; wrong honorifics གསན, ཕེབས, ཕུལ
+grammar-bo-695 AF 0 30 85 10 | nothing fixed; ངར to ང twice, བརྗད
+grammar-bo-695 AG 75 75 100 70 | ངས missed; writer's ཉན made གསན
+grammar-bo-695 AH 25 85 100 25 | only genitive fixed; shad after འདུག
+grammar-bo-695 AI 25 85 100 25 | only གཟིགས fixed; shad after འདུག
+grammar-bo-695 AJ 50 90 100 50 | genitive and ངས missed; humble མཇལ fine
+grammar-bo-695 AL 0 100 100 15 | returned input unchanged
+grammar-bo-696 A 60 90 100 60 | honorifics བཞུགས and ཕྱག not fixed
+grammar-bo-696 B 0 10 60 5 | nothing fixed; garbled ཀེུན་མོགོར, dropped གནང
+grammar-bo-696 C 70 70 95 60 | ཀྱིས missed; ཞལ་བཏགས wrong, ཕྱག་པ nonstandard
+grammar-bo-696 D,F,G,L,Y,Z,AE,AH,AJ 100 80 95 90 | all fixed; needless honorific དབུ for the groom
+grammar-bo-696 E 100 60 85 75 | fixed; elders' གནང changed to ཕུལ, དབུ
+grammar-bo-696 H 60 70 100 50 | ཀྱིས and shad missed; བཞགས error
+grammar-bo-696 I 60 100 100 60 | honorifics བཞུགས and ཕྱག not fixed
+grammar-bo-696 J 80 85 95 80 | བཞུགས not fixed; དབུར for groom
+grammar-bo-696 K 80 100 100 80 | ergative ཀྱིས not fixed
+grammar-bo-696 M 0 25 75 10 | nothing fixed; བཞེས to དང, ཤད error, paragraph merged
+grammar-bo-696 N 100 50 90 65 | fixed; ཞལ་བཏགས wrong, དབུ, གསུངས stem
+grammar-bo-696 O 100 70 95 80 | fixed; དབུ for groom, གསུངས stem
+grammar-bo-696 P 30 60 95 30 | only shad and partial ཕྱག་པ; ཞལ་བཏགས, དབུ
+grammar-bo-696 Q 20 85 90 25 | only shad fixed; paragraph merged
+grammar-bo-696 R 100 50 85 75 | fixed; elders' གནང to ཕུལ, paragraph merged
+grammar-bo-696 S,AF 40 100 100 40 | only tsheg and shad fixed
+grammar-bo-696 T 70 40 60 50 | བཞུགས missed; མག་པ changed to མགོ twice
+grammar-bo-696 U 100 45 85 75 | fixed; ཕུལ for elders, villagers' བཤད made གསུང
+grammar-bo-696 W 20 10 60 25 | register rewritten to ཡིན; འབྲས་བུ; honorifics missed
+grammar-bo-696 X 95 65 95 65 | fixed; misspelt འབྲས་སྲིལ, duplicated གཞས
+grammar-bo-696 AA 80 90 100 80 | tsheg in འབྲསསིལ not fixed
+grammar-bo-696 AB 100 45 90 75 | fixed; ཚང་མར, དབུ, གསུངས, གཞོན་ནུ, paragraph merged
+grammar-bo-696 AC 100 70 90 85 | fixed; དབུ for groom, paragraph merged
+grammar-bo-696 AD 70 90 100 70 | བཞུགས missed; ཕྱག་པ nonstandard
+grammar-bo-696 AG 95 75 95 80 | fixed; དབུ, ཕྱག་པ nonstandard
+grammar-bo-696 AI 80 50 75 65 | འབྲས་སིལ became འབྲས་བུ; paragraph merged
+grammar-bo-696 AK 20 100 100 25 | only shad tsheg fixed

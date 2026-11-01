@@ -1,0 +1,4 @@
+grammar-bo-401 C,G,K,M,AE,AL 100 100 100 100 | equals the answer key
+grammar-bo-402 C,E,G,Q,T,W,Z,AG,AM,AN,AO 100 100 100 100 | equals the answer key
+grammar-bo-403 A,B,C,E,J,S,Z,AE,AF,AG,AH,AK 100 100 100 100 | equals the answer key
+grammar-bo-404 A,D,L,M,T,U,AA,AF,AI,AK,AL 100 100 100 100 | equals the answer key

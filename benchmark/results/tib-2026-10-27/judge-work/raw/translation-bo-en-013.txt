@@ -1,0 +1,49 @@
+translation-bo-en-037 A,B,E,F,G,I,K,L,M,N,O,P,Q,T,AA,AB,AC,AD,AF,AG,AI,AL,AP 100 100 100 | clean
+translation-bo-en-037 C,X,Z,AE,AK,AN 100 100 100 | clean
+translation-bo-en-037 D 0 30 50 | wrong meaning, unnatural
+translation-bo-en-037 H 10 90 70 | tired instead of cold
+translation-bo-en-037 J 0 90 60 | wrong meaning (lump)
+translation-bo-en-037 R 10 90 70 | tired instead of cold
+translation-bo-en-037 S 20 90 70 | too vague; cold lost
+translation-bo-en-037 U,AM 0 90 60 | wrong ailment (stomachache)
+translation-bo-en-037 V 0 90 60 | wrong meaning (nervous)
+translation-bo-en-037 W 0 85 50 | wrong meaning (tea)
+translation-bo-en-037 Y 0 85 50 | wrong meaning
+translation-bo-en-037 AH 0 85 50 | wrong meaning
+translation-bo-en-037 AJ 95 70 100 | correct but "infected with a cold" unidiomatic
+translation-bo-en-037 AO 0 85 50 | wrong meaning (dog)
+translation-bo-en-038 A,Z,AP 100 100 100 | clean
+translation-bo-en-038 B,C,K,AB,AG,AH,AI,AM,AN 100 85 100 | correct; "have pain" slightly unidiomatic
+translation-bo-en-038 D 0 70 40 | unrelated statement
+translation-bo-en-038 E,U,AK 25 95 90 | pain narrowed to toothache
+translation-bo-en-038 F,L,V,AA,AC 25 95 90 | pain narrowed to headache
+translation-bo-en-038 G,J,M,O,AL 100 100 100 | clean
+translation-bo-en-038 H,AJ 10 95 90 | fever instead of pain
+translation-bo-en-038 I 0 85 40 | unrelated statement
+translation-bo-en-038 N 90 95 100 | adds "or discomfort"
+translation-bo-en-038 P 10 95 90 | cold instead of pain
+translation-bo-en-038 Q 10 95 90 | cough instead of pain
+translation-bo-en-038 R 0 90 30 | unrelated text
+translation-bo-en-038 S 15 90 70 | statement not question; headache
+translation-bo-en-038 T,AF 95 75 100 | "a pain" unidiomatic
+translation-bo-en-038 W,Y 0 95 80 | wrong meaning (questions)
+translation-bo-en-038 X 85 80 100 | "stabbing" over-literal; awkward
+translation-bo-en-038 AD 0 95 80 | wrong meaning (receipt)
+translation-bo-en-038 AE 70 90 100 | "suffering" too broad for pain
+translation-bo-en-038 AO 0 95 80 | wrong meaning (needle)
+translation-bo-en-039 A,E,H,I,M,AD,AE,AF,AN,AO 100 95 100 | clean
+translation-bo-en-039 B,C,F,G,J,L,O,P,U,Z,AB,AM,AP 100 95 100 | clean
+translation-bo-en-039 D,X,AJ 100 90 100 | clean; "doing exercise" slightly stiff
+translation-bo-en-039 K 100 100 100 | clean
+translation-bo-en-039 N,Y,AC 100 95 100 | clean
+translation-bo-en-039 Q 70 40 90 | "fields of well-being" garbled calque
+translation-bo-en-039 R 100 85 100 | "exercising the body" calque-ish
+translation-bo-en-039 S 75 95 100 | "every day" dropped
+translation-bo-en-039 T 100 90 100 | "good health" slightly off
+translation-bo-en-039 V 0 40 50 | unrelated, garbled
+translation-bo-en-039 W 0 90 50 | unrelated text
+translation-bo-en-039 AA,AL 100 90 100 | clean; slightly wordy
+translation-bo-en-039 AG 95 95 100 | well-being acceptable for health
+translation-bo-en-039 AH 95 95 100 | well-being acceptable for health
+translation-bo-en-039 AI 100 90 100 | clean; slightly wordy
+translation-bo-en-039 AK 85 55 100 | "exercising physical strength" unidiomatic

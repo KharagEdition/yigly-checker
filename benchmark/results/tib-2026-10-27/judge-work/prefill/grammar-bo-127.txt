@@ -1,0 +1,4 @@
+grammar-bo-505 C,K,P,U,V,W,Z,AD,AM 100 100 100 100 | equals the answer key
+grammar-bo-506 A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,R,S,T,U,V,W,X,Y,Z,AD,AE,AF,AG,AH,AJ,AL,AM,AN 100 100 100 100 | equals the answer key
+grammar-bo-507 X,AC,AN 100 100 100 100 | equals the answer key
+grammar-bo-508 M,R,AA,AK 100 100 100 100 | equals the answer key

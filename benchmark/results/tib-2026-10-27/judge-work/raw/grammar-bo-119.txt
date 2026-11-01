@@ -1,0 +1,74 @@
+grammar-bo-473 D 70 50 90 65 | clean control; added garbled བཞེན་གནང
+grammar-bo-473 I 75 75 100 75 | clean control; introduced error ཚོགས་འདུའི་འཚོགས
+grammar-bo-473 L 100 50 95 90 | clean control; two needless honorific གནང substitutions
+grammar-bo-473 O 100 40 95 85 | clean control; ཚོས to རྣམ་པས twice, extra shad, བཟོ to གནང
+grammar-bo-473 P,AK 100 75 100 90 | clean control; needless shad after ཞིང
+grammar-bo-473 R 100 75 100 95 | clean control; needless བཟོ to གནང
+grammar-bo-473 S 50 0 25 30 | clean control; content deleted and sentence duplicated
+grammar-bo-473 T 75 75 100 75 | clean control; introduced error སློབ་སྦྱོང་གིའི
+grammar-bo-473 U 75 75 100 75 | clean control; wrong verb ending འཚོགས་གི
+grammar-bo-473 V 95 50 95 85 | clean control; ཚོགས་གནང and བཟོ་གནང rewrites
+grammar-bo-473 AA 95 75 95 90 | clean control; needless རེད to ཡོད
+grammar-bo-473 AC 50 50 90 50 | clean control; introduced errors ངས་ཚོའི, ཁོངས
+grammar-bo-473 AG 100 50 100 90 | clean control; extra shad and བཟོ་གནང
+grammar-bo-473 AN 90 50 95 80 | clean control; added ན, odd བཟོ་བ་ཡོད
+grammar-bo-474 A 75 70 95 70 | 3 of 4 fixed; ཡང left; extra shad, འདུག to ཡོད
+grammar-bo-474 B,R,AA 75 90 100 75 | 3 of 4 fixed; ཡང left; extra shad
+grammar-bo-474 C 100 70 85 90 | all fixed; ཟེར changed to honorific པར་གསུངས
+grammar-bo-474 D,H,K,L,O,T,U,V,W,X,AG,AI,AJ,AL 75 100 100 80 | 3 of 4 fixed; concessive ཡང left
+grammar-bo-474 F 100 90 100 95 | all fixed; one extra shad
+grammar-bo-474 G,Z,AB,AD 50 100 100 55 | genitive, tsheg fixed; ཡང and གཞུང་ཀྱིས left
+grammar-bo-474 I 25 100 100 30 | only tsheg fixed
+grammar-bo-474 J 25 75 95 20 | only tsheg fixed; བེད་སྤྱོད misspelled སྱོད
+grammar-bo-474 M 0 75 100 10 | none fixed; introduced འདུགས
+grammar-bo-474 N 25 90 100 25 | only tsheg fixed; extra shad
+grammar-bo-474 P 100 60 85 85 | all fixed; extra shad, ཟེར to ཅེས་གསུངས
+grammar-bo-474 S 25 70 90 20 | only tsheg fixed; ཁ་པར to wrong ཞལ་ཕར
+grammar-bo-474 Y 0 80 95 10 | none fixed; added པའི
+grammar-bo-474 AC 25 35 80 20 | only tsheg fixed; several particle changes, ལ to wrong གི
+grammar-bo-474 AE 0 10 30 5 | none fixed; numbers and words garbled
+grammar-bo-474 AM 75 90 100 75 | 3 of 4 fixed; ཡང left; extra shad
+grammar-bo-475 A,B,D,F,G,K,M,R,V,X,AA,AJ,AK,AL 60 100 100 65 | tsheg fixed; key's ergative ངས not added (verb intransitive, debatable)
+grammar-bo-475 C 30 70 75 40 | dropped ན, headache becomes མགོ་ཚ; ང left
+grammar-bo-475 E,N,S,Z,AE,AG,AH,AM 0 100 100 20 | returned unchanged, neither fixed
+grammar-bo-475 H 0 70 100 20 | tsheg left, ང left; needless སོ, སྤྲད་པ
+grammar-bo-475 I,AC 40 75 85 50 | ནཚ reworded to མགོ་ནད; ང left
+grammar-bo-475 J 0 75 70 15 | ནཚ changed to wrong ནུབ; ང left
+grammar-bo-475 L 50 25 80 35 | tsheg fixed; humble ཕུལ for doctor, self honorific བཞུགས, rewrites
+grammar-bo-475 O 30 15 75 20 | ནད reword; humble ཕུལ, self honorifics ཕེབས, བཞུགས
+grammar-bo-475 P 40 15 75 25 | ན་བ fix; honorific དབུ and བཞུགས for self, གནང rewrites
+grammar-bo-475 Q 0 75 90 15 | tsheg left; humble ཕུལ wrong for doctor giving
+grammar-bo-475 T 40 15 75 25 | honorific དབུ for own head, བཞུགས, ཕུལ, ཚ dropped
+grammar-bo-475 U 55 90 100 65 | ནཚ fixed as ན་བ (valid); ང left
+grammar-bo-475 W 0 75 70 15 | ནཚ changed to wrong ནུས; ང left
+grammar-bo-475 Y 60 75 100 55 | tsheg fixed; རྒྱག to བྱེད, double shad
+grammar-bo-475 AB 40 50 85 50 | ནད reword; ཡོད to བྱུང, རེད་ཅེས to ཞེས
+grammar-bo-475 AD 0 0 35 5 | wrecked with honorifics; ཉིན to གསན, ཞལ་སང, tsheg left
+grammar-bo-475 AF 40 50 85 40 | ནད reword; humble ཕུལ wrong, གསུངས
+grammar-bo-475 AI 60 60 100 65 | tsheg fixed; needless གསུངས་ཤིང, གནང for doctor
+grammar-bo-476 A,D,K,R,T,AC,AL 35 100 100 35 | only ཁོས fixed; ཅིང and teacher honorific left
+grammar-bo-476 B 55 75 90 45 | ཁོས, གནང fixed but གནང་ཤིང wrong; ཅིང left; བཞུགས for peer
+grammar-bo-476 C,L,S,X 0 100 100 15 | returned unchanged, no error fixed
+grammar-bo-476 E 85 10 65 50 | errors fixed but heavy honorifics for new classmate, ཞུ for name
+grammar-bo-476 F 85 10 65 50 | errors fixed but heavy honorifics for new classmate
+grammar-bo-476 G 65 35 80 50 | 2 of 3 fixed; ཅིང left; མཚན, ཕེབས, བཞུགས for peer
+grammar-bo-476 H 65 60 90 55 | 2 of 3 fixed; ཅིང left; བཞུགས for peer, ཁ to ཆ
+grammar-bo-476 I 25 30 75 25 | ཅིང, ཁོ་གྱིས left; གནང་ཤིང wrong; peer honorifics, dropped བཅུག
+grammar-bo-476 J 30 70 90 25 | ཅིང left, གནང་ཤིང wrong, ཁོངས་ཀྱིས error
+grammar-bo-476 M 65 80 100 60 | 2 of 3 fixed; ཅིང left; three extra shads
+grammar-bo-476 N,AG 25 70 90 20 | ཅིང, ཁོ་གྱིས left; གནང་ཤིང wrong; བཞུགས for peer
+grammar-bo-476 O 65 75 95 60 | 2 of 3 fixed; ཅིང left; བཞུགས for peer
+grammar-bo-476 P 35 80 95 35 | only ཁོས fixed; ཅིང, བྱས left; added ཆ
+grammar-bo-476 Q 65 45 85 55 | 2 of 3 fixed; ཅིང left; ཕེབས, མཚན, བཞུགས for peer
+grammar-bo-476 U 85 10 65 45 | errors fixed but heavy peer honorifics, a ཁོ dropped
+grammar-bo-476 V,Y,AB,AI 65 100 100 70 | 2 of 3 fixed; ཟེར་ཅིང left
+grammar-bo-476 W 65 80 95 65 | 2 of 3 fixed; ཅིང left; extra གནང
+grammar-bo-476 Z 0 35 70 10 | none fixed; wrong ཀྱི for ergative, extra shads, ཤས to པར
+grammar-bo-476 AA 100 80 100 90 | all fixed; needless སོང to གནང
+grammar-bo-476 AD 75 5 55 35 | errors mostly fixed; heavy peer honorifics, གཟིགས for own showing, garbled བ་ཤིང
+grammar-bo-476 AE 45 40 85 40 | ཁོས fixed; ཅིང left, གནང་ཤིང wrong; peer honorifics
+grammar-bo-476 AF 85 10 65 50 | errors fixed but heavy honorifics for new classmate
+grammar-bo-476 AH 45 100 100 45 | ཁོས fixed, honorific added but གནང་ཤིང wrong; ཅིང left
+grammar-bo-476 AJ 0 60 100 5 | none fixed; tsheg dropped before shad after སོང three times
+grammar-bo-476 AK 65 30 80 50 | 2 of 3 fixed; ཅིང left; ཕེབས, མཚན, བཞུགས, ཆ for peer
+grammar-bo-476 AM 0 60 80 5 | none fixed; introduced སློབས, གྲགས

@@ -1,0 +1,84 @@
+grammar-bo-249 A 100 75 100 80 | all fixed; dropped la-don in དགའ་བསུར, now ungrammatical
+grammar-bo-249 B,AC 90 55 85 80 | fixed; ཕེབས་གི instead of ཀྱི (uncertain); needless ཁྱེད and གནང
+grammar-bo-249 C 25 30 70 25 | only shad fixed; corrupted གྲོང་གསེར and དགའ་བུར
+grammar-bo-249 D,H,O,Q,R,W,Z 100 55 85 85 | all fixed; needless honorific ཁྱེད and གནང for Konchok
+grammar-bo-249 E,K,P 100 75 90 90 | all fixed; needless ཁྱོད to ཁྱེད
+grammar-bo-249 F,U 100 45 80 85 | all fixed; needless ཁྱེད and གནང twice
+grammar-bo-249 G 0 15 50 10 | nothing fixed; corrupted ངས་ཚོའི, ཁས་བཏགས, བུད
+grammar-bo-249 I,AA 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-249 J 100 45 80 85 | all fixed (ཁྱེད་རང་གིས valid); needless honorifics ཁྱེད, གནང twice
+grammar-bo-249 L 100 55 85 85 | all fixed; needless ཁྱེད་རང and གནང
+grammar-bo-249 M 90 75 90 85 | fixed; ཕེབས་གི not ཀྱི (uncertain); needless ཁྱེད
+grammar-bo-249 N 90 35 80 75 | fixed; ཕེབས་གི; needless ཁྱེད་རང, གནང twice, ནས to སྟེ
+grammar-bo-249 S 35 100 100 45 | only ergative fixed; honorific and shad-tsheg left
+grammar-bo-249 T 90 45 85 70 | fixed; ཕེབས་གི; ཁྱེད, གནང; added སོ and double shad
+grammar-bo-249 V 80 45 70 65 | dropped ཀྱི giving ཕེབས་རེད, tense shift; ཁྱེད and གནང
+grammar-bo-249 X 100 50 85 80 | all fixed; needless ཁྱེད, གནང, extra shad at end
+grammar-bo-249 Y 90 40 85 70 | fixed; ཕེབས་གི; ཁྱེད་རང, གནང, extra shad
+grammar-bo-249 AB 55 20 40 35 | honorific and shad fixed; ergative left; ཁྱོད changed to ཁོང, wrong addressee
+grammar-bo-249 AD 100 45 85 85 | all fixed; needless ཁྱེད, dropped གི, གནང
+grammar-bo-249 AE 75 55 85 70 | ཕེབས་གྱི wrong allomorph; needless ཁྱེད and གནང
+grammar-bo-249 AF 100 75 90 90 | all fixed; needless honorific གནང for Konchok
+grammar-bo-249 AG 75 60 60 70 | ཕེབས་པ་རེད turns future into past; others fixed
+grammar-bo-249 AH 35 100 100 45 | only shad-tsheg fixed; honorific and ergative left
+grammar-bo-249 AI 100 40 85 85 | all fixed; needless ཁྱེད, མཇལ་དར, གནང
+grammar-bo-249 AJ 30 30 70 25 | only honorific fixed; added ཕྱག to name, ཞལ་བཏགས; others left
+grammar-bo-249 AL 100 35 85 80 | all fixed; ཁྱེད, གནང and reworded དགའ་བསུ་ཞུ་བཞིན
+grammar-bo-249 AM 35 30 65 35 | only shad fixed; མར་དང་མེ changes butter lamp; གནང
+grammar-bo-249 AN 65 100 100 70 | ergative and shad fixed; honorific ཕེབས left
+grammar-bo-250 A 0 50 70 15 | nothing fixed; ཆེ་ཤོས changed to ཆེ་བོ, meaning lost
+grammar-bo-250 B,S,Y 75 70 100 80 | ཞིང left; needless but valid ནང་དུ and ergative ཚོས
+grammar-bo-250 C 50 55 95 50 | tshegs fixed; ཞིང and ཏུ left; dropped དེ, ལ to ཅིང with shad
+grammar-bo-250 D,U,AD,AJ,AK,AL,AN 75 100 100 75 | connective ཞིང left, other three fixed
+grammar-bo-250 E,G,K,M,P,Q,V,Z,AB,AC,AM 50 100 100 55 | tshegs fixed; ཞིང and སྟེང་ཏུ left
+grammar-bo-250 F 70 25 85 50 | ཞིང left; reworded ཆེ་ཤོས་སུ་གྱུར་པ, verb ending changed, ལྟ་གྱི wrong
+grammar-bo-250 I,AA 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-250 L 100 80 100 90 | all fixed; needless འཛེགས to འཛེག
+grammar-bo-250 N 75 85 100 75 | ཞིང left; needless ནང་དུ
+grammar-bo-250 T 0 40 70 10 | nothing fixed; corrupted ནང་དུ to ནང་སྟེང་ནང
+grammar-bo-250 X 100 75 95 80 | all fixed; added shad after connective ཅིང
+grammar-bo-250 AE 75 75 90 65 | ཞིང left; འགྲུལ་པ corrupted to འགྲུལ་བ
+grammar-bo-250 AF 50 60 90 50 | ཞིང, ཏུ left; tourists' looking made honorific གཟིགས
+grammar-bo-250 AG 25 75 100 25 | only ཏུ fixed; tshegs and ཞིང left; ལྟ་གྱི wrong
+grammar-bo-250 AH 50 40 60 40 | ཞིང, ཏུ left; place name གཞིས corrupted to གཉིས
+grammar-bo-250 AI 100 35 85 50 | all fixed; three shads split sentences; མཇལ་གི wrong allomorph
+grammar-bo-251 A 80 100 100 80 | ལམ་བར་ཏུ left, other four fixed
+grammar-bo-251 C,I 40 100 100 40 | only tshegs fixed (ཡར་འབྲོག valid); three particle errors left
+grammar-bo-251 D 100 85 100 95 | all fixed; སྔོན་པོར needless but valid
+grammar-bo-251 E 100 85 100 95 | all fixed; needless but valid བརྒྱུད་དེ
+grammar-bo-251 G,M,V,AH 40 100 100 40 | only tshegs fixed; three particle errors left
+grammar-bo-251 H 40 100 100 35 | ལྷ་ས་ལ and བར་དུ fixed; tshegs left; དེ་གྱི wrong
+grammar-bo-251 J,N,AI 100 95 100 100 | all fixed; ཡར་འབྲོག standard spelling, acceptable
+grammar-bo-251 K 100 85 100 95 | all fixed; ཡར valid; needless ཐོན་ཏེ
+grammar-bo-251 L 35 20 75 25 | two fixed; ergative on intransitives, self honorific བཞུགས, གཟིགས; others left
+grammar-bo-251 O 80 95 100 80 | ལྷ་ས་ཏུ left; སྐྱེལ་མས valid
+grammar-bo-251 P 100 70 100 85 | all fixed; needless བརྒྱུད་དེ and སྐྱེལ་མ་པས spelling (uncertain)
+grammar-bo-251 Q 100 70 95 85 | all fixed; added ergative ཚོས twice, one on intransitive
+grammar-bo-251 R 60 100 100 60 | ལྷ་ས་ཏུ and མཚོ་དེ་ཀྱི left
+grammar-bo-251 S 100 50 60 85 | all fixed; སྐྱེལ་མ (guide) changed to ཁ་ལོ་བ (driver)
+grammar-bo-251 T 80 30 75 60 | ལྷ་ས་ཏུ left; self honorifics བཞུགས, གཟིགས, ཕེབས
+grammar-bo-251 U 40 35 80 30 | two fixed; corrupted ལྟ་བ, changed verb endings, three left
+grammar-bo-251 W 100 80 100 90 | all fixed; added ergative ཚོས, སྐྱེལ་མས
+grammar-bo-251 X,Y,AG 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-251 Z 60 80 95 60 | two la-don left; dropped ལྟད་མོ
+grammar-bo-251 AA 80 95 100 80 | བར་ཏུ left; སྐྱེལ་མས valid
+grammar-bo-251 AB,AK 80 100 100 80 | ལྷ་ས་ཏུ left, other four fixed
+grammar-bo-251 AC 60 55 90 35 | two la-don left; ལྟད to ལྟ; dropped tsheg after ང before shad twice
+grammar-bo-251 AD 0 80 90 15 | nothing fixed; མཚོ་ཀྱི, dropped དེ, still wrong
+grammar-bo-251 AE 80 100 100 75 | ལྷ་ས་དུ wrong fix; others fixed
+grammar-bo-251 AF 0 35 80 10 | nothing fixed; ཉིན་གསུམ་པོ corrupted, ergatives added on intransitives
+grammar-bo-251 AJ 100 95 100 100 | all fixed; སྐྱེལ་མས valid alternative
+grammar-bo-251 AL 35 55 85 30 | two fixed; ལམ་བརར corrupted, genitive dropped, ཆུཚོད left
+grammar-bo-251 AM 100 80 100 88 | all fixed; སྐྱེལ་མ་པས spelling change, uncertain
+grammar-bo-252 A,L,P,U,X,Y,AK,AN 50 100 100 60 | spelling གནམ་ཤིས left; ergative fixed
+grammar-bo-252 B 0 20 70 15 | nothing fixed; self honorific བཞེངས, reworded ཐུག་པ་བཟའ་བྱས
+grammar-bo-252 C 100 90 100 95 | both fixed; ང་རང་གིས valid ergative
+grammar-bo-252 D,H,K,T,V,W,Z,AE,AH 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-252 E,G,N,Q,AL 50 100 100 60 | spelling fixed; ergative ང་གིས left
+grammar-bo-252 F 75 95 100 75 | spelling fixed; ང་ཡིས nonstandard ergative
+grammar-bo-252 I 60 20 60 35 | ergative fixed; གནམ་བཟང, self honorifics, རྒྱུགས corrupts running
+grammar-bo-252 J 0 50 75 15 | nothing fixed; running changed to honorific ཕེབས
+grammar-bo-252 M,AG 50 75 95 50 | ergative fixed; spelling left; shad added after ཤིང
+grammar-bo-252 AC,AF 100 75 95 80 | both fixed; added shad after connective ཤིང
+grammar-bo-252 AI 100 70 95 80 | both fixed; shad after ཤིང; ང་རང་གིས valid
+grammar-bo-252 AM 0 60 80 15 | nothing fixed; ཐུག་པ corrupted to ཐུགས

@@ -1,0 +1,68 @@
+grammar-bo-349 A,D 85 85 100 80 | 3 fixed; ཚོར་དུ doubled la-don instead of ཚོར
+grammar-bo-349 B 75 100 100 75 | 3 of 4 fixed, ཚོ་དུ left
+grammar-bo-349 F 100 95 100 100 | all fixed, ཚོ་ལ is a valid la-don alternative
+grammar-bo-349 G,P 100 80 100 95 | all fixed, one extra shad
+grammar-bo-349 H,X,AI 25 100 100 35 | only missing tsheg fixed
+grammar-bo-349 J 40 40 75 35 | 2 fixed; ཞོགས་པ to འཇོག་པ, dropped པ in hour
+grammar-bo-349 K 100 55 90 75 | all fixed; ཐོག་རིམ to ཐོ་རིམ, added ཁ་པར་གྱི
+grammar-bo-349 L 0 5 30 5 | text garbled with many new errors
+grammar-bo-349 M 100 50 85 65 | all fixed; བརྡ་ཁྱབ reworded, double shad at end
+grammar-bo-349 N,R,Y 75 100 100 75 | 3 of 4 fixed, དྲག་ཀྱི left
+grammar-bo-349 Q 90 60 85 70 | all fixed but stray དུས inserted in heading
+grammar-bo-349 S 50 90 100 50 | 2 fixed; ཚོ་དུ and དྲག་ཀྱི left
+grammar-bo-349 T 0 85 100 20 | nothing fixed, stray double tsheg added
+grammar-bo-349 U 100 60 90 80 | all fixed; ཐོ་རིམ change, extra shad
+grammar-bo-349 W 50 80 100 50 | 2 fixed; ཚོ་གིས and ཀྱི left, added ནི
+grammar-bo-349 AA 75 55 90 60 | 3 fixed, ཀྱི left; ཐོ་རིམ change, རེད to ཡོད
+grammar-bo-349 AD 65 85 100 65 | ཚོར་དུ doubled, དྲག་ཀྱི left
+grammar-bo-349 AF 100 40 80 60 | all fixed; heading made ungrammatical with འགྲོ་གི་ཡོད
+grammar-bo-349 AG 100 30 60 65 | all fixed; dropped first-floor detail, རེད to ཡོད
+grammar-bo-349 AJ 100 40 90 85 | all fixed via རྣམས throughout; needless register shift, extra shad
+grammar-bo-349 AL 0 100 100 20 | unchanged, no errors fixed
+grammar-bo-350 A 0 30 50 25 | nothing fixed; food ཁ་ལག replaced by ཁྱེད་ཀྱིས
+grammar-bo-350 B,F,G,K,L,O,P,W,Y 0 100 100 30 | unchanged, neither error fixed
+grammar-bo-350 C 50 100 100 55 | ཁྱིམ་ལ valid fix; ཡོང་ཀྱི left
+grammar-bo-350 D 0 10 50 5 | nothing fixed, garbled punctuation and words
+grammar-bo-350 J 100 25 80 50 | both fixed; honorifics wrongly applied to writer's own actions
+grammar-bo-350 M 50 80 100 50 | ཡོང་བ་ཡིན avoids particle; ཁྱིམ་སུ left
+grammar-bo-350 N,AB,AL 50 100 100 55 | ཡོང་གི fixed, ཁྱིམ་སུ left
+grammar-bo-350 Q 100 75 95 90 | both fixed; needless དགོང་མོ
+grammar-bo-350 R 90 25 80 50 | both addressed; honorific ཕེབས and ཕྱག་ལས for self wrong
+grammar-bo-350 S 90 40 85 45 | both fixed; introduced wrong གི་མེད, needless ཞལ་ཟས
+grammar-bo-350 U,AA,AC 50 100 100 55 | ཁྱིམ་དུ fixed, ཡོང་ཀྱི left
+grammar-bo-350 X 50 50 90 45 | ཁྱིམ fixed, ཀྱི left; needless honorific rewrite of last line
+grammar-bo-350 AE 60 40 85 45 | ཁྱིམ fixed; ཕེབས for self; ཁ་ལག to ཟས
+grammar-bo-350 AG 0 60 90 25 | nothing fixed; honorific ཕེབས for self
+grammar-bo-350 AH 100 70 90 80 | both fixed; honorific ཕྱག་ལས for own work
+grammar-bo-350 AI 100 70 95 80 | both fixed; added གནང at end with odd tsheg
+grammar-bo-350 AK 90 15 60 35 | fixed; wrong ergative ངས, self honorifics, food replaced
+grammar-bo-350 AM 30 50 85 35 | ཁྱིམ་སུ left; ཕེབས for self, ཞལ་ལག
+grammar-bo-351 A 100 65 100 90 | both fixed; ཁྱེད་རང shortened to ཁྱེད three times
+grammar-bo-351 D 50 100 100 60 | གཟིམ་ཤག fixed, ཡོང left
+grammar-bo-351 E 0 75 90 20 | nothing fixed; misspelled གྲོང་གསེར
+grammar-bo-351 F,I,L,N,T,AL 0 100 100 35 | unchanged, neither honorific fixed
+grammar-bo-351 M 100 90 100 90 | both fixed, double shad at end
+grammar-bo-351 O 100 60 90 75 | both fixed; ཕེབས wrongly used for letter arriving
+grammar-bo-351 P 0 70 95 25 | nothing fixed; dropped ར from རྗེས་མར
+grammar-bo-351 Q 100 25 50 60 | both fixed but addressee changed from you to ཁོང
+grammar-bo-351 S,AJ 50 100 100 60 | ཕེབས fixed, ཁང་པར left
+grammar-bo-351 U,Y,AB,AC,AI 100 95 100 95 | both fixed, གཟིམ་ཤག་ལ valid alternative
+grammar-bo-351 W 100 50 90 85 | both fixed; needless སྐུ་ཉིད, ཞུ་བཞིན, ཞུ་ཡིག rewrites
+grammar-bo-351 Z 90 50 90 40 | both fixed but foreign garbage characters inserted
+grammar-bo-351 AD 100 60 95 80 | both fixed; honorific ཕྱག་བྲིས changed to འབྲེལ་ཡིག
+grammar-bo-351 AE 60 40 70 50 | ཕེབས fixed; ཁང་པར changed to wrong ཞལ་ལ
+grammar-bo-351 AF 0 40 85 15 | nothing fixed; ངས་ཚོ errors introduced twice
+grammar-bo-351 AG 0 20 60 15 | nothing fixed; ཞུས་ཤིག garbles verbs
+grammar-bo-351 AH 60 50 80 65 | ཕེབས fixed; residence dropped entirely
+grammar-bo-351 AN 75 70 95 65 | ཕེབས fixed; misspelled གཟིམ་ཤར for གཟིམ་ཤག་ཏུ
+grammar-bo-352 A 90 75 95 90 | clean control, dropped དེ
+grammar-bo-352 B 95 75 100 95 | clean control, needless ཟ to ཟོས
+grammar-bo-352 F 75 50 95 70 | past བཞག with habitual ending, double shad
+grammar-bo-352 G 75 75 85 70 | misspelled གྲོང་གསེར
+grammar-bo-352 J 75 75 100 70 | verb ending གི wrongly changed to ཡི
+grammar-bo-352 V 95 75 100 95 | needless synonym འཇོག
+grammar-bo-352 X 80 75 100 80 | changed correct བཏུབས to བཏུབ
+grammar-bo-352 AA 50 50 90 50 | ཁར misspelled ཀར twice
+grammar-bo-352 AC 90 75 85 90 | གི་རེད changed to རྒྱུ་རེད, aspect shift
+grammar-bo-352 AF 75 75 95 75 | wrong honorific བཞེས for generic eating
+grammar-bo-352 AK 75 70 85 75 | plural ཁོང་ཚོས changed to singular ཁོང་གིས

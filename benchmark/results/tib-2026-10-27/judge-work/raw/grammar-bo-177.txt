@@ -1,0 +1,102 @@
+grammar-bo-705 A 60 70 75 65 | kyang and bzhes left; dbu replaced by sku lus shifts meaning; needless gsungs
+grammar-bo-705 B 100 35 65 80 | all fixed; honorific phyag las and gnang for father, house roof became bedroom roof
+grammar-bo-705 C,J,AE 70 90 95 75 | concessive and la-don tu left; needless gsungs for mother
+grammar-bo-705 D 100 30 70 70 | all fixed; paragraphs merged, needless honorifics for father, gsungs
+grammar-bo-705 E 15 50 85 30 | most errors left; shads inserted mid-sentence, gsungs
+grammar-bo-705 F 0 55 80 15 | all seven left; thob to thos, nubo, ne typos added
+grammar-bo-705 G 70 90 95 75 | concessive and bzhes left; needless gsungs
+grammar-bo-705 H 70 45 70 70 | concessive and ergative left; phyag las, gzim shag roof change, gsungs
+grammar-bo-705 I 100 80 95 90 | all fixed; needless gsungs and dbu la for dbu na
+grammar-bo-705 K 55 55 85 60 | three left; gsungs and gnang for father added
+grammar-bo-705 L 85 40 70 75 | concessive left; dbu la sku bsnyung reworded, gzim shag roof change, sbyang
+grammar-bo-705 M 40 40 70 40 | four left; paragraphs merged with shads, bshad, thon skyed swap
+grammar-bo-705 N,U 0 75 85 15 | all seven left; paragraphs merged
+grammar-bo-705 O 30 10 55 30 | five left; wrong kyis, honorifics gnang phyag gzim shag throughout
+grammar-bo-705 P,W 85 90 95 85 | la-don tu left; needless gsungs
+grammar-bo-705 Q 70 60 85 75 | concessive and la-don left; gsungs and gnang for father
+grammar-bo-705 R 85 35 75 60 | genitive left; shads mid-sentence, phyag las, gnang, gsungs
+grammar-bo-705 S 15 30 65 20 | six left; imperative zhus shig to uncle, extra particles
+grammar-bo-705 T 0 100 100 15 | returned input unchanged, all seven errors left
+grammar-bo-705 V 55 90 95 60 | concessive, la-don and ergative left; sku khams valid; gsungs
+grammar-bo-705 X 40 90 95 45 | four left; needless gsungs
+grammar-bo-705 Y 40 90 95 45 | four left; needless gsungs
+grammar-bo-705 Z 85 40 55 60 | concessive left; a phyi changed to a pha, paragraphs merged, gsungs
+grammar-bo-705 AA 85 90 95 85 | bzhes left; needless gsungs
+grammar-bo-705 AB 0 75 95 10 | all seven left; wrong ergative nga tshos added
+grammar-bo-705 AC 0 25 50 5 | all seven left; a full sentence deleted, bung typo
+grammar-bo-705 AD 30 100 100 35 | only la-don and genitive fixed
+grammar-bo-705 AF 85 55 75 75 | concessive left; gces pa'i to gcen po'i changes meaning, gsungs
+grammar-bo-705 AG 40 75 85 45 | four left; gzim shag changes house roof
+grammar-bo-705 AH 100 10 50 55 | all fixed but heavily reworded, many verb and honorific changes
+grammar-bo-705 AI 40 70 80 40 | four left; paragraphs merged, gsungs
+grammar-bo-705 AJ 85 55 75 80 | concessive left; phyag las, gzim shag roof change, gsungs
+grammar-bo-706 A 100 75 100 85 | all fixed; added wrong ergative ngas before intransitive nyal
+grammar-bo-706 B 65 5 40 10 | la-don left; fourteen spelling corruptions added
+grammar-bo-706 C,K 35 100 100 60 | ergative and tsheg left
+grammar-bo-706 D,H,J,L,W,Z,AD,AK 35 100 100 60 | ergative and la-don left
+grammar-bo-706 E 35 65 95 45 | ergative and la-don left; dgong to gong typo, tsheg dropped after nga
+grammar-bo-706 F,R,AB,AG 0 100 100 40 | returned input unchanged, all three errors left
+grammar-bo-706 G 100 15 55 45 | all fixed; honorifics phyag las, gzim for the writer, shads, khong
+grammar-bo-706 I 0 75 95 30 | nothing fixed; shad inserted mid-sentence
+grammar-bo-706 M 65 50 85 45 | ergative left; garbage word editable inserted into nad pa
+grammar-bo-706 N 35 90 100 60 | ergative and la-don left; pa la for par is valid
+grammar-bo-706 O 65 80 90 75 | ergative left; nyal med changed to nyal ma thub
+grammar-bo-706 P 0 40 70 15 | nothing fixed; nga par garbled, zla tshod error, stray spaces
+grammar-bo-706 S 65 40 85 45 | la-don left; shads mid-sentence, skad cha, double shad at end
+grammar-bo-706 T 65 50 95 65 | ergative left; five shads inserted mid-sentence
+grammar-bo-706 U 65 100 100 80 | missing ergative ngas left
+grammar-bo-706 Y 100 65 100 85 | all fixed; three shads inserted mid-sentence
+grammar-bo-706 AA 100 85 95 95 | all fixed; needless khong gi for khoi
+grammar-bo-706 AC 65 90 100 80 | ergative left; par for pa la valid
+grammar-bo-706 AE 100 75 95 95 | all fixed; needless par and kha rog ge ba swaps
+grammar-bo-706 AF 35 40 80 45 | ergative and la-don left; phyag las for self, phul for doctor
+grammar-bo-706 AH,AI,AM 65 100 100 80 | la-don tu left unfixed
+grammar-bo-706 AJ 65 60 100 55 | la-don left; wrong ergative ngas added twice on intransitives
+grammar-bo-706 AL 35 75 100 55 | ergative and la-don left; two shads mid-sentence
+grammar-bo-707 A 100 20 60 70 | all fixed; honorifics for father and nomad, paragraphs merged
+grammar-bo-707 B 85 50 80 75 | concessive kyang left; paragraphs merged, phul ba
+grammar-bo-707 C 85 70 75 75 | concessive left; glog thor torch became glog thog lightning
+grammar-bo-707 D 65 10 50 50 | concessive and tsheg left; honorific lags and verbs throughout
+grammar-bo-707 E 65 85 100 70 | concessive and ergative left; re re rer insertion
+grammar-bo-707 F 35 45 90 30 | four left; tsheg dropped after nga four times, dug pas added
+grammar-bo-707 G 65 85 100 70 | concessive and ergative left; needless shad after dug
+grammar-bo-707 H 85 90 100 85 | concessive left; nags tshal du for la is valid
+grammar-bo-707 I 50 100 100 55 | genitive, la-don and concessive left
+grammar-bo-707 J 0 75 95 10 | all six left; tsheg dropped in mar khu
+grammar-bo-707 K 85 90 100 85 | concessive left; zhogs par valid
+grammar-bo-707 L 0 75 95 10 | all six left; another ergative phas removed
+grammar-bo-707 M 0 60 85 10 | all six left; paragraphs merged
+grammar-bo-707 N 30 0 5 10 | three left; most of the text deleted, brog sas error
+grammar-bo-707 O 85 100 100 85 | concessive kyang left unfixed
+grammar-bo-707 P 15 100 100 20 | only the tsheg fixed
+grammar-bo-707 Q 0 60 95 5 | all six left; bttags garbled, tshegs dropped
+grammar-bo-707 R 70 5 40 5 | concessive left; about twenty spelling corruptions
+grammar-bo-707 S,V 65 70 85 60 | concessive and ergative left; paragraphs merged
+grammar-bo-707 T 65 100 100 70 | la-don and concessive left
+grammar-bo-707 U 35 100 100 40 | four left; only ergative allomorph and tsheg fixed
+grammar-bo-707 W 65 30 70 60 | genitive and concessive left; honorifics for father, paragraphs merged
+grammar-bo-707 X,AB,AE,AJ 65 100 100 70 | concessive and ergative phas left
+grammar-bo-707 Y 100 30 65 65 | all fixed; torch changed, rnyed phrase garbled, tense and wording changes
+grammar-bo-707 Z 85 55 80 70 | concessive left; glog od for torch, paragraphs merged
+grammar-bo-707 AA 85 75 95 75 | concessive left; needless ergative nga tshos
+grammar-bo-707 AC 35 75 100 35 | four left; second du wrongly changed to tu
+grammar-bo-707 AD 65 40 75 60 | genitive and concessive left; honorifics khong gsungs phul added
+grammar-bo-707 AF 50 100 100 55 | la-don, concessive and tsheg left
+grammar-bo-707 AG 0 90 100 10 | all six left; stray spaces before line breaks
+grammar-bo-707 AH 65 20 65 55 | la-don and concessive left; honorifics for father, glog thogs misspelt
+grammar-bo-707 AI 35 100 100 40 | four left unfixed
+grammar-bo-708 A,K,T 25 100 100 45 | ergative, la-don and tsheg left; only shad fixed
+grammar-bo-708 B 0 15 40 15 | nothing fixed; sang inserted, clause deleted, gis added
+grammar-bo-708 C,D,E,F,L,P,Q,U,V,W,X,Y,Z,AA,AB,AC,AE,AN 75 100 100 85 | la-don zhib tu left as du
+grammar-bo-708 G 75 20 75 20 | la-don left; many spelling corruptions added
+grammar-bo-708 H,AJ 75 50 85 60 | la-don left; honorific phyag and bzhes for students and self
+grammar-bo-708 I 100 55 85 75 | all fixed; inserted dga zhing, honorific bzhes for self
+grammar-bo-708 M 75 35 70 60 | la-don left; sentence reworded with repetition, skyer to skyur
+grammar-bo-708 N 25 75 95 35 | three left; dropped la-don r from der
+grammar-bo-708 O 50 70 95 50 | ergative left, zhib par odd; bzas misspelt zas
+grammar-bo-708 S,AG 50 100 100 70 | ergative and la-don left
+grammar-bo-708 AD 100 75 100 85 | all fixed; brdzi changed to brdzis needlessly
+grammar-bo-708 AH,AI 75 75 95 75 | la-don left; honorific bzhes for the writers eating
+grammar-bo-708 AK 0 55 90 15 | nothing fixed; extra pa particles, kyis to kyi
+grammar-bo-708 AL 75 85 100 85 | la-don left; needless ro zhim for nyams zhim
+grammar-bo-708 AM 90 80 95 95 | tsheg error removed by dropping nyams; needless but valid

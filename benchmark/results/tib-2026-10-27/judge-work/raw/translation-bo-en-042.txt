@@ -1,0 +1,125 @@
+translation-bo-en-124 A 80 95 100 | thukpa generalized to "food", "bone broth" added
+translation-bo-en-124 B 10 80 60 | mostly unrelated: courtyard, stalls
+translation-bo-en-124 C 95 95 100 | broth reduced to "quite hot"
+translation-bo-en-124 D 40 90 90 | spicy vegetables, quality, kind person instead of Khampa
+translation-bo-en-124 E 98 95 100 | "noodles" for thukpa, otherwise clean
+translation-bo-en-124 F 100 98 100 | clean
+translation-bo-en-124 G 65 95 100 | food, bone broth, portions instead of cheap
+translation-bo-en-124 H 100 95 100 | clean
+translation-bo-en-124 I 80 80 100 | spicy soup, "there are a lot of meat", butter tea
+translation-bo-en-124 J 92 98 100 | butter tea for morning tea
+translation-bo-en-124 K 5 80 60 | unrelated content about dining hall
+translation-bo-en-124 L 92 92 100 | spicy broth; parenthetical clunky
+translation-bo-en-124 M 15 55 50 | garbled: expensive, "I am from Kham", merchants
+translation-bo-en-124 N 100 98 100 | clean
+translation-bo-en-124 O 0 70 30 | unrelated medical text
+translation-bo-en-124 P 100 97 100 | clean
+translation-bo-en-124 Q 65 95 100 | kind person instead of Khampa, free breakfast
+translation-bo-en-124 R 100 98 100 | clean
+translation-bo-en-124 S 92 98 100 | butter tea for morning tea
+translation-bo-en-124 T 100 98 100 | clean
+translation-bo-en-124 U 100 97 100 | clean
+translation-bo-en-124 V 92 92 100 | spicy broth, "Khampa person"
+translation-bo-en-124 W 90 98 100 | free breakfast instead of morning tea
+translation-bo-en-124 X 100 96 100 | clean
+translation-bo-en-124 Y 45 92 100 | food, hot drinks, kind person, breakfast
+translation-bo-en-124 Z 75 96 100 | food, kind person instead of Khampa
+translation-bo-en-124 AA 90 96 100 | free breakfast instead of morning tea
+translation-bo-en-124 AB 100 97 100 | clean
+translation-bo-en-124 AC 85 96 100 | broth lost, "during the day", butter tea
+translation-bo-en-124 AD 30 88 90 | crispy fries, no Khampa, no tea
+translation-bo-en-124 AE 50 92 100 | spicy sauces, kind person, breakfast
+translation-bo-en-124 AF 100 98 100 | clean
+translation-bo-en-124 AG 0 40 30 | garbled unrelated content
+translation-bo-en-124 AH 100 96 100 | clean
+translation-bo-en-124 AI 85 85 100 | awkward opening, spicy broth, butter tea
+translation-bo-en-124 AJ 85 90 100 | spicy broth, butter tea
+translation-bo-en-124 AK 100 97 100 | clean
+translation-bo-en-124 AL 50 95 100 | food, vegetables, portions, no Khampa detail kept partly
+translation-bo-en-124 AM 5 55 40 | garbled: cold water, monk, market
+translation-bo-en-124 AN 0 75 40 | unrelated assembly hall story
+translation-bo-en-124 AO 100 98 100 | clean
+translation-bo-en-124 AP 75 96 100 | tea house, portions instead of cheap, butter tea
+translation-bo-en-125 A 100 97 100 | clean
+translation-bo-en-125 B 100 98 100 | clean
+translation-bo-en-125 C 100 88 100 | "of particular great benefit" awkward
+translation-bo-en-125 D 90 96 100 | adds salt
+translation-bo-en-125 E 0 50 30 | unrelated religious text
+translation-bo-en-125 F 100 85 100 | "especially very useful" calque
+translation-bo-en-125 G 92 96 100 | adds "other ingredients"
+translation-bo-en-125 H 97 95 100 | "especially" dropped
+translation-bo-en-125 I 100 95 100 | clean
+translation-bo-en-125 J 100 98 100 | clean
+translation-bo-en-125 K 70 82 100 | "Rtsampa", milk instead of butter, grains not flour
+translation-bo-en-125 L 100 88 100 | "particularly very beneficial" calque
+translation-bo-en-125 M 100 98 100 | clean
+translation-bo-en-125 N 50 90 100 | tea and butter dropped, "we Tibetans every day"
+translation-bo-en-125 O 70 95 100 | nourishing, no carrying, breakfast "often"
+translation-bo-en-125 P 100 98 100 | clean
+translation-bo-en-125 Q 100 96 100 | clean
+translation-bo-en-125 R 100 98 100 | clean
+translation-bo-en-125 S 100 98 100 | clean
+translation-bo-en-125 T 95 92 100 | "butter tea" merges tea and butter
+translation-bo-en-125 U 100 95 100 | clean
+translation-bo-en-125 V 100 88 100 | "especially very helpful" calque
+translation-bo-en-125 W 92 96 100 | "easy to prepare" for no cooking needed
+translation-bo-en-125 X 100 98 100 | clean
+translation-bo-en-125 Y 100 97 100 | clean
+translation-bo-en-125 Z 92 85 100 | "butter tea and butter" odd
+translation-bo-en-125 AA 75 95 100 | salt added, "regularly" instead of every morning
+translation-bo-en-125 AB 60 88 100 | nomads dropped, "used to eat every day"
+translation-bo-en-125 AC 100 98 100 | clean
+translation-bo-en-125 AD 0 50 30 | unrelated religious text
+translation-bo-en-125 AE,AO 100 96 100 | clean
+translation-bo-en-125 AF 65 80 100 | flour sentence garbled into butter tea recipe
+translation-bo-en-125 AG 85 82 100 | barley dropped, "one by one" odd
+translation-bo-en-125 AH 100 98 100 | clean
+translation-bo-en-125 AI 50 88 100 | middle sentence invented, "often"
+translation-bo-en-125 AJ 95 98 100 | "easy to prepare" for no cooking needed
+translation-bo-en-125 AK 40 70 90 | "rump", cooked grains, milk
+translation-bo-en-125 AL 90 96 100 | adds salt
+translation-bo-en-125 AM 15 50 50 | garbled: steaming, meat, dragon
+translation-bo-en-125 AN 100 98 100 | clean
+translation-bo-en-125 AP 100 98 100 | clean
+translation-bo-en-126 A 95 90 100 | "starting point" odd, comma splice
+translation-bo-en-126 B 65 88 100 | "after getting off", no crossing, message not call
+translation-bo-en-126 C 0 30 30 | unrelated nonsense about books
+translation-bo-en-126 D 100 98 100 | clean
+translation-bo-en-126 E 100 98 100 | clean
+translation-bo-en-126 F 88 92 100 | "after boarding" misreads station
+translation-bo-en-126 G 65 75 100 | first sentence garbled
+translation-bo-en-126 H 88 92 100 | "after getting off" misreads station
+translation-bo-en-126 I 85 85 100 | "get off and take" misreads station
+translation-bo-en-126 J 100 98 100 | clean
+translation-bo-en-126 K 75 92 100 | "after getting off the bus", opposite instead of next to bank
+translation-bo-en-126 L 100 98 100 | clean
+translation-bo-en-126 M 100 98 100 | clean
+translation-bo-en-126 N 88 95 100 | "after exiting" misreads station
+translation-bo-en-126 O 100 98 100 | clean
+translation-bo-en-126 P 100 95 100 | clean
+translation-bo-en-126 Q 100 90 100 | comma splice
+translation-bo-en-126 R 100 98 100 | clean
+translation-bo-en-126 S 100 98 100 | clean
+translation-bo-en-126 T 0 50 30 | unrelated text
+translation-bo-en-126 U 95 92 100 | "drop-off point" odd for station
+translation-bo-en-126 V 70 92 100 | fare added, entrance, in front of bank
+translation-bo-en-126 W 5 40 50 | garbled IP router text
+translation-bo-en-126 X 70 82 100 | crossing dropped, "drive along" added
+translation-bo-en-126 Y 30 85 70 | left, government building, ride offered
+translation-bo-en-126 Z 100 92 100 | "library station" slightly off
+translation-bo-en-126 AA 100 98 100 | clean
+translation-bo-en-126 AB 55 92 100 | left instead of right, across from bank
+translation-bo-en-126 AC 100 98 100 | clean
+translation-bo-en-126 AD 0 70 30 | unrelated Potala text
+translation-bo-en-126 AE 65 85 100 | "after getting off", left instead of right
+translation-bo-en-126 AF 5 25 30 | garbled
+translation-bo-en-126 AG 40 90 90 | intersection, left, inside bank, ask me
+translation-bo-en-126 AH 100 98 100 | clean
+translation-bo-en-126 AI 95 97 100 | station dropped
+translation-bo-en-126 AJ 100 98 100 | clean
+translation-bo-en-126 AK 80 75 100 | "Babtsuk" untranslated
+translation-bo-en-126 AL 100 98 100 | clean
+translation-bo-en-126 AM 100 98 100 | clean
+translation-bo-en-126 AN 0 70 40 | unrelated regulations text
+translation-bo-en-126 AO 100 98 100 | clean
+translation-bo-en-126 AP 88 92 100 | "after getting off" misreads station

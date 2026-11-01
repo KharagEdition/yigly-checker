@@ -1,0 +1,124 @@
+grammar-bo-653 A,B,N,AF 40 100 100 45 | only 2 of 5 fixed; རི་གི, ང་ཚོ, ཡང left
+grammar-bo-653 C 100 50 80 80 | all fixed; ཙམ་པ་དང་ཇ་ཟས rewritten as ཟ་མ་ཟས་པ་དང་ཇ་འཐུང, ཆད་པའི
+grammar-bo-653 D,F 60 100 100 60 | རི་གི and ཡང left unfixed
+grammar-bo-653 E 60 55 90 55 | རི་གི, ང་ཚོ left; ཟས→བཞེས for self; paragraphs merged
+grammar-bo-653 G 100 60 90 75 | all fixed; ཟས→བཞེས self honorific; paragraphs merged
+grammar-bo-653 H 55 70 85 50 | 2 left; རི་དེའི adds དེ; ཙམ་པ→ཚིམ་པ error
+grammar-bo-653 I 40 45 85 40 | 3 left; inserted བཅས, བཞེས་སོང self honorific
+grammar-bo-653 J 100 40 85 75 | all fixed; removed ergatives, དྭངས་པོ, དཀར་ལྷམ་མེར, ཟས→བཏུང
+grammar-bo-653 K 100 25 70 50 | all fixed; guide made honorific, garbled དེ་ནས་བཟའ་མོ rewrite, merged
+grammar-bo-653 L 20 85 95 25 | only ཚེ་རིང་གིས fixed; merged
+grammar-bo-653 M 80 80 95 70 | ཡང left; paragraphs merged with double shad
+grammar-bo-653 O 60 100 100 60 | ཞིག་ཀྱི and ཡང left
+grammar-bo-653 P 20 100 100 30 | only ཞིག་གི fixed
+grammar-bo-653 Q 0 0 10 0 | second paragraph replaced by garbage; nothing fixed
+grammar-bo-653 R 80 75 95 70 | ཡང left; merged; ཟས→ཟོས
+grammar-bo-653 S 40 85 100 40 | 3 left; ཚང་མ→ཚང་མས error
+grammar-bo-653 T 20 60 90 25 | only ཞིག་གི fixed; guide གསུངས, ཟས→བཏུང
+grammar-bo-653 U 80 100 100 80 | རི་གི left unfixed
+grammar-bo-653 V 0 0 20 0 | garbled throughout (ངས་ཚོས, ཁང་བས, ཁང་པར); nothing fixed
+grammar-bo-653 W 0 10 50 10 | nothing fixed; inserted རེད་དགོངས, a sentence lost, merged
+grammar-bo-653 X 80 45 70 65 | རི་གི left; tsampa and tea replaced by ཟ་མ, merged
+grammar-bo-653 Y 60 85 95 55 | རི་གི and ཡང left; merged
+grammar-bo-653 Z 80 100 100 80 | ཡང left unfixed
+grammar-bo-653 AA,AH 20 85 95 30 | only one ergative fixed; merged
+grammar-bo-653 AB 60 50 100 40 | རི་གི, ཡང left; tsheg before shad dropped after ང x6, double shad
+grammar-bo-653 AC 40 85 95 40 | 3 left; paragraphs merged
+grammar-bo-653 AD 50 75 95 50 | རི་ཡི literary; ང་ཚོ, ཡང left; ཟས→འཐུངས
+grammar-bo-653 AE 0 90 100 20 | nothing fixed; stray double shad
+grammar-bo-653 AG 55 95 100 55 | རི་རྐང compound ok; ང་ཚོ, ཡང left
+grammar-bo-653 AI 0 100 100 25 | input returned unchanged
+grammar-bo-653 AJ 80 50 95 60 | ཡང left; added གྱིས, ཟས→བཟས, dropped final སོང, double shad
+grammar-bo-653 AK 100 80 95 90 | all fixed; ཟས→བཏུང needless
+grammar-bo-653 AL 60 70 90 55 | རི་གི, ཡང left; added བར changes meaning
+grammar-bo-654 A,AB 50 100 100 50 | ཁྱིམ་ཏུ, འགོ་འཛུགས་གྱི, ས་གི left
+grammar-bo-654 B,AA 65 100 100 65 | ཁྱིམ་ཏུ and འགོ་འཛུགས་གྱི left
+grammar-bo-654 C 0 70 90 20 | nothing fixed; ཁྱེད་རྣམ་པ→ཁྱེད་རང lowers politeness
+grammar-bo-654 E 80 40 60 55 | groom's name cut to བསོད་ནམས; གྱི left; tsheg before shad, སོགས added
+grammar-bo-654 G 80 85 95 75 | ས་གི replaced by wrong འཇོག་ས་བྱེད
+grammar-bo-654 H 35 100 100 40 | only 2 of 6 fixed
+grammar-bo-654 J 50 40 90 45 | 2 left; hosts' own acts made honorific གནང, extra shad
+grammar-bo-654 K,Q 0 100 100 25 | input returned unchanged
+grammar-bo-654 L 30 55 90 30 | 4 left; ཁྱེད་རྣམས་པ error x2, ནི added
+grammar-bo-654 M 0 85 95 20 | nothing fixed; ཀྱི་ཡིན→ཀྱི་ཡོད changed
+grammar-bo-654 O 0 70 95 15 | nothing fixed; གླུག་ཞས wrong split; ང་ཚོས→ང་ཚོ
+grammar-bo-654 P 100 80 95 85 | all fixed; མིན→མི error
+grammar-bo-654 R 80 70 100 70 | འགོ་འཛུགས་གྱི left; hosts' action made honorific གནང
+grammar-bo-654 S 95 85 100 95 | all fixed; འཛུགས་རྒྱུ་ཡིན valid alternative wording
+grammar-bo-654 T,U 65 100 100 65 | ཁྱིམ་ཏུ and ས་གི left
+grammar-bo-654 W 80 90 100 80 | འགོ་འཛུགས་གྱི left; འཇོག་ས་ཡོད valid
+grammar-bo-654 Y 100 80 95 85 | all fixed; བསྐྱེལ→བསྐྱལ spelling change
+grammar-bo-654 AE 0 15 50 10 | nothing fixed; ཁ་གསུམ་དུ, གཉིས་གསུམ་དུ garble, སས
+grammar-bo-654 AG 50 60 90 40 | 3 left; ཚིགས→ཚོགས error, tsheg before shad
+grammar-bo-654 AI,AL 65 85 100 65 | ཁྱིམ་ཏུ, ས་གི left; འཛུགས་བྱེད་ཀྱི valid
+grammar-bo-654 AM 70 70 95 50 | ཁྱིམ་ཏུ left; ས་ཡི literary; Latin letter in ཕེབs
+grammar-bo-654 AN 0 85 100 20 | nothing fixed; རེ→རེས error
+grammar-bo-655 A 70 45 90 60 | ཐུང་ཏུ, ཀྱིས left; needless གསུངས, གནང, ཕེབས
+grammar-bo-655 B 100 25 85 70 | all fixed; many edits: མཉམ་ཞུགས, ཚོར, ཏེ, ཚོའི, honorifics
+grammar-bo-655 C 0 80 95 20 | nothing fixed; paragraphs merged
+grammar-bo-655 D 30 80 95 30 | only 2 of 7 fixed; merged
+grammar-bo-655 E 70 100 100 65 | both shad/tsheg errors left
+grammar-bo-655 F 85 65 90 75 | ཡོང། left; ཁུག་རྣ→སྤྲིན་པ, འདྲ་བོ
+grammar-bo-655 G 0 50 80 15 | nothing fixed; ཕྱར, ཐོབ, ཁུག་པ་རྣ errors
+grammar-bo-655 H,AB 45 100 100 45 | 4 left (ཐུང་ཏུ, ཀྱིས, both shads)
+grammar-bo-655 I 45 85 100 45 | 4 left; ཞབས་བྲོའི, ཚང་བ edits
+grammar-bo-655 J 0 30 85 15 | nothing fixed; དགོངས་དྲོ errors, many rewordings
+grammar-bo-655 K 55 75 95 50 | 3 left; needless གསུངས x2
+grammar-bo-655 L 70 30 85 55 | ཐུང་ཏུ, ཡོང། left; heavy honorifics (གནང, གསུངས, ཕེབས, གསན)
+grammar-bo-655 M 85 75 95 70 | ཐུང་ཏུ left; paragraphs merged with double shad
+grammar-bo-655 N 0 90 100 20 | nothing fixed; extra double shad
+grammar-bo-655 O 45 100 100 45 | 4 left
+grammar-bo-655 P 10 60 90 20 | nothing fixed except ending reworded to མཇལ་རྒྱུ་ཡིན; ཕེབས
+grammar-bo-655 Q 45 90 100 45 | 4 left; ཞབས་བྲོའི edit
+grammar-bo-655 R,Y,AD 0 100 100 25 | input returned unchanged
+grammar-bo-655 S 30 80 95 30 | only 2 fixed; སྒོར་གཅིག་གྱིས still wrong; merged
+grammar-bo-655 T 80 60 85 60 | ཡོང། left; ཁུག་རྣ garbled to ཁུ་སྣ; merged
+grammar-bo-655 V 100 65 90 85 | all fixed; ཞབས་བྲོའི, ཚོས→ཚོའི, paragraphs merged
+grammar-bo-655 W 30 85 100 30 | only 2 fixed; ཁོ→ཁོང
+grammar-bo-655 X 85 45 90 70 | རིག་གནས་ཁང་ཏུ left; ཁོང, གསུངས x2, གནང
+grammar-bo-655 Z 45 75 95 40 | 4 left; broken ཐུང་ངུ་ཏུ
+grammar-bo-655 AA 85 80 95 75 | འདུག། left; འཚོགས→ཚོགས error
+grammar-bo-655 AC 45 70 95 45 | 4 left; needless གསུངས x2
+grammar-bo-655 AE 100 35 90 70 | all fixed; honorifics གསུངས x2, གནང, ཕེབས; merged
+grammar-bo-655 AF 55 100 100 55 | 3 left (ཏུ x2, ཡོང།)
+grammar-bo-655 AG 35 40 90 35 | 5 left; honorifics, གནང་པ error
+grammar-bo-655 AH 0 40 80 15 | nothing fixed; དགོང་མོ edits, ཤ་སྟག→ཤིག, dropped བཟུང
+grammar-bo-655 AI 0 5 15 5 | only first paragraph returned; nothing fixed
+grammar-bo-655 AJ 0 0 20 0 | truncated and garbled; Devanagari letter; nothing fixed
+grammar-bo-655 AK 100 65 90 85 | all fixed; སྒུག་ཡུན, ཁུག་རྣ→སྤྲིན་པ changes
+grammar-bo-655 AL 30 100 100 35 | only 2 of 7 fixed
+grammar-bo-656 A 60 85 95 55 | སྣུམ་གི, སྟེང་ཏུ, ཚོས་གྱི left; merged
+grammar-bo-656 B,M 40 100 100 40 | 5 left
+grammar-bo-656 C 20 30 85 15 | ཐེན→ཐེངས error; English "get" inserted; 6 left
+grammar-bo-656 D 85 75 95 75 | སྣོད་དེ་གི left; merged; བཅད
+grammar-bo-656 E 25 65 95 25 | 6 left; double shads, ending changed to ལྟོས་ཤིག།
+grammar-bo-656 F 60 100 100 60 | ergative, སྟེང་ཏུ, ཚོས་གྱི left
+grammar-bo-656 G,AK 0 100 100 25 | input returned unchanged
+grammar-bo-656 H 25 85 95 30 | 6 left; merged
+grammar-bo-656 I 70 80 100 70 | ergative and ཚོས་གྱི left; བཏུབ→བཏུབས
+grammar-bo-656 J 60 100 100 60 | ergative, སྣུམ་གི, སྟེང་ཏུ left
+grammar-bo-656 K 50 100 100 50 | 4 left
+grammar-bo-656 L 75 85 95 70 | ergative and སྟེང་ཏུ left; merged
+grammar-bo-656 N 0 10 50 10 | nothing fixed; དུན, རར, number བརྒྱད→རྒྱད, dropped སྒོག་པ
+grammar-bo-656 O 60 100 100 60 | ergative, སྣུམ་གི, ཚོས་གྱི left
+grammar-bo-656 P 20 25 80 20 | 6 left; རས→བས, inserted རིང་བས x2, པད་མ་ཚལ
+grammar-bo-656 Q 85 70 95 80 | ergative left; བཅད, dropped འི་ངང་དུ
+grammar-bo-656 R 50 100 100 50 | 4 left
+grammar-bo-656 S 50 100 100 50 | 4 left
+grammar-bo-656 T 85 85 95 80 | ergative left; paragraphs merged
+grammar-bo-656 U 60 75 90 55 | 3 left; ཙོང→ཚོང error
+grammar-bo-656 V 85 100 100 85 | ergative རས་གཙང་མས left unfixed
+grammar-bo-656 W 75 100 100 75 | ergative and ཚོས་གྱི left
+grammar-bo-656 X 25 60 85 25 | 6 left; ལ་ཕུག→ཕུག error; merged
+grammar-bo-656 Y 40 90 100 40 | 5 left; ཟན་དུམ་བུ edit
+grammar-bo-656 Z 35 25 80 25 | 5 left; self honorific གནང, ཕྱག་གིས, གཟིགས་ཤིག།
+grammar-bo-656 AA 75 100 100 75 | སྟེང་ཏུ and ཚོས་གྱི left
+grammar-bo-656 AB 60 100 100 55 | ergative, ཚོས་གྱི, ལྟོས་དང། left
+grammar-bo-656 AC 15 85 95 20 | only shad fixed; merged
+grammar-bo-656 AD 25 100 100 30 | 6 left
+grammar-bo-656 AE 55 80 95 45 | 3 left; ཐེན→ཐེག error
+grammar-bo-656 AF 75 55 90 65 | ergative and ལྟོས་དང། left; merged; rewording near end
+grammar-bo-656 AG 0 5 20 5 | only first paragraph returned; nothing fixed
+grammar-bo-656 AH 25 85 95 30 | 6 left; merged
+grammar-bo-656 AI 60 100 100 55 | སྟེང་ཏུ, ཚོས་གྱི, ལྟོས་དང། left
+grammar-bo-656 AJ 40 100 100 40 | 5 left

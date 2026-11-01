@@ -1,0 +1,122 @@
+translation-bo-en-190 A 100 96 95 | clean
+translation-bo-en-190 B 100 97 95 | clean
+translation-bo-en-190 C 92 95 95 | proud softened to supportive
+translation-bo-en-190 D 70 95 90 | supportive; worry about being away instead of cost
+translation-bo-en-190 E 92 97 95 | proud softened to supportive
+translation-bo-en-190 F 55 75 85 | admission lost; "large school" calque; I worry about journey
+translation-bo-en-190 G 80 95 90 | invented institution name; supportive; travel expenses
+translation-bo-en-190 H 40 90 80 | internships each year, elderly parents, sadness invented
+translation-bo-en-190 I 100 97 95 | clean
+translation-bo-en-190 J 55 75 85 | past tense; "Great Learning Center"; reluctance invented
+translation-bo-en-190 K 10 50 50 | monks, scholastic institute; mostly wrong
+translation-bo-en-190 L 85 92 95 | invented college name; supportive
+translation-bo-en-190 M 100 97 95 | clean
+translation-bo-en-190 N 70 92 90 | supportive; worry shifted to the writer
+translation-bo-en-190 O 75 75 90 | "I have the courage" muddle; cost of living added
+translation-bo-en-190 P 92 85 95 | "Great School of Lhasa" calque
+translation-bo-en-190 Q 92 96 95 | proud rendered as enthusiastic
+translation-bo-en-190 R 100 97 95 | clean
+translation-bo-en-190 S 100 95 95 | clean
+translation-bo-en-190 T 97 97 95 | clean; names Tibet University
+translation-bo-en-190 U 95 85 95 | "large school" calque
+translation-bo-en-190 V 100 97 95 | clean
+translation-bo-en-190 W 100 97 95 | clean
+translation-bo-en-190 X 92 88 95 | "have courage" literal
+translation-bo-en-190 Y 50 85 85 | assigned; parents willing to pay; I worry
+translation-bo-en-190 Z 15 80 70 | mother passed away invented
+translation-bo-en-190 AA 20 85 70 | monastery, dormitory invented
+translation-bo-en-190 AB 75 96 95 | supportive; worried about future, not cost
+translation-bo-en-190 AC 95 97 95 | proud rendered as encouraging
+translation-bo-en-190 AD 92 97 95 | proud softened to supportive
+translation-bo-en-190 AE 82 95 95 | "I studied" loses admission; invented college
+translation-bo-en-190 AF 92 97 95 | proud softened to supportive
+translation-bo-en-190 AG 0 0 0 | unrelated religious text
+translation-bo-en-190 AH 90 93 95 | supportive; past tense for parents
+translation-bo-en-190 AI 100 97 95 | clean
+translation-bo-en-190 AJ 80 90 95 | "have the means" contradicts cost worry
+translation-bo-en-190 AK 5 50 40 | monastery head; mostly wrong
+translation-bo-en-190 AL 5 40 40 | garbled
+translation-bo-en-190 AM 97 97 95 | clean
+translation-bo-en-190 AN 88 88 95 | "brave enough to support" awkward
+translation-bo-en-190 AO 90 95 95 | proud rendered as confident
+translation-bo-en-190 AP 88 95 95 | supportive; travel expenses narrowed
+translation-bo-en-191 A,AA,AP 100 96 95 | clean
+translation-bo-en-191 B 10 65 70 | mostly invented
+translation-bo-en-191 C 100 98 95 | clean
+translation-bo-en-191 D 100 98 95 | clean
+translation-bo-en-191 E 65 92 90 | school and return-on-time dropped; lost added
+translation-bo-en-191 F 100 94 95 | clean
+translation-bo-en-191 G 95 96 95 | fine instead of paying for book
+translation-bo-en-191 H 95 97 95 | "or lost" added
+translation-bo-en-191 I 100 94 95 | clean
+translation-bo-en-191 J 100 94 95 | clean
+translation-bo-en-191 K 100 96 95 | clean
+translation-bo-en-191 L 65 92 90 | return-on-time lost; opening hours invented
+translation-bo-en-191 M 85 85 90 | return request misaddressed to "Others"
+translation-bo-en-191 N 0 40 40 | unrelated, garbled
+translation-bo-en-191 O 65 70 85 | 150 dropped; return sentence garbled
+translation-bo-en-191 P 100 97 95 | clean
+translation-bo-en-191 Q 100 96 95 | clean
+translation-bo-en-191 R 95 97 95 | "or lost" added
+translation-bo-en-191 S 100 98 95 | clean
+translation-bo-en-191 T 100 95 95 | clean; opens with a numeral
+translation-bo-en-191 U,AK 100 96 95 | clean
+translation-bo-en-191 V 95 96 95 | fine; "received" softened
+translation-bo-en-191 W 75 85 90 | return request misaddressed; lost added
+translation-bo-en-191 X 100 96 95 | clean
+translation-bo-en-191 Y 0 0 0 | unrelated religious text
+translation-bo-en-191 Z 40 90 85 | return and payment rules lost; invented
+translation-bo-en-191 AB 100 98 95 | clean
+translation-bo-en-191 AC 100 98 95 | clean
+translation-bo-en-191 AD 100 97 95 | clean
+translation-bo-en-191 AE 95 96 95 | "lost" added
+translation-bo-en-191 AF 98 93 95 | clean
+translation-bo-en-191 AG 95 75 95 | awkward word order in third sentence
+translation-bo-en-191 AH 100 96 95 | clean
+translation-bo-en-191 AI 100 98 95 | clean
+translation-bo-en-191 AJ 15 70 70 | textbooks, teachers invented
+translation-bo-en-191 AL 100 85 95 | "books must be compensated" awkward
+translation-bo-en-191 AM 100 98 95 | clean
+translation-bo-en-191 AN 100 92 95 | clean
+translation-bo-en-191 AO 88 92 95 | lost instead of damaged
+translation-bo-en-192 A 15 70 80 | absent not resign; job and thanks garbled
+translation-bo-en-192 B 80 95 85 | "next month" instead of June
+translation-bo-en-192 C 90 92 90 | "next month, June" adds next
+translation-bo-en-192 D 5 70 60 | unrelated dedication of merit
+translation-bo-en-192 E 100 98 95 | clean
+translation-bo-en-192 F 100 98 95 | clean
+translation-bo-en-192 G 100 98 95 | clean
+translation-bo-en-192 H 95 85 95 | "June 30th of next month" awkward
+translation-bo-en-192 I 100 98 95 | clean
+translation-bo-en-192 J 100 97 100 | clean
+translation-bo-en-192 K 100 92 90 | clean; "To the Manager" flat
+translation-bo-en-192 L,AJ 100 98 90 | clean
+translation-bo-en-192 M 92 92 100 | "next month, June" adds next
+translation-bo-en-192 N 75 85 90 | thanks turned into a request for compassion
+translation-bo-en-192 O 92 88 85 | "of next month"; generic salutation
+translation-bo-en-192 P 80 95 100 | Western month wrongly called Tibetan calendar
+translation-bo-en-192 Q 100 97 100 | clean
+translation-bo-en-192 R 95 93 100 | "next June" slight
+translation-bo-en-192 S 100 97 90 | clean
+translation-bo-en-192 T 25 80 85 | transfer, 30 days, leave invented
+translation-bo-en-192 U 100 98 95 | clean
+translation-bo-en-192 V 100 97 95 | clean
+translation-bo-en-192 W 10 50 70 | garbled
+translation-bo-en-192 X 100 98 95 | clean
+translation-bo-en-192 Y 0 50 30 | unrelated
+translation-bo-en-192 Z 85 95 100 | June lost; "next month"
+translation-bo-en-192 AA 92 88 95 | "sixth month" vague; slight awkwardness
+translation-bo-en-192 AB 0 40 40 | unrelated
+translation-bo-en-192 AC 30 75 80 | resignation and thanks garbled
+translation-bo-en-192 AD 100 98 95 | clean
+translation-bo-en-192 AE 100 96 85 | clean; generic salutation
+translation-bo-en-192 AF 100 98 100 | clean
+translation-bo-en-192 AG 100 98 95 | clean
+translation-bo-en-192 AH 97 96 95 | clean
+translation-bo-en-192 AI 100 98 85 | clean; generic salutation
+translation-bo-en-192 AK 90 96 70 | salutation dropped
+translation-bo-en-192 AL 95 88 85 | "June 30 of next month" awkward
+translation-bo-en-192 AM 100 98 95 | clean
+translation-bo-en-192 AN 100 98 95 | clean
+translation-bo-en-192 AO 0 0 0 | unrelated religious text
+translation-bo-en-192 AP 45 92 90 | leave instead of resignation; three-year leave invented

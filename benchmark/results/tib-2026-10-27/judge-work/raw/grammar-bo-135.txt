@@ -1,0 +1,127 @@
+grammar-bo-537 A 30 100 100 35 | 2 of 7 fixed
+grammar-bo-537 B 50 10 50 25 | some fixes but སྤོ་ལགས changed to སྤོ་བླ throughout, own hand ཕྱག, wrong particles
+grammar-bo-537 C,R 15 100 100 30 | only tsheg in གནས་ཚུལ fixed
+grammar-bo-537 D 60 40 85 45 | 5 fixed; writer's own sleep made honorific, needless ཕྱག་ལས, ཉིན་རེ
+grammar-bo-537 E 45 40 85 35 | some fixed with wrong particles; writer's own ཕེབས, ཕེབས for life
+grammar-bo-537 F,Z 0 70 85 25 | no fixes; paragraphs merged
+grammar-bo-537 G 0 20 60 20 | no fixes; ཟླ་བ་གཉིས garbled, མ་བཞེས changed to བཞེད
+grammar-bo-537 H 0 100 100 25 | unchanged, all 7 errors left
+grammar-bo-537 I 35 100 100 35 | honorifics added but བཞེས་གི, གཟིམས་གྱི particles wrong; 4 left
+grammar-bo-537 J 40 55 90 40 | 3 fixed; writer's own ཕེབས, wrong ཕེབས for life
+grammar-bo-537 K 55 100 100 50 | several fixed but བཞེས་གི, གཟིམས་གི particles wrong; ཡང, ངས left
+grammar-bo-537 L 65 90 100 55 | 5 fixed but བཞེས་གྱི, གཟིམས་གྱི particles wrong; concessive left
+grammar-bo-537 M,W 30 100 100 35 | 2 of 7 fixed
+grammar-bo-537 N 85 15 75 45 | 6 fixed but honorifics on writer's own house, walking, hand, sleep; paragraphs merged
+grammar-bo-537 O 40 15 40 30 | dropped མ in མ་བཞེས, reversing advice; writer's own honorifics
+grammar-bo-537 P 40 70 90 40 | 3 fixed; writer's own ཕེབས
+grammar-bo-537 Q 0 50 80 20 | no fixes; paragraphs merged, inserted སྤོ་ལགས, shad after ག
+grammar-bo-537 S 55 60 95 45 | several fixed, some particles wrong; writer's own hand ཕྱག
+grammar-bo-537 T 85 75 100 75 | 6 of 7 (ལ valid); concessive left; wrong འགྲོ་གྱི
+grammar-bo-537 U 55 100 100 50 | 4 of 7; honorifics and concessive left
+grammar-bo-537 V 35 40 90 30 | honorifics on writer's hand and sleep; wrong particles; 4 left
+grammar-bo-537 X 65 50 90 55 | 5 fixed; writer's own hand and sleep made honorific
+grammar-bo-537 Y 40 100 100 40 | 3 of 7 fixed
+grammar-bo-537 AA 0 20 70 15 | no fixes; tsheg removed after ང, paragraphs merged, Latin letter
+grammar-bo-537 AB 55 75 95 55 | 4 fixed; writer's own sleep made honorific
+grammar-bo-537 AC 55 70 85 50 | 4 fixed; paragraphs merged
+grammar-bo-537 AD 70 85 100 65 | 5 of 7; ཡང and ཏུ left; needless གསུང
+grammar-bo-537 AE 60 40 90 40 | most fixed but གཟིམས་གི wrong; honorifics on writer's hand and sleep
+grammar-bo-537 AF 15 50 80 20 | 1 fixed; wrong ཞིག་གི, paragraphs merged
+grammar-bo-537 AG 85 70 85 75 | 6 of 7; concessive left; paragraphs merged
+grammar-bo-537 AH 25 20 80 25 | 2 fixed; wrong ergatives ང་ཚོས and ཚོས, writer's ཕེབས, mid-sentence shad
+grammar-bo-537 AI 35 20 90 25 | 3 fixed; tsheg removed after ང repeatedly, wrong ཟ་གྱི, ཞུས་སོ
+grammar-bo-537 AJ 40 50 90 35 | honorifics added with wrong particles; writer's hand and sleep honorific
+grammar-bo-537 AK 100 60 95 75 | all fixed; writer's own sleep honorific, needless བསླབ, ཕྱག་ལས
+grammar-bo-537 AL 85 85 100 80 | 6 of 7; concessive left; needless ཕྱེས to ཕྱེ
+grammar-bo-538 B 35 100 100 50 | only ང་ཚོས fixed
+grammar-bo-538 C 65 70 100 60 | 2 fixed; double shad left; needless ཆུང་ངུ, ངན་པའི, extra shad
+grammar-bo-538 D,AK 70 100 100 70 | 2 of 3; double shad left
+grammar-bo-538 E 35 100 100 50 | only genitive fixed
+grammar-bo-538 F 100 85 100 95 | all fixed; needless ཁ་ཁྲུས
+grammar-bo-538 G,S 100 40 85 75 | all fixed; toilet changed to bathroom, several rewordings
+grammar-bo-538 H 35 85 100 50 | only shad fixed; needless ཆུའི to ཆུ
+grammar-bo-538 I 0 0 20 5 | sentences garbled, one sentence dropped
+grammar-bo-538 K,R,T,AB,AM 0 100 100 40 | unchanged, all 3 errors left
+grammar-bo-538 L 65 70 95 55 | 2 fixed; ཁ་ཁྲུ corrupted to ཏྲུ
+grammar-bo-538 M 70 75 100 65 | 2 fixed, shad spaced; needless པའི changes
+grammar-bo-538 N 65 60 85 55 | 2 fixed; གད་སྙིགས corrupted to གདོང
+grammar-bo-538 O 50 100 100 55 | genitive fixed; shad only spaced
+grammar-bo-538 P 100 45 95 80 | all fixed; several needless rewordings (toilet word, ཁ་འཁྲུ, རྒྱག)
+grammar-bo-538 Q 35 75 95 40 | 1 fixed; wrong genitive ཚོའི added
+grammar-bo-538 U 35 50 95 35 | 1 fixed; tsheg added before shad after ག, needless rewordings
+grammar-bo-538 V 100 90 100 95 | all fixed; needless ཆུའི to ཆུ
+grammar-bo-538 W 70 40 100 40 | 2 fixed; tsheg removed after ང before shad four times
+grammar-bo-538 X 100 75 100 90 | all fixed; needless reorder of ངན་པ, ཆུ
+grammar-bo-538 Y 0 0 20 5 | many syllables corrupted
+grammar-bo-538 Z 35 100 100 50 | only shad fixed
+grammar-bo-538 AA 100 60 95 70 | all fixed; toilet word replaced with misspelt གསང་སྦྱིད
+grammar-bo-538 AC 0 60 90 30 | no fixes; corrupted གད་སྙིགས་གཡུག
+grammar-bo-538 AD 0 20 60 30 | no fixes; deleted a full sentence
+grammar-bo-538 AE 70 100 100 70 | 2 of 3; ང་ཚོས left
+grammar-bo-538 AF 70 80 100 65 | 2 fixed; shad left; needless ཁྲུས and ངན་པའི
+grammar-bo-538 AG 70 100 100 70 | 2 of 3; genitive left
+grammar-bo-538 AH 35 90 100 45 | 1 fixed; needless ཁ་བཀྲུ
+grammar-bo-538 AI 35 75 100 45 | 1 fixed; several needless changes
+grammar-bo-538 AJ 0 70 90 35 | no fixes; toilet changed to bathroom
+grammar-bo-538 AL 50 100 100 55 | genitive fixed; shad only spaced
+grammar-bo-538 AN 100 30 75 65 | all fixed; face-washing changed to hand-washing, several rewordings
+grammar-bo-539 A,AM 100 85 100 95 | all fixed; needless ཕྱེད་ཀར
+grammar-bo-539 B 100 35 90 75 | all fixed; many needless rewordings and honorifics
+grammar-bo-539 C,I,AI 80 100 100 75 | 3 of 4; concessive ཡང left
+grammar-bo-539 D 80 90 100 75 | 3 of 4; concessive left; needless ཟས to ཟོས
+grammar-bo-539 E 75 70 95 60 | 3 of 4; writer's own eating made honorific བཞེས
+grammar-bo-539 F 95 70 95 75 | all fixed (ཚོང་པ་དེས valid); writer's own eating made བཞེས
+grammar-bo-539 G,T 0 100 100 35 | unchanged, all 4 errors left
+grammar-bo-539 H 100 50 95 65 | all fixed; honorifics on writer's own sitting and eating
+grammar-bo-539 J 75 55 95 50 | 3 fixed; wrong ང་ཚོས with བསྡད, writer's own བཞེས
+grammar-bo-539 K 20 20 80 20 | 1 fixed; wrong ང་ཚོས thrice, honorifics on self, ཁ་ཚབ
+grammar-bo-539 L 75 30 90 45 | 3 fixed; honorifics on writer's own going, sitting, eating
+grammar-bo-539 M 75 100 100 70 | 3 of 4; ཚོང་པ་གིས left
+grammar-bo-539 N 0 50 85 20 | no fixes; corrupted ཁྲོམ་ལ and ཕྱེད
+grammar-bo-539 O 75 100 100 75 | 3 fixed; ergative wrongly ཀྱིས (needs ས)
+grammar-bo-539 P 0 70 95 30 | no fixes; added ཡོད། after འདུག
+grammar-bo-539 Q,R,AA 50 100 100 50 | 2 of 4 fixed
+grammar-bo-539 S 100 85 100 95 | all fixed; needless reorder of ཧ་ཅང
+grammar-bo-539 U 0 70 90 30 | no fixes; inserted stray རྒྱལ
+grammar-bo-539 V 100 60 100 85 | all fixed; needless གནང, reorder, བྱུང
+grammar-bo-539 W,Y,AL 25 100 100 40 | only tsheg fixed
+grammar-bo-539 X 25 85 100 40 | only tsheg fixed; needless reorder
+grammar-bo-539 Z 50 100 100 50 | 2 of 4 fixed
+grammar-bo-539 AC 0 70 95 30 | no fixes; writer's own going made ཕེབས
+grammar-bo-539 AD 75 70 95 60 | 3 fixed (ཚོང་པ་དེས valid); concessive left; writer's own བཞེས
+grammar-bo-539 AE 85 45 90 55 | most fixed; wrong ཉོ་པས, shad after ག, several needless changes
+grammar-bo-539 AF 50 20 100 25 | 2 fixed; tsheg removed after ང before shad many times
+grammar-bo-539 AG 65 100 100 60 | 2 fixed plus archaic ཚོང་པ་ཡིས; concessive left
+grammar-bo-539 AH 100 75 100 80 | all fixed; wrong ངས added with intransitive ཕྱིན
+grammar-bo-539 AJ 10 0 20 5 | many syllables corrupted
+grammar-bo-539 AK 70 35 90 45 | 3 fixed; wrong ངས, writer's own བཞེས and ཞལ
+grammar-bo-540 A,S 60 100 100 55 | 3 of 5; བཅུའི and སློབ་སྤྱིས left
+grammar-bo-540 B,N,W,AJ 60 95 100 55 | 3 of 5; needless but acceptable གསུངས
+grammar-bo-540 C 60 30 60 40 | 4 addressed but མཛད་སྒོ lost, principal dropped from last sentence
+grammar-bo-540 D 60 85 100 55 | 3 of 5; honorific ཕེབས and ergative left; added དང
+grammar-bo-540 E 20 85 100 35 | 1 fixed; space after གཅིག replaced by tsheg
+grammar-bo-540 F 35 30 70 30 | 2 fixed; དབུ་བརྙེས and མཛད་པོས garble meaning
+grammar-bo-540 G,Z 40 95 100 45 | 2 of 5 fixed
+grammar-bo-540 H 35 40 80 35 | 2 fixed; ceremony dropped, wrong རྐང་པར, needless འཛུགས
+grammar-bo-540 I 0 85 100 30 | no fixes; space after གཅིག replaced by tsheg
+grammar-bo-540 K,U,AC 100 90 100 95 | all fixed; needless but acceptable གསུངས
+grammar-bo-540 L 60 80 100 50 | 3 fixed; ergative གྱིས added before intransitive ཕེབས
+grammar-bo-540 M 100 80 100 90 | all fixed; needless ཡོད additions and ལ
+grammar-bo-540 O 80 95 100 75 | 4 of 5; བཅུ་གི left
+grammar-bo-540 P,AD 0 100 100 35 | unchanged, all 5 errors left
+grammar-bo-540 Q 40 85 100 45 | 2 of 5; needless གནང
+grammar-bo-540 R 20 80 100 35 | 1 fixed; tsheg replaces space after གཅིག
+grammar-bo-540 T 20 100 100 35 | only གསུངས fixed
+grammar-bo-540 V 20 25 85 20 | 1 fixed; ཡོངས corruption, wrong ཚོས, tsheg removed after ང
+grammar-bo-540 X 100 85 100 95 | all fixed; needless གནང and གསུངས
+grammar-bo-540 Y 0 0 15 5 | text garbled and sentences scrambled
+grammar-bo-540 AA 80 85 100 75 | 4 of 5; བཅུ་གི left; needless གནང
+grammar-bo-540 AB 40 95 100 45 | 2 of 5 fixed
+grammar-bo-540 AE 60 80 100 50 | 3 fixed; tsheg replaces space after གཅིག
+grammar-bo-540 AF 80 95 100 75 | 4 of 5; སློབ་སྤྱིས left
+grammar-bo-540 AG 60 75 100 50 | 3 fixed; wrong ergative before ཕེབས, needless གནང
+grammar-bo-540 AH 100 50 85 75 | all fixed; གྲོང་གསེབ་ཀྱི changed to ཏུ, several additions
+grammar-bo-540 AI 0 75 100 30 | no fixes; wrong ཚོས added
+grammar-bo-540 AK 80 85 100 75 | 4 of 5; སློབ་སྤྱིས left; added མཆོག
+grammar-bo-540 AL 0 60 90 25 | no fixes; tsheg replaces space, དགའ་བསུ corrupted
+grammar-bo-540 AM 80 95 100 75 | 4 of 5; honorific ཕེབས left
