@@ -23,6 +23,7 @@
 
 import { firestoreDb } from '../config/firebase';
 import { configRepository } from './config.repository';
+import { accessService } from '../services/access.service';
 import type { TokenQuotaStatus, TokenReservation, UserTier } from '../types';
 import * as admin from 'firebase-admin';
 import logger from '../utils/logger';
@@ -62,11 +63,8 @@ export const tokenQuotaRepository = {
   async getStatus(uid: string): Promise<TokenQuotaStatus> {
     const key = todayKey();
 
-    // Get user tier
-    const tier = await this.getUserTier(uid);
-
-    // Get tier limits
-    const limits = await configRepository.getTokenLimitsForTier(tier);
+    // Effective tier and limits (user override → group → tier; admins unlimited)
+    const { tier, limits } = await accessService.getAccess(uid);
 
     // Get current usage
     const doc = await firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid).get();
@@ -158,6 +156,7 @@ export const tokenQuotaRepository = {
       ...(expiresAt ? { tierExpiresAt: expiresAt } : {}),
     }, { merge: true });
 
+    accessService.invalidate(uid);
     logger.info('User tier updated', { uid, tier, expiresAt });
   },
 
@@ -181,9 +180,8 @@ export const tokenQuotaRepository = {
     const key = todayKey();
     const docRef = firestoreDb.collection(TOKEN_QUOTAS_COLLECTION).doc(uid);
 
-    // Get user tier and limits
-    const tier = await this.getUserTier(uid);
-    const limits = await configRepository.getTokenLimitsForTier(tier);
+    // Effective tier and limits (user override → group → tier; admins unlimited)
+    const { tier, limits } = await accessService.getAccess(uid);
 
     // Check max request tokens
     if (estimatedTokens > limits.maxRequestTokens) {

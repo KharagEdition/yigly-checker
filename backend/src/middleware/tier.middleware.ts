@@ -1,11 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
-import { tokenQuotaRepository } from '../repositories/token-quota.repository';
+import { accessService } from '../services/access.service';
 import { AppError } from './error.middleware';
 
 /**
  * Restricts a route to paid (Premium) users with 403 PREMIUM_REQUIRED.
  *
- * Must be placed after `authMiddleware`. Fails closed: getUserTier falls back
+ * Must be placed after `authMiddleware`. Fails closed: getAccess falls back
  * to the default (free) tier when Firestore is unavailable, so a lookup error
  * never unlocks a paid feature.
  */
@@ -17,7 +17,8 @@ export function requirePaidTier(featureName: string) {
     }
 
     try {
-      const tier = await tokenQuotaRepository.getUserTier(uid);
+      // Paid tier, a group that grants it, or a tester/admin role.
+      const { tier } = await accessService.getAccess(uid);
       if (tier !== 'paid') {
         return next(
           new AppError('PREMIUM_REQUIRED', `${featureName} is available on the Premium plan.`, 403),

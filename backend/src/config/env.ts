@@ -67,6 +67,14 @@ const envSchema = z.object({
   // Admin — protects /admin/* routes via X-Admin-Key header
   ADMIN_SECRET: z.string().optional(),
 
+  // Product analytics (see backend/src/analytics). 'none' accepts events and drops them;
+  // 'bigquery' writes them to BIGQUERY_DATASET.BIGQUERY_EVENTS_TABLE using the Firebase
+  // service account (needs BigQuery Data Editor + BigQuery Job User).
+  ANALYTICS_SINK: z.enum(['none', 'bigquery']).default('none'),
+  BIGQUERY_DATASET: z.string().default('analytics'),
+  BIGQUERY_EVENTS_TABLE: z.string().default('events'),
+  BIGQUERY_LOCATION: z.string().default('US'),
+
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),
 

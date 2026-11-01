@@ -1,0 +1,61 @@
+/**
+ * The fixed list of analytics events. Clients may only send names from CLIENT_EVENTS;
+ * the backend emits SERVER_EVENTS itself. Keeping one list stops names drifting
+ * ("signup" / "sign_up" / "SignUp") and lets the analysis chat write correct SQL.
+ *
+ * Naming: object_action, lowercase. Add new names here first; web and Android use the same list.
+ * Never put the text a user is checking into an event.
+ */
+
+export const CLIENT_EVENTS = [
+  // app and navigation
+  'app_opened',
+  'screen_viewed',
+  'cta_clicked',
+  // sign-up and profile
+  'signup_started',
+  'onboarding_age_selected',
+  'profile_updated',
+  // writing tools
+  'check_requested',
+  'suggestion_shown',
+  'suggestion_accepted',
+  'suggestion_rejected',
+  'tone_selected',
+  'humanize_voice_selected',
+  'translate_pair_selected',
+  'text_copied',
+  // documents
+  'document_created',
+  'document_opened',
+  'document_exported',
+  // Android floating assistant
+  'assistant_pill_shown',
+  'assistant_pill_opened',
+  'assistant_sheet_action',
+  'assistant_permission_granted',
+  // plans
+  'paywall_viewed',
+  'plan_selected',
+  'purchase_started',
+  'purchase_failed',
+  // website free tools
+  'free_try_used',
+  'free_try_limit_hit',
+  // errors the user saw
+  'error_shown',
+] as const;
+
+export const SERVER_EVENTS = [
+  'user_signed_up',
+  'user_logged_in',
+  'api_request',
+  'analytics_selftest',
+] as const;
+
+export type ClientEventName = (typeof CLIENT_EVENTS)[number];
+export type ServerEventName = (typeof SERVER_EVENTS)[number];
+export type EventName = ClientEventName | ServerEventName;
+
+export const PLATFORMS = ['web', 'android', 'ios', 'server'] as const;
+export type Platform = (typeof PLATFORMS)[number];
