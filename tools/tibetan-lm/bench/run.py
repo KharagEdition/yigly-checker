@@ -31,6 +31,7 @@ SETS = {  # name: (file, take every Nth run, syllable budget)
     "web": ("test_web", 20, 40_000),
     "speech": ("test_speech", 6, 20_000),
     "lit": ("test_lit", 4, 15_000),
+    "dev": ("dev", 40, 20_000),  # for tuning only; never reported as a result
 }
 MAX_RUN = 64
 TSHEG = "་"
@@ -70,9 +71,9 @@ def swift(mode: str, queries: list[tuple[list[str], str]], tag: str) -> tuple[li
     q = BENCH / f"{tag}.{mode}.queries.tsv"
     a = BENCH / f"{tag}.{mode}.answers.tsv"
     s = BENCH / f"{tag}.{mode}.stats.json"
-    q.write_text("\n".join(" ".join(h) + "\t" + p for h, p in queries) + "\n", encoding="utf-8")
+    q.write_bytes(("\n".join(" ".join(h) + "\t" + p for h, p in queries) + "\n").encode())  # LF on Windows too
     rel = lambda p: "/repo/" + p.resolve().relative_to(REPO.resolve()).as_posix()
-    cmd = ["docker", "run", "--rm", "-v", f"{REPO.resolve()}:/repo", "-v", "yigly-bench-build:/build",
+    cmd = ["docker", "run", "--rm", "-e", f"YIGLY_TUNING={os.environ.get('YIGLY_TUNING', '')}", "-v", f"{REPO.resolve()}:/repo", "-v", "yigly-bench-build:/build",
            "-w", "/repo/tools/tibetan-lm/swift-bench", "swift:6.0", "bash", "-c",
            "swift build -c release --scratch-path /build -q && "
            f"/build/release/yigly-bench {mode} {rel(MODEL / 'tibetan.ylm')} {rel(q)} {rel(a)} {rel(s)}"]
@@ -177,6 +178,7 @@ def correction_metrics(items, answers, clean_answers) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sets", default="web,speech,lit")
+    ap.add_argument("--ours-only", action="store_true", help="skip Monlam (tuning sweeps on dev)")
     args = ap.parse_args()
     results = {"sets": {}, "latency": {}, "sizes": {}}
     for name in args.sets.split(","):
@@ -185,8 +187,10 @@ def main() -> None:
         print(f"[{name}] {len(runs)} runs, {sum(map(len, runs))} syllables, {len(states)} typing states", flush=True)
         ours, pstats = swift("predict", [(h, p) for *_, h, p in states], name)
         systems = {"yigly": ours}
-        mon, sizes, (ng, dic) = monlam_answers(runs, states)
-        systems.update(mon)
+        sizes, ng, dic = {}, None, None
+        if not args.ours_only:
+            mon, sizes, (ng, dic) = monlam_answers(runs, states)
+            systems.update(mon)
         res = {sys: prediction_metrics(runs, states, ans) for sys, ans in systems.items()}
 
         # correction
@@ -200,6 +204,8 @@ def main() -> None:
             ans, cstats = swift("correct", [(h, t) for h, t, _, _ in items] + clean, f"{name}.{family}")
             corr[f"yigly/{family}"] = correction_metrics(items, ans[: len(items)], ans[len(items):])
             results["latency"].setdefault("yigly_commit", []).append(cstats)
+            if args.ours_only:
+                continue
             # Monlam has no autocorrect; what its bar shows for the typed text:
             ng_ans = [[""] + ng.predict(h, t) for h, t, _, _ in items]
             dic_ans = [[""] + [w.rstrip(TSHEG) for w in dic.predict(t)] for h, t, _, _ in items]
@@ -209,7 +215,8 @@ def main() -> None:
                                  "runs": len(runs), "syllables": sum(map(len, runs))}
         results["latency"].setdefault("yigly_keystroke", []).append(pstats)
         results["sizes"] = {"yigly": pstats["model_bytes"], **sizes}
-        (BENCH / "results.json").write_text(json.dumps(results, indent=2))
+        out = "results.dev.json" if args.ours_only else "results.json"
+        (BENCH / out).write_text(json.dumps(results, indent=2))
         for sys, m in res.items():
             print(f"  {sys:18s} top1 {m['top1']:.3f} top3 {m['top3']:.3f} KS {m['keystroke_savings']:.3f}")
         for sys, m in corr.items():

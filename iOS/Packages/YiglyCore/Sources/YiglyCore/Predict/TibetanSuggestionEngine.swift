@@ -72,27 +72,35 @@ public final class TibetanSuggestionEngine: SuggestionEngine, CommitObserving {
             return completions.map { Suggestion($0, kind: $0 == typed ? .verbatim : .completion) }
         }
         // Nothing starts with what was typed: it is misspelled or unknown.
-        let fixes = corrections(for: typed, history: history, limit: 3).map(\.text)
-        if let fix = autocorrection(for: typed, context: context) {
-            let other = fixes.first { $0 != fix }
+        let found = corrections(for: typed, history: history, limit: 3)
+        if let fix = decideAutocorrection(typed, found) {
+            let other = found.first { $0.text != fix }?.text
             return [Suggestion(fix, kind: .correction, isAutocorrect: true), Suggestion(typed, kind: .verbatim)]
                 + (other.map { [Suggestion($0, kind: .correction)] } ?? [])
         }
-        return [Suggestion(typed, kind: .verbatim)] + fixes.prefix(2).map { Suggestion($0, kind: .correction) }
+        return [Suggestion(typed, kind: .verbatim)] + found.prefix(2).map { Suggestion($0.text, kind: .correction) }
     }
 
     public func autocorrection(for word: String, context: TypingContext) -> String? {
         let typed = TibetanText.normalize(word)
-        guard !typed.isEmpty, !insisted.contains(typed), personal?.isInsisted(typed) != true else { return nil }
-        // A known syllable is never "fixed", nor one still being typed (a prefix of known ones).
-        if model.id(of: typed) != nil || !model.idRange(prefix: typed).isEmpty { return nil }
+        guard mayCorrect(typed) else { return nil }
         let history = context.previousWords.map(TibetanText.normalize)
+        return decideAutocorrection(typed, corrections(for: typed, history: history, limit: 2))
+    }
+
+    /// Only syllables that are unknown, not insisted on, and not the start of
+    /// a known syllable (still being typed) are candidates for autocorrect.
+    private func mayCorrect(_ typed: String) -> Bool {
+        guard !typed.isEmpty, !insisted.contains(typed), personal?.isInsisted(typed) != true else { return false }
+        return model.id(of: typed) == nil && model.idRange(prefix: typed).isEmpty
+    }
+
+    private func decideAutocorrection(_ typed: String, _ found: [(text: String, score: Float)]) -> String? {
+        guard mayCorrect(typed), let best = found.first else { return nil }
         let standard = TibetanSyllable.isStandard(typed)
-        let plausible = standard || TibetanSyllable.isPlausible(typed)
-        let typedScore = plausible ? tuning.unknownPlausible : tuning.unknownImplausible
+        let typedScore = standard || TibetanSyllable.isPlausible(typed) ? tuning.unknownPlausible : tuning.unknownImplausible
         let needed = tuning.autocorrectMargin + (standard ? tuning.standardPenalty : 0)
-        let found = corrections(for: typed, history: history, limit: 2)
-        guard let best = found.first, best.score - typedScore >= needed else { return nil }
+        guard best.score - typedScore >= needed else { return nil }
         if found.count > 1, best.score - found[1].score < tuning.runnerUpMargin { return nil }
         return best.text
     }
@@ -172,7 +180,8 @@ public final class TibetanSuggestionEngine: SuggestionEngine, CommitObserving {
         let ids = history.map { model.id(of: $0) ?? TibetanLanguageModel.unk }
         let scorer = model.scorer(history: ids)
         var out: [(text: String, score: Float)] = []
-        for (candidate, cost) in errors.candidates(for: typed, accept: { model.id(of: $0) != nil }) {
+        for (candidate, cost) in errors.candidates(for: typed, prefilter: model.mightContain,
+                                                    accept: { model.id(of: $0) != nil }) {
             guard let id = model.id(of: candidate) else { continue }
             out.append((candidate, scorer.logProb(id) - cost))
         }

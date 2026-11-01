@@ -160,14 +160,16 @@ public struct TibetanErrorModel: Sendable {
     /// Candidate intended spellings for `typed`: every string one edit away,
     /// plus two cheap edits, each with its lowest cost. `accept` filters early
     /// (pass a vocabulary lookup) so only real syllables are kept.
-    public func candidates(for typed: String, maxCost: Float = 9, accept: (String) -> Bool) -> [(String, Float)] {
+    public func candidates(for typed: String, maxCost: Float = 9,
+                           prefilter: ([Unicode.Scalar]) -> Bool = { _ in true },
+                           accept: (String) -> Bool) -> [(String, Float)] {
         let scalars = Array(typed.unicodeScalars)
         guard !scalars.isEmpty, scalars.count <= 12 else { return [] }
         var best: [String: Float] = [:]
         var first: [(Scalars, Float)] = []
         first.reserveCapacity(1024)
         edits(of: scalars, cheapOnly: false, into: &first)
-        for (t, c) in first where c <= maxCost {
+        for (t, c) in first where c <= maxCost && prefilter(t) {
             let s = String(String.UnicodeScalarView(t))
             if accept(s) { best[s] = min(best[s] ?? c, c) }
         }
@@ -179,7 +181,7 @@ public struct TibetanErrorModel: Sendable {
             for (t, c) in first where c <= costs.silentInsertOrDelete {
                 second.removeAll(keepingCapacity: true)
                 edits(of: t, cheapOnly: true, into: &second)
-                for (t2, c2) in second where c + c2 <= maxCost {
+                for (t2, c2) in second where c + c2 <= maxCost && prefilter(t2) {
                     let s2 = String(String.UnicodeScalarView(t2))
                     if s2 != typed, accept(s2) { best[s2] = min(best[s2] ?? c + c2, c + c2) }
                 }

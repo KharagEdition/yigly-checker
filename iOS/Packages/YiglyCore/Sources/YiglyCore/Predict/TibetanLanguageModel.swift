@@ -29,6 +29,9 @@ public final class TibetanLanguageModel: @unchecked Sendable {
     /// ids with the best unigram probability, best first (empty-prefix candidates).
     private(set) var topUnigrams: [Int] = []
     private var index: [String: Int32] = [:]
+    /// FNV-1a hashes of every syllable's scalars: a cheap first check before
+    /// building a String for a lookup (the corrector tries thousands of spellings).
+    private var scalarHashes: Set<UInt64> = []
 
     public convenience init(contentsOf url: URL) throws {
         try self.init(data: Data(contentsOf: url, options: .alwaysMapped))
@@ -64,8 +67,14 @@ public final class TibetanLanguageModel: @unchecked Sendable {
         best.sort { uniCode($0) > uniCode($1) || (uniCode($0) == uniCode($1) && $0 < $1) }
         topUnigrams = Array(best.prefix(64))
         var map = [String: Int32](minimumCapacity: vocabularySize)
-        for id in 2..<vocabularySize { map[syllable(id)] = Int32(id) }
+        var hashes = Set<UInt64>(minimumCapacity: vocabularySize)
+        for id in 2..<vocabularySize {
+            let s = syllable(id)
+            map[s] = Int32(id)
+            hashes.insert(Self.scalarHash(s.unicodeScalars))
+        }
         index = map
+        scalarHashes = hashes
     }
 
     // MARK: Raw field access
@@ -85,6 +94,17 @@ public final class TibetanLanguageModel: @unchecked Sendable {
     /// The id of a (normalized) syllable, or nil when it is out of vocabulary.
     public func id(of syllable: String) -> Int? {
         index[syllable].map(Int.init)
+    }
+
+    static func scalarHash<S: Sequence>(_ scalars: S) -> UInt64 where S.Element == Unicode.Scalar {
+        var h: UInt64 = 0xcbf29ce484222325
+        for s in scalars { h = (h ^ UInt64(s.value)) &* 0x100000001b3 }
+        return h
+    }
+
+    /// False means `scalars` is certainly not a vocabulary syllable.
+    public func mightContain(_ scalars: [Unicode.Scalar]) -> Bool {
+        scalarHashes.contains(Self.scalarHash(scalars))
     }
 
     public func syllable(_ id: Int) -> String {

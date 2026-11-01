@@ -29,10 +29,27 @@ let rssBefore = residentKB("VmRSS:")
 let loadStart = nanos()
 let model = try TibetanLanguageModel(contentsOf: URL(fileURLWithPath: args[2]))
 let engine = TibetanSuggestionEngine(model: model)
+// YIGLY_TUNING="autocorrectMargin=3,standardPenalty=2" overrides engine tuning (dev sweeps).
+for item in (ProcessInfo.processInfo.environment["YIGLY_TUNING"] ?? "").split(separator: ",") {
+    let kv = item.split(separator: "=")
+    guard kv.count == 2, let v = Float(kv[1]) else { continue }
+    switch kv[0] {
+    case "autocorrectMargin": engine.tuning.autocorrectMargin = v
+    case "runnerUpMargin": engine.tuning.runnerUpMargin = v
+    case "standardPenalty": engine.tuning.standardPenalty = v
+    case "unknownPlausible": engine.tuning.unknownPlausible = v
+    case "unknownImplausible": engine.tuning.unknownImplausible = v
+    case "wordContinuation": engine.tuning.wordContinuation = v
+    default: FileHandle.standardError.write("unknown tuning key \(kv[0])\n".data(using: .utf8)!)
+    }
+}
 let loadMs = Double(nanos() - loadStart) / 1e6
 let rssLoaded = residentKB("VmRSS:")
 
-let lines = try String(contentsOfFile: args[3], encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false)
+// Split on scalars: as Characters, "\r\n" is one grapheme and never equals "\n".
+let lines = try String(contentsOfFile: args[3], encoding: .utf8).unicodeScalars
+    .split(separator: "\n", omittingEmptySubsequences: false)
+    .map { String(String.UnicodeScalarView($0.filter { $0 != "\r" })) }
 var out: [String] = []
 out.reserveCapacity(lines.count)
 var times: [UInt64] = []
