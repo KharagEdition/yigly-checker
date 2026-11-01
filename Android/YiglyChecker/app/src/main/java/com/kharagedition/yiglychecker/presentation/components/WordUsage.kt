@@ -1,0 +1,54 @@
+package com.kharagedition.yiglychecker.presentation.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.domain.model.Plan
+import com.kharagedition.yiglychecker.domain.model.UsagePeriod
+import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.formatCount
+import com.kharagedition.yiglychecker.domain.model.formatResetAt
+
+/** "Free", "Starter" or "Premium". */
+@Composable
+fun planName(plan: Plan): String = stringResource(
+    when (plan) {
+        Plan.FREE -> R.string.s_plan_free
+        Plan.STARTER -> R.string.s_plan_starter
+        Plan.PREMIUM -> R.string.s_plan_premium
+    }
+)
+
+/** "Free plan", "Starter plan", "Premium plan". */
+@Composable
+fun planLabel(plan: Plan): String = stringResource(R.string.s_plan_label, planName(plan))
+
+/**
+ * Word usage in one line: "1,700 of 2,000 words left today", "48,200 of 200,000 words used this month",
+ * or "Unlimited words".
+ */
+@Composable
+fun wordUsageText(quota: UserQuota): String {
+    val limit = quota.limitWords
+    if (quota.isUnlimited() || limit == null) return stringResource(R.string.s_unlimited_words)
+    return when (quota.period) {
+        UsagePeriod.DAY -> stringResource(
+            R.string.s_words_left_today,
+            formatCount(quota.remainingWords ?: (limit - quota.usedWords).coerceAtLeast(0)),
+            formatCount(limit)
+        )
+        UsagePeriod.MONTH -> stringResource(R.string.s_words_used_month, formatCount(quota.usedWords), formatCount(limit))
+    }
+}
+
+/** "Resets at 5:30 AM" (daily plans) or "Resets on Dec 1, 2026" (monthly); null when unknown. */
+@Composable
+fun wordResetText(quota: UserQuota): String? {
+    val locale = LocalConfiguration.current.locales[0]
+    val formatted = formatResetAt(quota.resetAt, quota.period, locale) ?: return null
+    return when (quota.period) {
+        UsagePeriod.DAY -> stringResource(R.string.s_resets_at_time, formatted)
+        UsagePeriod.MONTH -> stringResource(R.string.s_resets_on_date, formatted)
+    }
+}

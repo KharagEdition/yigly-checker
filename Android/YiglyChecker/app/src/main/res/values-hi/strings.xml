@@ -146,19 +146,6 @@
     <string name="logout_confirm_message">क्या आप वाकई लॉगआउट करना चाहते हैं?</string>
     <string name="version_format">संस्करण %s</string>
 
-    <!-- Quota Card - Token Based -->
-    <string name="quota_token_usage">टोकन उपयोग</string>
-    <string name="quota_tier_free">मुफ्त</string>
-    <string name="quota_tier_paid">प्रीमियम</string>
-    <string name="quota_tier_unlimited">असीमित</string>
-    <string name="quota_remaining_format">%1$d/%2$d टोकन</string>
-    <string name="quota_unlimited">असीमित</string>
-    <string name="quota_resets_format">रीसेट %s</string>
-    <string name="quota_refresh">ताज़ा करें</string>
-    <string name="quota_exceeded_message">दैनिक सीमा पूरी हो गई। असीमित पहुंच के लिए अपग्रेड करें।</string>
-    <string name="quota_low_message">टोकन कम हो रहे हैं। अपग्रेड पर विचार करें।</string>
-    <string name="quota_unlimited_message">असीमित पहुंच सक्रिय</string>
-
     <!-- Notification Settings -->
     <string name="notification_settings_title">सूचनाएं</string>
     <string name="push_notifications">पुश सूचनाएं</string>

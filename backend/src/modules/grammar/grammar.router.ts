@@ -5,7 +5,7 @@ import { validate } from '../../middleware/validate.middleware';
 import { authMiddleware } from '../../middleware/auth.middleware';
 import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { userRateLimiter } from '../../middleware/rateLimit.middleware';
-import { grammarTokenQuota } from '../../middleware/token-quota.middleware';
+import { wordQuota } from '../../middleware/word-quota.middleware';
 import { grammarCheckSchema } from './grammar.schema';
 
 const router = Router();
@@ -16,7 +16,7 @@ router.post(
   blocklistMiddleware,
   userRateLimiter,
   validate(grammarCheckSchema),
-  grammarTokenQuota(),
+  wordQuota('grammar'),
   grammarController.check,
 );
 
@@ -29,7 +29,7 @@ router.post(
   blocklistMiddleware,
   userRateLimiter,
   validate(grammarCheckSchema),
-  grammarTokenQuota(),
+  wordQuota('grammar'),
   grammarV2Controller.analyze,
 );
 

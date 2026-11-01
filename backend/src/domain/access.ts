@@ -5,10 +5,19 @@
  *
  * Resolution order (first one that sets a field wins):
  *   user override  →  group limits  →  tier limits from config/settings
+ * The same order applies to word limits (wordsPerPeriod, maxChars) on top of the plan.
  * Roles admin and owner are never limited.
  */
 
 import type { UserTier } from '../types';
+import {
+  DEFAULT_WORD_LIMITS,
+  higherPlan,
+  planFromTier,
+  type Plan,
+  type PlanLimits,
+  type StoredTier,
+} from './plans';
 
 export const USER_ROLES = ['user', 'tester', 'support', 'admin', 'owner'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -31,6 +40,10 @@ export const UNLIMITED_REQUEST_TOKENS = 65_536;
 export interface LimitSet {
   tokensPerDay?: number | null;
   maxRequestTokens?: number | null;
+  /** Words per the plan's period (day or month). */
+  wordsPerPeriod?: number | null;
+  /** Characters per request. */
+  maxChars?: number | null;
 }
 
 export interface GroupDoc {
@@ -40,7 +53,7 @@ export interface GroupDoc {
   /** Limits for every member (overrides the tier). */
   limits?: LimitSet;
   /** Members get this tier's features and limits if it is higher than their own. */
-  tier?: UserTier;
+  tier?: StoredTier;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -64,7 +77,12 @@ export interface TierLimits {
 export interface ResolvedAccess {
   role: UserRole;
   groupId: string | null;
+  /** Feature tier: 'paid' unlocks Premium features (Humanizer). Starter is 'free' here. */
   tier: UserTier;
+  /** The plan the user is on, for word limits and display. */
+  plan: Plan;
+  /** Effective word limits (plan → group → override); unlimited roles get no limits. */
+  words: PlanLimits;
   /** Effective limits; UNLIMITED_* when unlimited. */
   limits: TierLimits;
   unlimited: boolean;
@@ -76,11 +94,13 @@ export interface ResolveInput {
   role?: UserRole;
   groupId?: string | null;
   /** The user's own tier (already expiry-checked), or the default tier. */
-  userTier: UserTier;
+  userTier: StoredTier;
   group?: GroupDoc | null;
   override?: LimitOverrideDoc | null;
   /** Limits of the effective tier, from config/settings. */
   tierLimitsFor: (tier: UserTier) => TierLimits;
+  /** Word limits of a plan, from config/settings (defaults if omitted). */
+  planLimitsFor?: (plan: Plan) => PlanLimits;
   now?: Date;
 }
 
@@ -100,16 +120,18 @@ export function resolveAccess(input: ResolveInput): ResolvedAccess {
   const role: UserRole = input.role ?? 'user';
   const group = input.group ?? null;
 
-  const tier: UserTier =
-    input.userTier === 'paid' || group?.tier === 'paid' || PAID_FEATURE_ROLES.includes(role)
-      ? 'paid'
-      : 'free';
+  let plan = higherPlan(planFromTier(input.userTier), planFromTier(group?.tier));
+  if (PAID_FEATURE_ROLES.includes(role)) plan = 'premium';
+  const tier: UserTier = plan === 'premium' ? 'paid' : 'free';
+  const planLimits = (input.planLimitsFor ?? ((p: Plan) => DEFAULT_WORD_LIMITS[p]))(plan);
 
   if (UNLIMITED_ROLES.includes(role)) {
     return {
       role,
       groupId: input.groupId ?? null,
       tier,
+      plan,
+      words: { period: planLimits.period, words: null, maxChars: null },
       limits: { dailyTokens: UNLIMITED_TOKENS, maxRequestTokens: UNLIMITED_REQUEST_TOKENS },
       unlimited: true,
       source: 'role',
@@ -135,10 +157,20 @@ export function resolveAccess(input: ResolveInput): ResolvedAccess {
       : perRequest.value
     : base.maxRequestTokens;
 
+  const wordsPick = pick('wordsPerPeriod', layers);
+  const charsPick = pick('maxChars', layers);
+  const words: PlanLimits = {
+    ...planLimits,
+    words: wordsPick ? wordsPick.value : planLimits.words,
+    maxChars: charsPick ? charsPick.value : planLimits.maxChars,
+  };
+
   return {
     role,
     groupId: input.groupId ?? null,
     tier,
+    plan,
+    words,
     limits: { dailyTokens, maxRequestTokens },
     unlimited: dailyTokens >= UNLIMITED_TOKENS,
     source: daily?.source ?? 'tier',

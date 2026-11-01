@@ -158,7 +158,7 @@ fun AssistantSheet(
                         when (current) {
                             AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = ::close)
                             AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = ::close)
-                            AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onDone = ::close)
+                            AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = ::close)
                         }
                     }
                 }

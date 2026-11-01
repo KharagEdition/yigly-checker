@@ -93,11 +93,13 @@ sealed class ApiResult<out T> {
     /**
      * @param code HTTP status code, when there was a response.
      * @param errorCode The API's own error code (for example `PREMIUM_REQUIRED`), when it sent one.
+     * @param details The API's `error.details` (for example `maxChars` for `TEXT_TOO_LONG_FOR_PLAN`).
      */
     data class Error(
         val message: String,
         val code: Int? = null,
-        val errorCode: String? = null
+        val errorCode: String? = null,
+        val details: Map<String, Any?> = emptyMap()
     ) : ApiResult<Nothing>()
     data object Loading : ApiResult<Nothing>()
 }
@@ -151,137 +153,49 @@ enum class IssueType {
 }
 
 /**
- * User quota information for API usage tracking.
- * Now supports token-based quota with tier system.
+ * The user's plan and word usage for the current period (GET /v1/user/quota).
+ * Cached as JSON in AppPreferences, so every field has a default.
  */
 data class UserQuota(
-    val tier: QuotaTier = QuotaTier.FREE,
-    val usedTokens: Int = 0,
-    val limitTokens: Int = 0,
-    val remainingTokens: Int = 0,
+    val plan: Plan = Plan.FREE,
+    /** No word limit (Premium, or an account the server marks unlimited). */
+    val unlimited: Boolean = false,
+    val period: UsagePeriod = UsagePeriod.DAY,
+    val usedWords: Int = 0,
+    /** Words per period; null = no limit. */
+    val limitWords: Int? = null,
+    /** Words left this period; null = no limit. */
+    val remainingWords: Int? = null,
+    /** Characters one request may send; null = no plan cap. */
+    val maxChars: Int? = null,
+    /** ISO time the period ends. */
     val resetAt: String = "",
-    val isExceeded: Boolean = false,
-
-    // Legacy fields for backward compatibility
-    val used: Int = 0,
-    val limit: Int = 0,
-    val remaining: Int = 0,
-    val period: String = "daily"
+    val isExceeded: Boolean = false
 ) {
-    /**
-     * Returns the consumption percentage (0-100).
-     * This shows how much of the quota has been used.
-     */
+    /** True when there is a word limit to show. */
+    fun hasWordLimit(): Boolean = !isUnlimited() && (limitWords ?: 0) > 0
+
+    /** Returns the share of the period's words used (0-100). */
     fun getUsagePercentage(): Int {
-        return if (limitTokens > 0) {
-            ((usedTokens.toFloat() / limitTokens.toFloat()) * 100).toInt()
-        } else 0
+        val limit = limitWords ?: 0
+        return if (limit > 0) (usedWords.toLong() * 100 / limit).toInt() else 0
     }
 
-    /**
-     * Returns the remaining percentage (0-100).
-     * This shows how much quota is left.
-     */
+    /** Returns the share of the period's words left (0-100). */
     fun getRemainingPercentage(): Int {
-        return if (limitTokens > 0) {
-            ((remainingTokens.toFloat() / limitTokens.toFloat()) * 100).toInt()
-        } else 0
+        val limit = limitWords ?: 0
+        return if (limit > 0) ((remainingWords ?: 0).toLong() * 100 / limit).toInt() else 0
     }
 
-    /**
-     * Returns true if quota is low (less than 20% remaining).
-     */
-    fun isLow(): Boolean {
-        return getRemainingPercentage() < 20
-    }
+    /** Returns true if words are low (less than 20% left). */
+    fun isLow(): Boolean = hasWordLimit() && getRemainingPercentage() < 20
 
-    /**
-     * Returns true if quota is critical (less than 10% remaining).
-     */
-    fun isCritical(): Boolean {
-        return getRemainingPercentage() < 10
-    }
+    /** Returns true if words are critical (less than 10% left). */
+    fun isCritical(): Boolean = hasWordLimit() && getRemainingPercentage() < 10
 
-    /**
-     * Returns the formatted token count (e.g., "500", "1.2K", "1.5M").
-     */
-    fun getFormattedUsedTokens(): String {
-        return formatTokenCount(usedTokens)
-    }
+    /** Returns true when there is no word limit. */
+    fun isUnlimited(): Boolean = unlimited || plan == Plan.PREMIUM
 
-    /**
-     * Returns the formatted remaining token count.
-     */
-    fun getFormattedRemainingTokens(): String {
-        return formatTokenCount(remainingTokens)
-    }
-
-    /**
-     * Returns the formatted limit token count.
-     */
-    fun getFormattedLimitTokens(): String {
-        return formatTokenCount(limitTokens)
-    }
-
-    /**
-     * Formats token count to readable string.
-     */
-    private fun formatTokenCount(tokens: Int): String {
-        return when {
-            tokens >= 1_000_000 -> String.format("%.1fM", tokens / 1_000_000.0)
-            tokens >= 1_000 -> String.format("%.1fK", tokens / 1_000.0)
-            else -> tokens.toString()
-        }
-    }
-
-    /**
-     * Returns the consumption text (e.g., "250/500" or "1.5K/10K").
-     */
-    fun getConsumptionText(): String {
-        return "${formatTokenCount(usedTokens)}/${formatTokenCount(limitTokens)}"
-    }
-
-    /**
-     * Returns true if this is a paid tier (unlimited).
-     */
-    fun isUnlimited(): Boolean {
-        return tier == QuotaTier.PAID
-    }
-
-    companion object {
-        /**
-         * Creates a UserQuota from legacy quota data.
-         */
-        fun fromLegacy(legacy: com.kharagedition.yiglychecker.data.remote.dto.LegacyQuota): UserQuota {
-            return UserQuota(
-                tier = QuotaTier.FREE,
-                usedTokens = legacy.used * 1000, // Estimate: 1 call = 1000 tokens
-                limitTokens = legacy.limit * 1000,
-                remainingTokens = legacy.remaining * 1000,
-                resetAt = legacy.resetAt,
-                isExceeded = legacy.isExceeded,
-                used = legacy.used,
-                limit = legacy.limit,
-                remaining = legacy.remaining,
-                period = legacy.period
-            )
-        }
-    }
-}
-
-/**
- * User quota tier.
- */
-enum class QuotaTier {
-    FREE,
-    PAID;
-
-    companion object {
-        fun fromString(value: String?): QuotaTier {
-            return when (value?.lowercase()) {
-                "paid" -> PAID
-                else -> FREE
-            }
-        }
-    }
+    /** The Humanizer and other Premium features. */
+    fun isPremium(): Boolean = plan == Plan.PREMIUM
 }

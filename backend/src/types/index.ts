@@ -1,3 +1,4 @@
+import type { StoredTier } from '../domain/plans';
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export interface JwtPayload {
@@ -131,6 +132,7 @@ export interface ApiError {
     statusCode: number;
     request_id?: string;
     stack?: string;
+    details?: Record<string, unknown>;
   };
 }
 
@@ -203,8 +205,8 @@ export interface FirestoreUser {
   fcmToken?: string;
   createdAt: FirebaseFirestore.Timestamp;
   lastSeenAt: FirebaseFirestore.Timestamp;
-  /** User tier for token-based quota system */
-  tier?: UserTier;
+  /** Plan: free | starter | premium ('paid' is the old name for premium). */
+  tier?: StoredTier;
   /** When the user was assigned this tier */
   tierSince?: string;
   /** When the tier expires (for temporary tier assignments) */

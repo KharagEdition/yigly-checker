@@ -6,12 +6,15 @@ import { env } from '../config/env';
 export class AppError extends Error {
   public readonly code: string;
   public readonly statusCode: number;
+  /** Extra fields for the client (e.g. plan limits); sent as error.details. */
+  public readonly details?: Record<string, unknown>;
 
-  constructor(code: string, message: string, statusCode: number) {
+  constructor(code: string, message: string, statusCode: number, details?: Record<string, unknown>) {
     super(message);
     this.name = 'AppError';
     this.code = code;
     this.statusCode = statusCode;
+    this.details = details;
     Error.captureStackTrace(this, this.constructor);
   }
 }
@@ -126,6 +129,7 @@ export function errorMiddleware(err: Error, req: Request, res: Response, _next: 
       statusCode,
       // Always include request_id for easier debugging
       request_id: requestId,
+      ...(err instanceof AppError && err.details ? { details: err.details } : {}),
     },
   };
 

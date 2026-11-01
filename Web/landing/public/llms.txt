@@ -21,7 +21,7 @@
 
 ## Facts
 - Languages: Tibetan and English for checking and rewriting; translation covers Tibetan, English and many other languages
-- Plans: a Free plan with a daily allowance; paid plans with larger allowances; the Humanizer is a Premium feature
+- Plans (usage counted in words; a Tibetan syllable counts as 3 words): Free 2,000 words a day; Starter 200,000 words a month; Premium unlimited words and the Humanizer
 - Publisher: [Kharag Edition](https://kharagedition.com)
 - Contact: support@yiglychecker.com
 - [Privacy policy](https://kharagedition.github.io/privacy-policy/yigly-checker.html)

@@ -63,6 +63,8 @@ import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
+import com.kharagedition.yiglychecker.presentation.components.planLabel
+import com.kharagedition.yiglychecker.presentation.components.wordUsageText
 import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.hasTibetan
@@ -147,7 +149,7 @@ fun HomeScreen(
 
             item { Reveal(3) { QuickActions(onToolClick) } }
 
-            state.quota?.takeIf { it.isUnlimited() || it.limitTokens > 0 }?.let { quota -> item { Reveal(4) { UsageRow(quota) } } }
+            state.quota?.takeIf { it.isUnlimited() || it.hasWordLimit() }?.let { quota -> item { Reveal(4) { UsageRow(quota) } } }
 
             item {
                 Reveal(5) {
@@ -366,17 +368,15 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, onCl
 @Composable
 private fun UsageRow(quota: UserQuota) {
     val unlimited = quota.isUnlimited()
-    val plan = stringResource(if (unlimited) R.string.s_plan_premium else R.string.s_plan_free)
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                stringResource(R.string.s_usage_today, plan),
+                planLabel(quota.plan),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = if (unlimited) stringResource(R.string.s_unlimited)
-                else stringResource(R.string.s_usage_tokens, quota.getFormattedUsedTokens(), quota.getFormattedLimitTokens()),
+                text = wordUsageText(quota),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -18,7 +18,8 @@ interface Plan {
   description: string;
   /** USD per month on monthly billing; null = custom quote. */
   monthlyPrice: number | null;
-  tokens: string;
+  /** Words included, as shown on the card. */
+  words: string;
   pages?: string;
   features: string[];
   featured?: boolean;
@@ -27,64 +28,49 @@ interface Plan {
 const PLANS: Plan[] = [
   {
     name: "Free",
-    description: "Basic grammar and spelling check for casual users.",
+    description: "Check short texts every day.",
     monthlyPrice: 0,
-    tokens: "5,000 tokens per day",
+    words: "2,000 words a day",
     features: [
-      "Basic Grammar Checking",
-      "Standard Spell Check",
-      "5 Documents Per Day",
-      "1,000 Words Per Check",
-      "Web Access Only",
+      "Grammar and spelling as you write",
+      "Rewrite in different styles",
+      "Translate between 95 languages",
+      "Up to 500 characters per check",
+      "Web and Android",
     ],
   },
   {
     name: "Starter",
     description: "Everyday checking for students and regular writers.",
     monthlyPrice: 2,
-    tokens: "2 million tokens per month",
-    pages: "≈ 3,000 A4 pages",
+    words: "200,000 words a month",
+    pages: "≈ 400 A4 pages of English",
     features: [
-      "Advanced Grammar Checking",
-      "Complete Spell Check",
-      "Tone Suggestions",
-      "Paragraph Rewrites",
-      "Web & Mobile Access",
+      "Everything in Free",
+      "Up to 2,000 characters per check",
+      "Words roll over the whole month, not per day",
+      "Web and Android",
     ],
   },
   {
     name: "Premium",
-    description: "Advanced features for serious writers and students.",
+    description: "For serious writers who write a lot.",
     monthlyPrice: 5,
-    tokens: "10 million tokens per month",
-    pages: "≈ 15,000 A4 pages",
+    words: "Unlimited words",
     featured: true,
     features: [
-      "Advanced Grammar Checking",
-      "Complete Spell Check",
-      "Unlimited Documents",
-      "10,000 Words Per Check",
-      "Humanizer Agent",
-      "Style Enhancement",
-      "All Dialects Support",
-      "Web & Mobile Access",
-      "Priority Support",
+      "Everything in Starter",
+      "Humanizer, including “My voice”",
+      "Up to 5,000 characters per check",
+      "Web and Android",
     ],
   },
   {
     name: "Enterprise",
-    description: "Custom solutions for organizations and schools.",
+    description: "For schools and organizations.",
     monthlyPrice: null,
-    tokens: "Custom token limits",
-    features: [
-      "Everything in Premium",
-      "Custom Dictionary",
-      "API Access",
-      "Team Management",
-      "Advanced Analytics",
-      "Dedicated Support",
-      "Custom Deployment",
-    ],
+    words: "Limits set for your team",
+    features: ["Everything in Premium", "Accounts for your whole team", "Help getting set up"],
   },
 ];
 
@@ -214,7 +200,7 @@ export default function PricingSection() {
             </div>
             <div className="p-7 flex flex-col flex-grow">
               <div className="mb-6 rounded-lg bg-primary-subtle px-4 py-3">
-                <p className="text-sm font-semibold text-foreground">{plan.tokens}</p>
+                <p className="text-sm font-semibold text-foreground">{plan.words}</p>
                 {plan.pages && (
                   <p className="text-xs text-foreground-secondary mt-0.5">{plan.pages}</p>
                 )}
@@ -243,8 +229,8 @@ export default function PricingSection() {
       </div>
 
       <p className="text-center text-xs text-foreground-tertiary mt-8 max-w-2xl mx-auto">
-        1 million tokens is roughly 1,500 A4 pages of single-spaced English text. Tibetan
-        text uses about twice as many tokens per page.
+        Usage is counted in words. Each Tibetan syllable counts as 3 words, because Tibetan takes
+        the AI about three times as much work as English.
       </p>
     </div>
   );

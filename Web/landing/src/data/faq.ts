@@ -15,7 +15,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "Is Yigly Checker free?",
     answer:
-      "Yes. The Free plan includes a daily allowance for grammar checks, tone suggestions and translation. Paid plans add a larger allowance and Premium features such as the Humanizer.",
+      "Yes. The Free plan includes 2,000 words a day for grammar checks, rewrites and translation. Starter gives 200,000 words a month; Premium has unlimited words and the Humanizer. Each Tibetan syllable counts as 3 words.",
   },
   {
     question: "Can Yigly Checker check Tibetan honorifics (ཞེ་ས)?",

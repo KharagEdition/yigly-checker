@@ -48,8 +48,10 @@
     <string name="s_qa_tone">Change tone</string>
     <string name="s_qa_translate">Translate</string>
     <string name="s_qa_rewrite">Rewrite</string>
-    <string name="s_usage_today">Today · %1$s plan</string>
-    <string name="s_usage_tokens">%1$s / %2$s tokens</string>
+    <string name="s_plan_label">%1$s plan</string>
+    <string name="s_words_left_today">%1$s of %2$s words left today</string>
+    <string name="s_words_used_month">%1$s of %2$s words used this month</string>
+    <string name="s_unlimited_words">Unlimited words</string>
     <string name="s_recent_drafts">Recent drafts</string>
     <string name="s_see_all">See all</string>
     <plurals name="s_issues_n">
@@ -62,6 +64,7 @@
     <string name="s_no_drafts">No drafts yet</string>
     <string name="s_no_drafts_desc">Write something above and your draft will show up here.</string>
     <string name="s_plan_free">Free</string>
+    <string name="s_plan_starter">Starter</string>
     <string name="s_plan_premium">Premium</string>
     <string name="s_open_account">Account</string>
 
@@ -86,14 +89,17 @@
     <string name="s_leave_discard">Discard</string>
     <string name="s_leave_stay">Keep editing</string>
     <string name="s_words_count">%1$d words</string>
+    <!-- Characters in the text / characters the plan checks at once, e.g. "320 / 500" -->
+    <string name="s_char_count">%1$s / %2$s</string>
+    <string name="s_char_count_over">%1$s / %2$s · too long for your plan</string>
 
     <!-- Account -->
     <string name="s_account">Account</string>
-    <string name="s_free_plan">Free plan</string>
-    <string name="s_premium_plan">Premium plan</string>
-    <string name="s_resets_midnight">Resets at midnight</string>
+    <string name="s_resets_at_time">Resets at %1$s</string>
+    <string name="s_resets_on_date">Resets on %1$s</string>
+    <string name="s_plan_max_chars">Checks up to %1$s characters at a time</string>
     <string name="s_go_premium">Go Premium</string>
-    <string name="s_go_premium_desc">10 million tokens a month, the Humanizer, every tone. $5 a month, or $2.50 a month billed yearly.</string>
+    <string name="s_go_premium_desc">Unlimited words, no character limit, the Humanizer and every tone. $5 a month, or $2.50 a month billed yearly.</string>
     <string name="s_see_plans">See plans</string>
     <string name="s_settings">Settings</string>
     <string name="s_app_language">App language</string>
@@ -103,14 +109,13 @@
     <string name="s_log_out">Log out</string>
     <string name="s_log_out_confirm">Log out of Yigly Checker?</string>
     <string name="s_cancel">Cancel</string>
-    <string name="s_unlimited">Unlimited</string>
 
     <!-- Settings -->
     <string name="s_settings_assistant">Assistant</string>
     <string name="s_floating">Floating assistant</string>
     <string name="s_floating_desc">Show the Yigly button when the keyboard opens</string>
     <string name="s_check_typing">Check while I type</string>
-    <string name="s_check_typing_desc">Checks after a short pause. Off: only when you tap the button. Uses more of your daily tokens.</string>
+    <string name="s_check_typing_desc">Checks after a short pause. Off: only when you tap the button. Uses more of your words.</string>
     <string name="s_accessibility">Accessibility service</string>
     <string name="s_acc_on">On</string>
     <string name="s_acc_off">Off · tap to turn on</string>

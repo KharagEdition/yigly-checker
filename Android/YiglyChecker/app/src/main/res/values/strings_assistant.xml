@@ -27,8 +27,17 @@
     <string name="a_write_first">Write something first</string>
     <string name="a_write_first_desc">Type or paste text in the field, then open Yigly again.</string>
     <string name="a_error_title">Couldn\'t check your text</string>
-    <string name="a_quota_title">Daily limit reached</string>
-    <string name="a_quota_desc">You\'ve used today\'s free tokens. They reset at midnight.</string>
+
+    <!-- Plan limits (words, never tokens) -->
+    <string name="a_quota_title">Word limit reached</string>
+    <string name="a_quota_desc_day">You\'ve used all %1$s words for today. More words at %2$s, or upgrade for more.</string>
+    <string name="a_quota_desc_month">You\'ve used all %1$s words for this month. More words on %2$s, or upgrade to Premium for unlimited words.</string>
+    <string name="a_quota_desc_day_no_time">You\'ve used all %1$s words for today. They come back tomorrow, or upgrade for more.</string>
+    <string name="a_quota_desc_month_no_date">You\'ve used all %1$s words for this month. Upgrade to Premium for unlimited words.</string>
+    <string name="a_quota_desc">You\'ve used all your words for now. Try again later, or upgrade for more.</string>
+    <string name="a_fair_use_desc">You\'ve reached today\'s fair-use limit. Please try again tomorrow.</string>
+    <string name="a_too_long_title">Text too long for your plan</string>
+    <string name="a_too_long_desc">%1$s plan checks up to %2$s characters at a time. This text has %3$s. Select a shorter part or upgrade.</string>
 
     <!-- Issue categories -->
     <string name="a_type_spelling">Spelling</string>

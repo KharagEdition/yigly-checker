@@ -1,7 +1,7 @@
 /**
  * User routes — authenticated endpoints for the current user's own data.
  *
- *   GET /v1/user/quota   — today's token quota status
+ *   GET /v1/user/quota   — plan and word usage
  *   GET /v1/user/stats   — document count, total words, and total corrections
  *   GET /v1/user/me      — who I am: role, group, plan features, whether onboarding is needed
  *   GET /v1/user/profile — my profile (age group, country, …)
@@ -10,7 +10,9 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../middleware/auth.middleware';
 import { documentRepository } from '../../repositories/document.repository';
-import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
+import { buildWordStatus, wordUsageRepository } from '../../repositories/word-usage.repository';
+import { UNLIMITED_TOKENS } from '../../domain/access';
+import { TIBETAN_WORD_WEIGHT } from '../../utils/word-count';
 import { profileRepository } from '../../repositories/profile.repository';
 import { userRepository } from '../../repositories/user.repository';
 import { accessService } from '../../services/access.service';
@@ -22,44 +24,42 @@ const router = Router();
 // ─── GET /v1/user/quota ───────────────────────────────────────────────────────
 
 /**
- * Returns the authenticated user's current daily token quota status.
+ * The signed-in user's plan and word usage. Apps call it on launch and after AI calls.
  *
- * The app should call this after any AI endpoint to refresh the displayed
- * counter, or proactively on launch to show remaining tokens before the
- * user tries to make a call.
+ * `quota.words` is the current shape. The token-named fields are kept for app versions
+ * released before the switch to words; they now carry word numbers too.
  *
- * Response shape:
  * {
- *   "success": true,
- *   "data": {
- *     "quota": {
- *       "tier": "free",
- *       "used": { "inputTokens": 250, "outputTokens": 150, "totalTokens": 400 },
- *       "limits": { "dailyTokens": 500, "maxRequestTokens": 500 },
- *       "remaining": { "dailyTokens": 100 },
- *       "resetAt": "2026-03-06T00:00:00.000Z",
- *       "isExceeded": false
- *     }
+ *   "quota": {
+ *     "plan": "free",
+ *     "words": { "unit": "words", "period": "day", "used": 300, "limit": 2000, "remaining": 1700,
+ *                "maxChars": 500, "resetAt": "2026-11-03T00:00:00.000Z", "isExceeded": false,
+ *                "tibetanSyllableWeight": 3 },
+ *     "tier": "free", "used": {...}, "limits": {...}, "remaining": {...}, "resetAt": "...", "isExceeded": false
  *   }
  * }
  */
 router.get('/quota', authMiddleware, async (req, res, next) => {
   try {
     const uid = req.user!.uid;
-
-    // Get token quota status
-    const tokenQuota = await tokenQuotaRepository.getStatus(uid);
+    const [access, counts] = await Promise.all([accessService.getAccess(uid), wordUsageRepository.getCounts(uid)]);
+    const words = buildWordStatus(access.plan, access.words, counts);
+    const legacyLimit = words.limit ?? UNLIMITED_TOKENS;
 
     res.status(200).json({
       success: true,
       data: {
         quota: {
-          tier: tokenQuota.tier,
-          used: tokenQuota.used,
-          limits: tokenQuota.limits,
-          remaining: tokenQuota.remaining,
-          resetAt: tokenQuota.resetAt,
-          isExceeded: tokenQuota.isExceeded,
+          plan: access.plan,
+          unlimited: access.unlimited || words.limit === null,
+          words: { unit: 'words', ...words, tibetanSyllableWeight: TIBETAN_WORD_WEIGHT },
+          // Legacy (pre-words apps): same numbers under the old names.
+          tier: access.tier,
+          used: { inputTokens: words.used, outputTokens: 0, totalTokens: words.used },
+          limits: { dailyTokens: legacyLimit, maxRequestTokens: access.limits.maxRequestTokens },
+          remaining: { dailyTokens: words.remaining ?? legacyLimit },
+          resetAt: words.resetAt,
+          isExceeded: words.isExceeded,
         },
       },
     });
@@ -136,6 +136,7 @@ router.get('/me', authMiddleware, async (req, res, next) => {
         role: access.role,
         groupId: access.groupId,
         tier: access.tier,
+        plan: access.plan,
         unlimited: access.unlimited,
         needsOnboarding: !profile?.ageGroup,
       },

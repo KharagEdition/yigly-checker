@@ -8,6 +8,8 @@ export const limitSetSchema = z
   .object({
     tokensPerDay: limitValue.optional(),
     maxRequestTokens: limitValue.optional(),
+    wordsPerPeriod: limitValue.optional(),
+    maxChars: limitValue.optional(),
   })
   .strict();
 
@@ -22,7 +24,7 @@ export const createGroupSchema = z.object({
   name: z.string().min(1).max(80),
   description: z.string().max(300).optional(),
   limits: limitSetSchema.optional(),
-  tier: z.enum(['free', 'paid']).optional(),
+  tier: z.enum(['free', 'starter', 'premium', 'paid']).optional(),
 });
 
 export const updateGroupSchema = z
@@ -30,7 +32,7 @@ export const updateGroupSchema = z
     name: z.string().min(1).max(80).optional(),
     description: z.string().max(300).optional(),
     limits: limitSetSchema.optional(),
-    tier: z.enum(['free', 'paid']).optional(),
+    tier: z.enum(['free', 'starter', 'premium', 'paid']).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update.' });
 

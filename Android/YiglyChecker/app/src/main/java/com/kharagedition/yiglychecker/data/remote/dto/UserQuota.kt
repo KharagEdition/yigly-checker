@@ -11,81 +11,92 @@ data class QuotaResponse(
 )
 
 /**
- * Token usage information.
+ * Word usage for the current period (`quota.words`, the current shape).
+ * A null limit, remaining or maxChars means "no limit".
  */
-data class TokenUsage(
-    @SerializedName("inputTokens")
-    val inputTokens: Int = 0,
+data class WordUsage(
+    @SerializedName("unit")
+    val unit: String? = null,
 
-    @SerializedName("outputTokens")
-    val outputTokens: Int = 0,
+    /** "day" or "month". */
+    @SerializedName("period")
+    val period: String? = null,
 
+    @SerializedName("used")
+    val used: Int = 0,
+
+    @SerializedName("limit")
+    val limit: Int? = null,
+
+    @SerializedName("remaining")
+    val remaining: Int? = null,
+
+    /** Characters per request; null = no plan cap. */
+    @SerializedName("maxChars")
+    val maxChars: Int? = null,
+
+    @SerializedName("resetAt")
+    val resetAt: String? = null,
+
+    @SerializedName("isExceeded")
+    val isExceeded: Boolean = false,
+
+    @SerializedName("usedToday")
+    val usedToday: Int? = null,
+
+    /** How many words one Tibetan syllable counts as. */
+    @SerializedName("tibetanSyllableWeight")
+    val tibetanSyllableWeight: Int? = null
+)
+
+/** Old (pre-words) usage numbers; servers now put word counts in them. */
+data class LegacyUsage(
     @SerializedName("totalTokens")
     val totalTokens: Int = 0
 )
 
-/**
- * Token limits information.
- */
-data class TokenLimits(
+/** Old (pre-words) limits. */
+data class LegacyLimits(
     @SerializedName("dailyTokens")
-    val dailyTokens: Int = 0,
-
-    @SerializedName("maxRequestTokens")
-    val maxRequestTokens: Int = 0
+    val dailyTokens: Int = 0
 )
 
-/**
- * Remaining tokens information.
- */
-data class RemainingTokens(
+/** Old (pre-words) remaining amount. */
+data class LegacyRemaining(
     @SerializedName("dailyTokens")
     val dailyTokens: Int = 0
 )
 
 /**
- * User quota information with token-based tracking.
+ * The user's plan and usage. New servers send [plan], [unlimited] and [words]; the old
+ * token-named fields are read only when [words] is missing.
  */
 data class Quota(
+    @SerializedName("plan")
+    val plan: String? = null,
+
+    @SerializedName("unlimited")
+    val unlimited: Boolean? = null,
+
+    @SerializedName("words")
+    val words: WordUsage? = null,
+
+    // Legacy fields
     @SerializedName("tier")
-    val tier: String = "free",
+    val tier: String? = null,
 
     @SerializedName("used")
-    val used: TokenUsage? = null,
+    val used: LegacyUsage? = null,
 
     @SerializedName("limits")
-    val limits: TokenLimits? = null,
+    val limits: LegacyLimits? = null,
 
     @SerializedName("remaining")
-    val remaining: RemainingTokens? = null,
+    val remaining: LegacyRemaining? = null,
 
     @SerializedName("resetAt")
-    val resetAt: String = "",
+    val resetAt: String? = null,
 
     @SerializedName("isExceeded")
     val isExceeded: Boolean = false
-)
-
-/**
- * Legacy quota fields for backward compatibility during migration.
- * These are kept in case the API still returns old format.
- */
-data class LegacyQuota(
-    @SerializedName("used")
-    val used: Int = 0,
-
-    @SerializedName("limit")
-    val limit: Int = 0,
-
-    @SerializedName("remaining")
-    val remaining: Int = 0,
-
-    @SerializedName("resetAt")
-    val resetAt: String = "",
-
-    @SerializedName("isExceeded")
-    val isExceeded: Boolean = false,
-
-    @SerializedName("period")
-    val period: String = "daily"
 )

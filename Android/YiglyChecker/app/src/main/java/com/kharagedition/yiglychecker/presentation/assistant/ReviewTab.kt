@@ -297,16 +297,20 @@ private fun AllDone(onDone: () -> Unit) {
 
 @Composable
 private fun ErrorState(state: SessionState, onRetry: () -> Unit, onUpgrade: () -> Unit) {
-    val overQuota = state.errorCode == "TOKEN_QUOTA_EXCEEDED" || state.errorCode == "QUOTA_EXCEEDED"
+    // Too long for the plan (413 TEXT_TOO_LONG_FOR_PLAN) or out of words (429 WORD_LIMIT_REACHED,
+    // or TOKEN_QUOTA_EXCEEDED from older servers): retrying won't help, upgrading might.
+    val planError = state.planError
     StateMessage(
         icon = Icons.Filled.ErrorOutline,
-        title = stringResource(if (overQuota) R.string.a_quota_title else R.string.a_error_title),
-        body = if (overQuota) stringResource(R.string.a_quota_desc) else state.error.orEmpty()
+        title = if (planError != null) planLimitTitle(planError) else stringResource(R.string.a_error_title),
+        body = if (planError != null) planLimitBody(planError) else state.error.orEmpty()
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (overQuota) {
-                Button(onClick = onUpgrade, shape = RoundedCornerShape(12.dp), modifier = Modifier.height(48.dp)) {
-                    Text(stringResource(R.string.a_upgrade), style = MaterialTheme.typography.labelLarge)
+            if (planError != null) {
+                if (planError.canUpgrade()) {
+                    Button(onClick = onUpgrade, shape = RoundedCornerShape(12.dp), modifier = Modifier.height(48.dp)) {
+                        Text(stringResource(R.string.a_upgrade), style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             } else {
                 Button(onClick = onRetry, shape = RoundedCornerShape(12.dp), modifier = Modifier.height(48.dp)) {

@@ -96,7 +96,7 @@ export function LoginPrompt({
 
           {/* Free tier notice */}
           <p className="mt-4 text-xs text-foreground-secondary">
-            Free tier includes 5,000 tokens daily • No credit card required
+            Free plan: 2,000 words a day • No credit card needed
           </p>
         </div>
       </motion.div>

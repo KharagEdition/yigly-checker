@@ -26,6 +26,7 @@ import { configRepository } from './config.repository';
 import { accessService } from '../services/access.service';
 import type { TokenQuotaStatus, TokenReservation, UserTier } from '../types';
 import * as admin from 'firebase-admin';
+import type { StoredTier } from '../domain/plans';
 import logger from '../utils/logger';
 import { randomUUID } from 'crypto';
 
@@ -135,7 +136,7 @@ export const tokenQuotaRepository = {
    */
   async setUserTier(
     uid: string,
-    tier: UserTier,
+    tier: StoredTier,
     expiresAt?: string,
   ): Promise<void> {
     // Build update data dynamically based on whether expiresAt is provided

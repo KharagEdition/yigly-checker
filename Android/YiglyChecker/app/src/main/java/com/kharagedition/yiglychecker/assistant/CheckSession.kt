@@ -4,6 +4,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.IssueType
+import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,8 +24,10 @@ data class SessionState(
     /** Honorific register the model detected (for example `honorific`), if any. */
     val honorific: String? = null,
     val error: String? = null,
-    /** The API's own error code, for example `QUOTA_EXCEEDED`. */
+    /** The API's own error code, for example `WORD_LIMIT_REACHED`. */
     val errorCode: String? = null,
+    /** The check was refused by the plan: text too long, or out of words. */
+    val planError: PlanLimitError? = null,
     /** The text the current [issues] belong to; null until a check has finished. */
     val checkedText: String? = null,
     /** Text before the last replacement. Non-null while an Undo is on offer. */
@@ -91,7 +94,7 @@ class CheckSession(
     }
 
     private suspend fun runCheck(text: String) {
-        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null) }
+        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null) }
         when (val result = repository.checkGrammar(text)) {
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
@@ -112,7 +115,8 @@ class CheckSession(
                         status = CheckStatus.ERROR,
                         issues = emptyList(),
                         error = result.message,
-                        errorCode = result.errorCode
+                        errorCode = result.errorCode,
+                        planError = PlanLimitError.from(result)
                     )
                 }
             }
