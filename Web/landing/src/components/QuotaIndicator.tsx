@@ -60,7 +60,7 @@ export function QuotaIndicator({
     useMemo(() => {
       if (!quota) {
         return {
-          dailyLimit: tier === "free" ? 500 : 999999999,
+          dailyLimit: 0,
           todayUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
           percentageUsed: 0,
           isNearLimit: false,
@@ -69,7 +69,7 @@ export function QuotaIndicator({
       }
 
       // New quota structure: limits is now a flat object with dailyTokens
-      const limit = quota?.limits?.dailyTokens ?? (tier === "free" ? 500 : 999999999);
+      const limit = quota?.limits?.dailyTokens ?? 0;
 
       // New quota structure: used contains inputTokens, outputTokens, totalTokens
       const usage = quota?.used || {
@@ -111,6 +111,33 @@ export function QuotaIndicator({
   // Don't show if not authenticated
   if (!isAuthenticated) {
     return null;
+  }
+
+  // The backend owns the limit; show a placeholder until it answers instead of a guessed number.
+  if (!quota) {
+    return (
+      <div className={`bg-surface-elevated border border-border rounded-xl p-4 ${className}`} aria-busy="true">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-primary-subtle flex items-center justify-center">
+              <Coins size={20} className="text-primary" />
+            </div>
+            <div>
+              <span className="font-semibold text-foreground">{tier === "paid" ? "Pro Plan" : "Free Plan"}</span>
+              <p className="text-sm text-foreground-secondary">Loading your tokens…</p>
+            </div>
+          </div>
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="p-2 text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-lg transition-all disabled:opacity-50"
+            title="Refresh quota"
+          >
+            <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
+          </button>
+        </div>
+      </div>
+    );
   }
 
   // Paid tier has unlimited tokens
