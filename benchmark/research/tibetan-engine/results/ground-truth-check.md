@@ -1,6 +1,6 @@
 # Tibetan ground-truth check
 
-File: C:\@work_file\yg-bench\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
+File: C:\@work_file\@Kharag_Edition\Yigly_Checker\yigly-checker\benchmark\data\grammar\bo.jsonl  (734 cases; 0 with an expected the reviewer changed, listed at the end)
 The model's answer is the ground-truth fix, so this measures only our code. Run 2026-11-01T12:00:55.697Z.
 
 ## Whole text
