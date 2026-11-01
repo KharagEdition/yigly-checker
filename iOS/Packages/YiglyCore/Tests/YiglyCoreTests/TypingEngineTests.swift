@@ -135,6 +135,25 @@ final class TypingEngineTests: XCTestCase {
         XCTAssertFalse(engine.subjoinArmed)
     }
 
+    @MainActor func testStackedLongPressAlternateStacksItsFirstLetter() async {
+        let (engine, doc, _) = makeEngine(script: .tibetan)
+        // ས, Stack, long-press གྷ (ག + ྷ) -> ས + subjoined ག + ྷ
+        type("ས", into: engine)
+        engine.handle(.subjoin)
+        engine.handle(.text("\u{0F42}\u{0FB7}"))
+        XCTAssertEqual(doc.text, "\u{0F66}\u{0F92}\u{0FB7}")
+        XCTAssertFalse(engine.subjoinArmed)
+    }
+
+    @MainActor func testLongPressAlternateInsertsAsTypedAndShiftCapitalizes() async {
+        let (engine, doc, _) = makeEngine(script: .english, text: "caf")
+        engine.handle(.text("é"))
+        XCTAssertEqual(doc.text, "café")
+        engine.handle(.shift)
+        engine.handle(.text("é"))
+        XCTAssertEqual(doc.text, "caféÉ")
+    }
+
     @MainActor func testDoubleTapStackLocksUntilVowel() async {
         let (engine, doc, _) = makeEngine(script: .tibetan)
         type("ས", into: engine)

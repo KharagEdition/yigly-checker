@@ -11,6 +11,10 @@ protocol KeyboardHost: AnyObject {
     var needsInputModeSwitchKey: Bool { get }
     var returnKeyLabel: String { get }
     func advanceToNextInputMode()
+    /// Key click and light haptic, if the user's switches and Full Access allow.
+    func playKeyFeedback()
+    /// Haptic only (no click), e.g. when the long-press strip opens.
+    func playHaptic()
 }
 
 /// SwiftUI face of `TypingEngine` (YiglyCore), which holds all the typing
@@ -35,17 +39,24 @@ final class KeyboardModel: ObservableObject {
         }
     }
     let assistant: AssistantModel
+    /// The key preview / long-press strip.
+    let press: KeyPressState
 
     private let engine: TypingEngine
     private var repeatTimer: Timer?
 
     /// The engine reads and saves `script`/`wylie` in the App Group, so the
-    /// app's Settings choose how the keyboard opens.
-    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine(),
-                                             settings: KeyboardSettings.sharedDefaults),
+    /// app's Settings choose how the keyboard opens. The Tibetan model
+    /// (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
+    /// personal learning lives in the same App Group defaults.
+    init(engine: TypingEngine = TypingEngine(
+            english: SystemEnglishEngine(),
+            tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
+            settings: KeyboardSettings.sharedDefaults),
          api: APIClient = APIClient()) {
         self.engine = engine
         self.assistant = AssistantModel(api: api)
+        self.press = KeyPressState()
         self.script = engine.script
         self.wylie = engine.wylie
     }
@@ -75,11 +86,39 @@ final class KeyboardModel: ObservableObject {
 
     var wyliePreview: String { engine.wyliePreview }
 
+    /// Characters offered when `key` is held (empty for most keys).
+    func alternates(for key: KeySpec) -> [String] {
+        guard case .text(let text) = key.action else { return [] }
+        switch script {
+        case .english:
+            return LongPressAlternates.alternates(for: text, layout: .english,
+                                                  uppercase: engine.shiftAppliesCase && shift != .off)
+        case .tibetan:
+            return wylie && page == .letters ? [] : LongPressAlternates.alternates(for: text, layout: .tibetan)
+        }
+    }
+
     // MARK: - Input
+
+    /// Touch-down on any key.
+    func keyDown() {
+        host?.playKeyFeedback()
+    }
 
     func tap(_ key: KeySpec) {
         engine.handle(key.action)
         sync()
+    }
+
+    /// A long-press alternate, typed like a text key.
+    func insert(_ text: String) {
+        engine.handle(.text(text))
+        sync()
+    }
+
+    /// The long-press strip appeared under the finger.
+    func alternatesOpened() {
+        host?.playHaptic()
     }
 
     func choose(_ suggestion: Suggestion) {
@@ -101,6 +140,7 @@ final class KeyboardModel: ObservableObject {
                 guard let self else { return }
                 self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
                     Task { @MainActor in
+                        self?.host?.playKeyFeedback()
                         self?.engine.handle(.backspace)
                         self?.sync()
                     }

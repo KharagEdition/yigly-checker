@@ -48,7 +48,7 @@ public struct KeyboardSettings: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.wylie) }
     }
 
-    /// English autocorrect on space.
+    /// Autocorrect on space (English and Tibetan).
     public var autocorrect: Bool {
         get { defaults.bool(forKey: Key.autocorrect) }
         nonmutating set { defaults.set(newValue, forKey: Key.autocorrect) }

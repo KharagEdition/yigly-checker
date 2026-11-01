@@ -30,7 +30,7 @@ struct SettingsView: View {
                         Text("English").tag(TypingEngine.Script.english.rawValue)
                     }
                     Toggle("Type Tibetan in Wylie", isOn: $wylie)
-                    Toggle("English autocorrect", isOn: $autocorrect)
+                    Toggle("Autocorrect", isOn: $autocorrect)
                     Toggle("Key sound", isOn: $keySound)
                     Toggle("Haptic feedback", isOn: $haptics)
                     NavigationLink("Keyboard setup") {

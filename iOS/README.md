@@ -29,6 +29,27 @@ stacking (`g.yag` → གཡག).
 space with **backspace to undo** (the word is then learned), and a three-slot
 suggestion bar.
 
+**Keys** (all layouts):
+- **Preview**: a character key shows an enlarged balloon above it while pressed.
+- **Hold for more**: hold a key, slide to a character, let go to type it. Slide
+  well below the key to cancel. VoiceOver gets the same characters as actions.
+  - English: accents (e → è é ê ë ē ė ę, a, c, i, l, n, o, s, u, y, z) and
+    punctuation (- → – — •, . → …, ' → ’ ‘, " → “ ” „ « », $ → € £ ¥ ₹ ¢ ₩, ? → ¿, ! → ¡).
+  - Tibetan (standard layout): Sanskrit letters on related keys (ཏ → ཊ, ཐ → ཋ,
+    ད → ཌ དྷ ཌྷ, ན → ཎ, ཤ → ཥ, ཀ → ཀྵ, ག → གྷ, བ → བྷ, ཛ → ཛྷ), marks (མ → ཾ ྃ ྂ,
+    ཧ → ཿ, ར → ཪ རྀ རཱྀ, ལ → ལྀ ལཱྀ, ཨ → ༀ, འ → ཱ), long vowels (ི → ཱི ྀ ཱྀ,
+    ུ → ཱུ, ེ → ཻ, ོ → ཽ), tsheg variants (་ → ༌ ༔ ྄) and shad forms (། → ༎ ༑ ༏ ༐ ༈ ༄ ༅).
+    Taken from Unicode character names and decompositions only; aspirated letters
+    are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
+    Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
+- **Click and haptics** on key-down, following the app's switches (App Group
+  `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
+  `KeyFeedbackSettings` in YiglyCore). iOS allows both only with *Allow Full
+  Access*, so without it the keyboard skips them. The click also needs
+  Keyboard Clicks on in Settings › Sounds & Haptics.
+- **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
+  system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
+
 **✨ Yigly panel** — needs *Allow Full Access* and a signed-in app:
 - **Check**: `/v1/grammar/check-v2`, then *Apply* one correction or *Fix all*.
 - **Tone**, **Translate** (→ English / → བོད་ཡིག), **Humanize** (Premium): pick a result and *Use* it.
@@ -43,7 +64,7 @@ Typing and English suggestions work offline and without Full Access.
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
-| **Settings** | Default script, Wylie, English autocorrect, key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium** uses StoreKit 2 auto-renewing subscriptions
 (`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
@@ -93,11 +114,15 @@ They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
 ```
 
-72 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+101 tests cover the API client (token refresh, error mapping, quota/stats/documents,
 purchase verification, history recording), keyboard settings, correction
-locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
+locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, Tibetan
+prediction and autocorrect, the
 `TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
-autocorrect + undo). They pass on Swift 6.0 (Linux). The keyboard and app
+autocorrect + undo), the long-press alternates table, the strip's
+slide-to-select math (`AlternatesStrip`), and the feedback and theme switches.
+(`Packages/YiglyCore/.gitattributes` keeps the Wylie vector file LF; with
+`core.autocrlf=true` a CRLF copy fails to parse.) They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
@@ -111,6 +136,17 @@ These behave differently per host app and can't be verified in code:
 - Reading the shared Keychain from the keyboard with Full Access on and off.
 - Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
 - Apple's own Tibetan layout, for comparison (screenshots of every layer).
+- Key polish:
+  - The preview balloon and long-press strip on the top row: they rise into the
+    suggestion bar and shrink to fit; check nothing is clipped.
+  - Hold delay (0.4 s) and the cancel distance (one key height below the key) feel right.
+  - Fast typing with two thumbs: the preview of one key and the tap of the next.
+  - Tibetan alternates render correctly in the key font (stacked གྷ, ཱྀ, ༀ, ◌ྃ).
+  - Click and haptic with Full Access on, nothing with it off; the app's switches
+    take effect the next time the keyboard appears.
+  - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Dark mode in a field with `keyboardAppearance = .dark` while the system is
+    light (e.g. some password fields), and the reverse; the ✨ panel in both.
 
 ## Next steps
 
