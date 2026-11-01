@@ -5,7 +5,7 @@ import { authMiddleware } from '../../middleware/auth.middleware';
 import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { requirePaidTier } from '../../middleware/tier.middleware';
-import { humanizeTokenQuota } from '../../middleware/token-quota.middleware';
+import { wordQuota } from '../../middleware/word-quota.middleware';
 import { humanizeSchema } from './humanize.schema';
 
 const router = Router();
@@ -19,7 +19,7 @@ router.post(
   userRateLimiter,
   validate(humanizeSchema),
   requirePaidTier('The Humanizer'),
-  humanizeTokenQuota(),
+  wordQuota('humanize'),
   humanizeController.humanize,
 );
 

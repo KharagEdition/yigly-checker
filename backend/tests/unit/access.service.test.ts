@@ -18,6 +18,7 @@ jest.mock('../../src/repositories/config.repository', () => ({
       t === 'free'
         ? { dailyTokens: 5000, maxRequestTokens: 5000 }
         : { dailyTokens: 999999999, maxRequestTokens: 65536 },
+    getWordLimits: async () => jest.requireActual('../../src/domain/plans').DEFAULT_WORD_LIMITS,
   },
 }));
 jest.mock('../../src/repositories/group.repository', () => ({

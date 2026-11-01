@@ -33,9 +33,9 @@ import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { configRepository } from '../../repositories/config.repository';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
+import { STORED_TIERS, type StoredTier } from '../../domain/plans';
 import { AppError } from '../../middleware/error.middleware';
 import type { ConfigUpdate } from '../../config/schema';
-import type { UserTier } from '../../types';
 import type { LimitSet, UserRole } from '../../domain/access';
 import logger from '../../utils/logger';
 import { validate } from '../../middleware/validate.middleware';
@@ -160,23 +160,23 @@ router.get('/users/:uid/quota', async (req, res, next) => {
 
 /**
  * Update a user's tier.
- * Body: { tier: 'free' | 'paid', expiresAt?: ISO string }
+ * Body: { tier: 'free' | 'starter' | 'premium' ('paid' = premium), expiresAt?: ISO string }
  */
 router.patch('/users/:uid/tier', async (req, res, next) => {
   try {
     const { uid } = req.params;
     const { tier, expiresAt } = req.body;
 
-    if (!tier || !['free', 'paid'].includes(tier)) {
+    if (!tier || !(STORED_TIERS as readonly string[]).includes(tier)) {
       return next(new AppError(
         'VALIDATION_ERROR',
-        'tier must be either "free" or "paid".',
+        'tier must be "free", "starter" or "premium".',
         400
       ));
     }
 
     const before = (await userRepository.getById(uid))?.tier ?? null;
-    await tokenQuotaRepository.setUserTier(uid, tier as UserTier, expiresAt);
+    await tokenQuotaRepository.setUserTier(uid, tier as StoredTier, expiresAt);
     await auditRepository.record({
       actor: ACTOR,
       action: 'user.tier.set',

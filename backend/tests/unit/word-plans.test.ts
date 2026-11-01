@@ -1,0 +1,190 @@
+/**
+ * Word counting, plans, access resolution for plans, and the word-quota middleware.
+ */
+
+const mockGetAccess = jest.fn();
+const mockGetCounts = jest.fn();
+const mockAdd = jest.fn();
+
+jest.mock('../../src/services/access.service', () => ({
+  accessService: { getAccess: (...a: unknown[]) => mockGetAccess(...a) },
+}));
+jest.mock('../../src/repositories/word-usage.repository', () => {
+  const actual = jest.requireActual('../../src/repositories/word-usage.repository');
+  return {
+    ...actual,
+    wordUsageRepository: {
+      getCounts: (...a: unknown[]) => mockGetCounts(...a),
+      add: (...a: unknown[]) => mockAdd(...a),
+    },
+  };
+});
+jest.mock('../../src/config/firebase', () => ({ firestoreDb: {}, firebaseAuth: {}, firebaseMessaging: {} }));
+
+import { EventEmitter } from 'events';
+import type { Request, Response } from 'express';
+import { countWords, billableWords, TIBETAN_WORD_WEIGHT } from '../../src/utils/word-count';
+import { DEFAULT_WORD_LIMITS, mergeWordLimits, periodKey, periodResetAt, planFromTier } from '../../src/domain/plans';
+import { resolveAccess } from '../../src/domain/access';
+import { buildWordStatus } from '../../src/repositories/word-usage.repository';
+import { wordQuota, wordsForRequest } from '../../src/middleware/word-quota.middleware';
+
+describe('countWords', () => {
+  it('counts English words and ignores lone punctuation', () => {
+    expect(countWords('Hello, how are you? — fine.')).toMatchObject({ words: 5, tibetanSyllables: 0, billable: 5 });
+  });
+
+  it('counts Tibetan syllables between tsheg and shad, weighted', () => {
+    const c = countWords('བཀྲ་ཤིས་བདེ་ལེགས། ཁྱེད་རང་');
+    expect(c.tibetanSyllables).toBe(6);
+    expect(c.billable).toBe(6 * TIBETAN_WORD_WEIGHT);
+  });
+
+  it('handles mixed text and empty input', () => {
+    expect(countWords('Tibet བོད་ is big').billable).toBe(3 + 1 * TIBETAN_WORD_WEIGHT);
+    expect(billableWords('')).toBe(0);
+    expect(billableWords('   ། ')).toBe(0);
+  });
+});
+
+describe('plans', () => {
+  it('maps stored tiers to plans; paid is premium', () => {
+    expect(planFromTier('paid')).toBe('premium');
+    expect(planFromTier('starter')).toBe('starter');
+    expect(planFromTier(undefined)).toBe('free');
+  });
+
+  it('merges stored overrides with defaults', () => {
+    const m = mergeWordLimits({ free: { words: 3000 } });
+    expect(m.free).toEqual({ ...DEFAULT_WORD_LIMITS.free, words: 3000 });
+    expect(m.starter).toEqual(DEFAULT_WORD_LIMITS.starter);
+  });
+
+  it('builds period keys and reset times in UTC', () => {
+    const now = new Date('2026-11-30T23:30:00Z');
+    expect(periodKey('day', now)).toBe('2026-11-30');
+    expect(periodKey('month', now)).toBe('2026-11');
+    expect(periodResetAt('day', now)).toBe('2026-12-01T00:00:00.000Z');
+    expect(periodResetAt('month', now)).toBe('2026-12-01T00:00:00.000Z');
+  });
+});
+
+describe('resolveAccess with plans', () => {
+  const tierLimitsFor = () => ({ dailyTokens: 5000, maxRequestTokens: 5000 });
+
+  it('free, starter and premium get their plan and feature tier', () => {
+    expect(resolveAccess({ userTier: 'free', tierLimitsFor })).toMatchObject({
+      plan: 'free',
+      tier: 'free',
+      words: DEFAULT_WORD_LIMITS.free,
+    });
+    expect(resolveAccess({ userTier: 'starter', tierLimitsFor })).toMatchObject({ plan: 'starter', tier: 'free' });
+    expect(resolveAccess({ userTier: 'paid', tierLimitsFor })).toMatchObject({ plan: 'premium', tier: 'paid' });
+  });
+
+  it('a group can raise the plan, and an override sets word limits', () => {
+    const a = resolveAccess({
+      userTier: 'free',
+      tierLimitsFor,
+      group: { id: 'g', name: 'g', tier: 'starter', createdBy: 'x', createdAt: '', updatedAt: '' },
+      override: { userId: 'u', limits: { wordsPerPeriod: 999, maxChars: null }, reason: 'test', setBy: 'x', createdAt: '' },
+    });
+    expect(a.plan).toBe('starter');
+    expect(a.words).toMatchObject({ period: 'month', words: 999, maxChars: null });
+  });
+
+  it('admins have no word limits', () => {
+    expect(resolveAccess({ role: 'admin', userTier: 'free', tierLimitsFor }).words).toMatchObject({
+      words: null,
+      maxChars: null,
+    });
+  });
+});
+
+describe('buildWordStatus', () => {
+  it('uses the day count for daily plans and the month count for monthly plans', () => {
+    const counts = { today: 100, thisMonth: 5000 };
+    expect(buildWordStatus('free', DEFAULT_WORD_LIMITS.free, counts)).toMatchObject({
+      used: 100,
+      remaining: 1900,
+      isExceeded: false,
+    });
+    expect(buildWordStatus('starter', DEFAULT_WORD_LIMITS.starter, counts)).toMatchObject({
+      used: 5000,
+      remaining: 195000,
+    });
+    expect(buildWordStatus('premium', DEFAULT_WORD_LIMITS.premium, counts)).toMatchObject({
+      limit: null,
+      remaining: null,
+      isExceeded: false,
+    });
+  });
+});
+
+describe('wordsForRequest', () => {
+  it('charges the text, or the prompt plus the requested length for content', () => {
+    expect(wordsForRequest('grammar', { text: 'one two three' }).words).toBe(3);
+    expect(wordsForRequest('content', { prompt: 'write a poem', maxLength: 200 }).words).toBe(203);
+  });
+});
+
+describe('wordQuota middleware', () => {
+  function run(body: Record<string, unknown>, status = 200) {
+    const next = jest.fn();
+    const res = Object.assign(new EventEmitter(), { statusCode: status }) as unknown as Response;
+    const req = { user: { uid: 'u1' }, body, id: 'r1' } as unknown as Request;
+    return wordQuota('grammar')(req, res, next).then(() => ({ next, res }));
+  }
+
+  const free = { plan: 'free', words: DEFAULT_WORD_LIMITS.free };
+
+  beforeEach(() => {
+    mockGetAccess.mockReset();
+    mockGetCounts.mockReset();
+    mockAdd.mockReset().mockResolvedValue(undefined);
+  });
+
+  it('refuses text longer than the plan allows with 413', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    const { next } = await run({ text: 'a'.repeat(501) });
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'TEXT_TOO_LONG_FOR_PLAN', statusCode: 413 }));
+  });
+
+  it('refuses when the period is used up with 429', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 2000, thisMonth: 2000 });
+    const { next } = await run({ text: 'hello' });
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'WORD_LIMIT_REACHED', statusCode: 429 }));
+  });
+
+  it('applies the hidden fair-use cap on unlimited plans', async () => {
+    mockGetAccess.mockResolvedValue({ plan: 'premium', words: DEFAULT_WORD_LIMITS.premium });
+    mockGetCounts.mockResolvedValue({ today: 100_000, thisMonth: 100_000 });
+    const { next } = await run({ text: 'hello' });
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'WORD_LIMIT_REACHED' }));
+  });
+
+  it('lets the request through and records words only after a successful response', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0 });
+    const { next, res } = await run({ text: 'one two three' });
+    expect(next).toHaveBeenCalledWith();
+    expect(mockAdd).not.toHaveBeenCalled();
+    res.emit('finish');
+    expect(mockAdd).toHaveBeenCalledWith('u1', 3);
+  });
+
+  it('does not charge failed requests', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0 });
+    const { res } = await run({ text: 'one two' }, 500);
+    res.emit('finish');
+    expect(mockAdd).not.toHaveBeenCalled();
+  });
+
+  it('fails open when usage cannot be read', async () => {
+    mockGetAccess.mockRejectedValue(new Error('firestore down'));
+    const { next } = await run({ text: 'hello' });
+    expect(next).toHaveBeenCalledWith();
+  });
+});

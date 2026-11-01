@@ -267,12 +267,19 @@ Built with Node.js + TypeScript + LangChain (gpt-4o-mini).
 4. All protected endpoints are now unlocked
 \`\`\`
 
-## Daily Quota
+## Plans and word limits
 
-Each authenticated user is limited by daily token quota (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
+Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits per plan (UTC periods), configurable in \`config/settings.wordLimits\`:
 
-- Call \`GET /v1/user/quota\` after any AI call to refresh the displayed counter in the app.
-- When the limit is hit, AI endpoints return **429 TOKEN_QUOTA_EXCEEDED**.
+| Plan | Words | Characters per request |
+|---|---|---|
+| free | 2,000 per day | 500 |
+| starter | 200,000 per month | 2,000 |
+| premium | unlimited | endpoint maximum |
+
+- Call \`GET /v1/user/quota\` and read \`quota.words\` to show the counter.
+- Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
+- Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`).
 
 ## Tibetan Grammar Notes
 - \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**

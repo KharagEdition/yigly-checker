@@ -10,6 +10,7 @@ import { configRepository } from '../repositories/config.repository';
 import { groupRepository } from '../repositories/group.repository';
 import { limitOverrideRepository } from '../repositories/limit-override.repository';
 import { resolveAccess, type ResolvedAccess, type UserRole } from '../domain/access';
+import type { StoredTier } from '../domain/plans';
 import type { FirestoreUser, UserTier } from '../types';
 import logger from '../utils/logger';
 
@@ -25,11 +26,13 @@ async function load(uid: string): Promise<ResolvedAccess> {
     paid: await configRepository.getTokenLimitsForTier('paid'),
   };
 
+  const wordLimits = await configRepository.getWordLimits();
+
   const userDoc = await firestoreDb.collection(USERS_COLLECTION).doc(uid).get();
   const user = userDoc.data() as FirestoreUser | undefined;
 
   // The user's own tier, ignoring an expired temporary upgrade.
-  let userTier: UserTier = user?.tier ?? defaultTier;
+  let userTier: StoredTier = user?.tier ?? defaultTier;
   if (user?.tierExpiresAt && new Date(user.tierExpiresAt) < new Date()) userTier = defaultTier;
 
   const [group, override] = await Promise.all([
@@ -44,6 +47,7 @@ async function load(uid: string): Promise<ResolvedAccess> {
     group,
     override,
     tierLimitsFor: (t) => tierConfigs[t],
+    planLimitsFor: (p) => wordLimits[p],
   });
 }
 
