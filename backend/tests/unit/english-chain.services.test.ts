@@ -71,6 +71,7 @@ import { AppError } from '../../src/middleware/error.middleware';
 const LING = 'inclusionai/ling-3.0-flash';
 const DS_FLASH = 'deepseek/deepseek-v4-flash';
 const DS_FLASH_41 = 'deepseek/deepseek-v4.1-flash';
+const GEMINI = 'gemini-2.5-flash-lite';
 
 const grammarJson = (fixed: string) => JSON.stringify({ fixed_text: fixed, honorific_register: 'unknown' });
 const toneJson = (...v: string[]) => JSON.stringify({ variations: v });
@@ -130,9 +131,23 @@ describe('grammar (English)', () => {
     behaviors[LING] = [boom('provider error')];
     behaviors[DS_FLASH] = [boom('provider error')];
     behaviors[DS_FLASH_41] = [boom('provider error')];
+    behaviors[GEMINI] = [boom('provider error')];
 
     await expect(grammarService.check({ text, language: 'en' })).rejects.toBeInstanceOf(AppError);
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
+    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
+  });
+
+  it('OpenRouter down: Gemini answers as the last resort and the response says so', async () => {
+    const text = unique('This are wrong too.');
+    behaviors[LING] = [boom('openrouter down')];
+    behaviors[DS_FLASH] = [boom('openrouter down')];
+    behaviors[DS_FLASH_41] = [boom('openrouter down')];
+    behaviors[GEMINI] = [grammarJson('This is wrong too.')];
+
+    const result = await grammarService.check({ text, language: 'en' });
+
+    expect(result.corrected).toBe('This is wrong too.');
+    expect(result.meta).toMatchObject({ model: GEMINI, provider: 'gemini' });
   });
 
   it('language auto-detected as English also uses the chain', async () => {

@@ -14,7 +14,7 @@ import { getModelChain, getPrimaryModel, isEnglishChainActive, isTibetanChainAct
 import { getAiModelInfo } from '../../src/utils/ai-executor';
 import type { AiTask } from '../../src/config/models';
 
-const CHAIN_MODELS = ['inclusionai/ling-3.0-flash', 'deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4.1-flash'];
+const CHAIN_MODELS = ['inclusionai/ling-3.0-flash', 'deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4.1-flash', 'gemini-2.5-flash-lite'];
 const TIBETAN_MODELS = ['deepseek/deepseek-v4.1-flash-1017', 'deepseek/deepseek-v4.1-flash', 'tencent/hy3', 'gemini-2.5-flash-lite'];
 
 describe('model routing', () => {
@@ -43,7 +43,7 @@ describe('model routing', () => {
     it.each(['grammar', 'tone', 'humanize'] as AiTask[])('%s uses the English chain', task => {
       const chain = getModelChain(task, 'en');
       expect(chain?.map(s => s.model)).toEqual(CHAIN_MODELS);
-      expect(chain?.map(s => s.attempts)).toEqual([1, 2, 1]);
+      expect(chain?.map(s => s.attempts)).toEqual([1, 2, 1, 1]);
     });
 
     it('starts with ling-3.0-flash', () => {
@@ -51,11 +51,21 @@ describe('model routing', () => {
       expect(getAiModelInfo('tone', 'en')).toEqual({ model: 'inclusionai/ling-3.0-flash', provider: 'openrouter' });
     });
 
+    it('ends with Gemini, the last resort for when OpenRouter itself is failing', () => {
+      const chain = getModelChain('grammar', 'en');
+      expect(chain?.[chain.length - 1]).toEqual({ model: 'gemini-2.5-flash-lite', attempts: 1 });
+    });
+
+    it('has no last resort when the Gemini key is missing (the real error is kept, not a confusing one)', () => {
+      env.GEMINI_API_KEY = undefined;
+      expect(getModelChain('grammar', 'en')?.map(s => s.model)).toEqual(CHAIN_MODELS.slice(0, 3));
+    });
+
     it('returns a copy, so a caller cannot change the shared chain', () => {
       const chain = getModelChain('grammar', 'en');
       chain?.pop();
       chain![0].attempts = 99;
-      expect(getModelChain('grammar', 'en')?.map(s => s.attempts)).toEqual([1, 2, 1]);
+      expect(getModelChain('grammar', 'en')?.map(s => s.attempts)).toEqual([1, 2, 1, 1]);
     });
   });
 

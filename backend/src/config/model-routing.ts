@@ -3,6 +3,7 @@
  *
  *   English grammar, tone and humanize -> the English model chain (OpenRouter):
  *       inclusionai/ling-3.0-flash -> deepseek/deepseek-v4-flash -> deepseek/deepseek-v4.1-flash
+ *       -> the task default (Gemini), once, as the last resort if OpenRouter itself is failing
  *   Tibetan grammar, tone, humanize and translation (Tibetan source) -> the Tibetan model chain:
  *       deepseek/deepseek-v4.1-flash-1017 -> deepseek/deepseek-v4.1-flash -> tencent/hy3
  *       -> gemini-2.5-flash-lite (the old default, as the last resort)
@@ -56,6 +57,20 @@ function tibetanChain(): ChainStep[] {
 }
 
 /**
+ * One last attempt on the task's default model (Gemini), after every OpenRouter model has failed.
+ * It matters when OpenRouter itself is down or out of credit: users keep getting answers, at the
+ * old (higher) price, instead of an error. Skipped when that model's key is not configured, so a
+ * missing key can never replace the real error with a confusing one.
+ */
+function lastResortStep(task: AiTask): ChainStep | null {
+  const model = getModelForTask(task);
+  const provider = getProviderForModel(model);
+  if (!provider || !hasKeyFor(provider)) return null;
+  if (ENGLISH_MODEL_CHAIN.some(step => step.model === model)) return null;
+  return { model, attempts: 1 };
+}
+
+/**
  * The chain of models for a request, or null when the request uses the default model.
  * English grammar, tone and humanize, and Tibetan grammar, tone, humanize and translation get a
  * chain. The rest keeps the default model.
@@ -69,7 +84,8 @@ export function getModelChain(task?: AiTask, language?: string): ChainStep[] | n
   if (language !== 'en') return null;
   if (!ENGLISH_CHAIN_TASKS.includes(task)) return null;
   if (!isEnglishChainActive()) return null;
-  return ENGLISH_MODEL_CHAIN.map(step => ({ ...step }));
+  const lastResort = lastResortStep(task);
+  return [...ENGLISH_MODEL_CHAIN.map(step => ({ ...step })), ...(lastResort ? [lastResort] : [])];
 }
 
 /** The model a request is expected to use first (shown in logs and response meta). */
