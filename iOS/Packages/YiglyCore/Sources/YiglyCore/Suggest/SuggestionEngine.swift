@@ -30,10 +30,14 @@ public struct TypingContext: Equatable, Sendable {
     public let currentWord: String
     /// Up to the last two complete words before it, oldest first.
     public let previousWords: [String]
+    /// The current word starts a sentence (nothing before it, or `.`, `!`,
+    /// `?` or a line break), so next-word prediction uses sentence starts.
+    public let startsSentence: Bool
 
-    public init(currentWord: String, previousWords: [String] = []) {
+    public init(currentWord: String, previousWords: [String] = [], startsSentence: Bool? = nil) {
         self.currentWord = currentWord
         self.previousWords = previousWords
+        self.startsSentence = startsSentence ?? previousWords.isEmpty
     }
 
     /// Parses the end of `textBeforeCursor`. A word is a run of letters, digits,
@@ -45,16 +49,17 @@ public struct TypingContext: Equatable, Sendable {
         let current = String(textBeforeCursor.reversed().prefix(while: isWordCharacter).reversed())
         let rest = textBeforeCursor.dropLast(current.count)
         let words = rest.split(whereSeparator: { !isWordCharacter($0) }).suffix(2).map(String.init)
-        self.init(currentWord: current, previousWords: words)
+        let lastMark = rest.last(where: { !$0.isWhitespace || $0.isNewline })
+        let startsSentence = lastMark.map { ".!?".contains($0) || $0.isNewline } ?? true
+        self.init(currentWord: current, previousWords: words, startsSentence: startsSentence)
     }
 }
 
 /// A source of word suggestions and autocorrections for one language.
 ///
-/// v1 for English wraps Apple's on-device `UITextChecker` (keyboard target).
-/// The planned replacement is the AOSP LatinIME suggestion core (Apache-2.0),
-/// which adds keyboard-proximity correction and next-word prediction; it plugs
-/// in behind this same protocol.
+/// English uses `LatinEnglishEngine` (YiglyEnglish), a Swift port of the AOSP
+/// LatinIME suggestion core, with Apple's `UITextChecker` as the fallback
+/// (`SystemEnglishEngine`, keyboard target).
 public protocol SuggestionEngine: AnyObject {
     /// Up to three suggestions for the suggestion bar.
     func suggestions(for context: TypingContext) -> [Suggestion]

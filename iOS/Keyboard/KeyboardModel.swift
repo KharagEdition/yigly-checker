@@ -39,7 +39,7 @@ final class KeyboardModel: ObservableObject {
     private let engine: TypingEngine
     private var repeatTimer: Timer?
 
-    init(engine: TypingEngine = TypingEngine(english: SystemEnglishEngine()),
+    init(engine: TypingEngine = TypingEngine(english: EnglishEngineFactory.make()),
          api: APIClient = APIClient()) {
         self.engine = engine
         self.assistant = AssistantModel(api: api)

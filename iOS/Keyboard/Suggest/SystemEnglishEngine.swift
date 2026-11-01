@@ -1,13 +1,13 @@
 import UIKit
 import YiglyCore
+import YiglyEnglish
 
 /// English suggestions from Apple's on-device spell checker (`UITextChecker`).
 ///
-/// This is the v1 engine: free, offline, no Full Access needed. Its limits:
-/// completions come back alphabetically (we re-rank by learned use and length),
-/// it doesn't know which keys are neighbours, and it can't predict the next
-/// word. The planned upgrade is the AOSP LatinIME suggestion core behind the
-/// same `SuggestionEngine` protocol (see iOS/README.md).
+/// The fallback engine, used only if the LatinIME dictionary can't be loaded
+/// (see `EnglishEngineFactory`). Its limits: completions come back
+/// alphabetically (we re-rank by learned use and length), it doesn't know
+/// which keys are neighbours, and it can't predict the next word.
 final class SystemEnglishEngine: SuggestionEngine {
     private let checker = UITextChecker()
     private let language = "en_US"
