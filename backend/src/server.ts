@@ -21,6 +21,7 @@ import { initAiProvider } from './providers/ai/ai.factory';
 import { configRepository } from './repositories/config.repository';
 import { initCache, closeCache } from './utils/cache';
 import logger, { lifecycleLog } from './utils/logger';
+import { analytics } from './analytics/analytics.service';
 
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
@@ -95,6 +96,7 @@ async function shutdown(signal: string): Promise<void> {
     logger.info('HTTP server closed');
 
     try {
+      await analytics.flush(); // write queued analytics events before exit
       await Promise.all([closeCache(), firestoreDb.terminate()]);
       logger.info('All connections closed');
       process.exit(0);

@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@google-cloud/bigquery": "^8.3.1",
     "@langchain/anthropic": "^0.3.9",
     "@langchain/core": "^0.3.22",
     "@langchain/google-genai": "^0.1.6",

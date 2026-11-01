@@ -11,7 +11,20 @@ Postgres / Supabase / MongoDB without a rewrite.
 ## Build status
 
 **Phase A (roles, groups, limits, profile) — built** on branch `feat/data-model-roles-groups`.
-Events (§7) go to BigQuery and are **not** built yet; everything else here stays in Firestore.
+**Events backend — built** on the same branch: our own BigQuery store instead of a third-party tool
+(decision 2026-10-31; this replaces the PostHog suggestion in §7). Everything else stays in Firestore.
+
+Events, as built (`backend/src/analytics/`):
+- Store: BigQuery `yigly-checker.analytics.events` (US), created on first write, partitioned by day,
+  clustered by event/user/platform. Columns: ids, time, source, user/anon/session id, platform,
+  app version, OS, device, locale, screen, role, tier, group, age group, country, request id, `props` (JSON).
+- `POST /v1/events` — web and apps send batches (≤ 50) of events from the fixed list in
+  `analytics/event-names.ts`; sign-in optional; 60 batches/min per IP; answers 202 at once.
+- Server events: `api_request` (one per AI call: feature, status, latency, text length, language,
+  tone/voice, estimated tokens — never the text), `user_signed_up`, `user_logged_in`.
+- Consent: analytics off (or under-18 without opting in) → stored without user id, age group, country.
+- Switch: `ANALYTICS_SINK=bigquery` (default `none`). Check: `POST /admin/analytics/selftest`.
+- Not built yet: sending events from the website and Android, dashboards, the analysis chat.
 
 What exists now:
 - `users.role` (`user | tester | support | admin | owner`) and `users.groupId`; older accounts without them are treated as `user`.

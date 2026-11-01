@@ -25,6 +25,7 @@
  *   POST   /admin/groups/:id/members              — add members by uid or email
  *   DELETE /admin/groups/:id/members/:uid         — remove a member
  *   GET    /admin/audit                           — recent admin actions
+ *   POST   /admin/analytics/selftest              — write one test event to BigQuery and report
  */
 import { Router } from 'express';
 import { adminMiddleware } from '../../middleware/admin.middleware';
@@ -44,6 +45,7 @@ import { profileRepository } from '../../repositories/profile.repository';
 import { userRepository } from '../../repositories/user.repository';
 import { auditRepository } from '../../repositories/audit.repository';
 import { accessService } from '../../services/access.service';
+import { analytics } from '../../analytics/analytics.service';
 import {
   addMembersSchema,
   createGroupSchema,
@@ -493,6 +495,17 @@ router.get('/audit', async (req, res, next) => {
     const limit = Math.min(Number(req.query.limit) || 50, 200);
     const targetId = typeof req.query.targetId === 'string' ? req.query.targetId : undefined;
     res.status(200).json({ success: true, data: { entries: await auditRepository.list(limit, targetId) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── Analytics health ────────────────────────────────────────────────────────────
+
+/** Writes one `analytics_selftest` row to BigQuery right now; 200 with ok:false explains a failure. */
+router.post('/analytics/selftest', async (_req, res, next) => {
+  try {
+    res.status(200).json({ success: true, data: await analytics.selfTest() });
   } catch (err) {
     next(err);
   }
