@@ -9,6 +9,7 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 | `YiglyChecker` (`App/`) | Containing app: Google sign-in, then four tabs: Home (keyboard setup, a field to try it), History, Account (plan, usage, Premium), Settings. |
 | `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Tone, Translate, Humanize). |
 | `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
+| `YiglyEnglish` (same package) | English suggestion engine: a Swift port of the AOSP LatinIME suggestion core plus its 7.7 MB dictionary. Only the keyboard links it. |
 
 ## What the keyboard does
 
@@ -27,7 +28,24 @@ stacking (`g.yag` → གཡག).
 
 **English**: QWERTY, auto-capitals, double-space for a period, autocorrect on
 space with **backspace to undo** (the word is then learned), and a three-slot
-suggestion bar.
+suggestion bar. Suggestions come from `LatinEnglishEngine`, a Swift port of
+the AOSP LatinIME suggestion core (Apache-2.0):
+- typo correction that knows the key layout (`hwllo` → hello because w is
+  next to e), plus swapped, missing and extra letters (`teh`, `becuase`,
+  `acommodate`), apostrophes (`dont` → don't) and AOSP's shortcut list (`alot` → a lot);
+- completions ranked by word frequency (`mornin` → morning);
+- next-word prediction after a space (`How are ` → you), and the previous word
+  re-ranks what you're typing (`I want to g` → go);
+- learned words: tap your own word or backspace an autocorrection, and it is
+  never corrected again and shows up as a completion.
+
+Autocorrect uses LatinIME's "modest" threshold, and three safety rules on top:
+a dictionary or learned word is never replaced, shortcuts only replace
+non-words, and completions are only offered, never applied. If the dictionary
+can't be loaded, the keyboard falls back to Apple's `UITextChecker`
+(`SystemEnglishEngine`); `UITextChecker` also vouches for words that aren't in
+our dictionary at all, such as names. Dictionary sources and how to rebuild it:
+`Tools/EnglishDictionary/README.md`.
 
 **Keys** (all layouts):
 - **Preview**: a character key shows an enlarged balloon above it while pressed.
@@ -114,13 +132,14 @@ They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
 ```
 
-101 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+123 tests cover the API client (token refresh, error mapping, quota/stats/documents,
 purchase verification, history recording), keyboard settings, correction
 locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, Tibetan
-prediction and autocorrect, the
-`TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
-autocorrect + undo), the long-press alternates table, the strip's
-slide-to-select math (`AlternatesStrip`), and the feedback and theme switches.
+prediction and autocorrect, the `TypingEngine` key-by-key behaviour (Stack,
+tsheg/shad, Wylie commit, autocorrect + undo), the English engine against the
+real dictionary (typos, completions, next word, learned words, key geometry,
+memory), the long-press alternates table, the strip's slide-to-select math
+(`AlternatesStrip`), and the feedback and theme switches.
 (`Packages/YiglyCore/.gitattributes` keeps the Wylie vector file LF; with
 `core.autocrlf=true` a CRLF copy fails to parse.) They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
@@ -135,6 +154,13 @@ These behave differently per host app and can't be verified in code:
 - How much text `documentContextBeforeInput` exposes in each app.
 - Reading the shared Keychain from the keyboard with Full Access on and off.
 - Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
+  The English engine measured on Linux: the 7.4 MB dictionary is memory-mapped
+  (clean, file-backed pages, which iOS doesn't count against the limit),
+  +0.6 MB heap after 132 queries, about 1 ms per query in a release build.
+  Check the footprint and the speed of typing on an older iPhone.
+- English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
+  inside the keyboard extension (otherwise the `UITextChecker` fallback is used
+  silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
 - Apple's own Tibetan layout, for comparison (screenshots of every layer).
 - Key polish:
   - The preview balloon and long-press strip on the top row: they rise into the
@@ -150,10 +176,11 @@ These behave differently per host app and can't be verified in code:
 
 ## Next steps
 
-- **English suggestions v2:** port the AOSP LatinIME suggestion core (C++,
-  Apache-2.0 — never from the GPL forks HeliBoard/OpenBoard) behind
-  `SuggestionEngine`: keyboard-proximity typo correction, next-word prediction,
-  user dictionary. v1 uses Apple's `UITextChecker`.
+- **English engine, next steps:** pass real touch coordinates from the key
+  views (`TouchPoint` already takes them; LatinIME is much sharper with them);
+  learn the user's word pairs (LatinIME's user-history dictionary); two-word
+  context (trigrams: "Thank you very" → much); multi-word fixes ("ofthe" → of
+  the); a setting for the autocorrect level.
 - **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
   research notes on Monlam and OpenPecha).
 - Sign in with Apple (App Store review usually expects it next to Google).

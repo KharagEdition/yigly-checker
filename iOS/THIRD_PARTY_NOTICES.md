@@ -73,7 +73,55 @@ contributors). The full Apache License 2.0 text is in
 `Packages/YiglyCore/Tests/YiglyCoreTests/Resources/EWTS-TEST-LICENSE.txt` and
 at https://www.apache.org/licenses/LICENSE-2.0.
 
-## 3. Swift packages (fetched at build time)
+## 3. English suggestion engine and word list — AOSP LatinIME
+
+`Packages/YiglyCore/Sources/YiglyEnglish/LatinSuggest.swift` and
+`KeyboardGeometry.swift` are a Swift port of the typing part of the LatinIME
+suggestion core (`native/jni/src/suggest/core/suggest.cpp`,
+`suggest/policyimpl/typing/typing_traversal.h`, `typing_weighting.h`,
+`typing_scoring.h`, `scoring_params.cpp`, `suggest/core/layout/proximity_info*`,
+`additional_proximity_chars.cpp`) and of its autocorrect threshold logic
+(`utils/autocorrection_threshold_utils.cpp`, `AutoCorrectionUtils.java`,
+`config-auto-correction-thresholds.xml`). The word list, frequencies and
+whitelist shortcuts in `Packages/YiglyCore/Sources/YiglyEnglish/Resources/en_US.ygld`
+come from `dictionaries/en_US_wordlist.combined.gz`. Source:
+https://android.googlesource.com/platform/packages/inputmethods/LatinIME,
+commit `127336e9f29d69607eab55982324b210279ae8c5`. Provenance details:
+`Tools/EnglishDictionary/README.md`.
+
+```
+Copyright (c) 2008, The Android Open Source Project
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Modified by Kharag Edition (Yigly Checker), 2026: ported from C++ to Swift
+(typing only: no gesture input, multi-word results or digraphs); beam ordered
+by cost plus the best reachable word frequency; word list re-encoded into
+our own trie format with added next-word data.
+```
+
+The full Apache License 2.0 text is in
+`Packages/YiglyCore/Tests/YiglyCoreTests/Resources/EWTS-TEST-LICENSE.txt` and
+at https://www.apache.org/licenses/LICENSE-2.0.
+
+## 4. English next-word data — Tatoeba
+
+The next-word (bigram) statistics in `en_US.ygld` were counted from the English
+sentences of Tatoeba (https://tatoeba.org), export of 2026-11-01. Only word-pair
+statistics are included, no sentences. Tatoeba's data is released under
+Creative Commons Attribution 2.0 France (CC BY 2.0 FR),
+https://creativecommons.org/licenses/by/2.0/fr/ (some sentences under CC0).
+Changes: sentences tokenized and counted into word-pair probabilities; the
+names "Tom" and "Mary" and the word "Boston" left out of the counts.
+
+## 5. Swift packages (fetched at build time)
 
 - Firebase iOS SDK — Apache License 2.0 — https://github.com/firebase/firebase-ios-sdk
 - Google Sign-In for iOS — Apache License 2.0 — https://github.com/google/GoogleSignIn-iOS

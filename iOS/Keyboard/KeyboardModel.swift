@@ -50,7 +50,7 @@ final class KeyboardModel: ObservableObject {
     /// (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
     /// personal learning lives in the same App Group defaults.
     init(engine: TypingEngine = TypingEngine(
-            english: SystemEnglishEngine(),
+            english: EnglishEngineFactory.make(),
             tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
             settings: KeyboardSettings.sharedDefaults),
          api: APIClient = APIClient()) {
