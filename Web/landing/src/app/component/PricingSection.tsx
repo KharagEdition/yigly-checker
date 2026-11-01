@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useT, type MessageKey } from "@/lib/i18n";
 
 type Billing = "monthly" | "yearly";
 
@@ -14,63 +15,45 @@ type Billing = "monthly" | "yearly";
 const YEARLY_DISCOUNT = 0.5;
 
 interface Plan {
-  name: string;
-  description: string;
+  id: "free" | "starter" | "premium" | "enterprise";
   /** USD per month on monthly billing; null = custom quote. */
   monthlyPrice: number | null;
-  /** Words included, as shown on the card. */
-  words: string;
-  pages?: string;
-  features: string[];
+  /** Second line under the words included, if any. */
+  sub?: MessageKey;
+  features: MessageKey[];
   featured?: boolean;
 }
 
+// Name, description and words line come from "pricing.<id>.name|desc|words".
 const PLANS: Plan[] = [
   {
-    name: "Free",
-    description: "Check short texts every day.",
+    id: "free",
     monthlyPrice: 0,
-    words: "2,000 words a day",
+    sub: "pricing.free.sub",
     features: [
-      "Grammar and spelling as you write",
-      "Rewrite in different styles",
-      "Translate between 95 languages",
-      "Up to 500 characters per check",
-      "Web and Android",
+      "pricing.free.f1",
+      "pricing.free.f2",
+      "pricing.free.f3",
+      "pricing.free.f4",
+      "pricing.webAndroid",
     ],
   },
   {
-    name: "Starter",
-    description: "Everyday checking for students and regular writers.",
+    id: "starter",
     monthlyPrice: 2,
-    words: "200,000 words a month",
-    pages: "≈ 400 A4 pages of English",
-    features: [
-      "Everything in Free",
-      "Up to 2,000 characters per check",
-      "Words roll over the whole month, not per day",
-      "Web and Android",
-    ],
+    sub: "pricing.starter.sub",
+    features: ["pricing.starter.f1", "pricing.starter.f2", "pricing.starter.f3", "pricing.webAndroid"],
   },
   {
-    name: "Premium",
-    description: "For serious writers who write a lot.",
+    id: "premium",
     monthlyPrice: 5,
-    words: "Unlimited words",
     featured: true,
-    features: [
-      "Everything in Starter",
-      "Humanizer, including “My voice”",
-      "Up to 5,000 characters per check",
-      "Web and Android",
-    ],
+    features: ["pricing.premium.f1", "pricing.premium.f2", "pricing.premium.f3", "pricing.webAndroid"],
   },
   {
-    name: "Enterprise",
-    description: "For schools and organizations.",
+    id: "enterprise",
     monthlyPrice: null,
-    words: "Limits set for your team",
-    features: ["Everything in Premium", "Accounts for your whole team", "Help getting set up"],
+    features: ["pricing.enterprise.f1", "pricing.enterprise.f2", "pricing.enterprise.f3"],
   },
 ];
 
@@ -79,8 +62,9 @@ function formatUsd(amount: number): string {
 }
 
 function PriceBlock({ plan, billing }: { plan: Plan; billing: Billing }) {
+  const t = useT();
   if (plan.monthlyPrice === null) {
-    return <span className="text-3xl font-bold text-foreground">Custom</span>;
+    return <span className="text-3xl font-bold text-foreground">{t("pricing.custom")}</span>;
   }
   if (plan.monthlyPrice === 0) {
     return <span className="text-4xl font-bold text-foreground">$0</span>;
@@ -98,10 +82,12 @@ function PriceBlock({ plan, billing }: { plan: Plan; billing: Billing }) {
           </span>
         )}
         <span className="text-4xl font-bold text-foreground">{formatUsd(perMonth)}</span>
-        <span className="text-foreground-secondary">/month</span>
+        <span className="text-foreground-secondary">{t("pricing.perMonth")}</span>
       </div>
       <p className="text-xs text-foreground-tertiary mt-1">
-        {billing === "yearly" ? `Billed ${formatUsd(perMonth * 12)} yearly` : "Billed monthly"}
+        {billing === "yearly"
+          ? t("pricing.billedYearly", { amount: formatUsd(perMonth * 12) })
+          : t("pricing.billedMonthly")}
       </p>
     </div>
   );
@@ -126,15 +112,16 @@ function CheckIcon() {
 
 export default function PricingSection() {
   const [billing, setBilling] = useState<Billing>("monthly");
+  const t = useT();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-10">
         <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-          Choose Your Plan
+          {t("pricing.title")}
         </h2>
         <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-          Flexible pricing for individuals, educators, and organizations.
+          {t("pricing.intro")}
         </p>
       </div>
 
@@ -142,7 +129,7 @@ export default function PricingSection() {
       <div className="flex justify-center mb-12">
         <div
           role="group"
-          aria-label="Billing period"
+          aria-label={t("pricing.billingPeriod")}
           className="inline-flex items-center p-1 rounded-full bg-surface-elevated border border-border"
         >
           {(["monthly", "yearly"] as const).map((option) => (
@@ -157,14 +144,14 @@ export default function PricingSection() {
                   : "text-foreground-secondary hover:text-foreground"
               }`}
             >
-              {option === "monthly" ? "Monthly" : "Yearly"}
+              {option === "monthly" ? t("pricing.monthly") : t("pricing.yearly")}
               {option === "yearly" && (
                 <span
                   className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                     billing === "yearly" ? "bg-on-primary/15" : "bg-success-subtle text-success"
                   }`}
                 >
-                  Save 50%
+                  {t("pricing.save")}
                 </span>
               )}
             </button>
@@ -175,7 +162,7 @@ export default function PricingSection() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         {PLANS.map((plan) => (
           <motion.div
-            key={plan.name}
+            key={plan.id}
             className={`bg-surface-elevated border rounded-xl overflow-hidden transition-all flex flex-col relative ${
               plan.featured
                 ? "border-primary shadow-lg"
@@ -186,30 +173,30 @@ export default function PricingSection() {
           >
             {plan.featured && (
               <div className="absolute top-0 right-0 bg-primary text-on-primary text-xs font-semibold px-3 py-1 rounded-bl-lg">
-                POPULAR
+                {t("pricing.popular")}
               </div>
             )}
             <div className="p-7 border-b border-border">
-              <h3 className="text-2xl font-bold text-foreground mb-3">{plan.name}</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-3">{t(`pricing.${plan.id}.name`)}</h3>
               <div className="min-h-[68px] mb-3">
                 <PriceBlock plan={plan} billing={billing} />
               </div>
               <p className="text-foreground-secondary text-sm leading-relaxed">
-                {plan.description}
+                {t(`pricing.${plan.id}.desc`)}
               </p>
             </div>
             <div className="p-7 flex flex-col flex-grow">
               <div className="mb-6 rounded-lg bg-primary-subtle px-4 py-3">
-                <p className="text-sm font-semibold text-foreground">{plan.words}</p>
-                {plan.pages && (
-                  <p className="text-xs text-foreground-secondary mt-0.5">{plan.pages}</p>
+                <p className="text-sm font-semibold text-foreground">{t(`pricing.${plan.id}.words`)}</p>
+                {plan.sub && (
+                  <p className="text-xs text-foreground-secondary mt-0.5">{t(plan.sub)}</p>
                 )}
               </div>
               <ul className="space-y-3 mb-8 flex-grow">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start">
                     <CheckIcon />
-                    <span className="text-foreground-secondary text-sm">{feature}</span>
+                    <span className="text-foreground-secondary text-sm">{t(feature)}</span>
                   </li>
                 ))}
               </ul>
@@ -221,7 +208,7 @@ export default function PricingSection() {
                     : "bg-surface border border-border text-foreground hover:bg-surface-hover hover:border-border-strong"
                 }`}
               >
-                {plan.monthlyPrice === null ? "Contact Sales" : "Get Started"}
+                {plan.monthlyPrice === null ? t("pricing.contactSales") : t("pricing.getStarted")}
               </Link>
             </div>
           </motion.div>
@@ -229,8 +216,7 @@ export default function PricingSection() {
       </div>
 
       <p className="text-center text-xs text-foreground-tertiary mt-8 max-w-2xl mx-auto">
-        Usage is counted in words. Each Tibetan syllable counts as 3 words, because Tibetan takes
-        the AI about three times as much work as English.
+        {t("pricing.footnote")}
       </p>
     </div>
   );

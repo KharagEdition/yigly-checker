@@ -8,6 +8,7 @@ import React from "react";
 import { Smartphone } from "lucide-react";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
 import MobileAssistantDemo from "./MobileAssistantDemo";
+import { useT } from "@/lib/i18n";
 
 function StoreButton({ href, top, bottom }: { href: string; top: string; bottom: string }) {
   return (
@@ -25,24 +26,24 @@ function StoreButton({ href, top, bottom }: { href: string; top: string; bottom:
 }
 
 export default function MobileAppSection() {
+  const t = useT();
   return (
     <section id="mobile" className="py-20 md:py-28 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
             <p className="text-sm font-semibold text-primary uppercase tracking-wide mb-4">
-              Mobile app
+              {t("mobile.kicker")}
             </p>
             <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-6 tracking-tight">
-              Yigly Checker for Mobile
+              {t("mobile.title")}
             </h2>
             <p className="text-lg text-foreground-secondary leading-relaxed mb-8 max-w-xl">
-              Check your Tibetan as you type in the apps you already use. Fix
-              spelling, grammar and tone in seconds, on both iOS and Android.
+              {t("mobile.body")}
             </p>
             <div className="flex flex-wrap gap-4">
-              <StoreButton href={APP_STORE_URL} top="Download on the" bottom="App Store" />
-              <StoreButton href={PLAY_STORE_URL} top="Get it on" bottom="Google Play" />
+              <StoreButton href={APP_STORE_URL} top={t("mobile.appStoreTop")} bottom="App Store" />
+              <StoreButton href={PLAY_STORE_URL} top={t("mobile.playStoreTop")} bottom="Google Play" />
             </div>
           </div>
           <MobileAssistantDemo />
