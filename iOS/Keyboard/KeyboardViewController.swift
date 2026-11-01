@@ -8,12 +8,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     private lazy var model = KeyboardModel()
     private lazy var proxyDocument = ProxyDocument(controller: self)
+    private lazy var feedback = KeyFeedbackPlayer()
+    private var hosting: UIHostingController<KeyboardRootView>?
+
+    /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
+    /// `UIDevice.playInputClick()` requires.
+    override func loadView() {
+        view = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
 
         let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
+        self.hosting = hosting
         hosting.view.backgroundColor = .clear
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(hosting)
@@ -34,12 +43,36 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // The switches may have changed in the app while the keyboard was hidden.
+        feedback.reload(hasFullAccess: hasFullAccess)
+        applyTheme()
         model.refresh()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        applyTheme()  // each text field can ask for its own keyboardAppearance
         model.refresh()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        applyTheme()
+    }
+
+    /// Dark or light keys: the host's `keyboardAppearance` first, then the system.
+    /// The override goes on the hosting controller only, so `traitCollection`
+    /// here keeps reporting the system setting.
+    private func applyTheme() {
+        let request: KeyboardTheme.HostRequest
+        switch textDocumentProxy.keyboardAppearance ?? .default {
+        case .dark: request = .dark  // `.alert` is the same value
+        case .light: request = .light
+        default: request = .default
+        }
+        let theme = KeyboardTheme.resolve(host: request, systemIsDark: traitCollection.userInterfaceStyle == .dark)
+        let style: UIUserInterfaceStyle = theme == .dark ? .dark : .light
+        if hosting?.overrideUserInterfaceStyle != style { hosting?.overrideUserInterfaceStyle = style }
     }
 
     // MARK: - KeyboardHost
@@ -49,6 +82,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     var document: TextDocument { proxyDocument }
 
     var selectedText: String? { textDocumentProxy.selectedText }
+
+    func playKeyFeedback() { feedback.keyPressed() }
+
+    func playHaptic() { feedback.haptic() }
 
     var returnKeyLabel: String {
         switch textDocumentProxy.returnKeyType ?? .default {
@@ -61,6 +98,40 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         case .route: return "route"
         default: return "return"
         }
+    }
+}
+
+/// The keyboard's root view. Adopting `UIInputViewAudioFeedback` is what lets
+/// `playInputClick()` make a sound; iOS still plays it only if the user has
+/// Keyboard Clicks on (Settings › Sounds & Haptics) and the keyboard has Full Access.
+final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+}
+
+/// Key clicks and light haptics, following the app's switches (App Group
+/// `soundEnabled` / `hapticsEnabled`, default on). Without Full Access iOS
+/// blocks both, so nothing is attempted.
+@MainActor
+final class KeyFeedbackPlayer {
+    private var settings = KeyFeedbackSettings(sound: false, haptics: false)
+    private lazy var impact = UIImpactFeedbackGenerator(style: .light)
+
+    func reload(hasFullAccess: Bool) {
+        // Without Full Access the App Group can't be read; skip the lookup.
+        let defaults = hasFullAccess ? UserDefaults(suiteName: AppConfig.appGroupID) : nil
+        settings = KeyFeedbackSettings(defaults: defaults).effective(hasFullAccess: hasFullAccess)
+        if settings.haptics { impact.prepare() }
+    }
+
+    func keyPressed() {
+        if settings.sound { UIDevice.current.playInputClick() }
+        haptic()
+    }
+
+    func haptic() {
+        guard settings.haptics else { return }
+        impact.impactOccurred()
+        impact.prepare()
     }
 }
 
