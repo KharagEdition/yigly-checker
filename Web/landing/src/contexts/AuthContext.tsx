@@ -28,15 +28,6 @@ const AUTH_TIMEOUTS = {
   STATE_DELAY: 300,      // 300ms
 } as const;
 
-const DEFAULT_QUOTA: QuotaResponse = {
-  tier: "free",
-  used: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-  limits: { dailyTokens: 500, maxRequestTokens: 10000 },
-  remaining: { dailyTokens: 500 },
-  resetAt: new Date(Date.now() + 86400000).toISOString(),
-  isExceeded: false,
-};
-
 // --------------------------------------------
 // Types
 // --------------------------------------------
@@ -121,8 +112,7 @@ function fetchQuotaInBackground(
       }
     })
     .catch(() => {
-      // Set default quota on error - non-blocking
-      setQuota(DEFAULT_QUOTA);
+      // Leave quota unknown rather than inventing a limit; the backend still enforces it.
     });
 }
 
@@ -460,8 +450,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // --------------------------------------------
 
   const tokensRemaining = useMemo(() => {
-    if (!quota) return 500;
-    return quota.remaining?.dailyTokens ?? 500;
+    // Unknown until the backend answers; don't block the user on a guessed number.
+    if (!quota) return Number.POSITIVE_INFINITY;
+    return quota.remaining?.dailyTokens ?? Number.POSITIVE_INFINITY;
   }, [quota]);
 
   const hasQuotaRemaining = useMemo(() => {

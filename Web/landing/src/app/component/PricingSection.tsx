@@ -29,7 +29,7 @@ const PLANS: Plan[] = [
     name: "Free",
     description: "Basic grammar and spelling check for casual users.",
     monthlyPrice: 0,
-    tokens: "500 tokens per day",
+    tokens: "5,000 tokens per day",
     features: [
       "Basic Grammar Checking",
       "Standard Spell Check",
