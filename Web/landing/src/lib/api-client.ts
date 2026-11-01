@@ -73,85 +73,20 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 // --------------------------------------------
-// Token Estimation Utilities
+// Errors
 // --------------------------------------------
 
-const CHARS_PER_TOKEN_MAP = {
-  cjk: 2, // Chinese, Japanese, Korean
-  latin: 4, // English, Spanish, French, German, etc.
-  default: 3, // Mixed or unknown languages
-} as const;
-
-const OUTPUT_MULTIPLIERS = {
-  grammar: 0.5,
-  tone: 1.5,
-  translation: 1.0,
-  content: 0.8,
-} as const;
-
-const MIN_TOKENS_BY_TASK = {
-  grammar: { input: 5, output: 3 },
-  tone: { input: 5, output: 8 },
-  translation: { input: 5, output: 6 },
-  content: { input: 5, output: 20 },
-} as const;
-
-export function getCharsPerToken(language: string): number {
-  const lowerLang = language.toLowerCase();
-
-  // CJK languages
-  if (["chinese", "japanese", "korean", "zh", "ja", "ko", "tibetan", "bo"]
-    .some(l => lowerLang.includes(l))) {
-    return CHARS_PER_TOKEN_MAP.cjk;
+/** A failed API call, with the backend's error code (e.g. WORD_LIMIT_REACHED) and details. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly status: number,
+    public readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+    this.name = "ApiError";
   }
-
-  // Latin languages
-  if (["english", "spanish", "french", "german", "italian", "portuguese", "dutch",
-      "en", "es", "fr", "de", "it", "pt", "nl"]
-    .some(l => lowerLang.includes(l) || lowerLang.startsWith(l))) {
-    return CHARS_PER_TOKEN_MAP.latin;
-  }
-
-  return CHARS_PER_TOKEN_MAP.default;
-}
-
-export function estimateTokens(
-  text: string,
-  task: keyof typeof OUTPUT_MULTIPLIERS = "grammar",
-  language = "english",
-  maxLength?: number
-): { input: number; output: number; total: number } {
-  const charsPerToken = getCharsPerToken(language);
-
-  // Use minimum tokens for very short texts
-  if (text.length < 20) {
-    const min = MIN_TOKENS_BY_TASK[task];
-    return {
-      input: min.input,
-      output: min.output,
-      total: min.input + min.output,
-    };
-  }
-
-  const estimatedInput = Math.ceil(text.length / charsPerToken);
-  const multiplier = OUTPUT_MULTIPLIERS[task];
-
-  let estimatedOutput: number;
-  if (task === "content" && maxLength) {
-    estimatedOutput = Math.ceil(maxLength / charsPerToken);
-  } else if (task === "content") {
-    estimatedOutput = 1000;
-  } else {
-    estimatedOutput = Math.ceil(estimatedInput * multiplier);
-  }
-
-  // Add small buffer for accuracy
-  const BUFFER = 1.05;
-  return {
-    input: Math.ceil(estimatedInput * BUFFER),
-    output: Math.ceil(estimatedOutput * BUFFER),
-    total: Math.ceil((estimatedInput + estimatedOutput) * BUFFER),
-  };
 }
 
 // --------------------------------------------
@@ -182,9 +117,14 @@ class ApiClient {
     }
 
     if (!response.ok) {
-      const error = await response.json()
-        .catch(() => ({ message: "Request failed" }));
-      throw new Error(error.error?.message || error.message || "Request failed");
+      const body = await response.json().catch(() => ({}));
+      const err = body.error ?? {};
+      throw new ApiError(
+        err.message || body.message || "Request failed. Please try again.",
+        err.code || "REQUEST_FAILED",
+        response.status,
+        err.details,
+      );
     }
 
     const json = await response.json();

@@ -155,7 +155,30 @@ export interface ContentGenerateResponse {
 // Quota Types
 // --------------------------------------------
 
+export type Plan = "free" | "starter" | "premium";
+
+/** Word usage for the current period (backend GET /v1/user/quota → quota.words). */
+export interface WordUsage {
+  unit: "words";
+  period: "day" | "month";
+  used: number;
+  /** null = unlimited */
+  limit: number | null;
+  /** null = unlimited */
+  remaining: number | null;
+  /** Characters per request; null = no plan cap. */
+  maxChars: number | null;
+  resetAt: string;
+  isExceeded: boolean;
+  usedToday?: number;
+  tibetanSyllableWeight?: number;
+}
+
 export interface QuotaResponse {
+  plan?: Plan;
+  unlimited?: boolean;
+  words?: WordUsage;
+  /** Legacy fields (servers before the switch to words). */
   tier: "free" | "paid";
   used: {
     inputTokens: number;

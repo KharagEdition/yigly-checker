@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, LogOut, ChevronDown, Coins } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { PLAN_LABEL, wordsLeftText } from "@/lib/plan-display";
 import { Avatar } from "@/components/Avatar";
 import Link from "next/link";
 
@@ -28,7 +29,8 @@ export function AuthButton({
     signIn,
     signOut,
     tier,
-    tokensRemaining,
+    plan,
+    wordUsage,
     isSigningIn,
   } = useAuth();
 
@@ -142,14 +144,14 @@ export function AuthButton({
                         : "bg-surface border border-border text-foreground-secondary"
                     }`}
                   >
-                    {tier === "paid" ? "Pro" : "Free"}
+                    {PLAN_LABEL[plan]}
                   </span>
                 </div>
-                {tier === "free" && (
+                {wordUsage?.limit !== null && (
                   <div className="flex items-center gap-2 mt-2">
                     <Coins size={14} className="text-foreground-tertiary" />
                     <span className="text-xs text-foreground-secondary">
-                      {tokensRemaining} tokens left
+                      {wordsLeftText(wordUsage)}
                     </span>
                   </div>
                 )}
@@ -257,14 +259,14 @@ export function AuthButton({
                       : "bg-surface border border-border text-foreground-secondary"
                   }`}
                 >
-                  {tier === "paid" ? "Pro" : "Free"}
+                  {PLAN_LABEL[plan]}
                 </span>
               </div>
-              {tier === "free" && (
+              {wordUsage?.limit !== null && (
                 <div className="flex items-center gap-2">
                   <Coins size={14} className="text-warning" />
                   <span className="text-sm text-foreground">
-                    {tokensRemaining} tokens left today
+                    {wordsLeftText(wordUsage)}
                   </span>
                 </div>
               )}
