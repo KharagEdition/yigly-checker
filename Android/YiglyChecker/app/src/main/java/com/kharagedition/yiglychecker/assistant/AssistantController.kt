@@ -24,7 +24,10 @@ enum class RewriteMode(val apiTone: String?, val isPremium: Boolean = false) {
     LONGER("longer"),
     ACADEMIC("academic"),
     FUNNY("funny"),
-    HUMANIZE(null, isPremium = true)
+    HUMANIZE(null, isPremium = true);
+
+    /** Counts against the daily words for Rewrite/Tone, Translate and Write (the tone modes). */
+    val usesExtras: Boolean get() = apiTone != null
 }
 
 /** Voices for the Humanizer. The first is the default. */
@@ -66,13 +69,16 @@ data class TranslateState(
  * Grammar fixes live in [session]. Like [CheckSession] this is pure Kotlin and unit-tested.
  *
  * [isPaid] is asked when the Humanizer is chosen so a free account sees the upgrade message without
- * spending a request.
+ * spending a request. [extrasLocked] says whether the plan's daily words for Rewrite/Tone, Translate
+ * and Write are used up: then tone and translation show the upgrade notice without a request.
+ * Improve (grammar fixes) keeps working.
  */
 class AssistantController(
     private val repository: AssistantRepository,
     val session: CheckSession,
     private val scope: CoroutineScope,
-    private val isPaid: () -> Boolean = { true }
+    private val isPaid: () -> Boolean = { true },
+    private val extrasLocked: () -> PlanLimitError.ExtrasLimitReached? = { null }
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -88,6 +94,19 @@ class AssistantController(
 
     /** Whether the account is on the Premium plan (the Humanizer needs it). */
     fun isPaidUser(): Boolean = isPaid()
+
+    /** The server's last "extras used up" refusal in this session. */
+    private var extrasRefusal: PlanLimitError.ExtrasLimitReached? = null
+
+    /** Why Rewrite/Tone, Translate and Write are locked, or null when they may be used. */
+    fun extrasLock(): PlanLimitError.ExtrasLimitReached? = extrasLocked() ?: extrasRefusal
+
+    /** Records a refusal; returns it as the plan error to show. */
+    private fun planErrorOf(r: ApiResult.Error): PlanLimitError? =
+        PlanLimitError.from(r).also { if (it is PlanLimitError.ExtrasLimitReached) extrasRefusal = it }
+
+    /** The locked state's message, as the API would send it. */
+    private fun PlanLimitError.ExtrasLimitReached.message(): String = toApiError().message
 
     /** Languages offered besides the pair in use. */
     val languages: List<Language> get() = LanguageRepository.getSupportedLanguages()
@@ -143,6 +162,12 @@ class AssistantController(
         val text = session.state.value.text
         val mode = _rewrite.value.mode
         rewriteJob?.cancel()
+        if (mode.usesExtras) {
+            extrasLock()?.let { lock ->
+                _rewrite.update { it.copy(loading = false, results = emptyList(), error = lock.message(), planError = lock) }
+                return
+            }
+        }
         if (text.isBlank()) return
 
         when (mode) {
@@ -193,7 +218,7 @@ class AssistantController(
                             it.copy(loading = false, results = r.data.variations, index = 0)
                         }
                         is ApiResult.Error -> _rewrite.update {
-                            it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                            it.copy(loading = false, error = r.message, planError = planErrorOf(r))
                         }
                         ApiResult.Loading -> Unit
                     }
@@ -225,6 +250,7 @@ class AssistantController(
                 val (s, t) = defaultPair(text)
                 _translate.value = TranslateState(source = s, target = t)
             }
+            extrasLock()?.let { lock -> _translate.update { it.copy(error = lock.message(), planError = lock) } }
             return
         }
         val t = _translate.value
@@ -276,12 +302,16 @@ class AssistantController(
     private fun runTranslation(source: Language, target: Language) {
         val text = session.state.value.text
         translateJob?.cancel()
+        extrasLock()?.let { lock ->
+            _translate.value = TranslateState(source = source, target = target, error = lock.message(), planError = lock)
+            return
+        }
         translateJob = scope.launch {
             _translate.value = TranslateState(source = source, target = target, loading = true)
             when (val r = repository.translate(text, target.code, source.code)) {
                 is ApiResult.Success -> _translate.update { it.copy(loading = false, result = r.data.translated) }
                 is ApiResult.Error -> _translate.update {
-                    it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                    it.copy(loading = false, error = r.message, planError = planErrorOf(r))
                 }
                 ApiResult.Loading -> Unit
             }

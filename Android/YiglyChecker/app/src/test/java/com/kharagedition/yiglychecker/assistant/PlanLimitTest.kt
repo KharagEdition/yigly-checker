@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.domain.model.PlanErrorCodes
 import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.UserQuota
+import com.kharagedition.yiglychecker.domain.model.WordExtras
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
@@ -22,7 +23,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlanLimitTest {
 
-    private val free = UserQuota(plan = Plan.FREE, period = UsagePeriod.DAY, limitWords = 2_000, remainingWords = 2_000, maxChars = 500)
+    private val free = UserQuota(plan = Plan.FREE, period = UsagePeriod.DAY, limitWords = 5_000, remainingWords = 5_000, maxChars = 500)
     private val long = "word ".repeat(120) // 600 characters
     private val short = "She dont like teh cat"
 
@@ -112,6 +113,115 @@ class PlanLimitTest {
         c.openTab(AssistantTab.TRANSLATE)
         runCurrent()
         assertEquals(expected, c.translate.value.planError)
+    }
+
+    // ── Words for Rewrite/Tone, Translate and Write (Free's extras) ─────────
+
+    private val extrasRefusal = ApiResult.Error(
+        message = "Your plan includes 200 words a day for Rewrite, Translate and Write.",
+        code = 429,
+        errorCode = "WORD_LIMIT_REACHED",
+        details = mapOf("plan" to "free", "scope" to "extras", "used" to 200.0, "limit" to 200.0, "resetAt" to "2999-01-01T00:00:00.000Z")
+    )
+    private val extrasLock = PlanLimitError.ExtrasLimitReached(limit = 200, used = 200, resetAt = "2999-01-01T00:00:00.000Z", plan = Plan.FREE)
+    private val extrasUsedUp = free.copy(
+        remainingWords = 4_000,
+        resetAt = "2999-01-01T00:00:00.000Z",
+        extras = WordExtras(used = 200, limit = 200, remaining = 0, isExceeded = true)
+    )
+
+    @Test
+    fun `used-up extras lock tone, translate and generate but not grammar`() = runTest {
+        val fake = FakeAssistantRepository()
+        val repo = PlanLimitedAssistantRepository(fake) { extrasUsedUp }
+
+        val tone = repo.adjustTone(short, "formal") as ApiResult.Error
+        val translation = repo.translate(short, "tibetan", "english") as ApiResult.Error
+        val generated = repo.generateContent("Write a poem", null, 100).toList().single()
+
+        assertEquals(extrasLock, PlanLimitError.from(tone))
+        assertEquals(extrasLock, PlanLimitError.from(translation))
+        assertTrue(generated is SseEvent.Error)
+        assertEquals(0, fake.toneCalls + fake.translateCalls)
+        assertTrue(repo.checkGrammar(short) is ApiResult.Success)
+        assertEquals(1, fake.grammarCalls)
+    }
+
+    @Test
+    fun `a 429 with scope extras locks the next calls and is reported`() = runTest {
+        val fake = FakeAssistantRepository().apply { tone = { _, _ -> extrasRefusal } }
+        val reported = mutableListOf<PlanLimitError.ExtrasLimitReached>()
+        val repo = PlanLimitedAssistantRepository(fake, onExtrasUsedUp = { reported += it }) { free }
+
+        assertEquals(extrasLock, PlanLimitError.from(repo.adjustTone(short, "formal") as ApiResult.Error))
+        assertEquals(listOf(extrasLock), reported)
+
+        // Not sent: the server already said no for today.
+        assertTrue(repo.translate(short, "tibetan", "english") is ApiResult.Error)
+        assertEquals(1, fake.toneCalls)
+        assertEquals(0, fake.translateCalls)
+        assertTrue(repo.checkGrammar(short) is ApiResult.Success)
+
+        // The cached quota remembers it.
+        assertTrue(free.withExtrasUsedUp(extrasLock).extrasUsedUp())
+    }
+
+    @Test
+    fun `a past extras refusal no longer locks`() = runTest {
+        val old = extrasRefusal.copy(details = extrasRefusal.details + ("resetAt" to "2000-01-01T00:00:00.000Z"))
+        val fake = FakeAssistantRepository()
+        val normalTone = fake.tone
+        fake.tone = { t, m -> if (fake.toneCalls == 1) old else normalTone(t, m) }
+        val repo = PlanLimitedAssistantRepository(fake) { free }
+        repo.adjustTone(short, "formal")
+        assertTrue(repo.adjustTone(short, "formal") is ApiResult.Success)
+        assertEquals(2, fake.toneCalls)
+    }
+
+    @Test
+    fun `controller shows the extras lock without calling the api, and improve still works`() = runTest {
+        val fake = FakeAssistantRepository()
+        val session = CheckSession(fake, backgroundScope)
+        val c = AssistantController(fake, session, backgroundScope, isPaid = { false }, extrasLocked = { extrasLock })
+        c.session.setText(short)
+        c.onSheetOpened()
+        runCurrent()
+
+        c.openTab(AssistantTab.REWRITE)
+        runCurrent()
+        assertNull(c.rewrite.value.planError) // Improve = grammar fixes
+        assertTrue(c.rewrite.value.current != null)
+
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        runCurrent()
+        assertEquals(extrasLock, c.rewrite.value.planError)
+        assertTrue(c.rewrite.value.error!!.contains("grammar checks still work"))
+
+        c.openTab(AssistantTab.TRANSLATE)
+        runCurrent()
+        assertEquals(extrasLock, c.translate.value.planError)
+        assertEquals(0, fake.toneCalls + fake.translateCalls)
+        assertTrue(fake.grammarCalls > 0)
+    }
+
+    @Test
+    fun `a 429 with scope extras locks translate in the same session`() = runTest {
+        val fake = FakeAssistantRepository().apply { tone = { _, _ -> extrasRefusal } }
+        val c = controller(fake)
+        c.session.setText(short)
+        c.onSheetOpened()
+        runCurrent()
+
+        c.openTab(AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        runCurrent()
+        assertEquals(extrasLock, c.rewrite.value.planError)
+        assertEquals(extrasLock, c.extrasLock())
+
+        c.openTab(AssistantTab.TRANSLATE)
+        runCurrent()
+        assertEquals(extrasLock, c.translate.value.planError)
+        assertEquals(0, fake.translateCalls)
     }
 
     @Test

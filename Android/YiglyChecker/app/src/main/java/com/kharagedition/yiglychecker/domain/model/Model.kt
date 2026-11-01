@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.domain.model
 
 import android.content.Context
+import java.time.Instant
 
 data class Document(
     val id: String = "",
@@ -153,6 +154,19 @@ enum class IssueType {
 }
 
 /**
+ * Words for Rewrite/Tone, Translate and Write inside the period's words (`quota.words.extras`).
+ * Only plans that have such an allowance (Free) send it.
+ */
+data class WordExtras(
+    val used: Int = 0,
+    val limit: Int = 0,
+    val remaining: Int = 0,
+    val isExceeded: Boolean = false,
+    /** ISO time the allowance comes back; null = the quota's resetAt. */
+    val resetAt: String? = null
+)
+
+/**
  * The user's plan and word usage for the current period (GET /v1/user/quota).
  * Cached as JSON in AppPreferences, so every field has a default.
  */
@@ -170,8 +184,42 @@ data class UserQuota(
     val maxChars: Int? = null,
     /** ISO time the period ends. */
     val resetAt: String = "",
-    val isExceeded: Boolean = false
+    val isExceeded: Boolean = false,
+    /** Words for Rewrite/Tone, Translate and Write; null = no separate allowance. */
+    val extras: WordExtras? = null
 ) {
+    /**
+     * True when the words for Rewrite/Tone, Translate and Write are used up and have not come back
+     * yet. Grammar checks are not affected.
+     */
+    fun extrasUsedUp(now: Instant = Instant.now()): Boolean {
+        val e = extras ?: return false
+        if (e.limit <= 0 || !(e.isExceeded || e.remaining <= 0)) return false
+        val reset = (e.resetAt ?: resetAt).let { runCatching { Instant.parse(it) }.getOrNull() } ?: return true
+        return now.isBefore(reset)
+    }
+
+    /** Why Rewrite/Tone, Translate and Write are locked (see [extrasUsedUp]), or null when they are not. */
+    fun extrasLimit(now: Instant = Instant.now()): PlanLimitError.ExtrasLimitReached? {
+        if (!extrasUsedUp(now)) return null
+        val e = extras ?: return null
+        return PlanLimitError.ExtrasLimitReached(limit = e.limit, used = e.used, resetAt = e.resetAt ?: resetAt.ifBlank { null }, plan = plan)
+    }
+
+    /** This quota after the server refused Rewrite/Tone, Translate or Write with [error]. */
+    fun withExtrasUsedUp(error: PlanLimitError.ExtrasLimitReached): UserQuota {
+        val limit = error.limit ?: extras?.limit?.takeIf { it > 0 } ?: FREE_EXTRAS_WORDS
+        return copy(
+            extras = WordExtras(
+                used = error.used ?: limit,
+                limit = limit,
+                remaining = 0,
+                isExceeded = true,
+                resetAt = error.resetAt ?: extras?.resetAt
+            )
+        )
+    }
+
     /** True when there is a word limit to show. */
     fun hasWordLimit(): Boolean = !isUnlimited() && (limitWords ?: 0) > 0
 

@@ -41,6 +41,7 @@ import com.kharagedition.yiglychecker.presentation.components.UsageBar
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
 import com.kharagedition.yiglychecker.presentation.components.planLabel
+import com.kharagedition.yiglychecker.presentation.components.wordExtrasText
 import com.kharagedition.yiglychecker.presentation.components.wordResetText
 import com.kharagedition.yiglychecker.presentation.components.wordUsageText
 import com.kharagedition.yiglychecker.domain.model.Plan
@@ -148,6 +149,14 @@ fun ProfileScreen(
                                     modifier = Modifier.padding(top = 8.dp)
                                 )
                             }
+                        }
+                        wordExtrasText(quota)?.let { extras ->
+                            Text(
+                                text = extras,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
                         quota.maxChars?.let { maxChars ->
                             Text(
