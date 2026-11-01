@@ -33,7 +33,7 @@ import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
-import com.kharagedition.yiglychecker.domain.model.QuotaTier
+import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
 import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
 import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
 import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
@@ -125,7 +125,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         // Debug builds can answer with canned results, so the assistant can be tried without signing in.
         val repository: AssistantRepository =
             if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) DemoAssistantRepository()
-            else RepositoryFactory.create(this)
+            else PlanLimitedAssistantRepository(RepositoryFactory.create(this)) { appPrefs.cachedQuota }
 
         settings.value = overlayPrefs.read()
         session = CheckSession(repository, serviceScope).also { it.autoCheck = settings.value.checkWhileTyping }
@@ -133,7 +133,7 @@ class GrammarAccessibilityService : AccessibilityService(),
             repository = repository,
             session = session,
             scope = serviceScope,
-            isPaid = { appPrefs.cachedQuota?.tier == QuotaTier.PAID }
+            isPaid = { appPrefs.cachedQuota?.isPremium() == true }
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 

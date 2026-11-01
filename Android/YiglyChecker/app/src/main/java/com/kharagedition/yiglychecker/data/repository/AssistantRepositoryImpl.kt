@@ -118,7 +118,8 @@ class AssistantRepositoryImpl @Inject constructor(
                 ApiResult.Error(
                     message = if (response.code() == 401) "Sign in to Yigly Checker to use this." else parseErrorBody(errorBody),
                     code = response.code(),
-                    errorCode = parseErrorCode(errorBody)
+                    errorCode = parseErrorCode(errorBody),
+                    details = parseErrorDetails(errorBody)
                 )
             }
         } catch (e: Exception) {
@@ -135,6 +136,18 @@ class AssistantRepositoryImpl @Inject constructor(
             (errorJson["error"] as? Map<String, Any>)?.get("code") as? String
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** The API's `error.details`, for example `maxChars` for `TEXT_TOO_LONG_FOR_PLAN`. Numbers come back as Double. */
+    private fun parseErrorDetails(errorBody: String?): Map<String, Any?> {
+        if (errorBody == null) return emptyMap()
+        return try {
+            val errorJson = gson.fromJson(errorBody, Map::class.java)
+            @Suppress("UNCHECKED_CAST")
+            ((errorJson["error"] as? Map<String, Any?>)?.get("details") as? Map<String, Any?>) ?: emptyMap()
+        } catch (e: Exception) {
+            emptyMap()
         }
     }
 

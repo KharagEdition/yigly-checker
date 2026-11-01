@@ -11,7 +11,6 @@ import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.domain.model.Document
-import com.kharagedition.yiglychecker.domain.model.QuotaTier
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +33,7 @@ data class DocumentState(
 class DocumentViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
     assistantRepository: AssistantRepository,
-    appPreferences: AppPreferences,
+    private val appPreferences: AppPreferences,
     overlayPreferences: OverlayPreferences,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -55,8 +54,11 @@ class DocumentViewModel @Inject constructor(
         repository = assistantRepository,
         session = session,
         scope = viewModelScope,
-        isPaid = { appPreferences.cachedQuota?.tier == QuotaTier.PAID }
+        isPaid = { appPreferences.cachedQuota?.isPremium() == true }
     )
+
+    /** Characters the plan sends per request; null = no cap (no counter shown). */
+    val maxChars: Int? get() = appPreferences.cachedQuota?.maxChars
 
     init {
         if (documentId.isNullOrBlank()) {

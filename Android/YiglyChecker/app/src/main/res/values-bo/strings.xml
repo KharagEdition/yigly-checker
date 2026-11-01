@@ -147,19 +147,6 @@
     <string name="logout_confirm_message">ཁྱེད་ངེས་པར་ཕྱིར་འབུད་ཀྱི་ཡིན་ནམ།</string>
     <string name="version_format">པར་གཞི། %s</string>
 
-    <!-- Quota Card - Token Based -->
-    <string name="quota_token_usage">གྲངས་རྟགས་བེད་སྤྱོད།</string>
-    <string name="quota_tier_free">� gratuito</string>
-    <string name="quota_tier_paid">སྤུས་རྟགས།</string>
-    <string name="quota_tier_unlimited">ཚད་བཀག་མེད་པ།</string>
-    <string name="quota_remaining_format">%1$d/%2$d གྲངས་རྟགས།</string>
-    <string name="quota_unlimited">ཚད་བཀག་མེད་པ།</string>
-    <string name="quota_resets_format">སླར་གསོ། %s</string>
-    <string name="quota_refresh">སྐྱར་བཟོ།</string>
-    <string name="quota_exceeded_message">ཉིན་ལྟ཰་ཚད་ཟིན་སོང་། ཚད་བཀག་མེད་པའི་འཛུལ་སྤྱོད་གསར་བཅོས་གནང་།</string>
-    <string name="quota_low_message">གྲངས་རྟགས་ཉུང་ཆུང་འདུག གསར་བཅོས་གནང་རོགས།</string>
-    <string name="quota_unlimited_message">ཚད་བཀག་མེད་པའི་འཛུལ་སྤྱོད་འཁྲིག་འདུག</string>
-
     <!-- Notification Settings -->
     <string name="notification_settings_title">བརྡ་ཐོ།</string>
     <string name="push_notifications">བརྡ་གཏང་།</string>
