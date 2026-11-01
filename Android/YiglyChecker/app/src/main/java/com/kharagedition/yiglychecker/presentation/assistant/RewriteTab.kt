@@ -194,6 +194,7 @@ private fun ResultArea(
     ) { (loading, premium, error) ->
         when {
             premium -> PremiumNotice(onUpgrade)
+            error != null && rewrite.planError != null -> PlanLimitNotice(rewrite.planError, onUpgrade)
             error != null -> Column {
                 Text(
                     text = stringResource(R.string.a_rewrite_error),

@@ -4,6 +4,7 @@ import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.domain.model.ApiResult
+import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,8 +43,10 @@ data class RewriteState(
     val results: List<String> = emptyList(),
     val index: Int = 0,
     val error: String? = null,
-    /** The Humanizer was refused because the account is on the free plan. */
-    val premiumRequired: Boolean = false
+    /** The Humanizer was refused because the account is not on the Premium plan. */
+    val premiumRequired: Boolean = false,
+    /** Refused by the plan: text too long, or out of words. [error] holds the API's message too. */
+    val planError: PlanLimitError? = null
 ) {
     val current: String? get() = results.getOrNull(index)
 }
@@ -53,7 +56,9 @@ data class TranslateState(
     val target: Language? = null,
     val loading: Boolean = false,
     val result: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    /** Refused by the plan: text too long, or out of words. */
+    val planError: PlanLimitError? = null
 )
 
 /**
@@ -81,7 +86,7 @@ class AssistantController(
     private var rewriteJob: Job? = null
     private var translateJob: Job? = null
 
-    /** Whether the account is on the paid plan (the Humanizer needs it). */
+    /** Whether the account is on the Premium plan (the Humanizer needs it). */
     fun isPaidUser(): Boolean = isPaid()
 
     /** Languages offered besides the pair in use. */
@@ -151,8 +156,8 @@ class AssistantController(
                                 val improved = session.previewAllApplied() ?: s.text
                                 _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null) }
                             }
-                            CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error) }
-                            else -> _rewrite.update { it.copy(loading = true, error = null) }
+                            CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError) }
+                            else -> _rewrite.update { it.copy(loading = true, error = null, planError = null) }
                         }
                     }
                 }
@@ -165,14 +170,14 @@ class AssistantController(
                 }
                 val voice = _rewrite.value.voice
                 rewriteJob = scope.launch {
-                    _rewrite.update { it.copy(loading = true, error = null, premiumRequired = false) }
+                    _rewrite.update { it.copy(loading = true, error = null, premiumRequired = false, planError = null) }
                     when (val r = repository.humanize(text, voice.api)) {
                         is ApiResult.Success -> _rewrite.update {
                             it.copy(loading = false, results = listOf(r.data.humanized), index = 0)
                         }
                         is ApiResult.Error -> _rewrite.update {
                             if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true)
-                            else it.copy(loading = false, error = r.message)
+                            else it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
                         }
                         ApiResult.Loading -> Unit
                     }
@@ -182,12 +187,14 @@ class AssistantController(
             else -> {
                 val tone = mode.apiTone ?: return
                 rewriteJob = scope.launch {
-                    _rewrite.update { it.copy(loading = true, error = null) }
+                    _rewrite.update { it.copy(loading = true, error = null, planError = null) }
                     when (val r = repository.adjustTone(text, tone)) {
                         is ApiResult.Success -> _rewrite.update {
                             it.copy(loading = false, results = r.data.variations, index = 0)
                         }
-                        is ApiResult.Error -> _rewrite.update { it.copy(loading = false, error = r.message) }
+                        is ApiResult.Error -> _rewrite.update {
+                            it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                        }
                         ApiResult.Loading -> Unit
                     }
                 }
@@ -273,7 +280,9 @@ class AssistantController(
             _translate.value = TranslateState(source = source, target = target, loading = true)
             when (val r = repository.translate(text, target.code, source.code)) {
                 is ApiResult.Success -> _translate.update { it.copy(loading = false, result = r.data.translated) }
-                is ApiResult.Error -> _translate.update { it.copy(loading = false, error = r.message) }
+                is ApiResult.Error -> _translate.update {
+                    it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                }
                 ApiResult.Loading -> Unit
             }
         }

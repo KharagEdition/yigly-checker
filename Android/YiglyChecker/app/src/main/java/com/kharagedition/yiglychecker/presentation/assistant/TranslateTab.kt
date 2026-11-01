@@ -64,6 +64,7 @@ import kotlinx.coroutines.delay
 fun TranslateTab(
     controller: AssistantController,
     onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
     onDone: () -> Unit
 ) {
     val translate by controller.translate.collectAsState()
@@ -116,7 +117,7 @@ fun TranslateTab(
                     maxLines = 4,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
-                ResultBox(translate, onRetry = controller::retryTranslation)
+                ResultBox(translate, onRetry = controller::retryTranslation, onUpgrade = onUpgrade)
             }
         }
 
@@ -207,7 +208,7 @@ private fun LanguageChip(name: String, modifier: Modifier, onClick: () -> Unit) 
 }
 
 @Composable
-private fun ResultBox(translate: TranslateState, onRetry: () -> Unit) {
+private fun ResultBox(translate: TranslateState, onRetry: () -> Unit, onUpgrade: () -> Unit) {
     AnimatedContent(
         targetState = Triple(translate.loading, translate.error, translate.result),
         transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
@@ -221,6 +222,7 @@ private fun ResultBox(translate: TranslateState, onRetry: () -> Unit) {
         ) {
             when {
                 loading || (error == null && result == null) -> LoadingBars()
+                error != null && translate.planError != null -> PlanLimitNotice(translate.planError, onUpgrade)
                 error != null -> Column {
                     Text(
                         text = stringResource(R.string.a_translate_error),

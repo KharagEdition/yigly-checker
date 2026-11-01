@@ -35,12 +35,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.kharagedition.yiglychecker.R
-import com.kharagedition.yiglychecker.domain.model.QuotaTier
 import com.kharagedition.yiglychecker.presentation.components.RowDivider
 import com.kharagedition.yiglychecker.presentation.components.SettingLinkRow
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
+import com.kharagedition.yiglychecker.presentation.components.planLabel
+import com.kharagedition.yiglychecker.presentation.components.wordResetText
+import com.kharagedition.yiglychecker.presentation.components.wordUsageText
+import com.kharagedition.yiglychecker.domain.model.Plan
+import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.ui.theme.extra
 
 /**
@@ -111,7 +115,8 @@ fun ProfileScreen(
 
                 // Plan and usage
                 val quota = state.quota
-                val isPaid = quota?.tier == QuotaTier.PAID
+                val isPremium = quota?.isPremium() == true
+                val unlimited = quota?.isUnlimited() == true
                 Column(
                     modifier = Modifier
                         .padding(top = 8.dp)
@@ -122,31 +127,40 @@ fun ProfileScreen(
                         .padding(18.dp)
                 ) {
                     Text(
-                        text = stringResource(if (isPaid) R.string.s_premium_plan else R.string.s_free_plan),
+                        text = planLabel(quota?.plan ?: Plan.FREE),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    if (quota != null && (isPaid || quota.limitTokens > 0)) {
+                    if (quota != null && (unlimited || quota.hasWordLimit())) {
                         Text(
-                            text = if (isPaid) stringResource(R.string.s_unlimited)
-                            else stringResource(R.string.s_usage_tokens, quota.getFormattedUsedTokens(), quota.getFormattedLimitTokens()),
+                            text = wordUsageText(quota),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
                         )
-                        if (!isPaid) {
+                        if (!unlimited) {
                             UsageBar(fraction = quota.getUsagePercentage() / 100f)
+                            wordResetText(quota)?.let { reset ->
+                                Text(
+                                    text = reset,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
+                        }
+                        quota.maxChars?.let { maxChars ->
                             Text(
-                                text = stringResource(R.string.s_resets_midnight),
+                                text = stringResource(R.string.s_plan_max_chars, formatCount(maxChars)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 8.dp)
+                                modifier = Modifier.padding(top = 4.dp)
                             )
                         }
                     }
                 }
 
-                if (!isPaid) {
+                if (!isPremium) {
                     Column(
                         modifier = Modifier
                             .padding(top = 16.dp)

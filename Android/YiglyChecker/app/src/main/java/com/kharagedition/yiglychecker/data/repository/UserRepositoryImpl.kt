@@ -3,8 +3,6 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.firebase.auth.FirebaseAuth
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
-import com.kharagedition.yiglychecker.data.remote.dto.Quota as QuotaDto
-import com.kharagedition.yiglychecker.domain.model.QuotaTier
 import com.kharagedition.yiglychecker.domain.model.User
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.UserStats
@@ -55,45 +53,18 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    /** The plan and word usage. On failure, the last known quota, so a network blip does not reset the plan. */
     override suspend fun getUserQuota(): UserQuota {
         return try {
             val response = api.getUserQuota()
-            if (response.isSuccessful && response.body()?.success == true) {
-                val quotaDto = response.body()?.data?.quota
-                mapToUserQuota(quotaDto)
+            val dto = response.body()?.data?.quota
+            if (response.isSuccessful && response.body()?.success == true && dto != null) {
+                dto.toUserQuota()
             } else {
-                UserQuota()
+                prefs.cachedQuota ?: UserQuota()
             }
         } catch (e: Exception) {
-            UserQuota()
+            prefs.cachedQuota ?: UserQuota()
         }
-    }
-
-    /**
-     * Maps the QuotaDto to UserQuota domain model.
-     * Handles both new token-based format and provides defaults for missing fields.
-     */
-    private fun mapToUserQuota(dto: QuotaDto?): UserQuota {
-        if (dto == null) return UserQuota()
-
-        val tier = QuotaTier.fromString(dto.tier)
-        val dailyLimit = dto.limits?.dailyTokens ?: 0
-        val usedTotal = dto.used?.totalTokens ?: 0
-        val remainingDaily = dto.remaining?.dailyTokens
-            ?: (dailyLimit - usedTotal).coerceAtLeast(0)
-
-        return UserQuota(
-            tier = tier,
-            usedTokens = usedTotal,
-            limitTokens = dailyLimit,
-            remainingTokens = remainingDaily,
-            resetAt = dto.resetAt,
-            isExceeded = dto.isExceeded,
-            // Legacy fields - set default values
-            used = 0,
-            limit = 0,
-            remaining = 0,
-            period = "daily"
-        )
     }
 }

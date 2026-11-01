@@ -1,12 +1,14 @@
 package com.kharagedition.yiglychecker.di
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -68,8 +70,10 @@ object NetworkModule {
     @Singleton
     fun provideAssistantRepository(
         api: YiglyCheckerApi,
-        gson: Gson
+        gson: Gson,
+        appPreferences: AppPreferences
     ): AssistantRepository {
-        return AssistantRepositoryImpl(api, gson)
+        // Text longer than the plan's characters-per-request is refused before it is sent.
+        return PlanLimitedAssistantRepository(AssistantRepositoryImpl(api, gson)) { appPreferences.cachedQuota }
     }
 }
