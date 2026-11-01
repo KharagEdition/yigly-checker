@@ -41,7 +41,7 @@ private struct Controls: View {
             Button(action: assistant.run) {
                 Text(runTitle)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(.onYigly)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
                     .background(Capsule().fill(Color.yigly))
@@ -153,7 +153,7 @@ private struct CorrectionCard: View {
             }
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.characterKey))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.panelCard))
     }
 }
 
@@ -170,7 +170,7 @@ private struct RewriteCard: View {
                 .foregroundColor(.yigly)
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.characterKey))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.panelCard))
     }
 }
 
