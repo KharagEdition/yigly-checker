@@ -122,9 +122,10 @@ describe('buildWordStatus', () => {
 });
 
 describe('wordsForRequest', () => {
-  it('charges the text, or the prompt plus the requested length for content', () => {
+  it('charges the text, or the prompt plus the requested length (characters) for content', () => {
     expect(wordsForRequest('grammar', { text: 'one two three' }).words).toBe(3);
-    expect(wordsForRequest('content', { prompt: 'write a poem', maxLength: 200 }).words).toBe(203);
+    expect(wordsForRequest('content', { prompt: 'write a poem', maxLength: 600 }).words).toBe(3 + 100);
+    expect(wordsForRequest('content', { prompt: 'poem', maxLength: 500, language: 'tibetan' }).words).toBe(1 + 300);
   });
 });
 

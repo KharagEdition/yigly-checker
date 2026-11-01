@@ -13,7 +13,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { accessService } from '../services/access.service';
 import { buildWordStatus, wordUsageRepository } from '../repositories/word-usage.repository';
-import { billableWords } from '../utils/word-count';
+import { billableWords, TIBETAN_WORD_WEIGHT } from '../utils/word-count';
 import { AppError } from './error.middleware';
 import logger from '../utils/logger';
 
@@ -32,9 +32,13 @@ declare global {
 export function wordsForRequest(task: WordTask, body: Record<string, unknown>): { text: string; words: number } {
   if (task === 'content') {
     const prompt = typeof body.prompt === 'string' ? body.prompt : '';
-    // Generated text is charged up front at the requested length.
+    // Generated text is charged up front at the requested length (maxLength is in characters):
+    // about 6 characters per English word, 5 per Tibetan syllable (× its weight).
     const maxLength = typeof body.maxLength === 'number' ? body.maxLength : 0;
-    return { text: prompt, words: billableWords(prompt) + maxLength };
+    const generated = /^(bo|bod|tibetan)$/i.test(String(body.language ?? ''))
+      ? Math.ceil(maxLength / 5) * TIBETAN_WORD_WEIGHT
+      : Math.ceil(maxLength / 6);
+    return { text: prompt, words: billableWords(prompt) + generated };
   }
   const text = typeof body.text === 'string' ? body.text : '';
   return { text, words: billableWords(text) };
