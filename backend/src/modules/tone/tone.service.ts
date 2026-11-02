@@ -61,6 +61,8 @@ export const toneService = {
       tone: dto.tone,
       variations: dto.variations,
       language: detectedLang,
+      // "3 more": a one-off key, so the cache is missed and new versions are written.
+      ...(dto.fresh ? { fresh: `${Date.now()}-${Math.random()}` } : {}),
     };
 
     // Execute with caching and concurrency control

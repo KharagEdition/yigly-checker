@@ -85,6 +85,8 @@ export interface ToneAdjustRequest {
   tone: ToneType;
   language?: string;
   variations?: number;
+  /** Skip the server's cache and write new versions ("3 more"). */
+  fresh?: boolean;
 }
 
 // --------------------------------------------
