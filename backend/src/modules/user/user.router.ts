@@ -139,6 +139,8 @@ router.get('/me', authMiddleware, async (req, res, next) => {
         tier: access.tier,
         plan: access.plan,
         unlimited: access.unlimited,
+        picture: user?.photoUrl ?? null,
+        memberSince: user?.createdAt?.toDate?.().toISOString() ?? null,
         needsOnboarding: !profile?.ageGroup,
       },
     });

@@ -21,6 +21,22 @@ export type TibetanLevel = (typeof TIBETAN_LEVELS)[number];
 export const WRITES_FOR = ['school', 'work', 'social', 'religious', 'publishing', 'personal'] as const;
 export type WritesFor = (typeof WRITES_FOR)[number];
 
+export const INTERFACE_LANGUAGES = ['en', 'bo'] as const;
+export const REWRITE_STYLES = ['simple', 'formal', 'standard', 'shorter', 'longer', 'academic', 'funny'] as const;
+
+/** Writing preferences, shared by the web, Android and iOS apps. */
+export interface ProfilePreferences {
+  interfaceLanguage?: (typeof INTERFACE_LANGUAGES)[number];
+  /** Style Rewrite starts on. */
+  rewriteStyle?: (typeof REWRITE_STYLES)[number];
+  /** Translate's default target, as a lower-case English language name ("tibetan"). */
+  translateTo?: string;
+  /** Check while typing. */
+  autoCheck?: boolean;
+  /** The Humanizer's "My voice" sample (Premium). */
+  voiceSample?: string;
+}
+
 export interface ProfileConsent {
   analytics: boolean;
   marketing: boolean;
@@ -40,6 +56,7 @@ export interface ProfileDoc {
   writesFor?: WritesFor[];
   heardFrom?: string;
   interests?: string[];
+  preferences?: ProfilePreferences;
   consent: ProfileConsent;
   createdAt: string;
   updatedAt: string;

@@ -26,7 +26,9 @@ export const profileRepository = {
     const current = existing.exists ? (existing.data() as ProfileDoc) : null;
 
     const ageGroup: AgeGroup | undefined = patch.ageGroup ?? current?.ageGroup;
-    const { consent: consentPatch, ...fields } = patch;
+    const { consent: consentPatch, preferences: prefsPatch, ...fields } = patch;
+    // Preferences merge field by field, so each app can save one setting at a time.
+    const preferences = prefsPatch ? { ...(current?.preferences ?? {}), ...prefsPatch } : current?.preferences;
 
     const consent = current
       ? {
@@ -44,6 +46,7 @@ export const profileRepository = {
     const next: ProfileDoc = {
       ...(current ?? { userId: uid, createdAt: now }),
       ...fields,
+      ...(preferences ? { preferences } : {}),
       userId: uid,
       consent,
       updatedAt: now,
