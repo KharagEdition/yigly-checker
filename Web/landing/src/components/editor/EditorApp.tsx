@@ -27,6 +27,7 @@ import { useDocuments, type SaveState } from "./useDocuments";
 import { currentScope, type Scope } from "./doc-text";
 import type { PanelContext } from "./common";
 import { Dock } from "./Dock";
+import { VerifyBanner } from "./VerifyBanner";
 import { DocsSidebar } from "./DocsSidebar";
 import { ReviewPanel } from "./ReviewPanel";
 import { RewritePanel, type ToneRequest } from "./RewritePanel";
@@ -265,6 +266,7 @@ export function EditorApp() {
 
         <section className="yg-doc">
           <div className="yg-page">
+            <VerifyBanner />
             {wordUsage?.isExceeded && (
               <div className="yg-notice" role="status">
                 {t(wordUsage.period === "day" ? "editor.outOfWordsDay" : "editor.outOfWordsMonth")}{" "}
