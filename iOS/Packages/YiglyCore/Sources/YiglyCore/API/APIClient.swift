@@ -15,15 +15,19 @@ public final class APIClient: @unchecked Sendable {
     private let tokens: TokenStoring
     private let transport: Transport
     private let refresher = RefreshCoordinator()
+    /// The `X-Request-ID` sent with each AI call (a UUID v4).
+    private let makeRequestId: @Sendable () -> String
 
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
     public init(baseURL: URL = AppConfig.apiBaseURL,
                 tokens: TokenStoring = APIClient.defaultTokenStore,
-                transport: Transport? = nil) {
+                transport: Transport? = nil,
+                makeRequestId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
         self.baseURL = baseURL
         self.tokens = tokens
+        self.makeRequestId = makeRequestId
         if let transport {
             self.transport = transport
         } else {
@@ -72,28 +76,30 @@ public final class APIClient: @unchecked Sendable {
     }
 
     // MARK: - Features
+    // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
+    // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
     public func checkGrammar(_ text: String, language: String = "auto") async throws -> GrammarCheckResponse {
-        try await send("grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
+        try await sendAI("grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
     }
 
     /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
                            variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {
-        try await send("tone/adjust", body: ToneRequest(
+        try await sendAI("tone/adjust", body: ToneRequest(
             text: text, tone: tone.rawValue, language: language, variations: variations, fresh: fresh))
     }
 
     public func translate(_ text: String, to targetLang: String,
                           from sourceLang: String = "auto") async throws -> TranslateResponse {
-        try await send("translation/translate", body: TranslateRequest(
+        try await sendAI("translation/translate", body: TranslateRequest(
             text: text, targetLang: targetLang, sourceLang: sourceLang))
     }
 
     /// - Parameter voiceSample: required (≥ 50 characters) with `.custom`, ignored otherwise.
     public func humanize(_ text: String, voice: HumanizeVoice = .natural, voiceSample: String? = nil,
                          language: String = "auto") async throws -> HumanizeResponse {
-        try await send("humanize", body: HumanizeRequest(
+        try await sendAI("humanize", body: HumanizeRequest(
             text: text, voice: voice.rawValue,
             voiceSample: voice == .custom ? voiceSample : nil, language: language))
     }
@@ -125,6 +131,41 @@ public final class APIClient: @unchecked Sendable {
         return response.profile
     }
 
+    // MARK: - Feedback & events
+
+    /// POST /v1/feedback. Signed-out is allowed: the token is sent when there is one.
+    /// - Returns: the stored feedback's id.
+    @discardableResult
+    public func sendFeedback(_ feedback: FeedbackRequest) async throws -> String {
+        let payload = try encoder.encode(feedback)
+        let response: FeedbackResponse
+        if tokens.accessToken != nil {
+            do {
+                response = try await send("feedback", method: "POST", payload: payload)
+            } catch APIError.notSignedIn {
+                // The session ended (refresh failed): still send, without an account.
+                response = try await send("feedback", method: "POST", payload: payload, authorized: false)
+            }
+        } else {
+            response = try await send("feedback", method: "POST", payload: payload, authorized: false)
+        }
+        return response.id
+    }
+
+    /// POST /v1/events with one batch. Bearer when signed in; no token refresh (a
+    /// failed batch is retried once by `Analytics`, then dropped).
+    func sendEvents(_ batch: EventBatch) async throws {
+        var request = makeRequest("events", body: try encoder.encode(batch))
+        if let token = tokens.accessToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (_, response) = try await transport(request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            throw APIError.server(code: "HTTP_\(status)", message: "Events not accepted (\(status)).", status: status)
+        }
+    }
+
     // MARK: - Plumbing
 
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
@@ -144,11 +185,24 @@ public final class APIClient: @unchecked Sendable {
         try await send(path, method: "POST", payload: try encoder.encode(body), authorized: authorized)
     }
 
+    /// An AI call: a fresh `X-Request-ID` (kept on a 401 retry), returned with the model in `call`.
+    private func sendAI<Body: Encodable, Response: AIResponse>(_ path: String, body: Body) async throws -> Response {
+        let requestId = makeRequestId()
+        var response: Response = try await send(path, method: "POST", payload: try encoder.encode(body),
+                                                headers: ["X-Request-ID": requestId])
+        response.call = AICall(requestId: requestId, model: response.meta?.model, provider: response.meta?.provider)
+        return response
+    }
+
     private func send<Response: Decodable>(
-        _ path: String, method: String, payload: Data?, authorized: Bool = true
+        _ path: String, method: String, payload: Data?, authorized: Bool = true,
+        headers: [String: String] = [:]
     ) async throws -> Response {
         func attempt() async throws -> (Data, Int) {
             var request = makeRequest(path, method: method, body: payload)
+            for (field, value) in headers {
+                request.setValue(value, forHTTPHeaderField: field)
+            }
             if authorized {
                 guard let token = tokens.accessToken else { throw APIError.notSignedIn }
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

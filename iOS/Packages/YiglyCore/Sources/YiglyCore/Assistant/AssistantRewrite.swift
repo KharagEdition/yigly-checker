@@ -43,10 +43,13 @@ public struct AssistantRewriteState: Equatable, Sendable {
     public struct Versions: Equatable, Sendable {
         public let texts: [String]
         public private(set) var chosen: Int
+        /// The AI call that produced these versions (for feedback).
+        public let call: AICall?
 
-        public init(texts: [String], chosen: Int = 0) {
+        public init(texts: [String], chosen: Int = 0, call: AICall? = nil) {
             self.texts = texts
             self.chosen = texts.indices.contains(chosen) ? chosen : 0
+            self.call = call
         }
 
         public var chosenText: String? { texts.indices.contains(chosen) ? texts[chosen] : nil }
@@ -165,7 +168,7 @@ public struct AssistantRewriteState: Equatable, Sendable {
 
     /// A request came back. Ignored if the user has since tapped something else or the text changed.
     /// For Improve pass the grammar check's corrected text; it counts as unchanged when equal to the source.
-    public mutating func finish(_ request: Request, texts: [String]) {
+    public mutating func finish(_ request: Request, texts: [String], call: AICall? = nil) {
         guard running == request.style, request.text == text else { return }
         running = nil
         var versions = texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
@@ -176,7 +179,7 @@ public struct AssistantRewriteState: Equatable, Sendable {
             failure = Failure(style: request.style, message: "No versions came back. Try again.")
             return
         }
-        cache[request.style] = Versions(texts: versions)
+        cache[request.style] = Versions(texts: versions, call: call)
     }
 
     /// A request failed. `extrasLimit` (429, scope "extras") locks the tone tiles.
