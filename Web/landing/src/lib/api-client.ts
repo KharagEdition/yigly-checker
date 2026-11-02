@@ -3,6 +3,7 @@
 
 import { API_BASE_URL } from "./config";
 import { getAccessToken, clearTokens } from "./auth";
+import { uuid } from "./analytics";
 
 // Storage keys
 const STORAGE_KEYS = {
@@ -97,9 +98,11 @@ class ApiClient {
   constructor(private baseUrl: string) {}
 
   /** fetch with the access token, one retry after refreshing it, and ApiError on failure. */
-  private async send(endpoint: string, options?: RequestInit): Promise<Response> {
+  private async send(endpoint: string, options?: RequestInit, requestId?: string): Promise<Response> {
     const token = getAccessToken();
-    const headers: HeadersInit = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    // AI calls carry our own id so feedback can point at the result (and its model).
+    if (requestId) headers["X-Request-ID"] = requestId;
 
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
@@ -130,8 +133,8 @@ class ApiClient {
     return response;
   }
 
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    const response = await this.send(endpoint, options);
+  private async request<T>(endpoint: string, options?: RequestInit, requestId?: string): Promise<T> {
+    const response = await this.send(endpoint, options, requestId);
     const json = await response.json();
 
     // Extract from {success: true, data: {...}}
@@ -143,6 +146,13 @@ class ApiClient {
     }
 
     return json as T;
+  }
+
+  /** An AI call: sends a new X-Request-ID and returns it with the result (and data.meta). */
+  private async ai<T extends { meta?: AiMeta }>(endpoint: string, body: unknown): Promise<T & AiCall> {
+    const requestId = uuid();
+    const data = await this.request<T>(endpoint, { method: "POST", body: JSON.stringify(body) }, requestId);
+    return { ...data, requestId };
   }
 
   // Auth endpoints
@@ -161,35 +171,23 @@ class ApiClient {
   }
 
   // Grammar
-  async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse> {
-    return this.request("/v1/grammar/check-v2", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse & AiCall> {
+    return this.ai<GrammarCheckResponse>("/v1/grammar/check-v2", data);
   }
 
   // Tone
-  async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse> {
-    return this.request("/v1/tone/adjust", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse & AiCall> {
+    return this.ai<ToneAdjustResponse>("/v1/tone/adjust", data);
   }
 
   // Humanize (Premium)
-  async humanize(data: HumanizeRequest): Promise<HumanizeResponse> {
-    return this.request("/v1/humanize", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async humanize(data: HumanizeRequest): Promise<HumanizeResponse & AiCall> {
+    return this.ai<HumanizeResponse>("/v1/humanize", data);
   }
 
   // Translation
-  async translate(data: TranslateRequest): Promise<TranslateResponse> {
-    return this.request("/v1/translation/translate", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async translate(data: TranslateRequest): Promise<TranslateResponse & AiCall> {
+    return this.ai<TranslateResponse>("/v1/translation/translate", data);
   }
 
   // Content Generation
@@ -197,17 +195,23 @@ class ApiClient {
    * Content generation streams server-sent events: start, chunk {text}…, done {fullText} or
    * error {message}. `onText` gets the text so far after each chunk.
    */
-  async generateContent(data: ContentGenerateRequest, onText?: (soFar: string) => void): Promise<ContentGenerateResponse> {
-    const response = await this.send("/v1/content/generate", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async generateContent(data: ContentGenerateRequest, onText?: (soFar: string) => void): Promise<ContentGenerateResponse & AiCall> {
+    const requestId = uuid();
+    const response = await this.send(
+      "/v1/content/generate",
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+      requestId,
+    );
     if (!response.body) throw new ApiError("Request failed. Please try again.", "REQUEST_FAILED", response.status);
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
     let text = "";
+    let meta: AiMeta | undefined;
     for (;;) {
       const { done, value } = await reader.read();
       if (value) buffer += decoder.decode(value, { stream: !done });
@@ -223,13 +227,14 @@ class ApiClient {
           onText?.(text);
         } else if (event === "done" && typeof payload.fullText === "string") {
           text = payload.fullText;
+          meta = payload.meta;
         } else if (event === "error") {
           throw new ApiError(payload.message || "Generation failed. Please try again.", "GENERATION_FAILED", 500);
         }
       }
       if (done) break;
     }
-    return { text };
+    return { text, meta, requestId };
   }
 
   // Quota
@@ -300,6 +305,8 @@ import type {
   Me,
   Profile,
   ProfilePatch,
+  AiCall,
+  AiMeta,
 } from "./api-types";
 
 export type {
