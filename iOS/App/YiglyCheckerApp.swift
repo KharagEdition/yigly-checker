@@ -27,7 +27,9 @@ struct RootView: View {
     @EnvironmentObject private var session: SessionModel
 
     var body: some View {
-        if session.isSignedIn {
+        if session.isSignedIn && session.showsCheckInbox {
+            CheckInboxView()
+        } else if session.isSignedIn {
             HomeView()
         } else {
             SignInView()

@@ -10,6 +10,12 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !session.isEmailVerified {
+                    Section {
+                        VerifyEmailBanner()
+                    }
+                }
+
                 Section {
                     SetupStep(number: 1, text: "Open Settings › General › Keyboard › Keyboards.")
                     SetupStep(number: 2, text: "Tap Add New Keyboard… and choose Yigly.")
@@ -55,7 +61,11 @@ struct HomeView: View {
                     .accessibilityLabel("Profile & plan")
                 }
             }
-            .task { await session.syncPreferences() }
+            .task {
+                // Picks up a link opened since launch; silent, the banner just goes away.
+                if !session.isEmailVerified { await session.reloadVerification(reportIfNot: false) }
+                await session.syncPreferences()
+            }
         }
     }
 }

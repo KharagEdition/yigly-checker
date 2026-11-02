@@ -21,6 +21,15 @@ public enum AppConfig {
         return components.url
     }
 
+    /// Sign in with Apple stays off until the Apple Developer Program, the Firebase Apple
+    /// provider and the "Sign in with Apple" capability are set up (see iOS/README.md).
+    /// Nothing is shown on screen while this is false.
+    public static let appleSignInEnabled = false
+
+    /// Terms of Service and Privacy Policy, linked under the sign-in form (same as the website).
+    public static let termsURL = URL(string: "https://kharagedition.github.io/term-and-condition/yigly-checker.html")!
+    public static let privacyURL = URL(string: "https://kharagedition.github.io/privacy-policy/yigly-checker.html")!
+
     public static let appGroupID = "group.com.kharagedition.yiglychecker"
 
     public static let keychainService = "com.kharagedition.yiglychecker.auth"

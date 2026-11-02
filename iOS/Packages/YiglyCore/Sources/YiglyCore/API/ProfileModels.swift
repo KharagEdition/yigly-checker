@@ -22,11 +22,15 @@ public struct Me: Codable, Equatable, Sendable {
     public let role: String?
     public let groupId: String?
     public let needsOnboarding: Bool?
+    /// False until the user opens the verification link (email accounts). Google accounts are verified.
+    public let emailVerified: Bool?
+    /// Firebase sign-in provider: "google.com", "password", …
+    public let signInProvider: String?
 
     public init(uid: String, email: String? = nil, name: String? = nil, picture: String? = nil,
                 plan: String? = nil, tier: String? = nil, unlimited: Bool? = nil,
                 memberSince: String? = nil, role: String? = nil, groupId: String? = nil,
-                needsOnboarding: Bool? = nil) {
+                needsOnboarding: Bool? = nil, emailVerified: Bool? = nil, signInProvider: String? = nil) {
         self.uid = uid
         self.email = email
         self.name = name
@@ -38,6 +42,17 @@ public struct Me: Codable, Equatable, Sendable {
         self.role = role
         self.groupId = groupId
         self.needsOnboarding = needsOnboarding
+        self.emailVerified = emailVerified
+        self.signInProvider = signInProvider
+    }
+
+    /// Profile line under the email: "Signed in with Google" / "Signed in with email".
+    public var signInText: String {
+        switch signInProvider {
+        case "password": return "Signed in with email"
+        case "apple.com": return "Signed in with Apple"
+        default: return "Signed in with Google"
+        }
     }
 
     public var memberSinceDate: Date? { memberSince.flatMap(ISODate.parse) }
