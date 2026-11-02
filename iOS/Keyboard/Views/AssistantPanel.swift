@@ -86,10 +86,12 @@ private struct CheckTab: View {
 }
 
 private extension CheckTab {
-    /// 👍/👎 for the whole check, under the results.
+    /// 👍/👎 for the whole check and "Report a problem with this check", under the results —
+    /// after any finished check, including "Looks good" and after everything was handled (1.5).
     @ViewBuilder var checkThumbs: some View {
         if let subject = assistant.checkFeedback {
-            HStack {
+            HStack(spacing: 8) {
+                CheckReportButton(center: assistant.feedback, subject: subject, size: 11)
                 Spacer(minLength: 0)
                 FeedbackThumbs(center: assistant.feedback, subject: subject)
             }
@@ -379,9 +381,11 @@ private struct TranslateTab: View {
 
 // MARK: - Feedback
 
-/// The keyboard's compact "What went wrong?" (FEEDBACK-AND-TRACKING.md 1.1): issue chips,
-/// the notice, Send / Cancel. No comment box — a keyboard can't type into its own fields;
-/// the app's Report a problem takes comments. Cancel still sends the bare 👎.
+/// The keyboard's compact "What went wrong?" (FEEDBACK-AND-TRACKING.md 1.1) and
+/// "Report a problem with this check" (1.5): issue chips, the notice, Send / Cancel.
+/// No comment or "What should it be?" box — a keyboard can't type into its own fields;
+/// the check report needs at least one chip instead (`missed_error` first), and the text
+/// and every suggestion with its status go along. Cancel after 👎 still sends the bare 👎.
 private struct KeyboardFeedbackForm: View {
     @ObservedObject var center: FeedbackCenter
 
@@ -389,9 +393,11 @@ private struct KeyboardFeedbackForm: View {
 
     var body: some View {
         if let form = center.form {
-            Text("What went wrong?")
+            Text(form.entry.title)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
@@ -401,7 +407,7 @@ private struct KeyboardFeedbackForm: View {
                             }
                         }
                     }
-                    Text("Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.")
+                    Text(form.entry.notice)
                         .font(.system(size: 11))
                         .foregroundColor(Palette.ink3)
                         .fixedSize(horizontal: false, vertical: true)

@@ -70,6 +70,12 @@ final class AssistantModel: ObservableObject {
     private var calls: [Feature: AICall] = [:]
     /// Check: the server's corrected text and detected language, for feedback and events.
     private var checkOutput: (corrected: String, language: String)?
+    /// Check: every suggestion the server returned, and what the user did with each
+    /// (accepted / dismissed; absent = still shown), for the full check report (1.5).
+    private var checkCorrections: [GrammarCorrection] = []
+    private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
+    /// Counts checks, so a result without a request id still has its own feedback key.
+    private var checkRuns = 0
     private var task: Task<Void, Never>?
     private var quotaTask: Task<Void, Never>?
 
@@ -78,7 +84,8 @@ final class AssistantModel: ObservableObject {
         self.api = api
         self.preferencesStore = preferencesStore
         self.analytics = analytics
-        self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics)
+        // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
+        self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
         loadPreferences()
     }
 
@@ -180,6 +187,11 @@ final class AssistantModel: ObservableObject {
         guard let source = validSource(limit: AppConfig.maxGrammarLength, fail: { self.checkPhase = .failed($0) })
         else { return }
         sources[.check] = source
+        calls[.check] = nil
+        checkOutput = nil
+        checkCorrections = []
+        checkLog = [:]
+        checkRuns += 1
         checkPhase = .loading
         trackAction("check")
         analytics.track(.checkRequested, ["trigger": "keyboard", "language": .string(Self.script(of: source.text)),
@@ -188,6 +200,7 @@ final class AssistantModel: ObservableObject {
             let result = try await api.checkGrammar(source.text)
             self.calls[.check] = result.call
             self.checkOutput = (result.corrected, result.language)
+            self.checkCorrections = result.corrections
             if !result.corrections.isEmpty {
                 self.analytics.track(.suggestionShown, ["count": .int(result.corrections.count),
                                                         "language": .string(result.language)], screen: Self.screen)
@@ -206,6 +219,7 @@ final class AssistantModel: ObservableObject {
             return
         }
         remaining.removeAll { $0.id == correction.id }
+        checkLog[correction.id] = .accepted
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
         trackSuggestion(.suggestionAccepted, correction)
     }
@@ -213,6 +227,7 @@ final class AssistantModel: ObservableObject {
     func dismiss(_ correction: GrammarCorrection) {
         guard case .corrections(var remaining) = checkPhase else { return }
         trackSuggestion(.suggestionRejected, correction)
+        checkLog[correction.id] = .dismissed
         remaining.removeAll { $0.id == correction.id }
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
     }
@@ -222,7 +237,10 @@ final class AssistantModel: ObservableObject {
         let fixed = CorrectionLocator.applying(corrections, to: source.text)
         if replace(source, with: fixed) {
             checkPhase = .allGood
-            corrections.forEach { trackSuggestion(.suggestionAccepted, $0) }
+            corrections.forEach {
+                checkLog[$0.id] = .accepted
+                trackSuggestion(.suggestionAccepted, $0)
+            }
         } else {
             checkPhase = .failed("That text changed. Run the check again.")
         }
@@ -382,11 +400,32 @@ final class AssistantModel: ObservableObject {
 
     // MARK: - Feedback subjects
 
-    /// The finished check (corrections or "Looks good").
+    /// The finished check (corrections, "Looks good", or everything accepted / dismissed).
+    /// Shown whenever a check has finished (1.5); without a request id it gets a local key.
     var checkFeedback: FeedbackSubject? {
-        guard let source = sources[.check], let call = calls[.check] else { return nil }
-        return FeedbackSubject(key: call.requestId, feature: .grammar, call: call, inputText: source.text,
-                               outputText: checkOutput?.corrected, language: checkOutput?.language)
+        guard let source = sources[.check] else { return nil }
+        switch checkPhase {
+        case .corrections, .allGood: break
+        case .idle, .loading, .failed, .result: return nil
+        }
+        let call = calls[.check]
+        return FeedbackSubject(key: call?.requestId ?? "check-\(checkRuns)", feature: .grammar, call: call,
+                               inputText: source.text, outputText: checkOutput?.corrected,
+                               language: checkOutput?.language, suggestions: checkReport)
+    }
+
+    /// Every suggestion of the current check with its status (1.5).
+    private var checkReport: [FeedbackRequest.CheckSuggestion] {
+        checkCorrections.map {
+            FeedbackRequest.CheckSuggestion(original: $0.original, replacement: $0.replacement,
+                                            type: $0.errorType, status: checkLog[$0.id] ?? .pending)
+        }
+    }
+
+    /// "Report a problem with this check": the full report form in the panel.
+    func reportCheck() {
+        guard let subject = checkFeedback else { return }
+        feedback.openCheckReport(subject)
     }
 
     /// "Wrong suggestion?" on one correction.

@@ -111,3 +111,18 @@
 
 /* Footer under Report a problem */
 "Something wrong with a check, a rewrite or the keyboard? Tell us." = "Something wrong with a check, a rewrite or the keyboard? Tell us.";
+
+/* Quiet button beside a grammar check's thumbs (1.5) and the title of its form */
+"Report a problem with this check" = "Report a problem with this check";
+
+/* Check report: required comment label */
+"What happened?" = "What happened?";
+
+/* Optional text box: the corrected text the user expected */
+"What should it be?" = "What should it be?";
+
+/* Placeholder of the empty "What should it be?" box */
+"Correct the text here (optional)" = "Correct the text here (optional)";
+
+/* Notice in the check report form */
+"Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";
