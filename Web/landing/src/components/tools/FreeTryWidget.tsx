@@ -4,7 +4,7 @@
 // FreeTryWidget - the live tool on each tool page (no sign-in, short text)
 // ============================================
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Copy, Sparkles } from "lucide-react";
 import {
@@ -16,25 +16,33 @@ import {
   type TryToneResult,
 } from "@/lib/free-try";
 import type { ToolWidget } from "@/data/tools";
+import type { AiCall, FeedbackFeature } from "@/lib/api-types";
+import { track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
+import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 
 const TIBETAN = /[ༀ-࿿]/;
 
-type Result =
-  | { kind: "grammar"; data: TryGrammarResult }
-  | { kind: "translate"; data: TryTranslateResult }
-  | { kind: "tone"; data: TryToneResult };
+type Result = { input: string } & (
+  | { kind: "grammar"; data: TryGrammarResult & AiCall }
+  | { kind: "translate"; data: TryTranslateResult & AiCall }
+  | { kind: "tone"; data: TryToneResult & AiCall }
+);
+
+const FEATURE: Record<Result["kind"], FeedbackFeature> = { grammar: "grammar", translate: "translation", tone: "tone" };
 
 function textClass(text: string): string {
   return TIBETAN.test(text) ? "font-tibetan text-xl leading-loose" : "text-base leading-relaxed";
 }
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text, feature }: { text: string; feature: FeedbackFeature }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       onClick={() => {
         navigator.clipboard.writeText(text);
+        track("text_copied", { feature });
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
@@ -74,7 +82,22 @@ function CorrectionChange({ original, replacement }: { original: string; replace
   );
 }
 
-export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, { kind: "none" }> }) {
+/** What feedback on a free-try result needs (the text, the result, the request id, the languages). */
+function feedbackTarget(r: Result, widget: Exclude<ToolWidget, { kind: "none" }>, output: string): FeedbackTarget {
+  const base = { feature: FEATURE[r.kind], requestId: r.data.requestId, inputText: r.input, outputText: output };
+  if (r.kind === "grammar") return { ...base, language: r.data.language };
+  if (widget.kind === "translate") return { ...base, sourceLanguage: widget.source, targetLanguage: widget.target };
+  if (widget.kind === "tone") return { ...base, tone: widget.tone };
+  return base;
+}
+
+/** "old → new" lines: what the visitor saw for a grammar check, for a reviewer. */
+function grammarOutput(d: TryGrammarResult): string {
+  if (!d.corrections.length) return "(no issues found)";
+  return [d.corrected, ...d.corrections.map((c) => `${c.type}: "${c.original}" → "${c.replacement}"`)].join("\n");
+}
+
+export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWidget, { kind: "none" }>; slug: string }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -91,20 +114,26 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
     setResult(null);
     try {
       if (widget.kind === "grammar") {
-        setResult({ kind: "grammar", data: await freeTry.grammar(input) });
+        setResult({ kind: "grammar", input, data: await freeTry.grammar(input) });
       } else if (widget.kind === "translate") {
-        setResult({ kind: "translate", data: await freeTry.translate(input, widget.source, widget.target) });
+        setResult({ kind: "translate", input, data: await freeTry.translate(input, widget.source, widget.target) });
       } else {
-        setResult({ kind: "tone", data: await freeTry.tone(input, widget.tone) });
+        setResult({ kind: "tone", input, data: await freeTry.tone(input, widget.tone) });
       }
+      track("free_try_used", { tool: slug });
     } catch (e) {
-      setError(e instanceof FreeTryError ? e : new FreeTryError("ERROR", "Something went wrong. Please try again."));
+      const err = e instanceof FreeTryError ? e : new FreeTryError("ERROR", "Something went wrong. Please try again.");
+      setError(err);
+      if (err.code === "FREE_TRY_LIMIT") track("free_try_limit_hit", { tool: slug });
     } finally {
       setBusy(false);
     }
   };
 
   const limitReached = error?.code === "FREE_TRY_LIMIT" || error?.code === "FREE_TRY_BUSY";
+  useEffect(() => {
+    if (error) track("error_shown", { code: error.code });
+  }, [error]);
 
   return (
     <div className="bg-surface-elevated border border-border rounded-2xl shadow-lg overflow-hidden">
@@ -157,6 +186,8 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
               {limitReached && (
                 <Link
                   href="/writing"
+                  data-cta="sign_in_to_continue"
+                  data-cta-location="free_try"
                   className="inline-block px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-hover"
                 >
                   Sign in free to continue
@@ -168,9 +199,12 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
           {result?.kind === "grammar" && (
             <div>
               {result.data.corrections.length === 0 ? (
-                <p className="flex items-center gap-2 text-success font-medium">
-                  <CheckCircle2 size={18} /> No issues found.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-center gap-2 text-success font-medium">
+                    <CheckCircle2 size={18} /> No issues found.
+                  </p>
+                  <FeedbackThumbs target={feedbackTarget(result, widget, grammarOutput(result.data))} />
+                </div>
               ) : (
                 <>
                   <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">
@@ -192,7 +226,10 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
                       </li>
                     ))}
                   </ul>
-                  <CopyButton text={result.data.corrected} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CopyButton text={result.data.corrected} feature="grammar" />
+                    <FeedbackThumbs target={feedbackTarget(result, widget, grammarOutput(result.data))} />
+                  </div>
                 </>
               )}
             </div>
@@ -202,7 +239,10 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary mb-2">Translation</p>
               <p className={`text-foreground mb-4 ${textClass(result.data.translated)}`}>{result.data.translated}</p>
-              <CopyButton text={result.data.translated} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CopyButton text={result.data.translated} feature="translation" />
+                <FeedbackThumbs target={feedbackTarget(result, widget, result.data.translated)} />
+              </div>
             </div>
           )}
 
@@ -214,7 +254,10 @@ export default function FreeTryWidget({ widget }: { widget: Exclude<ToolWidget, 
                     Version {i + 1}
                   </p>
                   <p className={`text-foreground mb-3 ${textClass(v)}`}>{v}</p>
-                  <CopyButton text={v} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CopyButton text={v} feature="tone" />
+                    <FeedbackThumbs target={feedbackTarget(result, widget, v)} />
+                  </div>
                 </div>
               ))}
             </div>

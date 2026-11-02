@@ -9,6 +9,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { useT } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
+import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { findLanguage, LANGUAGES, searchLanguages, SUGGESTED_LANGUAGES, type Language } from "@/lib/languages";
 import { countWords } from "@/lib/words";
 import { insertAfterScope, replaceScope, type Scope } from "./doc-text";
@@ -139,6 +142,8 @@ interface Result {
   scope: Scope;
   text: string;
   detected: string;
+  target: string;
+  call: Pick<FeedbackTarget, "requestId" | "model" | "provider">;
 }
 
 export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
@@ -173,7 +178,13 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
     try {
       const res = await apiClient.translate({ text: asked.text, sourceLang: src, targetLang: dst });
       ctx.onCharged(countWords(asked.text).billable);
-      cache.current.set(k, { scope: asked, text: res.translated ?? "", detected: res.sourceLang ?? src });
+      cache.current.set(k, {
+        scope: asked,
+        text: res.translated ?? "",
+        detected: res.sourceLang ?? src,
+        target: res.targetLang ?? dst,
+        call: { requestId: res.requestId, model: res.meta?.model, provider: res.meta?.provider },
+      });
       ctx.onRunFinished();
     } catch (e) {
       const err = toApiError(e, t("editor.failed"));
@@ -187,6 +198,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
   const pick = (code: string) => {
     const side = picking;
     setPicking(null);
+    track("translate_pair_selected", { source: side === "from" ? code : from, target: side === "from" ? to : code });
     if (side === "from") {
       setFrom(code);
       translate(code, to);
@@ -205,6 +217,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
 
   const swap = () => {
     if (from === AUTO) return;
+    track("translate_pair_selected", { source: to, target: from });
     setFrom(to);
     setTo(from);
     translate(to, from);
@@ -272,7 +285,18 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
             <button type="button" className="yg-btn" onClick={() => applyIfValid(() => insertAfterScope(editor, result.scope, result.text))}>
               {t("editor.insertBelow")}
             </button>
-            <CopyButton text={result.text} />
+            <CopyButton text={result.text} feature="translation" />
+            <span className="yg-spacer" />
+            <FeedbackThumbs
+              target={{
+                feature: "translation",
+                ...result.call,
+                sourceLanguage: result.detected,
+                targetLanguage: result.target,
+                inputText: result.scope.text,
+                outputText: result.text,
+              }}
+            />
           </div>
         </div>
       )}

@@ -27,6 +27,7 @@ import {
   Type,
 } from "lucide-react";
 import { useT, type MessageKey } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { formatDuration, textStats } from "@/lib/text-stats";
 import { countWords, formatNumber } from "@/lib/words";
 
@@ -167,6 +168,7 @@ export function Dock({ editor, docText, title }: { editor: Editor; docText: stri
         aria-label={t("editor.dock.copy")}
         onClick={() => {
           navigator.clipboard.writeText(plain());
+          track("text_copied", { feature: "document" });
           toast.success(t("editor.copied"));
         }}
       >
@@ -183,6 +185,7 @@ export function Dock({ editor, docText, title }: { editor: Editor; docText: stri
           a.download = fileName(title);
           a.click();
           URL.revokeObjectURL(url);
+          track("document_exported", { format: "txt" });
         }}
       >
         <Download size={16} />

@@ -66,6 +66,8 @@ export default function NavBar() {
             </Link>
             <Link
               href="/writing"
+              data-cta="start_writing"
+              data-cta-location="nav"
               className="ml-2 px-3 xl:px-4 py-2 text-sm font-medium text-foreground-secondary hover:text-foreground hover:bg-interactive-hover rounded-md transition-all"
             >
               {t("nav.writing")}
@@ -162,6 +164,8 @@ export default function NavBar() {
             </Link>
             <Link
               href="/writing"
+              data-cta="start_writing"
+              data-cta-location="nav_mobile"
               className="block px-4 py-2 text-base font-medium bg-primary text-on-primary hover:bg-primary-hover rounded-md transition-colors text-center mt-2"
               onClick={() => setIsMenuOpen(false)}
             >

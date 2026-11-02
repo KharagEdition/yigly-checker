@@ -10,6 +10,9 @@ import toast from "react-hot-toast";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { HumanizeVoice } from "@/lib/api-types";
 import { useT, type MessageKey } from "@/lib/i18n";
+import { markPaywallTrigger, track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
+import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { countWords } from "@/lib/words";
 import { replaceScope, type Scope } from "./doc-text";
 import {
@@ -41,6 +44,8 @@ const SAMPLE_KEY = "yigly.voiceSample";
 interface Result {
   scope: Scope;
   text: string;
+  voice: HumanizeVoice;
+  call: Pick<FeedbackTarget, "requestId" | "model" | "provider" | "language">;
 }
 
 function loadSample(): string {
@@ -80,7 +85,12 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
         language: "auto",
       });
       ctx.onCharged(countWords(asked.text).billable);
-      cache.current.set(askedKey, { scope: asked, text: res.humanized ?? "" });
+      cache.current.set(askedKey, {
+        scope: asked,
+        text: res.humanized ?? "",
+        voice,
+        call: { requestId: res.requestId, model: res.meta?.model, provider: res.meta?.provider, language: res.language },
+      });
       ctx.onRunFinished();
     } catch (e) {
       setError(toApiError(e, t("editor.failed")));
@@ -96,7 +106,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
         <div className="yg-premium">
           <b>Premium</b>
           <p style={{ margin: "6px 0 10px" }}>{t("editor.humanize.premium")}</p>
-          <Link className="yg-btn pri" href="/#pricing">
+          <Link className="yg-btn pri" href="/#pricing" onClick={() => markPaywallTrigger("feature")}>
             {t("editor.seePlans")}
           </Link>
         </div>
@@ -117,7 +127,10 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
       <ScopeNote scope={scope} limit={limit} planLabel={planLabel} canUpgrade={false} />
       <div className="yg-chips" role="group" aria-label={t("editor.voice")}>
         {VOICES.map((v) => (
-          <button key={v.value} type="button" className="yg-chip" aria-pressed={voice === v.value} title={t(v.hint)} onClick={() => setVoice(v.value)}>
+          <button key={v.value} type="button" className="yg-chip" aria-pressed={voice === v.value} title={t(v.hint)} onClick={() => {
+              setVoice(v.value);
+              track("humanize_voice_selected", { voice: v.value });
+            }}>
             {t(v.label)}
           </button>
         ))}
@@ -170,7 +183,11 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
             >
               {t("editor.replace")}
             </button>
-            <CopyButton text={result.text} />
+            <CopyButton text={result.text} feature="humanize" />
+            <span className="yg-spacer" />
+            <FeedbackThumbs
+              target={{ feature: "humanize", ...result.call, voice: result.voice, inputText: result.scope.text, outputText: result.text }}
+            />
           </div>
         </div>
       )}

@@ -16,6 +16,8 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { Correction } from "@/lib/api-types";
+import { languageOf, track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
 import { countWords } from "@/lib/words";
 import type { IssueType, Severity } from "@/lib/writing-scores";
 import { highlightKey, type DrawnIssue } from "./highlights";
@@ -26,6 +28,8 @@ export interface ReviewIssue extends DrawnIssue {
   original: string;
   suggestion: string;
   explanation: string;
+  /** The check that found it (absent for results restored from this device). */
+  check?: Pick<FeedbackTarget, "requestId" | "model" | "provider" | "language">;
 }
 
 export type ReviewStatus = "idle" | "waiting" | "checking";
@@ -152,8 +156,9 @@ function signature(c: { type: string; original: string; suggestion: string }): s
 
 let nextId = 0;
 
-function toIssue(block: Block, st: Stored): ReviewIssue {
+function toIssue(block: Block, st: Stored, check?: ReviewIssue["check"]): ReviewIssue {
   return {
+    check,
     id: `i${++nextId}`,
     from: posAt(block, st.s),
     to: posAt(block, st.e),
@@ -180,6 +185,13 @@ export interface ReviewOptions {
   failedMessage: string;
 }
 
+/** What the user saw for a check, as text for a reviewer: one line per suggestion. */
+function describeCorrections(corrections: Correction[]): string {
+  const real = corrections.filter((c) => c.original !== c.replacement);
+  if (!real.length) return "(no suggestions)";
+  return real.map((c) => `${c.error_type}: "${c.original}" → "${c.replacement}"${c.explanation ? ` — ${c.explanation}` : ""}`).join("\n");
+}
+
 export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [issues, setIssues] = useState<ReviewIssue[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -187,6 +199,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [error, setError] = useState<ApiError | null>(null);
   const [tooLong, setTooLong] = useState(0);
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
+  /** The last check that went to the server: what the thumbs under the summary rate. */
+  const [lastCheck, setLastCheck] = useState<FeedbackTarget | null>(null);
 
   const checked = useRef(new Set<string>());
   const dismissed = useRef(new Set<string>());
@@ -295,17 +309,32 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       running.current = true;
       setStatus("checking");
       setError(null);
+      const sending = batches.slice(0, MAX_REQUESTS_PER_RUN);
+      const allText = sending.map((b) => b.join(SEPARATOR)).join(SEPARATOR);
+      track("check_requested", { trigger: force ? "button" : "auto", language: languageOf(allText), text_chars: allText.length });
       let sent = 0;
+      let shown = 0;
+      let language = "";
+      const inputs: string[] = [];
+      const outputs: string[] = [];
+      let last: FeedbackTarget | null = null;
       try {
-        for (const batch of batches.slice(0, MAX_REQUESTS_PER_RUN)) {
+        for (const batch of sending) {
           const text = batch.join(SEPARATOR);
           const result = await apiClient.checkGrammar({ text, language: "auto" });
           sent++;
           opts.current.onCharged(countWords(text).billable);
-          applyResult(editor, batch, text, result.corrections);
+          language = result.language || language;
+          const check = { requestId: result.requestId, model: result.meta?.model, provider: result.meta?.provider, language: result.language };
+          shown += applyResult(editor, batch, text, result.corrections, check);
           batch.forEach((t) => checked.current.add(t));
+          inputs.push(text);
+          outputs.push(describeCorrections(result.corrections));
+          // A run of several requests is rated as one result; the last request's id joins it to the server's record.
+          last = { feature: "grammar", ...check, inputText: inputs.join(SEPARATOR), outputText: outputs.join("\n") };
         }
         setCheckedAt(new Date());
+        if (shown) track("suggestion_shown", { count: shown, language: language || languageOf(allText) });
       } catch (e) {
         const err = e instanceof ApiError ? e : new ApiError(opts.current.failedMessage, "ERROR", 0);
         setError(err);
@@ -316,6 +345,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       } finally {
         running.current = false;
         setStatus("idle");
+        if (last) setLastCheck(last);
         if (sent) opts.current.onRunFinished();
       }
     },
@@ -324,7 +354,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [editor],
   );
 
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[]) {
+  /** Shows a request's suggestions; returns how many it put on screen. */
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"]): number {
     // The API trims the text; its offsets are relative to the trimmed text.
     const lead = text.length - text.trimStart().length;
     const starts: number[] = [];
@@ -366,13 +397,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       used.add(bi);
       for (const st of stored) {
         if (dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) continue;
-        found.push(toIssue(current[bi], st));
+        found.push(toIssue(current[bi], st, check));
       }
     });
     saveCache(c);
 
     const covered = (pos: number) => batch.some((t) => current.find((b) => b.text === t && pos > b.pos && pos < b.pos + b.node.nodeSize));
     setIssues((prev) => [...prev.filter((i) => !covered(i.from)), ...found].sort((a, b) => a.from - b.from));
+    return found.length;
   }
 
   // Schedule checks: after a pause in typing, and soon after leaving a paragraph.
@@ -405,6 +437,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     (id: string) => {
       const issue = issues.find((i) => i.id === id);
       if (!editor || !issue) return;
+      track("suggestion_accepted", { type: issue.type, language: issue.check?.language ?? languageOf(issue.original + issue.suggestion) });
       const { from, to, suggestion } = issue;
       editor
         .chain()
@@ -426,6 +459,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       if (!editor) return;
       // From the end of the document backwards so earlier positions stay valid.
       const chosen = issues.filter((i) => ids.includes(i.id)).sort((a, b) => b.from - a.from);
+      for (const i of chosen) track("suggestion_accepted", { type: i.type, language: i.check?.language ?? languageOf(i.original + i.suggestion), bulk: true });
       editor
         .chain()
         .command(({ tr }) => {
@@ -451,7 +485,10 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const dismiss = useCallback((id: string) => {
     setIssues((prev) => {
       const issue = prev.find((i) => i.id === id);
-      if (issue) dismissed.current.add(signature({ type: issue.type, original: issue.original, suggestion: issue.suggestion }));
+      if (issue) {
+        dismissed.current.add(signature({ type: issue.type, original: issue.original, suggestion: issue.suggestion }));
+        track("suggestion_rejected", { type: issue.type, language: issue.check?.language ?? languageOf(issue.original + issue.suggestion) });
+      }
       return prev.filter((i) => i.id !== id);
     });
     setActiveId(null);
@@ -471,7 +508,18 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     setError(null);
     setCheckedAt(null);
     setTooLong(0);
+    setLastCheck(null);
   }, []);
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, accept, acceptAll, dismiss, checkNow, reset };
+  /** The paragraph a suggestion is in (sent with "Wrong suggestion?"). */
+  const paragraphOf = useCallback(
+    (id: string): string => {
+      const issue = issues.find((i) => i.id === id);
+      if (!editor || !issue) return "";
+      return editor.state.doc.resolve(Math.min(issue.from, editor.state.doc.content.size)).parent.textContent;
+    },
+    [editor, issues],
+  );
+
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf };
 }

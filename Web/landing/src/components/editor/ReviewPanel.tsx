@@ -11,6 +11,7 @@ import { useT, type MessageKey } from "@/lib/i18n";
 import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
 import { formatNumber } from "@/lib/words";
+import { FeedbackThumbs, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
 import { ErrorNote, isTibetan } from "./common";
 import type { ReviewIssue, useReview } from "./useReview";
 
@@ -76,7 +77,7 @@ export function ReviewPanel({
   autoOff?: boolean;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, accept, acceptAll, dismiss, checkNow } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
@@ -109,6 +110,8 @@ export function ReviewPanel({
   const statusText =
     status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
+  // Rate the last check once it has finished.
+  const thumbs = lastCheck && status !== "checking" ? <FeedbackThumbs target={lastCheck} /> : null;
 
   return (
     <div>
@@ -151,6 +154,7 @@ export function ReviewPanel({
               <>
                 <b>{t("editor.noSuggestions")}</b>
                 {t("editor.keepWriting")}
+                {thumbs && <div style={{ marginTop: 8 }}>{thumbs}</div>}
               </>
             ) : (
               t("editor.suggestionsAppear")
@@ -169,7 +173,10 @@ export function ReviewPanel({
             ))}
           </div>
           <div className="yg-bar">
-            <span>{t("editor.suggestionCount", { n: shown.length })}</span>
+            <span className="yg-row">
+              {t("editor.suggestionCount", { n: shown.length })}
+              {thumbs}
+            </span>
             {shown.length > 1 && (
               <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>
                 {t("editor.acceptAll", { n: shown.length })}
@@ -201,6 +208,12 @@ export function ReviewPanel({
                       <button type="button" className="yg-btn" onClick={() => dismiss(issue.id)}>
                         {t("editor.dismiss")}
                       </button>
+                      <span className="yg-spacer" />
+                      <WrongSuggestion
+                        className="yg-link"
+                        target={{ feature: "grammar", ...issue.check, inputText: paragraphOf(issue.id) }}
+                        suggestion={{ original: issue.original, replacement: issue.suggestion, type: issue.type }}
+                      />
                     </div>
                   </div>
                 )}

@@ -66,7 +66,7 @@ export interface GrammarCheckResponse {
   corrections: Correction[];
   correctionGroups?: unknown[];
   suggestions: string[];
-  meta?: { model?: string; provider?: string; processingTimeMs?: number };
+  meta?: AiMeta;
   /** Which backend engine produced the result (v2 only). */
   engine?: "languagetool" | "llm+diff";
   /** Correction counts by error type (v2 only). */
@@ -110,6 +110,7 @@ export interface HumanizeResponse {
   humanized: string;
   voice: HumanizeVoice;
   language: string;
+  meta?: AiMeta;
 }
 
 export interface ToneAdjustResponse {
@@ -117,6 +118,7 @@ export interface ToneAdjustResponse {
   tone: string;
   language: string;
   variations: string[];
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
@@ -136,6 +138,7 @@ export interface TranslateResponse {
   sourceLang: string;
   targetLang: string;
   notes?: string | null;
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
@@ -154,6 +157,8 @@ export interface ContentGenerateRequest {
 /** The full text, after the stream from POST /v1/content/generate has finished. */
 export interface ContentGenerateResponse {
   text: string;
+  /** From the stream's `done` event. */
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
@@ -308,3 +313,124 @@ export type ProfilePatch = Omit<Partial<Profile>, "preferences" | "consent"> & {
   preferences?: Partial<ProfilePreferences>;
   consent?: Partial<NonNullable<Profile["consent"]>>;
 };
+
+// --------------------------------------------
+// AI results: request id and model (docs/design/FEEDBACK-AND-TRACKING.md)
+// --------------------------------------------
+
+/** `data.meta` of an AI response: which model answered. */
+export interface AiMeta {
+  model?: string;
+  provider?: string;
+  processingTimeMs?: number;
+}
+
+/** Kept with every AI result so feedback can point at it. */
+export interface AiCall {
+  /** The UUID sent as X-Request-ID (the server stores the model under it). */
+  requestId: string;
+  meta?: AiMeta;
+}
+
+// --------------------------------------------
+// Feedback (POST /v1/feedback)
+// --------------------------------------------
+
+export type FeedbackFeature = "grammar" | "tone" | "translation" | "humanize" | "content" | "keyboard" | "general";
+export type FeedbackRating = "up" | "down";
+export type FeedbackIssue =
+  | "wrong_correction"
+  | "missed_error"
+  | "wrong_translation"
+  | "changed_meaning"
+  | "unnatural"
+  | "bad_tibetan"
+  | "wrong_language"
+  | "too_slow"
+  | "offensive"
+  | "app_bug"
+  | "other";
+
+export interface FeedbackRequest {
+  feature: FeedbackFeature;
+  requestId?: string;
+  /** Omitted for "Report a problem". */
+  rating?: FeedbackRating;
+  issues?: FeedbackIssue[];
+  comment?: string;
+  /** What the user sent (≤ 10 000 chars). */
+  inputText?: string;
+  /** What the user saw (≤ 20 000 chars). */
+  outputText?: string;
+  /** Grammar, feedback on one suggestion only. */
+  suggestion?: { original?: string; replacement?: string; type?: string };
+  model?: string;
+  provider?: string;
+  language?: string;
+  sourceLanguage?: string;
+  targetLanguage?: string;
+  tone?: string;
+  voice?: string;
+  platform: "web";
+  anonId?: string;
+  appVersion?: string;
+  screen?: string;
+}
+
+// --------------------------------------------
+// Events (POST /v1/events). Names: backend/src/analytics/event-names.ts (CLIENT_EVENTS).
+// --------------------------------------------
+
+export type ClientEventName =
+  | "app_opened"
+  | "screen_viewed"
+  | "cta_clicked"
+  | "signup_started"
+  | "onboarding_age_selected"
+  | "profile_updated"
+  | "check_requested"
+  | "suggestion_shown"
+  | "suggestion_accepted"
+  | "suggestion_rejected"
+  | "tone_selected"
+  | "humanize_voice_selected"
+  | "translate_pair_selected"
+  | "text_copied"
+  | "document_created"
+  | "document_opened"
+  | "document_exported"
+  | "ui_language_changed"
+  | "writing_language_selected"
+  | "paywall_viewed"
+  | "plan_selected"
+  | "purchase_started"
+  | "purchase_failed"
+  | "free_try_used"
+  | "free_try_limit_hit"
+  | "feedback_prompt_shown"
+  | "feedback_opened"
+  | "feedback_dismissed"
+  | "sign_in_method_selected"
+  | "error_shown";
+
+/** Flat values only; never the user's text. */
+export type EventProps = Record<string, string | number | boolean | null | undefined>;
+
+export interface ClientEvent {
+  event: ClientEventName;
+  ts: string;
+  eventId: string;
+  screen?: string;
+  props?: Record<string, string | number | boolean | null>;
+}
+
+export interface EventBatch {
+  platform: "web";
+  anonId: string;
+  sessionId: string;
+  appVersion: string;
+  osVersion?: string;
+  deviceModel?: string;
+  locale?: string;
+  events: ClientEvent[];
+}

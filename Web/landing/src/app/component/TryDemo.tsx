@@ -31,6 +31,8 @@ const TryDemo = () => {
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
             <Link
               href="/writing"
+              data-cta="start_writing"
+              data-cta-location="try_section"
               className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#1155cc] rounded-lg hover:bg-white/95 active:bg-white/90 transition-all font-semibold text-lg shadow-lg hover:shadow-xl group"
             >
               {t("try.cta")}
@@ -50,6 +52,8 @@ const TryDemo = () => {
             </Link>
             <a
               href="#how-it-works"
+              data-cta="how_it_works"
+              data-cta-location="try_section"
               className="inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-lg hover:bg-white/20 transition-all font-semibold text-lg border border-white/20"
             >
               {t("try.demo")}

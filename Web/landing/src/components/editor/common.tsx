@@ -4,7 +4,7 @@
 // Small pieces shared by the editor panels.
 // ============================================
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { Editor } from "@tiptap/react";
@@ -12,6 +12,8 @@ import { ApiError } from "@/lib/api-client";
 import type { ProfilePreferences, WordUsage } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { formatNumber, TIBETAN_CHAR } from "@/lib/words";
+import { markPaywallTrigger, track } from "@/lib/analytics";
+import type { FeedbackFeature } from "@/lib/api-types";
 import type { Scope } from "./doc-text";
 
 export interface PanelContext {
@@ -56,7 +58,7 @@ export function ScopeNote({ scope, limit, planLabel, canUpgrade }: { scope: Scop
         {canUpgrade && (
           <>
             {" "}
-            <Link className="yg-link" href="/#pricing">
+            <Link className="yg-link" href="/#pricing" onClick={() => markPaywallTrigger("limit")}>
               {t("editor.upgrade")}
             </Link>
           </>
@@ -77,6 +79,9 @@ const UPGRADE_CODES = ["WORD_LIMIT_REACHED", "TOKEN_QUOTA_EXCEEDED", "TEXT_TOO_L
 /** A failed request, in plain words, with the way forward. */
 export function ErrorNote({ error }: { error: ApiError | null }) {
   const t = useT();
+  useEffect(() => {
+    if (error) track("error_shown", { code: error.code }, "editor");
+  }, [error]);
   if (!error) return null;
   return (
     <div className="yg-error" role="alert">
@@ -84,7 +89,7 @@ export function ErrorNote({ error }: { error: ApiError | null }) {
       {UPGRADE_CODES.includes(error.code) && (
         <>
           {" "}
-          <Link className="yg-link" href="/#pricing">
+          <Link className="yg-link" href="/#pricing" onClick={() => markPaywallTrigger("limit")}>
             {t("editor.seePlans")}
           </Link>
         </>
@@ -107,7 +112,7 @@ export function LockedNote({ limit }: { limit: number }) {
         <Lock size={15} aria-hidden /> {t("editor.locked.title")}
       </b>
       <p style={{ margin: "6px 0 10px" }}>{t("editor.locked.body", { limit: formatNumber(limit) })}</p>
-      <Link className="yg-btn pri" href="/#pricing">
+      <Link className="yg-btn pri" href="/#pricing" onClick={() => markPaywallTrigger("limit")}>
         {t("editor.locked.cta")}
       </Link>
     </div>
@@ -125,7 +130,7 @@ export function toApiError(e: unknown, fallback: string): ApiError {
   return e instanceof ApiError ? e : new ApiError(fallback, "ERROR", 0);
 }
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, feature }: { text: string; feature: FeedbackFeature }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   return (
@@ -134,6 +139,7 @@ export function CopyButton({ text }: { text: string }) {
       className="yg-btn"
       onClick={() => {
         navigator.clipboard.writeText(text);
+        track("text_copied", { feature });
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}

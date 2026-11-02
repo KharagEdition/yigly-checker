@@ -4,9 +4,10 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site";
 import {
   authErrorKey,
@@ -51,18 +52,31 @@ export function LoginPrompt({ onSignIn, isLoading = false, className = "" }: Log
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const signupStarted = useRef(false);
 
   const go = (m: Mode) => {
+    if (m === "create" && !signupStarted.current) {
+      signupStarted.current = true;
+      track("signup_started");
+    }
     setMode(m);
     setError(null);
   };
 
+  /** Shows a sign-in error and reports its kind (never the email). */
+  const fail = (e: unknown) => {
+    const key = authErrorKey(e);
+    setError(t(key));
+    track("error_shown", { code: key.replace(/^auth\.err\./, "auth_") });
+  };
+
   const google = async () => {
     setError(null);
+    track("sign_in_method_selected", { method: "google" });
     try {
       await onSignIn();
     } catch (e) {
-      setError(t(authErrorKey(e)));
+      fail(e);
     }
   };
 
@@ -73,6 +87,7 @@ export function LoginPrompt({ onSignIn, isLoading = false, className = "" }: Log
     if (!validEmail(email)) return setError(t("auth.err.email"));
     if (mode !== "reset" && password.length < (mode === "create" ? MIN_PASSWORD : 1)) return setError(t("auth.err.weak"));
     setBusy(true);
+    if (mode !== "reset") track("sign_in_method_selected", { method: "email" });
     try {
       if (mode === "signIn") await signInWithEmail(email, password);
       else if (mode === "create") await createEmailAccount(name, email, password);
@@ -82,7 +97,7 @@ export function LoginPrompt({ onSignIn, isLoading = false, className = "" }: Log
       }
       // Signed in: the auth listener exchanges the token and the page switches to the app.
     } catch (err) {
-      setError(t(authErrorKey(err)));
+      fail(err);
     } finally {
       setBusy(false);
     }

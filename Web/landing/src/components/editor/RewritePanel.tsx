@@ -11,6 +11,9 @@ import { RefreshCw } from "lucide-react";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { ToneType } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
+import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { countWords } from "@/lib/words";
 import { replaceScope, type Scope } from "./doc-text";
 import {
@@ -34,6 +37,8 @@ const TONES: ToneType[] = ["formal", "simple", "standard", "shorter", "longer", 
 interface Result {
   scope: Scope;
   versions: string[];
+  /** The request that made them, for feedback. */
+  call: Pick<FeedbackTarget, "requestId" | "model" | "provider" | "language">;
 }
 
 /** A tone picked elsewhere (Review's "Try a tone"); the nonce makes the same tone run again. */
@@ -77,7 +82,11 @@ export function RewritePanel({
     try {
       const res = await apiClient.adjustTone({ text: asked.text, tone: next, language: "auto", variations: 3, fresh: again });
       ctx.onCharged(countWords(asked.text).billable);
-      cache.current.set(`${next}\u0000${asked.text}`, { scope: asked, versions: res.variations ?? [] });
+      cache.current.set(`${next}\u0000${asked.text}`, {
+        scope: asked,
+        versions: res.variations ?? [],
+        call: { requestId: res.requestId, model: res.meta?.model, provider: res.meta?.provider, language: res.language },
+      });
       ctx.onRunFinished();
     } catch (e) {
       const err = toApiError(e, t("editor.failed"));
@@ -120,7 +129,17 @@ export function RewritePanel({
       )}
       <div className="yg-chips" role="group" aria-label={t("editor.style")}>
         {TONES.map((v) => (
-          <button key={v} type="button" className="yg-chip" aria-pressed={tone === v} disabled={locked || !scope.text || tooLong} onClick={() => pick(v)}>
+          <button
+            key={v}
+            type="button"
+            className="yg-chip"
+            aria-pressed={tone === v}
+            disabled={locked || !scope.text || tooLong}
+            onClick={() => {
+              track("tone_selected", { tone: v });
+              pick(v);
+            }}
+          >
             {t(TONE_KEY[v])}
           </button>
         ))}
@@ -143,7 +162,9 @@ export function RewritePanel({
             <button type="button" className="yg-btn pri" onClick={() => use(result, v)}>
               {t("editor.replace")}
             </button>
-            <CopyButton text={v} />
+            <CopyButton text={v} feature="tone" />
+            <span className="yg-spacer" />
+            <FeedbackThumbs target={{ feature: "tone", ...result.call, tone, inputText: result.scope.text, outputText: v }} />
           </div>
         </div>
       ))}

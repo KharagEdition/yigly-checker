@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Serif_Tibetan } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { LocaleProvider } from "@/lib/i18n";
 import { Toaster } from "react-hot-toast";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -74,6 +75,7 @@ export default function RootLayout({
         <SiteStructuredData />
         <LocaleProvider>
         <AuthProvider>
+          <AnalyticsTracker />
           {children}
           <Toaster
             position="top-right"
