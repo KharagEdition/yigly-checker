@@ -10,6 +10,8 @@
 export interface LoginRequest {
   firebaseToken: string;
   fcmToken?: string;
+  /** Name typed at email sign-up (the first token may not carry it). */
+  name?: string;
 }
 
 export interface LoginResponse {

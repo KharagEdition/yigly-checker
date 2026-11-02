@@ -48,10 +48,13 @@ public final class APIClient: @unchecked Sendable {
     // MARK: - Auth
 
     /// Exchanges a Firebase ID token for backend JWTs and stores them.
+    /// - Parameter name: the name typed at email sign-up; omitted from the body when nil or blank.
     @discardableResult
-    public func login(firebaseToken: String, fcmToken: String? = nil) async throws -> LoginResponse {
+    public func login(firebaseToken: String, name: String? = nil,
+                      fcmToken: String? = nil) async throws -> LoginResponse {
         let response: LoginResponse = try await send(
-            "auth/login", body: LoginRequest(firebaseToken: firebaseToken, fcmToken: fcmToken), authorized: false)
+            "auth/login", body: LoginRequest(firebaseToken: firebaseToken, fcmToken: fcmToken, name: name),
+            authorized: false)
         tokens.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
         return response
     }

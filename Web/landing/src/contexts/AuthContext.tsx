@@ -15,6 +15,7 @@ import {
   storeUser,
 } from "@/lib/auth";
 import { apiClient } from "@/lib/api-client";
+import { takePendingName } from "@/lib/email-auth";
 import { resetProfile } from "@/lib/profile-store";
 import type { User, QuotaResponse, LoginResponse, Plan, WordUsage } from "@/lib/api-types";
 
@@ -177,7 +178,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const { getIdToken } = await import("firebase/auth");
       const idToken = await getIdToken(firebaseUser, true);
 
-      const loginResponse = await apiClient.login({ firebaseToken: idToken }) as LoginResponse;
+      const loginResponse = await apiClient.login({ firebaseToken: idToken, name: takePendingName() }) as LoginResponse;
       const { accessToken: newToken, refreshToken: newRefreshToken } = loginResponse;
 
       if (!newToken || !newRefreshToken) {

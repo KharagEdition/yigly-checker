@@ -64,7 +64,7 @@ private struct AccountSection: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         if let email = model.me?.email { Text(email) }
-                        Text("Signed in with Google")
+                        Text(model.me?.signInText ?? "Signed in with Google")
                         if let since = model.me?.memberSinceText() { Text(since) }
                     }
                     .font(.footnote)

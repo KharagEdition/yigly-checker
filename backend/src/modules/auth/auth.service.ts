@@ -28,7 +28,7 @@ export const authService = {
     const user: AuthUser = {
       uid: decodedToken.uid,
       email: decodedToken.email ?? '',
-      name: decodedToken.name ?? '',
+      name: decodedToken.name ?? dto.name ?? '',
       picture: decodedToken.picture ?? '',
     };
 
@@ -38,6 +38,8 @@ export const authService = {
       email: user.email,
       name: user.name,
       photoUrl: user.picture,
+      emailVerified: decodedToken.email_verified === true,
+      signInProvider: decodedToken.firebase?.sign_in_provider ?? 'unknown',
       ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
     });
 
