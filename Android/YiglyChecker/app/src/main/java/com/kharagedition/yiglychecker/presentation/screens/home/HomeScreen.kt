@@ -67,7 +67,10 @@ import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.planLabel
 import com.kharagedition.yiglychecker.presentation.components.wordExtrasText
 import com.kharagedition.yiglychecker.presentation.components.wordUsageText
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
+import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
@@ -97,6 +100,7 @@ fun HomeScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         accessibilityOn = isAccessibilityServiceEnabled(context)
         viewModel.loadQuota()
+        viewModel.refreshEmailVerified()
     }
 
     var pendingDelete by remember { mutableStateOf<Document?>(null) }
@@ -110,6 +114,10 @@ fun HomeScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (state.emailUnverified) {
+                item { VerifyEmailBanner(sent = state.verificationSent, onResend = viewModel::resendVerification) }
+            }
+
             item { TopRow(state.photoUrl, state.firstName, state.quota, onProfileClick, onUpgradeClick) }
 
             item { Reveal(0) { Greeting(state.firstName) } }
@@ -206,6 +214,39 @@ private fun Reveal(index: Int, content: @Composable () -> Unit) {
         visible = shown,
         enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { it / 8 }
     ) { content() }
+}
+
+/** Slim banner for email accounts that aren't verified yet (docs/design/SIGN_IN.md). */
+@Composable
+private fun VerifyEmailBanner(sent: Boolean, onResend: () -> Unit) {
+    BwTheme {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(BwSmallShape)
+                .background(bw.panel)
+                .border(1.dp, bw.line, BwSmallShape)
+                .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(if (sent) R.string.s_verify_sent else R.string.s_verify_banner),
+                style = MaterialTheme.typography.bodySmall,
+                color = bw.ink,
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+            )
+            if (!sent) {
+                TextButton(onClick = onResend) {
+                    Text(
+                        stringResource(R.string.s_verify_resend),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = bw.ink,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

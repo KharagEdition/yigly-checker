@@ -12,7 +12,10 @@ data class MeResponse(
     @SerializedName("unlimited") val unlimited: Boolean? = null,
     /** ISO time the account was created. */
     @SerializedName("memberSince") val memberSince: String? = null,
-    @SerializedName("needsOnboarding") val needsOnboarding: Boolean? = null
+    @SerializedName("needsOnboarding") val needsOnboarding: Boolean? = null,
+    @SerializedName("emailVerified") val emailVerified: Boolean? = null,
+    /** Firebase provider id, e.g. "password" or "google.com". */
+    @SerializedName("signInProvider") val signInProvider: String? = null
 )
 
 /** `GET` / `PUT /v1/user/profile`: `profile` is null when the user never saved one. */

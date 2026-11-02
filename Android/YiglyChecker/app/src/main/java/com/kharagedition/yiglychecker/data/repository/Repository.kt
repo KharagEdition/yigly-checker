@@ -21,8 +21,23 @@ interface AuthRepository {
     fun getCurrentUser(): FirebaseUser?
     fun isUserLoggedIn(): Boolean
 
+    /** Email + password (docs/design/SIGN_IN.md). */
+    suspend fun signInWithEmail(email: String, password: String): Result<FirebaseUser>
+
+    /**
+     * Creates the Firebase account, sets the display name, sends the verification email, then
+     * exchanges the token with the backend sending [name] (the first token may not carry it yet).
+     */
+    suspend fun createAccount(name: String, email: String, password: String): Result<FirebaseUser>
+    suspend fun sendPasswordReset(email: String): Result<Unit>
+    suspend fun sendEmailVerification(): Result<Unit>
+
+    /** Reloads the Firebase user and returns whether its email is verified. */
+    suspend fun reloadEmailVerified(): Result<Boolean>
+
     // Backend auth methods
-    suspend fun authenticateWithBackend(): Result<Unit>
+    /** [name] is sent with the token when given (email sign-up). */
+    suspend fun authenticateWithBackend(name: String? = null): Result<Unit>
     fun hasValidBackendToken(): Boolean
     suspend fun signOutFromBackend(): Result<Unit>
 }

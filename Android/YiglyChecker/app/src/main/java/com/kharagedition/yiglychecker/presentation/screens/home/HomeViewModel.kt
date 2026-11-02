@@ -28,7 +28,11 @@ data class HomeState(
     /** First name for the greeting; null until known. */
     val firstName: String? = null,
     val photoUrl: String? = null,
-    val quota: UserQuota? = null
+    val quota: UserQuota? = null,
+    /** Email + password account whose address isn't verified yet: shows the slim banner. */
+    val emailUnverified: Boolean = false,
+    /** The banner's Resend was tapped and the email went out. */
+    val verificationSent: Boolean = false
 )
 
 @HiltViewModel
@@ -54,6 +58,27 @@ class HomeViewModel @Inject constructor(
         loadQuota()
         // The account's writing preferences (Rewrite style, Translate target, check while typing).
         viewModelScope.launch { profileRepository.refreshProfile() }
+    }
+
+    /** Reloads the Firebase user so the banner disappears once the link in the email was opened. */
+    fun refreshEmailVerified() {
+        val user = authRepository.getCurrentUser() ?: return
+        _state.value = _state.value.copy(emailUnverified = !user.isEmailVerified)
+        if (user.isEmailVerified) return
+        viewModelScope.launch {
+            authRepository.reloadEmailVerified().onSuccess { verified ->
+                _state.value = _state.value.copy(emailUnverified = !verified)
+            }
+        }
+    }
+
+    fun resendVerification() {
+        if (_state.value.verificationSent) return
+        viewModelScope.launch {
+            authRepository.sendEmailVerification().onSuccess {
+                _state.value = _state.value.copy(verificationSent = true)
+            }
+        }
     }
 
     private fun loadUser() {
