@@ -1,50 +1,352 @@
 import SwiftUI
+import UIKit
+import YiglyCore
 
+/// Sign in, Create account and Forgot password, built to docs/design/SIGN_IN.md
+/// in the black-and-white tokens of PROFILE.md (`Palette`). Rules and messages
+/// come from YiglyCore (`AuthValidation`, `AuthErrorMessages`).
+/// Sign in with Apple is behind `AppConfig.appleSignInEnabled` (false): nothing on screen.
 struct SignInView: View {
     @EnvironmentObject private var session: SessionModel
 
+    @State private var mode: AuthFormMode = .signIn
+    @State private var name = ""
+    @State private var email = ""
+    @State private var password = ""
+    /// Forgot password: the address the neutral confirmation names, once sent.
+    @State private var resetSentTo: String?
+    @FocusState private var focus: FieldID?
+
+    private enum FieldID: Hashable { case name, email, password }
+
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            VStack(spacing: 8) {
-                Text("Yigly Checker").font(.largeTitle.bold())
-                Text("Tibetan and English writing assistant")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
 
-            if !session.isFirebaseConfigured {
-                Text("This build has no Firebase configuration, so sign-in is disabled. Add GoogleService-Info.plist (see iOS/README.md).")
-                    .font(.footnote)
-                    .foregroundColor(.orange)
-                    .multilineTextAlignment(.center)
-            }
-
-            Button {
-                Task { await session.signInWithGoogle() }
-            } label: {
-                HStack {
-                    if session.isWorking { ProgressView().tint(.white) }
-                    Text("Continue with Google").fontWeight(.semibold)
+                if !session.isFirebaseConfigured {
+                    NoticeLine(text: "This build has no Firebase configuration, so sign-in is disabled. Add GoogleService-Info.plist (see iOS/README.md).")
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
-                .foregroundColor(.white)
-            }
-            .disabled(session.isWorking || !session.isFirebaseConfigured)
 
-            if let error = session.errorMessage {
-                Text(error).font(.footnote).foregroundColor(.red).multilineTextAlignment(.center)
-            }
+                if mode != .forgotPassword {
+                    Button {
+                        Task { await session.signInWithGoogle() }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Text("G").font(.system(size: 17, weight: .bold))
+                            Text("Continue with Google")
+                        }
+                    }
+                    .buttonStyle(WideButtonStyle(primary: false))
+                    .disabled(session.isWorking || !session.isFirebaseConfigured)
 
-            Text("You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+                    OrDivider()
+                }
+
+                form
+                    .disabled(!session.isFirebaseConfigured)
+
+                Text(termsMarkdown)
+                    .font(.caption)
+                    .foregroundColor(Palette.ink3)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+
+                Text("You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate.")
+                    .font(.caption)
+                    .foregroundColor(Palette.ink3)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 32)
+            .frame(maxWidth: 440)
+            .frame(maxWidth: .infinity)
         }
-        .padding(24)
+        .scrollDismissesKeyboard(.interactively)
+        .background(Palette.paper.ignoresSafeArea())
+        .foregroundColor(Palette.ink)
+        .tint(Palette.ink)
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Text("YC")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(Palette.paper)
+                    .frame(width: 36, height: 36)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Palette.ink))
+                    .accessibilityHidden(true)
+                Text("Yigly Checker").font(.heading(26))
+            }
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundColor(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.bottom, 8)
+    }
+
+    /// Built as a String first: LocalizedStringKey(String) parses the Markdown links,
+    /// whereas an interpolated literal would turn the URLs into format arguments.
+    private var termsMarkdown: LocalizedStringKey {
+        let text = "By continuing you agree to the [Terms of Service](\(AppConfig.termsURL.absoluteString))"
+            + " and [Privacy Policy](\(AppConfig.privacyURL.absoluteString))."
+        return LocalizedStringKey(text)
+    }
+
+    private var subtitle: String {
+        switch mode {
+        case .signIn: return "Sign in to keep your writing and plan on every device."
+        case .createAccount: return "Create an account to keep your writing and plan on every device."
+        case .forgotPassword: return "Enter your email and we'll send a link to reset your password."
+        }
+    }
+
+    // MARK: Forms
+
+    @ViewBuilder
+    private var form: some View {
+        switch mode {
+        case .signIn: signInForm
+        case .createAccount: createAccountForm
+        case .forgotPassword: forgotPasswordForm
+        }
+    }
+
+    private var signInForm: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            emailField(submitLabel: .next) { focus = .password }
+            AuthField(label: "Password") {
+                PasswordInput(text: $password, isNew: false)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+            }
+            Button(action: submit) { workingLabel("Continue") }
+                .buttonStyle(WideButtonStyle(primary: true))
+                .disabled(session.isWorking)
+            errorLine
+            Button("Forgot password?") { switchMode(.forgotPassword) }
+                .buttonStyle(TextLinkStyle())
+            HStack(spacing: 4) {
+                Text("New here?").foregroundColor(Palette.ink2)
+                Button("Create an account") { switchMode(.createAccount) }
+                    .buttonStyle(TextLinkStyle())
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var createAccountForm: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            AuthField(label: "Name") {
+                TextField("", text: $name)
+                    .textContentType(.name)
+                    .textInputAutocapitalization(.words)
+                    .focused($focus, equals: .name)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .email }
+            }
+            emailField(submitLabel: .next) { focus = .password }
+            AuthField(label: "Password", hint: "At least 8 characters") {
+                PasswordInput(text: $password, isNew: true)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+            }
+            Button(action: submit) { workingLabel("Create account") }
+                .buttonStyle(WideButtonStyle(primary: true))
+                .disabled(session.isWorking)
+            errorLine
+            HStack(spacing: 4) {
+                Text("Already have an account?").foregroundColor(Palette.ink2)
+                Button("Sign in") { switchMode(.signIn) }
+                    .buttonStyle(TextLinkStyle())
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var forgotPasswordForm: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            emailField(submitLabel: .send, onSubmit: submit)
+            Button(action: submit) { workingLabel("Send reset link") }
+                .buttonStyle(WideButtonStyle(primary: true))
+                .disabled(session.isWorking)
+            if let sentTo = resetSentTo {
+                Text(AuthValidation.resetConfirmation(email: sentTo))
+                    .font(.subheadline)
+                    .foregroundColor(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            errorLine
+            Button("Back to sign in") { switchMode(.signIn) }
+                .buttonStyle(TextLinkStyle())
+        }
+    }
+
+    private func emailField(submitLabel: SubmitLabel, onSubmit: @escaping () -> Void) -> some View {
+        AuthField(label: "Email") {
+            TextField("", text: $email)
+                .keyboardType(.emailAddress)
+                .textContentType(.username)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .focused($focus, equals: .email)
+                .submitLabel(submitLabel)
+                .onSubmit(onSubmit)
+        }
+    }
+
+    @ViewBuilder
+    private var errorLine: some View {
+        if let error = session.errorMessage {
+            NoticeLine(text: error)
+        }
+    }
+
+    private func workingLabel(_ title: String) -> some View {
+        HStack(spacing: 8) {
+            if session.isWorking { ProgressView().tint(Palette.paper) }
+            Text(title)
+        }
+    }
+
+    // MARK: Actions
+
+    private func switchMode(_ next: AuthFormMode) {
+        session.errorMessage = nil
+        resetSentTo = nil
+        password = ""
+        mode = next
+    }
+
+    private func submit() {
+        guard !session.isWorking else { return }
+        focus = nil
+        switch mode {
+        case .signIn:
+            Task { await session.signIn(email: email, password: password) }
+        case .createAccount:
+            Task { await session.createAccount(name: name, email: email, password: password) }
+        case .forgotPassword:
+            resetSentTo = nil
+            let address = email
+            Task { @MainActor in
+                if await session.sendPasswordReset(email: address) { resetSentTo = address }
+            }
+        }
+    }
+}
+
+// MARK: - Shared sign-in pieces (also used by CheckInboxView and the Home banner)
+
+/// Label above a 1 px `line` input box, optional hint below.
+struct AuthField<Content: View>: View {
+    let label: String
+    var hint: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.subheadline.weight(.medium))
+            content
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.line, lineWidth: 1))
+            if let hint {
+                Text(hint).font(.caption).foregroundColor(Palette.ink3)
+            }
+        }
+    }
+}
+
+/// SecureField with a Show/Hide text button.
+struct PasswordInput: View {
+    @Binding var text: String
+    /// Create account: lets iOS suggest a strong password.
+    let isNew: Bool
+    @State private var isVisible = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Group {
+                if isVisible {
+                    TextField("", text: $text)
+                } else {
+                    SecureField("", text: $text)
+                }
+            }
+            .textContentType(isNew ? UITextContentType.newPassword : UITextContentType.password)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+
+            Button(isVisible ? "Hide" : "Show") { isVisible.toggle() }
+                .font(.footnote.weight(.medium))
+                .foregroundColor(Palette.ink2)
+                .accessibilityLabel(isVisible ? "Hide password" : "Show password")
+        }
+    }
+}
+
+/// Errors and notices: one line of ink text with a 1 px ink left border (spec).
+struct NoticeLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundColor(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 10)
+            .padding(.vertical, 2)
+            .overlay(alignment: .leading) { Rectangle().fill(Palette.ink).frame(width: 1) }
+    }
+}
+
+/// Full-width buttons. Primary: `ink` fill, `paper` text. Secondary: `panel` fill, `line` border.
+struct WideButtonStyle: ButtonStyle {
+    let primary: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundColor(primary ? Palette.paper : Palette.ink)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: 10)
+                .fill(primary ? Palette.ink : (configuration.isPressed ? Palette.line : Palette.panel)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(primary ? Palette.ink : Palette.line, lineWidth: 1))
+            .opacity(!isEnabled ? 0.45 : (configuration.isPressed && primary ? 0.85 : 1))
+    }
+}
+
+/// Underlined ink text link.
+struct TextLinkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.medium))
+            .foregroundColor(Palette.ink)
+            .underline()
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// ──────────  or  ──────────
+struct OrDivider: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Rectangle().fill(Palette.line).frame(height: 1)
+            Text("or").font(.footnote).foregroundColor(Palette.ink3)
+            Rectangle().fill(Palette.line).frame(height: 1)
+        }
     }
 }

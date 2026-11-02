@@ -6,9 +6,9 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 | Target | What it is |
 |---|---|
-| `YiglyChecker` (`App/`) | Containing app: Google sign-in, keyboard setup guide, a field to try the keyboard, Profile & plan. |
+| `YiglyChecker` (`App/`) | Containing app: sign-in (Google, email + password), keyboard setup guide, a field to try the keyboard, Profile & plan. |
 | `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
-| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter, the ✨ panel's Rewrite/Humanize rules. Tested with `swift test`. |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter, the ✨ panel's Rewrite/Humanize rules, sign-in validation and error messages. Tested with `swift test`. |
 | `Shared/` | SwiftUI/UIKit code compiled into both targets (`Palette`, the black-and-white colour tokens). |
 
 ## What the keyboard does
@@ -52,6 +52,28 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
 
 Typing and English suggestions work offline and without Full Access.
 
+## Sign in (app)
+
+Built to `docs/design/SIGN_IN.md` (same black-and-white design as web and Android):
+**Continue with Google**, "or", then **Email + Password** (Show/Hide) and **Continue**;
+*Forgot password?* (Send reset link, then the same neutral confirmation whether or not the
+account exists) and *New here? Create an account* (Name, Email, Password ≥ 8).
+- **Create account**: Firebase `createUser` → display name → `sendEmailVerification` →
+  `POST /v1/auth/login { firebaseToken, name }` → **Check your inbox** (*I've verified* reloads
+  the Firebase user; *Resend email* is disabled for 60 s after each send; *Use a different
+  email* signs out; *Continue to the app*). Until verified, Home shows "Verify your email to
+  keep your account safe." with *Resend*.
+- Firebase errors map to the spec's messages in one notice line under the form.
+  Validation, the error table (`AuthErrorCode` ints and `auth/…` / `ERROR_…` names), the
+  resend cooldown and the optional `name` in the login body are in YiglyCore
+  (`Auth/EmailAuth.swift`, tested in `EmailAuthTests`).
+- Firebase console: *Authentication › Sign-in method* needs **Email/Password** turned on
+  (Google is already on), and account linking set to "one account per email".
+- **Sign in with Apple** is off: `AppConfig.appleSignInEnabled = false`, nothing on screen.
+  Turning it on needs the paid Apple Developer Program, the **Apple** provider in Firebase
+  Authentication (Services ID, key), and the *Sign in with Apple* capability on the
+  `YiglyChecker` target (`com.apple.developer.applesignin` in `project.yml` entitlements).
+
 ## Profile & plan (app)
 
 The avatar at the top of the home screen opens **Profile & plan**, built to
@@ -62,7 +84,7 @@ About you, Writing preferences, Privacy & data. Each change is saved on its own
 "Saving…" / "All changes saved" / "Couldn't save — check your connection" and the
 value stays on screen. Download my data / Delete account open an email to
 support until the server supports them. Colours are an asset-free `Palette`
-(`App/Palette.swift`) with light/dark values. English only for now (the app has
+(`Shared/Palette.swift`) with light/dark values. English only for now (the app has
 no localization yet).
 
 **Shared preferences:** the app copies `profile.preferences` into the App Group's
@@ -108,7 +130,8 @@ cover the profile models, the one-field `PUT` bodies, the plan cards per plan an
 the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
 `voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
 mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
-"3 more", extras lock). Both were written without a toolchain at hand and have
+"3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
+error table, the 60 s resend cooldown and the login body's optional `name`. These were written without a toolchain at hand and have
 **not been run yet**. The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
@@ -135,6 +158,6 @@ These behave differently per host app and can't be verified in code:
   user dictionary. v1 uses Apple's `UITextChecker`.
 - **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
   research notes on Monlam and OpenPecha).
-- Sign in with Apple (App Store review usually expects it next to Google).
+- Sign in with Apple (App Store review usually expects it next to Google; see "Sign in" above).
 - Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.
 - App icon (`App/Assets.xcassets/AppIcon.appiconset` is empty).

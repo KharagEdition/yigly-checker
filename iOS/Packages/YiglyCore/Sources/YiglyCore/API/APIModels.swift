@@ -26,9 +26,28 @@ struct APIErrorEnvelope: Decodable {
 
 // MARK: - Auth
 
-struct LoginRequest: Encodable {
+/// POST /v1/auth/login. `name` is sent only when there is one: after email sign-up
+/// the first Firebase token may not carry the display name yet (SIGN_IN.md).
+struct LoginRequest: Encodable, Equatable {
     let firebaseToken: String
     let fcmToken: String?
+    let name: String?
+
+    init(firebaseToken: String, fcmToken: String? = nil, name: String? = nil) {
+        self.firebaseToken = firebaseToken
+        self.fcmToken = fcmToken
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.name = trimmed.isEmpty ? nil : trimmed
+    }
+
+    private enum CodingKeys: String, CodingKey { case firebaseToken, fcmToken, name }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(firebaseToken, forKey: .firebaseToken)
+        try container.encodeIfPresent(fcmToken, forKey: .fcmToken)
+        try container.encodeIfPresent(name, forKey: .name)
+    }
 }
 
 public struct BackendUser: Codable, Equatable, Sendable {
