@@ -100,6 +100,8 @@ class WritingPreferencesTest {
         c.moreVersions()
         settle()
         assertEquals(2, repo.toneCalls)
+        // The tap asks normally; "3 more" asks the server to skip its cache.
+        assertEquals(listOf(false, true), repo.toneFresh)
         assertEquals(RewriteMode.FORMAL, c.rewrite.value.mode)
         assertEquals("formal-r2-a", c.rewrite.value.current)
         assertEquals(3, c.rewrite.value.results.size)
@@ -154,5 +156,14 @@ class WritingPreferencesTest {
         c.onSheetOpened(AssistantTab.TRANSLATE)
         settle()
         assertEquals("tibetan", c.translate.value.target?.code)
+    }
+
+    @Test
+    fun `tone request body has fresh only for 3 more`() {
+        val gson = com.google.gson.Gson()
+        val normal = gson.toJson(com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest.of("hi", "simple"))
+        val more = gson.toJson(com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentRequest.of("hi", "simple", fresh = true))
+        assertEquals("""{"text":"hi","tone":"simple","language":"auto","variations":3}""", normal)
+        assertEquals("""{"text":"hi","tone":"simple","language":"auto","variations":3,"fresh":true}""", more)
     }
 }

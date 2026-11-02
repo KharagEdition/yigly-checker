@@ -200,10 +200,11 @@ class AssistantController(
     fun moreVersions() {
         if (!_rewrite.value.mode.usesExtras) return
         _rewrite.update { RewriteState(mode = it.mode, voice = it.voice) }
-        refreshRewrite()
+        refreshRewrite(fresh = true)
     }
 
-    private fun refreshRewrite() {
+    /** [fresh]: tones ask the server for new versions instead of cached ones ("3 more"). */
+    private fun refreshRewrite(fresh: Boolean = false) {
         val text = session.state.value.text
         val mode = _rewrite.value.mode
         rewriteJob?.cancel()
@@ -258,7 +259,7 @@ class AssistantController(
                 val tone = mode.apiTone ?: return
                 rewriteJob = scope.launch {
                     _rewrite.update { it.copy(loading = true, error = null, planError = null) }
-                    when (val r = repository.adjustTone(text, tone)) {
+                    when (val r = repository.adjustTone(text, tone, fresh)) {
                         is ApiResult.Success -> _rewrite.update {
                             it.copy(loading = false, results = r.data.variations, index = 0)
                         }
