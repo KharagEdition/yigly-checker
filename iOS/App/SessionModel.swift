@@ -14,7 +14,15 @@ import YiglyCore
 final class SessionModel: ObservableObject {
     @Published private(set) var isSignedIn: Bool
     @Published private(set) var isWorking = false
-    @Published var errorMessage: String?
+    @Published var errorMessage: String? {
+        didSet {
+            // `error_shown`: only that an error was shown, never the message or the user's input.
+            if errorMessage != nil && errorMessage != oldValue {
+                let screen = isSignedIn ? (showsCheckInbox ? "check_inbox" : "home") : "sign_in"
+                Analytics.shared.track(.errorShown, ["code": "auth", "screen": .string(screen)], screen: screen)
+            }
+        }
+    }
     @Published private(set) var userName: String?
     @Published private(set) var userEmail: String?
     /// False for a new email account until the link is opened. Google accounts are verified.

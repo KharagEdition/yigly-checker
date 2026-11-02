@@ -30,6 +30,7 @@ struct SignInView: View {
 
                 if mode != .forgotPassword {
                     Button {
+                        Analytics.shared.track(.signInMethodSelected, ["method": "google"], screen: "sign_in")
                         Task { await session.signInWithGoogle() }
                     } label: {
                         HStack(spacing: 10) {
@@ -221,6 +222,9 @@ struct SignInView: View {
     // MARK: Actions
 
     private func switchMode(_ next: AuthFormMode) {
+        if next == .createAccount && mode != .createAccount {
+            Analytics.shared.track(.signupStarted, screen: "sign_in")
+        }
         session.errorMessage = nil
         resetSentTo = nil
         password = ""
@@ -232,8 +236,10 @@ struct SignInView: View {
         focus = nil
         switch mode {
         case .signIn:
+            Analytics.shared.track(.signInMethodSelected, ["method": "email"], screen: "sign_in")
             Task { await session.signIn(email: email, password: password) }
         case .createAccount:
+            Analytics.shared.track(.signInMethodSelected, ["method": "email"], screen: "sign_in")
             Task { await session.createAccount(name: name, email: email, password: password) }
         case .forgotPassword:
             resetSentTo = nil

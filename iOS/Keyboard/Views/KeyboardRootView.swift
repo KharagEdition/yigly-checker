@@ -55,7 +55,7 @@ private struct TopBar: View {
         HStack(spacing: 0) {
             Button {
                 model.showingAssistant.toggle()
-                if !model.showingAssistant { assistant.cancel() }
+                if !model.showingAssistant { assistant.panelClosed() }
             } label: {
                 Image(systemName: model.showingAssistant ? "keyboard" : "sparkles")
                     .font(.system(size: 15, weight: .semibold))

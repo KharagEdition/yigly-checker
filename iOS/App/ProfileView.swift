@@ -6,9 +6,11 @@ import YiglyCore
 /// Sections in order: Account, Plan & usage, About you, Writing preferences, Privacy & data.
 struct ProfileView: View {
     @StateObject private var model: ProfileModel
+    @StateObject private var feedback: FeedbackCenter
 
     init(api: APIClient) {
         _model = StateObject(wrappedValue: ProfileModel(api: api))
+        _feedback = StateObject(wrappedValue: FeedbackCenter(screen: "profile", api: api))
     }
 
     var body: some View {
@@ -25,6 +27,7 @@ struct ProfileView: View {
                 AboutSection(model: model)
                 PreferencesSection(model: model)
                 PrivacySection(model: model)
+                HelpSection(feedback: feedback)
             }
             .padding(16)
         }
@@ -39,6 +42,27 @@ struct ProfileView: View {
         }
         .task { await model.load() }
         .refreshable { await model.load() }
+        .reportProblemSheet(feedback)
+        .trackScreen("profile")
+    }
+}
+
+// MARK: - 6. Help
+
+private struct HelpSection: View {
+    let feedback: FeedbackCenter
+
+    var body: some View {
+        Card {
+            SectionHeader(title: "Help", trailing: nil)
+            ReportProblemButton(center: feedback)
+                .buttonStyle(SecondaryButtonStyle())
+            Text("Something wrong with a check, a rewrite or the keyboard? Tell us.")
+                .font(.footnote)
+                .foregroundColor(Palette.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+        }
     }
 }
 
@@ -142,10 +166,10 @@ private struct PlanSection: View {
                         ForEach(plan.actions, id: \.self) { action in
                             switch action {
                             case .upgrade:
-                                Button("Upgrade") { openURL(AppConfig.pricingURL) }
+                                Button("Upgrade") { openPricing() }
                                     .buttonStyle(PrimaryButtonStyle())
                             case .comparePlans:
-                                Button("Compare plans") { openURL(AppConfig.pricingURL) }
+                                Button("Compare plans") { openPricing() }
                                     .buttonStyle(SecondaryButtonStyle())
                             }
                         }
@@ -158,6 +182,12 @@ private struct PlanSection: View {
                     .foregroundColor(Palette.ink3)
             }
         }
+    }
+
+    /// Plans are on the website until in-app payments exist; that page is the paywall.
+    private func openPricing() {
+        Analytics.shared.track(.paywallViewed, ["trigger": "menu"], screen: "profile")
+        openURL(AppConfig.pricingURL)
     }
 }
 
@@ -345,7 +375,10 @@ private struct PreferencesSection: View {
                     SingleChips(options: Options.interfaceLanguages, value: model.binding(
                         .interfaceLanguage,
                         get: { $0.preferences.interfaceLanguage ?? Self.deviceLanguage },
-                        set: { model, value in model.setPreference { $0.interfaceLanguage = value } }))
+                        set: { model, value in
+                            model.setInterfaceLanguage(value,
+                                                       from: model.preferences.interfaceLanguage ?? Self.deviceLanguage)
+                        }))
                 }
                 Field(label: "Default Rewrite style") {
                     SelectField(options: Options.rewriteStyles, value: model.binding(

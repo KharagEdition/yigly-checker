@@ -6,6 +6,8 @@ import YiglyCore
 struct HomeView: View {
     @EnvironmentObject private var session: SessionModel
     @State private var tryText = ""
+    /// Report a problem; the "Try it here" text is offered, sent only if the user ticks it.
+    @StateObject private var feedback = FeedbackCenter(screen: "home", api: APIClient())
 
     var body: some View {
         NavigationStack {
@@ -40,6 +42,13 @@ struct HomeView: View {
                 }
 
                 Section {
+                    ReportProblemButton(center: feedback, workingText: tryText)
+                        .foregroundColor(Palette.ink)
+                } footer: {
+                    Text("Something wrong with a check, a rewrite or the keyboard? Tell us.")
+                }
+
+                Section {
                     if let name = session.userName {
                         LabeledContent("Signed in as", value: name)
                     }
@@ -51,6 +60,7 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Yigly Checker")
+            .reportProblemSheet(feedback)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink {

@@ -1,0 +1,114 @@
+/* Tibetan feedback strings: PLACEHOLDERS (English) awaiting native review.
+   TODO(bo): a native Tibetan speaker must translate every value below.
+   Do not machine-translate. Until then Tibetan users see English. */
+
+/* Shown for 2 s after thumbs up. TODO(bo): native review */
+"Thanks!" = "Thanks!";
+
+/* VoiceOver label of thumbs up. TODO(bo): native review */
+"Good result" = "Good result";
+
+/* VoiceOver label of thumbs down. TODO(bo): native review */
+"Bad result" = "Bad result";
+
+/* Title of the thumbs-down sheet. TODO(bo): native review */
+"What went wrong?" = "What went wrong?";
+
+/* Notice in the feedback sheet. TODO(bo): native review */
+"Your text and the result will be sent to the Yigly team so we can improve. Don't include private information." = "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.";
+
+/* Feedback failed to send. TODO(bo): native review */
+"Couldn't send — try again" = "Couldn't send — try again";
+
+/* Button. TODO(bo): native review */
+"Cancel" = "Cancel";
+
+/* Button. TODO(bo): native review */
+"Send" = "Send";
+
+/* Quiet button on a grammar suggestion. TODO(bo): native review */
+"Wrong suggestion?" = "Wrong suggestion?";
+
+/* Issue chip. TODO(bo): native review */
+"Wrong correction" = "Wrong correction";
+
+/* Issue chip. TODO(bo): native review */
+"Missed a mistake" = "Missed a mistake";
+
+/* Issue chip. TODO(bo): native review */
+"Wrong translation" = "Wrong translation";
+
+/* Issue chip. TODO(bo): native review */
+"Changed my meaning" = "Changed my meaning";
+
+/* Issue chip. TODO(bo): native review */
+"Sounds unnatural" = "Sounds unnatural";
+
+/* Issue chip. TODO(bo): native review */
+"Tibetan spelling / grammar is wrong" = "Tibetan spelling / grammar is wrong";
+
+/* Issue chip. TODO(bo): native review */
+"Wrong language" = "Wrong language";
+
+/* Issue chip. TODO(bo): native review */
+"Too slow" = "Too slow";
+
+/* Issue chip. TODO(bo): native review */
+"Offensive or harmful" = "Offensive or harmful";
+
+/* Issue chip. TODO(bo): native review */
+"Something didn't work" = "Something didn't work";
+
+/* Issue chip. TODO(bo): native review */
+"Other" = "Other";
+
+/* Button and screen title. TODO(bo): native review */
+"Report a problem" = "Report a problem";
+
+/* Report a problem: topic. TODO(bo): native review */
+"What is it about?" = "What is it about?";
+
+/* Report a problem topic. TODO(bo): native review */
+"Grammar" = "Grammar";
+
+/* Report a problem topic. TODO(bo): native review */
+"Rewrite" = "Rewrite";
+
+/* Report a problem topic. TODO(bo): native review */
+"Humanize" = "Humanize";
+
+/* Report a problem topic. TODO(bo): native review */
+"Translate" = "Translate";
+
+/* Report a problem topic. TODO(bo): native review */
+"Write" = "Write";
+
+/* Report a problem topic. TODO(bo): native review */
+"Keyboard" = "Keyboard";
+
+/* Report a problem topic. TODO(bo): native review */
+"Something else" = "Something else";
+
+/* Report a problem: comment label. TODO(bo): native review */
+"Tell us what happened" = "Tell us what happened";
+
+/* Report a problem: comment placeholder. TODO(bo): native review */
+"Tell us more" = "Tell us more";
+
+/* Comment length counter. TODO(bo): native review */
+"%lld / 2000" = "%lld / 2000";
+
+/* Report a problem checkbox. TODO(bo): native review */
+"Include the text I'm working on" = "Include the text I'm working on";
+
+/* Keyboard toolbar button. TODO(bo): native review */
+"Done" = "Done";
+
+/* Alert after Report a problem is sent. TODO(bo): native review */
+"Thanks — we got your report." = "Thanks — we got your report.";
+
+/* Button. TODO(bo): native review */
+"OK" = "OK";
+
+/* Footer under Report a problem. TODO(bo): native review */
+"Something wrong with a check, a rewrite or the keyboard? Tell us." = "Something wrong with a check, a rewrite or the keyboard? Tell us.";
