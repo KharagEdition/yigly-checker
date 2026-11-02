@@ -16,10 +16,12 @@ export const userRepository = {
     const now = admin.firestore.Timestamp.now();
     const existing = await ref.get();
 
+    // Empty values from a token (e.g. no name or photo yet) never overwrite saved ones.
+    const fields = Object.fromEntries(Object.entries(user).filter(([, v]) => v !== '' && v !== undefined));
     if (existing.exists) {
-      await ref.update({ ...user, lastSeenAt: now });
+      await ref.update({ ...fields, lastSeenAt: now });
     } else {
-      await ref.set({ ...user, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
+      await ref.set({ email: '', name: '', photoUrl: '', ...fields, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
     }
 
     const updated = await ref.get();

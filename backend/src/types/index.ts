@@ -209,6 +209,10 @@ export interface FirestoreUser {
   tier?: StoredTier;
   /** When the user was assigned this tier */
   tierSince?: string;
+  /** False until an email+password user opens the verification link (Google users are verified). */
+  emailVerified?: boolean;
+  /** Firebase sign-in provider of the last login: google.com, password, apple.com, … */
+  signInProvider?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
   /** What the user may do. Absent on older accounts = 'user'. */
