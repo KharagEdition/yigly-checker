@@ -111,6 +111,7 @@ const en = {
   "editor.profile": "Profile & plan",
   "editor.checkedNow": "Checked just now",
   "editor.checkedAgo": "Checked {n} min ago",
+  "editor.checkedNoNew": "Checked just now — no new suggestions",
   "editor.checkNow": "Check now",
   "editor.paragraphTooLong": "Some paragraphs ({n}) are longer than your plan checks at once. Split them into shorter paragraphs to check them.",
   "editor.noSuggestions": "No suggestions",
@@ -324,6 +325,7 @@ const bo: Record<keyof typeof en, string> = {
   "editor.profile": "ངོ་སྤྲོད་དང་འཆར་གཞི།",
   "editor.checkedNow": "ད་ལྟ་ཞིབ་བཤེར་བྱས་ཟིན།",
   "editor.checkedAgo": "སྐར་མ་ {n} སྔོན་ཞིབ་བཤེར་བྱས།",
+  "editor.checkedNoNew": "Checked just now — no new suggestions", // TODO(bo-review)
   "editor.checkNow": "ད་ལྟ་ཞིབ་བཤེར།",
   "editor.paragraphTooLong": "ཚིག་ཚན་ {n} ཁྱེད་ཀྱི་འཆར་གཞིས་ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་བྱེད་ཚད་ལས་རིང་། ཚིག་ཚན་ཐུང་ངུར་བགོས་ནས་ཞིབ་བཤེར་བྱོས།",
   "editor.noSuggestions": "གྲོས་འགོ་མེད།",

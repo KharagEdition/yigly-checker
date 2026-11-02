@@ -83,7 +83,7 @@ export function ReviewPanel({
   documentTitle?: string;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastFound, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
@@ -110,7 +110,8 @@ export function ReviewPanel({
   const since = () => {
     if (!checkedAt) return "";
     const s = Math.round((Date.now() - checkedAt.getTime()) / 1000);
-    if (s < 45) return t("editor.checkedNow");
+    // A check that found nothing new while older suggestions are still listed: say so.
+    if (s < 45) return lastFound === 0 && issues.length ? t("editor.checkedNoNew") : t("editor.checkedNow");
     return t("editor.checkedAgo", { n: Math.round(s / 60) });
   };
   const statusText =
@@ -194,7 +195,7 @@ export function ReviewPanel({
               {t("editor.suggestionCount", { n: shown.length })}
               {feedbackRow}
             </span>
-            {shown.length > 1 && (
+            {shown.length > 0 && (
               <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>
                 {t("editor.acceptAll", { n: shown.length })}
               </button>

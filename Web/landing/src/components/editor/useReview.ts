@@ -199,6 +199,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [error, setError] = useState<ApiError | null>(null);
   const [tooLong, setTooLong] = useState(0);
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
+  /** How many new suggestions the last finished check found (0 = "all good"); null before any. */
+  const [lastFound, setLastFound] = useState<number | null>(null);
   /** The last check that went to the server: what the thumbs under the summary rate. */
   const [lastCheck, setLastCheck] = useState<FeedbackTarget | null>(null);
 
@@ -271,6 +273,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       const c = getCache();
 
       let skippedLong = 0;
+      let fromCache = 0;
       const restored: ReviewIssue[] = [];
       const pending = blocks(editor.state.doc).filter((b) => {
         const text = b.text;
@@ -279,6 +282,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         if (saved) {
           // Checked before (on this device): show the saved suggestions, no request.
           checked.current.add(text);
+          fromCache++;
           for (const st of saved) if (!dismissed.current.has(signature({ type: st.type, original: st.o, suggestion: st.r }))) restored.push(toIssue(b, st));
           return false;
         }
@@ -296,6 +300,12 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       }
       if (!pending.length) {
         setStatus("idle");
+        // "Check now" (or reopening a checked document) with nothing new to send still
+        // tells the user the text was checked, so "No suggestions" can show.
+        if (force || fromCache) {
+          setCheckedAt(new Date());
+          setLastFound(restored.length);
+        }
         return;
       }
 
@@ -336,6 +346,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           last = { feature: "grammar", ...check, inputText: inputs.join(SEPARATOR), outputText: outputs.join("\n") };
         }
         setCheckedAt(new Date());
+        setLastFound(shown);
         if (shown) track("suggestion_shown", { count: shown, language: language || languageOf(allText) });
       } catch (e) {
         const err = e instanceof ApiError ? e : new ApiError(opts.current.failedMessage, "ERROR", 0);
@@ -513,6 +524,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     setActiveId(null);
     setError(null);
     setCheckedAt(null);
+    setLastFound(null);
     setTooLong(0);
     setLastCheck(null);
   }, []);
@@ -536,5 +548,5 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [issues],
   );
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastFound, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
 }
