@@ -2,7 +2,7 @@ import Foundation
 
 /// The account's writing preferences (`profile.preferences`), cached in the App
 /// Group's UserDefaults. The app writes them after loading or saving the profile;
-/// the keyboard reads them to open Tone on `rewriteStyle` and Translate on `translateTo`.
+/// the keyboard reads them to open Rewrite on `rewriteStyle` and Translate on `translateTo`.
 public struct SharedPreferencesStore {
     static let key = "writingPreferences"
 
@@ -51,7 +51,7 @@ public extension Profile.Preferences {
             voiceSample: change.voiceSample ?? voiceSample)
     }
 
-    /// The tone Rewrite/Tone opens on: `rewriteStyle`, else Simple.
+    /// The style Rewrite opens on (selected, not run): `rewriteStyle`, else Simple.
     var tone: Tone {
         rewriteStyle.flatMap(Tone.init(rawValue:)) ?? Tone(rawValue: Self.defaultRewriteStyle)!
     }

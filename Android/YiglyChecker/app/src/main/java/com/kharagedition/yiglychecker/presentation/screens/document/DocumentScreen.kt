@@ -73,6 +73,7 @@ import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 fun DocumentScreen(
     onBackClick: () -> Unit,
     onUpgradeClick: () -> Unit,
+    onProfileClick: (() -> Unit)? = null,
     viewModel: DocumentViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -236,7 +237,8 @@ fun DocumentScreen(
                         viewModel.closeSheet()
                         onUpgradeClick()
                     },
-                    onClose = viewModel::closeSheet
+                    onClose = viewModel::closeSheet,
+                    onOpenProfile = onProfileClick?.let { open -> { viewModel.closeSheet(); open() } }
                 )
             }
         }

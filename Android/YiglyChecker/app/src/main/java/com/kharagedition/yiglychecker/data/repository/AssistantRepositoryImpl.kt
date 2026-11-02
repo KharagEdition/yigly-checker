@@ -39,9 +39,9 @@ class AssistantRepositoryImpl @Inject constructor(
             executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto")) }
         }
 
-    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> =
+    override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice)) }
+            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice, voiceSample = voiceSample)) }
         }
 
     override suspend fun translate(

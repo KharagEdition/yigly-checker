@@ -60,55 +60,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
-import com.kharagedition.yiglychecker.ui.theme.hasTibetan
+import com.kharagedition.yiglychecker.ui.theme.CardShape
+import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 
-/** The black-and-white tokens of the Profile screen (PROFILE.md, "Look"). */
-@Immutable
-data class ProfileColors(
-    val paper: Color,
-    val panel: Color,
-    val ink: Color,
-    val ink2: Color,
-    val ink3: Color,
-    val line: Color
-)
-
-val ProfileLight = ProfileColors(
-    paper = Color(0xFFFAFAFA),
-    panel = Color(0xFFFFFFFF),
-    ink = Color(0xFF111111),
-    ink2 = Color(0xFF555555),
-    ink3 = Color(0xFF8A8A8A),
-    line = Color(0xFFE4E4E4)
-)
-
-val ProfileDark = ProfileColors(
-    paper = Color(0xFF141414),
-    panel = Color(0xFF1C1C1C),
-    ink = Color(0xFFF2F2F2),
-    ink2 = Color(0xFFB0B0B0),
-    ink3 = Color(0xFF7A7A7A),
-    line = Color(0xFF2E2E2E)
-)
-
-private val LocalProfileColors = staticCompositionLocalOf { ProfileLight }
-
-/** The current Profile tokens. */
-val pc: ProfileColors @Composable get() = LocalProfileColors.current
-
-/** Picks light or dark tokens from the app theme in use. */
-@Composable
-fun ProfileTheme(content: @Composable () -> Unit) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val colors = if (dark) ProfileDark else ProfileLight
-    CompositionLocalProvider(LocalProfileColors provides colors, LocalContentColor provides colors.ink) {
-        content()
-    }
-}
-
-val CardShape = RoundedCornerShape(14.dp)
-private val ButtonShape = RoundedCornerShape(10.dp)
 private val FieldShape = RoundedCornerShape(10.dp)
 
 /** Headings are serif. */
@@ -116,11 +71,6 @@ val HeadingStyle = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWei
 private val LabelStyle = TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp)
 private val BodyStyle = TextStyle(fontSize = 15.sp, lineHeight = 21.sp)
 private val SmallStyle = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-
-/** Tibetan is set in the serif face, one step larger than Latin. */
-fun textStyleFor(text: String, base: TextStyle): TextStyle =
-    if (text.hasTibetan()) base.copy(fontFamily = TibetanFontFamily, fontSize = base.fontSize * 1.15f, lineHeight = base.fontSize * 2f)
-    else base
 
 /** A card with a serif title and, on the right, the save status (or a caption under the title). */
 @Composable
@@ -135,25 +85,25 @@ fun SectionCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .background(pc.panel)
-            .border(1.dp, pc.line, CardShape)
+            .background(bw.panel)
+            .border(1.dp, bw.line, CardShape)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = title,
                 style = HeadingStyle,
-                color = pc.ink,
+                color = bw.ink,
                 modifier = Modifier
                     .weight(1f)
                     .semantics { heading() }
             )
             if (status != null) {
-                Text(status, style = SmallStyle, color = pc.ink3, modifier = Modifier.padding(start = 8.dp))
+                Text(status, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(start = 8.dp))
             }
         }
         if (subtitle != null) {
-            Text(subtitle, style = SmallStyle, color = pc.ink3, modifier = Modifier.padding(top = 2.dp))
+            Text(subtitle, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(top = 2.dp))
         }
         Spacer(Modifier.height(14.dp))
         content()
@@ -162,16 +112,16 @@ fun SectionCard(
 
 @Composable
 fun FieldLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = LabelStyle, color = pc.ink2, modifier = modifier.padding(bottom = 6.dp))
+    Text(text, style = LabelStyle, color = bw.ink2, modifier = modifier.padding(bottom = 6.dp))
 }
 
 @Composable
 fun Hint(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = SmallStyle, color = pc.ink3, modifier = modifier.padding(top = 6.dp))
+    Text(text, style = SmallStyle, color = bw.ink3, modifier = modifier.padding(top = 6.dp))
 }
 
 @Composable
-fun BodyText(text: String, modifier: Modifier = Modifier, color: Color = pc.ink2) {
+fun BodyText(text: String, modifier: Modifier = Modifier, color: Color = bw.ink2) {
     Text(text, style = textStyleFor(text, BodyStyle), color = color, modifier = modifier)
 }
 
@@ -189,8 +139,8 @@ fun Field(label: String, modifier: Modifier = Modifier, content: @Composable Col
 fun InkChip(label: String, selected: Boolean, single: Boolean, onClick: () -> Unit) {
     val base = Modifier
         .clip(CircleShape)
-        .background(if (selected) pc.ink else pc.panel)
-        .border(1.dp, if (selected) pc.ink else pc.line, CircleShape)
+        .background(if (selected) bw.ink else bw.panel)
+        .border(1.dp, if (selected) bw.ink else bw.line, CircleShape)
     val interaction = if (single) {
         Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
     } else {
@@ -203,7 +153,7 @@ fun InkChip(label: String, selected: Boolean, single: Boolean, onClick: () -> Un
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, style = textStyleFor(label, SmallStyle.copy(fontWeight = FontWeight.Medium)), color = if (selected) pc.paper else pc.ink)
+        Text(label, style = textStyleFor(label, SmallStyle.copy(fontWeight = FontWeight.Medium)), color = if (selected) bw.paper else bw.ink)
     }
 }
 
@@ -226,46 +176,23 @@ fun InkSwitchRow(title: String, description: String?, checked: Boolean, onChecke
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = BodyStyle.copy(fontWeight = FontWeight.Medium), color = pc.ink)
-            if (description != null) Text(description, style = SmallStyle, color = pc.ink3, modifier = Modifier.padding(top = 2.dp))
+            Text(title, style = BodyStyle.copy(fontWeight = FontWeight.Medium), color = bw.ink)
+            if (description != null) Text(description, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(top = 2.dp))
         }
         Spacer(Modifier.width(12.dp))
         Switch(
             checked = checked,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = pc.ink,
-                checkedThumbColor = pc.paper,
-                checkedBorderColor = pc.ink,
-                uncheckedTrackColor = pc.line,
-                uncheckedThumbColor = pc.ink3,
-                uncheckedBorderColor = pc.line
+                checkedTrackColor = bw.ink,
+                checkedThumbColor = bw.paper,
+                checkedBorderColor = bw.ink,
+                uncheckedTrackColor = bw.line,
+                uncheckedThumbColor = bw.ink3,
+                uncheckedBorderColor = bw.line
             )
         )
     }
-}
-
-/** Primary: ink fill, paper text. */
-@Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
-        shape = ButtonShape,
-        colors = ButtonDefaults.buttonColors(containerColor = pc.ink, contentColor = pc.paper)
-    ) { Text(text, style = BodyStyle.copy(fontWeight = FontWeight.SemiBold)) }
-}
-
-/** Secondary: panel fill, line border, ink text. [strong] gives it an ink border (Delete account). */
-@Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, strong: Boolean = false) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
-        shape = ButtonShape,
-        border = BorderStroke(1.dp, if (strong) pc.ink else pc.line),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = pc.panel, contentColor = pc.ink)
-    ) { Text(text, style = BodyStyle.copy(fontWeight = FontWeight.SemiBold)) }
 }
 
 /** The outlined plan badge: FREE, STARTER, PREMIUM. */
@@ -274,9 +201,9 @@ fun PlanBadge(text: String) {
     Text(
         text = text,
         style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp),
-        color = pc.ink,
+        color = bw.ink,
         modifier = Modifier
-            .border(1.dp, pc.ink, CircleShape)
+            .border(1.dp, bw.ink, CircleShape)
             .padding(horizontal = 10.dp, vertical = 3.dp)
     )
 }
@@ -288,12 +215,12 @@ fun StatCard(value: String, label: String, fractionLeft: Float?, caption: String
         modifier = modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .background(pc.paper)
-            .border(1.dp, pc.line, CardShape)
+            .background(bw.paper)
+            .border(1.dp, bw.line, CardShape)
             .padding(16.dp)
     ) {
-        Text(value, style = HeadingStyle.copy(fontSize = 24.sp, lineHeight = 30.sp), color = pc.ink)
-        Text(label, style = SmallStyle, color = pc.ink2)
+        Text(value, style = HeadingStyle.copy(fontSize = 24.sp, lineHeight = 30.sp), color = bw.ink)
+        Text(label, style = SmallStyle, color = bw.ink2)
         if (fractionLeft != null) {
             Box(
                 modifier = Modifier
@@ -301,18 +228,18 @@ fun StatCard(value: String, label: String, fractionLeft: Float?, caption: String
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(CircleShape)
-                    .background(pc.line)
+                    .background(bw.line)
             ) {
                 Box(
                     Modifier
                         .fillMaxWidth(fractionLeft.coerceIn(0f, 1f))
                         .height(6.dp)
                         .clip(CircleShape)
-                        .background(pc.ink)
+                        .background(bw.ink)
                 )
             }
         }
-        if (caption != null) Text(caption, style = SmallStyle, color = pc.ink3, modifier = Modifier.padding(top = 8.dp))
+        if (caption != null) Text(caption, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -332,11 +259,11 @@ fun SelectField(
             DropdownMenu(
                 expanded = open,
                 onDismissRequest = { open = false },
-                modifier = Modifier.background(pc.panel)
+                modifier = Modifier.background(bw.panel)
             ) {
                 options.forEach { (value, text) ->
                     DropdownMenuItem(
-                        text = { Text(text, style = textStyleFor(text, BodyStyle), color = pc.ink) },
+                        text = { Text(text, style = textStyleFor(text, BodyStyle), color = bw.ink) },
                         onClick = {
                             open = false
                             onSelect(value)
@@ -354,8 +281,8 @@ private fun SelectBox(text: String, isPlaceholder: Boolean, contentDescription: 
         modifier = Modifier
             .fillMaxWidth()
             .clip(FieldShape)
-            .background(pc.panel)
-            .border(1.dp, pc.line, FieldShape)
+            .background(bw.panel)
+            .border(1.dp, bw.line, FieldShape)
             .clickable(role = Role.DropdownList, onClick = onClick)
             .semantics { this.contentDescription = contentDescription }
             .heightIn(min = 48.dp)
@@ -365,10 +292,10 @@ private fun SelectBox(text: String, isPlaceholder: Boolean, contentDescription: 
         Text(
             text = text,
             style = textStyleFor(text, BodyStyle),
-            color = if (isPlaceholder) pc.ink3 else pc.ink,
+            color = if (isPlaceholder) bw.ink3 else bw.ink,
             modifier = Modifier.weight(1f)
         )
-        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = pc.ink2)
+        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = bw.ink2)
     }
 }
 
@@ -394,11 +321,11 @@ fun SearchableSelectField(
                     .fillMaxWidth()
                     .heightIn(max = 520.dp)
                     .clip(CardShape)
-                    .background(pc.panel)
-                    .border(1.dp, pc.line, CardShape)
+                    .background(bw.panel)
+                    .border(1.dp, bw.line, CardShape)
                     .padding(16.dp)
             ) {
-                Text(label, style = HeadingStyle, color = pc.ink, modifier = Modifier.padding(bottom = 10.dp))
+                Text(label, style = HeadingStyle, color = bw.ink, modifier = Modifier.padding(bottom = 10.dp))
                 InkTextField(value = query, onValueChange = { query = it }, placeholder = searchHint)
                 val shown = remember(query, options) {
                     val q = query.trim()
@@ -409,7 +336,7 @@ fun SearchableSelectField(
                         Text(
                             text = text,
                             style = BodyStyle,
-                            color = pc.ink,
+                            color = bw.ink,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
@@ -440,19 +367,19 @@ fun InkTextField(
         modifier = modifier
             .fillMaxWidth()
             .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
-        textStyle = textStyleFor(value, BodyStyle).copy(color = pc.ink),
-        placeholder = placeholder?.let { { Text(it, style = BodyStyle, color = pc.ink3) } },
+        textStyle = textStyleFor(value, BodyStyle).copy(color = bw.ink),
+        placeholder = placeholder?.let { { Text(it, style = BodyStyle, color = bw.ink3) } },
         minLines = minLines,
         singleLine = minLines == 1,
         shape = FieldShape,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = pc.ink,
-            unfocusedBorderColor = pc.line,
-            focusedContainerColor = pc.panel,
-            unfocusedContainerColor = pc.panel,
-            cursorColor = pc.ink,
-            focusedTextColor = pc.ink,
-            unfocusedTextColor = pc.ink
+            focusedBorderColor = bw.ink,
+            unfocusedBorderColor = bw.line,
+            focusedContainerColor = bw.panel,
+            unfocusedContainerColor = bw.panel,
+            cursorColor = bw.ink,
+            focusedTextColor = bw.ink,
+            unfocusedTextColor = bw.ink
         )
     )
 }

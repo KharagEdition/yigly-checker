@@ -140,7 +140,8 @@ class GrammarAccessibilityService : AccessibilityService(),
             isPaid = { appPrefs.cachedQuota?.isPremium() == true },
             extrasLocked = { appPrefs.cachedQuota?.extrasLimit() },
             startMode = { RewriteMode.fromStyle(appPrefs.cachedProfile?.preferences?.rewriteStyle) },
-            translateTo = { appPrefs.cachedProfile?.preferences?.translateTo }
+            translateTo = { appPrefs.cachedProfile?.preferences?.translateTo },
+            voiceSample = { appPrefs.cachedProfile?.preferences?.voiceSample }
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 

@@ -1,0 +1,38 @@
+# Writing assistant sheet — one design for Android and iOS
+
+The main assistant on both phones: Android's floating assistant (and the in-app editor's
+assistant), and the iPhone keyboard's ✨ panel. Approved design: screen 2 of
+[`mobile-board.html`](mobile-board.html). Colours and type: the black-and-white tokens in
+[`PROFILE.md`](PROFILE.md) (paper, panel, ink, ink-2, ink-3, line), light and dark.
+
+## Frame
+- Bottom sheet (Android) / keyboard panel (iOS), `panel` background, 18 px top corners, a short grip bar on Android.
+- **Tabs, in this order: Review · Rewrite · Humanize · Translate.** (iOS keyboard: "Check" may stay as the first tab's label if space is tight; same order.)
+  Selected tab: `ink` text, 2 px `ink` underline; others `ink-3`. Humanize shows a small crown when the user is not Premium.
+- Nothing runs when the sheet or a tab opens, except Review's grammar check (free) as today.
+
+## Rewrite tab
+- **4 × 2 grid of tiles**, icon above label, 10 px radius, 1 px `line` border, `ink-2` text.
+  Order: **Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.**
+  - Improve = the existing grammar-based rewrite (free).
+  - The others call `POST /v1/tone/adjust` with `tone` = formal | simple | shorter | longer | academic | funny | standard, `variations: 3`.
+- **Selected tile:** `ink` fill, `paper` icon and label. On open, the saved `preferences.rewriteStyle` (default **Simple**) is selected but **not run**; a short hint shows instead: "Tap a style to rewrite your text."
+- **Tapping a tile runs it** (also the already-selected one). While running: 3 skeleton cards.
+- **Results: 3 cards**, serif text (Tibetan in the Tibetan font, larger), 10 px radius, 1 px `line` border. Tap a card to choose it; the chosen card has a 1.5 px `ink` border. The first card is chosen by default.
+- **Bottom row:** left "↻ 3 more {Style} versions" (secondary button; sends `fresh: true`), right **Use** (primary `ink` button) — replaces the text (selection, or the field's text) with the chosen card.
+- Results are kept per style for this text: switching back to a style shows them again without a request.
+- Free plan: when `words.extras` is used up, the grid stays visible but disabled and a notice card shows: lock icon, "Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.", **Upgrade**. Improve still works.
+
+## Humanize tab (its own tab now; no longer a Rewrite tile)
+- Voice chips: Natural, Scholar, Storyteller, Concise, My voice (My voice uses `preferences.voiceSample`; if it is shorter than 50 characters, the chip says so and links to Profile).
+- One primary button **Humanize**; result in one card; bottom row: secondary "Try again", primary **Use**.
+- Not Premium: show the chips greyed and a notice card: "Humanize is part of Premium." + **Upgrade**. No request.
+
+## Review and Translate tabs
+- Same tokens: suggestion cards with `word → fix` (fix in `ink`, bold), one-line reason, **Accept** (primary) / **Dismiss** (secondary). Underlines in text stay orange (mistake) / blue (clarity).
+- Translate: from → to row (to = `preferences.translateTo`, or English when the text is Tibetan and the target is Tibetan), result card, **Use** / **Insert below** (where the host app allows) / Copy.
+
+## Behaviour
+- Never send a request just because something opened or became visible (Improve/Review excepted as today).
+- Errors and limits show as a notice card in the tab, never as a toast only.
+- Accessibility: tiles and cards are buttons with selected state announced; Use is disabled until a result exists.

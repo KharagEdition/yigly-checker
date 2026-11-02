@@ -120,7 +120,7 @@ final class ProfileModel: ObservableObject {
         Task {
             do {
                 let saved = try await api.updateProfile(patch)
-                // Keep the keyboard's copy in step (it opens Tone and Translate on these).
+                // Keep the keyboard's copy in step (it opens Rewrite and Translate on these).
                 if let preferences = saved?.preferences {
                     sharedPreferences.save(preferences)
                 } else if let preferences = patch.preferences {

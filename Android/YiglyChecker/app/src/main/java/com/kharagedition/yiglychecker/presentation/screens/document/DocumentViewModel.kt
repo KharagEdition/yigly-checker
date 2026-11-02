@@ -58,7 +58,8 @@ class DocumentViewModel @Inject constructor(
         isPaid = { appPreferences.cachedQuota?.isPremium() == true },
         extrasLocked = { appPreferences.cachedQuota?.extrasLimit() },
         startMode = { RewriteMode.fromStyle(appPreferences.cachedProfile?.preferences?.rewriteStyle) },
-        translateTo = { appPreferences.cachedProfile?.preferences?.translateTo }
+        translateTo = { appPreferences.cachedProfile?.preferences?.translateTo },
+        voiceSample = { appPreferences.cachedProfile?.preferences?.voiceSample }
     )
 
     /** Characters the plan sends per request; null = no cap (no counter shown). */
@@ -94,6 +95,7 @@ class DocumentViewModel @Inject constructor(
         val tab = when (initialTool) {
             "check" -> AssistantTab.REVIEW
             "tone", "rewrite" -> AssistantTab.REWRITE
+            "humanize" -> AssistantTab.HUMANIZE
             "translate" -> AssistantTab.TRANSLATE
             else -> return
         }

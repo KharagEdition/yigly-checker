@@ -14,6 +14,12 @@ struct APIErrorEnvelope: Decodable {
         let code: String
         let message: String
         let statusCode: Int?
+        let details: Details?
+    }
+    /// `error.details` — only the fields the apps use.
+    struct Details: Decodable {
+        /// "extras" on a 429 when only the Free plan's Rewrite/Translate/Write words are used up.
+        let scope: String?
     }
     let error: Body?
 }
@@ -108,6 +114,16 @@ struct ToneRequest: Encodable {
     let tone: String
     let language: String
     let variations: Int
+    /// "3 more versions": skip the server's cache. Sent only when true (nil is left out).
+    let fresh: Bool?
+
+    init(text: String, tone: String, language: String, variations: Int, fresh: Bool = false) {
+        self.text = text
+        self.tone = tone
+        self.language = language
+        self.variations = variations
+        self.fresh = fresh ? true : nil
+    }
 }
 
 public struct ToneResponse: Decodable, Sendable {
@@ -133,12 +149,15 @@ public struct TranslateResponse: Decodable, Sendable {
 // MARK: - Humanize (POST /v1/humanize, paid tier)
 
 public enum HumanizeVoice: String, CaseIterable, Sendable {
-    case natural, scholar, storyteller, concise
+    /// `custom` copies the style of `voiceSample` ("My voice", at least 50 characters).
+    case natural, scholar, storyteller, concise, custom
 }
 
 struct HumanizeRequest: Encodable {
     let text: String
     let voice: String
+    /// Only with `custom`; nil is left out.
+    let voiceSample: String?
     let language: String
 }
 

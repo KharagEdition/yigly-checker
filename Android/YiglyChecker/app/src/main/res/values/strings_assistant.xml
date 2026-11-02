@@ -3,7 +3,9 @@
     <!-- Tabs and chrome -->
     <string name="a_tab_review">Review</string>
     <string name="a_tab_rewrite">Rewrite</string>
+    <string name="a_tab_humanize">Humanize</string>
     <string name="a_tab_translate">Translate</string>
+    <string name="a_use">Use</string>
     <string name="a_close">Close</string>
     <string name="a_accept">Accept</string>
     <string name="a_dismiss">Dismiss</string>
@@ -62,10 +64,6 @@
     <string name="a_pill_blocked_toast">Yigly is off in %1$s. Turn it back on in Settings › Blocked apps.</string>
 
     <!-- Rewrite -->
-    <string name="a_tone">Tone</string>
-    <string name="a_improve_title">Improve clarity and grammar</string>
-    <string name="a_tone_title">%1$s tone</string>
-    <string name="a_humanize_title">Humanize</string>
     <string name="a_mode_improve">Improve</string>
     <string name="a_mode_formal">Formal</string>
     <string name="a_mode_simple">Simple</string>
@@ -73,23 +71,26 @@
     <string name="a_mode_longer">Longer</string>
     <string name="a_mode_academic">Academic</string>
     <string name="a_mode_funny">Funny</string>
-    <string name="a_mode_humanize">Humanize</string>
+    <string name="a_mode_standard">Standard</string>
     <string name="a_premium">Premium</string>
-    <string name="a_use_version">Use this version</string>
+    <!-- Accessibility: one of the result cards, e.g. "Version 2 of 3" -->
     <string name="a_version_of">Version %1$d of %2$d</string>
-    <string name="a_next_version">Next version</string>
-    <string name="a_rewrite_pick">Tap a style below to rewrite your text.</string>
-    <!-- Asks for three new versions of the same style, e.g. "3 more Simple versions" -->
-    <string name="a_more_versions">3 more %1$s versions</string>
+    <string name="a_rewrite_pick">Tap a style to rewrite your text.</string>
+    <!-- Asks for three new versions of the same style, e.g. "↻ 3 more Simple versions" -->
+    <string name="a_more_versions">↻ 3 more %1$s versions</string>
     <string name="a_voice">Voice</string>
     <string name="a_voice_natural">Natural</string>
     <string name="a_voice_scholar">Scholar</string>
     <string name="a_voice_storyteller">Storyteller</string>
     <string name="a_voice_concise">Concise</string>
-    <string name="a_humanize_premium_title">The Humanizer is a Premium feature</string>
-    <string name="a_humanize_premium_desc">Give your writing a natural, personal voice with the Premium plan.</string>
+    <string name="a_voice_mine">My voice</string>
+    <string name="a_voice_mine_missing">My voice needs at least 50 characters of your own writing. Add it under Writing preferences in your Profile.</string>
+    <string name="a_open_profile">Open Profile</string>
+    <string name="a_humanize_action">Humanize</string>
+    <string name="a_humanize_hint">Pick a voice, then tap Humanize.</string>
+    <string name="a_humanize_premium_title">Humanize is part of Premium.</string>
+    <string name="a_humanize_error">Couldn\'t humanize your text</string>
     <string name="a_rewrite_error">Couldn\'t rewrite your text</string>
-    <string name="a_rewriting">Rewriting…</string>
 
     <!-- Translate -->
     <string name="a_swap_languages">Swap languages</string>

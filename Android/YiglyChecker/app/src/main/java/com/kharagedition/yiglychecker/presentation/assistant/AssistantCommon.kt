@@ -7,13 +7,19 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
@@ -37,10 +47,13 @@ import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.WordChange
 import com.kharagedition.yiglychecker.domain.model.IssueType
-import com.kharagedition.yiglychecker.ui.theme.extra
-import com.kharagedition.yiglychecker.ui.theme.tibetanAware
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.CardShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 
-/** The small blue rounded square with a "Y" that stands for the app. */
+/** The small blue rounded square with a "Y" that stands for the app (login, home; not the sheet). */
 @Composable
 fun YiglyMark(size: Dp = 32.dp, modifier: Modifier = Modifier) {
     Box(
@@ -69,29 +82,28 @@ fun IssueType.labelRes(): Int = when (this) {
     IssueType.CAPITALIZATION -> R.string.a_type_capitalization
 }
 
-/** The colored dot beside an issue's category. */
-@Composable
-fun IssueType.dotColor(): Color = when (this) {
-    IssueType.SPELLING -> MaterialTheme.colorScheme.error
-    IssueType.GRAMMAR -> MaterialTheme.colorScheme.primary
-    IssueType.PUNCTUATION -> MaterialTheme.extra.warning
-    IssueType.WORD_CHOICE -> MaterialTheme.extra.success
-    IssueType.HONORIFIC -> MaterialTheme.colorScheme.tertiary
-    IssueType.CAPITALIZATION -> MaterialTheme.colorScheme.secondary
-}
+// ── Black-and-white type for the sheet ──────────────────────────────────
+
+/** Tab titles and section headings. */
+internal val SheetTitleStyle = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp)
+internal val SheetBodyStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
+internal val SheetSmallStyle = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
+
+/** Result text: serif; Tibetan in the Tibetan face, one step larger. */
+internal fun resultStyle(text: String, fontSize: TextUnit = 16.sp): TextStyle =
+    textStyleFor(text, TextStyle(fontFamily = FontFamily.Serif, fontSize = fontSize, lineHeight = fontSize * 1.5f))
 
 /**
- * Text with some character ranges highlighted as "inserted" (what a rewrite changed).
- * Tibetan text gets a roomy serif style.
+ * Text with some character ranges marked as changed (what Improve changed): ink, bold, on a `line` tint.
  */
 @Composable
 fun HighlightedText(
     text: String,
     changed: List<IntRange>,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 19.sp
+    fontSize: TextUnit = 16.sp
 ) {
-    val highlight = MaterialTheme.extra.insert
+    val highlight = bw.line
     val annotated = remember(text, changed, highlight) {
         buildAnnotatedString {
             var pos = 0
@@ -106,23 +118,18 @@ fun HighlightedText(
             if (pos < text.length) append(text.substring(pos))
         }
     }
-    Text(
-        text = annotated,
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.onSurface,
-        style = tibetanAware(text, MaterialTheme.typography.bodyLarge.copy(fontSize = fontSize, lineHeight = fontSize * 1.5f))
-    )
+    Text(text = annotated, modifier = modifier, color = bw.ink, style = resultStyle(text, fontSize))
 }
 
 /**
- * "…before [old → fix] after…": the fix in its surroundings. The old text is struck through and the
- * fix highlighted; for a pure insertion only the fix shows.
+ * "…before [word → fix] after…": the fix in its surroundings. The old word is struck through in
+ * [oldColor], then an arrow, then the fix in [fixColor], bold. A pure insertion shows only the fix.
  */
 fun issueSnippet(
     text: String,
     word: WordChange,
     oldColor: Color,
-    fixBackground: Color,
+    fixColor: Color,
     context: Int = 14
 ): AnnotatedString = buildAnnotatedString {
     val ws = word.start.coerceIn(0, text.length)
@@ -133,14 +140,107 @@ fun issueSnippet(
     append(text.substring(from, ws))
     if (word.before.isNotEmpty() && word.before != word.after) {
         withStyle(SpanStyle(color = oldColor, textDecoration = TextDecoration.LineThrough)) { append(word.before) }
-        append(" ")
+        withStyle(SpanStyle(color = oldColor)) { append(" → ") }
     }
-    withStyle(SpanStyle(background = fixBackground, fontWeight = FontWeight.SemiBold)) { append(word.after) }
+    withStyle(SpanStyle(color = fixColor, fontWeight = FontWeight.Bold)) { append(word.after) }
     append(text.substring(we, to))
     if (to < text.length) append("…")
 }
 
-/** Three softly pulsing bars shown while a result loads. */
+/** A result card: 10 dp corners, 1 dp `line` border; the chosen one has a 1.5 dp `ink` border. */
+@Composable
+fun ResultCard(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val base = modifier
+        .fillMaxWidth()
+        .clip(BwSmallShape)
+        .background(bw.panel)
+        .border(if (selected) 1.5.dp else 1.dp, if (selected) bw.ink else bw.line, BwSmallShape)
+    val clickable = if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick) else Modifier
+    Column(base.then(clickable).padding(horizontal = 14.dp, vertical = 12.dp), content = content)
+}
+
+/**
+ * A notice card in a tab: errors, limits and Premium. Icon and title, a line of text, and an optional
+ * primary action (Upgrade, Try again).
+ */
+@Composable
+fun NoticeCard(
+    icon: ImageVector?,
+    title: String?,
+    body: String,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    extra: @Composable (ColumnScope.() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(bw.paper)
+            .border(1.dp, bw.line, CardShape)
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (icon != null) Icon(icon, null, tint = bw.ink, modifier = Modifier.size(18.dp))
+            if (title != null) Text(title, style = SheetBodyStyle.copy(fontWeight = FontWeight.SemiBold), color = bw.ink)
+        }
+        if (body.isNotBlank()) {
+            Text(
+                text = body,
+                style = SheetBodyStyle,
+                color = bw.ink2,
+                modifier = Modifier.padding(top = if (title != null || icon != null) 6.dp else 0.dp)
+            )
+        }
+        extra?.invoke(this)
+        if (actionLabel != null && onAction != null) {
+            PrimaryButton(actionLabel, onAction, modifier = Modifier.padding(top = 12.dp))
+        }
+    }
+}
+
+/** Softly pulsing skeleton cards shown while results load. */
+@Composable
+fun SkeletonCards(count: Int, modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+        label = "skeletonAlpha"
+    )
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(count) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(BwSmallShape)
+                    .border(1.dp, bw.line, BwSmallShape)
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(0.95f, 0.6f).forEach { fraction ->
+                    Box(
+                        Modifier
+                            .fillMaxWidth(fraction)
+                            .height(12.dp)
+                            .alpha(alpha)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(bw.line)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Three softly pulsing bars shown while a check runs. */
 @Composable
 fun LoadingBars(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "loadingBars")
@@ -158,8 +258,22 @@ fun LoadingBars(modifier: Modifier = Modifier) {
                     .height(16.dp)
                     .alpha(alpha)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(bw.line)
             )
         }
     }
+}
+
+/** A short centred hint, e.g. "Tap a style to rewrite your text." */
+@Composable
+fun SheetHint(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = SheetSmallStyle.copy(fontSize = 13.sp),
+        color = bw.ink3,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 18.dp, horizontal = 4.dp)
+    )
 }

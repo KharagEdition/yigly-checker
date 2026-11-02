@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Design Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Source+Sans+3:wght@400;500;600&family=Noto+Serif+Tibetan:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Drawn from the new Android (Compose) and iOS (SwiftUI) code: same text, order and colours. Not screenshots. */
+:root{--paper:#fafafa;--panel:#fff;--ink:#111;--ink-2:#555;--ink-3:#8a8a8a;--line:#e4e4e4;--line-2:#f2f2f2}
+*{box-sizing:border-box}
+body{margin:0;background:#ececec;color:var(--ink);font:14px/1.45 "Source Sans 3",system-ui,sans-serif}
+header.page{max-width:1280px;margin:0 auto;padding:28px 24px 8px}
+header.page h1{font:500 26px Literata,serif;margin:0 0 4px}
+header.page p{margin:0;color:var(--ink-2)}
+.board{max-width:1280px;margin:0 auto;padding:16px 24px 40px;display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{font-size:13px;color:var(--ink-2);text-align:center;max-width:300px}
+figcaption b{display:block;color:var(--ink);font-size:14px}
+/* phone frames */
+.phone{width:300px;height:620px;border-radius:38px;background:#0d0d0d;padding:10px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.screen{width:100%;height:100%;border-radius:30px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;position:relative}
+.status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11px;font-weight:600;flex:none}
+.ios .status{padding:0 26px}
+.island{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#0d0d0d}
+.scroll{flex:1;overflow:hidden;padding:0 12px 12px}
+/* android top bar */
+.abar{height:50px;display:flex;align-items:center;gap:14px;padding:0 14px;flex:none}
+.abar .t{font:500 18px Literata,serif}
+/* ios nav */
+.inav{padding:4px 14px 6px;flex:none}
+.inav .back{color:var(--ink);font-size:14px}
+.inav h2{font:600 26px Literata,serif;margin:4px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.ios .card{border:0;border-radius:12px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px}
+.ch h3{font:500 15px Literata,serif;margin:0}
+.ch span{font-size:10.5px;color:var(--ink-3);text-align:right}
+.who{display:flex;gap:10px;align-items:center}
+.ph{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:500 18px Literata,serif;flex:none}
+.nm{font:500 16px Literata,serif}
+.badge{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:0 7px;font-size:9.5px;font-weight:600;margin-left:5px;vertical-align:2px}
+.mu{color:var(--ink-3);font-size:11.5px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:7px}
+.ios .stat{background:var(--paper);border:0}
+.stat b{font:500 19px Literata,serif;display:block}
+.stat .l{font-size:11.5px;color:var(--ink-2)}
+.bar{height:4px;background:var(--line-2);border-radius:2px;margin:6px 0 3px;overflow:hidden}
+.ios .bar{background:#e6e6e6}
+.bar i{display:block;height:100%;background:var(--ink)}
+.btns{display:flex;gap:6px;margin-top:4px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;font-size:12px}
+.btn.p{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ios .btn{border-radius:10px}
+.lbl{font-size:11.5px;font-weight:600;margin:8px 0 4px}
+.sel{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:flex;justify-content:space-between}
+.ios .sel{border:0;background:var(--paper);border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--ink-2)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.why{border-left:2px solid var(--ink);padding-left:8px;font-size:11px;color:var(--ink-2);margin:0 0 6px}
+/* android assistant sheet over a chat app */
+.chat{flex:1;background:#f3f3f3;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bub{background:#fff;border-radius:12px;padding:8px 10px;font-size:12.5px;max-width:80%}
+.bub.me{align-self:flex-end;background:#dcdcdc}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:72%;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.15);padding:8px 12px 12px;display:flex;flex-direction:column}
+.grip{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3);margin-bottom:10px}
+.tabs span{padding-bottom:7px}
+.tabs .on{color:var(--ink);border-bottom:2px solid var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:7px 2px;font-size:10.5px;text-align:center;color:var(--ink-2)}
+.tile i{display:block;font-style:normal;font-size:14px;margin-bottom:2px}
+.tile.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.res{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px/1.5 Literata,serif;margin-bottom:6px}
+.hint{font-size:11.5px;color:var(--ink-3);text-align:center;padding:14px 4px}
+/* ios keyboard */
+.mail{flex:1;padding:12px 14px;font-size:13px}
+.mail .to{color:var(--ink-3);border-bottom:1px solid var(--line);padding:6px 0}
+.mail .body{padding:10px 0;font-family:"Noto Serif Tibetan",serif;font-size:16px;line-height:1.9}
+.kb{background:#d4d4d8;padding:6px 4px 18px;flex:none}
+.kbbar{display:flex;align-items:center;gap:6px;padding:2px 4px 6px}
+.spark{width:30px;height:28px;border-radius:7px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:13px}
+.panel{background:var(--panel);border-radius:10px;padding:9px;margin:0 2px 6px}
+.panel .tabs{font-size:11.5px;gap:10px;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:0 2px}
+.key{background:#fff;border-radius:5px;height:28px;display:grid;place-items:center;font:14px "Noto Serif Tibetan",serif;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* suggestions */
+.sugg{max-width:1100px;margin:0 auto 60px;padding:0 24px}
+.sugg h2{font:500 21px Literata,serif;margin:10px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.s b{display:block;margin-bottom:4px;font-size:15px}
+.s p{margin:0;color:var(--ink-2);font-size:13.5px}
+.s .tag{display:inline-block;font-size:11px;border:1px solid var(--ink);border-radius:999px;padding:0 8px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Android &amp; iPhone — new screens</h1>
+  <p>Drawn from the new code (same text, order and black-and-white colours). Not screenshots: the apps need a sign-in (Android) or a Mac (iPhone) to run.</p>
+</header>
+
+<div class="board">
+  <!-- 1. Android profile -->
+  <figure>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>▾ ▮</span></div>
+      <div class="abar"><span>←</span><span class="t">Profile &amp; plan</span></div>
+      <div class="scroll">
+        <div class="card">
+          <div class="who"><div class="ph">T</div><div><div class="nm">Tashi Dhondup<span class="badge">FREE</span></div><div class="mu">tashidhondup55@gmail.com</div></div></div>
+          <div class="mu" style="margin-top:6px">Signed in with Google · Member since March 2026</div>
+          <div class="btns"><span class="btn">Sign out</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Plan &amp; usage</h3><span>Resets daily at 5:30 AM</span></div>
+          <div class="stat"><b>4,820</b><span class="l">words left today</span><div class="bar"><i style="width:96%"></i></div><span class="mu">of 5,000 a day</span></div>
+          <div class="stat"><b>160</b><span class="l">left for Rewrite, Translate, Write</span><div class="bar"><i style="width:80%"></i></div><span class="mu">of 200 a day</span></div>
+          <div class="stat"><b>500</b><span class="l">characters per check</span><div class="mu" style="margin-top:4px">Starter: 2,000</div></div>
+          <div class="btns"><span class="btn p">Upgrade</span><span class="btn">Compare plans</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>About you</h3><span>All changes saved</span></div>
+          <p class="why">Optional. It helps us improve Tibetan checks for people like you.</p>
+          <div class="lbl">Age group</div><div class="sel"><span>25–34</span><span>▾</span></div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>Android · Profile &amp; plan</b>Cards stacked; serif headings; bars show words left. Opened from the Account tab.</figcaption>
+  </figure>
+
+  <!-- 2. Android floating assistant: Rewrite -->
+  <figure>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>▾ ▮</span></div>
+      <div class="chat">
+        <div class="bub">Are you coming to the Losar party?</div>
+        <div class="bub me">yes i will come but i dont no the address</div>
+      </div>
+      <div class="sheet">
+        <div class="grip"></div>
+        <div class="tabs"><span>Review</span><span class="on">Rewrite</span><span>Translate</span></div>
+        <div class="tiles">
+          <div class="tile"><i>✦</i>Improve</div><div class="tile"><i>▣</i>Formal</div><div class="tile on"><i>◐</i>Simple</div><div class="tile"><i>≡</i>Shorter</div>
+          <div class="tile"><i>☰</i>Longer</div><div class="tile"><i>◇</i>Academic</div><div class="tile"><i>☺</i>Funny</div><div class="tile"><i>♛</i>Humanize</div>
+        </div>
+        <div class="res">Yes, I'll come — but I don't know the address.</div>
+        <div class="res">Yes, I'm coming. Can you send me the address?</div>
+        <div class="res">I'll be there! What's the address?</div>
+        <div class="btns" style="justify-content:space-between"><span class="btn">↻ 3 more Simple versions</span><span class="btn p">Use</span></div>
+      </div>
+    </div></div>
+    <figcaption><b>Android · floating assistant, Rewrite</b>Simple is pre-selected and runs only when tapped. "3 more" asks for new versions.</figcaption>
+  </figure>
+
+  <!-- 3. iPhone profile -->
+  <figure>
+    <div class="phone ios"><div class="screen" style="background:#f2f2f2">
+      <div class="island"></div>
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="inav"><span class="back">‹ Home</span><h2>Profile &amp; plan</h2></div>
+      <div class="scroll">
+        <div class="card">
+          <div class="who"><div class="ph">T</div><div><div class="nm">Tashi Dhondup<span class="badge">PREMIUM</span></div><div class="mu">Signed in with Google</div></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Plan &amp; usage</h3><span></span></div>
+          <div class="stat"><b>Unlimited</b><span class="l">words</span><div class="mu" style="margin-top:4px">12,480 used this month</div></div>
+          <div class="stat"><b>5,000</b><span class="l">characters per check</span><div class="mu" style="margin-top:4px">Humanize: 3,000</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Writing preferences</h3><span>Saved to your account</span></div>
+          <div class="lbl">Default Rewrite style</div><div class="sel"><span>Simple</span><span>⌄</span></div>
+          <div class="lbl">Translate to</div><div class="sel"><span>Tibetan</span><span>⌄</span></div>
+          <div class="lbl">Your Tibetan</div>
+          <div class="chips"><span class="chip">Learning</span><span class="chip on">Fluent</span><span class="chip">Native</span></div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>iPhone · Profile &amp; plan</b>Large iOS title, grouped white cards on grey; same sections and text as Android and web.</figcaption>
+  </figure>
+
+  <!-- 4. iPhone keyboard ✨ Tone -->
+  <figure>
+    <div class="phone ios"><div class="screen">
+      <div class="island"></div>
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="mail">
+        <div class="to">To: Pema</div>
+        <div class="body">དགེ་རྒན་ལགས། སང་ཉིན་ང་སློབ་གྲྭར་ཡོང་མི་ཐུབ།</div>
+      </div>
+      <div class="kb">
+        <div class="panel">
+          <div class="tabs"><span>Check</span><span class="on">Tone</span><span>Translate</span><span>Humanize</span></div>
+          <div class="chips" style="margin-bottom:7px"><span class="chip">Formal</span><span class="chip on">Simple</span><span class="chip">Shorter</span><span class="chip">Longer</span></div>
+          <div class="res" style="font-family:'Noto Serif Tibetan',serif;font-size:14px">དགེ་རྒན་ལགས། སང་ཉིན་ང་སློབ་གྲྭར་ཡོང་ཐུབ་ཀྱི་མ་རེད།</div>
+          <div class="btns" style="justify-content:flex-end"><span class="btn p">Use</span></div>
+        </div>
+        <div class="kbbar"><div class="spark">✦</div><span class="mu">Tone opens on your saved style</span></div>
+        <div class="keys">
+          <div class="key">ཀ</div><div class="key">ཁ</div><div class="key">ག</div><div class="key">ང</div><div class="key">ཅ</div><div class="key">ཆ</div><div class="key">ཇ</div><div class="key">ཉ</div><div class="key">ཏ</div><div class="key">ཐ</div>
+          <div class="key">ད</div><div class="key">ན</div><div class="key">པ</div><div class="key">ཕ</div><div class="key">བ</div><div class="key">མ</div><div class="key">ཙ</div><div class="key">ཚ</div><div class="key">ཛ</div><div class="key">ཝ</div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>iPhone · Yigly keyboard, ✨ Tone</b>Opens on the style saved in your profile (Simple); Translate opens on your saved language.</figcaption>
+  </figure>
+</div>
+
+<section class="sugg">
+  <h2>Suggestions for the next UI changes</h2>
+  <div class="grid">
+    <div class="s"><span class="tag">High</span><b>Android: one look for the whole app</b><p>Only the Profile screen is black and white so far. Home, the document editor and the floating assistant still use the old blue Material colours. Moving them to the same ink-and-paper tokens would make the app feel like the website.</p></div>
+    <div class="s"><span class="tag">High</span><b>Floating assistant: smaller, calmer sheet</b><p>Show 4 styles first (Improve, Formal, Simple, Shorter) and put the rest behind "More". Fewer icons, text-only tiles. The 8-tile grid is busy on small phones.</p></div>
+    <div class="s"><span class="tag">High</span><b>Underlines that match everywhere</b><p>Same two underline colours on web, Android and the iPhone keyboard (orange = mistake, blue = clarity) and the same card for a suggestion: word → fix, one-line reason, Accept / Dismiss.</p></div>
+    <div class="s"><span class="tag">Medium</span><b>Plan meter in one place</b><p>Show "4,820 words left today" in the same spot on every app (web header, Android Home, iPhone home) and tap it to open Plan &amp; usage. Today each app shows it differently.</p></div>
+    <div class="s"><span class="tag">Medium</span><b>Tibetan-first option</b><p>When the interface is བོད་ཡིག, use larger type (about 1.2×) and the Tibetan font for all labels on the phones too, as the website already does.</p></div>
+    <div class="s"><span class="tag">Medium</span><b>First-run onboarding (3 screens)</b><p>1) Pick interface language, 2) age group and "What you write" chips, 3) turn on the keyboard / floating button. Saves straight into the profile, so the apps are personal from day one.</p></div>
+    <div class="s"><span class="tag">Low</span><b>Real app icons and store screenshots</b><p>A simple black YC mark on white (and white on black) to match, plus Play/App Store screenshots taken from these screens with one short line each.</p></div>
+    <div class="s"><span class="tag">Low</span><b>Dark mode check on phones</b><p>The tokens include dark values; worth a pass on a real device to tune the grey lines, which can look too faint on OLED screens.</p></div>
+  </div>
+</section>
+</body>
+</html>

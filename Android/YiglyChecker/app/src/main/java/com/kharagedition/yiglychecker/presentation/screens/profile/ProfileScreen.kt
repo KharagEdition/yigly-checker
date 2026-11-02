@@ -67,6 +67,12 @@ import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.domain.model.formatResetAt
 import com.kharagedition.yiglychecker.domain.model.planUsage
 import com.kharagedition.yiglychecker.presentation.components.planName
+import com.kharagedition.yiglychecker.ui.theme.BwTheme
+import com.kharagedition.yiglychecker.ui.theme.CardShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -104,11 +110,11 @@ fun ProfileScreen(
         }
     }
 
-    ProfileTheme {
+    BwTheme {
         Column(
             Modifier
                 .fillMaxSize()
-                .background(pc.paper)
+                .background(bw.paper)
         ) {
             TopBar(onBackClick)
             Column(
@@ -132,16 +138,16 @@ fun ProfileScreen(
         if (confirmLogout) {
             AlertDialog(
                 onDismissRequest = { confirmLogout = false },
-                containerColor = pc.panel,
-                title = { Text(stringResource(R.string.s_log_out_confirm), color = pc.ink) },
+                containerColor = bw.panel,
+                title = { Text(stringResource(R.string.s_log_out_confirm), color = bw.ink) },
                 confirmButton = {
                     TextButton(onClick = {
                         confirmLogout = false
                         viewModel.logout()
-                    }) { Text(stringResource(R.string.p_sign_out), color = pc.ink, fontWeight = FontWeight.SemiBold) }
+                    }) { Text(stringResource(R.string.p_sign_out), color = bw.ink, fontWeight = FontWeight.SemiBold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.s_cancel), color = pc.ink2) }
+                    TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.s_cancel), color = bw.ink2) }
                 }
             )
         }
@@ -159,12 +165,12 @@ private fun TopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.p_back), tint = pc.ink)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.p_back), tint = bw.ink)
         }
         Text(
             text = stringResource(R.string.p_title),
             style = HeadingStyle.copy(fontSize = 22.sp),
-            color = pc.ink,
+            color = bw.ink,
             modifier = Modifier.semantics { heading() }
         )
     }
@@ -189,7 +195,7 @@ private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape)
-                    .background(pc.ink),
+                    .background(bw.ink),
                 contentAlignment = Alignment.Center
             ) {
                 if (state.userPhotoUrl != null) {
@@ -202,7 +208,7 @@ private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
                     Text(
                         text = state.userName.trim().take(1).uppercase().ifBlank { "Y" },
                         style = HeadingStyle,
-                        color = pc.paper
+                        color = bw.paper
                     )
                 }
             }
@@ -217,7 +223,7 @@ private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     if (state.userName.isNotBlank()) {
-                        Text(state.userName, style = HeadingStyle.copy(fontSize = 18.sp), color = pc.ink)
+                        Text(state.userName, style = HeadingStyle.copy(fontSize = 18.sp), color = bw.ink)
                     }
                     PlanBadge(
                         stringResource(
@@ -233,9 +239,9 @@ private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
             }
         }
         Column(Modifier.padding(top = 12.dp)) {
-            BodyText(stringResource(R.string.p_signed_in_google), color = pc.ink3)
+            BodyText(stringResource(R.string.p_signed_in_google), color = bw.ink3)
             memberSinceText(state.memberSince)?.let {
-                BodyText(stringResource(R.string.p_member_since, it), color = pc.ink3)
+                BodyText(stringResource(R.string.p_member_since, it), color = bw.ink3)
             }
         }
         SecondaryButton(
@@ -608,7 +614,7 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
         Text(
             text = stringResource(R.string.p_devices),
             style = HeadingStyle.copy(fontSize = 16.sp),
-            color = pc.ink,
+            color = bw.ink,
             modifier = Modifier
                 .padding(top = 18.dp, bottom = 6.dp)
                 .semantics { heading() }
@@ -638,8 +644,8 @@ private fun DeviceRow(name: String, detail: String) {
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(name, style = HeadingStyle.copy(fontFamily = null, fontSize = 15.sp), color = pc.ink, modifier = Modifier.weight(1f))
-        Text(detail, fontSize = 13.sp, color = pc.ink3)
+        Text(name, style = HeadingStyle.copy(fontFamily = null, fontSize = 15.sp), color = bw.ink, modifier = Modifier.weight(1f))
+        Text(detail, fontSize = 13.sp, color = bw.ink3)
     }
 }
 
@@ -667,11 +673,11 @@ private fun MoreSection(
 ) {
     SectionCard(title = stringResource(R.string.p_more)) {
         LinkRow(stringResource(R.string.s_settings), onSettingsClick)
-        HorizontalDivider(color = pc.line)
+        HorizontalDivider(color = bw.line)
         LinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), onAppSettingsClick)
-        HorizontalDivider(color = pc.line)
+        HorizontalDivider(color = bw.line)
         LinkRow(stringResource(R.string.s_notifications), onNotificationsClick)
-        HorizontalDivider(color = pc.line)
+        HorizontalDivider(color = bw.line)
         LinkRow(stringResource(R.string.s_help), onHelpSupportClick)
     }
 }
@@ -686,7 +692,7 @@ private fun LinkRow(text: String, onClick: () -> Unit) {
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text, fontSize = 15.sp, color = pc.ink, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = pc.ink3)
+        Text(text, fontSize = 15.sp, color = bw.ink, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = bw.ink3)
     }
 }
