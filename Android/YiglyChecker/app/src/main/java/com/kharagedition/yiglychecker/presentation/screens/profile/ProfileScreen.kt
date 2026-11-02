@@ -1,23 +1,37 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,27 +44,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.kharagedition.yiglychecker.R
-import com.kharagedition.yiglychecker.presentation.components.RowDivider
-import com.kharagedition.yiglychecker.presentation.components.SettingLinkRow
-import com.kharagedition.yiglychecker.presentation.components.UsageBar
-import com.kharagedition.yiglychecker.presentation.components.YiglyButton
-import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
-import com.kharagedition.yiglychecker.presentation.components.planLabel
-import com.kharagedition.yiglychecker.presentation.components.wordExtrasText
-import com.kharagedition.yiglychecker.presentation.components.wordResetText
-import com.kharagedition.yiglychecker.presentation.components.wordUsageText
+import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.domain.model.Plan
+import com.kharagedition.yiglychecker.domain.model.PlanCard
+import com.kharagedition.yiglychecker.domain.model.ProfileChange
+import com.kharagedition.yiglychecker.domain.model.ProfileOptions
+import com.kharagedition.yiglychecker.domain.model.ProfileSection
+import com.kharagedition.yiglychecker.domain.model.UsagePeriod
+import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.formatCount
-import com.kharagedition.yiglychecker.ui.theme.extra
+import com.kharagedition.yiglychecker.domain.model.formatResetAt
+import com.kharagedition.yiglychecker.domain.model.planUsage
+import com.kharagedition.yiglychecker.presentation.components.planName
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private const val SUPPORT_EMAIL = "support@yiglychecker.com"
 
 /**
- * Account: who is signed in, the plan and today's usage, the way to Premium, and the links to the
- * other settings screens.
+ * "Profile & plan" (docs/design/PROFILE.md): Account, Plan & usage, About you, Writing preferences,
+ * Privacy & data, in black and white. Every change saves on its own; each section's header says
+ * whether it saved.
  */
 @Composable
 fun ProfileScreen(
@@ -64,169 +91,602 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
     var confirmLogout by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.logoutSuccess) {
         if (state.logoutSuccess) onLogout()
     }
+    LaunchedEffect(state.restartForLanguage) {
+        if (state.restartForLanguage) {
+            viewModel.onRestartHandled()
+            (context as? Activity)?.recreate()
+        }
+    }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize()) {
-            YiglyTopBar(title = stringResource(R.string.s_account), onBack = onBackClick)
-
+    ProfileTheme {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(pc.paper)
+        ) {
+            TopBar(onBackClick)
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Who
-                Row(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (state.userPhotoUrl != null) {
-                            AsyncImage(
-                                model = state.userPhotoUrl,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Text(
-                                text = state.userName.take(1).uppercase().ifBlank { "Y" },
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                    Column {
-                        Text(state.userName, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-                        Text(state.userEmail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                AccountSection(state, onSignOut = { confirmLogout = true })
+                PlanSection(state.quota, onUpgradeClick)
+                AboutSection(state, viewModel)
+                PreferencesSection(state, viewModel)
+                PrivacySection(state, viewModel, context)
+                MoreSection(onSettingsClick, onAppSettingsClick, onNotificationsClick, onHelpSupportClick)
+                Spacer(Modifier.height(8.dp))
+            }
+        }
 
-                // Plan and usage
-                val quota = state.quota
-                val isPremium = quota?.isPremium() == true
-                val unlimited = quota?.isUnlimited() == true
-                Column(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(MaterialTheme.extra.card)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
-                        .padding(18.dp)
-                ) {
-                    Text(
-                        text = planLabel(quota?.plan ?: Plan.FREE),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+        if (confirmLogout) {
+            AlertDialog(
+                onDismissRequest = { confirmLogout = false },
+                containerColor = pc.panel,
+                title = { Text(stringResource(R.string.s_log_out_confirm), color = pc.ink) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmLogout = false
+                        viewModel.logout()
+                    }) { Text(stringResource(R.string.p_sign_out), color = pc.ink, fontWeight = FontWeight.SemiBold) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.s_cancel), color = pc.ink2) }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TopBar(onBack: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.p_back), tint = pc.ink)
+        }
+        Text(
+            text = stringResource(R.string.p_title),
+            style = HeadingStyle.copy(fontSize = 22.sp),
+            color = pc.ink,
+            modifier = Modifier.semantics { heading() }
+        )
+    }
+}
+
+@Composable
+private fun statusText(status: SaveStatus, idle: String? = null): String? = when (status) {
+    SaveStatus.IDLE -> idle
+    SaveStatus.SAVING -> stringResource(R.string.p_saving)
+    SaveStatus.SAVED -> stringResource(R.string.p_saved)
+    SaveStatus.FAILED -> stringResource(R.string.p_save_failed)
+}
+
+// ── 1. Account ───────────────────────────────────────────────────────────
+
+@Composable
+private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
+    val plan = state.quota?.plan ?: Plan.FREE
+    SectionCard(title = stringResource(R.string.p_section_account)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(pc.ink),
+                contentAlignment = Alignment.Center
+            ) {
+                if (state.userPhotoUrl != null) {
+                    AsyncImage(
+                        model = state.userPhotoUrl,
+                        contentDescription = stringResource(R.string.p_photo),
+                        modifier = Modifier.fillMaxSize()
                     )
-                    if (quota != null && (unlimited || quota.hasWordLimit())) {
-                        Text(
-                            text = wordUsageText(quota),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                        )
-                        if (!unlimited) {
-                            UsageBar(fraction = quota.getUsagePercentage() / 100f)
-                            wordResetText(quota)?.let { reset ->
-                                Text(
-                                    text = reset,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 8.dp)
-                                )
-                            }
-                        }
-                        wordExtrasText(quota)?.let { extras ->
-                            Text(
-                                text = extras,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
-                        }
-                        quota.maxChars?.let { maxChars ->
-                            Text(
-                                text = stringResource(R.string.s_plan_max_chars, formatCount(maxChars)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
-                        }
-                    }
+                } else {
+                    Text(
+                        text = state.userName.trim().take(1).uppercase().ifBlank { "Y" },
+                        style = HeadingStyle,
+                        color = pc.paper
+                    )
                 }
-
-                if (!isPremium) {
-                    Column(
-                        modifier = Modifier
-                            .padding(top = 16.dp)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(18.dp)
-                    ) {
-                        Text(stringResource(R.string.s_go_premium), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
-                        Text(
-                            stringResource(R.string.s_go_premium_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-                        )
-                        YiglyButton(
-                            text = stringResource(R.string.s_see_plans),
-                            onClick = onUpgradeClick,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-
-                // Links
-                Column(Modifier.padding(top = 20.dp)) {
-                    SettingLinkRow(stringResource(R.string.s_settings), onSettingsClick)
-                    RowDivider()
-                    SettingLinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), onAppSettingsClick)
-                    RowDivider()
-                    SettingLinkRow(stringResource(R.string.s_notifications), onNotificationsClick)
-                    RowDivider()
-                    SettingLinkRow(stringResource(R.string.s_help), onHelpSupportClick)
-                }
-
-                TextButton(
-                    onClick = { confirmLogout = true },
-                    modifier = Modifier.padding(top = 12.dp, bottom = 24.dp)
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp)
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.s_log_out), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                    if (state.userName.isNotBlank()) {
+                        Text(state.userName, style = HeadingStyle.copy(fontSize = 18.sp), color = pc.ink)
+                    }
+                    PlanBadge(
+                        stringResource(
+                            when (plan) {
+                                Plan.FREE -> R.string.p_badge_free
+                                Plan.STARTER -> R.string.p_badge_starter
+                                Plan.PREMIUM -> R.string.p_badge_premium
+                            }
+                        )
+                    )
                 }
+                if (state.userEmail.isNotBlank()) BodyText(state.userEmail, Modifier.padding(top = 2.dp))
+            }
+        }
+        Column(Modifier.padding(top = 12.dp)) {
+            BodyText(stringResource(R.string.p_signed_in_google), color = pc.ink3)
+            memberSinceText(state.memberSince)?.let {
+                BodyText(stringResource(R.string.p_member_since, it), color = pc.ink3)
+            }
+        }
+        SecondaryButton(
+            text = stringResource(R.string.p_sign_out),
+            onClick = onSignOut,
+            modifier = Modifier.padding(top = 14.dp)
+        )
+    }
+}
+
+/** "March 2026" in the app's language; null when unknown. */
+@Composable
+private fun memberSinceText(iso: String?): String? {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(iso, locale) {
+        iso?.let {
+            runCatching {
+                DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(Instant.parse(it).atZone(ZoneId.systemDefault()))
+            }.getOrNull()
+        }
+    }
+}
+
+// ── 2. Plan & usage ──────────────────────────────────────────────────────
+
+@Composable
+private fun PlanSection(quota: UserQuota?, onUpgradeClick: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val usage = quota?.let { planUsage(it) }
+    val subtitle = quota?.takeIf { it.hasWordLimit() }?.let { q ->
+        formatResetAt(q.resetAt, q.period, locale)?.let { when_ ->
+            when (q.period) {
+                UsagePeriod.DAY -> stringResource(R.string.p_resets_daily, when_)
+                UsagePeriod.MONTH -> stringResource(R.string.p_resets_on, when_)
             }
         }
     }
+    SectionCard(title = stringResource(R.string.p_section_plan), subtitle = subtitle) {
+        if (usage == null || quota == null) return@SectionCard
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            usage.cards.forEach { card -> PlanStat(card, quota, locale) }
+        }
+        if (usage.showUpgrade || usage.showCompare) {
+            Row(
+                modifier = Modifier.padding(top = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (usage.showUpgrade) PrimaryButton(stringResource(R.string.p_upgrade), onUpgradeClick)
+                if (usage.showCompare) SecondaryButton(stringResource(R.string.p_compare_plans), onUpgradeClick)
+            }
+        }
+    }
+}
 
-    if (confirmLogout) {
-        AlertDialog(
-            onDismissRequest = { confirmLogout = false },
-            title = { Text(stringResource(R.string.s_log_out_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmLogout = false
-                    viewModel.logout()
-                }) { Text(stringResource(R.string.s_log_out), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.s_cancel)) }
+@Composable
+private fun PlanStat(card: PlanCard, quota: UserQuota, locale: Locale) {
+    when (card) {
+        is PlanCard.WordsLeft -> when (card.period) {
+            UsagePeriod.DAY -> StatCard(
+                value = formatCount(card.left),
+                label = stringResource(R.string.p_words_left_today),
+                fractionLeft = card.fractionLeft,
+                caption = stringResource(R.string.p_of_a_day, formatCount(card.limit))
+            )
+            UsagePeriod.MONTH -> {
+                val date = formatResetAt(card.resetAt, UsagePeriod.MONTH, locale)
+                StatCard(
+                    value = formatCount(card.left),
+                    label = stringResource(R.string.p_words_left_month),
+                    fractionLeft = card.fractionLeft,
+                    caption = if (date != null) stringResource(R.string.p_of_a_month_resets, formatCount(card.limit), date)
+                    else stringResource(R.string.p_of_a_month, formatCount(card.limit))
+                )
+            }
+        }
+
+        is PlanCard.ExtrasLeft -> StatCard(
+            value = formatCount(card.left),
+            label = stringResource(R.string.p_extras_left),
+            fractionLeft = card.fractionLeft,
+            caption = stringResource(R.string.p_of_a_day, formatCount(card.limit))
+        )
+
+        is PlanCard.Unlimited -> StatCard(
+            value = stringResource(R.string.p_unlimited),
+            label = stringResource(R.string.p_words),
+            fractionLeft = null,
+            caption = stringResource(
+                if (quota.period == UsagePeriod.MONTH) R.string.p_used_this_month else R.string.p_used_today,
+                formatCount(card.used)
+            )
+        )
+
+        is PlanCard.CharsPerCheck -> StatCard(
+            value = formatCount(card.chars),
+            label = stringResource(R.string.p_chars_per_check),
+            fractionLeft = null,
+            caption = when {
+                card.nextPlan != null && card.nextPlanChars != null ->
+                    stringResource(R.string.p_next_plan_chars, planName(card.nextPlan), formatCount(card.nextPlanChars))
+                card.humanizeChars != null -> stringResource(R.string.p_humanize_chars, formatCount(card.humanizeChars))
+                else -> null
             }
         )
+    }
+}
+
+// ── 3. About you ─────────────────────────────────────────────────────────
+
+@Composable
+private fun AboutSection(state: ProfileState, vm: ProfileViewModel) {
+    val p = state.profile
+    val choose = stringResource(R.string.p_choose)
+    val locale = LocalConfiguration.current.locales[0]
+
+    SectionCard(
+        title = stringResource(R.string.p_section_about),
+        status = statusText(state.status(ProfileSection.ABOUT))
+    ) {
+        BodyText(stringResource(R.string.p_about_why), Modifier.padding(bottom = 16.dp))
+
+        val ages = ProfileOptions.AGE_GROUPS.map { it to ageLabel(it) }
+        SelectField(stringResource(R.string.p_age_group), ages.labelOf(p.ageGroup), choose, ages) {
+            vm.onChange(ProfileChange.AgeGroup(it))
+        }
+
+        val genders = ProfileOptions.GENDERS.map { it to genderLabel(it) }
+        SelectField(stringResource(R.string.p_gender), genders.labelOf(p.gender), choose, genders) {
+            vm.onChange(ProfileChange.Gender(it))
+        }
+
+        val countries = remember(locale) { countryOptions(locale) }
+        SearchableSelectField(
+            label = stringResource(R.string.p_country),
+            selectedLabel = p.country?.let { code -> countries.labelOf(code) ?: code },
+            placeholder = choose,
+            searchHint = stringResource(R.string.p_country_search),
+            options = countries
+        ) { vm.onChange(ProfileChange.Country(it)) }
+
+        Field(stringResource(R.string.p_region)) {
+            InkTextField(
+                value = p.region.orEmpty(),
+                onValueChange = { vm.onTextChange(ProfileChange.Region(it.take(ProfileChange.MAX_SHORT_TEXT))) },
+                placeholder = stringResource(R.string.p_region_hint),
+                label = stringResource(R.string.p_region)
+            )
+        }
+
+        val occupations = ProfileOptions.OCCUPATIONS.map { it to occupationLabel(it) }
+        SelectField(stringResource(R.string.p_occupation), occupations.labelOf(p.occupation), choose, occupations) {
+            vm.onChange(ProfileChange.Occupation(it))
+        }
+
+        Field(stringResource(R.string.p_tibetan_level)) {
+            ChipGroup {
+                ProfileOptions.TIBETAN_LEVELS.forEach { level ->
+                    InkChip(levelLabel(level), selected = p.tibetanLevel == level, single = true) {
+                        vm.onChange(ProfileChange.TibetanLevel(level))
+                    }
+                }
+            }
+        }
+
+        Field(stringResource(R.string.p_writes_for)) {
+            ChipGroup {
+                ProfileOptions.WRITES_FOR.forEach { w ->
+                    InkChip(writesForLabel(w), selected = w in p.writesFor, single = false) { vm.toggleWritesFor(w) }
+                }
+            }
+            Hint(stringResource(R.string.p_writes_hint))
+        }
+
+        val heard = ProfileOptions.HEARD_FROM.map { it to heardFromLabel(it) }
+        SelectField(
+            stringResource(R.string.p_heard_from),
+            p.heardFrom?.let { v -> heard.labelOf(v) ?: v },
+            choose,
+            heard
+        ) { vm.onChange(ProfileChange.HeardFrom(it)) }
+    }
+}
+
+private fun List<Pair<String, String>>.labelOf(value: String?): String? =
+    value?.let { v -> firstOrNull { it.first == v }?.second }
+
+/** Suggested countries first, then every ISO country A to Z, named in [locale]. */
+private fun countryOptions(locale: Locale): List<Pair<String, String>> {
+    fun name(code: String) = Locale("", code).getDisplayCountry(locale).ifBlank { code }
+    val suggested = ProfileOptions.SUGGESTED_COUNTRIES.map { it to name(it) }
+    val rest = Locale.getISOCountries()
+        .filter { it !in ProfileOptions.SUGGESTED_COUNTRIES }
+        .map { it to name(it) }
+        .sortedBy { it.second }
+    return suggested + rest
+}
+
+@Composable
+private fun ageLabel(v: String) = stringResource(
+    when (v) {
+        "under_18" -> R.string.p_age_under_18
+        "18_24" -> R.string.p_age_18_24
+        "25_34" -> R.string.p_age_25_34
+        "35_44" -> R.string.p_age_35_44
+        "45_54" -> R.string.p_age_45_54
+        "55_plus" -> R.string.p_age_55_plus
+        else -> R.string.p_prefer_not
+    }
+)
+
+@Composable
+private fun genderLabel(v: String) = stringResource(
+    when (v) {
+        "female" -> R.string.p_gender_female
+        "male" -> R.string.p_gender_male
+        "non_binary" -> R.string.p_gender_non_binary
+        else -> R.string.p_prefer_not
+    }
+)
+
+@Composable
+private fun occupationLabel(v: String) = stringResource(
+    when (v) {
+        "student" -> R.string.p_occ_student
+        "teacher" -> R.string.p_occ_teacher
+        "monastic" -> R.string.p_occ_monastic
+        "writer" -> R.string.p_occ_writer
+        "translator" -> R.string.p_occ_translator
+        "office" -> R.string.p_occ_office
+        else -> R.string.p_other
+    }
+)
+
+@Composable
+private fun levelLabel(v: String) = stringResource(
+    when (v) {
+        "beginner" -> R.string.p_level_beginner
+        "learning" -> R.string.p_level_learning
+        "fluent" -> R.string.p_level_fluent
+        else -> R.string.p_level_native
+    }
+)
+
+@Composable
+private fun writesForLabel(v: String) = stringResource(
+    when (v) {
+        "school" -> R.string.p_writes_school
+        "work" -> R.string.p_writes_work
+        "social" -> R.string.p_writes_social
+        "religious" -> R.string.p_writes_religious
+        "publishing" -> R.string.p_writes_publishing
+        else -> R.string.p_writes_personal
+    }
+)
+
+@Composable
+private fun heardFromLabel(v: String) = stringResource(
+    when (v) {
+        "friend" -> R.string.p_heard_friend
+        "school" -> R.string.p_heard_school
+        "facebook_instagram" -> R.string.p_heard_facebook_instagram
+        "youtube" -> R.string.p_heard_youtube
+        "google" -> R.string.p_heard_google
+        "play_store" -> R.string.p_heard_play_store
+        "app_store" -> R.string.p_heard_app_store
+        else -> R.string.p_other
+    }
+)
+
+@Composable
+private fun rewriteStyleLabel(v: String) = stringResource(
+    when (v) {
+        "formal" -> R.string.a_mode_formal
+        "standard" -> R.string.p_style_standard
+        "shorter" -> R.string.a_mode_shorter
+        "longer" -> R.string.a_mode_longer
+        "academic" -> R.string.a_mode_academic
+        "funny" -> R.string.a_mode_funny
+        else -> R.string.a_mode_simple
+    }
+)
+
+// ── 4. Writing preferences ───────────────────────────────────────────────
+
+@Composable
+private fun PreferencesSection(state: ProfileState, vm: ProfileViewModel) {
+    SectionCard(
+        title = stringResource(R.string.p_section_prefs),
+        status = statusText(state.status(ProfileSection.PREFERENCES))
+    ) {
+        Hint(stringResource(R.string.p_prefs_caption), Modifier.padding(bottom = 12.dp))
+
+        Field(stringResource(R.string.p_interface_language)) {
+            ChipGroup {
+                InkChip(stringResource(R.string.p_lang_en), selected = state.interfaceLanguage == "en", single = true) {
+                    vm.onChange(ProfileChange.InterfaceLanguage("en"))
+                }
+                InkChip(stringResource(R.string.p_lang_bo), selected = state.interfaceLanguage == "bo", single = true) {
+                    vm.onChange(ProfileChange.InterfaceLanguage("bo"))
+                }
+            }
+        }
+
+        val styles = ProfileOptions.REWRITE_STYLES.map { it to rewriteStyleLabel(it) }
+        SelectField(stringResource(R.string.p_rewrite_style), styles.labelOf(state.rewriteStyle), "", styles) {
+            vm.onChange(ProfileChange.RewriteStyle(it))
+        }
+
+        val languages = remember(state.translateTo) {
+            val suggested = LanguageRepository.getSuggestedLanguages()
+            val current = LanguageRepository.getLanguageByCode(state.translateTo)
+            (if (current != null && suggested.none { it.code == current.code }) suggested + current else suggested)
+                .map { it.code to it.name }
+        }
+        SelectField(
+            stringResource(R.string.p_translate_to),
+            languages.labelOf(state.translateTo) ?: state.translateTo.replaceFirstChar { it.uppercase() },
+            "",
+            languages
+        ) { vm.onChange(ProfileChange.TranslateTo(it)) }
+        Hint(stringResource(R.string.p_translate_hint), Modifier.padding(top = 0.dp, bottom = 12.dp))
+
+        InkSwitchRow(
+            title = stringResource(R.string.p_check_typing),
+            description = stringResource(R.string.s_check_typing_desc),
+            checked = state.autoCheck,
+            onCheckedChange = { vm.onChange(ProfileChange.AutoCheck(it)) }
+        )
+
+        Spacer(Modifier.height(12.dp))
+        Field(stringResource(R.string.p_voice)) {
+            InkTextField(
+                value = state.voiceSample,
+                onValueChange = { vm.onTextChange(ProfileChange.VoiceSample(it.take(ProfileChange.MAX_VOICE_SAMPLE))) },
+                minLines = 4,
+                label = stringResource(R.string.p_voice)
+            )
+            Hint(stringResource(R.string.p_voice_count, formatCount(state.voiceSample.length)))
+        }
+    }
+}
+
+// ── 5. Privacy & data ────────────────────────────────────────────────────
+
+@Composable
+private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: Context) {
+    val consent = state.profile.consent
+    val deleteSubject = "Account deletion request"
+    val exportSubject = "Data export request"
+    SectionCard(
+        title = stringResource(R.string.p_section_privacy),
+        status = statusText(state.status(ProfileSection.PRIVACY))
+    ) {
+        InkSwitchRow(
+            stringResource(R.string.p_consent_analytics),
+            stringResource(R.string.p_consent_analytics_desc),
+            consent.analytics
+        ) { vm.onChange(ProfileChange.Analytics(it)) }
+        InkSwitchRow(
+            stringResource(R.string.p_consent_research),
+            stringResource(R.string.p_consent_research_desc),
+            consent.research
+        ) { vm.onChange(ProfileChange.Research(it)) }
+        InkSwitchRow(
+            stringResource(R.string.p_consent_marketing),
+            stringResource(R.string.p_consent_marketing_desc),
+            consent.marketing
+        ) { vm.onChange(ProfileChange.Marketing(it)) }
+
+        Text(
+            text = stringResource(R.string.p_devices),
+            style = HeadingStyle.copy(fontSize = 16.sp),
+            color = pc.ink,
+            modifier = Modifier
+                .padding(top = 18.dp, bottom = 6.dp)
+                .semantics { heading() }
+        )
+        DeviceRow(stringResource(R.string.p_device_web), stringResource(R.string.p_device_unknown))
+        DeviceRow(stringResource(R.string.p_device_android), stringResource(R.string.p_this_device))
+        DeviceRow(stringResource(R.string.p_device_iphone), stringResource(R.string.p_device_unknown))
+
+        val noEmail = stringResource(R.string.p_no_email_app)
+        FlowRow(
+            modifier = Modifier.padding(top = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            SecondaryButton(stringResource(R.string.p_download_data), { emailSupport(context, exportSubject, noEmail) })
+            SecondaryButton(stringResource(R.string.p_delete_account), { emailSupport(context, deleteSubject, noEmail) }, strong = true)
+        }
+        Hint(stringResource(R.string.p_data_hint))
+    }
+}
+
+@Composable
+private fun DeviceRow(name: String, detail: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(name, style = HeadingStyle.copy(fontFamily = null, fontSize = 15.sp), color = pc.ink, modifier = Modifier.weight(1f))
+        Text(detail, fontSize = 13.sp, color = pc.ink3)
+    }
+}
+
+/** Until the server handles them, export and deletion are an email to support with the subject filled in. */
+private fun emailSupport(context: Context, subject: String, noEmailMessage: String) {
+    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL?subject=" + Uri.encode(subject))).apply {
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, noEmailMessage, Toast.LENGTH_LONG).show()
+    }
+}
+
+// ── More (the app's other settings screens) ─────────────────────────────
+
+@Composable
+private fun MoreSection(
+    onSettingsClick: () -> Unit,
+    onAppSettingsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onHelpSupportClick: () -> Unit
+) {
+    SectionCard(title = stringResource(R.string.p_more)) {
+        LinkRow(stringResource(R.string.s_settings), onSettingsClick)
+        HorizontalDivider(color = pc.line)
+        LinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), onAppSettingsClick)
+        HorizontalDivider(color = pc.line)
+        LinkRow(stringResource(R.string.s_notifications), onNotificationsClick)
+        HorizontalDivider(color = pc.line)
+        LinkRow(stringResource(R.string.s_help), onHelpSupportClick)
+    }
+}
+
+@Composable
+private fun LinkRow(text: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text, fontSize = 15.sp, color = pc.ink, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = pc.ink3)
     }
 }

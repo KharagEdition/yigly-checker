@@ -13,6 +13,9 @@ import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginResponseData
+import com.kharagedition.yiglychecker.data.remote.dto.MeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ProfileResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ProfileUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshRequest
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshResponseData
@@ -29,6 +32,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface YiglyCheckerApi {
@@ -82,6 +86,18 @@ interface YiglyCheckerApi {
 
     @GET("user/stats")
     suspend fun getUserStats(): Response<UserStatsResponse>
+
+    @GET("user/me")
+    suspend fun getMe(): Response<ApiResponse<MeResponse>>
+
+    @GET("user/profile")
+    suspend fun getProfile(): Response<ApiResponse<ProfileResponse>>
+
+    /** Saves only the fields sent; `preferences` and `consent` merge field by field. */
+    @PUT("user/profile")
+    suspend fun updateProfile(
+        @Body request: ProfileUpdateRequest
+    ): Response<ApiResponse<ProfileResponse>>
 
     // ─── Documents ────────────────────────────────────────────────────────────
 

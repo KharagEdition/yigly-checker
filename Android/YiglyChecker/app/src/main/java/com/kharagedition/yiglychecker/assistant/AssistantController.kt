@@ -28,6 +28,22 @@ enum class RewriteMode(val apiTone: String?, val isPremium: Boolean = false) {
 
     /** Counts against the daily words for Rewrite/Tone, Translate and Write (the tone modes). */
     val usesExtras: Boolean get() = apiTone != null
+
+    companion object {
+        /**
+         * The mode Rewrite opens on for the account's `preferences.rewriteStyle`. Unset or unknown is
+         * Simple. "standard" (neutral register) has no tile of its own, so it opens on Improve.
+         */
+        fun fromStyle(style: String?): RewriteMode = when (style?.lowercase()) {
+            "formal" -> FORMAL
+            "shorter" -> SHORTER
+            "longer" -> LONGER
+            "academic" -> ACADEMIC
+            "funny" -> FUNNY
+            "standard" -> IMPROVE
+            else -> SIMPLE
+        }
+    }
 }
 
 /** Voices for the Humanizer. The first is the default. */
@@ -72,13 +88,18 @@ data class TranslateState(
  * spending a request. [extrasLocked] says whether the plan's daily words for Rewrite/Tone, Translate
  * and Write are used up: then tone and translation show the upgrade notice without a request.
  * Improve (grammar fixes) keeps working.
+ *
+ * [startMode] is the Rewrite mode a newly opened sheet starts on (the account's Rewrite style), and
+ * [translateTo] the language code Translate defaults to (the account's `translateTo`).
  */
 class AssistantController(
     private val repository: AssistantRepository,
     val session: CheckSession,
     private val scope: CoroutineScope,
     private val isPaid: () -> Boolean = { true },
-    private val extrasLocked: () -> PlanLimitError.ExtrasLimitReached? = { null }
+    private val extrasLocked: () -> PlanLimitError.ExtrasLimitReached? = { null },
+    private val startMode: () -> RewriteMode = { RewriteMode.IMPROVE },
+    private val translateTo: () -> String? = { null }
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -124,7 +145,7 @@ class AssistantController(
 
     /** The sheet was opened (or the field changed while it was open): start from the Review tab. */
     fun onSheetOpened(startTab: AssistantTab = AssistantTab.REVIEW) {
-        _rewrite.value = RewriteState()
+        _rewrite.value = RewriteState(mode = startMode().takeUnless { it == RewriteMode.HUMANIZE } ?: RewriteMode.IMPROVE)
         _translate.value = TranslateState()
         openTab(startTab)
     }
@@ -235,11 +256,21 @@ class AssistantController(
 
     // ── Translate ────────────────────────────────────────────────────────
 
-    /** Tibetan text translates to English; anything else to Tibetan. */
+    /**
+     * Translates to the account's [translateTo] (Tibetan when unset). Tibetan text is read as Tibetan,
+     * anything else as English; when that is already the target, it goes to the other one of the two.
+     */
     private fun defaultPair(text: String): Pair<Language, Language> {
         val tibetan = LanguageRepository.getLanguageByCode("tibetan")!!
         val english = LanguageRepository.getLanguageByCode("english")!!
-        return if (text.any { it.code in 0x0F00..0x0FFF }) tibetan to english else english to tibetan
+        val source = if (text.any { it.code in 0x0F00..0x0FFF }) tibetan else english
+        val preferred = translateTo()?.let { LanguageRepository.getLanguageByCode(it.lowercase()) } ?: tibetan
+        val target = when {
+            preferred.code != source.code -> preferred
+            source.code == tibetan.code -> english
+            else -> tibetan
+        }
+        return source to target
     }
 
     private fun ensureTranslation() {
