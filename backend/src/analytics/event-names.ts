@@ -34,6 +34,13 @@ export const CLIENT_EVENTS = [
   'assistant_pill_opened',
   'assistant_sheet_action',
   'assistant_permission_granted',
+  // keyboards (Android and iOS)
+  'keyboard_enabled',
+  'keyboard_opened',
+  'keyboard_action',
+  // languages the user works in
+  'ui_language_changed',
+  'writing_language_selected',
   // plans
   'paywall_viewed',
   'plan_selected',
@@ -42,6 +49,12 @@ export const CLIENT_EVENTS = [
   // website free tools
   'free_try_used',
   'free_try_limit_hit',
+  // feedback (the feedback itself goes to POST /v1/feedback, which emits feedback_submitted)
+  'feedback_prompt_shown',
+  'feedback_opened',
+  'feedback_dismissed',
+  // sign-in
+  'sign_in_method_selected',
   // errors the user saw
   'error_shown',
 ] as const;
@@ -50,6 +63,7 @@ export const SERVER_EVENTS = [
   'user_signed_up',
   'user_logged_in',
   'api_request',
+  'feedback_submitted',
   'analytics_selftest',
 ] as const;
 

@@ -1,0 +1,53 @@
+import { z } from 'zod';
+import { PLATFORMS } from '../../analytics/event-names';
+import { FEEDBACK_FEATURES, FEEDBACK_ISSUES, FEEDBACK_RATINGS, FEEDBACK_STATUSES } from '../../domain/feedback';
+
+const shortText = (max: number) => z.string().trim().min(1).max(max);
+
+export const feedbackSchema = z
+  .object({
+    feature: z.enum(FEEDBACK_FEATURES),
+    /** The X-Request-ID response header of the AI result this is about. */
+    requestId: shortText(64).optional(),
+    rating: z.enum(FEEDBACK_RATINGS).optional(),
+    issues: z.array(z.enum(FEEDBACK_ISSUES)).max(FEEDBACK_ISSUES.length).optional(),
+    comment: shortText(2000).optional(),
+
+    inputText: z.string().max(10_000).optional(),
+    outputText: z.string().max(20_000).optional(),
+    suggestion: z
+      .object({
+        original: z.string().max(500).optional(),
+        replacement: z.string().max(500).optional(),
+        type: z.string().max(40).optional(),
+      })
+      .strict()
+      .optional(),
+
+    /** As the app saw them in the response; the server's own record wins when it has one. */
+    model: shortText(80).optional(),
+    provider: shortText(40).optional(),
+    language: shortText(20).optional(),
+    sourceLanguage: shortText(20).optional(),
+    targetLanguage: shortText(20).optional(),
+    tone: shortText(40).optional(),
+    voice: shortText(40).optional(),
+
+    platform: z.enum(PLATFORMS).exclude(['server']),
+    anonId: shortText(64).optional(),
+    appVersion: shortText(30).optional(),
+    screen: shortText(60).optional(),
+  })
+  .strict()
+  .refine((f) => f.rating || f.comment || (f.issues && f.issues.length > 0), {
+    message: 'Send a rating, at least one issue, or a comment.',
+  });
+
+export type FeedbackDto = z.infer<typeof feedbackSchema>;
+
+export const feedbackReviewSchema = z
+  .object({
+    status: z.enum(FEEDBACK_STATUSES),
+    note: z.string().trim().max(2000).optional(),
+  })
+  .strict();

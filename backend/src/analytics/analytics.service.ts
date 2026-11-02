@@ -44,8 +44,40 @@ export type TrackInput = Partial<Omit<EventRow, 'event_id' | 'received_at' | 'ev
   event_id?: string;
 };
 
+/** One row of the BigQuery `feedback` table (see FeedbackDoc for the meaning of each field). */
+export interface FeedbackRow {
+  feedback_id: string;
+  ts: string;
+  user_id: string | null;
+  anon_id: string | null;
+  platform: string;
+  app_version: string | null;
+  screen: string | null;
+  role: string | null;
+  tier: string | null;
+  feature: string;
+  request_id: string | null;
+  rating: string | null;
+  issues: string[];
+  comment: string | null;
+  input_text: string | null;
+  output_text: string | null;
+  suggestion_original: string | null;
+  suggestion_replacement: string | null;
+  suggestion_type: string | null;
+  model: string | null;
+  provider: string | null;
+  meta_source: 'server' | 'client';
+  language: string | null;
+  source_language: string | null;
+  target_language: string | null;
+  tone: string | null;
+  voice: string | null;
+}
+
 export interface AnalyticsSink {
   write(rows: EventRow[]): Promise<void>;
+  writeFeedback?(rows: FeedbackRow[]): Promise<void>;
   ensureTable?(): Promise<void>;
 }
 
@@ -143,6 +175,25 @@ export const analytics = {
         if (queue.length > 0) schedule();
       });
     return flushing;
+  },
+
+  /**
+   * Writes one feedback row to BigQuery straight away (feedback is rare and worth not
+   * losing to a queue). Never throws: Firestore holds the record of truth.
+   */
+  async writeFeedback(row: FeedbackRow): Promise<void> {
+    const target = resolveSink();
+    if (!target?.writeFeedback) return;
+    try {
+      await target.writeFeedback([row]);
+    } catch (err) {
+      const e = err as Error & { errors?: unknown[] };
+      logger.error('Feedback write to BigQuery failed', {
+        feedbackId: row.feedback_id,
+        err: e.message,
+        firstError: JSON.stringify(e.errors?.[0] ?? null).slice(0, 300),
+      });
+    }
   },
 
   /** Writes one test event straight away and reports what happened (admin health check). */

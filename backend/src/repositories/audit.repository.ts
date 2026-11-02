@@ -8,7 +8,7 @@ export interface AuditEntry {
   /** uid of the person, or 'admin-key' while admin routes use the shared secret. */
   actor: string;
   action: string;
-  targetType: 'user' | 'group' | 'config' | 'limits';
+  targetType: 'user' | 'group' | 'config' | 'limits' | 'feedback';
   targetId: string;
   before?: unknown;
   after?: unknown;

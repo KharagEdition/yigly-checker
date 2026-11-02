@@ -26,6 +26,11 @@
  *   DELETE /admin/groups/:id/members/:uid         — remove a member
  *   GET    /admin/audit                           — recent admin actions
  *   POST   /admin/analytics/selftest              — write one test event to BigQuery and report
+ *
+ * Feedback review (see src/domain/feedback.ts):
+ *   GET    /admin/feedback?rating=&feature=&status=&uid=&limit=  — newest feedback, with text and model
+ *   GET    /admin/feedback/:id                    — one feedback record
+ *   PATCH  /admin/feedback/:id                    — set review status (new|reviewed|fixed|wont_fix) and a note
  */
 import { Router } from 'express';
 import { adminMiddleware } from '../../middleware/admin.middleware';
@@ -46,6 +51,9 @@ import { userRepository } from '../../repositories/user.repository';
 import { auditRepository } from '../../repositories/audit.repository';
 import { accessService } from '../../services/access.service';
 import { analytics } from '../../analytics/analytics.service';
+import { feedbackRepository, type FeedbackFilter } from '../../repositories/feedback.repository';
+import { FEEDBACK_FEATURES, FEEDBACK_RATINGS, FEEDBACK_STATUSES } from '../../domain/feedback';
+import { feedbackReviewSchema } from '../feedback/feedback.schema';
 import {
   addMembersSchema,
   createGroupSchema,
@@ -506,6 +514,50 @@ router.get('/audit', async (req, res, next) => {
 router.post('/analytics/selftest', async (_req, res, next) => {
   try {
     res.status(200).json({ success: true, data: await analytics.selfTest() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── Feedback review ─────────────────────────────────────────────────────────────
+
+function oneOf<T extends string>(list: readonly T[], v: unknown): T | undefined {
+  return typeof v === 'string' && (list as readonly string[]).includes(v) ? (v as T) : undefined;
+}
+
+router.get('/feedback', async (req, res, next) => {
+  try {
+    const filter: FeedbackFilter = {
+      rating: oneOf(FEEDBACK_RATINGS, req.query.rating),
+      feature: oneOf(FEEDBACK_FEATURES, req.query.feature),
+      status: oneOf(FEEDBACK_STATUSES, req.query.status),
+      uid: typeof req.query.uid === 'string' ? req.query.uid : undefined,
+    };
+    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    res.status(200).json({ success: true, data: { feedback: await feedbackRepository.list(filter, limit) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/feedback/:id', async (req, res, next) => {
+  try {
+    const feedback = await feedbackRepository.get((req.params as { id: string }).id);
+    if (!feedback) return next(new AppError('NOT_FOUND', 'No feedback with that id.', 404));
+    res.status(200).json({ success: true, data: { feedback } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/feedback/:id', validate(feedbackReviewSchema), async (req, res, next) => {
+  try {
+    const { id } = req.params as { id: string };
+    const { status, note } = req.body as { status: (typeof FEEDBACK_STATUSES)[number]; note?: string };
+    const feedback = await feedbackRepository.setStatus(id, status, note ?? null);
+    if (!feedback) return next(new AppError('NOT_FOUND', 'No feedback with that id.', 404));
+    await auditRepository.record({ actor: ACTOR, action: 'feedback.review', targetType: 'feedback', targetId: id, after: { status, note } });
+    res.status(200).json({ success: true, data: { feedback } });
   } catch (err) {
     next(err);
   }

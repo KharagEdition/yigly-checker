@@ -1,5 +1,6 @@
 /**
- * Writes analytics rows to BigQuery (dataset `analytics`, table `events` by default).
+ * Writes analytics rows to BigQuery (dataset `analytics`, tables `events` and `feedback`
+ * by default).
  *
  * Uses the same service account as Firestore, which needs the roles
  * "BigQuery Data Editor" and "BigQuery Job User". The table is created on first use,
@@ -9,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { BigQuery, type TableField } from '@google-cloud/bigquery';
 import { env } from '../config/env';
-import type { EventRow } from './analytics.service';
+import type { EventRow, FeedbackRow } from './analytics.service';
 
 export const EVENTS_TABLE_SCHEMA: TableField[] = [
   { name: 'event_id', type: 'STRING', mode: 'REQUIRED' },
@@ -35,6 +36,37 @@ export const EVENTS_TABLE_SCHEMA: TableField[] = [
   { name: 'props', type: 'JSON', description: 'Event-specific fields' },
 ];
 
+/** One row per feedback: the input and output text, the model, and the user's verdict. */
+export const FEEDBACK_TABLE_SCHEMA: TableField[] = [
+  { name: 'feedback_id', type: 'STRING', mode: 'REQUIRED' },
+  { name: 'ts', type: 'TIMESTAMP', mode: 'REQUIRED' },
+  { name: 'user_id', type: 'STRING', description: 'Empty when signed out or analytics consent is off' },
+  { name: 'anon_id', type: 'STRING' },
+  { name: 'platform', type: 'STRING' },
+  { name: 'app_version', type: 'STRING' },
+  { name: 'screen', type: 'STRING' },
+  { name: 'role', type: 'STRING' },
+  { name: 'tier', type: 'STRING' },
+  { name: 'feature', type: 'STRING', mode: 'REQUIRED' },
+  { name: 'request_id', type: 'STRING', description: 'Joins to events.request_id (api_request)' },
+  { name: 'rating', type: 'STRING', description: 'up | down' },
+  { name: 'issues', type: 'STRING', mode: 'REPEATED' },
+  { name: 'comment', type: 'STRING' },
+  { name: 'input_text', type: 'STRING' },
+  { name: 'output_text', type: 'STRING' },
+  { name: 'suggestion_original', type: 'STRING' },
+  { name: 'suggestion_replacement', type: 'STRING' },
+  { name: 'suggestion_type', type: 'STRING' },
+  { name: 'model', type: 'STRING' },
+  { name: 'provider', type: 'STRING' },
+  { name: 'meta_source', type: 'STRING', description: 'server = model from our request log; client = as the app reported' },
+  { name: 'language', type: 'STRING' },
+  { name: 'source_language', type: 'STRING' },
+  { name: 'target_language', type: 'STRING' },
+  { name: 'tone', type: 'STRING' },
+  { name: 'voice', type: 'STRING' },
+];
+
 function credentials(): { client_email: string; private_key: string } | undefined {
   if (env.FIREBASE_SERVICE_ACCOUNT_PATH) {
     const raw = fs.readFileSync(path.resolve(process.cwd(), env.FIREBASE_SERVICE_ACCOUNT_PATH), 'utf8');
@@ -47,51 +79,88 @@ function credentials(): { client_email: string; private_key: string } | undefine
   return undefined;
 }
 
+interface TableSpec {
+  id: string;
+  schema: TableField[];
+  clustering: string[];
+  description: string;
+}
+
 export class BigQuerySink {
   private readonly bq: BigQuery;
-  private tableReady: Promise<void> | null = null;
+  private readonly ready = new Map<string, Promise<void>>();
+  private readonly events: TableSpec;
+  private readonly feedback: TableSpec;
 
   constructor(
     private readonly datasetId = env.BIGQUERY_DATASET,
-    private readonly tableId = env.BIGQUERY_EVENTS_TABLE,
+    eventsTableId = env.BIGQUERY_EVENTS_TABLE,
+    feedbackTableId = env.BIGQUERY_FEEDBACK_TABLE,
   ) {
     this.bq = new BigQuery({
       projectId: env.FIREBASE_PROJECT_ID,
       credentials: credentials(),
       location: env.BIGQUERY_LOCATION,
     });
+    this.events = {
+      id: eventsTableId,
+      schema: EVENTS_TABLE_SCHEMA,
+      clustering: ['event', 'user_id', 'platform'],
+      description: 'Yigly Checker product analytics events (see backend/src/analytics).',
+    };
+    this.feedback = {
+      id: feedbackTableId,
+      schema: FEEDBACK_TABLE_SCHEMA,
+      clustering: ['feature', 'rating', 'model'],
+      description: 'User feedback on AI results, with input/output text and model (see backend/src/domain/feedback.ts).',
+    };
   }
 
-  /** Creates the events table if it does not exist (the dataset must exist already). */
-  ensureTable(): Promise<void> {
-    if (!this.tableReady) {
-      this.tableReady = (async () => {
-        const table = this.bq.dataset(this.datasetId).table(this.tableId);
+  /** Creates the table if it does not exist (the dataset must exist already). */
+  private ensure(spec: TableSpec): Promise<void> {
+    let p = this.ready.get(spec.id);
+    if (!p) {
+      p = (async () => {
+        const table = this.bq.dataset(this.datasetId).table(spec.id);
         const [exists] = await table.exists();
         if (exists) return;
-        await this.bq.dataset(this.datasetId).createTable(this.tableId, {
-          schema: { fields: EVENTS_TABLE_SCHEMA },
+        await this.bq.dataset(this.datasetId).createTable(spec.id, {
+          schema: { fields: spec.schema },
           timePartitioning: { type: 'DAY', field: 'ts' },
-          clustering: { fields: ['event', 'user_id', 'platform'] },
-          description: 'Yigly Checker product analytics events (see backend/src/analytics).',
+          clustering: { fields: spec.clustering },
+          description: spec.description,
         });
       })().catch((err) => {
-        this.tableReady = null; // retry next time
+        this.ready.delete(spec.id); // retry next time
         throw err;
       });
+      this.ready.set(spec.id, p);
     }
-    return this.tableReady;
+    return p;
+  }
+
+  ensureTable(): Promise<void> {
+    return this.ensure(this.events);
   }
 
   async write(rows: EventRow[]): Promise<void> {
     if (rows.length === 0) return;
-    await this.ensureTable();
+    await this.ensure(this.events);
     await this.bq
       .dataset(this.datasetId)
-      .table(this.tableId)
+      .table(this.events.id)
       .insert(
         rows.map((r) => ({ insertId: r.event_id, json: { ...r, props: r.props ? JSON.stringify(r.props) : null } })),
         { raw: true },
       );
+  }
+
+  async writeFeedback(rows: FeedbackRow[]): Promise<void> {
+    if (rows.length === 0) return;
+    await this.ensure(this.feedback);
+    await this.bq
+      .dataset(this.datasetId)
+      .table(this.feedback.id)
+      .insert(rows.map((r) => ({ insertId: r.feedback_id, json: r })), { raw: true });
   }
 }

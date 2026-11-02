@@ -15,10 +15,10 @@
  *               { "event": "suggestion_accepted", "props": { "type": "spelling", "language": "bo" } } ]
  * }
  */
-import { Router, type Request } from 'express';
+import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../middleware/validate.middleware';
-import { verifyAccessToken } from '../../utils/jwt';
+import { optionalUid } from '../../utils/optional-uid';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
 import { eventBatchSchema, type EventBatch } from './events.schema';
@@ -34,17 +34,6 @@ const eventsLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many event batches.' } },
 });
-
-/** The signed-in user's uid if a valid token is sent; anonymous otherwise (never an error). */
-function optionalUid(req: Request): string | undefined {
-  const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) return undefined;
-  try {
-    return verifyAccessToken(header.slice(7)).uid;
-  } catch {
-    return undefined;
-  }
-}
 
 /** Keep the client's time unless it is more than a day off (bad device clocks). */
 function clampTs(ts: string | undefined, now: number): string {
