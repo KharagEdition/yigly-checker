@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PLATFORMS } from '../../analytics/event-names';
-import { FEEDBACK_FEATURES, FEEDBACK_ISSUES, FEEDBACK_RATINGS, FEEDBACK_STATUSES } from '../../domain/feedback';
+import { FEEDBACK_FEATURES, FEEDBACK_ISSUES, FEEDBACK_RATINGS, FEEDBACK_STATUSES, SUGGESTION_STATUSES } from '../../domain/feedback';
 
 const shortText = (max: number) => z.string().trim().min(1).max(max);
 
@@ -23,6 +23,24 @@ export const feedbackSchema = z
       })
       .strict()
       .optional(),
+    /** What the user says the result should have been. */
+    expectedText: z.string().max(20_000).optional(),
+    /** The whole check being reported: each suggestion and what the user did with it. */
+    suggestions: z
+      .array(
+        z
+          .object({
+            original: z.string().max(500).optional(),
+            replacement: z.string().max(500).optional(),
+            type: z.string().max(40).optional(),
+            status: z.enum(SUGGESTION_STATUSES).optional(),
+          })
+          .strict(),
+      )
+      .max(200)
+      .optional(),
+    documentId: shortText(64).optional(),
+    documentTitle: z.string().trim().max(200).optional(),
 
     /** As the app saw them in the response; the server's own record wins when it has one. */
     model: shortText(80).optional(),

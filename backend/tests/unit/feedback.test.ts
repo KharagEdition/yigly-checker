@@ -145,6 +145,38 @@ describe('POST /v1/feedback', () => {
     expect(feedbackRows[0].meta_source).toBe('client');
   });
 
+  it('stores a full report on a check: every suggestion with its status, the expected text and the document', async () => {
+    const report = {
+      feature: 'grammar',
+      platform: 'android',
+      issues: ['missed_error'],
+      comment: 'It left "phon" alone in the second sentence.',
+      inputText: 'I lost my phon. Can you ply?',
+      outputText: 'spelling: "ply" → "play"',
+      expectedText: 'I lost my phone. Can you play?',
+      suggestions: [{ original: 'ply', replacement: 'play', type: 'spelling', status: 'accepted' }],
+      documentId: 'doc-42',
+      documentTitle: 'Untitled document',
+    };
+    const res = await request(app()).post('/v1/feedback').set('Authorization', bearer('u1')).send(report);
+    expect(res.status).toBe(201);
+    expect(repo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rating: null,
+        expectedText: report.expectedText,
+        suggestions: [{ original: 'ply', replacement: 'play', type: 'spelling', status: 'accepted' }],
+        documentId: 'doc-42',
+        documentTitle: 'Untitled document',
+      }),
+    );
+    expect(feedbackRows[0]).toMatchObject({ document_id: 'doc-42', expected_text: report.expectedText });
+    expect(JSON.parse(feedbackRows[0].suggestions!)).toEqual(report.suggestions);
+    await analytics.flush();
+    const submitted = events.find((e) => e.event === 'feedback_submitted')!;
+    expect(submitted.props).toMatchObject({ suggestion_count: 1, has_expected: true, has_document: true });
+    expect(JSON.stringify(submitted)).not.toContain('phon');
+  });
+
   it('accepts anonymous feedback from the website free tools', async () => {
     const res = await request(app()).post('/v1/feedback').send({ feature: 'grammar', platform: 'web', rating: 'up', anonId: 'anon-9' });
     expect(res.status).toBe(201);

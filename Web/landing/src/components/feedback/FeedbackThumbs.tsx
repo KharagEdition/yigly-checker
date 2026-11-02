@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
-import type { FeedbackRating } from "@/lib/api-types";
+import type { FeedbackRating, ReportedSuggestion } from "@/lib/api-types";
 import { track } from "@/lib/analytics";
 import { sendFeedback, targetFields, type FeedbackTarget } from "@/lib/feedback";
 import { useT } from "@/lib/i18n";
@@ -69,7 +69,7 @@ export function FeedbackThumbs({ target, className = "" }: { target: FeedbackTar
   };
 
   const send = async (v: SheetValues) => {
-    await sendFeedback({ ...targetFields(target), rating: "down", issues: v.issues, comment: v.comment });
+    await sendFeedback({ ...targetFields(target), rating: "down", issues: v.issues, comment: v.comment, expectedText: v.expectedText });
     rated.set(key, "down");
     setOpen(false);
     setNote("thanks");
@@ -140,6 +140,7 @@ export function WrongSuggestion({
               rating: "down",
               issues: v.issues,
               comment: v.comment,
+              expectedText: v.expectedText,
               suggestion: {
                 original: suggestion.original.slice(0, 500),
                 replacement: suggestion.replacement.slice(0, 500),
@@ -151,6 +152,63 @@ export function WrongSuggestion({
           }}
           onCancel={() => {
             // Nothing was rated here, so closing sends nothing.
+            setOpen(false);
+            track("feedback_dismissed", { feature: "grammar" });
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * "Report a problem with this check" (1.5): the full report — what happened, what the text
+ * should be, the whole text, the document, and every suggestion with what the user did with it.
+ */
+export function ReportCheck({
+  target,
+  suggestions,
+  className = "fb-quiet",
+}: {
+  target: FeedbackTarget;
+  /** Read when the form is sent, so late accepts/dismisses are included. */
+  suggestions: () => ReportedSuggestion[];
+  className?: string;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const current = (target.inputText ?? "").trim();
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          setOpen(true);
+          track("feedback_opened", { feature: "grammar", entry: "check_report" });
+        }}
+      >
+        {t("feedback.check")}
+      </button>
+      {open && (
+        <FeedbackSheet
+          mode="check"
+          feature="grammar"
+          initialExpected={target.inputText ?? ""}
+          onSend={async (v) => {
+            await sendFeedback({
+              ...targetFields(target),
+              feature: "grammar",
+              issues: v.issues,
+              comment: v.comment,
+              // Only worth sending when the user changed something.
+              expectedText: v.expectedText.trim() === current ? undefined : v.expectedText,
+              suggestions: suggestions(),
+            });
+            setOpen(false);
+            toast.success(t("feedback.sent"));
+          }}
+          onCancel={() => {
             setOpen(false);
             track("feedback_dismissed", { feature: "grammar" });
           }}
@@ -173,6 +231,7 @@ export function ReportProblemSheet({ currentText, onClose }: { currentText?: str
           feature: v.feature,
           issues: v.issues,
           comment: v.comment,
+          expectedText: v.expectedText,
           inputText: v.includeText ? currentText : undefined,
         });
         onClose();

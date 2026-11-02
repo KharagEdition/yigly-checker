@@ -15,7 +15,7 @@ import type { Editor } from "@tiptap/react";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
-import type { Correction } from "@/lib/api-types";
+import type { Correction, ReportedSuggestion } from "@/lib/api-types";
 import { languageOf, track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { countWords } from "@/lib/words";
@@ -203,6 +203,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   const [lastCheck, setLastCheck] = useState<FeedbackTarget | null>(null);
 
   const checked = useRef(new Set<string>());
+  /** Suggestions the user accepted or dismissed in this document (for a full report on the check). */
+  const history = useRef<ReportedSuggestion[]>([]);
   const dismissed = useRef(new Set<string>());
   const cache = useRef<Map<string, Stored[]> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -448,6 +450,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           return true;
         })
         .run();
+      history.current.push({ original: issue.original, replacement: issue.suggestion, type: issue.type, status: "accepted" });
       setIssues((prev) => prev.filter((i) => i.id !== id));
       setActiveId(null);
     },
@@ -476,6 +479,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
         .run();
       // Every paragraph touched is now checked.
       for (const b of blocks(editor.state.doc)) checked.current.add(b.text);
+      for (const i of chosen) history.current.push({ original: i.original, replacement: i.suggestion, type: i.type, status: "accepted" });
       setIssues((prev) => prev.filter((i) => !ids.includes(i.id)));
       setActiveId(null);
     },
@@ -488,6 +492,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       if (issue) {
         dismissed.current.add(signature({ type: issue.type, original: issue.original, suggestion: issue.suggestion }));
         track("suggestion_rejected", { type: issue.type, language: issue.check?.language ?? languageOf(issue.original + issue.suggestion) });
+        history.current.push({ original: issue.original, replacement: issue.suggestion, type: issue.type, status: "dismissed" });
       }
       return prev.filter((i) => i.id !== id);
     });
@@ -503,6 +508,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   /** Forget what is shown (e.g. before opening another document); saved results stay. */
   const reset = useCallback(() => {
     checked.current.clear();
+    history.current = [];
     setIssues([]);
     setActiveId(null);
     setError(null);
@@ -521,5 +527,14 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     [editor, issues],
   );
 
-  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf };
+  /** Every suggestion of this document's checks: still shown (pending), accepted or dismissed. */
+  const reportedSuggestions = useCallback(
+    (): ReportedSuggestion[] => [
+      ...issues.map((i) => ({ original: i.original, replacement: i.suggestion, type: i.type, status: "pending" as const })),
+      ...history.current,
+    ],
+    [issues],
+  );
+
+  return { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, reset, paragraphOf, reportedSuggestions };
 }

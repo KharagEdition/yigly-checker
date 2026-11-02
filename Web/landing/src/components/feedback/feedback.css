@@ -62,6 +62,8 @@
   background: var(--fb-panel); color: var(--fb-ink); font: inherit; resize: vertical;
 }
 .fb-textarea:focus { outline: none; border-color: var(--fb-ink-3); }
+.fb-textarea.fb-tall { min-height: 120px; }
+.fb-row { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .fb-count { text-align: right; font-size: 12px; color: var(--fb-ink-3); margin-top: 2px; }
 .fb-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--fb-ink-2); cursor: pointer; }
 .fb-check input { accent-color: var(--fb-ink); width: 16px; height: 16px; }

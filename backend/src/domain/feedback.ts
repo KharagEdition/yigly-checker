@@ -42,6 +42,17 @@ export type FeedbackIssue = (typeof FEEDBACK_ISSUES)[number];
 export const FEEDBACK_STATUSES = ['new', 'reviewed', 'fixed', 'wont_fix'] as const;
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
 
+/** What happened to a suggestion before the user reported. */
+export const SUGGESTION_STATUSES = ['pending', 'accepted', 'dismissed'] as const;
+export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
+
+export interface ReportedSuggestion {
+  original: string | null;
+  replacement: string | null;
+  type: string | null;
+  status: SuggestionStatus | null;
+}
+
 export interface FeedbackDoc {
   id: string;
   createdAt: string;
@@ -64,6 +75,13 @@ export interface FeedbackDoc {
   outputText: string | null;
   /** For feedback on one grammar suggestion. */
   suggestion: { original: string | null; replacement: string | null; type: string | null } | null;
+  /** What the user says the result should have been. */
+  expectedText: string | null;
+  /** Every suggestion of the check being reported, with what the user did with it. */
+  suggestions: ReportedSuggestion[] | null;
+  /** The document the text belongs to (editor and apps), so a report can be traced back. */
+  documentId: string | null;
+  documentTitle: string | null;
 
   /** From the server's record of the request when it has one; otherwise as the app reported it. */
   model: string | null;

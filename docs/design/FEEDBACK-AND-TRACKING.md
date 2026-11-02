@@ -69,7 +69,26 @@ UI text is English + Tibetan through each app's existing i18n. **Add the Tibetan
 An entry **Report a problem** in: web — Profile page and the editor's help/avatar menu; Android — Account tab; iOS — app home / Profile.
 Form: what it's about (Grammar · Rewrite · Humanize · Translate · Write · Keyboard · Something else → `feature`, `general` for the last), issue chips (keyboard/general column), comment (**required** here), a checkbox "Include the text I'm working on" (off by default → `inputText` only when ticked). Sends `rating` omitted.
 
-### 1.5 The request
+### 1.5 Feedback on a grammar check — always, and the full report
+
+The thumbs under a grammar check must show **whenever a check has finished**, whatever it found:
+- after a check with suggestions;
+- after a check with **no suggestions** (the model may have missed something — that is exactly the feedback we want);
+- after **Accept all** or after the last suggestion is accepted or dismissed;
+- after **Check now** even when nothing new was sent to the server (results restored from the device, paragraphs already checked). Then there is no request id: send the feedback without it.
+
+Beside the thumbs, a quiet text button **"Report a problem with this check"** opens the full report (same sheet, `mode: check`), for testers and anyone who wants to say more:
+- `feature: "grammar"`; issue chips of the grammar column, `missed_error` first;
+- **What happened?** — comment, required;
+- **What should it be?** — optional text box, pre-filled with the current document text so the user can correct it in place → `expectedText`;
+- sent automatically, with a notice saying so: the whole document text (`inputText`, up to 10 000 chars), the document id and title (`documentId`, `documentTitle`), and **every suggestion of this check with what the user did with it** (`suggestions: [{ original, replacement, type, status }]`, `status` = `pending` | `accepted` | `dismissed`), plus the last request id, model and language.
+- The same "What should it be?" box is offered (optional, empty) in the 👎 sheet of every feature, so a translator can type the right translation.
+
+Apps keep a small per-document log of accepted and dismissed suggestions for the session so the report can include them; pending = still shown.
+
+Admins see all of this on one row (`GET /admin/feedback`, BigQuery `analytics.feedback`: `expected_text`, `suggestions`, `document_id`, `document_title`) and can open the document by id to trace it back.
+
+### 1.6 The request
 
 ```
 POST /v1/feedback            Authorization: Bearer <token>   (optional — signed-out is allowed)
@@ -82,6 +101,9 @@ POST /v1/feedback            Authorization: Bearer <token>   (optional — signe
   "inputText": "Hello, how are you?",    // what the user sent (≤ 10 000 chars; trim longer)
   "outputText": "…",                     // what the user saw (≤ 20 000 chars)
   "suggestion": { "original": "…", "replacement": "…", "type": "spelling" },   // grammar per-suggestion only
+  "expectedText": "…",                   // what it should have been (≤ 20 000 chars), optional
+  "suggestions": [{ "original": "ply", "replacement": "play", "type": "spelling", "status": "accepted" }],  // full check report
+  "documentId": "…", "documentTitle": "…",   // the document the text belongs to, when there is one
   "model": "…", "provider": "…",         // from the AI response's data.meta when present
   "language": "bo", "sourceLanguage": "en", "targetLanguage": "bo", "tone": "formal", "voice": "…",
   "platform": "web",                     // web|android|ios
@@ -174,9 +196,15 @@ FROM `yigly-checker.analytics.feedback`
 GROUP BY feature, model ORDER BY down DESC;
 
 -- Review: every thumbs down with the text, the result, the model and the user's words
-SELECT ts, feature, model, source_language, target_language, issues, comment, input_text, output_text
+SELECT ts, feature, model, source_language, target_language, issues, comment, input_text, output_text, expected_text
 FROM `yigly-checker.analytics.feedback`
 WHERE rating = 'down' ORDER BY ts DESC LIMIT 100;
+
+-- Full check reports from the team: the document, what the model suggested, what the user did, what it should be
+SELECT ts, platform, document_title, document_id, comment, expected_text, input_text,
+       JSON_QUERY_ARRAY(suggestions) AS suggestions
+FROM `yigly-checker.analytics.feedback`
+WHERE feature = 'grammar' AND suggestions IS NOT NULL ORDER BY ts DESC LIMIT 100;
 
 -- Feedback joined to how the request went (latency, status)
 SELECT f.ts, f.feature, f.rating, f.model, JSON_VALUE(e.props.latency_ms) AS latency_ms, f.comment

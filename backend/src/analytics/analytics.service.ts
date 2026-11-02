@@ -65,6 +65,11 @@ export interface FeedbackRow {
   suggestion_original: string | null;
   suggestion_replacement: string | null;
   suggestion_type: string | null;
+  expected_text: string | null;
+  /** JSON array of {original, replacement, type, status}. */
+  suggestions: string | null;
+  document_id: string | null;
+  document_title: string | null;
   model: string | null;
   provider: string | null;
   meta_source: 'server' | 'client';

@@ -351,6 +351,15 @@ export type FeedbackIssue =
   | "app_bug"
   | "other";
 
+export type SuggestionStatus = "pending" | "accepted" | "dismissed";
+
+export interface ReportedSuggestion {
+  original?: string;
+  replacement?: string;
+  type?: string;
+  status?: SuggestionStatus;
+}
+
 export interface FeedbackRequest {
   feature: FeedbackFeature;
   requestId?: string;
@@ -364,6 +373,13 @@ export interface FeedbackRequest {
   outputText?: string;
   /** Grammar, feedback on one suggestion only. */
   suggestion?: { original?: string; replacement?: string; type?: string };
+  /** What the user says the result should have been (≤ 20 000 chars). */
+  expectedText?: string;
+  /** Full report on a check: every suggestion and what the user did with it. */
+  suggestions?: ReportedSuggestion[];
+  /** The document the text belongs to, so a report can be traced back. */
+  documentId?: string;
+  documentTitle?: string;
   model?: string;
   provider?: string;
   language?: string;
