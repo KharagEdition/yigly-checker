@@ -166,6 +166,11 @@ dependencies {
     // Lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // App foreground/background for the event tracker (flush on ON_STOP)
+    implementation("androidx.lifecycle:lifecycle-process:2.9.4")
+
+    // anonId for the event tracker
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
 
     // Permissions
     implementation(libs.accompanist.permissions)

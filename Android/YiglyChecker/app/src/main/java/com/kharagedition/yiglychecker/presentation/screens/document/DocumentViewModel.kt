@@ -7,6 +7,8 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.feedback.WorkingText
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
@@ -48,7 +50,7 @@ class DocumentViewModel @Inject constructor(
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
     /** The same checker the floating assistant uses, running on this document. */
-    val session = CheckSession(assistantRepository, viewModelScope).also {
+    val session = CheckSession(assistantRepository, viewModelScope, events = Analytics).also {
         it.autoCheck = overlayPreferences.read().checkWhileTyping
     }
     val controller = AssistantController(
@@ -59,7 +61,10 @@ class DocumentViewModel @Inject constructor(
         extrasLocked = { appPreferences.cachedQuota?.extrasLimit() },
         startMode = { RewriteMode.fromStyle(appPreferences.cachedProfile?.preferences?.rewriteStyle) },
         translateTo = { appPreferences.cachedProfile?.preferences?.translateTo },
-        voiceSample = { appPreferences.cachedProfile?.preferences?.voiceSample }
+        voiceSample = { appPreferences.cachedProfile?.preferences?.voiceSample },
+        events = Analytics,
+        screen = AssistantController.SCREEN_EDITOR,
+        feedback = Analytics.feedbackSession(viewModelScope)
     )
 
     /** Characters the plan sends per request; null = no cap (no counter shown). */
@@ -79,6 +84,8 @@ class DocumentViewModel @Inject constructor(
             try {
                 val document = documentRepository.getDocument(id)
                 if (document != null) {
+                    Analytics.track("document_opened")
+                    WorkingText.current = document.content
                     _state.value = _state.value.copy(document = document, isLoading = false)
                     session.setText(document.content)
                     openInitialTool()
@@ -124,6 +131,7 @@ class DocumentViewModel @Inject constructor(
     fun updateContent(content: String) {
         if (content != _state.value.document.content) controller.onTextChanged()
         session.setText(content)
+        WorkingText.current = content
         _state.value = _state.value.copy(
             document = _state.value.document.copy(content = content),
             hasUnsavedChanges = true,
@@ -138,6 +146,7 @@ class DocumentViewModel @Inject constructor(
                 val result = documentRepository.saveDocument(_state.value.document)
                 result.fold(
                     onSuccess = { id ->
+                        if (_state.value.document.id.isEmpty() && id.isNotEmpty()) Analytics.track("document_created")
                         // A new draft now has an id: the next save updates it instead of creating another.
                         val saved = _state.value.document
                         _state.value = _state.value.copy(

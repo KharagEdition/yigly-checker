@@ -27,6 +27,7 @@ import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.PillContent
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.assistant.PillState
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -132,7 +133,7 @@ class GrammarAccessibilityService : AccessibilityService(),
             ) { appPrefs.cachedQuota }
 
         settings.value = overlayPrefs.read()
-        session = CheckSession(repository, serviceScope).also { it.autoCheck = settings.value.checkWhileTyping }
+        session = CheckSession(repository, serviceScope, events = Analytics).also { it.autoCheck = settings.value.checkWhileTyping }
         controller = AssistantController(
             repository = repository,
             session = session,
@@ -141,7 +142,10 @@ class GrammarAccessibilityService : AccessibilityService(),
             extrasLocked = { appPrefs.cachedQuota?.extrasLimit() },
             startMode = { RewriteMode.fromStyle(appPrefs.cachedProfile?.preferences?.rewriteStyle) },
             translateTo = { appPrefs.cachedProfile?.preferences?.translateTo },
-            voiceSample = { appPrefs.cachedProfile?.preferences?.voiceSample }
+            voiceSample = { appPrefs.cachedProfile?.preferences?.voiceSample },
+            events = Analytics,
+            screen = AssistantController.SCREEN_ASSISTANT,
+            feedback = Analytics.feedbackSession(serviceScope)
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 
@@ -206,6 +210,9 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
+        // While the feedback sheet is open, focus and typing are in its comment box (our own window),
+        // and the other app's keyboard is meant to be gone: none of it is the user's text.
+        if (::bottomSheetManager.isInitialized && bottomSheetManager.isFeedbackOpen()) return
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_FOCUSED -> handleViewFocused(event)
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> handleTextChanged(event)
@@ -257,6 +264,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun handleKeyboardShown() = refreshPill()
 
     private fun handleKeyboardHidden() {
+        if (bottomSheetManager.isFeedbackOpen()) return
         floatingButtonManager.hide()
         bottomSheetManager.hide()
         nodeTextHandler.cleanup()
@@ -277,7 +285,12 @@ class GrammarAccessibilityService : AccessibilityService(),
                 !bottomSheetManager.isVisible() &&
                 (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.blockedPackages))
 
-        if (allowed) floatingButtonManager.show() else floatingButtonManager.hide()
+        if (allowed) {
+            if (!floatingButtonManager.isShowing()) Analytics.track("assistant_pill_shown", screen = AssistantController.SCREEN_ASSISTANT)
+            floatingButtonManager.show()
+        } else {
+            floatingButtonManager.hide()
+        }
     }
 
     // ── Pill and sheet ───────────────────────────────────────────────────
@@ -289,6 +302,7 @@ class GrammarAccessibilityService : AccessibilityService(),
             return
         }
 
+        Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
         session.setText(nodeTextHandler.getText(rootInActiveWindow))
         floatingButtonManager.hide()
         controller.onSheetOpened(AssistantTab.REVIEW)
@@ -319,6 +333,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     }
 
     private fun openPlans() {
+        Analytics.track("paywall_viewed", mapOf("trigger" to "limit"), AssistantController.SCREEN_ASSISTANT)
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

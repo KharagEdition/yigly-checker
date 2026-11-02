@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.presentation.screens.login
 
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
@@ -70,7 +71,10 @@ class LoginViewModel @Inject constructor(
 
     // ─── Form ──────────────────────────────────────────────────────────────
 
-    fun setMode(mode: AuthMode) = _state.update { it.copy(mode = mode, error = null, info = null, password = "", passwordVisible = false) }
+    fun setMode(mode: AuthMode) {
+        if (mode == AuthMode.CREATE_ACCOUNT && _state.value.mode != mode) Analytics.track("signup_started", screen = "sign_in")
+        _state.update { it.copy(mode = mode, error = null, info = null, password = "", passwordVisible = false) }
+    }
     fun onNameChange(value: String) = _state.update { it.copy(name = value, error = null) }
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, error = null) }
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, error = null) }
@@ -93,6 +97,7 @@ class LoginViewModel @Inject constructor(
     // ─── Email ─────────────────────────────────────────────────────────────
 
     fun signInWithEmail() {
+        Analytics.track("sign_in_method_selected", mapOf("method" to "email"), "sign_in")
         val s = _state.value
         SignInValidation.signIn(s.email, s.password)?.let { return showError(it) }
         viewModelScope.launch {
@@ -206,7 +211,10 @@ class LoginViewModel @Inject constructor(
 
     private fun fail(e: Throwable) = showError(AuthError.from(e))
 
-    fun showError(error: AuthError) = _state.update { it.copy(isLoading = false, error = error, info = null) }
+    fun showError(error: AuthError) {
+        Analytics.error(error.name.lowercase(), "sign_in")
+        _state.update { it.copy(isLoading = false, error = error, info = null) }
+    }
 
     fun clearError() = _state.update { it.copy(error = null) }
 

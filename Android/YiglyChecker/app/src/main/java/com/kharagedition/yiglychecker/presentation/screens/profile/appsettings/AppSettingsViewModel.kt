@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile.appsettings
 
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import androidx.lifecycle.ViewModel
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -40,6 +41,8 @@ class AppSettingsViewModel @Inject constructor(
     }
 
     fun setLanguage(language: AppLanguage) {
+        val from = appPreferences.appLanguage
+        if (from != language) Analytics.track("ui_language_changed", mapOf("from" to from.code, "to" to language.code))
         appPreferences.appLanguage = language
         // English and Tibetan are also saved to the account (`preferences.interfaceLanguage`).
         ProfileRepositoryImpl.interfaceLanguageFor(language)?.let {

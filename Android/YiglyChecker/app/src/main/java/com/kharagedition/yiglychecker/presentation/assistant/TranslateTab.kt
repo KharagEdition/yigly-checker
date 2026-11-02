@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.TranslateState
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
@@ -116,7 +117,7 @@ fun TranslateTab(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
-                ResultBox(translate, onRetry = controller::retryTranslation, onUpgrade = onUpgrade)
+                ResultBox(translate, controller, onRetry = controller::retryTranslation, onUpgrade = onUpgrade)
             }
         }
 
@@ -133,6 +134,7 @@ fun TranslateTab(
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("Yigly", it))
                         copied = true
+                        controller.onTranslationCopied()
                     }
                 },
                 enabled = translate.result != null
@@ -202,7 +204,7 @@ private fun LanguageChip(name: String, modifier: Modifier, onClick: () -> Unit) 
 }
 
 @Composable
-private fun ResultBox(translate: TranslateState, onRetry: () -> Unit, onUpgrade: () -> Unit) {
+private fun ResultBox(translate: TranslateState, controller: AssistantController, onRetry: () -> Unit, onUpgrade: () -> Unit) {
     val error = translate.error
     val result = translate.result
     when {
@@ -217,6 +219,13 @@ private fun ResultBox(translate: TranslateState, onRetry: () -> Unit, onUpgrade:
         translate.loading || result == null -> SkeletonCards(1)
         else -> ResultCard(selected = true) {
             Text(text = result, style = resultStyle(result, 17.sp), color = bw.ink)
+            controller.feedback?.let { feedback ->
+                FeedbackThumbs(
+                    feedback,
+                    remember(translate.origin, result) { controller.translateTarget() },
+                    modifier = Modifier.align(Alignment.End)
+                )
+            }
         }
     }
 }

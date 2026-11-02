@@ -52,6 +52,8 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.CheckStatus
 import com.kharagedition.yiglychecker.assistant.ReviewIssue
 import com.kharagedition.yiglychecker.assistant.SessionState
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
+import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
@@ -82,13 +84,23 @@ fun ReviewTab(
             onUpgrade = onUpgrade
         )
 
-        state.isAllGood -> AllDone(onDone)
+        state.isAllGood -> AllDone(controller, onDone)
 
         state.status == CheckStatus.READY -> IssueList(
             state = state,
-            onAccept = { id -> session.accept(id)?.let(onWriteText) },
-            onDismiss = session::dismiss,
-            onAcceptAll = { session.acceptAll()?.let(onWriteText) }
+            controller = controller,
+            onAccept = { id ->
+                controller.onReviewAction("accept")
+                session.accept(id)?.let(onWriteText)
+            },
+            onDismiss = { id ->
+                controller.onReviewAction("dismiss")
+                session.dismiss(id)
+            },
+            onAcceptAll = {
+                controller.onReviewAction("accept_all")
+                session.acceptAll()?.let(onWriteText)
+            }
         )
 
         else -> Column(Modifier.padding(top = 4.dp)) {
@@ -106,6 +118,7 @@ fun ReviewTab(
 @Composable
 private fun IssueList(
     state: SessionState,
+    controller: AssistantController,
     onAccept: (Int) -> Unit,
     onDismiss: (Int) -> Unit,
     onAcceptAll: () -> Unit
@@ -138,7 +151,11 @@ private fun IssueList(
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-        Spacer(Modifier.height(10.dp))
+        // Thumbs for the check as a whole, under the "N suggestions" summary.
+        controller.feedback?.let { feedback ->
+            FeedbackThumbs(feedback, remember(state.requestId, state.checkedText) { controller.grammarTarget() })
+        }
+        Spacer(Modifier.height(6.dp))
 
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false),
@@ -152,6 +169,7 @@ private fun IssueList(
                     onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
                     onAccept = { onAccept(issue.id) },
                     onDismiss = { onDismiss(issue.id) },
+                    onWrong = controller.feedback?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
                     modifier = Modifier.animateItem()
                 )
             }
@@ -175,6 +193,7 @@ private fun IssueCard(
     onToggle: () -> Unit,
     onAccept: () -> Unit,
     onDismiss: () -> Unit,
+    onWrong: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -229,6 +248,10 @@ private fun IssueCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (onWrong != null) {
+                        WrongSuggestionButton(onWrong)
+                        Spacer(Modifier.weight(1f))
+                    }
                     SecondaryButton(stringResource(R.string.a_dismiss), onClick = onDismiss)
                     PrimaryButton(stringResource(R.string.a_accept), onClick = onAccept)
                 }
@@ -238,13 +261,24 @@ private fun IssueCard(
 }
 
 @Composable
-private fun AllDone(onDone: () -> Unit) {
+private fun AllDone(controller: AssistantController, onDone: () -> Unit) {
+    val state by controller.session.state.collectAsState()
     StateMessage(
         icon = Icons.Filled.Check,
         title = stringResource(R.string.a_all_done),
         body = stringResource(R.string.a_all_done_desc)
     ) {
-        PrimaryButton(stringResource(R.string.a_close), onClick = onDone)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Nothing found is a result too ("Missed a mistake").
+            controller.feedback?.let { feedback ->
+                FeedbackThumbs(
+                    feedback,
+                    remember(state.requestId, state.checkedText) { controller.grammarTarget() },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+            PrimaryButton(stringResource(R.string.a_close), onClick = onDone)
+        }
     }
 }
 

@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
 import com.kharagedition.yiglychecker.assistant.HumanizeVoice
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
@@ -132,6 +134,13 @@ fun HumanizeTab(
                 state.result != null -> ResultCard(selected = true) {
                     val result = state.result.orEmpty()
                     Text(result, style = resultStyle(result), color = bw.ink)
+                    controller.feedback?.let { feedback ->
+                        FeedbackThumbs(
+                            feedback,
+                            remember(state.origin, state.result) { controller.humanizeTarget() },
+                            modifier = Modifier.align(Alignment.End)
+                        )
+                    }
                 }
                 else -> SheetHint(stringResource(R.string.a_humanize_hint))
             }

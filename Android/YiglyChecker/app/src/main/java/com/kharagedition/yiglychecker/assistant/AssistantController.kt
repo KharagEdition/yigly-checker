@@ -1,5 +1,12 @@
 package com.kharagedition.yiglychecker.assistant
 
+import com.kharagedition.yiglychecker.data.analytics.EventSink
+import com.kharagedition.yiglychecker.data.feedback.FeedbackFeature
+import com.kharagedition.yiglychecker.data.feedback.FeedbackTarget
+import com.kharagedition.yiglychecker.data.feedback.SuggestionRef
+import com.kharagedition.yiglychecker.data.feedback.languageCode
+import com.kharagedition.yiglychecker.data.feedback.writingLanguage
+import com.kharagedition.yiglychecker.data.remote.dto.AiMeta
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
@@ -68,9 +75,22 @@ data class RewriteState(
     val index: Int = 0,
     val error: String? = null,
     /** Refused by the plan: text too long, or out of words. [error] holds the API's message too. */
-    val planError: PlanLimitError? = null
+    val planError: PlanLimitError? = null,
+    /** Which call produced [results] and the model that answered (for feedback). */
+    val origin: ResultOrigin? = null
 ) {
     val current: String? get() = results.getOrNull(index)
+}
+
+/** The `X-Request-ID` of the AI call behind a result and the model that answered (`data.meta`). */
+data class ResultOrigin(val requestId: String?, val model: String?, val provider: String?) {
+    companion object {
+        fun of(requestId: String?, meta: AiMeta?) = ResultOrigin(
+            requestId = requestId,
+            model = meta?.model?.takeIf { it.isNotBlank() },
+            provider = meta?.provider?.takeIf { it.isNotBlank() }
+        )
+    }
 }
 
 data class HumanizeState(
@@ -80,7 +100,8 @@ data class HumanizeState(
     val error: String? = null,
     /** Not on Premium (known before asking, or refused by the server). Nothing is sent. */
     val premiumRequired: Boolean = false,
-    val planError: PlanLimitError? = null
+    val planError: PlanLimitError? = null,
+    val origin: ResultOrigin? = null
 )
 
 data class TranslateState(
@@ -90,7 +111,8 @@ data class TranslateState(
     val result: String? = null,
     val error: String? = null,
     /** Refused by the plan: text too long, or out of words. */
-    val planError: PlanLimitError? = null
+    val planError: PlanLimitError? = null,
+    val origin: ResultOrigin? = null
 )
 
 /**
@@ -105,6 +127,9 @@ data class TranslateState(
  * [startMode] is the Rewrite mode a newly opened sheet pre-selects (the account's Rewrite style),
  * [translateTo] the language code Translate defaults to (the account's `translateTo`), and
  * [voiceSample] the account's own writing for the Humanizer's "My voice".
+ *
+ * [screen] names where the sheet is (`assistant_sheet` over other apps, `editor` in the app) for
+ * events and feedback; [feedback] is null where results get no thumbs (the tutorial).
  */
 class AssistantController(
     private val repository: AssistantRepository,
@@ -114,7 +139,10 @@ class AssistantController(
     private val extrasLocked: () -> PlanLimitError.ExtrasLimitReached? = { null },
     private val startMode: () -> RewriteMode = { RewriteMode.IMPROVE },
     private val translateTo: () -> String? = { null },
-    private val voiceSample: () -> String? = { null }
+    private val voiceSample: () -> String? = { null },
+    private val events: EventSink = EventSink.None,
+    val screen: String = SCREEN_EDITOR,
+    val feedback: FeedbackSession? = null
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -133,7 +161,7 @@ class AssistantController(
     private var translateJob: Job? = null
 
     /** Tone results for the current text, per style: switching back shows them without a request. */
-    private val toneResults = mutableMapOf<RewriteMode, List<String>>()
+    private val toneResults = mutableMapOf<RewriteMode, Pair<List<String>, ResultOrigin>>()
 
     /** Whether the account is on the Premium plan (the Humanizer needs it). */
     fun isPaidUser(): Boolean = isPaid()
@@ -157,6 +185,7 @@ class AssistantController(
     // ── Tabs ─────────────────────────────────────────────────────────────
 
     fun openTab(tab: AssistantTab) {
+        if (_tab.value != tab) sheetAction("tab_${tab.name.lowercase()}")
         _tab.value = tab
         when (tab) {
             AssistantTab.REVIEW -> session.check()
@@ -168,6 +197,7 @@ class AssistantController(
 
     /** The sheet was opened (or the field changed while it was open): start from the Review tab. */
     fun onSheetOpened(startTab: AssistantTab = AssistantTab.REVIEW) {
+        feedback?.dismiss() // left open when the sheet went away
         rewriteJob?.cancel()
         humanizeJob?.cancel()
         toneResults.clear()
@@ -211,10 +241,11 @@ class AssistantController(
      * rewritten for this text shows its versions again without a request.
      */
     fun selectRewriteMode(mode: RewriteMode) {
+        events.track("tone_selected", mapOf("tone" to (mode.apiTone ?: "improve")), screen)
         val cached = toneResults[mode]
         if (cached != null && extrasLock() == null) {
             rewriteJob?.cancel()
-            _rewrite.value = RewriteState(mode = mode, results = cached)
+            _rewrite.value = RewriteState(mode = mode, results = cached.first, origin = cached.second)
             return
         }
         _rewrite.value = RewriteState(mode = mode)
@@ -258,7 +289,8 @@ class AssistantController(
                     when (s.status) {
                         CheckStatus.READY -> {
                             val improved = session.previewAllApplied() ?: s.text
-                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null) }
+                            val origin = ResultOrigin(s.requestId, s.model, s.provider)
+                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null, origin = origin) }
                         }
                         CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError) }
                         else -> _rewrite.update { it.copy(loading = true, error = null, planError = null) }
@@ -273,11 +305,13 @@ class AssistantController(
             _rewrite.update { it.copy(loading = true, error = null, planError = null) }
             when (val r = repository.adjustTone(text, tone, fresh)) {
                 is ApiResult.Success -> {
-                    if (r.data.variations.isNotEmpty()) toneResults[mode] = r.data.variations
-                    _rewrite.update { it.copy(loading = false, results = r.data.variations, index = 0) }
+                    val origin = ResultOrigin.of(r.requestId, r.data.meta)
+                    if (r.data.variations.isNotEmpty()) toneResults[mode] = r.data.variations to origin
+                    _rewrite.update { it.copy(loading = false, results = r.data.variations, index = 0, origin = origin) }
                 }
-                is ApiResult.Error -> _rewrite.update {
-                    it.copy(loading = false, error = r.message, planError = planErrorOf(r))
+                is ApiResult.Error -> {
+                    trackError(r)
+                    _rewrite.update { it.copy(loading = false, error = r.message, planError = planErrorOf(r)) }
                 }
                 ApiResult.Loading -> Unit
             }
@@ -287,6 +321,7 @@ class AssistantController(
     /** Puts the chosen version into the field. Returns the new text, or null if there is none. */
     fun useRewrite(): String? {
         val text = _rewrite.value.current ?: return null
+        sheetAction("use_rewrite")
         return session.replaceWholeText(text).also { onTextChanged() }
     }
 
@@ -305,6 +340,7 @@ class AssistantController(
 
     /** Chooses a voice. Nothing is sent until Humanize is tapped. */
     fun selectVoice(voice: HumanizeVoice) {
+        events.track("humanize_voice_selected", mapOf("voice" to voice.api), screen)
         humanizeJob?.cancel()
         _humanize.update { HumanizeState(voice = voice, premiumRequired = it.premiumRequired) }
     }
@@ -323,10 +359,15 @@ class AssistantController(
         humanizeJob = scope.launch {
             _humanize.update { it.copy(loading = true, error = null, premiumRequired = false, planError = null) }
             when (val r = repository.humanize(text, voice.api, sample)) {
-                is ApiResult.Success -> _humanize.update { it.copy(loading = false, result = r.data.humanized) }
-                is ApiResult.Error -> _humanize.update {
-                    if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true, result = null)
-                    else it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                is ApiResult.Success -> _humanize.update {
+                    it.copy(loading = false, result = r.data.humanized, origin = ResultOrigin.of(r.requestId, r.data.meta))
+                }
+                is ApiResult.Error -> {
+                    if (r.errorCode != "PREMIUM_REQUIRED") trackError(r)
+                    _humanize.update {
+                        if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true, result = null)
+                        else it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                    }
                 }
                 ApiResult.Loading -> Unit
             }
@@ -336,6 +377,7 @@ class AssistantController(
     /** Puts the humanized text into the field. Returns the new text, or null if there is none. */
     fun useHumanized(): String? {
         val text = _humanize.value.result ?: return null
+        sheetAction("use_humanize")
         return session.replaceWholeText(text).also { onTextChanged() }
     }
 
@@ -386,6 +428,7 @@ class AssistantController(
             session.replaceWholeText(result)
             session.clearUndo()
         }
+        trackPair(target, source)
         runTranslation(target, source)
     }
 
@@ -393,14 +436,18 @@ class AssistantController(
     fun selectSource(language: Language) {
         val (source, target) = currentPair()
         if (language.code == source.code) return
-        runTranslation(language, if (language.code == target.code) source else target)
+        val newTarget = if (language.code == target.code) source else target
+        trackPair(language, newTarget)
+        runTranslation(language, newTarget)
     }
 
     /** Picks the language to translate to. Choosing the current source swaps the pair. */
     fun selectTarget(language: Language) {
         val (source, target) = currentPair()
         if (language.code == target.code) return
-        runTranslation(if (language.code == source.code) target else source, language)
+        val newSource = if (language.code == source.code) target else source
+        trackPair(newSource, language)
+        runTranslation(newSource, language)
     }
 
     private fun currentPair(): Pair<Language, Language> {
@@ -425,9 +472,12 @@ class AssistantController(
         translateJob = scope.launch {
             _translate.value = TranslateState(source = source, target = target, loading = true)
             when (val r = repository.translate(text, target.code, source.code)) {
-                is ApiResult.Success -> _translate.update { it.copy(loading = false, result = r.data.translated) }
-                is ApiResult.Error -> _translate.update {
-                    it.copy(loading = false, error = r.message, planError = planErrorOf(r))
+                is ApiResult.Success -> _translate.update {
+                    it.copy(loading = false, result = r.data.translated, origin = ResultOrigin.of(r.requestId, r.data.meta))
+                }
+                is ApiResult.Error -> {
+                    trackError(r)
+                    _translate.update { it.copy(loading = false, error = r.message, planError = planErrorOf(r)) }
                 }
                 ApiResult.Loading -> Unit
             }
@@ -437,6 +487,131 @@ class AssistantController(
     /** Puts the translation into the field. Returns the new text, or null if there is none. */
     fun useTranslation(): String? {
         val text = _translate.value.result ?: return null
+        sheetAction("use_translation")
         return session.replaceWholeText(text).also { onTextChanged() }
+    }
+
+    /** The translation was copied. */
+    fun onTranslationCopied() {
+        events.track("text_copied", mapOf("feature" to FeedbackFeature.TRANSLATION.api), screen)
+        sheetAction("copy_translation")
+    }
+
+    /** A fix was accepted or dismissed in the Review tab (counted for the floating assistant only). */
+    fun onReviewAction(action: String) = sheetAction(action)
+
+    // ── Events ───────────────────────────────────────────────────────────
+
+    /** `assistant_sheet_action`, for the floating assistant's sheet only. */
+    private fun sheetAction(action: String) {
+        if (screen == SCREEN_ASSISTANT) events.track("assistant_sheet_action", mapOf("action" to action), screen)
+    }
+
+    private fun trackPair(source: Language, target: Language) {
+        events.track(
+            "translate_pair_selected",
+            mapOf("source" to languageCode(source.code), "target" to languageCode(target.code)),
+            screen
+        )
+    }
+
+    private fun trackError(r: ApiResult.Error) {
+        events.track("error_shown", mapOf("code" to (r.errorCode ?: r.code?.toString() ?: "network"), "screen" to screen), screen)
+    }
+
+    // ── Feedback targets (what a thumbs up / down is about) ──────────────
+
+    /** The finished grammar check, or null while there is none. */
+    fun grammarTarget(): FeedbackTarget? {
+        val s = session.state.value
+        if (s.status != CheckStatus.READY) return null
+        val input = s.checkedText ?: s.text
+        return FeedbackTarget(
+            feature = FeedbackFeature.GRAMMAR,
+            screen = screen,
+            requestId = s.requestId,
+            inputText = input,
+            outputText = session.previewAllApplied() ?: input,
+            model = s.model,
+            provider = s.provider,
+            language = writingLanguage(input)
+        )
+    }
+
+    /** "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. */
+    fun suggestionTarget(issue: ReviewIssue): FeedbackTarget {
+        val s = session.state.value
+        return FeedbackTarget(
+            feature = FeedbackFeature.GRAMMAR,
+            screen = screen,
+            requestId = s.requestId,
+            inputText = s.text,
+            model = s.model,
+            provider = s.provider,
+            language = writingLanguage(s.text),
+            suggestion = SuggestionRef(issue.original, issue.replacement, issue.type.name.lowercase())
+        )
+    }
+
+    /** Rewrite version [index] on screen. Improve is the grammar check behind it. */
+    fun rewriteTarget(index: Int): FeedbackTarget? {
+        val r = _rewrite.value
+        val output = r.results.getOrNull(index) ?: return null
+        if (r.loading) return null
+        val input = session.state.value.text
+        val origin = r.origin
+        return FeedbackTarget(
+            feature = if (r.mode == RewriteMode.IMPROVE) FeedbackFeature.GRAMMAR else FeedbackFeature.TONE,
+            screen = screen,
+            requestId = origin?.requestId,
+            inputText = input,
+            outputText = output,
+            model = origin?.model,
+            provider = origin?.provider,
+            language = writingLanguage(input),
+            tone = r.mode.apiTone,
+            variant = if (r.mode == RewriteMode.IMPROVE) "improve" else "v$index"
+        )
+    }
+
+    fun humanizeTarget(): FeedbackTarget? {
+        val h = _humanize.value
+        val output = h.result ?: return null
+        if (h.loading) return null
+        val input = session.state.value.text
+        return FeedbackTarget(
+            feature = FeedbackFeature.HUMANIZE,
+            screen = screen,
+            requestId = h.origin?.requestId,
+            inputText = input,
+            outputText = output,
+            model = h.origin?.model,
+            provider = h.origin?.provider,
+            language = writingLanguage(input),
+            voice = h.voice.api
+        )
+    }
+
+    fun translateTarget(): FeedbackTarget? {
+        val t = _translate.value
+        val output = t.result ?: return null
+        if (t.loading) return null
+        return FeedbackTarget(
+            feature = FeedbackFeature.TRANSLATION,
+            screen = screen,
+            requestId = t.origin?.requestId,
+            inputText = session.state.value.text,
+            outputText = output,
+            model = t.origin?.model,
+            provider = t.origin?.provider,
+            sourceLanguage = languageCode(t.source?.code),
+            targetLanguage = languageCode(t.target?.code)
+        )
+    }
+
+    companion object {
+        /** `screen` for events and feedback. */
+        const val SCREEN_ASSISTANT = "assistant_sheet"
+        const val SCREEN_EDITOR = "editor"
     }
 }

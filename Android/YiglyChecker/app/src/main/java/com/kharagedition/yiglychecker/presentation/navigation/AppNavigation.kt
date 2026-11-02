@@ -27,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.presentation.MainViewModel
@@ -98,7 +99,19 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                 }
             }
 
-            val openPlans = { uriHandler.openUri(AppConstant.PricingUrl) }
+            // screen_viewed for every destination (docs/design/FEEDBACK-AND-TRACKING.md, 2.2).
+            LaunchedEffect(navController) {
+                navController.currentBackStackEntryFlow.collect { entry ->
+                    Analytics.screen(screenName(entry.destination.route))
+                }
+            }
+
+            // Until payments exist, the plan screen is the website's pricing.
+            val openPlansFrom = { trigger: String ->
+                Analytics.track("paywall_viewed", mapOf("trigger" to trigger))
+                uriHandler.openUri(AppConstant.PricingUrl)
+            }
+            val openPlans = { openPlansFrom("menu") }
 
             NavHost(
                 navController = navController,
@@ -120,6 +133,7 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                         currentLanguage = language,
                         onLanguageChange = {
                             if (it != language) {
+                                Analytics.track("ui_language_changed", mapOf("from" to language.code, "to" to it.code))
                                 language = it
                                 appPrefs.appLanguage = it
                                 (context as? Activity)?.recreate()
@@ -213,11 +227,24 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                 ) {
                     DocumentScreen(
                         onBackClick = { navController.popBackStack() },
-                        onUpgradeClick = openPlans,
+                        // Upgrade in the editor comes from a plan limit or a Premium feature.
+                        onUpgradeClick = { openPlansFrom("limit") },
                         onProfileClick = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } }
                     )
                 }
             }
         }
     }
+}
+
+/** The `screen` name events use for a route. */
+internal fun screenName(route: String?): String = when (route?.substringBefore('?')) {
+    Screen.Login.route -> "sign_in"
+    Screen.Home.route -> "home"
+    Screen.Profile.route -> "profile"
+    Screen.Document.route.substringBefore('?') -> "editor"
+    Screen.HelpSupport.route -> "help"
+    Screen.Blocked.route -> "blocked_apps"
+    null -> "unknown"
+    else -> route.substringBefore('?')
 }

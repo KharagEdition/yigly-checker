@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.assistant
 
+import com.kharagedition.yiglychecker.data.analytics.EventSink
+import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.domain.model.ApiResult
@@ -31,7 +33,11 @@ data class SessionState(
     /** The text the current [issues] belong to; null until a check has finished. */
     val checkedText: String? = null,
     /** Text before the last replacement. Non-null while an Undo is on offer. */
-    val undoText: String? = null
+    val undoText: String? = null,
+    /** The `X-Request-ID` of the check behind [issues], and the model that answered (for feedback). */
+    val requestId: String? = null,
+    val model: String? = null,
+    val provider: String? = null
 ) {
     /** A finished check found nothing to fix. */
     val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
@@ -43,12 +49,16 @@ data class SessionState(
  *
  * Writing the fixed text back into a field is the caller's job: [accept], [acceptAll] and [undo]
  * return the new full text, and the session already treats that text as current.
+ *
+ * [events] gets `check_requested`, `suggestion_shown`, `suggestion_accepted` / `_rejected` and
+ * `error_shown` (counts, types and languages only, never the text).
  */
 class CheckSession(
     private val repository: AssistantRepository,
     private val scope: CoroutineScope,
     private val debounceMillis: Long = 1_500,
-    private val minChars: Int = 6
+    private val minChars: Int = 6,
+    private val events: EventSink = EventSink.None
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -72,18 +82,18 @@ class CheckSession(
         if (autoCheck && text.trim().length >= minChars) {
             job = scope.launch {
                 delay(debounceMillis)
-                runCheck(text)
+                runCheck(text, TRIGGER_AUTO)
             }
         }
     }
 
     /** Runs a check now (for example when the pill is tapped). No-op when already up to date. */
-    fun check() {
+    fun check(trigger: String = TRIGGER_BUTTON) {
         val s = _state.value
         if (s.text.isBlank() || s.status == CheckStatus.CHECKING) return
         if (s.status == CheckStatus.READY && s.checkedText == s.text) return
         job?.cancel()
-        job = scope.launch { runCheck(s.text) }
+        job = scope.launch { runCheck(s.text, trigger) }
     }
 
     /** Forgets the current text and results (field lost focus or keyboard closed). */
@@ -93,23 +103,31 @@ class CheckSession(
         _state.value = SessionState()
     }
 
-    private suspend fun runCheck(text: String) {
+    private suspend fun runCheck(text: String, trigger: String) {
+        val language = writingLanguage(text)
+        events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
         _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null) }
         when (val result = repository.checkGrammar(text)) {
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
+                val issues = response.toIssues().filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
                         status = CheckStatus.READY,
-                        issues = response.toIssues().filterNot { issue -> issue.key() in dismissed },
+                        issues = issues,
                         honorific = response.honorificRegister,
-                        checkedText = text
+                        checkedText = text,
+                        requestId = result.requestId,
+                        model = response.meta?.model?.takeIf { m -> m.isNotBlank() },
+                        provider = response.meta?.provider?.takeIf { p -> p.isNotBlank() }
                     )
                 }
+                if (issues.isNotEmpty()) events.track("suggestion_shown", mapOf("count" to issues.size, "language" to language))
             }
             is ApiResult.Error -> {
                 if (_state.value.text != text) return
+                events.track("error_shown", mapOf("code" to (result.errorCode ?: result.code?.toString() ?: "network")))
                 _state.update {
                     it.copy(
                         status = CheckStatus.ERROR,
@@ -136,6 +154,7 @@ class CheckSession(
             return null
         }
         val newText = s.text.replaceRange(range.first, range.last + 1, issue.replacement)
+        trackSuggestion("suggestion_accepted", issue, s.text)
         val shift = issue.replacement.length - (range.last + 1 - range.first)
         val remaining = s.issues.filterNot { it.id == id }.map {
             if (it.start >= issue.end) it.copy(start = it.start + shift, end = it.end + shift) else it
@@ -156,6 +175,7 @@ class CheckSession(
         if (s.issues.isEmpty()) return null
         val newText = applyAll(s.text, s.issues) ?: return null
         val unapplied = s.issues.filter { locate(it, s.text) == null }
+        (s.issues - unapplied.toSet()).forEach { trackSuggestion("suggestion_accepted", it, s.text) }
         _state.value = s.copy(
             text = newText,
             issues = unapplied,
@@ -176,7 +196,10 @@ class CheckSession(
     fun dismiss(id: Int) {
         _state.update { s ->
             val issue = s.issues.firstOrNull { it.id == id }
-            if (issue != null) dismissed.add(issue.key())
+            if (issue != null) {
+                dismissed.add(issue.key())
+                trackSuggestion("suggestion_rejected", issue, s.text)
+            }
             s.copy(issues = s.issues.filterNot { it.id == id })
         }
     }
@@ -208,12 +231,16 @@ class CheckSession(
         if (autoCheck && text.trim().length >= minChars) {
             job = scope.launch {
                 delay(debounceMillis)
-                runCheck(text)
+                runCheck(text, TRIGGER_AUTO)
             }
         }
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
+
+    private fun trackSuggestion(event: String, issue: ReviewIssue, text: String) {
+        events.track(event, mapOf("type" to issue.type.name.lowercase(), "language" to writingLanguage(text)))
+    }
 
     private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
         corrections
@@ -260,5 +287,11 @@ class CheckSession(
             applied++
         }
         return if (applied > 0) result else null
+    }
+
+    companion object {
+        /** `trigger` of `check_requested`. */
+        const val TRIGGER_BUTTON = "button"
+        const val TRIGGER_AUTO = "auto"
     }
 }
