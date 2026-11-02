@@ -29,6 +29,16 @@ final class ProfileModel: ObservableObject {
                 return .privacy
             }
         }
+
+        /// The profile field's API name, for `profile_updated`.
+        var analyticsName: String {
+            switch self {
+            case .analytics, .research, .marketing: return "consent.\(self)"
+            case .interfaceLanguage, .rewriteStyle, .translateTo, .autoCheck, .voiceSample:
+                return "preferences.\(self)"
+            default: return "\(self)"
+            }
+        }
     }
 
     @Published private(set) var me: Me?
@@ -36,7 +46,13 @@ final class ProfileModel: ObservableObject {
     /// The user's values as shown on screen.
     @Published var profile = Profile()
     @Published private(set) var isLoading = false
-    @Published private(set) var loadError: String?
+    @Published private(set) var loadError: String? {
+        didSet {
+            if loadError != nil && loadError != oldValue {
+                Analytics.shared.track(.errorShown, ["code": "profile_load", "screen": "profile"], screen: "profile")
+            }
+        }
+    }
     @Published private(set) var status: [Section: SaveStatus] = [:]
 
     private let api: APIClient
@@ -120,6 +136,9 @@ final class ProfileModel: ObservableObject {
         Task {
             do {
                 let saved = try await api.updateProfile(patch)
+                // `profile_updated`: which fields changed, never their values.
+                Analytics.shared.track(.profileUpdated, ["fields": .string(fields.map(\.analyticsName).sorted()
+                                                                   .joined(separator: ","))], screen: "profile")
                 // Keep the keyboard's copy in step (it opens Rewrite and Translate on these).
                 if let preferences = saved?.preferences {
                     sharedPreferences.save(preferences)
@@ -170,6 +189,13 @@ final class ProfileModel: ObservableObject {
     }
 
     // MARK: - Editing helpers
+
+    /// Interface language picked: saves it and sends `ui_language_changed` (en/bo).
+    func setInterfaceLanguage(_ language: String, from previous: String) {
+        setPreference { $0.interfaceLanguage = language }
+        Analytics.shared.track(.uiLanguageChanged, ["from": .string(previous), "to": .string(language)],
+                               screen: "profile")
+    }
 
     func setPreference(_ update: (inout Profile.Preferences) -> Void) {
         var prefs = preferences

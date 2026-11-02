@@ -6,12 +6,20 @@ import YiglyCore
 /// The panel has a fixed height (`KeyboardMetrics.keysHeight`), so results scroll inside it.
 struct AssistantPanel: View {
     @ObservedObject var assistant: AssistantModel
+    @ObservedObject var feedback: FeedbackCenter
+
+    init(assistant: AssistantModel) {
+        self.assistant = assistant
+        self.feedback = assistant.feedback
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let blocker = assistant.blocker {
                 NoticeCard(icon: "lock", text: blocker)
                 Spacer(minLength: 0)
+            } else if feedback.form != nil {
+                KeyboardFeedbackForm(center: feedback)
             } else {
                 switch assistant.feature {
                 case .check: CheckTab(assistant: assistant)
@@ -59,14 +67,31 @@ private struct CheckTab: View {
                     NoticeCard(icon: "exclamationmark.triangle", text: message)
                 case .allGood:
                     NoticeCard(icon: "checkmark.seal", text: "Looks good. No issues found.")
+                    checkThumbs
                 case .corrections(let corrections):
                     ForEach(corrections) { correction in
                         CorrectionCard(correction: correction,
                                        canAccept: assistant.canApplySingle,
                                        accept: { assistant.apply(correction) },
-                                       dismiss: { assistant.dismiss(correction) })
+                                       dismiss: { assistant.dismiss(correction) },
+                                       wrong: {
+                                           assistant.feedback.reportSuggestion(assistant.suggestionFeedback(correction))
+                                       })
                     }
+                    checkThumbs
                 }
+            }
+        }
+    }
+}
+
+private extension CheckTab {
+    /// 👍/👎 for the whole check, under the results.
+    @ViewBuilder var checkThumbs: some View {
+        if let subject = assistant.checkFeedback {
+            HStack {
+                Spacer(minLength: 0)
+                FeedbackThumbs(center: assistant.feedback, subject: subject)
             }
         }
     }
@@ -77,6 +102,8 @@ private struct CorrectionCard: View {
     let canAccept: Bool
     let accept: () -> Void
     let dismiss: () -> Void
+    /// "Wrong suggestion?"
+    let wrong: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -95,6 +122,11 @@ private struct CorrectionCard: View {
                 Text(correction.explanation).font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
             }
             HStack(spacing: 6) {
+                Button("Wrong suggestion?", action: wrong)
+                    .font(.system(size: 11))
+                    .foregroundColor(Palette.ink3)
+                    .buttonStyle(.plain)
+                    .lineLimit(1)
                 Spacer(minLength: 0)
                 Button("Dismiss", action: dismiss).buttonStyle(.yiglySecondary)
                 if canAccept {
@@ -153,8 +185,11 @@ private struct RewriteTab: View {
             }
         }
 
-        if case .results = state.status, assistant.rewriteNotice == nil {
+        if case .results(let versions) = state.status, assistant.rewriteNotice == nil {
             HStack(spacing: 8) {
+                if let subject = assistant.rewriteFeedback(versions.chosen) {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
                 if state.canAskForMore {
                     Button(action: assistant.moreVersions) {
                         Label("3 more \(state.selected.title) versions", systemImage: "arrow.clockwise")
@@ -259,6 +294,9 @@ private struct HumanizeTab: View {
 
         if !locked {
             HStack(spacing: 8) {
+                if let subject = assistant.humanizeFeedback {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
                 Spacer(minLength: 0)
                 if case .result = assistant.humanizePhase {
                     Button("Try again", action: assistant.runHumanize).buttonStyle(.yiglySecondary)
@@ -286,7 +324,7 @@ private struct TranslateTab: View {
                 HStack(spacing: 6) {
                     ForEach(assistant.translateTargets, id: \.self) { target in
                         Chip(title: Self.title(target), selected: assistant.targetLanguage == target) {
-                            assistant.targetLanguage = target
+                            assistant.chooseTarget(target)
                         }
                     }
                 }
@@ -321,6 +359,9 @@ private struct TranslateTab: View {
                     Label("Copy", systemImage: "doc.on.doc")
                 }
                 .buttonStyle(.yiglySecondary)
+                if let subject = assistant.translateFeedback {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
                 Spacer(minLength: 0)
                 Button("Use", action: assistant.useTranslation).buttonStyle(.yiglyPrimary)
             }
@@ -333,6 +374,75 @@ private struct TranslateTab: View {
         case "bo": return "བོད་ཡིག"
         default: return target.capitalized
         }
+    }
+}
+
+// MARK: - Feedback
+
+/// The keyboard's compact "What went wrong?" (FEEDBACK-AND-TRACKING.md 1.1): issue chips,
+/// the notice, Send / Cancel. No comment box — a keyboard can't type into its own fields;
+/// the app's Report a problem takes comments. Cancel still sends the bare 👎.
+private struct KeyboardFeedbackForm: View {
+    @ObservedObject var center: FeedbackCenter
+
+    private let columns = [GridItem(.adaptive(minimum: 120), spacing: 6)]
+
+    var body: some View {
+        if let form = center.form {
+            Text("What went wrong?")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(Palette.ink)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                        ForEach(form.choices, id: \.self) { issue in
+                            IssueChip(issue: issue, selected: form.issues.contains(issue)) {
+                                center.toggle(issue)
+                            }
+                        }
+                    }
+                    Text("Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.")
+                        .font(.system(size: 11))
+                        .foregroundColor(Palette.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let error = form.error {
+                        Text(LocalizedStringKey(error)).font(.system(size: 12)).foregroundColor(Palette.ink)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Button("Cancel", action: center.dismiss)
+                    .buttonStyle(.yiglySecondary)
+                    .disabled(form.isSending)
+                Button("Send", action: center.send)
+                    .buttonStyle(.yiglyPrimary)
+                    .disabled(!form.canSend)
+            }
+        }
+    }
+}
+
+private struct IssueChip: View {
+    let issue: FeedbackRequest.Issue
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(issue.label)
+                .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

@@ -40,26 +40,45 @@ final class AssistantModel: ObservableObject {
     @Published private(set) var rewrite = AssistantRewriteState()
     /// Shown in Rewrite instead of the state's status (no text, too long, text changed).
     @Published private(set) var rewriteNotice: String?
-    @Published var humanizeChoice: HumanizeChoice = .natural
+    @Published var humanizeChoice: HumanizeChoice = .natural {
+        didSet {
+            if humanizeChoice != oldValue {
+                analytics.track(.humanizeVoiceSelected, ["voice": .string(humanizeChoice.voice.rawValue)],
+                                screen: Self.screen)
+            }
+        }
+    }
     /// `targetLang` for Translate: "en", "bo", or a language name such as "hindi".
-    @Published var targetLanguage = "bo"
+    /// The user picks it with `chooseTarget(_:)`.
+    @Published private(set) var targetLanguage = "bo"
     /// Last `GET /v1/user/quota`; nil until read.
     @Published private(set) var quota: Quota?
     /// The server answered PREMIUM_REQUIRED to Humanize.
     @Published private(set) var premiumDenied = false
 
     weak var host: KeyboardHost?
+    /// 👍/👎 and "What went wrong?" for the panel's results.
+    let feedback: FeedbackCenter
+    static let screen = "keyboard_panel"
     private let api: APIClient
+    private let analytics: Analytics
     /// Writing preferences the app copied into the App Group (Profile › Writing preferences).
     private let preferencesStore: SharedPreferencesStore
     private(set) var preferences = Profile.Preferences()
     private var sources: [Feature: Source] = [:]
+    /// The AI call behind each one-shot feature's current result (Check, Humanize, Translate).
+    private var calls: [Feature: AICall] = [:]
+    /// Check: the server's corrected text and detected language, for feedback and events.
+    private var checkOutput: (corrected: String, language: String)?
     private var task: Task<Void, Never>?
     private var quotaTask: Task<Void, Never>?
 
-    init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore()) {
+    init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore(),
+         analytics: Analytics = .shared) {
         self.api = api
         self.preferencesStore = preferencesStore
+        self.analytics = analytics
+        self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics)
         loadPreferences()
     }
 
@@ -79,9 +98,16 @@ final class AssistantModel: ObservableObject {
         loadQuota()
     }
 
+    /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
+    func panelClosed() {
+        cancel()
+        feedback.dismiss()
+    }
+
     func select(_ feature: Feature) {
         guard feature != self.feature else { return }
         cancel()
+        feedback.dismiss()
         switch feature {
         case .translate:
             // Opens on the preferred language; Tibetan text goes to English instead.
@@ -155,8 +181,17 @@ final class AssistantModel: ObservableObject {
         else { return }
         sources[.check] = source
         checkPhase = .loading
+        trackAction("check")
+        analytics.track(.checkRequested, ["trigger": "keyboard", "language": .string(Self.script(of: source.text)),
+                                          "text_chars": .int(source.text.count)], screen: Self.screen)
         start { [api] in
             let result = try await api.checkGrammar(source.text)
+            self.calls[.check] = result.call
+            self.checkOutput = (result.corrected, result.language)
+            if !result.corrections.isEmpty {
+                self.analytics.track(.suggestionShown, ["count": .int(result.corrections.count),
+                                                        "language": .string(result.language)], screen: Self.screen)
+            }
             return result.corrections.isEmpty ? .allGood : .corrections(result.corrections)
         } done: { self.checkPhase = $0 }
     }
@@ -172,10 +207,12 @@ final class AssistantModel: ObservableObject {
         }
         remaining.removeAll { $0.id == correction.id }
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+        trackSuggestion(.suggestionAccepted, correction)
     }
 
     func dismiss(_ correction: GrammarCorrection) {
         guard case .corrections(var remaining) = checkPhase else { return }
+        trackSuggestion(.suggestionRejected, correction)
         remaining.removeAll { $0.id == correction.id }
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
     }
@@ -183,7 +220,17 @@ final class AssistantModel: ObservableObject {
     func applyAll() {
         guard let source = sources[.check], case .corrections(let corrections) = checkPhase else { return }
         let fixed = CorrectionLocator.applying(corrections, to: source.text)
-        checkPhase = replace(source, with: fixed) ? .allGood : .failed("That text changed. Run the check again.")
+        if replace(source, with: fixed) {
+            checkPhase = .allGood
+            corrections.forEach { trackSuggestion(.suggestionAccepted, $0) }
+        } else {
+            checkPhase = .failed("That text changed. Run the check again.")
+        }
+    }
+
+    private func trackSuggestion(_ event: AnalyticsEvent, _ correction: GrammarCorrection) {
+        analytics.track(event, ["type": .string(correction.errorType),
+                                "language": .string(checkOutput?.language ?? "auto")], screen: Self.screen)
     }
 
     // MARK: - Rewrite
@@ -203,7 +250,9 @@ final class AssistantModel: ObservableObject {
             return
         }
         sources[.rewrite] = source
+        analytics.track(.toneSelected, ["tone": .string(style.rawValue)], screen: Self.screen)
         guard let request = rewrite.tap(style, text: source.text) else { return }
+        trackAction("rewrite")
         send(request)
     }
 
@@ -214,6 +263,7 @@ final class AssistantModel: ObservableObject {
         rewriteNotice = nil
         sources[.rewrite] = source
         guard let request = rewrite.moreVersions(text: source.text) else { return }
+        trackAction("rewrite")
         send(request)
     }
 
@@ -232,19 +282,25 @@ final class AssistantModel: ObservableObject {
         task = Task { [api] in
             do {
                 let texts: [String]
+                let call: AICall?
                 if let tone = request.style.tone {
-                    texts = try await api.adjustTone(request.text, tone: tone, variations: 3,
-                                                     fresh: request.fresh).variations
+                    let response = try await api.adjustTone(request.text, tone: tone, variations: 3,
+                                                            fresh: request.fresh)
+                    texts = response.variations
+                    call = response.call
                 } else {
                     // Improve = the grammar check's corrected text (free).
-                    texts = [try await api.checkGrammar(request.text).corrected]
+                    let response = try await api.checkGrammar(request.text)
+                    texts = [response.corrected]
+                    call = response.call
                 }
                 guard !Task.isCancelled else { return }
-                self.rewrite.finish(request, texts: texts)
+                self.rewrite.finish(request, texts: texts, call: call)
             } catch {
                 guard !Task.isCancelled else { return }
-                self.rewrite.fail(request, message: Self.message(for: error),
-                                  extrasLimit: (error as? APIError)?.isExtrasLimit == true)
+                let extrasLimit = (error as? APIError)?.isExtrasLimit == true
+                self.rewrite.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit)
+                self.trackError(error, paywall: extrasLimit)
             }
         }
     }
@@ -260,10 +316,14 @@ final class AssistantModel: ObservableObject {
         else { return }
         sources[.humanize] = source
         humanizePhase = .loading
+        trackAction("humanize")
         start { [api] in
-            .result(try await api.humanize(source.text, voice: choice.voice, voiceSample: sample).humanized)
+            let response = try await api.humanize(source.text, voice: choice.voice, voiceSample: sample)
+            self.calls[.humanize] = response.call
+            return .result(response.humanized)
         } done: { self.humanizePhase = $0 } failed: { error in
             if (error as? APIError)?.isPremiumRequired == true {
+                self.analytics.track(.paywallViewed, ["trigger": "feature"], screen: Self.screen)
                 self.premiumDenied = true
                 self.humanizePhase = .idle
                 return true
@@ -286,10 +346,14 @@ final class AssistantModel: ObservableObject {
         let target = targetLanguage
         sources[.translate] = source
         translatePhase = .loading
+        trackAction("translate")
         start { [api] in
-            .result(try await api.translate(source.text, to: target).translated)
+            let response = try await api.translate(source.text, to: target)
+            self.calls[.translate] = response.call
+            return .result(response.translated)
         } done: { self.translatePhase = $0 } failed: { error in
             if (error as? APIError)?.isExtrasLimit == true {
+                self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
                 self.rewrite.setExtrasLocked(true)
                 self.translatePhase = .idle
                 return true
@@ -306,6 +370,55 @@ final class AssistantModel: ObservableObject {
     func copyTranslation() {
         guard case .result(let text) = translatePhase else { return }
         UIPasteboard.general.string = text
+        analytics.track(.textCopied, ["feature": "translation"], screen: Self.screen)
+    }
+
+    /// A target chip was tapped.
+    func chooseTarget(_ target: String) {
+        guard target != targetLanguage else { return }
+        targetLanguage = target
+        analytics.track(.translatePairSelected, ["source": "auto", "target": .string(target)], screen: Self.screen)
+    }
+
+    // MARK: - Feedback subjects
+
+    /// The finished check (corrections or "Looks good").
+    var checkFeedback: FeedbackSubject? {
+        guard let source = sources[.check], let call = calls[.check] else { return nil }
+        return FeedbackSubject(key: call.requestId, feature: .grammar, call: call, inputText: source.text,
+                               outputText: checkOutput?.corrected, language: checkOutput?.language)
+    }
+
+    /// "Wrong suggestion?" on one correction.
+    func suggestionFeedback(_ correction: GrammarCorrection) -> FeedbackSubject {
+        let call = calls[.check]
+        return FeedbackSubject(key: "\(call?.requestId ?? "check")~\(correction.id)", feature: .grammar,
+                               call: call, inputText: sources[.check]?.text, language: checkOutput?.language,
+                               suggestion: .init(original: correction.original, replacement: correction.replacement,
+                                                 type: correction.errorType))
+    }
+
+    /// One Rewrite version. Improve is a Rewrite style, so it reports as `tone` too.
+    func rewriteFeedback(_ index: Int) -> FeedbackSubject? {
+        guard case .results(let versions) = rewrite.status, versions.texts.indices.contains(index),
+              let call = versions.call else { return nil }
+        return FeedbackSubject(key: "\(call.requestId)#\(index)", feature: .tone, call: call,
+                               inputText: rewrite.text, outputText: versions.texts[index],
+                               tone: rewrite.selected.rawValue)
+    }
+
+    var humanizeFeedback: FeedbackSubject? {
+        guard case .result(let text) = humanizePhase, let call = calls[.humanize] else { return nil }
+        return FeedbackSubject(key: call.requestId, feature: .humanize, call: call,
+                               inputText: sources[.humanize]?.text, outputText: text,
+                               voice: humanizeChoice.voice.rawValue)
+    }
+
+    var translateFeedback: FeedbackSubject? {
+        guard case .result(let text) = translatePhase, let call = calls[.translate] else { return nil }
+        return FeedbackSubject(key: call.requestId, feature: .translation, call: call,
+                               inputText: sources[.translate]?.text, outputText: text,
+                               sourceLanguage: "auto", targetLanguage: targetLanguage)
     }
 
     // MARK: - Plumbing
@@ -323,13 +436,37 @@ final class AssistantModel: ObservableObject {
                 done(phase)
             } catch {
                 guard !Task.isCancelled else { return }
-                if !failed(error) { done(.failed(Self.message(for: error))) }
+                if !failed(error) {
+                    done(.failed(Self.message(for: error)))
+                    self.trackError(error)
+                }
             }
         }
     }
 
     private static func message(for error: Error) -> String {
         (error as? LocalizedError)?.errorDescription ?? "Something went wrong."
+    }
+
+    // MARK: - Events (never the text itself)
+
+    private func trackAction(_ action: String) {
+        analytics.track(.keyboardAction, ["action": .string(action)], screen: Self.screen)
+    }
+
+    /// `error_shown` for an error card; a Free-limit lock counts as a paywall view instead.
+    private func trackError(_ error: Error, paywall: Bool = false) {
+        if paywall {
+            analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
+        } else {
+            analytics.track(.errorShown, ["code": .string(FeedbackCenter.code(for: error)),
+                                          "screen": .string(Self.screen)], screen: Self.screen)
+        }
+    }
+
+    /// "bo" when the text has Tibetan script, else "en" — a language guess, never the text.
+    static func script(of text: String) -> String {
+        text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) } ? "bo" : "en"
     }
 
     private func validSource(limit: Int, fail: (String) -> Void) -> Source? {

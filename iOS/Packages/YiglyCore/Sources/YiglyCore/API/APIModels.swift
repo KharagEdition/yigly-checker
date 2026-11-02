@@ -112,7 +112,7 @@ public struct GrammarCorrection: Decodable, Hashable, Identifiable, Sendable {
     }
 }
 
-public struct GrammarCheckResponse: Decodable, Sendable {
+public struct GrammarCheckResponse: AIResponse, Sendable {
     public let original: String
     public let corrected: String
     public let isCorrect: Bool
@@ -120,6 +120,13 @@ public struct GrammarCheckResponse: Decodable, Sendable {
     public let corrections: [GrammarCorrection]
     /// "languagetool" | "llm+diff" — present on check-v2.
     public let engine: String?
+    let meta: AIMeta?
+    /// Request id and model of this result (for feedback); set by `APIClient`.
+    public internal(set) var call: AICall? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case original, corrected, isCorrect, language, corrections, engine, meta
+    }
 }
 
 // MARK: - Tone (POST /v1/tone/adjust)
@@ -145,9 +152,13 @@ struct ToneRequest: Encodable {
     }
 }
 
-public struct ToneResponse: Decodable, Sendable {
+public struct ToneResponse: AIResponse, Sendable {
     public let tone: String
     public let variations: [String]
+    let meta: AIMeta?
+    public internal(set) var call: AICall? = nil
+
+    enum CodingKeys: String, CodingKey { case tone, variations, meta }
 }
 
 // MARK: - Translation (POST /v1/translation/translate)
@@ -158,11 +169,15 @@ struct TranslateRequest: Encodable {
     let sourceLang: String
 }
 
-public struct TranslateResponse: Decodable, Sendable {
+public struct TranslateResponse: AIResponse, Sendable {
     public let translated: String
     public let sourceLang: String?
     public let targetLang: String?
     public let notes: String?
+    let meta: AIMeta?
+    public internal(set) var call: AICall? = nil
+
+    enum CodingKeys: String, CodingKey { case translated, sourceLang, targetLang, notes, meta }
 }
 
 // MARK: - Humanize (POST /v1/humanize, paid tier)
@@ -180,7 +195,17 @@ struct HumanizeRequest: Encodable {
     let language: String
 }
 
-public struct HumanizeResponse: Decodable, Sendable {
+public struct HumanizeResponse: AIResponse, Sendable {
     public let humanized: String
     public let voice: String?
+    let meta: AIMeta?
+    public internal(set) var call: AICall? = nil
+
+    enum CodingKeys: String, CodingKey { case humanized, voice, meta }
+}
+
+// MARK: - Feedback (POST /v1/feedback)
+
+struct FeedbackResponse: Decodable {
+    let id: String
 }
