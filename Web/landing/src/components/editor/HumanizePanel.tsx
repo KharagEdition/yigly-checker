@@ -55,7 +55,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
   const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium } = ctx;
   const [voice, setVoice] = useState<HumanizeVoice>("natural");
-  const [sample, setSample] = useState<string>(loadSample);
+  const [sample, setSample] = useState<string>(() => ctx.prefs.voiceSample ?? loadSample());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const cache = useRef(new Map<string, Result>());
@@ -142,6 +142,7 @@ export function HumanizePanel({ ctx }: { ctx: PanelContext }) {
                 /* private mode: keep it for this visit only */
               }
             }}
+            onBlur={() => sample !== (ctx.prefs.voiceSample ?? "") && ctx.savePrefs({ voiceSample: sample })}
           />
           <p className="yg-hint">{t("editor.voice.sampleCount", { n: sample.trim().length, max: MAX_SAMPLE })}</p>
         </div>

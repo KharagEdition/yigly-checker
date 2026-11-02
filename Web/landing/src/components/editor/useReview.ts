@@ -174,6 +174,8 @@ export interface ReviewOptions {
   /** Called after a run that sent requests (to refresh the quota). */
   onRunFinished: () => void;
   enabled: boolean;
+  /** Check by itself while typing (the "Check while I type" preference). Check now always works. */
+  auto: boolean;
   /** Message for unexpected failures, in the interface language. */
   failedMessage: string;
 }
@@ -377,6 +379,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   useEffect(() => {
     if (!editor) return;
     const schedule = (ms: number) => {
+      if (!opts.current.auto) return;
       if (timer.current) clearTimeout(timer.current);
       setStatus((s) => (s === "checking" ? s : "waiting"));
       timer.current = setTimeout(() => run(false), ms);

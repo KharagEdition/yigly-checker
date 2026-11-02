@@ -55,7 +55,7 @@ export function RewritePanel({
   const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
   // Simple is selected to start with; nothing runs until a style is clicked.
-  const [tone, setTone] = useState<ToneType>("simple");
+  const [tone, setTone] = useState<ToneType>(ctx.prefs.rewriteStyle ?? "simple");
   const [loading, setLoading] = useState<ToneType | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const cache = useRef(new Map<string, Result>());

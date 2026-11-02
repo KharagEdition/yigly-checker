@@ -259,3 +259,48 @@ export interface ApiError {
   message: string;
   statusCode: number;
 }
+
+// --------------------------------------------
+// Me and profile (shared with the Android and iOS apps; see docs/design/PROFILE.md)
+// --------------------------------------------
+
+export interface Me {
+  uid: string;
+  email: string;
+  name: string;
+  picture?: string | null;
+  plan?: Plan;
+  tier: "free" | "paid";
+  unlimited: boolean;
+  /** ISO time the account was created. */
+  memberSince?: string | null;
+}
+
+export type RewriteStyle = "simple" | "formal" | "standard" | "shorter" | "longer" | "academic" | "funny";
+
+export interface ProfilePreferences {
+  interfaceLanguage?: "en" | "bo";
+  rewriteStyle?: RewriteStyle;
+  translateTo?: string;
+  autoCheck?: boolean;
+  voiceSample?: string;
+}
+
+export interface Profile {
+  ageGroup?: string;
+  gender?: string;
+  country?: string;
+  region?: string;
+  occupation?: string;
+  tibetanLevel?: string;
+  writesFor?: string[];
+  heardFrom?: string;
+  preferences?: ProfilePreferences;
+  consent?: { analytics: boolean; marketing: boolean; research: boolean };
+}
+
+/** Any subset of the profile; preferences and consent merge field by field on the server. */
+export type ProfilePatch = Omit<Partial<Profile>, "preferences" | "consent"> & {
+  preferences?: Partial<ProfilePreferences>;
+  consent?: Partial<NonNullable<Profile["consent"]>>;
+};

@@ -18,8 +18,9 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { Avatar } from "@/components/Avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import type { ToneType } from "@/lib/api-types";
-import { useT, type MessageKey } from "@/lib/i18n";
+import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
+import { useProfile } from "@/lib/profile-store";
 import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
 import { useDocuments, type SaveState } from "./useDocuments";
@@ -57,6 +58,17 @@ const DOCS_OPEN_KEY = "yigly.docsOpen";
 export function EditorApp() {
   const t = useT();
   const { user, plan, tier, wordUsage, refreshQuota, noteWordsUsed, signOut } = useAuth();
+  const { loaded: profileLoaded, prefs, savePrefs } = useProfile();
+  const { locale, setLocale } = useLocale();
+  const autoCheck = prefs.autoCheck ?? true;
+
+  // The interface language saved in the account wins once the profile has loaded.
+  const appliedLanguage = useRef(false);
+  useEffect(() => {
+    if (!profileLoaded || appliedLanguage.current) return;
+    appliedLanguage.current = true;
+    if (prefs.interfaceLanguage && prefs.interfaceLanguage !== locale) setLocale(prefs.interfaceLanguage);
+  }, [profileLoaded, prefs.interfaceLanguage, locale, setLocale]);
   const [tab, setTab] = useState<Tab>("review");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
@@ -127,6 +139,7 @@ export function EditorApp() {
     onCharged: noteWordsUsed,
     onRunFinished: refreshSoon,
     enabled: !wordUsage?.isExceeded,
+    auto: autoCheck,
     failedMessage: t("editor.failed"),
   });
   resetReview.current = review.reset;
@@ -155,9 +168,11 @@ export function EditorApp() {
             extras: wordUsage?.extras,
             onCharged: noteWordsUsed,
             onRunFinished: refreshSoon,
+            prefs,
+            savePrefs: (p) => savePrefs(p),
           }
         : null,
-    [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon],
+    [editor, scope, wordUsage?.maxChars, wordUsage?.extras, tier, plan, t, noteWordsUsed, refreshSoon, prefs, savePrefs],
   );
 
   const share = usedShare(wordUsage);
@@ -201,7 +216,7 @@ export function EditorApp() {
             </span>
           )}
         </Link>
-        <LanguageToggle className="yg-lang-toggle" />
+        <LanguageToggle className="yg-lang-toggle" onChange={(l) => savePrefs({ interfaceLanguage: l })} />
         <ThemeToggle />
         <div style={{ position: "relative" }}>
           <button type="button" className="yg-iconbtn" aria-label={t("editor.account")} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
@@ -212,6 +227,9 @@ export function EditorApp() {
               <p className="yg-hint" style={{ padding: "6px 8px", margin: 0 }}>
                 {user?.email}
               </p>
+              <Link className="yg-opt" href="/writing/profile">
+                {t("editor.profile")}
+              </Link>
               <Link className="yg-opt" href="/">
                 {t("editor.home")}
               </Link>
@@ -287,7 +305,7 @@ export function EditorApp() {
             ))}
           </nav>
           <div className="yg-body" role="tabpanel">
-            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} />}
+            {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} autoOff={!autoCheck} />}
             {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} onRequestHandled={() => setToneRequest(null)} />}
             {ctx && tab === "humanize" && <HumanizePanel ctx={ctx} />}
             {ctx && tab === "translate" && <TranslatePanel ctx={ctx} />}
