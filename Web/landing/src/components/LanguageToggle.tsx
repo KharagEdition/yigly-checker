@@ -6,6 +6,7 @@
 
 import React from "react";
 import { LOCALES, useLocale, type Locale } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 
 export function LanguageToggle({ className = "", onChange }: { className?: string; onChange?: (locale: Locale) => void }) {
   const { locale, setLocale } = useLocale();
@@ -19,6 +20,7 @@ export function LanguageToggle({ className = "", onChange }: { className?: strin
           aria-pressed={locale === l.code}
           title={l.label}
           onClick={() => {
+            if (l.code !== locale) track("ui_language_changed", { from: locale, to: l.code });
             setLocale(l.code);
             onChange?.(l.code);
           }}

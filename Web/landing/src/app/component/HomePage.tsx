@@ -98,6 +98,8 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/writing"
+                  data-cta="start_writing"
+                  data-cta-location="hero"
                   className="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary text-base font-medium rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors shadow-sm"
                 >
                   {t("hero.ctaStart")}
@@ -117,6 +119,8 @@ export default function HomePage() {
                 </Link>
                 <a
                   href="#how-it-works"
+                  data-cta="how_it_works"
+                  data-cta-location="hero"
                   className="inline-flex items-center justify-center px-6 py-3 bg-surface border border-border text-foreground text-base font-medium rounded-lg hover:bg-surface-hover transition-all"
                 >
                   {t("hero.ctaHow")}

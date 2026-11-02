@@ -10,10 +10,12 @@ import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
 import MobileAssistantDemo from "./MobileAssistantDemo";
 import { useT } from "@/lib/i18n";
 
-function StoreButton({ href, top, bottom }: { href: string; top: string; bottom: string }) {
+function StoreButton({ href, top, bottom, cta }: { href: string; top: string; bottom: string; cta: string }) {
   return (
     <a
       href={href}
+      data-cta={cta}
+      data-cta-location="mobile_section"
       className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-foreground text-background hover:opacity-90 transition-opacity min-w-[190px]"
     >
       <Smartphone size={24} aria-hidden="true" />
@@ -42,8 +44,8 @@ export default function MobileAppSection() {
               {t("mobile.body")}
             </p>
             <div className="flex flex-wrap gap-4">
-              <StoreButton href={APP_STORE_URL} top={t("mobile.appStoreTop")} bottom="App Store" />
-              <StoreButton href={PLAY_STORE_URL} top={t("mobile.playStoreTop")} bottom="Google Play" />
+              <StoreButton href={APP_STORE_URL} cta="app_store" top={t("mobile.appStoreTop")} bottom="App Store" />
+              <StoreButton href={PLAY_STORE_URL} cta="play_store" top={t("mobile.playStoreTop")} bottom="Google Play" />
             </div>
           </div>
           <MobileAssistantDemo />

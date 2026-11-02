@@ -18,6 +18,8 @@ import { useProfile, type SaveStatus } from "@/lib/profile-store";
 import { formatNumber } from "@/lib/words";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ReportProblem } from "@/components/feedback/FeedbackThumbs";
+import { markPaywallTrigger } from "@/lib/analytics";
 
 const AGES = ["under_18", "18_24", "25_34", "35_44", "45_54", "55_plus", "undisclosed"];
 const GENDERS = ["female", "male", "non_binary", "undisclosed"];
@@ -227,6 +229,7 @@ export function ProfilePage() {
                   <button type="button" className="pf-btn" onClick={() => signOut()}>
                     {t("profile.signOut")}
                   </button>
+                  <ReportProblem className="pf-btn" />
                 </div>
               </div>
             </div>
@@ -244,10 +247,10 @@ export function ProfilePage() {
             <PlanCards usage={wordUsage} plan={plan} />
             {plan !== "premium" && (
               <div className="pf-row" style={{ marginTop: 16 }}>
-                <Link className="pf-btn pri" href="/#pricing">
+                <Link className="pf-btn pri" href="/#pricing" onClick={() => markPaywallTrigger("menu")}>
                   {t("profile.plan.upgrade")}
                 </Link>
-                <Link className="pf-btn" href="/#pricing">
+                <Link className="pf-btn" href="/#pricing" onClick={() => markPaywallTrigger("menu")}>
                   {t("profile.plan.compare")}
                 </Link>
               </div>

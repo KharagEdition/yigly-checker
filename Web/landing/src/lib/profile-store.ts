@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { apiClient } from "./api-client";
+import { track } from "./analytics";
 import type { Profile, ProfilePatch, ProfilePreferences } from "./api-types";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -41,6 +42,16 @@ export function resetProfile() {
   set({ profile: null, loaded: false, status: {} });
 }
 
+/** "ageGroup", "preferences.autoCheck", … — the names only, never the values. */
+function changedFields(patch: ProfilePatch): string {
+  const names: string[] = [];
+  for (const [k, v] of Object.entries(patch)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) names.push(...Object.keys(v).map((sub) => `${k}.${sub}`));
+    else names.push(k);
+  }
+  return names.join(",");
+}
+
 function merge(p: Profile | null, patch: ProfilePatch): Profile {
   const base = p ?? {};
   return {
@@ -60,6 +71,7 @@ export async function saveProfile(patch: ProfilePatch, section = "default"): Pro
   try {
     const saved = await apiClient.updateProfile(patch);
     set({ profile: merge(saved, {}), status: { ...state.status, [section]: "saved" } });
+    track("profile_updated", { fields: changedFields(patch) });
     return true;
   } catch {
     set({ status: { ...state.status, [section]: "error" } });

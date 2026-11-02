@@ -4,10 +4,12 @@
 // PricingSection - Plans with a monthly / yearly switch
 // ============================================
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
 import { useT, type MessageKey } from "@/lib/i18n";
+import { track, trackPaywallViewed } from "@/lib/analytics";
 
 type Billing = "monthly" | "yearly";
 
@@ -113,9 +115,14 @@ function CheckIcon() {
 export default function PricingSection() {
   const [billing, setBilling] = useState<Billing>("monthly");
   const t = useT();
+  // The plans count as seen once a third of them is on screen (once per page view).
+  const { ref, inView } = useInView({ threshold: 0.3, triggerOnce: true });
+  useEffect(() => {
+    if (inView) trackPaywallViewed();
+  }, [inView]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div ref={ref} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-10">
         <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
           {t("pricing.title")}
@@ -202,6 +209,7 @@ export default function PricingSection() {
               </ul>
               <Link
                 href={plan.monthlyPrice === null ? "#contact" : "/writing"}
+                onClick={() => track("plan_selected", { plan: plan.id, period: billing })}
                 className={`block w-full py-3 px-4 rounded-lg text-center font-medium transition-all ${
                   plan.featured
                     ? "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active shadow-sm"

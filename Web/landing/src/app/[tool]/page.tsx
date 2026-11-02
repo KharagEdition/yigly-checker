@@ -63,12 +63,14 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
           <p className="text-lg md:text-xl text-foreground-secondary leading-relaxed mb-10 max-w-3xl">{tool.intro}</p>
 
           {tool.widget.kind !== "none" ? (
-            <FreeTryWidget widget={tool.widget} />
+            <FreeTryWidget widget={tool.widget} slug={tool.slug} />
           ) : isApp ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
               <div className="space-y-4">
                 <a
                   href={PLAY_STORE_URL}
+                  data-cta="play_store"
+                  data-cta-location="tool_hero"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-foreground text-background font-semibold hover:opacity-90"
                 >
                   Get it on Google Play <ArrowRight size={18} />
@@ -98,6 +100,8 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/writing"
+                  data-cta="open_editor"
+                  data-cta-location="tool_hero"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary font-medium hover:bg-primary-hover"
                 >
                   Open the editor <ArrowRight size={16} />
@@ -105,6 +109,9 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                 {tool.premium && (
                   <Link
                     href="/#pricing"
+                    data-cta="see_plans"
+                    data-cta-location="tool_hero"
+                    data-paywall-trigger="feature"
                     className="inline-flex items-center px-5 py-2.5 rounded-lg border border-border text-foreground font-medium hover:bg-surface-hover"
                   >
                     See plans
@@ -174,10 +181,10 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link href="/writing" className="px-5 py-2.5 rounded-lg bg-white text-[#1155cc] font-semibold">
+                <Link href="/writing" data-cta="open_editor" data-cta-location="tool_footer" className="px-5 py-2.5 rounded-lg bg-white text-[#1155cc] font-semibold">
                   Open the editor
                 </Link>
-                <a href={PLAY_STORE_URL} className="px-5 py-2.5 rounded-lg border border-white/40 font-semibold hover:bg-white/10">
+                <a href={PLAY_STORE_URL} data-cta="play_store" data-cta-location="tool_footer" className="px-5 py-2.5 rounded-lg border border-white/40 font-semibold hover:bg-white/10">
                   Android app
                 </a>
               </div>

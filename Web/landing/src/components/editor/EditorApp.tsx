@@ -12,7 +12,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
-import { LogOut, PanelLeft } from "lucide-react";
+import { LogOut, MessageSquareWarning, PanelLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Avatar } from "@/components/Avatar";
@@ -21,6 +21,8 @@ import type { ToneType } from "@/lib/api-types";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { planName, usedShare, wordsLeftText } from "@/lib/plan-display";
 import { useProfile } from "@/lib/profile-store";
+import { markPaywallTrigger, track } from "@/lib/analytics";
+import { openReport, ReportProblemSheet } from "@/components/feedback/FeedbackThumbs";
 import { Highlights } from "./highlights";
 import { useReview } from "./useReview";
 import { useDocuments, type SaveState } from "./useDocuments";
@@ -76,6 +78,7 @@ export function EditorApp() {
   const [docText, setDocText] = useState("");
   const [scope, setScope] = useState<Scope>({ text: "", range: null });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [toneRequest, setToneRequest] = useState<ToneRequest | null>(null);
   const onIssueClick = useRef<(id: string) => void>(() => {});
   const resetReview = useRef<() => void>(() => {});
@@ -206,7 +209,7 @@ export function EditorApp() {
           {saveText ? t(saveText) : ""}
         </span>
         <span className="yg-spacer" />
-        <Link href="/#pricing" className="yg-plan">
+        <Link href="/#pricing" className="yg-plan" onClick={() => markPaywallTrigger("menu")}>
           <span>
             {planName(plan, t)}
             <span className="txt"> · {wordsLeftText(wordUsage, t)}</span>
@@ -234,6 +237,18 @@ export function EditorApp() {
               <Link className="yg-opt" href="/">
                 {t("editor.home")}
               </Link>
+              <button
+                type="button"
+                className="yg-opt"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setReportOpen(true);
+                  openReport();
+                }}
+              >
+                <span>{t("feedback.report")}</span>
+                <MessageSquareWarning size={15} />
+              </button>
               <button type="button" className="yg-opt" onClick={() => signOut()}>
                 <span>{t("editor.signOut")}</span>
                 <LogOut size={15} />
@@ -241,6 +256,7 @@ export function EditorApp() {
             </div>
           )}
         </div>
+        {reportOpen && <ReportProblemSheet currentText={docText} onClose={() => setReportOpen(false)} />}
       </header>
 
       <div className="yg-main">
@@ -252,10 +268,12 @@ export function EditorApp() {
             loaded={documents.loaded}
             listError={documents.listError}
             onOpen={(id) => {
+              if (id !== documents.currentId) track("document_opened");
               documents.open(id);
               if (window.innerWidth < 900) toggleDocs(false);
             }}
             onCreate={() => {
+              track("document_created");
               documents.create();
               if (window.innerWidth < 900) toggleDocs(false);
             }}

@@ -8,6 +8,9 @@ import React, { useState } from "react";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { ContentStyle } from "@/lib/api-types";
 import { useT, type MessageKey } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
+import type { FeedbackTarget } from "@/lib/feedback";
+import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
 import { countWords, formatNumber, TIBETAN_WORD_WEIGHT } from "@/lib/words";
 import { insertAtCursor } from "./doc-text";
 import {
@@ -61,6 +64,8 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [draft, setDraft] = useState("");
+  /** The finished draft's request, for feedback (unset while it streams). */
+  const [done, setDone] = useState<FeedbackTarget | null>(null);
   const limit = scopeLimit(maxChars, PROMPT_MAX);
   const cost = estimateWords(prompt, length, language);
   const locked = !!extras?.isExceeded;
@@ -70,11 +75,23 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
     setLoading(true);
     setError(null);
     setDraft("");
+    setDone(null);
     try {
       // The text streams in; show it as it arrives.
-      const res = await apiClient.generateContent({ prompt: prompt.trim(), language, style, maxLength: length }, setDraft);
+      const asked = prompt.trim();
+      const res = await apiClient.generateContent({ prompt: asked, language, style, maxLength: length }, setDraft);
       ctx.onCharged(cost);
       setDraft(res.text);
+      setDone({
+        feature: "content",
+        requestId: res.requestId,
+        model: res.meta?.model,
+        provider: res.meta?.provider,
+        language,
+        tone: style,
+        inputText: asked,
+        outputText: res.text,
+      });
       ctx.onRunFinished();
     } catch (e) {
       const err = toApiError(e, t("editor.failed"));
@@ -106,7 +123,10 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
       <p className="yg-label">{t("editor.write.language")}</p>
       <div className="yg-chips" role="group" aria-label={t("editor.write.language")}>
         {LANGS.map((l) => (
-          <button key={l.value} type="button" className="yg-chip" aria-pressed={language === l.value} onClick={() => setLanguage(l.value)}>
+          <button key={l.value} type="button" className="yg-chip" aria-pressed={language === l.value} onClick={() => {
+              setLanguage(l.value);
+              track("writing_language_selected", { language: l.value });
+            }}>
             {t(l.label)}
           </button>
         ))}
@@ -143,7 +163,13 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
             <button type="button" className="yg-btn pri" disabled={loading} onClick={() => insertAtCursor(editor, draft)}>
               {t("editor.insert")}
             </button>
-            <CopyButton text={draft} />
+            <CopyButton text={draft} feature="content" />
+            {done && !loading && (
+              <>
+                <span className="yg-spacer" />
+                <FeedbackThumbs target={done} />
+              </>
+            )}
           </div>
         </div>
       )}
