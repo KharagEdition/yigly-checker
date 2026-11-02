@@ -90,7 +90,8 @@ data class ToneOption(
 )
 
 sealed class ApiResult<out T> {
-    data class Success<T>(val data: T) : ApiResult<T>()
+    /** [requestId]: the `X-Request-ID` of the call, for feedback on this result. */
+    data class Success<T>(val data: T, val requestId: String? = null) : ApiResult<T>()
     /**
      * @param code HTTP status code, when there was a response.
      * @param errorCode The API's own error code (for example `PREMIUM_REQUIRED`), when it sent one.

@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackSheetHost
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.bw
 import kotlinx.coroutines.delay
@@ -90,6 +91,8 @@ internal fun AssistantTab.labelRes(): Int = when (this) {
  * @param onUpgrade opens the plan screen (Premium features).
  * @param onOpenProfile opens the Profile ("My voice" for Humanize); null where the host can't.
  * @param onClose called after the closing animation has finished.
+ * @param onFeedbackOpen the "What went wrong?" sheet opened (true) or closed: the floating
+ *   assistant's window takes keyboard focus meanwhile, for the comment box.
  */
 @Composable
 fun AssistantSheet(
@@ -98,7 +101,8 @@ fun AssistantSheet(
     onUpgrade: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenProfile: (() -> Unit)? = null
+    onOpenProfile: (() -> Unit)? = null,
+    onFeedbackOpen: (Boolean) -> Unit = {}
 ) {
     val tab by controller.tab.collectAsState()
     var visible by remember { mutableStateOf(false) }
@@ -109,6 +113,8 @@ fun AssistantSheet(
 
     fun close() {
         if (!visible) return
+        // An open 👎 sheet still sends the bare 👎.
+        controller.feedback?.dismiss()
         scope.launch {
             visible = false
             delay(260)
@@ -192,6 +198,11 @@ fun AssistantSheet(
                         }
                     }
                 }
+            }
+
+            // "What went wrong?" slides up over the sheet.
+            controller.feedback?.let { feedback ->
+                FeedbackSheetHost(feedback, onOpenChange = onFeedbackOpen)
             }
         }
     }

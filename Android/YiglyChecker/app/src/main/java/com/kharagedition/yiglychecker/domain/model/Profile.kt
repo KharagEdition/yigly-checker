@@ -123,6 +123,27 @@ sealed class ProfileChange(val section: ProfileSection) {
         is Marketing -> ProfileUpdateRequest(consent = ConsentDto(marketing = value))
     }
 
+    /** The field's name in the API (`fields` of the `profile_updated` event; never its value). */
+    val fieldName: String
+        get() = when (this) {
+            is AgeGroup -> "ageGroup"
+            is Gender -> "gender"
+            is Country -> "country"
+            is Region -> "region"
+            is Occupation -> "occupation"
+            is TibetanLevel -> "tibetanLevel"
+            is WritesFor -> "writesFor"
+            is HeardFrom -> "heardFrom"
+            is InterfaceLanguage -> "preferences.interfaceLanguage"
+            is RewriteStyle -> "preferences.rewriteStyle"
+            is TranslateTo -> "preferences.translateTo"
+            is AutoCheck -> "preferences.autoCheck"
+            is VoiceSample -> "preferences.voiceSample"
+            is Analytics -> "consent.analytics"
+            is Research -> "consent.research"
+            is Marketing -> "consent.marketing"
+        }
+
     /** [profile] with this change made (what the screen shows straight away). */
     fun applyTo(profile: UserProfile): UserProfile = when (this) {
         is AgeGroup -> profile.copy(ageGroup = value)

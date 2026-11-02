@@ -92,6 +92,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.auth.GoogleAuthProvider
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.presentation.assistant.YiglyMark
@@ -173,7 +174,10 @@ fun LoginScreen(
                     SignInForm(
                         state = state,
                         viewModel = viewModel,
-                        onGoogle = { scope.launch { googleSignIn(context, credentialManager, viewModel) } }
+                        onGoogle = {
+                            Analytics.track("sign_in_method_selected", mapOf("method" to "google"), "sign_in")
+                            scope.launch { googleSignIn(context, credentialManager, viewModel) }
+                        }
                     )
                 }
                 AuthMode.CREATE_ACCOUNT -> {

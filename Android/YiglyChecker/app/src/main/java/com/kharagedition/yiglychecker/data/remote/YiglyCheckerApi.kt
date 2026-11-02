@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.data.remote
 
+import com.kharagedition.yiglychecker.data.analytics.EventBatch
+import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
@@ -130,6 +132,20 @@ interface YiglyCheckerApi {
         @Path("id") id: String,
         @Body request: IncrementCorrectionsRequest
     ): Response<ApiResponse<Unit>>
+
+    // ─── Feedback and events (docs/design/FEEDBACK-AND-TRACKING.md) ─────────────
+
+    /** Product events; never user text. Answers 202. Sign-in optional. */
+    @POST("events")
+    suspend fun sendEvents(
+        @Body batch: EventBatch
+    ): Response<ResponseBody>
+
+    /** Thumbs, issues and comment on an AI result (or the app). Answers 201. Sign-in optional. */
+    @POST("feedback")
+    suspend fun sendFeedback(
+        @Body request: FeedbackRequest
+    ): Response<ResponseBody>
 
     companion object {
         val BASE_URL: String get() = AppConstant.BASE_URL

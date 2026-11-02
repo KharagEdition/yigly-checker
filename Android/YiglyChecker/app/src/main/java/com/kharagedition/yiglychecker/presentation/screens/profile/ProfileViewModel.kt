@@ -1,5 +1,9 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.feedback.FeedbackFeature
+import com.kharagedition.yiglychecker.data.feedback.FeedbackTarget
+import com.kharagedition.yiglychecker.data.feedback.WorkingText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -149,6 +153,7 @@ class ProfileViewModel @Inject constructor(
         if (change is ProfileChange.InterfaceLanguage) {
             ProfileRepositoryImpl.appLanguageFor(change.value)?.let { lang ->
                 if (appPreferences.appLanguage != lang) {
+                    Analytics.track("ui_language_changed", mapOf("from" to appPreferences.appLanguage.code, "to" to lang.code))
                     appPreferences.appLanguage = lang
                     _state.update { it.copy(restartForLanguage = true) }
                 }
@@ -183,6 +188,7 @@ class ProfileViewModel @Inject constructor(
         setStatus(section, SaveStatus.SAVING)
         viewModelScope.launch {
             val ok = profileRepository.save(change).isSuccess
+            if (ok) Analytics.track("profile_updated", mapOf("fields" to change.fieldName))
             if (!ok) failed += section
             val left = (pending[section] ?: 1) - 1
             pending[section] = left
@@ -195,6 +201,15 @@ class ProfileViewModel @Inject constructor(
 
     private fun setStatus(section: ProfileSection, status: SaveStatus) {
         _state.update { it.copy(saveStatus = it.saveStatus + (section to status)) }
+    }
+
+    /** "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md, 1.4). */
+    val feedback = Analytics.feedbackSession(viewModelScope)
+
+    fun reportProblem() {
+        feedback.reportProblem(
+            FeedbackTarget(feature = FeedbackFeature.GENERAL, screen = "profile", inputText = WorkingText.current?.takeIf { it.isNotBlank() })
+        )
     }
 
     fun onRestartHandled() {

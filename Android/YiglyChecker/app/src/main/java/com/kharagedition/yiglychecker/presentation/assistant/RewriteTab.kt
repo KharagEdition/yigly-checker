@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +52,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.RewriteState
 import com.kharagedition.yiglychecker.assistant.TextDiff
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
 import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
@@ -175,6 +177,7 @@ private fun ResultArea(
             val changed = remember(originalText, result) { TextDiff.changedRanges(originalText, result) }
             ResultCard(selected = true) {
                 HighlightedText(text = result, changed = changed, modifier = Modifier.fillMaxWidth())
+                ResultThumbs(controller, rewrite, 0)
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -186,10 +189,22 @@ private fun ResultArea(
                     modifier = Modifier.semantics { contentDescription = "$label. $version" }
                 ) {
                     Text(version, style = resultStyle(version), color = bw.ink)
+                    ResultThumbs(controller, rewrite, i)
                 }
             }
         }
     }
+}
+
+/** 👍 / 👎 at the foot of a result card, for version [index]. */
+@Composable
+private fun ColumnScope.ResultThumbs(controller: AssistantController, rewrite: RewriteState, index: Int) {
+    val feedback = controller.feedback ?: return
+    FeedbackThumbs(
+        feedback,
+        remember(rewrite.origin, rewrite.results, index) { controller.rewriteTarget(index) },
+        modifier = Modifier.align(Alignment.End)
+    )
 }
 
 /** Eight tiles, four per row: an icon above a label. The selected tile is filled with ink. */

@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.presentation.components.AccessibilityConsentDialog
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
@@ -69,7 +70,9 @@ fun SetupScreen(
 
     // The user comes back from the Accessibility settings: look again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        accessibilityOn = isAccessibilityServiceEnabled(context)
+        val on = isAccessibilityServiceEnabled(context)
+        if (on && !accessibilityOn) Analytics.track("assistant_permission_granted", mapOf("permission" to "accessibility"))
+        accessibilityOn = on
     }
 
     val progress by animateFloatAsState(if (accessibilityOn) 1f else 0.5f, tween(500), label = "setupProgress")

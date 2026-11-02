@@ -61,6 +61,7 @@ import com.kharagedition.yiglychecker.domain.model.PlanCard
 import com.kharagedition.yiglychecker.domain.model.ProfileChange
 import com.kharagedition.yiglychecker.domain.model.ProfileOptions
 import com.kharagedition.yiglychecker.domain.model.ProfileSection
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackSheetHost
 import com.kharagedition.yiglychecker.domain.model.UsagePeriod
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.formatCount
@@ -111,28 +112,38 @@ fun ProfileScreen(
     }
 
     BwTheme {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .background(bw.paper)
-        ) {
-            TopBar(onBackClick)
+        Box(Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                Modifier
+                    .fillMaxSize()
+                    .background(bw.paper)
             ) {
-                AccountSection(state, onSignOut = { confirmLogout = true })
-                PlanSection(state.quota, onUpgradeClick)
-                AboutSection(state, viewModel)
-                PreferencesSection(state, viewModel)
-                PrivacySection(state, viewModel, context)
-                MoreSection(onSettingsClick, onAppSettingsClick, onNotificationsClick, onHelpSupportClick)
-                Spacer(Modifier.height(8.dp))
+                TopBar(onBackClick)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .navigationBarsPadding(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    AccountSection(state, onSignOut = { confirmLogout = true })
+                    PlanSection(state.quota, onUpgradeClick)
+                    AboutSection(state, viewModel)
+                    PreferencesSection(state, viewModel)
+                    PrivacySection(state, viewModel, context)
+                    MoreSection(onSettingsClick, onAppSettingsClick, onNotificationsClick, onHelpSupportClick, viewModel::reportProblem)
+                    Spacer(Modifier.height(8.dp))
+                }
             }
+
+            // Report a problem slides up over the screen.
+            FeedbackSheetHost(viewModel.feedback)
+        }
+        val reportSent by viewModel.feedback.sent.collectAsState()
+        val sentMessage = stringResource(R.string.f_report_sent)
+        LaunchedEffect(reportSent) {
+            if (reportSent > 0) Toast.makeText(context, sentMessage, Toast.LENGTH_SHORT).show()
         }
 
         if (confirmLogout) {
@@ -669,7 +680,8 @@ private fun MoreSection(
     onSettingsClick: () -> Unit,
     onAppSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onHelpSupportClick: () -> Unit
+    onHelpSupportClick: () -> Unit,
+    onReportProblem: () -> Unit
 ) {
     SectionCard(title = stringResource(R.string.p_more)) {
         LinkRow(stringResource(R.string.s_settings), onSettingsClick)
@@ -679,6 +691,8 @@ private fun MoreSection(
         LinkRow(stringResource(R.string.s_notifications), onNotificationsClick)
         HorizontalDivider(color = bw.line)
         LinkRow(stringResource(R.string.s_help), onHelpSupportClick)
+        HorizontalDivider(color = bw.line)
+        LinkRow(stringResource(R.string.f_report_title), onReportProblem)
     }
 }
 

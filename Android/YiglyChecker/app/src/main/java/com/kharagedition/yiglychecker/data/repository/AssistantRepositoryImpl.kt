@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
@@ -109,7 +110,7 @@ class AssistantRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body()?.success == true) {
                 val data = response.body()?.data
                 if (data != null) {
-                    ApiResult.Success(data)
+                    ApiResult.Success(data, requestIdOf(response))
                 } else {
                     ApiResult.Error("Empty response data", response.code())
                 }
@@ -126,6 +127,10 @@ class AssistantRepositoryImpl @Inject constructor(
             ApiResult.Error(message = friendlyMessage(e))
         }
     }
+
+    /** The `X-Request-ID` this call was sent with (or the one the server echoed). */
+    private fun requestIdOf(response: retrofit2.Response<*>): String? =
+        response.raw().request.header(RequestIdInterceptor.HEADER) ?: response.headers()[RequestIdInterceptor.HEADER]
 
     /** The API's own error code, for example `PREMIUM_REQUIRED`. */
     private fun parseErrorCode(errorBody: String?): String? {
