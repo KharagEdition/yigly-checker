@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -66,7 +65,8 @@ import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 
 /**
  * The floating button. It sits on a screen edge (flat side against the edge) and says what Yigly
- * found before you tap: a count and the first fix. States: waiting, checking, found, all good, undo.
+ * found before you tap: a count and the first fix. States: waiting, checking, found, all good.
+ * Undo / Redo is a separate chip above it ([UndoChip]), so the pill can always be tapped.
  *
  * [flatSideIsRight] is the edge the pill rests on.
  */
@@ -95,8 +95,7 @@ fun AssistantPill(
     } else {
         RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = 50.dp, bottomEnd = 50.dp)
     }
-    val isUndo = content is PillContent.Undo
-    val containerColor = if (isUndo) MaterialTheme.colorScheme.onSurface else MaterialTheme.extra.card
+    val containerColor = MaterialTheme.extra.card
     val description = pillDescription(content)
 
     // A plain Box, not a Surface: Surface swallows touches, and the overlay window needs them
@@ -115,7 +114,7 @@ fun AssistantPill(
             .shadow(4.dp, shape)
             .clip(shape)
             .background(containerColor)
-            .then(if (isUndo) Modifier else Modifier.edgeBorder(MaterialTheme.colorScheme.outline, flatSideIsRight))
+            .edgeBorder(MaterialTheme.colorScheme.outline, flatSideIsRight)
             .semantics { contentDescription = description }
     ) {
         AnimatedContent(
@@ -142,24 +141,6 @@ fun AssistantPill(
                     PillContent.Checking -> Mark(circle, factor, checking = true)
                     PillContent.AllGood -> StatusCircle(circle, MaterialTheme.extra.success) {
                         Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(circle * 0.55f))
-                    }
-                    PillContent.Undo -> Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = (circle.value * 0.2f).dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Undo,
-                            null,
-                            tint = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.a_undo),
-                            color = MaterialTheme.colorScheme.surface,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = (14f * factor).sp
-                        )
                     }
                     is PillContent.Found -> Found(state, circle, factor, compact = settings.compactPill)
                 }
@@ -289,7 +270,6 @@ private fun pillDescription(content: PillContent): String = when (content) {
     PillContent.Idle -> stringResource(R.string.a_pill_idle)
     PillContent.Checking -> stringResource(R.string.a_pill_checking)
     PillContent.AllGood -> stringResource(R.string.a_pill_all_good)
-    PillContent.Undo -> stringResource(R.string.a_pill_undo)
     is PillContent.Found -> pluralStringResource(R.plurals.a_pill_found, content.count, content.count)
 }
 
@@ -298,7 +278,7 @@ private fun pillDescription(content: PillContent): String = when (content) {
  * reaches past the flat edge, and the pill's clip cuts that part off, so no straight line shows where
  * the pill sits against an edge.
  */
-private fun Modifier.edgeBorder(color: Color, flatSideIsRight: Boolean): Modifier = drawWithContent {
+internal fun Modifier.edgeBorder(color: Color, flatSideIsRight: Boolean): Modifier = drawWithContent {
     drawContent()
     val stroke = 1.dp.toPx()
     val overshoot = stroke * 3

@@ -53,8 +53,55 @@ class WordChangeTest {
     }
 
     @Test
-    fun `out of range offsets do not crash`() {
+    fun `out of range offsets do not crash and do not splice the fix into the text`() {
         val w = issue(50, 60, "x", "y").wordChange("short")
-        assertEquals("shorty", w.after)
+        assertEquals("x", w.before)
+        assertEquals("y", w.after)
+    }
+
+    // ── Offsets that do not match the text (the "iosiOS" / "canyouu" cards) ──
+
+    private fun issueN(id: Int, start: Int, end: Int, original: String, replacement: String) =
+        ReviewIssue(id, IssueType.SPELLING, start, end, original, replacement, "")
+
+    @Test
+    fun `a fix whose offset drifted is shown where its word really is`() {
+        val text = "can u work on ios  app."
+        // Off by two, as if two characters had moved: the API says 16..19 but "ios" is at 14..17.
+        val w = issueN(0, 16, 19, "ios", "iOS").wordChange(text)
+        assertEquals("ios", w.before)
+        assertEquals("iOS", w.after)
+        assertEquals(14, w.start)
+    }
+
+    @Test
+    fun `a fix whose word is gone shows the bare change instead of splicing it in`() {
+        val text = "nothing to see here"
+        val w = issueN(0, 3, 6, "ios", "iOS").wordChange(text)
+        assertEquals("ios", w.before)
+        assertEquals("iOS", w.after)
+    }
+
+    @Test
+    fun `anchoring moves drifted fixes onto their words and drops lost or overlapping ones`() {
+        val text = "so qe can have other friends doing test on ios."
+        val issues = listOf(
+            issueN(0, 5, 7, "qe", "we"),          // drifted by +2
+            issueN(1, 40, 43, "ios", "iOS"),      // drifted by -3
+            issueN(2, 10, 15, "zzz", "yyy"),      // not in the text
+            issueN(3, 3, 5, "qe", "we")           // the same word again
+        )
+        val anchored = ReviewIssue.anchor(issues, text)
+        assertEquals(listOf(0, 1), anchored.map { it.id })
+        assertEquals(3, anchored[0].start)
+        assertEquals("qe", text.substring(anchored[0].start, anchored[0].end))
+        assertEquals("ios", text.substring(anchored[1].start, anchored[1].end))
+    }
+
+    @Test
+    fun `the nearest occurrence wins when a word appears twice`() {
+        val text = "on ios and on ios"
+        val r = issueN(0, 13, 16, "ios", "iOS").locateIn(text)
+        assertEquals(14, r!!.first)
     }
 }
