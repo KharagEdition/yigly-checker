@@ -57,6 +57,10 @@ export const FEEDBACK_TABLE_SCHEMA: TableField[] = [
   { name: 'suggestion_original', type: 'STRING' },
   { name: 'suggestion_replacement', type: 'STRING' },
   { name: 'suggestion_type', type: 'STRING' },
+  { name: 'expected_text', type: 'STRING', description: 'What the user says the result should have been' },
+  { name: 'suggestions', type: 'JSON', description: 'Every suggestion of the reported check: [{original, replacement, type, status}]' },
+  { name: 'document_id', type: 'STRING', description: 'The document the text belongs to' },
+  { name: 'document_title', type: 'STRING' },
   { name: 'model', type: 'STRING' },
   { name: 'provider', type: 'STRING' },
   { name: 'meta_source', type: 'STRING', description: 'server = model from our request log; client = as the app reported' },
@@ -116,14 +120,26 @@ export class BigQuerySink {
     };
   }
 
-  /** Creates the table if it does not exist (the dataset must exist already). */
+  /**
+   * Creates the table if it does not exist (the dataset must exist already), or adds the
+   * columns of the schema that an existing table is missing (new nullable columns only —
+   * BigQuery allows that in place).
+   */
   private ensure(spec: TableSpec): Promise<void> {
     let p = this.ready.get(spec.id);
     if (!p) {
       p = (async () => {
         const table = this.bq.dataset(this.datasetId).table(spec.id);
         const [exists] = await table.exists();
-        if (exists) return;
+        if (exists) {
+          const [meta] = await table.getMetadata();
+          const have = new Set(((meta.schema?.fields ?? []) as TableField[]).map((f) => f.name));
+          const missing = spec.schema.filter((f) => !have.has(f.name) && f.mode !== 'REQUIRED');
+          if (missing.length) {
+            await table.setMetadata({ schema: { fields: [...((meta.schema?.fields ?? []) as TableField[]), ...missing] } });
+          }
+          return;
+        }
         await this.bq.dataset(this.datasetId).createTable(spec.id, {
           schema: { fields: spec.schema },
           timePartitioning: { type: 'DAY', field: 'ts' },

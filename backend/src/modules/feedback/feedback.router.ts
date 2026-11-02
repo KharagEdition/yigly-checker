@@ -7,6 +7,10 @@
  * in Firestore (`feedback`, the record admins review) and in BigQuery (`analytics.feedback`,
  * for analysis). Also emits a `feedback_submitted` event (without the text).
  *
+ * A full report on a grammar check ("Report a problem with this check") also sends
+ * `suggestions` (every suggestion with accepted/dismissed/pending), `expectedText` (what the
+ * user says it should be) and `documentId`/`documentTitle` so the team can trace it back.
+ *
  * Body (all optional except feature, platform, and one of rating / issues / comment):
  * {
  *   "feature": "translation", "requestId": "<X-Request-ID of the result>",
@@ -69,6 +73,17 @@ router.post('/', feedbackLimiter, validate(feedbackSchema), async (req, res, nex
             type: dto.suggestion.type ?? null,
           }
         : null,
+      expectedText: dto.expectedText || null,
+      suggestions: dto.suggestions
+        ? dto.suggestions.map((x) => ({
+            original: x.original ?? null,
+            replacement: x.replacement ?? null,
+            type: x.type ?? null,
+            status: x.status ?? null,
+          }))
+        : null,
+      documentId: dto.documentId ?? null,
+      documentTitle: dto.documentTitle || null,
       model: server?.model ?? dto.model ?? null,
       provider: server?.provider ?? dto.provider ?? null,
       language: server?.language ?? dto.language ?? null,
@@ -105,6 +120,10 @@ router.post('/', feedbackLimiter, validate(feedbackSchema), async (req, res, nex
         suggestion_original: doc.suggestion?.original ?? null,
         suggestion_replacement: doc.suggestion?.replacement ?? null,
         suggestion_type: doc.suggestion?.type ?? null,
+        expected_text: doc.expectedText,
+        suggestions: doc.suggestions ? JSON.stringify(doc.suggestions) : null,
+        document_id: doc.documentId,
+        document_title: doc.documentTitle,
         model: doc.model,
         provider: doc.provider,
         meta_source: server ? 'server' : 'client',
@@ -134,6 +153,9 @@ router.post('/', feedbackLimiter, validate(feedbackSchema), async (req, res, nex
           rating: doc.rating,
           issues: doc.issues.join(',') || null,
           has_comment: Boolean(doc.comment),
+          has_expected: Boolean(doc.expectedText),
+          suggestion_count: doc.suggestions?.length ?? null,
+          has_document: Boolean(doc.documentId),
           model: doc.model,
           provider: doc.provider,
           language: doc.language,
