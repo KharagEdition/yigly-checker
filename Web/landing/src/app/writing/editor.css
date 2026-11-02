@@ -262,3 +262,7 @@
   .yg.docs-open .yg-main { grid-template-columns: 1fr; }
   .yg-lang-toggle { display: none !important; }
 }
+
+/* The default avatar (no photo) in black and white, like the rest of the editor. */
+.yg .yg-iconbtn .bg-primary { background: var(--yg-ink); }
+.yg .yg-iconbtn .bg-primary svg { color: var(--yg-paper); }
