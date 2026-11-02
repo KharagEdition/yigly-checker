@@ -125,11 +125,13 @@ export interface TranslateRequest {
   targetLang: string;
 }
 
+/** Backend POST /v1/translation/translate → data. */
 export interface TranslateResponse {
-  original_text: string;
-  translated_text: string;
-  source_language: string;
-  target_language: string;
+  original: string;
+  translated: string;
+  sourceLang: string;
+  targetLang: string;
+  notes?: string | null;
 }
 
 // --------------------------------------------
@@ -145,10 +147,9 @@ export interface ContentGenerateRequest {
   maxLength?: number;
 }
 
+/** The full text, after the stream from POST /v1/content/generate has finished. */
 export interface ContentGenerateResponse {
-  generated_content: string;
-  style: string;
-  language: string;
+  text: string;
 }
 
 // --------------------------------------------

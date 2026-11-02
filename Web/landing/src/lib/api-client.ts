@@ -96,7 +96,8 @@ export class ApiError extends Error {
 class ApiClient {
   constructor(private baseUrl: string) {}
 
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  /** fetch with the access token, one retry after refreshing it, and ApiError on failure. */
+  private async send(endpoint: string, options?: RequestInit): Promise<Response> {
     const token = getAccessToken();
     const headers: HeadersInit = { "Content-Type": "application/json" };
 
@@ -126,7 +127,11 @@ class ApiClient {
         err.details,
       );
     }
+    return response;
+  }
 
+  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    const response = await this.send(endpoint, options);
     const json = await response.json();
 
     // Extract from {success: true, data: {...}}
@@ -188,11 +193,43 @@ class ApiClient {
   }
 
   // Content Generation
-  async generateContent(data: ContentGenerateRequest): Promise<ContentGenerateResponse> {
-    return this.request("/v1/content/generate", {
+  /**
+   * Content generation streams server-sent events: start, chunk {text}…, done {fullText} or
+   * error {message}. `onText` gets the text so far after each chunk.
+   */
+  async generateContent(data: ContentGenerateRequest, onText?: (soFar: string) => void): Promise<ContentGenerateResponse> {
+    const response = await this.send("/v1/content/generate", {
       method: "POST",
       body: JSON.stringify(data),
     });
+    if (!response.body) throw new ApiError("Request failed. Please try again.", "REQUEST_FAILED", response.status);
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (value) buffer += decoder.decode(value, { stream: !done });
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const event = /^event: (.*)$/m.exec(block)?.[1];
+        const raw = /^data: (.*)$/m.exec(block)?.[1];
+        const payload = raw ? JSON.parse(raw) : {};
+        if (event === "chunk" && typeof payload.text === "string") {
+          text += payload.text;
+          onText?.(text);
+        } else if (event === "done" && typeof payload.fullText === "string") {
+          text = payload.fullText;
+        } else if (event === "error") {
+          throw new ApiError(payload.message || "Generation failed. Please try again.", "GENERATION_FAILED", 500);
+        }
+      }
+      if (done) break;
+    }
+    return { text };
   }
 
   // Quota

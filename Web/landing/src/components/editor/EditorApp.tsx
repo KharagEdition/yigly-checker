@@ -288,7 +288,7 @@ export function EditorApp() {
           </nav>
           <div className="yg-body" role="tabpanel">
             {tab === "review" && <ReviewPanel review={review} docText={docText} onTryTone={tryTone} />}
-            {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} />}
+            {ctx && tab === "rewrite" && <RewritePanel ctx={ctx} request={toneRequest} onRequestHandled={() => setToneRequest(null)} />}
             {ctx && tab === "humanize" && <HumanizePanel ctx={ctx} />}
             {ctx && tab === "translate" && <TranslatePanel ctx={ctx} />}
             {ctx && tab === "write" && <WritePanel ctx={ctx} />}
