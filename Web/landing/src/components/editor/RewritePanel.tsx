@@ -7,6 +7,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { RefreshCw } from "lucide-react";
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { ToneType } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
@@ -41,10 +42,20 @@ export interface ToneRequest {
   nonce: number;
 }
 
-export function RewritePanel({ ctx, request }: { ctx: PanelContext; request: ToneRequest | null }) {
+export function RewritePanel({
+  ctx,
+  request,
+  onRequestHandled,
+}: {
+  ctx: PanelContext;
+  request: ToneRequest | null;
+  /** Clears the request so reopening the tab doesn't run it again. */
+  onRequestHandled: () => void;
+}) {
   const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
-  const [tone, setTone] = useState<ToneType | null>(null);
+  // Simple is selected to start with; nothing runs until a style is clicked.
+  const [tone, setTone] = useState<ToneType>("simple");
   const [loading, setLoading] = useState<ToneType | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const cache = useRef(new Map<string, Result>());
@@ -53,12 +64,14 @@ export function RewritePanel({ ctx, request }: { ctx: PanelContext; request: Ton
   const locked = !!extras?.isExceeded;
 
   const key = (tn: ToneType) => `${tn}\u0000${scope.text}`;
-  const result = tone ? cache.current.get(key(tone)) : undefined;
+  const result = cache.current.get(key(tone));
 
-  const pick = async (next: ToneType) => {
+  /** Run a style. Results are kept per style; `again` asks for 3 new versions of the same style. */
+  const pick = async (next: ToneType, again = false) => {
     setTone(next);
     setError(null);
-    if (locked || !scope.text || tooLong || cache.current.has(key(next)) || loading) return;
+    if (locked || !scope.text || tooLong || loading) return;
+    if (!again && cache.current.has(key(next))) return;
     const asked = scope;
     setLoading(next);
     try {
@@ -80,6 +93,7 @@ export function RewritePanel({ ctx, request }: { ctx: PanelContext; request: Ton
   useEffect(() => {
     if (request && request.nonce !== lastNonce.current) {
       lastNonce.current = request.nonce;
+      onRequestHandled();
       pick(request.tone);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per request
@@ -112,14 +126,17 @@ export function RewritePanel({ ctx, request }: { ctx: PanelContext; request: Ton
         ))}
       </div>
       {(!isExtrasExhausted(error) || !extras) && <ErrorNote error={error} />}
+      {!result && !loading && !locked && scope.text && !tooLong && (
+        <p className="yg-hint">{t("editor.rewrite.clickToRun", { tone: t(TONE_KEY[tone]) })}</p>
+      )}
       {loading && loading === tone && (
         <>
           <Skeleton />
           <Skeleton />
         </>
       )}
-      {!loading && tone && result && result.versions.length === 0 && <p className="yg-hint">{t("editor.rewrite.none")}</p>}
-      {result?.versions.map((v, i) => (
+      {!loading && result && result.versions.length === 0 && <p className="yg-hint">{t("editor.rewrite.none")}</p>}
+      {!loading && result?.versions.map((v, i) => (
         <div key={i} className="yg-result">
           <p className={isTibetan(v) ? "bo" : undefined}>{v}</p>
           <div className="yg-row">
@@ -130,7 +147,12 @@ export function RewritePanel({ ctx, request }: { ctx: PanelContext; request: Ton
           </div>
         </div>
       ))}
-      {!tone && !locked && <p className="yg-hint">{t("editor.rewrite.selectHint")}</p>}
+      {result && !loading && !locked && (
+        <button type="button" className="yg-btn sm" onClick={() => pick(tone, true)}>
+          <RefreshCw size={13} aria-hidden /> {t("editor.rewrite.again", { tone: t(TONE_KEY[tone]) })}
+        </button>
+      )}
+      {!locked && <p className="yg-hint" style={{ marginTop: 12 }}>{t("editor.rewrite.selectHint")}</p>}
     </div>
   );
 }

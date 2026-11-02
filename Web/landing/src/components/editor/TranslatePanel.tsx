@@ -169,7 +169,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
     try {
       const res = await apiClient.translate({ text: asked.text, sourceLang: src, targetLang: dst });
       ctx.onCharged(countWords(asked.text).billable);
-      cache.current.set(k, { scope: asked, text: res.translated_text ?? "", detected: res.source_language ?? src });
+      cache.current.set(k, { scope: asked, text: res.translated ?? "", detected: res.sourceLang ?? src });
       ctx.onRunFinished();
     } catch (e) {
       const err = toApiError(e, t("editor.failed"));

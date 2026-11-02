@@ -163,6 +163,8 @@ const en = {
   "editor.rewrite.intro": "Pick a style. Versions appear straight away; switching back to a style is instant.",
   "editor.rewrite.none": "No versions came back. Try another style.",
   "editor.rewrite.selectHint": "Select a sentence to rewrite just that part.",
+  "editor.rewrite.clickToRun": "Click {tone} (or another style) to see 3 versions.",
+  "editor.rewrite.again": "3 more {tone} versions",
 
   // humanize
   "editor.humanize.introShort": "Rewrites stiff or AI-sounding text so it reads like you wrote it — in Tibetan or English.",
@@ -369,6 +371,8 @@ const bo: Record<keyof typeof en, string> = {
   "editor.rewrite.intro": "བཟོ་ལྟ་ཞིག་འདེམས། བསྐྱར་འབྲི་འཕྲལ་དུ་སྟོན། བཟོ་ལྟ་སྔར་མར་ཕྱིར་ལོག་ན་འཕྲལ་མར་ཐོན།",
   "editor.rewrite.none": "བསྐྱར་འབྲི་ཐོན་མ་བྱུང་། བཟོ་ལྟ་གཞན་ཞིག་ཚོད་ལྟ།",
   "editor.rewrite.selectHint": "ཚིག་གྲུབ་ཅིག་འདེམས་ན་ཆ་ཤས་དེ་ཁོ་ན་བསྐྱར་འབྲི་བྱེད།",
+  "editor.rewrite.clickToRun": "{tone} (ཡང་ན་བཟོ་ལྟ་གཞན་) ལ་མནན་ནས་བསྐྱར་འབྲི་ 3 ལྟོས།",
+  "editor.rewrite.again": "{tone} བསྐྱར་འབྲི་གཞན་ 3",
 
   "editor.humanize.introShort": "སྐྱོ་བའམ་ AI ལྟ་བུའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་བསྒྱུར། བོད་ཡིག་དང་དབྱིན་ཡིག་གཉིས་ཀ",
   "editor.humanize.intro": "སྐྱོ་བའམ་ AI ལྟ་བུའི་ཡི་གེ་ཁྱེད་རང་གིས་བྲིས་པ་ལྟར་བསྒྱུར། དོན་དང་དངོས་ཡོད་གནས་ཚུལ་མི་འགྱུར།",

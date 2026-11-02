@@ -71,9 +71,10 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
     setError(null);
     setDraft("");
     try {
-      const res = await apiClient.generateContent({ prompt: prompt.trim(), language, style, maxLength: length });
+      // The text streams in; show it as it arrives.
+      const res = await apiClient.generateContent({ prompt: prompt.trim(), language, style, maxLength: length }, setDraft);
       ctx.onCharged(cost);
-      setDraft(res.generated_content ?? "");
+      setDraft(res.text);
       ctx.onRunFinished();
     } catch (e) {
       const err = toApiError(e, t("editor.failed"));
@@ -134,12 +135,12 @@ export function WritePanel({ ctx }: { ctx: PanelContext }) {
         {t("editor.write.cost", { n: formatNumber(cost) })}
       </p>
       {(!isExtrasExhausted(error) || !extras) && <ErrorNote error={error} />}
-      {loading && <Skeleton lines={4} />}
+      {loading && !draft && <Skeleton lines={4} />}
       {draft && (
         <div className="yg-result">
           <p className={isTibetan(draft) ? "bo" : undefined}>{draft}</p>
           <div className="yg-row">
-            <button type="button" className="yg-btn pri" onClick={() => insertAtCursor(editor, draft)}>
+            <button type="button" className="yg-btn pri" disabled={loading} onClick={() => insertAtCursor(editor, draft)}>
               {t("editor.insert")}
             </button>
             <CopyButton text={draft} />
