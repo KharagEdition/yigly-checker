@@ -71,6 +71,7 @@ router.post('/grammar', validate(tryGrammarSchema), perIpLimiter, globalCap, asy
   try {
     const dto = req.body as TryGrammarDto;
     const r = await grammarService.check({ text: dto.text, language: dto.language }, requestId(req));
+    res.locals.aiMeta = r.meta; // model/provider for the analytics event and feedback
     res.json({
       success: true,
       data: {
@@ -96,6 +97,7 @@ router.post('/translate', validate(tryTranslateSchema), perIpLimiter, globalCap,
   try {
     const dto = req.body as TryTranslateDto;
     const r = await translationService.translate(dto, requestId(req));
+    res.locals.aiMeta = r.meta; // model/provider for the analytics event and feedback
     res.json({
       success: true,
       data: { original: r.original, translated: r.translated, sourceLang: r.sourceLang, targetLang: r.targetLang },
@@ -109,6 +111,7 @@ router.post('/tone', validate(tryToneSchema), perIpLimiter, globalCap, async (re
   try {
     const dto = req.body as TryToneDto;
     const r = await toneService.adjust({ text: dto.text, tone: dto.tone, language: 'auto', variations: 2 }, requestId(req));
+    res.locals.aiMeta = r.meta; // model/provider for the analytics event and feedback
     res.json({ success: true, data: { original: r.original, tone: r.tone, language: r.language, variations: r.variations } });
   } catch (err) {
     next(err);

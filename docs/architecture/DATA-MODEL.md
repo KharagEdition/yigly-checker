@@ -21,10 +21,16 @@ Events, as built (`backend/src/analytics/`):
 - `POST /v1/events` — web and apps send batches (≤ 50) of events from the fixed list in
   `analytics/event-names.ts`; sign-in optional; 60 batches/min per IP; answers 202 at once.
 - Server events: `api_request` (one per AI call: feature, status, latency, text length, language,
-  tone/voice, estimated tokens — never the text), `user_signed_up`, `user_logged_in`.
+  tone/voice, model, provider, estimated tokens — never the text), `user_signed_up`, `user_logged_in`,
+  `feedback_submitted`.
 - Consent: analytics off (or under-18 without opting in) → stored without user id, age group, country.
 - Switch: `ANALYTICS_SINK=bigquery` (default `none`). Check: `POST /admin/analytics/selftest`.
-- Not built yet: sending events from the website and Android, dashboards, the analysis chat.
+- Feedback (`POST /v1/feedback`): thumbs up/down, issue list, comment, with the input text, the
+  output text and the model on one record — Firestore `feedback/{id}` (review status for admins:
+  `GET|PATCH /admin/feedback`) and BigQuery `analytics.feedback` (one row per feedback, joins to
+  `events.request_id`). The model comes from the server's own record of the request id when it has one.
+  UI and event plan for all apps: [`docs/design/FEEDBACK-AND-TRACKING.md`](../design/FEEDBACK-AND-TRACKING.md).
+- Not built yet: sending events and feedback from the website, Android and iOS, dashboards, the analysis chat.
 
 What exists now:
 - `users.role` (`user | tester | support | admin | owner`) and `users.groupId`; older accounts without them are treated as `user`.

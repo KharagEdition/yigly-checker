@@ -21,6 +21,7 @@ import toneRouter from './modules/tone/tone.router';
 import translationRouter from './modules/translation/translation.router';
 import userRouter from './modules/user/user.router';
 import eventsRouter from './modules/events/events.router';
+import feedbackRouter from './modules/feedback/feedback.router';
 import { apiRequestEvents } from './middleware/analytics.middleware';
 
 // ─── AI model lookup (used by /health) ────────────────────────────────────────
@@ -64,6 +65,7 @@ app.use(
 app.use(
   cors({
     allowedHeaders: ['Authorization', 'Content-Type', 'X-Admin-Key', 'X-Request-ID'],
+    exposedHeaders: ['X-Request-ID'], // the website reads it to attach feedback to a result
     methods: ['DELETE', 'GET', 'PATCH', 'POST'],
     origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',').map((o) => o.trim()),
   }),
@@ -140,6 +142,7 @@ app.use('/admin', adminRouter);
 app.use('/v1/auth', authRouter);
 app.use('/v1/content', contentRouter);
 app.use('/v1/events', eventsRouter); // product analytics from web and apps
+app.use('/v1/feedback', feedbackRouter); // thumbs up/down and problem reports
 app.use('/v1/documents', documentRouter);
 app.use('/v1/grammar', grammarRouter);
 app.use('/v1/humanize', humanizeRouter);

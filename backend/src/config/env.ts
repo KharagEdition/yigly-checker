@@ -73,6 +73,7 @@ const envSchema = z.object({
   ANALYTICS_SINK: z.enum(['none', 'bigquery']).default('none'),
   BIGQUERY_DATASET: z.string().default('analytics'),
   BIGQUERY_EVENTS_TABLE: z.string().default('events'),
+  BIGQUERY_FEEDBACK_TABLE: z.string().default('feedback'),
   BIGQUERY_LOCATION: z.string().default('US'),
 
   // Redis — Upstash Redis for caching
