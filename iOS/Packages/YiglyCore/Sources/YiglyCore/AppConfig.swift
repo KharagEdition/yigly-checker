@@ -6,6 +6,21 @@ public enum AppConfig {
     /// Production API (Heroku). Same base URL the Android app uses.
     public static let apiBaseURL = URL(string: "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/")!
 
+    /// The website. Upgrade / Compare plans open its pricing until in-app payments exist.
+    public static let websiteURL = URL(string: "https://yiglychecker.kharagedition.com/")!
+    public static let pricingURL = URL(string: "https://yiglychecker.kharagedition.com/#pricing")!
+
+    /// Data export and account deletion go to support by email until the server supports them.
+    public static let supportEmail = "support@yiglychecker.com"
+
+    public static func supportMailURL(subject: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = supportEmail
+        components.queryItems = [URLQueryItem(name: "subject", value: subject)]
+        return components.url
+    }
+
     public static let appGroupID = "group.com.kharagedition.yiglychecker"
 
     public static let keychainService = "com.kharagedition.yiglychecker.auth"

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import YiglyCore
 
 /// After sign-in: how to turn the keyboard on, and a field to try it in.
 struct HomeView: View {
@@ -44,6 +45,17 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Yigly Checker")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink {
+                        ProfileView(api: session.api)
+                    } label: {
+                        Avatar(name: session.userName ?? "", email: nil, picture: nil, size: 30)
+                    }
+                    .accessibilityLabel("Profile & plan")
+                }
+            }
+            .task { await session.syncPreferences() }
         }
     }
 }
