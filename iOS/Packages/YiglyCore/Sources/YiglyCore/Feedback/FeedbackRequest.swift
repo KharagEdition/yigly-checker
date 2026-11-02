@@ -43,6 +43,10 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
                 return [.tooSlow, .appBug, .other]
             }
         }
+
+        /// The grammar chips of "Report a problem with this check" (1.5): `missed_error` first.
+        public static let checkReportChoices: [Issue] =
+            [.missedError, .wrongCorrection, .changedMeaning, .badTibetan, .tooSlow, .other]
     }
 
     /// The grammar suggestion a "Wrong suggestion?" report is about.
@@ -58,10 +62,46 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
         }
     }
 
+    /// What the user did with a suggestion of the check being reported (1.5).
+    public enum SuggestionStatus: String, Sendable {
+        /// Still shown.
+        case pending
+        case accepted
+        case dismissed
+    }
+
+    /// One entry of the full check report, `suggestions[]`.
+    public struct CheckSuggestion: Encodable, Equatable, Sendable {
+        public let original: String?
+        public let replacement: String?
+        public let type: String?
+        public let status: SuggestionStatus
+
+        public init(original: String?, replacement: String?, type: String?, status: SuggestionStatus) {
+            self.original = original.map { String($0.prefix(Limits.suggestionText)) }
+            self.replacement = replacement.map { String($0.prefix(Limits.suggestionText)) }
+            self.type = type.map { String($0.prefix(40)) }
+            self.status = status
+        }
+
+        private enum CodingKeys: String, CodingKey { case original, replacement, type, status }
+
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encodeIfPresent(original, forKey: .original)
+            try c.encodeIfPresent(replacement, forKey: .replacement)
+            try c.encodeIfPresent(type, forKey: .type)
+            try c.encode(status.rawValue, forKey: .status)
+        }
+    }
+
     public enum Limits {
         public static let comment = 2_000
         public static let inputText = 10_000
         public static let outputText = 20_000
+        public static let expectedText = 20_000
+        public static let suggestions = 200
+        public static let documentTitle = 200
         static let suggestionText = 500
     }
 
@@ -73,6 +113,13 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
     public var inputText: String?
     public var outputText: String?
     public var suggestion: Suggestion?
+    /// What the user says the result should have been ("What should it be?").
+    public var expectedText: String?
+    /// The full check report: every suggestion of the check and what the user did with it.
+    public var suggestions: [CheckSuggestion]?
+    /// The saved document the text belongs to, when there is one (the app; never the keyboard).
+    public var documentId: String?
+    public var documentTitle: String?
     public var model: String?
     public var provider: String?
     public var language: String?
@@ -87,8 +134,9 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
 
     public init(feature: Feature, call: AICall? = nil, rating: Rating? = nil, issues: [Issue] = [],
                 comment: String? = nil, inputText: String? = nil, outputText: String? = nil,
-                suggestion: Suggestion? = nil, language: String? = nil,
-                sourceLanguage: String? = nil, targetLanguage: String? = nil,
+                suggestion: Suggestion? = nil, expectedText: String? = nil,
+                suggestions: [CheckSuggestion]? = nil, documentId: String? = nil, documentTitle: String? = nil,
+                language: String? = nil, sourceLanguage: String? = nil, targetLanguage: String? = nil,
                 tone: String? = nil, voice: String? = nil, screen: String? = nil) {
         self.feature = feature
         self.requestId = call?.requestId
@@ -100,6 +148,10 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
         self.inputText = inputText
         self.outputText = outputText
         self.suggestion = suggestion
+        self.expectedText = expectedText
+        self.suggestions = suggestions
+        self.documentId = documentId
+        self.documentTitle = documentTitle
         self.language = language
         self.sourceLanguage = sourceLanguage
         self.targetLanguage = targetLanguage
@@ -118,11 +170,13 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case feature, requestId, rating, issues, comment, inputText, outputText, suggestion
+        case expectedText, suggestions, documentId, documentTitle
         case model, provider, language, sourceLanguage, targetLanguage, tone, voice
         case platform, anonId, appVersion, screen
     }
 
-    /// Trims to the server's limits; empty strings and an empty `issues` are left out.
+    /// Trims to the server's limits; empty strings, an empty `issues` and an empty
+    /// `suggestions` are left out.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         func put(_ value: String?, _ key: CodingKeys, max: Int) throws {
@@ -142,6 +196,12 @@ public struct FeedbackRequest: Encodable, Equatable, Sendable {
         try putText(inputText, .inputText, max: Limits.inputText)
         try putText(outputText, .outputText, max: Limits.outputText)
         try c.encodeIfPresent(suggestion, forKey: .suggestion)
+        try putText(expectedText, .expectedText, max: Limits.expectedText)
+        if let suggestions, !suggestions.isEmpty {
+            try c.encode(Array(suggestions.prefix(Limits.suggestions)), forKey: .suggestions)
+        }
+        try put(documentId, .documentId, max: 64)
+        try put(documentTitle, .documentTitle, max: Limits.documentTitle)
         try put(model, .model, max: 80)
         try put(provider, .provider, max: 40)
         try put(language, .language, max: 20)

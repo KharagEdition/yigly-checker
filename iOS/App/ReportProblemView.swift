@@ -1,13 +1,20 @@
 import SwiftUI
 import YiglyCore
 
-/// "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md 1.4), opened from Home and
-/// Profile: what it's about, issue chips, a required comment, and — when there is text
-/// on the screen — "Include the text I'm working on" (off by default).
+/// The app's feedback sheet (docs/design/FEEDBACK-AND-TRACKING.md 1.1, 1.4, 1.5), one view
+/// for every entry:
+/// - Report a problem (Home, Profile): what it's about, issue chips, a required comment and —
+///   when there is text on the screen — "Include the text I'm working on" (off by default).
+/// - "Report a problem with this check": grammar chips (`missed_error` first), a required
+///   "What happened?", and "What should it be?" pre-filled with the text; the text, the
+///   document and every suggestion with its status are sent, and a notice says so.
+/// - 👎 / "Wrong suggestion?": chips, an optional comment and an empty "What should it be?".
 /// Black and white, PROFILE.md tokens.
 struct ReportProblemView: View {
     @ObservedObject var center: FeedbackCenter
-    @FocusState private var commentFocused: Bool
+    @FocusState private var focus: Field?
+
+    private enum Field { case comment, expected }
 
     private struct Topic {
         let feature: FeedbackRequest.Feature
@@ -27,11 +34,13 @@ struct ReportProblemView: View {
             if let form = center.form {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        section("What is it about?") {
-                            ChipFlow(spacing: 8) {
-                                ForEach(Self.topics, id: \.feature) { topic in
-                                    ChoiceChip(title: topic.title, selected: form.subject.feature == topic.feature) {
-                                        center.setReportFeature(topic.feature)
+                        if form.entry == .report {
+                            section("What is it about?") {
+                                ChipFlow(spacing: 8) {
+                                    ForEach(Self.topics, id: \.feature) { topic in
+                                        ChoiceChip(title: topic.title, selected: form.subject.feature == topic.feature) {
+                                            center.setReportFeature(topic.feature)
+                                        }
                                     }
                                 }
                             }
@@ -45,17 +54,22 @@ struct ReportProblemView: View {
                                 }
                             }
                         }
-                        section("Tell us what happened") {
+                        section(form.entry == .check ? "What happened?" : "Tell us what happened") {
                             commentBox(form)
                         }
-                        if form.subject.inputText != nil {
+                        if form.entry != .report {
+                            section("What should it be?") {
+                                expectedBox(form)
+                            }
+                        }
+                        if form.entry == .report && form.subject.inputText != nil {
                             Toggle(isOn: Binding(get: { center.form?.includeText ?? false },
                                                  set: { center.form?.includeText = $0 })) {
                                 Text("Include the text I'm working on").font(.subheadline)
                             }
                             .tint(Palette.ink)
                         }
-                        Text("Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.")
+                        Text(form.entry.notice)
                             .font(.footnote)
                             .foregroundColor(Palette.ink3)
                             .fixedSize(horizontal: false, vertical: true)
@@ -77,46 +91,62 @@ struct ReportProblemView: View {
                 }
                 .background(Palette.paper.ignoresSafeArea())
                 .foregroundColor(Palette.ink)
-                .navigationTitle("Report a problem")
+                .navigationTitle(form.entry.title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItemGroup(placement: .keyboard) {
                         Spacer()
-                        Button("Done") { commentFocused = false }
+                        Button("Done") { focus = nil }
                     }
                 }
             }
         }
         .tint(Palette.ink)
-        .trackScreen("report_problem")
+        .trackScreen((center.form?.entry ?? .report) == .check ? "check_report" : "report_problem")
     }
 
     private func commentBox(_ form: FeedbackForm) -> some View {
         VStack(alignment: .trailing, spacing: 4) {
-            ZStack(alignment: .topLeading) {
-                if form.comment.isEmpty {
-                    Text("Tell us more")
-                        .foregroundColor(Palette.ink3)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 14)
-                        .allowsHitTesting(false)
-                }
-                TextEditor(text: Binding(
-                    get: { center.form?.comment ?? "" },
-                    set: { center.form?.comment = String($0.prefix(FeedbackRequest.Limits.comment)) }))
-                    .focused($commentFocused)
-                    .frame(minHeight: 120)
-                    .scrollContentBackground(.hidden)
-                    .padding(6)
-            }
-            .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
-            .overlay(RoundedRectangle(cornerRadius: 8)
-                .stroke(commentFocused ? Palette.ink : Palette.line, lineWidth: 1))
-            .accessibilityLabel(Text("Tell us what happened"))
+            textBox(text: Binding(
+                        get: { center.form?.comment ?? "" },
+                        set: { center.form?.comment = String($0.prefix(FeedbackRequest.Limits.comment)) }),
+                    placeholder: "Tell us more", field: .comment, minHeight: 120,
+                    label: form.entry == .check ? "What happened?" : "Tell us what happened")
             Text("\(form.comment.count) / 2000")
                 .font(.caption)
                 .foregroundColor(Palette.ink3)
         }
+    }
+
+    /// "What should it be?" — the user's corrected text (`expectedText`), optional.
+    private func expectedBox(_ form: FeedbackForm) -> some View {
+        textBox(text: Binding(
+                    get: { center.form?.expectedText ?? "" },
+                    set: { center.form?.expectedText = String($0.prefix(FeedbackRequest.Limits.expectedText)) }),
+                placeholder: "Correct the text here (optional)", field: .expected, minHeight: 100,
+                label: "What should it be?")
+    }
+
+    private func textBox(text: Binding<String>, placeholder: LocalizedStringKey, field: Field,
+                         minHeight: CGFloat, label: LocalizedStringKey) -> some View {
+        ZStack(alignment: .topLeading) {
+            if text.wrappedValue.isEmpty {
+                Text(placeholder)
+                    .foregroundColor(Palette.ink3)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 14)
+                    .allowsHitTesting(false)
+            }
+            TextEditor(text: text)
+                .focused($focus, equals: field)
+                .frame(minHeight: minHeight)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+        }
+        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.panel))
+        .overlay(RoundedRectangle(cornerRadius: 8)
+            .stroke(focus == field ? Palette.ink : Palette.line, lineWidth: 1))
+        .accessibilityLabel(Text(label))
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey,
@@ -145,7 +175,8 @@ struct ReportProblemButton: View {
 }
 
 extension View {
-    /// The Report a problem sheet and its "Thanks" alert, on a screen that won't unload.
+    /// The feedback sheet (Report a problem, the check report, 👎) and its "Thanks" alert,
+    /// on a screen that won't unload.
     func reportProblemSheet(_ center: FeedbackCenter) -> some View {
         modifier(ReportProblemSheet(center: center))
     }
@@ -156,7 +187,7 @@ private struct ReportProblemSheet: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: Binding(get: { center.form?.entry == .report },
+            .sheet(isPresented: Binding(get: { center.form != nil },
                                         set: { if !$0 { center.dismiss() } })) {
                 ReportProblemView(center: center)
             }

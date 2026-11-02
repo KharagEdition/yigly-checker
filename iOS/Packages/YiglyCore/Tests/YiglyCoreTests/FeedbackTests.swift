@@ -117,6 +117,94 @@ final class FeedbackTests: XCTestCase {
                        ["original": "go", "replacement": "goes", "type": "grammar"])
     }
 
+    // MARK: Full check report (1.5)
+
+    func testCheckReportCarriesSuggestionsWithStatusExpectedTextAndDocument() throws {
+        let feedback = FeedbackRequest(
+            feature: .grammar, call: AICall(requestId: "rid-9", model: "gemini-2.5-flash", provider: "gemini"),
+            issues: [.missedError], comment: "It missed 'phon'.",
+            inputText: "Hello, how can I get my phon bak so I can ply games on it?",
+            expectedText: "Hello, how can I get my phone back so I can play games on it?",
+            suggestions: [
+                .init(original: "bak", replacement: "back", type: "spelling", status: .accepted),
+                .init(original: "ply", replacement: "play", type: "spelling", status: .dismissed),
+                .init(original: "phon", replacement: "phone", type: "spelling", status: .pending),
+            ],
+            documentId: "doc_42", documentTitle: "Untitled document", language: "en", screen: "editor")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+
+        XCTAssertEqual(Set(json.keys), ["feature", "requestId", "issues", "comment", "inputText", "expectedText",
+                                        "suggestions", "documentId", "documentTitle", "model", "provider",
+                                        "language", "platform", "screen"])
+        XCTAssertNil(json["rating"], "the report is not a 👎")
+        XCTAssertEqual(json["issues"] as? [String], ["missed_error"])
+        XCTAssertEqual(json["expectedText"] as? String,
+                       "Hello, how can I get my phone back so I can play games on it?")
+        XCTAssertEqual(json["documentId"] as? String, "doc_42")
+        XCTAssertEqual(json["documentTitle"] as? String, "Untitled document")
+        let suggestions = try XCTUnwrap(json["suggestions"] as? [[String: String]])
+        XCTAssertEqual(suggestions, [
+            ["original": "bak", "replacement": "back", "type": "spelling", "status": "accepted"],
+            ["original": "ply", "replacement": "play", "type": "spelling", "status": "dismissed"],
+            ["original": "phon", "replacement": "phone", "type": "spelling", "status": "pending"],
+        ])
+    }
+
+    func testCheckReportWithoutRequestIdOrSuggestions() throws {
+        // A re-check that sent nothing to the server, which found nothing: no request id, no suggestions.
+        var feedback = FeedbackRequest(feature: .grammar, issues: [.missedError], comment: "Missed a typo",
+                                       inputText: "Helo", suggestions: [])
+        feedback.expectedText = "   "
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+
+        XCTAssertNil(json["requestId"])
+        XCTAssertNil(json["suggestions"], "an empty list is left out")
+        XCTAssertNil(json["expectedText"], "a blank box is left out")
+        XCTAssertNil(json["documentId"])
+        XCTAssertNil(json["documentTitle"])
+        XCTAssertTrue(feedback.hasContent)
+    }
+
+    func testCheckReportLimits() throws {
+        let many = (0..<250).map { _ in
+            FeedbackRequest.CheckSuggestion(original: String(repeating: "o", count: 600),
+                                            replacement: nil, type: String(repeating: "t", count: 50),
+                                            status: .pending)
+        }
+        let feedback = FeedbackRequest(feature: .grammar, comment: "x",
+                                       expectedText: String(repeating: "e", count: 20_050),
+                                       suggestions: many, documentId: "  doc_1  ",
+                                       documentTitle: String(repeating: "T", count: 250))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+
+        XCTAssertEqual((json["expectedText"] as? String)?.count, 20_000)
+        let suggestions = try XCTUnwrap(json["suggestions"] as? [[String: Any]])
+        XCTAssertEqual(suggestions.count, 200)
+        XCTAssertEqual((suggestions[0]["original"] as? String)?.count, 500)
+        XCTAssertEqual((suggestions[0]["type"] as? String)?.count, 40)
+        XCTAssertNil(suggestions[0]["replacement"])
+        XCTAssertEqual(suggestions[0]["status"] as? String, "pending")
+        XCTAssertEqual(json["documentId"] as? String, "doc_1")
+        XCTAssertEqual((json["documentTitle"] as? String)?.count, 200)
+    }
+
+    func testExpectedTextOnAThumbsDown() throws {
+        let feedback = FeedbackRequest(feature: .translation, rating: .down, inputText: "Hello",
+                                       outputText: "བཀྲ་ཤིས།", expectedText: "བཀྲ་ཤིས་བདེ་ལེགས།",
+                                       sourceLanguage: "auto", targetLanguage: "bo")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+        XCTAssertEqual(json["rating"] as? String, "down")
+        XCTAssertEqual(json["expectedText"] as? String, "བཀྲ་ཤིས་བདེ་ལེགས།")
+        XCTAssertNil(json["suggestions"])
+    }
+
+    func testCheckReportChipsPutMissedErrorFirst() {
+        let choices = FeedbackRequest.Issue.checkReportChoices
+        XCTAssertEqual(choices.first, .missedError)
+        XCTAssertEqual(choices.last, .other)
+        XCTAssertEqual(Set(choices), Set(FeedbackRequest.Issue.choices(for: .grammar)))
+    }
+
     func testReportAProblemHasNoRating() throws {
         let feedback = FeedbackRequest(feature: .general, issues: [.appBug], comment: "The keyboard froze")
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
