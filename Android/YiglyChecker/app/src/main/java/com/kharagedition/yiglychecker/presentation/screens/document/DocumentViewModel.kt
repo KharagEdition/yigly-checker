@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.feedback.DocumentRef
 import com.kharagedition.yiglychecker.data.feedback.WorkingText
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
@@ -64,7 +65,9 @@ class DocumentViewModel @Inject constructor(
         voiceSample = { appPreferences.cachedProfile?.preferences?.voiceSample },
         events = Analytics,
         screen = AssistantController.SCREEN_EDITOR,
-        feedback = Analytics.feedbackSession(viewModelScope)
+        feedback = Analytics.feedbackSession(viewModelScope),
+        // Feedback on this document names it, so a report can be traced back (a new draft has no id yet).
+        document = { _state.value.document.let { d -> DocumentRef(d.id, d.title) } }
     )
 
     /** Characters the plan sends per request; null = no cap (no counter shown). */

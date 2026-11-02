@@ -46,4 +46,12 @@
     <string name="f_include_text">Include the text I\'m working on</string>
     <string name="f_report_notice">Your message goes to the Yigly team so we can fix it. Don\'t include private information.</string>
     <string name="f_report_sent">Thanks — we got your report.</string>
+
+    <!-- Feedback on a grammar check: thumbs after every check, and the full report (1.5).
+         TODO(bo, native review): English placeholders, see the note at the top. -->
+    <string name="f_report_check">Report a problem with this check</string>
+    <string name="f_check_report_title">Report a problem with this check</string>
+    <string name="f_expected_label">What should it be?</string>
+    <string name="f_expected_hint">What should it be? (optional)</string>
+    <string name="f_check_report_notice">Your text, the document name and this check\'s suggestions will be sent to the Yigly team so we can fix it. Don\'t include private information.</string>
 </resources>

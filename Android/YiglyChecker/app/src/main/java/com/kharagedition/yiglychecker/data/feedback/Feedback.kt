@@ -48,6 +48,28 @@ data class SuggestionRef(
     @SerializedName("type") val type: String
 )
 
+/** What the user did with a suggestion of a check (`suggestions[].status`, 1.5). */
+enum class SuggestionStatus(val api: String) {
+    /** Still shown. */
+    PENDING("pending"),
+    ACCEPTED("accepted"),
+    DISMISSED("dismissed")
+}
+
+/** One suggestion of the check being reported, with what the user did with it. */
+data class SuggestionReport(
+    @SerializedName("original") val original: String,
+    @SerializedName("replacement") val replacement: String,
+    @SerializedName("type") val type: String,
+    @SerializedName("status") val status: String
+) {
+    constructor(original: String, replacement: String, type: String, status: SuggestionStatus) :
+        this(original, replacement, type, status.api)
+}
+
+/** The saved document the text belongs to (`documentId` / `documentTitle`). */
+data class DocumentRef(val id: String, val title: String?)
+
 /**
  * The AI result feedback is about: what was sent, what came back, and how. Built by the screen
  * that shows the result; [requestId] is the `X-Request-ID` of that AI call.
@@ -66,6 +88,10 @@ data class FeedbackTarget(
     val tone: String? = null,
     val voice: String? = null,
     val suggestion: SuggestionRef? = null,
+    /** The saved document the text belongs to, when editing one. */
+    val document: DocumentRef? = null,
+    /** Full check report: every suggestion of the check and what the user did with it. */
+    val suggestions: List<SuggestionReport>? = null,
     /** Tells apart several results of one call (the three Rewrite versions). Not sent. */
     val variant: String? = null
 ) {
@@ -89,6 +115,10 @@ data class FeedbackRequest(
     @SerializedName("inputText") val inputText: String? = null,
     @SerializedName("outputText") val outputText: String? = null,
     @SerializedName("suggestion") val suggestion: SuggestionRef? = null,
+    @SerializedName("expectedText") val expectedText: String? = null,
+    @SerializedName("suggestions") val suggestions: List<SuggestionReport>? = null,
+    @SerializedName("documentId") val documentId: String? = null,
+    @SerializedName("documentTitle") val documentTitle: String? = null,
     @SerializedName("model") val model: String? = null,
     @SerializedName("provider") val provider: String? = null,
     @SerializedName("language") val language: String? = null,
@@ -105,11 +135,16 @@ data class FeedbackRequest(
         const val MAX_INPUT = 10_000
         const val MAX_OUTPUT = 20_000
         const val MAX_COMMENT = 2_000
+        const val MAX_EXPECTED = 20_000
         private const val MAX_SUGGESTION = 500
+        private const val MAX_SUGGESTIONS = 200
+        private const val MAX_TITLE = 200
 
         /**
          * The request for [target]. Text is trimmed to what the server takes, blank values are left out,
          * and [includeText] = false (Report a problem without the tick box) drops the user's text.
+         * [expectedText] is what the user says the result should have been ("What should it be?");
+         * it is left out when blank or when it is just the input text unchanged.
          */
         fun build(
             target: FeedbackTarget,
@@ -118,7 +153,8 @@ data class FeedbackRequest(
             comment: String? = null,
             anonId: String? = null,
             appVersion: String? = null,
-            includeText: Boolean = true
+            includeText: Boolean = true,
+            expectedText: String? = null
         ): FeedbackRequest = FeedbackRequest(
             feature = target.feature.api,
             requestId = target.requestId.clean(64),
@@ -130,6 +166,15 @@ data class FeedbackRequest(
             suggestion = target.suggestion?.let {
                 SuggestionRef(it.original.take(MAX_SUGGESTION), it.replacement.take(MAX_SUGGESTION), it.type.take(40))
             },
+            expectedText = expectedText
+                ?.takeIf { it.isNotBlank() && it != target.inputText }
+                ?.take(MAX_EXPECTED),
+            suggestions = target.suggestions
+                ?.take(MAX_SUGGESTIONS)
+                ?.map { SuggestionReport(it.original.take(MAX_SUGGESTION), it.replacement.take(MAX_SUGGESTION), it.type.take(40), it.status) }
+                ?.takeIf { it.isNotEmpty() },
+            documentId = target.document?.id.clean(64),
+            documentTitle = target.document?.takeIf { it.id.isNotBlank() }?.title.clean(MAX_TITLE),
             model = target.model.clean(80),
             provider = target.provider.clean(40),
             language = target.language.clean(20),

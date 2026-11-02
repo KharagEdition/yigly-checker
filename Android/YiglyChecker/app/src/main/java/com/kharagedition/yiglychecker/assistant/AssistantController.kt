@@ -1,6 +1,7 @@
 package com.kharagedition.yiglychecker.assistant
 
 import com.kharagedition.yiglychecker.data.analytics.EventSink
+import com.kharagedition.yiglychecker.data.feedback.DocumentRef
 import com.kharagedition.yiglychecker.data.feedback.FeedbackFeature
 import com.kharagedition.yiglychecker.data.feedback.FeedbackTarget
 import com.kharagedition.yiglychecker.data.feedback.SuggestionRef
@@ -129,7 +130,8 @@ data class TranslateState(
  * [voiceSample] the account's own writing for the Humanizer's "My voice".
  *
  * [screen] names where the sheet is (`assistant_sheet` over other apps, `editor` in the app) for
- * events and feedback; [feedback] is null where results get no thumbs (the tutorial).
+ * events and feedback; [feedback] is null where results get no thumbs (the tutorial). [document] is
+ * the saved document being edited, when there is one, so feedback can be traced back to it.
  */
 class AssistantController(
     private val repository: AssistantRepository,
@@ -142,7 +144,8 @@ class AssistantController(
     private val voiceSample: () -> String? = { null },
     private val events: EventSink = EventSink.None,
     val screen: String = SCREEN_EDITOR,
-    val feedback: FeedbackSession? = null
+    val feedback: FeedbackSession? = null,
+    private val document: () -> DocumentRef? = { null }
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -521,7 +524,10 @@ class AssistantController(
 
     // ── Feedback targets (what a thumbs up / down is about) ──────────────
 
-    /** The finished grammar check, or null while there is none. */
+    /**
+     * The finished grammar check, or null while there is none. There is one whatever the check found
+     * (also "No suggestions", after Accept all, or when Check now had nothing new to send).
+     */
     fun grammarTarget(): FeedbackTarget? {
         val s = session.state.value
         if (s.status != CheckStatus.READY) return null
@@ -534,9 +540,20 @@ class AssistantController(
             outputText = session.previewAllApplied() ?: input,
             model = s.model,
             provider = s.provider,
-            language = writingLanguage(input)
+            language = writingLanguage(input),
+            document = savedDocument()
         )
     }
+
+    /**
+     * "Report a problem with this check": the check with every suggestion and what the user did with
+     * it (docs/design/FEEDBACK-AND-TRACKING.md, 1.5). Null while there is no finished check.
+     */
+    fun checkReportTarget(): FeedbackTarget? =
+        grammarTarget()?.copy(suggestions = session.suggestionReport())
+
+    /** The document being edited, once it is saved (a new draft has no id yet). */
+    private fun savedDocument(): DocumentRef? = document()?.takeIf { it.id.isNotBlank() }
 
     /** "Wrong suggestion?" on one fix: the suggestion, with the whole text as input. */
     fun suggestionTarget(issue: ReviewIssue): FeedbackTarget {

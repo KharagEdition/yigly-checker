@@ -153,8 +153,34 @@ private fun ThumbButton(filled: Boolean, enabled: Boolean, up: Boolean, label: S
 /** The quiet "Wrong suggestion?" text button on a grammar suggestion card. */
 @Composable
 fun WrongSuggestionButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    QuietTextButton(stringResource(R.string.f_wrong_suggestion), onClick, modifier)
+}
+
+/**
+ * Thumbs for a finished grammar check plus the quiet "Report a problem with this check" button that
+ * opens the full report (docs/design/FEEDBACK-AND-TRACKING.md, 1.5). [target] is the check the thumbs
+ * rate; [onReport] opens the report. Shows nothing while there is no finished check ([target] null).
+ */
+@Composable
+fun GrammarCheckFeedback(
+    feedback: FeedbackSession,
+    target: FeedbackTarget?,
+    onReport: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (target == null) return
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        FeedbackThumbs(feedback, target)
+        Spacer(Modifier.width(2.dp))
+        QuietTextButton(stringResource(R.string.f_report_check), onReport)
+    }
+}
+
+/** A quiet text button: small `ink-3` text, no outline. */
+@Composable
+private fun QuietTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(R.string.f_wrong_suggestion),
+        text = text,
         style = SmallStyle,
         color = bw.ink3,
         modifier = modifier
@@ -223,6 +249,7 @@ private fun <T> mutableLast() = Last<T>()
 @Composable
 private fun SheetContent(draft: FeedbackDraft, feedback: FeedbackSession) {
     val report = draft.entry == FeedbackEntry.REPORT
+    val check = draft.entry == FeedbackEntry.CHECK
     Column(
         Modifier
             .navigationBarsPadding()
@@ -239,7 +266,13 @@ private fun SheetContent(draft: FeedbackDraft, feedback: FeedbackSession) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            stringResource(if (report) R.string.f_report_title else R.string.f_sheet_title),
+            stringResource(
+                when {
+                    report -> R.string.f_report_title
+                    check -> R.string.f_check_report_title
+                    else -> R.string.f_sheet_title
+                }
+            ),
             style = TitleStyle,
             color = bw.ink,
             modifier = Modifier.semantics { heading() }
@@ -268,13 +301,27 @@ private fun SheetContent(draft: FeedbackDraft, feedback: FeedbackSession) {
         }
 
         Spacer(Modifier.height(14.dp))
+        val commentHint = stringResource(if (draft.commentRequired) R.string.f_report_comment_hint else R.string.f_comment_hint)
         InkTextField(
             value = draft.comment,
             onValueChange = feedback::setComment,
-            placeholder = stringResource(if (report) R.string.f_report_comment_hint else R.string.f_comment_hint),
+            placeholder = commentHint,
             minLines = 3,
-            label = stringResource(if (report) R.string.f_report_comment_hint else R.string.f_comment_hint)
+            label = commentHint
         )
+
+        // "What should it be?" — what the result should have been. Pre-filled with the text on the check
+        // report so it can be corrected in place; empty under a 👎.
+        if (draft.offersExpectedText) {
+            Spacer(Modifier.height(10.dp))
+            InkTextField(
+                value = draft.expectedText,
+                onValueChange = feedback::setExpectedText,
+                placeholder = stringResource(R.string.f_expected_hint),
+                minLines = if (check) 3 else 2,
+                label = stringResource(R.string.f_expected_label)
+            )
+        }
 
         if (report && draft.target.inputText != null) {
             Row(
@@ -295,7 +342,13 @@ private fun SheetContent(draft: FeedbackDraft, feedback: FeedbackSession) {
         }
 
         Text(
-            stringResource(if (report) R.string.f_report_notice else R.string.f_notice),
+            stringResource(
+                when {
+                    report -> R.string.f_report_notice
+                    check -> R.string.f_check_report_notice
+                    else -> R.string.f_notice
+                }
+            ),
             style = SmallStyle,
             color = bw.ink3,
             modifier = Modifier.padding(top = 10.dp)
