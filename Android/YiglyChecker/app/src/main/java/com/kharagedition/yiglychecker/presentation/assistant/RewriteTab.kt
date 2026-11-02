@@ -143,6 +143,15 @@ fun RewriteTab(
             VoiceRow(selected = rewrite.voice, onSelect = controller::selectVoice)
         }
 
+        if (rewrite.mode.usesExtras && rewrite.current != null && !rewrite.loading) {
+            TextButton(onClick = controller::moreVersions, modifier = Modifier.height(40.dp)) {
+                Text(
+                    text = stringResource(R.string.a_more_versions, stringResource(rewrite.mode.labelRes())),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+
         if (rewrite.results.size > 1) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -216,6 +225,13 @@ private fun ResultArea(
                 )
                 TextButton(onClick = controller::retryRewrite) { Text(stringResource(R.string.a_retry)) }
             }
+            // A tone runs only when its tile is tapped: until then, say so instead of spinning.
+            !loading && rewrite.current == null && rewrite.mode.usesExtras -> Text(
+                text = stringResource(R.string.a_rewrite_pick),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
             loading || rewrite.current == null -> LoadingBars()
             else -> {
                 val result = rewrite.current.orEmpty()

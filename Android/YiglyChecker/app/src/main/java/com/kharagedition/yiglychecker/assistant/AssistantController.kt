@@ -138,7 +138,7 @@ class AssistantController(
         _tab.value = tab
         when (tab) {
             AssistantTab.REVIEW -> session.check()
-            AssistantTab.REWRITE -> refreshRewrite()
+            AssistantTab.REWRITE -> onRewriteOpened()
             AssistantTab.TRANSLATE -> ensureTranslation()
         }
     }
@@ -160,6 +160,23 @@ class AssistantController(
 
     // ── Rewrite ──────────────────────────────────────────────────────────
 
+    /**
+     * Opening Rewrite spends nothing: the saved style is only pre-selected. Improve (grammar fixes,
+     * free) still runs straight away, as before. A tone runs when its tile is tapped.
+     */
+    private fun onRewriteOpened() {
+        val r = _rewrite.value
+        when {
+            r.mode == RewriteMode.IMPROVE -> refreshRewrite()
+            r.mode.usesExtras -> extrasLock()?.let { lock ->
+                // Show why the tones are locked; still no request.
+                _rewrite.update { it.copy(loading = false, results = emptyList(), error = lock.message(), planError = lock) }
+            }
+            else -> Unit
+        }
+    }
+
+    /** Runs [mode], also when it is already the selected one (tapping the pre-selected tile runs it). */
     fun selectRewriteMode(mode: RewriteMode) {
         _rewrite.update { RewriteState(mode = mode, voice = it.voice) }
         refreshRewrite()
@@ -178,6 +195,13 @@ class AssistantController(
     }
 
     fun retryRewrite() = refreshRewrite()
+
+    /** "3 more versions": asks again for the same style and shows the new versions. */
+    fun moreVersions() {
+        if (!_rewrite.value.mode.usesExtras) return
+        _rewrite.update { RewriteState(mode = it.mode, voice = it.voice) }
+        refreshRewrite()
+    }
 
     private fun refreshRewrite() {
         val text = session.state.value.text

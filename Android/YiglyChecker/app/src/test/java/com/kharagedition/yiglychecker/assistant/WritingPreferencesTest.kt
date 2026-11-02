@@ -3,7 +3,11 @@ package com.kharagedition.yiglychecker.assistant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import com.kharagedition.yiglychecker.data.remote.dto.ToneAdjustmentResponse
+import com.kharagedition.yiglychecker.domain.model.ApiResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** The account's writing preferences as the assistant applies them: Rewrite style and Translate target. */
@@ -39,23 +43,78 @@ class WritingPreferencesTest {
     }
 
     @Test
-    fun `rewrite opens on the account's style`() = runTest {
+    fun `rewrite pre-selects the account's style without running it`() = runTest {
         val repo = FakeAssistantRepository()
         val c = controller(repo, style = "formal")
         c.session.setText(english)
         c.onSheetOpened(AssistantTab.REWRITE)
         settle()
         assertEquals(RewriteMode.FORMAL, c.rewrite.value.mode)
-        assertEquals("formal-1", c.rewrite.value.current)
+        assertNull(c.rewrite.value.current)
+        assertFalse(c.rewrite.value.loading)
+        assertEquals(0, repo.toneCalls)
     }
 
     @Test
-    fun `rewrite opens on simple when no style is saved`() = runTest {
-        val c = controller(FakeAssistantRepository())
+    fun `rewrite pre-selects simple when no style is saved, and tapping it runs it`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
         c.session.setText(english)
         c.onSheetOpened(AssistantTab.REWRITE)
         settle()
         assertEquals(RewriteMode.SIMPLE, c.rewrite.value.mode)
+        assertEquals(0, repo.toneCalls)
+
+        c.selectRewriteMode(RewriteMode.SIMPLE)
+        settle()
+        assertEquals(1, repo.toneCalls)
+        assertEquals("simple-1", c.rewrite.value.current)
+    }
+
+    @Test
+    fun `reopening the rewrite tab keeps the result and runs nothing`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
+        c.session.setText(english)
+        c.onSheetOpened(AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.SHORTER)
+        settle()
+        c.openTab(AssistantTab.REVIEW)
+        c.openTab(AssistantTab.REWRITE)
+        settle()
+        assertEquals(1, repo.toneCalls)
+        assertEquals("shorter-1", c.rewrite.value.current)
+    }
+
+    @Test
+    fun `3 more asks again for the same style`() = runTest {
+        val repo = FakeAssistantRepository()
+        var round = 0
+        repo.tone = { _, t -> round++; ApiResult.Success(ToneAdjustmentResponse(variations = listOf("$t-r$round-a", "$t-r$round-b", "$t-r$round-c"))) }
+        val c = controller(repo)
+        c.session.setText(english)
+        c.onSheetOpened(AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        settle()
+        c.nextVersion()
+        c.moreVersions()
+        settle()
+        assertEquals(2, repo.toneCalls)
+        assertEquals(RewriteMode.FORMAL, c.rewrite.value.mode)
+        assertEquals("formal-r2-a", c.rewrite.value.current)
+        assertEquals(3, c.rewrite.value.results.size)
+    }
+
+    @Test
+    fun `3 more does nothing for improve`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo, style = "standard")
+        c.session.setText(english)
+        c.onSheetOpened(AssistantTab.REWRITE)
+        settle()
+        c.moreVersions()
+        settle()
+        assertEquals(0, repo.toneCalls)
     }
 
     @Test

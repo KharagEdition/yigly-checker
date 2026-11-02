@@ -78,6 +78,9 @@
     <string name="a_use_version">Use this version</string>
     <string name="a_version_of">Version %1$d of %2$d</string>
     <string name="a_next_version">Next version</string>
+    <string name="a_rewrite_pick">Tap a style below to rewrite your text.</string>
+    <!-- Asks for three new versions of the same style, e.g. "3 more Simple versions" -->
+    <string name="a_more_versions">3 more %1$s versions</string>
     <string name="a_voice">Voice</string>
     <string name="a_voice_natural">Natural</string>
     <string name="a_voice_scholar">Scholar</string>
