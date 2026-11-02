@@ -55,8 +55,8 @@ interface AssistantRepository {
     suspend fun adjustTone(text: String, tone: String, fresh: Boolean = false): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
 
-    /** Premium. [voice] is natural, scholar, storyteller or concise. */
-    suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse>
+    /** Premium. [voice] is natural, scholar, storyteller, concise or custom ([voiceSample], 50+ characters). */
+    suspend fun humanize(text: String, voice: String, voiceSample: String? = null): ApiResult<HumanizeResponse>
 
     suspend fun translate(
         text: String,

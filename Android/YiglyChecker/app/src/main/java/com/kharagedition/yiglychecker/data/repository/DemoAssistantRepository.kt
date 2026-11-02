@@ -94,7 +94,7 @@ class DemoAssistantRepository(private val latencyMillis: Long = 600) : Assistant
         )
     }
 
-    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> {
+    override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> {
         delay(latencyMillis)
         return ApiResult.Success(HumanizeResponse(original = text, humanized = "[$voice] $text", voice = voice))
     }

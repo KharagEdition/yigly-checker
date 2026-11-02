@@ -54,7 +54,52 @@ class AssistantControllerTest {
     }
 
     @Test
-    fun `a tone gives versions that can be cycled`() = runTest {
+    fun `tabs are review, rewrite, humanize, translate in that order`() {
+        assertEquals(
+            listOf(AssistantTab.REVIEW, AssistantTab.REWRITE, AssistantTab.HUMANIZE, AssistantTab.TRANSLATE),
+            AssistantTab.entries
+        )
+    }
+
+    @Test
+    fun `the rewrite grid is the eight styles in order, without humanize`() {
+        assertEquals(
+            listOf("IMPROVE", "FORMAL", "SIMPLE", "SHORTER", "LONGER", "ACADEMIC", "FUNNY", "STANDARD"),
+            RewriteMode.entries.map { it.name }
+        )
+        assertFalse(RewriteMode.entries.any { it.name.contains("HUMANIZE") || it.apiTone == "humanize" })
+    }
+
+    @Test
+    fun `the standard tile asks for the standard tone`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
+        c.open(english, AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.STANDARD)
+        settle()
+        assertEquals(listOf("standard"), repo.toneNames)
+        assertEquals("standard-1", c.rewrite.value.current)
+    }
+
+    @Test
+    fun `opening rewrite or humanize, or picking a voice, sends no request`() = runTest {
+        val repo = FakeAssistantRepository()
+        val session = CheckSession(repo, backgroundScope, debounceMillis = 1_000)
+        val c = AssistantController(repo, session, backgroundScope, isPaid = { true }, startMode = { RewriteMode.SIMPLE })
+        session.setText(english)
+        c.onSheetOpened(AssistantTab.REWRITE)
+        c.openTab(AssistantTab.HUMANIZE)
+        c.selectVoice(HumanizeVoice.SCHOLAR)
+        settle()
+        assertEquals(0, repo.toneCalls)
+        assertEquals(0, repo.humanizeCalls)
+        assertEquals(RewriteMode.SIMPLE, c.rewrite.value.mode)
+        assertNull(c.rewrite.value.current)
+        assertNull(c.humanize.value.result)
+    }
+
+    @Test
+    fun `the first card is chosen by default and use applies the chosen card`() = runTest {
         val repo = FakeAssistantRepository()
         val c = controller(repo)
         c.open(english, AssistantTab.REWRITE)
@@ -62,12 +107,37 @@ class AssistantControllerTest {
 
         c.selectRewriteMode(RewriteMode.FORMAL)
         settle()
+        assertEquals(0, c.rewrite.value.index)
         assertEquals("formal-1", c.rewrite.value.current)
-        c.nextVersion()
-        assertEquals("formal-2", c.rewrite.value.current)
-        c.nextVersion()
-        c.nextVersion()
-        assertEquals("formal-1", c.rewrite.value.current)
+        c.selectVersion(2)
+        assertEquals("formal-3", c.rewrite.value.current)
+        c.selectVersion(7) // out of range: ignored
+        assertEquals(2, c.rewrite.value.index)
+
+        assertEquals("formal-3", c.useRewrite())
+        assertEquals("formal-3", c.session.state.value.text)
+    }
+
+    @Test
+    fun `results are kept per style for the same text`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo)
+        c.open(english, AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        settle()
+        c.selectRewriteMode(RewriteMode.FUNNY)
+        settle()
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        settle()
+        assertEquals(2, repo.toneCalls)
+        assertEquals(listOf("formal-1", "formal-2", "formal-3"), c.rewrite.value.results)
+
+        // New text: the kept results no longer apply.
+        c.session.setText("Another text entirely")
+        c.onTextChanged()
+        c.selectRewriteMode(RewriteMode.FORMAL)
+        settle()
+        assertEquals(3, repo.toneCalls)
     }
 
     @Test
@@ -84,14 +154,16 @@ class AssistantControllerTest {
     }
 
     @Test
-    fun `humanize on a free plan asks to upgrade and makes no request`() = runTest {
+    fun `humanize on a free plan shows the premium notice and makes no request`() = runTest {
         val repo = FakeAssistantRepository()
         val c = controller(repo, paid = false)
-        c.open(english, AssistantTab.REWRITE)
-        c.selectRewriteMode(RewriteMode.HUMANIZE)
+        c.open(english, AssistantTab.HUMANIZE)
         settle()
+        assertTrue(c.humanize.value.premiumRequired)
 
-        assertTrue(c.rewrite.value.premiumRequired)
+        c.runHumanize()
+        settle()
+        assertTrue(c.humanize.value.premiumRequired)
         assertEquals(0, repo.humanizeCalls)
     }
 
@@ -99,15 +171,44 @@ class AssistantControllerTest {
     fun `humanize on a paid plan returns the text in the chosen voice`() = runTest {
         val repo = FakeAssistantRepository()
         val c = controller(repo, paid = true)
-        c.open(english, AssistantTab.REWRITE)
-        c.selectRewriteMode(RewriteMode.HUMANIZE)
+        c.open(english, AssistantTab.HUMANIZE)
         settle()
-        assertEquals("human(natural):$english", c.rewrite.value.current)
+        assertEquals(0, repo.humanizeCalls)
+
+        c.runHumanize()
+        settle()
+        assertEquals("human(natural):$english", c.humanize.value.result)
 
         c.selectVoice(HumanizeVoice.SCHOLAR)
+        assertNull(c.humanize.value.result)
+        c.runHumanize()
         settle()
-        assertEquals("human(scholar):$english", c.rewrite.value.current)
-        assertEquals(RewriteMode.HUMANIZE, c.rewrite.value.mode)
+        assertEquals("human(scholar):$english", c.humanize.value.result)
+
+        assertEquals("human(scholar):$english", c.useHumanized())
+        assertEquals("human(scholar):$english", c.session.state.value.text)
+    }
+
+    @Test
+    fun `my voice needs a sample of 50 characters and sends it`() = runTest {
+        val repo = FakeAssistantRepository()
+        var sample: String? = "too short"
+        val session = CheckSession(repo, backgroundScope, debounceMillis = 1_000)
+        val c = AssistantController(repo, session, backgroundScope, isPaid = { true }, voiceSample = { sample })
+        session.setText(english)
+        c.onSheetOpened(AssistantTab.HUMANIZE)
+        c.selectVoice(HumanizeVoice.MY_VOICE)
+        assertFalse(c.canUseVoice(HumanizeVoice.MY_VOICE))
+        c.runHumanize()
+        settle()
+        assertEquals(0, repo.humanizeCalls)
+
+        sample = "I write short, warm sentences and I like to end with a question?"
+        assertTrue(c.canUseVoice(HumanizeVoice.MY_VOICE))
+        c.runHumanize()
+        settle()
+        assertEquals(listOf<String?>(sample), repo.humanizeSamples)
+        assertEquals("human(custom):$english", c.humanize.value.result)
     }
 
     @Test
@@ -115,12 +216,12 @@ class AssistantControllerTest {
         val repo = FakeAssistantRepository()
         repo.humanizeResult = { _, _ -> ApiResult.Error("Premium plan only", 403, "PREMIUM_REQUIRED") }
         val c = controller(repo, paid = true) // the app thought the account was paid
-        c.open(english, AssistantTab.REWRITE)
-        c.selectRewriteMode(RewriteMode.HUMANIZE)
+        c.open(english, AssistantTab.HUMANIZE)
+        c.runHumanize()
         settle()
 
-        assertTrue(c.rewrite.value.premiumRequired)
-        assertNull(c.rewrite.value.error)
+        assertTrue(c.humanize.value.premiumRequired)
+        assertNull(c.humanize.value.error)
     }
 
     @Test

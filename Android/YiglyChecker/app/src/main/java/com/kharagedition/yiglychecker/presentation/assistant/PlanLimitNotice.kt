@@ -88,36 +88,18 @@ fun PlanLimitError.canUpgrade(): Boolean = when (this) {
 }
 
 /**
- * A tinted box for the Rewrite and Translate tabs: why the plan refused, and an Upgrade button.
- * When Rewrite/Translate/Write are locked for the day it shows a lock.
+ * A notice card for the Rewrite, Humanize and Translate tabs: why the plan refused, and Upgrade.
+ * When Rewrite/Translate/Write are locked for the day it shows a lock and one sentence.
  */
 @Composable
-fun PlanLimitNotice(error: PlanLimitError, onUpgrade: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(if (error is PlanLimitError.ExtrasLimitReached) Icons.Filled.Lock else Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            Text(
-                planLimitTitle(error),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-        Text(
-            text = planLimitBody(error),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp)
-        )
-        if (error.canUpgrade()) {
-            Button(onClick = onUpgrade, shape = RoundedCornerShape(12.dp), modifier = Modifier.height(44.dp)) {
-                Text(stringResource(R.string.a_upgrade), style = MaterialTheme.typography.labelLarge)
-            }
-        }
-    }
+fun PlanLimitNotice(error: PlanLimitError, onUpgrade: () -> Unit, modifier: Modifier = Modifier) {
+    val locked = error is PlanLimitError.ExtrasLimitReached
+    NoticeCard(
+        icon = if (locked) Icons.Filled.Lock else Icons.Filled.Info,
+        title = if (locked) null else planLimitTitle(error),
+        body = planLimitBody(error),
+        modifier = modifier,
+        actionLabel = if (error.canUpgrade()) stringResource(R.string.a_upgrade) else null,
+        onAction = onUpgrade
+    )
 }

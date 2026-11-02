@@ -1,23 +1,16 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
-import com.kharagedition.yiglychecker.ui.theme.extra
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,39 +20,44 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.TranslateState
-import com.kharagedition.yiglychecker.ui.theme.tibetanAware
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 import kotlinx.coroutines.delay
 
-/** Tab 3: translate the whole text, Tibetan to English by default. */
+/** Tab 4: translate the whole text: from → to row, the result card, Copy and Use. */
 @Composable
 fun TranslateTab(
     controller: AssistantController,
@@ -100,30 +98,36 @@ fun TranslateTab(
             onPickSource = { picking = PickerFor.SOURCE },
             onPickTarget = { picking = PickerFor.TARGET }
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
 
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 96.dp)
+                .heightIn(min = 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Column {
-                // Original, quiet; then the translation in a tinted box.
+                // The original, quiet; then the translation in a card.
                 Text(
                     text = session.text,
-                    style = tibetanAware(session.text, MaterialTheme.typography.bodyLarge),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 4,
-                    modifier = Modifier.padding(bottom = 12.dp)
+                    style = textStyleFor(session.text, SheetBodyStyle),
+                    color = bw.ink3,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 10.dp)
                 )
                 ResultBox(translate, onRetry = controller::retryTranslation, onUpgrade = onUpgrade)
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
+        Spacer(Modifier.height(10.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            SecondaryButton(
+                text = stringResource(if (copied) R.string.a_copied else R.string.a_copy),
                 onClick = {
                     translate.result?.let {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -131,24 +135,14 @@ fun TranslateTab(
                         copied = true
                     }
                 },
-                enabled = translate.result != null,
-                modifier = Modifier.height(50.dp),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    text = stringResource(if (copied) R.string.a_copied else R.string.a_copy),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Button(
+                enabled = translate.result != null
+            )
+            Spacer(Modifier.weight(1f))
+            PrimaryButton(
+                text = stringResource(R.string.a_use),
                 onClick = { controller.useTranslation()?.let(onWriteText); onDone() },
-                enabled = translate.result != null,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp)
-            ) { Text(stringResource(R.string.a_replace_text), style = MaterialTheme.typography.labelLarge) }
+                enabled = translate.result != null && !translate.loading
+            )
         }
     }
 }
@@ -158,7 +152,7 @@ private enum class PickerFor { SOURCE, TARGET }
 @Composable
 private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSource: () -> Unit, onPickTarget: () -> Unit) {
     // The swap arrow turns half a turn each time it is used.
-    var turns by remember { mutableStateOf(0) }
+    var turns by remember { mutableIntStateOf(0) }
     val rotation by animateFloatAsState(turns * 180f, tween(300), label = "swapTurn")
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -166,13 +160,15 @@ private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSo
         IconButton(
             onClick = { turns++; onSwap() },
             modifier = Modifier
-                .size(46.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(bw.panel)
+                .border(1.dp, bw.line, CircleShape)
         ) {
             Icon(
                 Icons.Filled.SwapHoriz,
                 contentDescription = stringResource(R.string.a_swap_languages),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = bw.ink,
                 modifier = Modifier.graphicsLayer { rotationZ = rotation }
             )
         }
@@ -182,67 +178,45 @@ private fun LanguagePair(translate: TranslateState, onSwap: () -> Unit, onPickSo
 
 @Composable
 private fun LanguageChip(name: String, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(46.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.extra.sheet,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    Row(
+        modifier = modifier
+            .height(44.dp)
+            .clip(BwSmallShape)
+            .background(bw.panel)
+            .border(1.dp, bw.line, BwSmallShape)
+            .clickable(role = Role.DropdownList, onClick = onClick)
+            .padding(start = 12.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                name,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(
+            name,
+            style = SheetBodyStyle.copy(fontWeight = FontWeight.SemiBold),
+            color = bw.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Icon(Icons.Filled.ArrowDropDown, null, tint = bw.ink2)
     }
 }
 
 @Composable
 private fun ResultBox(translate: TranslateState, onRetry: () -> Unit, onUpgrade: () -> Unit) {
-    AnimatedContent(
-        targetState = Triple(translate.loading, translate.error, translate.result),
-        transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
-        label = "translateResult"
-    ) { (loading, error, result) ->
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
-                .padding(16.dp)
-        ) {
-            when {
-                loading || (error == null && result == null) -> LoadingBars()
-                error != null && translate.planError != null -> PlanLimitNotice(translate.planError, onUpgrade)
-                error != null -> Column {
-                    Text(
-                        text = stringResource(R.string.a_translate_error),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.a_retry)) }
-                }
-                else -> Text(
-                    text = result.orEmpty(),
-                    style = tibetanAware(result.orEmpty(), MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp)),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+    val error = translate.error
+    val result = translate.result
+    when {
+        error != null && translate.planError != null -> PlanLimitNotice(translate.planError, onUpgrade)
+        error != null -> NoticeCard(
+            icon = Icons.Filled.ErrorOutline,
+            title = stringResource(R.string.a_translate_error),
+            body = error,
+            actionLabel = stringResource(R.string.a_retry),
+            onAction = onRetry
+        )
+        translate.loading || result == null -> SkeletonCards(1)
+        else -> ResultCard(selected = true) {
+            Text(text = result, style = resultStyle(result, 17.sp), color = bw.ink)
         }
     }
 }

@@ -13,10 +13,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class AssistantTab { REVIEW, REWRITE, TRANSLATE }
+/** The sheet's tabs, in the order they show (ASSISTANT.md: Review · Rewrite · Humanize · Translate). */
+enum class AssistantTab { REVIEW, REWRITE, HUMANIZE, TRANSLATE }
 
-/** What the Rewrite tab produces. [IMPROVE] applies the grammar fixes; the rest change the tone. */
-enum class RewriteMode(val apiTone: String?, val isPremium: Boolean = false) {
+/**
+ * The Rewrite grid, in order (4 × 2): Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+ * [IMPROVE] applies the grammar fixes; the rest change the tone (`POST /v1/tone/adjust`).
+ */
+enum class RewriteMode(val apiTone: String?) {
     IMPROVE(null),
     FORMAL("formal"),
     SIMPLE("simple"),
@@ -24,51 +28,60 @@ enum class RewriteMode(val apiTone: String?, val isPremium: Boolean = false) {
     LONGER("longer"),
     ACADEMIC("academic"),
     FUNNY("funny"),
-    HUMANIZE(null, isPremium = true);
+    STANDARD("standard");
 
     /** Counts against the daily words for Rewrite/Tone, Translate and Write (the tone modes). */
     val usesExtras: Boolean get() = apiTone != null
 
     companion object {
-        /**
-         * The mode Rewrite opens on for the account's `preferences.rewriteStyle`. Unset or unknown is
-         * Simple. "standard" (neutral register) has no tile of its own, so it opens on Improve.
-         */
+        /** The mode Rewrite opens on for the account's `preferences.rewriteStyle`. Unset or unknown is Simple. */
         fun fromStyle(style: String?): RewriteMode = when (style?.lowercase()) {
             "formal" -> FORMAL
             "shorter" -> SHORTER
             "longer" -> LONGER
             "academic" -> ACADEMIC
             "funny" -> FUNNY
-            "standard" -> IMPROVE
+            "standard" -> STANDARD
             else -> SIMPLE
         }
     }
 }
 
-/** Voices for the Humanizer. The first is the default. */
+/** Voices for the Humanizer. The first is the default; [MY_VOICE] sends the account's voice sample. */
 enum class HumanizeVoice(val api: String) {
     NATURAL("natural"),
     SCHOLAR("scholar"),
     STORYTELLER("storyteller"),
-    CONCISE("concise")
+    CONCISE("concise"),
+    MY_VOICE("custom")
 }
+
+/** The server needs at least this many characters of the writer's own text for "My voice". */
+const val MIN_VOICE_SAMPLE = 50
 
 data class RewriteState(
     val mode: RewriteMode = RewriteMode.IMPROVE,
-    val voice: HumanizeVoice = HumanizeVoice.NATURAL,
     val loading: Boolean = false,
     /** Versions to choose from; the tone endpoint returns up to three. */
     val results: List<String> = emptyList(),
+    /** The chosen card. The first is chosen by default. */
     val index: Int = 0,
     val error: String? = null,
-    /** The Humanizer was refused because the account is not on the Premium plan. */
-    val premiumRequired: Boolean = false,
     /** Refused by the plan: text too long, or out of words. [error] holds the API's message too. */
     val planError: PlanLimitError? = null
 ) {
     val current: String? get() = results.getOrNull(index)
 }
+
+data class HumanizeState(
+    val voice: HumanizeVoice = HumanizeVoice.NATURAL,
+    val loading: Boolean = false,
+    val result: String? = null,
+    val error: String? = null,
+    /** Not on Premium (known before asking, or refused by the server). Nothing is sent. */
+    val premiumRequired: Boolean = false,
+    val planError: PlanLimitError? = null
+)
 
 data class TranslateState(
     val source: Language? = null,
@@ -81,16 +94,17 @@ data class TranslateState(
 )
 
 /**
- * Everything behind the assistant sheet: which tab is open and the Rewrite and Translate results.
- * Grammar fixes live in [session]. Like [CheckSession] this is pure Kotlin and unit-tested.
+ * Everything behind the assistant sheet: which tab is open and the Rewrite, Humanize and Translate
+ * results. Grammar fixes live in [session]. Like [CheckSession] this is pure Kotlin and unit-tested.
  *
- * [isPaid] is asked when the Humanizer is chosen so a free account sees the upgrade message without
+ * [isPaid] says whether the account is on Premium, so a free account sees the Humanize notice without
  * spending a request. [extrasLocked] says whether the plan's daily words for Rewrite/Tone, Translate
  * and Write are used up: then tone and translation show the upgrade notice without a request.
  * Improve (grammar fixes) keeps working.
  *
- * [startMode] is the Rewrite mode a newly opened sheet starts on (the account's Rewrite style), and
- * [translateTo] the language code Translate defaults to (the account's `translateTo`).
+ * [startMode] is the Rewrite mode a newly opened sheet pre-selects (the account's Rewrite style),
+ * [translateTo] the language code Translate defaults to (the account's `translateTo`), and
+ * [voiceSample] the account's own writing for the Humanizer's "My voice".
  */
 class AssistantController(
     private val repository: AssistantRepository,
@@ -99,7 +113,8 @@ class AssistantController(
     private val isPaid: () -> Boolean = { true },
     private val extrasLocked: () -> PlanLimitError.ExtrasLimitReached? = { null },
     private val startMode: () -> RewriteMode = { RewriteMode.IMPROVE },
-    private val translateTo: () -> String? = { null }
+    private val translateTo: () -> String? = { null },
+    private val voiceSample: () -> String? = { null }
 ) {
     private val _tab = MutableStateFlow(AssistantTab.REVIEW)
     val tab: StateFlow<AssistantTab> = _tab.asStateFlow()
@@ -107,11 +122,18 @@ class AssistantController(
     private val _rewrite = MutableStateFlow(RewriteState())
     val rewrite: StateFlow<RewriteState> = _rewrite.asStateFlow()
 
+    private val _humanize = MutableStateFlow(HumanizeState())
+    val humanize: StateFlow<HumanizeState> = _humanize.asStateFlow()
+
     private val _translate = MutableStateFlow(TranslateState())
     val translate: StateFlow<TranslateState> = _translate.asStateFlow()
 
     private var rewriteJob: Job? = null
+    private var humanizeJob: Job? = null
     private var translateJob: Job? = null
+
+    /** Tone results for the current text, per style: switching back shows them without a request. */
+    private val toneResults = mutableMapOf<RewriteMode, List<String>>()
 
     /** Whether the account is on the Premium plan (the Humanizer needs it). */
     fun isPaidUser(): Boolean = isPaid()
@@ -139,13 +161,18 @@ class AssistantController(
         when (tab) {
             AssistantTab.REVIEW -> session.check()
             AssistantTab.REWRITE -> onRewriteOpened()
+            AssistantTab.HUMANIZE -> onHumanizeOpened()
             AssistantTab.TRANSLATE -> ensureTranslation()
         }
     }
 
     /** The sheet was opened (or the field changed while it was open): start from the Review tab. */
     fun onSheetOpened(startTab: AssistantTab = AssistantTab.REVIEW) {
-        _rewrite.value = RewriteState(mode = startMode().takeUnless { it == RewriteMode.HUMANIZE } ?: RewriteMode.IMPROVE)
+        rewriteJob?.cancel()
+        humanizeJob?.cancel()
+        toneResults.clear()
+        _rewrite.value = RewriteState(mode = startMode())
+        _humanize.value = HumanizeState()
         _translate.value = TranslateState()
         openTab(startTab)
     }
@@ -153,8 +180,11 @@ class AssistantController(
     /** The field text changed: results for the old text no longer apply. */
     fun onTextChanged() {
         rewriteJob?.cancel()
+        humanizeJob?.cancel()
         translateJob?.cancel()
-        _rewrite.update { RewriteState(mode = it.mode, voice = it.voice) }
+        toneResults.clear()
+        _rewrite.update { RewriteState(mode = it.mode) }
+        _humanize.update { HumanizeState(voice = it.voice) }
         _translate.update { TranslateState(source = it.source, target = it.target) }
     }
 
@@ -176,30 +206,34 @@ class AssistantController(
         }
     }
 
-    /** Runs [mode], also when it is already the selected one (tapping the pre-selected tile runs it). */
+    /**
+     * The user tapped a tile. Runs [mode], also when it is the pre-selected one. A tone already
+     * rewritten for this text shows its versions again without a request.
+     */
     fun selectRewriteMode(mode: RewriteMode) {
-        _rewrite.update { RewriteState(mode = mode, voice = it.voice) }
-        refreshRewrite()
-    }
-
-    fun selectVoice(voice: HumanizeVoice) {
-        _rewrite.update { RewriteState(mode = RewriteMode.HUMANIZE, voice = voice) }
-        refreshRewrite()
-    }
-
-    /** Cycles through the versions the tone endpoint returned. */
-    fun nextVersion() {
-        _rewrite.update { r ->
-            if (r.results.size < 2) r else r.copy(index = (r.index + 1) % r.results.size)
+        val cached = toneResults[mode]
+        if (cached != null && extrasLock() == null) {
+            rewriteJob?.cancel()
+            _rewrite.value = RewriteState(mode = mode, results = cached)
+            return
         }
+        _rewrite.value = RewriteState(mode = mode)
+        refreshRewrite()
+    }
+
+    /** Chooses the version card at [index]; Use applies the chosen one. */
+    fun selectVersion(index: Int) {
+        _rewrite.update { r -> if (index in r.results.indices) r.copy(index = index) else r }
     }
 
     fun retryRewrite() = refreshRewrite()
 
-    /** "3 more versions": asks again for the same style and shows the new versions. */
+    /** "3 more {Style} versions": asks again for the same style, skipping the server's cache. */
     fun moreVersions() {
-        if (!_rewrite.value.mode.usesExtras) return
-        _rewrite.update { RewriteState(mode = it.mode, voice = it.voice) }
+        val mode = _rewrite.value.mode
+        if (!mode.usesExtras) return
+        toneResults.remove(mode)
+        _rewrite.value = RewriteState(mode = mode)
         refreshRewrite(fresh = true)
     }
 
@@ -216,66 +250,92 @@ class AssistantController(
         }
         if (text.isBlank()) return
 
-        when (mode) {
-            RewriteMode.IMPROVE -> {
-                // Same fixes as the Review tab, shown as one improved text. Needs a finished check.
-                session.check()
-                rewriteJob = scope.launch {
-                    session.state.collect { s ->
-                        when (s.status) {
-                            CheckStatus.READY -> {
-                                val improved = session.previewAllApplied() ?: s.text
-                                _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null) }
-                            }
-                            CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError) }
-                            else -> _rewrite.update { it.copy(loading = true, error = null, planError = null) }
+        if (mode == RewriteMode.IMPROVE) {
+            // Same fixes as the Review tab, shown as one improved text. Needs a finished check.
+            session.check()
+            rewriteJob = scope.launch {
+                session.state.collect { s ->
+                    when (s.status) {
+                        CheckStatus.READY -> {
+                            val improved = session.previewAllApplied() ?: s.text
+                            _rewrite.update { it.copy(results = listOf(improved), index = 0, loading = false, error = null) }
                         }
+                        CheckStatus.ERROR -> _rewrite.update { it.copy(loading = false, error = s.error, planError = s.planError) }
+                        else -> _rewrite.update { it.copy(loading = true, error = null, planError = null) }
                     }
                 }
             }
+            return
+        }
 
-            RewriteMode.HUMANIZE -> {
-                if (!isPaid()) {
-                    _rewrite.update { it.copy(premiumRequired = true, loading = false) }
-                    return
+        val tone = mode.apiTone ?: return
+        rewriteJob = scope.launch {
+            _rewrite.update { it.copy(loading = true, error = null, planError = null) }
+            when (val r = repository.adjustTone(text, tone, fresh)) {
+                is ApiResult.Success -> {
+                    if (r.data.variations.isNotEmpty()) toneResults[mode] = r.data.variations
+                    _rewrite.update { it.copy(loading = false, results = r.data.variations, index = 0) }
                 }
-                val voice = _rewrite.value.voice
-                rewriteJob = scope.launch {
-                    _rewrite.update { it.copy(loading = true, error = null, premiumRequired = false, planError = null) }
-                    when (val r = repository.humanize(text, voice.api)) {
-                        is ApiResult.Success -> _rewrite.update {
-                            it.copy(loading = false, results = listOf(r.data.humanized), index = 0)
-                        }
-                        is ApiResult.Error -> _rewrite.update {
-                            if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true)
-                            else it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
-                        }
-                        ApiResult.Loading -> Unit
-                    }
+                is ApiResult.Error -> _rewrite.update {
+                    it.copy(loading = false, error = r.message, planError = planErrorOf(r))
                 }
-            }
-
-            else -> {
-                val tone = mode.apiTone ?: return
-                rewriteJob = scope.launch {
-                    _rewrite.update { it.copy(loading = true, error = null, planError = null) }
-                    when (val r = repository.adjustTone(text, tone, fresh)) {
-                        is ApiResult.Success -> _rewrite.update {
-                            it.copy(loading = false, results = r.data.variations, index = 0)
-                        }
-                        is ApiResult.Error -> _rewrite.update {
-                            it.copy(loading = false, error = r.message, planError = planErrorOf(r))
-                        }
-                        ApiResult.Loading -> Unit
-                    }
-                }
+                ApiResult.Loading -> Unit
             }
         }
     }
 
-    /** Puts the shown rewrite into the field. Returns the new text, or null if there is none. */
+    /** Puts the chosen version into the field. Returns the new text, or null if there is none. */
     fun useRewrite(): String? {
         val text = _rewrite.value.current ?: return null
+        return session.replaceWholeText(text).also { onTextChanged() }
+    }
+
+    // ── Humanize ─────────────────────────────────────────────────────────
+
+    /** Opening Humanize sends nothing; a free account sees that it is part of Premium. */
+    private fun onHumanizeOpened() {
+        if (!isPaid()) _humanize.update { it.copy(premiumRequired = true, loading = false) }
+    }
+
+    /** The account's voice sample, when it is long enough for "My voice". */
+    fun voiceSampleOrNull(): String? = voiceSample()?.trim()?.takeIf { it.length >= MIN_VOICE_SAMPLE }
+
+    /** Whether [voice] can be used now ("My voice" needs a sample of 50+ characters). */
+    fun canUseVoice(voice: HumanizeVoice): Boolean = voice != HumanizeVoice.MY_VOICE || voiceSampleOrNull() != null
+
+    /** Chooses a voice. Nothing is sent until Humanize is tapped. */
+    fun selectVoice(voice: HumanizeVoice) {
+        humanizeJob?.cancel()
+        _humanize.update { HumanizeState(voice = voice, premiumRequired = it.premiumRequired) }
+    }
+
+    /** Humanize (and "Try again"): rewrites the whole text in the chosen voice. Premium only. */
+    fun runHumanize() {
+        val text = session.state.value.text
+        humanizeJob?.cancel()
+        if (!isPaid()) {
+            _humanize.update { it.copy(premiumRequired = true, loading = false) }
+            return
+        }
+        if (text.isBlank()) return
+        val voice = _humanize.value.voice
+        val sample = if (voice == HumanizeVoice.MY_VOICE) voiceSampleOrNull() ?: return else null
+        humanizeJob = scope.launch {
+            _humanize.update { it.copy(loading = true, error = null, premiumRequired = false, planError = null) }
+            when (val r = repository.humanize(text, voice.api, sample)) {
+                is ApiResult.Success -> _humanize.update { it.copy(loading = false, result = r.data.humanized) }
+                is ApiResult.Error -> _humanize.update {
+                    if (r.errorCode == "PREMIUM_REQUIRED") it.copy(loading = false, premiumRequired = true, result = null)
+                    else it.copy(loading = false, error = r.message, planError = PlanLimitError.from(r))
+                }
+                ApiResult.Loading -> Unit
+            }
+        }
+    }
+
+    /** Puts the humanized text into the field. Returns the new text, or null if there is none. */
+    fun useHumanized(): String? {
+        val text = _humanize.value.result ?: return null
         return session.replaceWholeText(text).also { onTextChanged() }
     }
 

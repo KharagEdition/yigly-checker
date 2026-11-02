@@ -39,7 +39,19 @@ class WritingPreferencesTest {
         assertEquals(RewriteMode.FORMAL, RewriteMode.fromStyle("formal"))
         assertEquals(RewriteMode.ACADEMIC, RewriteMode.fromStyle("Academic"))
         assertEquals(RewriteMode.FUNNY, RewriteMode.fromStyle("funny"))
-        assertEquals(RewriteMode.IMPROVE, RewriteMode.fromStyle("standard"))
+        assertEquals(RewriteMode.STANDARD, RewriteMode.fromStyle("standard"))
+    }
+
+    @Test
+    fun `standard is pre-selected without running it`() = runTest {
+        val repo = FakeAssistantRepository()
+        val c = controller(repo, style = "standard")
+        c.session.setText(english)
+        c.onSheetOpened(AssistantTab.REWRITE)
+        settle()
+        assertEquals(RewriteMode.STANDARD, c.rewrite.value.mode)
+        assertNull(c.rewrite.value.current)
+        assertEquals(0, repo.toneCalls)
     }
 
     @Test
@@ -96,7 +108,7 @@ class WritingPreferencesTest {
         c.onSheetOpened(AssistantTab.REWRITE)
         c.selectRewriteMode(RewriteMode.FORMAL)
         settle()
-        c.nextVersion()
+        c.selectVersion(1)
         c.moreVersions()
         settle()
         assertEquals(2, repo.toneCalls)
@@ -110,9 +122,10 @@ class WritingPreferencesTest {
     @Test
     fun `3 more does nothing for improve`() = runTest {
         val repo = FakeAssistantRepository()
-        val c = controller(repo, style = "standard")
+        val c = controller(repo)
         c.session.setText(english)
         c.onSheetOpened(AssistantTab.REWRITE)
+        c.selectRewriteMode(RewriteMode.IMPROVE)
         settle()
         c.moreVersions()
         settle()

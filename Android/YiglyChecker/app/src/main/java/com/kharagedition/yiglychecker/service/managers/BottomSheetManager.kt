@@ -74,6 +74,12 @@ class BottomSheetManager(
                             onClose = {
                                 hide()
                                 onClosed()
+                            },
+                            // The plan screen is the Profile, where "My voice" is written too.
+                            onOpenProfile = {
+                                onUpgrade()
+                                hide()
+                                onClosed()
                             }
                         )
                     }

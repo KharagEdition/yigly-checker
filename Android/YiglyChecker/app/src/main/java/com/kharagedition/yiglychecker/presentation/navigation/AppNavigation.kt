@@ -213,7 +213,8 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                 ) {
                     DocumentScreen(
                         onBackClick = { navController.popBackStack() },
-                        onUpgradeClick = openPlans
+                        onUpgradeClick = openPlans,
+                        onProfileClick = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } }
                     )
                 }
             }
