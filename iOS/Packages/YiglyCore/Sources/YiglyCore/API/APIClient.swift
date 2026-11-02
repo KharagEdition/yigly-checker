@@ -74,10 +74,11 @@ public final class APIClient: @unchecked Sendable {
         try await send("grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
     }
 
+    /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
-                           variations: Int = 3) async throws -> ToneResponse {
+                           variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {
         try await send("tone/adjust", body: ToneRequest(
-            text: text, tone: tone.rawValue, language: language, variations: variations))
+            text: text, tone: tone.rawValue, language: language, variations: variations, fresh: fresh))
     }
 
     public func translate(_ text: String, to targetLang: String,
@@ -86,10 +87,12 @@ public final class APIClient: @unchecked Sendable {
             text: text, targetLang: targetLang, sourceLang: sourceLang))
     }
 
-    public func humanize(_ text: String, voice: HumanizeVoice = .natural,
+    /// - Parameter voiceSample: required (≥ 50 characters) with `.custom`, ignored otherwise.
+    public func humanize(_ text: String, voice: HumanizeVoice = .natural, voiceSample: String? = nil,
                          language: String = "auto") async throws -> HumanizeResponse {
         try await send("humanize", body: HumanizeRequest(
-            text: text, voice: voice.rawValue, language: language))
+            text: text, voice: voice.rawValue,
+            voiceSample: voice == .custom ? voiceSample : nil, language: language))
     }
 
     // MARK: - Profile & plan
@@ -177,7 +180,7 @@ public final class APIClient: @unchecked Sendable {
 
     private func serverError(_ data: Data, status: Int) -> APIError {
         if let body = (try? decoder.decode(APIErrorEnvelope.self, from: data))?.error {
-            return .server(code: body.code, message: body.message, status: status)
+            return .server(code: body.code, message: body.message, status: status, scope: body.details?.scope)
         }
         return .server(code: "HTTP_\(status)", message: "Server error (\(status)).", status: status)
     }

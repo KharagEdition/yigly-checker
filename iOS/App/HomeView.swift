@@ -13,7 +13,7 @@ struct HomeView: View {
                 Section {
                     SetupStep(number: 1, text: "Open Settings › General › Keyboard › Keyboards.")
                     SetupStep(number: 2, text: "Tap Add New Keyboard… and choose Yigly.")
-                    SetupStep(number: 3, text: "Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Tone, Translate and Humanize; typing works without it.")
+                    SetupStep(number: 3, text: "Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Rewrite, Humanize and Translate; typing works without it.")
                     SetupStep(number: 4, text: "In any app, hold 🌐 and pick Yigly.")
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) {

@@ -40,7 +40,7 @@ struct SignInView: View {
                 Text(error).font(.footnote).foregroundColor(.red).multilineTextAlignment(.center)
             }
 
-            Text("You can type with the Yigly keyboard without signing in. Signing in turns on Check, Tone, Translate and Humanize.")
+            Text("You can type with the Yigly keyboard without signing in. Signing in turns on Check, Rewrite, Humanize and Translate.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)

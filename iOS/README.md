@@ -7,8 +7,9 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 | Target | What it is |
 |---|---|
 | `YiglyChecker` (`App/`) | Containing app: Google sign-in, keyboard setup guide, a field to try the keyboard, Profile & plan. |
-| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Tone, Translate, Humanize). |
-| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
+| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter, the ✨ panel's Rewrite/Humanize rules. Tested with `swift test`. |
+| `Shared/` | SwiftUI/UIKit code compiled into both targets (`Palette`, the black-and-white colour tokens). |
 
 ## What the keyboard does
 
@@ -29,10 +30,25 @@ stacking (`g.yag` → གཡག).
 space with **backspace to undo** (the word is then learned), and a three-slot
 suggestion bar.
 
-**✨ Yigly panel** — needs *Allow Full Access* and a signed-in app:
-- **Check**: `/v1/grammar/check-v2`, then *Apply* one correction or *Fix all*.
-- **Tone**, **Translate** (→ English / → བོད་ཡིག), **Humanize** (Premium): pick a result and *Use* it.
+**✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
+needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
+- **Check**: tap *Check* (`/v1/grammar/check-v2`), then *Accept* / *Dismiss* each card or *Fix all*.
+- **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+  The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
+  your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
+  the others call `/v1/tone/adjust` (`variations: 3`). Three cards (tap to choose; the first is
+  chosen), "↻ 3 more {Style} versions" (`fresh: true`) and *Use*. Results are kept per style
+  until the text changes. The rules live in `AssistantRewriteState` (YiglyCore, tested).
+- **Humanize** (Premium): voice chips Natural, Scholar, Storyteller, Concise, My voice
+  (`preferences.voiceSample`, at least 50 characters — otherwise the panel asks for one in
+  Profile). Not Premium: chips greyed and a notice; no request.
+- **Translate**: target chips (Translate to from preferences), *Translate*, then *Use* or *Copy*.
+- **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
+  `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
+  with a notice card and *Upgrade* (opens the website's pricing). The panel reads
+  `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
+  Results scroll inside the panel (it keeps the keyboard's height).
 
 Typing and English suggestions work offline and without Full Access.
 
@@ -52,7 +68,7 @@ no localization yet).
 **Shared preferences:** the app copies `profile.preferences` into the App Group's
 UserDefaults (`SharedPreferencesStore` in YiglyCore) on launch, when Profile
 loads and after each save. The keyboard re-reads them each time it appears:
-Tone opens on *Default Rewrite style* (Simple if unset) and Translate on
+Rewrite opens on *Default Rewrite style* (Simple if unset, selected but not run) and Translate on
 *Translate to* (Tibetan; English when the text is Tibetan; another language such
 as Hindi gets its own chip). Reading the App Group from the keyboard needs Full
 Access, which the ✨ features need anyway.
@@ -89,7 +105,10 @@ locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
 `TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
 autocorrect + undo). They pass on Swift 6.0 (Linux). `ProfileTests` (16 more)
 cover the profile models, the one-field `PUT` bodies, the plan cards per plan and
-the shared preferences; they were written without a toolchain at hand and have
+the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
+`voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
+mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
+"3 more", extras lock). Both were written without a toolchain at hand and have
 **not been run yet**. The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
@@ -102,6 +121,9 @@ These behave differently per host app and can't be verified in code:
   `ProxyDocument.cursorUnits` / `deleteUnits` if Apply hits the wrong spot.
 - How much text `documentContextBeforeInput` exposes in each app.
 - Reading the shared Keychain from the keyboard with Full Access on and off.
+- The ✨ panel's *Upgrade* button uses SwiftUI `openURL`; keyboard extensions may not be
+  allowed to open URLs. If it does nothing on a device, say "Upgrade in the Yigly app" instead.
+- The ✨ panel at 243 pt: tiles, three result cards and the bottom row on the smallest iPhone.
 - Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
 - Apple's own Tibetan layout, for comparison (screenshots of every layer).
 
