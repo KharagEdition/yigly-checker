@@ -34,6 +34,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // Default Rewrite style / Translate to may have changed in the app.
+        model.assistant.loadPreferences()
         model.refresh()
     }
 

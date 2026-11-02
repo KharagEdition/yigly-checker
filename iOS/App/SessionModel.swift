@@ -15,7 +15,8 @@ final class SessionModel: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var userName: String?
 
-    private let api: APIClient
+    /// Shared with the Profile screen.
+    let api: APIClient
 
     init(api: APIClient = APIClient()) {
         self.api = api
@@ -56,8 +57,21 @@ final class SessionModel: ObservableObject {
         }
     }
 
+    /// Copies the account's writing preferences into the App Group so the keyboard
+    /// opens Tone and Translate on them. Best effort; the keyboard has defaults.
+    func syncPreferences() async {
+        guard isSignedIn else { return }
+        do {
+            let profile = try await api.getProfile()
+            SharedPreferencesStore().save(profile?.preferences)
+        } catch {
+            // Offline or signed out: keep what the keyboard already has.
+        }
+    }
+
     func signOut() async {
         await api.logout()
+        SharedPreferencesStore().clear()
         GIDSignIn.sharedInstance.signOut()
         if Auth.isConfigured { try? Auth.auth().signOut() }
         userName = nil

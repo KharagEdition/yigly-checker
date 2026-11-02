@@ -6,7 +6,7 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 | Target | What it is |
 |---|---|
-| `YiglyChecker` (`App/`) | Containing app: Google sign-in, keyboard setup guide, a field to try the keyboard. |
+| `YiglyChecker` (`App/`) | Containing app: Google sign-in, keyboard setup guide, a field to try the keyboard, Profile & plan. |
 | `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Tone, Translate, Humanize). |
 | `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
 
@@ -35,6 +35,27 @@ suggestion bar.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
 
 Typing and English suggestions work offline and without Full Access.
+
+## Profile & plan (app)
+
+The avatar at the top of the home screen opens **Profile & plan**, built to
+`docs/design/PROFILE.md` (same black-and-white design as web and Android):
+Account, Plan & usage (`/v1/user/quota`: words left with bars, Free extras),
+About you, Writing preferences, Privacy & data. Each change is saved on its own
+(`PUT /v1/user/profile` with just that field); the section header shows
+"Saving…" / "All changes saved" / "Couldn't save — check your connection" and the
+value stays on screen. Download my data / Delete account open an email to
+support until the server supports them. Colours are an asset-free `Palette`
+(`App/Palette.swift`) with light/dark values. English only for now (the app has
+no localization yet).
+
+**Shared preferences:** the app copies `profile.preferences` into the App Group's
+UserDefaults (`SharedPreferencesStore` in YiglyCore) on launch, when Profile
+loads and after each save. The keyboard re-reads them each time it appears:
+Tone opens on *Default Rewrite style* (Simple if unset) and Translate on
+*Translate to* (Tibetan; English when the text is Tibetan; another language such
+as Hindi gets its own chip). Reading the App Group from the keyboard needs Full
+Access, which the ✨ features need anyway.
 
 ## Build on the Mac
 
@@ -66,7 +87,10 @@ docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift te
 57 tests cover the API client (token refresh, error mapping), correction
 locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
 `TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
-autocorrect + undo). They pass on Swift 6.0 (Linux). The keyboard and app
+autocorrect + undo). They pass on Swift 6.0 (Linux). `ProfileTests` (16 more)
+cover the profile models, the one-field `PUT` bodies, the plan cards per plan and
+the shared preferences; they were written without a toolchain at hand and have
+**not been run yet**. The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
