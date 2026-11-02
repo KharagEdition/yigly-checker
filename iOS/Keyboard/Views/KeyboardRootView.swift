@@ -40,7 +40,8 @@ struct KeyboardRootView: View {
             }
             .frame(height: KeyboardMetrics.keysHeight)
         }
-        .background(Color.keyboardBackground)
+        // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
+        .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
     }
 }
 
@@ -57,10 +58,13 @@ private struct TopBar: View {
                 if !model.showingAssistant { assistant.cancel() }
             } label: {
                 Image(systemName: model.showingAssistant ? "keyboard" : "sparkles")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(model.showingAssistant ? .keyText : .white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(model.showingAssistant ? Color.functionKey : Color.yigly))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(model.showingAssistant ? Palette.ink : Palette.paper)
+                    .frame(width: 34, height: 30)
+                    .background(RoundedRectangle(cornerRadius: 8)
+                        .fill(model.showingAssistant ? Palette.panel : Palette.ink))
+                    .overlay(RoundedRectangle(cornerRadius: 8)
+                        .stroke(model.showingAssistant ? Palette.line : Palette.ink, lineWidth: 1))
             }
             .accessibilityLabel(model.showingAssistant ? "Back to keyboard" : "Yigly assistant")
             .padding(.horizontal, 8)
@@ -114,23 +118,38 @@ private struct WyliePreview: View {
     }
 }
 
+/// Check · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
+/// underline; others `ink-3`. Humanize shows a small crown when not Premium.
 private struct FeatureTabs: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 14) {
             ForEach(AssistantModel.Feature.allCases) { feature in
+                let selected = assistant.feature == feature
                 Button { assistant.select(feature) } label: {
-                    Text(feature.rawValue)
-                        .font(.system(size: 14, weight: assistant.feature == feature ? .semibold : .regular))
-                        .foregroundColor(assistant.feature == feature ? .white : .keyText)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(assistant.feature == feature ? Color.yigly : Color.clear))
+                    HStack(spacing: 3) {
+                        Text(feature.rawValue)
+                        if feature == .humanize && assistant.humanizeLocked {
+                            Image(systemName: "crown").font(.system(size: 9))
+                        }
+                    }
+                    .font(.system(size: 14, weight: selected ? .semibold : .regular))
+                    .foregroundColor(selected ? Palette.ink : Palette.ink3)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.vertical, 8)
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(selected ? Palette.ink : Color.clear).frame(height: 2)
+                    }
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
             Spacer(minLength: 0)
         }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 }
 

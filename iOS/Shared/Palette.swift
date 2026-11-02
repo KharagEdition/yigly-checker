@@ -3,6 +3,8 @@ import UIKit
 
 /// Black-and-white tokens from docs/design/PROFILE.md ("Look"). Asset-free:
 /// each colour resolves to its light or dark value from the trait collection.
+/// Compiled into both the app and the keyboard (project.yml: `Shared/`); the
+/// keyboard follows the system appearance like any extension.
 enum Palette {
     /// Page background.
     static let paper = dynamic(light: 0xFAFAFA, dark: 0x141414)

@@ -58,7 +58,7 @@ final class SessionModel: ObservableObject {
     }
 
     /// Copies the account's writing preferences into the App Group so the keyboard
-    /// opens Tone and Translate on them. Best effort; the keyboard has defaults.
+    /// opens Rewrite and Translate on them. Best effort; the keyboard has defaults.
     func syncPreferences() async {
         guard isSignedIn else { return }
         do {
