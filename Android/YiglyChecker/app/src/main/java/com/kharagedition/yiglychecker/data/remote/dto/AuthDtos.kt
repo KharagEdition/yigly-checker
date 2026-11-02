@@ -10,7 +10,11 @@ data class LoginRequest(
     val firebaseToken: String = "",
 
     @SerializedName("fcmToken")
-    val fcmToken: String? = null
+    val fcmToken: String? = null,
+
+    /** Display name typed at email sign-up; the backend uses it when the token has none. */
+    @SerializedName("name")
+    val name: String? = null
 )
 
 /**

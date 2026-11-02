@@ -12,6 +12,51 @@
     <string name="s_language_en">EN</string>
     <string name="s_language_bo">བོད་</string>
 
+    <!-- Sign in with email (docs/design/SIGN_IN.md) -->
+    <string name="s_or">or</string>
+    <string name="s_email">Email</string>
+    <string name="s_password">Password</string>
+    <string name="s_name">Name</string>
+    <string name="s_show">Show</string>
+    <string name="s_hide">Hide</string>
+    <string name="s_password_hint">At least 8 characters</string>
+    <string name="s_forgot_password">Forgot password?</string>
+    <string name="s_new_here">"New here? "</string>
+    <string name="s_create_account_link">Create an account</string>
+    <string name="s_create_account">Create account</string>
+    <string name="s_create_account_title">Create your account</string>
+    <string name="s_have_account">"Already have an account? "</string>
+    <string name="s_sign_in">Sign in</string>
+    <string name="s_reset_title">Reset your password</string>
+    <string name="s_reset_sub">Enter your email and we\'ll send you a link to reset the password.</string>
+    <string name="s_send_reset_link">Send reset link</string>
+    <string name="s_reset_sent">If an account exists for %1$s, we\'ve sent a link to reset the password.</string>
+    <string name="s_back_to_sign_in">Back to sign in</string>
+    <string name="s_inbox_title">Check your inbox</string>
+    <string name="s_inbox_body">We sent a link to %1$s. Open it to verify your email.</string>
+    <string name="s_inbox_verified">I\'ve verified</string>
+    <string name="s_inbox_resend">Resend email</string>
+    <string name="s_inbox_resend_in">Resend email (%1$ds)</string>
+    <string name="s_inbox_resent">Sent again. It can take a minute to arrive.</string>
+    <string name="s_inbox_not_yet">Not verified yet. Open the link in the email, then try again.</string>
+    <string name="s_inbox_other_email">Use a different email</string>
+    <string name="s_inbox_continue">Continue to the app</string>
+    <string name="s_verify_banner">Verify your email to keep your account safe.</string>
+    <string name="s_verify_resend">Resend</string>
+    <string name="s_verify_sent">Sent. Check your inbox.</string>
+    <string name="s_err_wrong_credentials">Email or password is wrong.</string>
+    <string name="s_err_email_in_use">An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google.</string>
+    <string name="s_err_weak_password">Use at least 8 characters.</string>
+    <string name="s_err_invalid_email">Check the email address.</string>
+    <string name="s_err_too_many_requests">Too many tries. Wait a moment and try again.</string>
+    <string name="s_err_network">No connection. Check your internet and try again.</string>
+    <string name="s_err_user_disabled">This account is turned off. Contact support@yiglychecker.com.</string>
+    <string name="s_err_name_required">Enter your name.</string>
+    <string name="s_err_password_required">Enter your password.</string>
+    <string name="s_err_google_no_account">Add a Google account to this phone, or sign in with email.</string>
+    <string name="s_err_session_expired">Your session ended. Please sign in again.</string>
+    <string name="s_err_unknown">Something went wrong. Try again.</string>
+
     <!-- Setup -->
     <string name="s_setup_step">Step %1$d of %2$d</string>
     <string name="s_skip_now">Skip for now</string>
