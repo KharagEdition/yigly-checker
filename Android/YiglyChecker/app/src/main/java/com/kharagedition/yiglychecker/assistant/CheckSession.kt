@@ -141,7 +141,10 @@ class CheckSession(
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
-                val issues = ReviewIssue.anchor(response.toIssues(), text).filterNot { issue -> issue.key() in dismissed }
+                // Offsets refer to the server's cleaned copy of the text: map them onto the field's
+                // text exactly, then make sure each fix sits on its word.
+                val onText = ServerOffsets.remap(response.toIssues(), text, response.original)
+                val issues = ReviewIssue.anchor(onText, text).filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
                         status = CheckStatus.READY,
