@@ -52,7 +52,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.CheckStatus
 import com.kharagedition.yiglychecker.assistant.ReviewIssue
 import com.kharagedition.yiglychecker.assistant.SessionState
-import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
+import com.kharagedition.yiglychecker.presentation.feedback.GrammarCheckFeedback
 import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
@@ -151,10 +151,8 @@ private fun IssueList(
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-        // Thumbs for the check as a whole, under the "N suggestions" summary.
-        controller.feedback?.let { feedback ->
-            FeedbackThumbs(feedback, remember(state.requestId, state.checkedText) { controller.grammarTarget() })
-        }
+        // Thumbs for the check as a whole, under the "N suggestions" summary, and the full report.
+        CheckFeedbackRow(controller, state)
         Spacer(Modifier.height(6.dp))
 
         LazyColumn(
@@ -269,17 +267,26 @@ private fun AllDone(controller: AssistantController, onDone: () -> Unit) {
         body = stringResource(R.string.a_all_done_desc)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Nothing found is a result too ("Missed a mistake").
-            controller.feedback?.let { feedback ->
-                FeedbackThumbs(
-                    feedback,
-                    remember(state.requestId, state.checkedText) { controller.grammarTarget() },
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
+            // Nothing found is a result too ("Missed a mistake"), and so is the end of Accept all.
+            CheckFeedbackRow(controller, state, modifier = Modifier.padding(bottom = 8.dp))
             PrimaryButton(stringResource(R.string.a_close), onClick = onDone)
         }
     }
+}
+
+/**
+ * Thumbs for the finished check and "Report a problem with this check". Shown whenever a check has
+ * finished, whatever it found; the report is built when tapped so it has the latest statuses.
+ */
+@Composable
+private fun CheckFeedbackRow(controller: AssistantController, state: SessionState, modifier: Modifier = Modifier) {
+    val feedback = controller.feedback ?: return
+    GrammarCheckFeedback(
+        feedback = feedback,
+        target = remember(state.requestId, state.checkedText) { controller.grammarTarget() },
+        onReport = { controller.checkReportTarget()?.let(feedback::reportCheck) },
+        modifier = modifier
+    )
 }
 
 @Composable

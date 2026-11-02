@@ -1,6 +1,8 @@
 package com.kharagedition.yiglychecker.assistant
 
 import com.kharagedition.yiglychecker.data.analytics.EventSink
+import com.kharagedition.yiglychecker.data.feedback.SuggestionReport
+import com.kharagedition.yiglychecker.data.feedback.SuggestionStatus
 import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
@@ -72,6 +74,13 @@ class CheckSession(
     /** Fixes the user dismissed, so a re-check of similar text does not bring them back. */
     private val dismissed = mutableSetOf<String>()
 
+    /**
+     * What the user did with each suggestion of this text so far (accepted or dismissed), for the
+     * full check report (docs/design/FEEDBACK-AND-TRACKING.md, 1.5). Kept while the session is on
+     * the same field or document; [reset] clears it.
+     */
+    private val outcomes = mutableListOf<SuggestionReport>()
+
     // ── Text coming from the field ───────────────────────────────────────
 
     /** The user typed or switched field. Ignored when the text did not change. */
@@ -100,8 +109,16 @@ class CheckSession(
     fun reset() {
         job?.cancel()
         dismissed.clear()
+        outcomes.clear()
         _state.value = SessionState()
     }
+
+    /**
+     * Every suggestion of the current check and what the user did with it: the ones still shown as
+     * `pending`, then the ones accepted or dismissed earlier on this text (most recent last).
+     */
+    fun suggestionReport(): List<SuggestionReport> =
+        _state.value.issues.map { it.report(SuggestionStatus.PENDING) } + outcomes
 
     private suspend fun runCheck(text: String, trigger: String) {
         val language = writingLanguage(text)
@@ -155,6 +172,7 @@ class CheckSession(
         }
         val newText = s.text.replaceRange(range.first, range.last + 1, issue.replacement)
         trackSuggestion("suggestion_accepted", issue, s.text)
+        record(issue, SuggestionStatus.ACCEPTED)
         val shift = issue.replacement.length - (range.last + 1 - range.first)
         val remaining = s.issues.filterNot { it.id == id }.map {
             if (it.start >= issue.end) it.copy(start = it.start + shift, end = it.end + shift) else it
@@ -175,7 +193,10 @@ class CheckSession(
         if (s.issues.isEmpty()) return null
         val newText = applyAll(s.text, s.issues) ?: return null
         val unapplied = s.issues.filter { locate(it, s.text) == null }
-        (s.issues - unapplied.toSet()).forEach { trackSuggestion("suggestion_accepted", it, s.text) }
+        (s.issues - unapplied.toSet()).forEach {
+            trackSuggestion("suggestion_accepted", it, s.text)
+            record(it, SuggestionStatus.ACCEPTED)
+        }
         _state.value = s.copy(
             text = newText,
             issues = unapplied,
@@ -199,6 +220,7 @@ class CheckSession(
             if (issue != null) {
                 dismissed.add(issue.key())
                 trackSuggestion("suggestion_rejected", issue, s.text)
+                record(issue, SuggestionStatus.DISMISSED)
             }
             s.copy(issues = s.issues.filterNot { it.id == id })
         }
@@ -259,6 +281,15 @@ class CheckSession(
             }
 
     private fun ReviewIssue.key() = "$original→$replacement"
+
+    private fun ReviewIssue.report(status: SuggestionStatus) =
+        SuggestionReport(original, replacement, type.name.lowercase(), status)
+
+    /** Logs what the user did with [issue]; the same fix decided again replaces the earlier entry. */
+    private fun record(issue: ReviewIssue, status: SuggestionStatus) {
+        outcomes.removeAll { it.original == issue.original && it.replacement == issue.replacement }
+        outcomes += issue.report(status)
+    }
 
     /**
      * Where the fix really is in [text]. The API checks a cleaned copy of the text, so its offsets can

@@ -19,7 +19,10 @@ import kotlinx.coroutines.launch
 enum class FeedbackEntry(val api: String) {
     THUMBS_DOWN("thumbs_down"),
     SUGGESTION("suggestion"),
-    REPORT("report")
+    REPORT("report"),
+
+    /** "Report a problem with this check": the full grammar check report (1.5). */
+    CHECK("check")
 }
 
 /** The open "What went wrong?" / "Report a problem" sheet. */
@@ -30,18 +33,35 @@ data class FeedbackDraft(
     val comment: String = "",
     /** Report a problem: "Include the text I'm working on" (off by default). */
     val includeText: Boolean = false,
+    /** "What should it be?": what the result should have been. Pre-filled with the text in check mode. */
+    val expectedText: String = "",
     val sending: Boolean = false,
     /** The last Send failed: "Couldn't send — try again". The sheet stays open with the comment. */
     val failed: Boolean = false
 ) {
-    val rating: FeedbackRating? get() = if (entry == FeedbackEntry.REPORT) null else FeedbackRating.DOWN
+    /** Reports (Report a problem, the check report) carry no rating; the 👎 sheet sends `down`. */
+    val rating: FeedbackRating?
+        get() = if (entry == FeedbackEntry.REPORT || entry == FeedbackEntry.CHECK) null else FeedbackRating.DOWN
 
-    /** The chips offered: the feature's; Report a problem always offers the general ones. */
+    /** The comment is required on reports ("What happened?"); optional under a 👎. */
+    val commentRequired: Boolean get() = entry == FeedbackEntry.REPORT || entry == FeedbackEntry.CHECK
+
+    /** "What should it be?" is offered under a 👎 and on the check report, not on Report a problem. */
+    val offersExpectedText: Boolean get() = entry != FeedbackEntry.REPORT
+
+    /**
+     * The chips offered: the feature's; Report a problem always offers the general ones; the check
+     * report puts "Missed a mistake" first.
+     */
     val issueChoices: List<FeedbackIssue>
-        get() = if (entry == FeedbackEntry.REPORT) FeedbackFeature.GENERAL.issues else target.feature.issues
+        get() = when (entry) {
+            FeedbackEntry.REPORT -> FeedbackFeature.GENERAL.issues
+            FeedbackEntry.CHECK -> FeedbackFeature.GRAMMAR.issues.sortedBy { it != FeedbackIssue.MISSED_ERROR }
+            else -> target.feature.issues
+        }
 
-    /** Report a problem needs a comment; the 👎 sheet can be sent as it is. */
-    val canSend: Boolean get() = !sending && (entry != FeedbackEntry.REPORT || comment.isNotBlank())
+    /** Reports need a comment; the 👎 sheet can be sent as it is. */
+    val canSend: Boolean get() = !sending && (!commentRequired || comment.isNotBlank())
 }
 
 /**
@@ -115,6 +135,15 @@ class FeedbackSession(
         open(FeedbackDraft(target, FeedbackEntry.REPORT))
     }
 
+    /**
+     * "Report a problem with this check": the full report of a grammar check. [target] carries the
+     * whole text, the document and every suggestion with its status; "What should it be?" starts as
+     * the text so it can be corrected in place. Opens even after the check was rated.
+     */
+    fun reportCheck(target: FeedbackTarget) {
+        open(FeedbackDraft(target, FeedbackEntry.CHECK, expectedText = target.inputText.orEmpty().take(FeedbackRequest.MAX_EXPECTED)))
+    }
+
     private fun open(draft: FeedbackDraft) {
         _draft.value = draft
         events.track("feedback_opened", mapOf("feature" to draft.target.feature.api, "entry" to draft.entry.api), draft.target.screen)
@@ -127,6 +156,8 @@ class FeedbackSession(
     fun setComment(comment: String) = edit { it.copy(comment = comment.take(FeedbackRequest.MAX_COMMENT)) }
 
     fun setIncludeText(include: Boolean) = edit { it.copy(includeText = include) }
+
+    fun setExpectedText(text: String) = edit { it.copy(expectedText = text.take(FeedbackRequest.MAX_EXPECTED)) }
 
     /** Report a problem: what it is about. */
     fun setFeature(feature: FeedbackFeature) = edit { it.copy(target = it.target.copy(feature = feature)) }
@@ -147,7 +178,8 @@ class FeedbackSession(
                     rating = d.rating,
                     issues = d.issues.filter { it in d.issueChoices },
                     comment = d.comment,
-                    includeText = d.entry != FeedbackEntry.REPORT || d.includeText
+                    includeText = d.entry != FeedbackEntry.REPORT || d.includeText,
+                    expectedText = d.expectedText.takeIf { d.offersExpectedText }
                 )
             )
             if (ok) {
@@ -176,7 +208,8 @@ class FeedbackSession(
         rating: FeedbackRating?,
         issues: Collection<FeedbackIssue> = emptyList(),
         comment: String? = null,
-        includeText: Boolean = true
+        includeText: Boolean = true,
+        expectedText: String? = null
     ): FeedbackRequest = FeedbackRequest.build(
         target = target,
         rating = rating,
@@ -184,7 +217,8 @@ class FeedbackSession(
         comment = comment,
         anonId = runCatching { anonId() }.getOrNull(),
         appVersion = appVersion,
-        includeText = includeText
+        includeText = includeText,
+        expectedText = expectedText
     )
 
     companion object {
