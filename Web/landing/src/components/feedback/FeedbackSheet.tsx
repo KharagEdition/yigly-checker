@@ -1,8 +1,8 @@
 "use client";
 
 // ============================================
-// FeedbackSheet — "What went wrong?" after a thumbs down (or "Wrong suggestion?"), and the
-// "Report a problem" form. A small dialog on wide screens, a bottom sheet on phones.
+// FeedbackSheet — "What went wrong?" after a thumbs down (or "Wrong suggestion?"), the
+// "Report a problem" form, and the full "Report a problem with this check" (1.5). A small dialog on wide screens, a bottom sheet on phones.
 // docs/design/FEEDBACK-AND-TRACKING.md, 1.1–1.4.
 // ============================================
 
@@ -20,6 +20,8 @@ export interface SheetValues {
   comment: string;
   /** Report a problem: the user ticked "Include the text I'm working on". */
   includeText: boolean;
+  /** "What should it be?" — empty when the user left it alone. */
+  expectedText: string;
 }
 
 const REPORT_FEATURES: FeedbackFeature[] = ["grammar", "tone", "humanize", "translation", "content", "keyboard", "general"];
@@ -28,14 +30,17 @@ export function FeedbackSheet({
   mode,
   feature: initialFeature,
   initialIssues = [],
+  initialExpected = "",
   canIncludeText = false,
   onSend,
   onCancel,
 }: {
-  /** "rating" = after 👎 / "Wrong suggestion?"; "report" = Report a problem. */
-  mode: "rating" | "report";
+  /** "rating" = after 👎 / "Wrong suggestion?"; "report" = Report a problem; "check" = full report on a grammar check. */
+  mode: "rating" | "report" | "check";
   feature: FeedbackFeature;
   initialIssues?: FeedbackIssue[];
+  /** "check": the current text, so the user can correct it in place. */
+  initialExpected?: string;
   /** Report a problem: offer "Include the text I'm working on". */
   canIncludeText?: boolean;
   /** Sends; throws to keep the sheet open with "Couldn't send". */
@@ -48,13 +53,20 @@ export function FeedbackSheet({
   const [feature, setFeature] = useState<FeedbackFeature>(initialFeature);
   const [issues, setIssues] = useState<FeedbackIssue[]>(initialIssues);
   const [comment, setComment] = useState("");
+  const [expected, setExpected] = useState(initialExpected);
   const [includeText, setIncludeText] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [mounted, setMounted] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
   const report = mode === "report";
-  const options = report ? ISSUES_BY_FEATURE.general : ISSUES_BY_FEATURE[feature];
+  const check = mode === "check";
+  const needsComment = report || check;
+  const options = report
+    ? ISSUES_BY_FEATURE.general
+    : check
+      ? ["missed_error" as const, ...ISSUES_BY_FEATURE.grammar.filter((i) => i !== "missed_error")]
+      : ISSUES_BY_FEATURE[feature];
 
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -75,14 +87,14 @@ export function FeedbackSheet({
 
   const send = async () => {
     if (sending) return;
-    if (report && !comment.trim()) {
+    if (needsComment && !comment.trim()) {
       setError("feedback.report.commentRequired");
       return;
     }
     setSending(true);
     setError(null);
     try {
-      await onSend({ feature, issues: issues.filter((i) => options.includes(i)), comment, includeText });
+      await onSend({ feature, issues: issues.filter((i) => options.includes(i)), comment, includeText, expectedText: expected });
     } catch {
       setError("feedback.error");
       track("error_shown", { code: "FEEDBACK_SEND_FAILED" });
@@ -94,7 +106,7 @@ export function FeedbackSheet({
   return createPortal(
     <div className="fb-overlay" onMouseDown={(e) => e.target === e.currentTarget && cancel()}>
       <div className="fb-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <h2 id={titleId}>{t(report ? "feedback.report" : "feedback.title")}</h2>
+        <h2 id={titleId}>{t(report ? "feedback.report" : check ? "feedback.check" : "feedback.title")}</h2>
 
         {report && (
           <>
@@ -133,7 +145,7 @@ export function FeedbackSheet({
           ))}
         </div>
 
-        {report && (
+        {needsComment && (
           <label className="fb-label" htmlFor={`${titleId}-c`}>
             {t("feedback.report.comment")}
           </label>
@@ -141,12 +153,12 @@ export function FeedbackSheet({
         <textarea
           id={`${titleId}-c`}
           className="fb-textarea"
-          style={report ? { marginTop: 0 } : undefined}
+          style={needsComment ? { marginTop: 0 } : undefined}
           value={comment}
           maxLength={MAX_COMMENT}
-          required={report}
-          aria-label={report ? undefined : t("feedback.commentPlaceholder")}
-          placeholder={t(report ? "feedback.report.commentPlaceholder" : "feedback.commentPlaceholder")}
+          required={needsComment}
+          aria-label={needsComment ? undefined : t("feedback.commentPlaceholder")}
+          placeholder={t(needsComment ? "feedback.report.commentPlaceholder" : "feedback.commentPlaceholder")}
           onChange={(e) => {
             setComment(e.target.value);
             if (error === "feedback.report.commentRequired") setError(null);
@@ -156,6 +168,23 @@ export function FeedbackSheet({
           {comment.length} / {MAX_COMMENT}
         </div>
 
+        {!report && (
+          <>
+            <label className="fb-label" htmlFor={`${titleId}-e`}>
+              {t("feedback.expected")}
+            </label>
+            <textarea
+              id={`${titleId}-e`}
+              className={`fb-textarea${check ? " fb-tall" : ""}`}
+              style={{ marginTop: 0 }}
+              value={expected}
+              maxLength={20_000}
+              placeholder={t("feedback.expectedPlaceholder")}
+              onChange={(e) => setExpected(e.target.value)}
+            />
+          </>
+        )}
+
         {report && canIncludeText && (
           <label className="fb-check">
             <input type="checkbox" checked={includeText} onChange={(e) => setIncludeText(e.target.checked)} />
@@ -163,7 +192,7 @@ export function FeedbackSheet({
           </label>
         )}
 
-        <p className="fb-notice">{t(report ? "feedback.report.notice" : "feedback.notice")}</p>
+        <p className="fb-notice">{t(report ? "feedback.report.notice" : check ? "feedback.check.notice" : "feedback.notice")}</p>
         {error && (
           <p className="fb-error" role="alert">
             {t(error)}

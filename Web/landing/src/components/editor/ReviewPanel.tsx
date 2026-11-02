@@ -11,7 +11,8 @@ import { useT, type MessageKey } from "@/lib/i18n";
 import { toneHint } from "@/lib/tone-hint";
 import { scoreWriting } from "@/lib/writing-scores";
 import { formatNumber } from "@/lib/words";
-import { FeedbackThumbs, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
+import { FeedbackThumbs, ReportCheck, WrongSuggestion } from "@/components/feedback/FeedbackThumbs";
+import type { FeedbackTarget } from "@/lib/feedback";
 import { ErrorNote, isTibetan } from "./common";
 import type { ReviewIssue, useReview } from "./useReview";
 
@@ -69,15 +70,20 @@ export function ReviewPanel({
   docText,
   onTryTone,
   autoOff = false,
+  documentId,
+  documentTitle,
 }: {
   review: Review;
   docText: string;
   onTryTone: (tone: ToneType) => void;
   /** "Check while I type" is off. */
   autoOff?: boolean;
+  /** The saved document being edited, for the full report (1.5). */
+  documentId?: string | null;
+  documentTitle?: string;
 }) {
   const t = useT();
-  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf } = review;
+  const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, lastCheck, accept, acceptAll, dismiss, checkNow, paragraphOf, reportedSuggestions } = review;
   const [filter, setFilter] = useState<Filter>("all");
   const [, tick] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
@@ -110,8 +116,19 @@ export function ReviewPanel({
   const statusText =
     status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
-  // Rate the last check once it has finished.
-  const thumbs = lastCheck && status !== "checking" ? <FeedbackThumbs target={lastCheck} /> : null;
+  // Feedback on the check, whatever it found — also "No suggestions", after Accept all, and
+  // after Check now when nothing new was sent (then there is no request id).
+  const pendingText = issues.map((i) => `${i.type}: "${i.original}" → "${i.suggestion}"`).join("\n") || "(no suggestions)";
+  const document = { documentId: documentId ?? undefined, documentTitle: documentTitle || undefined };
+  const thumbsTarget: FeedbackTarget = { feature: "grammar", inputText: docText, outputText: pendingText, ...lastCheck, ...document };
+  const reportTarget: FeedbackTarget = { ...thumbsTarget, inputText: docText };
+  const feedbackRow =
+    checkedAt && status !== "checking" ? (
+      <span className="yg-row fb-row">
+        <FeedbackThumbs target={thumbsTarget} />
+        <ReportCheck className="yg-link" target={reportTarget} suggestions={reportedSuggestions} />
+      </span>
+    ) : null;
 
   return (
     <div>
@@ -154,7 +171,7 @@ export function ReviewPanel({
               <>
                 <b>{t("editor.noSuggestions")}</b>
                 {t("editor.keepWriting")}
-                {thumbs && <div style={{ marginTop: 8 }}>{thumbs}</div>}
+                {feedbackRow && <div style={{ marginTop: 8 }}>{feedbackRow}</div>}
               </>
             ) : (
               t("editor.suggestionsAppear")
@@ -175,7 +192,7 @@ export function ReviewPanel({
           <div className="yg-bar">
             <span className="yg-row">
               {t("editor.suggestionCount", { n: shown.length })}
-              {thumbs}
+              {feedbackRow}
             </span>
             {shown.length > 1 && (
               <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>

@@ -6,7 +6,7 @@
 import { API_BASE_URL } from "./config";
 import { getAccessToken } from "./auth";
 import { APP_VERSION, getAnonId, getScreen } from "./analytics";
-import type { FeedbackFeature, FeedbackIssue, FeedbackRequest } from "./api-types";
+import type { FeedbackFeature, FeedbackIssue, FeedbackRequest, ReportedSuggestion } from "./api-types";
 
 const MAX_INPUT = 10_000;
 const MAX_OUTPUT = 20_000;
@@ -36,6 +36,11 @@ export interface FeedbackTarget {
   targetLanguage?: string;
   tone?: string;
   voice?: string;
+  /** The document the text belongs to (the editor). */
+  documentId?: string;
+  documentTitle?: string;
+  /** Full report on a check: every suggestion and what the user did with it. */
+  suggestions?: ReportedSuggestion[];
 }
 
 /** Thrown when the server refuses (422 / 429) or can't be reached; the form stays open. */
@@ -60,6 +65,17 @@ export async function sendFeedback(body: Body): Promise<string | null> {
     issues: body.issues?.length ? body.issues : undefined,
     inputText: clip(body.inputText || undefined, MAX_INPUT),
     outputText: clip(body.outputText || undefined, MAX_OUTPUT),
+    expectedText: clip(body.expectedText?.trim() || undefined, MAX_OUTPUT),
+    suggestions: body.suggestions?.length
+      ? body.suggestions.slice(0, 200).map((s) => ({
+          original: s.original?.slice(0, 500),
+          replacement: s.replacement?.slice(0, 500),
+          type: s.type?.slice(0, 40),
+          status: s.status,
+        }))
+      : undefined,
+    documentId: body.documentId?.slice(0, 64),
+    documentTitle: body.documentTitle?.trim().slice(0, 200) || undefined,
     screen: (body.screen ?? getScreen())?.slice(0, 60),
     platform: "web",
     anonId: getAnonId(),
@@ -99,5 +115,8 @@ export function targetFields(t: FeedbackTarget): Body {
     targetLanguage: t.targetLanguage,
     tone: t.tone,
     voice: t.voice,
+    documentId: t.documentId,
+    documentTitle: t.documentTitle,
+    suggestions: t.suggestions,
   };
 }

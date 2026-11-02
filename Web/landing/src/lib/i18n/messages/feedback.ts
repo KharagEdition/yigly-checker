@@ -17,6 +17,10 @@ const en = {
   "feedback.error": "Couldn't send — try again",
   "feedback.sent": "Thanks — we got your feedback.",
   "feedback.wrongSuggestion": "Wrong suggestion?",
+  "feedback.check": "Report a problem with this check",
+  "feedback.check.notice": "Your text, the document name, every suggestion of this check and what you did with it will be sent to the Yigly team. Don't include private information.",
+  "feedback.expected": "What should it be? (optional)",
+  "feedback.expectedPlaceholder": "Type the correct text",
 
   "feedback.issue.wrong_correction": "Wrong correction",
   "feedback.issue.missed_error": "Missed a mistake",
@@ -62,6 +66,10 @@ const bo: Record<keyof typeof en, string> = {
   "feedback.error": "Couldn't send — try again",
   "feedback.sent": "Thanks — we got your feedback.",
   "feedback.wrongSuggestion": "Wrong suggestion?",
+  "feedback.check": "Report a problem with this check",
+  "feedback.check.notice": "Your text, the document name, every suggestion of this check and what you did with it will be sent to the Yigly team. Don't include private information.",
+  "feedback.expected": "What should it be? (optional)",
+  "feedback.expectedPlaceholder": "Type the correct text",
 
   "feedback.issue.wrong_correction": "Wrong correction",
   "feedback.issue.missed_error": "Missed a mistake",
