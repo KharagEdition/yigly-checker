@@ -145,7 +145,11 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
   const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
   const [from, setFrom] = useState<string>(AUTO);
-  const [to, setTo] = useState<string>(() => (isTibetan(scope.text) ? "english" : "tibetan"));
+  // The saved default, except that Tibetan text goes to English when the default is Tibetan.
+  const [to, setTo] = useState<string>(() => {
+    const preferred = ctx.prefs.translateTo ?? "tibetan";
+    return isTibetan(scope.text) && preferred === "tibetan" ? "english" : preferred;
+  });
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
   const [recent, setRecent] = useState<string[]>(readRecent);
   const [loading, setLoading] = useState(false);

@@ -67,10 +67,13 @@ export function ReviewPanel({
   review,
   docText,
   onTryTone,
+  autoOff = false,
 }: {
   review: Review;
   docText: string;
   onTryTone: (tone: ToneType) => void;
+  /** "Check while I type" is off. */
+  autoOff?: boolean;
 }) {
   const t = useT();
   const { issues, activeId, setActiveId, status, error, tooLong, checkedAt, accept, acceptAll, dismiss, checkNow } = review;
@@ -103,7 +106,8 @@ export function ReviewPanel({
     if (s < 45) return t("editor.checkedNow");
     return t("editor.checkedAgo", { n: Math.round(s / 60) });
   };
-  const statusText = status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since();
+  const statusText =
+    status === "checking" ? t("editor.checking") : status === "waiting" ? t("editor.waiting") : since() || (autoOff ? t("editor.autoOff") : "");
   const tibetan = isTibetan(docText);
 
   return (

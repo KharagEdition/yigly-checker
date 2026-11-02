@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { Editor } from "@tiptap/react";
 import { ApiError } from "@/lib/api-client";
-import type { WordUsage } from "@/lib/api-types";
+import type { ProfilePreferences, WordUsage } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { formatNumber, TIBETAN_CHAR } from "@/lib/words";
 import type { Scope } from "./doc-text";
@@ -26,6 +26,9 @@ export interface PanelContext {
   extras: WordUsage["extras"];
   onCharged: (words: number) => void;
   onRunFinished: () => void;
+  /** The user's writing preferences (from the profile, shared across devices). */
+  prefs: ProfilePreferences;
+  savePrefs: (p: Partial<ProfilePreferences>) => void;
 }
 
 /** The grammar/tone/translate endpoints' own maximum. */

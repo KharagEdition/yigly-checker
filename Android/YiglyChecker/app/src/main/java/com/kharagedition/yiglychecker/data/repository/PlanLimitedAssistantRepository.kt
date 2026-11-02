@@ -61,8 +61,8 @@ class PlanLimitedAssistantRepository(
         return this
     }
 
-    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> =
-        tooLong(text) ?: extrasLocked() ?: delegate.adjustTone(text, tone).watchExtras()
+    override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> =
+        tooLong(text) ?: extrasLocked() ?: delegate.adjustTone(text, tone, fresh).watchExtras()
 
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
         tooLong(text) ?: delegate.checkGrammar(text)

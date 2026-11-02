@@ -51,7 +51,8 @@ interface UserRepository {
 }
 
 interface AssistantRepository {
-    suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse>
+    /** [fresh]: ask for new versions, skipping the server's cache ("3 more versions"). */
+    suspend fun adjustTone(text: String, tone: String, fresh: Boolean = false): ApiResult<ToneAdjustmentResponse>
     suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse>
 
     /** Premium. [voice] is natural, scholar, storyteller or concise. */

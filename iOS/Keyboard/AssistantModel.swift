@@ -29,18 +29,38 @@ final class AssistantModel: ObservableObject {
 
     @Published var feature: Feature = .check
     @Published private(set) var phase: Phase = .idle
-    @Published var tone: Tone = .standard
+    /// Starts on the account's Default Rewrite style (Simple if none).
+    @Published var tone: Tone = .simple
     @Published var voice: HumanizeVoice = .natural
-    /// "en" or "bo" — the language to translate into.
-    @Published var targetLanguage = "en"
+    /// `targetLang` for Translate: "en", "bo", or a language name such as "hindi".
+    @Published var targetLanguage = "bo"
 
     weak var host: KeyboardHost?
     private let api: APIClient
+    /// Writing preferences the app copied into the App Group (Profile › Writing preferences).
+    private let preferencesStore: SharedPreferencesStore
+    private var preferences = Profile.Preferences()
     private var source: Source?
     private var task: Task<Void, Never>?
 
-    init(api: APIClient) {
+    init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore()) {
         self.api = api
+        self.preferencesStore = preferencesStore
+        loadPreferences()
+    }
+
+    /// Re-reads the shared preferences (each time the keyboard appears) and resets
+    /// Tone and Translate to them.
+    func loadPreferences() {
+        preferences = preferencesStore.load() ?? Profile.Preferences()
+        tone = preferences.tone
+        targetLanguage = preferences.translateTarget(for: nil)
+    }
+
+    /// Translate's choices: English and Tibetan, plus the account's other language if it has one.
+    var translateTargets: [String] {
+        let preferred = preferences.translateTarget(for: nil)
+        return ["en", "bo"].contains(preferred) ? ["en", "bo"] : ["en", "bo", preferred]
     }
 
     /// Why server features can't run right now, or nil if they can.
@@ -56,6 +76,10 @@ final class AssistantModel: ObservableObject {
     }
 
     func select(_ feature: Feature) {
+        if feature == .translate, self.feature != .translate {
+            // Opens on the preferred language; Tibetan text goes to English instead.
+            targetLanguage = preferences.translateTarget(for: host.flatMap { currentSource($0) }?.text)
+        }
         self.feature = feature
         cancel()
         phase = .idle

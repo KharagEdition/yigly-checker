@@ -29,9 +29,9 @@ class AssistantRepositoryImpl @Inject constructor(
     private val gson: Gson
 ) : AssistantRepository {
 
-    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> =
+    override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.adjustTone(ToneAdjustmentRequest(text, tone, "auto", 3)) }
+            executeApiCall { api.adjustTone(ToneAdjustmentRequest.of(text, tone, fresh)) }
         }
 
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =

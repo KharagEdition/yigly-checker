@@ -2,7 +2,9 @@ import { z } from 'zod';
 import {
   AGE_GROUPS,
   GENDERS,
+  INTERFACE_LANGUAGES,
   OCCUPATIONS,
+  REWRITE_STYLES,
   TIBETAN_LEVELS,
   WRITES_FOR,
 } from '../../domain/profile';
@@ -27,6 +29,16 @@ export const updateProfileSchema = z
     writesFor: z.array(z.enum(WRITES_FOR)).max(WRITES_FOR.length).optional(),
     heardFrom: z.string().trim().max(80).optional(),
     interests: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
+    preferences: z
+      .object({
+        interfaceLanguage: z.enum(INTERFACE_LANGUAGES).optional(),
+        rewriteStyle: z.enum(REWRITE_STYLES).optional(),
+        translateTo: z.string().trim().toLowerCase().min(2).max(40).optional(),
+        autoCheck: z.boolean().optional(),
+        voiceSample: z.string().max(1500).optional(),
+      })
+      .strict()
+      .optional(),
     consent: z
       .object({
         analytics: z.boolean().optional(),

@@ -13,6 +13,8 @@ import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
 import com.google.gson.Gson
@@ -109,5 +111,15 @@ object AppModule {
         prefs: AppPreferences
     ): DocumentRepository {
         return DocumentRepositoryImpl(api, prefs)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileRepository(
+        api: YiglyCheckerApi,
+        prefs: AppPreferences,
+        overlayPreferences: OverlayPreferences
+    ): ProfileRepository {
+        return ProfileRepositoryImpl(api, prefs, overlayPreferences)
     }
 }

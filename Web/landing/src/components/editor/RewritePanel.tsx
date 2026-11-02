@@ -55,7 +55,7 @@ export function RewritePanel({
   const t = useT();
   const { editor, scope, maxChars, planLabel, isPremium, extras } = ctx;
   // Simple is selected to start with; nothing runs until a style is clicked.
-  const [tone, setTone] = useState<ToneType>("simple");
+  const [tone, setTone] = useState<ToneType>(ctx.prefs.rewriteStyle ?? "simple");
   const [loading, setLoading] = useState<ToneType | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const cache = useRef(new Map<string, Result>());
@@ -75,7 +75,7 @@ export function RewritePanel({
     const asked = scope;
     setLoading(next);
     try {
-      const res = await apiClient.adjustTone({ text: asked.text, tone: next, language: "auto", variations: 3 });
+      const res = await apiClient.adjustTone({ text: asked.text, tone: next, language: "auto", variations: 3, fresh: again });
       ctx.onCharged(countWords(asked.text).billable);
       cache.current.set(`${next}\u0000${asked.text}`, { scope: asked, versions: res.variations ?? [] });
       ctx.onRunFinished();

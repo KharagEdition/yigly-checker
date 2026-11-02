@@ -92,13 +92,42 @@ public final class APIClient: @unchecked Sendable {
             text: text, voice: voice.rawValue, language: language))
     }
 
+    // MARK: - Profile & plan
+
+    /// GET /v1/user/me — name, photo, plan, member since.
+    public func getMe() async throws -> Me {
+        try await send("user/me", method: "GET", payload: nil)
+    }
+
+    /// GET /v1/user/quota — `quota.words` (and `extras` on the Free plan).
+    public func getQuota() async throws -> Quota {
+        let response: QuotaResponse = try await send("user/quota", method: "GET", payload: nil)
+        return response.quota
+    }
+
+    /// GET /v1/user/profile — nil until the user has saved anything.
+    public func getProfile() async throws -> Profile? {
+        let response: ProfileResponse = try await send("user/profile", method: "GET", payload: nil)
+        return response.profile
+    }
+
+    /// PUT /v1/user/profile with only the fields set in `patch`; returns the saved profile.
+    @discardableResult
+    public func updateProfile(_ patch: ProfilePatch) async throws -> Profile? {
+        let response: ProfileResponse = try await send("user/profile", method: "PUT",
+                                                       payload: try encoder.encode(patch))
+        return response.profile
+    }
+
     // MARK: - Plumbing
 
-    private func makeRequest(_ path: String, body: Data) -> URLRequest {
+    private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
-        request.httpMethod = "POST"
-        request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpMethod = method
+        if let body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         return request
     }
@@ -106,10 +135,14 @@ public final class APIClient: @unchecked Sendable {
     private func send<Body: Encodable, Response: Decodable>(
         _ path: String, body: Body, authorized: Bool = true
     ) async throws -> Response {
-        let payload = try encoder.encode(body)
+        try await send(path, method: "POST", payload: try encoder.encode(body), authorized: authorized)
+    }
 
+    private func send<Response: Decodable>(
+        _ path: String, method: String, payload: Data?, authorized: Bool = true
+    ) async throws -> Response {
         func attempt() async throws -> (Data, Int) {
-            var request = makeRequest(path, body: payload)
+            var request = makeRequest(path, method: method, body: payload)
             if authorized {
                 guard let token = tokens.accessToken else { throw APIError.notSignedIn }
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

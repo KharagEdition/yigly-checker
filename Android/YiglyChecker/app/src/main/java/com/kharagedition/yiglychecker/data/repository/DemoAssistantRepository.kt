@@ -83,7 +83,7 @@ class DemoAssistantRepository(private val latencyMillis: Long = 600) : Assistant
         )
     }
 
-    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> {
+    override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> {
         delay(latencyMillis)
         return ApiResult.Success(
             ToneAdjustmentResponse(

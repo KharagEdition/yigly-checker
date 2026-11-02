@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
+import com.kharagedition.yiglychecker.domain.model.ProfileChange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +22,8 @@ data class AppSettingsState(
 
 @HiltViewModel
 class AppSettingsViewModel @Inject constructor(
-    private val appPreferences: AppPreferences
+    private val appPreferences: AppPreferences,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -37,6 +41,10 @@ class AppSettingsViewModel @Inject constructor(
 
     fun setLanguage(language: AppLanguage) {
         appPreferences.appLanguage = language
+        // English and Tibetan are also saved to the account (`preferences.interfaceLanguage`).
+        ProfileRepositoryImpl.interfaceLanguageFor(language)?.let {
+            profileRepository.saveInBackground(ProfileChange.InterfaceLanguage(it))
+        }
         _state.update { it.copy(appLanguage = language, shouldRestartApp = true) }
     }
 

@@ -15,6 +15,7 @@ import {
   storeUser,
 } from "@/lib/auth";
 import { apiClient } from "@/lib/api-client";
+import { resetProfile } from "@/lib/profile-store";
 import type { User, QuotaResponse, LoginResponse, Plan, WordUsage } from "@/lib/api-types";
 
 // --------------------------------------------
@@ -419,6 +420,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signOut = async () => {
     try {
       await signOutUser();
+      resetProfile();
       clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
         isAuthenticatedRef,
         userRef,

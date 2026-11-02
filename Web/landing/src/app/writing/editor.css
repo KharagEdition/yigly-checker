@@ -5,42 +5,42 @@
    ============================================ */
 
 .yg {
-  --yg-paper: #fbfaf7;
+  /* Black and white (docs/design/PROFILE.md). Colour is kept only for the underlines
+     that mark mistakes (orange) and clarity (blue), so they stay easy to spot. */
+  --yg-paper: #fafafa;
   --yg-panel: #ffffff;
-  --yg-ink: #1f1d1a;
-  --yg-ink-2: #5b574f;
-  --yg-ink-3: #8f897e;
-  --yg-line: #e8e4dc;
-  --yg-line-2: #f1eee8;
-  --yg-hover: #f4f1ea;
-  --yg-accent: #9b2c2c;
-  --yg-accent-soft: #f6e9e7;
+  --yg-ink: #111111;
+  --yg-ink-2: #555555;
+  --yg-ink-3: #8a8a8a;
+  --yg-line: #e4e4e4;
+  --yg-line-2: #f2f2f2;
+  --yg-hover: #f0f0f0;
+  --yg-accent: var(--yg-ink);
+  --yg-accent-soft: var(--yg-line-2);
   --yg-red: #c2410c;
   --yg-red-soft: #fdece3;
   --yg-blue: #1d4ed8;
   --yg-blue-soft: #e8eefc;
-  --yg-green: #15803d;
-  --yg-green-soft: #e6f4ea;
-  --yg-gold: #a16207;
-  --yg-gold-soft: #fbf3dc;
-  --yg-shadow: 0 1px 2px rgba(31, 29, 26, 0.06), 0 4px 16px rgba(31, 29, 26, 0.05);
+  --yg-green: var(--yg-ink);
+  --yg-green-soft: var(--yg-line-2);
+  --yg-gold: var(--yg-ink);
+  --yg-gold-soft: var(--yg-line-2);
+  --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .yg {
-    --yg-paper: #1b1a18; --yg-panel: #22211e; --yg-ink: #ece8e1; --yg-ink-2: #b5afa4; --yg-ink-3: #857f74;
-    --yg-line: #34322e; --yg-line-2: #2b2a27; --yg-hover: #2c2b28; --yg-accent: #e07a6c; --yg-accent-soft: #3a2523;
+    --yg-paper: #141414; --yg-panel: #1c1c1c; --yg-ink: #f2f2f2; --yg-ink-2: #b0b0b0; --yg-ink-3: #7a7a7a;
+    --yg-line: #2e2e2e; --yg-line-2: #232323; --yg-hover: #262626;
     --yg-red: #f08a5d; --yg-red-soft: #3b2619; --yg-blue: #8aa8f5; --yg-blue-soft: #1f2740;
-    --yg-green: #6fcf8f; --yg-green-soft: #1c3324; --yg-gold: #e3b54a; --yg-gold-soft: #3a3018;
-    --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+    --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 }
 :root[data-theme="dark"] .yg {
-  --yg-paper: #1b1a18; --yg-panel: #22211e; --yg-ink: #ece8e1; --yg-ink-2: #b5afa4; --yg-ink-3: #857f74;
-  --yg-line: #34322e; --yg-line-2: #2b2a27; --yg-hover: #2c2b28; --yg-accent: #e07a6c; --yg-accent-soft: #3a2523;
+  --yg-paper: #141414; --yg-panel: #1c1c1c; --yg-ink: #f2f2f2; --yg-ink-2: #b0b0b0; --yg-ink-3: #7a7a7a;
+  --yg-line: #2e2e2e; --yg-line-2: #232323; --yg-hover: #262626;
   --yg-red: #f08a5d; --yg-red-soft: #3b2619; --yg-blue: #8aa8f5; --yg-blue-soft: #1f2740;
-  --yg-green: #6fcf8f; --yg-green-soft: #1c3324; --yg-gold: #e3b54a; --yg-gold-soft: #3a3018;
-  --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .yg {
@@ -169,7 +169,7 @@
 .yg-scope { font-size: 13px; color: var(--yg-ink-2); background: var(--yg-line-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
 .yg-scope.warn { background: var(--yg-red-soft); color: var(--yg-red); }
 .yg-error { font-size: 14px; color: var(--yg-red); background: var(--yg-red-soft); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
-.yg-premium { border: 1px dashed var(--yg-gold); background: var(--yg-gold-soft); border-radius: 10px; padding: 14px; font-size: 14px; color: var(--yg-ink-2); margin-bottom: 12px; }
+.yg-premium { border: 1px solid var(--yg-ink); background: var(--yg-gold-soft); border-radius: 10px; padding: 14px; font-size: 14px; color: var(--yg-ink-2); margin-bottom: 12px; }
 .yg-premium b { color: var(--yg-gold); }
 .yg-textarea { width: 100%; border: 1px solid var(--yg-line); border-radius: 10px; padding: 10px; font: inherit; background: var(--yg-panel); color: var(--yg-ink); resize: vertical; }
 .yg-textarea:focus { outline: none; border-color: var(--yg-ink-3); }
@@ -262,3 +262,7 @@
   .yg.docs-open .yg-main { grid-template-columns: 1fr; }
   .yg-lang-toggle { display: none !important; }
 }
+
+/* The default avatar (no photo) in black and white, like the rest of the editor. */
+.yg .yg-iconbtn .bg-primary { background: var(--yg-ink); }
+.yg .yg-iconbtn .bg-primary svg { color: var(--yg-paper); }

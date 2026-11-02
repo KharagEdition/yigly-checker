@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -55,7 +56,9 @@ class DocumentViewModel @Inject constructor(
         session = session,
         scope = viewModelScope,
         isPaid = { appPreferences.cachedQuota?.isPremium() == true },
-        extrasLocked = { appPreferences.cachedQuota?.extrasLimit() }
+        extrasLocked = { appPreferences.cachedQuota?.extrasLimit() },
+        startMode = { RewriteMode.fromStyle(appPreferences.cachedProfile?.preferences?.rewriteStyle) },
+        translateTo = { appPreferences.cachedProfile?.preferences?.translateTo }
     )
 
     /** Characters the plan sends per request; null = no cap (no counter shown). */

@@ -7,6 +7,7 @@ import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
@@ -36,7 +37,8 @@ class HomeViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val appPreferences: AppPreferences,
-    private val overlayPreferences: OverlayPreferences
+    private val overlayPreferences: OverlayPreferences,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState(quota = appPreferences.cachedQuota))
@@ -50,6 +52,8 @@ class HomeViewModel @Inject constructor(
         loadUser()
         observeDocuments()
         loadQuota()
+        // The account's writing preferences (Rewrite style, Translate target, check while typing).
+        viewModelScope.launch { profileRepository.refreshProfile() }
     }
 
     private fun loadUser() {

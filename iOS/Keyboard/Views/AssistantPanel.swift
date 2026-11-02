@@ -32,8 +32,14 @@ private struct Controls: View {
             case .tone:
                 Chips(options: Tone.allCases, selected: $assistant.tone, title: { $0.rawValue.capitalized })
             case .translate:
-                Chips(options: ["en", "bo"], selected: $assistant.targetLanguage,
-                      title: { $0 == "en" ? "→ English" : "→ བོད་ཡིག" })
+                Chips(options: assistant.translateTargets, selected: $assistant.targetLanguage,
+                      title: { target in
+                          switch target {
+                          case "en": return "→ English"
+                          case "bo": return "→ བོད་ཡིག"
+                          default: return "→ \(target.capitalized)"
+                          }
+                      })
             case .humanize:
                 Chips(options: HumanizeVoice.allCases, selected: $assistant.voice, title: { $0.rawValue.capitalized })
             }

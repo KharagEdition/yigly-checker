@@ -23,6 +23,7 @@ import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
 import com.kharagedition.yiglychecker.assistant.PillContent
@@ -137,7 +138,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             session = session,
             scope = serviceScope,
             isPaid = { appPrefs.cachedQuota?.isPremium() == true },
-            extrasLocked = { appPrefs.cachedQuota?.extrasLimit() }
+            extrasLocked = { appPrefs.cachedQuota?.extrasLimit() },
+            startMode = { RewriteMode.fromStyle(appPrefs.cachedProfile?.preferences?.rewriteStyle) },
+            translateTo = { appPrefs.cachedProfile?.preferences?.translateTo }
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
 

@@ -35,6 +35,14 @@ describe('updateProfileSchema', () => {
     expect(updateProfileSchema.safeParse({ country: 'India' }).success).toBe(false);
   });
 
+  it('accepts writing preferences and rejects unknown ones', () => {
+    const ok = updateProfileSchema.parse({ preferences: { rewriteStyle: 'simple', translateTo: 'Tibetan', autoCheck: false } });
+    expect(ok.preferences).toEqual({ rewriteStyle: 'simple', translateTo: 'tibetan', autoCheck: false });
+    expect(updateProfileSchema.safeParse({ preferences: { rewriteStyle: 'loud' } }).success).toBe(false);
+    expect(updateProfileSchema.safeParse({ preferences: { theme: 'dark' } }).success).toBe(false);
+    expect(updateProfileSchema.safeParse({ preferences: { voiceSample: 'x'.repeat(1501) } }).success).toBe(false);
+  });
+
   it('limits list sizes', () => {
     expect(updateProfileSchema.safeParse({ interests: Array(11).fill('a') }).success).toBe(false);
   });
@@ -70,5 +78,11 @@ describe('profileRepository.upsert', () => {
     await profileRepository.upsert('u5', { ageGroup: '35_44' });
     const p = await profileRepository.upsert('u5', { consent: { research: true } });
     expect(p.consent).toMatchObject({ analytics: true, marketing: false, research: true });
+  });
+
+  it('merges preferences one setting at a time', async () => {
+    await profileRepository.upsert('u6', { preferences: { rewriteStyle: 'formal', autoCheck: true } });
+    const p = await profileRepository.upsert('u6', { preferences: { autoCheck: false } });
+    expect(p.preferences).toEqual({ rewriteStyle: 'formal', autoCheck: false });
   });
 });

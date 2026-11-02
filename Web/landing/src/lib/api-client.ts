@@ -237,6 +237,19 @@ class ApiClient {
     return this.request("/v1/user/quota");
   }
 
+  // Me and profile
+  async getMe(): Promise<Me> {
+    return this.request("/v1/user/me");
+  }
+
+  async getProfile(): Promise<Profile | null> {
+    return this.request("/v1/user/profile");
+  }
+
+  async updateProfile(patch: ProfilePatch): Promise<Profile> {
+    return this.request("/v1/user/profile", { method: "PUT", body: JSON.stringify(patch) });
+  }
+
   // Documents (shared with the Android app)
   async listDocuments(): Promise<DocumentSummary[]> {
     return this.request("/v1/documents");
@@ -284,6 +297,9 @@ import type {
   DocumentSummary,
   SavedDocument,
   DocumentInput,
+  Me,
+  Profile,
+  ProfilePatch,
 } from "./api-types";
 
 export type {
