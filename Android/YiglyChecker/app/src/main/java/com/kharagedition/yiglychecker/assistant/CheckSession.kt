@@ -34,8 +34,10 @@ data class SessionState(
     val planError: PlanLimitError? = null,
     /** The text the current [issues] belong to; null until a check has finished. */
     val checkedText: String? = null,
-    /** Text before the last replacement. Non-null while an Undo is on offer. */
+    /** Text before the last change (a fix, Accept all, a rewrite or a Redo). Non-null while Undo is on offer. */
     val undoText: String? = null,
+    /** Text an Undo took away. Non-null while Redo is on offer. */
+    val redoText: String? = null,
     /** The `X-Request-ID` of the check behind [issues], and the model that answered (for feedback). */
     val requestId: String? = null,
     val model: String? = null,
@@ -81,12 +83,22 @@ class CheckSession(
      */
     private val outcomes = mutableListOf<SuggestionReport>()
 
+    /**
+     * Undo / Redo history of changes Yigly made to this text, oldest first. The last entry of
+     * [undoStack] is [SessionState.undoText], of [redoStack] [SessionState.redoText]. Typing,
+     * switching field and [clearUndo] forget both.
+     */
+    private val undoStack = ArrayDeque<String>()
+    private val redoStack = ArrayDeque<String>()
+
     // ── Text coming from the field ───────────────────────────────────────
 
     /** The user typed or switched field. Ignored when the text did not change. */
     fun setText(text: String) {
         if (text == _state.value.text) return
         job?.cancel()
+        // The user changed the text themselves: earlier versions no longer line up with it.
+        forgetHistory()
         _state.value = SessionState(text = text)
         if (autoCheck && text.trim().length >= minChars) {
             job = scope.launch {
@@ -110,6 +122,7 @@ class CheckSession(
         job?.cancel()
         dismissed.clear()
         outcomes.clear()
+        forgetHistory()
         _state.value = SessionState()
     }
 
@@ -128,7 +141,7 @@ class CheckSession(
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
-                val issues = response.toIssues().filterNot { issue -> issue.key() in dismissed }
+                val issues = ReviewIssue.anchor(response.toIssues(), text).filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
                         status = CheckStatus.READY,
@@ -174,14 +187,17 @@ class CheckSession(
         trackSuggestion("suggestion_accepted", issue, s.text)
         record(issue, SuggestionStatus.ACCEPTED)
         val shift = issue.replacement.length - (range.last + 1 - range.first)
+        val end = range.last + 1
         val remaining = s.issues.filterNot { it.id == id }.map {
-            if (it.start >= issue.end) it.copy(start = it.start + shift, end = it.end + shift) else it
+            if (it.start >= end) it.copy(start = it.start + shift, end = it.end + shift) else it
         }
+        remember(s.text)
         _state.value = s.copy(
             text = newText,
             issues = remaining,
             checkedText = newText,
             undoText = s.text,
+            redoText = null,
             status = CheckStatus.READY
         )
         return newText
@@ -197,11 +213,13 @@ class CheckSession(
             trackSuggestion("suggestion_accepted", it, s.text)
             record(it, SuggestionStatus.ACCEPTED)
         }
+        remember(s.text)
         _state.value = s.copy(
             text = newText,
             issues = unapplied,
             checkedText = newText,
             undoText = s.text,
+            redoText = null,
             status = CheckStatus.READY
         )
         return newText
@@ -230,23 +248,53 @@ class CheckSession(
     fun replaceWholeText(newText: String): String {
         val s = _state.value
         job?.cancel()
+        remember(s.text)
         _state.value = SessionState(text = newText, undoText = s.text)
         maybeScheduleAutoCheck(newText)
         return newText
     }
 
-    /** Puts back the text from before the last replacement. Returns it, or null if none. */
+    /**
+     * Puts back the text from before the last change, one step at a time. Returns it, or null if
+     * there is nothing to undo. The text it replaced can be brought back with [redo].
+     */
     fun undo(): String? {
-        val previous = _state.value.undoText ?: return null
+        val previous = undoStack.removeLastOrNull() ?: return null
+        val current = _state.value.text
         job?.cancel()
-        _state.value = SessionState(text = previous)
+        redoStack.addLast(current)
+        _state.value = SessionState(text = previous, undoText = undoStack.lastOrNull(), redoText = current)
         maybeScheduleAutoCheck(previous)
         return previous
     }
 
-    /** The Undo offer ran out. */
+    /** Brings back the text the last [undo] took away. Returns it, or null if there is none. */
+    fun redo(): String? {
+        val next = redoStack.removeLastOrNull() ?: return null
+        val current = _state.value.text
+        job?.cancel()
+        undoStack.addLast(current)
+        _state.value = SessionState(text = next, undoText = current, redoText = redoStack.lastOrNull())
+        maybeScheduleAutoCheck(next)
+        return next
+    }
+
+    /** The Undo / Redo offer ran out (or should not be offered): forget the history. */
     fun clearUndo() {
-        _state.update { it.copy(undoText = null) }
+        forgetHistory()
+        _state.update { it.copy(undoText = null, redoText = null) }
+    }
+
+    /** A new change made by Yigly: [before] can be undone to, and nothing can be redone any more. */
+    private fun remember(before: String) {
+        undoStack.addLast(before)
+        while (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
+        redoStack.clear()
+    }
+
+    private fun forgetHistory() {
+        undoStack.clear()
+        redoStack.clear()
     }
 
     private fun maybeScheduleAutoCheck(text: String) {
@@ -295,18 +343,7 @@ class CheckSession(
      * Where the fix really is in [text]. The API checks a cleaned copy of the text, so its offsets can
      * be slightly off; if the expected span does not match, search near it. Null when it is gone.
      */
-    private fun locate(issue: ReviewIssue, text: String): IntRange? {
-        val s = issue.start
-        val e = issue.end
-        if (s in 0..e && e <= text.length && text.substring(s, e) == issue.original) {
-            return s until e
-        }
-        if (issue.original.isEmpty()) return null
-        val from = (s - 40).coerceAtLeast(0)
-        val found = text.indexOf(issue.original, from)
-        if (found < 0 || found > s + 40) return null
-        return found until (found + issue.original.length)
-    }
+    private fun locate(issue: ReviewIssue, text: String): IntRange? = issue.locateIn(text)
 
     private fun applyAll(text: String, issues: List<ReviewIssue>): String? {
         var result = text
@@ -324,5 +361,8 @@ class CheckSession(
         /** `trigger` of `check_requested`. */
         const val TRIGGER_BUTTON = "button"
         const val TRIGGER_AUTO = "auto"
+
+        /** How many changes Undo can step back through. */
+        const val MAX_HISTORY = 20
     }
 }

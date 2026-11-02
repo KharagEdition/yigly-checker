@@ -26,7 +26,6 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckSession
-import com.kharagedition.yiglychecker.assistant.PillContent
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.assistant.PillState
 import com.kharagedition.yiglychecker.data.local.AppPreferences
@@ -167,7 +166,10 @@ class GrammarAccessibilityService : AccessibilityService(),
             settings = settingsFlow,
             themeMode = { appPrefs.themeMode },
             onClicked = ::handlePillClicked,
-            onDroppedOnX = ::handleDroppedOnX
+            onDroppedOnX = ::handleDroppedOnX,
+            undoOffer = pillState.undo,
+            onUndo = { session.undo()?.let(::writeToField) },
+            onRedo = { session.redo()?.let(::writeToField) }
         )
 
         bottomSheetManager = BottomSheetManager(
@@ -296,12 +298,6 @@ class GrammarAccessibilityService : AccessibilityService(),
     // ── Pill and sheet ───────────────────────────────────────────────────
 
     private fun handlePillClicked() {
-        // The pill says Undo: put the old text back instead of opening the sheet.
-        if (pillState.content.value is PillContent.Undo) {
-            session.undo()?.let(::writeToField)
-            return
-        }
-
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
         session.setText(nodeTextHandler.getText(rootInActiveWindow))
         floatingButtonManager.hide()

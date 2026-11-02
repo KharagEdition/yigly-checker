@@ -182,7 +182,7 @@
     <string name="s_compact">Compact</string>
     <string name="s_compact_desc">Only show the number of suggestions</string>
     <string name="s_undo_button">Undo button</string>
-    <string name="s_undo_desc">Show Undo for 5 seconds after a change</string>
+    <string name="s_undo_desc">Show Undo and Redo for 5 seconds after a change</string>
     <string name="s_reset">Reset</string>
     <string name="s_preview">Preview</string>
 

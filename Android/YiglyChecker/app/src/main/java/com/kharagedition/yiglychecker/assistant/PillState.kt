@@ -21,14 +21,18 @@ sealed interface PillContent {
 
     /** A finished check found nothing to fix. Shown briefly, then [Idle]. */
     data object AllGood : PillContent
-
-    /** The last change can be undone. */
-    data object Undo : PillContent
 }
 
 /**
+ * The Undo / Redo chip shown just above the pill after Yigly changed the text. It never replaces
+ * the pill, so the pill can still be tapped while Undo is on offer.
+ */
+data class UndoOffer(val canUndo: Boolean, val canRedo: Boolean)
+
+/**
  * Turns the session into what the pill shows and runs the two timers: the green tick fades back to
- * idle after [allGoodMillis], and an offered Undo expires after [undoMillis].
+ * idle after [allGoodMillis], and the Undo / Redo chip ([undo]) goes away [undoMillis] after the
+ * latest change, Undo or Redo.
  */
 class PillState(
     private val session: CheckSession,
@@ -41,6 +45,11 @@ class PillState(
     private val _content = MutableStateFlow<PillContent>(PillContent.Idle)
     val content: StateFlow<PillContent> = _content.asStateFlow()
 
+    private val _undo = MutableStateFlow<UndoOffer?>(null)
+
+    /** The Undo / Redo chip above the pill; null when it is not shown. */
+    val undo: StateFlow<UndoOffer?> = _undo.asStateFlow()
+
     private var previous = SessionState()
     private var tickVisible = false
     private var tickJob: Job? = null
@@ -51,9 +60,10 @@ class PillState(
     }
 
     private fun onSession(s: SessionState) {
-        // The Undo offer lasts [undoMillis] from the latest replacement.
-        if (s.undoText != null && undoEnabled()) {
-            if (previous.undoText != s.undoText || previous.text != s.text) {
+        // The Undo / Redo offer lasts [undoMillis] from the latest change.
+        val offered = (s.undoText != null || s.redoText != null) && undoEnabled()
+        if (offered) {
+            if (previous.undoText != s.undoText || previous.redoText != s.redoText || previous.text != s.text) {
                 undoJob?.cancel()
                 undoJob = scope.launch {
                     delay(undoMillis)
@@ -79,12 +89,12 @@ class PillState(
         }
 
         previous = s
+        _undo.value = if (offered) UndoOffer(canUndo = s.undoText != null, canRedo = s.redoText != null) else null
         publish(s)
     }
 
     private fun publish(s: SessionState) {
         _content.value = when {
-            s.undoText != null && undoEnabled() -> PillContent.Undo
             s.status == CheckStatus.CHECKING -> PillContent.Checking
             s.status == CheckStatus.READY && s.issues.isNotEmpty() -> {
                 val first = s.issues.first()

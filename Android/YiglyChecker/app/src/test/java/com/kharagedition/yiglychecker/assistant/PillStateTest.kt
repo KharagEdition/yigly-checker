@@ -80,20 +80,44 @@ class PillStateTest {
     }
 
     @Test
-    fun `accepting changes offers undo for five seconds`() = runTest {
+    fun `accepting offers undo beside the pill for five seconds, and the pill stays a pill`() = runTest {
         val r = rig()
         r.session.setText(text)
         r.session.check()
         step(100)
-        r.session.acceptAll()
+        r.session.accept(0)
         step()
-        assertEquals(PillContent.Undo, r.pill.content.value)
+        assertEquals(UndoOffer(canUndo = true, canRedo = false), r.pill.undo.value)
+        // The pill still shows the remaining fix, so it can be tapped to open the sheet.
+        assertTrue(r.pill.content.value is PillContent.Found)
 
         step(4_700)
-        assertEquals(PillContent.Undo, r.pill.content.value)
+        assertEquals(UndoOffer(canUndo = true, canRedo = false), r.pill.undo.value)
         step(500)
         assertNull(r.session.state.value.undoText)
-        assertTrue(r.pill.content.value != PillContent.Undo)
+        assertNull(r.pill.undo.value)
+    }
+
+    @Test
+    fun `after undo the chip offers redo, and each step restarts the five seconds`() = runTest {
+        val r = rig()
+        r.session.setText(text)
+        r.session.check()
+        step(100)
+        r.session.accept(0)
+        step(3_000)
+        r.session.undo()
+        step()
+        assertEquals(UndoOffer(canUndo = false, canRedo = true), r.pill.undo.value)
+
+        step(3_000)
+        r.session.redo()
+        step()
+        assertEquals(UndoOffer(canUndo = true, canRedo = false), r.pill.undo.value)
+        step(4_000)
+        assertEquals(UndoOffer(canUndo = true, canRedo = false), r.pill.undo.value)
+        step(1_200)
+        assertNull(r.pill.undo.value)
     }
 
     @Test
@@ -104,7 +128,7 @@ class PillStateTest {
         step(100)
         r.session.acceptAll()
         step()
-        assertTrue(r.pill.content.value != PillContent.Undo)
+        assertNull(r.pill.undo.value)
     }
 
     @Test

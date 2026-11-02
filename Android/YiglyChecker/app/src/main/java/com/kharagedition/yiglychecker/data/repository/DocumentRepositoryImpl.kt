@@ -60,12 +60,7 @@ class DocumentRepositoryImpl @Inject constructor(
         return try {
             if (document.id.isEmpty()) {
                 // Create new document
-                val response = api.createDocument(
-                    CreateDocumentRequest(
-                        title = document.title,
-                        content = document.content
-                    )
-                )
+                val response = api.createDocument(CreateDocumentRequest.of(document.title, document.content))
                 if (response.isSuccessful && response.body()?.success == true) {
                     prefs.cachedDocuments = null // Invalidate cache — list will refresh on next load
                     Result.success(response.body()?.data?.document?.id.orEmpty())
@@ -76,10 +71,7 @@ class DocumentRepositoryImpl @Inject constructor(
                 // Update existing document
                 val response = api.updateDocument(
                     id = document.id,
-                    request = UpdateDocumentRequest(
-                        title = document.title,
-                        content = document.content
-                    )
+                    request = UpdateDocumentRequest.of(document.title, document.content)
                 )
                 if (response.isSuccessful) {
                     prefs.cachedDocuments = null // Invalidate cache
@@ -97,10 +89,7 @@ class DocumentRepositoryImpl @Inject constructor(
         return try {
             val response = api.updateDocument(
                 id = document.id,
-                request = UpdateDocumentRequest(
-                    title = document.title,
-                    content = document.content
-                )
+                request = UpdateDocumentRequest.of(document.title, document.content)
             )
             if (response.isSuccessful) {
                 prefs.cachedDocuments = null // Invalidate cache
