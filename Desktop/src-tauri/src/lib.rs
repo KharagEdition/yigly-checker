@@ -54,6 +54,12 @@ fn close_card(app: App) {
     app.close_card();
 }
 
+/// The card is as tall as its content (one suggestion: small; many: scrolls), then placed again.
+#[tauri::command]
+fn set_card_height(app: App, height: f64) {
+    app.resize_card(height);
+}
+
 /// The card's feedback form needs the keyboard; the rest of the time the card must not take focus
 /// from the app the user is writing in.
 #[tauri::command]
@@ -237,7 +243,7 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .build()?;
     WebviewWindowBuilder::new(app, CARD, WebviewUrl::App("index.html".into()))
         .title("Yigly suggestions")
-        .inner_size(380.0, 500.0)
+        .inner_size(assistant::CARD_WIDTH, 360.0)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -355,6 +361,7 @@ pub fn run() {
             get_view,
             pill_clicked,
             close_card,
+            set_card_height,
             set_card_focusable,
             accept,
             accept_all,

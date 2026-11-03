@@ -15,9 +15,10 @@ use std::time::Duration;
 use uiautomation::patterns::{UITextPattern, UITextRange, UIValuePattern};
 use uiautomation::types::{ControlType, TextPatternRangeEndpoint, TextUnit};
 use uiautomation::{UIAutomation, UIElement};
-use windows::core::PWSTR;
+use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
 use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData};
+use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
 use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
 use windows::Win32::System::Ole::{SafeArrayAccessData, SafeArrayDestroy, SafeArrayGetLBound, SafeArrayGetUBound, SafeArrayUnaccessData};
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
@@ -25,7 +26,7 @@ use windows::Win32::UI::Accessibility::IUIAutomationTextRange;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V,
 };
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, SetForegroundWindow};
 
 use super::{same_text, AppInfo, Edit, Field, Focus, Rect, TextAccess, WriteError, WriteMethod};
 use crate::issue::{from_utf16, utf16};
@@ -64,25 +65,58 @@ fn window_pid(hwnd: HWND) -> u32 {
     pid
 }
 
-fn exe_name(pid: u32) -> String {
+/// Full path of the process's executable.
+fn exe_path(pid: u32) -> Option<String> {
     unsafe {
-        let Ok(handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { return String::new() };
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
         let mut buf = [0u16; 1024];
         let mut len = buf.len() as u32;
         let ok = QueryFullProcessImageNameW(handle, PROCESS_NAME_WIN32, PWSTR(buf.as_mut_ptr()), &mut len).is_ok();
         let _ = CloseHandle(handle);
-        if !ok {
-            return String::new();
-        }
-        let path = from_utf16(&buf[..len as usize]);
-        path.rsplit(['\\', '/']).next().unwrap_or_default().to_lowercase()
+        ok.then(|| from_utf16(&buf[..len as usize]))
     }
 }
 
-fn window_title(hwnd: HWND) -> String {
-    let mut buf = [0u16; 512];
-    let n = unsafe { GetWindowTextW(hwnd, &mut buf) };
-    from_utf16(&buf[..n.max(0) as usize])
+/// The executable's `FileDescription` ("Microsoft Word", "Slack"), from its version resource.
+fn product_name(path: &str) -> Option<String> {
+    unsafe {
+        let wide: Vec<u16> = path.encode_utf16().chain(std::iter::once(0)).collect();
+        let size = GetFileVersionInfoSizeW(PCWSTR(wide.as_ptr()), None);
+        if size == 0 {
+            return None;
+        }
+        let mut data = vec![0u8; size as usize];
+        GetFileVersionInfoW(PCWSTR(wide.as_ptr()), None, size, data.as_mut_ptr() as *mut c_void).ok()?;
+        // The first language/codepage pair in the translation table.
+        let mut p: *mut c_void = std::ptr::null_mut();
+        let mut n = 0u32;
+        let table: Vec<u16> = r"\VarFileInfo\Translation".encode_utf16().chain(std::iter::once(0)).collect();
+        if !VerQueryValueW(data.as_ptr() as *const c_void, PCWSTR(table.as_ptr()), &mut p, &mut n).as_bool() || n < 4 {
+            return None;
+        }
+        let words = std::slice::from_raw_parts(p as *const u16, 2);
+        let key = format!(r"\StringFileInfo\{:04x}{:04x}\FileDescription", words[0], words[1]);
+        let key: Vec<u16> = key.encode_utf16().chain(std::iter::once(0)).collect();
+        if !VerQueryValueW(data.as_ptr() as *const c_void, PCWSTR(key.as_ptr()), &mut p, &mut n).as_bool() || n == 0 {
+            return None;
+        }
+        let units = std::slice::from_raw_parts(p as *const u16, n as usize);
+        let s = from_utf16(units).trim_end_matches('\0').trim().to_string();
+        (!s.is_empty()).then_some(s)
+    }
+}
+
+/// Executable name (lower case) for the per-app switch, and the product name for its list.
+fn app_info(pid: u32) -> AppInfo {
+    let Some(path) = exe_path(pid) else { return AppInfo::default() };
+    let id = path.rsplit(['\\', '/']).next().unwrap_or_default().to_lowercase();
+    // Store apps (Notepad) carry no description: "notepad.exe" → "Notepad".
+    let title = product_name(&path).unwrap_or_else(|| {
+        let stem = id.trim_end_matches(".exe");
+        let mut c = stem.chars();
+        c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+    });
+    AppInfo { id, title }
 }
 
 fn to_rect(r: &uiautomation::types::Rect) -> Rect {
@@ -112,8 +146,17 @@ fn range_rects(range: &IUIAutomationTextRange) -> Vec<Rect> {
     }
 }
 
+/// Where the caret is: the (collapsed) selection, which every TextPattern app reports; the
+/// TextPattern2 caret range only as a fallback (Notepad answers it with the document's end).
+fn caret_range(text: &UITextPattern) -> Option<UITextRange> {
+    if let Some(sel) = text.get_selection().ok().and_then(|ranges| ranges.into_iter().next()) {
+        return Some(sel);
+    }
+    text.get_caret_range().ok().map(|(_, caret)| caret)
+}
+
 fn caret_rect(text: &UITextPattern) -> Option<Rect> {
-    let (_, caret) = text.get_caret_range().ok()?;
+    let caret = caret_range(text)?;
     let raw: &IUIAutomationTextRange = caret.as_ref();
     if let Some(r) = range_rects(raw).into_iter().next() {
         return Some(r);
@@ -123,6 +166,16 @@ fn caret_rect(text: &UITextPattern) -> Option<Rect> {
     let wide = UITextRange::from(wide);
     wide.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, 1).ok()?;
     range_rects(wide.as_ref()).into_iter().next().map(|r| Rect { width: 1, ..r })
+}
+
+/// The caret's position in the document, in UTF-16 units: the length of the text before it.
+fn caret_offset(text: &UITextPattern) -> Option<usize> {
+    let caret = caret_range(text)?;
+    let doc = text.get_document_range().ok()?;
+    let raw: &IUIAutomationTextRange = doc.as_ref();
+    let before = UITextRange::from(unsafe { raw.Clone().ok()? });
+    before.move_endpoint_by_range(TextPatternRangeEndpoint::End, &caret, TextPatternRangeEndpoint::Start).ok()?;
+    Some(before.get_text(MAX_CHARS).ok()?.encode_utf16().count())
 }
 
 /// Whether the focused element is a field the user writes in (not a page, label or password).
@@ -386,10 +439,12 @@ impl TextAccess for UiaTextAccess {
             let window = Rect { x: win.left, y: win.top, width: win.right - win.left, height: win.bottom - win.top };
             bounds = bounds.intersect(window).unwrap_or(bounds);
         }
-        let caret = el.get_pattern::<UITextPattern>().ok().and_then(|t| caret_rect(&t));
-        let app = AppInfo { id: exe_name(pid), title: window_title(hwnd) };
+        let pattern = el.get_pattern::<UITextPattern>().ok();
+        let caret = pattern.as_ref().and_then(caret_rect);
+        let caret_offset = pattern.as_ref().and_then(caret_offset);
+        let app = app_info(pid);
         self.current = Some(Current { key: key.clone(), element: el, hwnd });
-        Focus::Field(Field { key, app, text, bounds, caret })
+        Focus::Field(Field { key, app, text, bounds, caret, caret_offset })
     }
 
     fn replace(&mut self, key: &str, before: &str, edits: &[Edit], after: &str) -> Result<WriteMethod, WriteError> {

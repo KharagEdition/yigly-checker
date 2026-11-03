@@ -9,6 +9,7 @@ export const ipc = {
   view: () => invoke<View>("get_view"),
   pillClicked: () => invoke<void>("pill_clicked"),
   closeCard: () => invoke<void>("close_card"),
+  setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),
   accept: (id: number) => invoke<void>("accept", { id }),
   acceptAll: () => invoke<void>("accept_all"),

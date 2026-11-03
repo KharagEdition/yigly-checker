@@ -16,9 +16,12 @@ use tokio::task::JoinHandle;
 use crate::api::{ApiError, CheckApi, CheckResponse};
 use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
+use crate::text_access::same_text;
 
 pub const DEBOUNCE: Duration = Duration::from_millis(1_500);
 pub const MIN_CHARS: usize = 6;
+/// The server takes 5000 characters per check; longer texts are checked around the caret.
+pub const WINDOW_CHARS: usize = 5000;
 /// How many changes Undo can step back through.
 pub const MAX_HISTORY: usize = 20;
 
@@ -145,15 +148,34 @@ pub struct Snapshot {
     redo: VecDeque<String>,
 }
 
-#[derive(Default)]
 struct Inner {
     state: SessionState,
+    /// Caret position in `state.text` (UTF-16), when the app reports it.
+    caret: Option<usize>,
+    /// Characters per check: the server's limit, or the plan's once a check was refused for it.
+    max_chars: usize,
     auto_check: bool,
     job: Option<JoinHandle<()>>,
     dismissed: HashSet<String>,
     outcomes: Vec<SuggestionReport>,
     undo: VecDeque<String>,
     redo: VecDeque<String>,
+}
+
+impl Default for Inner {
+    fn default() -> Self {
+        Inner {
+            state: SessionState::default(),
+            caret: None,
+            max_chars: WINDOW_CHARS,
+            auto_check: false,
+            job: None,
+            dismissed: HashSet::new(),
+            outcomes: Vec::new(),
+            undo: VecDeque::new(),
+            redo: VecDeque::new(),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -232,9 +254,28 @@ impl Session {
 
     /// The user typed or switched field. Ignored when the text did not change.
     pub fn set_text(&self, text: &str) {
+        self.set_text_at(text, None);
+    }
+
+    /// `set_text` with the caret position, so a document over [WINDOW_CHARS] is checked around it.
+    pub fn set_text_at(&self, text: &str, caret: Option<usize>) {
         {
             let mut inner = self.inner.lock().unwrap();
+            inner.caret = caret;
             if inner.state.text == text {
+                return;
+            }
+            // The app rewrote what Yigly typed (Word's curly apostrophe, a trailing newline): keep
+            // the results and follow the app's version of the text.
+            if same_text(text, &inner.state.text) {
+                let s = &mut inner.state;
+                s.text = text.into();
+                if s.checked_text.is_some() {
+                    s.checked_text = Some(text.into());
+                }
+                s.issues = ReviewIssue::anchor(std::mem::take(&mut s.issues), text);
+                drop(inner);
+                self.publish();
                 return;
             }
             Self::cancel(&mut inner);
@@ -268,15 +309,15 @@ impl Session {
         {
             let mut inner = self.inner.lock().unwrap();
             Self::cancel(&mut inner);
-            let auto = inner.auto_check;
-            *inner = Inner { auto_check: auto, ..Default::default() };
+            let (auto, max_chars) = (inner.auto_check, inner.max_chars);
+            *inner = Inner { auto_check: auto, max_chars, ..Default::default() };
         }
         self.publish();
     }
 
     async fn run_check(&self, text: String, trigger: &str) {
         log::debug!("check_requested trigger={trigger} chars={}", text.chars().count());
-        {
+        let (offset, part) = {
             let mut inner = self.inner.lock().unwrap();
             if inner.state.text != text {
                 return;
@@ -286,9 +327,34 @@ impl Session {
             s.error = None;
             s.error_code = None;
             s.plan_limit = false;
-        }
+            check_window(&text, inner.caret, inner.max_chars)
+        };
         self.publish();
-        let result = self.api.check(&text).await;
+        log::debug!("check window offset={offset} chars={}", utf16(&part).len());
+        let mut result = self.api.check(&part).await;
+        let (offset, part) = match &result {
+            // The plan takes fewer characters than the server: remember that and check a
+            // smaller window around the caret instead of giving up.
+            Err(e) if e.code.as_deref() == Some("TEXT_TOO_LONG_FOR_PLAN") => {
+                let limit = e.details.as_ref().and_then(|d| d.get("maxChars")).and_then(|m| m.as_u64()).map(|m| m as usize);
+                match limit {
+                    Some(max) if max > 0 && max < utf16(&part).len() => {
+                        let smaller = {
+                            let mut inner = self.inner.lock().unwrap();
+                            if inner.state.text != text {
+                                return;
+                            }
+                            inner.max_chars = max;
+                            check_window(&text, inner.caret, max)
+                        };
+                        result = self.api.check(&smaller.1).await;
+                        smaller
+                    }
+                    _ => (offset, part),
+                }
+            }
+            _ => (offset, part),
+        };
         {
             let mut inner = self.inner.lock().unwrap();
             if inner.state.text != text {
@@ -296,9 +362,10 @@ impl Session {
             }
             match result {
                 Ok(r) => {
-                    let on_text = offsets::remap(to_issues(&r.response), &text, &r.response.original);
+                    let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
+                    let on_text = on_part.into_iter().map(|i| ReviewIssue { start: i.start + offset, end: i.end + offset, ..i });
                     let issues: Vec<ReviewIssue> =
-                        ReviewIssue::anchor(on_text, &text).into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
+                        ReviewIssue::anchor(on_text.collect(), &text).into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
                     let meta = r.response.meta.clone().unwrap_or_default();
                     let s = &mut inner.state;
                     s.status = CheckStatus::Ready;
@@ -482,6 +549,101 @@ impl Session {
     }
 }
 
+/// The part of `text` to send when it is longer than `max_chars` ([WINDOW_CHARS], or less for the plan): the
+/// paragraphs around the caret, cut at whitespace when one paragraph is itself too long. Returns
+/// the part's start (UTF-16 units) and the part. A text that fits is sent whole.
+pub fn check_window(text: &str, caret: Option<usize>, max_chars: usize) -> (usize, String) {
+    let units = utf16(text);
+    if units.len() <= max_chars {
+        return (0, text.to_string());
+    }
+    let caret = caret.unwrap_or(units.len()).min(units.len());
+    let is_break = |u: u16| u == b'\n' as u16 || u == b'\r' as u16;
+    // The paragraph that holds the caret, then whole neighbouring paragraphs while they fit.
+    let mut start = caret;
+    while start > 0 && !is_break(units[start - 1]) {
+        start -= 1;
+    }
+    let mut end = caret;
+    while end < units.len() && !is_break(units[end]) {
+        end += 1;
+    }
+    if end - start > max_chars {
+        // One huge paragraph: `max_chars` around the caret. Cut at sentence ends when one is near
+        // (a fragment starting mid-sentence draws "capitalise this" suggestions), else at words.
+        let half = max_chars / 2;
+        let mut s = caret.saturating_sub(half).max(start);
+        let mut e = (caret + half).min(end);
+        let sentence_end = |i: usize| i > 0 && is_sentence_end(units[i - 1]) && units[i] == b' ' as u16;
+        if s > start {
+            let near = (s..caret.min(s + max_chars / 4)).find(|&i| sentence_end(i));
+            match near {
+                Some(i) => s = i + 1,
+                None => {
+                    while s < caret && units[s - 1] != b' ' as u16 {
+                        s += 1;
+                    }
+                }
+            }
+        }
+        if e < end {
+            let near = (caret.max(e.saturating_sub(max_chars / 4))..e).rev().find(|&i| sentence_end(i));
+            match near {
+                Some(i) => e = i,
+                None => {
+                    while e > caret && units[e] != b' ' as u16 {
+                        e -= 1;
+                    }
+                }
+            }
+        }
+        start = s;
+        end = e;
+    } else {
+        loop {
+            let mut grew = false;
+            let mut s = start;
+            while s > 0 && is_break(units[s - 1]) {
+                s -= 1;
+            }
+            while s > 0 && !is_break(units[s - 1]) {
+                s -= 1;
+            }
+            if s < start && end - s <= max_chars {
+                start = s;
+                grew = true;
+            }
+            let mut e = end;
+            while e < units.len() && is_break(units[e]) {
+                e += 1;
+            }
+            while e < units.len() && !is_break(units[e]) {
+                e += 1;
+            }
+            if e > end && e - start <= max_chars {
+                end = e;
+                grew = true;
+            }
+            if !grew {
+                break;
+            }
+        }
+    }
+    // Never split a surrogate pair.
+    if (0xDC00..0xE000).contains(&units.get(start).copied().unwrap_or(0)) {
+        start -= 1;
+    }
+    if (0xDC00..0xE000).contains(&units.get(end).copied().unwrap_or(0)) {
+        end += 1;
+    }
+    (start, String::from_utf16_lossy(&units[start..end]))
+}
+
+/// `.`, `!`, `?` and the Tibetan shad.
+fn is_sentence_end(u: u16) -> bool {
+    u == b'.' as u16 || u == b'!' as u16 || u == b'?' as u16 || u == 0x0F0D || u == 0x0F0E
+}
+
 fn apply_error(s: &mut SessionState, e: ApiError) {
     s.status = CheckStatus::Error;
     s.issues.clear();
@@ -595,6 +757,77 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn the_apps_rewording_of_a_fix_keeps_the_results() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let id = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.accept(id);
+        // Word turns the typed text into its own quotes / line endings; the fix just made stays.
+        s.set_text("I have a apple\r\n");
+        settle().await;
+        let st = s.state();
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "not checked again");
+        assert_eq!(st.text, "I have a apple\r\n");
+        assert_eq!(st.issues.len(), 1);
+        assert_eq!(st.issues[0].original, "a apple");
+        assert_eq!(st.undo_text.as_deref(), Some("I has a apple"));
+    }
+
+    #[test]
+    fn short_text_is_checked_whole() {
+        assert_eq!(check_window("I has a apple", Some(3), WINDOW_CHARS), (0, "I has a apple".to_string()));
+    }
+
+    #[test]
+    fn long_text_is_checked_around_the_caret_by_paragraph() {
+        let para = "x".repeat(1_600);
+        let text = format!("{para}\n{para}\n{para}\n{para}\n{para}");
+        // Caret in the third paragraph: it and both neighbours fit (3 × 1600 + 2 breaks), not a fourth.
+        let (start, part) = check_window(&text, Some(1_601 * 2 + 10), WINDOW_CHARS);
+        assert_eq!(start, 1_601);
+        assert_eq!(part.len(), 1_600 * 3 + 2);
+        // No caret: the end of the document, and the two paragraphs before it.
+        let (start, part) = check_window(&text, None, WINDOW_CHARS);
+        assert_eq!(start, 1_601 * 2);
+        assert_eq!(part.len(), 1_600 * 3 + 2);
+    }
+
+    #[test]
+    fn a_huge_paragraph_is_cut_at_words_around_the_caret() {
+        let text = "word ".repeat(2_000); // 10 000 chars, one paragraph
+        let (start, part) = check_window(&text, Some(6_000), WINDOW_CHARS);
+        assert!(part.len() <= WINDOW_CHARS);
+        assert!(start <= 6_000 && start + utf16(&part).len() >= 6_000);
+        assert!(part.starts_with("word ") && part.ends_with("word"), "cut at word boundaries: {:?}…{:?}", &part[..8], &part[part.len() - 8..]);
+    }
+
+    #[test]
+    fn a_huge_paragraph_is_cut_at_sentences_when_one_is_near() {
+        let text = "The cat sat on the mat today. ".repeat(400); // 12 000 chars, one paragraph
+        let (start, part) = check_window(&text, Some(6_000), WINDOW_CHARS);
+        assert!(part.len() <= WINDOW_CHARS);
+        assert!(part.starts_with("The cat"), "starts a sentence: {:?}", &part[..12]);
+        assert!(part.ends_with("today."), "ends one: {:?}", &part[part.len() - 12..]);
+        assert_eq!(&text[start..start + 7], "The cat");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn issues_in_a_long_document_land_on_the_full_text() {
+        let api = fake();
+        let s = session(api.clone());
+        let filler = "fine text. ".repeat(500); // 5 500 chars
+        let text = format!("{filler}\nI has a apple");
+        s.set_text_at(&text, Some(utf16(&text).len()));
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        let has = st.issues.iter().find(|i| i.original == "has").expect("found in the last paragraph");
+        assert_eq!(&text[has.start..has.end], "has");
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn short_text_is_not_auto_checked() {
         let api = fake();
         let s = session(api.clone());
@@ -690,6 +923,34 @@ mod tests {
         assert_eq!(st.status, CheckStatus::Error);
         assert!(st.plan_limit);
         assert_eq!(st.error.as_deref(), Some("Out of words"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_plans_smaller_limit_is_learned_and_the_window_shrinks() {
+        let api = fake();
+        let inner = fake();
+        *api.answer.lock().unwrap() = Box::new(move |t: &str| {
+            if utf16(t).len() > 500 {
+                return Err(ApiError::from_body(
+                    413,
+                    r#"{"success":false,"error":{"code":"TEXT_TOO_LONG_FOR_PLAN","message":"Your plan checks up to 500 characters at a time.","details":{"maxChars":500,"length":2000,"plan":"free"}}}"#,
+                ));
+            }
+            (inner.answer.lock().unwrap())(t)
+        });
+        let s = session(api.clone());
+        let text = format!("{}
+I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
+        s.set_text_at(&text, Some(utf16(&text).len()));
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready, "{:?}", st.error);
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2, "refused once, then the smaller window");
+        assert!(st.issues.iter().any(|i| i.original == "has"));
+        // The next check goes straight to the smaller window.
+        s.set_text_at(&format!("{text}!"), Some(utf16(&text).len() + 1));
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 3);
     }
 
     #[tokio::test(start_paused = true)]

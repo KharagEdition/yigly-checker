@@ -46,7 +46,8 @@ impl Rect {
 pub struct AppInfo {
     /// Executable name, lower case (`notepad.exe`, `chrome.exe`); the bundle id on macOS.
     pub id: String,
-    /// Window title, for the settings list.
+    /// Product name for the settings list ("Microsoft Word"). Never the window title: that can
+    /// name a document or a chat, and the list is saved to disk.
     pub title: String,
 }
 
@@ -59,6 +60,9 @@ pub struct Field {
     pub text: String,
     pub bounds: Rect,
     pub caret: Option<Rect>,
+    /// Where the caret is in `text` (UTF-16 units), when the app says: long documents are
+    /// checked around it.
+    pub caret_offset: Option<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -103,10 +107,16 @@ pub enum Focus {
     None,
 }
 
-/// Line endings as the session sees them: UIA fields often use `\r` or `\r\n`.
+/// Whether a field shows `a` when `b` was expected. Lenient about what apps change on their
+/// own: line endings (`\r`, `\r\n`), trailing whitespace, and AutoCorrect's typographic quotes
+/// (Word turns a typed `'` into `’`).
 pub fn same_text(a: &str, b: &str) -> bool {
     fn norm(s: &str) -> String {
-        s.replace("\r\n", "\n").replace('\r', "\n")
+        s.replace("\r\n", "\n")
+            .replace('\r', "\n")
+            .replace(['\u{2018}', '\u{2019}', '\u{02BC}'], "'")
+            .replace(['\u{201C}', '\u{201D}'], "\"")
+            .replace('\u{00A0}', " ")
     }
     a == b || norm(a).trim_end() == norm(b).trim_end()
 }
@@ -130,5 +140,11 @@ mod tests {
         assert!(same_text("a\r\nb", "a\nb"));
         assert!(same_text("a\rb\r", "a\nb"));
         assert!(!same_text("a b", "a\nb"));
+    }
+
+    #[test]
+    fn autocorrected_quotes_do_not_make_text_different() {
+        assert!(same_text("She doesn\u{2019}t \u{201C}know\u{201D}", "She doesn't \"know\""));
+        assert!(!same_text("She doesnt", "She doesn't"));
     }
 }

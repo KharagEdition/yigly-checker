@@ -60,5 +60,22 @@ ID token to `http://127.0.0.1:<port>/callback`; the app checks `state` and excha
    them, type the fix as Unicode keystrokes (`SendInput`), wait until the field shows it.
 4. Line breaks, or if typing fails: paste from the clipboard (the user's clipboard is restored).
 5. Read again; if it is not the expected text, the card says so and the session goes back.
+   Apps that reword what was typed (Word's AutoCorrect turns `'` into `’`) count as the same
+   text, and the session then follows the app's version (`same_text`, `Session::set_text_at`).
 
-Password fields (`IsPassword`) are never read.
+Password fields (`IsPassword`) are never read. Documents longer than the server's 5000
+characters are checked around the caret: the paragraph it is in plus whole neighbouring
+paragraphs that fit (`session::check_window`); fixes land on the full text.
+
+## Tested on Windows 11 (2026-11-04, local backend)
+
+| App | Pill | Accept / Accept all | Undo | Notes |
+|---|---|---|---|---|
+| Notepad | ✅ | ✅ | ✅ | also Tibetan text; 7 000-char file checked around the caret |
+| Word (Office 2021) | ✅ | ✅ | ✅ | AutoCorrect's curly apostrophe handled |
+| Chrome textarea / contenteditable | ✅ | ✅ | ✅ | |
+| Edge input / textarea (InPrivate) | ✅ | ✅ | — | password field: no pill, never read |
+| Claude desktop (Electron) | ✅ | ✅ | — | |
+| Slack | ✅ | not tested | — | real workspace; Accept left for a test workspace |
+
+Per-app switch (Settings → Apps) and Pause (tray) verified: the pill stays away.

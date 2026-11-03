@@ -95,6 +95,20 @@ describe("CardWindow", () => {
     expect(await screen.findByText("Thanks — we got your feedback.")).toBeTruthy();
   });
 
+  it("sizes its window to the content", async () => {
+    // jsdom lays nothing out: give the head, body and foot a height each.
+    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return heights[this.className.split(" ")[0]] ?? 0;
+    });
+    try {
+      render(<CardWindow view={view()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 300 + 50 + 2 + 12 }));
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("asks a signed-out user to sign in", () => {
     render(<CardWindow view={view({ signedIn: false, cards: [], session: { ...view().session, status: "idle" } })} />);
     fireEvent.click(screen.getByText("Sign in"));

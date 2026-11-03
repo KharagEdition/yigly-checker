@@ -1,14 +1,29 @@
 // The suggestion card opened from the pill: cards, Accept / Accept all, Undo, thumbs feedback and
 // "Report a problem with this check". Same behaviour as the Android assistant sheet.
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
 import { errorText, ipc } from "../lib/ipc";
 import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
 
+/** Space around the panel inside the window (see `.panel` in styles.css). */
+const PANEL_INSET = 6;
+
+/**
+ * The window height that shows the whole panel without scrolling: the natural height of each
+ * part (the body's is its scroll height, since it is the part that scrolls when clamped).
+ */
+export function wantedHeight(panel: HTMLElement): number {
+  let h = 2; // the panel's border
+  for (const part of Array.from(panel.children)) h += (part as HTMLElement).scrollHeight;
+  return Math.ceil(h + PANEL_INSET * 2);
+}
+
 export function CardWindow({ view }: { view: View | null }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -27,6 +42,24 @@ export function CardWindow({ view }: { view: View | null }) {
   useEffect(() => {
     if (open) setNote(null);
   }, [open]);
+
+  // The window follows the content's height (the core clamps it and keeps it on screen): after
+  // each render, and again when a part changes size on its own (fonts loading, text wrapping).
+  const fit = () => {
+    if (!panel.current) return;
+    const h = wantedHeight(panel.current);
+    if (h === lastHeight.current) return;
+    lastHeight.current = h;
+    ipc.setCardHeight(h).catch(() => {});
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    if (!panel.current || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    for (const part of Array.from(panel.current.children)) ro.observe(part);
+    for (const part of Array.from(panel.current.querySelectorAll(".panel-body > *"))) ro.observe(part);
+    return () => ro.disconnect();
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -101,7 +134,7 @@ export function CardWindow({ view }: { view: View | null }) {
   const checked = session.status === "ready";
 
   return (
-    <div className="panel">
+    <div className="panel" ref={panel}>
       <header className="panel-head" data-tauri-drag-region>
         <strong data-tauri-drag-region>Yigly</strong>
         <span className="muted" data-tauri-drag-region>

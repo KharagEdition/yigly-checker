@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 use tokio::sync::oneshot;
 
 use crate::api::{ApiClient, Tokens};
@@ -27,6 +27,10 @@ const MISSES_BEFORE_HIDE: u32 = 3;
 pub const PILL: &str = "pill";
 pub const CARD: &str = "card";
 pub const SETTINGS: &str = "settings";
+
+pub const CARD_WIDTH: f64 = 380.0;
+pub const CARD_MIN_HEIGHT: f64 = 120.0;
+pub const CARD_MAX_HEIGHT: f64 = 560.0;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -189,6 +193,20 @@ impl Assistant {
         let _ = card.set_position(PhysicalPosition::new(x, y));
     }
 
+    /// Sets the card's height (logical pixels, within [CARD_MIN_HEIGHT]..[CARD_MAX_HEIGHT]).
+    pub fn resize_card(&self, height: f64) {
+        let Some(card) = self.window(CARD) else { return };
+        let height = height.clamp(CARD_MIN_HEIGHT, CARD_MAX_HEIGHT);
+        let scale = card.scale_factor().unwrap_or(1.0);
+        let wanted = (height * scale).round() as u32;
+        if card.inner_size().ok().map(|s| s.height) != Some(wanted) {
+            let _ = card.set_size(LogicalSize::new(CARD_WIDTH, height));
+        }
+        if self.card_open.load(Ordering::SeqCst) {
+            self.place_card();
+        }
+    }
+
     pub fn open_card(&self) {
         self.card_open.store(true, Ordering::SeqCst);
         self.place_card();
@@ -300,7 +318,7 @@ impl Assistant {
             }
             self.session.reset();
         }
-        self.session.set_text(&f.text);
+        self.session.set_text_at(&f.text, f.caret_offset);
         let view = self.field.lock().unwrap().clone();
         if let Some(v) = view {
             self.place_pill(&v);
