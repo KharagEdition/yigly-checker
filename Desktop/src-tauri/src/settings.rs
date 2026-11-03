@@ -1,0 +1,134 @@
+//! User settings, kept as JSON in the app's config folder. Tokens are not here (see auth.rs).
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+/// Apps listed in Settings → Apps (most recent first).
+const MAX_SEEN_APPS: usize = 30;
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SeenApp {
+    pub id: String,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct UserInfo {
+    pub uid: String,
+    pub email: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    /// Off: Yigly is paused everywhere (tray → Pause).
+    pub enabled: bool,
+    /// Check 1.5 s after typing stops; off: only when the pill is clicked.
+    pub auto_check: bool,
+    /// Executable names where Yigly stays hidden.
+    pub disabled_apps: Vec<String>,
+    pub seen_apps: Vec<SeenApp>,
+    pub user: Option<UserInfo>,
+    /// Random id sent with feedback (same idea as the web's anonId).
+    pub anon_id: String,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            enabled: true,
+            auto_check: true,
+            disabled_apps: vec![],
+            seen_apps: vec![],
+            user: None,
+            anon_id: uuid::Uuid::new_v4().to_string(),
+        }
+    }
+}
+
+impl Settings {
+    pub fn is_app_enabled(&self, id: &str) -> bool {
+        self.enabled && !self.disabled_apps.iter().any(|a| a.eq_ignore_ascii_case(id))
+    }
+
+    pub fn set_app_enabled(&mut self, id: &str, on: bool) {
+        self.disabled_apps.retain(|a| !a.eq_ignore_ascii_case(id));
+        if !on {
+            self.disabled_apps.push(id.to_lowercase());
+        }
+    }
+
+    /// Remembers an app for the list in Settings. True when the list changed.
+    pub fn note_app(&mut self, id: &str, title: &str) -> bool {
+        if id.is_empty() {
+            return false;
+        }
+        if self.seen_apps.first().is_some_and(|a| a.id == id) {
+            return false;
+        }
+        self.seen_apps.retain(|a| a.id != id);
+        self.seen_apps.insert(0, SeenApp { id: id.into(), title: title.chars().take(80).collect() });
+        self.seen_apps.truncate(MAX_SEEN_APPS);
+        true
+    }
+
+    pub fn load(path: &PathBuf) -> Settings {
+        std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+    }
+
+    pub fn save(&self, path: &PathBuf) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(self) {
+            if let Err(e) = std::fs::write(path, json) {
+                log::warn!("could not save settings: {e}");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn per_app_switch() {
+        let mut s = Settings::default();
+        assert!(s.is_app_enabled("slack.exe"));
+        s.set_app_enabled("Slack.exe", false);
+        assert!(!s.is_app_enabled("slack.exe"));
+        s.set_app_enabled("slack.exe", true);
+        assert!(s.is_app_enabled("slack.exe"));
+        s.enabled = false;
+        assert!(!s.is_app_enabled("notepad.exe"));
+    }
+
+    #[test]
+    fn seen_apps_most_recent_first() {
+        let mut s = Settings::default();
+        assert!(s.note_app("a.exe", "A"));
+        assert!(s.note_app("b.exe", "B"));
+        assert!(!s.note_app("b.exe", "B"));
+        assert!(s.note_app("a.exe", "A"));
+        assert_eq!(s.seen_apps.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), vec!["a.exe", "b.exe"]);
+    }
+
+    #[test]
+    fn round_trips_and_tolerates_missing_fields() {
+        let dir = std::env::temp_dir().join(format!("yigly-test-{}", uuid::Uuid::new_v4()));
+        let path = dir.join("settings.json");
+        let mut s = Settings::default();
+        s.set_app_enabled("word.exe", false);
+        s.save(&path);
+        assert_eq!(Settings::load(&path), s);
+        std::fs::write(&path, r#"{"autoCheck":false}"#).unwrap();
+        let partial = Settings::load(&path);
+        assert!(!partial.auto_check);
+        assert!(partial.enabled);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
