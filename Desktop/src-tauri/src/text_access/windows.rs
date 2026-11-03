@@ -25,7 +25,7 @@ use windows::Win32::UI::Accessibility::IUIAutomationTextRange;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V,
 };
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
 
 use super::{same_text, AppInfo, Edit, Field, Focus, Rect, TextAccess, WriteError, WriteMethod};
 use crate::issue::{from_utf16, utf16};
@@ -33,6 +33,8 @@ use crate::issue::{from_utf16, utf16};
 /// Longest text read from a field (UTF-16 units). Longer documents are checked up to here.
 const MAX_CHARS: i32 = 20_000;
 const CF_UNICODETEXT: u32 = 13;
+/// Reads (50 ms apart) after writing until the field shows the expected text.
+const VERIFY_TRIES: u32 = 40;
 
 /// Frameworks whose edit boxes take `ValuePattern.SetValue` without losing anything.
 const NATIVE_FRAMEWORKS: [&str; 3] = ["Win32", "WinForm", "WPF"];
@@ -133,12 +135,27 @@ fn is_editable(el: &UIElement) -> bool {
         return !value.is_readonly().unwrap_or(true);
     }
     let Ok(text) = el.get_pattern::<UITextPattern>() else { return false };
+    // Rich editors in browsers and Electron apps (contenteditable) show as groups or custom elements.
     let kind = el.get_control_type().ok();
-    if !matches!(kind, Some(ControlType::Edit) | Some(ControlType::Document)) {
+    if !matches!(
+        kind,
+        Some(ControlType::Edit) | Some(ControlType::Document) | Some(ControlType::Group) | Some(ControlType::Custom) | Some(ControlType::Pane)
+    ) {
         return false;
     }
     // Without a value, only a live caret says the text can be typed in.
     text.get_caret_range().map(|(active, _)| active).unwrap_or(true)
+}
+
+/// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
+fn wait_for_text(el: &UIElement, expected: &str) -> bool {
+    for _ in 0..VERIFY_TRIES {
+        if same_text(&read_text(el).unwrap_or_default(), expected) {
+            return true;
+        }
+        sleep(Duration::from_millis(50));
+    }
+    false
 }
 
 fn read_text(el: &UIElement) -> Option<String> {
@@ -327,11 +344,14 @@ impl UiaTextAccess {
                 }
                 method = WriteMethod::Clipboard;
             }
-            sleep(Duration::from_millis(40));
             let mut next = working[..e.start].to_vec();
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
             working = next;
+            // Keystrokes are queued: selecting the next range before they land would type into it.
+            if !wait_for_text(&cur.element, &from_utf16(&working)) {
+                return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+            }
         }
         Ok(method)
     }
@@ -359,7 +379,13 @@ impl TextAccess for UiaTextAccess {
         let Some(text) = read_text(&el) else { return Focus::None };
         let runtime = el.get_runtime_id().unwrap_or_default();
         let key = format!("{:?}:{}", hwnd.0, runtime.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."));
-        let bounds = el.get_bounding_rectangle().map(|r| to_rect(&r)).unwrap_or_default();
+        // A field taller than its window (a long page) is cut to the part that shows.
+        let mut bounds = el.get_bounding_rectangle().map(|r| to_rect(&r)).unwrap_or_default();
+        let mut win = windows::Win32::Foundation::RECT::default();
+        if unsafe { GetWindowRect(hwnd, &mut win) }.is_ok() {
+            let window = Rect { x: win.left, y: win.top, width: win.right - win.left, height: win.bottom - win.top };
+            bounds = bounds.intersect(window).unwrap_or(bounds);
+        }
         let caret = el.get_pattern::<UITextPattern>().ok().and_then(|t| caret_rect(&t));
         let app = AppInfo { id: exe_name(pid), title: window_title(hwnd) };
         self.current = Some(Current { key: key.clone(), element: el, hwnd });
@@ -386,14 +412,11 @@ impl TextAccess for UiaTextAccess {
             Some(m) => m,
             None => self.select_and_write(cur, before, edits)?,
         };
-        sleep(Duration::from_millis(80));
-        let written = read_text(&cur.element).unwrap_or_default();
-        if same_text(&written, after) {
-            Ok(method)
-        } else {
-            log::warn!("write-back via {method:?} did not give the expected text");
-            Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+        if wait_for_text(&cur.element, after) {
+            return Ok(method);
         }
+        log::warn!("write-back via {method:?} did not give the expected text");
+        Err(WriteError::Failed("The app changed the text differently than expected.".into()))
     }
 }
 

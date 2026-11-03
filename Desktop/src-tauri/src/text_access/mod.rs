@@ -31,6 +31,14 @@ impl Rect {
     pub fn bottom(&self) -> i32 {
         self.y + self.height
     }
+    /// The part of both rectangles, if they overlap.
+    pub fn intersect(&self, other: Rect) -> Option<Rect> {
+        let x = self.x.max(other.x);
+        let y = self.y.max(other.y);
+        let r = self.right().min(other.right());
+        let b = self.bottom().min(other.bottom());
+        (r > x && b > y).then(|| Rect { x, y, width: r - x, height: b - y })
+    }
 }
 
 /// The app that owns a field, for the per-app off switch.

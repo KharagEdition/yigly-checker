@@ -17,7 +17,7 @@ fn clamp_into(x: i32, y: i32, w: i32, h: i32, area: Rect) -> (i32, i32) {
 /// beside the caret line.
 pub fn pill(field: Rect, caret: Option<Rect>, size: (i32, i32), area: Rect) -> (i32, i32) {
     let (w, h) = size;
-    let visible = intersect(field, area).unwrap_or(area);
+    let visible = field.intersect(area).unwrap_or(area);
     let x = visible.right() - w - GAP;
     let y = if field.height < h * 2 {
         field.bottom() + GAP
@@ -39,14 +39,6 @@ pub fn card(pill: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
     let above = pill.y - h - GAP;
     let y = if above >= area.y { above } else { pill.bottom() + GAP };
     clamp_into(x, y, w, h, area)
-}
-
-fn intersect(a: Rect, b: Rect) -> Option<Rect> {
-    let x = a.x.max(b.x);
-    let y = a.y.max(b.y);
-    let r = a.right().min(b.right());
-    let btm = a.bottom().min(b.bottom());
-    (r > x && btm > y).then(|| Rect { x, y, width: r - x, height: btm - y })
 }
 
 #[cfg(test)]

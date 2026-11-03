@@ -330,17 +330,22 @@ pub fn run() {
             create_tray(app, assistant.clone())?;
             assistant.start();
 
-            // A stored sign-in: get a fresh access token now rather than on the first check.
+            let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
+            // A stored sign-in: get a fresh access token now rather than on the first check. If the
+            // server refuses it, ask to sign in again.
             if tokens.lock().unwrap().refresh.is_some() {
                 let a = assistant.clone();
+                let h = handle.clone();
                 tauri::async_runtime::spawn(async move {
                     if let Err(e) = a.api.refresh().await {
                         log::warn!("token refresh at start failed: {}", e.message);
+                        if !hidden && !a.signed_in() {
+                            show_settings(&h);
+                        }
                     }
                     a.publish();
                 });
             }
-            let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
             if !hidden && !assistant.signed_in() {
                 show_settings(&handle);
             }
