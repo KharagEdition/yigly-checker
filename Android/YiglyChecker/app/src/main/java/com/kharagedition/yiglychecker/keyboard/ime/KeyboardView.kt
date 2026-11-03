@@ -1,0 +1,453 @@
+package com.kharagedition.yiglychecker.keyboard.ime
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Canvas
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.keyboard.core.KeyAction
+import com.kharagedition.yiglychecker.keyboard.core.Suggestion
+import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
+import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
+import com.kharagedition.yiglychecker.presentation.assistant.labelRes
+import com.kharagedition.yiglychecker.ui.theme.BwDark
+import com.kharagedition.yiglychecker.ui.theme.BwLight
+import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
+import com.kharagedition.yiglychecker.ui.theme.bw
+
+// Port of iOS/Keyboard/Views/KeyboardRootView.swift and the drawing half of KeyPopup.swift.
+
+object KeyboardMetrics {
+    val barHeight = 44.dp
+    /** Room for five rows (the Tibetan letter page); four-row pages get taller keys. */
+    val keysHeight = (47 * 5 + 8).dp
+    val totalHeight = barHeight + keysHeight
+    val keySpacing = 6.dp
+    val sidePadding = 3.dp
+}
+
+/** The keyboard's colours: light values follow the stock keyboard, dark values its dark appearance; brand accent as on iOS. */
+@Immutable
+data class KeyboardColors(
+    val keyboardBackground: Color,
+    val characterKey: Color,
+    val functionKey: Color,
+    val keyText: Color,
+    val keyShadow: Color,
+    val keyPopup: Color,
+    val yigly: Color,
+    val onYigly: Color,
+    val secondary: Color
+) {
+    companion object {
+        val light = KeyboardColors(
+            keyboardBackground = Color(0xFFD1D4D9), characterKey = Color.White, functionKey = Color(0xFFABB0BA),
+            keyText = Color.Black, keyShadow = Color(0x4D000000), keyPopup = Color.White,
+            yigly = Color(0xFF1155CC), onYigly = Color.White, secondary = Color(0xFF6B6B6D)
+        )
+        val dark = KeyboardColors(
+            keyboardBackground = Color(0xFF2B2B2D), characterKey = Color(0xFF6B6B6D), functionKey = Color(0xFF464648),
+            keyText = Color.White, keyShadow = Color(0x99000000), keyPopup = Color(0xFF77777A),
+            yigly = Color(0xFF8AB4F8), onYigly = Color(0xFF062E6F), secondary = Color(0xFFB0B0B0)
+        )
+    }
+}
+
+private val LocalKeyboardColors = staticCompositionLocalOf { KeyboardColors.light }
+private val kb: KeyboardColors @Composable get() = LocalKeyboardColors.current
+
+/** The whole keyboard: top bar, then the keys or the ✨ panel, with the key popup floating over both. */
+@Composable
+fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boolean, onUpgrade: () -> Unit) {
+    val colors = if (dark) KeyboardColors.dark else KeyboardColors.light
+    val bwColors = if (dark) BwDark else BwLight
+    YiglyTheme(darkTheme = dark) {
+        CompositionLocalProvider(LocalKeyboardColors provides colors) {
+            var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(KeyboardMetrics.totalHeight)
+                    .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
+                    .onGloballyPositioned { rootCoordinates = it }
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    TopBar(model, assistant, Modifier.height(KeyboardMetrics.barHeight))
+                    Box(Modifier.fillMaxWidth().height(KeyboardMetrics.keysHeight)) {
+                        if (model.showingAssistant) {
+                            KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
+                        } else {
+                            KeysView(model, rootCoordinates)
+                        }
+                    }
+                }
+                KeyPopupOverlay(model.press)
+            }
+        }
+    }
+}
+
+// MARK: - Top bar: Yigly button + suggestions / Wylie preview / feature tabs
+
+@Composable
+private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier: Modifier) {
+    val showing = model.showingAssistant
+    val bwColors = bw
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .padding(horizontal = 8.dp)
+                .size(width = 34.dp, height = 30.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (showing) bwColors.panel else bwColors.ink)
+                .border(1.dp, if (showing) bwColors.line else bwColors.ink, RoundedCornerShape(8.dp))
+                .clickable {
+                    if (showing) {
+                        model.showingAssistant = false
+                        assistant.panelClosed()
+                    } else {
+                        model.showingAssistant = true
+                        assistant.panelOpened()
+                    }
+                }
+                .semantics { contentDescription = if (showing) "Back to keyboard" else "Yigly assistant" },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                if (showing) Icons.Filled.Keyboard else Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = if (showing) bwColors.ink else bwColors.paper,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        when {
+            showing -> FeatureTabs(assistant)
+            model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
+            else -> SuggestionStrip(model)
+        }
+    }
+}
+
+@Composable
+private fun SuggestionStrip(model: KeyboardModel) {
+    val colors = kb
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        model.suggestions.forEachIndexed { index, suggestion ->
+            if (index > 0) Box(Modifier.width(1.dp).height(22.dp).background(colors.keyText.copy(alpha = 0.25f)))
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable { model.choose(suggestion) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (suggestion.kind == Suggestion.Kind.VERBATIM) "“${suggestion.text}”" else suggestion.text,
+                    fontSize = 16.sp,
+                    fontWeight = if (suggestion.isAutocorrect) FontWeight.SemiBold else FontWeight.Normal,
+                    color = colors.keyText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+        }
+        if (model.suggestions.isEmpty()) Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun WyliePreview(latin: String, tibetan: String) {
+    val colors = kb
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(latin, fontSize = 14.sp, fontFamily = FontFamily.Monospace, color = colors.secondary, maxLines = 1)
+        Icon(Icons.Filled.ArrowForward, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(11.dp))
+        Text(tibetan, fontSize = 22.sp, color = colors.keyText, maxLines = 1)
+    }
+}
+
+/** Review · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 dp `ink` underline; others `ink-3`. */
+@Composable
+private fun FeatureTabs(assistant: KeyboardAssistant) {
+    val tab by assistant.controller.tab.collectAsState()
+    val bwColors = bw
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            AssistantTab.entries.forEach { t ->
+                val selected = t == tab
+                Column(
+                    Modifier
+                        .clickable { assistant.select(t) }
+                        .semantics { role = Role.Tab; this.selected = selected },
+                    verticalArrangement = Arrangement.Bottom
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                        Text(
+                            androidx.compose.ui.res.stringResource(t.labelRes()),
+                            fontSize = 14.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) bwColors.ink else bwColors.ink3,
+                            maxLines = 1
+                        )
+                        if (t == AssistantTab.HUMANIZE && assistant.humanizeLocked) {
+                            Spacer(Modifier.width(3.dp))
+                            Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = bwColors.ink3, modifier = Modifier.size(11.dp))
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(if (selected) bwColors.ink else Color.Transparent))
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(bwColors.line))
+    }
+}
+
+// MARK: - Keys
+
+@Composable
+private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val rows = model.rows
+        val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
+        val rowHeight = (maxHeight - 8.dp) / maxOf(rows.size, 1)
+        val containerWidth = with(LocalDensity.current) { maxWidth.toPx() }
+        model.press.density = LocalDensity.current.density
+        Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth().height(rowHeight), horizontalArrangement = Arrangement.Center) {
+                    for (key in row) {
+                        KeyButton(key, model, rootCoordinates, containerWidth, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, modifier: Modifier) {
+    val colors = kb
+    var pressed by remember { mutableStateOf(false) }
+    var frame by remember { mutableStateOf(Rect.Zero) }
+    var keyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val isBackspace = key.action == KeyAction.Backspace
+    /** Character keys that type text get the enlarged preview (not space). */
+    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text
+    val isActive = when (key.action) {
+        KeyAction.Shift -> model.shift != TypingEngine.Shift.OFF
+        KeyAction.Subjoin -> model.subjoinArmed
+        KeyAction.ToggleWylie -> model.wylie
+        else -> false
+    }
+    val title = if (key.action == KeyAction.Shift) (if (model.shift == TypingEngine.Shift.LOCKED) "⇪" else "⇧") else model.label(key)
+    val fill = when {
+        isActive -> colors.characterKey
+        key.style == KeyStyle.CHARACTER -> if (pressed && !showsPreview) colors.functionKey else colors.characterKey
+        key.style == KeyStyle.FUNCTION -> if (pressed) colors.characterKey else colors.functionKey
+        else -> if (pressed) colors.yigly.copy(alpha = 0.7f) else colors.yigly
+    }
+    val press = model.press
+
+    Box(
+        modifier
+            .padding(horizontal = KeyboardMetrics.keySpacing / 2, vertical = 5.dp)
+            .pointerInput(key.id) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    pressed = true
+                    model.keyDown()
+                    if (isBackspace) {
+                        model.tap(key)
+                        model.startRepeatingBackspace()
+                    } else if (showsPreview) {
+                        press.showPreview(key.id, title, frame, containerWidth)
+                        val alternates = model.alternates(key)
+                        if (alternates.isNotEmpty()) press.scheduleAlternates(key.id, alternates) { model.alternatesOpened() }
+                    }
+                    // Follow the finger until it lifts.
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.first()
+                        change.consume()
+                        val root = rootCoordinates
+                        val local = keyCoordinates
+                        if (root != null && local != null && local.isAttached) {
+                            press.track(key.id, root.localPositionOf(local, change.position))
+                        }
+                        if (!change.pressed) break
+                    }
+                    pressed = false
+                    if (isBackspace) {
+                        model.stopRepeating()
+                    } else {
+                        val release = press.release(key.id)
+                        if (release.wasShowingAlternates) {
+                            release.text?.let { model.insert(it) }
+                        } else {
+                            model.tap(key)
+                        }
+                    }
+                }
+            }
+            .semantics { contentDescription = title; role = Role.Button }
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { coords ->
+                    keyCoordinates = coords
+                    rootCoordinates?.let { root -> if (coords.isAttached) frame = root.localBoundingBoxOf(coords, clipBounds = false) }
+                }
+                .shadow(elevation = 0.dp, shape = RoundedCornerShape(6.dp), clip = false)
+                .background(colors.keyShadow, RoundedCornerShape(6.dp))
+                .padding(bottom = 1.dp)
+                .background(fill, RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            val big = key.style == KeyStyle.CHARACTER && key.label.codePointCount(0, key.label.length) <= 2
+            Text(
+                title,
+                fontSize = if (big) 22.sp else 15.sp,
+                color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Visible
+            )
+        }
+    }
+}
+
+// MARK: - Popup
+
+/** Draws the popup. Sits over the whole keyboard and never takes touches; the key's own gesture keeps tracking the finger. */
+@Composable
+private fun KeyPopupOverlay(press: KeyPressState) {
+    val popup = press.popup ?: return
+    val colors = kb
+    val density = LocalDensity.current
+    val key = popup.keyFrame
+    val neck = with(density) { 10.dp.toPx() }
+    // Top-row keys have only the bar above them, so the bubble shrinks rather than clip.
+    val height = maxOf(with(density) { 34.dp.toPx() }, minOf(key.height * 1.1f, key.top - neck - 2))
+    val top = key.top - neck - height
+    val flare = minOf(with(density) { 10.dp.toPx() }, key.width * 0.3f)
+    val strip = popup.strip
+    val bubble = if (strip != null) {
+        Rect(strip.originX.toFloat(), top, (strip.originX + strip.width).toFloat(), top + height)
+    } else {
+        val width = key.width + 2 * flare
+        val x = minOf(maxOf(key.center.x - width / 2, 0f), popup.containerWidth - width)
+        Rect(x, top, x + width, top + height)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            val radius = with(density) { 8.dp.toPx() }
+            // Shadow, then the balloon: bubble, neck and the key's own face.
+            val path = Path().apply {
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(bubble, androidx.compose.ui.geometry.CornerRadius(radius)))
+                val neckTopMinX = maxOf(key.left - flare, bubble.left)
+                val neckTopMaxX = minOf(key.right + flare, bubble.right)
+                val topY = bubble.bottom - 4
+                val bottomY = key.top + 4
+                val mid = (topY + bottomY) / 2
+                moveTo(neckTopMinX, topY)
+                lineTo(neckTopMaxX, topY)
+                cubicTo(neckTopMaxX, mid, key.right, mid, key.right, bottomY)
+                lineTo(key.left, bottomY)
+                cubicTo(key.left, mid, neckTopMinX, mid, neckTopMinX, topY)
+                close()
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(key, androidx.compose.ui.geometry.CornerRadius(with(density) { 6.dp.toPx() })))
+            }
+            translate(0f, with(density) { 1.dp.toPx() }) { drawPath(path, colors.keyShadow, style = Fill) }
+            drawPath(path, colors.keyPopup, style = Fill)
+        }
+        if (strip != null) {
+            val cellWidth = with(density) { strip.cellWidth.toFloat().toDp() }
+            popup.alternateLabels.forEachIndexed { index, label ->
+                val selected = index == popup.selected
+                Box(
+                    Modifier
+                        .absoluteOffset(x = with(density) { (strip.cellMinX(index).toFloat() + 1).toDp() }, y = with(density) { (bubble.top + 4).toDp() })
+                        .size(width = cellWidth - 2.dp, height = with(density) { (bubble.height - 8).toDp() })
+                        .background(if (selected) colors.yigly else Color.Transparent, RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(label, fontSize = 22.sp, color = if (selected) colors.onYigly else colors.keyText, maxLines = 1, softWrap = false)
+                }
+            }
+        } else {
+            Box(
+                Modifier
+                    .absoluteOffset(x = with(density) { bubble.left.toDp() }, y = with(density) { bubble.top.toDp() })
+                    .size(width = with(density) { bubble.width.toDp() }, height = with(density) { bubble.height.toDp() }),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(popup.label, fontSize = 30.sp, color = colors.keyText, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}

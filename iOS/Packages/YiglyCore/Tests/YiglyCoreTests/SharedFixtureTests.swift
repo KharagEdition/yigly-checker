@@ -477,3 +477,34 @@ final class AlternatesFixtureTests: XCTestCase {
         }
     }
 }
+
+// MARK: - layout.json
+
+/// The key rows of every page are defined by the keyboard target (iOS/Keyboard/Layout), which this
+/// package can't see; the Android tests check all of them. What YiglyCore holds is the Tibetan
+/// letter page as the error model's key grid, and the QWERTY geometry: both must match the fixture.
+final class LayoutFixtureTests: XCTestCase {
+
+    func testTibetanLetterGridMatchesTheFixture() throws {
+        let grid = try SharedFixtures.json("layout.json")["tibetanLetterGrid"]!.array
+        XCTAssertEqual(grid.count, TibetanKeyGrid.rows.count)
+        for (i, row) in grid.enumerated() {
+            XCTAssertEqual(TibetanKeyGrid.rows[i].keys, row["keys"]!.strings!, "row \(i)")
+            XCTAssertEqual(TibetanKeyGrid.rows[i].width, row["width"]!.double!, accuracy: 1e-9, "row \(i) width")
+            XCTAssertEqual(TibetanKeyGrid.rows[i].x0, row["x0"]!.double!, accuracy: 1e-9, "row \(i) x0")
+        }
+    }
+
+    func testQwertyGeometryMatchesTheFixture() throws {
+        let keys = try SharedFixtures.json("layout.json")["qwertyGeometry"]!.array
+        XCTAssertEqual(keys.count, KeyboardGeometry.qwerty.keys.count)
+        for (i, key) in keys.enumerated() {
+            let got = KeyboardGeometry.qwerty.keys[i]
+            XCTAssertEqual(Int(got.codePoint), key["codePoint"]!.int!, "key \(i)")
+            XCTAssertEqual(got.x, key["x"]!.double!, accuracy: 1e-9, "key \(i) x")
+            XCTAssertEqual(got.y, key["y"]!.double!, accuracy: 1e-9, "key \(i) y")
+            XCTAssertEqual(got.width, key["width"]!.double!, accuracy: 1e-9, "key \(i) width")
+            XCTAssertEqual(got.height, key["height"]!.double!, accuracy: 1e-9, "key \(i) height")
+        }
+    }
+}

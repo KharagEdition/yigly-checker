@@ -1,0 +1,220 @@
+package com.kharagedition.yiglychecker.keyboard.ime
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.inputmethodservice.InputMethodService
+import android.media.AudioManager
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.MainActivity
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
+import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.utils.withAppLocale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+
+/**
+ * The Yigly keyboard (the Android counterpart of iOS `KeyboardViewController`): hosts the Compose
+ * keyboard and bridges the input connection to [TypingEngine] through [InputConnectionDocument].
+ * Same APK, same sign-in and settings as the app; the floating pill keeps working alongside it.
+ */
+class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, KeyboardHost {
+
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val store = ViewModelStore()
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
+
+    private lateinit var document: InputConnectionDocument
+    private lateinit var model: KeyboardModel
+    private lateinit var assistant: KeyboardAssistant
+    private lateinit var appPrefs: AppPreferences
+    private var dark by mutableStateOf(false)
+    private var feedback = KeyFeedback(sound = true, haptics = true)
+    private var composeView: ComposeView? = null
+
+    private class KeyFeedback(val sound: Boolean, val haptics: Boolean)
+
+    override fun onCreate() {
+        super.onCreate()
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+        appPrefs = AppPreferences(applicationContext, Gson())
+        document = InputConnectionDocument({ currentInputConnection }, { currentInputEditorInfo })
+        val engine = TypingEngine(
+            english = KeyboardEngines.english(this) ?: NoSuggestions,
+            tibetan = KeyboardEngines.tibetan(this),
+            settings = KeyboardEngines.store(this)
+        )
+        engine.document = document
+        model = KeyboardModel(engine)
+        model.host = this
+        assistant = KeyboardAssistant(this, document, scope)
+    }
+
+    override fun onCreateInputView(): View {
+        val view = ComposeView(withAppLocale()).apply {
+            setViewTreeLifecycleOwner(this@YiglyInputMethodService)
+            setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
+            setViewTreeSavedStateRegistryOwner(this@YiglyInputMethodService)
+            setContent {
+                KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp)
+            }
+        }
+        composeView = view
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        return view
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        // The switches may have changed in the app while the keyboard was hidden.
+        val settings = KeyboardEngines.settings(this)
+        feedback = KeyFeedback(settings.keySound, settings.haptics)
+        applyTheme()
+        model.showingAssistant = false
+        model.refresh()
+        Analytics.track("keyboard_opened", emptyMap(), "keyboard")
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        super.onFinishInputView(finishingInput)
+        model.stopRepeating()
+        if (model.showingAssistant) {
+            model.showingAssistant = false
+            assistant.panelClosed()
+        }
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+    }
+
+    override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        if (::model.isInitialized && !model.showingAssistant) model.refresh()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyTheme()
+    }
+
+    /** Never the extracted-text fullscreen mode: the keyboard is a fixed-height panel like on iOS. */
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
+    override fun onDestroy() {
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        store.clear()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    /** Dark or light keys: the app's theme setting first (System follows the device), as the pill does. */
+    private fun applyTheme() {
+        val systemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val host = when (appPrefs.themeMode) {
+            ThemeMode.LIGHT -> KeyboardTheme.HostRequest.LIGHT
+            ThemeMode.DARK -> KeyboardTheme.HostRequest.DARK
+            ThemeMode.SYSTEM -> KeyboardTheme.HostRequest.DEFAULT
+        }
+        dark = KeyboardTheme.resolve(host, systemDark) == KeyboardTheme.DARK
+    }
+
+    private fun openAccountInApp() {
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(GrammarAccessibilityService.EXTRA_DESTINATION, GrammarAccessibilityService.DESTINATION_ACCOUNT)
+        startActivity(intent)
+        requestHideSelf(0)
+    }
+
+    // MARK: - KeyboardHost
+
+    override val needsInputModeSwitchKey: Boolean
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) shouldOfferSwitchingToNextInputMethod() else true
+
+    override val returnKeyLabel: String
+        get() {
+            val info = currentInputEditorInfo ?: return "return"
+            if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return "return"
+            return when (info.imeOptions and EditorInfo.IME_MASK_ACTION) {
+                EditorInfo.IME_ACTION_GO -> "go"
+                EditorInfo.IME_ACTION_SEARCH -> "search"
+                EditorInfo.IME_ACTION_SEND -> "send"
+                EditorInfo.IME_ACTION_DONE -> "done"
+                EditorInfo.IME_ACTION_NEXT -> "next"
+                else -> "return"
+            }
+        }
+
+    override fun advanceToNextInputMode() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (!switchToNextInputMethod(false)) showPicker()
+        } else showPicker()
+    }
+
+    private fun showPicker() {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+    }
+
+    override fun playKeyFeedback() {
+        if (feedback.sound) (getSystemService(Context.AUDIO_SERVICE) as AudioManager).playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
+        playHaptic()
+    }
+
+    override fun playHaptic() {
+        if (feedback.haptics) composeView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    /** Stand-in when the English dictionary could not be loaded: typing works, the bar stays empty. */
+    private object NoSuggestions : com.kharagedition.yiglychecker.keyboard.core.SuggestionEngine {
+        override fun suggestions(context: com.kharagedition.yiglychecker.keyboard.core.TypingContext) = emptyList<com.kharagedition.yiglychecker.keyboard.core.Suggestion>()
+        override fun autocorrection(word: String, context: com.kharagedition.yiglychecker.keyboard.core.TypingContext): String? = null
+        override fun learn(word: String) {}
+    }
+}
+
+/** True when Yigly is among the enabled keyboards; [isYiglyKeyboardSelected] when it is the current one. */
+fun isYiglyKeyboardEnabled(context: Context): Boolean {
+    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+    return imm.enabledInputMethodList.any { it.packageName == context.packageName }
+}
+
+fun isYiglyKeyboardSelected(context: Context): Boolean {
+    val current = android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+    return current?.startsWith(context.packageName + "/") == true
+}
+
+/** Unused on the service; kept so the setup screen's keys are the same the keyboard reads. */
+@Suppress("unused")
+private val settingsKeys = KeyboardSettings.Key

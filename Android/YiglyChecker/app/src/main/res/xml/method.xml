@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Yigly keyboard. One input method with its own script switch (Tibetan / English) and
+     Wylie mode, like the iOS keyboard; settings are in the app (Home › Yigly keyboard). -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.kharagedition.yiglychecker.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true" />
