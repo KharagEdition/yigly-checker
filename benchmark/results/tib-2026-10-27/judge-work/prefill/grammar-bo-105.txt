@@ -1,0 +1,3 @@
+grammar-bo-418 C,D,F,H,I,J,K,L,M,P,Q,R,T,U,V,W,Y,Z,AB,AC,AF,AG,AH,AI,AK,AL,AM 100 100 100 100 | equals the answer key
+grammar-bo-419 D,G,H,K,N,P,Q,S,V,W,Z,AA,AB,AD,AH,AI,AK,AL 100 100 100 100 | equals the answer key
+grammar-bo-420 P,V,AC,AD 100 100 100 100 | equals the answer key

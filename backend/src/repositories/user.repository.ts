@@ -16,14 +16,41 @@ export const userRepository = {
     const now = admin.firestore.Timestamp.now();
     const existing = await ref.get();
 
+    // Empty values from a token (e.g. no name or photo yet) never overwrite saved ones.
+    const fields = Object.fromEntries(Object.entries(user).filter(([, v]) => v !== '' && v !== undefined));
     if (existing.exists) {
-      await ref.update({ ...user, lastSeenAt: now });
+      await ref.update({ ...fields, lastSeenAt: now });
     } else {
-      await ref.set({ ...user, createdAt: now, lastSeenAt: now });
+      await ref.set({ email: '', name: '', photoUrl: '', ...fields, role: 'user', schemaVersion: 1, createdAt: now, lastSeenAt: now });
     }
 
     const updated = await ref.get();
     return updated.data() as FirestoreUser;
+  },
+
+  async getByEmail(email: string): Promise<FirestoreUser | null> {
+    const snap = await firestoreDb
+      .collection(USERS_COLLECTION)
+      .where('email', '==', email.trim().toLowerCase())
+      .limit(1)
+      .get();
+    if (snap.empty) {
+      // Older accounts may have stored the email with its original casing.
+      const exact = await firestoreDb.collection(USERS_COLLECTION).where('email', '==', email.trim()).limit(1).get();
+      return exact.empty ? null : (exact.docs[0].data() as FirestoreUser);
+    }
+    return snap.docs[0].data() as FirestoreUser;
+  },
+
+  /** Admin: set role and/or group. Pass groupId null to remove the user from their group. */
+  async setAccess(uid: string, patch: { role?: FirestoreUser['role']; groupId?: string | null }): Promise<void> {
+    const update: Record<string, unknown> = {};
+    if (patch.role !== undefined) update.role = patch.role;
+    if (patch.groupId !== undefined) {
+      update.groupId = patch.groupId === null ? admin.firestore.FieldValue.delete() : patch.groupId;
+    }
+    if (Object.keys(update).length === 0) return;
+    await firestoreDb.collection(USERS_COLLECTION).doc(uid).update(update);
   },
 
   async updateFcmToken(uid: string, fcmToken: string): Promise<void> {

@@ -1,0 +1,96 @@
+grammar-bo-661 A,I,R,S 0 100 100 45 | input returned unchanged; all 4 errors left
+grammar-bo-661 B 75 40 65 50 | missed missing ergative; dropped red from 5 verb endings; log gyi wrong
+grammar-bo-661 C 0 45 65 35 | no errors fixed; dropped red from 5 verb endings
+grammar-bo-661 D 25 75 95 50 | only khe bzang gis fixed; kyis/kyi wrong allomorphs after ra/na; btog changed
+grammar-bo-661 E,J,M,U,X,Y,AF,AL,AM 75 100 100 80 | missing ergative mi tshang mas left
+grammar-bo-661 F 75 50 90 65 | ergative left; nyin ltar changed to wrong rtag; needless pa'i and ma la
+grammar-bo-661 G 0 60 70 30 | no errors fixed; wrong honorifics bzhengs and phebs added
+grammar-bo-661 H 50 100 100 65 | rkang 'khor gis and missing ergative left
+grammar-bo-661 K 25 45 95 40 | three errors left; ra'i split wrongly to ra 'i twice
+grammar-bo-661 L,W,AH,AI 50 100 100 65 | missing ergative and khe bzang kyis left
+grammar-bo-661 N 0 70 90 35 | no errors fixed; slob grwar corrupted with garbage character
+grammar-bo-661 O,Q,AD 50 100 100 65 | missing ergative left; khe bzang changed to wrong gyis
+grammar-bo-661 P,V,AN 25 100 100 55 | only khe bzang gis fixed; three errors left
+grammar-bo-661 T 75 50 65 60 | missing ergative left; dropped red from 5 verb endings
+grammar-bo-661 Z 75 40 75 60 | ergative left; dropped yod in 5 endings; bshad kyi red pas ungrammatical
+grammar-bo-661 AA 75 75 85 65 | ergative left; self honorific bzhengs added for vendor
+grammar-bo-661 AB 25 100 100 55 | only sgo chen gyi fixed; three errors left
+grammar-bo-661 AC 0 45 90 25 | no errors fixed; double shads added throughout; final semicolon
+grammar-bo-661 AE 75 65 95 80 | ergative left; needless yod red and btsongs changes
+grammar-bo-661 AG 50 35 60 45 | ergative left, khe bzang gyis wrong; bzhengs honorific; red dropped 5 times
+grammar-bo-661 AJ 0 35 80 25 | no errors fixed; removed correct ergatives mos twice; moved words
+grammar-bo-661 AK 25 100 100 55 | only rkang 'khor gyis fixed; three errors left
+grammar-bo-662 A,P 50 100 100 65 | snying gyi and sman zhabs mas left
+grammar-bo-662 B,Z 25 100 100 55 | only sngon gyi fixed; three errors left
+grammar-bo-662 C,K,L,Q,AB,AF,AG 75 100 100 80 | missing ergative sman zhabs mas left
+grammar-bo-662 D,U 50 100 100 65 | sngon gyi and missing ergative left
+grammar-bo-662 E 50 90 95 65 | two errors left; needless yong to phebs
+grammar-bo-662 F,Y 0 100 100 45 | input unchanged; all 4 errors left
+grammar-bo-662 G 100 60 80 75 | all fixed; needless honorifics, gtong gnang mdzad kyi red awkward
+grammar-bo-662 H 100 65 80 90 | all fixed; byed to gnang, gtong rgyu yin, phebs lowered to yong
+grammar-bo-662 I 25 90 95 55 | three errors left; needless byed to gnang
+grammar-bo-662 J 75 90 95 80 | ergative left; needless yong to phebs
+grammar-bo-662 M 75 80 90 80 | ergative left; needless phebs and gnang
+grammar-bo-662 N 0 65 80 35 | no errors fixed; rgan pa'i breaks the phrase; needless phebs
+grammar-bo-662 O 75 45 80 55 | ergative left; shads inserted mid-sentence twice; needless honorifics
+grammar-bo-662 S 0 25 40 30 | no errors fixed; a whole sentence dropped
+grammar-bo-662 T 75 50 90 75 | sman khang tu left; added kyi twice, phebs and gnang needless
+grammar-bo-662 V 85 40 70 55 | grong khyer gyi made wrong gi twice; dropped words; sman zhabs pas changes word
+grammar-bo-662 W 25 70 90 55 | three errors left; needless la and gtong rgyu yin
+grammar-bo-662 X 25 100 100 55 | only snying gi fixed; three errors left
+grammar-bo-662 AA 100 85 95 95 | all fixed; needless yong to phebs
+grammar-bo-662 AC 50 80 90 65 | sngon gyi and ergative left; needless phebs and gnang
+grammar-bo-662 AD 75 90 95 80 | ergative left; needless byed to gnang
+grammar-bo-662 AE 75 90 95 80 | sngon gyi left; needless yong to phebs
+grammar-bo-662 AH 75 90 100 80 | ergative left; 'khyer to imperative khyer, valid but needless
+grammar-bo-662 AI 100 90 100 95 | all fixed; added kyi after rin med, valid but needless
+grammar-bo-662 AJ 0 35 55 25 | no errors fixed; zhib corrupted to zhabs three times
+grammar-bo-662 AK 100 90 100 95 | all fixed; 'khyer to khyer, valid but needless
+grammar-bo-662 AL 0 0 0 5 | truncated after first sentence with garbled punctuation
+grammar-bo-662 AM 50 80 90 65 | sman khang tu and snying gyi left; needless phebs and gnang
+grammar-bo-663 A 80 85 100 80 | concessive kyang left; dropped la, valid but needless
+grammar-bo-663 B 60 100 100 65 | a ri ru valid; kyang and double shad left
+grammar-bo-663 C 80 55 90 65 | final shad left; shad inserted after yang; needless nga la, grwar
+grammar-bo-663 D 20 40 85 35 | only tsheg fixed; three wrong khos on intransitive verbs; rtsed kyi
+grammar-bo-663 E 20 75 95 40 | only tsheg fixed; wrong khos added on intransitive zhugs
+grammar-bo-663 F,J,K,M,X,AC,AH,AL 20 100 100 45 | only tsheg fixed; four errors left
+grammar-bo-663 G,AA,AB,AK 40 100 100 55 | tsheg and shad fixed; a ri du, slob du, kyang left
+grammar-bo-663 H 100 85 95 95 | all fixed; slob grwa'i changed to grwar, valid but needless
+grammar-bo-663 I 80 100 100 80 | concessive kyang left
+grammar-bo-663 L 40 100 100 55 | a ri du, kyang and double shad left
+grammar-bo-663 N,P,R,W 0 100 100 40 | input unchanged; all 5 errors left
+grammar-bo-663 O 0 50 80 30 | no errors fixed; friend's speech made honorific gsungs twice
+grammar-bo-663 Q 20 85 100 45 | only tsheg fixed; needless nga rang la
+grammar-bo-663 S 40 85 90 55 | slob du, kyang, double shad left; zhus changed to byas
+grammar-bo-663 T 60 100 100 65 | kyang and double shad left
+grammar-bo-663 U 0 75 95 35 | no errors fixed; btsugs misspelled tsugs
+grammar-bo-663 V 40 70 90 55 | three errors left; needless nga la and de gar
+grammar-bo-663 Y 60 85 100 65 | kyang and double shad left; rtse gi changed to rtsed kyi
+grammar-bo-663 Z 100 55 90 75 | all fixed; added pa twice; rtse gi made wrong rtse yi
+grammar-bo-663 AD 40 100 100 55 | slob du, kyang, double shad left
+grammar-bo-663 AE 80 85 100 80 | kyang left; needless nga la
+grammar-bo-663 AF 20 75 100 40 | only tsheg fixed; rtse gi made wrong rtse gyi
+grammar-bo-663 AG 20 60 90 35 | only tsheg fixed; wrong khos added twice on intransitive verbs
+grammar-bo-663 AI 80 70 95 75 | a ri ru ok; double shad left; added pa twice needlessly
+grammar-bo-663 AJ 60 70 95 65 | kyang and double shad left; needless nga la and grwar
+grammar-bo-664 A,C,H,K,L,M,P,AB,AC,AE,AI 80 100 100 80 | missing ergative grong pa tshos left
+grammar-bo-664 B,G 60 100 100 65 | ergative left; gangs kyi changed to wrong gi
+grammar-bo-664 D,U,AD 80 85 85 75 | ergative left; paragraph break removed
+grammar-bo-664 E 0 100 100 40 | input unchanged; all 5 errors left
+grammar-bo-664 F 20 60 80 30 | four errors left; paragraph merged; shad added after 'dug
+grammar-bo-664 I 20 85 85 40 | only tsheg fixed; paragraph merged
+grammar-bo-664 J 80 90 95 80 | ergative left; elders' bshad made gsungs, needless
+grammar-bo-664 N,AH 0 60 85 30 | no errors fixed; paragraph merged; shad added after 'dug
+grammar-bo-664 O 80 40 65 60 | ergative left; paragraph merged; villagers' work made honorific
+grammar-bo-664 Q 80 75 100 65 | ergative left; shad wrongly added after 'dug
+grammar-bo-664 R 60 75 90 65 | ergative and grong dpon gis left; needless gsungs, gsung gi
+grammar-bo-664 S 80 55 95 65 | gangs gyi left; needless nang du twice; shad added after 'dug
+grammar-bo-664 T 60 35 60 50 | two errors left; tshwa changed to ja; wrong honorifics; paragraph merged
+grammar-bo-664 V,W 60 100 100 65 | ergative and grong dpon gis left
+grammar-bo-664 X 60 100 100 65 | khang pa gi and ergative left
+grammar-bo-664 Y 60 100 100 65 | ergative and gangs gyi left
+grammar-bo-664 Z 80 65 90 75 | ergative left; needless dkar por, gsungs, gsung gi
+grammar-bo-664 AA 40 95 100 55 | three errors left; thog khar valid fix of tsheg error
+grammar-bo-664 AF 0 60 95 30 | no errors fixed; thog khar nas double case; shad after 'dug
+grammar-bo-664 AG 0 85 85 40 | no errors fixed; paragraph merged
+grammar-bo-664 AJ 0 75 95 35 | no errors fixed; thog khan misspelled

@@ -13,6 +13,9 @@ export const toneAdjustSchema = z.object({
   }),
   language: z.string().default('auto'),
   variations: z.number().int().min(1).max(5).default(3),
+  /** Skip the cache and write new versions ("3 more" in the apps). */
+  fresh: z.boolean().default(false),
 });
 
-export type ToneAdjustDto = z.infer<typeof toneAdjustSchema>;
+/** `fresh` is optional for internal callers (e.g. the free try). */
+export type ToneAdjustDto = Omit<z.infer<typeof toneAdjustSchema>, 'fresh'> & { fresh?: boolean };

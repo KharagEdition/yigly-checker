@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
+import com.kharagedition.yiglychecker.ui.theme.bw
 
 /**
  * The "Translate from / to" list: a search box, a few suggested languages, then every language.
@@ -67,10 +68,10 @@ fun LanguagePicker(
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.a_back),
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = bw.ink
                 )
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = bw.ink)
         }
 
         Row(
@@ -78,25 +79,25 @@ fun LanguagePicker(
                 .padding(top = 6.dp, bottom = 4.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(bw.paper)
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Search, null, tint = bw.ink2, modifier = Modifier.size(20.dp))
             BasicTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = bw.ink),
+                cursorBrush = SolidColor(bw.ink),
                 decorationBox = { inner ->
                     Box {
                         if (query.isEmpty()) {
                             Text(
                                 stringResource(R.string.a_search_languages),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = bw.ink2
                             )
                         }
                         inner()
@@ -117,7 +118,7 @@ fun LanguagePicker(
                     Text(
                         stringResource(R.string.a_no_languages),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = bw.ink2,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
                 }
@@ -132,7 +133,7 @@ private fun GroupLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = bw.ink,
         modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
     )
 }
@@ -148,20 +149,20 @@ private fun LanguageRow(language: Language, selected: Boolean, onSelect: (Langua
     ) {
         Box(Modifier.size(32.dp), contentAlignment = Alignment.CenterStart) {
             if (selected) {
-                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Check, null, tint = bw.ink, modifier = Modifier.size(20.dp))
             }
         }
         Text(
             text = language.name,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) bw.ink else bw.ink,
             modifier = Modifier.weight(1f)
         )
         if (language.nativeName != language.name) {
             Text(
                 text = language.nativeName,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = bw.ink2
             )
         }
     }

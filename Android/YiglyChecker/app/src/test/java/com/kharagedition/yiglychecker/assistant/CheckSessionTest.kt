@@ -146,6 +146,54 @@ class CheckSessionTest {
     }
 
     @Test
+    fun `undo and redo step through each fix`() = runTest {
+        val repo = FakeAssistantRepository().also(::twoFixes)
+        val session = newSession(repo)
+        session.setText(text)
+        session.check()
+        settle()
+        val first = session.accept(0)!!   // dont -> don't
+        val second = session.accept(1)!!  // teh -> the
+        assertEquals("She don't like the cat", second)
+
+        assertEquals(first, session.undo())
+        assertEquals(text, session.undo())
+        assertNull(session.undo())
+        assertEquals(first, session.state.value.redoText)
+
+        assertEquals(first, session.redo())
+        assertEquals(second, session.redo())
+        assertNull(session.redo())
+        assertEquals(first, session.state.value.undoText)
+        assertNull(session.state.value.redoText)
+    }
+
+    @Test
+    fun `a new change after undo drops what could be redone`() = runTest {
+        val session = newSession(FakeAssistantRepository())
+        session.setText(text)
+        session.replaceWholeText("one")
+        session.replaceWholeText("two")
+        assertEquals("one", session.undo())
+        assertEquals("two", session.state.value.redoText)
+        session.replaceWholeText("three")
+        assertNull(session.state.value.redoText)
+        assertNull(session.redo())
+        assertEquals("one", session.undo())
+        assertEquals(text, session.undo())
+    }
+
+    @Test
+    fun `typing forgets the undo history`() = runTest {
+        val session = newSession(FakeAssistantRepository())
+        session.setText(text)
+        session.replaceWholeText("rewritten")
+        session.setText("rewritten, then typed")
+        assertNull(session.state.value.undoText)
+        assertNull(session.undo())
+    }
+
+    @Test
     fun `replaceWholeText records undo`() = runTest {
         val session = newSession(FakeAssistantRepository())
         session.setText(text)

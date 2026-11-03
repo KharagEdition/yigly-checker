@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Serif_Tibetan } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import { LocaleProvider } from "@/lib/i18n";
 import { Toaster } from "react-hot-toast";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, PUBLISHER } from "@/lib/site";
@@ -71,7 +73,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${tibetan.variable} antialiased`}
       >
         <SiteStructuredData />
+        <LocaleProvider>
         <AuthProvider>
+          <AnalyticsTracker />
           {children}
           <Toaster
             position="top-right"
@@ -99,6 +103,7 @@ export default function RootLayout({
             }}
           />
         </AuthProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

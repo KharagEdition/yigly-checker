@@ -11,7 +11,7 @@ This is the decision record for engineers and AI assistants. It says what the ap
 | Which model answers English grammar, tone and humanize? | **`inclusionai/ling-3.0-flash`** (via OpenRouter, host Novita) |
 | What if it fails? | Fallback chain: **ling-3.0-flash × 1 attempt → deepseek-v4-flash × 2 attempts → deepseek-v4.1-flash × 1 attempt → Gemini 2.5 Flash-Lite × 1 attempt** (last resort, only if OpenRouter itself is failing) |
 | What does a premium user get? | The **same models**. The tier changes quotas, never the model. |
-| What about Tibetan, translation, content, other languages? | **Unchanged: Gemini 2.5 Flash-Lite.** Not benchmarked yet (see section 7). |
+| What about Tibetan, translation, content, other languages? | **Tibetan grammar, tone, humanize and translation have their own chain** (DeepSeek v4.1-flash-1017 → DeepSeek v4.1-flash → hy3 → Gemini; `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Everything else: **unchanged, Gemini 2.5 Flash-Lite** (see section 7). |
 | How do we keep the cost down? | Pin one host per model and keep the prompt prefix stable, so the host's **prompt cache** is hit (section 5). |
 | Thinking / reasoning mode? | **Off** for every request. The benchmark measured no-thinking mode. |
 | Rollback? | Set `AI_ENGLISH_CHAIN_ENABLED=false` (or remove `OPENROUTER_API_KEY`): English goes back to Gemini. No deploy of code needed. |
@@ -78,7 +78,7 @@ The OpenRouter attempt numbers are in `ENGLISH_MODEL_CHAIN` (`backend/src/config
 
 | Not covered | Why | What happens now |
 |---|---|---|
-| **Tibetan** (all tasks) | No Ling or DeepSeek result for Tibetan exists, and the Tibetan test cases are waiting for native-speaker review. | Gemini 2.5 Flash-Lite, as before. |
+| **Tibetan** (all tasks) | Decided separately from the Tibetan benchmark (tib-2026-10-27). | Grammar, tone, humanize and translation of Tibetan text: the Tibetan chain (`TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). |
 | **Translation, content, general** (even in English) | The English benchmark measured only grammar, tone and humanize. | Gemini 2.5 Flash-Lite, as before. |
 | **French, Spanish, Chinese, Hindi and other languages** | Not benchmarked. | Gemini 2.5 Flash-Lite, as before. |
 | **Thinking mode** | Not measured. All 12,128 benchmark calls used 0 thinking tokens. | Always off. |
@@ -159,13 +159,13 @@ Error types users can see: `AI_QUOTA_EXCEEDED`, `AI_AUTH_ERROR`, `AI_UNAVAILABLE
 | Test | What it proves | Where | Result (2026-10-26) |
 |---|---|---|---|
 | Unit: registry and chain config | The chain is exactly ling ×1 → deepseek-v4-flash ×2 → deepseek-v4.1-flash ×1; all hosts pinned; defaults unchanged | `backend/tests/unit/models.test.ts` | pass |
-| Unit: routing | English grammar/tone/humanize use the chain; Tibetan, translation, content, other languages do not; kill switch and missing key work | `backend/tests/unit/model-routing.test.ts` | pass |
+| Unit: routing | English grammar/tone/humanize use the English chain; Tibetan uses its own; translation of English, content, other languages use neither; kill switch and missing key work | `backend/tests/unit/model-routing.test.ts` | pass |
 | Unit: chain behaviour | Ling is called exactly once, deepseek-v4-flash exactly twice, then deepseek-v4.1-flash, then Gemini once as the last resort (skipped without a Gemini key); bad JSON and empty replies move on; budget error stops the chain; a hung model is cut off; free, premium and signed-out users get the same sequence | `backend/tests/unit/model-chain.test.ts` | pass |
-| Unit: through the real services | Grammar, tone and humanize use the chain, reject broken JSON, report the model that answered; Tibetan keeps Gemini | `backend/tests/unit/english-chain.services.test.ts` | pass |
+| Unit: through the real services | Grammar, tone and humanize use the chain, reject broken JSON, report the model that answered; Tibetan never reaches the English chain | `backend/tests/unit/english-chain.services.test.ts` | pass |
 | Unit: provider and pricing | Pinned host, thinking off, no hidden retries; cached tokens priced at the cached rate | `openrouter.provider.test.ts`, `ai.pricing.test.ts` | pass |
 | Full suite | Nothing else broke | `npm test` | **33 suites, 381 tests pass**, 7 live tests skipped by default (the unit tests were 256 before the English chain, now 370) |
 | Mutation check | The tests catch mistakes: giving Ling 2 attempts, giving deepseek-v4-flash 1 attempt, or pinning Ling to DeepInfra each made tests fail | manual | caught |
-| **Live, real servers** | Ling answers grammar, tone and humanize; the cache cuts the bill by 62%; with Ling's host broken, deepseek-v4-flash answers (2 calls); with both broken, deepseek-v4.1-flash answers (exactly 4 calls); Tibetan still uses Gemini | `backend/tests/eval/english-chain.live.test.ts` | **7 of 7 pass** |
+| **Live, real servers** | Ling answers grammar, tone and humanize; the cache cuts the bill by 62%; with Ling's host broken, deepseek-v4-flash answers (2 calls); with both broken, deepseek-v4.1-flash answers (exactly 4 calls); Tibetan goes to the Tibetan chain (DeepSeek 1017) | `backend/tests/eval/english-chain.live.test.ts` | **7 of 7 pass** (test 7 re-run 2026-10-27) |
 
 Run the live test (costs a fraction of a cent; needs `backend/.env` with the keys; `npm run eval:chain` is the same command, with `RUN_LIVE_AI=1` set first):
 

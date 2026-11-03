@@ -18,7 +18,13 @@ jest.mock('../../src/repositories/token-quota.repository', () => ({
       status: { used: { totalTokens: 0 }, limits: { dailyTokens: 1000 }, tier: 'free' },
     }),
     recordUsage: jest.fn().mockResolvedValue(undefined),
-    getUserTier: jest.fn().mockResolvedValue('free'),
+  },
+}));
+jest.mock('../../src/services/access.service', () => ({
+  accessService: {
+    getAccess: jest.fn().mockResolvedValue({ tier: 'free', role: 'user' }),
+    invalidate: jest.fn(),
+    invalidateAll: jest.fn(),
   },
 }));
 jest.mock('../../src/utils/ai-executor', () => ({
@@ -32,7 +38,7 @@ jest.mock('../../src/utils/ai-executor', () => ({
 import request from 'supertest';
 import app from '../../src/app';
 import { createTokenPair } from '../../src/utils/jwt';
-import { tokenQuotaRepository } from '../../src/repositories/token-quota.repository';
+import { accessService } from '../../src/services/access.service';
 import { executeAiCall } from '../../src/utils/ai-executor';
 
 const bearer = () =>
@@ -57,7 +63,7 @@ describe('app smoke', () => {
   });
 
   it('POST /v1/humanize rewrites text for Premium users', async () => {
-    (tokenQuotaRepository.getUserTier as jest.Mock).mockResolvedValueOnce('paid');
+    (accessService.getAccess as jest.Mock).mockResolvedValueOnce({ tier: 'paid', role: 'user' });
     (executeAiCall as jest.Mock).mockResolvedValueOnce('{"text":"This matters to our work."}');
     const res = await request(app)
       .post('/v1/humanize')

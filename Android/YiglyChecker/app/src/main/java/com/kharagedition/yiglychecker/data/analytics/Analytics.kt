@@ -1,0 +1,175 @@
+package com.kharagedition.yiglychecker.data.analytics
+
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.assistant.FeedbackSession
+import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
+import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+private val Context.analyticsStore: DataStore<Preferences> by preferencesDataStore(name = "analytics")
+
+/**
+ * The app's one event tracker (docs/design/FEEDBACK-AND-TRACKING.md, Part 2) and the sender for
+ * feedback. Shared by the app and the floating assistant (same process). Started from the
+ * Application; until then [track] drops events.
+ *
+ * Batches go to `POST /v1/events` with the Bearer token when signed in. The anonId is a UUID kept in
+ * DataStore for good (across sign-in and sign-out); the session changes after 30 idle minutes.
+ */
+object Analytics : EventSink {
+
+    private const val TAG = "Analytics"
+    private val ANON_ID = stringPreferencesKey("anon_id")
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var tracker: EventTracker? = null
+
+    @Volatile
+    private var api: YiglyCheckerApi? = null
+
+    private lateinit var appContext: Context
+
+    private val anonMutex = Mutex()
+
+    @Volatile
+    private var cachedAnonId: String? = null
+
+    /** The screen in front, sent with events that don't name their own. */
+    @Volatile
+    var currentScreen: String? = null
+
+    /** Debug builds already end in "-dev", so the dashboard can leave them out. */
+    val appVersion: String get() = BuildConfig.VERSION_NAME
+
+    fun init(context: Context) {
+        if (tracker != null) return
+        appContext = context.applicationContext
+        val t = EventTracker(
+            scope = scope,
+            device = DeviceInfo(
+                appVersion = appVersion,
+                osVersion = "Android ${Build.VERSION.RELEASE}",
+                deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}".take(60),
+                locale = { Locale.getDefault().toLanguageTag().take(15) }
+            ),
+            anonId = ::anonId,
+            send = { batch ->
+                val response = api().sendEvents(batch)
+                response.body()?.close()
+                response.errorBody()?.close()
+                response.isSuccessful
+            }
+        )
+        tracker = t
+        t.start()
+
+        // cold_start is true for the first foreground of this process.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            private var started = false
+            override fun onStart(owner: LifecycleOwner) {
+                track("app_opened", mapOf("cold_start" to !started))
+                started = true
+            }
+
+            override fun onStop(owner: LifecycleOwner) = flush()
+        })
+    }
+
+    override fun track(event: String, props: Map<String, Any?>, screen: String?) {
+        tracker?.track(event, props, screen ?: currentScreen)
+    }
+
+    /** `screen_viewed` for [screen], coming [from] the previous one. */
+    fun screen(screen: String, from: String? = currentScreen) {
+        if (screen == currentScreen) return
+        currentScreen = screen
+        track("screen_viewed", mapOf("from" to from), screen)
+    }
+
+    /** `error_shown`: an error message the user saw. [code] is the API's code, the HTTP status, or a name. */
+    fun error(code: String?, screen: String? = currentScreen) {
+        track("error_shown", mapOf("code" to (code ?: "unknown"), "screen" to screen), screen)
+    }
+
+    fun flush() {
+        tracker?.flush()
+    }
+
+    /** The install's random id, created on first use and kept for good. */
+    suspend fun anonId(): String? {
+        cachedAnonId?.let { return it }
+        if (!::appContext.isInitialized) return null
+        return anonMutex.withLock {
+            cachedAnonId ?: withContext(Dispatchers.IO) {
+                val store = appContext.analyticsStore
+                val existing = store.data.first()[ANON_ID]
+                existing ?: UUID.randomUUID().toString().also { id -> store.edit { it[ANON_ID] = id } }
+            }.also { cachedAnonId = it }
+        }
+    }
+
+    /** Posts feedback. True when the server stored it (201). Never throws. */
+    suspend fun sendFeedback(request: FeedbackRequest): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val response = api().sendFeedback(request)
+            response.body()?.close()
+            response.errorBody()?.close()
+            if (!response.isSuccessful) Log.w(TAG, "Feedback refused: HTTP ${response.code()}")
+            response.isSuccessful
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Feedback not sent", e)
+            false
+        }
+    }
+
+    /** A small client of its own: no body logging (feedback carries user text), no token refresh. */
+    private fun api(): YiglyCheckerApi = api ?: synchronized(this) {
+        api ?: Retrofit.Builder()
+            .baseUrl(YiglyCheckerApi.BASE_URL)
+            .client(
+                OkHttpClient.Builder()
+                    .addInterceptor(AuthInterceptor(TokenManager(appContext)))
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(15, TimeUnit.SECONDS)
+                    .writeTimeout(15, TimeUnit.SECONDS)
+                    .build()
+            )
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(YiglyCheckerApi::class.java)
+            .also { api = it }
+    }
+
+    /** Thumbs and the feedback sheet for one screen, sending through this client. */
+    fun feedbackSession(scope: CoroutineScope): FeedbackSession =
+        FeedbackSession(scope = scope, send = ::sendFeedback, events = this, anonId = ::anonId, appVersion = appVersion)
+}

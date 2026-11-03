@@ -1,0 +1,123 @@
+translation-bo-en-202 A 0 35 30 | unrelated invented text
+translation-bo-en-202 B 100 98 100 | clean
+translation-bo-en-202 C 97 93 100 | circumambulation added; "pass top" slightly awkward
+translation-bo-en-202 D 98 95 100 | clean; causal "so" for stars acceptable
+translation-bo-en-202 E 78 95 100 | yesterday dropped, water cut added, captivated, tourists
+translation-bo-en-202 F 40 75 90 | tense changed, hot water, overcast; pilgrims and tea lost
+translation-bo-en-202 G 60 90 100 | feet, sea, ridge, cold outside, locals walking instead of pilgrims
+translation-bo-en-202 H 100 96 100 | clean
+translation-bo-en-202 I 10 75 70 | mostly invented content
+translation-bo-en-202 J 75 95 100 | Kathmandu invented, yesterday and blue lost, thrilled
+translation-bo-en-202 K 98 97 100 | clean
+translation-bo-en-202 L 78 95 100 | yesterday dropped, water cut added, captivated, tourists
+translation-bo-en-202 M 93 96 100 | water cut added
+translation-bo-en-202 N 30 70 90 | guesthouse and pilgrims lost, drowsy, stars at ten in morning
+translation-bo-en-202 O 99 96 100 | clean
+translation-bo-en-202 P 85 95 100 | ten o'clock lost; locals praying for pilgrims
+translation-bo-en-202 Q 99 96 100 | clean; paragraphs merged
+translation-bo-en-202 R 5 25 40 | garbled nonsense
+translation-bo-en-202 S 0 50 30 | unrelated text about silver
+translation-bo-en-202 T 100 97 100 | clean
+translation-bo-en-202 U 90 96 100 | power out "for ten hours" instead of at ten
+translation-bo-en-202 V 94 92 100 | tourists for pilgrims; "walked on foot" redundant
+translation-bo-en-202 W 100 97 100 | clean
+translation-bo-en-202 X 80 95 100 | cold room lost, residents praying, captivated
+translation-bo-en-202 Y 99 95 100 | clean
+translation-bo-en-202 Z 100 97 100 | clean
+translation-bo-en-202 AA 40 80 90 | valley people working, ten days, cloudy; much changed
+translation-bo-en-202 AB 100 97 100 | clean
+translation-bo-en-202 AC 98 95 100 | clean
+translation-bo-en-202 AD 93 96 100 | mountain peak, captivated for silent
+translation-bo-en-202 AE 82 88 100 | "In the morning we stayed", yesterday lost, modest room
+translation-bo-en-202 AF 100 97 100 | clean
+translation-bo-en-202 AG 98 97 100 | mesmerised for silent, minor
+translation-bo-en-202 AH 97 96 100 | bus, peak; minor
+translation-bo-en-202 AI 100 98 100 | clean
+translation-bo-en-202 AJ 95 96 100 | captivated for silent
+translation-bo-en-202 AK 95 95 100 | "barefoot" for on foot
+translation-bo-en-202 AL 82 95 100 | yesterday lost, stunned, tourists praying
+translation-bo-en-202 AM 82 93 100 | day before yesterday, delighted, tourists worshipping
+translation-bo-en-202 AN 93 96 100 | tourists circumambulating for pilgrims prostrating
+translation-bo-en-202 AO 78 85 100 | yesterday lost, darkness added, barefoot, locals bowing
+translation-bo-en-202 AP 20 85 90 | mostly invented: dizziness, clean rooms, no tea from woman
+translation-bo-en-203 A 80 82 100 | gout added; discovery sentence muddled
+translation-bo-en-203 B 15 85 90 | cold and flu instead of diabetes; causes wrong
+translation-bo-en-203 C 99 98 100 | clean
+translation-bo-en-203 D 100 98 100 | clean
+translation-bo-en-203 E 100 98 100 | clean
+translation-bo-en-203 F 0 30 40 | garbled nonsense
+translation-bo-en-203 G 100 98 100 | clean
+translation-bo-en-203 H 100 97 100 | clean
+translation-bo-en-203 I 80 95 100 | sleep advice turned into bed before 6 PM
+translation-bo-en-203 J 99 96 100 | clean; paragraphs merged
+translation-bo-en-203 K 100 98 100 | clean
+translation-bo-en-203 L 100 98 100 | clean
+translation-bo-en-203 M 97 98 100 | "at least six" for more than six
+translation-bo-en-203 N 100 97 100 | clean
+translation-bo-en-203 O 100 97 100 | clean
+translation-bo-en-203 P 100 98 100 | clean
+translation-bo-en-203 Q 100 96 100 | clean
+translation-bo-en-203 R 100 92 100 | "except when" slightly awkward
+translation-bo-en-203 S 100 98 100 | clean
+translation-bo-en-203 T 90 97 100 | local clinics for county hospital; at least 6
+translation-bo-en-203 U 100 97 100 | clean
+translation-bo-en-203 V 100 98 100 | clean
+translation-bo-en-203 W 100 97 100 | clean
+translation-bo-en-203 X 98 98 100 | "Most" for many, minor
+translation-bo-en-203 Y 100 98 100 | clean
+translation-bo-en-203 Z 100 98 100 | clean
+translation-bo-en-203 AA 97 93 100 | "Most", split prevention sentence, minor
+translation-bo-en-203 AB 15 80 90 | conjunctivitis, water drinking invented
+translation-bo-en-203 AC 60 75 100 | disease name left untranslated, cold raw food wrong
+translation-bo-en-203 AD 100 98 100 | clean
+translation-bo-en-203 AE 95 95 100 | "on level ground" added
+translation-bo-en-203 AF 96 97 100 | "brisk" added
+translation-bo-en-203 AG 100 98 100 | clean
+translation-bo-en-203 AH 98 98 100 | "Most" for many, minor
+translation-bo-en-203 AI 97 90 100 | correct; "prevented from the outset" odd
+translation-bo-en-203 AJ 94 96 100 | province for region; brisk added
+translation-bo-en-203 AK 98 97 100 | clean
+translation-bo-en-203 AL 78 45 100 | "half a cup's distance", "6 cups of hours" garbled
+translation-bo-en-203 AM 10 80 80 | chronic diseases, investigation; mostly invented
+translation-bo-en-204 A 15 70 70 | texts and cart wheel; raft analogy lost
+translation-bo-en-204 B 100 96 100 | clean
+translation-bo-en-204 C 25 80 80 | stupa instead of raft; meaning changed
+translation-bo-en-204 D 93 96 100 | last clause slightly off
+translation-bo-en-204 E 92 88 100 | "engage in our own work" calque; paragraphs merged
+translation-bo-en-204 F 92 93 100 | last clause loose; paragraphs merged
+translation-bo-en-204 G 97 94 100 | clean; last clause a bit wordy
+translation-bo-en-204 H 94 96 100 | carried on back instead of head
+translation-bo-en-204 I 99 96 100 | clean
+translation-bo-en-204 J 93 96 100 | last clause slightly off
+translation-bo-en-204 K 95 85 100 | "practice must put our own work into motion" awkward
+translation-bo-en-204 L 88 95 100 | "and a book" added
+translation-bo-en-204 M 15 60 70 | paper horse head; analogy lost
+translation-bo-en-204 N 92 82 100 | "raft and a simile" awkward; last clause calque
+translation-bo-en-204 O 50 55 90 | second half garbled and reversed
+translation-bo-en-204 P 5 75 70 | invented content
+translation-bo-en-204 Q 94 90 100 | "engage in our own work" calque
+translation-bo-en-204 R 92 85 100 | "as a raft and an example" awkward; merged
+translation-bo-en-204 S 100 97 100 | clean
+translation-bo-en-204 T 100 98 100 | clean
+translation-bo-en-204 U 93 90 100 | "engage in one's own work" calque
+translation-bo-en-204 V 100 98 100 | clean
+translation-bo-en-204 W 93 92 100 | "engage in our work" calque
+translation-bo-en-204 X 5 40 50 | garbled, mostly invented
+translation-bo-en-204 Y 98 92 100 | raft and boat mixed inconsistently
+translation-bo-en-204 Z 95 93 100 | last clause slightly off
+translation-bo-en-204 AA 100 97 100 | clean
+translation-bo-en-204 AB 95 95 100 | last clause slightly off
+translation-bo-en-204 AC 93 96 100 | last clause slightly off
+translation-bo-en-204 AD 93 88 100 | "[on his back]" bracket wrong and odd
+translation-bo-en-204 AE 35 65 40 | Sangharaj, "ship", second half reversed
+translation-bo-en-204 AF 15 70 80 | container of scriptures; analogy lost
+translation-bo-en-204 AG 92 92 85 | boat or raft; "obsessed", casual contractions
+translation-bo-en-204 AH 100 97 100 | clean
+translation-bo-en-204 AI 94 95 100 | last clause slightly off
+translation-bo-en-204 AJ 5 85 70 | ocean and fish; invented
+translation-bo-en-204 AK 92 93 100 | "using them" lost; last clause vague
+translation-bo-en-204 AL 94 94 100 | last clause slightly off
+translation-bo-en-204 AM 88 88 100 | study dropped; merged, run-on first sentence
+translation-bo-en-204 AN 88 92 100 | comparison weakened to "taught by means of"; build lost
+translation-bo-en-204 AO 88 95 100 | "printed texts" added
+translation-bo-en-204 AP 10 80 70 | invented; raft analogy lost

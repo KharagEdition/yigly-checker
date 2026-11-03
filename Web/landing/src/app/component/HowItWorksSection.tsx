@@ -7,27 +7,28 @@
 import React from "react";
 import { FileText, Mail, MessageCircle } from "lucide-react";
 import AppFixDemo, { type AppFixDemoProps } from "./AppFixDemo";
+import { useT, type MessageKey } from "@/lib/i18n";
 
-const STEPS = [
-  { title: "Write or paste text", description: "Type in the editor or paste from any document." },
-  { title: "Instant analysis", description: "Our AI checks your text in seconds." },
-  { title: "Apply corrections", description: "Accept a suggestion with a single click." },
+const STEPS: { title: MessageKey; description: MessageKey }[] = [
+  { title: "how.step1.title", description: "how.step1.desc" },
+  { title: "how.step2.title", description: "how.step2.desc" },
+  { title: "how.step3.title", description: "how.step3.desc" },
 ];
 
 interface DemoRow {
-  kicker: string;
-  title: string;
-  description: string;
+  kicker: MessageKey;
+  title: MessageKey;
+  description: MessageKey;
   demo: AppFixDemoProps;
 }
 
 // Tibetan samples need a native speaker's review before launch.
+// The demos themselves (sample text, app names, suggestion titles) stay in English.
 const DEMOS: DemoRow[] = [
   {
-    kicker: "Proofreading",
-    title: "Fix spelling and grammar",
-    description:
-      "Missing tsheg, the wrong particle, a misspelled word: Yigly Checker spots them and fixes them in one click.",
+    kicker: "how.proof.kicker",
+    title: "how.proof.title",
+    description: "how.proof.desc",
     demo: {
       appName: "Document",
       AppIcon: FileText,
@@ -44,10 +45,9 @@ const DEMOS: DemoRow[] = [
     },
   },
   {
-    kicker: "Paragraph rewrites",
-    title: "Say it clearly",
-    description:
-      "Turn a long, wordy paragraph into short, direct sentences, in English or Tibetan, without changing what you mean.",
+    kicker: "how.rewrite.kicker",
+    title: "how.rewrite.title",
+    description: "how.rewrite.desc",
     demo: {
       appName: "Email",
       AppIcon: Mail,
@@ -64,10 +64,9 @@ const DEMOS: DemoRow[] = [
     },
   },
   {
-    kicker: "Tone suggestions",
-    title: "Get the tone right",
-    description:
-      "Writing to an elder, a teacher or a client? Switch to the respectful (ཞེ་ས།) register in one click.",
+    kicker: "how.tone.kicker",
+    title: "how.tone.title",
+    description: "how.tone.desc",
     demo: {
       appName: "Message",
       AppIcon: MessageCircle,
@@ -86,14 +85,15 @@ const DEMOS: DemoRow[] = [
 ];
 
 export default function HowItWorksSection() {
+  const t = useT();
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-          How Yigly Checker Works
+          {t("how.title")}
         </h2>
         <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-          Simple process to perfect your Tibetan writing in minutes.
+          {t("how.intro")}
         </p>
       </div>
 
@@ -108,8 +108,8 @@ export default function HowItWorksSection() {
               {i + 1}
             </span>
             <span>
-              <span className="block text-sm font-semibold text-foreground">{step.title}</span>
-              <span className="block text-xs text-foreground-secondary">{step.description}</span>
+              <span className="block text-sm font-semibold text-foreground">{t(step.title)}</span>
+              <span className="block text-xs text-foreground-secondary">{t(step.description)}</span>
             </span>
           </li>
         ))}
@@ -121,13 +121,13 @@ export default function HowItWorksSection() {
           <div key={row.title} className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className={i % 2 === 1 ? "lg:order-2" : ""}>
               <p className="text-sm font-semibold text-primary uppercase tracking-wide mb-3">
-                {row.kicker}
+                {t(row.kicker)}
               </p>
               <h3 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight mb-4">
-                {row.title}
+                {t(row.title)}
               </h3>
               <p className="text-lg text-foreground-secondary leading-relaxed max-w-lg">
-                {row.description}
+                {t(row.description)}
               </p>
             </div>
             <div className={i % 2 === 1 ? "lg:order-1" : ""}>

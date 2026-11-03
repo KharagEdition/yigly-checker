@@ -1,0 +1,106 @@
+grammar-bo-413 A,G 80 85 100 80 | five fixed, དེར to སྡེར missed; needless སྔ་པོར
+grammar-bo-413 B 80 90 100 80 | five fixed (ལེན་པར valid); སྡེར missed
+grammar-bo-413 C 65 90 100 65 | four fixed; སྡེར and ཤིང to ཞིང missed; འཚམས་འདྲིར equivalent
+grammar-bo-413 D 45 40 85 40 | three fixed; genitive, སྡེར, ཞིང left; wrong honorifics for ordinary people
+grammar-bo-413 E 65 100 100 65 | four fixed; སྡེར and ཞིང missed
+grammar-bo-413 F,AD 15 100 100 25 | only ཕྱག་འཚལ fixed
+grammar-bo-413 H 80 40 60 70 | five fixed; ཀ to ཇ and སྤོ་ལགས to ཨ་ཕ་ལགས change meaning
+grammar-bo-413 I 80 100 100 80 | five fixed, སྡེར missed
+grammar-bo-413 J 45 40 60 45 | three fixed; grandparents changed to parents, སྔ་པོར
+grammar-bo-413 K 65 75 100 65 | four fixed, genitive and སྡེར left; needless ཉིན་མོ x2
+grammar-bo-413 L 30 75 90 30 | two fixed; སྔ་པོ corrupted to སྔ་པ
+grammar-bo-413 M 0 100 100 15 | input returned unchanged
+grammar-bo-413 N 45 60 90 40 | three fixed; wrong ཚོས on ལངས, ཀ to ཁ
+grammar-bo-413 O,V,AE 65 100 100 65 | four fixed; ལེན་ཏུ and སྡེར missed
+grammar-bo-413 P,U,W,AA,AB,AF,AK 50 100 100 50 | three fixed; genitive, ཏུ, སྡེར left
+grammar-bo-413 Q 65 85 100 65 | four fixed; ཤིང and སྡེར missed; needless སྔ་མོ
+grammar-bo-413 R 45 35 60 40 | three fixed; ཕ་ལགས དང་རྨ་ལགས garbles grandparents
+grammar-bo-413 S,AM 50 100 100 50 | three fixed; ཏུ, སྡེར, ཤིང left
+grammar-bo-413 T 65 35 80 45 | four fixed; wrong honorifics བཞེངས, ཕེབས, བཞེས; ཀ་ར change
+grammar-bo-413 X 80 20 55 40 | five fixed; verb endings changed to wrong གྱི x3, དེར to དེ་རིང, parents
+grammar-bo-413 Y 65 80 85 60 | four fixed; ཏུ and སྡེར left; ཀ changed to ཇ
+grammar-bo-413 Z 0 10 40 5 | nothing fixed; ཕྱགའཚལ inserted in place of ལགས, garbled
+grammar-bo-413 AC 0 0 15 0 | garbled throughout
+grammar-bo-413 AG 65 75 95 60 | four fixed; ཤིང, སྡེར left; wrong honorific བཞེངས
+grammar-bo-413 AH 75 20 80 40 | five fixed (སྡེར་ཁ off); many wrong honorifics, ཞུ་ཡི error
+grammar-bo-413 AI 0 50 90 15 | nothing fixed; ཕྱག་ཚལ wrong, wrong ཚོས twice
+grammar-bo-413 AJ 50 100 100 50 | three fixed; genitive, སྡེར, ཤིང left
+grammar-bo-413 AL 65 75 85 60 | four fixed; ཏུ, སྡེར left; སྔ་མོ, ཀ to ཇ
+grammar-bo-413 AN 65 75 95 60 | four fixed; ཏུ, སྡེར left; wrong honorific བཞེངས
+grammar-bo-414 A,C 100 85 100 90 | all fixed; ཟེར changed to གསུངས, unasked
+grammar-bo-414 B,G,M,V 100 50 85 75 | all fixed; peer addressed as ཁྱེད, friend's action made honorific གནང
+grammar-bo-414 D,K,AF 0 100 100 30 | input returned unchanged
+grammar-bo-414 E 30 25 50 35 | only tsheg fixed; སང་ཉིན lost, several rewordings
+grammar-bo-414 F 65 85 100 65 | genitive ཚར་བ་ཀྱི left; གསུངས unasked
+grammar-bo-414 H 100 40 85 70 | all fixed; ཁྱེད, friend's གནང and འཁྱེར་ཕེབས, གསུངས
+grammar-bo-414 I,U 100 65 90 85 | all fixed; ཁྱོད to ཁྱེད twice, གསུངས
+grammar-bo-414 J 30 85 100 40 | only tsheg fixed; གསུངས unasked
+grammar-bo-414 L 0 20 70 10 | nothing fixed; འཛིན་གྲོག་ངྒིག and ངོ་སྲོད corruptions
+grammar-bo-414 N 65 40 85 55 | tsheg left; ཁྱེད, friend's གནང, འཁྱེར་ཕེབས
+grammar-bo-414 O 100 85 100 90 | all fixed; added ཤིག after ཁ་ཤས
+grammar-bo-414 P 0 40 75 15 | nothing fixed; ཚོགས་འདུས error, duplicated ཀློག་ཚར་བ
+grammar-bo-414 Q,AB,AE,AK 65 100 100 70 | teacher's honorific བྱེད to གནང missed
+grammar-bo-414 R 65 90 100 70 | honorific missed; ཚོགས་འདུ་ལ equivalent change
+grammar-bo-414 S 65 90 100 65 | honorific missed; བྱེད to བྱ needless
+grammar-bo-414 T 85 50 85 60 | གནང་ཀྱི wrong allomorph; ཁྱེད་རང, friend's གནང
+grammar-bo-414 W,AJ 65 90 100 70 | honorific missed; added shad
+grammar-bo-414 Y 100 85 100 90 | all fixed; ཟེར to ཅེས་གསུངས
+grammar-bo-414 Z 0 75 85 20 | nothing fixed; དཔེ་དེབ corrupted to དཔེ་དབང
+grammar-bo-414 AA 100 75 90 85 | all fixed; ཁྱོད to ཁྱེད twice
+grammar-bo-414 AC 0 35 75 15 | nothing fixed; ཕྱག inserted, ཞལ་ཤས garbled
+grammar-bo-414 AD 85 100 100 70 | all addressed; གནང་ཀྱི wrong allomorph
+grammar-bo-414 AG 100 50 85 75 | all fixed; ཁྱེད, friend's གནང, dropped ཡོང
+grammar-bo-414 AL 100 35 85 65 | all fixed; heavy honorifics for peer incl. བསྣམས་ཕེབས
+grammar-bo-414 AM 90 55 90 70 | fixed; friend's བྱེད made གནང, གནང་རྒྱུ, ཁྱེར
+grammar-bo-415 A,O,P 50 70 100 50 | shad fixed, གྱི left; wrong ergative ཁོས on ཡོང
+grammar-bo-415 B,D,F,K,S,X,AB,AH,AJ,AN 50 100 100 60 | shad fixed, འཁྱེར་ཡོང་གྱི left
+grammar-bo-415 E,J 50 75 95 55 | shad fixed, གྱི left; ཟེར changed to གསུངས
+grammar-bo-415 G,I,Q 0 100 100 30 | input returned unchanged
+grammar-bo-415 H 50 70 95 45 | shad fixed, གྱི left; introduced གསུང་གྱི wrong allomorph
+grammar-bo-415 L 80 0 40 40 | rewritten into heavy honorific, writer's own ཕེབས, many word changes
+grammar-bo-415 N 85 45 85 65 | both resolved; ཕེབས, འཁྱེར་ཕེབས, གསུངས unasked
+grammar-bo-415 R 50 35 85 40 | shad fixed, གྱི left; honorifics added, གནང་ཀྱི wrong
+grammar-bo-415 T 100 80 95 85 | both fixed; dropped རེད before ཞེས
+grammar-bo-415 V 50 40 85 35 | shad fixed, གྱི left; mixed honorifics, གསུངས་གྱི wrong
+grammar-bo-415 Y 85 40 85 70 | both resolved; heavy honorifics, དགོས་པ་རེད
+grammar-bo-415 Z 85 30 85 50 | both resolved; honorifics added, introduced གྲོང་ཁྱེར་གི
+grammar-bo-415 AC 0 25 85 15 | shad left; ཕེབས་གྱི, གསུངས་གྱི, གནང་ཀྱི wrong allomorphs
+grammar-bo-415 AD 50 40 85 35 | shad fixed; ཕེབས་གྱི wrong; writer's own going ཕེབས
+grammar-bo-415 AE 100 40 85 55 | both resolved; honorifics added, གསུངས་གྱི wrong
+grammar-bo-415 AF 50 100 100 60 | གི fixed, tsheg before shad left
+grammar-bo-415 AG 50 60 95 45 | shad fixed, གྱི left; ཁོས error, ལོ་རྗེས་སུ
+grammar-bo-415 AK 85 35 85 70 | both resolved; heavy honorifics throughout
+grammar-bo-415 AL 100 60 90 85 | both fixed; unasked ཕེབས and གསུང་གི
+grammar-bo-415 AM 50 70 95 45 | shad fixed, གྱི left; writer's own going ཕེབས
+grammar-bo-415 AO 85 60 90 65 | གི fixed; double shad end, ཀྱིན and བཤད changes
+grammar-bo-416 A 30 30 75 30 | only honorific fixed; རྒན truncated, ཞེས་ཤིང broken, stray space
+grammar-bo-416 B 70 70 90 60 | སློབ་མཁན replaces word; གནང་ཀྱི wrong allomorph; ཁོང་གི acceptable
+grammar-bo-416 C 80 40 65 60 | fixed; གསུངས for name, བསྟན to གཟིགས changes meaning
+grammar-bo-416 D 65 100 100 75 | honorific བྱེད to གནང missed
+grammar-bo-416 E,J 35 100 100 50 | only དགེ་རྒན fixed
+grammar-bo-416 F 0 30 75 15 | nothing fixed; ཁོང་གིས་མཚན and ཚན་རིག་གིས errors
+grammar-bo-416 G 55 40 85 40 | གེ left; གནང་ཀྱི wrong; students' asking made honorific
+grammar-bo-416 H,P,V,X,Z,AC,AM 0 100 100 30 | input returned unchanged
+grammar-bo-416 I 100 60 90 80 | all fixed; གསུངས for name, བཀའ་འདྲི for students' questions
+grammar-bo-416 K 0 70 85 25 | nothing fixed; dropped ཟེར
+grammar-bo-416 L 65 50 70 60 | ཁོང left; བསྟན to གཟིགས changes meaning; ཞུ changes
+grammar-bo-416 M 100 85 100 90 | all fixed; བསྟན་གནང unasked but fine
+grammar-bo-416 N 100 60 95 85 | all fixed; ཞུ, ཁྲིད་གནང, བཀའ་འདྲི་ཞུ, shad unasked
+grammar-bo-416 O 90 80 95 85 | fixed; སློབ་ཚན་གསུངས slightly off for teaching; added shad
+grammar-bo-416 Q 65 100 100 75 | missing ergative ཁོང་གིས left
+grammar-bo-416 R 40 50 80 45 | དགེ་རྒན cut to རྒན; གནང་ཀྱི wrong; གསུངས, ཞུ changes
+grammar-bo-416 S 90 80 95 85 | fixed with ཁོང་གི (his first lesson); two added shads
+grammar-bo-416 T 30 50 85 35 | གེ, ergative left; students' asking made honorific
+grammar-bo-416 U 60 100 100 55 | honorific fixed, ཁོང་གི acceptable; གེ་རྒན left
+grammar-bo-416 W 100 45 65 65 | all fixed; གཟིགས changes meaning, གསུངས for name
+grammar-bo-416 Y 65 100 100 65 | གེ་རྒན misspelling left
+grammar-bo-416 AA 90 85 100 90 | fixed with ཁོང་གི; བསྟན་གནང unasked
+grammar-bo-416 AB 90 65 95 80 | fixed; ཞུ, ཁྲིད་གནང, སྟོན་གནང, ཞུ unasked
+grammar-bo-416 AD 60 70 70 55 | གེ changed to གྲྭ་རྒན, wrong word
+grammar-bo-416 AE,AI 90 100 100 90 | fixed with ཁོང་གི (his first lesson), a valid alternative
+grammar-bo-416 AF 25 100 100 40 | only ཁོང་གི; གེ and honorific left
+grammar-bo-416 AG 0 40 80 15 | སྐུ་རྒན wrong; removed tsheg in སོང་། twice
+grammar-bo-416 AJ 65 45 75 55 | ergative left; བསྟན to གསུངས, གནང་རྒྱུ, བཀའ་འདྲི
+grammar-bo-416 AK 30 60 70 35 | only honorific fixed; གཟིགས changes meaning
+grammar-bo-416 AL 35 85 95 40 | only honorific fixed; བསྟན to གནང
+grammar-bo-416 AN 65 65 100 65 | ergative left; three added shads, འདྲི to དྲི

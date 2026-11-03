@@ -30,7 +30,13 @@ class BottomSheetManager(
 
     private var sheetView: ComposeView? = null
 
+    /** The feedback sheet is open: its comment box has the keyboard. */
+    @Volatile
+    private var feedbackOpen = false
+
     fun isVisible(): Boolean = sheetView != null
+
+    fun isFeedbackOpen(): Boolean = sheetView != null && feedbackOpen
 
     /**
      * @param onWriteText writes the new full text into the field the user is editing.
@@ -50,7 +56,8 @@ class BottomSheetManager(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 // The sheet has no text fields, so it never takes keyboard focus: the keyboard of the
-                // app underneath stays open and the app keeps its text selection.
+                // app underneath stays open and the app keeps its text selection. Only the feedback
+                // sheet's comment box takes focus, while it is open (setFocusable).
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
@@ -74,7 +81,14 @@ class BottomSheetManager(
                             onClose = {
                                 hide()
                                 onClosed()
-                            }
+                            },
+                            // The plan screen is the Profile, where "My voice" is written too.
+                            onOpenProfile = {
+                                onUpgrade()
+                                hide()
+                                onClosed()
+                            },
+                            onFeedbackOpen = ::setFocusable
                         )
                     }
                 }
@@ -88,6 +102,25 @@ class BottomSheetManager(
         }
     }
 
+    /**
+     * The feedback sheet's comment box needs the keyboard, so the window takes focus while it is open
+     * (the other app's keyboard closes meanwhile) and gives it back after.
+     */
+    private fun setFocusable(focusable: Boolean) {
+        feedbackOpen = focusable
+        val view = sheetView ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        val flags = if (focusable) params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+        else params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        if (flags == params.flags) return
+        params.flags = flags
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (e: Exception) {
+            Log.e(ServiceConstants.TAG, "Error changing the sheet's focus", e)
+        }
+    }
+
     fun hide() {
         sheetView?.let {
             try {
@@ -97,5 +130,6 @@ class BottomSheetManager(
             }
             sheetView = null
         }
+        feedbackOpen = false
     }
 }

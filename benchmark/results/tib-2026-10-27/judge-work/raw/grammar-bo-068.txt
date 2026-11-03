@@ -1,0 +1,74 @@
+grammar-bo-269 A 30 70 95 30 | only shad-tsheg fixed; introduced ཁྲུ་གངམ; ཀྱང and གྱིས left
+grammar-bo-269 B,C,D,H,J,P,U,V,W,AA,AB,AJ 65 100 100 70 | concessive ཚོ་ཀྱང left
+grammar-bo-269 F 0 0 10 0 | nothing fixed; text garbled with ཁོབ throughout
+grammar-bo-269 G,O 65 60 80 55 | ཀྱང left; གནམ་གྲུ corrupted to གནམ་གུར
+grammar-bo-269 I 0 70 95 20 | nothing fixed; wrong honorific གསུངས for weather office
+grammar-bo-269 K 0 60 90 15 | nothing fixed; ཀྱི corrupted to འི
+grammar-bo-269 L 65 70 95 55 | ཀྱང made ཚོས་ཀྱང, wrong
+grammar-bo-269 M 30 70 95 35 | only shad-tsheg fixed; wrong གསུངས
+grammar-bo-269 Q,Y,Z,AL 0 100 100 30 | returned unchanged
+grammar-bo-269 R 70 100 100 70 | སོང། tsheg left
+grammar-bo-269 S 65 35 90 50 | ཀྱང left; shads added, ཕེབས and གསུངས wrong
+grammar-bo-269 X 65 75 95 65 | ཀྱང left; needless ཕེབས for doctors
+grammar-bo-269 AC 65 75 100 65 | ཀྱང left; two shads added
+grammar-bo-269 AE 35 100 100 40 | only གིས fixed
+grammar-bo-269 AF 0 75 100 15 | nothing fixed; final སོང་། tsheg removed
+grammar-bo-269 AG,AK,AN 35 75 100 30 | only གིས fixed; final tsheg removed too
+grammar-bo-269 AH 100 35 90 70 | all fixed; shads, ཕེབས and གསུངས added
+grammar-bo-269 AI 35 50 95 25 | only གིས fixed; wrong ཁ་བ་དེས, final tsheg removed
+grammar-bo-269 AM 30 60 90 25 | one fix; ཀྱི corrupted to པིག
+grammar-bo-270 A,U,W 100 90 100 95 | all fixed; needless ཁྱོད to ཁྱེད
+grammar-bo-270 B,K,N 50 90 100 50 | shad fixed; ཁྱིམ་ཏུ left; ཁྱེད
+grammar-bo-270 C 0 50 95 20 | nothing fixed; ཁྱེད་རང, ཕེབས for friend
+grammar-bo-270 E 100 55 95 85 | all fixed; ཁྱེད་རང and ཕེབས twice for friend
+grammar-bo-270 F 50 55 95 45 | ཁྱིམ་ཏུ left; ཕེབས twice
+grammar-bo-270 G 50 40 75 45 | ཁྱིམ་ཏུ left; dropped ཁ, flood meaning changed to ཁྱེར
+grammar-bo-270 H 0 50 90 10 | nothing fixed; introduced དྂག and ཆུབོ
+grammar-bo-270 I,T,AB,AD 0 100 100 30 | returned unchanged
+grammar-bo-270 J 10 95 100 25 | tsheg instead of shad after ལགས; ཁྱིམ་ཏུ left
+grammar-bo-270 M 10 40 90 20 | no shad, ཁྱིམ་ཏུ left; རེད to ཡོད, ཉེན་ཁ reword
+grammar-bo-270 O 100 40 85 75 | all fixed; hearsay ཟེར made གསུངས, ཕེབས, ཁྱེད
+grammar-bo-270 P,AI 55 95 100 50 | ཁྱིམ་དུ fixed; tsheg instead of shad
+grammar-bo-270 R,X,Y,AA,AE 50 100 100 50 | shad fixed; ཁྱིམ་ཏུ left
+grammar-bo-270 V 50 55 95 45 | ཁྱིམ་དུ fixed; no shad; ཕེབས twice
+grammar-bo-270 AC 5 15 50 15 | clause restructured and garbled ཁྱོད་དུས; ཟེར to གསུངས
+grammar-bo-270 AF 50 60 80 50 | ཁྱིམ་ལ valid; ལགས་ལ changes address meaning
+grammar-bo-270 AG 0 25 75 10 | nothing fixed; ཕྱག་ལགས, ལམ་ཞལ added
+grammar-bo-270 AH 50 100 100 50 | ཁྱིམ་དུ fixed; shad missing
+grammar-bo-270 AJ 10 70 85 20 | no shad; ཁྱིམ་ཏུ left; ཟེར made གསུངས
+grammar-bo-270 AL 100 60 85 80 | fixed (ཁྱིམ་ལ valid); ཟེར made གསུངས, ཁྱེད
+grammar-bo-270 AM 100 75 100 95 | all fixed; needless དགོང་མོ and ཁྱེད
+grammar-bo-270 AN 50 45 80 40 | shad fixed; dropped ཟེར, introduced ཆུབོ
+grammar-bo-270 AO 50 80 100 50 | ཁྱིམ་དུ fixed; no shad; needless དགོང་མོ
+grammar-bo-271 A 0 75 100 20 | nothing fixed; added སུ
+grammar-bo-271 B,I,M,N,W,X,AH,AL,AM,AN 35 100 100 40 | only tsheg fixed; both final particles left
+grammar-bo-271 C 70 100 100 70 | གསུངས་དོ left
+grammar-bo-271 D,L 0 100 100 20 | returned unchanged
+grammar-bo-271 E 65 85 100 55 | གཏད་སོ wrong; སློབས changed to སློབ
+grammar-bo-271 F 35 85 100 35 | only tsheg fixed; སློབ
+grammar-bo-271 J,R 70 85 100 65 | གཏད་ནོ left; སློབ
+grammar-bo-271 K,AD 100 85 100 90 | all fixed; needless shad after ཀྱང
+grammar-bo-271 O 70 80 95 65 | གསུངས་དོ left; needless ཕེབས for sons
+grammar-bo-271 Q 100 85 100 90 | all fixed; སློབས changed to སློབ
+grammar-bo-271 S 35 55 75 30 | only tsheg fixed; removed agent བུ་ཆུང་བས
+grammar-bo-271 U 100 70 95 85 | all fixed; ཕེབས, སློབ
+grammar-bo-271 V 90 70 90 85 | fixed; གཏད changed to གནང, སློབ
+grammar-bo-271 Y,AF 35 80 95 35 | only tsheg fixed; ཕེབས
+grammar-bo-271 Z 65 50 75 50 | གསུངས་དོ left; learn changed to སྟོན, གནང
+grammar-bo-271 AC 100 85 100 85 | all fixed; stray space before shad
+grammar-bo-271 AE 100 60 95 90 | all fixed; བུ changed to སྲས five times
+grammar-bo-271 AG,AI 70 100 100 70 | གཏད་ནོ left
+grammar-bo-271 AJ 70 60 95 60 | གཏད་ནོ left; ཕེབས and wrong གནང
+grammar-bo-271 AK 35 65 95 35 | only tsheg fixed; ཕེབས, སློབ, shad
+grammar-bo-272 A,C,F,J,L,R,S,T,U,X,AE,AL 0 100 100 30 | returned unchanged
+grammar-bo-272 B,E,K,N,P,Q,Z,AI,AJ,AK,AN 50 100 100 55 | རླང་འཁོར spelling left
+grammar-bo-272 M,AA 50 100 100 55 | genitive སྦྲེལ་གི left
+grammar-bo-272 O 50 50 90 35 | wrong སྦྲེལ་བར་གྱིས; final tsheg removed
+grammar-bo-272 W 0 60 80 15 | nothing fixed; ལྟེ་བར corrupted to ལྟེ་རིགས
+grammar-bo-272 Y 10 75 95 20 | wrong སྦྲེལ་བའི; spelling left
+grammar-bo-272 AB 40 60 95 40 | སྦྲེལ་བ་ཡོད rework; spelling left; ending changed to སོ།།
+grammar-bo-272 AC 0 60 85 15 | nothing fixed; དགའ་བསུ corrupted to དགའ་བུ
+grammar-bo-272 AD 90 85 95 90 | spelling fixed; སྦྲེལ་ཡོད acceptable but drops aspect
+grammar-bo-272 AG 0 60 90 15 | nothing fixed; ཁ་སང made ཞལ་སང
+grammar-bo-272 AH 100 70 100 75 | all fixed; introduced misspelling བཚུགས
+grammar-bo-272 AM 0 60 90 15 | nothing fixed; དེས corrupted to པས

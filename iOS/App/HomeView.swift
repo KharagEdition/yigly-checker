@@ -1,13 +1,23 @@
 import SwiftUI
 import UIKit
+import YiglyCore
 
 /// After sign-in: how to turn the keyboard on, and a field to try it in.
 struct HomeView: View {
+    @EnvironmentObject private var session: SessionModel
     @State private var tryText = ""
+    /// Report a problem; the "Try it here" text is offered, sent only if the user ticks it.
+    @StateObject private var feedback = FeedbackCenter(screen: "home", api: APIClient())
 
     var body: some View {
         NavigationStack {
             List {
+                if !session.isEmailVerified {
+                    Section {
+                        VerifyEmailBanner()
+                    }
+                }
+
                 KeyboardSetupSection()
 
                 Section {
@@ -18,8 +28,31 @@ struct HomeView: View {
                 } footer: {
                     Text("Switch to Yigly with 🌐, type, then tap ✨ to check your text.")
                 }
+
+                Section {
+                    ReportProblemButton(center: feedback, workingText: tryText)
+                        .foregroundColor(Palette.ink)
+                } footer: {
+                    Text("Something wrong with a check, a rewrite or the keyboard? Tell us. Sign out is in Settings. What you send for checking goes to the Yigly server and its AI provider to produce suggestions; typing and word suggestions stay on your phone.")
+                }
             }
             .navigationTitle("Yigly Checker")
+            .reportProblemSheet(feedback)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink {
+                        ProfileView(api: session.api)
+                    } label: {
+                        Avatar(name: session.userName ?? "", email: nil, picture: nil, size: 30)
+                    }
+                    .accessibilityLabel("Profile & plan")
+                }
+            }
+            .task {
+                // Picks up a link opened since launch; silent, the banner just goes away.
+                if !session.isEmailVerified { await session.reloadVerification(reportIfNot: false) }
+                await session.syncPreferences()
+            }
         }
     }
 }

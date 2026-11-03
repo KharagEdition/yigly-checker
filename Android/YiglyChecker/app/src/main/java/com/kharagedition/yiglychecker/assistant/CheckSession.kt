@@ -1,9 +1,14 @@
 package com.kharagedition.yiglychecker.assistant
 
+import com.kharagedition.yiglychecker.data.analytics.EventSink
+import com.kharagedition.yiglychecker.data.feedback.SuggestionReport
+import com.kharagedition.yiglychecker.data.feedback.SuggestionStatus
+import com.kharagedition.yiglychecker.data.feedback.writingLanguage
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckResponse
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.domain.model.ApiResult
 import com.kharagedition.yiglychecker.domain.model.IssueType
+import com.kharagedition.yiglychecker.domain.model.PlanLimitError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,12 +28,20 @@ data class SessionState(
     /** Honorific register the model detected (for example `honorific`), if any. */
     val honorific: String? = null,
     val error: String? = null,
-    /** The API's own error code, for example `QUOTA_EXCEEDED`. */
+    /** The API's own error code, for example `WORD_LIMIT_REACHED`. */
     val errorCode: String? = null,
+    /** The check was refused by the plan: text too long, or out of words. */
+    val planError: PlanLimitError? = null,
     /** The text the current [issues] belong to; null until a check has finished. */
     val checkedText: String? = null,
-    /** Text before the last replacement. Non-null while an Undo is on offer. */
-    val undoText: String? = null
+    /** Text before the last change (a fix, Accept all, a rewrite or a Redo). Non-null while Undo is on offer. */
+    val undoText: String? = null,
+    /** Text an Undo took away. Non-null while Redo is on offer. */
+    val redoText: String? = null,
+    /** The `X-Request-ID` of the check behind [issues], and the model that answered (for feedback). */
+    val requestId: String? = null,
+    val model: String? = null,
+    val provider: String? = null
 ) {
     /** A finished check found nothing to fix. */
     val isAllGood: Boolean get() = status == CheckStatus.READY && issues.isEmpty()
@@ -40,12 +53,16 @@ data class SessionState(
  *
  * Writing the fixed text back into a field is the caller's job: [accept], [acceptAll] and [undo]
  * return the new full text, and the session already treats that text as current.
+ *
+ * [events] gets `check_requested`, `suggestion_shown`, `suggestion_accepted` / `_rejected` and
+ * `error_shown` (counts, types and languages only, never the text).
  */
 class CheckSession(
     private val repository: AssistantRepository,
     private val scope: CoroutineScope,
     private val debounceMillis: Long = 1_500,
-    private val minChars: Int = 6
+    private val minChars: Int = 6,
+    private val events: EventSink = EventSink.None
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -59,60 +76,98 @@ class CheckSession(
     /** Fixes the user dismissed, so a re-check of similar text does not bring them back. */
     private val dismissed = mutableSetOf<String>()
 
+    /**
+     * What the user did with each suggestion of this text so far (accepted or dismissed), for the
+     * full check report (docs/design/FEEDBACK-AND-TRACKING.md, 1.5). Kept while the session is on
+     * the same field or document; [reset] clears it.
+     */
+    private val outcomes = mutableListOf<SuggestionReport>()
+
+    /**
+     * Undo / Redo history of changes Yigly made to this text, oldest first. The last entry of
+     * [undoStack] is [SessionState.undoText], of [redoStack] [SessionState.redoText]. Typing,
+     * switching field and [clearUndo] forget both.
+     */
+    private val undoStack = ArrayDeque<String>()
+    private val redoStack = ArrayDeque<String>()
+
     // ── Text coming from the field ───────────────────────────────────────
 
     /** The user typed or switched field. Ignored when the text did not change. */
     fun setText(text: String) {
         if (text == _state.value.text) return
         job?.cancel()
+        // The user changed the text themselves: earlier versions no longer line up with it.
+        forgetHistory()
         _state.value = SessionState(text = text)
         if (autoCheck && text.trim().length >= minChars) {
             job = scope.launch {
                 delay(debounceMillis)
-                runCheck(text)
+                runCheck(text, TRIGGER_AUTO)
             }
         }
     }
 
     /** Runs a check now (for example when the pill is tapped). No-op when already up to date. */
-    fun check() {
+    fun check(trigger: String = TRIGGER_BUTTON) {
         val s = _state.value
         if (s.text.isBlank() || s.status == CheckStatus.CHECKING) return
         if (s.status == CheckStatus.READY && s.checkedText == s.text) return
         job?.cancel()
-        job = scope.launch { runCheck(s.text) }
+        job = scope.launch { runCheck(s.text, trigger) }
     }
 
     /** Forgets the current text and results (field lost focus or keyboard closed). */
     fun reset() {
         job?.cancel()
         dismissed.clear()
+        outcomes.clear()
+        forgetHistory()
         _state.value = SessionState()
     }
 
-    private suspend fun runCheck(text: String) {
-        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null) }
+    /**
+     * Every suggestion of the current check and what the user did with it: the ones still shown as
+     * `pending`, then the ones accepted or dismissed earlier on this text (most recent last).
+     */
+    fun suggestionReport(): List<SuggestionReport> =
+        _state.value.issues.map { it.report(SuggestionStatus.PENDING) } + outcomes
+
+    private suspend fun runCheck(text: String, trigger: String) {
+        val language = writingLanguage(text)
+        events.track("check_requested", mapOf("trigger" to trigger, "language" to language, "text_chars" to text.length))
+        _state.update { it.copy(status = CheckStatus.CHECKING, error = null, errorCode = null, planError = null) }
         when (val result = repository.checkGrammar(text)) {
             is ApiResult.Success -> {
                 if (_state.value.text != text) return // typed again while waiting
                 val response = result.data
+                // Offsets refer to the server's cleaned copy of the text: map them onto the field's
+                // text exactly, then make sure each fix sits on its word.
+                val onText = ServerOffsets.remap(response.toIssues(), text, response.original)
+                val issues = ReviewIssue.anchor(onText, text).filterNot { issue -> issue.key() in dismissed }
                 _state.update {
                     it.copy(
                         status = CheckStatus.READY,
-                        issues = response.toIssues().filterNot { issue -> issue.key() in dismissed },
+                        issues = issues,
                         honorific = response.honorificRegister,
-                        checkedText = text
+                        checkedText = text,
+                        requestId = result.requestId,
+                        model = response.meta?.model?.takeIf { m -> m.isNotBlank() },
+                        provider = response.meta?.provider?.takeIf { p -> p.isNotBlank() }
                     )
                 }
+                if (issues.isNotEmpty()) events.track("suggestion_shown", mapOf("count" to issues.size, "language" to language))
             }
             is ApiResult.Error -> {
                 if (_state.value.text != text) return
+                events.track("error_shown", mapOf("code" to (result.errorCode ?: result.code?.toString() ?: "network")))
                 _state.update {
                     it.copy(
                         status = CheckStatus.ERROR,
                         issues = emptyList(),
                         error = result.message,
-                        errorCode = result.errorCode
+                        errorCode = result.errorCode,
+                        planError = PlanLimitError.from(result)
                     )
                 }
             }
@@ -132,15 +187,20 @@ class CheckSession(
             return null
         }
         val newText = s.text.replaceRange(range.first, range.last + 1, issue.replacement)
+        trackSuggestion("suggestion_accepted", issue, s.text)
+        record(issue, SuggestionStatus.ACCEPTED)
         val shift = issue.replacement.length - (range.last + 1 - range.first)
+        val end = range.last + 1
         val remaining = s.issues.filterNot { it.id == id }.map {
-            if (it.start >= issue.end) it.copy(start = it.start + shift, end = it.end + shift) else it
+            if (it.start >= end) it.copy(start = it.start + shift, end = it.end + shift) else it
         }
+        remember(s.text)
         _state.value = s.copy(
             text = newText,
             issues = remaining,
             checkedText = newText,
             undoText = s.text,
+            redoText = null,
             status = CheckStatus.READY
         )
         return newText
@@ -152,11 +212,17 @@ class CheckSession(
         if (s.issues.isEmpty()) return null
         val newText = applyAll(s.text, s.issues) ?: return null
         val unapplied = s.issues.filter { locate(it, s.text) == null }
+        (s.issues - unapplied.toSet()).forEach {
+            trackSuggestion("suggestion_accepted", it, s.text)
+            record(it, SuggestionStatus.ACCEPTED)
+        }
+        remember(s.text)
         _state.value = s.copy(
             text = newText,
             issues = unapplied,
             checkedText = newText,
             undoText = s.text,
+            redoText = null,
             status = CheckStatus.READY
         )
         return newText
@@ -172,7 +238,11 @@ class CheckSession(
     fun dismiss(id: Int) {
         _state.update { s ->
             val issue = s.issues.firstOrNull { it.id == id }
-            if (issue != null) dismissed.add(issue.key())
+            if (issue != null) {
+                dismissed.add(issue.key())
+                trackSuggestion("suggestion_rejected", issue, s.text)
+                record(issue, SuggestionStatus.DISMISSED)
+            }
             s.copy(issues = s.issues.filterNot { it.id == id })
         }
     }
@@ -181,35 +251,69 @@ class CheckSession(
     fun replaceWholeText(newText: String): String {
         val s = _state.value
         job?.cancel()
+        remember(s.text)
         _state.value = SessionState(text = newText, undoText = s.text)
         maybeScheduleAutoCheck(newText)
         return newText
     }
 
-    /** Puts back the text from before the last replacement. Returns it, or null if none. */
+    /**
+     * Puts back the text from before the last change, one step at a time. Returns it, or null if
+     * there is nothing to undo. The text it replaced can be brought back with [redo].
+     */
     fun undo(): String? {
-        val previous = _state.value.undoText ?: return null
+        val previous = undoStack.removeLastOrNull() ?: return null
+        val current = _state.value.text
         job?.cancel()
-        _state.value = SessionState(text = previous)
+        redoStack.addLast(current)
+        _state.value = SessionState(text = previous, undoText = undoStack.lastOrNull(), redoText = current)
         maybeScheduleAutoCheck(previous)
         return previous
     }
 
-    /** The Undo offer ran out. */
+    /** Brings back the text the last [undo] took away. Returns it, or null if there is none. */
+    fun redo(): String? {
+        val next = redoStack.removeLastOrNull() ?: return null
+        val current = _state.value.text
+        job?.cancel()
+        undoStack.addLast(current)
+        _state.value = SessionState(text = next, undoText = current, redoText = redoStack.lastOrNull())
+        maybeScheduleAutoCheck(next)
+        return next
+    }
+
+    /** The Undo / Redo offer ran out (or should not be offered): forget the history. */
     fun clearUndo() {
-        _state.update { it.copy(undoText = null) }
+        forgetHistory()
+        _state.update { it.copy(undoText = null, redoText = null) }
+    }
+
+    /** A new change made by Yigly: [before] can be undone to, and nothing can be redone any more. */
+    private fun remember(before: String) {
+        undoStack.addLast(before)
+        while (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
+        redoStack.clear()
+    }
+
+    private fun forgetHistory() {
+        undoStack.clear()
+        redoStack.clear()
     }
 
     private fun maybeScheduleAutoCheck(text: String) {
         if (autoCheck && text.trim().length >= minChars) {
             job = scope.launch {
                 delay(debounceMillis)
-                runCheck(text)
+                runCheck(text, TRIGGER_AUTO)
             }
         }
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
+
+    private fun trackSuggestion(event: String, issue: ReviewIssue, text: String) {
+        events.track(event, mapOf("type" to issue.type.name.lowercase(), "language" to writingLanguage(text)))
+    }
 
     private fun GrammarCheckResponse.toIssues(): List<ReviewIssue> =
         corrections
@@ -229,22 +333,20 @@ class CheckSession(
 
     private fun ReviewIssue.key() = "$original→$replacement"
 
+    private fun ReviewIssue.report(status: SuggestionStatus) =
+        SuggestionReport(original, replacement, type.name.lowercase(), status)
+
+    /** Logs what the user did with [issue]; the same fix decided again replaces the earlier entry. */
+    private fun record(issue: ReviewIssue, status: SuggestionStatus) {
+        outcomes.removeAll { it.original == issue.original && it.replacement == issue.replacement }
+        outcomes += issue.report(status)
+    }
+
     /**
      * Where the fix really is in [text]. The API checks a cleaned copy of the text, so its offsets can
      * be slightly off; if the expected span does not match, search near it. Null when it is gone.
      */
-    private fun locate(issue: ReviewIssue, text: String): IntRange? {
-        val s = issue.start
-        val e = issue.end
-        if (s in 0..e && e <= text.length && text.substring(s, e) == issue.original) {
-            return s until e
-        }
-        if (issue.original.isEmpty()) return null
-        val from = (s - 40).coerceAtLeast(0)
-        val found = text.indexOf(issue.original, from)
-        if (found < 0 || found > s + 40) return null
-        return found until (found + issue.original.length)
-    }
+    private fun locate(issue: ReviewIssue, text: String): IntRange? = issue.locateIn(text)
 
     private fun applyAll(text: String, issues: List<ReviewIssue>): String? {
         var result = text
@@ -256,5 +358,14 @@ class CheckSession(
             applied++
         }
         return if (applied > 0) result else null
+    }
+
+    companion object {
+        /** `trigger` of `check_requested`. */
+        const val TRIGGER_BUTTON = "button"
+        const val TRIGGER_AUTO = "auto"
+
+        /** How many changes Undo can step back through. */
+        const val MAX_HISTORY = 20
     }
 }

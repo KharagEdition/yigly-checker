@@ -20,6 +20,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
+        // Events go out only with Full Access; without it they are dropped, never queued.
+        #if DEBUG
+        let device = Analytics.Device.current(debug: true)
+        #else
+        let device = Analytics.Device.current()
+        #endif
+        Analytics.shared.configure(api: APIClient(), device: device) { [weak self] in
+            self?.hasFullAccess ?? false
+        }
 
         let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
         self.hosting = hosting
@@ -46,7 +55,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         // The switches may have changed in the app while the keyboard was hidden.
         feedback.reload(hasFullAccess: hasFullAccess)
         applyTheme()
+        // Default Rewrite style / Translate to may have changed in the app.
+        model.assistant.loadPreferences()
         model.refresh()
+        // The OS doesn't tell a keyboard which app it is in, so no `host_app`.
+        Analytics.shared.track(.keyboardOpened, atMostEvery: 10 * 60, screen: "keyboard")
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        model.assistant.panelClosed()
+        Task { await Analytics.shared.flush() }
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

@@ -1,0 +1,35 @@
+grammar-bo-205 B,L 0 30 75 25 | la-don not fixed; added wrong ergative with go-verb, honorific phebs for kho
+grammar-bo-205 D,I,N,R,T,Y,AD,AF,AK 0 100 100 60 | returned unchanged; la-don not fixed
+grammar-bo-205 G 0 25 70 20 | not fixed; wrong ergative, dropped song, tsheg before shad
+grammar-bo-205 H 0 15 70 10 | not fixed; spaces inserted, wrong ergative, honorific phebs
+grammar-bo-205 K,AJ,AN,AO 100 55 90 65 | la-don fixed; added ungrammatical ergative khos with intransitive verb
+grammar-bo-205 M 0 40 90 25 | not fixed; wrong ergative added, tsheg before shad dropped
+grammar-bo-205 O,V,AA,AB,AH 0 55 90 35 | not fixed; wrong ergative khos added to intransitive verb
+grammar-bo-205 Q 0 60 85 40 | not fixed; needless honorific phebs for plain kho
+grammar-bo-205 X,AE 80 95 100 80 | ru after vowel, classical variant of r; likely acceptable, unsure
+grammar-bo-205 Z,AG 100 50 80 75 | fixed; needlessly made kho and phyin honorific
+grammar-bo-206 A,D,H,J,K,M,N,Q,T,W,X,Z,AA,AB,AC,AD,AF,AG,AJ,AL,AM,AO 0 100 100 60 | returned unchanged; la-don not fixed
+grammar-bo-206 B,C,F,L,S,AN 90 90 100 90 | valid alternative fix with la for on time
+grammar-bo-206 E,Y 80 75 95 85 | replaced with ltar, reworded but meaning kept
+grammar-bo-206 G,O,AI 0 60 85 40 | not fixed; needless honorific phebs for students
+grammar-bo-206 I 0 60 90 45 | not fixed; ending changed to so with double shad
+grammar-bo-206 R 50 40 60 60 | reworded to kyi skabs su, loses on time meaning
+grammar-bo-206 U 100 80 100 70 | fixed; dropped tsheg before shad after nga
+grammar-bo-206 V 90 60 85 65 | alternative fix with la; needless honorific phebs
+grammar-bo-206 AE 0 20 25 25 | not fixed; verb changed to sdod, meaning changed
+grammar-bo-207 A 25 60 75 30 | wrong ergative allomorph gis after vowel; skyes cha changed to skyes pa
+grammar-bo-207 B,D,E,N,Q,R,S,W,Y,Z,AA,AC,AD,AE,AF,AJ,AL 0 100 100 60 | returned unchanged; missing ergative not added
+grammar-bo-207 C,F,G,I,J,K,L,O,P,V,AG,AH,AI,AK,AM,AN,AO 0 70 90 45 | ergative not added; needless humilific phul
+grammar-bo-207 H 0 40 80 20 | ergative not added; corrupt character in skyes, needless phul
+grammar-bo-207 T 0 60 95 30 | ergative not added; introduced pa'i red error
+grammar-bo-207 U 100 50 85 70 | fixed; dropped cha, needless phul
+grammar-bo-207 X 0 55 90 30 | ergative not added; phul pa wrong allomorph
+grammar-bo-207 AB 0 40 75 25 | not fixed; skyes pa cha garbled, sprod wrong stem
+grammar-bo-208 A,B,D,K,O,Q,U,X,AC,AF,AG,AK,AN 0 100 100 60 | returned unchanged; final particle not fixed
+grammar-bo-208 E 0 30 70 20 | not fixed; nga changed to ngas, ungrammatical
+grammar-bo-208 F,H,L,P,R,T,Y,Z,AA,AE,AI,AL 85 85 100 90 | dropped particle; plain yin is valid, minor deletion
+grammar-bo-208 J 20 70 85 35 | te is continuative, wrong sentence-final
+grammar-bo-208 N 25 90 100 35 | changed to so, still wrong allomorph
+grammar-bo-208 S 60 60 85 70 | replaced yin with red, evidential shift
+grammar-bo-208 AD 30 70 85 35 | yin pa leaves sentence incomplete
+grammar-bo-208 AJ 20 50 75 25 | yin pa yod ungrammatical

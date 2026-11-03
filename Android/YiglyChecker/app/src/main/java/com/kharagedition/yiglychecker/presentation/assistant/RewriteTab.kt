@@ -1,21 +1,12 @@
 package com.kharagedition.yiglychecker.presentation.assistant
 
-import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,47 +15,51 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.SentimentSatisfied
 import androidx.compose.material.icons.filled.ShortText
+import androidx.compose.material.icons.filled.Subject
 import androidx.compose.material.icons.filled.Work
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantController
-import com.kharagedition.yiglychecker.assistant.HumanizeVoice
 import com.kharagedition.yiglychecker.assistant.RewriteMode
 import com.kharagedition.yiglychecker.assistant.RewriteState
 import com.kharagedition.yiglychecker.assistant.TextDiff
-import com.kharagedition.yiglychecker.ui.theme.tibetanAware
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
 
 @StringRes
-private fun RewriteMode.labelRes(): Int = when (this) {
+internal fun RewriteMode.labelRes(): Int = when (this) {
     RewriteMode.IMPROVE -> R.string.a_mode_improve
     RewriteMode.FORMAL -> R.string.a_mode_formal
     RewriteMode.SIMPLE -> R.string.a_mode_simple
@@ -72,7 +67,7 @@ private fun RewriteMode.labelRes(): Int = when (this) {
     RewriteMode.LONGER -> R.string.a_mode_longer
     RewriteMode.ACADEMIC -> R.string.a_mode_academic
     RewriteMode.FUNNY -> R.string.a_mode_funny
-    RewriteMode.HUMANIZE -> R.string.a_mode_humanize
+    RewriteMode.STANDARD -> R.string.a_mode_standard
 }
 
 private fun RewriteMode.icon(): ImageVector = when (this) {
@@ -83,18 +78,13 @@ private fun RewriteMode.icon(): ImageVector = when (this) {
     RewriteMode.LONGER -> Icons.Filled.Notes
     RewriteMode.ACADEMIC -> Icons.Filled.School
     RewriteMode.FUNNY -> Icons.Filled.SentimentSatisfied
-    RewriteMode.HUMANIZE -> Icons.Filled.Face
+    RewriteMode.STANDARD -> Icons.Filled.Subject
 }
 
-@StringRes
-private fun HumanizeVoice.labelRes(): Int = when (this) {
-    HumanizeVoice.NATURAL -> R.string.a_voice_natural
-    HumanizeVoice.SCHOLAR -> R.string.a_voice_scholar
-    HumanizeVoice.STORYTELLER -> R.string.a_voice_storyteller
-    HumanizeVoice.CONCISE -> R.string.a_voice_concise
-}
-
-/** Tab 2: improve, change the tone, or humanize the whole text. */
+/**
+ * Tab 2 (ASSISTANT.md, "Rewrite tab"): a 4 × 2 grid of styles, then up to three version cards, then
+ * "↻ 3 more {Style} versions" and Use. Opening the tab only pre-selects the saved style.
+ */
 @Composable
 fun RewriteTab(
     controller: AssistantController,
@@ -104,78 +94,56 @@ fun RewriteTab(
 ) {
     val rewrite by controller.rewrite.collectAsState()
     val session by controller.session.state.collectAsState()
+    // Tone styles use the daily words for Rewrite/Translate/Write; Improve is grammar and stays open.
+    val extrasLock = remember(rewrite) { controller.extrasLock() }
 
     Column {
-        val title = when (rewrite.mode) {
-            RewriteMode.IMPROVE -> stringResource(R.string.a_improve_title)
-            RewriteMode.HUMANIZE -> stringResource(R.string.a_humanize_title)
-            else -> stringResource(R.string.a_tone_title, stringResource(rewrite.mode.labelRes()))
-        }
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
+        ToneGrid(
+            selected = rewrite.mode,
+            extrasLocked = extrasLock != null,
+            onSelect = controller::selectRewriteMode
+        )
+        Spacer(Modifier.height(10.dp))
 
-        // The result area scrolls; the tone grid and the buttons stay put.
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .heightIn(min = 96.dp)
+                .heightIn(min = 72.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            ResultArea(rewrite, originalText = session.text, onUpgrade = onUpgrade, controller = controller)
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = stringResource(R.string.a_tone),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        ToneGrid(selected = rewrite.mode, isPaid = controller.isPaidUser(), onSelect = controller::selectRewriteMode)
-
-        if (rewrite.mode == RewriteMode.HUMANIZE && !rewrite.premiumRequired) {
-            VoiceRow(selected = rewrite.voice, onSelect = controller::selectVoice)
-        }
-
-        if (rewrite.results.size > 1) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.a_version_of, rewrite.index + 1, rewrite.results.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (extrasLock != null) PlanLimitNotice(extrasLock, onUpgrade)
+                ResultArea(
+                    rewrite = rewrite,
+                    originalText = session.text,
+                    locked = extrasLock != null,
+                    onUpgrade = onUpgrade,
+                    controller = controller
                 )
-                TextButton(onClick = controller::nextVersion, modifier = Modifier.height(40.dp)) {
-                    Text(stringResource(R.string.a_next_version), style = MaterialTheme.typography.labelMedium)
-                }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        val hasResult = rewrite.current != null && !rewrite.loading
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TextButton(onClick = onDone, modifier = Modifier.height(46.dp)) {
-                Text(stringResource(R.string.a_dismiss), style = MaterialTheme.typography.labelLarge)
-            }
-            Button(
-                onClick = { controller.useRewrite()?.let(onWriteText); onDone() },
-                enabled = rewrite.current != null && !rewrite.loading,
-                modifier = Modifier.height(46.dp),
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 22.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.a_use_version),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    softWrap = false
+            if (rewrite.mode.usesExtras && hasResult && extrasLock == null) {
+                SecondaryButton(
+                    text = stringResource(R.string.a_more_versions, stringResource(rewrite.mode.labelRes())),
+                    onClick = controller::moreVersions,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
             }
+            Spacer(Modifier.weight(1f))
+            PrimaryButton(
+                text = stringResource(R.string.a_use),
+                onClick = { controller.useRewrite()?.let(onWriteText); onDone() },
+                enabled = hasResult,
+                modifier = Modifier.testTag("rewrite_use")
+            )
         }
     }
 }
@@ -184,84 +152,72 @@ fun RewriteTab(
 private fun ResultArea(
     rewrite: RewriteState,
     originalText: String,
+    locked: Boolean,
     onUpgrade: () -> Unit,
     controller: AssistantController
 ) {
-    AnimatedContent(
-        targetState = Triple(rewrite.loading, rewrite.premiumRequired, rewrite.error),
-        transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) },
-        label = "rewriteResult"
-    ) { (loading, premium, error) ->
-        when {
-            premium -> PremiumNotice(onUpgrade)
-            error != null -> Column {
-                Text(
-                    text = stringResource(R.string.a_rewrite_error),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
-                )
-                TextButton(onClick = controller::retryRewrite) { Text(stringResource(R.string.a_retry)) }
-            }
-            loading || rewrite.current == null -> LoadingBars()
-            else -> {
-                val result = rewrite.current.orEmpty()
-                // Only Improve is a small edit, so only then is "what changed" worth highlighting.
-                val changed = remember(originalText, result, rewrite.mode) {
-                    if (rewrite.mode == RewriteMode.IMPROVE) TextDiff.changedRanges(originalText, result) else emptyList()
-                }
-                HighlightedText(text = result, changed = changed, modifier = Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun PremiumNotice(onUpgrade: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            Text(
-                stringResource(R.string.a_humanize_premium_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-        Text(
-            text = stringResource(R.string.a_humanize_premium_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp)
+    when {
+        // The lock notice above already says why; nothing else to show for a tone.
+        locked && rewrite.mode.usesExtras -> Unit
+        rewrite.error != null && rewrite.planError != null -> PlanLimitNotice(rewrite.planError, onUpgrade)
+        rewrite.error != null -> NoticeCard(
+            icon = Icons.Filled.ErrorOutline,
+            title = stringResource(R.string.a_rewrite_error),
+            body = rewrite.error,
+            actionLabel = stringResource(R.string.a_retry),
+            onAction = controller::retryRewrite
         )
-        Button(onClick = onUpgrade, shape = RoundedCornerShape(12.dp), modifier = Modifier.height(44.dp)) {
-            Text(stringResource(R.string.a_upgrade), style = MaterialTheme.typography.labelLarge)
+        rewrite.loading -> SkeletonCards(if (rewrite.mode == RewriteMode.IMPROVE) 1 else 3)
+        // A style runs only when its tile is tapped: until then, say so instead of spinning.
+        rewrite.current == null && rewrite.mode.usesExtras -> SheetHint(stringResource(R.string.a_rewrite_pick))
+        rewrite.current == null -> SkeletonCards(1)
+        rewrite.mode == RewriteMode.IMPROVE -> {
+            val result = rewrite.current.orEmpty()
+            // Improve is a small edit, so what changed is worth marking.
+            val changed = remember(originalText, result) { TextDiff.changedRanges(originalText, result) }
+            ResultCard(selected = true) {
+                HighlightedText(text = result, changed = changed, modifier = Modifier.fillMaxWidth())
+                ResultThumbs(controller, rewrite, 0)
+            }
+        }
+        else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            rewrite.results.forEachIndexed { i, version ->
+                val label = stringResource(R.string.a_version_of, i + 1, rewrite.results.size)
+                ResultCard(
+                    selected = i == rewrite.index,
+                    onClick = { controller.selectVersion(i) },
+                    modifier = Modifier.semantics { contentDescription = "$label. $version" }
+                ) {
+                    Text(version, style = resultStyle(version), color = bw.ink)
+                    ResultThumbs(controller, rewrite, i)
+                }
+            }
         }
     }
 }
 
-/** Eight tiles, four per row: an icon and a label each. The chosen tone is outlined and tinted. */
+/** 👍 / 👎 at the foot of a result card, for version [index]. */
 @Composable
-private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteMode) -> Unit) {
-    val modes = RewriteMode.entries
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        modes.chunked(4).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ColumnScope.ResultThumbs(controller: AssistantController, rewrite: RewriteState, index: Int) {
+    val feedback = controller.feedback ?: return
+    FeedbackThumbs(
+        feedback,
+        remember(rewrite.origin, rewrite.results, index) { controller.rewriteTarget(index) },
+        modifier = Modifier.align(Alignment.End)
+    )
+}
+
+/** Eight tiles, four per row: an icon above a label. The selected tile is filled with ink. */
+@Composable
+private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RewriteMode.entries.chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { mode ->
                     ToneTile(
                         mode = mode,
                         selected = mode == selected,
-                        showLock = mode.isPremium && !isPaid,
+                        enabled = !(mode.usesExtras && extrasLocked),
                         onClick = { onSelect(mode) },
                         modifier = Modifier.weight(1f)
                     )
@@ -272,80 +228,33 @@ private fun ToneGrid(selected: RewriteMode, isPaid: Boolean, onSelect: (RewriteM
 }
 
 @Composable
-private fun ToneTile(mode: RewriteMode, selected: Boolean, showLock: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val container by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-        tween(150),
-        label = "toneContainer"
-    )
-    val content = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 72.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = container,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box {
-                Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
-                if (showLock) {
-                    Icon(
-                        Icons.Filled.Lock,
-                        contentDescription = stringResource(R.string.a_premium),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(11.dp)
-                            .align(Alignment.TopEnd)
-                    )
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(mode.labelRes()),
-                color = content,
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                maxLines = 1
-            )
-        }
+private fun ToneTile(mode: RewriteMode, selected: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val fill = if (selected && enabled) bw.ink else bw.panel
+    val content = when {
+        selected && enabled -> bw.paper
+        else -> bw.ink2
     }
-}
-
-@Composable
-private fun VoiceRow(selected: HumanizeVoice, onSelect: (HumanizeVoice) -> Unit) {
-    Column(Modifier.padding(top = 12.dp)) {
+    Column(
+        modifier = modifier
+            .heightIn(min = 60.dp)
+            .clip(BwSmallShape)
+            .background(fill)
+            .border(1.dp, if (selected && enabled) bw.ink else bw.line, BwSmallShape)
+            .selectable(selected = selected, enabled = enabled, role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.4f)
+            .padding(horizontal = 2.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.a_voice),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
+            text = stringResource(mode.labelRes()),
+            color = content,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 1
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            HumanizeVoice.entries.forEach { voice ->
-                val on = voice == selected
-                Surface(
-                    onClick = { onSelect(voice) },
-                    shape = RoundedCornerShape(999.dp),
-                    color = if (on) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    border = BorderStroke(1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-                ) {
-                    Text(
-                        text = stringResource(voice.labelRes()),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                    )
-                }
-            }
-        }
     }
 }

@@ -12,6 +12,51 @@
     <string name="s_language_en">EN</string>
     <string name="s_language_bo">བོད་</string>
 
+    <!-- Sign in with email (docs/design/SIGN_IN.md) -->
+    <string name="s_or">or</string>
+    <string name="s_email">Email</string>
+    <string name="s_password">Password</string>
+    <string name="s_name">Name</string>
+    <string name="s_show">Show</string>
+    <string name="s_hide">Hide</string>
+    <string name="s_password_hint">At least 8 characters</string>
+    <string name="s_forgot_password">Forgot password?</string>
+    <string name="s_new_here">"New here? "</string>
+    <string name="s_create_account_link">Create an account</string>
+    <string name="s_create_account">Create account</string>
+    <string name="s_create_account_title">Create your account</string>
+    <string name="s_have_account">"Already have an account? "</string>
+    <string name="s_sign_in">Sign in</string>
+    <string name="s_reset_title">Reset your password</string>
+    <string name="s_reset_sub">Enter your email and we\'ll send you a link to reset the password.</string>
+    <string name="s_send_reset_link">Send reset link</string>
+    <string name="s_reset_sent">If an account exists for %1$s, we\'ve sent a link to reset the password.</string>
+    <string name="s_back_to_sign_in">Back to sign in</string>
+    <string name="s_inbox_title">Check your inbox</string>
+    <string name="s_inbox_body">We sent a link to %1$s. Open it to verify your email.</string>
+    <string name="s_inbox_verified">I\'ve verified</string>
+    <string name="s_inbox_resend">Resend email</string>
+    <string name="s_inbox_resend_in">Resend email (%1$ds)</string>
+    <string name="s_inbox_resent">Sent again. It can take a minute to arrive.</string>
+    <string name="s_inbox_not_yet">Not verified yet. Open the link in the email, then try again.</string>
+    <string name="s_inbox_other_email">Use a different email</string>
+    <string name="s_inbox_continue">Continue to the app</string>
+    <string name="s_verify_banner">Verify your email to keep your account safe.</string>
+    <string name="s_verify_resend">Resend</string>
+    <string name="s_verify_sent">Sent. Check your inbox.</string>
+    <string name="s_err_wrong_credentials">Email or password is wrong.</string>
+    <string name="s_err_email_in_use">An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google.</string>
+    <string name="s_err_weak_password">Use at least 8 characters.</string>
+    <string name="s_err_invalid_email">Check the email address.</string>
+    <string name="s_err_too_many_requests">Too many tries. Wait a moment and try again.</string>
+    <string name="s_err_network">No connection. Check your internet and try again.</string>
+    <string name="s_err_user_disabled">This account is turned off. Contact support@yiglychecker.com.</string>
+    <string name="s_err_name_required">Enter your name.</string>
+    <string name="s_err_password_required">Enter your password.</string>
+    <string name="s_err_google_no_account">Add a Google account to this phone, or sign in with email.</string>
+    <string name="s_err_session_expired">Your session ended. Please sign in again.</string>
+    <string name="s_err_unknown">Something went wrong. Try again.</string>
+
     <!-- Setup -->
     <string name="s_setup_step">Step %1$d of %2$d</string>
     <string name="s_skip_now">Skip for now</string>
@@ -48,8 +93,11 @@
     <string name="s_qa_tone">Change tone</string>
     <string name="s_qa_translate">Translate</string>
     <string name="s_qa_rewrite">Rewrite</string>
-    <string name="s_usage_today">Today · %1$s plan</string>
-    <string name="s_usage_tokens">%1$s / %2$s tokens</string>
+    <string name="s_plan_label">%1$s plan</string>
+    <string name="s_words_left_today">%1$s of %2$s words left today</string>
+    <string name="s_words_used_month">%1$s of %2$s words used this month</string>
+    <string name="s_unlimited_words">Unlimited words</string>
+    <string name="s_extras_left_today">Rewrite, Translate, Write: %1$s of %2$s words left today</string>
     <string name="s_recent_drafts">Recent drafts</string>
     <string name="s_see_all">See all</string>
     <plurals name="s_issues_n">
@@ -62,6 +110,7 @@
     <string name="s_no_drafts">No drafts yet</string>
     <string name="s_no_drafts_desc">Write something above and your draft will show up here.</string>
     <string name="s_plan_free">Free</string>
+    <string name="s_plan_starter">Starter</string>
     <string name="s_plan_premium">Premium</string>
     <string name="s_open_account">Account</string>
 
@@ -86,14 +135,17 @@
     <string name="s_leave_discard">Discard</string>
     <string name="s_leave_stay">Keep editing</string>
     <string name="s_words_count">%1$d words</string>
+    <!-- Characters in the text / characters the plan checks at once, e.g. "320 / 500" -->
+    <string name="s_char_count">%1$s / %2$s</string>
+    <string name="s_char_count_over">%1$s / %2$s · too long for your plan</string>
 
     <!-- Account -->
     <string name="s_account">Account</string>
-    <string name="s_free_plan">Free plan</string>
-    <string name="s_premium_plan">Premium plan</string>
-    <string name="s_resets_midnight">Resets at midnight</string>
+    <string name="s_resets_at_time">Resets at %1$s</string>
+    <string name="s_resets_on_date">Resets on %1$s</string>
+    <string name="s_plan_max_chars">Checks up to %1$s characters at a time</string>
     <string name="s_go_premium">Go Premium</string>
-    <string name="s_go_premium_desc">10 million tokens a month, the Humanizer, every tone. $5 a month, or $2.50 a month billed yearly.</string>
+    <string name="s_go_premium_desc">Unlimited words, no character limit, the Humanizer and every tone. $5 a month, or $2.50 a month billed yearly.</string>
     <string name="s_see_plans">See plans</string>
     <string name="s_settings">Settings</string>
     <string name="s_app_language">App language</string>
@@ -103,14 +155,13 @@
     <string name="s_log_out">Log out</string>
     <string name="s_log_out_confirm">Log out of Yigly Checker?</string>
     <string name="s_cancel">Cancel</string>
-    <string name="s_unlimited">Unlimited</string>
 
     <!-- Settings -->
     <string name="s_settings_assistant">Assistant</string>
     <string name="s_floating">Floating assistant</string>
     <string name="s_floating_desc">Show the Yigly button when the keyboard opens</string>
     <string name="s_check_typing">Check while I type</string>
-    <string name="s_check_typing_desc">Checks after a short pause. Off: only when you tap the button. Uses more of your daily tokens.</string>
+    <string name="s_check_typing_desc">Checks after a short pause. Off: only when you tap the button. Uses more of your words.</string>
     <string name="s_accessibility">Accessibility service</string>
     <string name="s_acc_on">On</string>
     <string name="s_acc_off">Off · tap to turn on</string>
@@ -131,7 +182,7 @@
     <string name="s_compact">Compact</string>
     <string name="s_compact_desc">Only show the number of suggestions</string>
     <string name="s_undo_button">Undo button</string>
-    <string name="s_undo_desc">Show Undo for 5 seconds after a change</string>
+    <string name="s_undo_desc">Show Undo and Redo for 5 seconds after a change</string>
     <string name="s_reset">Reset</string>
     <string name="s_preview">Preview</string>
 

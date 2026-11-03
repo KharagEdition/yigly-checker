@@ -7,6 +7,7 @@ import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
@@ -27,7 +28,11 @@ data class HomeState(
     /** First name for the greeting; null until known. */
     val firstName: String? = null,
     val photoUrl: String? = null,
-    val quota: UserQuota? = null
+    val quota: UserQuota? = null,
+    /** Email + password account whose address isn't verified yet: shows the slim banner. */
+    val emailUnverified: Boolean = false,
+    /** The banner's Resend was tapped and the email went out. */
+    val verificationSent: Boolean = false
 )
 
 @HiltViewModel
@@ -36,7 +41,8 @@ class HomeViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val appPreferences: AppPreferences,
-    private val overlayPreferences: OverlayPreferences
+    private val overlayPreferences: OverlayPreferences,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState(quota = appPreferences.cachedQuota))
@@ -50,6 +56,29 @@ class HomeViewModel @Inject constructor(
         loadUser()
         observeDocuments()
         loadQuota()
+        // The account's writing preferences (Rewrite style, Translate target, check while typing).
+        viewModelScope.launch { profileRepository.refreshProfile() }
+    }
+
+    /** Reloads the Firebase user so the banner disappears once the link in the email was opened. */
+    fun refreshEmailVerified() {
+        val user = authRepository.getCurrentUser() ?: return
+        _state.value = _state.value.copy(emailUnverified = !user.isEmailVerified)
+        if (user.isEmailVerified) return
+        viewModelScope.launch {
+            authRepository.reloadEmailVerified().onSuccess { verified ->
+                _state.value = _state.value.copy(emailUnverified = !verified)
+            }
+        }
+    }
+
+    fun resendVerification() {
+        if (_state.value.verificationSent) return
+        viewModelScope.launch {
+            authRepository.sendEmailVerification().onSuccess {
+                _state.value = _state.value.copy(verificationSent = true)
+            }
+        }
     }
 
     private fun loadUser() {
@@ -83,14 +112,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Reloads the drafts from the server. Called whenever Home comes back into view, so a document
+     * saved or edited in the editor shows its new title, preview and "Edited just now" at once (the
+     * save already cleared the cached list). The current list stays on screen until the fresh one
+     * arrives; a failed reload keeps it and says nothing.
+     */
     fun loadDocuments() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
             try {
                 val documents = documentRepository.getDocuments()
                 _state.value = _state.value.copy(documents = documents.sortedByDescending { it.lastEdited }, isLoading = false)
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(isLoading = false, error = e.message ?: "Failed to load documents")
+            } catch (_: Exception) {
+                _state.value = _state.value.copy(isLoading = false)
             }
         }
     }

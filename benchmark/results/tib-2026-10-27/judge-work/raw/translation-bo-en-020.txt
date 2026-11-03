@@ -1,0 +1,85 @@
+translation-bo-en-058 A,B,G,H,N,S,T,U,V,X,AB,AD,AL 100 98 100 | clean
+translation-bo-en-058 C 70 85 100 | name garbled "Aleglamo"
+translation-bo-en-058 D,F,I,K,O,Y,AG,AH,AJ,AK,AO 100 100 100 | clean
+translation-bo-en-058 E 40 95 100 | festival instead of opera
+translation-bo-en-058 J,AN 92 95 100 | nonstandard spelling "Alche"
+translation-bo-en-058 L 97 98 100 | "traditional" added, minor
+translation-bo-en-058 M 10 90 50 | goddess instead of opera
+translation-bo-en-058 P 92 80 100 | Wylie-style "A-lce Lha-mo" unidiomatic
+translation-bo-en-058 Q 0 85 50 | unrelated text
+translation-bo-en-058 R 25 70 100 | name garbled, dance instead of opera
+translation-bo-en-058 W 85 90 100 | name partly dropped "A Lha Mo"
+translation-bo-en-058 Z 100 85 100 | Tibetan script left in parentheses
+translation-bo-en-058 AA 92 95 100 | nonstandard spelling "Alce"
+translation-bo-en-058 AC 85 98 100 | "performing art" vaguer than opera
+translation-bo-en-058 AE 92 95 100 | nonstandard spelling "Aljé"
+translation-bo-en-058 AF 0 60 50 | wrong: Dharma center, garbled name
+translation-bo-en-058 AI 75 90 100 | invented "Lhakpa" in name
+translation-bo-en-058 AM 5 85 50 | goddess, deity: wrong
+translation-bo-en-058 AP 40 85 100 | name garbled, dance instead of opera
+translation-bo-en-059 A 0 85 50 | wrong meaning
+translation-bo-en-059 B 85 100 100 | generic "robes" for chubas
+translation-bo-en-059 C,AA,AN 95 90 100 | singular "a chuba" for several people
+translation-bo-en-059 D,O 10 95 50 | trousers instead of chuba
+translation-bo-en-059 E 40 95 100 | generic woollen clothes
+translation-bo-en-059 F,G,Q 95 80 100 | missing article/plural "wearing chuba"
+translation-bo-en-059 H,T 10 95 50 | pants instead of chuba
+translation-bo-en-059 I,K,N,AH 100 95 100 | variant spelling "chupas", fine
+translation-bo-en-059 J 98 92 100 | singular, gloss added, fine
+translation-bo-en-059 L,P,AF,AJ 100 100 100 | clean
+translation-bo-en-059 M 10 95 50 | shoes instead of chuba
+translation-bo-en-059 R 5 50 50 | "cattle cloth" nonsense
+translation-bo-en-059 S 35 70 100 | generic clothes, awkward perfect tense
+translation-bo-en-059 U 60 95 100 | sheepskin coats, close but not chuba
+translation-bo-en-059 V 0 85 50 | wrong meaning: mole
+translation-bo-en-059 W 35 90 100 | generic clothes, past tense
+translation-bo-en-059 X 0 85 50 | wrong meaning: son
+translation-bo-en-059 Y 0 85 50 | wrong meaning: market
+translation-bo-en-059 Z 0 85 50 | wrong meaning: cold
+translation-bo-en-059 AB 70 75 100 | garbled "phupa" transliteration
+translation-bo-en-059 AC 40 95 100 | generic woolen clothes
+translation-bo-en-059 AD 0 85 50 | wrong meaning: teacher present
+translation-bo-en-059 AE 0 85 50 | wrong meaning: end of road
+translation-bo-en-059 AG 0 60 50 | "wearing wealth" nonsense
+translation-bo-en-059 AI 90 85 100 | Wylie-like "phyu pa" with gloss
+translation-bo-en-059 AK 15 95 50 | shirt instead of chuba
+translation-bo-en-059 AL 0 60 50 | "wearing puppets" nonsense
+translation-bo-en-059 AM 60 95 100 | generic coats
+translation-bo-en-059 AO 15 95 50 | skirts instead of chuba
+translation-bo-en-059 AP 10 95 50 | hats instead of chuba
+translation-bo-en-060 A 0 85 50 | wrong meaning: good voice
+translation-bo-en-060 B,H,S,U,AM 100 98 100 | variant spelling "dramyin", fine
+translation-bo-en-060 C 30 90 100 | drum instead of dranyen
+translation-bo-en-060 D 0 70 50 | wrong meaning: audio comprehension
+translation-bo-en-060 E 0 85 50 | wrong meaning: melodious voice
+translation-bo-en-060 F 30 90 100 | guitar, past tense "have learned"
+translation-bo-en-060 G 15 70 50 | vague "producing sounds", instrument lost
+translation-bo-en-060 I 10 90 50 | singing instead of playing instrument
+translation-bo-en-060 J,W,Y 45 95 100 | guitar instead of dranyen
+translation-bo-en-060 K 0 85 50 | wrong meaning: voice and singing
+translation-bo-en-060 L 25 75 100 | drum, awkward "way of playing"
+translation-bo-en-060 M 30 95 100 | drum instead of dranyen
+translation-bo-en-060 N 45 98 100 | guitar instead of dranyen
+translation-bo-en-060 O 98 95 100 | variant spelling "damnyen", fine
+translation-bo-en-060 P 55 90 100 | generic instrument, past tense
+translation-bo-en-060 Q 100 100 100 | clean
+translation-bo-en-060 R 5 70 50 | singing posture: wrong
+translation-bo-en-060 T 0 75 50 | unrelated meaning
+translation-bo-en-060 V 15 85 50 | melodies, instrument lost
+translation-bo-en-060 X 5 85 50 | singing instead of instrument
+translation-bo-en-060 Z 0 85 50 | audio editing: wrong
+translation-bo-en-060 AA 5 90 50 | phonetics: wrong
+translation-bo-en-060 AB 65 95 100 | generic "musical instrument"
+translation-bo-en-060 AC 85 98 100 | generic "lute", Tibetan instrument unnamed
+translation-bo-en-060 AD 98 95 100 | variant spelling, "practicing" fine
+translation-bo-en-060 AE 5 85 50 | vocal techniques: wrong
+translation-bo-en-060 AF 20 75 100 | drum, past tense, stiff
+translation-bo-en-060 AG 40 92 100 | guitar, practicing
+translation-bo-en-060 AH 0 50 50 | garbled unrelated
+translation-bo-en-060 AI 30 98 100 | drum instead of dranyen
+translation-bo-en-060 AJ 0 85 50 | unrelated meaning
+translation-bo-en-060 AK 100 98 100 | variant spelling "dramnyen", fine
+translation-bo-en-060 AL 5 90 50 | vocal techniques: wrong
+translation-bo-en-060 AN 85 95 100 | generic "lute"
+translation-bo-en-060 AO 10 75 50 | melodic style, instrument lost
+translation-bo-en-060 AP 20 70 100 | drum, past tense, odd "melodiously"

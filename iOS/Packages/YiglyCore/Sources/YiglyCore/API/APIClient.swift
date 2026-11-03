@@ -16,6 +16,8 @@ public final class APIClient: @unchecked Sendable {
     private let transport: Transport
     private let refresher = RefreshCoordinator()
     private let history: HistoryRecording?
+    /// The `X-Request-ID` sent with each AI call (a UUID v4).
+    private let makeRequestId: @Sendable () -> String
 
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
@@ -23,10 +25,12 @@ public final class APIClient: @unchecked Sendable {
     public init(baseURL: URL = AppConfig.apiBaseURL,
                 tokens: TokenStoring = APIClient.defaultTokenStore,
                 transport: Transport? = nil,
-                history: HistoryRecording? = HistoryStore.shared) {
+                history: HistoryRecording? = HistoryStore.shared,
+                makeRequestId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
         self.baseURL = baseURL
         self.tokens = tokens
         self.history = history
+        self.makeRequestId = makeRequestId
         if let transport {
             self.transport = transport
         } else {
@@ -51,10 +55,13 @@ public final class APIClient: @unchecked Sendable {
     // MARK: - Auth
 
     /// Exchanges a Firebase ID token for backend JWTs and stores them.
+    /// - Parameter name: the name typed at email sign-up; omitted from the body when nil or blank.
     @discardableResult
-    public func login(firebaseToken: String, fcmToken: String? = nil) async throws -> LoginResponse {
+    public func login(firebaseToken: String, name: String? = nil,
+                      fcmToken: String? = nil) async throws -> LoginResponse {
         let response: LoginResponse = try await send(
-            "auth/login", body: LoginRequest(firebaseToken: firebaseToken, fcmToken: fcmToken), authorized: false)
+            "auth/login", body: LoginRequest(firebaseToken: firebaseToken, fcmToken: fcmToken, name: name),
+            authorized: false)
         tokens.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
         return response
     }
@@ -72,9 +79,11 @@ public final class APIClient: @unchecked Sendable {
     }
 
     // MARK: - Features
+    // Each AI call sends its own `X-Request-ID`; the result's `call` keeps it with
+    // `data.meta.model/provider` so feedback can point at the answer (FEEDBACK-AND-TRACKING.md 1.5).
 
     public func checkGrammar(_ text: String, language: String = "auto") async throws -> GrammarCheckResponse {
-        let result: GrammarCheckResponse = try await send(
+        let result: GrammarCheckResponse = try await sendAI(
             "grammar/check-v2", body: GrammarCheckRequest(text: text, language: language))
         history?.record(HistoryEntry(kind: .check, input: text, output: result.corrected,
                                      detail: result.corrections.count == 1
@@ -82,10 +91,11 @@ public final class APIClient: @unchecked Sendable {
         return result
     }
 
+    /// - Parameter fresh: "3 more versions" — ask for new versions instead of cached ones.
     public func adjustTone(_ text: String, tone: Tone, language: String = "auto",
-                           variations: Int = 3) async throws -> ToneResponse {
-        let result: ToneResponse = try await send("tone/adjust", body: ToneRequest(
-            text: text, tone: tone.rawValue, language: language, variations: variations))
+                           variations: Int = 3, fresh: Bool = false) async throws -> ToneResponse {
+        let result: ToneResponse = try await sendAI("tone/adjust", body: ToneRequest(
+            text: text, tone: tone.rawValue, language: language, variations: variations, fresh: fresh))
         history?.record(HistoryEntry(kind: .tone, input: text, output: result.variations.first ?? "",
                                      detail: tone.rawValue))
         return result
@@ -93,17 +103,19 @@ public final class APIClient: @unchecked Sendable {
 
     public func translate(_ text: String, to targetLang: String,
                           from sourceLang: String = "auto") async throws -> TranslateResponse {
-        let result: TranslateResponse = try await send("translation/translate", body: TranslateRequest(
+        let result: TranslateResponse = try await sendAI("translation/translate", body: TranslateRequest(
             text: text, targetLang: targetLang, sourceLang: sourceLang))
         history?.record(HistoryEntry(kind: .translate, input: text, output: result.translated,
                                      detail: "to \(targetLang)"))
         return result
     }
 
-    public func humanize(_ text: String, voice: HumanizeVoice = .natural,
+    /// - Parameter voiceSample: required (≥ 50 characters) with `.custom`, ignored otherwise.
+    public func humanize(_ text: String, voice: HumanizeVoice = .natural, voiceSample: String? = nil,
                          language: String = "auto") async throws -> HumanizeResponse {
-        let result: HumanizeResponse = try await send("humanize", body: HumanizeRequest(
-            text: text, voice: voice.rawValue, language: language))
+        let result: HumanizeResponse = try await sendAI("humanize", body: HumanizeRequest(
+            text: text, voice: voice.rawValue,
+            voiceSample: voice == .custom ? voiceSample : nil, language: language))
         history?.record(HistoryEntry(kind: .humanize, input: text, output: result.humanized,
                                      detail: voice.rawValue))
         return result
@@ -111,9 +123,9 @@ public final class APIClient: @unchecked Sendable {
 
     // MARK: - Account
 
-    /// GET /v1/user/quota: plan (tier) and today's token usage.
+    /// GET /v1/user/quota: plan (tier) and today's token usage (Account tab).
     public func quota() async throws -> QuotaStatus {
-        let response: QuotaResponse = try await get("user/quota")
+        let response: QuotaStatusResponse = try await get("user/quota")
         return response.quota
     }
 
@@ -147,6 +159,68 @@ public final class APIClient: @unchecked Sendable {
             signedTransaction: signedTransaction, appAccountToken: appAccountToken?.uuidString.lowercased()))
     }
 
+    // MARK: - Profile & plan
+
+    /// GET /v1/user/me — name, photo, plan, member since.
+    public func getMe() async throws -> Me {
+        try await send("user/me", method: "GET", payload: nil)
+    }
+
+    /// GET /v1/user/quota — `quota.words` (and `extras` on the Free plan).
+    public func getQuota() async throws -> Quota {
+        let response: QuotaResponse = try await send("user/quota", method: "GET", payload: nil)
+        return response.quota
+    }
+
+    /// GET /v1/user/profile — nil until the user has saved anything.
+    public func getProfile() async throws -> Profile? {
+        let response: ProfileResponse = try await send("user/profile", method: "GET", payload: nil)
+        return response.profile
+    }
+
+    /// PUT /v1/user/profile with only the fields set in `patch`; returns the saved profile.
+    @discardableResult
+    public func updateProfile(_ patch: ProfilePatch) async throws -> Profile? {
+        let response: ProfileResponse = try await send("user/profile", method: "PUT",
+                                                       payload: try encoder.encode(patch))
+        return response.profile
+    }
+
+    // MARK: - Feedback & events
+
+    /// POST /v1/feedback. Signed-out is allowed: the token is sent when there is one.
+    /// - Returns: the stored feedback's id.
+    @discardableResult
+    public func sendFeedback(_ feedback: FeedbackRequest) async throws -> String {
+        let payload = try encoder.encode(feedback)
+        let response: FeedbackResponse
+        if tokens.accessToken != nil {
+            do {
+                response = try await send("feedback", method: "POST", payload: payload)
+            } catch APIError.notSignedIn {
+                // The session ended (refresh failed): still send, without an account.
+                response = try await send("feedback", method: "POST", payload: payload, authorized: false)
+            }
+        } else {
+            response = try await send("feedback", method: "POST", payload: payload, authorized: false)
+        }
+        return response.id
+    }
+
+    /// POST /v1/events with one batch. Bearer when signed in; no token refresh (a
+    /// failed batch is retried once by `Analytics`, then dropped).
+    func sendEvents(_ batch: EventBatch) async throws {
+        var request = makeRequest("events", body: try encoder.encode(batch))
+        if let token = tokens.accessToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (_, response) = try await transport(request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            throw APIError.server(code: "HTTP_\(status)", message: "Events not accepted (\(status)).", status: status)
+        }
+    }
+
     // MARK: - Plumbing
 
     private func makeRequest(_ path: String, method: String = "POST", body: Data?) -> URLRequest {
@@ -163,18 +237,33 @@ public final class APIClient: @unchecked Sendable {
     private func send<Body: Encodable, Response: Decodable>(
         _ path: String, body: Body, authorized: Bool = true
     ) async throws -> Response {
-        try await perform(path, method: "POST", payload: try encoder.encode(body), authorized: authorized)
+        try await send(path, method: "POST", payload: try encoder.encode(body), authorized: authorized)
     }
 
     private func get<Response: Decodable>(_ path: String) async throws -> Response {
-        try await perform(path, method: "GET", payload: nil, authorized: true)
+        try await send(path, method: "GET", payload: nil)
+    }
+
+    /// For endpoints that answer `{ success: true }` with no data.
+    private func performNoContent(_ path: String, method: String, payload: Data? = nil) async throws {
+        _ = try await sendRaw(path, method: method, payload: payload, authorized: true, headers: [:])
+    }
+
+    /// An AI call: a fresh `X-Request-ID` (kept on a 401 retry), returned with the model in `call`.
+    private func sendAI<Body: Encodable, Response: AIResponse>(_ path: String, body: Body) async throws -> Response {
+        let requestId = makeRequestId()
+        var response: Response = try await send(path, method: "POST", payload: try encoder.encode(body),
+                                                headers: ["X-Request-ID": requestId])
+        response.call = AICall(requestId: requestId, model: response.meta?.model, provider: response.meta?.provider)
+        return response
     }
 
     /// Bearer auth, one refresh + retry on 401, then the `{ success, data }` envelope.
-    private func perform<Response: Decodable>(
-        _ path: String, method: String, payload: Data?, authorized: Bool
+    private func send<Response: Decodable>(
+        _ path: String, method: String, payload: Data?, authorized: Bool = true,
+        headers: [String: String] = [:]
     ) async throws -> Response {
-        let data = try await performRaw(path, method: method, payload: payload, authorized: authorized)
+        let data = try await sendRaw(path, method: method, payload: payload, authorized: authorized, headers: headers)
         do {
             let envelope = try decoder.decode(APIEnvelope<Response>.self, from: data)
             guard let value = envelope.data else { throw APIError.decoding("missing data") }
@@ -186,14 +275,14 @@ public final class APIClient: @unchecked Sendable {
         }
     }
 
-    /// For endpoints that answer `{ success: true }` with no data.
-    private func performNoContent(_ path: String, method: String, payload: Data? = nil) async throws {
-        _ = try await performRaw(path, method: method, payload: payload, authorized: true)
-    }
-
-    private func performRaw(_ path: String, method: String, payload: Data?, authorized: Bool) async throws -> Data {
+    private func sendRaw(
+        _ path: String, method: String, payload: Data?, authorized: Bool, headers: [String: String]
+    ) async throws -> Data {
         func attempt() async throws -> (Data, Int) {
             var request = makeRequest(path, method: method, body: payload)
+            for (field, value) in headers {
+                request.setValue(value, forHTTPHeaderField: field)
+            }
             if authorized {
                 guard let token = tokens.accessToken else { throw APIError.notSignedIn }
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -219,7 +308,7 @@ public final class APIClient: @unchecked Sendable {
 
     private func serverError(_ data: Data, status: Int) -> APIError {
         if let body = (try? decoder.decode(APIErrorEnvelope.self, from: data))?.error {
-            return .server(code: body.code, message: body.message, status: status)
+            return .server(code: body.code, message: body.message, status: status, scope: body.details?.scope)
         }
         return .server(code: "HTTP_\(status)", message: "Server error (\(status)).", status: status)
     }

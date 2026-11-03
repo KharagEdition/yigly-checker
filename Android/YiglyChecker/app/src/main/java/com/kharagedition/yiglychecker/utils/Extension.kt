@@ -109,7 +109,8 @@ object ErrorHandler {
             401 -> "Unauthorized. Please login again."
             403 -> "Access forbidden."
             404 -> "Service not found."
-            429 -> "Too many requests. Please wait a moment."
+            413 -> "This text is too long for your plan. Select a shorter part or upgrade."
+            429 -> "Too many requests, or your plan's words are used up. Please try again later."
             500, 502, 503 -> "Server error. Please try again later."
             else -> "Error code: $code"
         }

@@ -155,7 +155,11 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func sync() {
-        if script != engine.script { script = engine.script }
+        if script != engine.script {
+            script = engine.script
+            Analytics.shared.track(.writingLanguageSelected,
+                                   ["language": .string(script == .tibetan ? "bo" : "en")], screen: "keyboard")
+        }
         if wylie != engine.wylie { wylie = engine.wylie }
         if page != engine.page { page = engine.page }
         if shift != engine.shift { shift = engine.shift }

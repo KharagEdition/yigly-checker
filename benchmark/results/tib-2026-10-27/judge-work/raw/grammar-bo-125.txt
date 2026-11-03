@@ -1,0 +1,94 @@
+grammar-bo-497 A 40 55 90 40 | shad fixed, ཅིང left; ཆགས་ཀྱི changed to wrong ཀྱིས་ཡོད
+grammar-bo-497 B,E,H,I,J,K,N,O,S,T,U,V,W,Y,Z,AA,AC,AD,AE,AG,AJ,AK,AL,AM,AO 50 100 100 55 | shad fixed, connective ཅིང left
+grammar-bo-497 C 45 85 95 50 | shad fixed, ཅིང left; མི་ཚོ to མི་ཚོགས
+grammar-bo-497 D 10 10 40 5 | chat note and original repeated; corrected text still has ཅིང, adds errors
+grammar-bo-497 F 0 100 100 20 | input returned unchanged
+grammar-bo-497 G 45 80 100 50 | shad fixed, ཅིང left; སྡོད to བསྡད wrong with པར་འགྲོ
+grammar-bo-497 L 100 50 90 70 | both resolved; reworded to ཆུང་དུ་འགྲོ, སྡོད to བསྡད
+grammar-bo-497 M 85 70 95 75 | shad fixed; connective made valid by inserting ཀྱི་ཡོད, odd
+grammar-bo-497 P 40 70 85 45 | shad fixed, ཅིང left; dropped བརྒྱུད་ནས
+grammar-bo-497 Q 40 50 85 45 | shad fixed, ཅིང left; ཉི་འོད་ལ་སྡོད reworded to ཉི་མར་ལྡེ
+grammar-bo-497 R 40 45 95 35 | shad fixed, ཅིང left; added སུ, དུ, mid shad, double shad
+grammar-bo-497 AB,AN 45 80 100 40 | shad fixed, ཅིང left; wrong shad after ཅིང
+grammar-bo-497 AF 45 60 95 40 | shad fixed, ཅིང left; dropped ཀྱི and གི verb auxiliaries
+grammar-bo-497 AH 40 15 60 15 | shad fixed, ཅིང left; ཕྱོགས, ཆུང, འགྲམ, ཉི corrupted
+grammar-bo-497 AI 45 60 95 40 | shad fixed, ཅིང left; ཕེབས་གི honorific and wrong allomorph
+grammar-bo-498 A 50 50 90 45 | ergative and ཁ་སུ left; སྦྱོང་བ་ཡོད, བཤད་པ་ཡོད rewordings
+grammar-bo-498 B,AK 50 85 100 50 | tsheg and ཚོ་ལ fixed; ergative and པ་སུ left; གསུངས
+grammar-bo-498 C,N,AA,AC 0 100 100 15 | input returned unchanged
+grammar-bo-498 D 50 100 100 50 | tsheg and ཚོ་ལ fixed; ergative and པ་སུ left
+grammar-bo-498 E 100 70 100 90 | all fixed; བསྐུར་གནང, གསུངས needless
+grammar-bo-498 F 40 5 40 5 | many syllables corrupted (འབོར, གྲ, ོ, སྦོང, ེབས)
+grammar-bo-498 G 100 75 100 90 | all fixed; གསུངས, ང་ཡིས needless
+grammar-bo-498 H 75 100 100 75 | ལོ་རིམ་གསུམ་པ་སུ left, rest fixed
+grammar-bo-498 I,AF 100 65 100 80 | all fixed; wrong shad after ལ, གསུངས
+grammar-bo-498 J 25 85 100 30 | only ཚོ་ལ fixed; གསུངས
+grammar-bo-498 K 100 85 100 95 | all fixed; one needless གསུངས
+grammar-bo-498 L 0 75 100 10 | nothing fixed; removed tsheg in གཙོ་བོར
+grammar-bo-498 O 95 85 100 90 | all fixed with valid ལ forms; བསྐུར་གནང needless
+grammar-bo-498 P 0 80 100 10 | nothing fixed; wrong shad added
+grammar-bo-498 Q,Z 75 85 100 70 | missing ergative left; གསུངས
+grammar-bo-498 R 25 85 100 30 | only tsheg fixed; གསུངས
+grammar-bo-498 S 50 85 100 50 | ergative and tsheg fixed; པ་སུ and ཚོ་དུ left; གསུངས
+grammar-bo-498 T,X 25 100 100 30 | only tsheg fixed
+grammar-bo-498 U 95 85 100 90 | all fixed with valid ལ forms; གསུངས needless
+grammar-bo-498 V 100 70 100 90 | all fixed; བསྐུར་གནང, གསུངས needless
+grammar-bo-498 W 75 60 85 60 | ergative left; ལོ་རྗེས་མར garbled to ལོ་འགྲོ་མར, གསུངས
+grammar-bo-498 Y 50 50 70 45 | ergative left; དགེ་རྒན garbled to དགེར་གནས
+grammar-bo-498 AB 75 80 100 65 | ergative left; wrong shad after ལ
+grammar-bo-498 AD 95 65 95 70 | all fixed; wrong shad inserted after ཚོ་ལ, གསུངས
+grammar-bo-498 AE 100 60 95 75 | all fixed; ཕེབས for books and money wrong, གསུངས
+grammar-bo-498 AG 50 85 100 50 | ergative and པ་སུ left; གསུངས
+grammar-bo-498 AH 50 85 100 50 | པ་སུ and tsheg left; dropped ལ in salutation
+grammar-bo-498 AI 100 100 100 100 | all fixed; ཚོ་ལ is a valid alternative to ཚོར
+grammar-bo-498 AJ 0 15 50 10 | nothing fixed; དགེར་པོ garbled, ཕེབས, བཞུགས for བཤད
+grammar-bo-498 AL 25 75 95 25 | only tsheg fixed; wrong ངས added
+grammar-bo-498 AM 100 75 100 90 | all fixed; ཆོག་པ་རེད, གསུངས
+grammar-bo-498 AN 50 65 95 45 | ergative and པ་སུ left; wrong ངས, གསུངས
+grammar-bo-499 A 35 100 100 40 | only concessive fixed
+grammar-bo-499 B,D,E,I,N,S,X,AA 0 100 100 20 | input returned unchanged
+grammar-bo-499 C 0 20 60 10 | nothing fixed; ཆུག, ཉིའི་མེ་ཁ, ཁངཀྱི corrupted
+grammar-bo-499 F 30 70 95 35 | concessive avoided by splitting sentence; other two left
+grammar-bo-499 G,J,Q,AF,AJ,AK,AL 35 100 100 40 | only genitive fixed
+grammar-bo-499 H 0 65 90 15 | nothing fixed; ཡོད་ཡང wrong, dropped འགྲོ
+grammar-bo-499 K 100 80 100 95 | all fixed; ཐེར་མོ changed to དྲོད་ཚད
+grammar-bo-499 L 65 65 85 55 | connective left; ཐེར་མོ corrupted to ཐ་ར
+grammar-bo-499 M 0 85 100 15 | nothing fixed; wrong shad
+grammar-bo-499 O,AE,AG 65 80 100 55 | connective left; wrong shad after ཀྱང
+grammar-bo-499 P 25 10 50 10 | only concessive fixed; ྷ, ི, འཐང, རྒག, འགོ, རད corrupted
+grammar-bo-499 R 65 90 100 65 | ལ valid connective, genitive fixed; concessive left
+grammar-bo-499 T 100 60 90 65 | all fixed; ཐེར corrupted to ཐར, wrong shad
+grammar-bo-499 V 30 60 95 30 | only connective fixed; འགྲོ་ཀྱི wrong, སྟོང་པོ
+grammar-bo-499 W 65 85 100 65 | connective fixed, བབས་ཀྱང valid; genitive left
+grammar-bo-499 Y 35 100 100 40 | only connective fixed
+grammar-bo-499 Z 35 80 100 30 | only genitive fixed; wrong shad
+grammar-bo-499 AB 0 80 100 15 | nothing fixed; བསྡད to བཞུགས
+grammar-bo-499 AC 100 85 100 95 | all fixed; བསྡད to བཞུགས needless
+grammar-bo-499 AD 65 100 100 70 | connective ཤིང left
+grammar-bo-499 AH 100 50 60 65 | all fixed; temperature reworded with ཀླད་ཀོར, ཉི་མར
+grammar-bo-499 AM 15 30 60 20 | genitive avoided only; དགོང་དྲོ garbled to གློ་ཆུང, འགྲོ་གྱི
+grammar-bo-500 A,R 60 85 100 55 | work and ergative fixed; ཕུལ་ཅིང humble and wrong connective
+grammar-bo-500 B,D,G,P,Z,AM 0 100 100 20 | input returned unchanged
+grammar-bo-500 C 80 80 100 70 | གནང fixed but ཅིང not ཞིང; བསྡད to བཞུགས
+grammar-bo-500 E 45 75 95 40 | ergative fixed, གནང with wrong ཅིང, ལས་ཀ left; མོག་མོ
+grammar-bo-500 F 0 15 70 10 | nothing fixed; ཁོང corrupted to ཁོངས x5, shad, བཞུགས
+grammar-bo-500 H,V,AI 0 75 100 15 | nothing fixed; སྤྲད changed to humble ཕུལ
+grammar-bo-500 I,Q 100 85 100 95 | all fixed; བསྡད to བཞུགས needless
+grammar-bo-500 J 30 30 70 20 | only ཕྱག་ལས fixed; རྒ, ཕུ, ད corrupted
+grammar-bo-500 K,U,X,AK 30 70 100 30 | only ཕྱག་ལས fixed; ཕུལ་ཅིང wrong, ཨ་མ left, བཞུགས
+grammar-bo-500 L 45 75 100 40 | ཕྱག་ལས fixed, ཕུལ humble wrong, ཨ་མ left; བཞུགས
+grammar-bo-500 M,O,AJ 60 75 100 55 | ཕྱག་ལས and ergative fixed; ཕུལ་ཅིང wrong; བཞུགས
+grammar-bo-500 N 35 100 100 35 | only ergative fixed
+grammar-bo-500 S 15 90 100 20 | ལས་ཀ and ཨ་མ left; ཕུལ་ཞིང humble wrong
+grammar-bo-500 T 0 40 90 10 | nothing fixed; ཕུལ་བ་ཅིང, dropped tshegs before shad, དྲན་པ
+grammar-bo-500 W 65 85 100 60 | སྤྲད་ཅིང left; བཞུགས needless
+grammar-bo-500 Y 0 15 50 10 | nothing fixed; ང་ཚོས garbled, dropped མང, shad, པ་ཡིན
+grammar-bo-500 AB 50 90 100 45 | ergative fixed; ལས་ཀ left, ཕུལ humble wrong
+grammar-bo-500 AC 100 40 85 65 | all fixed; dropped ལ, སོང to བྱུང x2, གསོལ་རས
+grammar-bo-500 AD 35 75 100 35 | only ergative fixed; ཕུལ་ཅིང wrong, བཞུགས
+grammar-bo-500 AE 30 50 85 30 | only ཕྱག་ལས fixed; སོང to པ་ཡིན x2, བཞུགས
+grammar-bo-500 AF 50 100 100 45 | ergative fixed, གནང with wrong ཅིང; ལས་ཀ left
+grammar-bo-500 AG 100 40 65 60 | all fixed; བཟོས to བཞེས་སུ་བཅུག changes meaning, བཞུགས
+grammar-bo-500 AH 0 40 80 15 | nothing fixed; ཨ་མ་ལགས without ergative, བཟོས to གནངས
+grammar-bo-500 AL 65 85 100 60 | ཨ་མས ergative left; བཞུགས needless
+grammar-bo-500 AN 80 90 100 75 | work and ergative fixed; ཕུལ་ཞིང humble instead of གནང

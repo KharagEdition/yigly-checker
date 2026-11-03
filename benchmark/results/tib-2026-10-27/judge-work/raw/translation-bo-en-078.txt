@@ -1,0 +1,120 @@
+translation-bo-en-232 A 55 85 90 | cut instead of burn; butter dropped; rings become foreign object
+translation-bo-en-232 B 88 75 90 | "infected" for worse; calque "That burn wound"
+translation-bo-en-232 C 85 88 90 | toothpaste dropped; "infected" for worse
+translation-bo-en-232 D 0 60 50 | unrelated fire safety text
+translation-bo-en-232 E 60 55 85 | first step garbled; "freezing" ointments; peeling added
+translation-bo-en-232 F 45 60 85 | cut, "native language" nonsense; butter, toothpaste, rings lost
+translation-bo-en-232 G 98 95 95 | clean
+translation-bo-en-232 H 96 95 95 | bracelets added, minor
+translation-bo-en-232 I 99 95 95 | clean
+translation-bo-en-232 J 15 75 80 | snake bite, wrong content
+translation-bo-en-232 K 80 82 90 | dressing instead of rings; paragraphs merged
+translation-bo-en-232 L 99 95 95 | clean
+translation-bo-en-232 M 97 95 95 | bracelets added, minor
+translation-bo-en-232 N 0 15 30 | garbled nonsense
+translation-bo-en-232 O 85 92 95 | toothpaste dropped; pale for white
+translation-bo-en-232 P 0 50 40 | unrelated text
+translation-bo-en-232 Q 55 85 90 | soot and ointments; rings and covering dropped
+translation-bo-en-232 R 70 82 90 | toothpaste and rings lost; clothing; reader drinks water
+translation-bo-en-232 S 50 85 90 | knife wound instead of burn; toothpaste dropped
+translation-bo-en-232 T 15 80 85 | human bite, wrong content
+translation-bo-en-232 U 99 95 95 | clean
+translation-bo-en-232 V 5 50 70 | measles, wrong
+translation-bo-en-232 W 10 70 80 | dog bite, wrong
+translation-bo-en-232 X 0 75 70 | scorpion, unrelated
+translation-bo-en-232 Y 25 75 85 | snake bite, mostly wrong
+translation-bo-en-232 Z 92 75 95 | "Ice and butter." fragment breaks sentence
+translation-bo-en-232 AA 82 90 95 | ointments for toothpaste; clothing for rings
+translation-bo-en-232 AB 96 88 95 | jewelry added; slightly wordy
+translation-bo-en-232 AC 88 90 95 | clothing instead of rings
+translation-bo-en-232 AD 5 55 60 | fire extinguishing, wrong
+translation-bo-en-232 AE 82 85 90 | running dropped, infected, ointment for toothpaste; merged
+translation-bo-en-232 AF 65 80 90 | butter, toothpaste, rings lost; blisters
+translation-bo-en-232 AG 98 92 95 | clean
+translation-bo-en-232 AH 99 95 95 | clean
+translation-bo-en-232 AI 98 93 95 | clean
+translation-bo-en-232 AJ 82 92 95 | ring removal sentence replaced by peeling skin
+translation-bo-en-232 AK 30 65 80 | generic wound, garbled steps
+translation-bo-en-232 AL 88 92 95 | clothing instead of rings
+translation-bo-en-232 AM 88 88 95 | "fair skin" wrong
+translation-bo-en-232 AN 98 92 95 | clean
+translation-bo-en-232 AO 98 93 95 | clean
+translation-bo-en-233 A 65 70 90 | heats cream; "hive post" for tent; dung fire lost
+translation-bo-en-233 B 65 85 90 | boiling milk, heats cream, tsampa for sugar
+translation-bo-en-233 C 10 55 70 | water, dog: mostly wrong
+translation-bo-en-233 D 35 75 85 | butter and ghee instead of cheese
+translation-bo-en-233 E 88 93 95 | summer camp and dung fire lost
+translation-bo-en-233 F 50 80 90 | buttermilk/butter instead of cheese; rock salt
+translation-bo-en-233 G 98 93 95 | clean
+translation-bo-en-233 H 75 88 95 | boiled milk, tsampa for sugar, "never goes bad"
+translation-bo-en-233 I 0 60 50 | unrelated filtering text
+translation-bo-en-233 J 10 70 70 | butter tea in winter, wrong
+translation-bo-en-233 K 50 75 90 | butter separates, buttered tea, yurt, cows
+translation-bo-en-233 L 92 92 95 | churn; dung fire lost
+translation-bo-en-233 M 25 80 85 | cloth bag overnight, radish, pigs: mostly wrong
+translation-bo-en-233 N 70 72 90 | "that butter" heated; "sand sugar" calque; dried on cloth
+translation-bo-en-233 O 0 70 50 | unrelated nature text
+translation-bo-en-233 P 99 95 95 | clean
+translation-bo-en-233 Q 0 40 40 | garbled ritual text
+translation-bo-en-233 R 99 93 95 | clean
+translation-bo-en-233 S 50 90 90 | butter instead of cheese throughout
+translation-bo-en-233 T 95 93 95 | heats "curds" slightly off
+translation-bo-en-233 U 88 92 95 | "early summer" for summer camp; dung fire lost
+translation-bo-en-233 V 72 88 95 | tsampa and butter tea for sugar; dung lost; stirring added
+translation-bo-en-233 W 30 55 80 | garbled process, pigs
+translation-bo-en-233 X 99 95 95 | clean
+translation-bo-en-233 Y 0 50 50 | hot compress, unrelated
+translation-bo-en-233 Z 45 88 90 | butter instead of cheese; wood fire
+translation-bo-en-233 AA 35 85 90 | butter, leather bag, tent floor
+translation-bo-en-233 AB 35 88 90 | butter, house rafters, cattle
+translation-bo-en-233 AC 60 70 90 | "pillar of the bridge"; "that butter"; sand sugar
+translation-bo-en-233 AD 45 85 90 | yogurt, chickens
+translation-bo-en-233 AE 5 70 70 | syrup and bees, wrong
+translation-bo-en-233 AF 10 75 80 | butter tea, unrelated
+translation-bo-en-233 AG 55 82 90 | basket, rack, barley flour; cream step lost
+translation-bo-en-233 AH 78 90 95 | tsampa for sugar; dung fire lost; "never spoils"
+translation-bo-en-233 AI 0 70 50 | weaving, unrelated
+translation-bo-en-233 AJ 30 82 90 | yogurt/butter instead of cheese
+translation-bo-en-233 AK 45 80 90 | first paragraph garbled; buttermilk to calves
+translation-bo-en-233 AL 97 93 95 | churn minor
+translation-bo-en-233 AM 95 90 95 | "curd cheese" wording slightly odd
+translation-bo-en-234 A 50 80 90 | reprint condition wrong, payment terms wrong, 12 weeks
+translation-bo-en-234 B 88 92 90 | name dropped; translation for vocabulary changes
+translation-bo-en-234 C 85 90 95 | name Dechen; translation added
+translation-bo-en-234 D 92 93 95 | name Dechen instead of Dekyi
+translation-bo-en-234 E 97 92 95 | clean
+translation-bo-en-234 F 25 65 80 | manuscripts, contribution request: mostly wrong
+translation-bo-en-234 G 97 93 95 | clean
+translation-bo-en-234 H 85 90 95 | "within December" for 12 months
+translation-bo-en-234 I 0 15 30 | garbled nonsense
+translation-bo-en-234 J 92 90 85 | name rendered as "Cham De Kyi Dok"
+translation-bo-en-234 K 0 50 20 | unrelated text
+translation-bo-en-234 L 93 93 95 | name "Lhamo Deki Chok" odd
+translation-bo-en-234 M 93 88 90 | Wylie name forms
+translation-bo-en-234 N 10 80 80 | different letter content
+translation-bo-en-234 O 10 70 70 | different letter content
+translation-bo-en-234 P 85 88 85 | book launch; name dropped; local reprint lost
+translation-bo-en-234 Q 95 92 90 | name "Cham Dekyi Chok"
+translation-bo-en-234 R 70 88 90 | Dechen; conversation, after costs dropped; promo materials
+translation-bo-en-234 S 98 93 95 | clean
+translation-bo-en-234 T 93 93 95 | name Dechen
+translation-bo-en-234 U 93 90 95 | "re-typesetting of illustrations" slightly off
+translation-bo-en-234 V 88 90 95 | sold well "at trade fair" wrong
+translation-bo-en-234 W 85 90 90 | wrong addressee name; shipping costs added
+translation-bo-en-234 X 95 93 95 | Lhamo added to name
+translation-bo-en-234 Y 82 88 90 | wrong name; illustrations lost; translation
+translation-bo-en-234 Z 75 85 90 | name dropped, India trade fair, December
+translation-bo-en-234 AA 30 65 85 | donation request, garbled terms
+translation-bo-en-234 AB 97 93 95 | clean
+translation-bo-en-234 AC 90 92 95 | "let us know within one week" misread
+translation-bo-en-234 AD 90 88 90 | odd name; "if you adapt"
+translation-bo-en-234 AE 98 92 95 | clean
+translation-bo-en-234 AF 95 92 95 | spelling detail generalized
+translation-bo-en-234 AG 85 92 95 | "by December", two dropped
+translation-bo-en-234 AH 97 92 95 | clean
+translation-bo-en-234 AI 55 80 85 | Tibetan dropped, profit/costs inverted, one month, no signature
+translation-bo-en-234 AJ 98 93 95 | clean
+translation-bo-en-234 AK 87 90 95 | "by December" for 12 months
+translation-bo-en-234 AL 88 92 95 | "by December" for 12 months
+translation-bo-en-234 AM 93 90 90 | odd name; illustrations generalized
+translation-bo-en-234 AN 60 75 85 | garbled name, travel expenses, wrong signature

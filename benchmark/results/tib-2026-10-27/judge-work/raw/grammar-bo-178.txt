@@ -1,0 +1,95 @@
+grammar-bo-709 A 65 100 100 80 | concessive kyang left unfixed
+grammar-bo-709 B 35 55 70 50 | la-don and concessive left; khomor changed to khor, paragraphs merged
+grammar-bo-709 C 35 90 95 60 | la-don and ergative left; needless gsungs
+grammar-bo-709 D,I 0 85 95 30 | all three left; shad inserted after dang
+grammar-bo-709 E 0 40 75 25 | all three left; bzhugs and phebs for villagers, merge, shad
+grammar-bo-709 F,G,K,O,W,AB,AF,AL 0 100 100 40 | returned input unchanged, all three errors left
+grammar-bo-709 H 35 75 85 50 | la-don and concessive left; gsungs, paragraphs merged
+grammar-bo-709 J,X,AG 35 100 100 60 | concessive and ergative left
+grammar-bo-709 L 100 85 100 90 | all fixed; extra shad after dang, consistent with text
+grammar-bo-709 M 35 85 100 55 | la-don and concessive left; extra shad
+grammar-bo-709 N 30 70 85 45 | la-don and ergative left; na kyang changed to nad kyang
+grammar-bo-709 P 35 100 100 60 | la-don and concessive left
+grammar-bo-709 Q 0 5 40 5 | nothing fixed; about eighteen spelling corruptions
+grammar-bo-709 R 100 55 90 80 | all fixed; phrase moved, shad added, paragraphs merged
+grammar-bo-709 S 0 65 85 20 | nothing fixed; stray apostrophe in tshogs, paragraphs merged
+grammar-bo-709 T,AJ 0 75 85 30 | nothing fixed; paragraphs merged
+grammar-bo-709 U 35 25 70 45 | two left; honorifics gsungs bzhugs phebs gnang for villagers
+grammar-bo-709 Y 0 90 95 35 | nothing fixed; needless gsungs
+grammar-bo-709 AC 35 75 85 55 | concessive and ergative left; paragraphs merged
+grammar-bo-709 AD 100 50 90 90 | all fixed; bsdu 'dems to 'os 'dems three times, btsugs to 'dzugs
+grammar-bo-709 AE 0 30 60 15 | nothing fixed; garbage words and double shads inserted
+grammar-bo-709 AH 0 75 90 30 | nothing fixed; needless gsungs and phebs
+grammar-bo-709 AI 35 45 75 40 | two left; da lo to da lta, tsheg dropped after dang
+grammar-bo-709 AK 65 75 100 60 | first la-don left; correct second tu changed to du
+grammar-bo-709 AM 35 55 85 50 | la-don and concessive left; bzhugs, gnang, extra shad
+grammar-bo-710 B,AG 40 100 100 50 | la-don, ergative and genitive left
+grammar-bo-710 D,M,U 80 100 100 85 | la-don su left as du
+grammar-bo-710 E 40 70 85 40 | three left; khyim las yag po garbled to 'byed po
+grammar-bo-710 G 100 60 100 70 | all fixed; correct gyi changed to gi, sprod to sprad
+grammar-bo-710 H 100 80 100 90 | all fixed; extra shad after zhing, ja mngar mo
+grammar-bo-710 I,Y 60 100 100 70 | la-don and genitive left
+grammar-bo-710 J 80 90 100 85 | genitive left; needless ja mngar mo
+grammar-bo-710 K 100 60 90 75 | all fixed; khyim la las breaks homework, sprad
+grammar-bo-710 L 80 100 100 85 | genitive gyi left
+grammar-bo-710 N 80 90 100 85 | la-don left; needless gsungs for mother
+grammar-bo-710 P 100 45 100 55 | all fixed; correct gi changed to gyi three times
+grammar-bo-710 R 100 30 60 75 | all fixed; tea house changed to dra khang, words dropped, gsungs
+grammar-bo-710 S 100 20 75 55 | all fixed; many verb ending changes, kyi to gi after bshad
+grammar-bo-710 T 100 65 80 85 | all fixed; dropped ba'i ja, sprad
+grammar-bo-710 V 100 75 85 90 | all fixed; khur ba changed to khu ba
+grammar-bo-710 W 0 75 95 5 | all five left; Hebrew letter inserted
+grammar-bo-710 X,AD,AL 20 100 100 30 | four left; only shad tsheg fixed
+grammar-bo-710 AA 0 75 85 5 | all five left; glog brnyan garbled
+grammar-bo-710 AF 100 85 100 90 | all fixed; extra shad after zhing
+grammar-bo-710 AH 80 5 40 5 | la-don left; seventeen spelling corruptions
+grammar-bo-710 AI 100 90 100 95 | all fixed; needless gsungs
+grammar-bo-710 AJ 80 45 90 55 | genitive left; gsung kyi and bshad gi wrong particles, a ma lags kyis
+grammar-bo-711 A 0 10 30 5 | all eight left; a sentence garbled into nonsense
+grammar-bo-711 B,D,AC,AE 50 100 100 50 | la-don, ergative, honorific and ending left
+grammar-bo-711 C 100 15 60 60 | all fixed but heavily reworded, double shad
+grammar-bo-711 E 25 40 75 30 | six left; self-honorifics bzhugs phebs, yod
+grammar-bo-711 F 75 45 80 55 | honorific and ending left; merged, gsungs to zhus wrong
+grammar-bo-711 G 38 90 100 40 | five left; shad after chog
+grammar-bo-711 H 0 75 95 5 | all eight left; Hebrew letter inserted
+grammar-bo-711 I,AK 50 100 100 50 | ergative, ergative allomorph, honorific and ending left
+grammar-bo-711 J 88 70 85 75 | missing ergative gis left; paragraphs merged, double shad
+grammar-bo-711 K 50 85 100 50 | four left; added pa yin after chog
+grammar-bo-711 L 75 40 100 45 | honorific and ending left; correct gi changed to gyi four times
+grammar-bo-711 M 88 100 100 85 | missing ergative tshe ring gis left
+grammar-bo-711 N 50 80 95 50 | four left; self-honorific bzhugs
+grammar-bo-711 O 50 100 100 50 | two genitives, ergative allomorph and ending left
+grammar-bo-711 P,U 63 100 100 60 | ergative, honorific and ending left
+grammar-bo-711 Q 50 10 60 35 | four left; honorifics for students throughout, rewordings
+grammar-bo-711 R 63 90 100 60 | three left; dka' ba valid
+grammar-bo-711 S 75 75 85 65 | ergative and ending left; paragraphs merged
+grammar-bo-711 T 70 90 100 65 | la-don, ste and ending left; shad after chog
+grammar-bo-711 V 38 75 85 35 | five left; paragraphs merged
+grammar-bo-711 W 75 100 100 75 | missing ergative and honorific left
+grammar-bo-711 X 12 70 85 15 | seven left; paragraphs merged
+grammar-bo-711 Y 50 40 75 40 | four left; honorifics for students, double shad
+grammar-bo-711 Z 100 45 75 65 | all fixed; dka' bo misspelt, merged, gnang to phul wrong
+grammar-bo-711 AA 88 60 95 65 | ending to left; five shads inserted mid-sentence
+grammar-bo-711 AB 75 85 100 75 | ergative and ending left; yin zhing valid
+grammar-bo-711 AD 0 100 100 10 | returned input unchanged, all eight errors left
+grammar-bo-711 AF 50 35 75 40 | four left; merges, honorifics for self and friends
+grammar-bo-711 AG 63 25 70 45 | three left; honorifics bzhugs bzhengs gzims, phul, merges
+grammar-bo-711 AH 12 85 95 15 | seven left; lags kyis for caretaker
+grammar-bo-711 AI 88 35 90 40 | ending left; about thirteen shads inserted mid-sentence
+grammar-bo-711 AJ 12 95 100 15 | seven left; shad after chog
+grammar-bo-712 D 25 0 40 30 | clean control; fifteen self-honorific changes
+grammar-bo-712 F 80 75 100 80 | changed correct gra shag tu to du
+grammar-bo-712 H 55 40 75 45 | Latin letters in zhig, duplicated phrase inserted
+grammar-bo-712 I 100 85 100 100 | needless zos to bzas, both valid
+grammar-bo-712 L 35 10 50 40 | many self-honorifics, shad inserted
+grammar-bo-712 M 65 50 90 65 | grwa pa changed to grwa ba, extra ba inserted
+grammar-bo-712 Q 80 60 100 80 | grwa pa changed to grwa ba twice
+grammar-bo-712 T 20 5 55 15 | fourteen spelling corruptions
+grammar-bo-712 U 75 55 90 80 | self-honorific bzhugs, slob to sbyong
+grammar-bo-712 V 55 40 80 50 | self-honorifics bzhengs zhal lag, garbage letter in chos rwar
+grammar-bo-712 X 45 25 65 45 | phyag replaces kha lag garbling meal, bzhengs, rtsod pa byed
+grammar-bo-712 Z 100 85 100 100 | dropped la after gong, still correct
+grammar-bo-712 AC 75 55 95 75 | reworded ma zos gong la, zos misspelt zas
+grammar-bo-712 AH,AK 85 75 90 85 | self-honorific bzhugs for the writer
+grammar-bo-712 AL 75 45 75 80 | bzhugs for self, dropped kha lag gi sngon la
+grammar-bo-712 AN 40 15 55 45 | nine self-honorific changes

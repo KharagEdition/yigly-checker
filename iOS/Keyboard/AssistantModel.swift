@@ -1,53 +1,161 @@
 import SwiftUI
+import UIKit
 import YiglyCore
 
-/// The Yigly panel: grammar check, tone, translate, humanize on the text the
-/// keyboard can see (or the selection). Server features need Full Access and a
-/// signed-in app; typing never does.
+/// The ✨ panel (docs/design/ASSISTANT.md): Check · Rewrite · Humanize · Translate
+/// on the text the keyboard can see (or the selection). Server features need Full
+/// Access and a signed-in app; typing never does.
+///
+/// Nothing is sent just because the panel or a tab opened — except one quota read
+/// (`GET /v1/user/quota`) per opening, so the panel knows the plan and the Free
+/// extras lock. Rewrite's rules live in `AssistantRewriteState` (YiglyCore, tested).
 @MainActor
 final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
-        case check = "Check", tone = "Tone", translate = "Translate", humanize = "Humanize"
+        case check = "Check", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
         var id: String { rawValue }
     }
 
-    enum Phase {
+    /// State of a one-shot feature (Check, Translate, Humanize).
+    enum Phase: Equatable {
         case idle
         case loading
         case failed(String)
         case corrections([GrammarCorrection])
         case allGood
-        /// Rewrites to choose from (tone variations, translation, humanized text).
-        case rewrites([String])
+        /// One result to use (translation, humanized text).
+        case result(String)
     }
 
     /// The text a request was made on. Applying results checks it is still there.
-    struct Source {
+    struct Source: Equatable {
         let text: String
         let isSelection: Bool
     }
 
     @Published var feature: Feature = .check
-    @Published private(set) var phase: Phase = .idle
-    @Published var tone: Tone = .standard
-    @Published var voice: HumanizeVoice = .natural
-    /// "en" or "bo" — the language to translate into.
-    @Published var targetLanguage = "en"
+    @Published private(set) var checkPhase: Phase = .idle
+    @Published private(set) var translatePhase: Phase = .idle
+    @Published private(set) var humanizePhase: Phase = .idle
+    @Published private(set) var rewrite = AssistantRewriteState()
+    /// Shown in Rewrite instead of the state's status (no text, too long, text changed).
+    @Published private(set) var rewriteNotice: String?
+    @Published var humanizeChoice: HumanizeChoice = .natural {
+        didSet {
+            if humanizeChoice != oldValue {
+                analytics.track(.humanizeVoiceSelected, ["voice": .string(humanizeChoice.voice.rawValue)],
+                                screen: Self.screen)
+            }
+        }
+    }
+    /// `targetLang` for Translate: "en", "bo", or a language name such as "hindi".
+    /// The user picks it with `chooseTarget(_:)`.
+    @Published private(set) var targetLanguage = "bo"
+    /// Last `GET /v1/user/quota`; nil until read.
+    @Published private(set) var quota: Quota?
+    /// The server answered PREMIUM_REQUIRED to Humanize.
+    @Published private(set) var premiumDenied = false
 
     weak var host: KeyboardHost?
+    /// 👍/👎 and "What went wrong?" for the panel's results.
+    let feedback: FeedbackCenter
+    static let screen = "keyboard_panel"
     private let api: APIClient
-    private var source: Source?
+    private let analytics: Analytics
+    /// Writing preferences the app copied into the App Group (Profile › Writing preferences).
+    private let preferencesStore: SharedPreferencesStore
+    private(set) var preferences = Profile.Preferences()
+    private var sources: [Feature: Source] = [:]
+    /// The AI call behind each one-shot feature's current result (Check, Humanize, Translate).
+    private var calls: [Feature: AICall] = [:]
+    /// Check: the server's corrected text and detected language, for feedback and events.
+    private var checkOutput: (corrected: String, language: String)?
+    /// Check: every suggestion the server returned, and what the user did with each
+    /// (accepted / dismissed; absent = still shown), for the full check report (1.5).
+    private var checkCorrections: [GrammarCorrection] = []
+    private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
+    /// Counts checks, so a result without a request id still has its own feedback key.
+    private var checkRuns = 0
     private var task: Task<Void, Never>?
+    private var quotaTask: Task<Void, Never>?
 
-    init(api: APIClient) {
+    init(api: APIClient, preferencesStore: SharedPreferencesStore = SharedPreferencesStore(),
+         analytics: Analytics = .shared) {
         self.api = api
+        self.preferencesStore = preferencesStore
+        self.analytics = analytics
+        // canType: false — an extension can't type into its own fields, so its forms have no text boxes.
+        self.feedback = FeedbackCenter(screen: Self.screen, api: api, analytics: analytics, canType: false)
+        loadPreferences()
     }
+
+    /// Re-reads the shared preferences (each time the keyboard appears) and resets
+    /// Translate to them. Rewrite picks up the style when the panel opens.
+    func loadPreferences() {
+        preferences = preferencesStore.load() ?? Profile.Preferences()
+        targetLanguage = preferences.translateTarget(for: nil)
+    }
+
+    // MARK: - Opening
+
+    /// The panel became visible. Pre-selects the saved Rewrite style (no request)
+    /// and reads the quota once.
+    func panelOpened() {
+        rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+        loadQuota()
+    }
+
+    /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
+    func panelClosed() {
+        cancel()
+        feedback.dismiss()
+    }
+
+    func select(_ feature: Feature) {
+        guard feature != self.feature else { return }
+        cancel()
+        feedback.dismiss()
+        switch feature {
+        case .translate:
+            // Opens on the preferred language; Tibetan text goes to English instead.
+            targetLanguage = preferences.translateTarget(for: host.flatMap { currentSource($0) }?.text)
+        case .rewrite:
+            rewriteNotice = nil
+            rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+        case .check, .humanize:
+            break
+        }
+        self.feature = feature
+    }
+
+    /// Stops waiting for a request (panel closed, tab switched).
+    func cancel() {
+        task?.cancel()
+        task = nil
+        rewrite.cancel()
+        if checkPhase == .loading { checkPhase = .idle }
+        if translatePhase == .loading { translatePhase = .idle }
+        if humanizePhase == .loading { humanizePhase = .idle }
+    }
+
+    private func loadQuota() {
+        guard blocker == nil, quotaTask == nil else { return }
+        quotaTask = Task { [api] in
+            defer { self.quotaTask = nil }
+            guard let quota = try? await api.getQuota() else { return }
+            self.quota = quota
+            self.rewrite.setExtrasLocked(quota.extrasExhausted)
+            if quota.isPremium { self.premiumDenied = false }
+        }
+    }
+
+    // MARK: - What the views ask
 
     /// Why server features can't run right now, or nil if they can.
     var blocker: String? {
         guard let host else { return nil }
         if !host.hasFullAccess {
-            return "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Tone, Translate and Humanize. Typing works without it."
+            return "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it."
         }
         if !api.isSignedIn {
             return "Open the Yigly Checker app and sign in. The keyboard uses the same account."
@@ -55,56 +163,363 @@ final class AssistantModel: ObservableObject {
         return nil
     }
 
-    func select(_ feature: Feature) {
-        self.feature = feature
-        cancel()
-        phase = .idle
+    /// Free extras used up: Rewrite tones and Translate are locked (Improve and Check still work).
+    var extrasLocked: Bool { rewrite.extrasLocked }
+
+    /// Humanize is Premium-only. Unknown plan (quota not read) lets the server decide.
+    var humanizeLocked: Bool { premiumDenied || quota.map { !$0.isPremium } ?? false }
+
+    /// Translate's choices: English and Tibetan, plus the account's other language if it has one.
+    var translateTargets: [String] {
+        let preferred = preferences.translateTarget(for: nil)
+        return ["en", "bo"].contains(preferred) ? ["en", "bo"] : ["en", "bo", preferred]
     }
 
-    func cancel() {
-        task?.cancel()
-        task = nil
+    var voiceSampleReady: Bool { humanizeChoice.isReady(voiceSample: preferences.voiceSample) }
+
+    /// Per-correction Accept works on the visible text. For a selection we only
+    /// offer "Fix all", because replacing part of a selection loses the selection.
+    var canApplySingle: Bool { sources[.check]?.isSelection == false }
+
+    // MARK: - Check
+
+    func runCheck() {
+        guard let source = validSource(limit: AppConfig.maxGrammarLength, fail: { self.checkPhase = .failed($0) })
+        else { return }
+        sources[.check] = source
+        calls[.check] = nil
+        checkOutput = nil
+        checkCorrections = []
+        checkLog = [:]
+        checkRuns += 1
+        checkPhase = .loading
+        trackAction("check")
+        analytics.track(.checkRequested, ["trigger": "keyboard", "language": .string(Self.script(of: source.text)),
+                                          "text_chars": .int(source.text.count)], screen: Self.screen)
+        start { [api] in
+            let result = try await api.checkGrammar(source.text)
+            self.calls[.check] = result.call
+            self.checkOutput = (result.corrected, result.language)
+            self.checkCorrections = result.corrections
+            if !result.corrections.isEmpty {
+                self.analytics.track(.suggestionShown, ["count": .int(result.corrections.count),
+                                                        "language": .string(result.language)], screen: Self.screen)
+            }
+            return result.corrections.isEmpty ? .allGood : .corrections(result.corrections)
+        } done: { self.checkPhase = $0 }
     }
 
-    // MARK: - Run
+    func apply(_ correction: GrammarCorrection) {
+        guard let doc = host?.document, case .corrections(var remaining) = checkPhase else { return }
+        let text = DocumentEditor.snapshot(of: doc).text
+        guard let range = CorrectionLocator.range(of: correction, in: text),
+              DocumentEditor.replace(range, expected: (text as NSString).substring(with: range),
+                                     with: correction.replacement, in: doc) else {
+            checkPhase = .failed("That text changed. Run the check again.")
+            return
+        }
+        remaining.removeAll { $0.id == correction.id }
+        checkLog[correction.id] = .accepted
+        checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+        trackSuggestion(.suggestionAccepted, correction)
+    }
 
-    func run() {
+    func dismiss(_ correction: GrammarCorrection) {
+        guard case .corrections(var remaining) = checkPhase else { return }
+        trackSuggestion(.suggestionRejected, correction)
+        checkLog[correction.id] = .dismissed
+        remaining.removeAll { $0.id == correction.id }
+        checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+    }
+
+    func applyAll() {
+        guard let source = sources[.check], case .corrections(let corrections) = checkPhase else { return }
+        let fixed = CorrectionLocator.applying(corrections, to: source.text)
+        if replace(source, with: fixed) {
+            checkPhase = .allGood
+            corrections.forEach {
+                checkLog[$0.id] = .accepted
+                trackSuggestion(.suggestionAccepted, $0)
+            }
+        } else {
+            checkPhase = .failed("That text changed. Run the check again.")
+        }
+    }
+
+    private func trackSuggestion(_ event: AnalyticsEvent, _ correction: GrammarCorrection) {
+        analytics.track(event, ["type": .string(correction.errorType),
+                                "language": .string(checkOutput?.language ?? "auto")], screen: Self.screen)
+    }
+
+    // MARK: - Rewrite
+
+    /// A tile was tapped: runs it, or shows its kept results for this text.
+    func tapStyle(_ style: RewriteStyle) {
         guard blocker == nil, let host else { return }
-        guard let source = currentSource(host) else {
-            phase = .failed("Type or select some text first.")
-            return
-        }
-        let limit = feature == .check ? AppConfig.maxGrammarLength : AppConfig.maxRewriteLength
-        guard source.text.count <= limit else {
-            phase = .failed("Select up to \(limit) characters and try again.")
-            return
-        }
-
-        self.source = source
-        phase = .loading
-        let feature = self.feature, tone = self.tone, voice = self.voice, target = targetLanguage
         cancel()
+        rewriteNotice = nil
+        let limit = style == .improve ? AppConfig.maxGrammarLength : AppConfig.maxRewriteLength
+        guard let source = currentSource(host) else {
+            rewriteNotice = "Type or select some text first."
+            return
+        }
+        guard source.text.count <= limit else {
+            rewriteNotice = "Select up to \(limit) characters and try again."
+            return
+        }
+        sources[.rewrite] = source
+        analytics.track(.toneSelected, ["tone": .string(style.rawValue)], screen: Self.screen)
+        guard let request = rewrite.tap(style, text: source.text) else { return }
+        trackAction("rewrite")
+        send(request)
+    }
+
+    /// "↻ 3 more {Style} versions" (`fresh: true`).
+    func moreVersions() {
+        guard let host, let source = currentSource(host) else { return }
+        cancel()
+        rewriteNotice = nil
+        sources[.rewrite] = source
+        guard let request = rewrite.moreVersions(text: source.text) else { return }
+        trackAction("rewrite")
+        send(request)
+    }
+
+    func chooseVersion(_ index: Int) { rewrite.choose(index) }
+
+    /// Puts the chosen version in place of the selection or the visible text.
+    func useRewrite() {
+        guard let text = rewrite.chosenText, let source = sources[.rewrite] else { return }
+        if !replace(source, with: text) {
+            rewriteNotice = "That text changed. Tap a style to rewrite it again."
+        }
+        rewrite.used()
+    }
+
+    private func send(_ request: AssistantRewriteState.Request) {
         task = Task { [api] in
             do {
-                let phase: Phase
-                switch feature {
-                case .check:
-                    let result = try await api.checkGrammar(source.text)
-                    phase = result.corrections.isEmpty ? .allGood : .corrections(result.corrections)
-                case .tone:
-                    phase = .rewrites(try await api.adjustTone(source.text, tone: tone).variations)
-                case .translate:
-                    phase = .rewrites([try await api.translate(source.text, to: target).translated])
-                case .humanize:
-                    phase = .rewrites([try await api.humanize(source.text, voice: voice).humanized])
+                let texts: [String]
+                let call: AICall?
+                if let tone = request.style.tone {
+                    let response = try await api.adjustTone(request.text, tone: tone, variations: 3,
+                                                            fresh: request.fresh)
+                    texts = response.variations
+                    call = response.call
+                } else {
+                    // Improve = the grammar check's corrected text (free).
+                    let response = try await api.checkGrammar(request.text)
+                    texts = [response.corrected]
+                    call = response.call
                 }
                 guard !Task.isCancelled else { return }
-                self.phase = phase
+                self.rewrite.finish(request, texts: texts, call: call)
             } catch {
                 guard !Task.isCancelled else { return }
-                self.phase = .failed((error as? LocalizedError)?.errorDescription ?? "Something went wrong.")
+                let extrasLimit = (error as? APIError)?.isExtrasLimit == true
+                self.rewrite.fail(request, message: Self.message(for: error), extrasLimit: extrasLimit)
+                self.trackError(error, paywall: extrasLimit)
             }
         }
+    }
+
+    // MARK: - Humanize
+
+    func runHumanize() {
+        guard !humanizeLocked else { return }
+        let choice = humanizeChoice
+        let sample = HumanizeChoice.usableSample(preferences.voiceSample)
+        guard choice.isReady(voiceSample: preferences.voiceSample) else { return }
+        guard let source = validSource(limit: AppConfig.maxRewriteLength, fail: { self.humanizePhase = .failed($0) })
+        else { return }
+        sources[.humanize] = source
+        humanizePhase = .loading
+        trackAction("humanize")
+        start { [api] in
+            let response = try await api.humanize(source.text, voice: choice.voice, voiceSample: sample)
+            self.calls[.humanize] = response.call
+            return .result(response.humanized)
+        } done: { self.humanizePhase = $0 } failed: { error in
+            if (error as? APIError)?.isPremiumRequired == true {
+                self.analytics.track(.paywallViewed, ["trigger": "feature"], screen: Self.screen)
+                self.premiumDenied = true
+                self.humanizePhase = .idle
+                return true
+            }
+            return false
+        }
+    }
+
+    func useHumanized() {
+        guard case .result(let text) = humanizePhase, let source = sources[.humanize] else { return }
+        humanizePhase = replace(source, with: text) ? .idle : .failed("That text changed. Run it again.")
+    }
+
+    // MARK: - Translate
+
+    func runTranslate() {
+        guard !extrasLocked else { return }
+        guard let source = validSource(limit: AppConfig.maxRewriteLength, fail: { self.translatePhase = .failed($0) })
+        else { return }
+        let target = targetLanguage
+        sources[.translate] = source
+        translatePhase = .loading
+        trackAction("translate")
+        start { [api] in
+            let response = try await api.translate(source.text, to: target)
+            self.calls[.translate] = response.call
+            return .result(response.translated)
+        } done: { self.translatePhase = $0 } failed: { error in
+            if (error as? APIError)?.isExtrasLimit == true {
+                self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
+                self.rewrite.setExtrasLocked(true)
+                self.translatePhase = .idle
+                return true
+            }
+            return false
+        }
+    }
+
+    func useTranslation() {
+        guard case .result(let text) = translatePhase, let source = sources[.translate] else { return }
+        translatePhase = replace(source, with: text) ? .idle : .failed("That text changed. Run it again.")
+    }
+
+    func copyTranslation() {
+        guard case .result(let text) = translatePhase else { return }
+        UIPasteboard.general.string = text
+        analytics.track(.textCopied, ["feature": "translation"], screen: Self.screen)
+    }
+
+    /// A target chip was tapped.
+    func chooseTarget(_ target: String) {
+        guard target != targetLanguage else { return }
+        targetLanguage = target
+        analytics.track(.translatePairSelected, ["source": "auto", "target": .string(target)], screen: Self.screen)
+    }
+
+    // MARK: - Feedback subjects
+
+    /// The finished check (corrections, "Looks good", or everything accepted / dismissed).
+    /// Shown whenever a check has finished (1.5); without a request id it gets a local key.
+    var checkFeedback: FeedbackSubject? {
+        guard let source = sources[.check] else { return nil }
+        switch checkPhase {
+        case .corrections, .allGood: break
+        case .idle, .loading, .failed, .result: return nil
+        }
+        let call = calls[.check]
+        return FeedbackSubject(key: call?.requestId ?? "check-\(checkRuns)", feature: .grammar, call: call,
+                               inputText: source.text, outputText: checkOutput?.corrected,
+                               language: checkOutput?.language, suggestions: checkReport)
+    }
+
+    /// Every suggestion of the current check with its status (1.5).
+    private var checkReport: [FeedbackRequest.CheckSuggestion] {
+        checkCorrections.map {
+            FeedbackRequest.CheckSuggestion(original: $0.original, replacement: $0.replacement,
+                                            type: $0.errorType, status: checkLog[$0.id] ?? .pending)
+        }
+    }
+
+    /// "Report a problem with this check": the full report form in the panel.
+    func reportCheck() {
+        guard let subject = checkFeedback else { return }
+        feedback.openCheckReport(subject)
+    }
+
+    /// "Wrong suggestion?" on one correction.
+    func suggestionFeedback(_ correction: GrammarCorrection) -> FeedbackSubject {
+        let call = calls[.check]
+        return FeedbackSubject(key: "\(call?.requestId ?? "check")~\(correction.id)", feature: .grammar,
+                               call: call, inputText: sources[.check]?.text, language: checkOutput?.language,
+                               suggestion: .init(original: correction.original, replacement: correction.replacement,
+                                                 type: correction.errorType))
+    }
+
+    /// One Rewrite version. Improve is a Rewrite style, so it reports as `tone` too.
+    func rewriteFeedback(_ index: Int) -> FeedbackSubject? {
+        guard case .results(let versions) = rewrite.status, versions.texts.indices.contains(index),
+              let call = versions.call else { return nil }
+        return FeedbackSubject(key: "\(call.requestId)#\(index)", feature: .tone, call: call,
+                               inputText: rewrite.text, outputText: versions.texts[index],
+                               tone: rewrite.selected.rawValue)
+    }
+
+    var humanizeFeedback: FeedbackSubject? {
+        guard case .result(let text) = humanizePhase, let call = calls[.humanize] else { return nil }
+        return FeedbackSubject(key: call.requestId, feature: .humanize, call: call,
+                               inputText: sources[.humanize]?.text, outputText: text,
+                               voice: humanizeChoice.voice.rawValue)
+    }
+
+    var translateFeedback: FeedbackSubject? {
+        guard case .result(let text) = translatePhase, let call = calls[.translate] else { return nil }
+        return FeedbackSubject(key: call.requestId, feature: .translation, call: call,
+                               inputText: sources[.translate]?.text, outputText: text,
+                               sourceLanguage: "auto", targetLanguage: targetLanguage)
+    }
+
+    // MARK: - Plumbing
+
+    /// Runs `work`, then hands its phase (or the error as `.failed`) to `done`.
+    /// `failed` may handle an error itself (return true), e.g. to show a lock instead.
+    private func start(_ work: @escaping () async throws -> Phase,
+                       done: @escaping (Phase) -> Void,
+                       failed: @escaping (Error) -> Bool = { _ in false }) {
+        task?.cancel()
+        task = Task {
+            do {
+                let phase = try await work()
+                guard !Task.isCancelled else { return }
+                done(phase)
+            } catch {
+                guard !Task.isCancelled else { return }
+                if !failed(error) {
+                    done(.failed(Self.message(for: error)))
+                    self.trackError(error)
+                }
+            }
+        }
+    }
+
+    private static func message(for error: Error) -> String {
+        (error as? LocalizedError)?.errorDescription ?? "Something went wrong."
+    }
+
+    // MARK: - Events (never the text itself)
+
+    private func trackAction(_ action: String) {
+        analytics.track(.keyboardAction, ["action": .string(action)], screen: Self.screen)
+    }
+
+    /// `error_shown` for an error card; a Free-limit lock counts as a paywall view instead.
+    private func trackError(_ error: Error, paywall: Bool = false) {
+        if paywall {
+            analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
+        } else {
+            analytics.track(.errorShown, ["code": .string(FeedbackCenter.code(for: error)),
+                                          "screen": .string(Self.screen)], screen: Self.screen)
+        }
+    }
+
+    /// "bo" when the text has Tibetan script, else "en" — a language guess, never the text.
+    static func script(of text: String) -> String {
+        text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) } ? "bo" : "en"
+    }
+
+    private func validSource(limit: Int, fail: (String) -> Void) -> Source? {
+        guard blocker == nil, let host else { return nil }
+        cancel()
+        guard let source = currentSource(host) else {
+            fail("Type or select some text first.")
+            return nil
+        }
+        guard source.text.count <= limit else {
+            fail("Select up to \(limit) characters and try again.")
+            return nil
+        }
+        return source
     }
 
     private func currentSource(_ host: KeyboardHost) -> Source? {
@@ -116,47 +531,14 @@ final class AssistantModel: ObservableObject {
         return Source(text: text, isSelection: false)
     }
 
-    // MARK: - Apply
-
-    /// Per-correction apply works on the visible text. For a selection we only
-    /// offer "Fix all", because replacing part of a selection loses the selection.
-    var canApplySingle: Bool { source?.isSelection == false }
-
-    func apply(_ correction: GrammarCorrection) {
-        guard let doc = host?.document, case .corrections(var remaining) = phase else { return }
-        let text = DocumentEditor.snapshot(of: doc).text
-        guard let range = CorrectionLocator.range(of: correction, in: text),
-              DocumentEditor.replace(range, expected: (text as NSString).substring(with: range),
-                                     with: correction.replacement, in: doc) else {
-            phase = .failed("That text changed. Run the check again.")
-            return
-        }
-        remaining.removeAll { $0.id == correction.id }
-        phase = remaining.isEmpty ? .allGood : .corrections(remaining)
-    }
-
-    func applyAll() {
-        guard let source, case .corrections(let corrections) = phase else { return }
-        let fixed = CorrectionLocator.applying(corrections, to: source.text)
-        replaceSource(with: fixed)
-        if case .failed = phase { return }
-        phase = .allGood
-    }
-
-    /// Puts a rewrite in place of the source text.
-    func use(_ rewrite: String) {
-        replaceSource(with: rewrite)
-        if case .failed = phase { return }
-        phase = .idle
-    }
-
-    private func replaceSource(with text: String) {
-        guard let source, let doc = host?.document else { return }
+    /// Replaces the selection (typing over it) or the visible text. False if the text changed.
+    private func replace(_ source: Source, with text: String) -> Bool {
+        guard let doc = host?.document else { return false }
         if source.isSelection {
             // Typing while text is selected replaces the selection.
             doc.insertText(text)
-        } else if !DocumentEditor.replaceAll(expected: source.text, with: text, in: doc) {
-            phase = .failed("That text changed. Run it again.")
+            return true
         }
+        return DocumentEditor.replaceAll(expected: source.text, with: text, in: doc)
     }
 }

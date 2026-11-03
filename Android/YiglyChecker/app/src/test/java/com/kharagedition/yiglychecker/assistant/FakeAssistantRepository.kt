@@ -41,14 +41,26 @@ class FakeAssistantRepository : AssistantRepository {
         return grammar(text)
     }
 
-    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> {
+    /** `fresh` of each tone request, in order. */
+    val toneFresh = mutableListOf<Boolean>()
+
+    override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> {
         toneCalls++
+        toneFresh += fresh
+        toneNames += tone
         if (latency > 0) delay(latency)
         return this.tone(text, tone)
     }
 
-    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> {
+    /** `voiceSample` of each humanize request, in order. */
+    val humanizeSamples = mutableListOf<String?>()
+
+    /** `tone` of each tone request, in order. */
+    val toneNames = mutableListOf<String>()
+
+    override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> {
         humanizeCalls++
+        humanizeSamples += voiceSample
         if (latency > 0) delay(latency)
         return humanizeResult(text, voice)
     }

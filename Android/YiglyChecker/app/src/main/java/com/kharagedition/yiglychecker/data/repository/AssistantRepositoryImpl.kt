@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
@@ -29,9 +30,9 @@ class AssistantRepositoryImpl @Inject constructor(
     private val gson: Gson
 ) : AssistantRepository {
 
-    override suspend fun adjustTone(text: String, tone: String): ApiResult<ToneAdjustmentResponse> =
+    override suspend fun adjustTone(text: String, tone: String, fresh: Boolean): ApiResult<ToneAdjustmentResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.adjustTone(ToneAdjustmentRequest(text, tone, "auto", 3)) }
+            executeApiCall { api.adjustTone(ToneAdjustmentRequest.of(text, tone, fresh)) }
         }
 
     override suspend fun checkGrammar(text: String): ApiResult<GrammarCheckResponse> =
@@ -39,9 +40,9 @@ class AssistantRepositoryImpl @Inject constructor(
             executeApiCall { api.checkGrammar(GrammarCheckRequest(text, "auto")) }
         }
 
-    override suspend fun humanize(text: String, voice: String): ApiResult<HumanizeResponse> =
+    override suspend fun humanize(text: String, voice: String, voiceSample: String?): ApiResult<HumanizeResponse> =
         withContext(Dispatchers.IO) {
-            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice)) }
+            executeApiCall { api.humanize(HumanizeRequest(text = text, voice = voice, voiceSample = voiceSample)) }
         }
 
     override suspend fun translate(
@@ -109,7 +110,7 @@ class AssistantRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body()?.success == true) {
                 val data = response.body()?.data
                 if (data != null) {
-                    ApiResult.Success(data)
+                    ApiResult.Success(data, requestIdOf(response))
                 } else {
                     ApiResult.Error("Empty response data", response.code())
                 }
@@ -118,13 +119,18 @@ class AssistantRepositoryImpl @Inject constructor(
                 ApiResult.Error(
                     message = if (response.code() == 401) "Sign in to Yigly Checker to use this." else parseErrorBody(errorBody),
                     code = response.code(),
-                    errorCode = parseErrorCode(errorBody)
+                    errorCode = parseErrorCode(errorBody),
+                    details = parseErrorDetails(errorBody)
                 )
             }
         } catch (e: Exception) {
             ApiResult.Error(message = friendlyMessage(e))
         }
     }
+
+    /** The `X-Request-ID` this call was sent with (or the one the server echoed). */
+    private fun requestIdOf(response: retrofit2.Response<*>): String? =
+        response.raw().request.header(RequestIdInterceptor.HEADER) ?: response.headers()[RequestIdInterceptor.HEADER]
 
     /** The API's own error code, for example `PREMIUM_REQUIRED`. */
     private fun parseErrorCode(errorBody: String?): String? {
@@ -135,6 +141,18 @@ class AssistantRepositoryImpl @Inject constructor(
             (errorJson["error"] as? Map<String, Any>)?.get("code") as? String
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** The API's `error.details`, for example `maxChars` for `TEXT_TOO_LONG_FOR_PLAN`. Numbers come back as Double. */
+    private fun parseErrorDetails(errorBody: String?): Map<String, Any?> {
+        if (errorBody == null) return emptyMap()
+        return try {
+            val errorJson = gson.fromJson(errorBody, Map::class.java)
+            @Suppress("UNCHECKED_CAST")
+            ((errorJson["error"] as? Map<String, Any?>)?.get("details") as? Map<String, Any?>) ?: emptyMap()
+        } catch (e: Exception) {
+            emptyMap()
         }
     }
 

@@ -1,21 +1,26 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { PUBLISHER, PRIVACY_URL, TERMS_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
 import { TOOLS } from "@/data/tools";
+import { useT, type MessageKey } from "@/lib/i18n";
 
 // Only real destinations: footer links are internal links search engines follow.
-const PRODUCT_LINKS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#mobile", label: "Mobile app" },
-  { href: "/writing", label: "Writing editor" },
+// Tool names (TOOLS) stay in English to match the English-only tool pages.
+const PRODUCT_LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/#features", label: "footer.features" },
+  { href: "/#how-it-works", label: "footer.howItWorks" },
+  { href: "/#pricing", label: "footer.pricing" },
+  { href: "/#mobile", label: "footer.mobile" },
+  { href: "/writing", label: "footer.writingEditor" },
 ];
 
 const linkClass = "text-foreground-secondary hover:text-primary transition-colors text-sm";
 
 const Footer = () => {
+  const t = useT();
   const currentYear = new Date().getFullYear();
   const hasAppStore = APP_STORE_URL.startsWith("http");
 
@@ -38,8 +43,7 @@ const Footer = () => {
               <span className="text-xl font-semibold text-foreground">Yigly Checker</span>
             </Link>
             <p className="text-foreground-secondary mb-4 leading-relaxed max-w-sm">
-              AI writing assistant for Tibetan and English: grammar and spelling checks,
-              translation, tone and a humanizer.
+              {t("footer.tagline")}
             </p>
             <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
               {SUPPORT_EMAIL}
@@ -49,7 +53,7 @@ const Footer = () => {
           {/* Tools Column */}
           <div>
             <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
-              Free tools
+              {t("footer.freeTools")}
             </h3>
             <ul className="space-y-3">
               {TOOLS.map((t) => (
@@ -65,13 +69,13 @@ const Footer = () => {
           {/* Product Column */}
           <div>
             <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
-              Product
+              {t("footer.product")}
             </h3>
             <ul className="space-y-3">
               {PRODUCT_LINKS.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
@@ -81,24 +85,24 @@ const Footer = () => {
           {/* Get the app */}
           <div>
             <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
-              Get the app
+              {t("footer.getApp")}
             </h3>
             <ul className="space-y-3">
               <li>
                 <a href={PLAY_STORE_URL} className={linkClass}>
-                  Android (Google Play)
+                  {t("footer.android")}
                 </a>
               </li>
               {hasAppStore && (
                 <li>
                   <a href={APP_STORE_URL} className={linkClass}>
-                    iPhone (App Store)
+                    {t("footer.iphone")}
                   </a>
                 </li>
               )}
               <li>
                 <Link href="/writing" className={linkClass}>
-                  Web editor
+                  {t("footer.webEditor")}
                 </Link>
               </li>
             </ul>
@@ -107,7 +111,7 @@ const Footer = () => {
           {/* Company Column */}
           <div>
             <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
-              Company
+              {t("footer.company")}
             </h3>
             <ul className="space-y-3">
               <li>
@@ -117,17 +121,17 @@ const Footer = () => {
               </li>
               <li>
                 <Link href="/#contact" className={linkClass}>
-                  Contact
+                  {t("footer.contact")}
                 </Link>
               </li>
               <li>
                 <a href={PRIVACY_URL} className={linkClass}>
-                  Privacy Policy
+                  {t("footer.privacy")}
                 </a>
               </li>
               <li>
                 <a href={TERMS_URL} className={linkClass}>
-                  Terms of Service
+                  {t("footer.terms")}
                 </a>
               </li>
             </ul>
@@ -137,7 +141,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border">
           <p className="text-sm text-foreground-tertiary text-center md:text-left">
-            &copy; {currentYear} Yigly Checker by {PUBLISHER.name}. All rights reserved.
+            {t("footer.copyright", { year: currentYear, publisher: PUBLISHER.name })}
           </p>
         </div>
       </div>

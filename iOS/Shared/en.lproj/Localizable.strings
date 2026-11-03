@@ -1,0 +1,128 @@
+/* Feedback strings (docs/design/FEEDBACK-AND-TRACKING.md), shared by the app and the keyboard.
+   Keys are the English text used in SwiftUI. Other screens are not localized yet. */
+
+/* Shown for 2 s after thumbs up */
+"Thanks!" = "Thanks!";
+
+/* VoiceOver label of thumbs up */
+"Good result" = "Good result";
+
+/* VoiceOver label of thumbs down */
+"Bad result" = "Bad result";
+
+/* Title of the thumbs-down sheet */
+"What went wrong?" = "What went wrong?";
+
+/* Notice in the feedback sheet */
+"Your text and the result will be sent to the Yigly team so we can improve. Don't include private information." = "Your text and the result will be sent to the Yigly team so we can improve. Don't include private information.";
+
+/* Feedback failed to send */
+"Couldn't send — try again" = "Couldn't send — try again";
+
+/* Button */
+"Cancel" = "Cancel";
+
+/* Button */
+"Send" = "Send";
+
+/* Quiet button on a grammar suggestion */
+"Wrong suggestion?" = "Wrong suggestion?";
+
+/* Issue chip */
+"Wrong correction" = "Wrong correction";
+
+/* Issue chip */
+"Missed a mistake" = "Missed a mistake";
+
+/* Issue chip */
+"Wrong translation" = "Wrong translation";
+
+/* Issue chip */
+"Changed my meaning" = "Changed my meaning";
+
+/* Issue chip */
+"Sounds unnatural" = "Sounds unnatural";
+
+/* Issue chip */
+"Tibetan spelling / grammar is wrong" = "Tibetan spelling / grammar is wrong";
+
+/* Issue chip */
+"Wrong language" = "Wrong language";
+
+/* Issue chip */
+"Too slow" = "Too slow";
+
+/* Issue chip */
+"Offensive or harmful" = "Offensive or harmful";
+
+/* Issue chip */
+"Something didn't work" = "Something didn't work";
+
+/* Issue chip */
+"Other" = "Other";
+
+/* Button and screen title */
+"Report a problem" = "Report a problem";
+
+/* Report a problem: topic */
+"What is it about?" = "What is it about?";
+
+/* Report a problem topic */
+"Grammar" = "Grammar";
+
+/* Report a problem topic */
+"Rewrite" = "Rewrite";
+
+/* Report a problem topic */
+"Humanize" = "Humanize";
+
+/* Report a problem topic */
+"Translate" = "Translate";
+
+/* Report a problem topic */
+"Write" = "Write";
+
+/* Report a problem topic */
+"Keyboard" = "Keyboard";
+
+/* Report a problem topic */
+"Something else" = "Something else";
+
+/* Report a problem: comment label */
+"Tell us what happened" = "Tell us what happened";
+
+/* Report a problem: comment placeholder */
+"Tell us more" = "Tell us more";
+
+/* Comment length counter */
+"%lld / 2000" = "%lld / 2000";
+
+/* Report a problem checkbox */
+"Include the text I'm working on" = "Include the text I'm working on";
+
+/* Keyboard toolbar button */
+"Done" = "Done";
+
+/* Alert after Report a problem is sent */
+"Thanks — we got your report." = "Thanks — we got your report.";
+
+/* Button */
+"OK" = "OK";
+
+/* Footer under Report a problem */
+"Something wrong with a check, a rewrite or the keyboard? Tell us." = "Something wrong with a check, a rewrite or the keyboard? Tell us.";
+
+/* Quiet button beside a grammar check's thumbs (1.5) and the title of its form */
+"Report a problem with this check" = "Report a problem with this check";
+
+/* Check report: required comment label */
+"What happened?" = "What happened?";
+
+/* Optional text box: the corrected text the user expected */
+"What should it be?" = "What should it be?";
+
+/* Placeholder of the empty "What should it be?" box */
+"Correct the text here (optional)" = "Correct the text here (optional)";
+
+/* Notice in the check report form */
+"Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information." = "Your text, the document name and this check's suggestions will be sent to the Yigly team so we can trace the problem. Don't include private information.";

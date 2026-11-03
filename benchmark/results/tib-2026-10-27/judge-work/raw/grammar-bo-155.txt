@@ -1,0 +1,123 @@
+grammar-bo-617 A 50 40 85 40 | two fixed; ངས on intransitive, dropped གོང, ergative and tsheg missed
+grammar-bo-617 B,W 75 100 100 80 | honorific བཤད->གསུངས missed
+grammar-bo-617 C 70 30 70 50 | three fixed; ས་ཆ->སྒྲ wrong word, verb reworded
+grammar-bo-617 D 50 50 75 40 | honorific and shad tsheg missed; deleted ས་ཆ་ཞིག་ལ
+grammar-bo-617 E 100 85 100 95 | all fixed; needless ཁྱོད->ཁྱེད
+grammar-bo-617 F 100 55 95 75 | all fixed; ངས on intransitive, self-honorific ཕེབས
+grammar-bo-617 G 25 30 95 25 | only ergative fixed; ཁོང་གིས->གྱིས errors, ངས
+grammar-bo-617 H 50 30 80 40 | two fixed; ས་ཆ->ཚད, humble ཕུལ for doctor, self ཕེབས
+grammar-bo-617 I 100 25 85 60 | all fixed; honorifics wrongly on patient's actions
+grammar-bo-617 J 25 20 85 25 | only honorific fixed; ཞལ་པར and གཟིགས wrongly for patient
+grammar-bo-617 K 25 25 80 25 | only ergative fixed; ས་ཆ->སྦྱོར, ངས, self ཕེབས
+grammar-bo-617 L,P,AA,AG 0 100 100 25 | input returned unchanged
+grammar-bo-617 M 100 70 100 85 | all fixed; honorific གཟིགས wrongly for patient
+grammar-bo-617 N 100 55 90 80 | all fixed; ངས on intransitive, walking simplified to འགྲོ
+grammar-bo-617 O 25 80 100 30 | only tsheg fixed by dropping ཆ
+grammar-bo-617 Q 100 45 95 75 | all fixed; ངས, ཁྱེད, self-honorific ཕེབས
+grammar-bo-617 R 100 30 90 65 | all fixed; honorifics wrongly on patient's actions
+grammar-bo-617 S 75 60 100 75 | honorific missed; བསྟེན, ཁྱེད, པོར needless
+grammar-bo-617 T 100 70 90 85 | all fixed; བསྟན->བལྟ shifts meaning
+grammar-bo-617 U 75 35 75 50 | honorific missed; ཁྱེད, walking phrase garbled
+grammar-bo-617 V 50 60 75 45 | honorific missed; ས->སྐར wrong word
+grammar-bo-617 X 75 45 85 60 | honorific missed; ངས, ཁྱེད, ཁུག->ཤོར
+grammar-bo-617 Y 0 60 90 10 | nothing fixed; ཁ་སང->ཞལ་སང error
+grammar-bo-617 Z 25 60 75 25 | ergative only; ས->སྐར wrong, honorific and shad missed
+grammar-bo-617 AB 100 50 95 80 | all fixed; rewording and self-honorific ཕེབས
+grammar-bo-617 AC 50 60 100 40 | two fixed; tsheg removed after ང, dropped ཆ
+grammar-bo-617 AD 75 65 100 70 | shad tsheg missed; self-honorific ཕེབས
+grammar-bo-617 AE 100 90 100 95 | all fixed; needless པོར
+grammar-bo-617 AF 75 100 100 80 | shad tsheg after རུང missed
+grammar-bo-617 AH 75 10 65 50 | tsheg missed; seconds->minutes, wrong honorifics, rewording
+grammar-bo-617 AI 50 85 100 55 | honorific and shad tsheg missed; ཁྱེད
+grammar-bo-617 AJ 75 70 95 70 | shad tsheg missed; walking reworded འཆམ་འཆམ
+grammar-bo-617 AK 75 75 100 70 | honorific missed; self-honorific ཕེབས
+grammar-bo-618 A 0 70 95 15 | nothing fixed; བསྡད->བསྡོད error
+grammar-bo-618 B 75 50 85 70 | connective missed; ལགས་དང added, paragraphs merged
+grammar-bo-618 C,D,O,S 20 100 100 25 | only tsheg fixed
+grammar-bo-618 E 0 80 100 15 | nothing fixed; ཨ་མ་གྱིས wrong, needless བཞུགས
+grammar-bo-618 F 40 80 95 40 | tsheg and ergative (as ཚོས) fixed; three missed
+grammar-bo-618 G,AA 60 100 100 65 | connective and final particle missed
+grammar-bo-618 H 0 10 70 10 | nothing fixed; ཚོས on intransitives, garbles
+grammar-bo-618 I,K 40 100 100 45 | three missed
+grammar-bo-618 J 95 75 90 85 | all fixed (སོང ending); paragraphs merged
+grammar-bo-618 L 95 70 100 85 | all fixed (སོང); self-honorific ཕེབས
+grammar-bo-618 M 20 75 85 20 | only tsheg fixed; paragraphs merged
+grammar-bo-618 N 60 10 80 30 | some fixed; ཕེབས for self and bus, ཀྱིས on waiting, garbles
+grammar-bo-618 P 95 90 100 95 | all fixed; ཁ་ལོ་པས and སོང endings acceptable
+grammar-bo-618 Q 0 50 80 10 | nothing fixed; place name ཉིང་ཁྲི garbled
+grammar-bo-618 R 60 75 85 60 | connective and particle missed; paragraphs merged
+grammar-bo-618 T 90 55 85 70 | fixed; shad after connective, ཏུ->གི, paragraphs merged
+grammar-bo-618 U,X 75 100 100 80 | connective missed; སོང ending acceptable
+grammar-bo-618 V 90 65 85 75 | fixed; shad after connective, paragraphs merged
+grammar-bo-618 W 20 65 90 20 | only tsheg fixed; ལམ་ཁར change, double shad
+grammar-bo-618 Y 40 70 90 40 | three missed; ལ->ལམ meaning change
+grammar-bo-618 Z 0 0 40 10 | nothing fixed; second paragraph deleted
+grammar-bo-618 AB 10 0 60 5 | almost nothing fixed; many new errors and wrong honorifics
+grammar-bo-618 AC 40 80 90 40 | three missed; ལ->ལམ
+grammar-bo-618 AD 80 100 100 85 | final particle སོ->དོ missed
+grammar-bo-618 AE 0 100 100 15 | input returned unchanged
+grammar-bo-618 AF 0 75 85 10 | nothing fixed; paragraphs merged
+grammar-bo-618 AG 80 95 100 75 | particle missed; double shad at end
+grammar-bo-618 AH 40 100 100 40 | three missed
+grammar-bo-618 AI 20 50 85 20 | only tsheg fixed; self-honorific བཞུགས, paragraphs merged
+grammar-bo-618 AJ 60 50 90 45 | two missed; ངས on intransitive, double shad
+grammar-bo-618 AK 95 95 100 95 | all fixed; ending as བརྗེད་སོང, valid
+grammar-bo-619 B,D,W 0 70 95 10 | nothing fixed; shads added after ག
+grammar-bo-619 C,E,F,R,Z,AB,AJ 65 100 100 70 | final particle སོ->ནོ missed
+grammar-bo-619 G,P,AG,AI 0 100 100 25 | input returned unchanged
+grammar-bo-619 H 95 85 100 90 | fixed (particle dropped); dropped ལ
+grammar-bo-619 I 95 90 100 95 | fixed (particle dropped); དེར contraction
+grammar-bo-619 J 0 20 85 20 | nothing fixed; connectors added throughout
+grammar-bo-619 K 65 85 100 70 | particle missed; བཟོ->བཟོས
+grammar-bo-619 L 65 100 100 65 | genitive missed; particle dropped validly
+grammar-bo-619 M,AM 95 95 100 95 | all fixed; final particle dropped instead of ནོ
+grammar-bo-619 N 0 50 95 10 | nothing fixed; པ་གྱིས error, extra shad
+grammar-bo-619 O 0 20 80 5 | nothing fixed; several misspellings introduced
+grammar-bo-619 Q 0 70 95 10 | nothing fixed; tsheg before spaces after ག
+grammar-bo-619 S 65 60 95 45 | particle missed; shads added after ག, double shad
+grammar-bo-619 U 0 75 100 10 | nothing fixed; double spaces and extra shad
+grammar-bo-619 V 0 40 85 10 | nothing fixed; ཕྱག wrong, sentence break lost
+grammar-bo-619 X 30 30 80 25 | only genitive fixed; sentence rewritten, double shad
+grammar-bo-619 Y,AN 30 100 100 35 | only la-don fixed
+grammar-bo-619 AA 65 50 95 45 | particle missed; ལག་རྩལ swap, shads after ག
+grammar-bo-619 AC 0 30 70 10 | nothing fixed; རབས garble, quantity phrase changed
+grammar-bo-619 AD 30 90 100 35 | la-don dropped rather than fixed; two missed
+grammar-bo-619 AE 100 85 100 95 | all fixed; བཟོ->བཟོས needless
+grammar-bo-619 AF 0 15 85 15 | nothing fixed; connectors added throughout
+grammar-bo-619 AK 100 80 100 95 | all fixed; བཟོས and དུ needless
+grammar-bo-619 AL 95 65 100 70 | fixed (particle dropped); shads added after ག
+grammar-bo-619 AO 95 35 90 60 | fixed; རྩ->རྩྭ four times, བཏགས, dropped ལ
+grammar-bo-620 A 30 100 100 30 | two of seven fixed
+grammar-bo-620 B 70 85 100 70 | five fixed; ergative and spelling missed
+grammar-bo-620 C 55 100 100 55 | four fixed; genitive, shad, spelling missed
+grammar-bo-620 D 70 60 90 60 | five fixed; བལྟགས garble, added རི, མཇལ
+grammar-bo-620 E 0 30 80 10 | nothing fixed; tsheg removed after ང, paragraph merged
+grammar-bo-620 F 70 75 100 65 | five fixed (ཡིས, བྱེད་མཁན); shad and spelling missed
+grammar-bo-620 G,P,Z,AG 0 75 85 10 | nothing fixed; paragraphs merged
+grammar-bo-620 H 0 10 60 5 | nothing fixed; many words corrupted
+grammar-bo-620 I 25 75 85 25 | two fixed; paragraphs merged
+grammar-bo-620 J 0 100 100 20 | input returned unchanged
+grammar-bo-620 K 40 50 80 35 | three fixed; pilgrim phrase garbled
+grammar-bo-620 L 85 65 90 75 | six fixed, ergative missed; ཙམ added, paragraphs merged
+grammar-bo-620 N 55 60 90 50 | four fixed; བལྟག garble, ཕེབས for group
+grammar-bo-620 O 55 80 95 50 | four fixed; three missed, མཇལ
+grammar-bo-620 Q 40 60 95 40 | three fixed; མི་ཊར, added ང་ཚོས
+grammar-bo-620 R 40 30 75 30 | three fixed; first sentence garbled
+grammar-bo-620 S 40 70 90 35 | three fixed; མཚན->མཚམས error
+grammar-bo-620 T 80 70 90 65 | six fixed; ཕེབས misspelt འཕེབས, paragraphs merged
+grammar-bo-620 U 55 30 85 45 | four fixed; wrong honorifics for self and group
+grammar-bo-620 V 100 5 60 50 | all fixed; rewritten throughout, names and dates changed
+grammar-bo-620 W 85 75 90 75 | six fixed; shad still after ལོག, paragraphs merged
+grammar-bo-620 X 55 40 90 45 | four fixed; བལྟག garble, honorifics, newline change
+grammar-bo-620 Y 100 75 100 90 | all fixed; ལྔར, needless བཞུགས
+grammar-bo-620 AA 100 25 85 65 | all fixed; many wrong honorifics, sentence splits
+grammar-bo-620 AB 55 45 80 45 | four fixed; pilgrim phrase garbled, བཞུགས
+grammar-bo-620 AC 15 80 100 15 | only ergative ཚང་མས fixed; extra shad
+grammar-bo-620 AD 70 75 100 60 | five fixed; verb ending གི->གྱི error
+grammar-bo-620 AE 30 100 100 30 | two fixed
+grammar-bo-620 AF 0 0 50 0 | nothing fixed; Latin and Bengali garbage, numbers changed
+grammar-bo-620 AH 55 90 100 50 | four fixed; ergative, shad, spelling missed
+grammar-bo-620 AI 15 100 100 15 | only honorific fixed
+grammar-bo-620 AJ 25 50 80 25 | two fixed; བལྟས garble, needless བཞུགས
+grammar-bo-620 AK 10 5 60 10 | little fixed; wrong honorifics, བརྒལ error, garbles
+grammar-bo-618 AL 0 50 85 10 | nothing fixed; ལ->ལམ, ཕྱེ->ཕྱེད error, double shad

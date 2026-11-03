@@ -1,3 +1,4 @@
+import type { StoredTier } from '../domain/plans';
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export interface JwtPayload {
@@ -131,6 +132,7 @@ export interface ApiError {
     statusCode: number;
     request_id?: string;
     stack?: string;
+    details?: Record<string, unknown>;
   };
 }
 
@@ -203,12 +205,21 @@ export interface FirestoreUser {
   fcmToken?: string;
   createdAt: FirebaseFirestore.Timestamp;
   lastSeenAt: FirebaseFirestore.Timestamp;
-  /** User tier for token-based quota system */
-  tier?: UserTier;
+  /** Plan: free | starter | premium ('paid' is the old name for premium). */
+  tier?: StoredTier;
   /** When the user was assigned this tier */
   tierSince?: string;
+  /** False until an email+password user opens the verification link (Google users are verified). */
+  emailVerified?: boolean;
+  /** Firebase sign-in provider of the last login: google.com, password, apple.com, … */
+  signInProvider?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
+  /** What the user may do. Absent on older accounts = 'user'. */
+  role?: import('../domain/access').UserRole;
+  /** Group the user belongs to (limits and tier come from the group). */
+  groupId?: string;
+  schemaVersion?: number;
 }
 
 export interface FirestoreDocument {
@@ -219,4 +230,6 @@ export interface FirestoreDocument {
   lastEdited: number;
   corrections: number;
   userId: string;
+  /** Formatted version from the web editor (serialized TipTap JSON). Optional; `content` is the plain text. */
+  richContent?: string;
 }

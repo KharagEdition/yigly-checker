@@ -1,0 +1,97 @@
+translation-bo-en-046 A,D,F,H,J,L,N,O,P,V,W,AA,AC,AE,AF,AL,AM,AO,AP 100 98 100 | clean
+translation-bo-en-046 B 0 80 50 | wrong meaning: realized instead of hungry
+translation-bo-en-046 C,U 0 80 50 | wrong meaning: understood instead of hungry
+translation-bo-en-046 E 0 80 50 | wrong meaning: "I see"
+translation-bo-en-046 G 0 80 50 | wrong meaning: went to sleep
+translation-bo-en-046 I,R,T,AB,AH 100 100 100 | clean
+translation-bo-en-046 K 0 80 50 | wrong meaning: happy instead of hungry
+translation-bo-en-046 M 0 80 50 | wrong meaning: thought about it
+translation-bo-en-046 Q 0 80 50 | wrong meaning: got lost
+translation-bo-en-046 S 0 80 50 | wrong meaning: "I get it"
+translation-bo-en-046 X 0 80 50 | wrong meaning: understand
+translation-bo-en-046 Y 0 80 50 | wrong meaning: have gone
+translation-bo-en-046 Z 0 80 50 | wrong meaning: have seen
+translation-bo-en-046 AD 0 80 50 | wrong meaning: heard you
+translation-bo-en-046 AG,AN 100 100 100 | clean
+translation-bo-en-046 AI 0 80 50 | wrong meaning: understood
+translation-bo-en-046 AJ 0 80 50 | wrong meaning: "I know"
+translation-bo-en-046 AK 0 80 50 | wrong meaning: "I saw"
+translation-bo-en-047 A,AD,AK 95 90 100 | literal "morning tea" for breakfast, otherwise accurate
+translation-bo-en-047 B 60 90 100 | tsampa dropped, "completely exhausted" overstates
+translation-bo-en-047 C 100 100 100 | clean
+translation-bo-en-047 D 0 70 50 | unrelated meaning, no tsampa or energy
+translation-bo-en-047 E 60 95 100 | noodles instead of tsampa
+translation-bo-en-047 F 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 G,K 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 H 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 I 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 J 55 90 100 | tsampa dropped, "weak and tired" shifts nuance
+translation-bo-en-047 L 100 100 100 | clean
+translation-bo-en-047 M 45 90 100 | drinking tea instead of eating tsampa, energy meaning shifted
+translation-bo-en-047 N 50 85 100 | drinking tea instead of eating tsampa
+translation-bo-en-047 O 50 95 100 | butter tea instead of tsampa
+translation-bo-en-047 P 95 85 100 | literal morning tea, slightly heavy phrasing
+translation-bo-en-047 Q,AJ 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 R 35 85 100 | butter instead of tsampa, "useless" wrong
+translation-bo-en-047 S 100 100 100 | clean
+translation-bo-en-047 T 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 U 55 90 100 | tsampa dropped, exaggerated "function at all"
+translation-bo-en-047 V 90 80 100 | awkward "tsampa for morning tea"
+translation-bo-en-047 W 90 80 100 | "powerless" calque, morning tea literal
+translation-bo-en-047 X 95 95 100 | breakfast rendered as "in the morning", fine
+translation-bo-en-047 Y 35 40 80 | tea and bread instead of tsampa, clumsy rambling
+translation-bo-en-047 Z 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 AA 0 70 30 | unrelated text
+translation-bo-en-047 AB 90 80 100 | "powerless" calque, morning tea literal
+translation-bo-en-047 AC 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 AE 0 60 30 | unrelated text
+translation-bo-en-047 AF 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 AG 0 85 50 | wrong meaning: tea, staying awake at night
+translation-bo-en-047 AH 92 85 100 | "not energetic" slightly weak, literal morning tea
+translation-bo-en-047 AI 95 85 100 | slightly awkward structure, literal morning tea
+translation-bo-en-047 AL 95 90 100 | literal "morning tea" for breakfast
+translation-bo-en-047 AM 55 95 100 | hot congee instead of tsampa
+translation-bo-en-047 AN 55 95 100 | "anything" instead of tsampa
+translation-bo-en-047 AO 60 90 100 | snack instead of tsampa
+translation-bo-en-048 A 25 80 100 | tsampa, ginger, baking invented; onion dropped
+translation-bo-en-048 B 25 80 100 | dumplings, ginger, mixing instead of frying
+translation-bo-en-048 C 95 90 100 | accurate, generic "meat pastries"
+translation-bo-en-048 D 15 85 100 | sausages, intestines invented
+translation-bo-en-048 E 100 90 100 | accurate, slightly passive phrasing
+translation-bo-en-048 F 95 75 100 | mixed passive construction awkward
+translation-bo-en-048 G 10 90 100 | meat slices, liver, kidneys invented
+translation-bo-en-048 H 45 90 100 | batter, bowl; garlic dropped
+translation-bo-en-048 I 92 95 100 | generic "meat patty", accurate otherwise
+translation-bo-en-048 J 92 90 100 | generic "meat patties", accurate otherwise
+translation-bo-en-048 K 98 90 100 | accurate, passive phrasing
+translation-bo-en-048 L 95 70 100 | awkward "meat and onion, garlic" list
+translation-bo-en-048 M 98 95 100 | clean
+translation-bo-en-048 N 5 80 70 | generic text, none of the content
+translation-bo-en-048 O 97 92 100 | accurate, passive phrasing
+translation-bo-en-048 P 15 75 100 | tsampa, spices, vegetable wrapper invented
+translation-bo-en-048 Q 0 85 30 | unrelated text
+translation-bo-en-048 R 98 92 100 | accurate, passive phrasing
+translation-bo-en-048 S 15 55 100 | fat, intestine, spleen invented; muddled
+translation-bo-en-048 T 100 95 100 | clean
+translation-bo-en-048 U 30 90 100 | dumplings boiled, garlic dropped
+translation-bo-en-048 V 20 90 100 | meat slices in pan, no dough or garlic
+translation-bo-en-048 W 20 50 100 | untranslated tsong/soggpa, clay pot roasting invented
+translation-bo-en-048 X 85 90 100 | adds "other ingredients"
+translation-bo-en-048 Y 60 85 100 | spices instead of garlic, thin wrapper
+translation-bo-en-048 Z 95 95 100 | green onions for onion, otherwise accurate
+translation-bo-en-048 AA 98 95 100 | clean
+translation-bo-en-048 AB 25 90 100 | meat slices in pan, no dough or garlic
+translation-bo-en-048 AC 97 95 100 | clean, "meat flatbread" acceptable
+translation-bo-en-048 AD 0 60 30 | unrelated tea text
+translation-bo-en-048 AE 5 75 50 | flour and butter in a bag, wrong
+translation-bo-en-048 AF 40 85 100 | filling mixture, garlic dropped, no dough
+translation-bo-en-048 AG 98 95 100 | clean
+translation-bo-en-048 AH 0 40 20 | unrelated garbled text
+translation-bo-en-048 AI 15 40 80 | stew, broth invented; muddled
+translation-bo-en-048 AJ 0 85 40 | unrelated: leather bag sewing
+translation-bo-en-048 AK 25 90 100 | meat slices, fat, container; no dough or garlic
+translation-bo-en-048 AL 50 75 100 | dried meat for garlic, bag for dough
+translation-bo-en-048 AM 98 92 100 | accurate, passive phrasing
+translation-bo-en-048 AN 75 90 100 | wrong dish name momos
+translation-bo-en-048 AO 65 90 100 | fat instead of onion
+translation-bo-en-048 AP 85 95 100 | "mix into dough" instead of wrap inside

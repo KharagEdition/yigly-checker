@@ -1,12 +1,15 @@
 package com.kharagedition.yiglychecker.di
 
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,6 +43,7 @@ object NetworkModule {
 
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
+            .addInterceptor(RequestIdInterceptor())
             .addInterceptor(loggingInterceptor)
             .authenticator(tokenAuthenticator)
             .connectTimeout(30, TimeUnit.SECONDS)
@@ -68,8 +72,14 @@ object NetworkModule {
     @Singleton
     fun provideAssistantRepository(
         api: YiglyCheckerApi,
-        gson: Gson
+        gson: Gson,
+        appPreferences: AppPreferences
     ): AssistantRepository {
-        return AssistantRepositoryImpl(api, gson)
+        // Text longer than the plan's characters-per-request is refused before it is sent, and so are
+        // Rewrite/Tone, Translate and Write once their daily words are used up.
+        return PlanLimitedAssistantRepository(
+            AssistantRepositoryImpl(api, gson),
+            onExtrasUsedUp = { refusal -> appPreferences.cachedQuota?.let { appPreferences.cachedQuota = it.withExtrasUsedUp(refusal) } }
+        ) { appPreferences.cachedQuota }
     }
 }

@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker
 
 import android.app.Application
 import android.content.Context
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.util.LocaleHelper
 import dagger.hilt.android.HiltAndroidApp
 
@@ -16,5 +17,11 @@ class YiglyCheckerApplication : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.applyLocaleContext(base))
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Product events for the app and the floating assistant (docs/design/FEEDBACK-AND-TRACKING.md).
+        Analytics.init(this)
     }
 }

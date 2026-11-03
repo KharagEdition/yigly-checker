@@ -15,8 +15,10 @@ import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
 import Link from "next/link";
 import { TOOLS } from "@/data/tools";
+import { useT } from "@/lib/i18n";
 
 export default function HomePage() {
+  const t = useT();
   // Nav menu state was moved into NavBar component
 
   const fadeInUp = {
@@ -86,20 +88,21 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 tracking-tight leading-tight">
-                Perfect Tibetan Writing with{" "}
+                {t("hero.titleBefore")}
                 <span className="text-primary">Yigly Checker</span>
+                {t("hero.titleAfter")}
               </h1>
               <p className="text-lg md:text-xl text-foreground-secondary mb-8 leading-relaxed">
-                Professional AI-powered grammar checker designed for Tibetan
-                language. Write with confidence, clarity, and cultural
-                authenticity.
+                {t("hero.subtitle")}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/writing"
+                  data-cta="start_writing"
+                  data-cta-location="hero"
                   className="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary text-base font-medium rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors shadow-sm"
                 >
-                  Start Writing Free
+                  {t("hero.ctaStart")}
                   <svg
                     className="ml-2 h-5 w-5"
                     fill="none"
@@ -116,9 +119,11 @@ export default function HomePage() {
                 </Link>
                 <a
                   href="#how-it-works"
+                  data-cta="how_it_works"
+                  data-cta-location="hero"
                   className="inline-flex items-center justify-center px-6 py-3 bg-surface border border-border text-foreground text-base font-medium rounded-lg hover:bg-surface-hover transition-all"
                 >
-                  See How It Works
+                  {t("hero.ctaHow")}
                 </a>
               </div>
             </div>
@@ -137,7 +142,7 @@ export default function HomePage() {
                     <div className="w-3 h-3 rounded-full bg-success opacity-80"></div>
                   </div>
                   <div className="ml-4 text-sm font-medium text-foreground-secondary">
-                    Editor
+                    {t("hero.editor")}
                   </div>
                 </div>
                 <div className="p-6">
@@ -163,7 +168,7 @@ export default function HomePage() {
                     />
                   </svg>
                   <span className="text-sm font-medium text-foreground">
-                    AI Powered
+                    {t("hero.aiPowered")}
                   </span>
                 </div>
               </motion.div>
@@ -185,11 +190,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-              Features That Make Writing Better
+              {t("features.title")}
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-              Comprehensive tools to improve your Tibetan writing, from grammar
-              corrections to style enhancement.
+              {t("features.intro")}
             </p>
           </div>
           <FeatureShowcase />
@@ -231,10 +235,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-              Free Tibetan writing tools
+              {t("tools.title")}
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-              Most have a free quick check — no sign-in needed.
+              {t("tools.intro")}
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

@@ -24,6 +24,9 @@ const MODEL_PRICING: Record<string, { inputPerMillion: number; outputPerMillion:
   'inclusionai/ling-3.0-flash':   { inputPerMillion: 0.021, outputPerMillion: 0.063, cachedInputPerMillion: 0.0042 }, // Novita
   'deepseek/deepseek-v4-flash':   { inputPerMillion: 0.09,  outputPerMillion: 0.18,  cachedInputPerMillion: 0.018 },  // DeepInfra fp8
   'deepseek/deepseek-v4.1-flash': { inputPerMillion: 0.14,  outputPerMillion: 0.42,  cachedInputPerMillion: 0.0042 }, // DeepInfra fp8
+  // Tibetan model chain: OpenRouter list prices (benchmark/models.json); cached price not measured yet
+  'deepseek/deepseek-v4.1-flash-1017': { inputPerMillion: 0.147, outputPerMillion: 0.441 }, // DeepInfra fp8
+  'tencent/hy3':                       { inputPerMillion: 0.083, outputPerMillion: 0.33 },  // Tencent fp8
 };
 
 /**

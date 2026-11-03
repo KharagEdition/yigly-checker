@@ -1,0 +1,3 @@
+grammar-bo-285 H,J,T,AL 100 100 100 100 | equals the answer key
+grammar-bo-286 A,B,C,D,E,F,G,K,L,O,Q,R,T,V,X,Y,AC,AD,AF,AI,AK,AL,AM,AN 100 100 100 100 | equals the answer key
+grammar-bo-287 A,F,S,U,W,AF,AJ 100 100 100 100 | equals the answer key

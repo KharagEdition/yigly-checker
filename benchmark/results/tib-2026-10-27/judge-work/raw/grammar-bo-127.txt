@@ -1,0 +1,66 @@
+grammar-bo-505 A,B,I 75 100 100 80 | la-don སྟེང་སུ not corrected to དུ, rest clean
+grammar-bo-505 D 100 60 60 75 | all fixed but ཁ་པར་སྒོ changed to ཁ་བརྒྱབ, altering the phone instruction
+grammar-bo-505 E 75 70 95 65 | སུ left; wrong honorific ཕྱག for students' hands
+grammar-bo-505 F 100 80 100 90 | all fixed; needless པའི inserted before ཅ་ལག
+grammar-bo-505 G,J,O 0 100 100 30 | returned input unchanged
+grammar-bo-505 H 0 10 60 10 | no error fixed; many wrong particles introduced (གིས, གྱིས, ཀྱིས, ཅིང)
+grammar-bo-505 L 100 85 100 90 | all fixed; needless དུ added after ནང
+grammar-bo-505 M 0 35 60 15 | no error fixed; added རྒྱལ, broke ཅ་ལག, ཁ་པར turned into ཁ་སར
+grammar-bo-505 N 75 75 95 75 | སུ left; བཀྱགས replaced by བརྐྱངས needlessly
+grammar-bo-505 Q 50 70 95 50 | ཨངགྲངས and སུ left; wrong honorific ཕེབས for students
+grammar-bo-505 R 75 75 100 70 | added དུ but kept སུ, giving སྟེང་དུ་སུ
+grammar-bo-505 S 25 100 100 40 | only ཨང་གྲངས tsheg fixed; three errors left
+grammar-bo-505 T 25 85 100 35 | only tsheg fixed; wrong shad added after ཆོག
+grammar-bo-505 X,Y,AJ 50 100 100 60 | སུ and རྒན་ལག left
+grammar-bo-505 AA 75 70 100 70 | སྤྲོད་གི left; ནང་དུ added, tsheg removed in རུང་།
+grammar-bo-505 AB 50 100 100 60 | genitive གི and la-don སུ left
+grammar-bo-505 AC 75 100 100 80 | genitive སྤྲོད་གི not corrected, rest clean
+grammar-bo-505 AE 75 75 95 75 | སུ left; བཀྱགས replaced by བསྒྲེངས needlessly
+grammar-bo-505 AF 100 70 95 75 | all fixed; typo སྨྱུ་གུ introduced
+grammar-bo-505 AG 50 70 85 50 | གི and རྒན་ལག left; བཀྱགས turned into wrong བཀྱད
+grammar-bo-505 AH 100 35 85 60 | all fixed; wrong honorifics ཕེབས, བཞུགས, གསུང for students
+grammar-bo-505 AI 75 85 100 70 | གི left; wrong shad added after ཆོག
+grammar-bo-505 AK 100 55 90 80 | all fixed; ཚོ to ཁག and ལ to པ་ལས rewording
+grammar-bo-505 AL 50 80 100 55 | སུ and རྒན་ལག left; needless འདི added
+grammar-bo-506 P 50 25 85 55 | clean control: honorifics བཞུགས, བཞེས added for villagers, ཞིང to ཤིང
+grammar-bo-506 Q 60 30 95 70 | clean control: ergative ཚང་མས added twice, འཛུགས to བཞེངས
+grammar-bo-506 AA 60 30 90 65 | clean control: རེད to ཡོད twice, wrong past stem བཙུགས
+grammar-bo-506 AB,AC,AI 75 75 95 80 | clean control: needless honorific བཞུགས for villagers
+grammar-bo-506 AK 100 75 100 95 | clean control: needless synonym swap དེ་རྗེས to དེ་ནས
+grammar-bo-507 A 70 75 100 75 | first འགྲོ honorific left; needless shads added
+grammar-bo-507 B,D,I 70 100 100 80 | honorific འགྲོ་དགོས not changed to ཕེབས, rest clean
+grammar-bo-507 C 35 60 70 40 | only one honorific fixed; བཟོས wrongly changed to བཞེས
+grammar-bo-507 E,O,T,AF,AH,AJ 0 100 100 35 | returned input unchanged
+grammar-bo-507 F 35 75 100 45 | only ergative fixed; needless shads added
+grammar-bo-507 G 100 75 100 90 | all fixed; needless ཕྱག་ལས་ལ for ལས་ཀར
+grammar-bo-507 H,S,U,Z,AD,AE,AL 35 100 100 50 | only ergative fixed; both honorifics left
+grammar-bo-507 J 70 75 100 70 | ergative ཚོ་གྱིས left; needless ནི added
+grammar-bo-507 K 100 65 100 85 | all fixed; ཕྱག་ལས་སུ and ཕུལ needless edits
+grammar-bo-507 L 100 75 100 90 | all fixed; needless ཕྱག་ལས་སུ
+grammar-bo-507 M 70 55 95 70 | first honorific left; ཕྱག་ལས་ལ, needless honorific གནང for doctors
+grammar-bo-507 N,AG 100 70 100 85 | all fixed; needless honorific གནང for doctors
+grammar-bo-507 P 100 15 45 55 | all fixed but rewritten: tired becomes rested, home becomes bedroom, many edits
+grammar-bo-507 Q 100 55 100 85 | all fixed; ཕྱག་ལས་ལ, ཐུགས་ཐང, འབུལ needless edits
+grammar-bo-507 R 100 65 100 85 | all fixed; needless ཕྱག་ལས་ལ and ཕུལ
+grammar-bo-507 V 35 55 90 40 | ergative and ཡོང left; ungrammatical བསྔགས་བརྗོད་གནང་བྱེད
+grammar-bo-507 W 70 80 100 75 | first honorific left; needless འབུལ
+grammar-bo-507 Y 70 100 100 80 | ergative ཚོ་གྱིས not corrected, rest clean
+grammar-bo-507 AA 70 30 75 45 | ergative left; garbled དགའ་པོ་གནང་ཆུང, wrong ཞལ་ཆབ added
+grammar-bo-507 AB 70 65 100 75 | first honorific left; needless དགའ་བ, ཕེབས་པའི་དུས་སུ
+grammar-bo-507 AI 100 65 100 85 | all fixed; ཕྱག་ལས་ལ and doctors' གནང needless
+grammar-bo-507 AK 100 45 80 75 | all fixed; doctors' གནང, home changed to bedroom གཟིམ་ཤག
+grammar-bo-507 AM 70 80 100 75 | first honorific left; needless ཕུལ
+grammar-bo-508 A,C,E,H,I,J,K,O,S,T,W,AB,AC,AJ,AM,AN 0 100 100 35 | returned input unchanged
+grammar-bo-508 B,N,AD,AF,AG,AI 50 100 100 70 | final particle གྱུར་ལོ not corrected to རོ
+grammar-bo-508 D 0 85 100 30 | no error fixed; extra shad after ཅིང
+grammar-bo-508 F,P,U,AL 55 100 100 70 | first fixed; གྱུར་ལོ wrongly changed to ཏོ instead of རོ
+grammar-bo-508 G 0 40 70 20 | no error fixed; dropped མ in ཉི་མ, bare vowel ོ garbled
+grammar-bo-508 L 55 75 100 65 | wrong ཏོ for རོ; needless བསླབས to སྦྱངས
+grammar-bo-508 Q 0 55 90 30 | no error fixed; wrong ཤར་པ, added པས
+grammar-bo-508 V 55 100 100 70 | first fixed; གྱུར་ལོ wrongly changed to སོ instead of རོ
+grammar-bo-508 X 55 75 100 65 | wrong ཏོ for རོ; needless སོན to ས་བོན
+grammar-bo-508 Y 55 60 85 55 | wrong ཏོ for རོ; བཏབ corrupted to ཏོབ
+grammar-bo-508 Z 55 85 100 65 | wrong ཏོ for རོ; extra shad after ཅིང
+grammar-bo-508 AE 55 70 100 60 | wrong ཏོ for རོ; extra shads, double shad at end
+grammar-bo-508 AH 0 80 100 30 | no error fixed; needless དགོང་མོའི
+grammar-bo-508 AO 55 70 100 60 | wrong ཏོ for རོ; extra double shads added

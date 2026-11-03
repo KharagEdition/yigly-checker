@@ -10,6 +10,8 @@
 export interface LoginRequest {
   firebaseToken: string;
   fcmToken?: string;
+  /** Name typed at email sign-up (the first token may not carry it). */
+  name?: string;
 }
 
 export interface LoginResponse {
@@ -64,7 +66,7 @@ export interface GrammarCheckResponse {
   corrections: Correction[];
   correctionGroups?: unknown[];
   suggestions: string[];
-  meta?: { model?: string; provider?: string; processingTimeMs?: number };
+  meta?: AiMeta;
   /** Which backend engine produced the result (v2 only). */
   engine?: "languagetool" | "llm+diff";
   /** Correction counts by error type (v2 only). */
@@ -85,6 +87,8 @@ export interface ToneAdjustRequest {
   tone: ToneType;
   language?: string;
   variations?: number;
+  /** Skip the server's cache and write new versions ("3 more"). */
+  fresh?: boolean;
 }
 
 // --------------------------------------------
@@ -106,6 +110,7 @@ export interface HumanizeResponse {
   humanized: string;
   voice: HumanizeVoice;
   language: string;
+  meta?: AiMeta;
 }
 
 export interface ToneAdjustResponse {
@@ -113,6 +118,7 @@ export interface ToneAdjustResponse {
   tone: string;
   language: string;
   variations: string[];
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
@@ -125,11 +131,14 @@ export interface TranslateRequest {
   targetLang: string;
 }
 
+/** Backend POST /v1/translation/translate → data. */
 export interface TranslateResponse {
-  original_text: string;
-  translated_text: string;
-  source_language: string;
-  target_language: string;
+  original: string;
+  translated: string;
+  sourceLang: string;
+  targetLang: string;
+  notes?: string | null;
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
@@ -145,17 +154,70 @@ export interface ContentGenerateRequest {
   maxLength?: number;
 }
 
+/** The full text, after the stream from POST /v1/content/generate has finished. */
 export interface ContentGenerateResponse {
-  generated_content: string;
-  style: string;
-  language: string;
+  text: string;
+  /** From the stream's `done` event. */
+  meta?: AiMeta;
 }
 
 // --------------------------------------------
 // Quota Types
 // --------------------------------------------
 
+export type Plan = "free" | "starter" | "premium";
+
+/** Word usage for the current period (backend GET /v1/user/quota → quota.words). */
+export interface WordUsage {
+  unit: "words";
+  period: "day" | "month";
+  used: number;
+  /** null = unlimited */
+  limit: number | null;
+  /** null = unlimited */
+  remaining: number | null;
+  /** Characters per request; null = no plan cap. */
+  maxChars: number | null;
+  resetAt: string;
+  isExceeded: boolean;
+  usedToday?: number;
+  tibetanSyllableWeight?: number;
+  /** Free plan: the shared daily allowance for Rewrite, Translate and Write. */
+  extras?: { used: number; limit: number; remaining: number; isExceeded: boolean };
+}
+
+// --------------------------------------------
+// Documents
+// --------------------------------------------
+
+/** A saved document as listed (no formatted content). */
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  /** Plain text. */
+  content: string;
+  preview: string;
+  /** Epoch milliseconds. */
+  lastEdited: number;
+  corrections: number;
+}
+
+export interface SavedDocument extends DocumentSummary {
+  /** The web editor's formatted version (serialized TipTap JSON), if saved from the web. */
+  richContent?: string;
+}
+
+export interface DocumentInput {
+  title?: string;
+  content?: string;
+  richContent?: string;
+}
+
 export interface QuotaResponse {
+  plan?: Plan;
+  unlimited?: boolean;
+  words?: WordUsage;
+  /** Legacy fields (servers before the switch to words). */
   tier: "free" | "paid";
   used: {
     inputTokens: number;
@@ -205,4 +267,186 @@ export interface ApiError {
   code: string;
   message: string;
   statusCode: number;
+}
+
+// --------------------------------------------
+// Me and profile (shared with the Android and iOS apps; see docs/design/PROFILE.md)
+// --------------------------------------------
+
+export interface Me {
+  uid: string;
+  email: string;
+  name: string;
+  picture?: string | null;
+  plan?: Plan;
+  tier: "free" | "paid";
+  unlimited: boolean;
+  /** ISO time the account was created. */
+  memberSince?: string | null;
+}
+
+export type RewriteStyle = "simple" | "formal" | "standard" | "shorter" | "longer" | "academic" | "funny";
+
+export interface ProfilePreferences {
+  interfaceLanguage?: "en" | "bo";
+  rewriteStyle?: RewriteStyle;
+  translateTo?: string;
+  autoCheck?: boolean;
+  voiceSample?: string;
+}
+
+export interface Profile {
+  ageGroup?: string;
+  gender?: string;
+  country?: string;
+  region?: string;
+  occupation?: string;
+  tibetanLevel?: string;
+  writesFor?: string[];
+  heardFrom?: string;
+  preferences?: ProfilePreferences;
+  consent?: { analytics: boolean; marketing: boolean; research: boolean };
+}
+
+/** Any subset of the profile; preferences and consent merge field by field on the server. */
+export type ProfilePatch = Omit<Partial<Profile>, "preferences" | "consent"> & {
+  preferences?: Partial<ProfilePreferences>;
+  consent?: Partial<NonNullable<Profile["consent"]>>;
+};
+
+// --------------------------------------------
+// AI results: request id and model (docs/design/FEEDBACK-AND-TRACKING.md)
+// --------------------------------------------
+
+/** `data.meta` of an AI response: which model answered. */
+export interface AiMeta {
+  model?: string;
+  provider?: string;
+  processingTimeMs?: number;
+}
+
+/** Kept with every AI result so feedback can point at it. */
+export interface AiCall {
+  /** The UUID sent as X-Request-ID (the server stores the model under it). */
+  requestId: string;
+  meta?: AiMeta;
+}
+
+// --------------------------------------------
+// Feedback (POST /v1/feedback)
+// --------------------------------------------
+
+export type FeedbackFeature = "grammar" | "tone" | "translation" | "humanize" | "content" | "keyboard" | "general";
+export type FeedbackRating = "up" | "down";
+export type FeedbackIssue =
+  | "wrong_correction"
+  | "missed_error"
+  | "wrong_translation"
+  | "changed_meaning"
+  | "unnatural"
+  | "bad_tibetan"
+  | "wrong_language"
+  | "too_slow"
+  | "offensive"
+  | "app_bug"
+  | "other";
+
+export type SuggestionStatus = "pending" | "accepted" | "dismissed";
+
+export interface ReportedSuggestion {
+  original?: string;
+  replacement?: string;
+  type?: string;
+  status?: SuggestionStatus;
+}
+
+export interface FeedbackRequest {
+  feature: FeedbackFeature;
+  requestId?: string;
+  /** Omitted for "Report a problem". */
+  rating?: FeedbackRating;
+  issues?: FeedbackIssue[];
+  comment?: string;
+  /** What the user sent (≤ 10 000 chars). */
+  inputText?: string;
+  /** What the user saw (≤ 20 000 chars). */
+  outputText?: string;
+  /** Grammar, feedback on one suggestion only. */
+  suggestion?: { original?: string; replacement?: string; type?: string };
+  /** What the user says the result should have been (≤ 20 000 chars). */
+  expectedText?: string;
+  /** Full report on a check: every suggestion and what the user did with it. */
+  suggestions?: ReportedSuggestion[];
+  /** The document the text belongs to, so a report can be traced back. */
+  documentId?: string;
+  documentTitle?: string;
+  model?: string;
+  provider?: string;
+  language?: string;
+  sourceLanguage?: string;
+  targetLanguage?: string;
+  tone?: string;
+  voice?: string;
+  platform: "web";
+  anonId?: string;
+  appVersion?: string;
+  screen?: string;
+}
+
+// --------------------------------------------
+// Events (POST /v1/events). Names: backend/src/analytics/event-names.ts (CLIENT_EVENTS).
+// --------------------------------------------
+
+export type ClientEventName =
+  | "app_opened"
+  | "screen_viewed"
+  | "cta_clicked"
+  | "signup_started"
+  | "onboarding_age_selected"
+  | "profile_updated"
+  | "check_requested"
+  | "suggestion_shown"
+  | "suggestion_accepted"
+  | "suggestion_rejected"
+  | "tone_selected"
+  | "humanize_voice_selected"
+  | "translate_pair_selected"
+  | "text_copied"
+  | "document_created"
+  | "document_opened"
+  | "document_exported"
+  | "ui_language_changed"
+  | "writing_language_selected"
+  | "paywall_viewed"
+  | "plan_selected"
+  | "purchase_started"
+  | "purchase_failed"
+  | "free_try_used"
+  | "free_try_limit_hit"
+  | "feedback_prompt_shown"
+  | "feedback_opened"
+  | "feedback_dismissed"
+  | "sign_in_method_selected"
+  | "error_shown";
+
+/** Flat values only; never the user's text. */
+export type EventProps = Record<string, string | number | boolean | null | undefined>;
+
+export interface ClientEvent {
+  event: ClientEventName;
+  ts: string;
+  eventId: string;
+  screen?: string;
+  props?: Record<string, string | number | boolean | null>;
+}
+
+export interface EventBatch {
+  platform: "web";
+  anonId: string;
+  sessionId: string;
+  appVersion: string;
+  osVersion?: string;
+  deviceModel?: string;
+  locale?: string;
+  events: ClientEvent[];
 }

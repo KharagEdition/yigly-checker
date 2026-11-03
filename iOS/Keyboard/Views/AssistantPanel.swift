@@ -1,123 +1,99 @@
 import SwiftUI
 import YiglyCore
 
-/// The Yigly panel that replaces the keys: run a feature, then apply results
-/// straight into the text field.
+/// The ✨ panel that replaces the keys (docs/design/ASSISTANT.md, screen 2 of
+/// docs/design/mobile-board.html): black and white, light/dark from `Palette`.
+/// The panel has a fixed height (`KeyboardMetrics.keysHeight`), so results scroll inside it.
 struct AssistantPanel: View {
     @ObservedObject var assistant: AssistantModel
+    @ObservedObject var feedback: FeedbackCenter
+
+    init(assistant: AssistantModel) {
+        self.assistant = assistant
+        self.feedback = assistant.feedback
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let blocker = assistant.blocker {
-                Message(icon: "lock", text: blocker)
+                NoticeCard(icon: "lock", text: blocker)
+                Spacer(minLength: 0)
+            } else if feedback.form != nil {
+                KeyboardFeedbackForm(center: feedback)
             } else {
-                Controls(assistant: assistant)
-                Results(assistant: assistant)
+                switch assistant.feature {
+                case .check: CheckTab(assistant: assistant)
+                case .rewrite: RewriteTab(assistant: assistant)
+                case .humanize: HumanizeTab(assistant: assistant)
+                case .translate: TranslateTab(assistant: assistant)
+                }
             }
         }
         .padding(.horizontal, 10)
-        .padding(.top, 4)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Palette.panel)
+        .onAppear { assistant.panelOpened() }
     }
 }
 
-private struct Controls: View {
+// MARK: - Check
+
+private struct CheckTab: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
-        HStack(spacing: 6) {
-            switch assistant.feature {
-            case .check:
-                Text("Grammar, spelling and punctuation").font(.footnote).foregroundColor(.secondary)
-            case .tone:
-                Chips(options: Tone.allCases, selected: $assistant.tone, title: { $0.rawValue.capitalized })
-            case .translate:
-                Chips(options: ["en", "bo"], selected: $assistant.targetLanguage,
-                      title: { $0 == "en" ? "→ English" : "→ བོད་ཡིག" })
-            case .humanize:
-                Chips(options: HumanizeVoice.allCases, selected: $assistant.voice, title: { $0.rawValue.capitalized })
-            }
+        HStack(spacing: 8) {
+            Text("Grammar, spelling and punctuation")
+                .font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
             Spacer(minLength: 4)
-            Button(action: assistant.run) {
-                Text(runTitle)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.onYigly)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(Color.yigly))
+            if case .corrections(let corrections) = assistant.checkPhase {
+                Button("Fix all (\(corrections.count))", action: assistant.applyAll).buttonStyle(.yiglyPrimary)
+            } else {
+                Button("Check", action: assistant.runCheck)
+                    .buttonStyle(.yiglyPrimary)
+                    .disabled(assistant.checkPhase == .loading)
             }
         }
-    }
-
-    private var runTitle: String {
-        switch assistant.feature {
-        case .check: return "Check"
-        case .tone: return "Rewrite"
-        case .translate: return "Translate"
-        case .humanize: return "Humanize"
-        }
-    }
-}
-
-private struct Chips<Option: Hashable>: View {
-    let options: [Option]
-    @Binding var selected: Option
-    let title: (Option) -> String
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(options, id: \.self) { option in
-                    Button { selected = option } label: {
-                        Text(title(option))
-                            .font(.system(size: 13, weight: option == selected ? .semibold : .regular))
-                            .foregroundColor(.keyText)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(option == selected ? Color.characterKey : Color.functionKey))
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct Results: View {
-    @ObservedObject var assistant: AssistantModel
-
-    var body: some View {
-        switch assistant.phase {
-        case .idle:
-            Message(icon: "text.cursor",
-                    text: "Works on the text in this field, or on your selection.")
-        case .loading:
-            HStack { Spacer(); ProgressView(); Spacer() }.padding(.top, 30)
-        case .failed(let message):
-            Message(icon: "exclamationmark.triangle", text: message)
-        case .allGood:
-            Message(icon: "checkmark.seal", text: "Looks good. No issues found.")
-        case .corrections(let corrections):
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    Button { assistant.applyAll() } label: {
-                        Label("Fix all (\(corrections.count))", systemImage: "wand.and.stars")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.yigly)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                switch assistant.checkPhase {
+                case .idle, .result:
+                    Hint(text: "Works on the text in this field, or on your selection.")
+                case .loading:
+                    SkeletonCards(count: 2)
+                case .failed(let message):
+                    NoticeCard(icon: "exclamationmark.triangle", text: message)
+                case .allGood:
+                    NoticeCard(icon: "checkmark.seal", text: "Looks good. No issues found.")
+                    checkThumbs
+                case .corrections(let corrections):
                     ForEach(corrections) { correction in
                         CorrectionCard(correction: correction,
-                                       canApply: assistant.canApplySingle,
-                                       apply: { assistant.apply(correction) })
+                                       canAccept: assistant.canApplySingle,
+                                       accept: { assistant.apply(correction) },
+                                       dismiss: { assistant.dismiss(correction) },
+                                       wrong: {
+                                           assistant.feedback.reportSuggestion(assistant.suggestionFeedback(correction))
+                                       })
                     }
+                    checkThumbs
                 }
             }
-        case .rewrites(let rewrites):
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(rewrites.enumerated()), id: \.offset) { _, rewrite in
-                        RewriteCard(text: rewrite, use: { assistant.use(rewrite) })
-                    }
-                }
+        }
+    }
+}
+
+private extension CheckTab {
+    /// 👍/👎 for the whole check and "Report a problem with this check", under the results —
+    /// after any finished check, including "Looks good" and after everything was handled (1.5).
+    @ViewBuilder var checkThumbs: some View {
+        if let subject = assistant.checkFeedback {
+            HStack(spacing: 8) {
+                CheckReportButton(center: assistant.feedback, subject: subject, size: 11)
+                Spacer(minLength: 0)
+                FeedbackThumbs(center: assistant.feedback, subject: subject)
             }
         }
     }
@@ -125,64 +101,501 @@ private struct Results: View {
 
 private struct CorrectionCard: View {
     let correction: GrammarCorrection
-    let canApply: Bool
-    let apply: () -> Void
+    let canAccept: Bool
+    let accept: () -> Void
+    let dismiss: () -> Void
+    /// "Wrong suggestion?"
+    let wrong: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    if !correction.original.isEmpty {
-                        Text(correction.original).strikethrough().foregroundColor(.secondary)
-                        Image(systemName: "arrow.right").font(.system(size: 10)).foregroundColor(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                if !correction.original.isEmpty {
+                    Text(correction.original).foregroundColor(Palette.ink2)
+                    Image(systemName: "arrow.right").font(.system(size: 10)).foregroundColor(Palette.ink3)
+                }
+                Text(correction.replacement.isEmpty ? "(remove)" : correction.replacement)
+                    .fontWeight(.semibold)
+                    .foregroundColor(Palette.ink)
+            }
+            .font(.system(size: isTibetan(correction.original + correction.replacement) ? 17 : 15))
+            .lineLimit(1)
+            if !correction.explanation.isEmpty {
+                Text(correction.explanation).font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
+            }
+            HStack(spacing: 6) {
+                Button("Wrong suggestion?", action: wrong)
+                    .font(.system(size: 11))
+                    .foregroundColor(Palette.ink3)
+                    .buttonStyle(.plain)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Button("Dismiss", action: dismiss).buttonStyle(.yiglySecondary)
+                if canAccept {
+                    Button("Accept", action: accept).buttonStyle(.yiglyPrimary)
+                }
+            }
+        }
+        .padding(10)
+        .cardBorder(selected: false)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+// MARK: - Rewrite
+
+private struct RewriteTab: View {
+    @ObservedObject var assistant: AssistantModel
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
+
+    var body: some View {
+        let state = assistant.rewrite
+        LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(RewriteStyle.allCases) { style in
+                Tile(style: style,
+                     selected: state.selected == style,
+                     enabled: state.isEnabled(style)) { assistant.tapStyle(style) }
+            }
+        }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if let notice = assistant.rewriteNotice {
+                    NoticeCard(icon: "exclamationmark.triangle", text: notice)
+                } else {
+                    switch state.status {
+                    case .hint:
+                        Hint(text: "Tap a style to rewrite your text.")
+                    case .running:
+                        SkeletonCards(count: state.selected == .improve ? 1 : 3)
+                    case .results(let versions):
+                        ForEach(Array(versions.texts.enumerated()), id: \.offset) { index, text in
+                            ResultCard(text: text, selected: index == versions.chosen,
+                                       selectable: versions.texts.count > 1) {
+                                assistant.chooseVersion(index)
+                            }
+                        }
+                    case .unchanged:
+                        NoticeCard(icon: "checkmark.seal", text: "Looks good. Nothing to improve.")
+                    case .locked:
+                        ExtrasLockCard()
+                    case .failed(let message):
+                        NoticeCard(icon: "exclamationmark.triangle", text: message)
                     }
-                    Text(correction.replacement.isEmpty ? "(remove)" : correction.replacement)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.keyText)
                 }
-                .font(.system(size: 16))
-                if !correction.explanation.isEmpty {
-                    Text(correction.explanation).font(.caption).foregroundColor(.secondary).lineLimit(2)
-                }
-            }
-            Spacer(minLength: 4)
-            if canApply {
-                Button("Apply", action: apply)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.yigly)
             }
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.panelCard))
+
+        if case .results(let versions) = state.status, assistant.rewriteNotice == nil {
+            HStack(spacing: 8) {
+                if let subject = assistant.rewriteFeedback(versions.chosen) {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
+                if state.canAskForMore {
+                    Button(action: assistant.moreVersions) {
+                        Label("3 more \(state.selected.title) versions", systemImage: "arrow.clockwise")
+                            .lineLimit(1)
+                    }
+                    .buttonStyle(.yiglySecondary)
+                }
+                Spacer(minLength: 0)
+                Button("Use", action: assistant.useRewrite)
+                    .buttonStyle(.yiglyPrimary)
+                    .disabled(state.chosenText == nil)
+            }
+        }
     }
 }
 
-private struct RewriteCard: View {
-    let text: String
-    let use: () -> Void
+private struct Tile: View {
+    let style: RewriteStyle
+    let selected: Bool
+    let enabled: Bool
+    let action: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Text(text).font(.system(size: 15)).foregroundColor(.keyText).lineLimit(4)
-            Spacer(minLength: 4)
-            Button("Use", action: use)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(.yigly)
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Image(systemName: style.symbol).font(.system(size: 13))
+                Text(style.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundColor(selected ? Palette.paper : Palette.ink2)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Palette.ink : Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+            .contentShape(Rectangle())
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.panelCard))
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
+        .accessibilityLabel(style.title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-private struct Message: View {
+private extension RewriteStyle {
+    /// SF Symbol above the tile label.
+    var symbol: String {
+        switch self {
+        case .improve: return "wand.and.stars"
+        case .formal: return "briefcase"
+        case .simple: return "circle.lefthalf.filled"
+        case .shorter: return "text.badge.minus"
+        case .longer: return "text.badge.plus"
+        case .academic: return "graduationcap"
+        case .funny: return "face.smiling"
+        case .standard: return "text.alignleft"
+        }
+    }
+}
+
+// MARK: - Humanize
+
+private struct HumanizeTab: View {
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        let locked = assistant.humanizeLocked
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(HumanizeChoice.allCases) { choice in
+                    let ready = choice.isReady(voiceSample: assistant.preferences.voiceSample)
+                    Chip(title: choice == .myVoice && !ready ? "My voice · add sample" : choice.title,
+                         selected: assistant.humanizeChoice == choice) {
+                        assistant.humanizeChoice = choice
+                    }
+                }
+            }
+        }
+        .disabled(locked)
+        .opacity(locked ? 0.4 : 1)
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if locked {
+                    NoticeCard(icon: "crown", text: "Humanize is part of Premium.", upgrade: true)
+                } else if !assistant.voiceSampleReady {
+                    NoticeCard(icon: "person.wave.2",
+                               text: "My voice needs a sample of at least \(HumanizeChoice.minVoiceSampleLength) characters. Add a sample in Profile: open the Yigly Checker app › Profile › Writing preferences › My voice.")
+                } else {
+                    switch assistant.humanizePhase {
+                    case .idle, .allGood, .corrections:
+                        Hint(text: "Makes your text sound like a person wrote it, in the voice you pick.")
+                    case .loading:
+                        SkeletonCards(count: 1)
+                    case .failed(let message):
+                        NoticeCard(icon: "exclamationmark.triangle", text: message)
+                    case .result(let text):
+                        ResultCard(text: text, selected: true, selectable: false) {}
+                    }
+                }
+            }
+        }
+
+        if !locked {
+            HStack(spacing: 8) {
+                if let subject = assistant.humanizeFeedback {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
+                Spacer(minLength: 0)
+                if case .result = assistant.humanizePhase {
+                    Button("Try again", action: assistant.runHumanize).buttonStyle(.yiglySecondary)
+                    Button("Use", action: assistant.useHumanized).buttonStyle(.yiglyPrimary)
+                } else {
+                    Button("Humanize", action: assistant.runHumanize)
+                        .buttonStyle(.yiglyPrimary)
+                        .disabled(!assistant.voiceSampleReady || assistant.humanizePhase == .loading)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Translate
+
+private struct TranslateTab: View {
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        let locked = assistant.extrasLocked
+        HStack(spacing: 6) {
+            Text("To").font(.system(size: 12)).foregroundColor(Palette.ink3)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(assistant.translateTargets, id: \.self) { target in
+                        Chip(title: Self.title(target), selected: assistant.targetLanguage == target) {
+                            assistant.chooseTarget(target)
+                        }
+                    }
+                }
+            }
+            Button("Translate", action: assistant.runTranslate)
+                .buttonStyle(.yiglyPrimary)
+                .disabled(locked || assistant.translatePhase == .loading)
+        }
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if locked {
+                    ExtrasLockCard()
+                } else {
+                    switch assistant.translatePhase {
+                    case .idle, .allGood, .corrections:
+                        Hint(text: "Works on the text in this field, or on your selection.")
+                    case .loading:
+                        SkeletonCards(count: 1)
+                    case .failed(let message):
+                        NoticeCard(icon: "exclamationmark.triangle", text: message)
+                    case .result(let text):
+                        ResultCard(text: text, selected: true, selectable: false) {}
+                    }
+                }
+            }
+        }
+
+        if case .result = assistant.translatePhase, !locked {
+            HStack(spacing: 8) {
+                Button(action: assistant.copyTranslation) {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+                .buttonStyle(.yiglySecondary)
+                if let subject = assistant.translateFeedback {
+                    FeedbackThumbs(center: assistant.feedback, subject: subject)
+                }
+                Spacer(minLength: 0)
+                Button("Use", action: assistant.useTranslation).buttonStyle(.yiglyPrimary)
+            }
+        }
+    }
+
+    static func title(_ target: String) -> String {
+        switch target {
+        case "en": return "English"
+        case "bo": return "བོད་ཡིག"
+        default: return target.capitalized
+        }
+    }
+}
+
+// MARK: - Feedback
+
+/// The keyboard's compact "What went wrong?" (FEEDBACK-AND-TRACKING.md 1.1) and
+/// "Report a problem with this check" (1.5): issue chips, the notice, Send / Cancel.
+/// No comment or "What should it be?" box — a keyboard can't type into its own fields;
+/// the check report needs at least one chip instead (`missed_error` first), and the text
+/// and every suggestion with its status go along. Cancel after 👎 still sends the bare 👎.
+private struct KeyboardFeedbackForm: View {
+    @ObservedObject var center: FeedbackCenter
+
+    private let columns = [GridItem(.adaptive(minimum: 120), spacing: 6)]
+
+    var body: some View {
+        if let form = center.form {
+            Text(form.entry.title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                        ForEach(form.choices, id: \.self) { issue in
+                            IssueChip(issue: issue, selected: form.issues.contains(issue)) {
+                                center.toggle(issue)
+                            }
+                        }
+                    }
+                    Text(form.entry.notice)
+                        .font(.system(size: 11))
+                        .foregroundColor(Palette.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let error = form.error {
+                        Text(LocalizedStringKey(error)).font(.system(size: 12)).foregroundColor(Palette.ink)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Button("Cancel", action: center.dismiss)
+                    .buttonStyle(.yiglySecondary)
+                    .disabled(form.isSending)
+                Button("Send", action: center.send)
+                    .buttonStyle(.yiglyPrimary)
+                    .disabled(!form.canSend)
+            }
+        }
+    }
+}
+
+private struct IssueChip: View {
+    let issue: FeedbackRequest.Issue
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(issue.label)
+                .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+// MARK: - Shared pieces
+
+/// Tibetan text gets the (system) Tibetan font one step larger, per PROFILE.md.
+private func isTibetan(_ text: String) -> Bool {
+    text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) }
+}
+
+/// A result: serif text, 10 pt radius, 1 pt `line` border; the chosen one 1.5 pt `ink`.
+private struct ResultCard: View {
+    let text: String
+    let selected: Bool
+    let selectable: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        let tibetan = isTibetan(text)
+        Text(text)
+            .font(.system(size: tibetan ? 18 : 15, design: .serif))
+            .lineSpacing(tibetan ? 4 : 2)
+            .foregroundColor(Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .cardBorder(selected: selectable && selected)
+            .contentShape(Rectangle())
+            .onTapGesture { if selectable { choose() } }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selectable ? (selected ? [.isButton, .isSelected] : .isButton) : [])
+    }
+}
+
+/// Grey placeholder cards while a request runs.
+private struct SkeletonCards: View {
+    let count: Int
+
+    var body: some View {
+        ForEach(0..<count, id: \.self) { _ in
+            VStack(alignment: .leading, spacing: 6) {
+                RoundedRectangle(cornerRadius: 3).fill(Palette.line).frame(height: 9)
+                RoundedRectangle(cornerRadius: 3).fill(Palette.line).frame(height: 9).padding(.trailing, 60)
+            }
+            .padding(10)
+            .cardBorder(selected: false)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Working")
+    }
+}
+
+/// Errors, limits and empty states: a card in the tab, never only a toast.
+private struct NoticeCard: View {
     let icon: String
     let text: String
+    var upgrade = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: icon).foregroundColor(.secondary)
-            Text(text).font(.footnote).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: icon).font(.system(size: 13)).foregroundColor(Palette.ink)
+                Text(text).font(.system(size: 13)).foregroundColor(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if upgrade {
+                // Opens the website's pricing until in-app payments exist.
+                Button("Upgrade") { openURL(AppConfig.pricingURL) }.buttonStyle(.yiglyPrimary)
+            }
         }
-        .padding(.top, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .cardBorder(selected: false)
     }
+}
+
+private struct ExtrasLockCard: View {
+    var body: some View {
+        NoticeCard(icon: "lock",
+                   text: "Free includes 200 words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.",
+                   upgrade: true)
+    }
+}
+
+private struct Hint: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundColor(Palette.ink3)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+    }
+}
+
+/// Fully rounded chip: selected = `ink` fill, `paper` text.
+private struct Chip: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private extension View {
+    /// 10 pt card: `panel` fill, 1 pt `line` border (1.5 pt `ink` when chosen).
+    func cardBorder(selected: Bool) -> some View {
+        background(RoundedRectangle(cornerRadius: 10).fill(Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10)
+                .stroke(selected ? Palette.ink : Palette.line, lineWidth: selected ? 1.5 : 1))
+    }
+}
+
+/// Primary: `ink` fill, `paper` text. Secondary: `panel` fill, `line` border, `ink` text.
+struct YiglyButtonStyle: ButtonStyle {
+    let primary: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(primary ? Palette.paper : Palette.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 10).fill(primary ? Palette.ink : Palette.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(primary ? Palette.ink : Palette.line, lineWidth: 1))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+    }
+}
+
+extension ButtonStyle where Self == YiglyButtonStyle {
+    static var yiglyPrimary: YiglyButtonStyle { YiglyButtonStyle(primary: true) }
+    static var yiglySecondary: YiglyButtonStyle { YiglyButtonStyle(primary: false) }
 }

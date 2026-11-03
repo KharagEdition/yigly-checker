@@ -1,0 +1,18 @@
+grammar-bo-197 B,G,H,I,K,M,N,O,S,W,Y,AB,AD,AK,AN,AO 0 100 100 60 | returned unchanged; genitive ཀྱི not fixed
+grammar-bo-198 M 75 70 100 70 | clean control: added wrong tsheg before shad མེད་།
+grammar-bo-198 W 60 50 60 50 | clean control: ཉི་མ misspelled ཉིད་མ
+grammar-bo-199 C 0 75 100 50 | tsheg not fixed; needless བར to ལ
+grammar-bo-199 E,H,S,V,Z,AH,AI 0 100 100 60 | returned unchanged; missing tsheg remains
+grammar-bo-199 K 0 60 85 40 | tsheg not fixed; stray ལ inserted
+grammar-bo-199 O,T,AG 100 80 100 85 | fixed; needless ergative ང་ཚོས with intransitive འགྲོ
+grammar-bo-199 X 0 30 70 20 | tsheg not fixed; ངས་ཚོ and གིས garbled
+grammar-bo-199 AK 20 70 70 40 | tsheg issue resolved by dropping ད: wrong spelling རྩེམོ
+grammar-bo-199 AL 30 70 50 50 | split as རྩེ་མོ (peak), wrong word
+grammar-bo-199 AN 100 65 85 70 | fixed; ཡིན changed to ཡོད, wrong ending for future intent
+grammar-bo-200 A,B,E,I,L,P,W,Y,AA,AB,AH,AI,AK 100 80 95 90 | fixed; needless but fitting honorific བཞུགས for mother
+grammar-bo-200 F,J,K,O,T,V,AC,AD 0 100 100 60 | returned unchanged; la-don ཏུ not fixed
+grammar-bo-200 H,M,Q,R,S,U,Z,AE,AL 0 80 95 55 | la-don not fixed; needless honorific བཞུགས
+grammar-bo-200 X 100 65 85 75 | fixed; honorific བཞུགས and dropped རེད
+grammar-bo-200 AG 100 30 40 50 | fixed; added དང changes meaning, dropped རེད
+grammar-bo-200 AJ 100 60 90 80 | fixed; added ལགས, བཞུགས, ཡོད་པ་རེད
+grammar-bo-200 AN 100 40 40 60 | la-don fixed; ཕ་ཡུལ cut to ཡུལ, meaning shifted

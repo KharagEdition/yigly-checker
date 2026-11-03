@@ -18,5 +18,5 @@ App/GoogleService-Info.plist
 
 .DS_Store
 
-# Tibetan model: an 11 MB build product of tools/tibetan-lm (see its README)
-Keyboard/Resources/*.ylm
+# Keyboard/Resources/tibetan.ylm (11 MB) is committed on purpose: it is the trained
+# Tibetan model from tools/tibetan-lm; rebuilding it takes the full corpus pipeline.

@@ -2,6 +2,7 @@
 import React from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import { useT } from "@/lib/i18n";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -13,6 +14,7 @@ const fadeInUp = {
 };
 
 export default function Testimonial() {
+  const t = useT();
   const controls = useAnimation();
   const [ref, inView] = useInView({ threshold: 0.1, triggerOnce: true });
 
@@ -31,11 +33,10 @@ export default function Testimonial() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-            What Our Users Say
+            {t("testimonial.title")}
           </h2>
           <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-            Helping writers, students, and professionals across the
-            Tibetan-speaking world.
+            {t("testimonial.intro")}
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

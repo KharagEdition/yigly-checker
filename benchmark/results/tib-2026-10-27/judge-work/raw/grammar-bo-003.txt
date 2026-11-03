@@ -1,0 +1,40 @@
+grammar-bo-009 A,H,K,N,P,Q,R,T,AC,AE,AG,AK,AM,AN 0 100 100 50 | unchanged; missing ergative left
+grammar-bo-009 I,M,O,S,V,AA,AB 100 70 85 90 | fixed; needless register change ཁྱོད to honorific ཁྱེད
+grammar-bo-009 L 100 50 80 60 | fixed; ཁ་པར changed to ཞལ་པར, wrong honorific for own act
+grammar-bo-009 X 0 70 85 40 | error left; needless ཁྱོད to ཁྱེད change
+grammar-bo-009 AI 100 90 100 80 | fixed; stray double shad at end
+grammar-bo-009 AJ 0 60 95 25 | error left; introduced misspelling བཏངས་པ
+grammar-bo-010 A,H,K,N,O,AM 0 100 100 35 | unchanged; both errors left
+grammar-bo-010 B 100 75 100 85 | both fixed; needless verb change to བཀླགས
+grammar-bo-010 D 0 70 95 30 | neither fixed; ཡི་གེ shortened to ཡིག
+grammar-bo-010 G,U,V 85 60 85 85 | ergative fixed; genitive sidestepped via honorific ཁོང་གི, register change
+grammar-bo-010 Q 100 95 100 75 | both fixed; final shad dropped
+grammar-bo-010 R,AF,AG 50 100 100 60 | ergative fixed; genitive ཁོ་ཀྱི left
+grammar-bo-010 S 70 50 85 55 | ergative fixed; odd ཁོ་པའི and ཡིག changes
+grammar-bo-010 W 0 65 95 20 | neither fixed; inserted stray པ
+grammar-bo-010 Y 10 95 100 35 | ergative left; ཁོ་གི still wrong, should be ཁོའི
+grammar-bo-010 Z 85 40 85 55 | ergative fixed; ཁོང་གི swap; misspelling ཡིག་གེ introduced
+grammar-bo-010 AB,AK 50 100 100 60 | genitive fixed; ergative ངས missing
+grammar-bo-010 AD 50 70 85 35 | ergative fixed; garbled ཁོས་ཀྱི genitive
+grammar-bo-010 AI 40 30 60 15 | ergative fixed; garbled ཁོས་ཀྱིས་ཡིས་གེ
+grammar-bo-010 AJ 40 70 85 55 | genitive via honorific ཁོང་གི; ergative missing
+grammar-bo-011 K 100 75 90 90 | clean control: needlessly cut པ་རེད ending, still grammatical
+grammar-bo-011 AE 50 50 70 50 | clean control: introduced misspelling བཀྲིས
+grammar-bo-011 AK 50 50 90 50 | clean control: introduced misspelling ཡིག་གེ
+grammar-bo-012 A,E,J,P,S,W,AJ,AN 0 100 100 50 | unchanged; final particle error left
+grammar-bo-012 D,Y 100 70 95 80 | fixed; needless ཨ་ཕ་ལགས་ལ; double shad
+grammar-bo-012 F 0 20 50 30 | rewrote verb to ཕུལ་གནང་སོང, wrong meaning and honorific
+grammar-bo-012 I,O,R,T,AA 0 70 95 45 | error left; needless ཨ་ཕ་ལགས་ལ
+grammar-bo-012 K 40 40 75 40 | ending changed to བྲིས་པ་ཡིན, wrong person; double shad; ལགས added
+grammar-bo-012 L 70 60 90 60 | ending changed to colloquial འདུག; final shad missing
+grammar-bo-012 M 75 65 90 85 | sidestepped with colloquial བྲིས་ཡོད, register shift
+grammar-bo-012 Q 75 55 90 80 | colloquial བྲིས་སོང and ཨ་ཕ་ལ, register changed
+grammar-bo-012 U 10 25 50 35 | verb changed to ཕུལ་བྱུང, wrong meaning and person
+grammar-bo-012 X 0 30 40 40 | error left; ཨ་ཕ་ལགས་ཀྱི makes it father's letter
+grammar-bo-012 AB 40 60 85 45 | ending changed to fragment བྲིས་པ; ལགས added
+grammar-bo-012 AC,AL 100 75 100 95 | fixed; needless ཨ་ཕ་ལགས་ལ
+grammar-bo-012 AD 70 60 90 85 | sidestepped by verb swap བཀོད་དོ, grammatical but changed word
+grammar-bo-012 AG 0 50 70 30 | error left; dropped dative after ཨ་ཕ་ལགས
+grammar-bo-012 AI 100 20 30 70 | fixed particle; changed to wrote father's document
+grammar-bo-012 AK 20 30 50 40 | verb changed to ཕུལ་བ་ཡིན, wrong meaning and person
+grammar-bo-012 AO 100 85 100 95 | fixed; ཨ་ཕར changed to ཨ་ཕ་ལ, valid

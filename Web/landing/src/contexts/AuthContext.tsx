@@ -15,7 +15,9 @@ import {
   storeUser,
 } from "@/lib/auth";
 import { apiClient } from "@/lib/api-client";
-import type { User, QuotaResponse, LoginResponse } from "@/lib/api-types";
+import { takePendingName } from "@/lib/email-auth";
+import { resetProfile } from "@/lib/profile-store";
+import type { User, QuotaResponse, LoginResponse, Plan, WordUsage } from "@/lib/api-types";
 
 // --------------------------------------------
 // Constants
@@ -28,20 +30,11 @@ const AUTH_TIMEOUTS = {
   STATE_DELAY: 300,      // 300ms
 } as const;
 
-const DEFAULT_QUOTA: QuotaResponse = {
-  tier: "free",
-  used: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-  limits: { dailyTokens: 500, maxRequestTokens: 10000 },
-  remaining: { dailyTokens: 500 },
-  resetAt: new Date(Date.now() + 86400000).toISOString(),
-  isExceeded: false,
-};
-
 // --------------------------------------------
 // Types
 // --------------------------------------------
 
-interface AuthContextValue {
+export interface AuthContextValue {
   // State
   user: User | null;
   isAuthenticated: boolean;
@@ -53,14 +46,18 @@ interface AuthContextValue {
 
   // Computed
   hasQuotaRemaining: boolean;
-  tokensRemaining: number;
+  /** Feature tier: "paid" unlocks Premium features. */
   tier: "free" | "paid";
+  plan: Plan;
+  /** Word usage this period; null until the server answers. */
+  wordUsage: WordUsage | null;
 
   // Actions
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshQuota: () => Promise<void>;
-  deductQuota: (tokensUsed: number) => void;
+  /** Count words used right away; the next refresh brings the server's number. */
+  noteWordsUsed: (words: number) => void;
 }
 
 interface AuthProviderProps {
@@ -71,7 +68,7 @@ interface AuthProviderProps {
 // Context
 // --------------------------------------------
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 // --------------------------------------------
 // Helper Functions
@@ -109,6 +106,23 @@ function clearAuthState(
   refs.userRef.current = null;
 }
 
+/** Word usage from the quota response; servers before the switch to words send only the old fields. */
+function normalizeWordUsage(quota: QuotaResponse | null): WordUsage | null {
+  if (!quota) return null;
+  if (quota.words) return quota.words;
+  const unlimited = quota.tier === "paid";
+  return {
+    unit: "words",
+    period: "day",
+    used: quota.used?.totalTokens ?? 0,
+    limit: unlimited ? null : quota.limits?.dailyTokens ?? null,
+    remaining: unlimited ? null : quota.remaining?.dailyTokens ?? null,
+    maxChars: null,
+    resetAt: quota.resetAt,
+    isExceeded: quota.isExceeded,
+  };
+}
+
 function fetchQuotaInBackground(
   setQuota: (quota: QuotaResponse | null) => void,
   setUser: Dispatch<SetStateAction<User | null>>
@@ -121,8 +135,7 @@ function fetchQuotaInBackground(
       }
     })
     .catch(() => {
-      // Set default quota on error - non-blocking
-      setQuota(DEFAULT_QUOTA);
+      // Leave quota unknown rather than inventing a limit; the backend still enforces it.
     });
 }
 
@@ -165,7 +178,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const { getIdToken } = await import("firebase/auth");
       const idToken = await getIdToken(firebaseUser, true);
 
-      const loginResponse = await apiClient.login({ firebaseToken: idToken }) as LoginResponse;
+      const loginResponse = await apiClient.login({ firebaseToken: idToken, name: takePendingName() }) as LoginResponse;
       const { accessToken: newToken, refreshToken: newRefreshToken } = loginResponse;
 
       if (!newToken || !newRefreshToken) {
@@ -408,6 +421,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signOut = async () => {
     try {
       await signOutUser();
+      resetProfile();
       clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
         isAuthenticatedRef,
         userRef,
@@ -439,17 +453,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const deductQuota = (tokensUsed: number) => {
+  const noteWordsUsed = (words: number) => {
     setQuota((prev) => {
-      if (!prev) return null;
+      if (!prev?.words) return prev;
+      const used = prev.words.used + words;
+      const limit = prev.words.limit;
       return {
         ...prev,
-        used: {
-          ...prev.used,
-          totalTokens: prev.used.totalTokens + tokensUsed,
-        },
-        remaining: {
-          dailyTokens: Math.max(0, prev.remaining.dailyTokens - tokensUsed),
+        words: {
+          ...prev.words,
+          used,
+          remaining: limit === null ? null : Math.max(0, limit - used),
+          isExceeded: limit !== null && used >= limit,
         },
       };
     });
@@ -459,16 +474,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Computed Values
   // --------------------------------------------
 
-  const tokensRemaining = useMemo(() => {
-    if (!quota) return 500;
-    return quota.remaining?.dailyTokens ?? 500;
-  }, [quota]);
+  const wordUsage = useMemo(() => normalizeWordUsage(quota), [quota]);
+  const plan: Plan = quota?.plan ?? (quota?.tier === "paid" ? "premium" : "free");
 
-  const hasQuotaRemaining = useMemo(() => {
-    if (!quota) return true;
-    if (quota.tier === "paid") return true;
-    return tokensRemaining > 0;
-  }, [quota, tokensRemaining]);
+  const hasQuotaRemaining = useMemo(() => !wordUsage?.isExceeded, [wordUsage]);
 
   const tier: "free" | "paid" = user?.tier || "free";
 
@@ -485,12 +494,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshToken,
     quota,
     hasQuotaRemaining,
-    tokensRemaining,
     tier,
+    plan,
+    wordUsage,
     signIn,
     signOut,
     refreshQuota,
-    deductQuota,
+    noteWordsUsed,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

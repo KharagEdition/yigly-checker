@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.domain.model.ProfileChange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,8 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class AssistantSettingsViewModel @Inject constructor(
-    private val overlayPreferences: OverlayPreferences
+    private val overlayPreferences: OverlayPreferences,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     val settings: StateFlow<OverlaySettings> = overlayPreferences.changes
@@ -24,7 +27,11 @@ class AssistantSettingsViewModel @Inject constructor(
 
     fun setAssistantEnabled(enabled: Boolean) = overlayPreferences.update { it.copy(assistantEnabled = enabled) }
 
-    fun setCheckWhileTyping(enabled: Boolean) = overlayPreferences.update { it.copy(checkWhileTyping = enabled) }
+    /** Saved on this device straight away and to the account (`preferences.autoCheck`) in the background. */
+    fun setCheckWhileTyping(enabled: Boolean) {
+        overlayPreferences.update { it.copy(checkWhileTyping = enabled) }
+        profileRepository.saveInBackground(ProfileChange.AutoCheck(enabled))
+    }
 
     fun setSize(level: Int) = overlayPreferences.update { it.copy(pillSize = level) }
 

@@ -1,5 +1,7 @@
 package com.kharagedition.yiglychecker.data.remote
 
+import com.kharagedition.yiglychecker.data.analytics.EventBatch
+import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
 import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
@@ -13,6 +15,9 @@ import com.kharagedition.yiglychecker.data.remote.dto.HumanizeResponse
 import com.kharagedition.yiglychecker.data.remote.dto.IncrementCorrectionsRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginResponseData
+import com.kharagedition.yiglychecker.data.remote.dto.MeResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ProfileResponse
+import com.kharagedition.yiglychecker.data.remote.dto.ProfileUpdateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.QuotaResponse
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshRequest
 import com.kharagedition.yiglychecker.data.remote.dto.RefreshResponseData
@@ -29,6 +34,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface YiglyCheckerApi {
@@ -83,6 +89,18 @@ interface YiglyCheckerApi {
     @GET("user/stats")
     suspend fun getUserStats(): Response<UserStatsResponse>
 
+    @GET("user/me")
+    suspend fun getMe(): Response<ApiResponse<MeResponse>>
+
+    @GET("user/profile")
+    suspend fun getProfile(): Response<ApiResponse<ProfileResponse>>
+
+    /** Saves only the fields sent; `preferences` and `consent` merge field by field. */
+    @PUT("user/profile")
+    suspend fun updateProfile(
+        @Body request: ProfileUpdateRequest
+    ): Response<ApiResponse<ProfileResponse>>
+
     // ─── Documents ────────────────────────────────────────────────────────────
 
     @GET("documents")
@@ -114,6 +132,20 @@ interface YiglyCheckerApi {
         @Path("id") id: String,
         @Body request: IncrementCorrectionsRequest
     ): Response<ApiResponse<Unit>>
+
+    // ─── Feedback and events (docs/design/FEEDBACK-AND-TRACKING.md) ─────────────
+
+    /** Product events; never user text. Answers 202. Sign-in optional. */
+    @POST("events")
+    suspend fun sendEvents(
+        @Body batch: EventBatch
+    ): Response<ResponseBody>
+
+    /** Thumbs, issues and comment on an AI result (or the app). Answers 201. Sign-in optional. */
+    @POST("feedback")
+    suspend fun sendFeedback(
+        @Body request: FeedbackRequest
+    ): Response<ResponseBody>
 
     companion object {
         val BASE_URL: String get() = AppConstant.BASE_URL

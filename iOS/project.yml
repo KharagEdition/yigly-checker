@@ -37,6 +37,8 @@ targets:
     platform: iOS
     sources:
       - path: App
+      # Shared/ is compiled into both targets (UIKit/SwiftUI code YiglyCore can't hold, e.g. Palette).
+      - path: Shared
     info:
       path: App/Info.plist
       properties:
@@ -71,6 +73,7 @@ targets:
     platform: iOS
     sources:
       - path: Keyboard
+      - path: Shared
     info:
       path: Keyboard/Info.plist
       properties:

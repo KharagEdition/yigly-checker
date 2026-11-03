@@ -5,6 +5,8 @@ import { AppError } from '../../middleware/error.middleware';
 import type { LoginDto, RefreshDto } from './auth.schema';
 import type { AuthUser, TokenPair } from '../../types';
 import logger from '../../utils/logger';
+import { analytics } from '../../analytics/analytics.service';
+import { userFields } from '../../analytics/user-context';
 
 export interface LoginResult {
   accessToken: string;
@@ -26,16 +28,18 @@ export const authService = {
     const user: AuthUser = {
       uid: decodedToken.uid,
       email: decodedToken.email ?? '',
-      name: decodedToken.name ?? '',
+      name: decodedToken.name ?? dto.name ?? '',
       picture: decodedToken.picture ?? '',
     };
 
     // 2. Upsert user in Firestore
-    await userRepository.upsert({
+    const saved = await userRepository.upsert({
       uid: user.uid,
       email: user.email,
       name: user.name,
       photoUrl: user.picture,
+      emailVerified: decodedToken.email_verified === true,
+      signInProvider: decodedToken.firebase?.sign_in_provider ?? 'unknown',
       ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
     });
 
@@ -43,6 +47,16 @@ export const authService = {
     const tokens = createTokenPair(user);
 
     logger.info('User logged in', { uid: user.uid });
+
+    // A brand-new account has createdAt === lastSeenAt (both set in the same write).
+    const isNew = Boolean(saved?.createdAt && saved.lastSeenAt && saved.createdAt.isEqual?.(saved.lastSeenAt));
+    void userFields(user.uid).then((fields) =>
+      analytics.track({
+        ...fields,
+        event: isNew ? 'user_signed_up' : 'user_logged_in',
+        props: { provider: decodedToken.firebase?.sign_in_provider ?? null },
+      }),
+    );
 
     return { ...tokens, user };
   },

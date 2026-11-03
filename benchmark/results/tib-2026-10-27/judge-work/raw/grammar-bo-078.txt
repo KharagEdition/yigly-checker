@@ -1,0 +1,80 @@
+grammar-bo-309 A 20 70 85 25 | only དེའི fixed; four left; needless གསུམ་གྱི added
+grammar-bo-309 B,AL 60 100 100 60 | connectives ཅིང and ཤིང left; rest fixed
+grammar-bo-309 C,E,F,I,K,R,U,AD,AK 0 100 100 25 | returned input unchanged
+grammar-bo-309 D 40 100 100 45 | only ཁམས་ཀྱི and མཁས་ཤིང fixed
+grammar-bo-309 G 80 100 100 80 | concessive ཀྱང missed; rest fixed
+grammar-bo-309 H 40 65 95 40 | three errors left; འཚོགས changed to ཚོགས, needless པོ
+grammar-bo-309 L,S,AM 40 100 100 45 | ཅིང, ཤིང, ཀྱང left; two fixed
+grammar-bo-309 M,X 20 100 100 25 | only ཀྱི fixed; དེ་གི still wrong; three left
+grammar-bo-309 N 100 60 95 75 | all fixed; needless རྒྱུག་གི and ཚོགས changes
+grammar-bo-309 O 0 50 95 10 | nothing fixed; stray shads inserted after connectives
+grammar-bo-309 P 60 100 100 60 | དེ་གྱི and ཡང left; three fixed
+grammar-bo-309 Q 100 60 75 75 | all fixed; river name རྔུལ changed to དངུལ
+grammar-bo-309 T 80 100 100 80 | མཁས་ཤིང missed; rest fixed
+grammar-bo-309 V 20 100 100 25 | only དེའི fixed; four left
+grammar-bo-309 W 40 70 95 35 | ཅིང, ཤིང left, དེ་གི wrong; typo ལྟ introduced
+grammar-bo-309 Y 0 70 95 15 | nothing fixed; typo བརྱུད introduced
+grammar-bo-309 Z 60 80 100 55 | ཅིང and ཤིང left; needless རྒྱུག་གི
+grammar-bo-309 AA,AJ 60 100 100 60 | ཤིང and ཀྱང left; three fixed
+grammar-bo-309 AB 80 40 95 40 | དེ་གའི doubtful; stray shads after three connectives
+grammar-bo-309 AC 40 30 90 25 | ཅིང, དེ་གྱི left; stray shads, needless རྒྱུག, ཡོད
+grammar-bo-309 AE 85 90 100 80 | all fixed except doubtful དེ་གའི for དེའི
+grammar-bo-309 AF 0 70 95 15 | nothing fixed; typo ལྟ introduced
+grammar-bo-309 AG 65 50 90 30 | ཤིང left; parenthetical annotation (དེའི) left in text
+grammar-bo-309 AH 55 55 90 40 | ཤིང, ཀྱང left; wrong འཚོག་གི, needless རྒྱུག
+grammar-bo-309 AI 60 40 95 35 | ཅིང and ཤིང left; stray shads inserted
+grammar-bo-310 A,D,G,I,M,N,O,P,R,S,U,Y,AA,AB,AG,AN 50 100 100 60 | tsheg fixed; concessive ཆད་ཀྱང missed
+grammar-bo-310 C 50 60 95 30 | tsheg fixed; Latin letter A inserted in ཡAང
+grammar-bo-310 E 100 60 95 85 | all fixed; reworded དྲངས to ཁྱེར་ཡོང, added དུ
+grammar-bo-310 F,W,AJ 0 100 100 30 | returned input unchanged
+grammar-bo-310 H 0 75 95 20 | nothing fixed; shad inserted after ཡིན་པས
+grammar-bo-310 K 50 45 70 45 | ཡང left; ཇ་བཟུང and dropped དཔེ change meaning
+grammar-bo-310 L 0 50 85 15 | nothing fixed; tsheg before shad added, verb changed to སྤྲད
+grammar-bo-310 Q 100 45 80 60 | all fixed; wrong verb བསྐྱིལ, dropped la-don in ང་ཚོ
+grammar-bo-310 T 50 40 80 40 | ཡང left; wrong ཀྱིས added, ཁྲིད་དོན garbled
+grammar-bo-310 V 50 40 95 35 | ཡང left; wrong ergatives ཨ་མ་གིས, ཨ་ཕ་ཀྱིས
+grammar-bo-310 X 0 10 70 10 | nothing fixed; wrong ངས everywhere, own action honorific
+grammar-bo-310 Z 50 70 85 50 | ཡང left; ཇ་བཟུང shifts meaning
+grammar-bo-310 AE 0 20 30 15 | nothing fixed; negation dropped (སྔ་མོ ལངས)
+grammar-bo-310 AI 50 45 85 40 | ཡང left; wrong ངས, བཟུངས
+grammar-bo-310 AK 50 35 80 40 | ཡང left; own action honorific བཞེངས, mother's tea ཕུལ
+grammar-bo-310 AL 50 90 100 60 | ཡང left; needless སྔ་པོར
+grammar-bo-311 A,Q 100 75 95 85 | all fixed; སྦྲུམ changed to སྦྲུ་གི, plausible but uncertain
+grammar-bo-311 B,K 35 100 100 40 | only མི་ཚོས fixed; ཞིང and ཚོ་ཀྱིས left
+grammar-bo-311 C,D,G,J,S,X,AF 0 100 100 25 | returned input unchanged
+grammar-bo-311 E 65 50 80 50 | ཞིང left; སྦྲུམ changed to wrong སྦངས
+grammar-bo-311 F,N,O,P,T,U,V,Z,AB,AD,AE,AH,AI,AJ,AK,AL,AM 70 100 100 70 | connective ཞིང->ཤིང missed; ergatives fixed
+grammar-bo-311 H 65 35 95 35 | ཞིང left; wrong སྦྲུམ་གི, འཁྱེར་གི, shad before ལ
+grammar-bo-311 I 0 75 100 20 | nothing fixed; shad inserted before ལ
+grammar-bo-311 L 10 75 95 15 | ཞིང, ཚོ་ཀྱིས left; doubled ཚོས་གྱིས
+grammar-bo-311 M 70 75 95 65 | ཞིང left; སྦྲུ་གི change uncertain
+grammar-bo-311 R 10 5 25 5 | several words garbled, errors left
+grammar-bo-311 W 0 10 40 5 | phrases duplicated, nothing fixed
+grammar-bo-311 Y 70 60 100 50 | ཞིང left; verb endings ཟ་གི changed to wrong གྱི
+grammar-bo-311 AA 65 35 85 40 | ཞིང left; wrong honorifics བཞེས, ཕྱག for ordinary people
+grammar-bo-311 AG 100 50 95 50 | all fixed; stray shads after ཤིང and before ལ
+grammar-bo-312 A 70 80 95 70 | ཉིམ fixed as ཉི་འོད (ok); གཤིས left
+grammar-bo-312 B,D,L,U,AA,AC 0 100 100 25 | returned input unchanged
+grammar-bo-312 C,M 70 100 100 70 | tsheg ཉི་མ missed; rest fixed
+grammar-bo-312 E,I,O,AG 70 100 100 70 | genitive ཆུའི missed; rest fixed
+grammar-bo-312 F 35 60 80 30 | ཉིམ left; གཤིས garbled to སྤྱིས
+grammar-bo-312 G 65 70 80 60 | genitive left; dropped མི་ཊར
+grammar-bo-312 N 0 10 60 10 | nothing fixed; honorifics on own actions, several word changes
+grammar-bo-312 P 100 75 85 85 | all fixed; dropped མི་ཊར
+grammar-bo-312 Q 65 70 95 60 | གཤིས left; wrong ergative ཚོས with ཕྱིན
+grammar-bo-312 R,W,AM 35 100 100 40 | only ཉི་མ fixed
+grammar-bo-312 S 30 30 85 20 | only ཉི་མ fixed; ཚེས error, tsheg before shad after ང removed
+grammar-bo-312 T 0 75 95 15 | nothing fixed; typo བིལ introduced
+grammar-bo-312 V 35 100 100 40 | only གཤིས fixed
+grammar-bo-312 X 65 75 100 55 | གཤིས left; shad inserted after ཞིང
+grammar-bo-312 Y 35 100 100 40 | only genitive fixed
+grammar-bo-312 Z 65 85 100 65 | genitive left; needless མེ་ཊར
+grammar-bo-312 AB 30 70 85 30 | genitive left; གཤིས wrongly changed to པ
+grammar-bo-312 AD 35 75 100 30 | only ཉི་མ fixed; shad inserted after ཞིང
+grammar-bo-312 AE 100 75 95 75 | all fixed; typo ཏྲེར introduced
+grammar-bo-312 AF 100 75 100 75 | all fixed; shad inserted after ཞིང
+grammar-bo-312 AH 70 100 100 70 | གཤིས left; rest fixed
+grammar-bo-312 AI 65 60 95 50 | གཤིས left; shad after ཞིང, needless བཙུགས
+grammar-bo-312 AJ 100 65 85 85 | all fixed; temperature phrase reworded to ཚ་ཚད
+grammar-bo-312 AK 0 5 40 5 | nothing fixed; many words garbled, small rain made big
+grammar-bo-312 AL 65 85 100 65 | genitive left; needless དགོང་མོ

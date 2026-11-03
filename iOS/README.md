@@ -6,10 +6,11 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 | Target | What it is |
 |---|---|
-| `YiglyChecker` (`App/`) | Containing app: Google sign-in, then four tabs: Home (keyboard setup, a field to try it), History, Account (plan, usage, Premium), Settings. |
-| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Tone, Translate, Humanize). |
-| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules, Wylie converter. Tested with `swift test`. |
+| `YiglyChecker` (`App/`) | Containing app: sign-in (Google, email + password), then four tabs: Home (keyboard setup, a field to try it, Profile & plan via the avatar), History, Account (plan, usage, Premium), Settings. |
+| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, Tibetan and English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules and prediction, Wylie converter, the ✨ panel's Rewrite/Humanize rules, sign-in validation and error messages. Tested with `swift test`. |
 | `YiglyEnglish` (same package) | English suggestion engine: a Swift port of the AOSP LatinIME suggestion core plus its 7.7 MB dictionary. Only the keyboard links it. |
+| `Shared/` | SwiftUI/UIKit code compiled into both targets (`Palette`, the black-and-white colour tokens). |
 
 ## What the keyboard does
 
@@ -68,10 +69,25 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 
-**✨ Yigly panel** — needs *Allow Full Access* and a signed-in app:
-- **Check**: `/v1/grammar/check-v2`, then *Apply* one correction or *Fix all*.
-- **Tone**, **Translate** (→ English / → བོད་ཡིག), **Humanize** (Premium): pick a result and *Use* it.
+**✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
+needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
+- **Check**: tap *Check* (`/v1/grammar/check-v2`), then *Accept* / *Dismiss* each card or *Fix all*.
+- **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+  The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
+  your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
+  the others call `/v1/tone/adjust` (`variations: 3`). Three cards (tap to choose; the first is
+  chosen), "↻ 3 more {Style} versions" (`fresh: true`) and *Use*. Results are kept per style
+  until the text changes. The rules live in `AssistantRewriteState` (YiglyCore, tested).
+- **Humanize** (Premium): voice chips Natural, Scholar, Storyteller, Concise, My voice
+  (`preferences.voiceSample`, at least 50 characters — otherwise the panel asks for one in
+  Profile). Not Premium: chips greyed and a notice; no request.
+- **Translate**: target chips (Translate to from preferences), *Translate*, then *Use* or *Copy*.
+- **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
+  `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
+  with a notice card and *Upgrade* (opens the website's pricing). The panel reads
+  `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
+  Results scroll inside the panel (it keeps the keyboard's height).
 
 Typing and English suggestions work offline and without Full Access.
 
@@ -104,6 +120,48 @@ every space. The key sound and haptic switches use `soundEnabled` and
 `hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
 keyboard polish work). Without Full Access iOS gives the keyboard no shared
 container, so it then falls back to its own defaults.
+## Sign in (app)
+
+Built to `docs/design/SIGN_IN.md` (same black-and-white design as web and Android):
+**Continue with Google**, "or", then **Email + Password** (Show/Hide) and **Continue**;
+*Forgot password?* (Send reset link, then the same neutral confirmation whether or not the
+account exists) and *New here? Create an account* (Name, Email, Password ≥ 8).
+- **Create account**: Firebase `createUser` → display name → `sendEmailVerification` →
+  `POST /v1/auth/login { firebaseToken, name }` → **Check your inbox** (*I've verified* reloads
+  the Firebase user; *Resend email* is disabled for 60 s after each send; *Use a different
+  email* signs out; *Continue to the app*). Until verified, Home shows "Verify your email to
+  keep your account safe." with *Resend*.
+- Firebase errors map to the spec's messages in one notice line under the form.
+  Validation, the error table (`AuthErrorCode` ints and `auth/…` / `ERROR_…` names), the
+  resend cooldown and the optional `name` in the login body are in YiglyCore
+  (`Auth/EmailAuth.swift`, tested in `EmailAuthTests`).
+- Firebase console: *Authentication › Sign-in method* needs **Email/Password** turned on
+  (Google is already on), and account linking set to "one account per email".
+- **Sign in with Apple** is off: `AppConfig.appleSignInEnabled = false`, nothing on screen.
+  Turning it on needs the paid Apple Developer Program, the **Apple** provider in Firebase
+  Authentication (Services ID, key), and the *Sign in with Apple* capability on the
+  `YiglyChecker` target (`com.apple.developer.applesignin` in `project.yml` entitlements).
+
+## Profile & plan (app)
+
+The avatar at the top of the home screen opens **Profile & plan**, built to
+`docs/design/PROFILE.md` (same black-and-white design as web and Android):
+Account, Plan & usage (`/v1/user/quota`: words left with bars, Free extras),
+About you, Writing preferences, Privacy & data. Each change is saved on its own
+(`PUT /v1/user/profile` with just that field); the section header shows
+"Saving…" / "All changes saved" / "Couldn't save — check your connection" and the
+value stays on screen. Download my data / Delete account open an email to
+support until the server supports them. Colours are an asset-free `Palette`
+(`Shared/Palette.swift`) with light/dark values. English only for now (the app has
+no localization yet).
+
+**Shared preferences:** the app copies `profile.preferences` into the App Group's
+UserDefaults (`SharedPreferencesStore` in YiglyCore) on launch, when Profile
+loads and after each save. The keyboard re-reads them each time it appears:
+Rewrite opens on *Default Rewrite style* (Simple if unset, selected but not run) and Translate on
+*Translate to* (Tibetan; English when the text is Tibetan; another language such
+as Hindi gets its own chip). Reading the App Group from the keyboard needs Full
+Access, which the ✨ features need anyway.
 
 ## Build on the Mac
 
@@ -141,7 +199,13 @@ real dictionary (typos, completions, next word, learned words, key geometry,
 memory), the long-press alternates table, the strip's slide-to-select math
 (`AlternatesStrip`), and the feedback and theme switches.
 (`Packages/YiglyCore/.gitattributes` keeps the Wylie vector file LF; with
-`core.autocrlf=true` a CRLF copy fails to parse.) They pass on Swift 6.0 (Linux). The keyboard and app
+`core.autocrlf=true` a CRLF copy fails to parse.) `ProfileTests` (16 more)
+cover the profile models, the one-field `PUT` bodies, the plan cards per plan and
+the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
+`voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
+mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
+"3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
+error table, the 60 s resend cooldown and the login body's optional `name`. They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
@@ -153,6 +217,9 @@ These behave differently per host app and can't be verified in code:
   `ProxyDocument.cursorUnits` / `deleteUnits` if Apply hits the wrong spot.
 - How much text `documentContextBeforeInput` exposes in each app.
 - Reading the shared Keychain from the keyboard with Full Access on and off.
+- The ✨ panel's *Upgrade* button uses SwiftUI `openURL`; keyboard extensions may not be
+  allowed to open URLs. If it does nothing on a device, say "Upgrade in the Yigly app" instead.
+- The ✨ panel at 243 pt: tiles, three result cards and the bottom row on the smallest iPhone.
 - Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
   The English engine measured on Linux: the 7.4 MB dictionary is memory-mapped
   (clean, file-backed pages, which iOS doesn't count against the limit),
@@ -183,7 +250,7 @@ These behave differently per host app and can't be verified in code:
   the); a setting for the autocorrect level.
 - **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
   research notes on Monlam and OpenPecha).
-- Sign in with Apple (App Store review usually expects it next to Google).
+- Sign in with Apple (App Store review usually expects it next to Google; see "Sign in" above).
 - Backend: App Store purchase verification, server notifications and
   `DELETE /v1/user` ([`docs/ios-purchases.md`](docs/ios-purchases.md)).
 - Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.

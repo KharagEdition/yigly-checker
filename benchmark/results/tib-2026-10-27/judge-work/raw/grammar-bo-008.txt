@@ -1,0 +1,30 @@
+grammar-bo-029 A 50 60 90 55 | tsheg fixed, concessive left; wrong ergative ཁོས
+grammar-bo-029 B,U 0 25 25 40 | neither fixed; ནཚ replaced by ཚོ, meaning changed
+grammar-bo-029 C,E,I,J,AB 0 100 100 50 | returned unchanged, both errors left
+grammar-bo-029 D 80 80 95 80 | concessive fixed; ནད་ཚ variant instead of ན་ཚ, unsure if acceptable
+grammar-bo-029 F 0 30 70 25 | neither fixed; ཁོས and སོངས errors added
+grammar-bo-029 G 0 0 20 20 | rewritten with honorifics, sickness lost, nothing fixed
+grammar-bo-029 L 0 80 100 40 | unchanged with invisible zero-width spaces inserted
+grammar-bo-029 O,Q,S,W,AG,AN 50 100 100 70 | tsheg fixed, concessive allomorph left
+grammar-bo-029 T 50 20 60 50 | concessive fixed; honorific rewrite, ནད་པ changes meaning
+grammar-bo-029 X 50 85 100 70 | tsheg fixed with valid ཁོ་ལ, concessive left
+grammar-bo-029 Y 50 70 90 65 | tsheg fixed, concessive left; needless honorific ཁོང
+grammar-bo-029 AA 85 75 95 85 | concessive fixed; ནད་ཡོད valid rewording of sickness
+grammar-bo-029 AC 0 60 90 45 | neither fixed; wrong ergative ཁོས added
+grammar-bo-029 AD 50 50 85 60 | tsheg fixed, concessive left; needless honorific ཁོང, ཕེབས
+grammar-bo-029 AE 50 85 95 65 | ནད་ཚ variant, concessive left
+grammar-bo-029 AF 50 100 100 70 | concessive fixed, missing tsheg left
+grammar-bo-029 AH 0 50 60 40 | neither fixed; ནས་ཚ wrong
+grammar-bo-029 AI 0 40 80 35 | neither fixed; ཁོས added, སོང dropped
+grammar-bo-029 AJ 25 40 60 35 | ན་ཚེ wrong, concessive left, tsheg dropped in སོང།
+grammar-bo-029 AK 0 30 30 40 | ནུས (ability) replaces sickness, concessive left
+grammar-bo-029 AM 25 50 60 50 | ཚ dropped, ན་ཡོད unclear; concessive left
+grammar-bo-030 A,H,M,P,Q,R,W,AA,AC,AD,AE,AN,AO 0 100 100 70 | returned unchanged, ergative allomorph left
+grammar-bo-030 U 0 30 60 35 | error left; ཉོས་བཞེད garbled
+grammar-bo-030 AH 100 60 75 75 | ergative fixed; ཉོས་པ changed to ཉོ་བ, tense shift
+grammar-bo-031 B,E,I,K,L,M,P,Q,R,S,T,X,Y,AA,AC,AE,AF,AG,AM 0 100 100 70 | returned unchanged, genitive allomorph left
+grammar-bo-031 V 0 40 70 40 | error left; ཞིག replaced by གི
+grammar-bo-032 C 0 60 80 50 | error left; རྩེད garbled to རྩེ
+grammar-bo-032 E,H,M,N,P,R,T,V,X,AG,AL 0 100 100 70 | returned unchanged, genitive error left
+grammar-bo-032 Y,AK 10 85 100 65 | swapped to another wrong genitive གྱི after vowel
+grammar-bo-032 Z 75 70 90 85 | genitive now correct via added དེའི, needless demonstrative

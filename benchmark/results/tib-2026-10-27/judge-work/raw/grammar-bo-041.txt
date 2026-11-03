@@ -1,0 +1,49 @@
+grammar-bo-161 B,L 60 50 90 50 | shad added without tsheg after nga; wrong ergative added on intransitive verb
+grammar-bo-161 C,AG 100 50 90 65 | shad fixed; wrong ergative added to subject of intransitive slebs
+grammar-bo-161 D 0 50 80 30 | shad still missing; needless honorific phebs for casual pronoun
+grammar-bo-161 E,AD,AO 100 60 80 70 | shad fixed; needless honorific phebs for kho mo
+grammar-bo-161 H 100 25 50 35 | pronoun corrupted to khos mo; needless honorific
+grammar-bo-161 I 40 0 10 10 | garbled throughout; shad without tsheg
+grammar-bo-161 K,M,P,R,AC,AE,AF 60 100 100 70 | shad added but tsheg before shad after nga missing
+grammar-bo-161 N 70 40 70 65 | shad added; verb made honorific and ending changed to so
+grammar-bo-161 Q 100 35 75 55 | shad fixed; wrong ergative and needless honorific
+grammar-bo-161 T 55 50 80 40 | dropped la-don r from lha sar; shad without tsheg
+grammar-bo-161 U 75 40 80 60 | ending restructured to pa red; wrong ergative added
+grammar-bo-161 Z 100 25 50 35 | pronoun corrupted to khong mo; needless honorific
+grammar-bo-161 AJ 100 35 60 70 | shad fixed; pronoun changed to honorific khong, verb honorific
+grammar-bo-161 AL 0 100 100 30 | unchanged; shad still missing
+grammar-bo-161 AN 60 60 80 50 | shad without tsheg; needless honorific phebs
+grammar-bo-162 A,F,U,AB,AC 100 75 100 85 | both fixed; added ergative tshos, acceptable but unneeded
+grammar-bo-162 B,C,E,H,R,Z,AA,AF,AN,AO 0 100 100 25 | unchanged; both errors remain
+grammar-bo-162 D 50 100 100 55 | la-don fixed; genitive gi after vowel left
+grammar-bo-162 I,X 70 70 80 70 | genitive fixed; la-don replaced by ablative nas, shifts meaning
+grammar-bo-162 J,L,M,AD,AI 50 100 100 55 | genitive fixed; la-don tu after vowel left
+grammar-bo-162 K 90 75 95 90 | valid alternative zhing kha'i nang for locative; slight rewording
+grammar-bo-162 N 45 90 100 45 | la-don fixed; genitive changed to wrong gyi after vowel
+grammar-bo-162 P 50 50 75 45 | word changed to zhing khul; tu still wrong after l
+grammar-bo-162 S 50 30 75 40 | genitive fixed only; honorific phyag las and pa red added
+grammar-bo-162 T 0 25 50 15 | nothing fixed; verb changed to honorific bzhed, wrong
+grammar-bo-162 Y 95 100 100 90 | both fixed; ru is valid la-don after vowel
+grammar-bo-162 AE 50 50 80 45 | pluralized farmers, added ergative; la-don tu left
+grammar-bo-162 AJ 90 60 80 85 | correct genitive via rnams kyi but pluralizes farmer; la-don fixed
+grammar-bo-162 AL 50 70 100 45 | genitive fixed; la-don left; tsheg dropped in phru gu
+grammar-bo-162 AM 50 60 90 45 | genitive fixed; la-don left; final red dropped
+grammar-bo-163 C,E,H,Z,AO 0 100 100 25 | unchanged; both errors remain
+grammar-bo-163 D 100 70 90 85 | both fixed; dropped song auxiliary needlessly
+grammar-bo-163 G 50 60 85 45 | ergative fixed; genitive left; needless honorific gnang
+grammar-bo-163 M 40 50 70 40 | pronoun changed to khong; ergative left
+grammar-bo-163 N,AA,AG 50 100 100 55 | genitive fixed; ergative gis after d left
+grammar-bo-163 O 0 25 60 15 | nothing fixed; pronoun corrupted to khos mo
+grammar-bo-163 P,S 50 100 100 55 | ergative fixed; genitive kyi after vowel left
+grammar-bo-163 Y 100 75 95 85 | both fixed; a cag changed to variant a ce
+grammar-bo-163 AD 90 45 80 75 | ergative fixed, genitive via rang gi; needless rang and honorific gnang
+grammar-bo-163 AH 0 15 40 15 | nothing fixed; sister changed to mother; tsheg before shad dropped
+grammar-bo-163 AI 0 0 25 5 | nothing fixed; garbled words added
+grammar-bo-163 AL 100 65 85 75 | both fixed; needless honorific gnang for a peer
+grammar-bo-164 A,B,E,I,J,L,N,P,R,U,X,AH,AJ,AO 50 100 100 55 | tsheg fixed; missing ergative not added
+grammar-bo-164 C 50 25 30 45 | tsheg fixed; verb changed to bzas (ate), meaning changed; ergative missing
+grammar-bo-164 M 60 50 85 35 | wrong ergative allomorph gis after vowel; nyin gung misspelled gun
+grammar-bo-164 O,Y,AB,AC,AF 0 100 100 20 | unchanged; both errors remain
+grammar-bo-164 W 100 25 30 60 | both fixed; verb changed to bzas (ate), meaning changed
+grammar-bo-164 Z 10 30 60 15 | ergative missing; mog mog corrupted to mor mog
+grammar-bo-164 AN 25 90 100 25 | wrong ergative allomorph gis; tsheg still missing

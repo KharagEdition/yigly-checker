@@ -6,6 +6,9 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { useT } from "@/lib/i18n";
+
+type T = ReturnType<typeof useT>;
 
 function PreviewPanel({ tint, children }: { tint: string; children: React.ReactNode }) {
   return (
@@ -21,94 +24,98 @@ function PreviewPanel({ tint, children }: { tint: string; children: React.ReactN
   );
 }
 
-function ActionRow({ primary }: { primary: string }) {
+function ActionRow({ primary, dismiss }: { primary: string; dismiss: string }) {
   return (
     <div className="flex items-center gap-3 mt-3">
       <span className="px-3 py-1 rounded-md bg-primary text-on-primary text-xs font-semibold">
         {primary}
       </span>
-      <span className="text-xs text-foreground-secondary">Dismiss</span>
+      <span className="text-xs text-foreground-secondary">{dismiss}</span>
     </div>
   );
 }
 
-const FEATURES = [
+const features = (t: T) => [
   {
-    title: "Paragraph rewrites",
-    description: "Make any paragraph clearer and smoother in one click.",
+    id: "rewrite",
+    title: t("feature.rewrite.title"),
+    description: t("feature.rewrite.desc"),
     tint: "--tint-teal",
     preview: (
       <>
         <div className="flex gap-4 text-xs mb-3">
-          <span className="text-foreground-tertiary">Improve</span>
-          <span className="font-semibold text-foreground">Rephrase</span>
-          <span className="text-foreground-tertiary">Shorten</span>
+          <span className="text-foreground-tertiary">{t("feature.rewrite.improve")}</span>
+          <span className="font-semibold text-foreground">{t("feature.rewrite.rephrase")}</span>
+          <span className="text-foreground-tertiary">{t("feature.rewrite.shorten")}</span>
         </div>
         <div className="border-l-2 border-primary pl-3">
-          <p className="text-xs font-medium text-primary mb-1">Clearer version</p>
+          <p className="text-xs font-medium text-primary mb-1">{t("feature.rewrite.clearer")}</p>
           <p className="font-tibetan text-lg text-foreground leading-relaxed">
             བོད་ཡིག་འདི་ངས་བྲིས་པ་ཡིན།
           </p>
           <span className="inline-block mt-2 px-3 py-1 rounded-md bg-primary text-on-primary text-xs font-semibold">
-            Insert
+            {t("feature.rewrite.insert")}
           </span>
         </div>
       </>
     ),
   },
   {
-    title: "Tone suggestions",
-    description: "Adjust your message to fit the reader and the moment.",
+    id: "tone",
+    title: t("feature.tone.title"),
+    description: t("feature.tone.desc"),
     tint: "--tint-violet",
     preview: (
       <>
-        <p className="text-xs text-foreground-tertiary mb-2">Tone suggestion</p>
+        <p className="text-xs text-foreground-tertiary mb-2">{t("feature.tone.label")}</p>
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-sm font-semibold text-foreground">Formal</span>
+          <span className="text-sm font-semibold text-foreground">{t("feature.tone.formal")}</span>
           <span className="h-0.5 w-8 bg-primary rounded" />
         </div>
         <p className="font-tibetan text-lg leading-relaxed text-foreground">
           <span className="text-primary font-semibold">ཁྱེད་རང་</span>
           ལ་ཡི་གེ་འདི་ཕུལ་ཆོག
         </p>
-        <ActionRow primary="Accept" />
+        <ActionRow primary={t("feature.accept")} dismiss={t("feature.dismiss")} />
       </>
     ),
   },
   {
-    title: "Proofreading",
-    description: "Catch spelling, grammar and punctuation mistakes as you write.",
+    id: "proof",
+    title: t("feature.proof.title"),
+    description: t("feature.proof.desc"),
     tint: "--tint-lime",
     preview: (
       <>
-        <p className="text-sm font-semibold text-foreground mb-2">Fix grammar and spelling</p>
+        <p className="text-sm font-semibold text-foreground mb-2">{t("feature.proof.label")}</p>
         <p className="font-tibetan text-lg leading-relaxed text-foreground">
           བོད་ཡིག་འདི་
           <span className="bg-success-subtle text-success font-semibold rounded px-0.5">ངས་</span>
           བྲིས་པ་ཡིན།
         </p>
-        <ActionRow primary="Accept" />
+        <ActionRow primary={t("feature.accept")} dismiss={t("feature.dismiss")} />
       </>
     ),
   },
   {
-    title: "Humanizer agent",
-    description: "Give your writing a natural, personal voice.",
+    id: "humanizer",
+    title: t("feature.humanizer.title"),
+    description: t("feature.humanizer.desc"),
     tint: "--tint-rose",
     badge: "Premium",
     preview: (
       <>
         <div className="flex items-center justify-between mb-3">
-          <p className="text-sm font-semibold text-foreground">Humanizer</p>
-          <span className="text-xs text-primary font-medium">+ Create my voice</span>
+          <p className="text-sm font-semibold text-foreground">{t("feature.humanizer.label")}</p>
+          <span className="text-xs text-primary font-medium">{t("feature.humanizer.create")}</span>
         </div>
-        <p className="text-xs text-foreground-tertiary mb-2">Choose a voice</p>
+        <p className="text-xs text-foreground-tertiary mb-2">{t("feature.humanizer.choose")}</p>
         <div className="grid grid-cols-2 gap-2">
           {[
-            ["Natural", "Warm · Everyday"],
-            ["Scholar", "Precise · Formal"],
-            ["Storyteller", "Vivid · Flowing"],
-            ["Concise", "Short · Direct"],
+            [t("feature.voice.natural"), t("feature.voice.natural.traits")],
+            [t("feature.voice.scholar"), t("feature.voice.scholar.traits")],
+            [t("feature.voice.storyteller"), t("feature.voice.storyteller.traits")],
+            [t("feature.voice.concise"), t("feature.voice.concise.traits")],
           ].map(([name, traits]) => (
             <div key={name} className="border border-border rounded-lg px-2.5 py-1.5">
               <p className="text-xs font-medium text-foreground">{name}</p>
@@ -122,11 +129,12 @@ const FEATURES = [
 ];
 
 export default function FeatureShowcase() {
+  const t = useT();
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {FEATURES.map((feature) => (
+      {features(t).map((feature) => (
         <motion.div
-          key={feature.title}
+          key={feature.id}
           className="bg-surface-elevated border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
           whileHover={{ y: -4 }}
           transition={{ duration: 0.2 }}

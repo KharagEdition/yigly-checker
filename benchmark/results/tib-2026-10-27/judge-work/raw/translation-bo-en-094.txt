@@ -1,0 +1,123 @@
+translation-bo-en-280 A 85 93 95 | "most comfortable" for cheapest, yaks for wild asses
+translation-bo-en-280 B 98 95 95 | clean
+translation-bo-en-280 C 90 90 95 | adds "try not to sleep deeply at night"
+translation-bo-en-280 D 60 88 92 | curtain, fresh air, "worst part", no asses, large dining car
+translation-bo-en-280 E 90 90 95 | "best way" for cheapest, odd "guaranteed"
+translation-bo-en-280 F 35 55 75 | fire train, day before, hundred times: garbled
+translation-bo-en-280 G 98 95 95 | clean
+translation-bo-en-280 H 87 90 95 | "most convenient", garbled final instruction
+translation-bo-en-280 I 0 40 30 | unrelated fire-safety text
+translation-bo-en-280 J 93 95 95 | yaks for wild asses
+translation-bo-en-280 K 96 94 95 | clean; "Mount Potala"
+translation-bo-en-280 L 82 80 92 | one paragraph, convenient, garbled berth sentences
+translation-bo-en-280 M 78 82 92 | companion, antelopes, final instruction reversed
+translation-bo-en-280 N 0 10 30 | garbled literalism
+translation-bo-en-280 O 3 50 50 | unrelated bus journey to Mechukha
+translation-bo-en-280 P 98 95 95 | clean
+translation-bo-en-280 Q 70 88 92 | moderately priced, "most difficult", evening, large dining car
+translation-bo-en-280 R 68 88 92 | fastest, "worst part", stay-up line wrong, wild animals
+translation-bo-en-280 S 3 40 40 | garbled "circuit of fire"
+translation-bo-en-280 T 85 85 95 | garbled berth line and "do not climb first"
+translation-bo-en-280 U 70 88 95 | "sleep more during the day" reversed, beds always full, yaks
+translation-bo-en-280 V 55 85 92 | 100 yuan, sheep, yawning, "best way"
+translation-bo-en-280 W 98 96 95 | clean
+translation-bo-en-280 X 68 80 92 | one paragraph, fastest, one month, yaks, crowded dining car
+translation-bo-en-280 Y 0 20 30 | unrelated garden text
+translation-bo-en-280 Z 15 70 70 | Shigatse, fares, people getting off: mostly wrong
+translation-bo-en-280 AA 62 82 92 | "most difficult", yaks, photos lost, sleep advice garbled
+translation-bo-en-280 AB 50 85 92 | windowless, difficult, no hot water, Mount Kailash
+translation-bo-en-280 AC 98 95 95 | clean
+translation-bo-en-280 AD 94 95 95 | yaks for wild asses
+translation-bo-en-280 AE 90 94 95 | "quite crowded" for comfortable enough
+translation-bo-en-280 AF 96 94 95 | clean; plateau for pass
+translation-bo-en-280 AG 55 88 92 | ten times price, "most challenging", lone yaks, spacious dining car
+translation-bo-en-280 AH 90 90 95 | garbled final "Otherwise, do not climb"
+translation-bo-en-280 AI 85 87 95 | "best way", fare line odd, garbled final instruction
+translation-bo-en-280 AJ 93 96 95 | antelopes for wild asses
+translation-bo-en-280 AK 98 96 95 | clean
+translation-bo-en-280 AL 55 88 92 | not guaranteed, "most challenging", yaks, spacious dining car
+translation-bo-en-280 AM 30 82 88 | classes swapped, heating, singing, many errors
+translation-bo-en-280 AN 15 75 80 | Mékhor, autumn, ngultrum: mostly wrong
+translation-bo-en-280 AO 5 50 60 | garbled "Ring of Fire"
+translation-bo-en-281 A 85 93 95 | relapse and feel-better reason lost, "local hospitals"
+translation-bo-en-281 B 25 75 80 | virus, wrong symptoms and advice
+translation-bo-en-281 C 88 85 95 | one paragraph, adds drug resistance
+translation-bo-en-281 D 90 95 95 | wrong reason for stopping ("treatment is long")
+translation-bo-en-281 E 85 92 95 | relapse sentence garbled, "last year" lost
+translation-bo-en-281 F 97 95 95 | clean
+translation-bo-en-281 G 30 85 85 | leprosy, wrong symptoms
+translation-bo-en-281 H 97 95 95 | clean
+translation-bo-en-281 I 40 75 85 | wrong symptoms, "worst part", garbled
+translation-bo-en-281 J 98 96 95 | clean
+translation-bo-en-281 K 3 60 60 | plague, garbled
+translation-bo-en-281 L 82 85 95 | one paragraph, relapse and "last year" lost
+translation-bo-en-281 M 98 95 95 | clean
+translation-bo-en-281 N 60 90 95 | wrong symptoms, "at risk of relapsing", ending changed
+translation-bo-en-281 O 88 95 95 | "because of the side effects" wrong reason
+translation-bo-en-281 P 5 75 70 | cold cough, invented content
+translation-bo-en-281 Q 93 95 95 | "after 2 months" dropped
+translation-bo-en-281 R 97 95 95 | clean
+translation-bo-en-281 S 97 95 95 | clean
+translation-bo-en-281 T 96 92 95 | clean; slightly clumsy dose phrasing
+translation-bo-en-281 U 85 93 95 | adds "elderly", government hospitals, feel-better lost
+translation-bo-en-281 V 85 93 95 | morning fever added, feel-better lost
+translation-bo-en-281 W 97 95 95 | clean
+translation-bo-en-281 X 97 96 95 | clean
+translation-bo-en-281 Y 93 92 95 | opens with "that lung disease"; otherwise faithful
+translation-bo-en-281 Z 35 85 90 | whooping cough, wrong symptoms
+translation-bo-en-281 AA 87 93 95 | "not an exception", feel-better lost
+translation-bo-en-281 AB 97 95 95 | clean
+translation-bo-en-281 AC 30 88 90 | malaria, mosquitoes
+translation-bo-en-281 AD 5 70 70 | headache illness, invented
+translation-bo-en-281 AE 70 90 92 | pneumonia for TB, Dzongkhag
+translation-bo-en-281 AF 97 95 95 | clean
+translation-bo-en-281 AG 90 94 95 | feel-better and "not criticism" lost
+translation-bo-en-281 AH 96 95 95 | township health center minor
+translation-bo-en-281 AI 97 94 95 | clean
+translation-bo-en-281 AJ 60 75 92 | vague symptoms, garbled outcomes of patients
+translation-bo-en-281 AK 98 95 95 | clean
+translation-bo-en-281 AL 96 94 95 | clean
+translation-bo-en-281 AM 95 94 95 | slight misphrase "feeling better for 2 months"
+translation-bo-en-281 AN 35 80 85 | not common, wrong symptoms, expensive medicine
+translation-bo-en-282 A 50 85 92 | thin layer, dust, air purifier: several errors
+translation-bo-en-282 B 30 85 90 | infants, diapers, invented content
+translation-bo-en-282 C 10 65 70 | garbled
+translation-bo-en-282 D 98 94 95 | clean
+translation-bo-en-282 E 85 85 95 | "wind warms", "through closed windows", wood for dung
+translation-bo-en-282 F 88 94 95 | "thin layer" for thick coat
+translation-bo-en-282 G 98 95 95 | clean
+translation-bo-en-282 H 96 94 95 | clean; "allowed to wear"
+translation-bo-en-282 I 93 96 95 | wood for dung
+translation-bo-en-282 J 92 94 95 | wood for dung, exhaust hood
+translation-bo-en-282 K 96 94 95 | clean
+translation-bo-en-282 L 95 95 95 | "winter coughs", fuel
+translation-bo-en-282 M 0 20 30 | garbled, unrelated
+translation-bo-en-282 N 93 95 95 | wood for dung
+translation-bo-en-282 O 3 70 50 | unrelated generic winter text
+translation-bo-en-282 P 97 94 95 | clean
+translation-bo-en-282 Q 72 93 95 | tobacco smoke, incense or coal, exhaust fan
+translation-bo-en-282 R 97 95 95 | clean
+translation-bo-en-282 S 0 40 30 | puppies, unrelated
+translation-bo-en-282 T 88 85 95 | one paragraph, stove lost, wood
+translation-bo-en-282 U 93 96 95 | wood for dung
+translation-bo-en-282 V 72 90 95 | well-insulated, "around 6", "if cooking", wood
+translation-bo-en-282 W 30 75 85 | every ten minutes, plants, smells, clothes: many errors
+translation-bo-en-282 X 0 20 20 | unrelated farmer story, duplicated
+translation-bo-en-282 Y 85 94 95 | crowding lost, warm-up lost, wood
+translation-bo-en-282 Z 88 94 95 | juice for tea, wood
+translation-bo-en-282 AA 78 94 95 | twenty minutes, kitchen and cooking, wood
+translation-bo-en-282 AB 94 94 95 | wood for dung
+translation-bo-en-282 AC 91 95 95 | pneumonia narrowing, wood
+translation-bo-en-282 AD 98 95 95 | clean
+translation-bo-en-282 AE 96 95 95 | "winter coughs" minor
+translation-bo-en-282 AF 94 94 95 | "dry, heavy fuel" odd
+translation-bo-en-282 AG 97 94 95 | clean
+translation-bo-en-282 AH 72 93 95 | tobacco smoke, incense or coal
+translation-bo-en-282 AI 60 75 92 | germs spread more easily: reversed; clumsy
+translation-bo-en-282 AJ 60 88 95 | first paragraph wrong, indoor heating, tea lost
+translation-bo-en-282 AK 98 95 95 | clean
+translation-bo-en-282 AL 97 94 95 | clean
+translation-bo-en-282 AM 85 95 95 | cooking smoke, wood
+translation-bo-en-282 AN 0 40 30 | unrelated
+translation-bo-en-282 AO 97 94 95 | clean
+translation-bo-en-282 AP 15 75 70 | mostly invented, only fever line close

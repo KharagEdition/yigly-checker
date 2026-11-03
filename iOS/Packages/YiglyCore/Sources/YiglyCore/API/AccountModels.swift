@@ -5,7 +5,7 @@ import Foundation
 
 // MARK: - Quota (GET /v1/user/quota)
 
-struct QuotaResponse: Decodable {
+struct QuotaStatusResponse: Decodable {
     let quota: QuotaStatus
 }
 

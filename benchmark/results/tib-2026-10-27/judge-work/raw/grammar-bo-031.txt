@@ -1,0 +1,19 @@
+grammar-bo-121 H,AG 75 70 100 75 | clean control: changed ཆེ་པོ to nonstandard ཆེ་བོ
+grammar-bo-121 N 60 50 75 60 | clean control: ཡོད changed to འདུག (evidential shift), double shad added
+grammar-bo-121 T 80 40 85 85 | clean control: dropped པོ་ཡོད, sentence reworded
+grammar-bo-121 Y,AA,AD,AE,AN 90 70 100 95 | clean control: needless ཆེ་པོ to ཆེན་པོ, still valid
+grammar-bo-122 B,D,E,G,H,I,J,K,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AI,AJ,AK,AL,AM,AN 0 100 100 60 | unchanged; ཞིང should be ཤིང after ས
+grammar-bo-122 L,AO 0 60 90 45 | connective not fixed; needless shad inserted mid-sentence
+grammar-bo-123 C,L,Q,T,V,X,Z,AA,AK 55 100 100 70 | shad added; missing ergative གིས not fixed
+grammar-bo-123 E,AF 0 100 100 45 | unchanged, both errors remain
+grammar-bo-123 F 20 70 90 35 | wrong ergative form ཚེ་རིངས; shad still missing
+grammar-bo-123 M 45 60 75 55 | ergative put on ཞོགས་པ instead of agent; shad fixed
+grammar-bo-123 N 100 85 100 95 | both fixed; needless but valid ཞོགས་པར
+grammar-bo-123 AB,AD 50 85 100 65 | shad fixed, ergative missing; needless ཞོགས་པར
+grammar-bo-124 A,R,T,U,AI,AJ 0 100 100 60 | unchanged; non-honorific སྤྲད་པ kept for lama
+grammar-bo-124 C,X,AB,AN 100 55 85 60 | verb fixed, but ཁ་བཏགས wrongly changed to ཞལ་བཏགས
+grammar-bo-124 G 0 30 70 20 | verb not fixed, corrupted character introduced
+grammar-bo-124 P 85 40 80 45 | ཞལ་བཏགས wrong; ཕུལ་པ should be ཕུལ་བ
+grammar-bo-124 V 100 55 85 60 | verb fixed, but ཁ་བཏགས wrongly changed to ཕྱག་བཏགས
+grammar-bo-124 Y 0 10 25 10 | not fixed; garbled ངས་ཚོས and ཁོས་བཏགས
+grammar-bo-124 AC 85 25 30 35 | མཚན་བཏགས (naming) changes meaning; ཕུལ་པ wrong particle

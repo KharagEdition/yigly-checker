@@ -52,12 +52,14 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.assistant.CheckStatus
+import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
 import com.kharagedition.yiglychecker.ui.theme.extra
@@ -71,11 +73,13 @@ import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 fun DocumentScreen(
     onBackClick: () -> Unit,
     onUpgradeClick: () -> Unit,
+    onProfileClick: (() -> Unit)? = null,
     viewModel: DocumentViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val session by viewModel.session.state.collectAsState()
     var confirmLeave by remember { mutableStateOf(false) }
+    val maxChars = remember { viewModel.maxChars }
 
     fun leave() {
         if (state.hasUnsavedChanges) confirmLeave = true else onBackClick()
@@ -199,6 +203,23 @@ fun DocumentScreen(
                     )
                 }
 
+                // "320 / 500": the plan checks this many characters at a time. Only when the plan has a cap.
+                if (maxChars != null && !state.isLoading) {
+                    val length = doc.content.length
+                    val over = length > maxChars
+                    Text(
+                        text = stringResource(
+                            if (over) R.string.s_char_count_over else R.string.s_char_count,
+                            formatCount(length),
+                            formatCount(maxChars)
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)
+                    )
+                }
+
                 ToolBar(
                     count = if (session.status == CheckStatus.READY) count else 0,
                     onCheck = { viewModel.openSheet(AssistantTab.REVIEW) },
@@ -216,7 +237,8 @@ fun DocumentScreen(
                         viewModel.closeSheet()
                         onUpgradeClick()
                     },
-                    onClose = viewModel::closeSheet
+                    onClose = viewModel::closeSheet,
+                    onOpenProfile = onProfileClick?.let { open -> { viewModel.closeSheet(); open() } }
                 )
             }
         }

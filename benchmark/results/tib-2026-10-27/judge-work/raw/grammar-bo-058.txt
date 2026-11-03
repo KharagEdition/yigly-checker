@@ -1,0 +1,79 @@
+grammar-bo-229 A,V 100 90 100 95 | both fixed; སྔ་བ→སྔ་བར small but valid change
+grammar-bo-229 B,G,I,U,AA 0 100 100 30 | returned unchanged
+grammar-bo-229 C 40 70 100 35 | ergative fixed; la-don left; tsheg removed in སོང་།
+grammar-bo-229 D,E,F,X,AE,AH,AI,AK 50 100 100 55 | ergative fixed; la-don ཚོ་ཏུ left
+grammar-bo-229 H 45 80 95 50 | ergative fixed but dropped ཀྱང; la-don left
+grammar-bo-229 J,K 55 75 95 45 | ergative fixed; la-don made ཚོར་ཏུ (double particle)
+grammar-bo-229 L 100 75 95 85 | both fixed; added ཡང needlessly
+grammar-bo-229 M 0 70 95 25 | nothing fixed; སླེབས→ཕེབས honorific for spring
+grammar-bo-229 N 0 50 85 20 | nothing fixed; དཔྱིད་ཀ→དཔྱིད་ཀྱི error, ཕེབས
+grammar-bo-229 O,AJ 100 70 95 75 | both fixed; ཕེབས honorific for spring is wrong
+grammar-bo-229 P 10 95 100 30 | ergative changed to གིས, still wrong; la-don left
+grammar-bo-229 Q 0 10 50 10 | nothing fixed; first sentence and verb garbled
+grammar-bo-229 S 95 100 100 95 | both fixed (ཚོ་ལ valid la-don)
+grammar-bo-229 T 0 25 60 15 | nothing fixed; ཚོ་བར, ཚོགས, tsheg removal, ཟེར→སོང
+grammar-bo-229 W 0 70 90 25 | nothing fixed; ཟེར→གསུངས needless
+grammar-bo-229 Y,AL 90 95 100 90 | ergative fixed; ཚོའི genitive construction valid alternative
+grammar-bo-229 Z 100 70 80 85 | both fixed but dropped reported-speech ཟེར
+grammar-bo-229 AC 50 90 100 55 | ergative fixed; la-don left; སྔ་བར
+grammar-bo-229 AD 0 85 100 30 | nothing fixed; སྔ་པོ→སྔ་མོ
+grammar-bo-229 AF 50 50 75 45 | ergative fixed; ཚོ་ཏུ→ཚོགས་སུ wrong word; dropped ཟེར
+grammar-bo-229 AG 10 10 30 15 | ergative to གིས still wrong; negation added, meaning reversed
+grammar-bo-230 A,L 0 100 100 30 | returned unchanged
+grammar-bo-230 B 50 50 90 45 | shad fixed with rewording; ergative left; extra shads
+grammar-bo-230 G,J 50 100 100 60 | shad fixed; ང་ཚོ་ཀྱིས left
+grammar-bo-230 P 100 65 100 75 | both fixed; ཚ་པོ→ཚ་བོ and extra shad
+grammar-bo-230 Q,W 95 85 95 90 | both fixed; ཡོད→འདུག changes evidential, valid
+grammar-bo-230 R 50 30 75 30 | shad fixed; word order scrambled, dropped ཀྱི, ergative left
+grammar-bo-230 AB 50 40 80 30 | shad fixed; ཧཱང typo, shad splits ཟེར་བས, ergative left
+grammar-bo-230 AH 75 75 95 55 | shad fixed; ergative made ཚོས་ཀྱི (extra particle)
+grammar-bo-230 AI 100 85 100 85 | both fixed; extra shad after ཟེར་བས
+grammar-bo-231 B 50 50 100 50 | clean control: removed required tsheg in སོང་། twice
+grammar-bo-231 C 70 50 80 60 | clean control: ཁ་ལག→ཞལ wrong word
+grammar-bo-231 E,Z 80 70 95 80 | clean control: ཞལ་ཟས honorific for writer's own food
+grammar-bo-231 F 40 25 60 40 | clean control: བཟོས→བཞེས changes meaning; honorifics on us
+grammar-bo-231 G 60 50 90 50 | clean control: གནང→སྤྲད lowers mother's register; double shad
+grammar-bo-231 H 60 50 85 60 | clean control: ཞལ་ལག and humble ཕུལ for mother's giving
+grammar-bo-231 L 25 20 80 30 | clean control: ང་ཚོས, ཕེབས on self, ཕུལ errors
+grammar-bo-231 N 40 40 80 35 | clean control: ལགས garbled to ཚེངསཀྱིས
+grammar-bo-231 Q 75 65 95 75 | clean control: ཞལ་ལག and dropped ནས
+grammar-bo-231 T,X 80 75 100 85 | clean control: ཁ་ལག→ཞལ་ལག needless honorific
+grammar-bo-231 U 55 40 90 50 | clean control: misspelt ཞལ་ཟ, བཞེས for our drinking
+grammar-bo-231 V 60 45 85 60 | clean control: ཟས་སྤྱོད and humble ཕུལ for mother
+grammar-bo-231 AA,AC 75 75 100 75 | clean control: གནང→ཕུལ humble verb for mother, wrong
+grammar-bo-231 AF 60 55 95 60 | clean control: verb ending གི→ཡི error, ཞལ་ལག
+grammar-bo-231 AH 70 70 95 70 | clean control: གནང→འབུལ wrong honorific and tense
+grammar-bo-231 AJ 0 0 50 10 | clean control: many errors added (ངས་ཚོ, གིས, ཁོངས)
+grammar-bo-231 AK 40 30 70 40 | clean control: ཕེབས on self, tense and evidential changed
+grammar-bo-231 AM 65 55 95 65 | clean control: ཞལ་ལག and བཞེས honorific for us
+grammar-bo-232 A 40 55 95 40 | tsheg and honorific fixed; three left; extra shad, པ, གི→བ
+grammar-bo-232 B,AG 60 100 100 60 | three fixed; concessive and connective left
+grammar-bo-232 C,AH 40 100 100 45 | tsheg and ergative fixed; three left
+grammar-bo-232 D 40 35 85 35 | tsheg and honorific fixed; honorifics on self, students, friend
+grammar-bo-232 E,O 40 70 95 40 | tsheg and honorific fixed; ང་གིས still wrong; གནང for friend
+grammar-bo-232 F 0 10 60 10 | nothing fixed; རྒྱ་གར changed, གྲྗ garbage
+grammar-bo-232 G 0 70 90 15 | nothing fixed; སླེབས→སློབས error
+grammar-bo-232 H 60 40 70 45 | three fixed; ཁ་པར→ཞལ་འདེམས garbles meaning
+grammar-bo-232 I,J,S 0 100 100 20 | returned unchanged
+grammar-bo-232 K 60 95 100 55 | three fixed; connective left; ང་གིས still wrong
+grammar-bo-232 L,V,AE 60 100 100 60 | three fixed; concessive and connective left
+grammar-bo-232 M,Y 20 95 100 25 | only tsheg fixed; ང་གིས still wrong
+grammar-bo-232 N 55 75 95 50 | three fixed; honorific left; ཨཕ→ཨ་པ wrong letter
+grammar-bo-232 P 100 85 100 90 | all five fixed; extra shad after ཞིང
+grammar-bo-232 Q 20 40 75 20 | tsheg fixed; dropped ནས་ཡོང་བ, extra shad, ང་གིས
+grammar-bo-232 R 60 75 95 50 | three fixed; added wrong ergative ངས with སླེབས
+grammar-bo-232 T 0 70 85 15 | nothing fixed; final ཡིན→ཡོད changes tense
+grammar-bo-232 U 20 75 95 20 | only honorific fixed; ཕེབས for students
+grammar-bo-232 W 0 40 75 10 | nothing fixed; ཕེབས, ཁ་པར→ཞལ་བར garbled
+grammar-bo-232 X 60 60 80 50 | three fixed; པས→ནམ changes meaning
+grammar-bo-232 Z 60 40 85 45 | three fixed; ཕེབས on self, honorifics for friend
+grammar-bo-232 AA 100 70 80 80 | all five fixed; པས→ནམ changes meaning
+grammar-bo-232 AB 15 20 75 20 | honorific only; ཨཕ left, ངས, ཕེབས on self, ཀྱིས instead of genitive
+grammar-bo-232 AC 60 40 85 45 | three fixed; honorifics for students and friend
+grammar-bo-232 AD 60 100 100 60 | three fixed; connective and honorific left
+grammar-bo-232 AF 20 100 100 25 | only tsheg fixed
+grammar-bo-232 AI 40 45 85 35 | tsheg and ergative fixed; ཚོས wrong ergative, བཞིན change
+grammar-bo-232 AJ 100 50 90 70 | all five fixed; ཕེབས on self, བཞུགས for friend
+grammar-bo-232 AK 40 40 60 35 | tsheg and ergative fixed; ལུས་པོ→སྐུ་བསྙུང means illness
+grammar-bo-232 AL,AN 80 100 100 80 | four fixed; connective ཤིང→ཞིང left
+grammar-bo-232 AM 40 95 100 40 | tsheg and honorific fixed; ང་གིས still wrong

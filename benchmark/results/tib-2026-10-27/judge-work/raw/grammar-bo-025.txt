@@ -1,0 +1,20 @@
+grammar-bo-097 A,B,I,K,L,M,P,S,T,W,Z,AD,AL,AM 0 100 100 50 | returned unchanged, ཐུགས misspelling left
+grammar-bo-097 C 0 0 0 30 | rewritten as a different sentence (nice to meet you)
+grammar-bo-097 D 100 75 100 75 | fixed, but tsheg added before shad after ཆེ
+grammar-bo-098 A,G,Z,AH 50 100 100 60 | genitive fixed, ergative ཚོས still missing
+grammar-bo-098 C,H,M 50 100 100 60 | ergative fixed, genitive གི left
+grammar-bo-098 F 80 80 100 80 | ergative fixed; genitive dropped, compound still acceptable
+grammar-bo-098 I 50 40 80 35 | genitive fixed, subject garbled to ངས་ཚོས, verb changed
+grammar-bo-098 L,AB,AJ,AN 0 100 100 40 | returned unchanged, both errors left
+grammar-bo-098 O 0 60 80 25 | wrong ངས་ཚོ, genitive left
+grammar-bo-098 V 50 70 70 50 | genitive fixed, genitive ཚོའི used instead of ergative
+grammar-bo-098 AM 10 70 90 25 | invalid གྲྭི, ergative missing
+grammar-bo-099 E 50 40 85 50 | clean control: རེད->ཡིན and double shad added
+grammar-bo-099 G 50 20 25 40 | clean control: dropped གྲང་མོ, cold is lost
+grammar-bo-099 K 60 70 95 65 | clean control: needless removal of la-don ར
+grammar-bo-099 S 30 20 30 25 | clean control: ending garbled to གྲང་མོར་དགུན
+grammar-bo-100 A,B,C,D,G,H,M,N,P,S,T,U,W,X,Y,AA,AC,AE,AF,AH,AJ,AK,AM,AO 0 100 100 50 | returned unchanged, ཤིང not fixed
+grammar-bo-100 E 0 30 70 20 | connective unfixed, ཁོས་མོ and ཀྱིས errors added
+grammar-bo-100 I,Z,AL,AN 100 70 85 80 | connective fixed, རེད dropped (wrong evidential)
+grammar-bo-100 K 0 40 70 25 | connective unfixed, ཁོས་མོ garbled, རེད dropped
+grammar-bo-100 AI 0 10 40 15 | connective unfixed, she->ཁོང, honorifics, broken ending

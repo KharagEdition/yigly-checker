@@ -1,0 +1,25 @@
+grammar-bo-201 B,C,D,F,I,K,M,O,R,S,AB,AE,AF,AG,AM,AO 0 100 100 60 | returned unchanged; ergative allomorph not fixed
+grammar-bo-201 G 0 75 100 40 | not fixed; removed tsheg before shad after nga
+grammar-bo-201 P,AC 100 75 90 85 | fixed; needlessly changed tshor to la, plural lost
+grammar-bo-201 Q 100 60 80 75 | fixed; reworded tshor to tshogs la, shifts meaning
+grammar-bo-202 D,E,J,N,R,X,AA,AC,AD,AF,AG,AK 0 100 100 60 | returned unchanged; missing ergative not added
+grammar-bo-202 O 0 25 25 25 | ergative not added; verb bris changed to brjes, meaning changed
+grammar-bo-202 AL 0 75 100 55 | ergative not added; needless la added after nyin gung
+grammar-bo-203 A,B,C,J,L,R,S,T,U,V,W,X,AB,AC,AI,AJ,AL,AM,AO 0 100 100 40 | returned unchanged; both errors left
+grammar-bo-203 D 45 85 100 50 | poetic yis ergative, arguably valid but not standard; final particle not fixed
+grammar-bo-203 F,AH 0 40 40 25 | ergative not fixed; final no changed to na, makes conditional
+grammar-bo-203 G,N,O,Q,Z 50 100 100 65 | ergative fixed; final particle no not fixed
+grammar-bo-203 H 60 60 85 65 | poetic yis; ending reworded to byung, register shift
+grammar-bo-203 I,Y,AF,AN 0 60 85 30 | neither fixed; needless honorific gsungs, final particle still wrong
+grammar-bo-203 K 20 10 40 10 | spaces inserted between syllables, ending garbled to nang
+grammar-bo-203 P 85 75 85 85 | ergative fixed; ending reworded to colloquial song instead of do
+grammar-bo-203 AA 20 55 80 30 | ergative not fixed; ending changed to 'dug, shad dropped
+grammar-bo-203 AD 40 70 90 55 | ergative not fixed; ending reworded to pa red
+grammar-bo-203 AE 50 100 100 65 | final particle fixed; ergative allomorph not fixed
+grammar-bo-203 AG 50 100 100 65 | final particle fixed; ergative changed to gyis, still wrong after vowel
+grammar-bo-204 D,O,T,AA,AC,AE,AK 50 100 100 65 | ergative fixed; la-don tu not fixed
+grammar-bo-204 E,R,Y,AD,AG,AL 0 100 100 40 | returned unchanged; both errors left
+grammar-bo-204 K 90 50 80 60 | both fixed but tshal misspelled as tshel
+grammar-bo-204 S 15 70 90 25 | double ergative tshos kyis; la-don not fixed
+grammar-bo-204 AI 0 10 30 10 | garbled ngas tsho kyis, kha sang changed to zhal sang
+grammar-bo-204 AJ 0 60 85 35 | neither fixed; dropped ljon from ljon shing

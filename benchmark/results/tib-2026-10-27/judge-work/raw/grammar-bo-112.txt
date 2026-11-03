@@ -1,0 +1,81 @@
+grammar-bo-445 A 25 90 100 45 | tu changed to wrong du; honorific gnang right but kyi allomorph wrong
+grammar-bo-445 B,M 50 90 100 70 | la-don fixed; honorific missed; added du needlessly
+grammar-bo-445 C 0 30 60 25 | no fixes; verb replaced with garbled red bzhin yod
+grammar-bo-445 D 50 75 100 60 | honorific fixed; tu left; stray shad after yod la
+grammar-bo-445 E,J,W,AA,AE,AI 0 100 100 40 | returned unchanged
+grammar-bo-445 F 100 60 95 85 | both fixed via 'i nang du; changed nyin rer and slob tshan needlessly
+grammar-bo-445 G,N 45 95 100 60 | honorific fixed; tu changed to wrong du
+grammar-bo-445 H,L,Q,S,V,Z,AD 50 100 100 70 | honorific fixed; tu left
+grammar-bo-445 I 50 75 95 60 | honorific fixed; tu left; added shad and changed verb ending
+grammar-bo-445 K 0 20 70 15 | no fixes; nga tsho broken into ngas tsho; kyis red wrong
+grammar-bo-445 O 0 75 95 25 | no fixes; 'dzin grwa misspelled
+grammar-bo-445 P 50 85 100 60 | honorific fixed; tu left; red changed to yod
+grammar-bo-445 R 100 60 95 80 | both fixed; added shad, cing, and slob needlessly
+grammar-bo-445 X,AN 100 100 100 100 | clean; 'dzin grwa la is a valid la-don alternative
+grammar-bo-445 Y 100 75 100 85 | both fixed; stray shad after la; nga tsho la variant
+grammar-bo-445 AB 75 90 85 75 | la-don fixed; gsungs is an odd honorific for giving lessons
+grammar-bo-445 AC 75 80 85 70 | la-don fixed; gsungs odd honorific; stray shad added
+grammar-bo-445 AF 100 80 100 95 | both fixed; 'i nang du and cing are valid but unasked
+grammar-bo-445 AG 25 100 100 40 | tu left; gnang used but kyi allomorph wrong
+grammar-bo-445 AH 55 85 100 70 | la-don fixed; byed replaced by slob, not honorific
+grammar-bo-445 AJ 90 100 100 90 | both fixed; ru is a less standard la-don after vowel
+grammar-bo-445 AL 100 90 100 95 | both fixed; 'i nang rephrase valid
+grammar-bo-446 B 25 100 100 40 | only shad fixed
+grammar-bo-446 C,R,V,AN 50 100 100 55 | punctuation fixed; both genitive errors left
+grammar-bo-446 G 100 70 75 85 | all fixed; globe key changed to star symbol
+grammar-bo-446 H 70 50 90 40 | 'di gi wrong; Hangul letter inserted; added nang du
+grammar-bo-446 M 0 25 60 20 | no fixes; sa 'dzin and kha par corrupted
+grammar-bo-446 N,AD,AL 75 100 100 75 | three fixed; skad yig kyi left
+grammar-bo-446 Q 75 50 60 55 | 'di gyi left; call me changed to ngas kha par byed
+grammar-bo-446 S 25 75 100 35 | only kha par fixed; tsho changed to tshog
+grammar-bo-446 T 75 75 100 60 | 'di gyi left; introduced missing tsheg go rim
+grammar-bo-446 W 0 100 100 30 | returned unchanged
+grammar-bo-446 X 75 40 85 40 | skad yig kyi left; mtheb changed to meb three times
+grammar-bo-446 Z 75 95 100 75 | 'di gi still wrong; other three fixed
+grammar-bo-446 AB 100 90 100 95 | all fixed; dropped kyi before nang, acceptable
+grammar-bo-446 AE 75 50 60 55 | 'di gyi left; nga la changed to ngas, meaning shifts
+grammar-bo-446 AG 0 30 70 15 | no fixes; kha par changed to khor par; ngas la wrong
+grammar-bo-446 AH 50 90 100 55 | punctuation fixed; both genitives left; added du
+grammar-bo-446 AK 75 65 95 65 | 'di gyi left; added nang du and kyi skor to title
+grammar-bo-446 AM 100 75 100 80 | all fixed; correct kha par gyi changed to wrong gi
+grammar-bo-447 A 65 75 95 60 | two ergatives fixed; su left; wrong ergative on intransitive gather
+grammar-bo-447 C 65 70 95 65 | ergatives fixed; su left; unasked khyed rang and phebs
+grammar-bo-447 D 0 75 100 25 | no fixes; removed tsheg before shad after nga
+grammar-bo-447 E,S,AI,AJ,AL 100 75 95 90 | all fixed; unasked khyed and phebs register shift
+grammar-bo-447 F,AA 65 100 100 70 | two ergatives fixed; thog su left
+grammar-bo-447 G,M 65 85 95 65 | ergatives fixed; su left; unasked khyed
+grammar-bo-447 H,X 35 100 100 50 | only khyod kyis fixed
+grammar-bo-447 I 0 60 90 20 | no fixes; wrong rgyus added twice
+grammar-bo-447 J,P 0 100 100 30 | returned unchanged
+grammar-bo-447 K 100 60 90 85 | all fixed; khyed, phebs and dropped ngas
+grammar-bo-447 L 100 70 95 80 | all fixed; wrong ergative on gather; khyed rang
+grammar-bo-447 O 65 45 80 45 | ergatives fixed; thog mar changes meaning; ergative on gather; tsheg removed
+grammar-bo-447 Q 100 45 85 65 | all fixed; honorific bzhes for own eating wrong; dropped ngas
+grammar-bo-447 R 100 75 95 90 | all fixed; khyed and dropped ngas
+grammar-bo-447 T,W,AF,AG,AH,AM 100 85 100 95 | all fixed; khyod changed to khyed unasked
+grammar-bo-447 U 60 85 95 65 | su left; nga tsho'i genitive is a plausible fix; khyed
+grammar-bo-447 V 35 90 100 50 | only second-person ergative fixed; khyed
+grammar-bo-447 Y 0 70 95 25 | no fixes; phebs added; dropped ngas
+grammar-bo-447 Z 100 85 100 95 | all fixed; slebs changed to phebs unasked
+grammar-bo-447 AB 65 75 95 65 | su left; khyed; dropped ngas
+grammar-bo-447 AC 55 60 95 45 | dropped tu; double ergative nga tshos gis; ergative on gather
+grammar-bo-447 AD 100 85 100 95 | all fixed; khyed rang unasked
+grammar-bo-447 AE 30 25 75 20 | salutation garbled; ngas tsho twice; su left
+grammar-bo-447 AK 65 30 50 50 | 'arrive on time' rewritten as 'come at what time'
+grammar-bo-448 A 65 90 100 70 | genitive and final fixed; ergative missed; rir changed to ri la
+grammar-bo-448 B 0 30 75 15 | no fixes; kho mo broken into khos mo three times
+grammar-bo-448 C 65 70 100 65 | two fixed; ergative missed; added classical double shads
+grammar-bo-448 D 15 40 85 25 | wrong gyis allomorph; humble phul; ergative on intransitive fled
+grammar-bo-448 E 0 85 100 25 | no fixes; ngo with added tsheg still wrong particle
+grammar-bo-448 F,H,J,P,U,AE,AJ,AK,AM 65 100 100 75 | genitive and final fixed; missing ergative left
+grammar-bo-448 G 0 10 25 15 | no fixes; a whole clause dropped, meaning lost
+grammar-bo-448 I,L,O,S,V,Y,Z,AA,AC,AD,AG 35 100 100 50 | only genitive fixed
+grammar-bo-448 K 0 75 95 25 | no fixes; honorific phebs wrongly added for the girl
+grammar-bo-448 M 0 0 0 0 | unrelated Tibetan phrase plus English note
+grammar-bo-448 N 35 90 100 45 | only genitive fixed; double shad at end
+grammar-bo-448 Q,W,AH 0 100 100 30 | returned unchanged
+grammar-bo-448 R 35 85 95 45 | final fixed; genitive wrongly made bas; ergative missed
+grammar-bo-448 X,AI 35 90 100 45 | genitive fixed; final particle wrongly so
+grammar-bo-448 AB 35 70 100 40 | only genitive fixed; added classical double shads
+grammar-bo-448 AF 35 100 100 50 | only ergative fixed
+grammar-bo-448 AN 35 95 100 45 | genitive fixed; ngo with tsheg, still wrong particle

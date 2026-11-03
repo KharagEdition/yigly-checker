@@ -1,0 +1,30 @@
+grammar-bo-217 A,B,C,D,G,H,I,L,M,N,O,P,Q,U,V,W,Y,Z,AB,AC,AD,AE,AF,AG,AH,AI,AL,AM,AN,AO 0 100 100 60 | returned unchanged; dgon pa misspelling not fixed
+grammar-bo-217 F 0 85 100 55 | spelling not fixed; needless na to la
+grammar-bo-217 J 0 60 70 35 | changed gon to gong, still wrong, different word
+grammar-bo-217 T 0 85 100 55 | spelling not fixed; needless rtse na to rtser
+grammar-bo-218 B,H,I,K,T,AC 0 100 100 40 | returned unchanged; both errors left
+grammar-bo-218 C 0 60 90 30 | neither fixed; zhus changed to phul
+grammar-bo-218 D,M,O,Q,V,AA,AF,AL,AM 50 100 100 65 | ergative fixed; thugs rje spelling not fixed
+grammar-bo-218 E,R,W,AB,AI 50 100 100 65 | spelling fixed; ergative allomorph not fixed
+grammar-bo-218 J 50 80 100 50 | ergative fixed; spelling not, tsheg before shad dropped
+grammar-bo-218 AG 100 70 95 75 | both fixed; ending changed to so with double shad
+grammar-bo-218 AH 100 15 40 40 | both fixed; name changed by adding bde legs, chen po, tsheg dropped
+grammar-bo-218 AJ 50 100 100 60 | spelling fixed; ergative changed to gis, still wrong after sa
+grammar-bo-219 A,D,E,F,P,Q,T,U,Y,AB,AE,AL,AO 50 100 100 65 | genitive fixed; final particle no not fixed
+grammar-bo-219 C,H,I,L,S,W,AG,AI,AK,AN 0 100 100 40 | returned unchanged; both errors left
+grammar-bo-219 G,AA 50 90 100 60 | final particle dropped validly; genitive not fixed
+grammar-bo-219 J 0 40 40 25 | genitive not fixed; ending changed to conditional na
+grammar-bo-219 K 40 60 85 45 | genitive not fixed; ending reworded to 'dug
+grammar-bo-219 M 90 70 95 85 | genitive fixed; ending reworded to yod pa red, valid
+grammar-bo-219 N 90 70 95 80 | genitive fixed; particle dropped validly; dro po changed to dro ba
+grammar-bo-219 O 50 40 40 40 | genitive fixed; ending changed to conditional na
+grammar-bo-219 R 50 75 95 55 | genitive fixed; final particle not; dro po to dro ba
+grammar-bo-219 V 10 95 100 35 | genitive changed to gi, still wrong; final particle not fixed
+grammar-bo-219 X 100 85 100 90 | both fixed; dro bo spelling variant, likely acceptable, unsure
+grammar-bo-219 Z,AC,AJ 90 85 100 90 | genitive fixed; final particle dropped, plain yod valid
+grammar-bo-219 AH 50 85 100 60 | genitive fixed; final particle not; dro bo variant
+grammar-bo-219 AM 85 70 90 75 | genitive fixed; ending reworded to 'dug
+grammar-bo-220 F,H,L,N,O,AB,AN 60 40 60 60 | clean control; yong changed to phebs, meaning shift
+grammar-bo-220 Q 40 25 30 40 | clean control; mjal changed to 'gro, meaning changed
+grammar-bo-220 AI 40 50 90 35 | clean control; yong misspelled yongs, tsheg before shad
+grammar-bo-220 AL 75 50 90 60 | clean control; added bar, double shad

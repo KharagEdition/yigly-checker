@@ -1,0 +1,95 @@
+translation-bo-en-028 A 100 100 100 | clean
+translation-bo-en-028 B 50 75 100 | "lower grade", "senior school" wrong institutions
+translation-bo-en-028 C,H,S,AG 100 100 100 | clean
+translation-bo-en-028 D 0 70 50 | monk invented, unrelated
+translation-bo-en-028 E,G,W,AM 100 100 100 | clean
+translation-bo-en-028 F 95 100 100 | college for university, acceptable
+translation-bo-en-028 I 100 80 100 | "a elementary" grammar error
+translation-bo-en-028 J 100 100 100 | clean
+translation-bo-en-028 K,AN 100 100 100 | clean
+translation-bo-en-028 L 5 70 60 | teacher's transmission invented, wrong
+translation-bo-en-028 M 85 95 100 | past "wanted" shifts tense
+translation-bo-en-028 N 50 50 100 | "great school", "smaller school" calques
+translation-bo-en-028 O 100 100 100 | clean
+translation-bo-en-028 P 95 100 100 | college for university, acceptable
+translation-bo-en-028 Q,Y 95 100 100 | college for university, acceptable
+translation-bo-en-028 R 100 100 100 | clean
+translation-bo-en-028 T 95 100 100 | college for university, acceptable
+translation-bo-en-028 U,X,AE 100 100 100 | clean
+translation-bo-en-028 V 0 60 50 | monks invented, unrelated
+translation-bo-en-028 Z 95 100 100 | college for university, acceptable
+translation-bo-en-028 AA 60 100 100 | middle school instead of primary
+translation-bo-en-028 AB 100 100 100 | clean
+translation-bo-en-028 AC 100 100 100 | clean
+translation-bo-en-028 AD 0 70 50 | unrelated religious sentence
+translation-bo-en-028 AF 100 100 100 | clean
+translation-bo-en-028 AH 0 40 50 | garbled, invented name
+translation-bo-en-028 AI 100 100 100 | clean
+translation-bo-en-028 AJ 0 80 50 | unrelated sentence
+translation-bo-en-028 AK 75 90 100 | says already graduated, sequence lost
+translation-bo-en-028 AL 100 100 100 | clean
+translation-bo-en-028 AO 70 95 100 | "small school" literal, primary lost
+translation-bo-en-028 AP 100 100 100 | clean
+translation-bo-en-029 A 100 95 100 | clean
+translation-bo-en-029 B 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 C 100 95 100 | clean
+translation-bo-en-029 D 95 90 100 | "practice five new words" slightly off
+translation-bo-en-029 E 90 85 100 | proverb swapped for English idiom, run-on sentence
+translation-bo-en-029 F 30 60 100 | lines of poetry, "one thousand and two" wrong
+translation-bo-en-029 G 100 85 100 | run-on proverb clause
+translation-bo-en-029 H 60 90 100 | twenty thousand instead of two thousand
+translation-bo-en-029 I 100 100 100 | clean
+translation-bo-en-029 J 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 K 0 10 50 | garbled, untranslated Tibetan left
+translation-bo-en-029 L 100 95 100 | clean
+translation-bo-en-029 M 100 95 100 | clean
+translation-bo-en-029 N 95 85 100 | "practice", stiff "able to know"
+translation-bo-en-029 O 100 85 100 | run-on, stiff "able to know"
+translation-bo-en-029 P 0 20 50 | garbled, unrelated
+translation-bo-en-029 Q 100 85 100 | awkward proverb, stiff phrasing
+translation-bo-en-029 R 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 S 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 T 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 U 100 95 100 | clean
+translation-bo-en-029 V 100 80 100 | run-on, lowercase quote, stiff
+translation-bo-en-029 W 100 65 100 | calqued, ungrammatical proverb clause
+translation-bo-en-029 X 30 70 100 | proverb wrong, "two dozen" wrong number
+translation-bo-en-029 Y 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 Z 10 30 70 | garbled, number lost
+translation-bo-en-029 AA 100 85 95 | stiff "one" phrasing
+translation-bo-en-029 AB 100 95 100 | clean
+translation-bo-en-029 AC 100 80 95 | run-on, stiff "one" phrasing
+translation-bo-en-029 AD 80 85 100 | grains of sand replaces drops, "practice"
+translation-bo-en-029 AE 60 95 100 | twenty thousand instead of two thousand
+translation-bo-en-029 AF 60 95 100 | eighteen thousand instead of two thousand
+translation-bo-en-029 AG 0 50 50 | unrelated religious content
+translation-bo-en-029 AH 65 95 100 | twelve hundred instead of two thousand
+translation-bo-en-029 AI 0 70 50 | unrelated content
+translation-bo-en-029 AJ 100 95 100 | clean
+translation-bo-en-029 AK 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 AL 75 85 100 | proverb altered to words, "For example" added
+translation-bo-en-029 AM 100 95 100 | clean
+translation-bo-en-029 AN 100 90 100 | "will be able to know" stiff
+translation-bo-en-029 AO 0 40 50 | unrelated religious content
+translation-bo-en-029 AP 100 95 100 | clean
+translation-bo-en-030 A,B,AP 100 100 100 | clean
+translation-bo-en-030 C 30 60 100 | airport left as transliteration
+translation-bo-en-030 D,K,O,T,V,W,Z,AE 100 100 100 | clean
+translation-bo-en-030 E,F,L,P,R,S,X,AG 100 100 100 | clean
+translation-bo-en-030 G 0 60 50 | unrelated sentence
+translation-bo-en-030 H,M,AB 100 95 100 | clean, "arrive at" slightly less natural
+translation-bo-en-030 I,Y,AI,AK 100 95 100 | clean, "arrive at" slightly less natural
+translation-bo-en-030 J 0 60 50 | unrelated sentence
+translation-bo-en-030 N 30 70 100 | airport left as place name
+translation-bo-en-030 Q 0 60 50 | unrelated sentence
+translation-bo-en-030 U 30 70 100 | airport left as place name
+translation-bo-en-030 AA 15 85 100 | wrong place, Namtso
+translation-bo-en-030 AC 30 95 100 | grassland instead of airport
+translation-bo-en-030 AD 5 50 70 | wrong question, garbled
+translation-bo-en-030 AF 0 60 50 | unrelated sentence
+translation-bo-en-030 AH 30 70 100 | airport left as place name
+translation-bo-en-030 AJ 30 70 100 | airport left as place name
+translation-bo-en-030 AL 30 70 100 | airport left as place name
+translation-bo-en-030 AM 30 70 100 | airport left as place name
+translation-bo-en-030 AN 0 30 50 | garbled, unrelated
+translation-bo-en-030 AO 0 50 50 | unrelated question

@@ -1,0 +1,102 @@
+grammar-bo-265 B 100 25 75 70 | all fixed but casual uncle rewritten honorific throughout, tourists ཕེབས
+grammar-bo-265 D 100 80 100 90 | all fixed; needless shads after ལ twice
+grammar-bo-265 E 100 35 80 75 | all fixed; needless honorific rewrite ཁོང བཞེངས གནང
+grammar-bo-265 G 50 25 85 25 | tsheg before shad added everywhere, genitive left, ཁོས on intransitive
+grammar-bo-265 H 100 30 85 60 | all fixed; ཁོས on intransitive ལངས, རེད to ཡོད, rewording
+grammar-bo-265 I,U 75 100 100 75 | genitive འཚོང་ཀྱི left
+grammar-bo-265 J 75 75 95 65 | genitive left; needless ཕྱག་ལས with བྱེད
+grammar-bo-265 L 25 100 100 30 | only ལས་ཀ fixed
+grammar-bo-265 M 25 10 50 15 | one fix; wrong ཕེབས for tourists and self, garbled ཕུལ་བཀའ་འདྲི
+grammar-bo-265 N 50 100 100 50 | fixed 2 of 4; genitive and ergative left
+grammar-bo-265 O 75 70 100 60 | genitive left; ཁོས added on intransitive ལངས
+grammar-bo-265 P 100 65 100 85 | all fixed; needless ཨ་ཁུས and three added shads
+grammar-bo-265 Q 0 100 100 20 | returned unchanged
+grammar-bo-265 R 100 65 100 80 | all fixed; misspelled འཆམ་བ, needless པར
+grammar-bo-265 S 100 20 75 70 | all fixed; honorific rewrite throughout, added ལགས, tourists ཕེབས
+grammar-bo-265 T 100 30 80 75 | all fixed; needless honorific rewrite ཁོང ཕྱག་ལས གནང
+grammar-bo-265 V 25 15 50 20 | one fix; sell changed to ཕུལ, wrong gnang particle, errors left
+grammar-bo-265 W,AC 75 100 100 75 | ergative ཁོ་གྱིས left
+grammar-bo-265 Z 5 60 95 10 | wrong ཁོས་གྱིས, ཁོས on intransitive; other errors left
+grammar-bo-265 AA 85 10 45 25 | ངའི made ངས, ཉོ་ཆས, honorific for self, rewrites
+grammar-bo-265 AB 75 85 100 65 | ཡོད་། left; double shad at end
+grammar-bo-265 AD 100 65 95 80 | all fixed; mixed ཕྱག་ལས་བྱེད, སྤྲོད to སྤྲད
+grammar-bo-265 AF 100 35 90 85 | all fixed; several rewordings, shads, ཡུལ་སྐོར་བ
+grammar-bo-265 AG 100 70 100 80 | all fixed; ཁོས added on intransitive ལངས
+grammar-bo-265 AI 90 20 85 45 | fixes made; rewording, wrong མང་པོས and འགྲོ་གྱི, ཁོས on ལངས
+grammar-bo-265 AK 80 100 100 75 | ergative made ཁོ་གིས, still wrong
+grammar-bo-265 AL 0 75 85 15 | nothing fixed; dropped སྐོར
+grammar-bo-265 AM 75 75 95 70 | genitive left; needless ཡུལ་སྐོར་བ
+grammar-bo-265 AN 70 50 100 45 | genitive made གྱི still wrong; introduced ཡོང་གྱི འགྲོ་གྱི
+grammar-bo-266 A 50 60 90 45 | honorifics fixed; ངམ and ཁ་པར left; introduced དེརང, ཁྱེད
+grammar-bo-266 C,P,AK 100 90 100 95 | all fixed; needless ཁྱོད to ཁྱེད
+grammar-bo-266 D,H,L 50 90 100 50 | honorifics fixed; ངམ and ཁ་པར left; ཁྱེད
+grammar-bo-266 E 75 60 95 60 | ངམ left; ཁྱེད, honorific བྲིས་གནང for friend
+grammar-bo-266 F,Z,AH 0 100 100 25 | returned unchanged
+grammar-bo-266 G 0 75 100 15 | unchanged and final shad removed
+grammar-bo-266 I 0 10 60 10 | none fixed; ཕྱག་ལགས, སློབ་མཚན, ཞལ་སང, ཕེབས added
+grammar-bo-266 K 50 50 60 40 | honorifics fixed; སྤོས changed to སྤྲོད altering meaning
+grammar-bo-266 M 0 5 25 5 | nothing fixed; time info dropped, garbled
+grammar-bo-266 N 100 80 100 95 | all fixed; needless སོང and ཁྱེད་རང་གིས
+grammar-bo-266 O,Q,S,X,AF,AJ,AL 75 100 100 75 | question particle གམ left
+grammar-bo-266 R 50 100 100 50 | honorifics fixed; ངམ and ཁ་པར left
+grammar-bo-266 T,AB 75 90 100 75 | གམ left; needless ཁྱེད
+grammar-bo-266 U 50 70 80 40 | honorifics fixed; ཁཔར turned into ཁུར
+grammar-bo-266 V 60 55 70 45 | གསུང missing ས; ཁ་པར made ཁྱེད་ལ changing meaning
+grammar-bo-266 W 75 60 95 60 | གམ left; ཁྱེད, honorific མཁྱེན for self
+grammar-bo-266 Y 50 75 95 50 | honorifics fixed with འདུག; ངམ and ཁ་པར left; ཁྱེད
+grammar-bo-266 AA,AE 50 70 80 40 | honorifics fixed; ཁཔར turned into ཁྱེར
+grammar-bo-266 AC 75 60 95 60 | གམ left; ཁྱེད་རང, ང་ལ made ངས
+grammar-bo-266 AD 75 55 90 55 | གམ left; endings changed to སོ, misspelled དགོངས
+grammar-bo-266 AG 50 70 95 45 | honorifics fixed; students' ཕྱག་ལས wrong; ངམ ཁ་པར left
+grammar-bo-266 AM 100 85 100 95 | all fixed; needless དགོང་མོ synonym
+grammar-bo-267 A 50 75 85 45 | dgun replaced by གནམ་གྲངས; པ་ཏུ and ཚབ left
+grammar-bo-267 B 0 10 30 5 | nothing fixed; time and advice clauses garbled
+grammar-bo-267 C,D,F,L,W,X,Z,AD,AE,AF,AM 20 100 100 25 | only སྨན་ཁང fixed
+grammar-bo-267 E,AH 40 100 100 40 | fixed 2 of 5
+grammar-bo-267 G 60 90 95 50 | པ་ཏུ left; ཚབ made ཚབས, wrong
+grammar-bo-267 H,P,T,AA 60 100 100 55 | གུན and ཚབ left
+grammar-bo-267 I 60 50 85 45 | fixed 3; མི་མང་པོས changes meaning, རྒན་པ error
+grammar-bo-267 K 20 30 75 15 | one fix; heading garbled བ་རྡོར་བཤད
+grammar-bo-267 M 80 100 100 75 | གུན་ཁ left
+grammar-bo-267 N 20 35 90 15 | one fix; winter ཕེབས, wrong ཚོས་དང, ཚོས་ཀྱིས
+grammar-bo-267 O 85 90 95 75 | ཚབ made ཚབས, wrong
+grammar-bo-267 Q 40 60 90 35 | fixed 2; heading reworded
+grammar-bo-267 S 60 70 85 45 | གུན made ཀུན (wrong word); པ་ཏུ left
+grammar-bo-267 U 60 85 95 50 | གུན made གནུན, wrong; ཚབ left
+grammar-bo-267 V 100 85 100 95 | all fixed (པ་ལ valid); བསྟེན change acceptable
+grammar-bo-267 Y 100 80 100 95 | all fixed; needless རྒན་རྒོན
+grammar-bo-267 AB 30 85 100 30 | one fix; archaic ཚོ་ཡིས instead of ཚོས
+grammar-bo-267 AC,AI,AJ 0 100 100 20 | returned unchanged
+grammar-bo-267 AG 40 75 95 35 | fixed 2; introduced རྒན་པ
+grammar-bo-267 AK 40 75 95 40 | fixed 2; heading word added
+grammar-bo-267 AL 20 15 40 10 | one fix; garbled duplicated sentence, མཇལ added
+grammar-bo-268 A 30 20 70 35 | ལྟ left; mother's ཕེབས lowered, དྲན་པོ་ཡིན rewrite
+grammar-bo-268 B 65 55 90 65 | དྲན་གི left; added གནང and གསུངས three times
+grammar-bo-268 C 35 85 100 40 | only ཆོག་གི fixed; བཤད to གསུངས
+grammar-bo-268 D 100 45 90 80 | all fixed; many honorific swaps, ཅེས, dropped ལ
+grammar-bo-268 E,V,Y,Z,AB,AF,AI 0 100 100 30 | returned unchanged
+grammar-bo-268 F,T,AA 35 100 100 40 | only ཆོག་གི fixed
+grammar-bo-268 G 65 70 100 60 | དྲན་གི left; གསུངས་ཤིང། change
+grammar-bo-268 H 35 45 90 40 | only མཇལ fixed; གནང, གསུངས ×3, shad
+grammar-bo-268 I 35 100 100 40 | only མཇལ fixed
+grammar-bo-268 J 65 45 90 55 | ཆོག་ཀྱི left; dropped ལ twice, honorific swaps
+grammar-bo-268 K 65 55 90 65 | དྲན་གི left; གནང and གསུངས ×3
+grammar-bo-268 L 100 70 95 90 | all fixed; needless གནང and གསུངས
+grammar-bo-268 M 0 70 90 20 | nothing fixed; introduced ཁོང་གིས genitive error
+grammar-bo-268 N 100 55 85 80 | all fixed; སྙིང made ཐུགས, གསུངས ×3
+grammar-bo-268 O 65 100 100 65 | དྲན་གི left
+grammar-bo-268 P 0 85 100 20 | nothing fixed; double tsheg added
+grammar-bo-268 Q,U 65 55 90 65 | ཆོག་ཀྱི left; གནང and གསུངས ×3
+grammar-bo-268 R 60 45 85 60 | ཆོག་ཀྱི left; ཐུགས, ཐུགས་དྲན་གནང rewrite
+grammar-bo-268 S 35 85 100 40 | only ཆོག་གི fixed; གསུངས
+grammar-bo-268 W 65 45 90 55 | ལྟ made གཟིགས, wrong honorific for visitor; many swaps
+grammar-bo-268 X 35 55 95 40 | only མཇལ fixed; གནང, གསུངས, shad
+grammar-bo-268 AC 65 55 95 55 | ལྟ left; གསུངས ×2, dropped ལ
+grammar-bo-268 AD 35 80 100 40 | only མཇལ fixed; dropped གིས
+grammar-bo-268 AE 100 60 95 85 | all fixed; གསུངས ×3, ཅེས added
+grammar-bo-268 AG 0 10 30 15 | nothing fixed; dropped the visit request sentence
+grammar-bo-268 AH 65 60 95 60 | དྲན་གི left; གནང, གསུངས, shad
+grammar-bo-268 AJ 35 55 90 40 | only མཇལ fixed; གནང and གསུངས
+grammar-bo-268 AK,AL 65 85 100 65 | དྲན་གི left; བཤད to གསུངས
+grammar-bo-268 AM 65 60 90 60 | ལྟ made གཟིགས, wrong; shad, གསུངས
+grammar-bo-268 AN 65 60 95 65 | ཆོག་ཀྱི left; གསུངས ×3

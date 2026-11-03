@@ -1,3 +1,4 @@
+import type { Plan, PlanLimits } from '../domain/plans';
 /**
  * Centralized application configuration schema.
  *
@@ -20,6 +21,9 @@ export interface AppConfig {
 
   // Token Limits (token-based quota system)
   tokenLimits: TokenLimitsConfig;
+
+  // Word limits per plan (user-facing). Missing fields fall back to domain/plans.ts defaults.
+  wordLimits?: Partial<Record<Plan, Partial<PlanLimits>>>;
 
   // Version (for cache invalidation)
   version: number;
@@ -67,6 +71,7 @@ export interface RateLimitsConfig {
 }
 
 export interface TokenLimitsConfig {
+  // Kept for AI cost tracking and old clients; user-facing limits are in words (domain/plans.ts).
   tiers: {
     free: TokenTierConfig;
     paid: TokenTierConfig;

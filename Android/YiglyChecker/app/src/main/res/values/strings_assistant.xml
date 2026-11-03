@@ -3,11 +3,14 @@
     <!-- Tabs and chrome -->
     <string name="a_tab_review">Review</string>
     <string name="a_tab_rewrite">Rewrite</string>
+    <string name="a_tab_humanize">Humanize</string>
     <string name="a_tab_translate">Translate</string>
+    <string name="a_use">Use</string>
     <string name="a_close">Close</string>
     <string name="a_accept">Accept</string>
     <string name="a_dismiss">Dismiss</string>
     <string name="a_undo">Undo</string>
+    <string name="a_redo">Redo</string>
     <string name="a_retry">Try again</string>
     <string name="a_upgrade">Upgrade</string>
     <string name="a_copy">Copy</string>
@@ -27,8 +30,20 @@
     <string name="a_write_first">Write something first</string>
     <string name="a_write_first_desc">Type or paste text in the field, then open Yigly again.</string>
     <string name="a_error_title">Couldn\'t check your text</string>
-    <string name="a_quota_title">Daily limit reached</string>
-    <string name="a_quota_desc">You\'ve used today\'s free tokens. They reset at midnight.</string>
+
+    <!-- Plan limits (words, never tokens) -->
+    <string name="a_quota_title">Word limit reached</string>
+    <string name="a_quota_desc_day">You\'ve used all %1$s words for today. More words at %2$s, or upgrade for more.</string>
+    <string name="a_quota_desc_month">You\'ve used all %1$s words for this month. More words on %2$s, or upgrade to Premium for unlimited words.</string>
+    <string name="a_quota_desc_day_no_time">You\'ve used all %1$s words for today. They come back tomorrow, or upgrade for more.</string>
+    <string name="a_quota_desc_month_no_date">You\'ve used all %1$s words for this month. Upgrade to Premium for unlimited words.</string>
+    <string name="a_quota_desc">You\'ve used all your words for now. Try again later, or upgrade for more.</string>
+    <string name="a_fair_use_desc">You\'ve reached today\'s fair-use limit. Please try again tomorrow.</string>
+    <string name="a_extras_title">Rewrite, Translate and Write are locked</string>
+    <string name="a_extras_desc">%1$s includes %2$s words a day for Rewrite, Translate and Write. Upgrade to keep using them — grammar checks still work.</string>
+    <string name="a_extras_locked">Locked for today</string>
+    <string name="a_too_long_title">Text too long for your plan</string>
+    <string name="a_too_long_desc">%1$s plan checks up to %2$s characters at a time. This text has %3$s. Select a shorter part or upgrade.</string>
 
     <!-- Issue categories -->
     <string name="a_type_spelling">Spelling</string>
@@ -47,13 +62,10 @@
     </plurals>
     <string name="a_pill_all_good">No issues found</string>
     <string name="a_pill_undo">Undo the last change</string>
+    <string name="a_pill_redo">Redo the change you undid</string>
     <string name="a_pill_blocked_toast">Yigly is off in %1$s. Turn it back on in Settings › Blocked apps.</string>
 
     <!-- Rewrite -->
-    <string name="a_tone">Tone</string>
-    <string name="a_improve_title">Improve clarity and grammar</string>
-    <string name="a_tone_title">%1$s tone</string>
-    <string name="a_humanize_title">Humanize</string>
     <string name="a_mode_improve">Improve</string>
     <string name="a_mode_formal">Formal</string>
     <string name="a_mode_simple">Simple</string>
@@ -61,20 +73,26 @@
     <string name="a_mode_longer">Longer</string>
     <string name="a_mode_academic">Academic</string>
     <string name="a_mode_funny">Funny</string>
-    <string name="a_mode_humanize">Humanize</string>
+    <string name="a_mode_standard">Standard</string>
     <string name="a_premium">Premium</string>
-    <string name="a_use_version">Use this version</string>
+    <!-- Accessibility: one of the result cards, e.g. "Version 2 of 3" -->
     <string name="a_version_of">Version %1$d of %2$d</string>
-    <string name="a_next_version">Next version</string>
+    <string name="a_rewrite_pick">Tap a style to rewrite your text.</string>
+    <!-- Asks for three new versions of the same style, e.g. "↻ 3 more Simple versions" -->
+    <string name="a_more_versions">↻ 3 more %1$s versions</string>
     <string name="a_voice">Voice</string>
     <string name="a_voice_natural">Natural</string>
     <string name="a_voice_scholar">Scholar</string>
     <string name="a_voice_storyteller">Storyteller</string>
     <string name="a_voice_concise">Concise</string>
-    <string name="a_humanize_premium_title">The Humanizer is a Premium feature</string>
-    <string name="a_humanize_premium_desc">Give your writing a natural, personal voice with the Premium plan.</string>
+    <string name="a_voice_mine">My voice</string>
+    <string name="a_voice_mine_missing">My voice needs at least 50 characters of your own writing. Add it under Writing preferences in your Profile.</string>
+    <string name="a_open_profile">Open Profile</string>
+    <string name="a_humanize_action">Humanize</string>
+    <string name="a_humanize_hint">Pick a voice, then tap Humanize.</string>
+    <string name="a_humanize_premium_title">Humanize is part of Premium.</string>
+    <string name="a_humanize_error">Couldn\'t humanize your text</string>
     <string name="a_rewrite_error">Couldn\'t rewrite your text</string>
-    <string name="a_rewriting">Rewriting…</string>
 
     <!-- Translate -->
     <string name="a_swap_languages">Swap languages</string>

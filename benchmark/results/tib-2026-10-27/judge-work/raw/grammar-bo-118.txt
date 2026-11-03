@@ -1,0 +1,63 @@
+grammar-bo-469 A,Q 100 80 95 95 | both fixed; needless honorific གནང for father's preparation
+grammar-bo-469 D,E,M,N,P,T,U 50 100 100 55 | ང་ཚོས fixed; ཨ་ཕ still lacks ergative
+grammar-bo-469 F 100 70 95 75 | both fixed; added wrong ergative ང་ཚོས with འགྲོ
+grammar-bo-469 G,AF,AG 0 100 100 20 | returned unchanged, neither error fixed
+grammar-bo-469 H 0 10 60 5 | neither fixed; ངས, self honorifics ཕེབས, བཞེངས, ངས་ཚོ་གིས
+grammar-bo-469 J,X,AC,AK 50 75 95 55 | ང་ཚོས fixed; ཨ་ཕ་ལགས still no ergative; added གནང
+grammar-bo-469 K,AI 50 80 95 50 | ང་ཚོས fixed; ཨ་ཕ ergative missing; added གནང
+grammar-bo-469 L,S,W,Y 100 70 95 95 | both fixed via ཨ་ཕ་ལགས་ཀྱིས; needless honorifics ལགས, གནང
+grammar-bo-469 O,R 50 85 100 55 | ང་ཚོས fixed; ཨ་ཕ་ལགས added but ergative still missing
+grammar-bo-469 V 65 70 95 60 | ང་ཚོས fixed; ཕ་ལགས་གིས wrong allomorph (needs ཀྱིས); གནང
+grammar-bo-469 AA 0 65 90 15 | neither fixed; self honorific བཞེངས, ཕ་ལགས without ergative
+grammar-bo-469 AB 75 45 50 60 | ergatives added but ཁ་སང lost (yesterday becomes tomorrow); extra shad
+grammar-bo-469 AD 50 30 60 30 | ང་ཚོས fixed; wrong ཞོགས་པ་ཀྱིས, ཁ dropped, misspelled གནངས
+grammar-bo-469 AE 100 85 100 95 | both fixed via ཨ་ཕ་ལགས་ཀྱིས; needless ལགས
+grammar-bo-469 AH 50 70 95 40 | ང་ཚོས fixed; ཨ་ཕ left; wrong ergative with འགྲོ, tsheg dropped after ང
+grammar-bo-469 AJ 85 100 100 85 | ཨ་ཕས fixed; dropped ergative before intransitive ལངས, defensible
+grammar-bo-469 AL 50 50 75 35 | ང་ཚོས fixed; ergative put on ཁ (ཁས) garbling ཁ་སང; extra ergative, shad
+grammar-bo-469 AM 50 70 95 40 | ང་ཚོས fixed; ཨ་ཕ left; wrong ergative with འགྲོ
+grammar-bo-469 AN 0 45 80 10 | neither fixed; garbage རྒྱལ added, self honorific བཞེངས
+grammar-bo-470 B 50 20 70 20 | shad fixed; genitive left; honorific གཟིམ་ཤག for own house, garbled
+grammar-bo-470 C,D,E,F,J,N,O,P,Q,R,S,T,V,W,Y,AB,AC,AD,AG,AI,AJ,AM 50 100 100 55 | final shad fixed; genitive ཀུ་ཤུ་ཀྱི left
+grammar-bo-470 H,AK 100 90 100 90 | both fixed; extra shad after ལ
+grammar-bo-470 X 50 75 80 50 | shad fixed, genitive left; སྒོ་རའི changed to སྒོ་རྒྱབ
+grammar-bo-470 Z 50 90 100 50 | shad fixed, genitive left; extra shad after ལ
+grammar-bo-470 AA 50 80 100 55 | shad fixed, genitive left; added ཡོད to ཐུབ
+grammar-bo-470 AE 50 70 80 50 | shad fixed, genitive left; will ripen changed to ཡོད
+grammar-bo-470 AF 50 95 100 50 | shad fixed, genitive left; stray space before shad
+grammar-bo-470 AL 0 100 100 15 | returned unchanged, neither fixed
+grammar-bo-470 AN 0 60 85 10 | neither fixed; ཆུས and ཐོང errors introduced
+grammar-bo-471 A,V,AC 0 100 100 20 | returned unchanged, neither fixed
+grammar-bo-471 B,O,S 100 85 100 90 | both fixed; needless སྦྱང to སྦྱོང
+grammar-bo-471 D,H,I,L,M,Q,U,Y,AB,AI,AL 50 100 100 55 | honorific fixed; ང་གིས not changed to ངས
+grammar-bo-471 G 50 85 100 50 | honorific fixed; ང་གིས left; needless སྦྱོང
+grammar-bo-471 K 100 65 70 75 | both fixed; exam ཡོད changed to past སོང
+grammar-bo-471 N 100 65 75 70 | both fixed; རྒྱུགས་སྤྲོད garbled to རྒྱུགས་རྩེད
+grammar-bo-471 P 85 100 100 80 | honorific fixed; archaic ང་ཡིས instead of ངས
+grammar-bo-471 T 50 85 100 55 | honorific fixed, སོང dropped; ང་གིས left
+grammar-bo-471 X 100 70 95 85 | both fixed; དགོང་དྲོ to དགོང་མོ, སྦྱོང to སྦྱང
+grammar-bo-471 Z 25 85 100 15 | ལབ left; double ergative ངས་གིས
+grammar-bo-471 AD 100 85 100 95 | both fixed; needless དགོང་དྲོ to དགོང་མོ
+grammar-bo-471 AG 0 60 60 15 | wrong honorific བཞུགས for said; ང་གིས left
+grammar-bo-471 AK 50 100 100 55 | ངས fixed; ལབ not made honorific
+grammar-bo-471 AN 50 75 100 40 | honorific fixed; ང་གིས left; སྦྱོང, tsheg dropped after སོང
+grammar-bo-472 A,AK,AL 0 100 100 20 | returned unchanged, neither fixed
+grammar-bo-472 B 50 40 85 50 | ergative via ཁྱེད་རང་གིས; ཀྱང left; honorifics for a friend, འབུལ
+grammar-bo-472 C,D,H,U,Z,AA,AC,AE 50 100 100 55 | ergative fixed; concessive ཀྱང left after ར
+grammar-bo-472 E 50 30 65 40 | ergative fixed; ཀྱང left; ཕྱག added, ཕེབས for return, མཁྱེན
+grammar-bo-472 F 0 90 100 15 | neither fixed; extra shad
+grammar-bo-472 G 50 45 85 50 | ergative fixed; ཀྱང left; ཁྱེད་རང twice, མཁྱེན for a friend
+grammar-bo-472 I,N,O,P,Q,V,W,AB,AF,AI 50 70 90 55 | ergative fixed; ཀྱང left; ཁྱོད to ཁྱེད twice
+grammar-bo-472 J 100 70 90 95 | both fixed; needless ཁྱོད to ཁྱེད twice
+grammar-bo-472 K 50 40 85 50 | ergative fixed; ཀྱང left; ཁྱེད, འབུལ, མཁྱེན honorifics
+grammar-bo-472 L 0 50 85 10 | neither fixed; wrong ངས་ལ, དེབས
+grammar-bo-472 M 100 35 85 85 | both fixed; ཁྱེད, གནང, ཕུལ, ཁྱེད་ཀྱིས, མཁྱེན rewrites
+grammar-bo-472 R 0 55 85 15 | neither fixed; honorifics གནང, མཁྱེན for a friend
+grammar-bo-472 S 50 80 90 45 | ergative fixed; ཀྱང left; future སྤྲོད to past སྤྲད
+grammar-bo-472 T 50 45 75 30 | ergative fixed; ཀྱང left; དྲི་བ to དྲིས་པ, wrong མཁྱེན་ཀྱི
+grammar-bo-472 X,Y 50 55 85 55 | ergative fixed; ཀྱང left; ཁྱེད twice, མཁྱེན
+grammar-bo-472 AD 50 45 85 30 | ergative fixed; ཀྱང left; ཁྱེད twice; གཡར corrupted with foreign character
+grammar-bo-472 AG 0 35 70 10 | neither fixed; garbled དཀའ་བྱེད་པོ་ཞིག, final shad lost
+grammar-bo-472 AH 50 90 100 50 | ergative fixed; ཀྱང left; extra shad
+grammar-bo-472 AM 50 30 70 45 | ergative fixed; ཀྱང left; lent changed to gave, ཁྱེད, མཁྱེན
+grammar-bo-472 AN 50 40 80 40 | ergative fixed; ཀྱང left; ཀྱི to པ twice, འདུག to ཡིན

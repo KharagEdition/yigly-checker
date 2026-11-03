@@ -1,0 +1,79 @@
+grammar-bo-337 A,C,E,F 100 75 100 85 | all fixed; needless shad after དང in list
+grammar-bo-337 B,D 50 100 100 50 | shad and tsheg fixed; genitive and ergative left
+grammar-bo-337 K 100 35 90 75 | all fixed; ཁ་ལག replaced with ལྟོ་ཆས throughout, extra shads
+grammar-bo-337 L 50 30 90 30 | shad and tsheg fixed; added ཅིག། and བར་དུ thrice; particles left
+grammar-bo-337 N,O,S,U,V,AC,AJ 75 100 100 75 | three fixed; ergative རང་གྱིས left
+grammar-bo-337 P 100 70 100 85 | all fixed; two needless shads added
+grammar-bo-337 R 75 85 100 70 | three fixed, ergative left; needless shad after དང
+grammar-bo-337 W 75 85 100 70 | three fixed, genitive ཀྱི left; needless shad
+grammar-bo-337 X,AM 75 100 100 75 | three fixed; genitive དགོང་མོ་ཀྱི left
+grammar-bo-337 Y,AG 0 100 100 25 | input unchanged
+grammar-bo-337 Z 50 15 50 15 | shad and ergative fixed; བརྡ་ཁྱབ to རེད, garbled ཆུཚོད་དུས, རྒྱུས
+grammar-bo-337 AF 100 75 100 85 | all fixed; needless རེད to ཡིན
+grammar-bo-337 AI 25 55 90 20 | only shad fixed; misspelt ཚས, removed tsheg in second ཆུ་ཚོད
+grammar-bo-337 AL 25 50 90 25 | only shad fixed; ཁ་ལག wrongly made honorific ཞལ་ལག
+grammar-bo-338 A,D,P,W,Y 60 100 100 55 | three punctuation fixes; ergative and genitive left
+grammar-bo-338 C 60 50 85 45 | punctuation fixed; garbled ས་རྒྱག, extra shad; particles left
+grammar-bo-338 E 100 85 100 90 | all fixed; needless shad after ཅིང
+grammar-bo-338 F 80 85 100 75 | four fixed, ergative left; needless shad
+grammar-bo-338 H,R,S,Z,AB,AG 80 100 100 80 | four fixed; missing ergative on སྲི་ཞུ་ཁང left
+grammar-bo-338 J 100 65 100 90 | all fixed; added ཀྱི་རྗེས་སུ and སྐོར་ལ needlessly
+grammar-bo-338 L,AA,AE,AL,AN 80 100 100 75 | four fixed; genitive དེ་ཀྱི left
+grammar-bo-338 M 10 0 20 0 | garbled with inserted nonsense clause
+grammar-bo-338 N 0 10 40 10 | nothing fixed; dropped part of first sentence
+grammar-bo-338 O 80 95 100 75 | four fixed, དེ་ཡི acceptable genitive; ergative left
+grammar-bo-338 Q 100 85 100 95 | all fixed; added སྐོར
+grammar-bo-338 T 40 70 90 35 | two fixed; གསར་གྱུར and དེ་གི wrong; ergative left
+grammar-bo-338 U 100 75 100 90 | all fixed; added ཐད and shad
+grammar-bo-338 V 80 75 100 65 | four fixed, ergative left; སྤྱི་ལེ misspelt སྤྱི་ལི
+grammar-bo-338 X 40 100 100 40 | shad and གྲོང་ཁྱེར fixed; other three left
+grammar-bo-338 AC 60 75 100 45 | punctuation fixed; genitive garbled དེ་གིའི; ergative left
+grammar-bo-338 AD 100 90 100 95 | all fixed; added སུ after རྗེས
+grammar-bo-338 AI 20 100 100 25 | only shad fixed
+grammar-bo-338 AJ 80 50 75 60 | four fixed, genitive left; dropped ཁ་སང
+grammar-bo-338 AK 75 70 95 60 | punctuation fixed, དེ་ལ acceptable; སྲིད misspelling, ergative left
+grammar-bo-338 AM 80 75 100 65 | four fixed, ergative left; ཐུབ་ཀྱི wrongly to གི
+grammar-bo-339 A,F,I,M,Q,Y,AL 20 100 100 35 | only genitive fixed
+grammar-bo-339 B 0 10 50 5 | nothing fixed; garbled སྐརྩོན་སྤྱོད་མི, ཕུབས
+grammar-bo-339 C,H,R,T,V 40 100 100 45 | genitive and ཨ་མས fixed; spellings and ང་ཚོས left
+grammar-bo-339 D 80 85 100 75 | four fixed, ང་ཚོས left; བོར to པོར
+grammar-bo-339 E,S,AC,AJ 0 100 100 25 | input unchanged
+grammar-bo-339 G 60 30 70 45 | three particles fixed; spellings left; གང to གཅིག, བཙུགས, ལྟས wrong
+grammar-bo-339 J 40 90 100 40 | both ergatives fixed; genitive changed to wrong ཚོ་གི; spellings left
+grammar-bo-339 K 20 30 80 25 | only genitive; wrong honorifics མཇལ, གནང
+grammar-bo-339 L 0 50 95 15 | nothing fixed; ཚོ་གི wrong, ལགསཀྱིས missing tsheg
+grammar-bo-339 N 0 5 40 5 | garbled ངས་ཚོ, ཁོས་ལག, བཟས
+grammar-bo-339 O 40 30 85 35 | genitive and ཨ་མས fixed; self honorifics གཟིགས, བཞུགས, གནང
+grammar-bo-339 P 80 100 100 80 | four fixed; ང་ཚོས ergative left
+grammar-bo-339 U 40 85 100 45 | genitive and ཨ་མས fixed; བོར to པོར
+grammar-bo-339 W 0 65 90 15 | nothing fixed; self-honorific གཟིགས
+grammar-bo-339 X 60 20 80 40 | སྟོན, genitive, ergative fixed; many wrong honorifics
+grammar-bo-339 Z 20 60 90 25 | ཨ་མས fixed; ང་ཚོས་གྱི wrong, shad added
+grammar-bo-339 AA 60 85 100 60 | three particles fixed; spellings left; shad added
+grammar-bo-339 AB 20 10 60 15 | genitive only; ཕེབས, ཕྱག་ལག, ཕུལ, བཞུགས, གཟིགས wrong
+grammar-bo-339 AD 40 95 100 45 | ཨ་མས fixed; ང་ཚོ་ཁྱིམ་ཚང apposition acceptable; rest left
+grammar-bo-339 AE 20 85 100 30 | genitive only; བོར to པོར
+grammar-bo-339 AF 40 85 100 40 | genitive and ཨ་མས fixed; shad added
+grammar-bo-339 AG 20 25 75 15 | genitive only; removed correct ཨ་ཕས, ཞོགས་པས, self བཞུགས
+grammar-bo-339 AH 0 75 100 15 | nothing fixed; dropped tsheg before shad after ང
+grammar-bo-339 AI 60 35 85 40 | སྟོན, genitive, ཨ་མས fixed; self honorifics, gnang, shad
+grammar-bo-339 AK 40 25 80 30 | genitive and ཨ་མས fixed; honorifics མཇལ, བཞུགས, གཟིགས wrong
+grammar-bo-339 AM 20 50 70 20 | ཚོ་ཡི acceptable genitive; ཤོ་ཏོན garbled to ཤོ་རི
+grammar-bo-340 A 75 100 100 70 | three fixed; genitive changed to wrong གི
+grammar-bo-340 C 40 10 40 10 | partial; འདུས, དགོངས wrong, clause rewritten with ཁོ་ན, སྙམ
+grammar-bo-340 D,G,K,L,S,U,AF,AN 75 100 100 75 | three fixed; genitive དགོས་མཁོ་ཀྱི left
+grammar-bo-340 E 95 95 100 90 | all fixed; དགོས་མཁོ་ཡི acceptable genitive variant
+grammar-bo-340 F 100 75 100 85 | all fixed; needless honorific གནང for colleague
+grammar-bo-340 I 0 20 50 10 | nothing fixed; དྲའི misspelling, last clause changed
+grammar-bo-340 N 75 80 100 60 | three fixed; genitive left; wrong shad after ཆོག
+grammar-bo-340 Q 100 80 100 90 | all fixed; needless ཡིན to རེད
+grammar-bo-340 V 0 75 100 15 | nothing fixed; joined sentences with tsheg after ཆོག
+grammar-bo-340 W 75 70 95 55 | three fixed; genitive wrong གི, ཁོ་ལ wrongly ཁོས་ལ
+grammar-bo-340 Z 100 75 95 75 | all fixed; introduced misspelling རྗུས
+grammar-bo-340 AA 0 100 100 25 | input unchanged
+grammar-bo-340 AC 100 45 95 55 | all fixed; shad after ཆོག, split sentence, wrong ཀྱི after ར
+grammar-bo-340 AG 75 85 100 70 | three fixed; genitive left; ཚོགས་འདུ་ལ needless
+grammar-bo-340 AH,AJ 50 100 100 50 | two tshegs fixed; genitive and ཚོག left
+grammar-bo-340 AI 100 80 100 90 | all fixed; needless དགོང་དྲོ to དགོང་མོ
+grammar-bo-340 AK 25 70 90 20 | one tsheg fixed; introduced སྐོན misspelling
+grammar-bo-340 AL 100 5 50 10 | planted fixed but many syllables corrupted (ོགས, དངལ, བྱད་ཀི)

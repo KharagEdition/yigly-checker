@@ -1,0 +1,120 @@
+translation-bo-en-172 A 97 97 100 | clean; daytime qualifier dropped
+translation-bo-en-172 B 100 97 100 | clean
+translation-bo-en-172 C 100 95 100 | clean; "a renewal can be made" slightly stiff
+translation-bo-en-172 D 100 97 100 | clean
+translation-bo-en-172 E 100 98 100 | clean
+translation-bo-en-172 F 100 98 100 | clean
+translation-bo-en-172 G 100 98 100 | clean
+translation-bo-en-172 H 100 93 100 | "opens from...to" slightly awkward
+translation-bo-en-172 I 100 98 100 | clean
+translation-bo-en-172 J 100 98 100 | clean
+translation-bo-en-172 K 100 95 100 | "opens daily from" slightly off
+translation-bo-en-172 L 100 97 100 | clean
+translation-bo-en-172 M 97 98 100 | clean; daytime qualifier dropped
+translation-bo-en-172 N 45 90 95 | lending terms replaced by invented lunch closure
+translation-bo-en-172 O 100 98 100 | clean
+translation-bo-en-172 P 70 95 100 | renewal lost, return-on-time invented
+translation-bo-en-172 Q 97 98 100 | clean; daytime qualifier dropped
+translation-bo-en-172 R 100 95 100 | clean; comma splice-ish
+translation-bo-en-172 S 100 98 100 | clean
+translation-bo-en-172 T 100 92 100 | "renewals are allowed once" awkward
+translation-bo-en-172 U 60 75 95 | reference library; renewal garbled into keep them
+translation-bo-en-172 V 30 85 90 | example room and exhibition; lending lost
+translation-bo-en-172 W 35 85 90 | printing house; lending turned into display
+translation-bo-en-172 X 100 98 100 | clean
+translation-bo-en-172 Y 100 97 100 | clean
+translation-bo-en-172 Z 100 98 100 | clean
+translation-bo-en-172 AA 100 98 100 | clean
+translation-bo-en-172 AB 100 98 100 | clean
+translation-bo-en-172 AC 100 97 100 | clean
+translation-bo-en-172 AD 100 98 100 | clean
+translation-bo-en-172 AE 75 85 100 | borrowed became reserved; "one delay" odd
+translation-bo-en-172 AF 100 98 100 | clean
+translation-bo-en-172 AG 100 97 100 | clean
+translation-bo-en-172 AH 100 97 100 | clean
+translation-bo-en-172 AI 0 75 40 | unrelated meeting schedule
+translation-bo-en-172 AJ 100 97 100 | clean
+translation-bo-en-172 AK 80 98 100 | one renewal dropped
+translation-bo-en-172 AL 100 98 100 | clean
+translation-bo-en-172 AM 100 93 100 | "renewals are allowed once" awkward
+translation-bo-en-172 AN 70 70 100 | redundant Sunday line; borrowing period garbled
+translation-bo-en-172 AO 97 98 100 | clean; daytime qualifier dropped
+translation-bo-en-172 AP 100 98 100 | clean
+translation-bo-en-173 A 100 95 100 | clean; repetitive rupees
+translation-bo-en-173 B 50 85 95 | electricity lost; savings misplaced; "not much"
+translation-bo-en-173 C 97 97 100 | "about" moved to 500
+translation-bo-en-173 D 100 97 100 | clean
+translation-bo-en-173 E 97 97 100 | "about" also on 500
+translation-bo-en-173 F 90 95 100 | "barely getting by" for difficult
+translation-bo-en-173 G 100 97 100 | clean
+translation-bo-en-173 H 92 95 100 | effort to save dropped
+translation-bo-en-173 I 97 95 100 | "about" also on 500
+translation-bo-en-173 J 0 50 40 | unrelated text
+translation-bo-en-173 K 0 70 40 | unrelated text
+translation-bo-en-173 L 100 97 100 | clean
+translation-bo-en-173 M 10 50 60 | garbled, mostly wrong
+translation-bo-en-173 N 95 97 100 | "about" on 500; "I" for we
+translation-bo-en-173 O 97 97 100 | "about" moved to 500
+translation-bo-en-173 P 90 97 100 | "we manage to save" shifts meaning
+translation-bo-en-173 Q 95 93 100 | "the rest" weakened to "also"
+translation-bo-en-173 R 95 95 100 | "I" for we
+translation-bo-en-173 S 100 97 100 | clean
+translation-bo-en-173 T 97 97 100 | "about" moved to 500
+translation-bo-en-173 U 97 97 100 | "about" moved to 500
+translation-bo-en-173 V 5 80 50 | unrelated lunar project
+translation-bo-en-173 W 98 97 100 | "very" difficult slight intensifier
+translation-bo-en-173 X 97 97 100 | "about" moved to 500
+translation-bo-en-173 Y 97 97 100 | "about" also on 500
+translation-bo-en-173 Z 88 90 100 | "there is a way to save" mistranslates try
+translation-bo-en-173 AA 97 97 100 | "about" moved to 500
+translation-bo-en-173 AB 97 97 100 | "about" also on 500
+translation-bo-en-173 AC 95 97 100 | "about" moved; children's education
+translation-bo-en-173 AD 97 97 100 | "about" moved to 500
+translation-bo-en-173 AE 97 97 100 | "about" moved to 500
+translation-bo-en-173 AF 97 97 100 | "about" moved to 500
+translation-bo-en-173 AG 97 97 100 | "about" also on 500
+translation-bo-en-173 AH 97 93 100 | "about" moved; "The remaining is" awkward
+translation-bo-en-173 AI 92 95 100 | effort to save dropped
+translation-bo-en-173 AJ 92 95 100 | "not enough" for difficult
+translation-bo-en-173 AK 97 97 100 | "about" moved to 500
+translation-bo-en-173 AL 97 97 100 | "about" moved to 500
+translation-bo-en-173 AM 100 97 100 | clean
+translation-bo-en-173 AN 93 95 100 | household expenses added
+translation-bo-en-173 AO 97 97 100 | "about" also on 500
+translation-bo-en-173 AP 100 95 100 | clean; repetitive currency
+translation-bo-en-174 A 100 97 100 | clean
+translation-bo-en-174 B 75 97 100 | grandfather rendered as uncle
+translation-bo-en-174 C 100 98 100 | clean
+translation-bo-en-174 D,E 100 98 100 | clean
+translation-bo-en-174 F,K,AD 100 98 100 | clean
+translation-bo-en-174 G,AN 100 97 100 | clean
+translation-bo-en-174 H 60 95 100 | father; Kham and road work dropped
+translation-bo-en-174 I 75 97 100 | grandfather rendered as uncle
+translation-bo-en-174 J 100 98 100 | clean
+translation-bo-en-174 L 65 90 80 | "Mr. Po" for grandfather; relation lost
+translation-bo-en-174 M 100 97 100 | clean
+translation-bo-en-174 N 100 98 100 | clean
+translation-bo-en-174 O 10 85 80 | invented death date; mostly wrong
+translation-bo-en-174 P 10 85 80 | USA, Germany invented; mostly wrong
+translation-bo-en-174 Q 75 97 100 | grandfather rendered as father
+translation-bo-en-174 R 45 95 95 | father; Kham, age, road lost; date invented
+translation-bo-en-174 S 65 95 100 | father; Kham dropped
+translation-bo-en-174 T 75 97 100 | grandfather rendered as father
+translation-bo-en-174 U 0 85 40 | unrelated first-person PLA text
+translation-bo-en-174 V 75 97 100 | grandfather rendered as father
+translation-bo-en-174 W 100 97 100 | clean
+translation-bo-en-174 X 55 95 100 | father; Kham and road work dropped
+translation-bo-en-174 Y,AH 75 97 100 | grandfather rendered as uncle
+translation-bo-en-174 Z 55 95 100 | uncle; Kham and road work dropped
+translation-bo-en-174 AA 15 90 85 | ordination and Geshe invented
+translation-bo-en-174 AB 0 85 40 | unrelated Dalai Lama text
+translation-bo-en-174 AC 100 98 100 | clean
+translation-bo-en-174 AE 72 97 100 | uncle; "fled" adds nuance
+translation-bo-en-174 AF 55 97 100 | uncle; road work became tailor
+translation-bo-en-174 AG,AJ 75 97 100 | grandfather rendered as father
+translation-bo-en-174 AI 75 93 100 | father; "doing road-building work" clunky
+translation-bo-en-174 AK 80 97 100 | road work became carpenter
+translation-bo-en-174 AL 100 98 100 | clean
+translation-bo-en-174 AM 75 97 100 | grandfather rendered as father
+translation-bo-en-174 AO 100 98 100 | clean
+translation-bo-en-174 AP 75 97 100 | grandfather rendered as uncle

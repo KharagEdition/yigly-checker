@@ -1,0 +1,17 @@
+grammar-bo-129 A 100 75 100 90 | fixed; added polite གནང, valid but extra
+grammar-bo-129 C,G,H,K,M,N,P,U,X,Y,Z,AA,AD,AF,AG,AL,AN 0 100 100 50 | unchanged; ཡོང not made honorific
+grammar-bo-129 AB 100 25 40 60 | fixed; ནང་ལ changed to གཟིམ་ཤག (bedroom), meaning shift
+grammar-bo-130 A,B,C,D,E,F,H,I,J,K,L,M,N,P,Q,S,W,X,Y,Z,AB,AC,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AN,AO 0 100 100 50 | unchanged; པེ་ཆ not fixed
+grammar-bo-130 G 0 10 20 5 | word replaced by garbled ོས
+grammar-bo-130 U 0 40 40 25 | wrong correction པེ་ཅི
+grammar-bo-130 AD 0 15 20 40 | changed to པད་མ (lotus), meaning changed
+grammar-bo-131 A,B,D,H,K,L,M,O,Q,T,V,AB,AE,AG,AN,AO 0 100 100 50 | unchanged; ཤིས not fixed
+grammar-bo-131 F,Z 70 60 90 80 | dropped misspelled word; still grammatical, nuance lost
+grammar-bo-131 G 0 30 70 25 | error kept; ཧ་ཅང garbled to ཧཱུའི་ཅང
+grammar-bo-131 AH 0 30 60 20 | error kept; གྲང corrupted
+grammar-bo-132 E,AJ 70 30 85 55 | clean control: added ལགས and wrong ཞལ་བཏགས
+grammar-bo-132 L 60 60 90 55 | clean control: introduced error ཁས་བཏགས
+grammar-bo-132 S,AF,AI 70 55 85 60 | clean control: ཁ་བཏགས wrongly changed to ཞལ་བཏགས
+grammar-bo-132 Y,AH 95 70 95 95 | clean control: needless but correct ལགས added
+grammar-bo-132 AG 70 55 85 60 | clean control: ཁ་བཏགས wrongly changed to ཕྱག་བཏགས
+grammar-bo-132 AO 90 75 100 80 | clean control: stray space inserted
