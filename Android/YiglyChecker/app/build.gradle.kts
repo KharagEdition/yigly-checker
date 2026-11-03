@@ -126,6 +126,25 @@ android {
         }
     }
 
+    // The keyboard's language models are the same files the iOS keyboard ships (one source of
+    // truth): tibetan.ylm (syllable 3-gram, tools/tibetan-lm) and en_US.ygld (LatinIME-style
+    // English dictionary, iOS/Tools/EnglishDictionary). They are memory-mapped from the APK, so
+    // they must stay uncompressed. The unit tests read the shared fixtures the Swift tests use.
+    sourceSets {
+        getByName("main") {
+            assets.srcDirs(
+                "../../../iOS/Keyboard/Resources",
+                "../../../iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources"
+            )
+        }
+        getByName("test") {
+            resources.srcDirs("../../../shared/keyboard-fixtures")
+        }
+    }
+    androidResources {
+        noCompress += listOf("ylm", "ygld")
+    }
+
     // Disable language resource splitting for Android App Bundle
     // This ensures all language resources are included in the installed app,
     // allowing in-app language switching to work properly in release builds.
