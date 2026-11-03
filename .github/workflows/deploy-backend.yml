@@ -12,12 +12,7 @@ on:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
       - ".github/scripts/heroku.sh"
-  # Pull requests run the tests only; the deploy job is skipped for them.
-  pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
-      - ".github/scripts/heroku.sh"
+  # Pull requests are tested by pr-gate.yml (same typecheck, lint and unit tests).
   workflow_dispatch:
 
 permissions:
