@@ -204,13 +204,13 @@ private fun SuggestionStrip(model: KeyboardModel) {
                     .clickable { model.choose(suggestion) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                FittedLabel(
                     text = if (suggestion.kind == Suggestion.Kind.VERBATIM) "“${suggestion.text}”" else suggestion.text,
-                    fontSize = 16.sp,
-                    fontWeight = if (suggestion.isAutocorrect) FontWeight.SemiBold else FontWeight.Normal,
+                    maxSize = if (suggestion.text.hasTibetanScript()) 20.sp else 16.sp,
+                    bold = suggestion.isAutocorrect,
                     color = colors.keyText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fillWidth = 0.92f,
+                    fillHeight = 0.72f,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -225,7 +225,7 @@ private fun WyliePreview(latin: String, tibetan: String) {
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(latin, fontSize = 14.sp, fontFamily = FontFamily.Monospace, color = colors.secondary, maxLines = 1)
         Icon(Icons.Filled.ArrowForward, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(11.dp))
-        Text(tibetan, fontSize = 22.sp, color = colors.keyText, maxLines = 1)
+        FittedLabel(tibetan, color = colors.keyText, maxSize = 22.sp, modifier = Modifier.weight(1f), fillWidth = 1f, fillHeight = 0.72f)
     }
 }
 
@@ -375,13 +375,16 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
             contentAlignment = Alignment.Center
         ) {
             val big = key.style == KeyStyle.CHARACTER && key.label.codePointCount(0, key.label.length) <= 2
-            Text(
+            FittedLabel(
                 title,
-                fontSize = if (big) 22.sp else 15.sp,
                 color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Visible
+                // Tibetan letters are taller than Latin (tails, stacks): a size at which nearly every key
+                // fits whole, so they all show at the same size; taller ones shrink to fit.
+                maxSize = when {
+                    !big -> 15.sp
+                    title.hasTibetanScript() -> 20.sp
+                    else -> 22.sp
+                }
             )
         }
     }
@@ -442,7 +445,7 @@ private fun KeyPopupOverlay(press: KeyPressState) {
                         .background(if (selected) colors.yigly else Color.Transparent, RoundedCornerShape(6.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(label, fontSize = 22.sp, color = if (selected) colors.onYigly else colors.keyText, maxLines = 1, softWrap = false)
+                    FittedLabel(label, color = if (selected) colors.onYigly else colors.keyText, maxSize = 22.sp)
                 }
             }
         } else {
@@ -452,7 +455,7 @@ private fun KeyPopupOverlay(press: KeyPressState) {
                     .size(width = with(density) { bubble.width.toDp() }, height = with(density) { bubble.height.toDp() }),
                 contentAlignment = Alignment.Center
             ) {
-                Text(popup.label, fontSize = 30.sp, color = colors.keyText, maxLines = 1, softWrap = false)
+                FittedLabel(popup.label, color = colors.keyText, maxSize = 30.sp)
             }
         }
     }
