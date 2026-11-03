@@ -32,6 +32,11 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEY_SOUND = "soundEnabled"
         const val HAPTICS = "hapticsEnabled"
         const val SAVE_HISTORY = "saveHistory"
+        // Android first (the iOS keyboard reads the same keys once it has these options).
+        const val NUMBER_ROW = "numberRow"
+        const val KEYBOARD_HEIGHT = "keyboardHeight"
+        const val KEY_PREVIEW = "keyPreview"
+        const val RECENT_EMOJI = "recentEmoji"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -60,6 +65,44 @@ class KeyboardSettings(val store: KeyValueStore) {
     var saveHistory: Boolean
         get() = store.getBoolean(Key.SAVE_HISTORY) ?: true
         set(value) = store.putBoolean(Key.SAVE_HISTORY, value)
+
+    /** A row of digits above the letters (English 1–0, Tibetan ༡–༠). */
+    var numberRow: Boolean
+        get() = store.getBoolean(Key.NUMBER_ROW) ?: false
+        set(value) = store.putBoolean(Key.NUMBER_ROW, value)
+
+    var keyboardHeight: KeyboardHeight
+        get() = KeyboardHeight.fromRaw(store.getString(Key.KEYBOARD_HEIGHT))
+        set(value) = store.putString(Key.KEYBOARD_HEIGHT, value.raw)
+
+    /** The enlarged balloon over a pressed key. */
+    var keyPreview: Boolean
+        get() = store.getBoolean(Key.KEY_PREVIEW) ?: true
+        set(value) = store.putBoolean(Key.KEY_PREVIEW, value)
+
+    /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
+    var recentEmoji: List<String>
+        get() = store.getString(Key.RECENT_EMOJI)?.split(EMOJI_SEPARATOR)?.filter { it.isNotEmpty() } ?: emptyList()
+        set(value) = store.putString(Key.RECENT_EMOJI, value.take(RECENT_EMOJI_LIMIT).joinToString(EMOJI_SEPARATOR))
+
+    /** Puts [emoji] first in the recent list. */
+    fun useEmoji(emoji: String) {
+        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }
+    }
+
+    companion object {
+        const val RECENT_EMOJI_LIMIT = 32
+        private const val EMOJI_SEPARATOR = "\n"
+    }
+}
+
+/** How tall the keys are, relative to the default. */
+enum class KeyboardHeight(val raw: String, val scale: Float) {
+    SHORT("short", 0.88f), NORMAL("normal", 1f), TALL("tall", 1.12f);
+
+    companion object {
+        fun fromRaw(raw: String?): KeyboardHeight = entries.firstOrNull { it.raw == raw } ?: NORMAL
+    }
 }
 
 /** Light or dark keys. The host app's request wins; with DEFAULT the keyboard follows the system setting. */

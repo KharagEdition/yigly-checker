@@ -13,7 +13,9 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
+import com.kharagedition.yiglychecker.keyboard.layout.NumberRow
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
 import com.kharagedition.yiglychecker.keyboard.layout.TibetanLayout
@@ -29,13 +31,15 @@ interface KeyboardHost {
     fun playKeyFeedback()
     /** Haptic only (no click), e.g. when the long-press strip opens. */
     fun playHaptic()
+    /** Opens the app on the keyboard's settings. */
+    fun openSettings()
 }
 
 /**
  * Compose face of [TypingEngine], which holds all the typing rules and is unit-tested. This class
  * only publishes the engine's state, picks the layout, and handles UI concerns like key repeat.
  */
-class KeyboardModel(private val engine: TypingEngine) {
+class KeyboardModel(private val engine: TypingEngine, private val settings: KeyboardSettings? = null) {
     var script by mutableStateOf(engine.script); private set
     var wylie by mutableStateOf(engine.wylie); private set
     var page by mutableStateOf(engine.page); private set
@@ -44,6 +48,14 @@ class KeyboardModel(private val engine: TypingEngine) {
     var suggestions by mutableStateOf(engine.suggestions); private set
     var wylieBuffer by mutableStateOf(engine.wylieBuffer); private set
     var showingAssistant by mutableStateOf(false)
+    /** The emoji page is showing instead of the keys. */
+    var showingEmoji by mutableStateOf(false)
+
+    // Display settings, re-read each time the keyboard opens (applySettings).
+    var numberRow by mutableStateOf(false); private set
+    var heightScale by mutableStateOf(1f); private set
+    var keyPreview by mutableStateOf(true); private set
+    var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
 
     var host: KeyboardHost? = null
         set(value) {
@@ -57,8 +69,27 @@ class KeyboardModel(private val engine: TypingEngine) {
     private val handler = Handler(Looper.getMainLooper())
     private var repeating: Runnable? = null
 
-    /** The script key's label changes with the current script; the host's return label with the field. */
+    /** Reads the display settings the app may have changed while the keyboard was hidden. */
+    fun applySettings() {
+        val s = settings ?: return
+        numberRow = s.numberRow
+        heightScale = s.keyboardHeight.scale
+        keyPreview = s.keyPreview
+        recentEmoji = s.recentEmoji
+        press.previewVisible = keyPreview
+    }
+
+    /** The letters, with the number row on top when that setting is on. */
     val rows: KeyRows
+        get() {
+            val base = baseRows
+            if (!numberRow || page != KeyboardPage.LETTERS) return base
+            val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
+            return listOf(NumberRow.keys(tibetanDigits)) + base
+        }
+
+    /** The script key's label changes with the current script; the host's return label with the field. */
+    private val baseRows: KeyRows
         get() {
             val globe = host?.needsInputModeSwitchKey ?: true
             val returnLabel = host?.returnKeyLabel ?: "return"
@@ -104,6 +135,27 @@ class KeyboardModel(private val engine: TypingEngine) {
     /** A long-press alternate, typed like a text key. */
     fun insert(text: String) {
         engine.handle(KeyAction.Text(text))
+        sync()
+    }
+
+    /** An emoji from the emoji page: typed as is, and remembered as recent. */
+    fun insertEmoji(emoji: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(emoji)
+        settings?.useEmoji(emoji)
+        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
+        sync()
+    }
+
+    fun backspace() {
+        host?.playKeyFeedback()
+        engine.handle(KeyAction.Backspace)
+        sync()
+    }
+
+    /** Space-bar slide: moves the cursor by [offset] characters. */
+    fun moveCursor(offset: Int) {
+        engine.moveCursor(offset)
         sync()
     }
 
@@ -176,6 +228,9 @@ class KeyPressState {
 
     var popup by mutableStateOf<Popup?>(null)
         private set
+
+    /** Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens). */
+    var previewVisible by mutableStateOf(true)
 
     private val handler = Handler(Looper.getMainLooper())
     private var longPress: Runnable? = null

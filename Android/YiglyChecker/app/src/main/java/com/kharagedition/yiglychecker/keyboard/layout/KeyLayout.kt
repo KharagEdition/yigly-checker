@@ -23,6 +23,16 @@ data class KeySpec(
 
 typealias KeyRows = List<List<KeySpec>>
 
+/**
+ * The optional number row above the letters (setting "Number row"): ASCII digits for English and
+ * Wylie (EWTS turns them into Tibetan digits), Tibetan digits for the standard layout.
+ */
+object NumberRow {
+    fun keys(tibetanDigits: Boolean): List<KeySpec> =
+        (if (tibetanDigits) listOf("༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠") else "1234567890".map { it.toString() })
+            .map { KeySpec(it, KeyAction.Text(it), id = "num:$it") }
+}
+
 /** English QWERTY pages. Letters are stored lowercase; Shift is applied on insert. */
 object EnglishLayout {
     const val SCRIPT_LABEL = "བོད"

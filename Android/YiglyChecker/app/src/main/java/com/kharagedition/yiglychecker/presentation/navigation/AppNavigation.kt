@@ -69,7 +69,13 @@ sealed class Screen(val route: String) {
 private const val NAV_MS = 260
 
 @Composable
-fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}, debugRoute: String? = null) {
+fun AppNavigation(
+    openAccount: Boolean = false,
+    onAccountOpened: () -> Unit = {},
+    openKeyboard: Boolean = false,
+    onKeyboardOpened: () -> Unit = {},
+    debugRoute: String? = null
+) {
     val mainViewModel: MainViewModel = hiltViewModel()
     val themeMode by mainViewModel.themeModeFlow.collectAsState()
     val appPrefs = mainViewModel.appPreferences
@@ -98,6 +104,15 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                 if (openAccount && loggedIn) {
                     navController.navigate(Screen.Profile.route) { launchSingleTop = true }
                     onAccountOpened()
+                }
+            }
+
+            // The keyboard's settings button opens the app on the keyboard settings. They are on the
+            // phone only, so they open signed in or not (Back then returns to sign-in).
+            LaunchedEffect(openKeyboard) {
+                if (openKeyboard) {
+                    navController.navigate(Screen.KeyboardSetup.route) { launchSingleTop = true }
+                    onKeyboardOpened()
                 }
             }
 

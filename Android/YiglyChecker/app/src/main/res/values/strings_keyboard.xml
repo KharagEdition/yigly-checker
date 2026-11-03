@@ -11,7 +11,7 @@
     <string name="kb_step_1">Open Settings › System › Languages &amp; input › On-screen keyboard and turn on Yigly.</string>
     <string name="kb_step_2">In any text field, open the keyboard picker and choose Yigly.</string>
     <string name="kb_step_3">Tap ✨ in the keyboard to check, rewrite, humanize or translate your text. Typing and suggestions stay on your phone.</string>
-    <string name="kb_open_settings">Open keyboard settings</string>
+    <string name="kb_open_settings">Turn on Yigly</string>
     <string name="kb_choose_keyboard">Choose keyboard</string>
     <string name="kb_status_enabled">Enabled</string>
     <string name="kb_status_selected">Selected</string>
@@ -28,5 +28,14 @@
     <string name="kb_setting_autocorrect_desc">Fix typos on space, English and Tibetan. Backspace undoes a fix.</string>
     <string name="kb_setting_sound">Key sound</string>
     <string name="kb_setting_haptics">Key vibration</string>
+    <string name="kb_layout_section">Layout</string>
+    <string name="kb_setting_number_row">Number row</string>
+    <string name="kb_setting_number_row_desc">Always show 1–0 (Tibetan ༡–༠) above the letters.</string>
+    <string name="kb_setting_height">Keyboard height</string>
+    <string name="kb_height_short">Short</string>
+    <string name="kb_height_normal">Normal</string>
+    <string name="kb_height_tall">Tall</string>
+    <string name="kb_setting_key_preview">Key preview</string>
+    <string name="kb_setting_key_preview_desc">Show a larger letter above the key you press.</string>
     <string name="kb_sign_in_first">Open the Yigly Checker app and sign in. The keyboard uses the same account.</string>
 </resources>

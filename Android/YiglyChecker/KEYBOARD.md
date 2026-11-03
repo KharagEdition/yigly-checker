@@ -28,6 +28,21 @@ Home shows a *Yigly keyboard* card (on/off) that opens the setup screen
 keyboard settings), the choose step (opens the keyboard picker), a field to try it, and the
 switches. The manifest registers the service with `android.view.InputMethod` and `res/xml/method.xml`.
 
+## Options (Android first)
+
+Added after comparing with Gboard, SwiftKey and Samsung Keyboard. The settings use keys the iOS
+keyboard can read too (`numberRow`, `keyboardHeight`, `keyPreview`, `recentEmoji`), but iOS does not
+have these options yet.
+
+- **Number row**: 1–0 above the letters (Tibetan ༡–༠ on the standard layout).
+- **Keyboard height**: Short, Normal or Tall.
+- **Key preview**: the balloon over a pressed key can be turned off (long-press alternates still open).
+- **Emoji page**: 🙂 in the bar; Recent plus eight categories, only emoji the phone can draw.
+- **Space-bar slide**: slide a finger on space to move the cursor.
+- **⚙ in the bar**: opens these settings in the app (signed in or not).
+
+Not yet: clipboard history, one-handed mode, themes and key borders, glide typing, voice input.
+
 ## Behaviour that differs from iOS (on purpose or by platform)
 
 - **Backspace deletes one code point** (a vowel sign or a subjoined letter on its own), through

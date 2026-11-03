@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
@@ -77,6 +78,9 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var autocorrect by remember { mutableStateOf(settings.autocorrect) }
     var sound by remember { mutableStateOf(settings.keySound) }
     var haptics by remember { mutableStateOf(settings.haptics) }
+    var numberRow by remember { mutableStateOf(settings.numberRow) }
+    var height by remember { mutableStateOf(settings.keyboardHeight) }
+    var keyPreview by remember { mutableStateOf(settings.keyPreview) }
     var tryText by remember { mutableStateOf("") }
 
     // Back from the system settings or the keyboard picker: the ticks may have changed.
@@ -158,6 +162,31 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
+                }
+            }
+
+            item { SectionLabel(stringResource(R.string.kb_layout_section)) }
+            item {
+                Card {
+                    SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
+                        numberRow = it; settings.numberRow = it
+                    }
+                    Divider()
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.kb_setting_height), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        for ((value, label) in listOf(
+                            KeyboardHeight.SHORT to R.string.kb_height_short,
+                            KeyboardHeight.NORMAL to R.string.kb_height_normal,
+                            KeyboardHeight.TALL to R.string.kb_height_tall
+                        )) {
+                            ScriptChip(stringResource(label), height == value) { height = value; settings.keyboardHeight = value }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_key_preview), stringResource(R.string.kb_setting_key_preview_desc), keyPreview) {
+                        keyPreview = it; settings.keyPreview = it
+                    }
                 }
             }
         }

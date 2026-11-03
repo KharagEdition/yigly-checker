@@ -50,7 +50,14 @@ class InputConnectionDocument(
         if (!selected.isNullOrEmpty()) { ic.commitText("", 1); return }
         val before = ic.getTextBeforeCursor(2, 0)?.toString() ?: return
         if (before.isEmpty()) return
-        ic.deleteSurroundingText(Character.charCount(before.codePointBefore(before.length)), 0)
+        val last = before.codePointBefore(before.length)
+        // An emoji with a variation selector (heart + U+FE0F) goes in one press.
+        if (last == 0xFE0F) {
+            val two = ic.getTextBeforeCursor(3, 0)?.toString() ?: before
+            ic.deleteSurroundingText(if (two.length >= 2) 1 + Character.charCount(two.codePointBefore(two.length - 1)) else 1, 0)
+            return
+        }
+        ic.deleteSurroundingText(Character.charCount(last), 0)
     }
 
     override fun insertText(text: String) {

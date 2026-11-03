@@ -78,7 +78,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             settings = KeyboardEngines.store(this)
         )
         engine.document = document
-        model = KeyboardModel(engine)
+        model = KeyboardModel(engine, KeyboardEngines.settings(this))
         model.host = this
         assistant = KeyboardAssistant(this, document, scope)
     }
@@ -111,6 +111,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         feedback = KeyFeedback(settings.keySound, settings.haptics)
         applyTheme()
         model.showingAssistant = false
+        model.showingEmoji = false
+        model.applySettings()
         model.refresh()
         Analytics.track("keyboard_opened", emptyMap(), "keyboard")
     }
@@ -160,6 +162,15 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             ThemeMode.SYSTEM -> KeyboardTheme.HostRequest.DEFAULT
         }
         dark = KeyboardTheme.resolve(host, systemDark) == KeyboardTheme.DARK
+    }
+
+    /** The ⚙ in the bar: the app's keyboard settings screen. */
+    override fun openSettings() {
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(GrammarAccessibilityService.EXTRA_DESTINATION, MainActivity.DESTINATION_KEYBOARD)
+        startActivity(intent)
+        requestHideSelf(0)
     }
 
     private fun openAccountInApp() {

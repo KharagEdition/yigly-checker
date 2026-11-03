@@ -132,6 +132,31 @@ class TypingEngine(
         refresh(autoCapitalize = action != KeyAction.Shift)
     }
 
+    /**
+     * Types [text] as is, outside the layout's rules (an emoji): a pending Wylie syllable is
+     * committed first, nothing is stacked, cased or autocorrected.
+     */
+    fun insertLiteral(text: String) {
+        val doc = document ?: return
+        undoableAutocorrect = null
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.insertText(text)
+        refresh()
+    }
+
+    /** Moves the cursor by [offset] UTF-16 units (space-bar slide). A pending Wylie syllable is committed first. */
+    fun moveCursor(offset: Int) {
+        val doc = document ?: return
+        undoableAutocorrect = null
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.moveCursor(offset)
+        refresh()
+    }
+
     /** The user tapped a suggestion: it replaces the word being typed. */
     fun choose(suggestion: Suggestion) {
         val doc = document ?: return

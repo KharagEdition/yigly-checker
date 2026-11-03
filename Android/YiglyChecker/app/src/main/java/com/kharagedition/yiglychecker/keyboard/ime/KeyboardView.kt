@@ -25,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
@@ -131,16 +133,24 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                     .fillMaxWidth()
                     .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
                     .navigationBarsPadding()
-                    .height(KeyboardMetrics.totalHeight)
+                    .height(KeyboardMetrics.barHeight + keysHeight(model))
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
                 Column(Modifier.fillMaxSize()) {
                     TopBar(model, assistant, Modifier.height(KeyboardMetrics.barHeight))
-                    Box(Modifier.fillMaxWidth().height(KeyboardMetrics.keysHeight)) {
-                        if (model.showingAssistant) {
-                            KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
-                        } else {
-                            KeysView(model, rootCoordinates)
+                    Box(Modifier.fillMaxWidth().height(keysHeight(model))) {
+                        when {
+                            model.showingAssistant ->
+                                KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
+                            model.showingEmoji -> EmojiPanel(
+                                recent = model.recentEmoji,
+                                colors = colors,
+                                onEmoji = model::insertEmoji,
+                                onBackspace = model::backspace,
+                                onLetters = { model.showingEmoji = false },
+                                lettersLabel = if (model.script == TypingEngine.Script.TIBETAN) "\u0F40\u0F41\u0F42" else "ABC"
+                            )
+                            else -> KeysView(model, rootCoordinates)
                         }
                     }
                 }
@@ -183,13 +193,40 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
                 modifier = Modifier.size(16.dp)
             )
         }
-        when {
-            showing -> FeatureTabs(assistant)
-            model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
-            else -> SuggestionStrip(model)
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            when {
+                showing -> FeatureTabs(assistant)
+                model.wylieBuffer.isNotEmpty() -> WyliePreview(model.wylieBuffer, model.wyliePreview)
+                else -> SuggestionStrip(model)
+            }
+        }
+        if (!showing) {
+            BarButton(
+                icon = if (model.showingEmoji) Icons.Filled.Keyboard else Icons.Filled.EmojiEmotions,
+                description = if (model.showingEmoji) "Back to keyboard" else "Emoji"
+            ) { model.showingEmoji = !model.showingEmoji }
+            BarButton(Icons.Filled.Settings, "Keyboard settings") { model.host?.openSettings() }
+            Spacer(Modifier.width(4.dp))
         }
     }
 }
+
+/** A small icon button at the end of the bar (emoji, settings), as on Gboard's toolbar. */
+@Composable
+private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+            .semantics { contentDescription = description; role = Role.Button },
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
+}
+
+/**
+ * Height of the keys area: room for five rows (the Tibetan letter page), one more for the number
+ * row, times the "Keyboard height" setting.
+ */
+private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp =
+    (KeyboardMetrics.keysHeight + (if (model.numberRow) 40.dp else 0.dp)) * model.heightScale
 
 @Composable
 private fun SuggestionStrip(model: KeyboardModel) {
@@ -317,6 +354,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
     var frame by remember { mutableStateOf(Rect.Zero) }
     var keyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val isBackspace = key.action == KeyAction.Backspace
+    val isSpace = key.action == KeyAction.Space
     /** Character keys that type text get the enlarged preview (not space). */
     val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text
     val isActive = when (key.action) {
@@ -351,11 +389,21 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         val alternates = model.alternates(key)
                         if (alternates.isNotEmpty()) press.scheduleAlternates(key.id, alternates) { model.alternatesOpened() }
                     }
+                    // Space-bar slide (as on Gboard and SwiftKey): each step of the finger moves the cursor by one.
+                    val cursorStep = 12.dp.toPx()
+                    var slid = 0
                     // Follow the finger until it lifts.
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.first()
                         change.consume()
+                        if (isSpace) {
+                            val steps = ((change.position.x - down.position.x) / cursorStep).toInt()
+                            if (steps != slid) {
+                                model.moveCursor(steps - slid)
+                                slid = steps
+                            }
+                        }
                         val root = rootCoordinates
                         val local = keyCoordinates
                         if (root != null && local != null && local.isAttached) {
@@ -366,6 +414,9 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     pressed = false
                     if (isBackspace) {
                         model.stopRepeating()
+                    } else if (isSpace && slid != 0) {
+                        // The slide moved the cursor: no space.
+                        press.release(key.id)
                     } else {
                         val release = press.release(key.id)
                         if (release.wasShowingAlternates) {
@@ -411,6 +462,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
 @Composable
 private fun KeyPopupOverlay(press: KeyPressState) {
     val popup = press.popup ?: return
+    if (popup.strip == null && !press.previewVisible) return
     val colors = kb
     val density = LocalDensity.current
     val key = popup.keyFrame
