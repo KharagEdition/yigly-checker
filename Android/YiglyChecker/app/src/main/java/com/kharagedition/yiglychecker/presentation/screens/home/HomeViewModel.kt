@@ -112,14 +112,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Reloads the drafts from the server. Called whenever Home comes back into view, so a document
+     * saved or edited in the editor shows its new title, preview and "Edited just now" at once (the
+     * save already cleared the cached list). The current list stays on screen until the fresh one
+     * arrives; a failed reload keeps it and says nothing.
+     */
     fun loadDocuments() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
             try {
                 val documents = documentRepository.getDocuments()
                 _state.value = _state.value.copy(documents = documents.sortedByDescending { it.lastEdited }, isLoading = false)
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(isLoading = false, error = e.message ?: "Failed to load documents")
+            } catch (_: Exception) {
+                _state.value = _state.value.copy(isLoading = false)
             }
         }
     }

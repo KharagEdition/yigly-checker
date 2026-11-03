@@ -97,10 +97,14 @@ fun HomeScreen(
     val context = LocalContext.current
 
     var accessibilityOn by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
+    // Back from the editor (or another app): the drafts, plan and email banner may have changed.
+    var firstResume by remember { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         accessibilityOn = isAccessibilityServiceEnabled(context)
         viewModel.loadQuota()
         viewModel.refreshEmailVerified()
+        // The first resume is right after the view model already loaded them.
+        if (firstResume) firstResume = false else viewModel.loadDocuments()
     }
 
     var pendingDelete by remember { mutableStateOf<Document?>(null) }

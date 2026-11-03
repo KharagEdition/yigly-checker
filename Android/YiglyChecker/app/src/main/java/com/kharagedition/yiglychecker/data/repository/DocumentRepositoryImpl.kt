@@ -34,13 +34,18 @@ class DocumentRepositoryImpl @Inject constructor(
 
     // ─── One-shot fetch ───────────────────────────────────────────────────────
 
+    /**
+     * The documents from the server, or the cached list when the server cannot be reached. Throws
+     * when there is neither (for example a reload right after a save cleared the cache), so a caller
+     * can keep what it shows instead of an empty list.
+     */
     override suspend fun getDocuments(): List<Document> {
         val fresh = fetchDocumentsFromApi()
         if (fresh != null) {
             prefs.cachedDocuments = fresh
             return fresh
         }
-        return prefs.cachedDocuments ?: emptyList()
+        return prefs.cachedDocuments ?: throw java.io.IOException("Could not load documents")
     }
 
     override suspend fun getDocument(id: String): Document? {
