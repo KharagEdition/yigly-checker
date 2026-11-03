@@ -1,0 +1,204 @@
+// The suggestion card opened from the pill: cards, Accept / Accept all, Undo, thumbs feedback and
+// "Report a problem with this check". Same behaviour as the Android assistant sheet.
+
+import { useEffect, useState } from "react";
+import { SuggestionCard } from "../components/SuggestionCard";
+import { FeedbackForm } from "../components/FeedbackForm";
+import { errorText, ipc } from "../lib/ipc";
+import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
+import type { View } from "../lib/types";
+
+export function CardWindow({ view }: { view: View | null }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  /** Ratings by request id: once rated, the pair stays filled. */
+  const [rated, setRated] = useState<Record<string, "up" | "down">>({});
+  const [thanks, setThanks] = useState(false);
+
+  // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
+  const formOpen = draft !== null;
+  useEffect(() => {
+    ipc.setCardFocusable(formOpen).catch(() => {});
+  }, [formOpen]);
+
+  // A note belongs to the card it was shown on: start clean every time the card opens.
+  const open = view?.cardOpen ?? false;
+  useEffect(() => {
+    if (open) setNote(null);
+  }, [open]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") (draft ? closeForm() : ipc.closeCard());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (!view) return <div className="panel" />;
+  const { session, cards } = view;
+  const ratingKey = session.requestId ?? "";
+  const rating = rated[ratingKey];
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      await action();
+    } catch (e) {
+      setNote(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const send = async (body: Record<string, unknown>) => {
+    try {
+      await ipc.sendFeedback(body);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const thumbsUp = () => {
+    if (rating) return;
+    setRated({ ...rated, [ratingKey]: "up" });
+    setThanks(true);
+    window.setTimeout(() => setThanks(false), 2000);
+    void send(payload(session, cards, "up"));
+  };
+
+  const thumbsDown = () => {
+    if (rating) return;
+    setRated({ ...rated, [ratingKey]: "down" });
+    setDraft(openDraft("thumbs_down", session));
+  };
+
+  /** Cancel: after 👎 the bare 👎 is still sent, once. */
+  const closeForm = () => {
+    if (draft?.entry === "thumbs_down") void send(payload(session, cards, "down"));
+    setDraft(null);
+  };
+
+  const submit = async () => {
+    if (!draft) return;
+    const d = { ...draft, sending: true, failed: false };
+    setDraft(d);
+    const suggestions = d.entry === "check" ? await ipc.suggestionReport().catch(() => []) : undefined;
+    const ok = await send(payload(session, cards, draftRating(d), d, suggestions));
+    if (ok) {
+      if (d.entry === "suggestion") setRated({ ...rated, [ratingKey]: "down" });
+      setDraft(null);
+      setNote("Thanks — we got your feedback.");
+    } else {
+      setDraft({ ...d, sending: false, failed: true });
+    }
+  };
+
+  const checking = session.status === "checking";
+  const checked = session.status === "ready";
+
+  return (
+    <div className="panel">
+      <header className="panel-head" data-tauri-drag-region>
+        <strong data-tauri-drag-region>Yigly</strong>
+        <span className="muted" data-tauri-drag-region>
+          {checking ? "Checking…" : checked ? (cards.length ? `${cards.length} suggestion${cards.length === 1 ? "" : "s"}` : "No suggestions") : ""}
+        </span>
+        <button type="button" className="icon" aria-label="Close" onClick={() => ipc.closeCard()}>
+          ×
+        </button>
+      </header>
+
+      {draft ? (
+        <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+      ) : (
+        <div className="panel-body">
+          {!view.signedIn && (
+            <div className="empty">
+              <p>Sign in to Yigly to check your writing.</p>
+              <button type="button" className="btn pri" onClick={() => ipc.openSettings()}>
+                Sign in
+              </button>
+            </div>
+          )}
+
+          {(session.undoText !== null || session.redoText !== null) && (
+            <div className="undo">
+              <span>Changed</span>
+              <button type="button" className="link" disabled={busy || session.undoText === null} onClick={() => run(ipc.undo)}>
+                Undo
+              </button>
+              <button type="button" className="link" disabled={busy || session.redoText === null} onClick={() => run(ipc.redo)}>
+                Redo
+              </button>
+            </div>
+          )}
+
+          {note && <p className="note">{note}</p>}
+
+          {session.status === "error" && (
+            <div className="empty">
+              <p className="error">{session.error}</p>
+              {!session.planLimit && (
+                <button type="button" className="btn" onClick={() => ipc.recheck()}>
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
+
+          {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
+          {session.status === "idle" && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
+          {checked && cards.length === 0 && (
+            <div className="empty">
+              <p>
+                <b>No suggestions.</b> Keep writing — Yigly checks as you go.
+              </p>
+            </div>
+          )}
+
+          {cards.map((c) => (
+            <SuggestionCard
+              key={`${session.requestId}-${c.id}`}
+              card={c}
+              busy={busy}
+              onAccept={() => run(() => ipc.accept(c.id))}
+              onDismiss={() => ipc.dismiss(c.id)}
+              onWrong={() => setDraft(openDraft("suggestion", session, c))}
+            />
+          ))}
+        </div>
+      )}
+
+      {!draft && checked && (
+        <footer className="panel-foot">
+          {cards.length > 1 && (
+            <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
+              Accept all {cards.length}
+            </button>
+          )}
+          <span className="thumbs">
+            {thanks ? (
+              <span className="muted">Thanks!</span>
+            ) : (
+              <>
+                <button type="button" className="icon" aria-label="Good result" aria-pressed={rating === "up"} onClick={thumbsUp}>
+                  👍
+                </button>
+                <button type="button" className="icon" aria-label="Bad result" aria-pressed={rating === "down"} onClick={thumbsDown}>
+                  👎
+                </button>
+              </>
+            )}
+          </span>
+          <button type="button" className="link" onClick={() => setDraft(openDraft("check", session))}>
+            Report a problem with this check
+          </button>
+        </footer>
+      )}
+    </div>
+  );
+}

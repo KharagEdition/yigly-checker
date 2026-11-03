@@ -1,0 +1,64 @@
+# Yigly Desktop
+
+Tray app that shows the Yigly pill beside the text field you are typing in, in any app (Notepad,
+Word, browsers, Slack, the Claude app…). Click the pill for the suggestion cards; Accept writes the
+fix back into the app. Same backend and account as the phone apps. Design:
+[docs/desktop/DESKTOP-DESIGN.md](../docs/desktop/DESKTOP-DESIGN.md).
+
+Phase 1 (this folder today): Windows. macOS and Linux adapters are stubs behind the same trait.
+
+## Layout
+
+```
+src-tauri/src/
+  text_access/mod.rs      TextAccess trait (the only per-OS code)
+  text_access/windows.rs  UI Automation: read text/caret/bounds, write back
+  text_access/macos.rs    stub (phase 2, AXUIElement)
+  text_access/linux.rs    stub (phase 3, AT-SPI2)
+  session.rs              port of Android CheckSession: 1.5 s debounce, skip unchanged text, undo/redo
+  issue.rs, offsets.rs    fixes in UTF-16 offsets, anchoring, NFC remap (ReviewIssue / ServerOffsets)
+  api.rs                  /v1/grammar/check-v2, /v1/feedback, quota, token refresh
+  auth.rs                 browser sign-in with loopback redirect, refresh token in the OS credential store
+  assistant.rs            focus polling thread → session → pill / card windows
+  placement.rs            where the pill and card go
+  settings.rs             per-app off switch, check while typing, pause
+src/                      React UI: Pill, CardWindow (cards, Accept / Accept all, Undo, thumbs,
+                          "Report a problem with this check"), SettingsWindow
+```
+
+## Develop (Windows)
+
+Needs Rust (rustup, MSVC toolchain), Visual Studio Build Tools with "Desktop development with C++",
+Node 20+. WebView2 ships with Windows 11.
+
+```bash
+cd Desktop
+npm install
+npm run tauri dev        # app with hot reload
+npm test                 # frontend tests (vitest)
+cd src-tauri && cargo test   # Rust tests
+npm run tauri build      # installer: src-tauri/target/release/bundle/nsis/Yigly_<version>_x64-setup.exe
+```
+
+Settings come from `Desktop/.env` (copy `.env.example`; never commit `.env`). Against a local
+backend (`cd backend && npm run dev`, NODE_ENV=development) set `YIGLY_API_BASE_URL=http://127.0.0.1:3000`
+and `YIGLY_DEV_SIGNIN=1` to get a "Dev sign-in" button that uses the backend's `/dev/token`.
+Delete `.env` before `tauri build` so the installer uses the production defaults.
+
+## Sign-in
+
+"Sign in with your browser" opens `https://yiglychecker.kharagedition.com/desktop-signin?port=…&state=…`
+(Web/landing `app/desktop-signin`). After Google or email sign-in there, the page sends the Firebase
+ID token to `http://127.0.0.1:<port>/callback`; the app checks `state` and exchanges the token at
+`POST /v1/auth/login`. The refresh token is kept in Windows Credential Manager.
+
+## Writing a fix back (Windows)
+
+1. Read the field again; if the text changed since the check, write nothing.
+2. Native Win32 / WinForms / WPF edit boxes: `ValuePattern.SetValue`.
+3. Everything else (Notepad, browsers, Electron): find the words with `TextRange.FindText`, select
+   them, type the fix as Unicode keystrokes (`SendInput`), wait until the field shows it.
+4. Line breaks, or if typing fails: paste from the clipboard (the user's clipboard is restored).
+5. Read again; if it is not the expected text, the card says so and the session goes back.
+
+Password fields (`IsPassword`) are never read.
