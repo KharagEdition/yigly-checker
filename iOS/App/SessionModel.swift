@@ -25,6 +25,7 @@ final class SessionModel: ObservableObject {
     }
     @Published private(set) var userName: String?
     @Published private(set) var userEmail: String?
+
     /// False for a new email account until the link is opened. Google accounts are verified.
     @Published private(set) var isEmailVerified: Bool
     /// Set after Create account: the app shows "Check your inbox" until the user
@@ -33,7 +34,7 @@ final class SessionModel: ObservableObject {
     /// Shared by "Check your inbox" and the Home banner.
     @Published private(set) var resendCooldown = ResendCooldown()
 
-    /// Shared with the Profile screen.
+    /// Shared with the Profile, Account, History and Settings screens.
     let api: APIClient
 
     init(api: APIClient = APIClient()) {
@@ -45,6 +46,9 @@ final class SessionModel: ObservableObject {
         // No Firebase user (or no Firebase in this build): nothing to verify, no banner.
         self.isEmailVerified = user?.isEmailVerified ?? true
     }
+
+    /// Firebase uid, which is also the backend's user id.
+    var userID: String? { Auth.isConfigured ? Auth.auth().currentUser?.uid : nil }
 
     var isFirebaseConfigured: Bool { Auth.isConfigured }
 

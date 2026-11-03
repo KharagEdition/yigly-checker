@@ -6,9 +6,10 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 | Target | What it is |
 |---|---|
-| `YiglyChecker` (`App/`) | Containing app: sign-in (Google, email + password), keyboard setup guide, a field to try the keyboard, Profile & plan. |
-| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
-| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, correction locating/applying, Tibetan rules, Wylie converter, the ✨ panel's Rewrite/Humanize rules, sign-in validation and error messages. Tested with `swift test`. |
+| `YiglyChecker` (`App/`) | Containing app: sign-in (Google, email + password), then four tabs: Home (keyboard setup, a field to try it, Profile & plan via the avatar), History, Account (plan, usage, Premium), Settings. |
+| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, Tibetan and English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules and prediction, Wylie converter, the ✨ panel's Rewrite/Humanize rules, sign-in validation and error messages. Tested with `swift test`. |
+| `YiglyEnglish` (same package) | English suggestion engine: a Swift port of the AOSP LatinIME suggestion core plus its 7.7 MB dictionary. Only the keyboard links it. |
 | `Shared/` | SwiftUI/UIKit code compiled into both targets (`Palette`, the black-and-white colour tokens). |
 
 ## What the keyboard does
@@ -28,7 +29,45 @@ stacking (`g.yag` → གཡག).
 
 **English**: QWERTY, auto-capitals, double-space for a period, autocorrect on
 space with **backspace to undo** (the word is then learned), and a three-slot
-suggestion bar.
+suggestion bar. Suggestions come from `LatinEnglishEngine`, a Swift port of
+the AOSP LatinIME suggestion core (Apache-2.0):
+- typo correction that knows the key layout (`hwllo` → hello because w is
+  next to e), plus swapped, missing and extra letters (`teh`, `becuase`,
+  `acommodate`), apostrophes (`dont` → don't) and AOSP's shortcut list (`alot` → a lot);
+- completions ranked by word frequency (`mornin` → morning);
+- next-word prediction after a space (`How are ` → you), and the previous word
+  re-ranks what you're typing (`I want to g` → go);
+- learned words: tap your own word or backspace an autocorrection, and it is
+  never corrected again and shows up as a completion.
+
+Autocorrect uses LatinIME's "modest" threshold, and three safety rules on top:
+a dictionary or learned word is never replaced, shortcuts only replace
+non-words, and completions are only offered, never applied. If the dictionary
+can't be loaded, the keyboard falls back to Apple's `UITextChecker`
+(`SystemEnglishEngine`); `UITextChecker` also vouches for words that aren't in
+our dictionary at all, such as names. Dictionary sources and how to rebuild it:
+`Tools/EnglishDictionary/README.md`.
+
+**Keys** (all layouts):
+- **Preview**: a character key shows an enlarged balloon above it while pressed.
+- **Hold for more**: hold a key, slide to a character, let go to type it. Slide
+  well below the key to cancel. VoiceOver gets the same characters as actions.
+  - English: accents (e → è é ê ë ē ė ę, a, c, i, l, n, o, s, u, y, z) and
+    punctuation (- → – — •, . → …, ' → ’ ‘, " → “ ” „ « », $ → € £ ¥ ₹ ¢ ₩, ? → ¿, ! → ¡).
+  - Tibetan (standard layout): Sanskrit letters on related keys (ཏ → ཊ, ཐ → ཋ,
+    ད → ཌ དྷ ཌྷ, ན → ཎ, ཤ → ཥ, ཀ → ཀྵ, ག → གྷ, བ → བྷ, ཛ → ཛྷ), marks (མ → ཾ ྃ ྂ,
+    ཧ → ཿ, ར → ཪ རྀ རཱྀ, ལ → ལྀ ལཱྀ, ཨ → ༀ, འ → ཱ), long vowels (ི → ཱི ྀ ཱྀ,
+    ུ → ཱུ, ེ → ཻ, ོ → ཽ), tsheg variants (་ → ༌ ༔ ྄) and shad forms (། → ༎ ༑ ༏ ༐ ༈ ༄ ༅).
+    Taken from Unicode character names and decompositions only; aspirated letters
+    are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
+    Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
+- **Click and haptics** on key-down, following the app's switches (App Group
+  `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
+  `KeyFeedbackSettings` in YiglyCore). iOS allows both only with *Allow Full
+  Access*, so without it the keyboard skips them. The click also needs
+  Keyboard Clicks on in Settings › Sounds & Haptics.
+- **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
+  system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 
 **✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
 needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
@@ -52,6 +91,35 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
 
 Typing and English suggestions work offline and without Full Access.
 
+## What the app does
+
+| Tab | What it shows | Backend |
+|---|---|---|
+| **Home** | Keyboard setup steps and a field to try the keyboard. | — |
+| **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
+| **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+
+**Premium** uses StoreKit 2 auto-renewing subscriptions
+(`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
+`App/PurchaseManager.swift`). The backend decides the plan, and it has **no
+endpoint to verify App Store purchases yet**: the app sends each signed
+transaction to the proposed `POST /v1/billing/apple/verify` and, until that
+exists, shows "waiting for the server". Proposal, plus account deletion
+(also missing; Settings opens a support email for now):
+[`docs/ios-purchases.md`](docs/ios-purchases.md). To test purchases in Xcode
+before App Store Connect is set up, add a StoreKit Configuration file with those
+two product IDs (File › New › File › StoreKit Configuration File) and select it
+in the scheme's Run › Options.
+
+**Keyboard settings** are stored by `KeyboardSettings` in the App Group
+defaults, and the keyboard reads them: `TypingEngine` is built with
+`KeyboardSettings.sharedDefaults`, so `script` and `wylie` choose how it opens
+(it also saves the last script used there), and `autocorrect` is checked on
+every space. The key sound and haptic switches use `soundEnabled` and
+`hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
+keyboard polish work). Without Full Access iOS gives the keyboard no shared
+container, so it then falls back to its own defaults.
 ## Sign in (app)
 
 Built to `docs/design/SIGN_IN.md` (same black-and-white design as web and Android):
@@ -122,17 +190,22 @@ They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
 docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
 ```
 
-57 tests cover the API client (token refresh, error mapping), correction
-locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, and the
-`TypingEngine` key-by-key behaviour (Stack, tsheg/shad, Wylie commit,
-autocorrect + undo). They pass on Swift 6.0 (Linux). `ProfileTests` (16 more)
+123 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+purchase verification, history recording), keyboard settings, correction
+locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, Tibetan
+prediction and autocorrect, the `TypingEngine` key-by-key behaviour (Stack,
+tsheg/shad, Wylie commit, autocorrect + undo), the English engine against the
+real dictionary (typos, completions, next word, learned words, key geometry,
+memory), the long-press alternates table, the strip's slide-to-select math
+(`AlternatesStrip`), and the feedback and theme switches.
+(`Packages/YiglyCore/.gitattributes` keeps the Wylie vector file LF; with
+`core.autocrlf=true` a CRLF copy fails to parse.) `ProfileTests` (16 more)
 cover the profile models, the one-field `PUT` bodies, the plan cards per plan and
 the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
 `voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
 mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
 "3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
-error table, the 60 s resend cooldown and the login body's optional `name`. These were written without a toolchain at hand and have
-**not been run yet**. The keyboard and app
+error table, the 60 s resend cooldown and the login body's optional `name`. They pass on Swift 6.0 (Linux). The keyboard and app
 targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
 type-checked, so the **first Xcode build may need small fixes**.
 
@@ -148,16 +221,37 @@ These behave differently per host app and can't be verified in code:
   allowed to open URLs. If it does nothing on a device, say "Upgrade in the Yigly app" instead.
 - The ✨ panel at 243 pt: tiles, three result cards and the bottom row on the smallest iPhone.
 - Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
+  The English engine measured on Linux: the 7.4 MB dictionary is memory-mapped
+  (clean, file-backed pages, which iOS doesn't count against the limit),
+  +0.6 MB heap after 132 queries, about 1 ms per query in a release build.
+  Check the footprint and the speed of typing on an older iPhone.
+- English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
+  inside the keyboard extension (otherwise the `UITextChecker` fallback is used
+  silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
 - Apple's own Tibetan layout, for comparison (screenshots of every layer).
+- Key polish:
+  - The preview balloon and long-press strip on the top row: they rise into the
+    suggestion bar and shrink to fit; check nothing is clipped.
+  - Hold delay (0.4 s) and the cancel distance (one key height below the key) feel right.
+  - Fast typing with two thumbs: the preview of one key and the tap of the next.
+  - Tibetan alternates render correctly in the key font (stacked གྷ, ཱྀ, ༀ, ◌ྃ).
+  - Click and haptic with Full Access on, nothing with it off; the app's switches
+    take effect the next time the keyboard appears.
+  - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Dark mode in a field with `keyboardAppearance = .dark` while the system is
+    light (e.g. some password fields), and the reverse; the ✨ panel in both.
 
 ## Next steps
 
-- **English suggestions v2:** port the AOSP LatinIME suggestion core (C++,
-  Apache-2.0 — never from the GPL forks HeliBoard/OpenBoard) behind
-  `SuggestionEngine`: keyboard-proximity typo correction, next-word prediction,
-  user dictionary. v1 uses Apple's `UITextChecker`.
+- **English engine, next steps:** pass real touch coordinates from the key
+  views (`TouchPoint` already takes them; LatinIME is much sharper with them);
+  learn the user's word pairs (LatinIME's user-history dictionary); two-word
+  context (trigrams: "Thank you very" → much); multi-word fixes ("ofthe" → of
+  the); a setting for the autocorrect level.
 - **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
   research notes on Monlam and OpenPecha).
 - Sign in with Apple (App Store review usually expects it next to Google; see "Sign in" above).
+- Backend: App Store purchase verification, server notifications and
+  `DELETE /v1/user` ([`docs/ios-purchases.md`](docs/ios-purchases.md)).
 - Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.
 - App icon (`App/Assets.xcassets/AppIcon.appiconset` is empty).

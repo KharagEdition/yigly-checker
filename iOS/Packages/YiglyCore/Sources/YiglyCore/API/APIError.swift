@@ -31,6 +31,12 @@ public enum APIError: Error, Equatable, LocalizedError {
         return false
     }
 
+    /// The server has no such route yet (e.g. the proposed App Store verify endpoint).
+    public var isEndpointMissing: Bool {
+        if case .server(_, _, let status, _) = self { return status == 404 }
+        return false
+    }
+
     /// 429 with `details.scope = "extras"`: the Free plan's 200 words a day for
     /// Rewrite, Translate and Write are used up. Grammar checks still work.
     public var isExtrasLimit: Bool {

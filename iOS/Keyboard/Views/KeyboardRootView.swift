@@ -16,11 +16,25 @@ extension Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
 
-    static let keyboardBackground = dynamic(light: UIColor(white: 0.82, alpha: 1), dark: UIColor(white: 0.10, alpha: 1))
-    static let characterKey = dynamic(light: .white, dark: UIColor(white: 0.42, alpha: 1))
-    static let functionKey = dynamic(light: UIColor(white: 0.68, alpha: 1), dark: UIColor(white: 0.27, alpha: 1))
+    private static func hex(_ value: UInt32) -> UIColor {
+        UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+    }
+
+    // Light values follow the stock iOS keyboard; dark values its dark appearance.
+    static let keyboardBackground = dynamic(light: hex(0xD1D4D9), dark: hex(0x2B2B2D))
+    static let characterKey = dynamic(light: .white, dark: hex(0x6B6B6D))
+    static let functionKey = dynamic(light: hex(0xABB0BA), dark: hex(0x464648))
     static let keyText = dynamic(light: .black, dark: .white)
-    static let yigly = Color(red: 0.13, green: 0.55, blue: 0.42)
+    static let keyShadow = dynamic(light: UIColor(white: 0, alpha: 0.3), dark: UIColor(white: 0, alpha: 0.6))
+    /// Key preview and long-press strip.
+    static let keyPopup = dynamic(light: .white, dark: hex(0x77777A))
+    /// Cards in the ✨ panel: darker than keys in dark mode so accent text stays readable.
+    static let panelCard = dynamic(light: .white, dark: hex(0x3A3A3C))
+    /// Brand accent, as in the Android theme.
+    static let yigly = dynamic(light: hex(0x1155CC), dark: hex(0x8AB4F8))
+    /// Text and icons on `yigly` fills.
+    static let onYigly = dynamic(light: .white, dark: hex(0x062E6F))
 }
 
 struct KeyboardRootView: View {
@@ -42,6 +56,8 @@ struct KeyboardRootView: View {
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
         .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
+        .overlay(KeyPopupOverlay(press: model.press))
+        .coordinateSpace(name: keyboardSpace)
     }
 }
 
@@ -167,7 +183,7 @@ private struct KeysView: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 0) {
                         ForEach(row) { key in
-                            KeyButton(key: key, model: model)
+                            KeyButton(key: key, model: model, press: model.press, containerWidth: geo.size.width)
                                 .frame(width: unit * key.width, height: rowHeight)
                         }
                     }
@@ -183,9 +199,20 @@ private struct KeysView: View {
 private struct KeyButton: View {
     let key: KeySpec
     @ObservedObject var model: KeyboardModel
+    /// Not observed: only the popup overlay redraws while a finger moves.
+    let press: KeyPressState
+    let containerWidth: CGFloat
     @State private var pressed = false
+    /// The visible key in `keyboardSpace`, for placing the popup.
+    @State private var frame: CGRect = .zero
 
     private var isBackspace: Bool { key.action == .backspace }
+
+    /// Character keys that type text get the enlarged preview (not space).
+    private var showsPreview: Bool {
+        guard key.style == .character, case .text = key.action else { return false }
+        return true
+    }
 
     private var isActive: Bool {
         switch key.action {
@@ -204,7 +231,8 @@ private struct KeyButton: View {
     private var fill: Color {
         if isActive { return .characterKey }
         switch key.style {
-        case .character: return pressed ? .functionKey : .characterKey
+        // A character key under its preview balloon keeps its color; the balloon covers it.
+        case .character: return pressed && !showsPreview ? .functionKey : .characterKey
         case .function: return pressed ? .characterKey : .functionKey
         case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
         }
@@ -215,31 +243,56 @@ private struct KeyButton: View {
             .font(.system(size: key.style == .character && key.label.count <= 2 ? 23 : 16))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundColor(key.style == .primary ? .white : .keyText)
+            .foregroundColor(key.style == .primary ? .onYigly : .keyText)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(fill)
-                    .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 1)
+                    .shadow(color: .keyShadow, radius: 0, x: 0, y: 1)
+            )
+            .background(
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { frame = geo.frame(in: .named(keyboardSpace)) }
+                        .onChange(of: geo.frame(in: .named(keyboardSpace))) { frame = $0 }
+                }
             )
             .padding(.horizontal, KeyboardMetrics.keySpacing / 2)
             .padding(.vertical, 5)
             .contentShape(Rectangle())
-            // Touch-down for backspace (so it can repeat), touch-up for everything else.
+            // Touch-down for feedback, the preview and backspace (so it can repeat);
+            // touch-up for everything else, or for the chosen long-press alternate.
             .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !pressed else { return }
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(keyboardSpace))
+                    .onChanged { value in
+                        guard !pressed else {
+                            press.track(keyID: key.id, location: value.location)
+                            return
+                        }
                         pressed = true
+                        model.keyDown()
                         if isBackspace {
                             model.tap(key)
                             model.startRepeatingBackspace()
+                        } else if showsPreview {
+                            press.showPreview(keyID: key.id, label: title, keyFrame: frame,
+                                              containerWidth: containerWidth)
+                            let alternates = model.alternates(for: key)
+                            if !alternates.isEmpty {
+                                press.scheduleAlternates(keyID: key.id, alternates: alternates,
+                                                         opened: model.alternatesOpened)
+                            }
                         }
                     }
                     .onEnded { _ in
                         pressed = false
                         if isBackspace {
                             model.stopRepeating()
+                            return
+                        }
+                        let release = press.release(keyID: key.id)
+                        if release.wasShowingAlternates {
+                            if let text = release.text { model.insert(text) }
                         } else {
                             model.tap(key)
                         }
@@ -248,5 +301,11 @@ private struct KeyButton: View {
             .accessibilityElement()
             .accessibilityLabel(title)
             .accessibilityAddTraits(.isKeyboardKey)
+            .accessibilityActions {
+                // VoiceOver can't hold and slide, so the alternates are actions.
+                ForEach(model.alternates(for: key), id: \.self) { alternate in
+                    Button(LongPressAlternates.label(for: alternate)) { model.insert(alternate) }
+                }
+            }
     }
 }

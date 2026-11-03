@@ -41,7 +41,7 @@ struct RootView: View {
         if session.isSignedIn && session.showsCheckInbox {
             CheckInboxView().trackScreen("check_inbox")
         } else if session.isSignedIn {
-            HomeView().trackScreen("home")
+            MainTabView().trackScreen("home")
         } else {
             SignInView().trackScreen("sign_in")
         }

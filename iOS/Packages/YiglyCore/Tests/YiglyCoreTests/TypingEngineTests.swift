@@ -24,11 +24,13 @@ final class TypingEngineTests: XCTestCase {
     private var clock = Date(timeIntervalSince1970: 0)
 
     @MainActor
-    private func makeEngine(script: TypingEngine.Script, wylie: Bool = false, text: String = "")
+    private func makeEngine(script: TypingEngine.Script, wylie: Bool = false, text: String = "",
+                            autocorrect: Bool? = nil)
         -> (TypingEngine, FakeDocument, FakeEnglish) {
         let defaults = UserDefaults(suiteName: "TypingEngineTests-\(UUID().uuidString)")!
         defaults.set(script.rawValue, forKey: "script")
         defaults.set(wylie, forKey: "wylie")
+        if let autocorrect { defaults.set(autocorrect, forKey: KeyboardSettings.Key.autocorrect) }
         let english = FakeEnglish()
         let engine = TypingEngine(english: english, settings: defaults, now: { [unowned self] in self.clock })
         let doc = FakeDocument(text)
@@ -75,6 +77,12 @@ final class TypingEngineTests: XCTestCase {
         XCTAssertEqual(engine.shift, .off)
         type("ok", into: engine)
         XCTAssertEqual(doc.text, "ok")
+    }
+
+    @MainActor func testAutocorrectSwitchOffLeavesWordsAlone() async {
+        let (engine, doc, _) = makeEngine(script: .english, text: "I saw ", autocorrect: false)
+        type("teh ", into: engine)
+        XCTAssertEqual(doc.text, "I saw teh ")
     }
 
     @MainActor func testAutocorrectOnSpaceAndBackspaceUndoes() async {
@@ -125,6 +133,25 @@ final class TypingEngineTests: XCTestCase {
         type("ུབས", into: engine)
         XCTAssertEqual(doc.text, "བསྒྲུབས")
         XCTAssertFalse(engine.subjoinArmed)
+    }
+
+    @MainActor func testStackedLongPressAlternateStacksItsFirstLetter() async {
+        let (engine, doc, _) = makeEngine(script: .tibetan)
+        // ས, Stack, long-press གྷ (ག + ྷ) -> ས + subjoined ག + ྷ
+        type("ས", into: engine)
+        engine.handle(.subjoin)
+        engine.handle(.text("\u{0F42}\u{0FB7}"))
+        XCTAssertEqual(doc.text, "\u{0F66}\u{0F92}\u{0FB7}")
+        XCTAssertFalse(engine.subjoinArmed)
+    }
+
+    @MainActor func testLongPressAlternateInsertsAsTypedAndShiftCapitalizes() async {
+        let (engine, doc, _) = makeEngine(script: .english, text: "caf")
+        engine.handle(.text("é"))
+        XCTAssertEqual(doc.text, "café")
+        engine.handle(.shift)
+        engine.handle(.text("é"))
+        XCTAssertEqual(doc.text, "caféÉ")
     }
 
     @MainActor func testDoubleTapStackLocksUntilVowel() async {

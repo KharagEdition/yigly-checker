@@ -99,3 +99,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kharagedition.yiglychecker.keyboard
     dependencies:
       - package: YiglyCore
+        product: YiglyCore
+      # English engine + its 7.7 MB dictionary; the app target doesn't need it.
+      - package: YiglyCore
+        product: YiglyEnglish

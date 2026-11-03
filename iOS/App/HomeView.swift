@@ -18,19 +18,7 @@ struct HomeView: View {
                     }
                 }
 
-                Section {
-                    SetupStep(number: 1, text: "Open Settings › General › Keyboard › Keyboards.")
-                    SetupStep(number: 2, text: "Tap Add New Keyboard… and choose Yigly.")
-                    SetupStep(number: 3, text: "Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Rewrite, Humanize and Translate; typing works without it.")
-                    SetupStep(number: 4, text: "In any app, hold 🌐 and pick Yigly.")
-                    Button("Open Settings") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
-                        }
-                    }
-                } header: {
-                    Text("Turn on the keyboard")
-                }
+                KeyboardSetupSection()
 
                 Section {
                     TextEditor(text: $tryText)
@@ -45,18 +33,7 @@ struct HomeView: View {
                     ReportProblemButton(center: feedback, workingText: tryText)
                         .foregroundColor(Palette.ink)
                 } footer: {
-                    Text("Something wrong with a check, a rewrite or the keyboard? Tell us.")
-                }
-
-                Section {
-                    if let name = session.userName {
-                        LabeledContent("Signed in as", value: name)
-                    }
-                    Button("Sign out", role: .destructive) {
-                        Task { await session.signOut() }
-                    }
-                } footer: {
-                    Text("What you send for checking goes to the Yigly server and its AI provider to produce suggestions. Typing and English word suggestions stay on your phone.")
+                    Text("Something wrong with a check, a rewrite or the keyboard? Tell us. Sign out is in Settings. What you send for checking goes to the Yigly server and its AI provider to produce suggestions; typing and word suggestions stay on your phone.")
                 }
             }
             .navigationTitle("Yigly Checker")
@@ -76,6 +53,25 @@ struct HomeView: View {
                 if !session.isEmailVerified { await session.reloadVerification(reportIfNot: false) }
                 await session.syncPreferences()
             }
+        }
+    }
+}
+
+/// The four steps to add the keyboard. Used on Home and in Settings › Keyboard setup.
+struct KeyboardSetupSection: View {
+    var body: some View {
+        Section {
+            SetupStep(number: 1, text: "Open Settings › General › Keyboard › Keyboards.")
+            SetupStep(number: 2, text: "Tap Add New Keyboard… and choose Yigly.")
+            SetupStep(number: 3, text: "Tap Yigly and turn on Allow Full Access. It's needed only to send text to Yigly for Check, Tone, Translate and Humanize; typing works without it.")
+            SetupStep(number: 4, text: "In any app, hold 🌐 and pick Yigly.")
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        } header: {
+            Text("Turn on the keyboard")
         }
     }
 }

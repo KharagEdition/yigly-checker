@@ -15,6 +15,15 @@ final class SuggestionTests: XCTestCase {
         XCTAssertEqual(ctx.previousWords, ["Hello", "there"])
     }
 
+    func testTypingContextDetectsSentenceStart() {
+        XCTAssertTrue(TypingContext(textBeforeCursor: "").startsSentence)
+        XCTAssertTrue(TypingContext(textBeforeCursor: "Done. Th").startsSentence)
+        XCTAssertTrue(TypingContext(textBeforeCursor: "Really?! ").startsSentence)
+        XCTAssertTrue(TypingContext(textBeforeCursor: "Hi\n").startsSentence)
+        XCTAssertFalse(TypingContext(textBeforeCursor: "Hello there, ").startsSentence)
+        XCTAssertFalse(TypingContext(textBeforeCursor: "I think we shoul").startsSentence)
+    }
+
     func testTypingContextKeepsApostrophes() {
         XCTAssertEqual(TypingContext(textBeforeCursor: "I don't").currentWord, "don't")
     }
