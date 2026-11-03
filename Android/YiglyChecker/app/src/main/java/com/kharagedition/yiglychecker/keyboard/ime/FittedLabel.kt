@@ -38,23 +38,29 @@ data class TibetanBand(val sizePx: Float, val baselineFromCentrePx: Float) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = REFERENCE_PX }
 
         /**
-         * The band for [labels] drawn in boxes [boxHeightPx] tall: the text size at which the tallest
-         * extent of any label (highest vowel sign to lowest tail or stack) takes [fill] of the box,
-         * capped at [maxSizePx], and the baseline that centres that extent. Labels without Tibetan are
-         * ignored; with none, the band falls back to a typical Tibetan extent.
+         * The band for [items] (label, width of its box) drawn in boxes [boxHeightPx] tall, by the
+         * approved keyboard design (docs/keyboard design canvas, "Tibetan alignment"):
+         * - every label's real outline is measured, vowel-sign keys (◌ི) included;
+         * - the size is the one at which the tallest extent of any label (highest vowel sign to
+         *   lowest tail or stack) takes [fill] of the box, capped at [maxSizePx];
+         * - and at which every label is at most [widthFill] of its own box's width;
+         * - the baseline centres that extent, so every label shares one head line.
+         * Labels without Tibetan are ignored; with none, the band falls back to a typical extent.
          */
-        fun of(labels: Iterable<String>, boxHeightPx: Float, maxSizePx: Float, fill: Float): TibetanBand {
+        fun of(items: List<Pair<String, Float>>, boxHeightPx: Float, maxSizePx: Float, fill: Float, widthFill: Float = 0.84f): TibetanBand {
             val bounds = Rect()
             var top = 0
             var bottom = 0
             var any = false
-            for (label in labels) {
+            var scale = maxSizePx / REFERENCE_PX
+            for ((label, boxWidth) in items) {
                 if (!label.hasTibetanScript()) continue
                 paint.getTextBounds(label, 0, label.length, bounds)
                 if (bounds.height() <= 0) continue
                 if (!any) { top = bounds.top; bottom = bounds.bottom; any = true }
                 top = minOf(top, bounds.top)
                 bottom = maxOf(bottom, bounds.bottom)
+                if (bounds.width() > 0 && boxWidth > 0) scale = minOf(scale, boxWidth * widthFill / bounds.width())
             }
             if (!any) {
                 // ཀ with a vowel above and a stack below: a usual syllable's full height.
@@ -63,7 +69,7 @@ data class TibetanBand(val sizePx: Float, val baselineFromCentrePx: Float) {
                 bottom = bounds.bottom
             }
             val extent = (bottom - top).coerceAtLeast(1)
-            val scale = minOf(maxSizePx / REFERENCE_PX, boxHeightPx * fill / extent)
+            scale = minOf(scale, boxHeightPx * fill / extent)
             val size = REFERENCE_PX * scale
             val baseline = -((top + bottom) / 2f) * scale
             return TibetanBand(size, baseline)

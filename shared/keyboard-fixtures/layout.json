@@ -1552,6 +1552,78 @@
       ],
       [
         {
+          "label": "@",
+          "action": "text",
+          "text": "@",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "#",
+          "action": "text",
+          "text": "#",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "&",
+          "action": "text",
+          "text": "&",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "%",
+          "action": "text",
+          "text": "%",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "*",
+          "action": "text",
+          "text": "*",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "\"",
+          "action": "text",
+          "text": "\"",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "'",
+          "action": "text",
+          "text": "'",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": ";",
+          "action": "text",
+          "text": ";",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "=",
+          "action": "text",
+          "text": "=",
+          "width": 1.0,
+          "style": "character"
+        },
+        {
+          "label": "~",
+          "action": "text",
+          "text": "~",
+          "width": 1.0,
+          "style": "character"
+        }
+      ],
+      [
+        {
           "label": "ཀཁག",
           "action": "page",
           "page": "letters",

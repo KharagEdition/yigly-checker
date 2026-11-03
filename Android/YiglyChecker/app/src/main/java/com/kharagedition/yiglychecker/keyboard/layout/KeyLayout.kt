@@ -104,6 +104,8 @@ object TibetanLayout {
             keys(listOf("།", "༎", "༔", "༑", "༏", "༈", "༼", "༽", "༺", "༻"), prefix = "p:"),
             keys(listOf("-", "/", ":", "(", ")", ".", ",", "?", "!"), 0.9, "l:") +
                 listOf(KeySpec("⌫", KeyAction.Backspace, 1.9, KeyStyle.FUNCTION)),
+            // A symbol row, so every Tibetan page has five rows and keys keep their height.
+            keys(listOf("@", "#", "&", "%", "*", "\"", "'", ";", "=", "~"), prefix = "q:"),
             bottomRow(KeySpec("ཀཁག", KeyAction.Page(KeyboardPage.LETTERS), 1.25, KeyStyle.FUNCTION), showGlobe, returnLabel)
         )
     }

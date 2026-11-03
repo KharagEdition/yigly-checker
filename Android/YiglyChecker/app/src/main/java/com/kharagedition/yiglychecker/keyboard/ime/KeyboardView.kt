@@ -68,6 +68,7 @@ import androidx.compose.foundation.Canvas
 import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -221,22 +222,37 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
 }
 
+/** A letter row: 50 dp times the "Keyboard height" setting (Short 0.82, Normal 1, Tall 1.14). */
+private fun rowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = 50.dp * model.heightScale
+
+/** The number row is 82% of a letter row. */
+private fun numberRowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = rowHeight(model) * 0.82f
+
+/** The page shows the number row on top. */
+private fun hasNumberRow(model: KeyboardModel): Boolean = model.numberRow && model.page == KeyboardPage.LETTERS
+
 /**
- * Height of the keys area: room for five rows (the Tibetan letter page), one more for the number
- * row, times the "Keyboard height" setting.
+ * Height of the keys area: the page's rows (every Tibetan page has five, English four), the number
+ * row when shown, and 8 dp of padding. The emoji page and the ✨ panel keep at least the five-row
+ * height so they have room.
  */
-private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp =
-    (KeyboardMetrics.keysHeight + (if (model.numberRow) 40.dp else 0.dp)) * model.heightScale
+private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
+    val rows = model.rows.size
+    val letterRows = if (hasNumberRow(model)) rows - 1 else rows
+    val keys = rowHeight(model) * letterRows + (if (hasNumberRow(model)) numberRowHeight(model) else 0.dp) + 8.dp
+    if (!model.showingAssistant && !model.showingEmoji) return keys
+    return maxOf(keys, rowHeight(model) * 5 + 8.dp)
+}
 
 @Composable
-private fun SuggestionStrip(model: KeyboardModel) {
+private fun SuggestionStrip(model: KeyboardModel) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val colors = kb
     val density = LocalDensity.current
     val barHeight = with(density) { KeyboardMetrics.barHeight.toPx() }
-    val maxText = with(density) { 20.sp.toPx() }
-    // The suggestions share one size and baseline, like the keys.
-    val band = remember(model.suggestions, barHeight) {
-        TibetanBand.of(model.suggestions.map { it.text }, barHeight, maxText, fill = 0.68f)
+    val cellWidth = with(density) { (maxWidth / 3 - 8.dp).toPx() }
+    // The suggestions share one measured size and baseline, like the keys.
+    val band = remember(model.suggestions, barHeight, cellWidth) {
+        TibetanBand.of(model.suggestions.map { Pair(it.text, cellWidth) }, barHeight, barHeight * 0.6f, fill = 0.72f)
     }
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         model.suggestions.forEachIndexed { index, suggestion ->
@@ -322,24 +338,36 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rows = model.rows
         val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
-        val rowHeight = (maxHeight - 8.dp) / maxOf(rows.size, 1)
+        val numberRow = hasNumberRow(model)
+        val rowH = rowHeight(model)
+        val numH = numberRowHeight(model)
         val density = LocalDensity.current
         val containerWidth = with(density) { maxWidth.toPx() }
         model.press.density = density.density
-        // One size and one baseline for every Tibetan letter key of this page (see TibetanBand).
-        val faceHeight = with(density) { (rowHeight - 11.dp).toPx() }
-        val maxLetter = with(density) { 30.sp.toPx() }
-        val band = remember(rows, faceHeight) {
-            // Sized on the letters (not the ◌ vowel-sign keys, whose marks reach far above or below):
-            // the marks then sit inside the key on their own (FittedLabel keeps them in).
-            val letters = rows.flatten().filter { it.usesLetterBand() && !it.label.startsWith("◌") }.map { it.label }
-            TibetanBand.of(letters, faceHeight, maxLetter, fill = 0.8f)
+        // The key face: the slot minus 5 dp top and bottom and the 1 dp shadow; 3 dp each side.
+        fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - 11.dp).toPx() }
+        fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
+        // One measured size and baseline for every Tibetan letter key of the page, and one for the
+        // number row (the approved design: every glyph inside its key, one head line, text follows
+        // the key size).
+        val letterRows = if (numberRow) rows.drop(1) else rows
+        val letterBand = remember(letterRows, rowH, unit) {
+            val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
+            TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f, fill = 0.72f)
+        }
+        val numberBand = remember(numberRow, rows.firstOrNull(), numH, unit) {
+            if (!numberRow) null
+            else TibetanBand.of(rows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f, fill = 0.72f)
         }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
-            for (row in rows) {
-                Row(Modifier.fillMaxWidth().height(rowHeight), horizontalArrangement = Arrangement.Center) {
+            rows.forEachIndexed { index, row ->
+                val isNumberRow = numberRow && index == 0
+                val h = if (isNumberRow) numH else rowH
+                val band = if (isNumberRow) numberBand ?: letterBand else letterBand
+                val face = faceHeight(h)
+                Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
                     for (key in row) {
-                        KeyButton(key, model, rootCoordinates, containerWidth, band, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                        KeyButton(key, model, rootCoordinates, containerWidth, band, face, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                     }
                 }
             }
@@ -348,7 +376,7 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
 }
 
 @Composable
-private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, modifier: Modifier) {
+private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, facePx: Float, modifier: Modifier) {
     val colors = kb
     var pressed by remember { mutableStateOf(false) }
     var frame by remember { mutableStateOf(Rect.Zero) }
@@ -439,18 +467,21 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                 .shadow(elevation = 0.dp, shape = RoundedCornerShape(6.dp), clip = false)
                 .background(colors.keyShadow, RoundedCornerShape(6.dp))
                 .padding(bottom = 1.dp)
-                .background(fill, RoundedCornerShape(6.dp)),
+                .clip(RoundedCornerShape(6.dp))
+                .background(fill),
             contentAlignment = Alignment.Center
         ) {
             val big = key.style == KeyStyle.CHARACTER && key.label.codePointCount(0, key.label.length) <= 2
+            // Latin labels follow the key face too: half its height for letters, about a third for function keys.
+            val latinSize = with(LocalDensity.current) { (facePx * (if (big) 0.5f else 0.36f)).toSp() }
             FittedLabel(
                 title,
                 color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
-                maxSize = if (big) 22.sp else 15.sp,
-                // Letter keys share the page's size and baseline; function keys (༡༢༣, ཀཁག) fit on their own.
+                maxSize = latinSize,
+                // Letter keys share the page's size and baseline; function keys (the page keys) fit on their own.
                 band = if (key.usesLetterBand()) band else null,
-                fillWidth = 0.8f,
-                fillHeight = 0.6f
+                fillWidth = 0.7f,
+                fillHeight = 0.5f
             )
         }
     }

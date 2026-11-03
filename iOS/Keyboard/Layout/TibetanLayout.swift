@@ -39,6 +39,8 @@ enum TibetanLayout {
                 keys(["།", "༎", "༔", "༑", "༏", "༈", "༼", "༽", "༺", "༻"], prefix: "p:"),
                 keys(["-", "/", ":", "(", ")", ".", ",", "?", "!"], width: 0.9, prefix: "l:")
                     + [KeySpec("⌫", .backspace, width: 1.9, style: .function)],
+                // A symbol row, so every Tibetan page has five rows and keys keep their height.
+                keys(["@", "#", "&", "%", "*", "\"", "'", ";", "=", "~"], prefix: "q:"),
                 bottomRow(pageKey: KeySpec("ཀཁག", .page(.letters), width: 1.25, style: .function),
                           showGlobe: showGlobe, returnLabel: returnLabel),
             ]
