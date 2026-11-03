@@ -1,0 +1,387 @@
+//! Yigly Desktop: a tray app that shows the Yigly pill beside the text field you are typing in,
+//! in any app. See docs/desktop/DESKTOP-DESIGN.md.
+
+mod api;
+mod assistant;
+mod auth;
+mod config;
+mod issue;
+mod offsets;
+mod placement;
+mod session;
+mod settings;
+mod text_access;
+
+use std::sync::{Arc, Mutex};
+
+use serde_json::Value;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_opener::OpenerExt;
+
+use api::{ApiClient, Tokens};
+use assistant::{Assistant, View, CARD, PILL, SETTINGS};
+use settings::{Settings, UserInfo};
+
+type App<'a> = State<'a, Arc<Assistant>>;
+
+const HIDDEN_ARG: &str = "--hidden";
+
+pub fn show_settings(handle: &AppHandle) {
+    if let Some(w) = handle.get_webview_window(SETTINGS) {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+// ── Commands for the windows ─────────────────────────────────────────────
+
+#[tauri::command]
+fn get_view(app: App) -> View {
+    app.view()
+}
+
+#[tauri::command]
+fn pill_clicked(app: App) {
+    app.pill_clicked();
+}
+
+#[tauri::command]
+fn close_card(app: App) {
+    app.close_card();
+}
+
+/// The card is as tall as its content (one suggestion: small; many: scrolls), then placed again.
+#[tauri::command]
+fn set_card_height(app: App, height: f64) {
+    app.resize_card(height);
+}
+
+/// The card's feedback form needs the keyboard; the rest of the time the card must not take focus
+/// from the app the user is writing in.
+#[tauri::command]
+fn set_card_focusable(handle: AppHandle, focusable: bool) {
+    if let Some(card) = handle.get_webview_window(CARD) {
+        let _ = card.set_focusable(focusable);
+        if focusable {
+            let _ = card.set_focus();
+        }
+    }
+}
+
+#[tauri::command]
+async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
+    let snapshot = app.session.snapshot();
+    let applied = app.session.accept(id).ok_or("This suggestion no longer matches the text.")?;
+    app.write(applied, snapshot).await.map(|_| ())
+}
+
+#[tauri::command]
+async fn accept_all(app: App<'_>) -> Result<(), String> {
+    let snapshot = app.session.snapshot();
+    let applied = app.session.accept_all().ok_or("Nothing to change.")?;
+    app.write(applied, snapshot).await.map(|_| ())
+}
+
+#[tauri::command]
+async fn undo(app: App<'_>) -> Result<(), String> {
+    let snapshot = app.session.snapshot();
+    let applied = app.session.undo().ok_or("Nothing to undo.")?;
+    app.write(applied, snapshot).await.map(|_| ())
+}
+
+#[tauri::command]
+async fn redo(app: App<'_>) -> Result<(), String> {
+    let snapshot = app.session.snapshot();
+    let applied = app.session.redo().ok_or("Nothing to redo.")?;
+    app.write(applied, snapshot).await.map(|_| ())
+}
+
+#[tauri::command]
+fn dismiss(app: App, id: u32) {
+    app.session.dismiss(id);
+}
+
+#[tauri::command]
+fn recheck(app: App) {
+    app.session.check(session::TRIGGER_BUTTON);
+}
+
+#[tauri::command]
+fn suggestion_report(app: App) -> Vec<session::SuggestionReport> {
+    app.session.suggestion_report()
+}
+
+/// `POST /v1/feedback`. The backend's platform list has no "desktop" yet, so desktop reports go in
+/// as `web` with screen `desktop_assistant` and appVersion `desktop-<version>`.
+#[tauri::command]
+async fn send_feedback(app: App<'_>, mut payload: Value) -> Result<Option<String>, String> {
+    if let Some(obj) = payload.as_object_mut() {
+        obj.insert("platform".into(), "web".into());
+        obj.insert("screen".into(), "desktop_assistant".into());
+        obj.insert("appVersion".into(), format!("desktop-{}", env!("CARGO_PKG_VERSION")).into());
+        obj.insert("anonId".into(), app.settings.lock().unwrap().anon_id.clone().into());
+        obj.retain(|_, v| !(v.is_null() || v.as_str() == Some("")));
+    }
+    app.api.feedback(&payload).await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+fn get_settings(app: App) -> Settings {
+    app.settings.lock().unwrap().clone()
+}
+
+#[tauri::command]
+fn set_auto_check(app: App, on: bool) {
+    app.settings.lock().unwrap().auto_check = on;
+    app.save_settings();
+}
+
+#[tauri::command]
+fn set_enabled(app: App, on: bool) {
+    app.settings.lock().unwrap().enabled = on;
+    app.save_settings();
+}
+
+#[tauri::command]
+fn set_app_enabled(app: App, id: String, on: bool) {
+    app.settings.lock().unwrap().set_app_enabled(&id, on);
+    app.save_settings();
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppInfo {
+    version: &'static str,
+    api_base_url: String,
+    dev_signin: bool,
+}
+
+#[tauri::command]
+fn app_info(app: App) -> AppInfo {
+    AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin() }
+}
+
+async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> {
+    let access = data.get("accessToken").and_then(Value::as_str).ok_or("No access token in the answer")?;
+    let refresh = data.get("refreshToken").and_then(Value::as_str).ok_or("No refresh token in the answer")?;
+    {
+        let mut t = app.tokens.lock().unwrap();
+        t.access = Some(access.into());
+        t.refresh = Some(refresh.into());
+    }
+    auth::store_refresh_token(refresh);
+    let u = data.get("user").cloned().unwrap_or(Value::Null);
+    let s = |k: &str| u.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+    let user = UserInfo { uid: s("uid"), email: s("email"), name: s("name") };
+    app.set_user(Some(user.clone()));
+    Ok(user)
+}
+
+/// Opens the sign-in page in the default browser and waits for it to come back on 127.0.0.1.
+#[tauri::command]
+async fn sign_in(handle: AppHandle, app: App<'_>) -> Result<UserInfo, String> {
+    let loopback = auth::Loopback::bind().map_err(|e| e.to_string())?;
+    let url = loopback.signin_url(&config::signin_url());
+    handle.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())?;
+    let token = tauri::async_runtime::spawn_blocking(move || loopback.wait()).await.map_err(|e| e.to_string())??;
+    let data = app.api.login(&token).await.map_err(|e| e.message)?;
+    let user = finish_login(&app, data).await?;
+    show_settings(&handle);
+    Ok(user)
+}
+
+/// Local development: a token from the backend's /dev/token.
+#[tauri::command]
+async fn dev_sign_in(app: App<'_>) -> Result<UserInfo, String> {
+    if !config::dev_signin() {
+        return Err("Dev sign-in is off.".into());
+    }
+    let data = app.api.dev_token().await.map_err(|e| e.message)?;
+    finish_login(&app, data).await
+}
+
+#[tauri::command]
+async fn sign_out(app: App<'_>) -> Result<(), String> {
+    app.api.logout().await;
+    *app.tokens.lock().unwrap() = Tokens::default();
+    auth::clear_refresh_token();
+    app.session.reset();
+    app.set_user(None);
+    Ok(())
+}
+
+#[tauri::command]
+async fn quota(app: App<'_>) -> Result<Value, String> {
+    app.api.quota().await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+fn open_settings(handle: AppHandle) {
+    show_settings(&handle);
+}
+
+// ── Windows and tray ─────────────────────────────────────────────────────
+
+fn create_windows(app: &tauri::App) -> tauri::Result<()> {
+    // Pill and card never take focus, so the app being written in keeps the caret.
+    WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
+        .title("Yigly")
+        .inner_size(104.0, 40.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    WebviewWindowBuilder::new(app, CARD, WebviewUrl::App("index.html".into()))
+        .title("Yigly suggestions")
+        .inner_size(assistant::CARD_WIDTH, 360.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    let settings = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("index.html".into()))
+        .title("Yigly")
+        .inner_size(520.0, 640.0)
+        .min_inner_size(420.0, 480.0)
+        .visible(false)
+        .build()?;
+    let s = settings.clone();
+    settings.on_window_event(move |event| {
+        if let WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            let _ = s.hide();
+        }
+    });
+    Ok(())
+}
+
+fn create_tray(app: &tauri::App, assistant: Arc<Assistant>) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "open", "Open Yigly", true, None::<&str>)?;
+    let enabled = assistant.settings.lock().unwrap().enabled;
+    let pause = CheckMenuItem::with_id(app, "pause", "Pause Yigly", true, !enabled, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Yigly", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
+    let pause_item = pause.clone();
+    TrayIconBuilder::with_id("yigly")
+        .icon(app.default_window_icon().cloned().expect("app icon"))
+        .tooltip("Yigly")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(move |handle, event| match event.id().as_ref() {
+            "open" => show_settings(handle),
+            "pause" => {
+                let paused = pause_item.is_checked().unwrap_or(false);
+                assistant.settings.lock().unwrap().enabled = !paused;
+                assistant.save_settings();
+            }
+            "quit" => handle.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show_settings(tray.app_handle());
+            }
+        })
+        .build(app)?;
+    Ok(())
+}
+
+pub fn run() {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|handle, _args, _cwd| show_settings(handle)))
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_ARG])))
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            let tokens = Arc::new(Mutex::new(Tokens { access: None, refresh: auth::load_refresh_token() }));
+            let signed_out_handle = handle.clone();
+            let api = ApiClient::new(tokens.clone()).on_signed_out(Arc::new(move || {
+                auth::clear_refresh_token();
+                if let Some(a) = signed_out_handle.try_state::<Arc<Assistant>>() {
+                    a.set_user(None);
+                }
+            }));
+            let rt = tauri::async_runtime::block_on(async { tokio::runtime::Handle::current() });
+            let listener_handle = handle.clone();
+            let session = session::Session::new(
+                Arc::new(api.clone()),
+                rt,
+                Arc::new(move |_| {
+                    if let Some(a) = listener_handle.try_state::<Arc<Assistant>>() {
+                        a.publish();
+                    }
+                }),
+            );
+            let settings_path = app.path().app_config_dir()?.join("settings.json");
+            let assistant = Arc::new(Assistant::new(handle.clone(), session, api.clone(), tokens.clone(), settings_path));
+            app.manage(assistant.clone());
+
+            create_windows(app)?;
+            create_tray(app, assistant.clone())?;
+            assistant.start();
+
+            let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
+            // A stored sign-in: get a fresh access token now rather than on the first check. If the
+            // server refuses it, ask to sign in again.
+            if tokens.lock().unwrap().refresh.is_some() {
+                let a = assistant.clone();
+                let h = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = a.api.refresh().await {
+                        log::warn!("token refresh at start failed: {}", e.message);
+                        if !hidden && !a.signed_in() {
+                            show_settings(&h);
+                        }
+                    }
+                    a.publish();
+                });
+            }
+            if !hidden && !assistant.signed_in() {
+                show_settings(&handle);
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_view,
+            pill_clicked,
+            close_card,
+            set_card_height,
+            set_card_focusable,
+            accept,
+            accept_all,
+            undo,
+            redo,
+            dismiss,
+            recheck,
+            suggestion_report,
+            send_feedback,
+            get_settings,
+            set_auto_check,
+            set_enabled,
+            set_app_enabled,
+            app_info,
+            sign_in,
+            dev_sign_in,
+            sign_out,
+            quota,
+            open_settings
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running Yigly");
+}

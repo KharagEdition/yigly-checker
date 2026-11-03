@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { View } from "../lib/types";
+
+const invoke = vi.fn();
+vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
+
+const { CardWindow } = await import("./CardWindow");
+
+function view(overrides: Partial<View> = {}): View {
+  return {
+    session: {
+      text: "I has a apple",
+      status: "ready",
+      honorific: null,
+      error: null,
+      errorCode: null,
+      planLimit: false,
+      checkedText: "I has a apple",
+      undoText: null,
+      redoText: null,
+      requestId: "req-1",
+      model: null,
+      provider: null,
+    },
+    cards: [
+      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 } },
+      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 } },
+    ],
+    pill: "found",
+    count: 2,
+    app: { id: "notepad.exe", title: "Untitled - Notepad" },
+    signedIn: true,
+    cardOpen: true,
+    ...overrides,
+  };
+}
+
+beforeEach(() => invoke.mockReset().mockResolvedValue(undefined));
+afterEach(cleanup);
+
+describe("CardWindow", () => {
+  it("shows each suggestion and accepts one", async () => {
+    render(<CardWindow view={view()} />);
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getByText("have")).toBeTruthy();
+    fireEvent.click(screen.getAllByText("Accept")[0]);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0 }));
+  });
+
+  it("accepts all", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByText("Accept all 2"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept_all"));
+  });
+
+  it("shows why a write failed", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "accept" ? Promise.reject("The text changed. Check again.") : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getAllByText("Accept")[0]);
+    expect(await screen.findByText("The text changed. Check again.")).toBeTruthy();
+  });
+
+  it("thumbs up sends at once and the pair stays filled", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByLabelText("Good result"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1" }) }));
+  });
+
+  it("closing the thumbs-down form still sends the bare thumbs down", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByLabelText("Bad result"));
+    expect(screen.getByText("What went wrong?")).toBeTruthy();
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_focusable", { focusable: true }));
+    fireEvent.click(screen.getByText("Cancel"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "down" }) }));
+  });
+
+  it("reports a problem with the check, with every suggestion", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "suggestion_report" ? Promise.resolve([{ original: "has", replacement: "have", type: "grammar", status: "pending" }]) : Promise.resolve(null),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByText("Report a problem with this check"));
+    const send = screen.getByText("Send") as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText("Tell us what went wrong"), { target: { value: "Missed a mistake" } });
+    fireEvent.click(screen.getByText("Send"));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("send_feedback", {
+        payload: expect.objectContaining({ comment: "Missed a mistake", suggestions: [expect.objectContaining({ status: "pending" })] }),
+      }),
+    );
+    expect(await screen.findByText("Thanks — we got your feedback.")).toBeTruthy();
+  });
+
+  it("sizes its window to the content", async () => {
+    // jsdom lays nothing out: give the head, body and foot a height each.
+    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return heights[this.className.split(" ")[0]] ?? 0;
+    });
+    try {
+      render(<CardWindow view={view()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 300 + 50 + 2 + 12 }));
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("asks a signed-out user to sign in", () => {
+    render(<CardWindow view={view({ signedIn: false, cards: [], session: { ...view().session, status: "idle" } })} />);
+    fireEvent.click(screen.getByText("Sign in"));
+    expect(invoke).toHaveBeenCalledWith("open_settings");
+  });
+});

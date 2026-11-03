@@ -1,0 +1,977 @@
+//! The text being checked and the fixes found for it. Port of Android `CheckSession.kt`, with the
+//! same rules: check 1.5 s after typing stops, skip text that did not change, ignore an answer for
+//! text the user has typed over since, keep dismissed fixes away, Undo / Redo of Yigly's changes.
+//!
+//! Writing into the field is the caller's job: `accept`, `accept_all`, `undo` and `redo` return the
+//! edits to make, and the session already treats the new text as current.
+
+use std::collections::{HashSet, VecDeque};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use serde::Serialize;
+use tokio::runtime::Handle;
+use tokio::task::JoinHandle;
+
+use crate::api::{ApiError, CheckApi, CheckResponse};
+use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
+use crate::offsets;
+use crate::text_access::same_text;
+
+pub const DEBOUNCE: Duration = Duration::from_millis(1_500);
+pub const MIN_CHARS: usize = 6;
+/// The server takes 5000 characters per check; longer texts are checked around the caret.
+pub const WINDOW_CHARS: usize = 5000;
+/// How many changes Undo can step back through.
+pub const MAX_HISTORY: usize = 20;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckStatus {
+    #[default]
+    Idle,
+    Checking,
+    Ready,
+    Error,
+}
+
+#[derive(Debug, Clone, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionState {
+    pub text: String,
+    pub status: CheckStatus,
+    pub issues: Vec<ReviewIssue>,
+    pub honorific: Option<String>,
+    pub error: Option<String>,
+    pub error_code: Option<String>,
+    /// The plan refused the check: text too long, or out of words.
+    pub plan_limit: bool,
+    /// The text the current issues belong to; None until a check has finished.
+    pub checked_text: Option<String>,
+    /// Text before the last change Yigly made. Some while Undo is on offer.
+    pub undo_text: Option<String>,
+    /// Text an Undo took away. Some while Redo is on offer.
+    pub redo_text: Option<String>,
+    pub request_id: Option<String>,
+    pub model: Option<String>,
+    pub provider: Option<String>,
+}
+
+/// One replacement in the field: UTF-16 [start, end) of the text as it is just before this edit.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Edit {
+    pub start: usize,
+    pub end: usize,
+    pub original: String,
+    pub replacement: String,
+}
+
+/// A change Yigly makes to the field: from `before` to `after` by `edits`, applied in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Applied {
+    pub before: String,
+    pub after: String,
+    pub edits: Vec<Edit>,
+}
+
+impl Applied {
+    /// The smallest single edit that turns `before` into `after` (common prefix and suffix kept).
+    pub fn diff(before: &str, after: &str) -> Applied {
+        let a = utf16(before);
+        let b = utf16(after);
+        let mut p = 0;
+        while p < a.len() && p < b.len() && a[p] == b[p] {
+            p += 1;
+        }
+        let mut s = 0;
+        while s < a.len() - p && s < b.len() - p && a[a.len() - 1 - s] == b[b.len() - 1 - s] {
+            s += 1;
+        }
+        // Never split a surrogate pair.
+        while p > 0 && (0xDC00..0xE000).contains(&a.get(p).copied().unwrap_or(0)) {
+            p -= 1;
+        }
+        let edit = Edit {
+            start: p,
+            end: a.len() - s,
+            original: String::from_utf16_lossy(&a[p..a.len() - s]),
+            replacement: String::from_utf16_lossy(&b[p..b.len() - s]),
+        };
+        Applied { before: before.into(), after: after.into(), edits: if a == b { vec![] } else { vec![edit] } }
+    }
+}
+
+/// What the user did with a suggestion, for "Report a problem with this check".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SuggestionReport {
+    pub original: String,
+    pub replacement: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub status: &'static str,
+}
+
+/// A card as the UI shows it: the whole word before and after.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Card {
+    pub id: u32,
+    #[serde(rename = "type")]
+    pub kind: IssueType,
+    pub original: String,
+    pub replacement: String,
+    pub explanation: String,
+    pub word: WordChange,
+}
+
+pub fn cards(state: &SessionState) -> Vec<Card> {
+    state
+        .issues
+        .iter()
+        .map(|i| Card {
+            id: i.id,
+            kind: i.kind,
+            original: i.original.clone(),
+            replacement: i.replacement.clone(),
+            explanation: i.explanation.clone(),
+            word: i.word_change(&state.text),
+        })
+        .collect()
+}
+
+pub type Listener = Arc<dyn Fn(&SessionState) + Send + Sync>;
+
+pub struct Snapshot {
+    state: SessionState,
+    outcomes: Vec<SuggestionReport>,
+    undo: VecDeque<String>,
+    redo: VecDeque<String>,
+}
+
+struct Inner {
+    state: SessionState,
+    /// Caret position in `state.text` (UTF-16), when the app reports it.
+    caret: Option<usize>,
+    /// Characters per check: the server's limit, or the plan's once a check was refused for it.
+    max_chars: usize,
+    auto_check: bool,
+    job: Option<JoinHandle<()>>,
+    dismissed: HashSet<String>,
+    outcomes: Vec<SuggestionReport>,
+    undo: VecDeque<String>,
+    redo: VecDeque<String>,
+}
+
+impl Default for Inner {
+    fn default() -> Self {
+        Inner {
+            state: SessionState::default(),
+            caret: None,
+            max_chars: WINDOW_CHARS,
+            auto_check: false,
+            job: None,
+            dismissed: HashSet::new(),
+            outcomes: Vec::new(),
+            undo: VecDeque::new(),
+            redo: VecDeque::new(),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Session {
+    inner: Arc<Mutex<Inner>>,
+    api: Arc<dyn CheckApi>,
+    rt: Handle,
+    listener: Listener,
+    debounce: Duration,
+}
+
+pub const TRIGGER_BUTTON: &str = "button";
+pub const TRIGGER_AUTO: &str = "auto";
+
+fn key(i: &ReviewIssue) -> String {
+    format!("{}→{}", i.original, i.replacement)
+}
+
+fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
+    r.corrections
+        .iter()
+        .filter(|c| c.replacement != c.original)
+        .enumerate()
+        .map(|(n, c)| ReviewIssue {
+            id: n as u32,
+            kind: IssueType::from_error_type(&c.error_type),
+            start: c.start_index,
+            end: c.end_index,
+            original: c.original.clone(),
+            replacement: c.replacement.clone(),
+            explanation: c.explanation.clone(),
+            confidence: c.confidence,
+        })
+        .collect()
+}
+
+impl Session {
+    pub fn new(api: Arc<dyn CheckApi>, rt: Handle, listener: Listener) -> Self {
+        Self::with_debounce(api, rt, listener, DEBOUNCE)
+    }
+
+    pub fn with_debounce(api: Arc<dyn CheckApi>, rt: Handle, listener: Listener, debounce: Duration) -> Self {
+        Session { inner: Arc::new(Mutex::new(Inner::default())), api, rt, listener, debounce }
+    }
+
+    pub fn state(&self) -> SessionState {
+        self.inner.lock().unwrap().state.clone()
+    }
+
+    pub fn set_auto_check(&self, on: bool) {
+        self.inner.lock().unwrap().auto_check = on;
+    }
+
+    fn publish(&self) {
+        let s = self.state();
+        (self.listener)(&s);
+    }
+
+    fn cancel(inner: &mut Inner) {
+        if let Some(job) = inner.job.take() {
+            job.abort();
+        }
+    }
+
+    fn schedule_auto(&self, inner: &mut Inner, text: &str) {
+        if inner.auto_check && text.trim().chars().count() >= MIN_CHARS {
+            let me = self.clone();
+            let text = text.to_string();
+            let delay = self.debounce;
+            inner.job = Some(self.rt.spawn(async move {
+                tokio::time::sleep(delay).await;
+                me.run_check(text, TRIGGER_AUTO).await;
+            }));
+        }
+    }
+
+    /// The user typed or switched field. Ignored when the text did not change.
+    pub fn set_text(&self, text: &str) {
+        self.set_text_at(text, None);
+    }
+
+    /// `set_text` with the caret position, so a document over [WINDOW_CHARS] is checked around it.
+    pub fn set_text_at(&self, text: &str, caret: Option<usize>) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            inner.caret = caret;
+            if inner.state.text == text {
+                return;
+            }
+            // The app rewrote what Yigly typed (Word's curly apostrophe, a trailing newline): keep
+            // the results and follow the app's version of the text.
+            if same_text(text, &inner.state.text) {
+                let s = &mut inner.state;
+                s.text = text.into();
+                if s.checked_text.is_some() {
+                    s.checked_text = Some(text.into());
+                }
+                s.issues = ReviewIssue::anchor(std::mem::take(&mut s.issues), text);
+                drop(inner);
+                self.publish();
+                return;
+            }
+            Self::cancel(&mut inner);
+            // The user changed the text themselves: earlier versions no longer line up with it.
+            inner.undo.clear();
+            inner.redo.clear();
+            inner.state = SessionState { text: text.into(), ..Default::default() };
+            self.schedule_auto(&mut inner, text);
+        }
+        self.publish();
+    }
+
+    /// Runs a check now (the pill was clicked). No-op when already up to date or checking.
+    pub fn check(&self, trigger: &'static str) {
+        let mut inner = self.inner.lock().unwrap();
+        let s = &inner.state;
+        if s.text.trim().is_empty() || s.status == CheckStatus::Checking {
+            return;
+        }
+        if s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str()) {
+            return;
+        }
+        let text = s.text.clone();
+        Self::cancel(&mut inner);
+        let me = self.clone();
+        inner.job = Some(self.rt.spawn(async move { me.run_check(text, trigger).await }));
+    }
+
+    /// Forgets the text and results (the field lost focus).
+    pub fn reset(&self) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            Self::cancel(&mut inner);
+            let (auto, max_chars) = (inner.auto_check, inner.max_chars);
+            *inner = Inner { auto_check: auto, max_chars, ..Default::default() };
+        }
+        self.publish();
+    }
+
+    async fn run_check(&self, text: String, trigger: &str) {
+        log::debug!("check_requested trigger={trigger} chars={}", text.chars().count());
+        let (offset, part) = {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.state.text != text {
+                return;
+            }
+            let s = &mut inner.state;
+            s.status = CheckStatus::Checking;
+            s.error = None;
+            s.error_code = None;
+            s.plan_limit = false;
+            check_window(&text, inner.caret, inner.max_chars)
+        };
+        self.publish();
+        log::debug!("check window offset={offset} chars={}", utf16(&part).len());
+        let mut result = self.api.check(&part).await;
+        let (offset, part) = match &result {
+            // The plan takes fewer characters than the server: remember that and check a
+            // smaller window around the caret instead of giving up.
+            Err(e) if e.code.as_deref() == Some("TEXT_TOO_LONG_FOR_PLAN") => {
+                let limit = e.details.as_ref().and_then(|d| d.get("maxChars")).and_then(|m| m.as_u64()).map(|m| m as usize);
+                match limit {
+                    Some(max) if max > 0 && max < utf16(&part).len() => {
+                        let smaller = {
+                            let mut inner = self.inner.lock().unwrap();
+                            if inner.state.text != text {
+                                return;
+                            }
+                            inner.max_chars = max;
+                            check_window(&text, inner.caret, max)
+                        };
+                        result = self.api.check(&smaller.1).await;
+                        smaller
+                    }
+                    _ => (offset, part),
+                }
+            }
+            _ => (offset, part),
+        };
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.state.text != text {
+                return; // typed again while waiting
+            }
+            match result {
+                Ok(r) => {
+                    let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
+                    let on_text = on_part.into_iter().map(|i| ReviewIssue { start: i.start + offset, end: i.end + offset, ..i });
+                    let issues: Vec<ReviewIssue> =
+                        ReviewIssue::anchor(on_text.collect(), &text).into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
+                    let meta = r.response.meta.clone().unwrap_or_default();
+                    let s = &mut inner.state;
+                    s.status = CheckStatus::Ready;
+                    s.issues = issues;
+                    s.honorific = r.response.honorific_register.clone();
+                    s.checked_text = Some(text.clone());
+                    s.request_id = Some(r.request_id);
+                    s.model = meta.model.filter(|m| !m.is_empty());
+                    s.provider = meta.provider.filter(|p| !p.is_empty());
+                }
+                Err(e) => self::apply_error(&mut inner.state, e),
+            }
+        }
+        self.publish();
+    }
+
+    /// Applies one fix. None if that spot no longer matches (the stale fix is dropped).
+    pub fn accept(&self, id: u32) -> Option<Applied> {
+        let applied = {
+            let mut inner = self.inner.lock().unwrap();
+            let s = inner.state.clone();
+            let issue = s.issues.iter().find(|i| i.id == id)?.clone();
+            let Some((start, end)) = issue.locate_in(&s.text) else {
+                inner.state.issues.retain(|i| i.id != id);
+                drop(inner);
+                self.publish();
+                return None;
+            };
+            let new_text = replace_range(&s.text, start, end, &issue.replacement);
+            record(&mut inner.outcomes, &issue, "accepted");
+            let shift = utf16(&issue.replacement).len() as isize - (end - start) as isize;
+            let remaining = s
+                .issues
+                .iter()
+                .filter(|i| i.id != id)
+                .map(|i| {
+                    if i.start >= end {
+                        ReviewIssue { start: (i.start as isize + shift) as usize, end: (i.end as isize + shift) as usize, ..i.clone() }
+                    } else {
+                        i.clone()
+                    }
+                })
+                .collect();
+            remember(&mut inner, &s.text);
+            inner.state = SessionState {
+                text: new_text.clone(),
+                issues: remaining,
+                checked_text: Some(new_text.clone()),
+                undo_text: Some(s.text.clone()),
+                redo_text: None,
+                status: CheckStatus::Ready,
+                ..s.clone()
+            };
+            Applied {
+                before: s.text.clone(),
+                after: new_text,
+                edits: vec![Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() }],
+            }
+        };
+        self.publish();
+        Some(applied)
+    }
+
+    /// Applies every fix at once (back to front, so each edit's offsets hold when it is made).
+    pub fn accept_all(&self) -> Option<Applied> {
+        let applied = {
+            let mut inner = self.inner.lock().unwrap();
+            let s = inner.state.clone();
+            if s.issues.is_empty() {
+                return None;
+            }
+            let mut ordered = s.issues.clone();
+            ordered.sort_by(|a, b| b.start.cmp(&a.start));
+            let mut text = s.text.clone();
+            let mut edits = Vec::new();
+            let mut unapplied = Vec::new();
+            for issue in ordered {
+                match issue.locate_in(&s.text) {
+                    Some((start, end)) if edits.last().map_or(true, |e: &Edit| end <= e.start) => {
+                        text = replace_range(&text, start, end, &issue.replacement);
+                        edits.push(Edit { start, end, original: issue.original.clone(), replacement: issue.replacement.clone() });
+                        record(&mut inner.outcomes, &issue, "accepted");
+                    }
+                    _ => unapplied.push(issue),
+                }
+            }
+            if edits.is_empty() {
+                return None;
+            }
+            unapplied.sort_by_key(|i| i.id);
+            remember(&mut inner, &s.text);
+            inner.state = SessionState {
+                text: text.clone(),
+                issues: unapplied,
+                checked_text: Some(text.clone()),
+                undo_text: Some(s.text.clone()),
+                redo_text: None,
+                status: CheckStatus::Ready,
+                ..s.clone()
+            };
+            Applied { before: s.text, after: text, edits }
+        };
+        self.publish();
+        Some(applied)
+    }
+
+    pub fn dismiss(&self, id: u32) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if let Some(issue) = inner.state.issues.iter().find(|i| i.id == id).cloned() {
+                inner.dismissed.insert(key(&issue));
+                record(&mut inner.outcomes, &issue, "dismissed");
+            }
+            inner.state.issues.retain(|i| i.id != id);
+        }
+        self.publish();
+    }
+
+    /// Puts back the text from before the last change, one step at a time.
+    pub fn undo(&self) -> Option<Applied> {
+        let applied = {
+            let mut inner = self.inner.lock().unwrap();
+            let previous = inner.undo.pop_back()?;
+            let current = inner.state.text.clone();
+            Self::cancel(&mut inner);
+            inner.redo.push_back(current.clone());
+            let undo_text = inner.undo.back().cloned();
+            inner.state = SessionState { text: previous.clone(), undo_text, redo_text: Some(current.clone()), ..Default::default() };
+            self.schedule_auto(&mut inner, &previous);
+            Applied::diff(&current, &previous)
+        };
+        self.publish();
+        Some(applied)
+    }
+
+    /// Brings back the text the last `undo` took away.
+    pub fn redo(&self) -> Option<Applied> {
+        let applied = {
+            let mut inner = self.inner.lock().unwrap();
+            let next = inner.redo.pop_back()?;
+            let current = inner.state.text.clone();
+            Self::cancel(&mut inner);
+            inner.undo.push_back(current.clone());
+            let redo_text = inner.redo.back().cloned();
+            inner.state = SessionState { text: next.clone(), undo_text: Some(current.clone()), redo_text, ..Default::default() };
+            self.schedule_auto(&mut inner, &next);
+            Applied::diff(&current, &next)
+        };
+        self.publish();
+        Some(applied)
+    }
+
+    /// Everything but a running check, to put back if writing a change into the field failed.
+    pub fn snapshot(&self) -> Snapshot {
+        let inner = self.inner.lock().unwrap();
+        Snapshot { state: inner.state.clone(), outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone() }
+    }
+
+    pub fn restore(&self, snap: Snapshot) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            Self::cancel(&mut inner);
+            inner.state = snap.state;
+            inner.outcomes = snap.outcomes;
+            inner.undo = snap.undo;
+            inner.redo = snap.redo;
+        }
+        self.publish();
+    }
+
+    /// Every suggestion of the current check and what the user did with it.
+    pub fn suggestion_report(&self) -> Vec<SuggestionReport> {
+        let inner = self.inner.lock().unwrap();
+        inner
+            .state
+            .issues
+            .iter()
+            .map(|i| SuggestionReport { original: i.original.clone(), replacement: i.replacement.clone(), kind: i.kind.api().into(), status: "pending" })
+            .chain(inner.outcomes.iter().cloned())
+            .collect()
+    }
+}
+
+/// The part of `text` to send when it is longer than `max_chars` ([WINDOW_CHARS], or less for the plan): the
+/// paragraphs around the caret, cut at whitespace when one paragraph is itself too long. Returns
+/// the part's start (UTF-16 units) and the part. A text that fits is sent whole.
+pub fn check_window(text: &str, caret: Option<usize>, max_chars: usize) -> (usize, String) {
+    let units = utf16(text);
+    if units.len() <= max_chars {
+        return (0, text.to_string());
+    }
+    let caret = caret.unwrap_or(units.len()).min(units.len());
+    let is_break = |u: u16| u == b'\n' as u16 || u == b'\r' as u16;
+    // The paragraph that holds the caret, then whole neighbouring paragraphs while they fit.
+    let mut start = caret;
+    while start > 0 && !is_break(units[start - 1]) {
+        start -= 1;
+    }
+    let mut end = caret;
+    while end < units.len() && !is_break(units[end]) {
+        end += 1;
+    }
+    if end - start > max_chars {
+        // One huge paragraph: `max_chars` around the caret. Cut at sentence ends when one is near
+        // (a fragment starting mid-sentence draws "capitalise this" suggestions), else at words.
+        let half = max_chars / 2;
+        let mut s = caret.saturating_sub(half).max(start);
+        let mut e = (caret + half).min(end);
+        let sentence_end = |i: usize| i > 0 && is_sentence_end(units[i - 1]) && units[i] == b' ' as u16;
+        if s > start {
+            let near = (s..caret.min(s + max_chars / 4)).find(|&i| sentence_end(i));
+            match near {
+                Some(i) => s = i + 1,
+                None => {
+                    while s < caret && units[s - 1] != b' ' as u16 {
+                        s += 1;
+                    }
+                }
+            }
+        }
+        if e < end {
+            let near = (caret.max(e.saturating_sub(max_chars / 4))..e).rev().find(|&i| sentence_end(i));
+            match near {
+                Some(i) => e = i,
+                None => {
+                    while e > caret && units[e] != b' ' as u16 {
+                        e -= 1;
+                    }
+                }
+            }
+        }
+        start = s;
+        end = e;
+    } else {
+        loop {
+            let mut grew = false;
+            let mut s = start;
+            while s > 0 && is_break(units[s - 1]) {
+                s -= 1;
+            }
+            while s > 0 && !is_break(units[s - 1]) {
+                s -= 1;
+            }
+            if s < start && end - s <= max_chars {
+                start = s;
+                grew = true;
+            }
+            let mut e = end;
+            while e < units.len() && is_break(units[e]) {
+                e += 1;
+            }
+            while e < units.len() && !is_break(units[e]) {
+                e += 1;
+            }
+            if e > end && e - start <= max_chars {
+                end = e;
+                grew = true;
+            }
+            if !grew {
+                break;
+            }
+        }
+    }
+    // Never split a surrogate pair.
+    if (0xDC00..0xE000).contains(&units.get(start).copied().unwrap_or(0)) {
+        start -= 1;
+    }
+    if (0xDC00..0xE000).contains(&units.get(end).copied().unwrap_or(0)) {
+        end += 1;
+    }
+    (start, String::from_utf16_lossy(&units[start..end]))
+}
+
+/// `.`, `!`, `?` and the Tibetan shad.
+fn is_sentence_end(u: u16) -> bool {
+    u == b'.' as u16 || u == b'!' as u16 || u == b'?' as u16 || u == 0x0F0D || u == 0x0F0E
+}
+
+fn apply_error(s: &mut SessionState, e: ApiError) {
+    s.status = CheckStatus::Error;
+    s.issues.clear();
+    s.plan_limit = e.is_plan_limit();
+    s.error = Some(e.message);
+    s.error_code = e.code;
+}
+
+fn remember(inner: &mut Inner, before: &str) {
+    inner.undo.push_back(before.into());
+    while inner.undo.len() > MAX_HISTORY {
+        inner.undo.pop_front();
+    }
+    inner.redo.clear();
+}
+
+/// Logs what the user did with `issue`; the same fix decided again replaces the earlier entry.
+fn record(outcomes: &mut Vec<SuggestionReport>, issue: &ReviewIssue, status: &'static str) {
+    outcomes.retain(|o| !(o.original == issue.original && o.replacement == issue.replacement));
+    outcomes.push(SuggestionReport { original: issue.original.clone(), replacement: issue.replacement.clone(), kind: issue.kind.api().into(), status });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::{CheckResult, Correction};
+    use async_trait::async_trait;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    struct FakeApi {
+        calls: AtomicUsize,
+        answer: Mutex<Box<dyn Fn(&str) -> Result<CheckResponse, ApiError> + Send>>,
+    }
+
+    #[async_trait]
+    impl CheckApi for FakeApi {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            let r = (self.answer.lock().unwrap())(text)?;
+            Ok(CheckResult { response: r, request_id: "req-1".into() })
+        }
+    }
+
+    fn correction(t: &str, original: &str, replacement: &str) -> Correction {
+        let start = t.find(original).unwrap();
+        Correction {
+            error_type: "grammar".into(),
+            original: original.into(),
+            replacement: replacement.into(),
+            start_index: utf16(&t[..start]).len(),
+            end_index: utf16(&t[..start]).len() + utf16(original).len(),
+            explanation: "fix".into(),
+            confidence: 0.9,
+        }
+    }
+
+    fn fake() -> Arc<FakeApi> {
+        Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(|t: &str| {
+                let mut c = Vec::new();
+                if t.contains("has") {
+                    c.push(correction(t, "has", "have"));
+                }
+                if t.contains(" a apple") {
+                    c.push(correction(t, "a apple", "an apple"));
+                }
+                Ok(CheckResponse { original: t.into(), corrections: c, honorific_register: None, meta: None })
+            })),
+        })
+    }
+
+    fn session(api: Arc<FakeApi>) -> Session {
+        let s = Session::new(api, Handle::current(), Arc::new(|_| {}));
+        s.set_auto_check(true);
+        s
+    }
+
+    async fn settle() {
+        tokio::time::sleep(Duration::from_secs(3)).await;
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn checks_after_typing_stops_once() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has an");
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        s.set_text("I has a apple");
+        tokio::time::sleep(Duration::from_millis(1_400)).await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 0, "still within the 1.5 s debounce");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.issues.len(), 2);
+        assert_eq!(st.request_id.as_deref(), Some("req-1"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn unchanged_text_is_not_checked_again() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        s.set_text("I has a apple");
+        s.check(TRIGGER_BUTTON);
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_apps_rewording_of_a_fix_keeps_the_results() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let id = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.accept(id);
+        // Word turns the typed text into its own quotes / line endings; the fix just made stays.
+        s.set_text("I have a apple\r\n");
+        settle().await;
+        let st = s.state();
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "not checked again");
+        assert_eq!(st.text, "I have a apple\r\n");
+        assert_eq!(st.issues.len(), 1);
+        assert_eq!(st.issues[0].original, "a apple");
+        assert_eq!(st.undo_text.as_deref(), Some("I has a apple"));
+    }
+
+    #[test]
+    fn short_text_is_checked_whole() {
+        assert_eq!(check_window("I has a apple", Some(3), WINDOW_CHARS), (0, "I has a apple".to_string()));
+    }
+
+    #[test]
+    fn long_text_is_checked_around_the_caret_by_paragraph() {
+        let para = "x".repeat(1_600);
+        let text = format!("{para}\n{para}\n{para}\n{para}\n{para}");
+        // Caret in the third paragraph: it and both neighbours fit (3 × 1600 + 2 breaks), not a fourth.
+        let (start, part) = check_window(&text, Some(1_601 * 2 + 10), WINDOW_CHARS);
+        assert_eq!(start, 1_601);
+        assert_eq!(part.len(), 1_600 * 3 + 2);
+        // No caret: the end of the document, and the two paragraphs before it.
+        let (start, part) = check_window(&text, None, WINDOW_CHARS);
+        assert_eq!(start, 1_601 * 2);
+        assert_eq!(part.len(), 1_600 * 3 + 2);
+    }
+
+    #[test]
+    fn a_huge_paragraph_is_cut_at_words_around_the_caret() {
+        let text = "word ".repeat(2_000); // 10 000 chars, one paragraph
+        let (start, part) = check_window(&text, Some(6_000), WINDOW_CHARS);
+        assert!(part.len() <= WINDOW_CHARS);
+        assert!(start <= 6_000 && start + utf16(&part).len() >= 6_000);
+        assert!(part.starts_with("word ") && part.ends_with("word"), "cut at word boundaries: {:?}…{:?}", &part[..8], &part[part.len() - 8..]);
+    }
+
+    #[test]
+    fn a_huge_paragraph_is_cut_at_sentences_when_one_is_near() {
+        let text = "The cat sat on the mat today. ".repeat(400); // 12 000 chars, one paragraph
+        let (start, part) = check_window(&text, Some(6_000), WINDOW_CHARS);
+        assert!(part.len() <= WINDOW_CHARS);
+        assert!(part.starts_with("The cat"), "starts a sentence: {:?}", &part[..12]);
+        assert!(part.ends_with("today."), "ends one: {:?}", &part[part.len() - 12..]);
+        assert_eq!(&text[start..start + 7], "The cat");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn issues_in_a_long_document_land_on_the_full_text() {
+        let api = fake();
+        let s = session(api.clone());
+        let filler = "fine text. ".repeat(500); // 5 500 chars
+        let text = format!("{filler}\nI has a apple");
+        s.set_text_at(&text, Some(utf16(&text).len()));
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        let has = st.issues.iter().find(|i| i.original == "has").expect("found in the last paragraph");
+        assert_eq!(&text[has.start..has.end], "has");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn short_text_is_not_auto_checked() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("hi");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(s.state().status, CheckStatus::Idle);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_answer_for_old_text_is_ignored() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        tokio::time::sleep(Duration::from_millis(1_550)).await; // request in flight
+        s.set_text("I has a apple pie");
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        let st = s.state();
+        assert_eq!(st.text, "I has a apple pie");
+        assert!(st.issues.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_returns_the_edit_and_shifts_the_rest() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let first = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        let applied = s.accept(first).unwrap();
+        assert_eq!(applied.after, "I have a apple");
+        assert_eq!(applied.edits, vec![Edit { start: 2, end: 5, original: "has".into(), replacement: "have".into() }]);
+        let st = s.state();
+        assert_eq!(st.undo_text.as_deref(), Some("I has a apple"));
+        let rest = &st.issues[0];
+        assert_eq!(rest.locate_in(&st.text), Some((rest.start, rest.end)));
+        assert_eq!((rest.start, rest.end), (7, 14));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accept_all_goes_back_to_front() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let applied = s.accept_all().unwrap();
+        assert_eq!(applied.after, "I have an apple");
+        assert!(applied.edits[0].start > applied.edits[1].start);
+        let mut t = applied.before.clone();
+        for e in &applied.edits {
+            t = replace_range(&t, e.start, e.end, &e.replacement);
+        }
+        assert_eq!(t, applied.after);
+        assert!(s.state().issues.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn dismissed_fix_stays_away_and_is_reported() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let id = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.dismiss(id);
+        s.set_text("I has a apple!");
+        settle().await;
+        assert!(s.state().issues.iter().all(|i| i.original != "has"));
+        let report = s.suggestion_report();
+        assert!(report.iter().any(|r| r.original == "has" && r.status == "dismissed"));
+        assert!(report.iter().any(|r| r.status == "pending"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn undo_and_redo_step_through_yiglys_changes() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        s.accept_all().unwrap();
+        let undo = s.undo().unwrap();
+        assert_eq!(undo.after, "I has a apple");
+        assert_eq!(s.state().redo_text.as_deref(), Some("I have an apple"));
+        let redo = s.redo().unwrap();
+        assert_eq!(redo.after, "I have an apple");
+        assert!(s.undo().is_some());
+        assert!(s.undo().is_none());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn plan_limit_error_is_flagged() {
+        let api = fake();
+        *api.answer.lock().unwrap() = Box::new(|_| Err(ApiError::from_body(429, r#"{"error":{"code":"WORD_LIMIT_REACHED","message":"Out of words"}}"#)));
+        let s = session(api);
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Error);
+        assert!(st.plan_limit);
+        assert_eq!(st.error.as_deref(), Some("Out of words"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_plans_smaller_limit_is_learned_and_the_window_shrinks() {
+        let api = fake();
+        let inner = fake();
+        *api.answer.lock().unwrap() = Box::new(move |t: &str| {
+            if utf16(t).len() > 500 {
+                return Err(ApiError::from_body(
+                    413,
+                    r#"{"success":false,"error":{"code":"TEXT_TOO_LONG_FOR_PLAN","message":"Your plan checks up to 500 characters at a time.","details":{"maxChars":500,"length":2000,"plan":"free"}}}"#,
+                ));
+            }
+            (inner.answer.lock().unwrap())(t)
+        });
+        let s = session(api.clone());
+        let text = format!("{}
+I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
+        s.set_text_at(&text, Some(utf16(&text).len()));
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready, "{:?}", st.error);
+        assert_eq!(api.calls.load(Ordering::SeqCst), 2, "refused once, then the smaller window");
+        assert!(st.issues.iter().any(|i| i.original == "has"));
+        // The next check goes straight to the smaller window.
+        s.set_text_at(&format!("{text}!"), Some(utf16(&text).len() + 1));
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 3);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn restore_puts_the_fixes_back_after_a_failed_write() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let before = s.state();
+        let snap = s.snapshot();
+        s.accept(before.issues[0].id).unwrap();
+        s.restore(snap);
+        assert_eq!(s.state(), before);
+    }
+
+    #[test]
+    fn diff_finds_the_smallest_edit() {
+        let a = Applied::diff("I have an apple", "I has a apple");
+        assert_eq!(a.edits.len(), 1);
+        let e = &a.edits[0];
+        assert_eq!(replace_range(&a.before, e.start, e.end, &e.replacement), a.after);
+        assert!(e.end - e.start < 10);
+        assert!(Applied::diff("same", "same").edits.is_empty());
+    }
+}
