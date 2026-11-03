@@ -38,10 +38,10 @@ python -m ylm.syllables         # regenerate YiglyCore TibetanSyllableRules.swif
 All steps are deterministic. Splits depend only on document ids, and sampling
 is by line index.
 
-To ship the model, copy `cache/model/tibetan.ylm` to
-`iOS/Keyboard/Resources/tibetan.ylm`. The file is gitignored there too: it is
-an 11 MB build product. The keyboard target picks it up as an optional
-resource. Without it, the Tibetan suggestion bar simply stays empty.
+The shipped model is committed at `iOS/Keyboard/Resources/tibetan.ylm` (11 MB,
+so nobody has to rerun the pipeline to build the app). After rebuilding, copy
+`cache/model/tibetan.ylm` over it and commit. The keyboard target picks it up
+as an optional resource. Without it, the Tibetan suggestion bar simply stays empty.
 
 ### Test fixture for the Swift unit tests
 
