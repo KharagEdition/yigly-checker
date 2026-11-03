@@ -184,10 +184,12 @@ Access, which the ✨ features need anyway.
    Keyboard › Yigly, then turn on *Allow Full Access* for the ✨ features.
 
 Core tests (no simulator needed): `cd iOS/Packages/YiglyCore && swift test`.
-They also run on Windows/Linux with Docker (YiglyCore has no UIKit):
+They also run on Windows/Linux with Docker (YiglyCore has no UIKit). Mount the
+whole repository: the keyboard tests read `shared/keyboard-fixtures`, the test
+vectors the Android keyboard's unit tests run too (see the README there):
 
 ```bash
-docker run --rm -v "$PWD/iOS/Packages/YiglyCore:/pkg" -w /pkg swift:6.0 swift test
+docker run --rm -v "$PWD:/repo" -w /repo/iOS/Packages/YiglyCore swift:6.0 swift test
 ```
 
 123 tests cover the API client (token refresh, error mapping, quota/stats/documents,

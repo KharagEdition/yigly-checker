@@ -37,6 +37,20 @@
             </intent-filter>
         </activity>
 
+        <!-- The Yigly keyboard (input method). Same APK, same sign-in and settings as the app. -->
+        <service
+            android:name=".keyboard.ime.YiglyInputMethodService"
+            android:label="@string/kb_ime_label"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
         <!-- Accessibility Service -->
         <service
             android:name=".service.GrammarAccessibilityService"

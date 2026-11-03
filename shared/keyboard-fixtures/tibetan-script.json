@@ -1,0 +1,76 @@
+{
+  "_comment": "Tibetan script rules shared by iOS (TibetanScript, TibetanSyllable, TibetanText) and Android (keyboard/core/tibetan). Strings are exact code points; null means 'no result'.",
+  "subjoined": {
+    "ཀ": "ྐ",
+    "ག": "ྒ",
+    "ཡ": "ྱ",
+    "ར": "ྲ",
+    "ལ": "ླ",
+    "འ": "ཱ",
+    "ཝ": "ྭ",
+    "ཪ": "ྼ",
+    "ི": "ྀ",
+    "ེ": "ཻ",
+    "ོ": "ཽ",
+    "ུ": "ྭ",
+    "གྷ": null,
+    "ཀྵ": null,
+    "a": null,
+    "།": null,
+    "": null
+  },
+  "canStack": {
+    "བས": true,
+    "སྒ": true,
+    "ཀི": false,
+    "ཀ་": false,
+    "": false
+  },
+  "isAfterSyllable": {
+    "བཀྲ": true,
+    "ཤིས": true,
+    "ཤིས་": false,
+    "hello": false,
+    "": false
+  },
+  "shadInsertion": {
+    "ང": { "deleteBackward": 0, "insert": "་།" },
+    "ཀ་": { "deleteBackward": 1, "insert": "།" },
+    "ང་": { "deleteBackward": 0, "insert": "།" },
+    "ཀ": { "deleteBackward": 0, "insert": "།" },
+    "": { "deleteBackward": 0, "insert": "།" }
+  },
+  "isStandard": {
+    "བཀྲ": true, "ཤིས": true, "བསྒྲུབས": true, "དགའ": true, "ཡོད": true, "འདུག": true, "རྒྱལ": true, "ཕྱིན": true, "ཀྭ": true, "པདྨ": true,
+    "ཀཀ": false, "སྐོུ": false, "ལུུས": false, "བཀྲཤིས": false, "ི": false, "": false
+  },
+  "isPlausible": {
+    "སིདྡྷི": true, "ཧཱུྃ": true, "བཀྲ": true,
+    "སྐོུ": false, "འདུགགཞན": false, "": false
+  },
+  "normalize": {
+    "ཀཱི": "ཀཱི",
+    "ཀ༌": "ཀ་",
+    "ཀཱུ": "ཀཱུ",
+    "བཀྲ་ཤིས": "བཀྲ་ཤིས"
+  },
+  "hasPrefix": [
+    { "text": "བྱ", "prefix": "བ", "expect": true },
+    { "text": "བྱ", "prefix": "བྱ", "expect": true },
+    { "text": "བ", "prefix": "བྱ", "expect": false }
+  ],
+  "trailingSyllable": {
+    "ང་ཚོ": "ཚོ",
+    "བོད་ཀཡི": "ཀཡི",
+    "abc ": "",
+    "ཤིས་": ""
+  },
+  "context": [
+    { "before": "བཀྲ་ཤིས་བདེ་ལེགས་ཕུན་ཚོ", "history": ["བདེ", "ལེགས", "ཕུན"], "current": "ཚོ" },
+    { "before": "ཡོད། ང་ཚོ་", "history": ["ང", "ཚོ"], "current": "" },
+    { "before": "abc ", "history": [], "current": "" },
+    { "before": "", "history": [], "current": "" },
+    { "before": "བོད་ཀྱི་རྒྱ", "history": ["བོད", "ཀྱི"], "current": "རྒྱ" },
+    { "before": "ཀ ཁ ག", "history": ["ཀ", "ཁ"], "current": "ག" }
+  ]
+}

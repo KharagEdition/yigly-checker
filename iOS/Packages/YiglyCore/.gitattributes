@@ -1,2 +1,1 @@
-# Test vectors are parsed byte-for-byte; keep them LF on every checkout.
-Tests/YiglyCoreTests/Resources/*.txt -text
+# Test vectors live in shared/keyboard-fixtures (see the repository .gitattributes).

@@ -73,6 +73,8 @@ import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.hasTibetan
+import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
+import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardHomeCard
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
 
 /** Which tool a quick action opens in the editor. */
@@ -87,6 +89,7 @@ fun HomeScreen(
     onProfileClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     onFinishSetup: () -> Unit,
+    onKeyboardClick: () -> Unit,
     onDocumentClick: (String) -> Unit,
     onNewDocumentClick: () -> Unit,
     onToolClick: (QuickTool) -> Unit,
@@ -97,10 +100,12 @@ fun HomeScreen(
     val context = LocalContext.current
 
     var accessibilityOn by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
+    var keyboardOn by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
     // Back from the editor (or another app): the drafts, plan and email banner may have changed.
     var firstResume by remember { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         accessibilityOn = isAccessibilityServiceEnabled(context)
+        keyboardOn = isYiglyKeyboardEnabled(context)
         viewModel.loadQuota()
         viewModel.refreshEmailVerified()
         // The first resume is right after the view model already loaded them.
@@ -138,6 +143,8 @@ fun HomeScreen(
                     }
                 }
             }
+
+            item { Reveal(1) { KeyboardHomeCard(enabled = keyboardOn, onClick = onKeyboardClick) } }
 
             item {
                 Reveal(2) {

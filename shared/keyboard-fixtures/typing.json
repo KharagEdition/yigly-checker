@@ -1,0 +1,73 @@
+{
+  "_comment": "TypingEngine behaviour, key by key, plus TypingContext parsing, WordCase and EditDistance. Each case starts an engine with the given script/wylie/autocorrect settings and a document holding 'text' (cursor at the end). The English engine is a stand-in both platforms implement the same way: it fixes 'teh' -> 'the' (keeping the typed case) unless the word was learned, suggests only the typed word verbatim, and records learned words. 'tibetanModel': true uses the real Tibetan engine on tibetan-fixture.ylm. Keys: a plain string is typed as a text key, except the words space, backspace, shift, subjoin, switchScript, toggleWylie, return; an object {\"text\": \"...\"} types text that would clash with those names. Every key advances the test clock by 1 s afterwards unless it carries \"after\" (seconds); the Shift and Stack double-tap window is 0.35 s.",
+  "cases": [
+    { "name": "englishAutoCapitalizesSentenceStart", "script": "english", "keys": ["h", "i", ".", "space", "o", "k"], "expect": { "text": "Hi. Ok" } },
+    { "name": "shiftOnceThenOff", "script": "english", "text": "x ", "keys": ["shift", "a", "b"], "expect": { "text": "x Ab" } },
+    { "name": "shiftDoubleTapLocks", "script": "english", "text": "x ", "keys": [{ "key": "shift", "after": 0.1 }, "shift", "c", "d"], "expect": { "text": "x CD", "shift": "locked" } },
+    { "name": "turningShiftOffAtSentenceStartSticks", "script": "english", "keys": [], "expect": { "shift": "once" } },
+    { "name": "turningShiftOffAtSentenceStartSticksTyping", "script": "english", "keys": ["shift", "o", "k"], "expect": { "text": "ok" } },
+    { "name": "autocorrectSwitchOffLeavesWordsAlone", "script": "english", "text": "I saw ", "autocorrect": false, "keys": ["t", "e", "h", "space"], "expect": { "text": "I saw teh " } },
+    { "name": "autocorrectOnSpace", "script": "english", "text": "I saw ", "keys": ["t", "e", "h", "space"], "expect": { "text": "I saw the " } },
+    { "name": "backspaceUndoesAutocorrectAndLearns", "script": "english", "text": "I saw ", "keys": ["t", "e", "h", "space", "backspace"], "expect": { "text": "I saw teh", "learned": ["teh"] } },
+    { "name": "learnedWordIsNotCorrectedAgain", "script": "english", "text": "I saw ", "keys": ["t", "e", "h", "space", "backspace", "space"], "expect": { "text": "I saw teh " } },
+    { "name": "backspaceAfterAnotherKeyDoesNotUndo", "script": "english", "text": "I saw ", "keys": ["t", "e", "h", "space", "x", "backspace"], "expect": { "text": "I saw the " } },
+    { "name": "doubleSpaceTypesPeriod", "script": "english", "text": "Done", "keys": ["space", "space"], "expect": { "text": "Done. ", "shift": "once" } },
+    { "name": "choosingCompletionReplacesWord", "script": "english", "text": "Hello wor", "keys": [{ "choose": "world", "kind": "completion" }], "expect": { "text": "Hello world ", "learned": [] } },
+    { "name": "choosingVerbatimLearns", "script": "english", "text": "", "keys": ["b", "l", "o", "r", "p", { "choose": "blorp", "kind": "verbatim" }], "expect": { "text": "blorp ", "learned": ["blorp"] } },
+    { "name": "longPressAlternateInsertsAsTypedAndShiftCapitalizes", "script": "english", "text": "caf", "keys": ["é", "shift", "é"], "expect": { "text": "caféÉ" } },
+
+    { "name": "stackKeyBuildsStacks", "script": "tibetan", "keys": ["བ", "ས", "subjoin", "ག", "subjoin", "ར", "ུ", "བ", "ས"], "expect": { "text": "བསྒྲུབས", "subjoinArmed": false } },
+    { "name": "stackedLongPressAlternateStacksItsFirstLetter", "script": "tibetan", "keys": ["ས", "subjoin", "གྷ"], "expect": { "text": "སྒྷ", "subjoinArmed": false } },
+    { "name": "doubleTapStackLocksUntilVowelArmed", "script": "tibetan", "keys": ["ས", { "key": "subjoin", "after": 0.1 }, "subjoin", "ག", "ར"], "expect": { "subjoinArmed": true } },
+    { "name": "doubleTapStackLocksUntilVowel", "script": "tibetan", "keys": ["ས", { "key": "subjoin", "after": 0.1 }, "subjoin", "ག", "ར", "ུ", "ག"], "expect": { "text": "སྒྲུག", "subjoinArmed": false } },
+    { "name": "stackIsIgnoredWithNothingToStackUnder", "script": "tibetan", "keys": ["subjoin", "ཀ", "ག"], "expect": { "text": "ཀག", "subjoinArmed": false } },
+    { "name": "singleStackOnVowelKeyGivesVariant", "script": "tibetan", "keys": ["ཀ", "subjoin", "ི"], "expect": { "text": "ཀྀ" } },
+    { "name": "spaceTypesTshegAndSecondSpaceARealSpace", "script": "tibetan", "keys": ["བ", "ཀ", "ྲ", "space", "ཤ", "ི", "ས", "space", "space"], "expect": { "text": "བཀྲ་ཤིས " } },
+    { "name": "spaceTypesTsheg", "script": "tibetan", "keys": ["བ", "ཀ", "ྲ", "space", "ཤ", "ི", "ས"], "expect": { "text": "བཀྲ་ཤིས" } },
+    { "name": "shadAfterNgaKeepsTsheg", "script": "tibetan", "keys": ["ང", "།"], "expect": { "text": "ང་།" } },
+    { "name": "shadDropsPendingTsheg", "script": "tibetan", "keys": ["ཀ", "space", "།"], "expect": { "text": "ཀ།" } },
+    { "name": "tibetanShiftLayerIsOneShot", "script": "tibetan", "keys": ["shift", "ཊ"], "expect": { "text": "ཊ", "shift": "off" } },
+    { "name": "tibetanShiftOnce", "script": "tibetan", "keys": ["shift"], "expect": { "shift": "once" } },
+
+    { "name": "wylieBuffersUntilSpace", "script": "tibetan", "wylie": true, "keys": ["b", "k", "r", "a"], "expect": { "text": "", "wylieBuffer": "bkra", "wyliePreview": "བཀྲ" } },
+    { "name": "wylieCommitsOnSpaceAndShad", "script": "tibetan", "wylie": true, "keys": ["b", "k", "r", "a", "space", "s", "h", "i", "s", "/"], "expect": { "text": "བཀྲ་ཤིས།", "wylieBuffer": "" } },
+    { "name": "wylieNgaKeepsTshegBeforeShad", "script": "tibetan", "wylie": true, "keys": ["n", "g", "a", "/"], "expect": { "text": "ང་།" } },
+    { "name": "wylieBackspaceEditsBufferFirst", "script": "tibetan", "wylie": true, "text": "ཀ་", "keys": ["g", "y", "x", "backspace"], "expect": { "wylieBuffer": "gy" } },
+    { "name": "wylieBackspaceThenCommit", "script": "tibetan", "wylie": true, "text": "ཀ་", "keys": ["g", "y", "x", "backspace", "a", "space"], "expect": { "text": "ཀ་གྱ་" } },
+    { "name": "wylieShiftGivesCapitals", "script": "tibetan", "wylie": true, "keys": ["shift", "t", "a", "space"], "expect": { "text": "ཊ་" } },
+    { "name": "switchingScriptCommitsBufferAndIsRemembered", "script": "tibetan", "wylie": true, "keys": ["k", "a", "switchScript"], "expect": { "text": "ཀ", "script": "english", "settingScript": "english" } },
+    { "name": "toggleWylieIsRemembered", "script": "tibetan", "keys": ["toggleWylie"], "expect": { "wylie": true, "settingWylie": true } },
+    { "name": "returnCommitsWylie", "script": "tibetan", "wylie": true, "keys": ["k", "a", "return"], "expect": { "text": "ཀ\n" } },
+
+    { "name": "tibetanSpaceAutocorrectsSuggestion", "script": "tibetan", "tibetanModel": true, "text": "བོད་", "keys": ["ཀ", "ཡ", "ི"], "expect": { "firstSuggestion": "ཀྱི", "firstIsAutocorrect": true } },
+    { "name": "tibetanSpaceAutocorrects", "script": "tibetan", "tibetanModel": true, "text": "བོད་", "keys": ["ཀ", "ཡ", "ི", "space"], "expect": { "text": "བོད་ཀྱི་" } },
+    { "name": "tibetanBackspaceUndoesAutocorrect", "script": "tibetan", "tibetanModel": true, "text": "བོད་", "keys": ["ཀ", "ཡ", "ི", "space", "backspace"], "expect": { "text": "བོད་ཀཡི" } },
+    { "name": "tibetanInsistedIsLeftAlone", "script": "tibetan", "tibetanModel": true, "text": "བོད་", "keys": ["ཀ", "ཡ", "ི", "space", "backspace", "space"], "expect": { "text": "བོད་ཀཡི་" } },
+    { "name": "tibetanAutocorrectSettingOff", "script": "tibetan", "tibetanModel": true, "autocorrect": false, "text": "བོད་", "keys": ["ཀ", "ཡ", "ི", "space"], "expect": { "text": "བོད་ཀཡི་" } },
+    { "name": "tibetanTappingPredictionInsertsSyllableAndTsheg", "script": "tibetan", "tibetanModel": true, "text": "བོད་རྒྱ", "keys": [{ "chooseFirstSuggestion": true }], "expect": { "textIs": "བོད་{chosen}་" } }
+  ],
+  "context": [
+    { "before": "I think we shoul", "currentWord": "shoul", "previousWords": ["think", "we"], "startsSentence": false },
+    { "before": "Hello there, ", "currentWord": "", "previousWords": ["Hello", "there"], "startsSentence": false },
+    { "before": "", "currentWord": "", "previousWords": [], "startsSentence": true },
+    { "before": "Done. Th", "currentWord": "Th", "previousWords": ["Done"], "startsSentence": true },
+    { "before": "Really?! ", "currentWord": "", "previousWords": ["Really"], "startsSentence": true },
+    { "before": "Hi\n", "currentWord": "", "previousWords": ["Hi"], "startsSentence": true },
+    { "before": "I don't", "currentWord": "don't", "previousWords": ["I"], "startsSentence": false },
+    { "before": "one two three four", "currentWord": "four", "previousWords": ["two", "three"], "startsSentence": false }
+  ],
+  "wordCase": [
+    { "suggestion": "the", "typed": "Teh", "expect": "The" },
+    { "suggestion": "the", "typed": "TEH", "expect": "THE" },
+    { "suggestion": "the", "typed": "teh", "expect": "the" },
+    { "suggestion": "I", "typed": "i", "expect": "I" },
+    { "suggestion": "hello", "typed": "", "expect": "hello" }
+  ],
+  "editDistance": [
+    { "a": "teh", "b": "the", "expect": 1 },
+    { "a": "recieve", "b": "receive", "expect": 1 },
+    { "a": "kitten", "b": "sitting", "expect": 3 },
+    { "a": "", "b": "abc", "expect": 3 },
+    { "a": "abc", "b": "abc", "expect": 0 }
+  ]
+}

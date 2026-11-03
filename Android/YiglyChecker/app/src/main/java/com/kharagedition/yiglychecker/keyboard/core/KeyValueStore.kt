@@ -1,0 +1,121 @@
+package com.kharagedition.yiglychecker.keyboard.core
+
+/**
+ * The few `UserDefaults` calls the iOS core makes, so the engines stay pure Kotlin. The keyboard
+ * backs it with `SharedPreferences`; tests use [InMemoryKeyValueStore].
+ */
+interface KeyValueStore {
+    fun getString(key: String): String?
+    fun putString(key: String, value: String?)
+    /** Null when the key was never set. */
+    fun getBoolean(key: String): Boolean?
+    fun putBoolean(key: String, value: Boolean)
+}
+
+class InMemoryKeyValueStore : KeyValueStore {
+    private val values = HashMap<String, Any>()
+    override fun getString(key: String): String? = values[key] as? String
+    override fun putString(key: String, value: String?) { if (value == null) values.remove(key) else values[key] = value }
+    override fun getBoolean(key: String): Boolean? = values[key] as? Boolean
+    override fun putBoolean(key: String, value: Boolean) { values[key] = value }
+}
+
+/**
+ * Preferences set in the app and read by the keyboard. Same keys as iOS `KeyboardSettings`, so the
+ * two apps' settings screens describe the same switches.
+ */
+class KeyboardSettings(val store: KeyValueStore) {
+    object Key {
+        const val SCRIPT = "script"
+        const val WYLIE = "wylie"
+        const val AUTOCORRECT = "autocorrect"
+        const val KEY_SOUND = "soundEnabled"
+        const val HAPTICS = "hapticsEnabled"
+        const val SAVE_HISTORY = "saveHistory"
+        // Android first (the iOS keyboard reads the same keys once it has these options).
+        const val NUMBER_ROW = "numberRow"
+        const val KEYBOARD_HEIGHT = "keyboardHeight"
+        const val KEY_PREVIEW = "keyPreview"
+        const val RECENT_EMOJI = "recentEmoji"
+    }
+
+    /** The script the keyboard opens with. The keyboard also saves the last one used here. */
+    var script: TypingEngine.Script
+        get() = TypingEngine.Script.fromRaw(store.getString(Key.SCRIPT))
+        set(value) = store.putString(Key.SCRIPT, value.raw)
+
+    /** Tibetan is typed with Extended Wylie on Latin keys. */
+    var wylie: Boolean
+        get() = store.getBoolean(Key.WYLIE) ?: false
+        set(value) = store.putBoolean(Key.WYLIE, value)
+
+    /** Autocorrect on space (English and Tibetan). */
+    var autocorrect: Boolean
+        get() = store.getBoolean(Key.AUTOCORRECT) ?: true
+        set(value) = store.putBoolean(Key.AUTOCORRECT, value)
+
+    var keySound: Boolean
+        get() = store.getBoolean(Key.KEY_SOUND) ?: true
+        set(value) = store.putBoolean(Key.KEY_SOUND, value)
+
+    var haptics: Boolean
+        get() = store.getBoolean(Key.HAPTICS) ?: true
+        set(value) = store.putBoolean(Key.HAPTICS, value)
+
+    var saveHistory: Boolean
+        get() = store.getBoolean(Key.SAVE_HISTORY) ?: true
+        set(value) = store.putBoolean(Key.SAVE_HISTORY, value)
+
+    /** A row of digits above the letters (English 1–0, Tibetan ༡–༠). */
+    var numberRow: Boolean
+        get() = store.getBoolean(Key.NUMBER_ROW) ?: false
+        set(value) = store.putBoolean(Key.NUMBER_ROW, value)
+
+    var keyboardHeight: KeyboardHeight
+        get() = KeyboardHeight.fromRaw(store.getString(Key.KEYBOARD_HEIGHT))
+        set(value) = store.putString(Key.KEYBOARD_HEIGHT, value.raw)
+
+    /** The enlarged balloon over a pressed key. */
+    var keyPreview: Boolean
+        get() = store.getBoolean(Key.KEY_PREVIEW) ?: true
+        set(value) = store.putBoolean(Key.KEY_PREVIEW, value)
+
+    /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
+    var recentEmoji: List<String>
+        get() = store.getString(Key.RECENT_EMOJI)?.split(EMOJI_SEPARATOR)?.filter { it.isNotEmpty() } ?: emptyList()
+        set(value) = store.putString(Key.RECENT_EMOJI, value.take(RECENT_EMOJI_LIMIT).joinToString(EMOJI_SEPARATOR))
+
+    /** Puts [emoji] first in the recent list. */
+    fun useEmoji(emoji: String) {
+        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }
+    }
+
+    companion object {
+        const val RECENT_EMOJI_LIMIT = 32
+        private const val EMOJI_SEPARATOR = "\n"
+    }
+}
+
+/** How tall the keys are, relative to the default. */
+enum class KeyboardHeight(val raw: String, val scale: Float) {
+    SHORT("short", 0.88f), NORMAL("normal", 1f), TALL("tall", 1.12f);
+
+    companion object {
+        fun fromRaw(raw: String?): KeyboardHeight = entries.firstOrNull { it.raw == raw } ?: NORMAL
+    }
+}
+
+/** Light or dark keys. The host app's request wins; with DEFAULT the keyboard follows the system setting. */
+enum class KeyboardTheme {
+    LIGHT, DARK;
+
+    enum class HostRequest { DEFAULT, LIGHT, DARK }
+
+    companion object {
+        fun resolve(host: HostRequest, systemIsDark: Boolean): KeyboardTheme = when (host) {
+            HostRequest.LIGHT -> LIGHT
+            HostRequest.DARK -> DARK
+            HostRequest.DEFAULT -> if (systemIsDark) DARK else LIGHT
+        }
+    }
+}

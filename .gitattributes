@@ -1,0 +1,7 @@
+# Keyboard fixtures shared by the Swift and Kotlin tests (shared/keyboard-fixtures).
+# Binary models never get line-ending conversion; the EWTS vector file is parsed
+# byte-for-byte, so it stays LF on every checkout.
+*.ylm binary
+*.ygld binary
+shared/keyboard-fixtures/*.txt -text
+shared/keyboard-fixtures/*.json text eol=lf

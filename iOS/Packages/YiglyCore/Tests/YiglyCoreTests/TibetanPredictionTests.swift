@@ -2,12 +2,11 @@ import XCTest
 @testable import YiglyCore
 
 /// Tibetan prediction, completion and autocorrect on the small fixture model
-/// (tools/tibetan-lm: `python -m ylm.ngram --max-vocab 2500 ...`).
+/// (shared/keyboard-fixtures/tibetan-fixture.ylm; tools/tibetan-lm: `python -m ylm.ngram --max-vocab 2500 ...`).
 final class TibetanPredictionTests: XCTestCase {
 
     static let model: TibetanLanguageModel = {
-        let url = Bundle.module.url(forResource: "tibetan-fixture", withExtension: "ylm", subdirectory: "Resources")!
-        return try! TibetanLanguageModel(contentsOf: url)
+        try! TibetanLanguageModel(contentsOf: SharedFixtures.url("tibetan-fixture.ylm"))
     }()
 
     private func engine(personal: PersonalLexicon? = nil) -> TibetanSuggestionEngine {
@@ -76,8 +75,7 @@ final class TibetanPredictionTests: XCTestCase {
             let prefix: String
             let top3_prefix: [String]
         }
-        let url = Bundle.module.url(forResource: "tibetan-fixture-parity", withExtension: "json", subdirectory: "Resources")!
-        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: url))
+        let cases = try JSONDecoder().decode([Case].self, from: SharedFixtures.data("tibetan-fixture-parity.json"))
         XCTAssertGreaterThan(cases.count, 50)
         let m = Self.model
         let e = engine()

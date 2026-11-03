@@ -42,6 +42,7 @@ import com.kharagedition.yiglychecker.presentation.screens.profile.notifications
 import com.kharagedition.yiglychecker.presentation.screens.settings.AppearanceScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.BlockedAppsScreen
 import com.kharagedition.yiglychecker.presentation.screens.settings.SettingsScreen
+import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardSetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.SetupScreen
 import com.kharagedition.yiglychecker.presentation.screens.setup.TutorialScreen
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
@@ -59,6 +60,7 @@ sealed class Screen(val route: String) {
     object Notifications : Screen("notifications")
     object AppSettings : Screen("app_settings")
     object HelpSupport : Screen("help_support")
+    object KeyboardSetup : Screen("keyboard_setup")
     object Document : Screen("document?documentId={documentId}&tool={tool}") {
         fun createRoute(documentId: String = "", tool: String = "") = "document?documentId=$documentId&tool=$tool"
     }
@@ -67,7 +69,13 @@ sealed class Screen(val route: String) {
 private const val NAV_MS = 260
 
 @Composable
-fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}, debugRoute: String? = null) {
+fun AppNavigation(
+    openAccount: Boolean = false,
+    onAccountOpened: () -> Unit = {},
+    openKeyboard: Boolean = false,
+    onKeyboardOpened: () -> Unit = {},
+    debugRoute: String? = null
+) {
     val mainViewModel: MainViewModel = hiltViewModel()
     val themeMode by mainViewModel.themeModeFlow.collectAsState()
     val appPrefs = mainViewModel.appPreferences
@@ -96,6 +104,15 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                 if (openAccount && loggedIn) {
                     navController.navigate(Screen.Profile.route) { launchSingleTop = true }
                     onAccountOpened()
+                }
+            }
+
+            // The keyboard's settings button opens the app on the keyboard settings. They are on the
+            // phone only, so they open signed in or not (Back then returns to sign-in).
+            LaunchedEffect(openKeyboard) {
+                if (openKeyboard) {
+                    navController.navigate(Screen.KeyboardSetup.route) { launchSingleTop = true }
+                    onKeyboardOpened()
                 }
             }
 
@@ -170,6 +187,7 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                         onProfileClick = { navController.navigate(Screen.Profile.route) },
                         onUpgradeClick = openPlans,
                         onFinishSetup = { navController.navigate(Screen.Setup.route) },
+                        onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onDocumentClick = { documentId -> navController.navigate(Screen.Document.createRoute(documentId)) },
                         onNewDocumentClick = { navController.navigate(Screen.Document.createRoute()) },
                         onToolClick = { tool -> navController.navigate(Screen.Document.createRoute(tool = tool.argument)) }
@@ -214,6 +232,10 @@ fun AppNavigation(openAccount: Boolean = false, onAccountOpened: () -> Unit = {}
                     AppSettingsScreen(onBackClick = { navController.popBackStack() })
                 }
 
+                composable(Screen.KeyboardSetup.route) {
+                    KeyboardSetupScreen(onBackClick = { navController.popBackStack() })
+                }
+
                 composable(Screen.HelpSupport.route) {
                     HelpSupportScreen(onBackClick = { navController.popBackStack() })
                 }
@@ -244,6 +266,7 @@ internal fun screenName(route: String?): String = when (route?.substringBefore('
     Screen.Profile.route -> "profile"
     Screen.Document.route.substringBefore('?') -> "editor"
     Screen.HelpSupport.route -> "help"
+    Screen.KeyboardSetup.route -> "keyboard_setup"
     Screen.Blocked.route -> "blocked_apps"
     null -> "unknown"
     else -> route.substringBefore('?')
