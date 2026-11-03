@@ -3,8 +3,8 @@ import XCTest
 
 /// Tests for the Swift port of ewts-converter's Wylie -> Unicode direction.
 ///
-/// Vectors: Resources/ewts-test.txt, an unmodified copy of jsewts' test/test.txt
-/// (Apache-2.0, see Resources/EWTS-TEST-LICENSE.txt), parsed the way jsewts' wylie.test.js does.
+/// Vectors: shared/keyboard-fixtures/ewts-test.txt, an unmodified copy of jsewts' test/test.txt
+/// (Apache-2.0, see EWTS-TEST-LICENSE.txt there), parsed the way jsewts' wylie.test.js does.
 ///
 /// `WylieConverter.toTibetan` is strict EWTS plus curly-apostrophe folding; with that, every
 /// vector in test.txt must match exactly, text and warning level.
@@ -42,11 +42,8 @@ final class WylieConverterTests: XCTestCase {
     /// Parses ewts-test.txt exactly like wylie.test.js: split on "\n", skip lines starting
     /// with "#", split on "\t", stop at the first line with fewer than 6 fields.
     private func loadVectors(file: StaticString = #filePath, line: UInt = #line) throws -> [Vector] {
-        let url = try XCTUnwrap(
-            Bundle.module.url(forResource: "ewts-test", withExtension: "txt", subdirectory: "Resources")
-                ?? Bundle.module.url(forResource: "ewts-test", withExtension: "txt"),
-            "ewts-test.txt not found in the test bundle", file: file, line: line)
-        let data = try Data(contentsOf: url)
+        // shared/keyboard-fixtures/ewts-test.txt, the copy the Android tests read too.
+        let data = try SharedFixtures.data("ewts-test.txt")
         let text = try XCTUnwrap(String(data: data, encoding: .utf8), file: file, line: line)
 
         var vectors: [Vector] = []
