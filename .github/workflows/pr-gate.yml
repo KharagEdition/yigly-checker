@@ -209,7 +209,17 @@ jobs:
           cache-dependency-path: Web/landing/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm run build
+      # next/font downloads Google Fonts at build time; the runner's fetch occasionally fails
+      # ("An error occurred in `next/font`"), so retry before calling it a real failure.
+      - name: Build (retries on font download flakes)
+        run: |
+          for i in 1 2 3; do
+            npm run build && exit 0
+            echo "::warning::next build failed (attempt $i/3), retrying in 20 s"
+            sleep 20
+          done
+          echo "::error title=Web build failed 3 times::If the log shows 'An error occurred in next/font', Google Fonts was unreachable from CI — re-run the job. Any other error is in the code: fix it and push."
+          exit 1
       - name: No new high/critical advisories
         working-directory: .
         run: bash .github/scripts/pr-gate.sh audit Web/landing "$BASE"
