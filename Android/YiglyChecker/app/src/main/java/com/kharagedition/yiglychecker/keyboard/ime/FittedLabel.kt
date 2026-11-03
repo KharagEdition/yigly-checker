@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,14 +23,67 @@ import androidx.compose.ui.unit.TextUnit
 fun String.hasTibetanScript(): Boolean = any { it.code in 0x0F00..0x0FFF }
 
 /**
- * A key, balloon or suggestion label that always stays inside its box.
+ * One text size and one baseline shared by a group of Tibetan labels (all the keys of a page, or the
+ * suggestions in the bar), so every letter is drawn the same size, with its head on the same line and
+ * the same space around it, as the stock Tibetan keyboards do.
  *
- * Compose lays text out on the line height of the default (Latin) font. Tibetan comes from the
- * system's Tibetan font, whose letters reach far below that line (the tails of ཀ ཏ ད ཉ ཤ, subjoined
- * stacks, vowel signs above), so a centred Tibetan label hangs out of the key. For Tibetan this draws
- * the text itself: it measures the glyphs' real outline, shrinks the size when the outline is bigger
- * than [fillWidth] × [fillHeight] of the box, and centres the outline. Latin labels keep ordinary
- * text layout, so their baselines line up as on the stock keyboard.
+ * [sizePx] is the text size; [baselineFromCentrePx] is where the baseline sits relative to the
+ * vertical centre of each label's box (positive = below the centre).
+ */
+@Immutable
+data class TibetanBand(val sizePx: Float, val baselineFromCentrePx: Float) {
+    companion object {
+        private const val REFERENCE_PX = 100f
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = REFERENCE_PX }
+
+        /**
+         * The band for [labels] drawn in boxes [boxHeightPx] tall: the text size at which the tallest
+         * extent of any label (highest vowel sign to lowest tail or stack) takes [fill] of the box,
+         * capped at [maxSizePx], and the baseline that centres that extent. Labels without Tibetan are
+         * ignored; with none, the band falls back to a typical Tibetan extent.
+         */
+        fun of(labels: Iterable<String>, boxHeightPx: Float, maxSizePx: Float, fill: Float): TibetanBand {
+            val bounds = Rect()
+            var top = 0
+            var bottom = 0
+            var any = false
+            for (label in labels) {
+                if (!label.hasTibetanScript()) continue
+                paint.getTextBounds(label, 0, label.length, bounds)
+                if (bounds.height() <= 0) continue
+                if (!any) { top = bounds.top; bottom = bounds.bottom; any = true }
+                top = minOf(top, bounds.top)
+                bottom = maxOf(bottom, bounds.bottom)
+            }
+            if (!any) {
+                // ཀ with a vowel above and a stack below: a usual syllable's full height.
+                paint.getTextBounds(TYPICAL, 0, TYPICAL.length, bounds)
+                top = bounds.top
+                bottom = bounds.bottom
+            }
+            val extent = (bottom - top).coerceAtLeast(1)
+            val scale = minOf(maxSizePx / REFERENCE_PX, boxHeightPx * fill / extent)
+            val size = REFERENCE_PX * scale
+            val baseline = -((top + bottom) / 2f) * scale
+            return TibetanBand(size, baseline)
+        }
+
+        private const val TYPICAL = "ཀིཀྲུ"
+    }
+}
+
+/**
+ * A key, balloon or suggestion label that stays inside its box.
+ *
+ * Compose lays text out on the line height of the default (Latin) font, but Tibetan comes from the
+ * system's Tibetan font and reaches far above and below that line, so centred Tibetan text hangs out
+ * of the key. Tibetan labels are therefore drawn here:
+ * - with a [band], at the band's shared size and baseline (keys of a page, suggestions in the bar);
+ *   a label wider than [fillWidth] of its box shrinks on the same baseline;
+ * - without one, at [maxSize], shrunk to fit and centred on its own outline (one-off labels such as
+ *   the long-press cells and the key balloon).
+ * Latin labels keep ordinary text layout, so their baselines line up as on the stock keyboard.
  */
 @Composable
 fun FittedLabel(
@@ -38,6 +92,7 @@ fun FittedLabel(
     maxSize: TextUnit,
     modifier: Modifier = Modifier,
     bold: Boolean = false,
+    band: TibetanBand? = null,
     fillWidth: Float = 0.86f,
     fillHeight: Float = 0.8f
 ) {
@@ -63,6 +118,31 @@ fun FittedLabel(
     Canvas(modifier.fillMaxSize().semantics { contentDescription = text }) {
         if (text.isEmpty() || size.width <= 0f || size.height <= 0f) return@Canvas
         paint.color = color.toArgb()
+        val canvas = drawContext.canvas.nativeCanvas
+        if (band != null) {
+            paint.textSize = band.sizePx
+            paint.getTextBounds(text, 0, text.length, bounds)
+            var baselineOffset = band.baselineFromCentrePx
+            val maxWidth = size.width * fillWidth
+            if (bounds.width() > maxWidth && bounds.width() > 0) {
+                // Too wide (a long word in the bar): shrink around the same centre line.
+                val scale = maxWidth / bounds.width()
+                paint.textSize *= scale
+                baselineOffset *= scale
+                paint.getTextBounds(text, 0, text.length, bounds)
+            }
+            val x = size.width / 2f - (bounds.left + bounds.width() / 2f)
+            var baseline = size.height / 2f + baselineOffset
+            // A vowel sign's mark can reach past the letters' band: move it back inside the box
+            // (same size, so it still matches the other keys).
+            val margin = size.height * 0.08f
+            val top = baseline + bounds.top
+            val bottom = baseline + bounds.bottom
+            if (top < margin) baseline += margin - top
+            else if (bottom > size.height - margin) baseline -= bottom - (size.height - margin)
+            canvas.drawText(text, x, baseline, paint)
+            return@Canvas
+        }
         paint.textSize = maxSize.toPx()
         paint.getTextBounds(text, 0, text.length, bounds)
         if (bounds.width() <= 0 || bounds.height() <= 0) return@Canvas
@@ -74,6 +154,6 @@ fun FittedLabel(
         // Centre the glyphs' outline, not the line box.
         val x = size.width / 2f - (bounds.left + bounds.width() / 2f)
         val y = size.height / 2f - (bounds.top + bounds.height() / 2f)
-        drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)
+        canvas.drawText(text, x, y, paint)
     }
 }

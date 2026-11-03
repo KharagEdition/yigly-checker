@@ -194,6 +194,13 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
 @Composable
 private fun SuggestionStrip(model: KeyboardModel) {
     val colors = kb
+    val density = LocalDensity.current
+    val barHeight = with(density) { KeyboardMetrics.barHeight.toPx() }
+    val maxText = with(density) { 20.sp.toPx() }
+    // The suggestions share one size and baseline, like the keys.
+    val band = remember(model.suggestions, barHeight) {
+        TibetanBand.of(model.suggestions.map { it.text }, barHeight, maxText, fill = 0.68f)
+    }
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         model.suggestions.forEachIndexed { index, suggestion ->
             if (index > 0) Box(Modifier.width(1.dp).height(22.dp).background(colors.keyText.copy(alpha = 0.25f)))
@@ -206,11 +213,11 @@ private fun SuggestionStrip(model: KeyboardModel) {
             ) {
                 FittedLabel(
                     text = if (suggestion.kind == Suggestion.Kind.VERBATIM) "“${suggestion.text}”" else suggestion.text,
-                    maxSize = if (suggestion.text.hasTibetanScript()) 20.sp else 16.sp,
+                    maxSize = 16.sp,
                     bold = suggestion.isAutocorrect,
                     color = colors.keyText,
+                    band = band,
                     fillWidth = 0.92f,
-                    fillHeight = 0.72f,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -279,13 +286,23 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
         val rows = model.rows
         val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val rowHeight = (maxHeight - 8.dp) / maxOf(rows.size, 1)
-        val containerWidth = with(LocalDensity.current) { maxWidth.toPx() }
-        model.press.density = LocalDensity.current.density
+        val density = LocalDensity.current
+        val containerWidth = with(density) { maxWidth.toPx() }
+        model.press.density = density.density
+        // One size and one baseline for every Tibetan letter key of this page (see TibetanBand).
+        val faceHeight = with(density) { (rowHeight - 11.dp).toPx() }
+        val maxLetter = with(density) { 30.sp.toPx() }
+        val band = remember(rows, faceHeight) {
+            // Sized on the letters (not the ◌ vowel-sign keys, whose marks reach far above or below):
+            // the marks then sit inside the key on their own (FittedLabel keeps them in).
+            val letters = rows.flatten().filter { it.usesLetterBand() && !it.label.startsWith("◌") }.map { it.label }
+            TibetanBand.of(letters, faceHeight, maxLetter, fill = 0.8f)
+        }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
             for (row in rows) {
                 Row(Modifier.fillMaxWidth().height(rowHeight), horizontalArrangement = Arrangement.Center) {
                     for (key in row) {
-                        KeyButton(key, model, rootCoordinates, containerWidth, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                        KeyButton(key, model, rootCoordinates, containerWidth, band, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                     }
                 }
             }
@@ -294,7 +311,7 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
 }
 
 @Composable
-private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, modifier: Modifier) {
+private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, modifier: Modifier) {
     val colors = kb
     var pressed by remember { mutableStateOf(false) }
     var frame by remember { mutableStateOf(Rect.Zero) }
@@ -378,13 +395,11 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
             FittedLabel(
                 title,
                 color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
-                // Tibetan letters are taller than Latin (tails, stacks): a size at which nearly every key
-                // fits whole, so they all show at the same size; taller ones shrink to fit.
-                maxSize = when {
-                    !big -> 15.sp
-                    title.hasTibetanScript() -> 20.sp
-                    else -> 22.sp
-                }
+                maxSize = if (big) 22.sp else 15.sp,
+                // Letter keys share the page's size and baseline; function keys (༡༢༣, ཀཁག) fit on their own.
+                band = if (key.usesLetterBand()) band else null,
+                fillWidth = 0.8f,
+                fillHeight = 0.6f
             )
         }
     }
@@ -460,3 +475,6 @@ private fun KeyPopupOverlay(press: KeyPressState) {
         }
     }
 }
+
+/** Character keys that type text share the page's letter size; space, return and function keys don't. */
+private fun KeySpec.usesLetterBand(): Boolean = style == KeyStyle.CHARACTER && action is KeyAction.Text
