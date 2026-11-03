@@ -92,7 +92,7 @@
     <string name="s_qa_check">Check grammar</string>
     <string name="s_qa_tone">Change tone</string>
     <string name="s_qa_translate">Translate</string>
-    <string name="s_qa_rewrite">Rewrite</string>
+    <string name="s_qa_humanize">Humanize</string>
     <string name="s_plan_label">%1$s plan</string>
     <string name="s_words_left_today">%1$s of %2$s words left today</string>
     <string name="s_words_used_month">%1$s of %2$s words used this month</string>
@@ -124,7 +124,7 @@
     <string name="s_tool_check">Check</string>
     <string name="s_tool_tone">Tone</string>
     <string name="s_tool_translate">Translate</string>
-    <string name="s_tool_rewrite">Rewrite</string>
+    <string name="s_tool_humanize">Humanize</string>
     <string name="s_more_options">More options</string>
     <string name="s_save">Save</string>
     <string name="s_issue_x_of_y">%1$d of %2$d</string>

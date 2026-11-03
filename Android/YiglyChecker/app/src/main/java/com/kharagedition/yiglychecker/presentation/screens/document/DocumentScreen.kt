@@ -10,7 +10,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -69,6 +76,7 @@ import com.kharagedition.yiglychecker.ui.theme.tibetanAware
  * The editor: a title, the text, and the same checker as the floating button. The bottom bar opens
  * the assistant sheet on the tab the person picked; mistakes are underlined while they write.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DocumentScreen(
     onBackClick: () -> Unit,
@@ -96,6 +104,26 @@ fun DocumentScreen(
         }
     }
     val issueColor = MaterialTheme.colorScheme.error
+
+    // The keyboard and the assistant sheet take turns: both at once overlap at the bottom of the
+    // screen. Opening the sheet hides the keyboard (and drops focus, so it does not come back on
+    // its own); tapping the text or the keyboard coming up closes the sheet.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val sheetOpen = state.sheetTab != null
+    LaunchedEffect(sheetOpen) {
+        if (sheetOpen) {
+            keyboard?.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
+    val imeVisible = WindowInsets.isImeVisible
+    LaunchedEffect(imeVisible) {
+        if (imeVisible && state.sheetTab != null) viewModel.closeSheet()
+    }
+    val closeSheetOnFocus = Modifier.onFocusChanged { focus ->
+        if (focus.isFocused && state.sheetTab != null) viewModel.closeSheet()
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
@@ -149,7 +177,7 @@ fun DocumentScreen(
                                     inner()
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).then(closeSheetOnFocus)
                         )
 
                         // Keep the cursor when text is replaced from the sheet.
@@ -182,7 +210,7 @@ fun DocumentScreen(
                                     inner()
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(top = 4.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(top = 4.dp).then(closeSheetOnFocus)
                         )
                     }
                 }
@@ -225,7 +253,7 @@ fun DocumentScreen(
                     onCheck = { viewModel.openSheet(AssistantTab.REVIEW) },
                     onTone = { viewModel.openSheet(AssistantTab.REWRITE) },
                     onTranslate = { viewModel.openSheet(AssistantTab.TRANSLATE) },
-                    onRewrite = { viewModel.openSheet(AssistantTab.REWRITE) }
+                    onHumanize = { viewModel.openSheet(AssistantTab.HUMANIZE) }
                 )
             }
 
@@ -275,7 +303,7 @@ fun DocumentScreen(
 }
 
 @Composable
-private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onRewrite: () -> Unit) {
+private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onHumanize: () -> Unit) {
     Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
@@ -284,7 +312,7 @@ private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTrans
             Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count)
             Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone)
             Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate)
-            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_rewrite), onRewrite)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize)
         }
     }
 }
