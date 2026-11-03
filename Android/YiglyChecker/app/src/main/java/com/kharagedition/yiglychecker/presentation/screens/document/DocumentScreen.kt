@@ -253,7 +253,7 @@ fun DocumentScreen(
                     onCheck = { viewModel.openSheet(AssistantTab.REVIEW) },
                     onTone = { viewModel.openSheet(AssistantTab.REWRITE) },
                     onTranslate = { viewModel.openSheet(AssistantTab.TRANSLATE) },
-                    onRewrite = { viewModel.openSheet(AssistantTab.REWRITE) }
+                    onHumanize = { viewModel.openSheet(AssistantTab.HUMANIZE) }
                 )
             }
 
@@ -303,7 +303,7 @@ fun DocumentScreen(
 }
 
 @Composable
-private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onRewrite: () -> Unit) {
+private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTranslate: () -> Unit, onHumanize: () -> Unit) {
     Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
@@ -312,7 +312,7 @@ private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTrans
             Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count)
             Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone)
             Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate)
-            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_rewrite), onRewrite)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize)
         }
     }
 }

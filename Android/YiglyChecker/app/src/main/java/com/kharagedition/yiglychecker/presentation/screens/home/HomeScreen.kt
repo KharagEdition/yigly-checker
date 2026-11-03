@@ -78,7 +78,7 @@ import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardHome
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
 
 /** Which tool a quick action opens in the editor. */
-enum class QuickTool(val argument: String) { CHECK("check"), TONE("tone"), TRANSLATE("translate"), REWRITE("rewrite") }
+enum class QuickTool(val argument: String) { CHECK("check"), TONE("tone"), TRANSLATE("translate"), HUMANIZE("humanize") }
 
 /**
  * Home: whether the assistant is on, a place to start writing, the four tools, today's usage, and the
@@ -398,7 +398,7 @@ private fun QuickActions(extrasLocked: Boolean, onToolClick: (QuickTool) -> Unit
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TRANSLATE) }
-            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_rewrite), Modifier.weight(1f)) { onToolClick(QuickTool.REWRITE) }
+            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f)) { onToolClick(QuickTool.HUMANIZE) }
         }
     }
 }

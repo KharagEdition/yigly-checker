@@ -44,7 +44,7 @@ class DocumentViewModel @Inject constructor(
 
     private val documentId: String? = savedStateHandle["documentId"]
 
-    /** Tool picked on Home ("check", "tone", "translate", "rewrite"): opens the sheet once the text is loaded. */
+    /** Tool picked on Home ("check", "tone", "translate", "humanize"): opens the sheet once the text is loaded. */
     private val initialTool: String? = savedStateHandle["tool"]
 
     private val _state = MutableStateFlow(DocumentState())
