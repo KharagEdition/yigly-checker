@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -123,11 +125,13 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
     YiglyTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalKeyboardColors provides colors) {
             var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            // The IME window reaches under the gesture navigation bar: keep the keys above it.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(KeyboardMetrics.totalHeight)
                     .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
+                    .navigationBarsPadding()
+                    .height(KeyboardMetrics.totalHeight)
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
                 Column(Modifier.fillMaxSize()) {
@@ -240,6 +244,8 @@ private fun FeatureTabs(assistant: KeyboardAssistant) {
                 val selected = t == tab
                 Column(
                     Modifier
+                        // The underline spans the tab's own width.
+                        .width(IntrinsicSize.Max)
                         .clickable { assistant.select(t) }
                         .semantics { role = Role.Tab; this.selected = selected },
                     verticalArrangement = Arrangement.Bottom

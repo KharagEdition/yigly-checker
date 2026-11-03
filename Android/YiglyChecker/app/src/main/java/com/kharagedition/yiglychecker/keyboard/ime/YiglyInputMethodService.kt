@@ -84,6 +84,12 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     }
 
     override fun onCreateInputView(): View {
+        // Compose finds its lifecycle through the window's root view, so the IME window's decor needs the owners too.
+        window?.window?.decorView?.let { decor ->
+            decor.setViewTreeLifecycleOwner(this)
+            decor.setViewTreeViewModelStoreOwner(this)
+            decor.setViewTreeSavedStateRegistryOwner(this)
+        }
         val view = ComposeView(withAppLocale()).apply {
             setViewTreeLifecycleOwner(this@YiglyInputMethodService)
             setViewTreeViewModelStoreOwner(this@YiglyInputMethodService)
@@ -131,6 +137,12 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     /** Never the extracted-text fullscreen mode: the keyboard is a fixed-height panel like on iOS. */
     override fun onEvaluateFullscreenMode(): Boolean = false
+
+    /** Show the keys even when a hardware keyboard is attached (emulators report one), as the stock keyboard does. */
+    override fun onEvaluateInputViewShown(): Boolean {
+        super.onEvaluateInputViewShown()
+        return true
+    }
 
     override fun onDestroy() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
