@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Keyboard
@@ -170,6 +171,18 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                         when {
                             model.showingAssistant ->
                                 KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
+                            model.showingClipboard -> ClipboardPanel(
+                                items = model.clipboardItems,
+                                enabled = model.clipboard != null,
+                                colors = colors,
+                                onPaste = model::pasteClip,
+                                onPin = model::setClipPinned,
+                                onRemove = model::removeClip,
+                                onClear = model::clearClips,
+                                onBackspace = model::backspace,
+                                onLetters = { model.showingClipboard = false },
+                                lettersLabel = if (model.script == TypingEngine.Script.TIBETAN) "ཀཁག" else "ABC"
+                            )
                             model.showingEmoji -> EmojiPanel(
                                 recent = model.recentEmoji,
                                 colors = colors,
@@ -230,9 +243,16 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         }
         if (!showing) {
             BarButton(
+                icon = if (model.showingClipboard) Icons.Filled.Keyboard else Icons.Filled.ContentPaste,
+                description = if (model.showingClipboard) "Back to keyboard" else "Clipboard"
+            ) { model.toggleClipboard() }
+            BarButton(
                 icon = if (model.showingEmoji) Icons.Filled.Keyboard else Icons.Filled.EmojiEmotions,
                 description = if (model.showingEmoji) "Back to keyboard" else "Emoji"
-            ) { model.showingEmoji = !model.showingEmoji }
+            ) {
+                model.showingEmoji = !model.showingEmoji
+                if (model.showingEmoji) model.showingClipboard = false
+            }
             BarButton(Icons.Filled.Settings, "Keyboard settings") { model.host?.openSettings() }
             Spacer(Modifier.width(4.dp))
         }
@@ -258,16 +278,24 @@ private fun numberRowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp =
 /** The page shows the number row on top. */
 private fun hasNumberRow(model: KeyboardModel): Boolean = model.numberRow && model.page == KeyboardPage.LETTERS
 
-/**
- * Height of the keys area: the page's rows (every Tibetan page has five, English four), the number
- * row when shown, and 8 dp of padding. The emoji page and the ✨ panel keep at least the five-row
- * height so they have room.
- */
-private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
+/** Height of the page's own rows: letter rows, the number row when shown, and 8 dp of padding. */
+private fun pageHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
     val rows = model.rows.size
     val letterRows = if (hasNumberRow(model)) rows - 1 else rows
-    val keys = rowHeight(model) * letterRows + (if (hasNumberRow(model)) numberRowHeight(model) else 0.dp) + 8.dp
-    if (!model.showingAssistant && !model.showingEmoji) return keys
+    return rowHeight(model) * letterRows + (if (hasNumberRow(model)) numberRowHeight(model) else 0.dp) + 8.dp
+}
+
+/**
+ * Height of the keys area: at least the letter page's (every Tibetan page has five rows, English
+ * four, plus the number row when on), so 123 and the symbols keep the keyboard's shape and get
+ * taller keys instead. The emoji page and the ✨ panel keep at least the five-row height.
+ */
+private fun keysHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp {
+    val letters = model.letterPageRowCount
+    val letterPage = rowHeight(model) * (if (model.numberRow) letters - 1 else letters) +
+        (if (model.numberRow) numberRowHeight(model) else 0.dp) + 8.dp
+    val keys = maxOf(pageHeight(model), letterPage)
+    if (!model.showingAssistant && !model.showingEmoji && !model.showingClipboard) return keys
     return maxOf(keys, rowHeight(model) * 5 + 8.dp)
 }
 
@@ -366,8 +394,10 @@ private fun KeysView(model: KeyboardModel, rootCoordinates: LayoutCoordinates?) 
         val rows = model.rows
         val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val numberRow = hasNumberRow(model)
-        val rowH = rowHeight(model)
-        val numH = numberRowHeight(model)
+        // A page with fewer rows than the letter page stretches its rows to the same height.
+        val stretch = ((maxHeight - 8.dp) / (pageHeight(model) - 8.dp)).coerceAtLeast(1f)
+        val rowH = rowHeight(model) * stretch
+        val numH = numberRowHeight(model) * stretch
         val density = LocalDensity.current
         val containerWidth = with(density) { maxWidth.toPx() }
         model.press.density = density.density

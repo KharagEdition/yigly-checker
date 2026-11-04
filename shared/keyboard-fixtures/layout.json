@@ -1940,15 +1940,29 @@
       "style": "function"
     },
     {
+      "label": ",",
+      "action": "text",
+      "text": ",",
+      "width": 1.0,
+      "style": "character"
+    },
+    {
       "label": "space",
       "action": "space",
-      "width": 5.75,
+      "width": 3.75,
+      "style": "character"
+    },
+    {
+      "label": ".",
+      "action": "text",
+      "text": ".",
+      "width": 1.0,
       "style": "character"
     },
     {
       "label": "go",
       "action": "return",
-      "width": 1.75,
+      "width": 1.5,
       "style": "primary"
     }
   ],

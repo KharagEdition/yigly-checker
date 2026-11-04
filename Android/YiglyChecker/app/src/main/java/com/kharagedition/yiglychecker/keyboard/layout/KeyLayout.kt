@@ -64,14 +64,25 @@ object EnglishLayout {
         )
     }
 
-    /** Shared bottom row: page key, 🌐 (only when the system asks for it), script key, space, return. */
+    /**
+     * Shared bottom row: page key, 🌐 (only when the system asks for it), script key, space, return.
+     * Without the globe (Android, where the navigation bar switches keyboards) comma and period sit
+     * either side of space, as on Samsung's and Gboard's keyboards.
+     */
     fun bottomRow(pageKey: KeySpec, scriptLabel: String, showGlobe: Boolean, returnLabel: String, spaceLabel: String = "space"): List<KeySpec> {
         val row = ArrayList<KeySpec>()
         row.add(pageKey)
         if (showGlobe) row.add(KeySpec("🌐", KeyAction.NextKeyboard, 1.25, KeyStyle.FUNCTION))
         row.add(KeySpec(scriptLabel, KeyAction.SwitchScript, 1.25, KeyStyle.FUNCTION))
-        row.add(KeySpec(spaceLabel, KeyAction.Space, if (showGlobe) 4.5 else 5.75, id = "space"))
-        row.add(KeySpec(returnLabel, KeyAction.Return, 1.75, KeyStyle.PRIMARY, id = "return"))
+        if (showGlobe) {
+            row.add(KeySpec(spaceLabel, KeyAction.Space, 4.5, id = "space"))
+            row.add(KeySpec(returnLabel, KeyAction.Return, 1.75, KeyStyle.PRIMARY, id = "return"))
+        } else {
+            row.add(KeySpec(",", KeyAction.Text(","), 1.0, id = "b:,"))
+            row.add(KeySpec(spaceLabel, KeyAction.Space, 3.75, id = "space"))
+            row.add(KeySpec(".", KeyAction.Text("."), 1.0, id = "b:."))
+            row.add(KeySpec(returnLabel, KeyAction.Return, 1.5, KeyStyle.PRIMARY, id = "return"))
+        }
         return row
     }
 }

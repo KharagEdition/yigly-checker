@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.keyboard.ime
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -30,6 +31,7 @@ import com.kharagedition.yiglychecker.MainActivity
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -63,6 +65,10 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var dark by mutableStateOf(false)
     private var feedback = KeyFeedback(sound = true, haptics = true)
     private var composeView: ComposeView? = null
+    private lateinit var clipboardHistory: ClipboardHistory
+    private val clipboardManager by lazy { getSystemService(ClipboardManager::class.java) }
+    /** As the phone's keyboard, Yigly may read the clipboard even while it is hidden. */
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { recordClip() }
 
     private class KeyFeedback(val sound: Boolean, val haptics: Boolean)
 
@@ -80,6 +86,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         engine.document = document
         model = KeyboardModel(engine, KeyboardEngines.settings(this))
         model.host = this
+        clipboardHistory = ClipboardHistory(KeyboardEngines.store(this))
+        clipboardManager?.addPrimaryClipChangedListener(clipListener)
         assistant = KeyboardAssistant(this, document, scope)
     }
 
@@ -112,6 +120,10 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         applyTheme()
         model.showingAssistant = false
         model.showingEmoji = false
+        model.showingClipboard = false
+        model.clipboard = if (settings.clipboardHistory) clipboardHistory else null
+        // A copy made while another keyboard was in use only shows up here.
+        recordClip()
         model.applySettings()
         model.refresh()
         Analytics.track("keyboard_opened", emptyMap(), "keyboard")
@@ -140,6 +152,11 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     /** Never the extracted-text fullscreen mode: the keyboard is a fixed-height panel like on iOS. */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
+    private companion object {
+        /** `ClipDescription.EXTRA_IS_SENSITIVE` (Android 13), which apps set on earlier versions too. */
+        const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+    }
+
     /** Show the keys even when a hardware keyboard is attached (emulators report one), as the stock keyboard does. */
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
@@ -147,10 +164,25 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     }
 
     override fun onDestroy() {
+        clipboardManager?.removePrimaryClipChangedListener(clipListener)
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         store.clear()
         scope.cancel()
         super.onDestroy()
+    }
+
+    /**
+     * Keeps the current clip for the 📋 page, unless clipboard history is off or the copying app
+     * marked it sensitive (passwords, one-time codes).
+     */
+    private fun recordClip() {
+        if (!KeyboardEngines.settings(this).clipboardHistory) return
+        val clip = try { clipboardManager?.primaryClip } catch (_: SecurityException) { null } ?: return
+        if (clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true) return
+        if (clip.itemCount == 0) return
+        val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
+        clipboardHistory.add(text)
+        if (model.showingClipboard) model.refreshClipboard()
     }
 
     /** Dark or light keys: the app's theme setting first (System follows the device), as the pill does. */

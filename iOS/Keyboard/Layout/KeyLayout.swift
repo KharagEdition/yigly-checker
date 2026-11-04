@@ -65,13 +65,22 @@ enum EnglishLayout {
     }
 
     /// Shared bottom row: page key, 🌐 (only when iOS asks for it), script key, space, return.
+    /// Without the globe (iPhones with Face ID, where the system bar switches keyboards) comma and
+    /// period sit either side of space, as on the Android keyboard.
     static func bottomRow(pageKey: KeySpec, scriptLabel: String, showGlobe: Bool,
                           returnLabel: String, spaceLabel: String = "space") -> [KeySpec] {
         var row = [pageKey]
         if showGlobe { row.append(KeySpec("🌐", .nextKeyboard, width: 1.25, style: .function)) }
         row.append(KeySpec(scriptLabel, .switchScript, width: 1.25, style: .function))
-        row.append(KeySpec(spaceLabel, .space, width: showGlobe ? 4.5 : 5.75, id: "space"))
-        row.append(KeySpec(returnLabel, .returnKey, width: 1.75, style: .primary, id: "return"))
+        if showGlobe {
+            row.append(KeySpec(spaceLabel, .space, width: 4.5, id: "space"))
+            row.append(KeySpec(returnLabel, .returnKey, width: 1.75, style: .primary, id: "return"))
+        } else {
+            row.append(KeySpec(",", .text(","), width: 1.0, id: "b:,"))
+            row.append(KeySpec(spaceLabel, .space, width: 3.75, id: "space"))
+            row.append(KeySpec(".", .text("."), width: 1.0, id: "b:."))
+            row.append(KeySpec(returnLabel, .returnKey, width: 1.5, style: .primary, id: "return"))
+        }
         return row
     }
 }

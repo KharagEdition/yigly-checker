@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
@@ -52,6 +53,11 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var showingAssistant by mutableStateOf(false)
     /** The emoji page is showing instead of the keys. */
     var showingEmoji by mutableStateOf(false)
+    /** The clipboard page (📋 in the bar) is showing instead of the keys. */
+    var showingClipboard by mutableStateOf(false)
+    var clipboardItems by mutableStateOf<List<ClipboardHistory.Item>>(emptyList()); private set
+    /** Set by the service; null in tests and when the user turned clipboard history off. */
+    var clipboard: ClipboardHistory? = null
 
     // Display settings, re-read each time the keyboard opens (applySettings).
     var numberRow by mutableStateOf(false); private set
@@ -88,6 +94,21 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             if (!numberRow || page != KeyboardPage.LETTERS) return base
             val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
             return listOf(NumberRow.keys(tibetanDigits)) + base
+        }
+
+    /**
+     * Rows of the current script's letter page, the number row included when it is on. Every page
+     * keeps that page's height, so the keyboard does not change shape on 123 (as on Samsung's).
+     */
+    val letterPageRowCount: Int
+        get() {
+            val globe = host?.needsInputModeSwitchKey ?: true
+            val letters = when (script) {
+                TypingEngine.Script.ENGLISH -> EnglishLayout.rows(KeyboardPage.LETTERS, globe, "")
+                TypingEngine.Script.TIBETAN ->
+                    if (wylie) TibetanLayout.wylieRows(globe, "") else TibetanLayout.rows(KeyboardPage.LETTERS, false, globe, "")
+            }
+            return letters.size + if (numberRow) 1 else 0
         }
 
     /** The script key's label changes with the current script; the host's return label with the field. */
@@ -147,6 +168,41 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         settings?.useEmoji(emoji)
         recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
         sync()
+    }
+
+    /** Opens or closes the clipboard page. */
+    fun toggleClipboard() {
+        showingClipboard = !showingClipboard
+        if (showingClipboard) {
+            showingEmoji = false
+            refreshClipboard()
+        }
+    }
+
+    fun refreshClipboard() {
+        clipboardItems = clipboard?.items ?: emptyList()
+    }
+
+    /** A clipboard item, typed as is. */
+    fun pasteClip(text: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(text)
+        sync()
+    }
+
+    fun setClipPinned(text: String, pinned: Boolean) {
+        clipboard?.setPinned(text, pinned)
+        refreshClipboard()
+    }
+
+    fun removeClip(text: String) {
+        clipboard?.remove(text)
+        refreshClipboard()
+    }
+
+    fun clearClips() {
+        clipboard?.clearUnpinned()
+        refreshClipboard()
     }
 
     fun backspace() {
