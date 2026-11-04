@@ -1,7 +1,68 @@
-# Keeps the actions used by the workflows on current (Node 24-compatible) versions.
+# Weekly update PRs for every manifest in the repo (security audit 2026-11-04, finding CI-5).
+# Minor and patch bumps are grouped into one PR per ecosystem so the queue stays small; majors
+# come one by one because they need reading. Every PR still passes the PR Gate before it merges.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /Web/landing
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      web-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /Desktop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      desktop-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /Desktop/src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /Android/YiglyChecker
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: swift
+    directory: /iOS/Packages/YiglyCore
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker
+    directory: /backend
     schedule:
       interval: weekly

@@ -3,7 +3,8 @@ name: Deploy Backend
 # Deploys automatically on every push to main that changes the backend or this pipeline.
 # A commit that leaves the Docker image unchanged (tests, docs, this file) still runs, but the
 # release step is a no-op and the smoke test just re-checks the live app.
-# Manual deploy: Actions → Deploy Backend → Run workflow (pick the branch to deploy).
+# Manual deploy: Actions → Deploy Backend → Run workflow on main. The deploy guard refuses any
+# other branch and any commit that did not come from a merged, gate-approved pull request.
 on:
   push:
     branches:
@@ -23,6 +24,26 @@ env:
   IMAGE: registry.heroku.com/${{ vars.HEROKU_APP_NAME }}/web
 
 jobs:
+  guard:
+    name: Deploy guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
   test:
     name: Typecheck, Lint & Unit Tests
     runs-on: ubuntu-latest
@@ -60,7 +81,7 @@ jobs:
 
   deploy:
     name: Build & Deploy → Heroku
-    needs: test
+    needs: [test, guard]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25

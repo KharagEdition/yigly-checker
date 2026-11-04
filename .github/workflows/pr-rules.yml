@@ -27,7 +27,8 @@ jobs:
         continue-on-error: true
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: bash .github/scripts/pr-gate.sh body
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" body
       - name: Source changes come with test changes
         id: tests
         continue-on-error: true
@@ -35,14 +36,38 @@ jobs:
           NO_TESTS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'no-tests-needed') }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: bash .github/scripts/pr-gate.sh tests "$BASE" "$HEAD"
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" tests "$BASE" "$HEAD"
+      - name: CI and rule changes carry the gate-change label
+        id: gatechange
+        continue-on-error: true
+        env:
+          GATE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE...$HEAD" | grep -E '^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)' || true)
+          if [ -z "$changed" ]; then echo "No CI or rule files changed."; exit 0; fi
+          echo "CI or rule files changed:"; echo "$changed"
+          if [ "$GATE_LABEL" = true ]; then
+            echo "- ✅ CI or rule changes reviewed (gate-change label)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::error title=CI or rules changed without the gate-change label::A maintainer must read the CI and rule changes line by line, then add the 'gate-change' label."
+          {
+            echo "### ❌ CI or rules changed without the gate-change label"
+            echo "- **What:** this PR edits files the gate or the deploys depend on."
+            echo "- **Why:** a PR that edits the pipeline can switch off the checks that judge it, and main deploys on merge."
+            echo "- **How to fix:** a maintainer reads those files line by line, then adds the gate-change label (this check re-runs by itself)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Result
         env:
           BODY: ${{ steps.body.outcome }}
           TESTS: ${{ steps.tests.outcome }}
+          GATE: ${{ steps.gatechange.outcome }}
         run: |
-          echo "description: $BODY, tests: $TESTS"
-          if [ "$BODY" != success ] || [ "$TESTS" != success ]; then
+          echo "description: $BODY, tests: $TESTS, gate-change: $GATE"
+          if [ "$BODY" != success ] || [ "$TESTS" != success ] || [ "$GATE" != success ]; then
             echo "::error title=PR Rules blocked::Fix the items listed in this job's summary, then edit the PR or push again."
             exit 1
           fi
