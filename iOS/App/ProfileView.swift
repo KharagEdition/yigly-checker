@@ -33,7 +33,7 @@ struct ProfileView: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .foregroundColor(Palette.ink)
-        .tint(Palette.ink)
+        .tint(Palette.blue)
         .navigationTitle("Profile & plan")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Palette.paper, for: .navigationBar)
@@ -347,7 +347,7 @@ private struct CountryPicker: View {
                 }
             }
         }
-        .tint(Palette.ink)
+        .tint(Palette.blue)
     }
 }
 
@@ -404,7 +404,7 @@ private struct PreferencesSection: View {
                             .foregroundColor(Palette.ink3)
                     }
                 }
-                .tint(Palette.ink)
+                .tint(Palette.blue)
                 Field(label: "My voice (Humanize)",
                       hint: "\(voiceCount) / 1,500 · at least 50 characters · Premium") {
                     TextEditor(text: Binding(
@@ -450,6 +450,7 @@ private struct PreferencesSection: View {
 private struct PrivacySection: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.openURL) private var openURL
+    @State private var confirmDelete = false
 
     var body: some View {
         Card {
@@ -484,8 +485,8 @@ private struct PrivacySection: View {
             HStack(spacing: 8) {
                 Button("Download my data") { mail("Data export request") }
                     .buttonStyle(SecondaryButtonStyle())
-                Button("Delete account") { mail("Account deletion request") }
-                    .buttonStyle(SecondaryButtonStyle(strong: true))
+                Button("Delete account") { confirmDelete = true }
+                    .buttonStyle(SecondaryButtonStyle(danger: true))
             }
             .padding(.top, 22)
             Text("Both open an email to \(AppConfig.supportEmail) until this can be done in the app.")
@@ -493,6 +494,9 @@ private struct PrivacySection: View {
                 .foregroundColor(Palette.ink3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
+        }
+        .sheet(isPresented: $confirmDelete) {
+            DeleteAccountSheet { mail("Account deletion request") }
         }
     }
 
@@ -516,7 +520,7 @@ private struct ConsentRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Palette.ink)
+        .tint(Palette.blue)
         .padding(.vertical, 12)
     }
 }
@@ -651,7 +655,7 @@ private struct SelectField: View {
         } label: {
             FieldBox(text: options.first { $0.value == selection }?.label ?? selection, placeholder: "Choose…")
         }
-        .tint(Palette.ink)
+        .tint(Palette.blue)
     }
 }
 
@@ -734,18 +738,20 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Panel fill, line border. `strong` (Delete account) uses an ink border, never red.
+/// Panel fill, line border. `strong` gives an ink border; `danger` (Delete account)
+/// a red border and red text.
 struct SecondaryButtonStyle: ButtonStyle {
     var strong = false
+    var danger = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(strong ? .semibold : .regular))
-            .foregroundColor(Palette.ink)
+            .font(.subheadline.weight(strong || danger ? .semibold : .regular))
+            .foregroundColor(danger ? Palette.red : Palette.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8).fill(configuration.isPressed ? Palette.line : Palette.panel))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(strong ? Palette.ink : Palette.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(danger ? Palette.red : strong ? Palette.ink : Palette.line, lineWidth: 1))
     }
 }
 

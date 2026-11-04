@@ -71,6 +71,7 @@ struct SettingsView: View {
                     }
                     Button("Sign out", role: .destructive) { confirmSignOut = true }
                     Button("Delete account", role: .destructive) { confirmDelete = true }
+                        .foregroundColor(Palette.red)
                 } header: {
                     Text("Account")
                 } footer: {
@@ -86,12 +87,10 @@ struct SettingsView: View {
             } message: {
                 Text("The keyboard keeps typing, but Check, Tone, Translate and Humanize need you to sign in again.")
             }
-            .alert("Delete your account?", isPresented: $confirmDelete) {
-                Button("Email deletion request", role: .destructive) { requestDeletion() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                // The backend has no delete-account endpoint yet (iOS/docs/ios-purchases.md).
-                Text("This deletes your Yigly account, saved documents and usage data. We'll open an email to Yigly support, who will confirm it's you and delete it. An App Store subscription must be cancelled separately in your Apple ID settings.")
+            // The backend has no delete-account endpoint yet (iOS/docs/ios-purchases.md):
+            // after the typed confirmation, an email to Yigly support, who delete it.
+            .sheet(isPresented: $confirmDelete) {
+                DeleteAccountSheet(onConfirm: requestDeletion)
             }
         }
     }

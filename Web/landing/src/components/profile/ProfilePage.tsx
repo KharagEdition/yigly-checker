@@ -31,11 +31,15 @@ const COUNTRIES = ["IN", "NP", "BT", "CN", "US", "CA", "CH", "GB", "FR", "DE", "
 const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "shorter", "longer", "academic", "funny"];
 const SUPPORT = "support@yiglychecker.com";
 
+// Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.
+/** Typed to confirm Delete account, so it is never done by a stray click. */
+const DELETE_WORD = "DELETE";
+
 const SECTIONS = [
   { id: "account", key: "profile.nav.account" },
+  { id: "prefs", key: "profile.nav.prefs" },
   { id: "plan", key: "profile.nav.plan" },
   { id: "about", key: "profile.nav.about" },
-  { id: "prefs", key: "profile.nav.prefs" },
   { id: "privacy", key: "profile.nav.privacy" },
 ] as const;
 
@@ -138,6 +142,8 @@ export function ProfilePage() {
   const { locale, setLocale } = useLocale();
   const { user, plan, wordUsage, refreshQuota, signOut } = useAuth();
   const { profile, status, prefs, save, savePrefs } = useProfile();
+  const [deleting, setDeleting] = useState(false);
+  const [deleteTyped, setDeleteTyped] = useState("");
   const [me, setMe] = useState<Me | null>(null);
   const [region, setRegion] = useState("");
   const [voice, setVoice] = useState("");
@@ -231,6 +237,71 @@ export function ProfilePage() {
                   </button>
                   <ReportProblem className="pf-btn" />
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="prefs" aria-label={t("profile.nav.prefs")}>
+            <div className="pf-sh">
+              <h2>{t("profile.nav.prefs")}</h2>
+              {status.prefs ? <Status status={status.prefs} /> : <span className="pf-status">{t("profile.prefs.caption")}</span>}
+            </div>
+            <div className="pf-grid">
+              <div className="pf-field">
+                <span className="pf-lbl">{t("profile.prefs.language")}</span>
+                <Chips
+                  label={t("profile.prefs.language")}
+                  options={[
+                    { v: "en", label: "English" },
+                    { v: "bo", label: "བོད་ཡིག" },
+                  ]}
+                  value={[prefs.interfaceLanguage ?? locale]}
+                  onToggle={(v) => {
+                    setLocale(v as "en" | "bo");
+                    savePrefs({ interfaceLanguage: v as "en" | "bo" });
+                  }}
+                />
+              </div>
+              <div className="pf-field">
+                <label htmlFor="pf-style">{t("profile.prefs.rewrite")}</label>
+                <select id="pf-style" value={prefs.rewriteStyle ?? "simple"} onChange={(e) => savePrefs({ rewriteStyle: e.target.value as RewriteStyle })}>
+                  {STYLES.map((s) => (
+                    <option key={s} value={s}>
+                      {t(`editor.tone.${s}` as MessageKey)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="pf-field">
+                <label htmlFor="pf-to">{t("profile.prefs.translate")}</label>
+                <select id="pf-to" value={prefs.translateTo ?? "tibetan"} onChange={(e) => savePrefs({ translateTo: e.target.value })}>
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="pf-hint">{t("profile.prefs.translateHint")}</div>
+              </div>
+              <div className="pf-field">
+                <span className="pf-lbl">{t("profile.prefs.autoCheck")}</span>
+                <div className="pf-toggle" style={{ padding: "4px 0" }}>
+                  <p className="pf-muted">{t("profile.prefs.autoCheckHint")}</p>
+                  <Switch on={prefs.autoCheck ?? true} label={t("profile.prefs.autoCheck")} onChange={(v) => savePrefs({ autoCheck: v })} />
+                </div>
+              </div>
+              <div className="pf-field pf-full">
+                <label htmlFor="pf-voice">{t("profile.prefs.voice")}</label>
+                <textarea
+                  id="pf-voice"
+                  rows={4}
+                  maxLength={1500}
+                  value={voice}
+                  placeholder={t("profile.prefs.voicePlaceholder")}
+                  onChange={(e) => setVoice(e.target.value)}
+                  onBlur={() => voice !== (prefs.voiceSample ?? "") && savePrefs({ voiceSample: voice })}
+                />
+                <div className="pf-hint">{t("profile.prefs.voiceHint", { n: voice.trim().length })}</div>
               </div>
             </div>
           </section>
@@ -363,71 +434,6 @@ export function ProfilePage() {
             </div>
           </section>
 
-          <section id="prefs" aria-label={t("profile.nav.prefs")}>
-            <div className="pf-sh">
-              <h2>{t("profile.nav.prefs")}</h2>
-              {status.prefs ? <Status status={status.prefs} /> : <span className="pf-status">{t("profile.prefs.caption")}</span>}
-            </div>
-            <div className="pf-grid">
-              <div className="pf-field">
-                <span className="pf-lbl">{t("profile.prefs.language")}</span>
-                <Chips
-                  label={t("profile.prefs.language")}
-                  options={[
-                    { v: "en", label: "English" },
-                    { v: "bo", label: "བོད་ཡིག" },
-                  ]}
-                  value={[prefs.interfaceLanguage ?? locale]}
-                  onToggle={(v) => {
-                    setLocale(v as "en" | "bo");
-                    savePrefs({ interfaceLanguage: v as "en" | "bo" });
-                  }}
-                />
-              </div>
-              <div className="pf-field">
-                <label htmlFor="pf-style">{t("profile.prefs.rewrite")}</label>
-                <select id="pf-style" value={prefs.rewriteStyle ?? "simple"} onChange={(e) => savePrefs({ rewriteStyle: e.target.value as RewriteStyle })}>
-                  {STYLES.map((s) => (
-                    <option key={s} value={s}>
-                      {t(`editor.tone.${s}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="pf-field">
-                <label htmlFor="pf-to">{t("profile.prefs.translate")}</label>
-                <select id="pf-to" value={prefs.translateTo ?? "tibetan"} onChange={(e) => savePrefs({ translateTo: e.target.value })}>
-                  {LANGUAGES.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="pf-hint">{t("profile.prefs.translateHint")}</div>
-              </div>
-              <div className="pf-field">
-                <span className="pf-lbl">{t("profile.prefs.autoCheck")}</span>
-                <div className="pf-toggle" style={{ padding: "4px 0" }}>
-                  <p className="pf-muted">{t("profile.prefs.autoCheckHint")}</p>
-                  <Switch on={prefs.autoCheck ?? true} label={t("profile.prefs.autoCheck")} onChange={(v) => savePrefs({ autoCheck: v })} />
-                </div>
-              </div>
-              <div className="pf-field pf-full">
-                <label htmlFor="pf-voice">{t("profile.prefs.voice")}</label>
-                <textarea
-                  id="pf-voice"
-                  rows={4}
-                  maxLength={1500}
-                  value={voice}
-                  placeholder={t("profile.prefs.voicePlaceholder")}
-                  onChange={(e) => setVoice(e.target.value)}
-                  onBlur={() => voice !== (prefs.voiceSample ?? "") && savePrefs({ voiceSample: voice })}
-                />
-                <div className="pf-hint">{t("profile.prefs.voiceHint", { n: voice.trim().length })}</div>
-              </div>
-            </div>
-          </section>
-
           <section id="privacy" aria-label={t("profile.nav.privacy")}>
             <div className="pf-sh">
               <h2>{t("profile.nav.privacy")}</h2>
@@ -469,10 +475,39 @@ export function ProfilePage() {
               <a className="pf-btn" href={mail("Data export request")}>
                 {t("profile.download")}
               </a>
-              <a className="pf-btn strong" href={mail("Account deletion request")}>
+              <button type="button" className="pf-btn danger" onClick={() => setDeleting(true)}>
                 {t("profile.delete")}
-              </a>
+              </button>
             </div>
+            {deleting && (
+              <div className="pf-confirm" role="alertdialog" aria-labelledby="pf-del-title">
+                <b id="pf-del-title">{t("profile.deleteTitle")}</b>
+                <p>{t("profile.deleteBody", { word: DELETE_WORD })}</p>
+                <input
+                  id="pf-del-word"
+                  type="text"
+                  value={deleteTyped}
+                  onChange={(e) => setDeleteTyped(e.target.value)}
+                  placeholder={DELETE_WORD}
+                  autoComplete="off"
+                  aria-label={t("profile.deleteTitle")}
+                />
+                <div className="pf-row">
+                  <button type="button" className="pf-btn" onClick={() => { setDeleting(false); setDeleteTyped(""); }}>
+                    {t("profile.cancel")}
+                  </button>
+                  {deleteTyped.trim().toUpperCase() === DELETE_WORD ? (
+                    <a className="pf-btn danger" href={mail("Account deletion request")}>
+                      {t("profile.delete")}
+                    </a>
+                  ) : (
+                    <button type="button" className="pf-btn danger" disabled>
+                      {t("profile.delete")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             <p className="pf-hint">{t("profile.byEmailHint")}</p>
           </section>
         </main>

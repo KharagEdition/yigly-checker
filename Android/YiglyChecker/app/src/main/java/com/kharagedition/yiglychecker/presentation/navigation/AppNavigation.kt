@@ -54,6 +54,10 @@ sealed class Screen(val route: String) {
     object Tutorial : Screen("tutorial")
     object Home : Screen("home")
     object Profile : Screen("profile")
+    /** A page under Settings drawn by ProfileScreen: writing preferences, plan, about you, privacy. */
+    object SettingsPage : Screen("settings_page/{page}") {
+        fun createRoute(page: com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage) = "settings_page/${page.key}"
+    }
     object Settings : Screen("settings")
     object Appearance : Screen("appearance")
     object Blocked : Screen("blocked")
@@ -205,7 +209,24 @@ fun AppNavigation(
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
                         onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
-                        onUpgradeClick = openPlans
+                        onUpgradeClick = openPlans,
+                        onOpenPage = { navController.navigate(Screen.SettingsPage.createRoute(it)) }
+                    )
+                }
+
+                composable(Screen.SettingsPage.route) { entry ->
+                    ProfileScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onLogout = {
+                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                        },
+                        onSettingsClick = { navController.navigate(Screen.Settings.route) },
+                        onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
+                        onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
+                        onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
+                        onUpgradeClick = openPlans,
+                        page = com.kharagedition.yiglychecker.presentation.screens.profile.SettingsPage.of(entry.arguments?.getString("page"))
                     )
                 }
 
