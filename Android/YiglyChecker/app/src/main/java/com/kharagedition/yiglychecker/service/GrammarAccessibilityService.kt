@@ -151,7 +151,8 @@ class GrammarAccessibilityService : AccessibilityService(),
         keyboardDetector = KeyboardDetector(
             service = this,
             onKeyboardShown = ::handleKeyboardShown,
-            onKeyboardHidden = ::handleKeyboardHidden
+            onKeyboardHidden = ::handleKeyboardHidden,
+            onChecked = { if (::floatingButtonManager.isInitialized) floatingButtonManager.fitAboveKeyboard() }
         )
 
         floatingButtonManager = FloatingButtonManager(
@@ -169,7 +170,8 @@ class GrammarAccessibilityService : AccessibilityService(),
             onDroppedOnX = ::handleDroppedOnX,
             undoOffer = pillState.undo,
             onUndo = { session.undo()?.let(::writeToField) },
-            onRedo = { session.redo()?.let(::writeToField) }
+            onRedo = { session.redo()?.let(::writeToField) },
+            keyboardTop = { keyboardDetector.keyboardTop }
         )
 
         bottomSheetManager = BottomSheetManager(

@@ -59,6 +59,9 @@ import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
+import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
+import com.kharagedition.yiglychecker.utils.openAccessibilitySettings
 import com.kharagedition.yiglychecker.ui.theme.extra
 
 /**
@@ -72,6 +75,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
     var selected by remember { mutableStateOf(isYiglyKeyboardSelected(context)) }
+    var pill by remember { mutableStateOf(pillStatus(context)) }
     val settings = remember { KeyboardEngines.settings(context) }
     var script by remember { mutableStateOf(settings.script) }
     var wylie by remember { mutableStateOf(settings.wylie) }
@@ -87,6 +91,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         enabled = isYiglyKeyboardEnabled(context)
         selected = isYiglyKeyboardSelected(context)
+        pill = pillStatus(context)
         script = settings.script
         wylie = settings.wylie
     }
@@ -126,6 +131,25 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         YiglyButton(stringResource(R.string.kb_open_settings), { openKeyboardSettings(context) }, Modifier.weight(1f).height(46.dp))
                         YiglyButton(stringResource(R.string.kb_choose_keyboard), { showKeyboardPicker(context) }, Modifier.weight(1f).height(46.dp), enabled = enabled)
+                    }
+                }
+            }
+
+            // The floating Yigly button comes from the accessibility service, not the keyboard: it shows
+            // over any keyboard (Yigly's too) once that service is on and running.
+            item { SectionLabel(stringResource(R.string.kb_pill_section)) }
+            item {
+                Card {
+                    SetupStep(4, stringResource(R.string.kb_pill_step), done = pill == PillStatus.RUNNING,
+                        status = stringResource(when (pill) {
+                            PillStatus.RUNNING -> R.string.kb_pill_on
+                            PillStatus.NOT_RUNNING -> R.string.kb_pill_not_running
+                            PillStatus.OFF -> R.string.kb_pill_off
+                        }))
+                    if (pill != PillStatus.RUNNING) {
+                        Row(Modifier.padding(16.dp)) {
+                            YiglyButton(stringResource(R.string.kb_pill_open), { openAccessibilitySettings(context) }, Modifier.weight(1f).height(46.dp))
+                        }
                     }
                 }
             }
@@ -249,6 +273,15 @@ private fun Card(content: @Composable () -> Unit) {
 @Composable
 private fun Divider() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)))
+}
+
+private enum class PillStatus { RUNNING, NOT_RUNNING, OFF }
+
+/** On in Settings and bound; on in Settings but stopped by the phone; or off. */
+private fun pillStatus(context: android.content.Context): PillStatus = when {
+    !isAccessibilityServiceEnabled(context) -> PillStatus.OFF
+    GrammarAccessibilityService.isRunning -> PillStatus.RUNNING
+    else -> PillStatus.NOT_RUNNING
 }
 
 @Composable

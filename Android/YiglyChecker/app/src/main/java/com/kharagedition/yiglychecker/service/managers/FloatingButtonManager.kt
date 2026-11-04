@@ -83,7 +83,9 @@ class FloatingButtonManager(
     private val onDroppedOnX: () -> Unit,
     private val undoOffer: StateFlow<UndoOffer?>,
     private val onUndo: () -> Unit,
-    private val onRedo: () -> Unit
+    private val onRedo: () -> Unit,
+    /** Top of the keyboard on screen, when one is shown: the pill stays above it. */
+    private val keyboardTop: () -> Int? = { null }
 ) {
 
     private var view: View? = null
@@ -175,6 +177,7 @@ class FloatingButtonManager(
                 }
             }
 
+            params?.let { it.y = aboveKeyboard(it.y, (56 * density).toInt()) }
             windowManager.addView(view, params)
 
             // The Undo / Redo chip comes and goes with the offer while the pill is shown.
@@ -201,6 +204,33 @@ class FloatingButtonManager(
             }
             view = null
         }
+    }
+
+    /**
+     * Keeps the pill above the keyboard. Its saved height was picked against an estimated keyboard
+     * height, so a taller keyboard (number row, Tall setting, a keyboard with a toolbar) used to cover
+     * it or put it over the keyboard's own buttons.
+     */
+    fun fitAboveKeyboard() {
+        val v = view ?: return
+        val p = params ?: return
+        if (isDragging) return
+        val y = aboveKeyboard(p.y, if (v.height > 0) v.height else (56 * density).toInt())
+        if (y != p.y) {
+            p.y = y
+            try {
+                windowManager.updateViewLayout(v, p)
+            } catch (_: Exception) {
+            }
+            placeChip()
+        }
+    }
+
+    private fun aboveKeyboard(y: Int, pillHeight: Int): Int {
+        val top = keyboardTop() ?: return y
+        val gap = (ButtonDefaults.PADDING_FROM_KEYBOARD_DP * density).toInt()
+        val max = top - pillHeight - gap
+        return if (y > max) max.coerceAtLeast(0) else y
     }
 
     /** Puts the pill's flat side against the screen edge it belongs to. */
