@@ -37,6 +37,7 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEYBOARD_HEIGHT = "keyboardHeight"
         const val KEY_PREVIEW = "keyPreview"
         const val RECENT_EMOJI = "recentEmoji"
+        const val CLIPBOARD_HISTORY = "clipboardHistoryEnabled"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -79,6 +80,11 @@ class KeyboardSettings(val store: KeyValueStore) {
     var keyPreview: Boolean
         get() = store.getBoolean(Key.KEY_PREVIEW) ?: true
         set(value) = store.putBoolean(Key.KEY_PREVIEW, value)
+
+    /** The keyboard keeps what you copy for its 📋 page. */
+    var clipboardHistory: Boolean
+        get() = store.getBoolean(Key.CLIPBOARD_HISTORY) ?: true
+        set(value) = store.putBoolean(Key.CLIPBOARD_HISTORY, value)
 
     /** Emoji used last, most recent first (at most [RECENT_EMOJI_LIMIT]). */
     var recentEmoji: List<String>

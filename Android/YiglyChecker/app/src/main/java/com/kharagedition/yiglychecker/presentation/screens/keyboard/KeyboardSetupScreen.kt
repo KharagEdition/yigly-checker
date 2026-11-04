@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -85,6 +86,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
     var numberRow by remember { mutableStateOf(settings.numberRow) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
+    var clipboardHistory by remember { mutableStateOf(settings.clipboardHistory) }
     var tryText by remember { mutableStateOf("") }
 
     // Back from the system settings or the keyboard picker: the ticks may have changed.
@@ -210,6 +212,11 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
                     Divider()
                     SwitchRow(stringResource(R.string.kb_setting_key_preview), stringResource(R.string.kb_setting_key_preview_desc), keyPreview) {
                         keyPreview = it; settings.keyPreview = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_clipboard), stringResource(R.string.kb_setting_clipboard_desc), clipboardHistory) {
+                        clipboardHistory = it; settings.clipboardHistory = it
+                        if (!it) ClipboardHistory(settings.store).clearAll()
                     }
                 }
             }
