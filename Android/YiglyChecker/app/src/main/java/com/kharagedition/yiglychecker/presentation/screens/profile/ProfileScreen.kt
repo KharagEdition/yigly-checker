@@ -45,6 +45,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -82,11 +89,21 @@ import java.util.Locale
 
 private const val SUPPORT_EMAIL = "support@yiglychecker.com"
 
+/** The pages under Settings that this screen draws itself; the rest are their own screens. */
+enum class SettingsPage(val key: String) {
+    PREFS("prefs"), PLAN("plan"), ABOUT("about"), PRIVACY("privacy");
+
+    companion object {
+        fun of(key: String?): SettingsPage? = entries.firstOrNull { it.key == key }
+    }
+}
+
 /**
- * Settings (docs/design/PROFILE.md, docs/design/COLORS.md): the one settings screen, in three
- * groups. Writing: preferences, the assistant in other apps, the keyboard. App: language, theme,
- * notifications. Account: plan, about you, privacy and data, help. Every change saves on its own;
- * each section's header says whether it saved.
+ * Settings (docs/design/PROFILE.md, docs/design/COLORS.md). With no [page], the one settings
+ * screen: who you are, then three short groups of rows. Writing: the assistant in other apps, the
+ * keyboard, writing preferences. App: language and theme, notifications. Account: plan, about you,
+ * privacy and data, help, sign out. Each row opens its own page; with a [page] this screen draws
+ * that page. Every change saves on its own; the page header says whether it saved.
  */
 @Composable
 fun ProfileScreen(
@@ -98,6 +115,8 @@ fun ProfileScreen(
     onHelpSupportClick: () -> Unit,
     onKeyboardClick: () -> Unit,
     onUpgradeClick: () -> Unit,
+    onOpenPage: (SettingsPage) -> Unit = {},
+    page: SettingsPage? = null,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -121,40 +140,67 @@ fun ProfileScreen(
                     .fillMaxSize()
                     .background(bw.paper)
             ) {
-                TopBar(onBackClick)
+                TopBar(
+                    title = when (page) {
+                        null -> stringResource(R.string.p_title)
+                        SettingsPage.PREFS -> stringResource(R.string.p_section_prefs)
+                        SettingsPage.PLAN -> stringResource(R.string.p_section_plan)
+                        SettingsPage.ABOUT -> stringResource(R.string.p_section_about)
+                        SettingsPage.PRIVACY -> stringResource(R.string.p_section_privacy)
+                    },
+                    onBack = onBackClick
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp)
                         .navigationBarsPadding(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    AccountSection(state, onSignOut = { confirmLogout = true })
+                    // A page's card sits under a top bar with the same title.
+                    CompositionLocalProvider(LocalSectionTitleShown provides (page == null)) {
+                        when (page) {
+                            SettingsPage.PREFS -> PreferencesSection(state, viewModel)
+                            SettingsPage.PLAN -> PlanSection(state.quota, onUpgradeClick)
+                            SettingsPage.ABOUT -> AboutSection(state, viewModel)
+                            SettingsPage.PRIVACY -> PrivacySection(state, viewModel, context)
+                            null -> {
+                                AccountHeader(state)
 
-                    GroupLabel(stringResource(R.string.p_group_writing))
-                    LinksCard {
-                        LinkRow(stringResource(R.string.p_link_assistant), stringResource(R.string.p_link_assistant_desc), onSettingsClick)
-                        HorizontalDivider(color = bw.line)
-                        LinkRow(stringResource(R.string.p_link_keyboard), stringResource(R.string.p_link_keyboard_desc), onKeyboardClick)
-                    }
-                    PreferencesSection(state, viewModel)
+                                GroupLabel(stringResource(R.string.p_group_writing))
+                                LinksCard {
+                                    LinkRow(stringResource(R.string.p_link_assistant), stringResource(R.string.p_link_assistant_desc), onClick = onSettingsClick)
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.p_link_keyboard), stringResource(R.string.p_link_keyboard_desc), onClick = onKeyboardClick)
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.p_section_prefs), stringResource(R.string.p_link_prefs_desc)) { onOpenPage(SettingsPage.PREFS) }
+                                }
 
-                    GroupLabel(stringResource(R.string.p_group_app))
-                    LinksCard {
-                        LinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), null, onAppSettingsClick)
-                        HorizontalDivider(color = bw.line)
-                        LinkRow(stringResource(R.string.s_notifications), null, onNotificationsClick)
-                    }
+                                GroupLabel(stringResource(R.string.p_group_app))
+                                LinksCard {
+                                    LinkRow(stringResource(R.string.p_link_language_theme), null, onClick = onAppSettingsClick)
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.s_notifications), null, onClick = onNotificationsClick)
+                                }
 
-                    GroupLabel(stringResource(R.string.p_group_account))
-                    PlanSection(state.quota, onUpgradeClick)
-                    AboutSection(state, viewModel)
-                    PrivacySection(state, viewModel, context)
-                    LinksCard {
-                        LinkRow(stringResource(R.string.s_help), null, onHelpSupportClick)
-                        HorizontalDivider(color = bw.line)
-                        LinkRow(stringResource(R.string.f_report_title), null, viewModel::reportProblem)
+                                GroupLabel(stringResource(R.string.p_group_account))
+                                LinksCard {
+                                    LinkRow(stringResource(R.string.p_section_plan), planLine(state)) { onOpenPage(SettingsPage.PLAN) }
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.p_section_about), null) { onOpenPage(SettingsPage.ABOUT) }
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.p_section_privacy), stringResource(R.string.p_link_privacy_desc)) { onOpenPage(SettingsPage.PRIVACY) }
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.s_help), null, onClick = onHelpSupportClick)
+                                    HorizontalDivider(color = bw.line)
+                                    LinkRow(stringResource(R.string.f_report_title), null, onClick = viewModel::reportProblem)
+                                }
+                                LinksCard {
+                                    LinkRow(stringResource(R.string.p_sign_out), null, chevron = false) { confirmLogout = true }
+                                }
+                            }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                 }
@@ -189,7 +235,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun TopBar(onBack: () -> Unit) {
+private fun TopBar(title: String, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -202,7 +248,7 @@ private fun TopBar(onBack: () -> Unit) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.p_back), tint = bw.ink)
         }
         Text(
-            text = stringResource(R.string.p_title),
+            text = title,
             style = HeadingStyle.copy(fontSize = 22.sp),
             color = bw.ink,
             modifier = Modifier.semantics { heading() }
@@ -220,70 +266,80 @@ private fun statusText(status: SaveStatus, idle: String? = null): String? = when
 
 // ── 1. Account ───────────────────────────────────────────────────────────
 
+/** Who is signed in: photo, name, plan badge and email, as the first row of Settings. */
 @Composable
-private fun AccountSection(state: ProfileState, onSignOut: () -> Unit) {
+private fun AccountHeader(state: ProfileState) {
     val plan = state.quota?.plan ?: Plan.FREE
-    SectionCard(title = stringResource(R.string.p_section_account)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(bw.ink),
-                contentAlignment = Alignment.Center
-            ) {
-                if (state.userPhotoUrl != null) {
-                    AsyncImage(
-                        model = state.userPhotoUrl,
-                        contentDescription = stringResource(R.string.p_photo),
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Text(
-                        text = state.userName.trim().take(1).uppercase().ifBlank { "Y" },
-                        style = HeadingStyle,
-                        color = bw.paper
-                    )
-                }
-            }
-            Column(
-                Modifier
-                    .weight(1f)
-                    .padding(start = 14.dp)
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (state.userName.isNotBlank()) {
-                        Text(state.userName, style = HeadingStyle.copy(fontSize = 18.sp), color = bw.ink)
-                    }
-                    PlanBadge(
-                        stringResource(
-                            when (plan) {
-                                Plan.FREE -> R.string.p_badge_free
-                                Plan.STARTER -> R.string.p_badge_starter
-                                Plan.PREMIUM -> R.string.p_badge_premium
-                            }
-                        )
-                    )
-                }
-                if (state.userEmail.isNotBlank()) BodyText(state.userEmail, Modifier.padding(top = 2.dp))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(bw.panel)
+            .border(1.dp, bw.line, CardShape)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(bw.ink),
+            contentAlignment = Alignment.Center
+        ) {
+            if (state.userPhotoUrl != null) {
+                AsyncImage(
+                    model = state.userPhotoUrl,
+                    contentDescription = stringResource(R.string.p_photo),
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Text(
+                    text = state.userName.trim().take(1).uppercase().ifBlank { "Y" },
+                    style = HeadingStyle,
+                    color = bw.paper
+                )
             }
         }
-        Column(Modifier.padding(top = 12.dp)) {
-            BodyText(stringResource(R.string.p_signed_in_google), color = bw.ink3)
-            memberSinceText(state.memberSince)?.let {
-                BodyText(stringResource(R.string.p_member_since, it), color = bw.ink3)
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(start = 14.dp)
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                if (state.userName.isNotBlank()) {
+                    Text(state.userName, style = HeadingStyle.copy(fontSize = 17.sp), color = bw.ink)
+                }
+                PlanBadge(stringResource(planBadgeRes(plan)))
             }
+            if (state.userEmail.isNotBlank()) BodyText(state.userEmail, Modifier.padding(top = 2.dp))
+            Text(
+                listOfNotNull(
+                    stringResource(R.string.p_signed_in_google),
+                    memberSinceText(state.memberSince)?.let { stringResource(R.string.p_member_since, it) }
+                ).joinToString(" · "),
+                fontSize = 12.sp,
+                color = bw.ink3,
+                modifier = Modifier.padding(top = 2.dp)
+            )
         }
-        SecondaryButton(
-            text = stringResource(R.string.p_sign_out),
-            onClick = onSignOut,
-            modifier = Modifier.padding(top = 14.dp)
-        )
     }
+}
+
+private fun planBadgeRes(plan: Plan): Int = when (plan) {
+    Plan.FREE -> R.string.p_badge_free
+    Plan.STARTER -> R.string.p_badge_starter
+    Plan.PREMIUM -> R.string.p_badge_premium
+}
+
+/** The plan's name under the Plan row ("Premium"). */
+@Composable
+private fun planLine(state: ProfileState): String? {
+    val plan = state.quota?.plan ?: return null
+    return stringResource(planBadgeRes(plan)).lowercase().replaceFirstChar { it.titlecase() }
 }
 
 /** "March 2026" in the app's language; null when unknown. */
@@ -624,6 +680,16 @@ private fun PreferencesSection(state: ProfileState, vm: ProfileViewModel) {
 private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: Context) {
     val consent = state.profile.consent
     val deleteSubject = "Account deletion request"
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete) {
+        DeleteAccountDialog(
+            onDismiss = { confirmDelete = false },
+            onConfirm = {
+                confirmDelete = false
+                emailSupport(context, deleteSubject, context.getString(R.string.p_no_email_app))
+            }
+        )
+    }
     val exportSubject = "Data export request"
     SectionCard(
         title = stringResource(R.string.p_section_privacy),
@@ -664,7 +730,7 @@ private fun PrivacySection(state: ProfileState, vm: ProfileViewModel, context: C
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             SecondaryButton(stringResource(R.string.p_download_data), { emailSupport(context, exportSubject, noEmail) })
-            SecondaryButton(stringResource(R.string.p_delete_account), { emailSupport(context, deleteSubject, noEmail) }, strong = true)
+            DangerButton(stringResource(R.string.p_delete_account)) { confirmDelete = true }
         }
         Hint(stringResource(R.string.p_data_hint))
     }
@@ -725,7 +791,7 @@ private fun LinksCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LinkRow(text: String, description: String?, onClick: () -> Unit) {
+private fun LinkRow(text: String, description: String?, chevron: Boolean = true, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -738,6 +804,56 @@ private fun LinkRow(text: String, description: String?, onClick: () -> Unit) {
             Text(text, fontSize = 15.sp, color = bw.ink)
             if (description != null) Text(description, fontSize = 13.sp, color = bw.ink2)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = bw.ink3)
+        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = bw.ink3)
     }
+}
+
+/** Delete account: red outline and red text, so it is never taken for an ordinary button. */
+@Composable
+private fun DangerButton(text: String, onClick: () -> Unit) {
+    val red = MaterialTheme.colorScheme.error
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = 44.dp),
+        shape = BwSmallShape,
+        border = BorderStroke(1.dp, red),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = bw.panel, contentColor = red)
+    ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+}
+
+/**
+ * The account is only deleted after typing DELETE: a second step, so it is never deleted by a
+ * stray tap. The request then goes to support by email, as before.
+ */
+@Composable
+private fun DeleteAccountDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    var typed by remember { mutableStateOf("") }
+    val word = stringResource(R.string.p_delete_word)
+    val ready = typed.trim().equals(word, ignoreCase = true)
+    val red = MaterialTheme.colorScheme.error
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = bw.panel,
+        title = { Text(stringResource(R.string.p_delete_title), color = bw.ink, fontWeight = FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.p_delete_body, word), color = bw.ink2, fontSize = 14.sp)
+                OutlinedTextField(
+                    value = typed,
+                    onValueChange = { typed = it },
+                    singleLine = true,
+                    placeholder = { Text(word, color = bw.ink3) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = ready) {
+                Text(stringResource(R.string.p_delete_account), color = if (ready) red else bw.ink3, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.s_cancel), color = bw.ink2) }
+        }
+    )
 }

@@ -3,7 +3,7 @@
    ============================================ */
 
 .pf {
-  --pf-paper: #f6f7f9; --pf-panel: #fff; --pf-ink: #111418; --pf-ink-2: #5f6670; --pf-ink-3: #8a9099;
+  --pf-red: #d93025; --pf-paper: #f6f7f9; --pf-panel: #fff; --pf-ink: #111418; --pf-ink-2: #5f6670; --pf-ink-3: #8a9099;
   --pf-line: #e3e6ea; --pf-line-2: #eef0f3; --pf-hover: #eef0f3;
   min-height: 100dvh;
   background: var(--pf-paper);
@@ -12,12 +12,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .pf {
-    --pf-paper: #0e1013; --pf-panel: #17191d; --pf-ink: #eceef1; --pf-ink-2: #9aa1ab; --pf-ink-3: #6e757f;
+    --pf-red: #f28b82; --pf-paper: #0e1013; --pf-panel: #17191d; --pf-ink: #eceef1; --pf-ink-2: #9aa1ab; --pf-ink-3: #6e757f;
     --pf-line: #2c3036; --pf-line-2: #1f2227; --pf-hover: #1f2227;
   }
 }
 :root[data-theme="dark"] .pf {
-  --pf-paper: #0e1013; --pf-panel: #17191d; --pf-ink: #eceef1; --pf-ink-2: #9aa1ab; --pf-ink-3: #6e757f;
+  --pf-red: #f28b82; --pf-paper: #0e1013; --pf-panel: #17191d; --pf-ink: #eceef1; --pf-ink-2: #9aa1ab; --pf-ink-3: #6e757f;
   --pf-line: #2c3036; --pf-line-2: #1f2227; --pf-hover: #1f2227;
 }
 .pf button, .pf input, .pf select, .pf textarea { font: inherit; color: inherit; }
@@ -62,6 +62,11 @@
 .pf-btn.pri { background: var(--pf-ink); border-color: var(--pf-ink); color: var(--pf-paper); }
 .pf-btn.pri:hover { opacity: 0.88; background: var(--pf-ink); }
 .pf-btn.strong { border-color: var(--pf-ink); font-weight: 500; }
+/* Delete account: red, the one place outside writing marks that uses it (docs/design/COLORS.md). */
+.pf-btn.danger { border-color: var(--pf-red); color: var(--pf-red); font-weight: 500; }
+.pf-btn.danger:disabled { opacity: 0.45; cursor: not-allowed; }
+.pf-confirm { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--pf-red); border-radius: 10px; display: grid; gap: 10px; max-width: 460px; }
+.pf-confirm p { margin: 0; color: var(--pf-ink-2); font-size: 14px; }
 
 .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
 .pf-field label, .pf-field .pf-lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }

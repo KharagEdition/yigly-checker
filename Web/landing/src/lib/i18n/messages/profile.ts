@@ -3,13 +3,13 @@
 // ============================================
 
 const en = {
-  "profile.title": "Profile & plan",
+  "profile.title": "Settings",
   "profile.back": "Back to writing",
   "profile.nav.account": "Account",
-  "profile.nav.plan": "Plan & usage",
+  "profile.nav.plan": "Plan and usage",
   "profile.nav.about": "About you",
   "profile.nav.prefs": "Writing preferences",
-  "profile.nav.privacy": "Privacy & data",
+  "profile.nav.privacy": "Privacy and data",
 
   "profile.signedInGoogle": "Signed in with Google",
   "profile.memberSince": "Member since {date}",
@@ -107,6 +107,9 @@ const en = {
   "profile.device.getApp": "Get the app",
   "profile.download": "Download my data",
   "profile.delete": "Delete account",
+  "profile.deleteTitle": "Delete your account?",
+  "profile.cancel": "Cancel",
+  "profile.deleteBody": "Your account, documents and plan will be deleted for good. This can’t be undone. Type {word} to confirm.",
   "profile.byEmailHint": "Both open an email to our support team; we reply within a few days.",
 
   "profile.saving": "Saving…",
@@ -219,6 +222,9 @@ const bo: Record<keyof typeof en, string> = {
   "profile.device.getApp": "ཉེར་སྤྱོད་ལེན།",
   "profile.download": "ངའི་གཞི་གྲངས་ཕབ་ལེན།",
   "profile.delete": "ཐོ་ཁོངས་སུབ།",
+  "profile.deleteTitle": "Delete your account?",
+  "profile.cancel": "Cancel",
+  "profile.deleteBody": "Your account, documents and plan will be deleted for good. This can’t be undone. Type {word} to confirm.",
   "profile.byEmailHint": "གཉིས་ཀས་རྒྱབ་སྐྱོར་ཚོགས་པར་གློག་འཕྲིན་ཁ་ཕྱེ། ཉིན་ཁ་ཤས་ནང་ལན་འདེབས།",
 
   "profile.saving": "ཉར་བཞིན་པ།",

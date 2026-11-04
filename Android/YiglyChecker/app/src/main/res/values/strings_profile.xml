@@ -3,6 +3,12 @@
 <resources>
     <string name="p_title">Settings</string>
     <string name="p_group_writing">Writing</string>
+    <string name="p_link_prefs_desc">Rewrite style, translate to, voice</string>
+    <string name="p_link_language_theme">Language and theme</string>
+    <string name="p_link_privacy_desc">Consent, your devices, download or delete your data</string>
+    <string name="p_delete_word">DELETE</string>
+    <string name="p_delete_title">Delete your account?</string>
+    <string name="p_delete_body">Your account, documents and plan will be deleted for good. This can’t be undone. Type %1$s to confirm.</string>
     <string name="p_group_app">App</string>
     <string name="p_group_account">Account</string>
     <string name="p_link_assistant">Assistant in other apps</string>
@@ -27,7 +33,7 @@
     <string name="p_photo">Profile photo</string>
 
     <!-- 2. Plan & usage -->
-    <string name="p_section_plan">Plan &amp; usage</string>
+    <string name="p_section_plan">Plan and usage</string>
     <string name="p_resets_daily">Resets daily at %1$s</string>
     <string name="p_resets_on">Resets on %1$s</string>
     <string name="p_words_left_today">words left today</string>
@@ -111,7 +117,7 @@
     <string name="p_voice_count">%1$s / 1,500 · at least 50 characters · Premium</string>
 
     <!-- 5. Privacy & data -->
-    <string name="p_section_privacy">Privacy &amp; data</string>
+    <string name="p_section_privacy">Privacy and data</string>
     <string name="p_consent_analytics">Help improve the app</string>
     <string name="p_consent_analytics_desc">Anonymous usage, like which tools are used. Never your text.</string>
     <string name="p_consent_research">Research on Tibetan writing</string>

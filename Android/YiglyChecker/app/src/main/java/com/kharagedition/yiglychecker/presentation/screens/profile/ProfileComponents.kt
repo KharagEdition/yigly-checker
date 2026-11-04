@@ -72,6 +72,9 @@ private val BodyStyle = TextStyle(fontSize = 15.sp, lineHeight = 21.sp)
 private val SmallStyle = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
 /** A card with a serif title and, on the right, the save status (or a caption under the title). */
+/** False on a Settings page, whose top bar already shows the section's title. */
+val LocalSectionTitleShown = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 @Composable
 fun SectionCard(
     title: String,
@@ -88,7 +91,7 @@ fun SectionCard(
             .border(1.dp, bw.line, CardShape)
             .padding(16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (LocalSectionTitleShown.current) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = title,
                 style = HeadingStyle,
@@ -101,6 +104,7 @@ fun SectionCard(
                 Text(status, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(start = 8.dp))
             }
         }
+        else if (status != null) Text(status, style = SmallStyle, color = bw.ink3, modifier = Modifier.align(Alignment.End))
         if (subtitle != null) {
             Text(subtitle, style = SmallStyle, color = bw.ink3, modifier = Modifier.padding(top = 2.dp))
         }
@@ -148,11 +152,13 @@ fun InkChip(label: String, selected: Boolean, single: Boolean, onClick: () -> Un
     Box(
         modifier = base
             .then(interaction)
-            .heightIn(min = 36.dp)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            // One height for every chip: Tibetan labels get the Tibetan face but not its tall line.
+            .height(36.dp)
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, style = textStyleFor(label, SmallStyle.copy(fontWeight = FontWeight.Medium)), color = if (selected) bw.paper else bw.ink)
+        val style = textStyleFor(label, SmallStyle.copy(fontWeight = FontWeight.Medium))
+        Text(label, style = style.copy(lineHeight = style.fontSize * 1.2f), color = if (selected) bw.paper else bw.ink, maxLines = 1)
     }
 }
 
@@ -183,9 +189,10 @@ fun InkSwitchRow(title: String, description: String?, checked: Boolean, onChecke
             checked = checked,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = bw.ink,
-                checkedThumbColor = bw.paper,
-                checkedBorderColor = bw.ink,
+                // Switches that are on are blue (docs/design/COLORS.md).
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedBorderColor = MaterialTheme.colorScheme.primary,
                 uncheckedTrackColor = bw.line,
                 uncheckedThumbColor = bw.ink3,
                 uncheckedBorderColor = bw.line

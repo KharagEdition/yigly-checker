@@ -32,15 +32,17 @@ and feedback CSS), `Desktop/src/styles.css`.
 
 - Primary buttons are Ink. Blue is for switches, links, selected tabs and the ✨ button.
 - "On" states (assistant on, keyboard on, a finished setup step) are blue, never green.
-- Red and green appear only on text being checked. App errors ("No connection") use Ink or Mute
-  with an icon.
+- Red and green appear only on text being checked, with one exception: **Delete account** is red
+  (red outline and text) and asks you to type DELETE before it goes ahead. App errors ("No
+  connection") use Ink or Mute with an icon.
 - No purple, orange or yellow. One blue per theme.
 - One sans face: system sans on Android and iOS, Geist on the web, Segoe UI on Windows. Headings
   too. Tibetan text uses Noto Serif Tibetan.
 
 ## Settings
 
-One Settings screen on every platform, in three groups:
+One Settings screen on every platform: who you are at the top, then short groups of rows. Each
+row opens its own page (on the web, a section of the one page):
 
 - **Writing**: assistant in other apps (floating button, check while I type, blocked apps), the
   Yigly keyboard, writing preferences.
