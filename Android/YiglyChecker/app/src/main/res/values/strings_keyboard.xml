@@ -16,6 +16,12 @@
     <string name="kb_status_enabled">Enabled</string>
     <string name="kb_status_selected">Selected</string>
     <string name="kb_status_not_yet">Not yet</string>
+    <string name="kb_pill_section">Floating Yigly button</string>
+    <string name="kb_pill_step">Turn on Yigly in Settings › Accessibility. The floating Yigly button then shows next to any keyboard, Yigly’s too, whenever you type.</string>
+    <string name="kb_pill_on">On</string>
+    <string name="kb_pill_off">Off</string>
+    <string name="kb_pill_not_running">On in Settings, but your phone stopped it. Turn Yigly off and on again in Accessibility, and let Yigly run in the background (Battery › Unrestricted).</string>
+    <string name="kb_pill_open">Open Accessibility</string>
     <string name="kb_try_section">Try it here</string>
     <string name="kb_try_hint">Switch to Yigly, type, then tap ✨ to check your text.</string>
     <string name="kb_settings_section">Keyboard settings</string>

@@ -183,8 +183,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
 
     // MARK: - KeyboardHost
 
-    override val needsInputModeSwitchKey: Boolean
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) shouldOfferSwitchingToNextInputMethod() else true
+    // No 🌐 key on Android: the system's navigation bar has its own switch-keyboard button, and
+    // holding space opens the picker.
+    override val needsInputModeSwitchKey: Boolean get() = false
 
     override val returnKeyLabel: String
         get() {
@@ -205,6 +206,8 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
             if (!switchToNextInputMethod(false)) showPicker()
         } else showPicker()
     }
+
+    override fun showKeyboardPicker() = showPicker()
 
     private fun showPicker() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()

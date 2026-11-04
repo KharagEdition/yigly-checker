@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -120,6 +121,31 @@ data class KeyboardColors(
 private val LocalKeyboardColors = staticCompositionLocalOf { KeyboardColors.light }
 private val kb: KeyboardColors @Composable get() = LocalKeyboardColors.current
 
+/**
+ * Room to leave under the keys for the navigation bar. Since Android 13 the system draws the
+ * keyboard's own navigation row (hide and switch-keyboard buttons) inside the IME window, at the
+ * height of `navigation_bar_frame_height`. Some phones report only the thin gesture-bar inset, so
+ * the keys ended up under those buttons: take the larger of the two whenever there is a bar.
+ */
+@Composable
+private fun keyboardBottomInset(): androidx.compose.ui.unit.Dp {
+    val density = LocalDensity.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val nav = WindowInsets.navigationBars.getBottom(density)
+    val frame = remember(context) { imeNavigationRowPx(context) }
+    val px = if (nav > 0) maxOf(nav, frame) else 0
+    return with(density) { px.toDp() }
+}
+
+/** Height of the system's keyboard navigation row (0 before Android 13, which draws no such row). */
+private fun imeNavigationRowPx(context: android.content.Context): Int {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return 0
+    val res = context.resources
+    @android.annotation.SuppressLint("DiscouragedApi", "InternalInsetResource")
+    val id = res.getIdentifier("navigation_bar_frame_height", "dimen", "android")
+    return if (id != 0) res.getDimensionPixelSize(id) else (48 * res.displayMetrics.density).toInt()
+}
+
 /** The whole keyboard: top bar, then the keys or the ✨ panel, with the key popup floating over both. */
 @Composable
 fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boolean, onUpgrade: () -> Unit) {
@@ -128,12 +154,13 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
     YiglyTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalKeyboardColors provides colors) {
             var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-            // The IME window reaches under the gesture navigation bar: keep the keys above it.
+            // The IME window reaches under the navigation bar, where Android draws its own keyboard
+            // buttons (hide, switch keyboard): keep the keys above them.
             Box(
                 Modifier
                     .fillMaxWidth()
                     .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
-                    .navigationBarsPadding()
+                    .padding(bottom = keyboardBottomInset())
                     .height(KeyboardMetrics.barHeight + keysHeight(model))
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
@@ -420,6 +447,10 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     // Space-bar slide (as on Gboard and SwiftKey): each step of the finger moves the cursor by one.
                     val cursorStep = 12.dp.toPx()
                     var slid = 0
+                    // Holding space without sliding opens the keyboard picker (there is no 🌐 key on Android).
+                    var pickerShown = false
+                    val pickerHold = if (isSpace) Runnable { pickerShown = true; model.showKeyboardPicker() } else null
+                    pickerHold?.let { spaceHandler.postDelayed(it, SPACE_HOLD_MILLIS) }
                     // Follow the finger until it lifts.
                     while (true) {
                         val event = awaitPointerEvent()
@@ -427,7 +458,8 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         change.consume()
                         if (isSpace) {
                             val steps = ((change.position.x - down.position.x) / cursorStep).toInt()
-                            if (steps != slid) {
+                            if (steps != slid && !pickerShown) {
+                                pickerHold?.let { spaceHandler.removeCallbacks(it) }
                                 model.moveCursor(steps - slid)
                                 slid = steps
                             }
@@ -440,9 +472,10 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         if (!change.pressed) break
                     }
                     pressed = false
+                    pickerHold?.let { spaceHandler.removeCallbacks(it) }
                     if (isBackspace) {
                         model.stopRepeating()
-                    } else if (isSpace && slid != 0) {
+                    } else if (isSpace && (slid != 0 || pickerShown)) {
                         // The slide moved the cursor: no space.
                         press.release(key.id)
                     } else {
@@ -561,3 +594,8 @@ private fun KeyPopupOverlay(press: KeyPressState) {
 
 /** Character keys that type text share the page's letter size; space, return and function keys don't. */
 private fun KeySpec.usesLetterBand(): Boolean = style == KeyStyle.CHARACTER && action is KeyAction.Text
+
+/** How long space is held, without sliding, before the keyboard picker opens. */
+private const val SPACE_HOLD_MILLIS = 600L
+
+private val spaceHandler = android.os.Handler(android.os.Looper.getMainLooper())

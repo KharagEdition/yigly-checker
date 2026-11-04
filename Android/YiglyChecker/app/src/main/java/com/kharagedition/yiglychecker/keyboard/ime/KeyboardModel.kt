@@ -33,6 +33,8 @@ interface KeyboardHost {
     fun playHaptic()
     /** Opens the app on the keyboard's settings. */
     fun openSettings()
+    /** Opens the system list of keyboards (long press on space). */
+    fun showKeyboardPicker()
 }
 
 /**
@@ -151,6 +153,12 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         host?.playKeyFeedback()
         engine.handle(KeyAction.Backspace)
         sync()
+    }
+
+    /** Long press on space: the system keyboard picker. */
+    fun showKeyboardPicker() {
+        host?.playHaptic()
+        host?.showKeyboardPicker()
     }
 
     /** Space-bar slide: moves the cursor by [offset] characters. */
