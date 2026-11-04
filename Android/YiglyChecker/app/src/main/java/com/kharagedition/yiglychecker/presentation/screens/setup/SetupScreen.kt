@@ -52,7 +52,6 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.presentation.components.AccessibilityConsentDialog
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.openAccessibilitySettingsWithConsent
-import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
 
 /**
@@ -178,7 +177,7 @@ fun SetupScreen(
 @Composable
 private fun StepCard(done: Boolean, onOpenSettings: () -> Unit) {
     val borderColor by androidx.compose.animation.animateColorAsState(
-        if (done) MaterialTheme.extra.success else MaterialTheme.colorScheme.primary,
+        if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary,
         tween(300),
         label = "stepBorder"
     )
@@ -197,7 +196,7 @@ private fun StepCard(done: Boolean, onOpenSettings: () -> Unit) {
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(if (done) MaterialTheme.extra.success else MaterialTheme.colorScheme.primaryContainer),
+                .background(if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             AnimatedContent(

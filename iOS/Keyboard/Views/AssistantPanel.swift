@@ -459,7 +459,7 @@ private func isTibetan(_ text: String) -> Bool {
     text.unicodeScalars.contains { (0x0F00...0x0FFF).contains($0.value) }
 }
 
-/// A result: serif text, 10 pt radius, 1 pt `line` border; the chosen one 1.5 pt `ink`.
+/// A result: sans text, 10 pt radius, 1 pt `line` border; the chosen one 1.5 pt `ink`.
 private struct ResultCard: View {
     let text: String
     let selected: Bool
@@ -469,7 +469,7 @@ private struct ResultCard: View {
     var body: some View {
         let tibetan = isTibetan(text)
         Text(text)
-            .font(.system(size: tibetan ? 18 : 15, design: .serif))
+            .font(.system(size: tibetan ? 18 : 15))
             .lineSpacing(tibetan ? 4 : 2)
             .foregroundColor(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)

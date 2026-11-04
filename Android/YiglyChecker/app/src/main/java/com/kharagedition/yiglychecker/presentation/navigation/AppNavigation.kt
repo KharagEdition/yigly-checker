@@ -204,6 +204,7 @@ fun AppNavigation(
                         onAppSettingsClick = { navController.navigate(Screen.AppSettings.route) },
                         onNotificationsClick = { navController.navigate(Screen.Notifications.route) },
                         onHelpSupportClick = { navController.navigate(Screen.HelpSupport.route) },
+                        onKeyboardClick = { navController.navigate(Screen.KeyboardSetup.route) },
                         onUpgradeClick = openPlans
                     )
                 }

@@ -328,22 +328,24 @@ private fun Greeting(firstName: String?) {
 
 @Composable
 private fun AssistantCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
-    val container = if (enabled) MaterialTheme.extra.successContainer else MaterialTheme.colorScheme.surfaceVariant
-    val accent = if (enabled) MaterialTheme.extra.success else MaterialTheme.colorScheme.onSurfaceVariant
+    // White card, blue when on (green is kept for writing fixes).
+    val accent = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val tile = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(container)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
             .clickable { onToggle(!enabled) }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(accent),
+            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tile),
             contentAlignment = Alignment.Center
-        ) { Text("Y", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold) }
+        ) { Text("Y", color = accent, fontWeight = FontWeight.Bold) }
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(if (enabled) R.string.s_assistant_on else R.string.s_assistant_off),
@@ -359,7 +361,7 @@ private fun AssistantCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
             checked = enabled,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.extra.success,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
                 checkedThumbColor = MaterialTheme.colorScheme.background,
                 uncheckedTrackColor = MaterialTheme.colorScheme.outline,
                 uncheckedThumbColor = MaterialTheme.colorScheme.surface,

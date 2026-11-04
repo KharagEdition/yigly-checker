@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -82,9 +83,10 @@ import java.util.Locale
 private const val SUPPORT_EMAIL = "support@yiglychecker.com"
 
 /**
- * "Profile & plan" (docs/design/PROFILE.md): Account, Plan & usage, About you, Writing preferences,
- * Privacy & data, in black and white. Every change saves on its own; each section's header says
- * whether it saved.
+ * Settings (docs/design/PROFILE.md, docs/design/COLORS.md): the one settings screen, in three
+ * groups. Writing: preferences, the assistant in other apps, the keyboard. App: language, theme,
+ * notifications. Account: plan, about you, privacy and data, help. Every change saves on its own;
+ * each section's header says whether it saved.
  */
 @Composable
 fun ProfileScreen(
@@ -94,6 +96,7 @@ fun ProfileScreen(
     onAppSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
     onHelpSupportClick: () -> Unit,
+    onKeyboardClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -128,11 +131,31 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     AccountSection(state, onSignOut = { confirmLogout = true })
+
+                    GroupLabel(stringResource(R.string.p_group_writing))
+                    LinksCard {
+                        LinkRow(stringResource(R.string.p_link_assistant), stringResource(R.string.p_link_assistant_desc), onSettingsClick)
+                        HorizontalDivider(color = bw.line)
+                        LinkRow(stringResource(R.string.p_link_keyboard), stringResource(R.string.p_link_keyboard_desc), onKeyboardClick)
+                    }
+                    PreferencesSection(state, viewModel)
+
+                    GroupLabel(stringResource(R.string.p_group_app))
+                    LinksCard {
+                        LinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), null, onAppSettingsClick)
+                        HorizontalDivider(color = bw.line)
+                        LinkRow(stringResource(R.string.s_notifications), null, onNotificationsClick)
+                    }
+
+                    GroupLabel(stringResource(R.string.p_group_account))
                     PlanSection(state.quota, onUpgradeClick)
                     AboutSection(state, viewModel)
-                    PreferencesSection(state, viewModel)
                     PrivacySection(state, viewModel, context)
-                    MoreSection(onSettingsClick, onAppSettingsClick, onNotificationsClick, onHelpSupportClick, viewModel::reportProblem)
+                    LinksCard {
+                        LinkRow(stringResource(R.string.s_help), null, onHelpSupportClick)
+                        HorizontalDivider(color = bw.line)
+                        LinkRow(stringResource(R.string.f_report_title), null, viewModel::reportProblem)
+                    }
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -655,7 +678,7 @@ private fun DeviceRow(name: String, detail: String) {
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(name, style = HeadingStyle.copy(fontFamily = null, fontSize = 15.sp), color = bw.ink, modifier = Modifier.weight(1f))
+        Text(name, style = HeadingStyle.copy(fontSize = 15.sp), color = bw.ink, modifier = Modifier.weight(1f))
         Text(detail, fontSize = 13.sp, color = bw.ink3)
     }
 }
@@ -675,38 +698,46 @@ private fun emailSupport(context: Context, subject: String, noEmailMessage: Stri
 
 // ── More (the app's other settings screens) ─────────────────────────────
 
+/** Small uppercase label over a group of settings: Writing, App, Account. */
 @Composable
-private fun MoreSection(
-    onSettingsClick: () -> Unit,
-    onAppSettingsClick: () -> Unit,
-    onNotificationsClick: () -> Unit,
-    onHelpSupportClick: () -> Unit,
-    onReportProblem: () -> Unit
-) {
-    SectionCard(title = stringResource(R.string.p_more)) {
-        LinkRow(stringResource(R.string.s_settings), onSettingsClick)
-        HorizontalDivider(color = bw.line)
-        LinkRow(stringResource(R.string.s_app_language) + " · " + stringResource(R.string.s_theme), onAppSettingsClick)
-        HorizontalDivider(color = bw.line)
-        LinkRow(stringResource(R.string.s_notifications), onNotificationsClick)
-        HorizontalDivider(color = bw.line)
-        LinkRow(stringResource(R.string.s_help), onHelpSupportClick)
-        HorizontalDivider(color = bw.line)
-        LinkRow(stringResource(R.string.f_report_title), onReportProblem)
-    }
+private fun GroupLabel(text: String) {
+    Text(
+        text.uppercase(),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.8.sp,
+        color = bw.ink3,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() }
+    )
+}
+
+/** A card of rows that open another screen. */
+@Composable
+private fun LinksCard(content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(bw.panel)
+            .border(1.dp, bw.line, CardShape)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    ) { content() }
 }
 
 @Composable
-private fun LinkRow(text: String, onClick: () -> Unit) {
+private fun LinkRow(text: String, description: String?, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .heightIn(min = 48.dp)
+            .heightIn(min = 52.dp)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text, fontSize = 15.sp, color = bw.ink, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(text, fontSize = 15.sp, color = bw.ink)
+            if (description != null) Text(description, fontSize = 13.sp, color = bw.ink2)
+        }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = bw.ink3)
     }
 }

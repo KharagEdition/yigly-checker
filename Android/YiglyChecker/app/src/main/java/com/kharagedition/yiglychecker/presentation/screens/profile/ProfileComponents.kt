@@ -55,7 +55,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,7 +66,7 @@ import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 private val FieldShape = RoundedCornerShape(10.dp)
 
 /** Headings are serif. */
-val HeadingStyle = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp)
+val HeadingStyle = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp)
 private val LabelStyle = TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp)
 private val BodyStyle = TextStyle(fontSize = 15.sp, lineHeight = 21.sp)
 private val SmallStyle = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)

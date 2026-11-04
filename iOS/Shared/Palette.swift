@@ -1,23 +1,34 @@
 import SwiftUI
 import UIKit
 
-/// Black-and-white tokens from docs/design/PROFILE.md ("Look"). Asset-free:
+/// The Yigly palette (docs/design/COLORS.md), same values on web and Android:
+/// black, white and blue for the interface; red and green only for writing
+/// marks (a mistake, its fix). Asset-free:
 /// each colour resolves to its light or dark value from the trait collection.
 /// Compiled into both the app and the keyboard (project.yml: `Shared/`); the
 /// keyboard follows the system appearance like any extension.
 enum Palette {
     /// Page background.
-    static let paper = dynamic(light: 0xFAFAFA, dark: 0x141414)
+    static let paper = dynamic(light: 0xF6F7F9, dark: 0x0E1013)
     /// Cards.
-    static let panel = dynamic(light: 0xFFFFFF, dark: 0x1C1C1C)
+    static let panel = dynamic(light: 0xFFFFFF, dark: 0x17191D)
     /// Text, primary buttons, selected chips, switches on, bars.
-    static let ink = dynamic(light: 0x111111, dark: 0xF2F2F2)
+    static let ink = dynamic(light: 0x111418, dark: 0xECEEF1)
     /// Secondary text.
-    static let ink2 = dynamic(light: 0x555555, dark: 0xB0B0B0)
+    static let ink2 = dynamic(light: 0x5F6670, dark: 0x9AA1AB)
     /// Hints, captions.
-    static let ink3 = dynamic(light: 0x8A8A8A, dark: 0x7A7A7A)
+    static let ink3 = dynamic(light: 0x8A9099, dark: 0x6E757F)
     /// Card borders, inputs, empty bar track.
-    static let line = dynamic(light: 0xE4E4E4, dark: 0x2E2E2E)
+    static let line = dynamic(light: 0xE3E6EA, dark: 0x2C3036)
+    /// The one brand colour: switches, links, selected tabs, ✨.
+    static let blue = dynamic(light: 0x1155CC, dark: 0x8AB4F8)
+    static let blueSoft = dynamic(light: 0xE8F0FE, dark: 0x1A2A44)
+    /// Writing marks only: a mistake…
+    static let red = dynamic(light: 0xD93025, dark: 0xF28B82)
+    static let redSoft = dynamic(light: 0xFCE8E6, dark: 0x3A2321)
+    /// …and its fix.
+    static let green = dynamic(light: 0x1E8E3E, dark: 0x81C995)
+    static let greenSoft = dynamic(light: 0xE6F4EA, dark: 0x1E3A28)
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -35,9 +46,9 @@ private extension UIColor {
     }
 }
 
-/// Serif headings, system sans for everything else (spec: iOS uses the `.serif` design).
+/// Headings in the system sans, like everything else (one face on every platform).
 extension Font {
     static func heading(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .medium, design: .serif)
+        .system(size: size, weight: .semibold)
     }
 }

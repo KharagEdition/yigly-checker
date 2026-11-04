@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import YiglyCore
 
-/// Keyboard preferences (App Group `UserDefaults`, read by the keyboard through
-/// `KeyboardSettings`), links, sign out and account deletion.
+/// The one settings screen, grouped as on Android and web: Writing (keyboard
+/// preferences in the App Group `UserDefaults`, read through `KeyboardSettings`),
+/// App (profile, history), About, and Account (sign out, deletion).
 struct SettingsView: View {
     private typealias Key = KeyboardSettings.Key
 
@@ -38,18 +39,21 @@ struct SettingsView: View {
                             .navigationTitle("Keyboard setup")
                     }
                 } header: {
-                    Text("Keyboard")
+                    Text("Writing")
                 } footer: {
                     Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.")
                 }
 
                 Section {
+                    NavigationLink("Writing preferences, plan and privacy") {
+                        ProfileView(api: session.api)
+                    }
                     Toggle("Keep history on this iPhone", isOn: $saveHistory)
                     if !saveHistory {
                         Button("Delete saved history", role: .destructive) { HistoryStore.shared.clear() }
                     }
                 } header: {
-                    Text("History")
+                    Text("App")
                 }
 
                 Section("About") {

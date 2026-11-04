@@ -23,8 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The black-and-white tokens (docs/design/PROFILE.md, "Look"), shared by the Profile screen and the
- * assistant sheet (docs/design/ASSISTANT.md).
+ * The black-and-white tokens (docs/design/PROFILE.md, "Look"), shared by the Settings screen and the
+ * assistant sheet (docs/design/ASSISTANT.md). Same neutrals as [YiglyPalette]: one palette for the
+ * whole app (docs/design/COLORS.md).
  */
 @Immutable
 data class BwColors(
@@ -37,21 +38,21 @@ data class BwColors(
 )
 
 val BwLight = BwColors(
-    paper = Color(0xFFFAFAFA),
+    paper = Color(0xFFF6F7F9),
     panel = Color(0xFFFFFFFF),
-    ink = Color(0xFF111111),
-    ink2 = Color(0xFF555555),
-    ink3 = Color(0xFF8A8A8A),
-    line = Color(0xFFE4E4E4)
+    ink = Color(0xFF111418),
+    ink2 = Color(0xFF5F6670),
+    ink3 = Color(0xFF8A9099),
+    line = Color(0xFFE3E6EA)
 )
 
 val BwDark = BwColors(
-    paper = Color(0xFF141414),
-    panel = Color(0xFF1C1C1C),
-    ink = Color(0xFFF2F2F2),
-    ink2 = Color(0xFFB0B0B0),
-    ink3 = Color(0xFF7A7A7A),
-    line = Color(0xFF2E2E2E)
+    paper = Color(0xFF0E1013),
+    panel = Color(0xFF17191D),
+    ink = Color(0xFFECEEF1),
+    ink2 = Color(0xFF9AA1AB),
+    ink3 = Color(0xFF6E757F),
+    line = Color(0xFF2C3036)
 )
 
 private val LocalBwColors = staticCompositionLocalOf { BwLight }

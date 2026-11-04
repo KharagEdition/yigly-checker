@@ -108,7 +108,7 @@ struct AccountView: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     ProgressView(value: quota.fractionUsed)
-                        .tint(quota.isExceeded ? .red : .accentColor)
+                        .tint(quota.isExceeded ? Palette.ink : .accentColor)
                     HStack {
                         Text("\(quota.used.totalTokens.formatted()) of \(quota.limits.dailyTokens.formatted()) tokens used")
                         Spacer()
@@ -124,7 +124,7 @@ struct AccountView: View {
             } else if model.isLoading {
                 HStack { ProgressView(); Text("Loading your plan…").foregroundColor(.secondary) }
             } else if let error = model.errorMessage {
-                Text(error).foregroundColor(.red).font(.footnote)
+                Text(error).foregroundColor(Palette.ink2).font(.footnote)
                 Button("Try again") { Task { await reload() } }
             }
         } header: {
