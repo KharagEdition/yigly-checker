@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Profile & plan screen (docs/design/PROFILE.md). English only for now; other locales fall back. -->
 <resources>
-    <string name="p_title">Profile &amp; plan</string>
+    <string name="p_title">Settings</string>
+    <string name="p_group_writing">Writing</string>
+    <string name="p_group_app">App</string>
+    <string name="p_group_account">Account</string>
+    <string name="p_link_assistant">Assistant in other apps</string>
+    <string name="p_link_assistant_desc">Floating button, check while I type, blocked apps</string>
+    <string name="p_link_keyboard">Yigly keyboard</string>
+    <string name="p_link_keyboard_desc">Turn on, layout, Wylie, autocorrect, clipboard</string>
     <string name="p_back">Back</string>
 
     <!-- Section status -->

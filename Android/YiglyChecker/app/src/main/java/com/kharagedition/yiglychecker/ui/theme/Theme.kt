@@ -20,28 +20,28 @@ import androidx.compose.ui.graphics.Color
 object YiglyPalette {
     // Light
     val LightBackground = Color(0xFFFFFFFF)
-    val LightSurface = Color(0xFFF5F6F8)
+    val LightSurface = Color(0xFFF6F7F9)
     val LightCard = Color(0xFFFFFFFF)
-    val LightInk = Color(0xFF17191C)
-    val LightMute = Color(0xFF5F6368)
-    val LightLine = Color(0xFFE6E8EB)
+    val LightInk = Color(0xFF111418)
+    val LightMute = Color(0xFF5F6670)
+    val LightLine = Color(0xFFE3E6EA)
     val LightAccent = Color(0xFF1155CC)
     val LightAccentSubtle = Color(0xFFE8F0FE)
     val LightOnAccent = Color(0xFFFFFFFF)
-    val LightError = Color(0xFFC5221F)
+    val LightError = Color(0xFFD93025)
     val LightErrorSubtle = Color(0xFFFCE8E6)
     val LightSuccess = Color(0xFF1E8E3E)
     val LightSuccessSubtle = Color(0xFFE6F4EA)
-    val LightWarning = Color(0xFFE37400)
+    val LightWarning = Color(0xFF1155CC)
     val LightInsert = Color(0xFFCEEAD6)
 
     // Dark
-    val DarkBackground = Color(0xFF121316)
-    val DarkSurface = Color(0xFF1C1D21)
-    val DarkCard = Color(0xFF2B2D33)
+    val DarkBackground = Color(0xFF0E1013)
+    val DarkSurface = Color(0xFF17191D)
+    val DarkCard = Color(0xFF1F2227)
     val DarkInk = Color(0xFFECEDEF)
-    val DarkMute = Color(0xFFA3A7AE)
-    val DarkLine = Color(0xFF454951)
+    val DarkMute = Color(0xFF9AA1AB)
+    val DarkLine = Color(0xFF2C3036)
     val DarkAccent = Color(0xFF8AB4F8)
     val DarkAccentSubtle = Color(0xFF1A2A44)
     val DarkOnAccent = Color(0xFF0B1D36)
@@ -49,7 +49,7 @@ object YiglyPalette {
     val DarkErrorSubtle = Color(0xFF3A2321)
     val DarkSuccess = Color(0xFF81C995)
     val DarkSuccessSubtle = Color(0xFF1E3A28)
-    val DarkWarning = Color(0xFFFDD663)
+    val DarkWarning = Color(0xFF8AB4F8)
     val DarkInsert = Color(0xFF1E4D3A)
 }
 
@@ -81,7 +81,7 @@ private val DarkExtra = ExtraColors(
     warning = YiglyPalette.DarkWarning,
     insert = YiglyPalette.DarkInsert,
     card = YiglyPalette.DarkCard,
-    sheet = Color(0xFF1B1C20)
+    sheet = Color(0xFF17191D)
 )
 
 private val LocalExtraColors = staticCompositionLocalOf { LightExtra }

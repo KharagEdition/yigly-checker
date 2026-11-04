@@ -36,7 +36,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
@@ -85,13 +84,13 @@ fun IssueType.labelRes(): Int = when (this) {
 // ── Black-and-white type for the sheet ──────────────────────────────────
 
 /** Tab titles and section headings. */
-internal val SheetTitleStyle = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp)
+internal val SheetTitleStyle = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp)
 internal val SheetBodyStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
 internal val SheetSmallStyle = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
 
-/** Result text: serif; Tibetan in the Tibetan face, one step larger. */
+/** Result text: Tibetan in the Tibetan face, one step larger. */
 internal fun resultStyle(text: String, fontSize: TextUnit = 16.sp): TextStyle =
-    textStyleFor(text, TextStyle(fontFamily = FontFamily.Serif, fontSize = fontSize, lineHeight = fontSize * 1.5f))
+    textStyleFor(text, TextStyle(fontSize = fontSize, lineHeight = fontSize * 1.5f))
 
 /**
  * Text with some character ranges marked as changed (what Improve changed): ink, bold, on a `line` tint.

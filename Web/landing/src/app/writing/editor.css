@@ -7,20 +7,20 @@
 .yg {
   /* Black and white (docs/design/PROFILE.md). Colour is kept only for the underlines
      that mark mistakes (orange) and clarity (blue), so they stay easy to spot. */
-  --yg-paper: #fafafa;
+  --yg-paper: #f6f7f9;
   --yg-panel: #ffffff;
-  --yg-ink: #111111;
-  --yg-ink-2: #555555;
-  --yg-ink-3: #8a8a8a;
-  --yg-line: #e4e4e4;
-  --yg-line-2: #f2f2f2;
-  --yg-hover: #f0f0f0;
+  --yg-ink: #111418;
+  --yg-ink-2: #5f6670;
+  --yg-ink-3: #8a9099;
+  --yg-line: #e3e6ea;
+  --yg-line-2: #eef0f3;
+  --yg-hover: #eef0f3;
   --yg-accent: var(--yg-ink);
   --yg-accent-soft: var(--yg-line-2);
-  --yg-red: #c2410c;
-  --yg-red-soft: #fdece3;
-  --yg-blue: #1d4ed8;
-  --yg-blue-soft: #e8eefc;
+  --yg-red: #d93025;
+  --yg-red-soft: #fce8e6;
+  --yg-blue: #1155cc;
+  --yg-blue-soft: #e8f0fe;
   --yg-green: var(--yg-ink);
   --yg-green-soft: var(--yg-line-2);
   --yg-gold: var(--yg-ink);
@@ -30,16 +30,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .yg {
-    --yg-paper: #141414; --yg-panel: #1c1c1c; --yg-ink: #f2f2f2; --yg-ink-2: #b0b0b0; --yg-ink-3: #7a7a7a;
-    --yg-line: #2e2e2e; --yg-line-2: #232323; --yg-hover: #262626;
-    --yg-red: #f08a5d; --yg-red-soft: #3b2619; --yg-blue: #8aa8f5; --yg-blue-soft: #1f2740;
+    --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #6e757f;
+    --yg-line: #2c3036; --yg-line-2: #1f2227; --yg-hover: #1f2227;
+    --yg-red: #f28b82; --yg-red-soft: #3a2321; --yg-blue: #8ab4f8; --yg-blue-soft: #1a2a44;
     --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 }
 :root[data-theme="dark"] .yg {
-  --yg-paper: #141414; --yg-panel: #1c1c1c; --yg-ink: #f2f2f2; --yg-ink-2: #b0b0b0; --yg-ink-3: #7a7a7a;
-  --yg-line: #2e2e2e; --yg-line-2: #232323; --yg-hover: #262626;
-  --yg-red: #f08a5d; --yg-red-soft: #3b2619; --yg-blue: #8aa8f5; --yg-blue-soft: #1f2740;
+  --yg-paper: #0e1013; --yg-panel: #17191d; --yg-ink: #eceef1; --yg-ink-2: #9aa1ab; --yg-ink-3: #6e757f;
+  --yg-line: #2c3036; --yg-line-2: #1f2227; --yg-hover: #1f2227;
+  --yg-red: #f28b82; --yg-red-soft: #3a2321; --yg-blue: #8ab4f8; --yg-blue-soft: #1a2a44;
   --yg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
@@ -82,7 +82,7 @@
 
 /* The document is the writing surface, not a control: no focus ring around it. */
 .yg-editor .ProseMirror:focus-visible { outline: none; box-shadow: none; }
-.yg-editor .ProseMirror { outline: none; min-height: 55vh; font: 19px/1.75 var(--font-doc), var(--font-tibetan), Georgia, serif; color: var(--yg-ink); }
+.yg-editor .ProseMirror { outline: none; min-height: 55vh; font: 19px/1.75 var(--font-ui), var(--font-tibetan), system-ui, sans-serif; color: var(--yg-ink); }
 .yg-editor .ProseMirror p { margin: 0 0 0.9em; }
 .yg-editor .ProseMirror h1 { font-size: 1.6em; line-height: 1.3; font-weight: 500; margin: 0.6em 0 0.5em; }
 .yg-editor .ProseMirror h2 { font-size: 1.3em; line-height: 1.35; font-weight: 500; margin: 0.6em 0 0.4em; }
@@ -162,7 +162,7 @@
 
 /* results */
 .yg-result { border: 1px solid var(--yg-line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-.yg-result p { margin: 0 0 10px; font: 16px/1.65 var(--font-doc), var(--font-tibetan), Georgia, serif; white-space: pre-wrap; }
+.yg-result p { margin: 0 0 10px; font: 16px/1.65 var(--font-ui), var(--font-tibetan), system-ui, sans-serif; white-space: pre-wrap; }
 .yg-result p.bo { font-family: var(--font-tibetan), serif; font-size: 20px; line-height: 1.9; }
 .yg-skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--yg-line-2), var(--yg-line), var(--yg-line-2)); background-size: 200% 100%; animation: yg-sh 1.2s infinite; margin: 6px 0; }
 @keyframes yg-sh { to { background-position: -200% 0; } }

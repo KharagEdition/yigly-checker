@@ -1,4 +1,4 @@
-# Profile & plan — one design for web, Android and iOS
+# Settings — one design for web, Android and iOS
 
 Mockup: [`profile-mockup.html`](profile-mockup.html) (open in a browser; "Preview as" switches plans).
 Every platform follows this document. When it changes, change all three.

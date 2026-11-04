@@ -68,7 +68,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -212,7 +211,7 @@ fun LoginScreen(
 private fun Heading(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif),
+        style = MaterialTheme.typography.headlineMedium,
         color = bw.ink
     )
 }

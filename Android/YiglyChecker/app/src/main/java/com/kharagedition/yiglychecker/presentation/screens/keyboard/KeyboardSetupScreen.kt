@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +63,6 @@ import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
 import com.kharagedition.yiglychecker.utils.openAccessibilitySettings
-import com.kharagedition.yiglychecker.ui.theme.extra
 
 /**
  * How to turn the Yigly keyboard on, a field to try it in, and its switches: the Android version
@@ -220,20 +220,22 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit) {
 /** Home card: whether the keyboard is on, opening the setup screen. */
 @Composable
 fun KeyboardHomeCard(enabled: Boolean, onClick: () -> Unit) {
-    val container = if (enabled) MaterialTheme.extra.successContainer else MaterialTheme.colorScheme.surfaceVariant
-    val accent = if (enabled) MaterialTheme.extra.success else MaterialTheme.colorScheme.onSurfaceVariant
+    // White card, blue when on (green is kept for writing fixes).
+    val accent = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val tile = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(container)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(accent), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Keyboard, contentDescription = null, tint = MaterialTheme.colorScheme.background)
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tile), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Keyboard, contentDescription = null, tint = accent)
         }
         Column(Modifier.weight(1f)) {
             Text(stringResource(if (enabled) R.string.kb_home_card_on else R.string.kb_home_card_off), style = MaterialTheme.typography.titleSmall)
@@ -289,7 +291,7 @@ private fun SetupStep(number: Int, text: String, done: Boolean?, status: String?
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
             Modifier.size(22.dp).clip(CircleShape)
-                .background(if (done == true) MaterialTheme.extra.success else MaterialTheme.colorScheme.primaryContainer),
+                .background(if (done == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             if (done == true) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
@@ -299,7 +301,7 @@ private fun SetupStep(number: Int, text: String, done: Boolean?, status: String?
             Text(text, style = MaterialTheme.typography.bodyMedium)
             if (status != null) {
                 Text(status, style = MaterialTheme.typography.bodySmall,
-                    color = if (done == true) MaterialTheme.extra.success else MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = if (done == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
