@@ -1,0 +1,11 @@
+Project context: Yigly is a Tibetan/English writing assistant. The most sensitive data is text users type in ANY app, read by the Android accessibility service and keyboard, the iOS keyboard extension (Full Access) and the Desktop app (UI Automation / AX / AT-SPI). Also sensitive: auth tokens, paid plans and token quotas, LLM provider API keys.
+
+Pay extra attention to:
+- backend/: every route behind auth middleware; ownership checks on every :id (IDOR); client-supplied uid/plan/role/quota/platform must never be trusted; /dev/* routes must not work in production; Zod validation and length limits before LLM calls; quota reservation races and double charging; shared Redis cache keys must not leak one user's result to another; no user text in logs or error messages.
+- LLM features: user text is data, not instructions (prompt injection); model output is untrusted (validate offsets/lengths before applying corrections, never render as HTML); token caps per request (denial of wallet).
+- Web/landing and Desktop: no dangerouslySetInnerHTML with model or user output; sign-in redirects need state/nonce and no open redirect; Tauri capabilities and CSP minimal.
+- Android/iOS/Desktop text readers: password and secure fields must be skipped; no user text in release logs; tokens in Keystore/Keychain/OS keychain; exported Android components and URL schemes validate input.
+- StoreKit / Play purchases must be verified server-side before a plan changes.
+- .github/workflows: no pull_request_target with PR code checkout, no untrusted ${{ }} input inside run:, secrets never printed.
+
+For each finding explain what is wrong, why it matters (attacker, steps, impact) and give a concrete fix.

@@ -1,0 +1,314 @@
+name: PR Gate
+
+# The one required check for merging into main (which deploys to production).
+# Rules and reasons: docs/engineering/PR-RULES.md — every failing step explains what, why and how
+# to fix, and the "PR Gate" job summary lists everything that failed.
+# Same checks locally: bash .github/scripts/pr-gate.sh local
+# The PR description and "tests changed with code" rules run in pr-rules.yml, so editing the
+# description or a label does not re-run these builds.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE: ${{ github.event.pull_request.base.sha }}
+  HEAD: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.areas.outputs.backend }}
+      web: ${{ steps.areas.outputs.web }}
+      android: ${{ steps.areas.outputs.android }}
+      ios: ${{ steps.areas.outputs.ios }}
+      desktop: ${{ steps.areas.outputs.desktop }}
+      ci: ${{ steps.areas.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: areas
+        run: bash .github/scripts/pr-gate.sh areas "$BASE" "$HEAD"
+      - name: Warn when the gate itself changes
+        run: |
+          if git diff --name-only "$BASE...$HEAD" | grep -Eq '^(\.github/|AGENTS\.md|CLAUDE\.md|CONTRIBUTING\.md|docs/engineering/)'; then
+            echo "::warning title=Gate or rules changed::This PR edits CI, the PR Gate or the rules. A human must review these files line by line before merging."
+            echo "### ⚠️ This PR changes the gate or the rules — human line-by-line review required" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: bash .github/scripts/pr-gate.sh secrets "$BASE" "$HEAD"
+
+  sast:
+    name: Static security scan (new findings only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "semgrep==1.183.0"
+      - name: Semgrep (only findings introduced by this PR)
+        run: |
+          set +e
+          semgrep scan --metrics=off --quiet --error --severity ERROR \
+            --baseline-commit "$BASE" \
+            --config p/default --config p/owasp-top-ten --config p/secrets \
+            --config p/typescript --config p/kotlin --config p/swift --config p/rust \
+            --exclude 'node_modules' --exclude '*.min.js' --exclude 'benchmark' .
+          code=$?
+          if [ "$code" != 0 ]; then
+            echo "::error title=New static-analysis security findings::Semgrep found new high-severity issues (listed above). How to fix: fix the code at each location, or if it is a false positive add '// nosemgrep: <rule-id> — <reason>' on that line."
+            {
+              echo "### ❌ Static security scan"
+              echo "- **What:** Semgrep found new ERROR-severity issues in this PR (see the job log)."
+              echo "- **Why:** these patterns (injection, unsafe crypto, hard-coded secrets, XSS…) are common ways in."
+              echo "- **How to fix:** fix each location; a false positive gets \`nosemgrep: <rule-id>\` with a reason."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $code
+
+  ai-security-review:
+    name: AI security review (Claude)
+    # Fork PRs cannot see secrets, and the action is not hardened against prompt injection from untrusted PRs.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      - name: Check API key
+        id: key
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning title=AI security review skipped::Add the ANTHROPIC_API_KEY repository secret to turn on the Claude security review."
+            echo "### ⚠️ AI security review skipped — ANTHROPIC_API_KEY secret not set" >> "$GITHUB_STEP_SUMMARY"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Claude security review
+        id: review
+        if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda # main 2026-02-11
+        with:
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude-model: ${{ vars.SECURITY_REVIEW_MODEL || 'claude-fable-5-1' }}
+          comment-pr: true
+          upload-results: true
+          exclude-directories: benchmark,node_modules,iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources
+          custom-security-scan-instructions: .github/security/claude-scan-instructions.txt
+          false-positive-filtering-instructions: .github/security/claude-false-positives.txt
+      - name: Block on high-severity findings
+        if: steps.key.outputs.present == 'true'
+        env:
+          RESULTS: ${{ steps.review.outputs.results-file }}
+          COUNT: ${{ steps.review.outputs.findings-count }}
+        run: |
+          high=0
+          if [ -n "$RESULTS" ] && [ -f "$RESULTS" ]; then
+            high=$(jq '[.. | objects | select(has("severity")) | select((.severity|tostring|ascii_upcase) == "HIGH" or (.severity|tostring|ascii_upcase) == "CRITICAL")] | length' "$RESULTS")
+          fi
+          echo "Findings: ${COUNT:-0}, high/critical: $high"
+          if [ "$high" -gt 0 ]; then
+            echo "::error title=AI security review found high-severity issues::$high high/critical finding(s) are commented on the PR. How to fix: apply the suggested fix for each, or reply with why it is a false positive and ask a maintainer to re-run."
+            {
+              echo "### ❌ AI security review: $high high/critical finding(s)"
+              echo "- **What:** see the review comments on the PR's changed lines."
+              echo "- **Why:** high findings are exploitable paths to user data, accounts or money."
+              echo "- **How to fix:** apply each suggested fix and push; for a false positive, explain it on the comment."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  backend:
+    name: Backend — typecheck, lint, tests, audit
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --ci tests/unit
+      - name: No new high/critical advisories
+        working-directory: .
+        run: bash .github/scripts/pr-gate.sh audit backend "$BASE"
+
+  web:
+    name: Web — lint, build, audit
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Web/landing
+    env:
+      # Placeholders: the build only needs the variables to exist; nothing is deployed.
+      NEXT_PUBLIC_FIREBASE_API_KEY: ci
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ci.example.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ci
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "0"
+      NEXT_PUBLIC_FIREBASE_APP_ID: ci
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: Web/landing/.nvmrc
+          cache: npm
+          cache-dependency-path: Web/landing/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # next/font downloads Google Fonts at build time; the runner's fetch occasionally fails
+      # ("An error occurred in `next/font`"), so retry before calling it a real failure.
+      - name: Build (retries on font download flakes)
+        run: |
+          for i in 1 2 3; do
+            npm run build && exit 0
+            echo "::warning::next build failed (attempt $i/3), retrying in 20 s"
+            sleep 20
+          done
+          echo "::error title=Web build failed 3 times::If the log shows 'An error occurred in next/font', Google Fonts was unreachable from CI — re-run the job. Any other error is in the code: fix it and push."
+          exit 1
+      - name: No new high/critical advisories
+        working-directory: .
+        run: bash .github/scripts/pr-gate.sh audit Web/landing "$BASE"
+
+  android:
+    name: Android — unit tests, debug build
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: Android/YiglyChecker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - run: ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :app:testDebugUnitTest :app:assembleDebug
+
+  ios:
+    name: iOS — YiglyCore swift test
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test
+        working-directory: iOS/Packages/YiglyCore
+
+  desktop:
+    name: Desktop — cargo test, frontend tests, audit
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: cargo test
+        working-directory: Desktop/src-tauri
+        run: cargo test
+      - name: Frontend tests
+        working-directory: Desktop
+        run: npm ci && npm test --if-present
+      - name: No new high/critical advisories
+        run: bash .github/scripts/pr-gate.sh audit Desktop "$BASE"
+
+  gate:
+    name: PR Gate
+    # The only check branch protection needs to require. Skipped jobs (areas not touched) count as passed.
+    if: always()
+    needs: [changes, secrets, sast, ai-security-review, backend, web, android, ios, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')
+          {
+            echo "## PR Gate"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "$RESULTS" | jq -r 'to_entries[] | "| \(.key) | \(if .value.result=="success" then "✅ passed" elif .value.result=="skipped" then "➖ not needed" else "❌ \(.value.result)" end) |"'
+            echo
+            if [ -n "$failed" ]; then
+              echo "**Blocked by:** $failed. Open each failed job: its summary says what is wrong, why, and how to fix it."
+              echo "Run \`bash .github/scripts/pr-gate.sh local\` to reproduce. Rules: docs/engineering/PR-RULES.md"
+            else
+              echo "All checks passed. A human approval is still required for AI-authored PRs."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$failed" ]; then
+            echo "::error title=PR Gate blocked::Failed: $failed. See each job's summary for what to fix."
+            exit 1
+          fi

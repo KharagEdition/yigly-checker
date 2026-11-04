@@ -9,6 +9,24 @@ Three independent GitHub Actions workflows. Each runs automatically on a push to
 | **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys the chosen branch |
 | **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars | none |
 
+## PR Gate (required before merging)
+
+Every pull request runs two workflows. Rules and reasons: [`docs/engineering/PR-RULES.md`](../docs/engineering/PR-RULES.md).
+
+| Workflow | Check name | What it does |
+|---|---|---|
+| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI security review (needs the `ANTHROPIC_API_KEY` secret), and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop) |
+| `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in; code changes come with test changes (or the `no-tests-needed` label plus a reason) |
+
+Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`.
+
+**Branch protection** (Settings → Branches → `main`): require a pull request, require the status checks **PR Gate** and **PR Rules**, require branches to be up to date, require conversation resolution, block force pushes and deletions, and do not allow bypassing.
+
+| Name | Kind | Used by |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | secret | PR Gate — Claude security review (skipped with a warning when missing) |
+| `SECURITY_REVIEW_MODEL` | variable (optional) | Claude model for the review; default `claude-fable-5-1` |
+
 ## Manual deploy
 
 GitHub → **Actions** → pick the workflow → **Run workflow** → choose the branch and any inputs → **Run workflow**. The button only appears once the workflow file exists on `main`.

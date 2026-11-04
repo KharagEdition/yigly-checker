@@ -1,0 +1,7 @@
+Do not report these for this repository (they are intentional or out of scope):
+- NEXT_PUBLIC_FIREBASE_* values and Firebase web API keys in Web/landing: they are public client config by design; access is controlled server-side and by Firestore rules (clients are denied direct access).
+- Placeholder values in backend/tests/setup.ts, .env.example files and CI build placeholders (value "ci").
+- CORS "*" on the backend: an accepted decision; the API uses bearer tokens, not cookies. Report it only if a change adds cookie/credential-based auth.
+- Benchmark and eval scripts under benchmark/ and backend/tests/eval that call LLM providers with API keys from the developer's environment.
+- Large binary model files (tibetan.ylm, en_US.ygld) and shared/keyboard-fixtures test vectors.
+Keep every other category, and never suppress a real variant of an auth, IDOR, injection or data-leak issue because it resembles an item above.

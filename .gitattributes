@@ -5,3 +5,7 @@
 *.ygld binary
 shared/keyboard-fixtures/*.txt -text
 shared/keyboard-fixtures/*.json text eol=lf
+# Shell scripts and workflows must keep LF endings, or bash fails on Windows checkouts.
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

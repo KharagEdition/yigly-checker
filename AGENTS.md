@@ -1,0 +1,43 @@
+# Rules for AI agents and humans working in this repo
+
+Read this before changing anything. Full rules: [`docs/engineering/PR-RULES.md`](docs/engineering/PR-RULES.md).
+
+**`main` deploys to production on every push** (backend → Heroku, web → Netlify, Android → Play
+internal). Merging is releasing.
+
+## Must do
+
+1. Work on a branch; open a pull request. Never push to `main`.
+2. Before opening or updating a PR, run the local gate and fix what it reports:
+   `bash .github/scripts/pr-gate.sh local`
+3. Review your own diff for security with
+   [`docs/engineering/prompts/security-review.md`](docs/engineering/prompts/security-review.md).
+   Fix every Critical/High; fix Medium or explain why not.
+4. Add tests: new behaviour → test; bug fix → regression test that fails before the fix.
+   Explain the root cause of a bug, not just the symptom.
+5. Fill in every section of the PR template (Why, What changed, Risk & rollback, Testing,
+   Security & privacy, AI-authored). AI agents set `AI-authored: yes` with model and session.
+6. Keep PRs to one concern. Do not mix refactors with behaviour changes.
+
+## Never
+
+- Commit secrets, `.env` files, keystores or service-account JSON. Print secrets in logs or chat.
+- Call production services (Heroku API, Netlify site, Firebase project, Upstash Redis) from tests or
+  reviews.
+- Skip, delete or weaken a test or a CI check to make a PR pass.
+- Add GPL/AGPL/non-commercial code or dependencies (Yigly ships closed source).
+- Log, store or send user-typed text somewhere new without stating it in the PR's privacy section.
+- Merge your own PR as an AI. A human approves AI-authored PRs.
+
+## If the gate fails
+
+The failing check prints what is wrong, why, and how to fix it, and the job summary lists every
+failed rule. Fix it and push again. If you believe it is a false positive, explain why in the PR and
+ask a maintainer for a narrow, commented exception. Never disable the check.
+
+## Where things are
+
+`backend/` API · `Web/landing/` website · `Android/YiglyChecker/` Android app + keyboard ·
+`iOS/` iOS app + keyboard (`iOS/Packages/YiglyCore` testable on Linux) · `Desktop/` Tauri app ·
+`shared/keyboard-fixtures/` test vectors both mobile apps must pass · `.github/` CI/CD
+(see `.github/README.md`).

@@ -1,0 +1,48 @@
+name: PR Rules
+
+# Cheap checks that depend on the PR description and labels, so they re-run when those change
+# without re-running the builds in pr-gate.yml. Rules: docs/engineering/PR-RULES.md
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: PR Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: PR description has every required section
+        id: body
+        continue-on-error: true
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash .github/scripts/pr-gate.sh body
+      - name: Source changes come with test changes
+        id: tests
+        continue-on-error: true
+        env:
+          NO_TESTS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'no-tests-needed') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/pr-gate.sh tests "$BASE" "$HEAD"
+      - name: Result
+        env:
+          BODY: ${{ steps.body.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          echo "description: $BODY, tests: $TESTS"
+          if [ "$BODY" != success ] || [ "$TESTS" != success ]; then
+            echo "::error title=PR Rules blocked::Fix the items listed in this job's summary, then edit the PR or push again."
+            exit 1
+          fi
