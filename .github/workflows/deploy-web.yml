@@ -3,8 +3,8 @@ name: Deploy Web
 # Deploys the landing site (Web/landing) to Netlify on every push to main that changes it or this
 # pipeline. Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy →
 # Build status → Stop builds), so only this workflow publishes.
-# Manual deploy: Actions → Deploy Web → Run workflow (pick the branch; untick "prod" for a draft
-# deploy that prints a preview URL and leaves the live site untouched).
+# Manual deploy: Actions → Deploy Web → Run workflow. Production runs only from main (the deploy
+# guard checks it); untick "prod" for a draft deploy from any branch that prints a preview URL.
 # Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
 # CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
 on:
@@ -32,6 +32,27 @@ env:
   CONTEXT: ${{ (github.event_name == 'push' || inputs.prod == true) && 'production' || 'deploy-preview' }}
 
 jobs:
+  guard:
+    name: Deploy guard
+    if: github.repository == 'KharagEdition/yigly-checker' && (github.event_name == 'push' || inputs.prod == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
   lint:
     name: Lint
     if: github.repository == 'KharagEdition/yigly-checker'
@@ -64,8 +85,11 @@ jobs:
 
   deploy:
     name: Build & Deploy → Netlify
-    needs: lint
-    if: github.repository == 'KharagEdition/yigly-checker'
+    needs: [lint, guard]
+    # Previews skip the guard; production deploys need it to pass.
+    if: >-
+      always() && github.repository == 'KharagEdition/yigly-checker' && needs.lint.result == 'success' &&
+      (needs.guard.result == 'success' || (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending

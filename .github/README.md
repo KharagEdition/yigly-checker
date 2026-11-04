@@ -15,17 +15,24 @@ Every pull request runs two workflows. Rules and reasons: [`docs/engineering/PR-
 
 | Workflow | Check name | What it does |
 |---|---|---|
-| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI security review (needs the `ANTHROPIC_API_KEY` secret), and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop) |
-| `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in; code changes come with test changes (or the `no-tests-needed` label plus a reason) |
+| `workflows/pr-gate.yml` | **PR Gate** | secret scan (gitleaks), static security scan of new code (Semgrep), Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret), the deploy guard's own tests when CI changes, and per-area typecheck / lint / tests / build / "no new high-critical npm advisories" for the areas the PR touches (backend, web, Android, iOS YiglyCore, Desktop) |
+| `workflows/pr-rules.yml` | **PR Rules** | PR description has every template section filled in; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
 
 Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`.
 
-**Branch protection** (Settings → Branches → `main`): require a pull request, require the status checks **PR Gate** and **PR Rules**, require branches to be up to date, require conversation resolution, block force pushes and deletions, and do not allow bypassing.
+Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot weaken the script that judges it.
+
+**Labels.** `gate-change`: a maintainer read the PR's CI and rule changes line by line (required by PR Rules and the deploy guard for any change under `.github/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or `docs/engineering/`). `hotfix`: emergency deploy without the checks, follow-up PR within 24 hours (PR-RULES §9).
+
+**Deploy guard** (`scripts/deploy-guard.sh`, first job of every deploy workflow and of Sync Heroku Config). `KharagEdition` is a free-plan organisation, so GitHub cannot protect `main` on this private repository (that needs GitHub Team). Until then the guard refuses to deploy unless the commit is on `main` and is the merge of a pull request whose **PR Gate** and **PR Rules** checks passed (and, if it touched CI, carries `gate-change`). A direct push to `main` still lands, but it does not deploy: revert it and open a PR. Web previews (`prod` unticked) skip the guard. Tests: `bash .github/scripts/tests/deploy-guard.test.sh`.
+
+**Branch protection** (once the organisation is on GitHub Team; Settings → Branches → `main`): require a pull request, require the status checks **PR Gate** and **PR Rules**, require branches to be up to date, require conversation resolution, block force pushes and deletions, and do not allow bypassing. Keep the deploy guard as a second line.
 
 | Name | Kind | Used by |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | secret | PR Gate — Claude security review (skipped with a warning when missing) |
-| `SECURITY_REVIEW_MODEL` | variable (optional) | Claude model for the review; default `claude-fable-5-1` |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | PR Gate — Claude AI review on a Claude Pro/Max plan. Create it on your PC with `claude setup-token` and paste it here. Reviews count against that plan's usage limits; drafts are not reviewed. Skipped with a warning when missing, or when a review ends without a verdict (usage limit or error): re-run the job later. |
+| `ANTHROPIC_API_KEY` | secret (optional) | Pay-per-use alternative for the AI review, used only when `CLAUDE_CODE_OAUTH_TOKEN` is not set |
+| `AI_REVIEW_MODEL` | variable (optional) | Claude model for the review, e.g. `claude-opus-5-5`; empty uses the plan's default |
 
 ## Manual deploy
 

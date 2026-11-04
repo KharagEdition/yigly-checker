@@ -11,8 +11,29 @@ permissions:
   contents: read
 
 jobs:
+  guard:
+    name: Deploy guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
   sync:
     name: Sync config vars → Heroku
+    needs: guard
     runs-on: ubuntu-latest
     env:
       HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}

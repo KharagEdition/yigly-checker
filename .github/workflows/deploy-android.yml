@@ -3,8 +3,8 @@ name: Deploy Android
 # Runs the unit tests, builds a signed release bundle and uploads it to the Play Store internal
 # testing track on every push to main that changes the Android app or this pipeline. Promotion to
 # production is done by hand in the Play Console.
-# Manual deploy: Actions → Deploy Android → Run workflow (pick the branch and the track; leave
-# version_code empty to take the next free code from Play).
+# Manual deploy: Actions → Deploy Android → Run workflow on main (pick the track; leave
+# version_code empty to take the next free code from Play). The deploy guard refuses other branches.
 on:
   push:
     branches:
@@ -53,8 +53,29 @@ env:
   SYMBOLS: Android/YiglyChecker/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
 
 jobs:
+  guard:
+    name: Deploy guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
   deploy:
     name: Test, Build & Upload → Play
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:

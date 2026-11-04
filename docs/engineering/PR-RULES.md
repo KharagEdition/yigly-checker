@@ -12,6 +12,11 @@ internal track. **Merging is releasing.** Treat every merge as a production depl
 
 1. **No direct pushes to `main`.** Every change goes through a pull request from a branch.
 2. **The `PR Gate` check must be green.** No admin override except the emergency rule in §9.
+   Until the repository plan allows branch protection, the deploy workflows verify that the
+   deployed commit came from a merged pull request whose `PR Gate` and `PR Rules` checks passed,
+   and refuse to deploy otherwise. `KharagEdition` is a free-plan organisation, so branch
+   protection needs GitHub Team. PRs that change CI or these rules need the `gate-change` label,
+   added by a maintainer after reading those files line by line.
 3. **No secrets in code or history.** Keys, tokens, passwords, service-account JSON, keystores and
    `.env` files never get committed. If one does, rotate it first, then clean history.
 4. **No new High/Critical security findings.** Security review (automated + AI) must have no
