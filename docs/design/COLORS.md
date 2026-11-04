@@ -1,7 +1,8 @@
 # Colors and type
 
 One palette on every platform: Android, iOS, the keyboard, web and desktop. Approved 2026-11-04
-(preview: https://claude.ai/artifact/Fkibn8WQjFZxm2a4cDLLeJ).
+(preview: [`colors-preview.html`](colors-preview.html), open it in a browser; also published at
+https://claude.ai/artifact/Fkibn8WQjFZxm2a4cDLLeJ).
 
 **Black, white and blue for the interface. Red and green only for writing.** Red marks a mistake,
 green marks its fix, so people learn what those two colors mean.
