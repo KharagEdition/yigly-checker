@@ -131,6 +131,8 @@ jobs:
       - name: Claude review
         id: review
         if: steps.auth.outputs.present == 'true'
+        # A run that dies (usage limit, outage) must not block every merge; the Verdict step reports it.
+        continue-on-error: true
         uses: anthropics/claude-code-action@e4a6faad497d33dbc7144135c75e41f82f0bf6c0 # v1.0.255
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -174,6 +176,7 @@ jobs:
         if: steps.auth.outputs.present == 'true'
         env:
           RESULT: ${{ steps.review.outputs.structured_output }}
+          REVIEW: ${{ steps.review.outcome }}
         run: |
           verdict=$(printf '%s' "$RESULT" | jq -r '.verdict // empty' 2>/dev/null || true)
           blocking=$(printf '%s' "$RESULT" | jq -r '.blocking_count // 0' 2>/dev/null || echo 0)
@@ -194,9 +197,15 @@ jobs:
               exit 1
               ;;
             *)
-              echo "::error title=AI review gave no verdict::Claude finished without a verdict (out of turns, usage limit or an error; see the log). How to fix: re-run this job."
-              echo "### ❌ AI review gave no verdict — re-run the job" >> "$GITHUB_STEP_SUMMARY"
-              exit 1
+              # No verdict usually means the Claude plan hit its usage limit or the run errored. Skip
+              # rather than block every merge; the human reviewer covers this PR or re-runs the job later.
+              echo "::warning title=AI review skipped (no verdict)::Claude finished without a verdict (review step: $REVIEW; usage limit, out of turns or an error, see the log). The PR is not blocked. Re-run this job once the limit resets to get a review."
+              {
+                echo "### ⚠️ AI review skipped — no verdict"
+                echo "- **What:** Claude did not finish the review (review step: $REVIEW)."
+                echo "- **Why:** usually the Claude plan's usage limit, the turn limit or an outage. Merges are not blocked for this."
+                echo "- **How to fix:** re-run this job once the limit resets, or review the PR fully by hand."
+              } >> "$GITHUB_STEP_SUMMARY"
               ;;
           esac
 

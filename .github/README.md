@@ -30,7 +30,7 @@ Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot we
 
 | Name | Kind | Used by |
 |---|---|---|
-| `CLAUDE_CODE_OAUTH_TOKEN` | secret | PR Gate — Claude AI review on a Claude Pro/Max plan. Create it on your PC with `claude setup-token` and paste it here. Reviews count against that plan's usage limits; drafts are not reviewed. Skipped with a warning when missing. |
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | PR Gate — Claude AI review on a Claude Pro/Max plan. Create it on your PC with `claude setup-token` and paste it here. Reviews count against that plan's usage limits; drafts are not reviewed. Skipped with a warning when missing, or when a review ends without a verdict (usage limit or error): re-run the job later. |
 | `ANTHROPIC_API_KEY` | secret (optional) | Pay-per-use alternative for the AI review, used only when `CLAUDE_CODE_OAUTH_TOKEN` is not set |
 | `AI_REVIEW_MODEL` | variable (optional) | Claude model for the review, e.g. `claude-opus-5-5`; empty uses the plan's default |
 
