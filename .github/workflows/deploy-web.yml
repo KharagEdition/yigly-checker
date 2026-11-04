@@ -44,7 +44,7 @@ jobs:
       pull-requests: read
       checks: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Only merged, gate-approved commits reach production
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,10 +68,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version-file: Web/landing/.nvmrc
           cache: npm
@@ -125,10 +125,10 @@ jobs:
           [ -n "$NEXT_PUBLIC_API_BASE_URL" ] || echo "::notice::NEXT_PUBLIC_API_BASE_URL is not set; the site falls back to its built-in API URL"
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version-file: Web/landing/.nvmrc
           cache: npm
