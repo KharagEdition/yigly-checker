@@ -182,6 +182,31 @@ impl Read for DeadlineReader<'_> {
     }
 }
 
+/// Listens on 127.0.0.1:`port` so that no other socket can bind the port while we hold it. On
+/// Windows that takes SO_EXCLUSIVEADDRUSE: without it another process can bind the same port
+/// (with SO_REUSEADDR, or on 0.0.0.0) and receive the browser's callback.
+#[cfg(windows)]
+fn listen_exclusive(port: u16) -> std::io::Result<TcpListener> {
+    use std::os::windows::io::AsRawSocket;
+    use windows::Win32::Networking::WinSock::{setsockopt, SOCKET, SOL_SOCKET, SO_EXCLUSIVEADDRUSE};
+    let socket = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, Some(socket2::Protocol::TCP))?;
+    let on: i32 = 1;
+    let rc = unsafe { setsockopt(SOCKET(socket.as_raw_socket() as usize), SOL_SOCKET, SO_EXCLUSIVEADDRUSE, Some(&on.to_ne_bytes())) };
+    if rc != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let addr: std::net::SocketAddr = ([127, 0, 0, 1], port).into();
+    socket.bind(&addr.into())?;
+    socket.listen(16)?;
+    Ok(socket.into())
+}
+
+/// Elsewhere a listening port cannot be shared without SO_REUSEPORT, which std does not set.
+#[cfg(not(windows))]
+fn listen_exclusive(port: u16) -> std::io::Result<TcpListener> {
+    TcpListener::bind(("127.0.0.1", port))
+}
+
 pub struct Loopback {
     listener: TcpListener,
     pub state: String,
@@ -198,7 +223,7 @@ impl Loopback {
         let origin = origin_of(signin_base).ok_or_else(invalid)?;
         let mut last = std::io::Error::new(std::io::ErrorKind::AddrInUse, "no free port");
         for _ in 0..64 {
-            match TcpListener::bind(("127.0.0.1", random_port())) {
+            match listen_exclusive(random_port()) {
                 Ok(listener) => {
                     let state = uuid::Uuid::new_v4().simple().to_string();
                     let port = listener.local_addr()?.port();
@@ -403,5 +428,32 @@ mod tests {
         assert_eq!(waiter.join().unwrap(), Ok("tok".into()));
         assert!(started.elapsed() < REQUEST_TIMEOUT + Duration::from_secs(3));
         trickle.join().unwrap();
+    }
+
+    /// No other socket may bind the sign-in port on 127.0.0.1 (SO_EXCLUSIVEADDRUSE on Windows;
+    /// without it a socket with SO_REUSEADDR can take the port on Windows builds that allow it).
+    /// A socket on the wildcard address may still bind it, but the more specific 127.0.0.1
+    /// listener keeps getting the callback.
+    #[cfg(windows)]
+    #[test]
+    fn loopback_port_cannot_be_shared() {
+        use socket2::{Domain, Socket, Type};
+        let lb = Loopback::bind(&format!("{SITE}/desktop-signin")).unwrap();
+        let (port, state) = (lb.port(), lb.state.clone());
+        let addr: std::net::SocketAddr = ([127, 0, 0, 1], port).into();
+        for reuse in [true, false] {
+            let thief = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+            thief.set_reuse_address(reuse).unwrap();
+            assert!(thief.bind(&addr.into()).is_err(), "another socket could bind {addr} (reuse: {reuse})");
+        }
+        let wildcard: std::net::SocketAddr = ([0, 0, 0, 0], port).into();
+        let thief = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+        thief.set_reuse_address(true).unwrap();
+        if thief.bind(&wildcard.into()).is_ok() {
+            thief.listen(1).unwrap();
+        }
+        let waiter = std::thread::spawn(move || lb.wait());
+        assert!(form_post(port, SITE, &format!("state={state}&firebaseToken=tok")).starts_with("HTTP/1.1 200"));
+        assert_eq!(waiter.join().unwrap(), Ok("tok".into()));
     }
 }
