@@ -5,7 +5,7 @@
 //! `kAXBoundsForRangeParameterizedAttribute`; write by setting `kAXSelectedTextRangeAttribute`
 //! then `kAXSelectedTextAttribute`. Needs the Accessibility permission (prompt on first run).
 
-use super::{Edit, Focus, TextAccess, WriteError, WriteMethod};
+use super::{AppInfo, Edit, Focus, TextAccess, WriteError, WriteMethod};
 
 pub struct AxTextAccess;
 
@@ -16,7 +16,7 @@ impl AxTextAccess {
 }
 
 impl TextAccess for AxTextAccess {
-    fn focused_field(&mut self) -> Focus {
+    fn focused_field(&mut self, _allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus {
         Focus::None
     }
 

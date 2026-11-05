@@ -26,7 +26,8 @@ pub struct UserInfo {
 pub struct Settings {
     /// Off: Yigly is paused everywhere (tray → Pause).
     pub enabled: bool,
-    /// Check 1.5 s after typing stops; off: only when the pill is clicked.
+    /// Check (send the field's text) 1.5 s after typing stops; off: only when the pill is
+    /// clicked. Off until the user turns it on.
     pub auto_check: bool,
     /// Executable names where Yigly stays hidden.
     pub disabled_apps: Vec<String>,
@@ -40,7 +41,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             enabled: true,
-            auto_check: true,
+            auto_check: false,
             disabled_apps: vec![],
             seen_apps: vec![],
             user: None,
@@ -50,8 +51,9 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// Apps on the privacy deny-list are never enabled.
     pub fn is_app_enabled(&self, id: &str) -> bool {
-        self.enabled && !self.disabled_apps.iter().any(|a| a.eq_ignore_ascii_case(id))
+        self.enabled && !crate::privacy::is_denied_app(id) && !self.disabled_apps.iter().any(|a| a.eq_ignore_ascii_case(id))
     }
 
     pub fn set_app_enabled(&mut self, id: &str, on: bool) {
@@ -108,6 +110,20 @@ mod tests {
     }
 
     #[test]
+    fn nothing_is_sent_while_typing_until_the_user_opts_in() {
+        assert!(!Settings::default().auto_check);
+    }
+
+    #[test]
+    fn default_denylist_blocks_terminals_and_password_managers() {
+        let mut s = Settings::default();
+        assert!(!s.is_app_enabled("windowsterminal.exe"));
+        assert!(!s.is_app_enabled("KeePassXC.exe"));
+        s.set_app_enabled("windowsterminal.exe", true);
+        assert!(!s.is_app_enabled("windowsterminal.exe"));
+    }
+
+    #[test]
     fn seen_apps_most_recent_first() {
         let mut s = Settings::default();
         assert!(s.note_app("a.exe", "A"));
@@ -125,9 +141,9 @@ mod tests {
         s.set_app_enabled("word.exe", false);
         s.save(&path);
         assert_eq!(Settings::load(&path), s);
-        std::fs::write(&path, r#"{"autoCheck":false}"#).unwrap();
+        std::fs::write(&path, r#"{"autoCheck":true}"#).unwrap();
         let partial = Settings::load(&path);
-        assert!(!partial.auto_check);
+        assert!(partial.auto_check);
         assert!(partial.enabled);
         let _ = std::fs::remove_dir_all(dir);
     }

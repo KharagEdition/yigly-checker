@@ -20,9 +20,10 @@ use crate::session::{cards, Applied, Card, CheckStatus, Session, SessionState, T
 use crate::settings::{Settings, UserInfo};
 use crate::text_access::{self, AppInfo, Focus, Rect, WriteError, WriteMethod};
 
-pub const POLL: Duration = Duration::from_millis(250);
+/// Twice a second: the pill keeps up with the caret, and a field is read no more often than that.
+pub const POLL: Duration = Duration::from_millis(500);
 /// Polls without a field before the pill goes away (clicks in between should not flicker it).
-const MISSES_BEFORE_HIDE: u32 = 3;
+const MISSES_BEFORE_HIDE: u32 = 2;
 
 pub const PILL: &str = "pill";
 pub const CARD: &str = "card";
@@ -266,12 +267,16 @@ impl Assistant {
                             let result = access.replace(&key, &applied.before, &applied.edits, &applied.after);
                             let _ = reply.send(result);
                         }
-                        Err(RecvTimeoutError::Timeout) => match access.focused_field() {
+                        Err(RecvTimeoutError::Timeout) => match access.focused_field(&mut |app| me.allow_app(app)) {
                             Focus::Field(f) => {
                                 misses = 0;
                                 me.on_field(f);
                             }
                             Focus::Own => misses = 0,
+                            Focus::Blocked => {
+                                misses = MISSES_BEFORE_HIDE;
+                                me.on_no_field();
+                            }
                             Focus::None => {
                                 misses += 1;
                                 if misses == MISSES_BEFORE_HIDE {
@@ -286,26 +291,25 @@ impl Assistant {
             .expect("text-access thread");
     }
 
-    fn on_field(&self, f: text_access::Field) {
-        let enabled = {
-            let mut s = self.settings.lock().unwrap();
-            if s.note_app(&f.app.id, &f.app.title) {
-                let snapshot = s.clone();
-                drop(s);
-                snapshot.save(&self.settings_path);
-                let _ = self.handle.emit("settings", snapshot.clone());
-                snapshot.is_app_enabled(&f.app.id)
-            } else {
-                s.is_app_enabled(&f.app.id)
-            }
-        };
-        if !enabled {
-            if self.field.lock().unwrap().take().is_some() {
-                self.session.reset();
-            }
-            self.hide_all();
-            return;
+    /// Asked by the adapter before it reads a field: lists the app in Settings (unless it is on
+    /// the deny-list) and says whether Yigly is on there.
+    fn allow_app(&self, app: &AppInfo) -> bool {
+        if crate::privacy::is_denied_app(&app.id) {
+            return false;
         }
+        let mut s = self.settings.lock().unwrap();
+        if s.note_app(&app.id, &app.title) {
+            let snapshot = s.clone();
+            drop(s);
+            snapshot.save(&self.settings_path);
+            let _ = self.handle.emit("settings", snapshot.clone());
+            snapshot.is_app_enabled(&app.id)
+        } else {
+            s.is_app_enabled(&app.id)
+        }
+    }
+
+    fn on_field(&self, f: text_access::Field) {
         let changed_field = {
             let mut field = self.field.lock().unwrap();
             let changed = field.as_ref().map(|v| v.key != f.key).unwrap_or(true);

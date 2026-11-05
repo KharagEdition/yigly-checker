@@ -8,6 +8,7 @@ mod config;
 mod issue;
 mod offsets;
 mod placement;
+mod privacy;
 mod session;
 mod settings;
 mod text_access;

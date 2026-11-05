@@ -43,7 +43,17 @@ npm run tauri build      # installer: src-tauri/target/release/bundle/nsis/Yigly
 Settings come from `Desktop/.env` (copy `.env.example`; never commit `.env`). Against a local
 backend (`cd backend && npm run dev`, NODE_ENV=development) set `YIGLY_API_BASE_URL=http://127.0.0.1:3000`
 and `YIGLY_DEV_SIGNIN=1` to get a "Dev sign-in" button that uses the backend's `/dev/token`.
-Delete `.env` before `tauri build` so the installer uses the production defaults.
+`.env` and run-time `YIGLY_*` variables apply to debug builds only. A release build (`tauri build`)
+ignores `.env`, never shows dev sign-in, ignores run-time overrides, and refuses an endpoint in the
+build environment that is not `https://` on a public host.
+
+## Privacy
+
+Yigly reads only the focused field, twice a second, and sends its text only when the pill is clicked,
+unless "Check while I type" is turned on in Settings (off by default). It never reads password or
+secret fields (card, PIN, one-time code), terminals, password managers, remote desktops or system
+tools (`src-tauri/src/privacy.rs`), or browser windows on bank and payment pages. Fixes pasted through
+the clipboard are kept out of Clipboard History and Cloud Clipboard, and the user's clipboard is put back.
 
 ## Sign-in
 

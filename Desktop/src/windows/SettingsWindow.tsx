@@ -136,8 +136,12 @@ export function SettingsWindow() {
           </label>
           <label className="switch">
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
-            <span>Check while I type (1.5 s after I stop)</span>
+            <span>Check while I type: send the field's text to Yigly 1.5 s after I stop (off: only when I click the pill)</span>
           </label>
+          <p className="muted">
+            Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote
+            desktops, or bank and payment pages.
+          </p>
           <label className="switch">
             <input type="checkbox" checked={atLogin ?? false} disabled={atLogin === null || busy} onChange={(e) => toggleAtLogin(e.target.checked)} />
             <span>Start Yigly when I sign in to the computer</span>

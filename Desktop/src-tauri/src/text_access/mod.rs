@@ -90,9 +90,11 @@ pub enum WriteError {
 }
 
 /// What the assistant needs from the OS. `focused_field` returns None when no editable text field
-/// has focus, when it is a password field, or when focus is in Yigly's own windows (`Own`).
+/// has focus or it is a password or other secret field, `Own` when focus is in Yigly's own windows,
+/// and `Blocked` when `allow` refused the app or the app is on the privacy deny-list. The adapter
+/// asks `allow` (and checks [crate::privacy]) before it reads any text.
 pub trait TextAccess {
-    fn focused_field(&mut self) -> Focus;
+    fn focused_field(&mut self, allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus;
 
     /// Makes `edits` (in order) in the field with key `key`, whose text must still be `before`.
     /// The text is read again first and nothing is written if it changed.
@@ -104,6 +106,8 @@ pub enum Focus {
     Field(Field),
     /// A Yigly window (pill or card) has focus: keep the last field.
     Own,
+    /// A field in an app Yigly must not read (deny-list, or switched off): its text was not read.
+    Blocked,
     None,
 }
 
