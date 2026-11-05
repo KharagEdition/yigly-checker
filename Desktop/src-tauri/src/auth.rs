@@ -161,6 +161,27 @@ fn random_port() -> u16 {
     PORT_MIN + (uuid::Uuid::new_v4().as_u128() % span) as u16
 }
 
+/// One request must arrive whole within this time, so a slow client cannot hold the loopback.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Reads from the stream until `deadline`, however slowly the bytes come.
+struct DeadlineReader<'a> {
+    stream: &'a TcpStream,
+    deadline: Instant,
+}
+
+impl Read for DeadlineReader<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        let mut stream = self.stream;
+        stream.set_read_timeout(Some(left))?;
+        stream.read(buf)
+    }
+}
+
 pub struct Loopback {
     listener: TcpListener,
     pub state: String,
@@ -220,8 +241,8 @@ impl Loopback {
 
     fn answer(&self, mut stream: TcpStream) -> Option<Result<String, String>> {
         let _ = stream.set_nonblocking(false);
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-        let outcome = read_request(&stream).map_or(Outcome::Refused, |req| check_request(&req, &self.state, &self.origin));
+        let reader = DeadlineReader { stream: &stream, deadline: Instant::now() + REQUEST_TIMEOUT };
+        let outcome = read_request(reader).map_or(Outcome::Refused, |req| check_request(&req, &self.state, &self.origin));
         // CORS headers only for the website, so no other page can read these answers.
         let cors = format!(
             "Access-Control-Allow-Origin: {}\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Max-Age: 60\r\nVary: Origin\r\n",
@@ -358,5 +379,29 @@ mod tests {
 
         assert!(form_post(port, SITE, &format!("state={state}&firebaseToken=tok")).starts_with("HTTP/1.1 200"));
         assert_eq!(waiter.join().unwrap(), Ok("tok".into()));
+    }
+
+    #[test]
+    fn a_stalled_client_cannot_hold_the_loopback() {
+        let lb = Loopback::bind(&format!("{SITE}/desktop-signin")).unwrap();
+        let port = lb.port();
+        let state = lb.state.clone();
+        let started = Instant::now();
+        let waiter = std::thread::spawn(move || lb.wait());
+        // Trickles a byte at a time and never finishes its request.
+        let mut slow = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        let trickle = std::thread::spawn(move || {
+            for b in b"POST /callback HTTP/1.1\r\nOrigin: x".iter().cycle().take(40) {
+                if slow.write_all(&[*b]).is_err() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        });
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(form_post(port, SITE, &format!("state={state}&firebaseToken=tok")).starts_with("HTTP/1.1 200"));
+        assert_eq!(waiter.join().unwrap(), Ok("tok".into()));
+        assert!(started.elapsed() < REQUEST_TIMEOUT + Duration::from_secs(3));
+        trickle.join().unwrap();
     }
 }
