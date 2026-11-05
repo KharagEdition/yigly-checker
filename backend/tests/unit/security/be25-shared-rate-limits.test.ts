@@ -97,8 +97,10 @@ describe('BE-25: rate limits survive a restart when Redis is up', () => {
       const r = await request(tryApp(after)).post('/v1/try/tone').set('X-Forwarded-For', '10.0.0.2').send({ text: 'hi' });
       expect(r.status).toBe(429);
       expect(r.body.error.code).toBe('FREE_TRY_LIMIT');
-      // The site-wide counter is in Redis too.
-      expect([...mockStore.keys()].some((k) => k.includes('try-global:'))).toBe(true);
+      // Two counters per visit (per IP + site-wide), and Redis sees only hashed keys, never the IP.
+      expect(mockStore.size).toBe(2);
+      expect([...mockStore.keys()].every((k) => /^yigly:rl:[\w-]{32}$/.test(k))).toBe(true);
+      expect([...mockStore.keys()].join()).not.toContain('10.0.0.2');
     } finally {
       delete process.env.TRY_DAILY_LIMIT_PER_IP;
     }

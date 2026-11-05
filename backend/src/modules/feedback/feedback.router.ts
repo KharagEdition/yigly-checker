@@ -52,7 +52,7 @@ const feedbackLimiter = rateLimit({
 const FEEDBACK_MAX_BODY_BYTES = 160 * 1024;
 const feedbackDailyCaps = dailyCaps({
   name: 'feedback',
-  perIp: 100,
+  perIp: 200,
   perUser: 100,
   global: 10_000,
   code: 'RATE_LIMITED',

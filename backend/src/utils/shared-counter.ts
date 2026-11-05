@@ -6,11 +6,17 @@
  * back to this process's memory: the old behaviour, never a reason to refuse or let through
  * everything.
  */
+import crypto from 'crypto';
 import type { ClientRateLimitInfo, Options, Store } from 'express-rate-limit';
 import { readyClient } from './cache';
 import logger from './logger';
 
 const KEY_PREFIX = 'yigly:rl:';
+
+/** Keys hold IPs and uids; Redis only ever sees a hash of them. */
+function redisKey(key: string): string {
+  return KEY_PREFIX + crypto.createHash('sha256').update(key).digest('base64url').slice(0, 32);
+}
 
 /** INCR, and start the window on the first hit (or if a key somehow lost its expiry). */
 const INCR_SCRIPT = `
@@ -64,7 +70,7 @@ export const sharedCounter = {
     if (client) {
       try {
         const [count, ttl] = (await client.eval(INCR_SCRIPT, {
-          keys: [KEY_PREFIX + key],
+          keys: [redisKey(key)],
           arguments: [String(windowMs)],
         })) as [number, number];
         return { count: Number(count), resetAt: new Date(Date.now() + Number(ttl)) };
@@ -80,7 +86,7 @@ export const sharedCounter = {
     const client = readyClient();
     if (client) {
       try {
-        await client.decr(KEY_PREFIX + key);
+        await client.decr(redisKey(key));
         return;
       } catch (err) {
         logRedisError(err);
@@ -95,7 +101,7 @@ export const sharedCounter = {
     const client = readyClient();
     if (!client) return;
     try {
-      await client.del(KEY_PREFIX + key);
+      await client.del(redisKey(key));
     } catch (err) {
       logRedisError(err);
     }

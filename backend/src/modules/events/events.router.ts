@@ -52,9 +52,9 @@ function clampTs(ts: string | undefined, now: number): string {
 const EVENTS_MAX_BODY_BYTES = 64 * 1024;
 const eventsDailyCaps = dailyCaps({
   name: 'events',
-  perIp: 5_000,
+  perIp: 20_000,
   perUser: 5_000,
-  global: 500_000,
+  global: 1_000_000,
   code: 'RATE_LIMITED',
   message: 'Too many event batches today.',
 });

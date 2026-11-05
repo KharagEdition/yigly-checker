@@ -109,7 +109,7 @@ describe('BE-7: daily caps', () => {
     return a;
   }
 
-  it('caps one IP per day', async () => {
+  it('caps one anonymous IP per day', async () => {
     const a = capped({ perIp: 2, perUser: 100, global: 100 });
     const codes = [];
     for (let i = 0; i < 3; i++) codes.push((await request(a).post('/').set('X-Forwarded-For', '10.1.0.1')).status);
@@ -125,6 +125,13 @@ describe('BE-7: daily caps', () => {
       codes.push((await request(a).post('/').set('X-Forwarded-For', `10.2.0.${i}`).set('Authorization', auth)).status);
     }
     expect(codes).toEqual([201, 201, 429]);
+  });
+
+  it('counts a signed-in user per account, not against the shared IP', async () => {
+    const a = capped({ perIp: 1, perUser: 100, global: 100 });
+    expect((await request(a).post('/').set('X-Forwarded-For', '10.4.0.1')).status).toBe(201);
+    expect((await request(a).post('/').set('X-Forwarded-For', '10.4.0.1')).status).toBe(429);
+    expect((await request(a).post('/').set('X-Forwarded-For', '10.4.0.1').set('Authorization', bearer('u2'))).status).toBe(201);
   });
 
   it('caps the whole site per day', async () => {
