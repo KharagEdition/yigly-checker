@@ -143,7 +143,7 @@ class KeyboardAssistant(
     /** Puts [newText] (the whole new text of what was checked) into the field: over the selection, or the whole field. */
     fun writeText(newText: String): Boolean {
         val src = source ?: return false
-        val ok = if (src.isSelection) { document.replaceSelection(newText); true } else document.replaceWhole(src.text, newText)
+        val ok = if (src.isSelection) document.replaceSelection(src.text, newText) else document.replaceWhole(src.text, newText)
         if (ok) source = Source(newText, src.isSelection)
         return ok
     }

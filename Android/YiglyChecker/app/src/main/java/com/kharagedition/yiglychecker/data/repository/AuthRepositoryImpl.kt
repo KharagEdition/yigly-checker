@@ -4,7 +4,6 @@ import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
-import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
@@ -16,7 +15,6 @@ import javax.inject.Singleton
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-    private val firestore: FirebaseFirestore,
     private val api: YiglyCheckerApi,
     private val tokenManager: TokenManager
 ) : AuthRepository {
@@ -90,8 +88,6 @@ class AuthRepositoryImpl @Inject constructor(
         Analytics.setUser(null)
         return try {
             signOutFromBackend()
-            firestore.clearPersistence().await()
-            firestore.terminate().await()
             firebaseAuth.signOut()
             Result.success(Unit)
         } catch (e: Exception) {

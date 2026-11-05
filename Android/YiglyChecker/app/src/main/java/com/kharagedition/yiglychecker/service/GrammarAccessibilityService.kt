@@ -231,8 +231,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             currentPackage = source.packageName?.toString()
             fieldAllowed = mayRead(source)
             if (fieldAllowed) {
-                nodeTextHandler.updateFocusedNode(source)
-                session.setText(nodeTextHandler.currentText())
+                val newField = nodeTextHandler.updateFocusedNode(source)
+                val text = nodeTextHandler.currentText()
+                if (newField) session.fieldChanged(text) else session.setText(text)
             } else {
                 // Never read or send anything typed in a password field or a blocked app.
                 forgetField()
@@ -271,7 +272,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         packageName = node.packageName?.toString(),
         ownPackage = packageName,
         isDebug = BuildConfig.DEBUG,
-        blockedPackages = settings.value.blockedPackages,
+        blockedPackages = settings.value.allBlocked,
         isPassword = node.isPassword,
         inputType = node.inputType
     )
@@ -312,7 +313,7 @@ class GrammarAccessibilityService : AccessibilityService(),
                 fieldAllowed &&
                 !hiddenForSession &&
                 !bottomSheetManager.isVisible() &&
-                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.blockedPackages))
+                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.allBlocked))
 
         if (allowed) {
             if (!floatingButtonManager.isShowing()) Analytics.track("assistant_pill_shown", screen = AssistantController.SCREEN_ASSISTANT)

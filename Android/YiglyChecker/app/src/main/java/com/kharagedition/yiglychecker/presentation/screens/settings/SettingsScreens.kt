@@ -43,6 +43,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.data.local.DefaultBlocklist
 import com.kharagedition.yiglychecker.assistant.PillContent
 import com.kharagedition.yiglychecker.data.local.OverlaySettings
 import com.kharagedition.yiglychecker.domain.model.IssueType
@@ -267,6 +268,13 @@ fun BlockedAppsScreen(
         settings.blockedPackages.map { pkg -> BlockedApp(pkg, context.appLabel(pkg), context.appIcon(pkg)) }
             .sortedBy { it.label.lowercase() }
     }
+    // Only the default-blocked apps installed here (and visible to us); the rest are blocked all the same.
+    val blockedByDefault = remember(settings.blockedPackages, settings.unblockedDefaults) {
+        (DefaultBlocklist.packages - settings.unblockedDefaults - settings.blockedPackages)
+            .filter { context.isInstalled(it) }
+            .map { pkg -> BlockedApp(pkg, context.appLabel(pkg), context.appIcon(pkg)) }
+            .sortedBy { it.label.lowercase() }
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
@@ -310,29 +318,17 @@ fun BlockedAppsScreen(
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
-                blocked.forEachIndexed { index, app ->
-                    if (index > 0) RowDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        val icon = app.icon
-                        if (icon != null) {
-                            Image(bitmap = icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)))
-                        } else {
-                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
-                        }
-                        Text(
-                            app.label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { viewModel.unblock(app.packageName) }) {
-                            Text(stringResource(R.string.s_unblock))
-                        }
-                    }
+                BlockedAppRows(blocked, onUnblock = viewModel::unblock)
+
+                if (blockedByDefault.isNotEmpty()) {
+                    SectionLabel(stringResource(R.string.s_blocked_by_default))
+                    Text(
+                        stringResource(R.string.s_blocked_by_default_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                    BlockedAppRows(blockedByDefault, onUnblock = viewModel::unblock)
                 }
 
                 SectionLabel(stringResource(R.string.s_always_off))
@@ -351,6 +347,41 @@ fun BlockedAppsScreen(
 }
 
 private class BlockedApp(val packageName: String, val label: String, val icon: android.graphics.Bitmap?)
+
+@Composable
+private fun BlockedAppRows(apps: List<BlockedApp>, onUnblock: (String) -> Unit) {
+    apps.forEachIndexed { index, app ->
+        if (index > 0) RowDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            val icon = app.icon
+            if (icon != null) {
+                Image(bitmap = icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)))
+            } else {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+            }
+            Text(
+                app.label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = { onUnblock(app.packageName) }) {
+                Text(stringResource(R.string.s_unblock))
+            }
+        }
+    }
+}
+
+private fun android.content.Context.isInstalled(packageName: String): Boolean = try {
+    packageManager.getApplicationInfo(packageName, 0)
+    true
+} catch (_: PackageManager.NameNotFoundException) {
+    false
+}
 
 /** The app's name, or the package name when the app is gone or hidden from us. */
 private fun android.content.Context.appLabel(packageName: String): String = try {

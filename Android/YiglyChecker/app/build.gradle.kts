@@ -36,6 +36,20 @@ val amplitudeApiKey: String = providers.environmentVariable("AMPLITUDE_API_KEY")
 val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
     releaseKeyAlias != null && releaseKeyPassword != null
 
+// API the builds talk to. Release: always production. Debug: a backend on this computer (10.0.2.2 is
+// the host from the emulator; `npm run dev` in backend/ listens on 3000), so debug builds never spend
+// production budget or show up in production data. Point a debug build elsewhere (a phone over ngrok,
+// a staging backend) with -PyiglyApiUrl=https://…/v1/ or `yigly.apiUrl=…` in local.properties.
+val productionApiUrl = "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/"
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val debugApiUrl = (providers.gradleProperty("yiglyApiUrl").orNull?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("yigly.apiUrl")?.takeIf { it.isNotBlank() }
+    ?: "http://10.0.2.2:3000/v1/")
+    .let { if (it.endsWith("/")) it else "$it/" }
+
 android {
     namespace = "com.kharagedition.yiglychecker"
     compileSdk = 36
@@ -81,11 +95,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField(
-                "String",
-                "BASE_URL",
-                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
-            )
+            buildConfigField("String", "BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
         }
@@ -95,11 +105,7 @@ android {
                     debugSymbolLevel = "FULL"
                 }
             }
-            buildConfigField(
-                "String",
-                "BASE_URL",
-                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
-            )
+            buildConfigField("String", "BASE_URL", "\"$productionApiUrl\"")
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true
             proguardFiles(
@@ -222,7 +228,6 @@ dependencies {
     implementation(libs.amplitude.analytics)
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
     implementation(libs.firebase.messaging.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.coil.compose)

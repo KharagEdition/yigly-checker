@@ -193,6 +193,8 @@
     <string name="s_blocked_by_you">Blocked by you</string>
     <string name="s_unblock">Unblock</string>
     <string name="s_none_blocked">No blocked apps yet</string>
+    <string name="s_blocked_by_default">Blocked by default</string>
+    <string name="s_blocked_by_default_desc">Password managers, authenticators, banking and payment apps. Unblock one only if you want Yigly there.</string>
     <string name="s_always_off">Always off</string>
     <string name="s_password_fields">Password fields</string>
     <string name="s_password_fields_desc">Yigly never reads them. This can\'t be turned on.</string>

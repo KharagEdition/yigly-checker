@@ -9,22 +9,35 @@ import com.kharagedition.yiglychecker.service.utils.ServiceConstants
  * Handles text extraction and replacement in accessibility nodes.
  * Filters out placeholder text by checking cursor position (selection).
  *
+ * Fixes are written back only into the field the text was read from (see [replaceText]).
+ *
  * @param mayRead the service's [com.kharagedition.yiglychecker.service.FieldPolicy] check: a node
  * that fails it is never read or written, and the cached text is dropped.
+ * @param copy keeps a node after the event that delivered it is recycled; [setText] performs the
+ * write. Both are replaceable so the write-back rules are unit-tested.
  */
-class NodeTextHandler(private val mayRead: (AccessibilityNodeInfo) -> Boolean = { true }) {
+class NodeTextHandler(
+    private val mayRead: (AccessibilityNodeInfo) -> Boolean = { true },
+    private val copy: (AccessibilityNodeInfo) -> AccessibilityNodeInfo = AccessibilityNodeInfo::obtain,
+    private val setText: (AccessibilityNodeInfo, String) -> Boolean = ::performTextReplacement
+) {
 
     private var cachedText: String = ""
     private var currentFocusedNode: AccessibilityNodeInfo? = null
 
     /**
-     * Update the currently focused node and cache its text
+     * Update the currently focused node and cache its text. Returns true when [node] is a different
+     * field from the one before (node identity: window and view), so the caller can drop history
+     * that belongs to the old field even when both hold the same text.
      */
-    fun updateFocusedNode(node: AccessibilityNodeInfo) {
-        currentFocusedNode?.recycle()
-        currentFocusedNode = AccessibilityNodeInfo.obtain(node)
+    fun updateFocusedNode(node: AccessibilityNodeInfo): Boolean {
+        val previous = currentFocusedNode
+        val changed = previous == null || previous != node
+        previous?.recycle()
+        currentFocusedNode = copy(node)
         cachedText = extractActualText(node)
         Log.d(ServiceConstants.TAG, "📝 Captured text (${cachedText.length} chars)")
+        return changed
     }
 
     /** The text last read from the focused field (placeholder text already removed). */
@@ -115,49 +128,31 @@ class NodeTextHandler(private val mayRead: (AccessibilityNodeInfo) -> Boolean = 
     }
 
     /**
-     * Replace text in the focused node.
+     * Replace the text of the field it was read from. Writes into the remembered node; if that write
+     * fails, into the node that has input focus now only when it is the same field. Never into
+     * another field (focus moved to a different box or app while a check or the sheet was open), and
+     * never into one [mayRead] refuses (a password field, a blocked app).
      */
     fun replaceText(newText: String, rootInActiveWindow: AccessibilityNodeInfo?): Boolean {
         return try {
-            var success = false
+            val target = currentFocusedNode ?: return false
+            if (!mayRead(target)) return false
 
-            // Try with cached node first
-            currentFocusedNode?.takeIf(mayRead)?.let {
-                success = performTextReplacement(it, newText)
-                if (success) {
-                    cachedText = newText
-                    return true
-                }
+            if (setText(target, newText)) {
+                cachedText = newText
+                return true
             }
 
-            // Find focused node from root
-            if (!success && rootInActiveWindow != null) {
-                val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-                if (focusedNode != null) {
-                    success = mayRead(focusedNode) && performTextReplacement(focusedNode, newText)
-                    focusedNode.recycle()
-                    if (success) cachedText = newText
-                }
-            }
-
+            // The remembered copy may be stale: retry on a fresh node, if it is the same field.
+            val focusedNode = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+            val success = focusedNode == target && mayRead(focusedNode) && setText(focusedNode, newText)
+            if (focusedNode !== target) focusedNode.recycle()
+            if (success) cachedText = newText
             success
         } catch (e: Exception) {
             Log.e(ServiceConstants.TAG, "❌ Error replacing text", e)
             false
         }
-    }
-
-    /**
-     * Perform the actual text replacement action
-     */
-    private fun performTextReplacement(node: AccessibilityNodeInfo, newText: String): Boolean {
-        val arguments = android.os.Bundle().apply {
-            putCharSequence(
-                AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-                newText
-            )
-        }
-        return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
     }
 
     /**
@@ -168,4 +163,17 @@ class NodeTextHandler(private val mayRead: (AccessibilityNodeInfo) -> Boolean = 
         currentFocusedNode = null
         cachedText = ""
     }
+}
+
+/**
+ * Perform the actual text replacement action
+ */
+private fun performTextReplacement(node: AccessibilityNodeInfo, newText: String): Boolean {
+    val arguments = android.os.Bundle().apply {
+        putCharSequence(
+            AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+            newText
+        )
+    }
+    return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
 }
