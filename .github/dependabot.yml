@@ -1,6 +1,7 @@
 # Weekly update PRs for every manifest in the repo (security audit 2026-11-04, finding CI-5).
-# Minor and patch bumps are grouped into one PR per ecosystem so the queue stays small; majors
-# come one by one because they need reading. Every PR still passes the PR Gate before it merges.
+# Minor and patch bumps are grouped into one PR per ecosystem so the queue stays small. Major
+# bumps are ignored: they break APIs and need a planned migration PR written by a person or an AI
+# session, not a bot. Every PR still passes the PR Gate before it merges.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,6 +11,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /backend
@@ -19,6 +23,9 @@ updates:
     groups:
       backend-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /Web/landing
@@ -28,6 +35,9 @@ updates:
     groups:
       web-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /Desktop
@@ -37,6 +47,9 @@ updates:
     groups:
       desktop-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
     directory: /Desktop/src-tauri
@@ -46,6 +59,9 @@ updates:
     groups:
       cargo-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gradle
     directory: /Android/YiglyChecker
@@ -55,14 +71,23 @@ updates:
     groups:
       gradle-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: swift
     directory: /iOS/Packages/YiglyCore
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /backend
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
