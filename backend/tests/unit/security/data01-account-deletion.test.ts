@@ -25,9 +25,14 @@ jest.mock('../../../src/config/firebase', () => ({
   },
 }));
 const mockBlockUser = jest.fn();
+const mockIsBlocked = jest.fn();
 jest.mock('../../../src/repositories/blocklist.repository', () => ({
-  blocklistRepository: { blockUser: (...a: unknown[]) => mockBlockUser(...a), isBlocked: async () => false },
+  blocklistRepository: {
+    blockUser: (...a: unknown[]) => mockBlockUser(...a),
+    isBlocked: (...a: unknown[]) => mockIsBlocked(...a),
+  },
 }));
+jest.mock('../../../src/repositories/profile.repository', () => ({ profileRepository: { upsert: jest.fn(), get: jest.fn() } }));
 const mockDeleteFeedback = jest.fn();
 jest.mock('../../../src/repositories/feedback.repository', () => ({
   feedbackRepository: { deleteByUid: (...a: unknown[]) => mockDeleteFeedback(...a) },
@@ -72,6 +77,7 @@ beforeEach(() => {
   mockRecursiveDelete.mockResolvedValue(undefined);
   mockDeleteFeedback.mockResolvedValue(3);
   mockErase.mockResolvedValue(undefined);
+  mockIsBlocked.mockResolvedValue(false);
 });
 
 describe('DATA-1: DELETE /v1/user', () => {
@@ -143,5 +149,19 @@ describe('DATA-1: DELETE /v1/user', () => {
     expect(
       (await request(app()).delete('/v1/user').set('Authorization', bearer('u1')).send({ firebaseToken: 't' })).status,
     ).toBe(200);
+  });
+
+  it('finishes a deletion that failed part way, although the account is already tombstoned', async () => {
+    mockIsBlocked.mockResolvedValue(true);
+    const res = await request(app()).delete('/v1/user').set('Authorization', bearer('u1')).send({ firebaseToken: 't' });
+    expect(res.status).toBe(200);
+    expect(mockDeleteUser).toHaveBeenCalledWith('u1');
+  });
+
+  it('refuses the other user routes once tombstoned, so a live token cannot re-create a profile', async () => {
+    mockIsBlocked.mockResolvedValue(true);
+    const res = await request(app()).put('/v1/user/profile').set('Authorization', bearer('u1')).send({ ageGroup: '25_34' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ACCOUNT_SUSPENDED');
   });
 });

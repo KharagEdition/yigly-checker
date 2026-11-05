@@ -11,6 +11,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { authMiddleware } from '../../middleware/auth.middleware';
+import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { userRateLimiter } from '../../middleware/rateLimit.middleware';
 import { AppError } from '../../middleware/error.middleware';
 import { firebaseAuth } from '../../config/firebase';
@@ -28,6 +29,55 @@ import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
 
 const router = Router();
+
+// ─── DELETE /v1/user ──────────────────────────────────────────────────────────
+
+/** A Firebase sign-in at most this old proves the person is at the device right now. */
+const REAUTH_MAX_AGE_S = 5 * 60;
+
+const deleteAccountSchema = z
+  .object({
+    /** A Firebase ID token from a sign-in made just now (the app asks the user to sign in again). */
+    firebaseToken: z.string().min(1).max(4096),
+  })
+  .strict();
+
+/**
+ * Deletes the account and everything stored about it (see account.service.ts for the list).
+ * Needs a fresh Firebase sign-in for the same user, so a stolen access token alone cannot
+ * delete an account. Calling it again after a partial failure finishes the job.
+ *
+ * Body: { "firebaseToken": "<ID token from a sign-in in the last 5 minutes>" }
+ * 200 { success: true, data: { deleted: true } } · 401 REAUTH_REQUIRED
+ */
+// Registered before the blocklist below: deletion tombstones the account in the blocklist, and a
+// deletion that failed part way must still be able to finish. Suspended users may delete too.
+router.delete('/', authMiddleware, userRateLimiter, validate(deleteAccountSchema), async (req, res, next) => {
+  try {
+    const uid = req.user!.uid;
+    const { firebaseToken } = req.body as z.infer<typeof deleteAccountSchema>;
+
+    let fresh;
+    try {
+      fresh = await firebaseAuth.verifyIdToken(firebaseToken, true);
+    } catch {
+      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
+    }
+    const ageS = Date.now() / 1000 - (fresh.auth_time ?? 0);
+    if (fresh.uid !== uid || ageS > REAUTH_MAX_AGE_S) {
+      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
+    }
+
+    await accountService.erase(uid);
+    logger.info('Account deleted');
+    res.status(200).json({ success: true, data: { deleted: true } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Every route is the signed-in user's own data; suspended accounts get 403 ACCOUNT_SUSPENDED.
+router.use(authMiddleware, blocklistMiddleware);
 
 // ─── GET /v1/user/quota ───────────────────────────────────────────────────────
 
@@ -48,7 +98,7 @@ const router = Router();
  *   }
  * }
  */
-router.get('/quota', authMiddleware, async (req, res, next) => {
+router.get('/quota', async (req, res, next) => {
   try {
     const uid = req.user!.uid;
     const [access, counts] = await Promise.all([accessService.getAccess(uid), wordUsageRepository.getCounts(uid)]);
@@ -101,7 +151,7 @@ router.get('/quota', authMiddleware, async (req, res, next) => {
  *   }
  * }
  */
-router.get('/stats', authMiddleware, async (req, res, next) => {
+router.get('/stats', async (req, res, next) => {
   try {
     const stats = await documentRepository.stats(req.user!.uid);
 
@@ -117,7 +167,7 @@ router.get('/stats', authMiddleware, async (req, res, next) => {
  * Who the signed-in user is and what they may do. The apps call this after login
  * to decide what to show (e.g. the age-group screen when `needsOnboarding` is true).
  */
-router.get('/me', authMiddleware, async (req, res, next) => {
+router.get('/me', async (req, res, next) => {
   try {
     const uid = req.user!.uid;
     const [user, profile, access] = await Promise.all([
@@ -151,7 +201,7 @@ router.get('/me', authMiddleware, async (req, res, next) => {
 
 // ─── GET /v1/user/profile ─────────────────────────────────────────────────────
 
-router.get('/profile', authMiddleware, async (req, res, next) => {
+router.get('/profile', async (req, res, next) => {
   try {
     const profile = await profileRepository.get(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
@@ -166,56 +216,12 @@ router.get('/profile', authMiddleware, async (req, res, next) => {
  * Saves the given profile fields; fields not sent are left as they are.
  * At sign-up the app sends only { "ageGroup": "25_34" }; the rest is edited later in Profile.
  */
-router.put('/profile', authMiddleware, validate(updateProfileSchema), async (req, res, next) => {
+router.put('/profile', validate(updateProfileSchema), async (req, res, next) => {
   try {
     const profile = await profileRepository.upsert(req.user!.uid, req.body as UpdateProfileDto);
     // Consent or age may have changed: the next event must not use the cached answer.
     forgetEventUserContext(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// ─── DELETE /v1/user ──────────────────────────────────────────────────────────
-
-/** A Firebase sign-in at most this old proves the person is at the device right now. */
-const REAUTH_MAX_AGE_S = 5 * 60;
-
-const deleteAccountSchema = z
-  .object({
-    /** A Firebase ID token from a sign-in made just now (the app asks the user to sign in again). */
-    firebaseToken: z.string().min(1).max(4096),
-  })
-  .strict();
-
-/**
- * Deletes the account and everything stored about it (see account.service.ts for the list).
- * Needs a fresh Firebase sign-in for the same user, so a stolen access token alone cannot
- * delete an account. Calling it again after a partial failure finishes the job.
- *
- * Body: { "firebaseToken": "<ID token from a sign-in in the last 5 minutes>" }
- * 200 { success: true, data: { deleted: true } } · 401 REAUTH_REQUIRED
- */
-router.delete('/', authMiddleware, userRateLimiter, validate(deleteAccountSchema), async (req, res, next) => {
-  try {
-    const uid = req.user!.uid;
-    const { firebaseToken } = req.body as z.infer<typeof deleteAccountSchema>;
-
-    let fresh;
-    try {
-      fresh = await firebaseAuth.verifyIdToken(firebaseToken, true);
-    } catch {
-      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
-    }
-    const ageS = Date.now() / 1000 - (fresh.auth_time ?? 0);
-    if (fresh.uid !== uid || ageS > REAUTH_MAX_AGE_S) {
-      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
-    }
-
-    await accountService.erase(uid);
-    logger.info('Account deleted');
-    res.status(200).json({ success: true, data: { deleted: true } });
   } catch (err) {
     next(err);
   }
