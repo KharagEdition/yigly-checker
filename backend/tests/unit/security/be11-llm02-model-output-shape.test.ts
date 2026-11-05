@@ -100,7 +100,12 @@ describe('BE-11 / LLM-2: parseAiJson validates the reply against the task schema
     ).resolves.toEqual({ fixed_text: 'Hello world', honorific_register: 'unknown' });
   });
 
-  it('rejects a fixed_text under half or over twice (+100) the input', () => {
+  it('accepts a fix that removes a stutter (more than half the text)', () => {
+    const input = 'I I I I I I I I I I I I think so.';
+    expect(grammarOutputSchema(input).safeParse({ fixed_text: 'I think so.' }).success).toBe(true);
+  });
+
+  it('rejects a fixed_text under a third or over twice (+100) the input', () => {
     const s = grammarOutputSchema(TEXT);
     expect(s.safeParse({ fixed_text: 'Ths.' }).success).toBe(false);
     expect(s.safeParse({ fixed_text: 'x'.repeat(TEXT.length * 2 + 101) }).success).toBe(false);
@@ -123,6 +128,13 @@ describe('BE-11 / LLM-2: parseAiJson validates the reply against the task schema
     expect(s.safeParse({ translated_text: 7 }).success).toBe(false);
     const ok = s.safeParse({ translated_text: 'Bonjour', notes: 42 });
     expect(ok.success && ok.data).toEqual({ translated_text: 'Bonjour', notes: null });
+  });
+
+  it('translation: a 4x-longer zh -> en translation passes, whitespace is kept', () => {
+    const zh = '我'.repeat(1000);
+    expect(translationOutputSchema(zh).safeParse({ translated_text: 'w'.repeat(4000) }).success).toBe(true);
+    const kept = translationOutputSchema('Hello').safeParse({ translated_text: ' Bonjour ' });
+    expect(kept.success && kept.data.translated_text).toBe(' Bonjour ');
   });
 });
 
@@ -193,5 +205,30 @@ describe('BE-11: services reject bad replies and cache nothing', () => {
       humanizeService.humanize({ text: 'Bonjour mes amis, comment allez-vous?', voice: 'natural', language: 'fr' }),
     ).rejects.toMatchObject(INVALID);
     expect(cacheWrites).toEqual([]);
+  });
+});
+
+describe('BE-11 variant: the LanguageTool path gets the same plausibility check', () => {
+  const realFetch = global.fetch;
+  afterEach(async () => {
+    global.fetch = realFetch;
+    const { env } = await import('../../../src/config/env');
+    (env as Record<string, unknown>).LANGUAGETOOL_ENABLED = false;
+  });
+
+  it('a LanguageTool fix that empties most of the text falls through to the LLM', async () => {
+    const { env } = await import('../../../src/config/env');
+    Object.assign(env, { LANGUAGETOOL_ENABLED: true, LANGUAGETOOL_API_URL: 'http://localhost:8010' });
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        matches: [{ offset: 0, length: TEXT.length - 1, replacements: [{ value: '' }], rule: { id: 'r' }, message: 'm' }],
+      }),
+    })) as unknown as typeof fetch;
+    replies.push(JSON.stringify({ fixed_text: 'This sentence has a few mistakes in it.' }));
+
+    const result = await grammarService.check({ text: TEXT, language: 'en' });
+    expect(result.meta.provider).not.toBe('languagetool');
+    expect(result.corrected).toBe('This sentence has a few mistakes in it.');
   });
 });

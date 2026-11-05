@@ -17,7 +17,15 @@ export function maxRewriteLength(inputLength: number): number {
   return inputLength * 3 + 300;
 }
 
-/** Inputs shorter than this may be shortened by more than half (e.g. "teh teh" -> "the"). */
+/**
+ * Upper bound for a translation of `inputLength` characters. Wider than a rewrite: English runs
+ * about 4 characters per Chinese or Japanese character.
+ */
+export function maxTranslationLength(inputLength: number): number {
+  return inputLength * 6 + 500;
+}
+
+/** Inputs shorter than this may be shortened by more than two thirds (e.g. "teh teh" -> "the"). */
 const MIN_LENGTH_FOR_RATIO_CHECK = 20;
 
 /** The most versions a tone request may ask for (tone.schema.ts). */
@@ -27,11 +35,12 @@ const HONORIFIC_REGISTERS = ['honorific', 'standard', 'casual', 'mixed', 'unknow
 
 /**
  * A grammar correction keeps the text roughly the same length: it is never empty for non-empty
- * input, never under half the input (for inputs of 20+ characters), never over twice it (+100).
+ * input, never under a third of the input (for inputs of 20+ characters; removing a stutter like
+ * "I I I I think so" can legitimately halve a text), never over twice it (+100).
  */
 export function grammarOutputSchema(input: string) {
   const inputLength = input.trim().length;
-  const minLength = inputLength >= MIN_LENGTH_FOR_RATIO_CHECK ? Math.ceil(inputLength / 2) : 1;
+  const minLength = inputLength >= MIN_LENGTH_FOR_RATIO_CHECK ? Math.ceil(inputLength / 3) : 1;
   return z.object({
     fixed_text: z
       .string()
@@ -53,7 +62,12 @@ export function toneOutputSchema(input: string, requested: number) {
   const max = maxRewriteLength(input.length);
   return z.object({
     variations: z
-      .array(z.string().trim().min(1, 'empty variation').max(max, 'variation is too long for the input'))
+      .array(
+        z
+          .string()
+          .refine((s) => s.trim().length > 0, 'empty variation')
+          .refine((s) => s.length <= max, 'variation is too long for the input'),
+      )
       .min(1, 'no variations')
       .max(Math.max(requested * 2, MAX_TONE_VARIATIONS), 'far more variations than requested')
       .transform((v) => v.slice(0, requested)),
@@ -64,9 +78,13 @@ export type ToneOutput = z.infer<ReturnType<typeof toneOutputSchema>>;
 
 /** Translation: a non-empty translation of plausible length; notes are optional and capped. */
 export function translationOutputSchema(input: string) {
-  const max = maxRewriteLength(input.length);
+  const max = maxTranslationLength(input.length);
   return z.object({
-    translated_text: z.string().trim().min(1, 'empty translation').max(max, 'translation is too long for the input'),
+    // Not trimmed: the translation is returned exactly as the model wrote it.
+    translated_text: z
+      .string()
+      .refine((s) => s.trim().length > 0, 'empty translation')
+      .refine((s) => s.length <= max, 'translation is too long for the input'),
     // A bad note is dropped rather than costing another model call.
     notes: z.string().max(500).nullish().catch(null).transform((v) => v ?? null),
   });

@@ -97,6 +97,9 @@ export const grammarService = {
       );
     }
 
+    // The reply must be a plausible correction of this text (audit BE-11); see utils/ai-output.ts.
+    const outputSchema = grammarOutputSchema(sanitizedText);
+
     // Detect language if auto. A given language is reduced to one code ("English", "EN" -> "en"),
     // so aliases neither miss the English model chain nor split the cache (audit LLM-8).
     const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
@@ -108,7 +111,9 @@ export const grammarService = {
     if (isLanguageToolEnabled() && detectedLang === 'en') {
       const ltStart = Date.now();
       const lt = await tryLanguageTool(sanitizedText, 'en-US');
-      if (lt && lt.corrections.length > 0) {
+      // LanguageTool is a third party too: its corrected text gets the same plausibility check, and
+      // the LLM answers when it fails.
+      if (lt && lt.corrections.length > 0 && outputSchema.safeParse({ fixed_text: lt.fixedText }).success) {
         logger.info('Grammar resolved via LanguageTool (no LLM call)', {
           request_id: requestId,
           correction_count: lt.corrections.length,
@@ -134,9 +139,6 @@ export const grammarService = {
     };
 
     // Execute with caching and concurrency control
-    // The reply must be a plausible correction of this text (audit BE-11); see utils/ai-output.ts.
-    const outputSchema = grammarOutputSchema(sanitizedText);
-
     const result = await withCache('grammar', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
