@@ -6,9 +6,17 @@
  *   GET /v1/user/me      — who I am: role, group, plan features, whether onboarding is needed
  *   GET /v1/user/profile — my profile (age group, country, …)
  *   PUT /v1/user/profile — save profile fields (sign-up sends only ageGroup)
+ *   DELETE /v1/user      — delete my account and everything stored about me
  */
 import { Router } from 'express';
+import { z } from 'zod';
 import { authMiddleware } from '../../middleware/auth.middleware';
+import { userRateLimiter } from '../../middleware/rateLimit.middleware';
+import { AppError } from '../../middleware/error.middleware';
+import { firebaseAuth } from '../../config/firebase';
+import { forgetEventUserContext } from '../../analytics/user-context';
+import logger from '../../utils/logger';
+import { accountService } from './account.service';
 import { documentRepository } from '../../repositories/document.repository';
 import { buildWordStatus, wordUsageRepository } from '../../repositories/word-usage.repository';
 import { UNLIMITED_TOKENS } from '../../domain/access';
@@ -74,7 +82,7 @@ router.get('/quota', authMiddleware, async (req, res, next) => {
 /**
  * Returns estimated usage statistics for the authenticated user.
  *
- * Stats are computed from the user's documents collection:
+ * Stats are aggregation queries over the user's documents collection (no document is read):
  *   - documentCount   — number of documents created
  *   - totalWords      — estimated word count across all documents
  *   - totalCorrections — total grammar corrections applied
@@ -95,17 +103,7 @@ router.get('/quota', authMiddleware, async (req, res, next) => {
  */
 router.get('/stats', authMiddleware, async (req, res, next) => {
   try {
-    const uid = req.user!.uid;
-    const documents = await documentRepository.getAll(uid);
-
-    const stats = {
-      documentCount: documents.length,
-      totalWords: documents.reduce((sum, doc) => {
-        const words = doc.content.trim() === '' ? 0 : doc.content.trim().split(/\s+/).length;
-        return sum + words;
-      }, 0),
-      totalCorrections: documents.reduce((sum, doc) => sum + (doc.corrections ?? 0), 0),
-    };
+    const stats = await documentRepository.stats(req.user!.uid);
 
     res.status(200).json({ success: true, data: { stats } });
   } catch (err) {
@@ -171,7 +169,53 @@ router.get('/profile', authMiddleware, async (req, res, next) => {
 router.put('/profile', authMiddleware, validate(updateProfileSchema), async (req, res, next) => {
   try {
     const profile = await profileRepository.upsert(req.user!.uid, req.body as UpdateProfileDto);
+    // Consent or age may have changed: the next event must not use the cached answer.
+    forgetEventUserContext(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── DELETE /v1/user ──────────────────────────────────────────────────────────
+
+/** A Firebase sign-in at most this old proves the person is at the device right now. */
+const REAUTH_MAX_AGE_S = 5 * 60;
+
+const deleteAccountSchema = z
+  .object({
+    /** A Firebase ID token from a sign-in made just now (the app asks the user to sign in again). */
+    firebaseToken: z.string().min(1).max(4096),
+  })
+  .strict();
+
+/**
+ * Deletes the account and everything stored about it (see account.service.ts for the list).
+ * Needs a fresh Firebase sign-in for the same user, so a stolen access token alone cannot
+ * delete an account. Calling it again after a partial failure finishes the job.
+ *
+ * Body: { "firebaseToken": "<ID token from a sign-in in the last 5 minutes>" }
+ * 200 { success: true, data: { deleted: true } } · 401 REAUTH_REQUIRED
+ */
+router.delete('/', authMiddleware, userRateLimiter, validate(deleteAccountSchema), async (req, res, next) => {
+  try {
+    const uid = req.user!.uid;
+    const { firebaseToken } = req.body as z.infer<typeof deleteAccountSchema>;
+
+    let fresh;
+    try {
+      fresh = await firebaseAuth.verifyIdToken(firebaseToken, true);
+    } catch {
+      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
+    }
+    const ageS = Date.now() / 1000 - (fresh.auth_time ?? 0);
+    if (fresh.uid !== uid || ageS > REAUTH_MAX_AGE_S) {
+      return next(new AppError('REAUTH_REQUIRED', 'Please sign in again to delete your account.', 401));
+    }
+
+    await accountService.erase(uid);
+    logger.info('Account deleted');
+    res.status(200).json({ success: true, data: { deleted: true } });
   } catch (err) {
     next(err);
   }

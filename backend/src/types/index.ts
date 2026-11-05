@@ -232,4 +232,6 @@ export interface FirestoreDocument {
   userId: string;
   /** Formatted version from the web editor (serialized TipTap JSON). Optional; `content` is the plain text. */
   richContent?: string;
+  /** Whitespace-separated words in `content`, kept for /v1/user/stats. Missing on older documents. */
+  wordCount?: number;
 }

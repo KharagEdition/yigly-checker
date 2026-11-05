@@ -1,10 +1,15 @@
 /**
  * The user fields stamped on every event (role, tier, group, age group, country) and
- * whether we may attach the user id at all (analytics consent). Cached for a minute so a
- * busy client does not cause a Firestore read per event batch.
+ * whether we may attach the user id at all. Cached for a minute so a busy client does not
+ * cause a Firestore read per event batch.
+ *
+ * `consent` is false when analytics consent is off, the user is under 18, or there is no
+ * profile yet (age unknown). Then the event keeps no user id and, in analytics.track, no
+ * linkable ids either (anon_id, session_id, device details, request_id).
  */
 import { accessService } from '../services/access.service';
 import { profileRepository } from '../repositories/profile.repository';
+import { allowsPersonalData } from '../domain/profile';
 import logger from '../utils/logger';
 
 export interface EventUserContext {
@@ -25,8 +30,7 @@ export async function eventUserContext(uid: string): Promise<EventUserContext> {
 
   try {
     const [access, profile] = await Promise.all([accessService.getAccess(uid), profileRepository.get(uid)]);
-    // No profile yet = no age group known: consent defaults on (as for a new adult profile).
-    const consent = profile ? profile.consent?.analytics !== false : true;
+    const consent = allowsPersonalData(profile);
     const ctx: EventUserContext = {
       consent,
       role: access.role,
@@ -43,12 +47,24 @@ export async function eventUserContext(uid: string): Promise<EventUserContext> {
   }
 }
 
-/** Fields to merge into an event for this user — without the user id when consent is off. */
-export async function userFields(uid: string | undefined): Promise<Record<string, string | null>> {
+/**
+ * Fields to merge into an event for this user — without the user id when consent is off.
+ * `consent` travels with them so analytics.track can also drop the linkable ids.
+ */
+export type UserFields = Partial<Record<'user_id' | 'role' | 'tier' | 'group_id' | 'age_group' | 'country', string | null>> & {
+  consent?: boolean;
+};
+
+export async function userFields(uid: string | undefined): Promise<UserFields> {
   if (!uid) return {};
   const ctx = await eventUserContext(uid);
   const { consent, ...fields } = ctx;
-  return { ...fields, user_id: consent ? uid : null };
+  return { ...fields, consent, user_id: consent ? uid : null };
+}
+
+/** Drops one user's cached context (profile saved, account deleted). */
+export function forgetEventUserContext(uid: string): void {
+  cache.delete(uid);
 }
 
 export function _clearEventUserContextCache(): void {

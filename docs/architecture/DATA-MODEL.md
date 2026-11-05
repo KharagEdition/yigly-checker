@@ -81,7 +81,8 @@ Related: `backend/src/repositories/*` (today's data access), `backend/src/config
 ## 2. Principles (so we never have to "mix up" later)
 
 1. **The backend is the only writer.** Website and Android never touch the database
-   directly. Firestore security rules: deny all client access. This is what makes a
+   directly. Firestore security rules: deny all client access (`firebase/firestore.rules`,
+   tested on the emulator). This is what makes a
    later database move invisible to the apps.
 2. **One repository interface per collection**, with the database-specific code behind it
    (`backend/src/repositories/`). Swapping Firestore for Postgres = writing a second
@@ -107,6 +108,9 @@ Related: `backend/src/repositories/*` (today's data access), `backend/src/config
 8. **Soft delete + account deletion job.** `deletedAt` on users; a job that really
    erases everything 30 days later (Google Play and GDPR both require a working
    "delete my account").
+   *Built so far:* `DELETE /v1/user` erases at once (no soft delete), and the retention rules
+   are in `docs/privacy/RETENTION.md`. A new collection or store must be added to
+   `account.service.ts` and to that page.
 9. **Every collection has `schemaVersion`** so old rows can be migrated lazily.
 
 ---

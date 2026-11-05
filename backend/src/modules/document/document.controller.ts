@@ -7,7 +7,7 @@ export const documentController = {
     try {
       const uid = req.user!.uid;
       // The list leaves out richContent (it can be large); GET /:id returns it.
-      const documents = (await documentRepository.getAll(uid)).map(({ richContent: _rich, ...doc }) => doc);
+      const documents = await documentRepository.list(uid);
       res.status(200).json({ success: true, data: { documents } });
     } catch (err) {
       next(err);
