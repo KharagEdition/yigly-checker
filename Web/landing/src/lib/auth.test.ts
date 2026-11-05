@@ -132,7 +132,9 @@ describe("WEB-3: token storage", () => {
 
   it("never logs any part of a token", () => {
     const spies = (["log", "warn", "error", "info", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
-    const token = "eyJhbGciOiJIUzI1NiJ9.secretpayload.signature";
+    // JWT-shaped, built at runtime so no token-like literal sits in the source.
+    const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "");
+    const token = [b64({ alg: "HS256" }), b64({ uid: "u1" }), "fake-signature"].join(".");
     storeTokens(token, "refresh-secret");
     const logged = spies.flatMap((s) => s.mock.calls.flat().map(String)).join(" ");
     expect(logged).not.toContain(token.substring(0, 20));
