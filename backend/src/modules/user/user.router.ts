@@ -9,6 +9,7 @@
  */
 import { Router } from 'express';
 import { authMiddleware } from '../../middleware/auth.middleware';
+import { blocklistMiddleware } from '../../middleware/blocklist.middleware';
 import { documentRepository } from '../../repositories/document.repository';
 import { buildWordStatus, wordUsageRepository } from '../../repositories/word-usage.repository';
 import { UNLIMITED_TOKENS } from '../../domain/access';
@@ -20,6 +21,9 @@ import { validate } from '../../middleware/validate.middleware';
 import { updateProfileSchema, type UpdateProfileDto } from './profile.schema';
 
 const router = Router();
+
+// Every route is the signed-in user's own data; suspended accounts get 403 ACCOUNT_SUSPENDED.
+router.use(authMiddleware, blocklistMiddleware);
 
 // ─── GET /v1/user/quota ───────────────────────────────────────────────────────
 
@@ -40,7 +44,7 @@ const router = Router();
  *   }
  * }
  */
-router.get('/quota', authMiddleware, async (req, res, next) => {
+router.get('/quota', async (req, res, next) => {
   try {
     const uid = req.user!.uid;
     const [access, counts] = await Promise.all([accessService.getAccess(uid), wordUsageRepository.getCounts(uid)]);
@@ -93,7 +97,7 @@ router.get('/quota', authMiddleware, async (req, res, next) => {
  *   }
  * }
  */
-router.get('/stats', authMiddleware, async (req, res, next) => {
+router.get('/stats', async (req, res, next) => {
   try {
     const uid = req.user!.uid;
     const documents = await documentRepository.getAll(uid);
@@ -119,7 +123,7 @@ router.get('/stats', authMiddleware, async (req, res, next) => {
  * Who the signed-in user is and what they may do. The apps call this after login
  * to decide what to show (e.g. the age-group screen when `needsOnboarding` is true).
  */
-router.get('/me', authMiddleware, async (req, res, next) => {
+router.get('/me', async (req, res, next) => {
   try {
     const uid = req.user!.uid;
     const [user, profile, access] = await Promise.all([
@@ -153,7 +157,7 @@ router.get('/me', authMiddleware, async (req, res, next) => {
 
 // ─── GET /v1/user/profile ─────────────────────────────────────────────────────
 
-router.get('/profile', authMiddleware, async (req, res, next) => {
+router.get('/profile', async (req, res, next) => {
   try {
     const profile = await profileRepository.get(req.user!.uid);
     res.status(200).json({ success: true, data: { profile } });
@@ -168,7 +172,7 @@ router.get('/profile', authMiddleware, async (req, res, next) => {
  * Saves the given profile fields; fields not sent are left as they are.
  * At sign-up the app sends only { "ageGroup": "25_34" }; the rest is edited later in Profile.
  */
-router.put('/profile', authMiddleware, validate(updateProfileSchema), async (req, res, next) => {
+router.put('/profile', validate(updateProfileSchema), async (req, res, next) => {
   try {
     const profile = await profileRepository.upsert(req.user!.uid, req.body as UpdateProfileDto);
     res.status(200).json({ success: true, data: { profile } });

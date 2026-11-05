@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import * as admin from 'firebase-admin';
 import { firestoreDb } from '../config/firebase';
 import type { FirestoreUser } from '../types';
@@ -51,6 +52,11 @@ export const userRepository = {
     }
     if (Object.keys(update).length === 0) return;
     await firestoreDb.collection(USERS_COLLECTION).doc(uid).update(update);
+  },
+
+  /** Signs the user out everywhere: every refresh token issued before this call stops working. */
+  async revokeTokens(uid: string): Promise<void> {
+    await firestoreDb.collection(USERS_COLLECTION).doc(uid).update({ tokenGen: randomUUID() });
   },
 
   async updateFcmToken(uid: string, fcmToken: string): Promise<void> {

@@ -1,6 +1,7 @@
 import { firebaseAuth } from '../../config/firebase';
 import { userRepository } from '../../repositories/user.repository';
 import { createTokenPair, verifyRefreshToken, signAccessToken } from '../../utils/jwt';
+import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { AppError } from '../../middleware/error.middleware';
 import type { LoginDto, RefreshDto } from './auth.schema';
 import type { AuthUser, TokenPair } from '../../types';
@@ -43,8 +44,8 @@ export const authService = {
       ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
     });
 
-    // 3. Issue custom JWT pair
-    const tokens = createTokenPair(user);
+    // 3. Issue custom JWT pair, bound to the user's current token generation
+    const tokens = createTokenPair(user, saved?.tokenGen ?? '');
 
     logger.info('User logged in', { uid: user.uid });
 
@@ -69,14 +70,20 @@ export const authService = {
       throw new AppError('INVALID_TOKEN', 'Refresh token is expired or invalid.', 401);
     }
 
-    if (decoded.type !== 'refresh') {
-      throw new AppError('INVALID_TOKEN', 'Provided token is not a refresh token.', 401);
-    }
-
     // Verify user still exists
     const user = await userRepository.getById(decoded.uid);
     if (!user) {
       throw new AppError('INVALID_TOKEN', 'User no longer exists.', 401);
+    }
+
+    // Signed out since this token was issued (logout changes tokenGen)
+    if ((decoded.gen ?? '') !== (user.tokenGen ?? '')) {
+      throw new AppError('INVALID_TOKEN', 'Refresh token has been revoked.', 401);
+    }
+
+    // Unlike blocklistMiddleware this fails closed: an error here is a 500, never a new token.
+    if (await blocklistRepository.isBlocked(decoded.uid)) {
+      throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
     }
 
     const accessToken = signAccessToken({
@@ -87,5 +94,10 @@ export const authService = {
     });
 
     return { accessToken };
+  },
+
+  async logout(uid: string): Promise<void> {
+    await userRepository.revokeTokens(uid);
+    logger.info('User logged out', { uid });
   },
 };

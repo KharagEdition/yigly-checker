@@ -183,6 +183,8 @@ model?, lastSeenAt, createdAt
 ```
 id, userId, deviceId?, refreshTokenHash, expiresAt, revokedAt?, createdAt
 ```
+Until this exists, `users/{uid}.tokenGen` (a random string) is copied into each refresh token.
+Logout replaces it, so logout revokes the refresh tokens of every device at once.
 
 **`audit_log`** — every admin action (who changed whose plan/role/limit and why)
 ```

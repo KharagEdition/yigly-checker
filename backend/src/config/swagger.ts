@@ -546,7 +546,11 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
             },
           },
           '401': {
-            description: 'Refresh token invalid or expired.',
+            description: 'Refresh token invalid, expired, not a refresh token, or revoked by a logout. Sign in again.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '403': {
+            description: 'ACCOUNT_SUSPENDED — the account is blocked.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
         },
@@ -558,7 +562,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['🔑 Auth'],
         summary: 'Logout the current user',
         description:
-          'Stateless logout — the client discards both tokens. The server confirms receipt. Call this before clearing local storage.',
+          'Signs the user out on every device: all refresh tokens issued so far stop working. Access tokens already issued stay valid until they expire (1 hour). Call this before clearing local storage.',
         operationId: 'authLogout',
         security: [{ BearerAuth: [] }],
         responses: {
