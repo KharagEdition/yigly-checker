@@ -42,7 +42,8 @@ describe("security headers", () => {
     const desktop = Object.fromEntries(securityHeaders(prod, true).map((h) => [h.key, h.value]));
     // "origin" so the browser sends Origin on the POST to the app (strict-* would send null).
     expect(desktop["Referrer-Policy"]).toBe("origin");
-    expect(desktop["Cache-Control"]).toBe("no-store");
+    // It would rewrite the POST to http://127.0.0.1 as https and break desktop sign-in.
+    expect(contentSecurityPolicy(prod, true)).not.toContain("upgrade-insecure-requests");
   });
 
   it("only local dev runs get 'unsafe-eval' (for HMR) and no HSTS", () => {

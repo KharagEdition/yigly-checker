@@ -5,6 +5,7 @@
 // - The Yigly API (NEXT_PUBLIC_API_BASE_URL, src/lib/config.ts).
 // - Fonts are self-hosted by next/font; Google profile pictures come from *.googleusercontent.com.
 // - /desktop-signin posts the sign-in form to Yigly Desktop on http://127.0.0.1:<port>.
+// No upgrade-insecure-requests: it would turn the form POST to http://127.0.0.1 into https.
 // 'unsafe-inline' scripts: Next.js inline bootstrap, the theme script in layout.tsx and JSON-LD.
 
 const DEFAULT_API = "https://yiglychecker-api-db06ea020fe1.herokuapp.com";
@@ -77,7 +78,5 @@ export function securityHeaders(env: HeaderEnv, desktopSignIn = false): Header[]
   ];
   // Browsers ignore HSTS over http; leave it out of local runs entirely.
   if (!env.dev) headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
-  // The page URL carries the app's port and state: keep it out of caches.
-  if (desktopSignIn) headers.push({ key: "Cache-Control", value: "no-store" });
   return headers;
 }
