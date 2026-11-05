@@ -26,6 +26,11 @@ export const authService = {
       throw new AppError('FIREBASE_TOKEN_INVALID', 'Firebase token is invalid or expired.', 401);
     }
 
+    // A blocked user must not get a new token pair by signing in again (fails closed, like refresh).
+    if (await blocklistRepository.isBlocked(decodedToken.uid)) {
+      throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
+    }
+
     const user: AuthUser = {
       uid: decodedToken.uid,
       email: decodedToken.email ?? '',

@@ -1,5 +1,5 @@
 // Security audit 2026-11-04, BE-5 regression: logout revokes refresh tokens, and blocked users can
-// neither refresh nor read /v1/user/*. The audit's proof test (on #108) asserted the opposite;
+// neither sign in, refresh nor read /v1/user/*. The audit's proof test (on #108) asserted the opposite;
 // these fail on main and pass with the fix.
 
 const mockVerifyIdToken = jest.fn();
@@ -59,6 +59,15 @@ describe('BE-5: blocked users', () => {
     store.set('blocked-1', { uid: 'blocked-1', email: 'b@x.org', name: 'B', photoUrl: '' });
     mockIsBlocked.mockImplementation(async (uid: string) => uid === 'blocked-1');
     const res = await refresh(signRefreshToken({ uid: 'blocked-1' }));
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ACCOUNT_SUSPENDED');
+    expect(res.body.data).toBeUndefined();
+  });
+
+  it('POST /v1/auth/login is 403 for a blocked uid and issues no tokens', async () => {
+    mockIsBlocked.mockImplementation(async (uid: string) => uid === 'blocked-0');
+    mockVerifyIdToken.mockResolvedValue({ uid: 'blocked-0', email: 'b@x.org', email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+    const res = await request(app).post('/v1/auth/login').send({ firebaseToken: 't' });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('ACCOUNT_SUSPENDED');
     expect(res.body.data).toBeUndefined();
