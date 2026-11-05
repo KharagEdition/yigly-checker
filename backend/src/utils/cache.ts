@@ -3,10 +3,19 @@
  *
  * Provides intelligent caching for AI services with:
  * - Automatic cache key generation
- * - Service-specific TTL configuration (6 hours for all services)
+ * - Service-specific TTL configuration (1 hour for all services)
  * - Graceful degradation (continues working without Redis)
  * - Hit/miss metrics for monitoring
  * - Smart deduplication of in-flight requests
+ *
+ * The cache holds users' text (the corrected text is the user's text) at a third party, shared by
+ * every user, so (security audit 2026-11-04, DATA-6):
+ * - keys are HMAC-SHA256 under a server secret (CACHE_KEY_SECRET), so a Redis dump cannot be
+ *   matched to a guessed text without the secret, and nobody outside the server can compute a key;
+ * - values are encrypted with AES-256-GCM under a key derived from the same secret, bound to their
+ *   key, so a leaked REDIS_URL reads nothing;
+ * - entries live 1 hour, not 6;
+ * - without CACHE_KEY_SECRET the cache stays off.
  */
 
 import { createClient, type RedisClientType } from 'redis';
@@ -32,15 +41,59 @@ const pendingRequests = new Map<string, Promise<unknown>>();
 /**
  * Service-specific cache TTL configuration (in seconds)
  *
- * All AI services use 6 hours TTL for optimal balance between
- * freshness and cost savings.
+ * One hour: most hits are the same text checked again soon after (a re-check, the keyboard asking
+ * twice), and every extra hour is another hour of users' text held at a third party (DATA-6).
  */
+const DEFAULT_TTL_SECONDS = 3600;
 const CACHE_TTL: Record<string, number> = {
-  grammar: 21600,      // 6 hours
-  tone: 21600,        // 6 hours
-  translation: 21600, // 6 hours
-  content: 21600,      // 6 hours
+  grammar: DEFAULT_TTL_SECONDS,
+  tone: DEFAULT_TTL_SECONDS,
+  translation: DEFAULT_TTL_SECONDS,
+  humanize: DEFAULT_TTL_SECONDS,
 };
+
+/** Bump to orphan every existing entry (new key and value format). */
+const CACHE_FORMAT = 'v2';
+
+/**
+ * Keys for the cache, derived from CACHE_KEY_SECRET (HKDF, one key per use). Without the secret
+ * a random per-process key is used: keys stay consistent, but initCache keeps the cache off, so
+ * nothing is ever written under it.
+ */
+let derivedKeys: { hmac: Buffer; aes: Buffer } | null = null;
+function cacheKeys(): { hmac: Buffer; aes: Buffer } {
+  if (derivedKeys) return derivedKeys;
+  const secret = env.CACHE_KEY_SECRET ? Buffer.from(env.CACHE_KEY_SECRET, 'utf8') : crypto.randomBytes(32);
+  const derive = (info: string) => Buffer.from(crypto.hkdfSync('sha256', secret, Buffer.alloc(0), info, 32));
+  derivedKeys = { hmac: derive(`yigly-cache-key-${CACHE_FORMAT}`), aes: derive(`yigly-cache-value-${CACHE_FORMAT}`) };
+  return derivedKeys;
+}
+
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+/** AES-256-GCM, with the cache key as associated data so a value cannot be moved to another key. */
+export function encryptCacheValue(key: string, plaintext: string): string {
+  const iv = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv('aes-256-gcm', cacheKeys().aes, iv);
+  cipher.setAAD(Buffer.from(key, 'utf8'));
+  const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64');
+}
+
+/** The plaintext, or null when the value was not written by us under this key and secret. */
+export function decryptCacheValue(key: string, stored: string): string | null {
+  try {
+    const raw = Buffer.from(stored, 'base64');
+    if (raw.length < IV_BYTES + TAG_BYTES) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', cacheKeys().aes, raw.subarray(0, IV_BYTES));
+    decipher.setAAD(Buffer.from(key, 'utf8'));
+    decipher.setAuthTag(raw.subarray(IV_BYTES, IV_BYTES + TAG_BYTES));
+    return Buffer.concat([decipher.update(raw.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
 
 /** Give up on Redis at startup after this long and run without the cache. */
 const CONNECT_TIMEOUT_MS = 5_000;
@@ -62,6 +115,11 @@ export async function initCache(): Promise<void> {
   }
 
   if (redisClient) return;
+
+  if (!env.CACHE_KEY_SECRET) {
+    logger.warn('CACHE_KEY_SECRET not set - cache disabled (it would hold user text unencrypted)');
+    return;
+  }
 
   let client: RedisClient | null = null;
   try {
@@ -145,7 +203,8 @@ export async function closeCache(): Promise<void> {
 /**
  * Generate a cache key from service name and parameters.
  *
- * Uses MD5 hash of sorted parameters for consistent key generation.
+ * HMAC-SHA256 of the sorted parameters under the server's key: consistent for the same request,
+ * and impossible to compute (or to match to a text) without CACHE_KEY_SECRET.
  */
 export function generateCacheKey(service: string, params: Record<string, unknown>): string {
   const sortedParams = Object.keys(params)
@@ -153,11 +212,12 @@ export function generateCacheKey(service: string, params: Record<string, unknown
     .reduce((acc, key) => ({ ...acc, [key]: params[key] }), {});
 
   const hash = crypto
-    .createHash('md5')
-    .update(JSON.stringify(sortedParams))
+    .createHmac('sha256', cacheKeys().hmac)
+    .update(`${service}
+${JSON.stringify(sortedParams)}`)
     .digest('hex');
 
-  return `${service}:${hash}`;
+  return `${service}:${CACHE_FORMAT}:${hash}`;
 }
 
 /**
@@ -171,7 +231,8 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
   }
 
   try {
-    const data = await client.get(key);
+    const stored = await client.get(key);
+    const data = stored ? decryptCacheValue(key, stored) : null;
     if (!data) {
       metrics.misses++;
       return null;
@@ -199,8 +260,8 @@ export async function cacheSet(
   if (!client) return;
 
   try {
-    const ttl = service ? CACHE_TTL[service] ?? 21600 : 21600;
-    await client.setEx(key, ttl, JSON.stringify(value));
+    const ttl = service ? CACHE_TTL[service] ?? DEFAULT_TTL_SECONDS : DEFAULT_TTL_SECONDS;
+    await client.setEx(key, ttl, encryptCacheValue(key, JSON.stringify(value)));
   } catch (err) {
     logger.warn('Cache set failed', { key, error: (err as Error).message });
     metrics.errors++;
@@ -251,13 +312,18 @@ export function getCacheMetrics() {
  * @param service - Service name for TTL selection
  * @param params - Parameters to generate cache key
  * @param fn - Async function to execute if cache miss
+ * @param options.bypass - Neither read nor write the cache (and no deduplication): for requests
+ *   that must be new ("3 more" tone versions) or hold one user's own data (a custom-voice sample)
  * @returns Cached or computed result
  */
 export async function withCache<T>(
   service: string,
   params: Record<string, unknown>,
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
+  options: { bypass?: boolean } = {},
 ): Promise<T> {
+  if (options.bypass) return fn();
+
   const cacheKey = generateCacheKey(service, params);
 
   // Try cache first

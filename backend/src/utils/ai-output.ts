@@ -1,0 +1,75 @@
+/**
+ * The shape each task's model reply must have before we use it or cache it.
+ *
+ * A model reply is untrusted input: a provider hiccup, or an instruction hidden in the user's own
+ * text, can return JSON of any shape. Without these checks `{"fixed_text": ""}` became one
+ * correction that deletes the whole text, and a non-string `fixed_text` broke the typed clients
+ * for six hours through the cache (security audit 2026-11-04, BE-11).
+ *
+ * parseAiJson runs the schema, so a reply that fails it is AI_INVALID_RESPONSE: inside the model
+ * chain it counts as a rejected reply (the next model gets a turn, within MAX_REJECTED_REPLIES),
+ * and since nothing is returned, nothing is cached.
+ */
+import { z } from 'zod';
+
+/** Upper bound for a rewrite of `inputLength` characters: room for "longer" tones and scripts. */
+export function maxRewriteLength(inputLength: number): number {
+  return inputLength * 3 + 300;
+}
+
+/** Inputs shorter than this may be shortened by more than half (e.g. "teh teh" -> "the"). */
+const MIN_LENGTH_FOR_RATIO_CHECK = 20;
+
+/** The most versions a tone request may ask for (tone.schema.ts). */
+const MAX_TONE_VARIATIONS = 5;
+
+const HONORIFIC_REGISTERS = ['honorific', 'standard', 'casual', 'mixed', 'unknown'] as const;
+
+/**
+ * A grammar correction keeps the text roughly the same length: it is never empty for non-empty
+ * input, never under half the input (for inputs of 20+ characters), never over twice it (+100).
+ */
+export function grammarOutputSchema(input: string) {
+  const inputLength = input.trim().length;
+  const minLength = inputLength >= MIN_LENGTH_FOR_RATIO_CHECK ? Math.ceil(inputLength / 2) : 1;
+  return z.object({
+    fixed_text: z
+      .string()
+      .refine((s) => s.trim().length >= minLength, 'fixed_text is empty or too short for the input')
+      .refine((s) => s.length <= inputLength * 2 + 100, 'fixed_text is too long for the input'),
+    // Unknown or missing values are not worth another model call.
+    honorific_register: z.enum(HONORIFIC_REGISTERS).catch('unknown'),
+  });
+}
+
+export type GrammarOutput = z.infer<ReturnType<typeof grammarOutputSchema>>;
+
+/**
+ * Tone: 1 to `requested` non-empty versions, each a plausible rewrite of the input. A few extra
+ * versions are cut off (models over-deliver now and then; another billed call would be worse),
+ * more than twice the request (or than the 5 any request may ask for) is a broken reply.
+ */
+export function toneOutputSchema(input: string, requested: number) {
+  const max = maxRewriteLength(input.length);
+  return z.object({
+    variations: z
+      .array(z.string().trim().min(1, 'empty variation').max(max, 'variation is too long for the input'))
+      .min(1, 'no variations')
+      .max(Math.max(requested * 2, MAX_TONE_VARIATIONS), 'far more variations than requested')
+      .transform((v) => v.slice(0, requested)),
+  });
+}
+
+export type ToneOutput = z.infer<ReturnType<typeof toneOutputSchema>>;
+
+/** Translation: a non-empty translation of plausible length; notes are optional and capped. */
+export function translationOutputSchema(input: string) {
+  const max = maxRewriteLength(input.length);
+  return z.object({
+    translated_text: z.string().trim().min(1, 'empty translation').max(max, 'translation is too long for the input'),
+    // A bad note is dropped rather than costing another model call.
+    notes: z.string().max(500).nullish().catch(null).transform((v) => v ?? null),
+  });
+}
+
+export type TranslationOutput = z.infer<ReturnType<typeof translationOutputSchema>>;

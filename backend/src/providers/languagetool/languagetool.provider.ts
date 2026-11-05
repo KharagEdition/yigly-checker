@@ -21,6 +21,11 @@ import type { GrammarCorrection, IssueType } from '../../types';
 import { env } from '../../config/env';
 import logger from '../../utils/logger';
 
+/** Give up on LanguageTool after this long and let the LLM answer (audit LLM-6). */
+export const LANGUAGETOOL_TIMEOUT_MS = 3_000;
+/** LanguageTool messages are shown in the cards; keep a runaway one short. */
+const MAX_MESSAGE_LENGTH = 300;
+
 /** Subset of the LanguageTool /v2/check response we consume. */
 interface LtReplacement {
   value: string;
@@ -78,14 +83,29 @@ export async function checkWithLanguageTool(
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString(),
+    signal: AbortSignal.timeout(LANGUAGETOOL_TIMEOUT_MS),
   });
 
   if (!response.ok) {
     throw new Error(`LanguageTool returned ${response.status}`);
   }
 
-  const data = (await response.json()) as LtResponse;
-  return mapMatches(text, data.matches ?? []);
+  const data = (await response.json()) as Partial<LtResponse> | null;
+  return mapMatches(text, Array.isArray(data?.matches) ? data.matches : []);
+}
+
+/**
+ * A match whose span lies inside `text` and that has a string suggestion. LanguageTool is a third
+ * party: its offsets are checked, never trusted (audit LLM-6).
+ */
+function isUsableMatch(text: string, match: LtMatch): boolean {
+  const { offset, length } = match ?? {};
+  if (!Number.isInteger(offset) || !Number.isInteger(length)) return false;
+  if (offset < 0 || length < 0 || offset + length > text.length) return false;
+  const replacement = Array.isArray(match.replacements) ? match.replacements[0]?.value : undefined;
+  if (typeof replacement !== 'string') return false;
+  // An empty span replaced by nothing changes nothing.
+  return length > 0 || replacement !== '';
 }
 
 /**
@@ -93,17 +113,15 @@ export async function checkWithLanguageTool(
  * Exported for unit testing without a live server.
  */
 export function mapMatches(text: string, matches: LtMatch[]): LanguageToolResult {
-  // Sort by offset so we can apply replacements left-to-right.
-  const sorted = [...matches].sort((a, b) => a.offset - b.offset);
+  // Drop matches outside the text, then sort by offset so we can apply replacements left-to-right.
+  const sorted = matches.filter((m) => isUsableMatch(text, m)).sort((a, b) => a.offset - b.offset);
 
   const corrections: GrammarCorrection[] = [];
   let fixed = '';
   let cursor = 0;
 
   for (const match of sorted) {
-    const replacement = match.replacements[0]?.value;
-    // Skip matches with no concrete suggestion — LT can flag without fixing.
-    if (replacement === undefined) continue;
+    const replacement = match.replacements[0].value;
     // Guard against overlapping matches.
     if (match.offset < cursor) continue;
 
@@ -118,7 +136,7 @@ export function mapMatches(text: string, matches: LtMatch[]): LanguageToolResult
       replacement,
       start_index: start,
       end_index: end,
-      explanation: match.message,
+      explanation: typeof match.message === 'string' ? match.message.slice(0, MAX_MESSAGE_LENGTH) : '',
       confidence: 0.95, // LanguageTool rules are deterministic/high-precision.
       group_id: original.toLowerCase().trim().replace(/\s+/g, '') || `lt_${start}`,
     });
