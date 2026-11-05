@@ -17,10 +17,17 @@ declare global {
 }
 
 /**
+ * Accepted client ids: 8 to 64 letters, digits, dot, dash or underscore (a UUID fits). The cap
+ * matches the feedback schema's requestId. The id is echoed, logged, sent to analytics and used
+ * as a key in analytics/request-meta, so anything else is replaced.
+ */
+export const CLIENT_REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
+
+/**
  * Request ID middleware.
  *
- * - Uses existing X-Request-ID header if present
- * - Generates new UUID if not present
+ * - Uses the client's X-Request-ID header if it matches CLIENT_REQUEST_ID
+ * - Generates a new UUID otherwise
  * - Adds to response headers for client-side correlation
  */
 export function requestIdMiddleware(
@@ -28,7 +35,8 @@ export function requestIdMiddleware(
   res: Response,
   next: NextFunction
 ): void {
-  const requestId = (req.headers['x-request-id'] as string) || uuidv4();
+  const given = req.headers['x-request-id'];
+  const requestId = typeof given === 'string' && CLIENT_REQUEST_ID.test(given) ? given : uuidv4();
   req.id = requestId;
   res.setHeader('X-Request-ID', requestId);
   next();

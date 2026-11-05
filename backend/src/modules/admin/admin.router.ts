@@ -33,12 +33,13 @@
  *   PATCH  /admin/feedback/:id                    — set review status (new|reviewed|fixed|wont_fix) and a note
  */
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { adminMiddleware } from '../../middleware/admin.middleware';
 import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { configRepository } from '../../repositories/config.repository';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
-import { STORED_TIERS, type StoredTier } from '../../domain/plans';
+import type { StoredTier } from '../../domain/plans';
 import { AppError } from '../../middleware/error.middleware';
 import type { ConfigUpdate } from '../../config/schema';
 import type { LimitSet, UserRole } from '../../domain/access';
@@ -56,7 +57,9 @@ import { FEEDBACK_FEATURES, FEEDBACK_RATINGS, FEEDBACK_STATUSES } from '../../do
 import { feedbackReviewSchema } from '../feedback/feedback.schema';
 import {
   addMembersSchema,
+  configUpdateSchema,
   createGroupSchema,
+  setTierSchema,
   setLimitOverrideSchema,
   updateGroupSchema,
   updateUserAccessSchema,
@@ -67,6 +70,29 @@ const ACTOR = 'admin-key';
 
 const router = Router();
 
+/**
+ * /admin is mounted outside the /v1 limiter. Only failed requests count (wrong key, bad input),
+ * so scripts with the right key are not slowed down while key guessing is capped per IP.
+ */
+export const ADMIN_FAILED_REQUESTS_PER_MINUTE = 20;
+
+router.use(
+  rateLimit({
+    windowMs: 60_000,
+    max: ADMIN_FAILED_REQUESTS_PER_MINUTE,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: {
+      success: false,
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many failed admin requests. Try again in a minute.',
+        statusCode: 429,
+      },
+    },
+  }),
+);
 router.use(adminMiddleware);
 
 // ─── GET /admin/config ─────────────────────────────────────────────────────────
@@ -82,7 +108,7 @@ router.get('/config', async (_req, res, next) => {
 
 // ─── PATCH /admin/config ────────────────────────────────────────────────────────
 
-router.patch('/config', async (req, res, next) => {
+router.patch('/config', validate(configUpdateSchema), async (req, res, next) => {
   try {
     const updates = req.body as ConfigUpdate;
 
@@ -170,21 +196,13 @@ router.get('/users/:uid/quota', async (req, res, next) => {
  * Update a user's tier.
  * Body: { tier: 'free' | 'starter' | 'premium' ('paid' = premium), expiresAt?: ISO string }
  */
-router.patch('/users/:uid/tier', async (req, res, next) => {
+router.patch('/users/:uid/tier', validate(setTierSchema), async (req, res, next) => {
   try {
-    const { uid } = req.params;
-    const { tier, expiresAt } = req.body;
-
-    if (!tier || !(STORED_TIERS as readonly string[]).includes(tier)) {
-      return next(new AppError(
-        'VALIDATION_ERROR',
-        'tier must be "free", "starter" or "premium".',
-        400
-      ));
-    }
+    const { uid } = req.params as { uid: string };
+    const { tier, expiresAt } = req.body as { tier: StoredTier; expiresAt?: string };
 
     const before = (await userRepository.getById(uid))?.tier ?? null;
-    await tokenQuotaRepository.setUserTier(uid, tier as StoredTier, expiresAt);
+    await tokenQuotaRepository.setUserTier(uid, tier, expiresAt);
     await auditRepository.record({
       actor: ACTOR,
       action: 'user.tier.set',
@@ -496,11 +514,17 @@ router.delete('/groups/:id/members/:uid', async (req, res, next) => {
   }
 });
 
+/** ?limit= for list routes: a whole number from 1 to 200, default 50. */
+function listLimit(raw: unknown): number {
+  const n = Math.trunc(Number(raw));
+  return Number.isFinite(n) && n >= 1 ? Math.min(n, 200) : 50;
+}
+
 // ─── Audit log ───────────────────────────────────────────────────────────────────
 
 router.get('/audit', async (req, res, next) => {
   try {
-    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const limit = listLimit(req.query.limit);
     const targetId = typeof req.query.targetId === 'string' ? req.query.targetId : undefined;
     res.status(200).json({ success: true, data: { entries: await auditRepository.list(limit, targetId) } });
   } catch (err) {
@@ -533,7 +557,7 @@ router.get('/feedback', async (req, res, next) => {
       status: oneOf(FEEDBACK_STATUSES, req.query.status),
       uid: typeof req.query.uid === 'string' ? req.query.uid : undefined,
     };
-    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const limit = listLimit(req.query.limit);
     res.status(200).json({ success: true, data: { feedback: await feedbackRepository.list(filter, limit) } });
   } catch (err) {
     next(err);
