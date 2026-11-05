@@ -22,8 +22,16 @@ pub fn release_endpoint_ok(url: &str) -> bool {
             let d = d.to_ascii_lowercase();
             d != "localhost" && ![".localhost", ".local", ".test", ".internal", ".lan"].iter().any(|s| d.ends_with(s))
         }
-        Some(url::Host::Ipv4(ip)) => !(ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified()),
-        Some(url::Host::Ipv6(ip)) => !(ip.is_loopback() || ip.is_unspecified()),
+        Some(url::Host::Ipv4(ip)) => {
+            let [a, b, ..] = ip.octets();
+            // 0.0.0.0/8 and the shared (carrier-grade NAT) 100.64.0.0/10 are not public either.
+            !(ip.is_loopback() || ip.is_private() || ip.is_link_local() || a == 0 || (a == 100 && (b & 0xC0) == 64))
+        }
+        Some(url::Host::Ipv6(ip)) => {
+            let first = ip.segments()[0];
+            // Unique-local fc00::/7 and link-local fe80::/10.
+            !(ip.is_loopback() || ip.is_unspecified() || (first & 0xFE00) == 0xFC00 || (first & 0xFFC0) == 0xFE80)
+        }
         None => false,
     }
 }
@@ -80,7 +88,7 @@ mod tests {
 
     #[test]
     fn release_refuses_plain_http_and_local_endpoints() {
-        for bad in ["http://api.example.com", "https://localhost:3000", "https://127.0.0.1", "https://10.0.0.2", "https://192.168.1.4", "https://dev.test", "https://[::1]", "not a url"] {
+        for bad in ["http://api.example.com", "https://localhost:3000", "https://127.0.0.1", "https://10.0.0.2", "https://192.168.1.4", "https://dev.test", "https://[::1]", "https://[fd00::1]", "https://[fe80::1]", "https://100.64.0.1", "https://0.1.2.3", "not a url"] {
             assert!(!release_endpoint_ok(bad), "{bad}");
             assert_eq!(choose(None, Some(bad), DEFAULT_API, true), DEFAULT_API, "{bad}");
         }

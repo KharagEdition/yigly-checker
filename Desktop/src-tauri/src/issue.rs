@@ -64,6 +64,8 @@ pub const MAX_REPLACEMENT: usize = 200;
 pub fn is_hidden_char(c: char) -> bool {
     c.is_control()
         || matches!(c, '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}')
+        // Invisible fillers, variation selectors and tag characters (hidden "ASCII smuggling").
+        || matches!(c, '\u{034F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}' | '\u{E0100}'..='\u{E01EF}')
 }
 
 /// Whether a fix from the model may be shown and written: it brings in no hidden character
@@ -221,7 +223,7 @@ mod tests {
     fn replacements_with_new_hidden_characters_are_refused() {
         assert!(acceptable_replacement("teh", "the"));
         assert!(acceptable_replacement("བཀྲ་ཤིས", "བཀྲ་ཤིས་"));
-        for bad in ["the\u{0008}\u{0008}", "the\u{202E}gnp.exe", "th\u{200B}e", "the\nsend", "the\t", "a\u{2066}b", "\u{001B}[2J"] {
+        for bad in ["the\u{E0049}\u{E0047}", "the\u{FE0F}", "the\u{0008}\u{0008}", "the\u{202E}gnp.exe", "th\u{200B}e", "the\nsend", "the\t", "a\u{2066}b", "\u{001B}[2J"] {
             assert!(!acceptable_replacement("teh", bad), "{bad:?}");
         }
         // A line break or joiner the text already had may stay.

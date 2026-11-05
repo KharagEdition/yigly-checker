@@ -35,7 +35,14 @@ pub struct Settings {
     pub user: Option<UserInfo>,
     /// Random id sent with feedback (same idea as the web's anonId).
     pub anon_id: String,
+    /// Settings format. Below 1: written before auto-check became opt-in, so it is turned off once.
+    /// A file without it is from before versions: 0, not the new default.
+    #[serde(default)]
+    pub version: u32,
 }
+
+/// The current [Settings::version].
+const VERSION: u32 = 1;
 
 impl Default for Settings {
     fn default() -> Self {
@@ -46,6 +53,7 @@ impl Default for Settings {
             seen_apps: vec![],
             user: None,
             anon_id: uuid::Uuid::new_v4().to_string(),
+            version: VERSION,
         }
     }
 }
@@ -78,7 +86,13 @@ impl Settings {
     }
 
     pub fn load(path: &PathBuf) -> Settings {
-        std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+        let mut s: Settings = std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        if s.version < VERSION {
+            // Checking while typing sends text without a click: earlier builds had it on by default.
+            s.auto_check = false;
+            s.version = VERSION;
+        }
+        s
     }
 
     pub fn save(&self, path: &PathBuf) {
@@ -141,9 +155,13 @@ mod tests {
         s.set_app_enabled("word.exe", false);
         s.save(&path);
         assert_eq!(Settings::load(&path), s);
-        std::fs::write(&path, r#"{"autoCheck":true}"#).unwrap();
+        std::fs::write(&path, r#"{"autoCheck":true,"version":1}"#).unwrap();
         let partial = Settings::load(&path);
         assert!(partial.auto_check);
+        // A file from before auto-check was opt-in: it is turned off once.
+        std::fs::write(&path, r#"{"autoCheck":true,"disabledApps":["word.exe"]}"#).unwrap();
+        let old = Settings::load(&path);
+        assert!(!old.auto_check && old.version == VERSION && old.disabled_apps == vec!["word.exe"]);
         assert!(partial.enabled);
         let _ = std::fs::remove_dir_all(dir);
     }

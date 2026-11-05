@@ -257,10 +257,11 @@ fn shows_expected(read: &str, truncated: bool, expected: &str) -> bool {
 }
 
 /// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
-fn wait_for_text(el: &UIElement, expected: &str) -> bool {
+/// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
+fn wait_for_text(el: &UIElement, expected: &str, was_truncated: bool) -> bool {
     for _ in 0..VERIFY_TRIES {
         if let Some((read, truncated)) = read_text(el) {
-            if shows_expected(&read, truncated, expected) {
+            if shows_expected(&read, truncated || was_truncated, expected) {
                 return true;
             }
         }
@@ -311,6 +312,39 @@ fn restorable_format(format: u32) -> bool {
     !matches!(format, 2 | 3 | 9 | 14 | 0x80 | 0x82 | 0x83 | 0x8E | 0x200..=0x3FF)
 }
 
+const CF_TEXT: u32 = 1;
+const CF_OEMTEXT: u32 = 7;
+const CF_DIB: u32 = 8;
+const CF_DIBV5: u32 = 17;
+
+/// Which of the clipboard's formats (format, size in bytes) to copy and put back. Formats Windows
+/// makes from another one are left out (CF_TEXT / CF_OEMTEXT from CF_UNICODETEXT, CF_DIBV5 from
+/// CF_DIB). Text comes first, then the smallest, up to [MAX_CLIPBOARD_BYTES] together, so a big
+/// format is dropped rather than everything.
+fn formats_to_keep(formats: &[(u32, usize)]) -> Vec<u32> {
+    let has = |f: u32| formats.iter().any(|(x, _)| *x == f);
+    let mut wanted: Vec<(u32, usize)> = formats
+        .iter()
+        .copied()
+        .filter(|(f, _)| restorable_format(*f))
+        .filter(|(f, _)| !(has(CF_UNICODETEXT) && (*f == CF_TEXT || *f == CF_OEMTEXT)))
+        .filter(|(f, _)| !(*f == CF_DIBV5 && has(CF_DIB)))
+        .collect();
+    wanted.sort_by_key(|(f, size)| (*f != CF_UNICODETEXT, *size));
+    let mut total = 0usize;
+    wanted
+        .into_iter()
+        .filter(|(_, size)| {
+            let fits = total.saturating_add(*size) <= MAX_CLIPBOARD_BYTES;
+            if fits {
+                total += size;
+            }
+            fits
+        })
+        .map(|(f, _)| f)
+        .collect()
+}
+
 /// Copies the bytes of an HGLOBAL clipboard handle (bounded by its real size).
 unsafe fn global_bytes(h: HANDLE) -> Option<Vec<u8>> {
     let hg = windows::Win32::Foundation::HGLOBAL(h.0);
@@ -335,25 +369,23 @@ unsafe fn set_global(format: u32, bytes: &[u8]) -> bool {
     SetClipboardData(format, Some(HANDLE(hg.0))).is_ok()
 }
 
-/// What was on the clipboard (the clipboard must be open): every restorable format, or only the
-/// text when everything together is too big.
+/// What was on the clipboard (the clipboard must be open): the formats [formats_to_keep] picks,
+/// sized first so nothing over the limit is copied.
 unsafe fn save_clipboard() -> Vec<(u32, Vec<u8>)> {
-    let mut saved = vec![];
-    let mut total = 0usize;
+    let mut sizes = vec![];
     let mut format = EnumClipboardFormats(0);
     while format != 0 {
         if restorable_format(format) {
-            if let Some(bytes) = GetClipboardData(format).ok().and_then(|h| global_bytes(h)) {
-                total += bytes.len();
-                saved.push((format, bytes));
+            if let Ok(h) = GetClipboardData(format) {
+                sizes.push((format, GlobalSize(windows::Win32::Foundation::HGLOBAL(h.0))));
             }
         }
         format = EnumClipboardFormats(format);
     }
-    if total > MAX_CLIPBOARD_BYTES {
-        saved.retain(|(f, _)| *f == CF_UNICODETEXT);
-    }
-    saved
+    formats_to_keep(&sizes)
+        .into_iter()
+        .filter_map(|f| GetClipboardData(f).ok().and_then(|h| global_bytes(h)).map(|bytes| (f, bytes)))
+        .collect()
 }
 
 /// Marks what is on the clipboard (the clipboard must be open) as kept out of Clipboard History,
@@ -532,7 +564,7 @@ impl UiaTextAccess {
             next.extend_from_slice(&working[e.end..]);
             working = next;
             // Keystrokes are queued: selecting the next range before they land would type into it.
-            if !wait_for_text(&cur.element, &from_utf16(&working)) {
+            if !wait_for_text(&cur.element, &from_utf16(&working), cur.truncated) {
                 return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
             }
         }
@@ -609,7 +641,7 @@ impl TextAccess for UiaTextAccess {
             Some(m) => m,
             None => self.select_and_write(cur, before, edits)?,
         };
-        if wait_for_text(&cur.element, after) {
+        if wait_for_text(&cur.element, after, cur.truncated || now_truncated) {
             return Ok(method);
         }
         log::warn!("write-back via {method:?} did not give the expected text");
@@ -684,6 +716,17 @@ mod tests {
         for f in [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E, 0x200, 0x2FF, 0x300, 0x3FF] {
             assert!(!restorable_format(f), "{f}");
         }
+    }
+
+    #[test]
+    fn a_big_screenshot_on_the_clipboard_is_kept() {
+        let mb = 1024 * 1024;
+        // Win+Shift+S at 2560x1440: CF_DIB and CF_DIBV5 (made from each other) plus a PNG.
+        let shot = [(CF_DIB, 15 * mb), (CF_DIBV5, 15 * mb), (0xC0A1, 4 * mb), (2, 0)];
+        assert_eq!(formats_to_keep(&shot), vec![0xC0A1, CF_DIB]);
+        // Too big together: the biggest goes, text always stays.
+        let big = [(CF_UNICODETEXT, 10), (CF_TEXT, 5), (0xC001, 40 * mb), (0xC002, mb)];
+        assert_eq!(formats_to_keep(&big), vec![CF_UNICODETEXT, 0xC002]);
     }
 
     #[test]
