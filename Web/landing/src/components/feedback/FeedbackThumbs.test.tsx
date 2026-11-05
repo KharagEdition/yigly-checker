@@ -1,19 +1,17 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { Profile } from "@/lib/api-types";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-// DATA-2: a bare 👍 / closed 👎 sends the user's text only when the profile allows it.
+// DATA-2: a bare 👍, or a 👎 whose form was closed, never sends the user's text; sending the
+// "What went wrong?" form still does (the form says so, and the server keeps text only then).
 
 vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://localhost:9" }));
 vi.mock("@/lib/auth", () => ({ getAccessToken: () => null }));
 vi.mock("./feedback.css", () => ({}));
 vi.mock("@/lib/i18n", () => ({ useT: () => (k: string) => k }));
-let profile: Profile | null = null;
-vi.mock("@/lib/profile-store", () => ({ currentProfile: () => profile }));
 
 import { FeedbackThumbs } from "./FeedbackThumbs";
-import { ratingFields, ratingMayIncludeText } from "@/lib/feedback";
+import { ratingFields } from "@/lib/feedback";
 
 const target = {
   feature: "tone" as const,
@@ -28,7 +26,6 @@ const target = {
 
 let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
-  profile = null;
   fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: { id: "f1" } }) });
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -43,50 +40,46 @@ function feedbackBody(): Record<string, unknown> {
   return JSON.parse(call![1].body as string);
 }
 
-describe("ratingMayIncludeText", () => {
-  it("only for a signed-in adult with research consent", () => {
-    expect(ratingMayIncludeText(null)).toBe(false);
-    expect(ratingMayIncludeText({})).toBe(false);
-    expect(ratingMayIncludeText({ consent: { research: false } })).toBe(false);
-    expect(ratingMayIncludeText({ ageGroup: "under_18", consent: { research: true } })).toBe(false);
-    expect(ratingMayIncludeText({ ageGroup: "25_34", consent: { research: true } })).toBe(true);
-  });
+const TEXT_FIELDS = ["inputText", "outputText", "documentTitle", "suggestions"];
 
-  it("ratingFields keeps the metadata and drops every piece of text", () => {
-    const f = ratingFields(target, null);
+describe("ratingFields", () => {
+  it("keeps the metadata and drops every piece of text", () => {
+    const f = ratingFields(target);
     expect(f).toMatchObject({ feature: "tone", requestId: "req-1", model: "m", documentId: "doc-1" });
-    expect(f.inputText).toBeUndefined();
-    expect(f.outputText).toBeUndefined();
-    expect(f.documentTitle).toBeUndefined();
-    expect(f.suggestions).toBeUndefined();
+    for (const k of TEXT_FIELDS) expect(f).not.toHaveProperty(k, expect.anything());
   });
 });
 
-describe("FeedbackThumbs 👍", () => {
-  it("signed out: posts the rating without the text", () => {
+describe("FeedbackThumbs", () => {
+  it("👍 posts the rating without the text", () => {
     render(<FeedbackThumbs target={{ ...target, requestId: "req-a" }} />);
     fireEvent.click(screen.getByLabelText("feedback.up"));
     const body = feedbackBody();
     expect(body.rating).toBe("up");
     expect(body.requestId).toBe("req-a");
-    expect(body).not.toHaveProperty("inputText");
-    expect(body).not.toHaveProperty("outputText");
-    expect(body).not.toHaveProperty("documentTitle");
-    expect(body).not.toHaveProperty("suggestions");
+    expect(body.documentId).toBe("doc-1");
+    for (const k of TEXT_FIELDS) expect(body).not.toHaveProperty(k);
   });
 
-  it("under 18 with research on: still no text", () => {
-    profile = { ageGroup: "under_18", consent: { analytics: true, marketing: false, research: true } };
+  it("👎 then Cancel posts the bare 👎 without the text", () => {
     render(<FeedbackThumbs target={{ ...target, requestId: "req-b" }} />);
-    fireEvent.click(screen.getByLabelText("feedback.up"));
-    expect(feedbackBody()).not.toHaveProperty("inputText");
+    fireEvent.click(screen.getByLabelText("feedback.down"));
+    fireEvent.click(screen.getByText("feedback.cancel"));
+    const body = feedbackBody();
+    expect(body.rating).toBe("down");
+    for (const k of TEXT_FIELDS) expect(body).not.toHaveProperty(k);
   });
 
-  it("adult who turned research on: the text is included", () => {
-    profile = { ageGroup: "25_34", consent: { analytics: true, marketing: false, research: true } };
+  it("👎 then Send with an issue still includes the text", async () => {
     render(<FeedbackThumbs target={{ ...target, requestId: "req-c" }} />);
-    fireEvent.click(screen.getByLabelText("feedback.up"));
+    fireEvent.click(screen.getByLabelText("feedback.down"));
+    fireEvent.click(screen.getByText("feedback.issue.changed_meaning"));
+    await act(async () => {
+      fireEvent.click(screen.getByText("feedback.send"));
+    });
     const body = feedbackBody();
+    expect(body.rating).toBe("down");
+    expect(body.issues).toEqual(["changed_meaning"]);
     expect(body.inputText).toBe("my private paragraph");
     expect(body.outputText).toBe("the rewritten paragraph");
   });

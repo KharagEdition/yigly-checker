@@ -48,11 +48,6 @@ export function loadProfile(): Promise<void> {
   return loading.then(() => setAnalyticsConsent(profileConsent));
 }
 
-/** The profile if it is loaded, else null. Never loads (safe when signed out). */
-export function currentProfile(): Profile | null {
-  return state.loaded ? state.profile : null;
-}
-
 /** Forget the cached profile (e.g. after sign-out). */
 export function resetProfile() {
   loading = null;

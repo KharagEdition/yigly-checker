@@ -101,24 +101,13 @@ export async function sendFeedback(body: Body): Promise<string | null> {
   return json?.data?.id ?? null;
 }
 
-/** The parts of a profile that decide whether a rating may carry the user's text. */
-type TextConsentProfile = { ageGroup?: string; consent?: { research?: boolean } } | null;
-
 /**
- * Whether a bare rating (👍, or a 👎 whose form was closed) may include the text. Only for a
- * signed-in adult who turned on "Research on Tibetan writing"; null = signed out or not loaded.
- * The backend applies the same rule (DATA-2).
+ * The fields for a bare rating (👍, or a 👎 whose form was closed): the target without the
+ * user's text. The server keeps text only with a report (DATA-2), so sending it would only
+ * add exposure. The document title and the suggestions are the user's words too.
  */
-export function ratingMayIncludeText(profile: TextConsentProfile): boolean {
-  return !!profile && profile.ageGroup !== "under_18" && profile.consent?.research === true;
-}
-
-/** The fields for a bare rating: the target without the user's text unless the profile allows it. */
-export function ratingFields(t: FeedbackTarget, profile: TextConsentProfile): Body {
-  const fields = targetFields(t);
-  if (ratingMayIncludeText(profile)) return fields;
-  // The document title and the suggestions are the user's words too.
-  return { ...fields, inputText: undefined, outputText: undefined, documentTitle: undefined, suggestions: undefined };
+export function ratingFields(t: FeedbackTarget): Body {
+  return { ...targetFields(t), inputText: undefined, outputText: undefined, documentTitle: undefined, suggestions: undefined };
 }
 
 /** The fields of a target that go into the request. */
