@@ -8,6 +8,7 @@ import type { AuthUser, TokenPair } from '../../types';
 import logger from '../../utils/logger';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
+import { requireVerifiedEmail } from './auth.config';
 
 /**
  * Fails open like blocklistMiddleware: a passing Firestore error must not sign users out (Android
@@ -30,13 +31,23 @@ export interface LoginResult {
 
 export const authService = {
   async login(dto: LoginDto): Promise<LoginResult> {
-    // 1. Verify Firebase ID token
+    // 1. Verify Firebase ID token. checkRevoked also refuses tokens of disabled Firebase users and
+    //    tokens issued before a revokeRefreshTokens() call (one extra Firebase lookup per login).
     let decodedToken;
     try {
-      decodedToken = await firebaseAuth.verifyIdToken(dto.firebaseToken);
+      decodedToken = await firebaseAuth.verifyIdToken(dto.firebaseToken, true);
     } catch (err) {
-      logger.warn('Firebase token verification failed', { error: (err as Error).message });
+      logger.warn('Firebase token verification failed', { code: (err as { code?: string }).code });
       throw new AppError('FIREBASE_TOKEN_INVALID', 'Firebase token is invalid or expired.', 401);
+    }
+
+    const provider = decodedToken.firebase?.sign_in_provider ?? 'unknown';
+    // No client signs in anonymously; an anonymous Firebase account must not get the Free plan.
+    if (provider === 'anonymous') {
+      throw new AppError('SIGN_IN_PROVIDER_NOT_ALLOWED', 'Please sign in with Google or email.', 403);
+    }
+    if (provider === 'password' && decodedToken.email_verified !== true && requireVerifiedEmail()) {
+      throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address, then sign in again.', 403);
     }
 
     // A blocked user must not get a new token pair by signing in again.
@@ -58,7 +69,7 @@ export const authService = {
       name: user.name,
       photoUrl: user.picture,
       emailVerified: decodedToken.email_verified === true,
-      signInProvider: decodedToken.firebase?.sign_in_provider ?? 'unknown',
+      signInProvider: provider,
       ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
     });
 

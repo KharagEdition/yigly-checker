@@ -27,9 +27,27 @@ const USER_KEY = "yigly_user";
 // --------------------------------------------
 // Token Management
 // --------------------------------------------
+//
+// The backend tokens live in sessionStorage: one browser tab, gone when it closes. They used to sit
+// in localStorage for 30 days. A new tab or visit gets a fresh pair from the Firebase session
+// (AuthContext exchanges the Firebase ID token when no backend token is stored), so nothing is lost
+// but a login call. Script running on the page can still read them; only an httpOnly cookie would
+// stop that, which needs a backend change.
+
+const tokenStore = (): Storage => window.sessionStorage;
+
+/** Removes tokens that older builds kept in localStorage. */
+const dropLegacyTokens = (): void => {
+  try {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+  } catch {
+    // Storage blocked: nothing to remove.
+  }
+};
 
 /**
- * Store tokens in localStorage with verification
+ * Store tokens for this tab with verification
  * Returns true if storage was successful
  */
 export const storeTokens = (
@@ -39,24 +57,15 @@ export const storeTokens = (
   if (typeof window === "undefined") return false;
 
   try {
-    console.log("[Auth] Storing tokens, access token length:", accessToken?.length);
-    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    tokenStore().setItem(ACCESS_TOKEN_KEY, accessToken);
+    tokenStore().setItem(REFRESH_TOKEN_KEY, refreshToken);
+    dropLegacyTokens();
 
-    // Verify storage succeeded
-    const storedAccess = localStorage.getItem(ACCESS_TOKEN_KEY);
-    console.log("[Auth] Verification - stored token length:", storedAccess?.length);
-    console.log("[Auth] Verification - tokens match:", storedAccess === accessToken);
-
-    if (storedAccess !== accessToken) {
+    // Verify storage succeeded. Never log the tokens or any part of them.
+    if (tokenStore().getItem(ACCESS_TOKEN_KEY) !== accessToken) {
       console.error("[Auth] Token storage verification failed");
-      console.error("[Auth] Expected length:", accessToken.length, "Got length:", storedAccess?.length);
-      console.error("[Auth] Expected first 20 chars:", accessToken.substring(0, 20));
-      console.error("[Auth] Got first 20 chars:", storedAccess?.substring(0, 20));
       return false;
     }
-
-    console.log("[Auth] Tokens stored and verified successfully");
     return true;
   } catch (error) {
     console.error("[Auth] Error storing tokens:", error);
@@ -64,38 +73,55 @@ export const storeTokens = (
   }
 };
 
-/**
- * Get access token from localStorage
- */
-export const getAccessToken = (): string | null => {
+/** Replace the access token after a refresh; the refresh token stays the same. */
+export const storeAccessToken = (accessToken: string): void => {
+  if (typeof window === "undefined") return;
+  try {
+    tokenStore().setItem(ACCESS_TOKEN_KEY, accessToken);
+  } catch (error) {
+    console.error("[Auth] Error storing access token:", error);
+  }
+};
+
+const readToken = (key: string): string | null => {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+  try {
+    return tokenStore().getItem(key);
+  } catch {
+    return null;
+  }
 };
 
 /**
- * Get refresh token from localStorage
+ * Get access token
  */
-export const getRefreshToken = (): string | null => {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-};
+export const getAccessToken = (): string | null => readToken(ACCESS_TOKEN_KEY);
 
 /**
- * Verify that valid tokens exist in localStorage
+ * Get refresh token
+ */
+export const getRefreshToken = (): string | null => readToken(REFRESH_TOKEN_KEY);
+
+/**
+ * Verify that valid tokens exist
  */
 export const hasValidTokens = (): boolean => {
-  if (typeof window === "undefined") return false;
-  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+  const token = getAccessToken();
   return token !== null && token.length > 0;
 };
 
 /**
- * Clear all tokens from localStorage
+ * Clear all tokens and the stored user
  */
 export const clearTokens = (): void => {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(ACCESS_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  try {
+    tokenStore().removeItem(ACCESS_TOKEN_KEY);
+    tokenStore().removeItem(REFRESH_TOKEN_KEY);
+  } catch {
+    // Storage blocked: nothing stored.
+  }
+  dropLegacyTokens();
   localStorage.removeItem(USER_KEY);
 };
 
@@ -186,7 +212,7 @@ export const signInWithGoogle = async (): Promise<{ success: boolean; user?: Use
     const result = await signInWithPopup(auth, provider);
 
     if (result.user) {
-      console.log("[Auth] Popup auth successful, user:", result.user.email);
+      console.log("[Auth] Popup auth successful");
       return { success: true, user: result.user };
     }
 
@@ -241,7 +267,7 @@ export const handleRedirectResult = async (): Promise<{
       return { success: false };
     }
 
-    console.log("[Auth] Got redirect result, user:", result.user.email);
+    console.log("[Auth] Got redirect result");
     const user = result.user;
 
     // Get Firebase ID token
@@ -262,7 +288,7 @@ export const handleRedirectResult = async (): Promise<{
         if (!stored) {
           console.error("[Auth] Failed to store tokens");
         } else {
-          console.log("[Auth] Tokens stored in localStorage");
+          console.log("[Auth] Tokens stored");
         }
       }
 
@@ -337,11 +363,52 @@ export const exchangeTokenForAuth = async (
   return data;
 };
 
+/** How long sign-out waits for the backend before it signs out locally anyway. */
+const LOGOUT_TIMEOUT_MS = 5000;
+
+const postLogout = async (accessToken: string): Promise<Response> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOGOUT_TIMEOUT_MS);
+  try {
+    return await fetch(`${API_BASE_URL}/v1/auth/logout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 /**
- * Sign out and clear all stored data
+ * Ask the backend to revoke the session (POST /v1/auth/logout). An expired access token is
+ * refreshed once and the call retried. Returns whether the backend confirmed; never throws.
+ */
+export const revokeSession = async (): Promise<boolean> => {
+  const accessToken = getAccessToken();
+  if (!accessToken) return false;
+
+  try {
+    let response = await postLogout(accessToken);
+    if (response.status === 401 && getRefreshToken()) {
+      const { accessToken: fresh } = await refreshAccessToken();
+      response = await postLogout(fresh);
+    }
+    if (!response.ok) console.warn("[Auth] Logout request failed:", response.status);
+    return response.ok;
+  } catch (error) {
+    console.warn("[Auth] Logout request failed:", error instanceof Error ? error.name : "unknown");
+    return false;
+  }
+};
+
+/**
+ * Sign out: revoke the session on the backend, sign out of Firebase, and clear all stored data.
+ * Local data is cleared even when the backend or Firebase call fails.
  */
 export const signOut = async (): Promise<void> => {
   try {
+    await revokeSession();
     await firebaseSignOut(auth);
   } catch (error) {
     console.error("[Auth] Error signing out from Firebase:", error);
@@ -380,9 +447,8 @@ export const refreshAccessToken = async (): Promise<{ accessToken: string }> => 
   // Extract data from wrapped response format: {success: true, data: {...}}
   const data = responseJson.data || responseJson;
 
-  // Store new access token with existing refresh token
   // Backend only returns accessToken on refresh, keep existing refreshToken
-  storeTokens(data.accessToken, refreshTokenValue);
+  storeAccessToken(data.accessToken);
 
   return { accessToken: data.accessToken };
 };

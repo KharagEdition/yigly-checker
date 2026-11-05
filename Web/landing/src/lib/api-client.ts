@@ -2,14 +2,8 @@
 // Handles authentication, token refresh, and API requests
 
 import { API_BASE_URL } from "./config";
-import { getAccessToken, clearTokens } from "./auth";
+import { getAccessToken, getRefreshToken, storeAccessToken, clearTokens } from "./auth";
 import { uuid } from "./analytics";
-
-// Storage keys
-const STORAGE_KEYS = {
-  ACCESS_TOKEN: "yigly_access_token",
-  REFRESH_TOKEN: "yigly_refresh_token",
-} as const;
 
 // --------------------------------------------
 // Token Refresh
@@ -34,7 +28,7 @@ async function refreshAccessToken(): Promise<string | null> {
   isRefreshing = true;
   refreshPromise = (async () => {
     try {
-      const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+      const refreshToken = getRefreshToken();
 
       if (!refreshToken) {
         console.warn("[ApiClient] No refresh token available");
@@ -58,7 +52,7 @@ async function refreshAccessToken(): Promise<string | null> {
       const data = json.data || json;
       const accessToken = data.accessToken;
 
-      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+      storeAccessToken(accessToken);
       return accessToken;
     } catch (error) {
       console.error("[ApiClient] Token refresh error:", error);
