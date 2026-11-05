@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { apiClient } from "./api-client";
-import { track } from "./analytics";
+import { analyticsAllowed, setAnalyticsConsent, track } from "./analytics";
 import type { Profile, ProfilePatch, ProfilePreferences } from "./api-types";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -28,18 +28,37 @@ function set(next: Partial<State>) {
   listeners.forEach((l) => l());
 }
 
-function load(): Promise<void> {
+/** The loaded profile's analytics consent; null = not loaded, or the load failed. */
+let profileConsent: boolean | null = null;
+
+/** Load the signed-in user's profile once, then tell analytics the user's consent. */
+export function loadProfile(): Promise<void> {
   loading ??= apiClient
     .getProfile()
-    .then((profile) => set({ profile: profile ?? {}, loaded: true }))
-    .catch(() => set({ profile: {}, loaded: true }));
-  return loading;
+    .then((profile) => {
+      set({ profile: profile ?? {}, loaded: true });
+      profileConsent = analyticsAllowed(profile ?? {});
+    })
+    .catch(() => {
+      // Consent unknown: analytics keeps waiting rather than guessing.
+      set({ profile: {}, loaded: true });
+      profileConsent = null;
+    });
+  // Every call reports, so a caller that came after the load still gets the answer.
+  return loading.then(() => setAnalyticsConsent(profileConsent));
+}
+
+/** The profile if it is loaded, else null. Never loads (safe when signed out). */
+export function currentProfile(): Profile | null {
+  return state.loaded ? state.profile : null;
 }
 
 /** Forget the cached profile (e.g. after sign-out). */
 export function resetProfile() {
   loading = null;
+  profileConsent = null;
   set({ profile: null, loaded: false, status: {} });
+  setAnalyticsConsent(null);
 }
 
 /** "ageGroup", "preferences.autoCheck", … — the names only, never the values. */
@@ -71,6 +90,7 @@ export async function saveProfile(patch: ProfilePatch, section = "default"): Pro
   try {
     const saved = await apiClient.updateProfile(patch);
     set({ profile: merge(saved, {}), status: { ...state.status, [section]: "saved" } });
+    if (patch.consent || patch.ageGroup) setAnalyticsConsent((profileConsent = analyticsAllowed(state.profile ?? {})));
     track("profile_updated", { fields: changedFields(patch) });
     return true;
   } catch {
@@ -89,7 +109,7 @@ export function useProfile() {
     () => state,
   );
   useEffect(() => {
-    load();
+    loadProfile();
   }, []);
   const prefs: ProfilePreferences = snap.profile?.preferences ?? {};
   const savePrefs = useCallback((p: Partial<ProfilePreferences>, section = "prefs") => saveProfile({ preferences: p }, section), []);

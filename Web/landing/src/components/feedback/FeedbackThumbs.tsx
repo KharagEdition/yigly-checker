@@ -6,6 +6,8 @@
 //
 // 👍 sends at once. 👎 opens "What went wrong?"; Send sends the 👎 with the issues and
 // comment, Cancel still sends the bare 👎 — one record per result either way.
+// A bare rating carries the user's text only when the profile allows it (ratingFields);
+// Send on the form keeps the text, as the form says.
 // ============================================
 
 import React, { useEffect, useState } from "react";
@@ -13,7 +15,8 @@ import toast from "react-hot-toast";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import type { FeedbackRating, ReportedSuggestion } from "@/lib/api-types";
 import { track } from "@/lib/analytics";
-import { sendFeedback, targetFields, type FeedbackTarget } from "@/lib/feedback";
+import { ratingFields, sendFeedback, targetFields, type FeedbackTarget } from "@/lib/feedback";
+import { currentProfile } from "@/lib/profile-store";
 import { useT } from "@/lib/i18n";
 import { FeedbackSheet, type SheetValues } from "./FeedbackSheet";
 import "./feedback.css";
@@ -53,7 +56,7 @@ export function FeedbackThumbs({ target, className = "" }: { target: FeedbackTar
     rated.set(key, "up");
     setRating("up");
     setNote("thanks");
-    sendFeedback({ ...targetFields(target), rating: "up" }).catch(() => {
+    sendFeedback({ ...ratingFields(target, currentProfile()), rating: "up" }).catch(() => {
       // Not saved: let the user try again.
       rated.delete(key);
       setRating(null);
@@ -81,7 +84,7 @@ export function FeedbackThumbs({ target, className = "" }: { target: FeedbackTar
     // The 👎 itself still counts.
     rated.set(key, "down");
     setNote("thanks");
-    sendFeedback({ ...targetFields(target), rating: "down" }).catch(() => {
+    sendFeedback({ ...ratingFields(target, currentProfile()), rating: "down" }).catch(() => {
       /* the bare 👎 is best effort */
     });
   };
