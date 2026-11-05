@@ -10,6 +10,8 @@ protocol KeyboardHost: AnyObject {
     var hasFullAccess: Bool { get }
     var needsInputModeSwitchKey: Bool { get }
     var returnKeyLabel: String { get }
+    /// What the current field allows (password, PIN and no-autocorrect fields; see `FieldPrivacy`).
+    var fieldPrivacy: FieldPrivacy { get }
     func advanceToNextInputMode()
     /// Key click and light haptic, if the user's switches and Full Access allow.
     func playKeyFeedback()
@@ -126,8 +128,15 @@ final class KeyboardModel: ObservableObject {
         sync()
     }
 
-    /// Called when the host app's text changes.
+    /// Called when the keyboard appears and when the host app's text (or field) changes.
+    /// A private field turns off learning and suggestions and closes the ✨ panel.
     func refresh() {
+        let privacy = host?.fieldPrivacy ?? .normal
+        engine.privacy = privacy
+        if !privacy.maySend && showingAssistant {
+            showingAssistant = false
+            assistant.panelClosed()
+        }
         engine.refresh()
         sync()
     }

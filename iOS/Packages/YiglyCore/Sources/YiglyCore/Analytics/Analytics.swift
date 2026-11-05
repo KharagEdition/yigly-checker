@@ -80,7 +80,11 @@ struct EventBatch: Encodable, Equatable {
 /// 20 events are waiting, every 10 s, and on `flush()` (the app going to the background,
 /// the keyboard disappearing). A failed batch is retried once, then dropped; the queue
 /// keeps at most 500 events. `anonId` lives in the App Group's UserDefaults so the app
-/// and the keyboard share it; it survives sign-in and sign-out.
+/// and the keyboard share it; it is replaced on sign-out (`resetIdentity()`).
+///
+/// Batches carry `anonId` and the device fields only while `identified()` is true (the
+/// account allowed analytics, `AnalyticsConsent`). Otherwise each process sends a random
+/// id that is never stored, and only the app version.
 public final class Analytics: @unchecked Sendable {
     public static let shared = Analytics()
 
@@ -143,6 +147,9 @@ public final class Analytics: @unchecked Sendable {
     private var api: APIClient?
     private var device = Device(appVersion: nil, osVersion: nil, deviceModel: nil, locale: nil)
     private var canSend: () -> Bool = { true }
+    private var identified: () -> Bool = { true }
+    /// Sent instead of `anonId` while not identified; kept in memory only.
+    private var ephemeralId: String?
     private var queue: [Queued] = []
     private var sessionId: String
     private var lastEventAt: Date?
@@ -170,12 +177,16 @@ public final class Analytics: @unchecked Sendable {
     }
 
     /// Call once at launch. Until then events are queued but not sent.
-    /// - Parameter canSend: false drops events silently (the keyboard without Full Access).
-    public func configure(api: APIClient, device: Device = .current(), canSend: @escaping () -> Bool = { true }) {
+    /// - Parameters:
+    ///   - canSend: false drops events silently (the keyboard without Full Access or consent).
+    ///   - identified: false sends batches without the stored `anonId` and the device fields.
+    public func configure(api: APIClient, device: Device = .current(), canSend: @escaping () -> Bool = { true },
+                          identified: @escaping () -> Bool = { true }) {
         lock.lock()
         self.api = api
         self.device = device
         self.canSend = canSend
+        self.identified = identified
         let startTimer = autoFlush && timer == nil
         if startTimer {
             timer = Task.detached(priority: .utility) { [weak self] in
@@ -189,7 +200,7 @@ public final class Analytics: @unchecked Sendable {
         lock.unlock()
     }
 
-    /// Random id for this install, created on first use and kept for good.
+    /// Random id for this install, created on first use and kept until sign-out.
     public var anonId: String {
         lock.lock()
         defer { lock.unlock() }
@@ -242,6 +253,19 @@ public final class Analytics: @unchecked Sendable {
         if sending { track(event, props, screen: screen) }
     }
 
+    /// Sign-out: forgets `anonId` (the next event gets a new one), so events after
+    /// sign-out can't be linked to the account, and drops events still queued.
+    public func resetIdentity() {
+        lock.lock()
+        defer { lock.unlock() }
+        defaults?.removeObject(forKey: Self.anonIdKey)
+        cachedAnonId = nil
+        ephemeralId = nil
+        queue.removeAll()
+        sessionId = makeId()
+        lastEventAt = nil
+    }
+
     /// Sends everything queued. Each batch is tried twice at most, then dropped.
     public func flush() async {
         guard let taken = takeBatches() else { return }
@@ -267,7 +291,14 @@ public final class Analytics: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let api, !queue.isEmpty else { return nil }
-        let anonId = anonIdLocked()
+        let identified = identified()
+        let anonId: String
+        if identified {
+            anonId = anonIdLocked()
+        } else {
+            if ephemeralId == nil { ephemeralId = makeId() }
+            anonId = ephemeralId!
+        }
         var batches: [EventBatch] = []
         var start = 0
         while start < queue.count {
@@ -275,8 +306,10 @@ public final class Analytics: @unchecked Sendable {
             var end = start
             while end < queue.count, end - start < Self.batchLimit, queue[end].sessionId == session { end += 1 }
             batches.append(EventBatch(platform: "ios", anonId: anonId, sessionId: session,
-                                      appVersion: device.appVersion, osVersion: device.osVersion,
-                                      deviceModel: device.deviceModel, locale: device.locale,
+                                      appVersion: device.appVersion,
+                                      osVersion: identified ? device.osVersion : nil,
+                                      deviceModel: identified ? device.deviceModel : nil,
+                                      locale: identified ? device.locale : nil,
                                       events: queue[start..<end].map(\.item)))
             start = end
         }
@@ -294,4 +327,28 @@ public final class Analytics: @unchecked Sendable {
         cachedAnonId = id
         return id
     }
+}
+
+/// The account's "Share usage analytics" choice, copied into the App Group by the app (when
+/// the profile loads and when the switch changes) so the keyboard can follow it, and
+/// removed on sign-out. Unknown counts as no: the keyboard sends no events until the app
+/// has seen the account's choice.
+public struct AnalyticsConsent: @unchecked Sendable {
+    static let key = "analytics.consent"
+    private let defaults: UserDefaults?
+
+    public init(defaults: UserDefaults? = UserDefaults(suiteName: AppConfig.appGroupID)) {
+        self.defaults = defaults
+    }
+
+    public var isGranted: Bool { defaults?.object(forKey: Self.key) as? Bool ?? false }
+
+    public func save(_ granted: Bool) { defaults?.set(granted, forKey: Self.key) }
+
+    public func clear() { defaults?.removeObject(forKey: Self.key) }
+}
+
+public extension Profile {
+    /// The analytics choice, with the server's default when none was saved: on unless under 18.
+    var analyticsConsent: Bool { consent?.analytics ?? (ageGroup != "under_18") }
 }

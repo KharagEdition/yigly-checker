@@ -13,7 +13,14 @@ final class AccountAPITests: XCTestCase {
     override func setUp() {
         super.setUp()
         defaults = UserDefaults(suiteName: "AccountAPITests.\(UUID().uuidString)")!
-        history = HistoryStore(defaults: defaults)
+        history = HistoryStore(fileURL: FileManager.default.temporaryDirectory
+                                   .appendingPathComponent("AccountAPITests-\(UUID().uuidString).json"),
+                               settings: defaults, legacyDefaults: defaults)
+    }
+
+    override func tearDown() {
+        history.clear()
+        super.tearDown()
     }
 
     private func client(_ stub: StubTransport) -> APIClient {

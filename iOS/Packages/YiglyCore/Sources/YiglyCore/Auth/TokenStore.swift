@@ -9,8 +9,32 @@ import Security
 public protocol TokenStoring: AnyObject, Sendable {
     var accessToken: String? { get }
     var refreshToken: String? { get }
-    func save(accessToken: String, refreshToken: String?)
+    /// False if a token could not be stored (the caller is then not signed in on this device).
+    @discardableResult
+    func save(accessToken: String, refreshToken: String?) -> Bool
     func clear()
+}
+
+/// How a Keychain write is done, apart from the Security calls so it is tested on Linux:
+/// update the item (its data and its accessibility class, which moves items an older
+/// build stored without `ThisDeviceOnly`); if there is none, add it; if the update is
+/// refused (some OS versions won't change the class of an existing item), delete and add.
+/// Only a final `errSecSuccess` (0) counts.
+enum KeychainWrite {
+    static let success: Int32 = 0           // errSecSuccess
+    static let itemNotFound: Int32 = -25300 // errSecItemNotFound
+
+    static func perform(update: () -> Int32, add: () -> Int32, delete: () -> Int32) -> Bool {
+        switch update() {
+        case success:
+            return true
+        case itemNotFound:
+            return add() == success
+        default:
+            _ = delete()
+            return add() == success
+        }
+    }
 }
 
 #if canImport(Security)
@@ -35,9 +59,15 @@ public final class KeychainTokenStore: TokenStoring, @unchecked Sendable {
     public var accessToken: String? { read(Account.access) }
     public var refreshToken: String? { read(Account.refresh) }
 
-    public func save(accessToken: String, refreshToken: String?) {
-        write(accessToken, account: Account.access)
-        if let refreshToken { write(refreshToken, account: Account.refresh) }
+    /// Tokens are readable after the first unlock (the keyboard must read them while the
+    /// phone is in use) and never leave this device: not in backups, not restored elsewhere.
+    static let accessibility = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+
+    @discardableResult
+    public func save(accessToken: String, refreshToken: String?) -> Bool {
+        var ok = write(accessToken, account: Account.access)
+        if let refreshToken { ok = write(refreshToken, account: Account.refresh) && ok }
+        return ok
     }
 
     public func clear() {
@@ -68,18 +98,19 @@ public final class KeychainTokenStore: TokenStoring, @unchecked Sendable {
         return String(data: data, encoding: .utf8)
     }
 
-    private func write(_ value: String, account: String) {
+    private func write(_ value: String, account: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
         let data = Data(value.utf8)
         let query = baseQuery(account)
-        let update: [String: Any] = [kSecValueData as String: data]
-        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecItemNotFound {
-            var add = query
-            add[kSecValueData as String] = data
-            // Readable by the keyboard while the phone is unlocked after first unlock.
-            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            SecItemAdd(add as CFDictionary, nil)
-        }
+        let update: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: Self.accessibility]
+        var add = query
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = Self.accessibility
+        return KeychainWrite.perform(
+            update: { SecItemUpdate(query as CFDictionary, update as CFDictionary) },
+            add: { SecItemAdd(add as CFDictionary, nil) },
+            delete: { SecItemDelete(query as CFDictionary) })
     }
 
     private func delete(_ account: String) {
@@ -100,9 +131,11 @@ public final class MemoryTokenStore: TokenStoring, @unchecked Sendable {
         self.refreshToken = refreshToken
     }
 
-    public func save(accessToken: String, refreshToken: String?) {
+    @discardableResult
+    public func save(accessToken: String, refreshToken: String?) -> Bool {
         self.accessToken = accessToken
         if let refreshToken { self.refreshToken = refreshToken }
+        return true
     }
 
     public func clear() {

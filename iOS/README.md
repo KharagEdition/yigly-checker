@@ -183,6 +183,16 @@ Access, which the ✨ features need anyway.
 8. Turn the keyboard on: Settings › General › Keyboard › Keyboards › Add New
    Keyboard › Yigly, then turn on *Allow Full Access* for the ✨ features.
 
+### Package versions
+
+`project.yml` pins Firebase and GoogleSignIn to exact versions, and the lock file
+`YiglyChecker.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is
+committed (the only file of the generated project that is), so every build resolves the
+same versions of their dependencies too. To upgrade: change the version in `project.yml`,
+run `xcodegen`, *File › Packages › Update to Latest Package Versions* in Xcode, and commit
+both files. If `xcodegen` ever removes the lock file, restore it with
+`git checkout -- YiglyChecker.xcodeproj` before opening Xcode.
+
 Core tests (no simulator needed): `cd iOS/Packages/YiglyCore && swift test`.
 They also run on Windows/Linux with Docker (YiglyCore has no UIKit). Mount the
 whole repository: the keyboard tests read `shared/keyboard-fixtures`, the test

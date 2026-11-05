@@ -38,4 +38,81 @@ final class DocumentEditorTests: XCTestCase {
         XCTAssertTrue(DocumentEditor.replaceAll(expected: "i has a apple", with: "I have an apple", in: doc))
         XCTAssertEqual(doc.text, "I have an apple")
     }
+
+    // MARK: - Hosts that don't behave like FakeDocument (IOS-5)
+
+    @MainActor func testClusterCursorHostIsRefusedAndLeftUntouched() async {
+        // The cursor moves by grapheme clusters, so a UTF-16 offset overshoots after ཀྱི.
+        let doc = ClusterCursorDocument("ཁོ་ཀྱི་དེབ།", cursorAtEnd: false)
+        let range = ("ཁོ་ཀྱི་དེབ།" as NSString).range(of: "ཀྱི")
+        let applied = DocumentEditor.replace(range, expected: "ཀྱི", with: "ཀྱིས", in: doc)
+        XCTAssertTrue(applied ? doc.text == "ཁོ་ཀྱིས་དེབ།" : doc.text == "ཁོ་ཀྱི་དེབ།",
+                      "either replaced correctly or untouched, got \(doc.text)")
+        XCTAssertFalse(applied)
+        XCTAssertEqual(doc.cursor, 0, "the move is undone")
+    }
+
+    @MainActor func testDeferredCursorHostIsRefusedAndLeftUntouched() async {
+        // The host applies the cursor move only on the next edit (asynchronously on a device).
+        let doc = DeferredCursorDocument("She go to school.", cursorAtEnd: false)
+        XCTAssertFalse(DocumentEditor.replace(NSRange(location: 4, length: 2), expected: "go",
+                                              with: "goes", in: doc))
+        doc.flush()
+        XCTAssertEqual(doc.text, "She go to school.")
+        XCTAssertEqual(doc.cursor, 0)
+    }
+
+    @MainActor func testStopsWhenHostDeletesMoreThanExpected() async {
+        // Each backspace removes a whole word in this host.
+        let doc = WordDeleteDocument("I has a apple")
+        XCTAssertFalse(DocumentEditor.replaceAll(expected: "I has a apple", with: "I have an apple", in: doc))
+        XCTAssertEqual(doc.text, "I has a ", "stopped after the first unexpected delete; nothing inserted")
+    }
+
+    @MainActor func testShorterHostWindowStillMatches() async {
+        // Hosts may report only part of the text; the overlap must agree.
+        XCTAssertTrue(DocumentEditor.matches("to school.", "She went to school."))
+        XCTAssertTrue(DocumentEditor.matches("She went to school.", "to school."))
+        XCTAssertFalse(DocumentEditor.matches("to college.", "She went to school."))
+        XCTAssertFalse(DocumentEditor.matches("", "school"))
+        XCTAssertTrue(DocumentEditor.matches("", ""))
+    }
+}
+
+/// Moves the cursor by grapheme clusters instead of UTF-16 units.
+@MainActor
+final class ClusterCursorDocument: FakeDocument {
+    override func moveCursor(by offset: Int) {
+        var index = String.Index(utf16Offset: cursor, in: text)
+        for _ in 0..<abs(offset) {
+            if offset > 0 { if index < text.endIndex { index = text.index(after: index) } }
+            else if index > text.startIndex { index = text.index(before: index) }
+        }
+        cursor = index.utf16Offset(in: text)
+    }
+}
+
+/// Applies cursor moves only on `flush()`, like a host that moves the cursor
+/// asynchronously: reads right after the move still see the old cursor.
+@MainActor
+final class DeferredCursorDocument: FakeDocument {
+    private var pending = 0
+    override func moveCursor(by offset: Int) { pending += offset }
+    func flush() {
+        super.moveCursor(by: pending)
+        pending = 0
+    }
+}
+
+/// Backspace removes the whole word before the cursor (and the space after it).
+@MainActor
+final class WordDeleteDocument: FakeDocument {
+    override func deleteBackward() {
+        var before = textBeforeCursor
+        while before.last == " " { before.removeLast() }
+        while let last = before.last, last != " " { before.removeLast() }
+        let after = textAfterCursor
+        text = before + after
+        cursor = (before as NSString).length
+    }
 }

@@ -4,7 +4,7 @@ import Foundation
 /// A document that behaves like a well-behaved host app: the cursor moves in
 /// UTF-16 units and backspace removes one grapheme cluster.
 @MainActor
-final class FakeDocument: TextDocument {
+class FakeDocument: TextDocument {
     var text: String
     var cursor: Int  // UTF-16
 

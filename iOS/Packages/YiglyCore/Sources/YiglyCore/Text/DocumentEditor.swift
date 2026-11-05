@@ -40,6 +40,12 @@ public enum DocumentEditor {
     /// Returns false, changing nothing, if the visible text no longer contains
     /// `expected` at that range (the user typed in between, or the host app
     /// shows a different window of text).
+    ///
+    /// The host app's cursor and delete semantics are not trusted (they differ
+    /// between apps, and some apply a cursor move later): after the move the text
+    /// before the cursor must be exactly what we expect, or the move is undone and
+    /// nothing is deleted; each delete is checked, and deleting stops at the first
+    /// one that removed something else. False then means "not fully applied".
     @discardableResult
     public static func replace(_ range: NSRange, expected: String, with replacement: String,
                                in doc: TextDocument) -> Bool {
@@ -48,18 +54,48 @@ public enum DocumentEditor {
         guard NSMaxRange(range) <= ns.length,
               ns.substring(with: range).compare(expected) == .orderedSame else { return false }
 
-        // 1. Move the cursor to the end of the range.
+        // 1. Move the cursor to the end of the range, then check it landed there.
         let end = NSMaxRange(range)
+        var moved = 0
         if end > cursor {
-            doc.moveCursor(by: doc.cursorUnits(ns.substring(with: NSRange(location: cursor, length: end - cursor))))
+            moved = doc.cursorUnits(ns.substring(with: NSRange(location: cursor, length: end - cursor)))
         } else if end < cursor {
-            doc.moveCursor(by: -doc.cursorUnits(ns.substring(with: NSRange(location: end, length: cursor - end))))
+            moved = -doc.cursorUnits(ns.substring(with: NSRange(location: end, length: cursor - end)))
         }
-        // 2. Delete the old span, 3. type the new one.
+        if moved != 0 { doc.moveCursor(by: moved) }
+        let prefix = ns.substring(to: range.location)
         let old = ns.substring(with: range)
-        for _ in 0..<doc.deleteUnits(old) { doc.deleteBackward() }
+        guard matches(doc.textBeforeCursor, prefix + old) else {
+            if moved != 0 { doc.moveCursor(by: -moved) }
+            return false
+        }
+
+        // 2. Delete the old span one character at a time, checking each delete.
+        var remaining = old
+        for _ in 0..<doc.deleteUnits(old) where !remaining.isEmpty {
+            doc.deleteBackward()
+            remaining.removeLast()
+            guard matches(doc.textBeforeCursor, prefix + remaining) else { return false }
+        }
+        guard remaining.isEmpty else { return false }
+
+        // 3. Type the new one.
         if !replacement.isEmpty { doc.insertText(replacement) }
         return true
+    }
+
+    /// The host shows only a window of text near the cursor, which can be shorter or
+    /// longer than what we saw, so the two must agree where they overlap. An empty
+    /// window while we expect text counts as a mismatch. Compared in UTF-16 units,
+    /// not characters, so a window that starts inside a Tibetan stack still matches.
+    static func matches(_ actual: String, _ expected: String) -> Bool {
+        if actual.isEmpty { return expected.isEmpty }
+        return utf16HasSuffix(actual, expected) || utf16HasSuffix(expected, actual)
+    }
+
+    private static func utf16HasSuffix(_ text: String, _ suffix: String) -> Bool {
+        let a = text.utf16, b = suffix.utf16
+        return a.count >= b.count && a.suffix(b.count).elementsEqual(b)
     }
 
     /// Replaces everything the keyboard can see (used for "apply all", tone,

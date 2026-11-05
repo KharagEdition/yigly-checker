@@ -20,15 +20,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
-        // Events go out only with Full Access; without it they are dropped, never queued.
+        // Events go out only with Full Access and the account's analytics consent (copied
+        // into the App Group by the app); otherwise they are dropped, never queued.
         #if DEBUG
         let device = Analytics.Device.current(debug: true)
         #else
         let device = Analytics.Device.current()
         #endif
-        Analytics.shared.configure(api: APIClient(), device: device) { [weak self] in
-            self?.hasFullAccess ?? false
-        }
+        let consent = AnalyticsConsent()
+        Analytics.shared.configure(api: APIClient(), device: device, canSend: { [weak self] in
+            (self?.hasFullAccess ?? false) && consent.isGranted
+        }, identified: { consent.isGranted })
 
         let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
         self.hosting = hosting
@@ -101,6 +103,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     var document: TextDocument { proxyDocument }
 
     var selectedText: String? { textDocumentProxy.selectedText }
+
+    /// Read from the field's traits each time: a "Show password" toggle can change them.
+    var fieldPrivacy: FieldPrivacy {
+        let proxy = textDocumentProxy
+        return FieldPrivacy.of(isSecure: proxy.isSecureTextEntry ?? false,
+                               contentType: (proxy.textContentType ?? nil)?.rawValue,
+                               keyboardType: proxy.keyboardType?.rawValue,
+                               autocorrectionOff: proxy.autocorrectionType == .no)
+    }
 
     func playKeyFeedback() { feedback.keyPressed() }
 
