@@ -64,7 +64,7 @@ jobs:
       pull-requests: read
       checks: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Only merged, gate-approved commits reach production
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,6 +76,8 @@ jobs:
   deploy:
     name: Test, Build & Upload → Play
     needs: guard
+    # Belt and braces with the guard: Play uploads only ever run from main (audit CI-2).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -105,16 +107,16 @@ jobs:
           [ "$missing" = 0 ]
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 17
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
@@ -153,19 +155,23 @@ jobs:
           else
             code=$(bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" next-version-code)
           fi
-          [[ "$code" =~ ^[0-9]+$ ]] && [ "$code" -gt 30 ] && [ "$code" -lt 2100000000 ] \
-            || { echo "::error::versionCode must be an integer between 31 and 2099999999 (got '$code')"; exit 1; }
+          # Both overrides are dispatch inputs (untrusted text): they arrive through env, never through
+          # an expression in a script, and only plain version strings pass (security audit 2026-11-04, CI-6).
+          bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" check-version "$code" "$VERSION_NAME_OVERRIDE"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "name_arg=${VERSION_NAME_OVERRIDE:+-PversionName=$VERSION_NAME_OVERRIDE}" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME_OVERRIDE" >> "$GITHUB_OUTPUT"
           echo "versionCode=$code${VERSION_NAME_OVERRIDE:+ versionName=$VERSION_NAME_OVERRIDE}"
 
       # One Gradle invocation so the release compilation is shared between the tests and the bundle.
       - name: Unit tests & signed release bundle
-        run: >
-          ./gradlew
-          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
-          -PversionCode=${{ steps.version.outputs.code }} ${{ steps.version.outputs.name_arg }}
-          :app:testReleaseUnitTest :app:bundleRelease
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          props=(-PversionCode="$VERSION_CODE")
+          if [ -n "$VERSION_NAME" ]; then props+=(-PversionName="$VERSION_NAME"); fi
+          ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" "${props[@]}" \
+            :app:testReleaseUnitTest :app:bundleRelease
 
       # Belt and braces: the bundle must be signed by the key checked above, never the debug fallback.
       - name: Verify bundle signature
@@ -180,7 +186,7 @@ jobs:
           if [ -f "$GITHUB_WORKSPACE/$SYMBOLS" ]; then echo "path=$SYMBOLS" >> "$GITHUB_OUTPUT"; else echo "path=" >> "$GITHUB_OUTPUT"; fi
 
       - name: Keep bundle as workflow artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: app-release-${{ steps.version.outputs.code }}
           path: |
@@ -203,10 +209,12 @@ jobs:
           changesNotSentForReview: ${{ inputs.changes_not_sent_for_review == true }}
 
       - name: Summary
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           {
             echo "### ✅ Android uploaded to Play ($TRACK track)"
-            echo "- versionCode: ${{ steps.version.outputs.code }}"
+            echo "- versionCode: $VERSION_CODE"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Play Console → Test and release → Testing → $TRACK"
           } >> "$GITHUB_STEP_SUMMARY"
