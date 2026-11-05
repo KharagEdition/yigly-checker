@@ -122,8 +122,8 @@ export async function initCache(): Promise<void> {
   }
 }
 
-/** The client, only while it can serve commands right now. */
-function readyClient(): RedisClient | null {
+/** The client, only while it can serve commands right now (also used by utils/shared-counter). */
+export function readyClient(): RedisClient | null {
   return redisClient?.isReady ? redisClient : null;
 }
 

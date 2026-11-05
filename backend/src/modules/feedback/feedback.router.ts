@@ -23,11 +23,13 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../middleware/validate.middleware';
+import { dailyCaps, maxBodyBytes } from '../../middleware/write-caps.middleware';
 import { optionalUid } from '../../utils/optional-uid';
 import { analytics } from '../../analytics/analytics.service';
 import { eventUserContext } from '../../analytics/user-context';
 import { requestMeta } from '../../analytics/request-meta';
 import { feedbackRepository } from '../../repositories/feedback.repository';
+import { SharedCounterStore } from '../../utils/shared-counter';
 import type { FeedbackDoc } from '../../domain/feedback';
 import { feedbackSchema, type FeedbackDto } from './feedback.schema';
 
@@ -35,13 +37,29 @@ const router = Router();
 
 const feedbackLimiter = rateLimit({
   windowMs: 60_000,
+  store: new SharedCounterStore('feedback'),
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too much feedback at once — try again in a minute.' } },
 });
 
-router.post('/', feedbackLimiter, validate(feedbackSchema), async (req, res, next) => {
+/**
+ * Sign-in is optional, so cap what one address or account can store (security audit 2026-11-04,
+ * BE-7). The body cap fits the apps' largest report (10k + 20k + 20k characters of Tibetan is about
+ * 150 KB); the schema then keeps 5,000 characters of each text.
+ */
+const FEEDBACK_MAX_BODY_BYTES = 160 * 1024;
+const feedbackDailyCaps = dailyCaps({
+  name: 'feedback',
+  perIp: 100,
+  perUser: 100,
+  global: 10_000,
+  code: 'RATE_LIMITED',
+  message: 'Too much feedback today — please try again tomorrow.',
+});
+
+router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validate(feedbackSchema), feedbackDailyCaps, async (req, res, next) => {
   try {
     const dto = req.body as FeedbackDto;
     const uid = optionalUid(req) ?? null;

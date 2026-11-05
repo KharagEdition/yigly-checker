@@ -11,6 +11,7 @@ import rateLimit from 'express-rate-limit';
 import { env } from '../../config/env';
 import { validate } from '../../middleware/validate.middleware';
 import { AppError } from '../../middleware/error.middleware';
+import { SharedCounterStore, sharedCounter } from '../../utils/shared-counter';
 import { grammarService } from '../grammar/grammar.service';
 import { translationService } from '../translation/translation.service';
 import { toneService } from '../tone/tone.service';
@@ -29,34 +30,35 @@ const globalLimit = parseInt(env.TRY_DAILY_GLOBAL_LIMIT, 10);
 
 const LIMIT_MESSAGE = 'You have used today’s free checks. Sign in to keep going — the Free plan has a daily allowance.';
 
-/** Per visitor (IP), per 24 hours. In-memory: fine for the single web dyno. */
+/**
+ * Both caps count in Redis when it is connected, so a restart or deploy doesn't hand out a fresh
+ * set of free checks; in memory otherwise (utils/shared-counter.ts; security audit 2026-11-04, BE-25).
+ */
+
+/** Per visitor (IP), per 24 hours. */
 const perIpLimiter = rateLimit({
   windowMs: DAY_MS,
   max: perIpLimit,
+  store: new SharedCounterStore('try-ip'),
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { success: false, error: { code: 'FREE_TRY_LIMIT', message: LIMIT_MESSAGE, statusCode: 429 } },
 });
 
-/** Site-wide ceiling per UTC day, so a traffic spike can't run up the AI bill. */
-let globalDay = '';
-let globalCount = 0;
+/** Tests only: forget the in-memory counts (Redis is never connected in unit tests). */
 export function resetFreeTryCounter(): void {
-  globalDay = '';
-  globalCount = 0;
+  sharedCounter.clearMemory();
 }
-function globalCap(_req: Request, _res: Response, next: NextFunction): void {
+
+/** Site-wide ceiling per UTC day, so a traffic spike can't run up the AI bill. */
+async function globalCap(_req: Request, _res: Response, next: NextFunction): Promise<void> {
   const today = new Date().toISOString().slice(0, 10);
-  if (today !== globalDay) {
-    globalDay = today;
-    globalCount = 0;
-  }
-  if (globalCount >= globalLimit) {
+  const { count } = await sharedCounter.increment(`try-global:${today}`, DAY_MS);
+  if (count > globalLimit) {
     return next(
       new AppError('FREE_TRY_BUSY', 'Free checks are busy today. Sign in to keep going — it’s free.', 429),
     );
   }
-  globalCount++;
   next();
 }
 
