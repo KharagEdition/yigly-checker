@@ -73,12 +73,13 @@ describe('BE-5: blocked users', () => {
     expect(res.body.data).toBeUndefined();
   });
 
-  it('refresh fails closed when the blocklist cannot be read', async () => {
+  it('refresh fails open when the blocklist cannot be read, like blocklistMiddleware', async () => {
+    // A failed refresh signs Android users out, so a passing Firestore error must not refuse it.
     store.set('u0', { uid: 'u0', email: 'a@x.org', name: 'A', photoUrl: '' });
     mockIsBlocked.mockRejectedValue(new Error('firestore down'));
     const res = await refresh(signRefreshToken({ uid: 'u0' }));
-    expect(res.status).toBe(500);
-    expect(res.body.data).toBeUndefined();
+    expect(res.status).toBe(200);
+    expect(mockIsBlocked).toHaveBeenCalledWith('u0');
   });
 
   it('GET /v1/user/me and /v1/user/quota are 403 for a blocked user with a valid access token', async () => {

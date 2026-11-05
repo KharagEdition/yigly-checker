@@ -9,6 +9,19 @@ import logger from '../../utils/logger';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
 
+/**
+ * Fails open like blocklistMiddleware: a passing Firestore error must not sign users out (Android
+ * clears its tokens on any failed refresh). A blocked user then keeps access until the next check.
+ */
+async function isBlocked(uid: string): Promise<boolean> {
+  try {
+    return await blocklistRepository.isBlocked(uid);
+  } catch (err) {
+    logger.error('Failed to check blocklist', { uid, err });
+    return false;
+  }
+}
+
 export interface LoginResult {
   accessToken: string;
   refreshToken: string;
@@ -26,8 +39,8 @@ export const authService = {
       throw new AppError('FIREBASE_TOKEN_INVALID', 'Firebase token is invalid or expired.', 401);
     }
 
-    // A blocked user must not get a new token pair by signing in again (fails closed, like refresh).
-    if (await blocklistRepository.isBlocked(decodedToken.uid)) {
+    // A blocked user must not get a new token pair by signing in again.
+    if (await isBlocked(decodedToken.uid)) {
       throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
     }
 
@@ -86,8 +99,7 @@ export const authService = {
       throw new AppError('INVALID_TOKEN', 'Refresh token has been revoked.', 401);
     }
 
-    // Unlike blocklistMiddleware this fails closed: an error here is a 500, never a new token.
-    if (await blocklistRepository.isBlocked(decoded.uid)) {
+    if (await isBlocked(decoded.uid)) {
       throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
     }
 
