@@ -40,6 +40,22 @@ class NodeTextHandler(
         return changed
     }
 
+    /**
+     * Makes [node] the write-back target if it is a different field from the remembered one (text
+     * changed in a field that never sent a focus event). Returns true when the field changed.
+     */
+    fun follow(node: AccessibilityNodeInfo): Boolean {
+        if (currentFocusedNode == node) return false
+        currentFocusedNode?.recycle()
+        currentFocusedNode = copy(node)
+        return true
+    }
+
+    /** True once after [getText] found input focus in a different field from the remembered one. */
+    fun takeFieldChange(): Boolean = fieldChangedOnRead.also { fieldChangedOnRead = false }
+
+    private var fieldChangedOnRead = false
+
     /** The text last read from the focused field (placeholder text already removed). */
     fun currentText(): String = cachedText
 
@@ -96,6 +112,15 @@ class NodeTextHandler(
                         return ""
                     }
                     val text = extractActualText(focusedNode)
+                    if (currentFocusedNode != focusedNode) {
+                        // Focus is in a field we had no focus event for (or none since the keyboard
+                        // closed): read and write that field, never the remembered one's text.
+                        currentFocusedNode?.recycle()
+                        currentFocusedNode = focusedNode
+                        fieldChangedOnRead = true
+                        cachedText = text
+                        return text
+                    }
                     focusedNode.recycle()
                     if (text.isNotEmpty()) {
                         cachedText = text
@@ -162,6 +187,7 @@ class NodeTextHandler(
         currentFocusedNode?.recycle()
         currentFocusedNode = null
         cachedText = ""
+        fieldChangedOnRead = false
     }
 }
 

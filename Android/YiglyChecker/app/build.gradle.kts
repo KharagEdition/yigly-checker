@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -39,7 +40,8 @@ val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null
 // API the builds talk to. Release: always production. Debug: a backend on this computer (10.0.2.2 is
 // the host from the emulator; `npm run dev` in backend/ listens on 3000), so debug builds never spend
 // production budget or show up in production data. Point a debug build elsewhere (a phone over ngrok,
-// a staging backend) with -PyiglyApiUrl=https://…/v1/ or `yigly.apiUrl=…` in local.properties.
+// a staging backend) with -PyiglyApiUrl=https://…/v1/ or `yigly.apiUrl=…` in local.properties. On a
+// phone over USB: `adb reverse tcp:3000 tcp:3000` and yigly.apiUrl=http://localhost:3000/v1/.
 val productionApiUrl = "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/"
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -49,6 +51,13 @@ val debugApiUrl = (providers.gradleProperty("yiglyApiUrl").orNull?.takeIf { it.i
     ?: localProps.getProperty("yigly.apiUrl")?.takeIf { it.isNotBlank() }
     ?: "http://10.0.2.2:3000/v1/")
     .let { if (it.endsWith("/")) it else "$it/" }
+    .also { url ->
+        // Debug builds allow plain HTTP only to these hosts (src/debug/res/xml/network_security_config.xml).
+        val host = URI(url).host
+        require(url.startsWith("https://") || (url.startsWith("http://") && host in setOf("10.0.2.2", "localhost", "127.0.0.1"))) {
+            "yiglyApiUrl must be https://, or http:// to 10.0.2.2 / localhost / 127.0.0.1 (phone: adb reverse tcp:3000 tcp:3000)."
+        }
+    }
 
 android {
     namespace = "com.kharagedition.yiglychecker"

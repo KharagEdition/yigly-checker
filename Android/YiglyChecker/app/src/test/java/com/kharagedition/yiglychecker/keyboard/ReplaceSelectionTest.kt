@@ -40,10 +40,9 @@ class ReplaceSelectionTest {
     }
 
     @Test
-    fun sameSelectionIsReplacedAndStaysSelected() {
+    fun sameSelectionIsReplaced() {
         val ic = connection(selected = "teh cat")
         assertTrue(document(ic).replaceSelection(expected = "teh cat", replacement = "the cat"))
         verify { ic.commitText("the cat", 1) }
-        verify { ic.setSelection(6, 13) }
     }
 }

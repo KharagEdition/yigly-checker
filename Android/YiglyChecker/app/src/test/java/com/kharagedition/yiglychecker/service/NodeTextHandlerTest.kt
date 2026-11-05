@@ -81,6 +81,52 @@ class NodeTextHandlerTest {
     }
 
     @Test
+    fun writeBackTargetsTheFieldTextWasReadFrom() {
+        // Field A had a focus event; focus is now in B with no event (restored focus, a WebView).
+        val h = handler()
+        h.updateFocusedNode(fieldA)
+        val fieldB = node()
+
+        assertEquals("hello", h.getText(root(fieldB)))
+        assertTrue(h.takeFieldChange())
+        assertFalse(h.takeFieldChange())
+        assertTrue(h.replaceText("fixed", root(fieldB)))
+        assertEquals(listOf(fieldB to "fixed"), writes)
+    }
+
+    @Test
+    fun keyboardReopenedInTheSameFieldStillWritesBack() {
+        // Keyboard hidden (cleanup), then shown again in the same field: no new focus event.
+        val h = handler()
+        h.updateFocusedNode(fieldA)
+        h.cleanup()
+
+        h.getText(root(fieldA))
+        assertTrue(h.replaceText("fixed", root(fieldA)))
+        assertEquals(listOf(fieldA to "fixed"), writes)
+    }
+
+    @Test
+    fun emptyFocusedFieldIsNotReadAsTheOldFieldsText() {
+        val h = handler()
+        h.updateFocusedNode(fieldA)
+        val emptyB: AccessibilityNodeInfo = mockk(relaxed = true) { every { text } returns null }
+
+        assertEquals("", h.getText(root(emptyB)))
+    }
+
+    @Test
+    fun textChangeInAnotherFieldMovesTheTarget() {
+        val h = handler()
+        h.updateFocusedNode(fieldA)
+        val fieldB = node()
+        assertFalse(h.follow(fieldA))
+        assertTrue(h.follow(fieldB))
+        assertTrue(h.replaceText("fixed", null))
+        assertEquals(listOf(fieldB to "fixed"), writes)
+    }
+
+    @Test
     fun writesNothingWithoutARememberedField() {
         val h = handler()
         assertFalse(h.replaceText("fixed", root(node())))

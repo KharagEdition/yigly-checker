@@ -101,6 +101,23 @@ class TokenAuthenticatorTest {
     }
 
     @Test
+    fun requestsQueuedBehindAFailedRefreshDoNotEachRetryIt() {
+        val store = FakeStore()
+        val auth = authenticator(store, fail = true, delayMillis = 200)
+        val pool = Executors.newFixedThreadPool(4)
+        val start = CountDownLatch(1)
+        val results = (1..4).map {
+            pool.submit<Request?> { start.await(); auth.authenticate(null, unauthorized()) }
+        }
+        start.countDown()
+        results.forEach { assertNull(it.get(5, TimeUnit.SECONDS)) }
+        pool.shutdown()
+
+        assertEquals(1, refreshCalls.get())
+        assertEquals("old-refresh", store.refresh)
+    }
+
+    @Test
     fun networkErrorDuringRefreshKeepsTokens() {
         val store = FakeStore()
         assertNull(authenticator(store, fail = true).authenticate(null, unauthorized()))

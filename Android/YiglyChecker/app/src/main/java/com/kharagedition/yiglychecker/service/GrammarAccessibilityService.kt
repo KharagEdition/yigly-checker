@@ -260,9 +260,10 @@ class GrammarAccessibilityService : AccessibilityService(),
                 return
             }
             val text = source.text?.toString() ?: ""
+            val newField = nodeTextHandler.follow(source)
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
-            session.setText(text)
+            if (newField) session.fieldChanged(text) else session.setText(text)
             controller.onTextChanged()
         }
         source.recycle()
@@ -328,7 +329,8 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun handlePillClicked() {
         if (!fieldAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
-        session.setText(nodeTextHandler.getText(rootInActiveWindow))
+        val text = nodeTextHandler.getText(rootInActiveWindow)
+        if (nodeTextHandler.takeFieldChange()) session.fieldChanged(text) else session.setText(text)
         floatingButtonManager.hide()
         controller.onSheetOpened(AssistantTab.REVIEW)
         bottomSheetManager.show(

@@ -69,6 +69,11 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsState()
     val context = LocalContext.current
+    // The user's blocks plus the default-blocked apps installed here (the list the next screen shows).
+    val blockedCount = remember(settings.blockedPackages, settings.unblockedDefaults) {
+        settings.blockedPackages.size +
+            (DefaultBlocklist.packages - settings.unblockedDefaults - settings.blockedPackages).count { context.isInstalled(it) }
+    }
     var accessibilityOn by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
     var showConsent by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { accessibilityOn = isAccessibilityServiceEnabled(context) }
@@ -109,7 +114,7 @@ fun SettingsScreen(
                 RowDivider()
                 SettingLinkRow(
                     title = stringResource(R.string.s_blocked_apps),
-                    value = pluralStringResource(R.plurals.s_n_apps, settings.blockedPackages.size, settings.blockedPackages.size),
+                    value = pluralStringResource(R.plurals.s_n_apps, blockedCount, blockedCount),
                     onClick = onBlockedApps
                 )
             }

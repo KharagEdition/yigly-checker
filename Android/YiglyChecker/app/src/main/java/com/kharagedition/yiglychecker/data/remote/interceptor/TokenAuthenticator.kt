@@ -43,11 +43,14 @@ class TokenAuthenticator internal constructor(
         // This response already answers a retry with a refreshed token: give up.
         if (response.priorResponse != null) return null
 
+        val attemptsSeen = attempts
         synchronized(LOCK) {
             val sent = response.request.header("Authorization")?.removePrefix("Bearer ")
             val current = tokens.getAccessToken()
             // Another request refreshed while this one waited.
             if (current != null && current != sent) return withToken(response, current)
+            // A refresh this request waited for just failed (no network): don't queue another one.
+            if (attempts != attemptsSeen && lastAttemptFailed) return null
 
             val refreshToken = tokens.getRefreshToken()
             if (refreshToken == null) {
@@ -55,7 +58,10 @@ class TokenAuthenticator internal constructor(
                 return null
             }
 
-            return when (val result = refresh(refreshToken)) {
+            val result = refresh(refreshToken)
+            lastAttemptFailed = result == RefreshResult.Failed
+            attempts++
+            return when (result) {
                 is RefreshResult.Refreshed -> {
                     tokens.saveTokens(result.accessToken, result.refreshToken ?: refreshToken)
                     withToken(response, result.accessToken)
@@ -114,12 +120,17 @@ class TokenAuthenticator internal constructor(
         /** Shared by every instance: the Hilt client and the ones the services build. */
         val LOCK = Any()
 
-        /** No interceptors and no authenticator, so a refresh can never trigger another refresh. */
+        /** Refreshes tried so far, and whether the last one got no usable answer (guarded by [LOCK]). */
+        @Volatile var attempts = 0
+        @Volatile var lastAttemptFailed = false
+
+        /**
+         * No interceptors and no authenticator, so a refresh can never trigger another refresh. A
+         * whole-call timeout bounds how long the lock (and every request waiting on it) is held.
+         */
         val defaultRefreshClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
+                .callTimeout(20, TimeUnit.SECONDS)
                 .build()
         }
     }
