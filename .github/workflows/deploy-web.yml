@@ -3,8 +3,9 @@ name: Deploy Web
 # Deploys the landing site (Web/landing) to Netlify on every push to main that changes it or this
 # pipeline. Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy →
 # Build status → Stop builds), so only this workflow publishes.
-# Manual deploy: Actions → Deploy Web → Run workflow. Production runs only from main (the deploy
-# guard checks it); untick "prod" for a draft deploy from any branch that prints a preview URL.
+# Manual deploy: Actions → Deploy Web → Run workflow. A manual run is a draft deploy with a preview
+# URL unless "prod" is ticked, and works from any branch. Production runs only from main (the deploy
+# guard checks it; security audit 2026-11-04, finding CI-2).
 # Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
 # CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
 on:
@@ -18,16 +19,16 @@ on:
   workflow_dispatch:
     inputs:
       prod:
-        description: "Publish to production (untick for a draft deploy with a preview URL)"
+        description: "Publish to production (main only; leave unticked for a draft deploy with a preview URL)"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
 
 env:
-  NETLIFY_CLI: netlify-cli@27
-  # Pushes always publish; manual runs publish unless "prod" is unticked.
+  NETLIFY_CLI: netlify-cli@27.16.2
+  # Pushes always publish; manual runs publish only when "prod" is ticked.
   PUBLISH: ${{ github.event_name == 'push' || inputs.prod == true }}
   CONTEXT: ${{ (github.event_name == 'push' || inputs.prod == true) && 'production' || 'deploy-preview' }}
 
@@ -44,7 +45,7 @@ jobs:
       pull-requests: read
       checks: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Only merged, gate-approved commits reach production
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,10 +69,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: Web/landing/.nvmrc
           cache: npm
@@ -86,10 +87,11 @@ jobs:
   deploy:
     name: Build & Deploy → Netlify
     needs: [lint, guard]
-    # Previews skip the guard; production deploys need it to pass.
+    # Previews skip the guard; production deploys need it to pass and only ever run from main.
     if: >-
       always() && github.repository == 'KharagEdition/yigly-checker' && needs.lint.result == 'success' &&
-      (needs.guard.result == 'success' || (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
+      ((needs.guard.result == 'success' && github.ref == 'refs/heads/main') ||
+      (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
@@ -125,10 +127,10 @@ jobs:
           [ -n "$NEXT_PUBLIC_API_BASE_URL" ] || echo "::notice::NEXT_PUBLIC_API_BASE_URL is not set; the site falls back to its built-in API URL"
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: Web/landing/.nvmrc
           cache: npm
