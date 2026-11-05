@@ -22,6 +22,15 @@ final class ModelTextTests: XCTestCase {
         XCTAssertEqual(ModelText.clean("a\u{0}b\u{7}c\u{1B}[0m\td\(family)", replacing: "x"), "abc[0m\td\(family)")
     }
 
+    func testTagAndOtherFormatCharactersAreRemovedButFlagsStay() {
+        let hiddenTags = "ok" + String(String.UnicodeScalarView("hi".unicodeScalars.map {
+            Unicode.Scalar($0.value + 0xE0000)!
+        }))
+        XCTAssertEqual(ModelText.clean(hiddenTags + "\u{00AD}\u{180E}\u{FFF9}", replacing: "x"), "ok")
+        let scotland = "🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}"
+        XCTAssertEqual(ModelText.clean("go \(scotland)!", replacing: "x"), "go \(scotland)!")
+    }
+
     func testTibetanIsUntouched() {
         XCTAssertEqual(ModelText.clean("ཁོའི་དེབ།", replacing: "ཁོ་ཀྱི་དེབ།"), "ཁོའི་དེབ།")
     }

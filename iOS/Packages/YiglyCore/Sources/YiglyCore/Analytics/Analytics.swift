@@ -259,6 +259,7 @@ public final class Analytics: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         defaults?.removeObject(forKey: Self.anonIdKey)
+        for event in AnalyticsEvent.allCases { defaults?.removeObject(forKey: "analytics.last.\(event.rawValue)") }
         cachedAnonId = nil
         ephemeralId = nil
         queue.removeAll()
@@ -318,7 +319,10 @@ public final class Analytics: @unchecked Sendable {
     }
 
     private func anonIdLocked() -> String {
-        if let cachedAnonId { return cachedAnonId }
+        // The other process (app or keyboard) may have reset it since: re-check the stored id.
+        if let cachedAnonId, defaults == nil || defaults?.string(forKey: Self.anonIdKey) == cachedAnonId {
+            return cachedAnonId
+        }
         let id = defaults?.string(forKey: Self.anonIdKey) ?? {
             let fresh = makeId()
             defaults?.set(fresh, forKey: Self.anonIdKey)

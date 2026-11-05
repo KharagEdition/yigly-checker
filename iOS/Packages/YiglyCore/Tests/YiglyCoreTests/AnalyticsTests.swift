@@ -265,6 +265,19 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertNotEqual(analytics.anonId, before)
     }
 
+    func testOtherProcessPicksUpTheReset() {
+        // The keyboard process keeps running while the app signs out.
+        let app = Analytics(defaults: defaults, autoFlush: false)
+        let keyboard = Analytics(defaults: defaults, autoFlush: false)
+        let old = keyboard.anonId
+        XCTAssertEqual(app.anonId, old)
+
+        app.resetIdentity()
+
+        XCTAssertNotEqual(keyboard.anonId, old, "not linked to the previous account")
+        XCTAssertEqual(app.anonId, keyboard.anonId)
+    }
+
     func testConsentIsUnknownUntilTheAppSavesIt() {
         let consent = AnalyticsConsent(defaults: defaults)
         XCTAssertFalse(consent.isGranted, "unknown counts as no")

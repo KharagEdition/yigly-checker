@@ -105,13 +105,27 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     var selectedText: String? { textDocumentProxy.selectedText }
 
     /// Read from the field's traits each time: a "Show password" toggle can change them.
+    /// Content types are matched with UIKit's constants here, and by raw value in YiglyCore.
     var fieldPrivacy: FieldPrivacy {
         let proxy = textDocumentProxy
-        return FieldPrivacy.of(isSecure: proxy.isSecureTextEntry ?? false,
-                               contentType: (proxy.textContentType ?? nil)?.rawValue,
+        let contentType = proxy.textContentType ?? nil
+        let secret = contentType.map { Self.secretContentTypes.contains($0) } ?? false
+        return FieldPrivacy.of(isSecure: (proxy.isSecureTextEntry ?? false) || secret,
+                               contentType: contentType?.rawValue,
                                keyboardType: proxy.keyboardType?.rawValue,
                                autocorrectionOff: proxy.autocorrectionType == .no)
     }
+
+    /// Passwords, one-time codes and card details (IOS-1).
+    private static let secretContentTypes: Set<UITextContentType> = {
+        var types: Set<UITextContentType> = [.password, .newPassword, .oneTimeCode, .creditCardNumber]
+        if #available(iOS 17.0, *) {
+            types.formUnion([.creditCardSecurityCode, .creditCardExpiration, .creditCardExpirationMonth,
+                             .creditCardExpirationYear, .creditCardName, .creditCardGivenName,
+                             .creditCardMiddleName, .creditCardFamilyName, .creditCardType])
+        }
+        return types
+    }()
 
     func playKeyFeedback() { feedback.keyPressed() }
 

@@ -205,7 +205,7 @@ final class AssistantModel: ObservableObject {
             // Model text is untrusted: cleaned before it is shown or typed (`ModelText`).
             let corrections = result.corrections.map(\.cleaned)
             self.calls[.check] = result.call
-            self.checkOutput = (result.corrected, result.language)
+            self.checkOutput = (ModelText.clean(result.corrected, replacing: source.text), result.language)
             self.checkCorrections = corrections
             if !corrections.isEmpty {
                 self.analytics.track(.suggestionShown, ["count": .int(corrections.count),

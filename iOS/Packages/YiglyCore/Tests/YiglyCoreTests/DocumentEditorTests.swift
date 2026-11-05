@@ -62,11 +62,33 @@ final class DocumentEditorTests: XCTestCase {
         XCTAssertEqual(doc.cursor, 0)
     }
 
-    @MainActor func testStopsWhenHostDeletesMoreThanExpected() async {
-        // Each backspace removes a whole word in this host.
+    @MainActor func testWordDeleteInsideTheSpanStillWorks() async {
+        // Each backspace removes a whole word in this host; every delete stays inside the span.
         let doc = WordDeleteDocument("I has a apple")
-        XCTAssertFalse(DocumentEditor.replaceAll(expected: "I has a apple", with: "I have an apple", in: doc))
-        XCTAssertEqual(doc.text, "I has a ", "stopped after the first unexpected delete; nothing inserted")
+        XCTAssertTrue(DocumentEditor.replaceAll(expected: "I has a apple", with: "I have an apple", in: doc))
+        XCTAssertEqual(doc.text, "I have an apple")
+    }
+
+    @MainActor func testDeleteBeyondTheSpanIsTypedBack() async {
+        // Replacing only the "o" of "go": this host's backspace removes "go", one character too many.
+        let doc = WordDeleteDocument("She go to school.", cursorAtEnd: false)
+        XCTAssertFalse(DocumentEditor.replace(NSRange(location: 5, length: 1), expected: "o", with: "oes", in: doc))
+        XCTAssertEqual(doc.text, "She go to school.", "what the host removed is typed back")
+        XCTAssertEqual(doc.cursor, 0, "and the cursor goes back")
+    }
+
+    @MainActor func testDeleteThatRemovesNothingIsRefused() async {
+        let doc = StuckDeleteDocument("She go to school.")
+        XCTAssertFalse(DocumentEditor.replaceAll(expected: "She go to school.", with: "She goes to school.", in: doc))
+        XCTAssertEqual(doc.text, "She go to school.")
+    }
+
+    @MainActor func testScalarDeleteHostReplacesTibetanStack() async {
+        // Some hosts delete one Unicode scalar per backspace (ཀྱི is three).
+        let doc = ScalarDeleteDocument("ཁོ་ཀྱི་དེབ།", cursorAtEnd: false)
+        let range = ("ཁོ་ཀྱི་དེབ།" as NSString).range(of: "ཀྱི")
+        XCTAssertTrue(DocumentEditor.replace(range, expected: "ཀྱི", with: "ཀྱིས", in: doc))
+        XCTAssertEqual(doc.text, "ཁོ་ཀྱིས་དེབ།")
     }
 
     @MainActor func testShorterHostWindowStillMatches() async {
@@ -115,4 +137,21 @@ final class WordDeleteDocument: FakeDocument {
         text = before + after
         cursor = (before as NSString).length
     }
+}
+
+/// Backspace removes one Unicode scalar, not a whole grapheme cluster.
+@MainActor
+final class ScalarDeleteDocument: FakeDocument {
+    override func deleteBackward() {
+        var scalars = textBeforeCursor.unicodeScalars
+        guard let last = scalars.popLast() else { return }
+        text = String(scalars) + textAfterCursor
+        cursor -= String(last).utf16.count
+    }
+}
+
+/// Backspace does nothing (e.g. a read-only region).
+@MainActor
+final class StuckDeleteDocument: FakeDocument {
+    override func deleteBackward() {}
 }

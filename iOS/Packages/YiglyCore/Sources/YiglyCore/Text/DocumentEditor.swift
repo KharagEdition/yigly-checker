@@ -44,8 +44,10 @@ public enum DocumentEditor {
     /// The host app's cursor and delete semantics are not trusted (they differ
     /// between apps, and some apply a cursor move later): after the move the text
     /// before the cursor must be exactly what we expect, or the move is undone and
-    /// nothing is deleted; each delete is checked, and deleting stops at the first
-    /// one that removed something else. False then means "not fully applied".
+    /// nothing is deleted. Each delete must remove part of the old span (a grapheme,
+    /// or one scalar of a Tibetan stack: hosts differ); if one removes anything else
+    /// or nothing, what was deleted so far is typed back, the cursor goes back, and
+    /// the result is false.
     @discardableResult
     public static func replace(_ range: NSRange, expected: String, with replacement: String,
                                in doc: TextDocument) -> Bool {
@@ -70,14 +72,30 @@ public enum DocumentEditor {
             return false
         }
 
-        // 2. Delete the old span one character at a time, checking each delete.
-        var remaining = old
-        for _ in 0..<doc.deleteUnits(old) where !remaining.isEmpty {
+        // 2. Delete the old span. After each delete, find how much of `prefix + old`
+        //    is still before the cursor (`kept`, UTF-16 units): it must shrink, and
+        //    stay inside the old span. Otherwise type back everything removed
+        //    (also from the prefix, if the host deleted too much) and put the cursor back.
+        let all = Array(prefix.utf16) + Array(old.utf16)
+        let prefixLength = all.count - old.utf16.count
+        var kept = all.count
+        var before = Array(doc.textBeforeCursor.utf16)
+        while kept > prefixLength {
             doc.deleteBackward()
-            remaining.removeLast()
-            guard matches(doc.textBeforeCursor, prefix + remaining) else { return false }
+            let now = Array(doc.textBeforeCursor.utf16)
+            // A delete that changed nothing (or that the host reports late) is not progress.
+            let found = now == before ? nil
+                : stride(from: kept - 1, through: max(0, kept - maxUnitsPerDelete), by: -1)
+                    .first { matches(now, all[0..<$0]) }
+            before = now
+            guard let found, found >= prefixLength else {
+                let removed = String(decoding: all[(found ?? kept)...], as: UTF16.self)
+                if !removed.isEmpty { doc.insertText(removed) }
+                if moved != 0 { doc.moveCursor(by: -moved) }
+                return false
+            }
+            kept = found
         }
-        guard remaining.isEmpty else { return false }
 
         // 3. Type the new one.
         if !replacement.isEmpty { doc.insertText(replacement) }
@@ -89,14 +107,17 @@ public enum DocumentEditor {
     /// window while we expect text counts as a mismatch. Compared in UTF-16 units,
     /// not characters, so a window that starts inside a Tibetan stack still matches.
     static func matches(_ actual: String, _ expected: String) -> Bool {
-        if actual.isEmpty { return expected.isEmpty }
-        return utf16HasSuffix(actual, expected) || utf16HasSuffix(expected, actual)
+        matches(Array(actual.utf16), Array(expected.utf16)[...])
     }
 
-    private static func utf16HasSuffix(_ text: String, _ suffix: String) -> Bool {
-        let a = text.utf16, b = suffix.utf16
-        return a.count >= b.count && a.suffix(b.count).elementsEqual(b)
+    static func matches(_ actual: [UInt16], _ expected: ArraySlice<UInt16>) -> Bool {
+        if actual.isEmpty { return expected.isEmpty }
+        let n = min(actual.count, expected.count)
+        return actual.suffix(n).elementsEqual(expected.suffix(n))
     }
+
+    /// The most one `deleteBackward()` may remove (a word, in hosts that delete by word).
+    static let maxUnitsPerDelete = 64
 
     /// Replaces everything the keyboard can see (used for "apply all", tone,
     /// humanize and translate when nothing is selected).

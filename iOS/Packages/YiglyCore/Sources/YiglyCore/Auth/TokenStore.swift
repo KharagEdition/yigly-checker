@@ -9,7 +9,7 @@ import Security
 public protocol TokenStoring: AnyObject, Sendable {
     var accessToken: String? { get }
     var refreshToken: String? { get }
-    /// False if a token could not be stored (the caller is then not signed in on this device).
+    /// False if a token could not be stored (APIClient does not act on it yet).
     @discardableResult
     func save(accessToken: String, refreshToken: String?) -> Bool
     func clear()
@@ -73,6 +73,14 @@ public final class KeychainTokenStore: TokenStoring, @unchecked Sendable {
     public func clear() {
         delete(Account.access)
         delete(Account.refresh)
+    }
+
+    /// Writes the stored tokens again, which moves items an older build saved as
+    /// `AfterFirstUnlock` (backed up, restorable on another device) to `ThisDeviceOnly`.
+    /// Called at app launch; does nothing when signed out.
+    public func upgradeAccessibility() {
+        guard let access = accessToken else { return }
+        save(accessToken: access, refreshToken: refreshToken)
     }
 
     // MARK: - Keychain
