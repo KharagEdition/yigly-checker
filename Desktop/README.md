@@ -48,9 +48,13 @@ Delete `.env` before `tauri build` so the installer uses the production defaults
 ## Sign-in
 
 "Sign in with your browser" opens `https://yiglychecker.kharagedition.com/desktop-signin?port=…&state=…`
-(Web/landing `app/desktop-signin`). After Google or email sign-in there, the page sends the Firebase
-ID token to `http://127.0.0.1:<port>/callback`; the app checks `state` and exchanges the token at
-`POST /v1/auth/login`. The refresh token is kept in Windows Credential Manager.
+(Web/landing `app/desktop-signin`); the port is random in 49152–65535 and the page refuses any
+other. After Google or email sign-in there, the page shows the account and, only when the user
+clicks "Sign in to Yigly Desktop", POSTs the Firebase ID token with `state` in a form body to
+`http://127.0.0.1:<port>/callback`. The app accepts only that POST, only with the website's
+`Origin` and its own `state` (a token in a URL is refused), and exchanges the token at
+`POST /v1/auth/login`. The refresh token is kept in Windows Credential Manager. The page and the app
+change together: an app from before this change cannot sign in through the current page.
 
 ## Writing a fix back (Windows)
 
