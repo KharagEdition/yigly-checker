@@ -99,6 +99,33 @@ describe('DATA-6: cached values', () => {
     expect(decryptCacheValue('grammar:v2:aa', raw.toString('base64'))).toBeNull();
   });
 
+  it('rejects a truncated auth tag', () => {
+    const key = 'grammar:v2:aa';
+    const raw = Buffer.from(encryptCacheValue(key, '{"x":1}'), 'base64');
+    const iv = raw.subarray(0, 12);
+    const tag = raw.subarray(12, 28);
+    const body = raw.subarray(28);
+    // An 8-byte tag in place of the 16-byte one, body kept.
+    const shortTag = Buffer.concat([iv, tag.subarray(0, 8), body]).toString('base64');
+    expect(decryptCacheValue(key, shortTag)).toBeNull();
+    // Only the IV and part of a tag.
+    expect(decryptCacheValue(key, Buffer.concat([iv, tag.subarray(0, 8)]).toString('base64'))).toBeNull();
+  });
+
+  it('the cipher and decipher are created with a 16-byte tag length', () => {
+    const create = jest.spyOn(crypto, 'createCipheriv');
+    const createD = jest.spyOn(crypto, 'createDecipheriv');
+    try {
+      const sealed = encryptCacheValue('k', 'v');
+      decryptCacheValue('k', sealed);
+      expect(create.mock.calls[0][3]).toEqual({ authTagLength: 16 });
+      expect(createD.mock.calls[0][3]).toEqual({ authTagLength: 16 });
+    } finally {
+      create.mockRestore();
+      createD.mockRestore();
+    }
+  });
+
   it('a clear-text value planted in Redis is a miss, not a hit', async () => {
     store.set('grammar:v2:planted', { value: JSON.stringify({ parsed: { fixed_text: '' } }), ttl: 3600 });
     await expect(cacheGet('grammar:v2:planted')).resolves.toBeNull();

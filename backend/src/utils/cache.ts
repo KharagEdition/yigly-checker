@@ -75,7 +75,7 @@ const TAG_BYTES = 16;
 /** AES-256-GCM, with the cache key as associated data so a value cannot be moved to another key. */
 export function encryptCacheValue(key: string, plaintext: string): string {
   const iv = crypto.randomBytes(IV_BYTES);
-  const cipher = crypto.createCipheriv('aes-256-gcm', cacheKeys().aes, iv);
+  const cipher = crypto.createCipheriv('aes-256-gcm', cacheKeys().aes, iv, { authTagLength: TAG_BYTES });
   cipher.setAAD(Buffer.from(key, 'utf8'));
   const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64');
@@ -86,9 +86,14 @@ export function decryptCacheValue(key: string, stored: string): string | null {
   try {
     const raw = Buffer.from(stored, 'base64');
     if (raw.length < IV_BYTES + TAG_BYTES) return null;
-    const decipher = crypto.createDecipheriv('aes-256-gcm', cacheKeys().aes, raw.subarray(0, IV_BYTES));
+    // Only full 16-byte tags: a shorter tag is far easier to forge (GCM accepts 4 to 16 bytes).
+    const tag = raw.subarray(IV_BYTES, IV_BYTES + TAG_BYTES);
+    if (tag.length !== TAG_BYTES) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', cacheKeys().aes, raw.subarray(0, IV_BYTES), {
+      authTagLength: TAG_BYTES,
+    });
     decipher.setAAD(Buffer.from(key, 'utf8'));
-    decipher.setAuthTag(raw.subarray(IV_BYTES, IV_BYTES + TAG_BYTES));
+    decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(raw.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString('utf8');
   } catch {
     return null;
