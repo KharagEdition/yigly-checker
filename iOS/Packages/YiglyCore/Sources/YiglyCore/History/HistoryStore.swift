@@ -82,10 +82,10 @@ public final class HistoryStore: HistoryRecording, @unchecked Sendable {
             .appendingPathComponent("history.v1.json")
     }
 
-    /// Newest first.
+    /// Newest first. Empty while the file can't be read (the phone is locked).
     public var entries: [HistoryEntry] {
         lock.lock(); defer { lock.unlock() }
-        return load()
+        return load() ?? []
     }
 
     /// Does nothing when the user turned history off in Settings.
@@ -96,14 +96,16 @@ public final class HistoryStore: HistoryRecording, @unchecked Sendable {
                                    output: String(entry.output.prefix(Self.maxTextLength)),
                                    detail: entry.detail)
         lock.lock(); defer { lock.unlock() }
-        var list = load()
+        // Unreadable (locked): skip this entry rather than overwrite the list with it.
+        guard var list = load() else { return }
         list.insert(trimmed, at: 0)
         save(Array(list.prefix(Self.maxEntries)))
     }
 
     public func delete(id: UUID) {
         lock.lock(); defer { lock.unlock() }
-        save(load().filter { $0.id != id })
+        guard let list = load() else { return }
+        save(list.filter { $0.id != id })
     }
 
     /// Deletes every entry: the file and any copy an older build left in the defaults.
@@ -114,9 +116,11 @@ public final class HistoryStore: HistoryRecording, @unchecked Sendable {
         try? FileManager.default.removeItem(at: fileURL)
     }
 
-    private func load() -> [HistoryEntry] {
+    /// nil if the file exists but can't be read; a damaged file counts as empty.
+    private func load() -> [HistoryEntry]? {
         migrateLegacy()
-        guard let data = try? Data(contentsOf: fileURL) else { return [] }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
+        guard let data = try? Data(contentsOf: fileURL) else { return nil }
         return (try? JSONDecoder().decode([HistoryEntry].self, from: data)) ?? []
     }
 
@@ -125,14 +129,17 @@ public final class HistoryStore: HistoryRecording, @unchecked Sendable {
         write(data)
     }
 
-    /// Moves `history.v1` out of the backed-up defaults plist into the file, once.
+    /// Moves `history.v1` out of the backed-up defaults plist into the file, once
+    /// (kept in the defaults until the file is written).
     private func migrateLegacy() {
         guard let legacyDefaults, let old = legacyDefaults.data(forKey: Self.legacyKey) else { return }
-        if !FileManager.default.fileExists(atPath: fileURL.path) { write(old) }
-        legacyDefaults.removeObject(forKey: Self.legacyKey)
+        if FileManager.default.fileExists(atPath: fileURL.path) || write(old) {
+            legacyDefaults.removeObject(forKey: Self.legacyKey)
+        }
     }
 
-    private func write(_ data: Data) {
+    @discardableResult
+    private func write(_ data: Data) -> Bool {
         let folder = fileURL.deletingLastPathComponent()
         let fm = FileManager.default
         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -141,10 +148,11 @@ public final class HistoryStore: HistoryRecording, @unchecked Sendable {
         #else
         let options: Data.WritingOptions = [.atomic]
         #endif
-        guard (try? data.write(to: fileURL, options: options)) != nil else { return }
+        guard (try? data.write(to: fileURL, options: options)) != nil else { return false }
         // An atomic write replaces the file, so mark it (and its folder) every time.
         Self.excludeFromBackup(folder)
         Self.excludeFromBackup(fileURL)
+        return true
     }
 
     static func excludeFromBackup(_ url: URL) {

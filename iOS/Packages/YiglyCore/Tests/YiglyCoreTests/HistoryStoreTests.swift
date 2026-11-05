@@ -60,6 +60,16 @@ final class HistoryStoreTests: XCTestCase {
         XCTAssertTrue(history.entries.isEmpty)
     }
 
+    func testUnreadableFileIsNotOverwritten() throws {
+        // Stands in for a file the phone has locked (complete protection): it exists but can't be read.
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        store().record(HistoryEntry(kind: .check, input: "new", output: "New."))
+        var isDirectory: ObjCBool = false
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory))
+        XCTAssertTrue(isDirectory.boolValue, "left alone, not replaced by a one-entry list")
+        XCTAssertTrue(store().entries.isEmpty)
+    }
+
     func testDefaultFileIsUnderHistoryFolder() {
         XCTAssertEqual(HistoryStore.defaultFileURL().lastPathComponent, "history.v1.json")
         XCTAssertEqual(HistoryStore.defaultFileURL().deletingLastPathComponent().lastPathComponent, "History")
