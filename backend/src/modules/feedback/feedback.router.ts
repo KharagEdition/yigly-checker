@@ -8,7 +8,7 @@
  * (without the text).
  *
  * The checked text (input, output, suggestions, expected text, document title) is kept only
- * when the user reported a problem (thumbs down, an issue or a comment) and their profile
+ * when the user reported a problem (an issue or a comment) and their profile
  * allows it: not under 18, analytics consent on (domain/profile.ts allowsPersonalData).
  * Otherwise only the verdict and the user's own comment are kept, and Firestore and BigQuery
  * get no anon_id or request_id either. All text, the comment included, is stripped after
@@ -61,9 +61,10 @@ router.post('/', feedbackLimiter, validate(feedbackSchema), async (req, res, nex
     const known = dto.requestId ? requestMeta.get(dto.requestId) : undefined;
     const server = known && (known.uid === null || known.uid === uid) ? known : undefined;
 
-    // A bare thumbs up is a verdict, not a report: it never carries text. A report carries
-    // text only for a signed-in user whose profile allows it (signed out = age unknown).
-    const isReport = dto.rating === 'down' || Boolean(dto.comment) || (dto.issues?.length ?? 0) > 0;
+    // A bare thumbs up or down is a verdict, not a report: it never carries text. A report
+    // (issues or a comment, sent from the sheet that shows the notice) carries text only for a
+    // signed-in user whose profile allows it (signed out = age unknown).
+    const isReport = Boolean(dto.comment) || (dto.issues?.length ?? 0) > 0;
     const personal = uid ? allowsPersonalData(await profileRepository.get(uid)) : false;
     const keepText = isReport && personal;
     const text = <T>(v: T): T | null => (keepText ? v : null);

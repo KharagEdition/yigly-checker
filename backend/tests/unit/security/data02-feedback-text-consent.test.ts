@@ -70,8 +70,11 @@ beforeEach(() => {
 afterAll(() => analytics._setSinkForTests(null));
 
 describe('DATA-2: feedback text needs a report and a profile that allows it', () => {
-  it('keeps the text of a thumbs-down report from an adult with consent, with a retention date', async () => {
-    const res = await request(app()).post('/v1/feedback').set('Authorization', bearer('u1')).send({ ...withText, rating: 'down' });
+  it('keeps the text of a report (issues) from an adult with consent, with a retention date', async () => {
+    const res = await request(app())
+      .post('/v1/feedback')
+      .set('Authorization', bearer('u1'))
+      .send({ ...withText, rating: 'down', issues: ['missed_error'] });
     expect(res.status).toBe(201);
     expect(res.body.data.textStored).toBe(true);
     expect(saved()).toMatchObject({ inputText: SECRET, outputText: SECRET, expectedText: SECRET, anonId: 'anon-1' });
@@ -79,6 +82,12 @@ describe('DATA-2: feedback text needs a report and a profile that allows it', ()
     expect(days).toBeGreaterThan(179);
     expect(days).toBeLessThanOrEqual(180);
     expect(rows[0]).toMatchObject({ input_text: SECRET, anon_id: 'anon-1', request_id: 'req-1' });
+  });
+
+  it('never keeps text on a bare thumbs down (sheet cancelled), even with consent', async () => {
+    const res = await request(app()).post('/v1/feedback').set('Authorization', bearer('u1')).send({ ...withText, rating: 'down' });
+    expect(res.body.data.textStored).toBe(false);
+    expect(JSON.stringify(saved())).not.toContain(SECRET);
   });
 
   it('never keeps text on a bare thumbs up, even with consent', async () => {
@@ -110,7 +119,7 @@ describe('DATA-2: feedback text needs a report and a profile that allows it', ()
   });
 
   it('keeps only the verdict when signed out', async () => {
-    const res = await request(app()).post('/v1/feedback').send({ ...withText, rating: 'down' });
+    const res = await request(app()).post('/v1/feedback').send({ ...withText, rating: 'down', issues: ['other'] });
     expect(res.body.data.textStored).toBe(false);
     expect(JSON.stringify(saved())).not.toContain(SECRET);
     expect(rows[0].anon_id).toBeNull();

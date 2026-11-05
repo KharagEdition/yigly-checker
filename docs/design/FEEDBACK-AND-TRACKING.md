@@ -9,7 +9,7 @@ Where the data goes:
 | What | Stored in | Has user text? |
 |---|---|---|
 | Events (clicks, screens, AI requests) | BigQuery `yigly-checker.analytics.events` | **Never** |
-| Feedback (thumbs, issues, comment, input + output text, model) | Firestore `feedback` (admin review) and BigQuery `analytics.feedback` (analysis) — one row each | The checked text only on a report (👎, an issue or a comment) from a signed-in user who is 18+ with analytics consent on; never on a bare 👍. Text is kept 180 days. Rules: `docs/privacy/RETENTION.md` |
+| Feedback (thumbs, issues, comment, input + output text, model) | Firestore `feedback` (admin review) and BigQuery `analytics.feedback` (analysis) — one row each | The checked text only on a report (an issue or a comment) from a signed-in user who is 18+ with analytics consent on; never on a bare 👍. Text is kept 180 days. Rules: `docs/privacy/RETENTION.md` |
 
 ---
 
