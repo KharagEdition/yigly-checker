@@ -1,6 +1,7 @@
 //! Where Yigly never reads text: apps on a fixed deny-list (terminals, password managers, remote
-//! desktops, system tools), browser windows on banking or payment pages, and fields whose name
-//! says they hold a secret (card number, one-time code, PIN). The OS adapters check these before
+//! desktops, system tools), browser windows on banking or payment pages, windows showing a secret
+//! file (`.env`, a private key), and fields whose name says they hold a secret (card number,
+//! one-time code, PIN) or a terminal. The OS adapters check these before
 //! reading a field, so nothing from such a field is read, kept or sent.
 
 /// Executable names (lower case; a trailing `*` matches any rest). The user cannot switch these on.
@@ -71,7 +72,7 @@ pub const BROWSERS: &[&str] =
 const SENSITIVE_TITLE_WORDS: &[&str] = &["bank", "banking", "netbank", "onlinebanking", "paypal", "payment", "payments", "checkout", "wallet", "brokerage"];
 
 /// Parts of a field's name or id that mean it holds a secret. Short ones must be a whole word.
-const SECRET_FIELD_WORDS: &[&str] = &["otp", "totp", "pin", "cvv", "cvc", "csc", "ssn", "iban", "pwd", "passwd", "2fa", "mfa", "tan"];
+const SECRET_FIELD_WORDS: &[&str] = &["terminal", "otp", "totp", "pin", "cvv", "cvc", "csc", "ssn", "iban", "pwd", "passwd", "2fa", "mfa", "tan"];
 const SECRET_FIELD_PARTS: &[&str] = &[
     "password",
     "passwort",
@@ -146,6 +147,24 @@ pub fn is_sensitive_title(title: &str) -> bool {
     words(title, false).iter().any(|w| SENSITIVE_TITLE_WORDS.contains(&w.as_str()))
 }
 
+/// File names that hold secrets, as an editor shows them in its window title.
+const SECRET_FILE_NAMES: &[&str] = &["id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", ".npmrc", ".netrc", ".pgpass", ".git-credentials", "credentials.json", "kubeconfig"];
+const SECRET_FILE_EXTENSIONS: &[&str] = &[".env", ".pem", ".key", ".pfx", ".p12", ".kdbx", ".ppk"];
+
+/// Whether a window title shows a secret file (`.env`, `prod.env`, `.env.local`, `id_rsa`, `x.pem`).
+pub fn is_secret_file_title(title: &str) -> bool {
+    title
+        .split(|c: char| !(c.is_alphanumeric() || matches!(c, '.' | '_' | '-')))
+        .map(str::to_lowercase)
+        .any(|t| SECRET_FILE_NAMES.contains(&t.as_str()) || t.starts_with(".env.") || SECRET_FILE_EXTENSIONS.iter().any(|e| t.ends_with(e)))
+}
+
+/// Whether the window of app `id` with this title must not be read: a bank or payment page in a
+/// browser, or a secret file in any app.
+pub fn is_sensitive_window(id: &str, title: &str) -> bool {
+    (is_browser(id) && is_sensitive_title(title)) || is_secret_file_title(title)
+}
+
 /// Whether a field's accessible name or id says it holds a secret.
 pub fn is_sensitive_field(name: &str, automation_id: &str) -> bool {
     [name, automation_id].iter().any(|s| {
@@ -181,6 +200,19 @@ mod tests {
     }
 
     #[test]
+    fn secret_files_in_an_editor_are_sensitive() {
+        for t in [".env - yigly - Visual Studio Code", "● prod.env - api", ".env.local - Notepad++", "id_rsa - Notepad", "server.pem — Sublime Text"] {
+            assert!(is_secret_file_title(t), "{t}");
+            assert!(is_sensitive_window("code.exe", t), "{t}");
+        }
+        for t in ["notes.txt - Notepad", "environment.md - Visual Studio Code", "Document1 - Word", "keyboard layout - Settings"] {
+            assert!(!is_secret_file_title(t), "{t}");
+        }
+        assert!(is_sensitive_window("chrome.exe", "Online Banking - Google Chrome"));
+        assert!(!is_sensitive_window("winword.exe", "Online Banking notes - Word"));
+    }
+
+    #[test]
     fn secret_fields_are_recognised_by_name_or_id() {
         for (name, id) in [
             ("Card number", ""),
@@ -193,6 +225,7 @@ mod tests {
             ("IBAN", ""),
             ("", "new_password_confirm"),
             ("API key", ""),
+            ("Terminal 1, bash", ""),
         ] {
             assert!(is_sensitive_field(name, id), "{name:?} {id:?}");
         }

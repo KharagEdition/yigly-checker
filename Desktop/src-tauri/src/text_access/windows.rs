@@ -555,15 +555,20 @@ impl TextAccess for UiaTextAccess {
         if el.get_process_id().ok() == Some(self.own_pid) {
             return Focus::Own;
         }
-        // Nothing is read in a denied or switched-off app, or on a bank or payment page.
+        // Nothing is read in a denied or switched-off app, on a bank or payment page, or in a window
+        // showing a secret file (`.env`, a private key).
         let app = app_info(pid);
-        if privacy::is_denied_app(&app.id) || (privacy::is_browser(&app.id) && privacy::is_sensitive_title(&window_title(hwnd))) || !allow(&app) {
+        if privacy::is_denied_app(&app.id) || privacy::is_sensitive_window(&app.id, &window_title(hwnd)) {
             self.current = None;
             return Focus::Blocked;
         }
         if !is_editable(&el) {
             self.current = None;
             return Focus::None;
+        }
+        if !allow(&app) {
+            self.current = None;
+            return Focus::Blocked;
         }
         let Some((text, truncated)) = read_text(&el) else { return Focus::None };
         let runtime = el.get_runtime_id().unwrap_or_default();
