@@ -70,8 +70,14 @@ private struct TopBar: View {
     var body: some View {
         HStack(spacing: 0) {
             Button {
-                model.showingAssistant.toggle()
-                if !model.showingAssistant { assistant.panelClosed() }
+                if model.showingAssistant {
+                    model.showingAssistant = false
+                    assistant.panelClosed()
+                } else {
+                    // Before the panel shows, so its first frame is already "Checking your text…".
+                    assistant.panelOpened()
+                    model.showingAssistant = true
+                }
             } label: {
                 Image(systemName: model.showingAssistant ? "keyboard" : "sparkles")
                     .font(.system(size: 15, weight: .semibold))

@@ -66,6 +66,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        // As Android does when the keyboard hides: the next field opens on the keys, so nothing is
+        // sent for a field the user didn't open ✨ in.
+        model.showingAssistant = false
         model.assistant.panelClosed()
         Task { await Analytics.shared.flush() }
     }

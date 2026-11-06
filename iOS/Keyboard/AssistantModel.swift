@@ -241,7 +241,7 @@ final class AssistantModel: ObservableObject {
             return corrections.isEmpty ? .allGood : .corrections(corrections)
         } done: { phase in
             self.checkPhase = phase
-            if case .failed = phase { return }
+            // Also after a failure: Review doesn't retry by itself, only "Try again" does (as Android).
             self.checkedText = source.text
         }
     }

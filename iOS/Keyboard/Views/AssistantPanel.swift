@@ -34,7 +34,6 @@ struct AssistantPanel: View {
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.panel)
-        .onAppear { assistant.panelOpened() }
     }
 }
 
