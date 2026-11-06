@@ -10,7 +10,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
+import { Placeholder } from "@tiptap/extensions";
 import TextAlign from "@tiptap/extension-text-align";
 import { LogOut, MessageSquareWarning, PanelLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -87,8 +87,11 @@ export function EditorApp() {
 
   const editor = useEditor({
     immediatelyRender: false,
+    // tiptap 3 stopped re-rendering on every transaction; the dock reads isActive() on render.
+    shouldRerenderOnTransaction: true,
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, codeBlock: false, code: false, horizontalRule: false }),
+      // StarterKit 3 also adds link, underline and a trailing paragraph; keep the 2.x schema.
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, codeBlock: false, code: false, horizontalRule: false, link: false, underline: false, trailingNode: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: () => tRef.current("editor.placeholder") }),
       Highlights.configure({ onIssueClick: (id) => onIssueClick.current(id) }),

@@ -101,6 +101,15 @@ export async function sendFeedback(body: Body): Promise<string | null> {
   return json?.data?.id ?? null;
 }
 
+/**
+ * The fields for a bare rating (👍, or a 👎 whose form was closed): the target without the
+ * user's text. The server keeps text only with a report (DATA-2), so sending it would only
+ * add exposure. The document title and the suggestions are the user's words too.
+ */
+export function ratingFields(t: FeedbackTarget): Body {
+  return { ...targetFields(t), inputText: undefined, outputText: undefined, documentTitle: undefined, suggestions: undefined };
+}
+
 /** The fields of a target that go into the request. */
 export function targetFields(t: FeedbackTarget): Body {
   return {

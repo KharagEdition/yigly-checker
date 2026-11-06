@@ -9,7 +9,8 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { getScreen, markPaywallTrigger, setScreen, track, trackAppOpened } from "@/lib/analytics";
+import { getScreen, markPaywallTrigger, setAnalyticsUser, setScreen, track, trackAppOpened } from "@/lib/analytics";
+import { loadProfile } from "@/lib/profile-store";
 
 /** The screen name for a page: editor, profile, sign_in, home, tool_<slug>, … */
 function screenFor(pathname: string, signedIn: boolean): string {
@@ -25,7 +26,16 @@ let appOpened = false;
 
 export function AnalyticsTracker() {
   const pathname = usePathname();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const uid = isAuthenticated ? (user?.uid ?? null) : null;
+
+  // Tell analytics who is here; signed in, it waits for the profile's consent.
+  useEffect(() => {
+    if (isLoading) return;
+    setAnalyticsUser(uid);
+    if (uid) loadProfile();
+  }, [uid, isLoading]);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("[data-cta]");

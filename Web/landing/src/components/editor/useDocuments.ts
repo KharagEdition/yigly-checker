@@ -99,7 +99,7 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
       setTitleState(newTitle);
       onOpenedRef.current();
       // emitUpdate so the word count and review see the new text; `opening` keeps it from saving.
-      editor.commands.setContent(doc ?? { type: "doc", content: textToContent(text) }, true);
+      editor.commands.setContent(doc ?? { type: "doc", content: textToContent(text) }, { emitUpdate: true });
       opening.current = false;
       dirty.current = false;
     },
