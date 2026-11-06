@@ -1,10 +1,12 @@
 // Security audit 2026-11-04, BE-3: word usage used to be charged only on 'finish', so a client that
 // dropped the connection got the model call for free. Regression test for the fix: charge once, on
-// 'finish' or on 'close', whichever comes first. (BE-6, the check-then-charge race, is not fixed here.)
+// 'finish' or on 'close', whichever comes first. Since BE-6 the words are charged up front (reserve)
+// and refunded only when the response fails, so a disconnect keeps the charge.
 
 const mockGetAccess = jest.fn();
 const mockGetCounts = jest.fn();
 const mockAdd = jest.fn();
+const mockRelease = jest.fn();
 
 jest.mock('../../../src/services/access.service', () => ({
   accessService: { getAccess: (...a: unknown[]) => mockGetAccess(...a) },
@@ -16,6 +18,14 @@ jest.mock('../../../src/repositories/word-usage.repository', () => {
     wordUsageRepository: {
       getCounts: (...a: unknown[]) => mockGetCounts(...a),
       add: (...a: unknown[]) => mockAdd(...a),
+      reserve: async (uid: string, words: number, extra: boolean, refuse: (c: unknown) => unknown) => {
+        const counts = await mockGetCounts(uid);
+        const refused = refuse(counts);
+        if (refused !== null) return { refused };
+        await mockAdd(uid, words, new Date(), extra);
+        return { reservation: { uid, words, extra, day: 'd', month: 'm' }, counts };
+      },
+      release: (...a: unknown[]) => mockRelease(...a),
     },
   };
 });
@@ -42,6 +52,7 @@ beforeEach(() => {
   mockGetAccess.mockReset().mockResolvedValue({ plan: 'free', words: DEFAULT_WORD_LIMITS.free });
   mockGetCounts.mockReset().mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
   mockAdd.mockReset().mockResolvedValue(undefined);
+  mockRelease.mockReset().mockResolvedValue(undefined);
 });
 
 describe('BE-3: a client that disconnects is still charged', () => {
@@ -54,6 +65,7 @@ describe('BE-3: a client that disconnects is still charged', () => {
 
     expect(mockAdd).toHaveBeenCalledTimes(1);
     expect(mockAdd).toHaveBeenCalledWith('u1', 3, expect.any(Date), false);
+    expect(mockRelease).not.toHaveBeenCalled();
   });
 
   it("charges once for a normal response ('finish' then 'close')", async () => {
@@ -65,6 +77,7 @@ describe('BE-3: a client that disconnects is still charged', () => {
     await flush();
 
     expect(mockAdd).toHaveBeenCalledTimes(1);
+    expect(mockRelease).not.toHaveBeenCalled();
   });
 
   it('does not charge a failed response', async () => {
@@ -76,6 +89,8 @@ describe('BE-3: a client that disconnects is still charged', () => {
     res.emit('close');
     await flush();
 
-    expect(mockAdd).not.toHaveBeenCalled();
+    // Charged up front, refunded once.
+    expect(mockRelease).toHaveBeenCalledTimes(1);
+    expect(mockRelease).toHaveBeenCalledWith(expect.objectContaining({ uid: 'u1', words: 3 }));
   });
 });
