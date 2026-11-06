@@ -35,41 +35,49 @@ struct AssistantPanel: View {
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.panel)
-        .onAppear { assistant.panelOpened() }
     }
 }
 
-// MARK: - Check
+// MARK: - Review
 
+/// As on Android (ReviewTab.kt): "Write something first", "Checking your text…", the
+/// suggestion cards under "Review suggestions · N suggestions" with Accept all at the bottom,
+/// or "All done". The cards scroll between the header and the bottom button.
 private struct CheckTab: View {
     @ObservedObject var assistant: AssistantModel
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text("Grammar, spelling and punctuation")
-                .font(.system(size: 12)).foregroundColor(Palette.ink3).lineLimit(1)
-            Spacer(minLength: 4)
-            if case .corrections(let corrections) = assistant.checkPhase {
-                Button("Fix all (\(corrections.count))", action: assistant.applyAll).buttonStyle(.yiglyPrimary)
-            } else {
-                Button("Check", action: assistant.runCheck)
-                    .buttonStyle(.yiglyPrimary)
-                    .disabled(assistant.checkPhase == .loading)
-            }
-        }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
-                switch assistant.checkPhase {
-                case .idle, .result:
-                    Hint(text: "Works on the text in this field, or on your selection.")
-                case .loading:
-                    SkeletonCards(count: 2)
-                case .failed(let message):
+        switch assistant.checkPhase {
+        case .loading:
+            Text("Checking your text…").font(.system(size: 13)).foregroundColor(Palette.ink3)
+            ScrollView { SkeletonCards(count: 2) }
+        case .failed(let message):
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
                     NoticeCard(icon: "exclamationmark.triangle", text: message)
-                case .allGood:
-                    NoticeCard(icon: "checkmark.seal", text: "Looks good. No issues found.")
+                    Button("Try again", action: assistant.runCheck).buttonStyle(.yiglySecondary)
+                }
+            }
+        case .allGood:
+            ScrollView {
+                StateMessage(icon: "checkmark", title: "All done", text: "Your text reads well.") {
+                    VStack(spacing: 8) {
+                        checkThumbs
+                        Button("Close") { assistant.onClose?() }.buttonStyle(.yiglyPrimary)
+                    }
+                }
+            }
+        case .corrections(let corrections):
+            HStack(alignment: .lastTextBaseline) {
+                Text("Review suggestions").font(.system(size: 15, weight: .semibold)).foregroundColor(Palette.ink)
+                Spacer(minLength: 4)
+                Text(AssistantReview.countLabel(corrections.count))
+                    .font(.system(size: 12)).foregroundColor(Palette.ink3)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    // Thumbs for the check as a whole, under the summary, and the full report.
                     checkThumbs
-                case .corrections(let corrections):
                     ForEach(corrections) { correction in
                         CorrectionCard(correction: correction,
                                        canAccept: assistant.canApplySingle,
@@ -79,10 +87,66 @@ private struct CheckTab: View {
                                            assistant.feedback.reportSuggestion(assistant.suggestionFeedback(correction))
                                        })
                     }
-                    checkThumbs
+                }
+            }
+            Button(action: assistant.applyAll) {
+                Text("Accept all (\(corrections.count))").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.yiglySecondary)
+        case .idle, .result:
+            if assistant.hasText {
+                // A check was stopped (another tab was opened while it ran): offer it again.
+                ScrollView { Hint(text: "Works on the text in this field, or on your selection.") }
+                Button(action: assistant.runCheck) {
+                    Text("Check").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.yiglyPrimary)
+            } else {
+                ScrollView {
+                    StateMessage(icon: "square.and.pencil", title: "Write something first",
+                                 text: "Type or paste text in the field, then open Yigly again.")
                 }
             }
         }
+    }
+}
+
+/// A centred icon in an outlined circle, a title and a line of text, with optional actions
+/// (Android's StateMessage).
+private struct StateMessage<Actions: View>: View {
+    let icon: String
+    let title: String
+    let text: String
+    let actions: Actions
+
+    init(icon: String, title: String, text: String, @ViewBuilder actions: () -> Actions) {
+        self.icon = icon
+        self.title = title
+        self.text = text
+        self.actions = actions()
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 20))
+                .foregroundColor(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Palette.paper))
+                .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+            Text(title).font(.system(size: 15, weight: .semibold)).foregroundColor(Palette.ink)
+            Text(text).font(.system(size: 13)).foregroundColor(Palette.ink2).multilineTextAlignment(.center)
+            actions.padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+extension StateMessage where Actions == EmptyView {
+    init(icon: String, title: String, text: String) {
+        self.init(icon: icon, title: title, text: text) { EmptyView() }
     }
 }
 
