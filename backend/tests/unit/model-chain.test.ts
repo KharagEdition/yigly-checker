@@ -4,6 +4,9 @@
  *
  * Chain under test: ling-3.0-flash (1 attempt) -> deepseek-v4-flash (2 attempts)
  *                   -> deepseek-v4.1-flash (1 attempt) -> Gemini (1 attempt, last resort)
+ * One request makes at most MAX_CALLS_PER_REQUEST (3) calls, the last one kept for the chain's
+ * last step, and stops after MAX_REJECTED_REPLIES (2) rejected replies (security audit BE-8):
+ * with Gemini configured that is ling -> deepseek-v4-flash -> Gemini.
  */
 
 import type { BaseMessage } from '@langchain/core/messages';
@@ -47,7 +50,7 @@ jest.mock('../../src/providers/ai/ai.factory', () => ({
 }));
 
 import { env } from '../../src/config/env';
-import { executeAiCall, type AiCallResult } from '../../src/utils/ai-executor';
+import { executeAiCall, MAX_CALLS_PER_REQUEST, planChainCalls, type AiCallResult } from '../../src/utils/ai-executor';
 
 const LING = 'inclusionai/ling-3.0-flash';
 const DS_FLASH = 'deepseek/deepseek-v4-flash';
@@ -112,43 +115,30 @@ describe('English model chain', () => {
     expect(result).toEqual({ model: DS_FLASH, provider: 'openrouter', attempts: 2, fallbackUsed: true });
   });
 
-  it('ling is tried exactly 1 time; deepseek-v4-flash gets a second try before the final fallback', async () => {
+  it('ling (1) and deepseek-v4-flash fail: the third and last call goes to Gemini', async () => {
     behaviors[LING] = [boom('provider error')];
-    behaviors[DS_FLASH] = [boom('429 rate limit'), 'second try works'];
-
-    await expect(run()).resolves.toBe('second try works');
-
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH]);
-    expect(calls.filter(c => c === LING)).toHaveLength(1);
-    expect(calls).not.toContain(DS_FLASH_41);
-  });
-
-  it('after ling (1) and deepseek-v4-flash (2) fail, deepseek-v4.1-flash is the last OpenRouter fallback', async () => {
-    behaviors[LING] = [boom('down')];
-    behaviors[DS_FLASH] = [boom('down'), boom('down')];
-    behaviors[DS_FLASH_41] = ['final fallback reply'];
-    let result: AiCallResult | undefined;
-
-    await expect(run({ onResult: r => { result = r; } })).resolves.toBe('final fallback reply');
-
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
-    expect(result).toEqual({ model: DS_FLASH_41, provider: 'openrouter', attempts: 4, fallbackUsed: true });
-  });
-
-  it('when every OpenRouter model fails, Gemini gets one last attempt and answers', async () => {
-    behaviors[LING] = [boom('openrouter is down')];
-    behaviors[DS_FLASH] = [boom('openrouter is down')];
-    behaviors[DS_FLASH_41] = [boom('openrouter is down')];
+    behaviors[DS_FLASH] = [boom('429 rate limit'), 'second try would work'];
     behaviors[GEMINI] = ['gemini reply'];
     let result: AiCallResult | undefined;
 
     await expect(run({ onResult: r => { result = r; } })).resolves.toBe('gemini reply');
 
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
-    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 5, fallbackUsed: true });
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
+    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 3, fallbackUsed: true });
   });
 
-  it('Gemini is tried once; when every model fails it throws a clean AppError after exactly 5 calls', async () => {
+  it('when OpenRouter is down, Gemini still answers (the last call is kept for it)', async () => {
+    behaviors[LING] = [boom('openrouter is down')];
+    behaviors[DS_FLASH] = [boom('openrouter is down')];
+    behaviors[GEMINI] = ['gemini reply'];
+
+    await expect(run()).resolves.toBe('gemini reply');
+
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
+    expect(calls).not.toContain(DS_FLASH_41);
+  });
+
+  it(`when every model fails it throws a clean AppError after exactly ${MAX_CALLS_PER_REQUEST} calls`, async () => {
     behaviors[LING] = [boom('provider error')];
     behaviors[DS_FLASH] = [boom('provider error')];
     behaviors[DS_FLASH_41] = [boom('provider error')];
@@ -157,11 +147,11 @@ describe('English model chain', () => {
     const err = await run().catch(e => e);
 
     expect(err).toBeInstanceOf(AppError);
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
-    expect(calls.filter(c => c === GEMINI)).toHaveLength(1);
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
+    expect(calls).toHaveLength(MAX_CALLS_PER_REQUEST);
   });
 
-  it('without a Gemini key the chain ends at deepseek-v4.1-flash and keeps the OpenRouter error', async () => {
+  it('without a Gemini key the third call is deepseek-v4.1-flash, and the OpenRouter error is kept', async () => {
     env.GEMINI_API_KEY = undefined;
     behaviors[LING] = [boom('provider error')];
     behaviors[DS_FLASH] = [boom('provider error')];
@@ -170,7 +160,18 @@ describe('English model chain', () => {
     const err = await run().catch(e => e);
 
     expect(err).toBeInstanceOf(AppError);
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
+    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH_41]);
+  });
+
+  it('planChainCalls keeps a short chain whole and caps a long one, last step last', () => {
+    const short = [{ model: 'a', attempts: 1 }, { model: 'b', attempts: 2 }];
+    expect(planChainCalls(short).map(c => c.model)).toEqual(['a', 'b', 'b']);
+    const long = [{ model: 'a', attempts: 1 }, { model: 'b', attempts: 2 }, { model: 'c', attempts: 1 }, { model: 'd', attempts: 1 }];
+    expect(planChainCalls(long)).toEqual([
+      { model: 'a', stepIndex: 0 },
+      { model: 'b', stepIndex: 1 },
+      { model: 'd', stepIndex: 3 },
+    ]);
   });
 
   it('does not use Gemini while an OpenRouter model can still answer', async () => {
@@ -197,16 +198,31 @@ describe('English model chain', () => {
     expect(validate).toHaveBeenCalledTimes(2);
   });
 
-  it('a rejected reply counts as one of the attempts of that model', async () => {
+  it('two rejected replies stop the chain: no third model is paid for', async () => {
+    behaviors[LING] = ['OK'];
+    behaviors[DS_FLASH] = ['OK', 'good'];
+    behaviors[GEMINI] = ['good'];
+    const validate = (raw: string) => {
+      if (raw === 'OK') throw new Error('invalid');
+    };
+
+    const err = await run({ validate }).catch(e => e);
+
+    expect(err).toBeInstanceOf(Error);
+    expect(calls).toEqual([LING, DS_FLASH]);
+  });
+
+  it('one rejected reply and one provider error still leave the last call for Gemini', async () => {
     behaviors[LING] = ['bad'];
-    behaviors[DS_FLASH] = ['bad', 'good'];
+    behaviors[DS_FLASH] = [boom('down')];
+    behaviors[GEMINI] = ['good'];
     const validate = (raw: string) => {
       if (raw === 'bad') throw new Error('invalid');
     };
 
     await expect(run({ validate })).resolves.toBe('good');
 
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH]);
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
   });
 
   // ── errors no other model can fix ──────────────────────────────────────────
@@ -240,14 +256,15 @@ describe('English model chain', () => {
       behaviors[LING] = ['hang'];
       behaviors[DS_FLASH] = ['hang', 'hang'];
       behaviors[DS_FLASH_41] = ['hang'];
+      behaviors[GEMINI] = ['hang'];
 
       const promise = run({ timeoutMs: 10_000 }).catch(e => e);
       await jest.advanceTimersByTimeAsync(10_000);
       const err = await promise;
 
       expect(err).toBeInstanceOf(AppError);
-      // ling 4 s + first deepseek try 4 s + 2 s left for the second try: the final model never starts
-      expect(calls).toEqual([LING, DS_FLASH, DS_FLASH]);
+      // ling 4 s + deepseek 4 s + 2 s left for Gemini, cut off at the deadline
+      expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
     });
   });
 
@@ -256,8 +273,8 @@ describe('English model chain', () => {
   describe('premium and free users', () => {
     it('get the same chain; only quota tracking differs', async () => {
       behaviors[LING] = [boom('down')];
-      behaviors[DS_FLASH] = [boom('down'), boom('down')];
-      behaviors[DS_FLASH_41] = ['reply'];
+      behaviors[DS_FLASH] = [boom('down')];
+      behaviors[GEMINI] = ['reply'];
 
       await run({ usageOptions: { uid: 'premium-user', estimatedTokens: 500 } });
       const premiumCalls = [...calls];
@@ -270,7 +287,7 @@ describe('English model chain', () => {
       await run(); // no user (public free try)
       const anonymousCalls = [...calls];
 
-      expect(premiumCalls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
+      expect(premiumCalls).toEqual([LING, DS_FLASH, GEMINI]);
       expect(freeCalls).toEqual(premiumCalls);
       expect(anonymousCalls).toEqual(premiumCalls);
     });
@@ -367,7 +384,7 @@ describe('Tibetan model chain', () => {
     expect(result).toEqual({ model: DS_1017, provider: 'openrouter', attempts: 1, fallbackUsed: false });
   });
 
-  it('falls back in order: 1017 -> v4.1-flash -> hy3 -> Gemini, one attempt each', async () => {
+  it('falls back in order within 3 calls: 1017 -> v4.1-flash -> Gemini', async () => {
     behaviors[DS_1017] = [boom('down')];
     behaviors[DS_FLASH_41] = [boom('down')];
     behaviors[HY3] = [boom('down')];
@@ -376,8 +393,18 @@ describe('Tibetan model chain', () => {
 
     await expect(runBo({ onResult: r => { result = r; } })).resolves.toBe('gemini reply');
 
-    expect(calls).toEqual([DS_1017, DS_FLASH_41, HY3, GEMINI]);
-    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 4, fallbackUsed: true });
+    expect(calls).toEqual([DS_1017, DS_FLASH_41, GEMINI]);
+    expect(result).toEqual({ model: GEMINI, provider: 'gemini', attempts: 3, fallbackUsed: true });
+  });
+
+  it('without a Gemini key, hy3 is the third call', async () => {
+    env.GEMINI_API_KEY = undefined;
+    behaviors[DS_1017] = [boom('down')];
+    behaviors[DS_FLASH_41] = [boom('down')];
+    behaviors[HY3] = ['hy3 reply'];
+
+    await expect(runBo()).resolves.toBe('hy3 reply');
+    expect(calls).toEqual([DS_1017, DS_FLASH_41, HY3]);
   });
 
   it('a rejected reply (broken JSON) moves on to the next model', async () => {

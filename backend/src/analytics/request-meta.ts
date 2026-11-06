@@ -19,12 +19,15 @@ export interface RequestMeta {
 
 const TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_ENTRIES = 20_000;
+const MAX_ID_LENGTH = 64;
 
 /** Insertion-ordered, so the first key is always the oldest. */
 const store = new Map<string, { meta: RequestMeta; expiresAt: number }>();
 
 export const requestMeta = {
   remember(requestId: string, meta: RequestMeta): void {
+    // Ids come from requestIdMiddleware (validated, at most 64 chars); refuse anything else.
+    if (!requestId || requestId.length > MAX_ID_LENGTH) return;
     store.delete(requestId);
     store.set(requestId, { meta, expiresAt: Date.now() + TTL_MS });
     while (store.size > MAX_ENTRIES) store.delete(store.keys().next().value as string);

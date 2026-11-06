@@ -95,7 +95,32 @@ const CHAIN_ATTEMPT_SHARE = 0.4;
 const CHAIN_MIN_ATTEMPT_MS = 4_000;
 const CHAIN_MIN_START_MS = 1_500;
 
+// Every call is billed, so one request pays for at most MAX_CALLS_PER_REQUEST of them, and at most
+// MAX_REJECTED_REPLIES replies that `validate` rejected: a reply that is not the JSON we asked for
+// (for example after "reply only OK" hidden in the user's text) will usually fool the next model
+// too (security audit 2026-11-04, BE-8).
+export const MAX_CALLS_PER_REQUEST = 3;
+export const MAX_REJECTED_REPLIES = 2;
+
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+
+/** A reply `validate` refused, as opposed to a provider error or timeout. */
+class RejectedReply extends Error {
+  constructor(readonly reason: unknown) {
+    super((reason as Error)?.message ?? 'reply rejected');
+  }
+}
+
+/**
+ * The models a chain calls, in order, within MAX_CALLS_PER_REQUEST: the first calls go down the
+ * chain as configured, and the last one is kept for the chain's last step (the last resort on
+ * another provider), so an OpenRouter outage still reaches Gemini.
+ */
+export function planChainCalls(chain: readonly ChainStep[], max = MAX_CALLS_PER_REQUEST): { model: string; stepIndex: number }[] {
+  const all = chain.flatMap((step, stepIndex) => Array.from({ length: step.attempts }, () => ({ model: step.model, stepIndex })));
+  if (all.length <= max) return all;
+  return [...all.slice(0, max - 1), all[all.length - 1]];
+}
 
 /** Errors that no other model can fix (the server-wide AI budget is spent): stop at once. */
 function isChainStopper(err: unknown): boolean {
@@ -104,8 +129,9 @@ function isChainStopper(err: unknown): boolean {
 
 /**
  * Run a request through a chain of models: each step is tried `attempts` times, then the next
- * step gets a turn. A failure is anything that stops us getting a usable reply: a provider
- * error, a timeout, an empty or rejected reply (see `validate`).
+ * step gets a turn, within the per-request caps above (see planChainCalls). A failure is anything
+ * that stops us getting a usable reply: a provider error, a timeout, an empty or rejected reply
+ * (see `validate`).
  */
 async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): Promise<string> {
   const {
@@ -135,87 +161,95 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     total_timeout_ms: totalTimeoutMs,
   });
 
+  const plan = planChainCalls(chain);
   let calls = 0;
+  let rejected = 0;
   let lastError: unknown;
-  let outOfTime = false;
 
-  for (let stepIndex = 0; stepIndex < chain.length && !outOfTime; stepIndex++) {
-    const step = chain[stepIndex];
-    const providerName = getProviderForModel(step.model) ?? 'openrouter';
+  for (let i = 0; i < plan.length; i++) {
+    const { model, stepIndex } = plan[i];
+    const providerName = getProviderForModel(model) ?? 'openrouter';
+    const remainingMs = deadline - Date.now();
+    if (remainingMs < CHAIN_MIN_START_MS) {
+      logger.warn(`AI ${service} chain out of time`, {
+        request_id: requestId,
+        service,
+        calls,
+        next_model: model,
+        elapsed_ms: Date.now() - startTime,
+      });
+      break;
+    }
 
-    for (let attempt = 1; attempt <= step.attempts; attempt++) {
-      const remainingMs = deadline - Date.now();
-      if (remainingMs < CHAIN_MIN_START_MS) {
-        logger.warn(`AI ${service} chain out of time`, {
-          request_id: requestId,
-          service,
-          calls,
-          next_model: step.model,
-          elapsed_ms: Date.now() - startTime,
-        });
-        outOfTime = true;
-        break;
+    calls++;
+    const attemptTimeoutMs = Math.min(remainingMs, attemptCapMs);
+    const attemptStart = Date.now();
+
+    try {
+      // Same user-quota tracking as the default path; free and premium users share one chain.
+      const provider = getAiProviderForModel(
+        model,
+        usageOptions ? { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) } : undefined,
+      );
+      const rawResponse = await withAiTimeout(provider.invoke(messages), attemptTimeoutMs);
+      if (validate) {
+        try {
+          await validate(rawResponse);
+        } catch (err) {
+          throw new RejectedReply(err);
+        }
       }
 
-      calls++;
-      const attemptTimeoutMs = Math.min(remainingMs, attemptCapMs);
-      const attemptStart = Date.now();
+      const result: AiCallResult = {
+        model,
+        provider: providerName,
+        attempts: calls,
+        fallbackUsed: stepIndex > 0,
+      };
+      logger.info(`AI ${service} chain answered`, {
+        request_id: requestId,
+        service,
+        task: task ?? 'default',
+        provider: providerName,
+        model,
+        chain_step: stepIndex + 1,
+        chain_attempts: calls,
+        fallback_used: result.fallbackUsed,
+        attempt_ms: Date.now() - attemptStart,
+        elapsed_ms: Date.now() - startTime,
+        response_length: rawResponse.length,
+      });
+      onResult?.(result);
+      return rawResponse;
+    } catch (caught) {
+      const isRejected = caught instanceof RejectedReply;
+      const err = isRejected ? caught.reason : caught;
+      if (isRejected) rejected++;
+      lastError = err;
+      const code = err instanceof AppError ? err.code : parseAiError(err as Error).code;
+      const hasMore = i < plan.length - 1 && rejected < MAX_REJECTED_REPLIES;
 
-      try {
-        // Same user-quota tracking as the default path; free and premium users share one chain.
-        const provider = getAiProviderForModel(
-          step.model,
-          usageOptions ? { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) } : undefined,
-        );
-        const rawResponse = await withAiTimeout(provider.invoke(messages), attemptTimeoutMs);
-        if (validate) await validate(rawResponse);
+      logger.warn(`AI ${service} chain attempt failed`, {
+        request_id: requestId,
+        service,
+        task: task ?? 'default',
+        provider: providerName,
+        model,
+        chain_step: stepIndex + 1,
+        call: calls,
+        of_calls: plan.length,
+        rejected_reply: isRejected,
+        error: (err as Error).message,
+        error_code: code,
+        attempt_ms: Date.now() - attemptStart,
+        will_try_next: hasMore,
+      });
 
-        const result: AiCallResult = {
-          model: step.model,
-          provider: providerName,
-          attempts: calls,
-          fallbackUsed: stepIndex > 0,
-        };
-        logger.info(`AI ${service} chain answered`, {
-          request_id: requestId,
-          service,
-          task: task ?? 'default',
-          provider: providerName,
-          model: step.model,
-          chain_step: stepIndex + 1,
-          chain_attempts: calls,
-          fallback_used: result.fallbackUsed,
-          attempt_ms: Date.now() - attemptStart,
-          elapsed_ms: Date.now() - startTime,
-          response_length: rawResponse.length,
-        });
-        onResult?.(result);
-        return rawResponse;
-      } catch (err) {
-        lastError = err;
-        const code = err instanceof AppError ? err.code : parseAiError(err as Error).code;
-        const hasMore = stepIndex < chain.length - 1 || attempt < step.attempts;
+      if (isChainStopper(err)) throw err;
+      if (!hasMore) break;
 
-        logger.warn(`AI ${service} chain attempt failed`, {
-          request_id: requestId,
-          service,
-          task: task ?? 'default',
-          provider: providerName,
-          model: step.model,
-          chain_step: stepIndex + 1,
-          attempt,
-          of_attempts: step.attempts,
-          error: (err as Error).message,
-          error_code: code,
-          attempt_ms: Date.now() - attemptStart,
-          will_try_next: hasMore,
-        });
-
-        if (isChainStopper(err)) throw err;
-
-        if (hasMore && retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
-          await sleep(retryDelayMs);
-        }
+      if (retryDelayMs > 0 && deadline - Date.now() > retryDelayMs + CHAIN_MIN_START_MS) {
+        await sleep(retryDelayMs);
       }
     }
   }

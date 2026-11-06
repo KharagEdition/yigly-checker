@@ -1,5 +1,39 @@
 import { z } from 'zod';
 
+/**
+ * Browser origins allowed to call the API: the live website and its future domain. Native apps
+ * and Desktop send no Origin and are not affected. Add Netlify previews etc. via CORS_ORIGINS.
+ */
+export const DEFAULT_CORS_ORIGINS =
+  'https://yiglychecker.kharagedition.com,https://yiglychecker.com,https://www.yiglychecker.com';
+
+/** Values published in backend/.env.example; anyone can read them, so production refuses them. */
+const PLACEHOLDER_SECRETS = new Set([
+  'your_jwt_secret_minimum_32_chars_here',
+  'your_admin_secret_here',
+  'change_me',
+  'changeme',
+  'secret',
+]);
+
+function isPlaceholderSecret(value: string): boolean {
+  return PLACEHOLDER_SECRETS.has(value.trim().toLowerCase()) || /^(.)\1*$/.test(value);
+}
+
+/**
+ * Reasons the app must not start in production with these secrets. JWT_SECRET signs every
+ * session token and ADMIN_SECRET opens /admin, so a published value hands out both.
+ * An unset ADMIN_SECRET stays allowed (admin routes then always answer 401).
+ */
+export function productionSecretProblems(cfg: { JWT_SECRET: string; ADMIN_SECRET?: string }): string[] {
+  const problems: string[] = [];
+  if (isPlaceholderSecret(cfg.JWT_SECRET)) problems.push('JWT_SECRET is a placeholder value');
+  if (cfg.ADMIN_SECRET !== undefined && cfg.ADMIN_SECRET !== '' && isPlaceholderSecret(cfg.ADMIN_SECRET)) {
+    problems.push('ADMIN_SECRET is a placeholder value');
+  }
+  return problems;
+}
+
 const envSchema = z.object({
   PORT: z.string().default('3000'),
   // Defaults to production on purpose: with NODE_ENV unset the app must be quiet and must
@@ -61,8 +95,8 @@ const envSchema = z.object({
   TRY_DAILY_LIMIT_PER_IP: z.string().default('5'),
   TRY_DAILY_GLOBAL_LIMIT: z.string().default('1000'),
 
-  // CORS
-  CORS_ORIGINS: z.string().default('*'),
+  // CORS — comma-separated origins, or '*' for any (not recommended in production)
+  CORS_ORIGINS: z.string().default(DEFAULT_CORS_ORIGINS),
 
   // Admin — protects /admin/* routes via X-Admin-Key header
   ADMIN_SECRET: z.string().optional(),
@@ -115,9 +149,21 @@ if (AI_PROVIDER === 'anthropic' && !ANTHROPIC_API_KEY) {
   process.exit(1);
 }
 
-// Warn if using default JWT secret in production
-if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET === 'your_jwt_secret_minimum_32_chars_here') {
-  console.warn('⚠️  WARNING: Using default JWT_SECRET in production. Change this immediately!');
+// Refuse published placeholder secrets in production
+if (parsed.data.NODE_ENV === 'production') {
+  const problems = productionSecretProblems(parsed.data);
+  if (problems.length > 0) {
+    for (const problem of problems) console.error(`❌  ${problem}. Set a random value (32+ characters).`);
+    process.exit(1);
+  }
+}
+
+if (parsed.data.NODE_ENV === 'production' && (parsed.data.ADMIN_SECRET ?? '').length > 0 && (parsed.data.ADMIN_SECRET ?? '').length < 32) {
+  console.warn('⚠️  WARNING: ADMIN_SECRET is shorter than 32 characters. Use a long random value.');
+}
+
+if (parsed.data.NODE_ENV === 'production' && parsed.data.CORS_ORIGINS.trim() === '*') {
+  console.warn('⚠️  WARNING: CORS_ORIGINS=* lets any website call the API from a browser. List the real origins.');
 }
 
 // Warn if ADMIN_SECRET not set in production

@@ -22,7 +22,7 @@ jobs:
       pull-requests: read
       checks: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Only merged, gate-approved commits reach production
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,6 +34,8 @@ jobs:
   sync:
     name: Sync config vars → Heroku
     needs: guard
+    # Belt and braces with the guard: production config only ever comes from main (audit CI-2).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       HEROKU_APP: ${{ vars.HEROKU_APP_NAME }}
@@ -53,7 +55,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Push config vars
         run: |

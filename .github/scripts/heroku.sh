@@ -6,7 +6,8 @@
 #   check-config FILE  Validate a config JSON object (no API calls)
 #   preflight   Check API key, app, stack and required config vars (read-only)
 #   image-id    Print the config digest of IMAGE_REF (must be a Docker v2 manifest)
-#   boot-test   Run IMAGE_REF locally with the app's Heroku config; fail if it doesn't boot cleanly
+#   boot-test   Run IMAGE_REF locally with an allow-listed part of the app's Heroku config (masked,
+#               never on a command line); fail if it doesn't boot cleanly
 #   release     Release IMAGE_ID to the web process and wait for the release to succeed
 #               (no-op when web already runs that image, e.g. a commit that only touched tests or docs)
 #   ensure-eco  Make sure web runs exactly 1 Eco dyno (scales to 0 if Eco isn't available)
@@ -111,21 +112,59 @@ boot_logs() { docker logs "$BOOT_CONTAINER" 2>&1 || true; }
 boot_logs_tail() { boot_logs | grep -v '"name":"newrelic"' | tail -n 40; }
 boot_cleanup() { docker rm -f "$BOOT_CONTAINER" > /dev/null 2>&1 || true; }
 
+# The boot test gets only the config vars it needs to prove the release can start: the Firestore
+# service account and the active AI provider's key, plus plain settings that change how startup
+# runs. Everything else (JWT_SECRET, ADMIN_SECRET, REDIS_URL, New Relic, the other AI keys) stays on
+# Heroku; JWT_SECRET is replaced by a throwaway value so env validation passes.
+# Security audit 2026-11-04, finding CI-4.
+BOOT_PLAIN_VARS="NODE_ENV AI_PROVIDER GEMINI_MODEL OPENAI_MODEL ANTHROPIC_MODEL AI_FALLBACK_ENABLED"
+BOOT_SECRET_VARS="FIREBASE_PROJECT_ID FIREBASE_CLIENT_EMAIL FIREBASE_PRIVATE_KEY"
+
+# mask VALUE — hide VALUE in the GitHub Actions log. Values fetched from an API are not masked
+# automatically. Multi-line values (PEM keys, with real or escaped newlines) are masked line by line.
+mask() {
+  [ "${GITHUB_ACTIONS:-}" = true ] || return 0
+  local line
+  [[ "$1" == *$'\n'* ]] || echo "::add-mask::$1"
+  while IFS= read -r line; do
+    [ -n "$line" ] && echo "::add-mask::$line"
+  done < <(printf '%s\n' "$1" | sed 's/\\n/\n/g')
+  return 0
+}
+
 cmd_boot_test() {
   : "${IMAGE_REF:?IMAGE_REF is required}"
-  local config_file env_args=() kv
-  config_file=$(mktemp)
-  api GET "/apps/$HEROKU_APP/config-vars" > "$config_file"
-  while IFS= read -r -d '' kv; do
-    env_args+=(-e "$kv")
-  done < <(jq -j 'to_entries[] | "\(.key)=\(.value)\u0000"' "$config_file")
-  rm -f "$config_file"
+  local config provider key
+  config=$(api GET "/apps/$HEROKU_APP/config-vars")
+  provider=$(jq -r '.AI_PROVIDER // "gemini"' <<<"$config")
+  case "$provider" in
+    gemini) key=GEMINI_API_KEY ;;
+    openai) key=OPENAI_API_KEY ;;
+    anthropic) key=ANTHROPIC_API_KEY ;;
+    *) fail "AI_PROVIDER must be gemini, openai or anthropic" ;;
+  esac
 
   boot_cleanup
-  echo "Booting $IMAGE_REF with the app's Heroku config (PORT=$BOOT_PORT)..."
-  # New Relic is off so the test run doesn't report to the production APM app.
-  docker run -d --name "$BOOT_CONTAINER" "${env_args[@]}" -e "PORT=$BOOT_PORT" -e NEW_RELIC_ENABLED=false \
-    -p "$BOOT_PORT:$BOOT_PORT" "$IMAGE_REF" > /dev/null
+  echo "Booting $IMAGE_REF with the allow-listed Heroku config (PORT=$BOOT_PORT)..."
+  # Values are exported only inside this subshell and handed to docker as bare names (-e NAME), so
+  # they never appear on a command line (visible to every process) or in a file on the runner.
+  (
+    local names=() name value
+    for name in $BOOT_PLAIN_VARS $BOOT_SECRET_VARS $key; do
+      value=$(jq -r --arg k "$name" '.[$k] // empty' <<<"$config")
+      [ -n "$value" ] || continue
+      case " $BOOT_PLAIN_VARS " in *" $name "*) ;; *) mask "$value" ;; esac
+      export "$name=$value"
+      names+=(-e "$name")
+    done
+    JWT_SECRET=$(head -c 48 /dev/urandom | base64 | tr -d '\n')
+    mask "$JWT_SECRET"
+    export JWT_SECRET
+    names+=(-e JWT_SECRET)
+    # New Relic is off so the test run doesn't report to the production APM app.
+    docker run -d --name "$BOOT_CONTAINER" "${names[@]}" -e "PORT=$BOOT_PORT" -e NEW_RELIC_ENABLED=false \
+      -p "$BOOT_PORT:$BOOT_PORT" "$IMAGE_REF" > /dev/null
+  )
 
   local code="000" i
   for i in $(seq 1 30); do

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageField } from '../../utils/language-names';
 
 /** Free-try requests are short: enough to see the tool work, cheap to serve. */
 export const TRY_MAX_CHARS = 300;
@@ -11,13 +12,13 @@ const text = z
 
 export const tryGrammarSchema = z.object({
   text,
-  language: z.string().default('auto'),
+  language: languageField({ allowAuto: true }).default('auto'),
 });
 
 export const tryTranslateSchema = z.object({
   text,
-  sourceLang: z.string().default('auto'),
-  targetLang: z.string().min(2, 'targetLang is required'),
+  sourceLang: languageField({ allowAuto: true }).default('auto'),
+  targetLang: languageField({ allowAuto: false }),
 });
 
 /** The tones the public tool pages use (honorific converter, paraphraser). */

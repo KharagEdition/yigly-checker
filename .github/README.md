@@ -4,10 +4,11 @@ Three independent GitHub Actions workflows. Each runs automatically on a push to
 
 | Workflow | Auto trigger: push to `main` touching… | Target | Manual inputs |
 |---|---|---|---|
-| **Deploy Android** (`workflows/deploy-android.yml`) | `Android/YiglyChecker/**`, the workflow, `scripts/play.sh` | Google Play, **internal testing** track | `track` (internal / alpha / beta), `version_code`, `version_name`, `changes_not_sent_for_review` |
-| **Deploy Web** (`workflows/deploy-web.yml`) | `Web/landing/**`, `netlify.toml`, the workflow | Netlify project `yiglychecker` | `prod` (untick for a draft deploy with a preview URL) |
-| **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys the chosen branch |
+| **Deploy Android** (`workflows/deploy-android.yml`) | `Android/YiglyChecker/**`, the workflow, `scripts/play.sh` | Google Play: **internal** on every push to `main`; any track (internal / alpha / beta / production) by hand | `track`, `version_code` (empty = Play's highest + 1), `version_name` (empty = `1.<versionCode>`), `production_rollout_percent`, `changes_not_sent_for_review` |
+| **Deploy Web** (`workflows/deploy-web.yml`) | `Web/landing/**`, `netlify.toml`, the workflow | Netlify project `yiglychecker` | `prod` (off by default: a draft deploy with a preview URL, from any branch; tick it on `main` to publish) |
+| **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys `main` only |
 | **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars | none |
+| **Build Desktop** (`workflows/build-desktop.yml`) | `Desktop/**`, the workflow | nothing: builds the unsigned Windows installer and keeps it as a workflow artifact for 14 days | none |
 
 ## PR Gate (required before merging)
 
@@ -24,7 +25,9 @@ Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot we
 
 **Labels.** `gate-change`: a maintainer read the PR's CI and rule changes line by line (required by PR Rules and the deploy guard for any change under `.github/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or `docs/engineering/`). `hotfix`: emergency deploy without the checks, follow-up PR within 24 hours (PR-RULES §9).
 
-**Deploy guard** (`scripts/deploy-guard.sh`, first job of every deploy workflow and of Sync Heroku Config). `KharagEdition` is a free-plan organisation, so GitHub cannot protect `main` on this private repository (that needs GitHub Team). Until then the guard refuses to deploy unless the commit is on `main` and is the merge of a pull request whose **PR Gate** and **PR Rules** checks passed (and, if it touched CI, carries `gate-change`). A direct push to `main` still lands, but it does not deploy: revert it and open a PR. Web previews (`prod` unticked) skip the guard. Tests: `bash .github/scripts/tests/deploy-guard.test.sh`.
+**Deploy guard** (`scripts/deploy-guard.sh`, first job of every deploy workflow and of Sync Heroku Config). `KharagEdition` is a free-plan organisation, so GitHub cannot protect `main` on this private repository (that needs GitHub Team). Until then the guard refuses to deploy unless the commit is on `main` and is the merge of a pull request whose **PR Gate** and **PR Rules** checks passed (and, if it touched CI, carries `gate-change`). A direct push to `main` still lands, but it does not deploy: revert it and open a PR. Web previews (`prod` unticked) skip the guard. Each GitHub API call is tried up to 3 times (5 s, then 15 s apart) when it fails, returns nothing or returns invalid JSON; after that the guard still fails closed, and re-running the job is the fix. Tests: `bash .github/scripts/tests/deploy-guard.test.sh`.
+
+**CI script tests** (`scripts/tests/*.test.sh`, run by the PR Gate whenever `.github/` changes): the deploy guard, the backend boot test's config handling (`heroku-boot-test`), the Android version inputs (`play-check-version`) and the workflow rules (`workflows`: actions pinned to commit SHAs, no `${{ inputs.* }}` inside scripts, production jobs gated on `main`, Docker base images pinned by digest). Pins are kept current by Dependabot (`dependabot.yml`), which bumps the SHA and its version comment together.
 
 **Branch protection** (once the organisation is on GitHub Team; Settings → Branches → `main`): require a pull request, require the status checks **PR Gate** and **PR Rules**, require branches to be up to date, require conversation resolution, block force pushes and deletions, and do not allow bypassing. Keep the deploy guard as a second line.
 
@@ -36,7 +39,7 @@ Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot we
 
 ## Manual deploy
 
-GitHub → **Actions** → pick the workflow → **Run workflow** → choose the branch and any inputs → **Run workflow**. The button only appears once the workflow file exists on `main`.
+GitHub → **Actions** → pick the workflow → **Run workflow** → choose `main` and any inputs → **Run workflow**. The button only appears once the workflow file exists on `main`. Production deploys refuse any other branch (the deploy job only runs on `main`, and the deploy guard checks it again); the one exception is a Deploy Web draft (`prod` unticked), which previews any branch.
 
 ## Secrets and variables
 
@@ -55,11 +58,12 @@ Settings → Secrets and variables → Actions. Variables hold values that end u
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | secrets | android | Store password and key alias of that keystore (`keytool -list -keystore upload.jks` shows the alias) |
 | `ANDROID_KEY_PASSWORD` | secret (optional) | android | Only if the key password differs from the store password; PKCS12 keystores use one password for both |
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | android | The service-account key file, see below (`gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json`) |
+| `AMPLITUDE_API_KEY` | secret (optional) | android | Amplitude project API key, baked into the release build. Without it Amplitude is off. Locally: `amplitudeApiKey=…` in `~/.gradle/gradle.properties` |
 | `PLAY_UPLOAD_KEY_SHA1` | variable (optional) | android | Play Console → App integrity → Upload key certificate → SHA-1. When set, a wrong keystore fails the run before building. |
 
 ## One-time setup
 
-**Google Play service account.** Google Cloud Console → a project (the Firebase project is fine) → APIs & Services → enable *Google Play Android Developer API* → IAM & Admin → Service accounts → create one (no roles) → Keys → Add key → JSON. Then Play Console → Users and permissions → Invite new users → the service account's email → App permissions → add the app → tick *Release to testing tracks* (not *Release to production*) → Invite. Permissions can take a few minutes to propagate.
+**Google Play service account.** Google Cloud Console → a project (the Firebase project is fine) → APIs & Services → enable *Google Play Android Developer API* → IAM & Admin → Service accounts → create one (no roles) → Keys → Add key → JSON. Then Play Console → Users and permissions → Invite new users → the service account's email → App permissions → add the app → tick *Release to testing tracks*, and *Release to production* too if you want the workflow's `production` track to work → Invite. Permissions can take a few minutes to propagate.
 
 **Netlify.** Project configuration → Build & deploy → Continuous deployment → Build status → **Stop builds**, so pushes don't also trigger Netlify's own builder. CLI deploys keep working. Don't lock auto-publishing, or a production deploy silently becomes a draft.
 
@@ -71,7 +75,7 @@ Settings → Secrets and variables → Actions. Variables hold values that end u
 
 - **Android versionCode** is taken from Play: the highest code across all bundles and tracks, plus one (`scripts/play.sh next-version-code`). Manual runs can override it. `versionName` stays in `app/build.gradle.kts`. The bundle's signature is checked against the keystore before upload, and the AAB, `mapping.txt` and native debug symbols are kept as a workflow artifact for 30 days. CI only writes to testing tracks; promote to production in the Play Console.
 - **Web** builds with the Netlify CLI on the runner (`netlify build` runs `next build` and the Next.js runtime plugin from `netlify.toml`), then `netlify deploy --no-build`. Firebase config comes from the repository variables above, not from Netlify.
-- **Backend** builds the Docker image, boot-tests it with the real Heroku config, releases it, and smoke-tests `/health`. A commit that doesn't change the image (tests, docs, workflow edits) builds an identical digest; the release step then does nothing and the smoke test re-checks the live app.
+- **Backend** builds the Docker image, boot-tests it with an allow-listed part of the Heroku config (the Firestore service account and the active AI provider's key, masked in the log and passed by name, never on the command line; `JWT_SECRET` is a throwaway value and the other secrets stay on Heroku), releases it, and smoke-tests `/health`. A commit that doesn't change the image (tests, docs, workflow edits) builds an identical digest; the release step then does nothing and the smoke test re-checks the live app.
 
 ## Rollback
 

@@ -8,6 +8,7 @@ plugins {
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing. Priority: ANDROID_KEYSTORE_* environment variables (CI) → untracked
@@ -27,6 +28,11 @@ val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassw
 val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
 // PKCS12 keystores (the Android Studio default) use one password for store and key, so this one is optional.
 val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword") ?: releaseStorePassword
+// Amplitude project key (a client-side identifier, but kept out of git): AMPLITUDE_API_KEY env var (CI)
+// or amplitudeApiKey in ~/.gradle/gradle.properties. Blank = Amplitude is switched off.
+val amplitudeApiKey: String = providers.environmentVariable("AMPLITUDE_API_KEY").orNull?.takeIf { it.isNotBlank() }
+    ?: providers.gradleProperty("amplitudeApiKey").getOrElse("")
+
 val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
     releaseKeyAlias != null && releaseKeyPassword != null
 
@@ -45,6 +51,8 @@ android {
         versionName = providers.gradleProperty("versionName").getOrElse("1.30")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
 
         vectorDrawables {
             useSupportLibrary = true
@@ -107,10 +115,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -153,6 +157,12 @@ android {
             @Suppress("UNSTABLE_CONFIGURATION")
             enableSplit = false
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -208,6 +218,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.amplitude.analytics)
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.firestore.ktx)
@@ -226,7 +238,7 @@ dependencies {
     implementation(libs.gson)
 
     // Encrypted storage for JWT tokens
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.security:security-crypto:1.1.0")
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")
