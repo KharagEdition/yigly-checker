@@ -105,7 +105,9 @@ struct ClipboardPage: View {
 
             Group {
                 if model.clipboardItems.isEmpty {
-                    Text(model.clipboard != nil
+                    Text(model.clipboardBlocked
+                         ? "Clipboard history is hidden in password and private fields. Nothing is read here."
+                         : model.clipboard != nil
                          ? "Copy text in any app and it shows up here for an hour. Pin an item to keep it."
                          : "Clipboard history is off, or Allow Full Access is off. Turn them on in Yigly Checker › Settings and in iOS Settings › Keyboards.")
                         .font(.system(size: 13))

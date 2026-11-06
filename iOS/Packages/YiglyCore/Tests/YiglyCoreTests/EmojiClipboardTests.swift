@@ -63,9 +63,27 @@ final class EmojiClipboardTests: XCTestCase {
     // MARK: - Clipboard history
 
     private var clock = Date(timeIntervalSince1970: 1_000_000)
+    private var folder: URL!
 
-    private func history(_ defaults: UserDefaults? = nil) -> ClipboardHistory {
-        ClipboardHistory(defaults: defaults ?? freshDefaults(), now: { [unowned self] in self.clock })
+    override func setUp() {
+        super.setUp()
+        folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("EmojiClipboardTests-\(UUID().uuidString)", isDirectory: true)
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: folder)
+        super.tearDown()
+    }
+
+    private var fileURL: URL { folder.appendingPathComponent("Clipboard/clipboard.v1.json") }
+
+    private func history() -> ClipboardHistory {
+        ClipboardHistory(fileURL: fileURL, now: { [unowned self] in self.clock })
+    }
+
+    private var rawFile: String? {
+        (try? Data(contentsOf: fileURL)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
     func testNewestFirstAndCopyingAgainMovesToTop() {
@@ -96,25 +114,22 @@ final class EmojiClipboardTests: XCTestCase {
     }
 
     func testExpiredItemsAreDeletedFromStorageOnAnyAccess() {
-        let defaults = freshDefaults()
-        let h = history(defaults)
+        let h = history()
         h.add("one-time code 123456")
         clock += 10 * 60
         h.add("later")
         clock += 55 * 60  // the code is now 65 minutes old, "later" 55
         h.remove("later")
-        let raw = String(data: defaults.data(forKey: ClipboardHistory.key) ?? Data(), encoding: .utf8) ?? ""
-        XCTAssertFalse(raw.contains("123456"))
+        XCTAssertFalse(rawFile?.contains("123456") ?? false)
         XCTAssertTrue(h.items.isEmpty)
     }
 
     func testReadingTheListDeletesExpiredItems() {
-        let defaults = freshDefaults()
-        let h = history(defaults)
+        let h = history()
         h.add("secret")
         clock += ClipboardHistory.expiry + 1
         XCTAssertTrue(h.items.isEmpty)
-        XCTAssertNil(defaults.object(forKey: ClipboardHistory.key))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
     }
 
     func testPinnedComeFirstAndAtMostTwentyUnpinned() {
@@ -132,8 +147,7 @@ final class EmojiClipboardTests: XCTestCase {
     }
 
     func testRemoveClearUnpinnedAndClearAll() {
-        let defaults = freshDefaults()
-        let h = history(defaults)
+        let h = history()
         h.add("a")
         h.add("b")
         h.add("c")
@@ -144,13 +158,65 @@ final class EmojiClipboardTests: XCTestCase {
         XCTAssertEqual(h.items.map(\.text), ["c"])
         h.clearAll()
         XCTAssertTrue(h.items.isEmpty)
-        XCTAssertNil(defaults.object(forKey: ClipboardHistory.key))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
     }
 
-    func testDamagedStorageReadsAsEmpty() {
-        let defaults = freshDefaults()
-        defaults.set(Data("not json".utf8), forKey: ClipboardHistory.key)
-        XCTAssertTrue(history(defaults).items.isEmpty)
-        XCTAssertNil(defaults.object(forKey: ClipboardHistory.key))
+    func testDamagedStorageReadsAsEmptyAndIsDeleted() throws {
+        try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: fileURL)
+        XCTAssertTrue(history().items.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
+    }
+
+    /// Copied text is kept in its own file (protected, not backed up), never in the App Group
+    /// defaults, and another instance (the app, at sign-out) sees and clears the same list.
+    func testStoredInItsOwnFileAndClearedFromAnotherInstance() {
+        history().add("copied in Notes")
+        XCTAssertTrue(rawFile?.contains("copied in Notes") ?? false)
+        let other = history()
+        XCTAssertEqual(other.items.map(\.text), ["copied in Notes"])
+        other.clearAll()
+        XCTAssertTrue(history().items.isEmpty)
+    }
+
+    /// While the file can't be read (a locked phone), nothing is written over it.
+    func testUnreadableFileIsNeverOverwritten() throws {
+        try FileManager.default.createDirectory(at: fileURL, withIntermediateDirectories: true)
+        let h = history()
+        h.add("new copy")
+        h.setPinned("x", true)
+        h.clearUnpinned()
+        XCTAssertTrue(h.items.isEmpty)
+        var isDirectory: ObjCBool = false
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDirectory))
+        XCTAssertTrue(isDirectory.boolValue)
+    }
+
+    /// Next to the check history, under the platform's Application Support (on iOS, the App Group's).
+    func testDefaultFileSitsBesideTheCheckHistory() {
+        let clipboard = ClipboardHistory.defaultFileURL()
+        XCTAssertEqual(clipboard.pathComponents.suffix(2), ["Clipboard", "clipboard.v1.json"])
+        XCTAssertEqual(clipboard.deletingLastPathComponent().deletingLastPathComponent(),
+                       HistoryStore.defaultFileURL().deletingLastPathComponent().deletingLastPathComponent())
+    }
+
+    // MARK: - Private fields (IOS-1)
+
+    func testClipboardAndRecentEmojiAreOffInPrivateFields() {
+        XCTAssertTrue(FieldPrivacy.normal.mayUseClipboard)
+        XCTAssertTrue(FieldPrivacy.normal.mayRememberEmoji)
+        let privateFields: [FieldPrivacy] = [
+            .of(isSecure: true, contentType: nil, keyboardType: nil, autocorrectionOff: false),
+            .of(isSecure: false, contentType: "password", keyboardType: nil, autocorrectionOff: false),
+            .of(isSecure: false, contentType: "oneTimeCode", keyboardType: nil, autocorrectionOff: false),
+            .of(isSecure: false, contentType: "creditCardNumber", keyboardType: nil, autocorrectionOff: false),
+            .of(isSecure: false, contentType: nil, keyboardType: 4, autocorrectionOff: false),   // PIN pad
+            .of(isSecure: false, contentType: nil, keyboardType: nil, autocorrectionOff: true),
+        ]
+        for privacy in privateFields {
+            XCTAssertFalse(privacy.mayUseClipboard, "\(privacy)")
+            XCTAssertFalse(privacy.mayRememberEmoji, "\(privacy)")
+        }
     }
 }

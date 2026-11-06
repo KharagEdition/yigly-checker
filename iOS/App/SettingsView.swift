@@ -71,7 +71,7 @@ struct SettingsView: View {
                         SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.")
                     }
                     .onChange(of: clipboardHistory) { on in
-                        if !on { ClipboardHistory(defaults: KeyboardSettings.sharedDefaults).clearAll() }
+                        if !on { ClipboardHistory.shared.clearAll() }
                     }
                 } header: {
                     Text("Keyboard layout")

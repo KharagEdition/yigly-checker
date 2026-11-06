@@ -50,6 +50,9 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var recentEmoji: [String] = []
     /// nil when clipboard history is off in the app or the keyboard has no Full Access.
     private(set) var clipboard: ClipboardHistory?
+    /// The field is a password, code, card or other private field: the 📋 page shows no items,
+    /// the pasteboard isn't read and nothing is pasted from the list (`FieldPrivacy.mayUseClipboard`).
+    @Published private(set) var clipboardBlocked = false
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
@@ -112,10 +115,10 @@ final class KeyboardModel: ObservableObject {
         recentEmoji = settings.recentEmoji
         if !settings.clipboardHistory {
             // Off clears the list, as on Android.
-            ClipboardHistory(defaults: settings.defaults).clearAll()
+            ClipboardHistory.shared.clearAll()
             clipboard = nil
         } else {
-            clipboard = host?.hasFullAccess == true ? ClipboardHistory(defaults: settings.defaults) : nil
+            clipboard = host?.hasFullAccess == true ? ClipboardHistory.shared : nil
             _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
         }
         if showingClipboard { refreshClipboard() }
@@ -237,6 +240,7 @@ final class KeyboardModel: ObservableObject {
     func insertEmoji(_ emoji: String) {
         host?.playKeyFeedback()
         engine.insertLiteral(emoji)
+        guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
         recentEmoji = Array(([emoji] + recentEmoji.filter { $0 != emoji }).prefix(KeyboardSettings.recentEmojiLimit))
         sync()
@@ -248,16 +252,21 @@ final class KeyboardModel: ObservableObject {
         showingClipboard.toggle()
         guard showingClipboard else { return }
         showingEmoji = false
-        if let clipboard, let text = host?.newlyCopiedText() { clipboard.add(text) }
+        clipboardBlocked = !fieldPrivacy.mayUseClipboard
+        if !clipboardBlocked, let clipboard, let text = host?.newlyCopiedText() { clipboard.add(text) }
         refreshClipboard()
     }
 
     func refreshClipboard() {
-        clipboardItems = clipboard?.items ?? []
+        clipboardItems = clipboardBlocked ? [] : clipboard?.items ?? []
     }
 
-    /// A clipboard item, typed as is.
+    /// What the current field allows, read fresh from the host (a "Show password" toggle can change it).
+    private var fieldPrivacy: FieldPrivacy { host?.fieldPrivacy ?? .normal }
+
+    /// A clipboard item, typed as is. Never into a private field.
     func pasteClip(_ text: String) {
+        guard fieldPrivacy.mayUseClipboard else { return }
         host?.playKeyFeedback()
         engine.insertLiteral(text)
         sync()
@@ -309,6 +318,11 @@ final class KeyboardModel: ObservableObject {
         if !privacy.maySend && showingAssistant {
             showingAssistant = false
             assistant.panelClosed()
+        }
+        // Moving into a private field hides the clipboard list at once; leaving one shows it again.
+        if clipboardBlocked != !privacy.mayUseClipboard {
+            clipboardBlocked = !privacy.mayUseClipboard
+            if showingClipboard { refreshClipboard() }
         }
         engine.refresh()
         sync()

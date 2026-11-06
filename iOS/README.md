@@ -79,12 +79,16 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
 - **🙂 Emoji page**: Recent (`recentEmoji`, 32, shared key with Android) and Smileys, People,
   Hearts, Animals, Food, Activity, Travel, Objects, Symbols (`EmojiCatalog`, the same Unicode
   blocks as Android; only what this iOS knows as emoji), an 8-column grid, ABC/ཀཁག and ⌫.
+  Emoji typed in a password or private field are not added to Recent.
 - **📋 Clipboard page**: what you copied in the last hour and pinned items (`ClipboardHistory`,
   20 items, 5,000 characters each, same rules as Android); tap to paste, pin, ×, Clear. iOS
   doesn't tell a keyboard when you copy, so the pasteboard is read only when you open 📋 (and
   only if its change count moved since the last read); items password managers mark concealed
   are skipped. Needs Full Access and *Clipboard history* on (`clipboardHistoryEnabled`, off
-  clears the list). Stored in the App Group on the phone only.
+  clears the list). Stored like the check history: its own file in the App Group with
+  complete data protection, not backed up, deleted on sign-out. In password, code, card, PIN
+  and no-autocorrect fields (`FieldPrivacy.mayUseClipboard`) the pasteboard isn't read and the
+  page shows no items.
 - **⚙ in the bar** opens the app on Settings (`yiglychecker://keyboard-settings`,
   `AppDeepLink`). Keyboards can't call `UIApplication.open`, so it goes through the responder
   chain like other keyboards do.

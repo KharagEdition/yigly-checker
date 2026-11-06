@@ -1,9 +1,13 @@
 import Foundation
 
 /// Text copied while the keyboard was in use, newest first, for the 📋 page (Android's
-/// `ClipboardHistory`, same limits). Kept on the phone only, in the App Group defaults so the app's
-/// switch can clear it. Like Gboard, an item is dropped an hour after it was copied unless it is
-/// pinned, so passwords and codes don't stay around.
+/// `ClipboardHistory`, same limits). Kept on the phone only. Like Gboard, an item is dropped an
+/// hour after it was copied unless it is pinned, so passwords and codes don't stay around.
+///
+/// Copied text is other apps' text, so it is stored like the check history (`HistoryStore`): in
+/// its own JSON file in the App Group, not in `UserDefaults`, with complete data protection
+/// (unreadable while the phone is locked), excluded from iCloud and computer backups, and deleted
+/// on sign-out and when the user turns clipboard history off.
 public final class ClipboardHistory: @unchecked Sendable {
     public struct Item: Codable, Equatable, Sendable {
         public let text: String
@@ -18,22 +22,35 @@ public final class ClipboardHistory: @unchecked Sendable {
         }
     }
 
-    public static let key = "clipboardHistory"
+    public static let shared = ClipboardHistory(fileURL: ClipboardHistory.defaultFileURL())
+
     public static let maxItems = 20
     public static let maxLength = 5_000
     public static let expiry: TimeInterval = 60 * 60
 
-    private let defaults: UserDefaults
+    public let fileURL: URL
     private let now: () -> Date
+    private let lock = NSLock()
 
-    public init(defaults: UserDefaults, now: @escaping () -> Date = Date.init) {
-        self.defaults = defaults
+    public init(fileURL: URL, now: @escaping () -> Date = Date.init) {
+        self.fileURL = fileURL
         self.now = now
     }
 
-    /// Pinned items first, then the rest, each newest first. Expired items are left out (and deleted).
+    /// `Library/Application Support/Clipboard/clipboard.v1.json` in the App Group container
+    /// (the app's own Application Support where the group isn't available: Linux tests,
+    /// builds without the entitlement).
+    public static func defaultFileURL() -> URL {
+        ProtectedFile.appGroupSupportDirectory()
+            .appendingPathComponent("Clipboard", isDirectory: true)
+            .appendingPathComponent("clipboard.v1.json")
+    }
+
+    /// Pinned items first, then the rest, each newest first. Expired items are left out (and
+    /// deleted). Empty while the file can't be read (the phone is locked).
     public var items: [Item] {
-        let live = load()
+        lock.lock(); defer { lock.unlock() }
+        let live = load() ?? []
         return live.filter(\.pinned) + live.filter { !$0.pinned }
     }
 
@@ -41,54 +58,82 @@ public final class ClipboardHistory: @unchecked Sendable {
     public func add(_ text: String) {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let clipped = String(text.prefix(Self.maxLength))
-        let existing = load()
-        let pinned = existing.first { $0.text == clipped }?.pinned ?? false
-        let rest = existing.filter { $0.text != clipped }
-        let unpinned = Array(rest.filter { !$0.pinned }.prefix(Self.maxItems - 1))
-        save([Item(text: clipped, time: now().timeIntervalSince1970, pinned: pinned)] + rest.filter(\.pinned) + unpinned)
+        update { existing in
+            let pinned = existing.first { $0.text == clipped }?.pinned ?? false
+            let rest = existing.filter { $0.text != clipped }
+            let unpinned = Array(rest.filter { !$0.pinned }.prefix(Self.maxItems - 1))
+            return [Item(text: clipped, time: self.now().timeIntervalSince1970, pinned: pinned)]
+                + rest.filter(\.pinned) + unpinned
+        }
     }
 
     public func setPinned(_ text: String, _ pinned: Bool) {
         let time = now().timeIntervalSince1970
-        save(load().map { $0.text == text ? Item(text: $0.text, time: time, pinned: pinned) : $0 })
+        update { $0.map { $0.text == text ? Item(text: $0.text, time: time, pinned: pinned) : $0 } }
     }
 
     public func remove(_ text: String) {
-        save(load().filter { $0.text != text })
+        update { $0.filter { $0.text != text } }
     }
 
-    /// Removes everything, pinned items too (clipboard history turned off).
+    /// Deletes everything, pinned items too: clipboard history turned off, or sign-out.
     public func clearAll() {
-        save([])
+        lock.lock(); defer { lock.unlock() }
+        ProtectedFile.delete(fileURL)
     }
 
     /// Removes everything that is not pinned.
     public func clearUnpinned() {
-        save(load().filter(\.pinned))
+        update { $0.filter(\.pinned) }
     }
 
     private func isLive(_ item: Item) -> Bool {
         item.pinned || now().timeIntervalSince1970 - item.time < Self.expiry
     }
 
+    /// Reads, changes and writes under the lock. Does nothing while the file can't be read, so a
+    /// locked phone never overwrites the list.
+    private func update(_ change: ([Item]) -> [Item]) {
+        lock.lock(); defer { lock.unlock() }
+        guard let list = load() else { return }
+        save(change(list))
+    }
+
     /// The stored items without the expired ones, which are also deleted from storage right away,
     /// so copied text never stays on the phone longer than the hour the Settings text promises.
-    private func load() -> [Item] {
-        guard let data = defaults.data(forKey: Self.key) else { return [] }
-        guard let all = try? JSONDecoder().decode([Item].self, from: data) else {
-            defaults.removeObject(forKey: Self.key)
+    /// nil if the file exists but can't be read; a damaged file is deleted and counts as empty.
+    private func load() -> [Item]? {
+        switch ProtectedFile.read(fileURL) {
+        case .missing:
             return []
+        case .unreadable:
+            return nil
+        case .data(let data):
+            guard let all = try? JSONDecoder().decode([Item].self, from: data) else {
+                ProtectedFile.delete(fileURL)
+                return []
+            }
+            let live = all.filter(isLive)
+            if live.count != all.count { save(live) }
+            return live
         }
-        let live = all.filter(isLive)
-        if live.count != all.count { save(live) }
-        return live
     }
 
     private func save(_ items: [Item]) {
         if items.isEmpty {
-            defaults.removeObject(forKey: Self.key)
+            ProtectedFile.delete(fileURL)
         } else if let data = try? JSONEncoder().encode(items) {
-            defaults.set(data, forKey: Self.key)
+            ProtectedFile.write(data, to: fileURL)
         }
     }
+}
+
+/// What the 📋 and 🙂 pages may do in the current field (`FieldPrivacy`, IOS-1).
+public extension FieldPrivacy {
+    /// The pasteboard may be read, and the clipboard list shown and pasted from. Never in a
+    /// password, code, card, PIN or no-autocorrect field: the same fields where nothing is sent.
+    var mayUseClipboard: Bool { maySend }
+
+    /// An emoji typed here may be added to Recent (it is a little of what the user typed).
+    var mayRememberEmoji: Bool { mayLearn }
 }
