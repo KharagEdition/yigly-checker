@@ -33,11 +33,23 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var subjoinArmed = false
     @Published private(set) var suggestions: [Suggestion] = []
     @Published private(set) var wylieBuffer = ""
-    @Published var showingAssistant = false
+    @Published var showingAssistant = false { didSet { sizingChanged() } }
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
-    @Published private(set) var numberRow = false
-    @Published private(set) var keyboardHeight: KeyboardHeight = .normal
+    @Published private(set) var numberRow = false { didSet { sizingChanged() } }
+    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+
+    /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
+    /// view controller resizes in the same pass as SwiftUI, not a frame later.
+    var onSizingChange: ((KeyboardSizing) -> Void)?
+    private var lastSizing: KeyboardSizing?
+
+    private func sizingChanged() {
+        let sizing = self.sizing
+        guard sizing != lastSizing else { return }
+        lastSizing = sizing
+        onSizingChange?(sizing)
+    }
 
     weak var host: KeyboardHost? {
         didSet {
@@ -239,5 +251,6 @@ final class KeyboardModel: ObservableObject {
         if subjoinArmed != engine.subjoinArmed { subjoinArmed = engine.subjoinArmed }
         if suggestions != engine.suggestions { suggestions = engine.suggestions }
         if wylieBuffer != engine.wylieBuffer { wylieBuffer = engine.wylieBuffer }
+        sizingChanged()  // script, Wylie and page change the row count
     }
 }

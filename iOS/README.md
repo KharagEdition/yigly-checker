@@ -98,7 +98,8 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
   with a notice card and *Upgrade* (opens the website's pricing). The panel reads
   `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
-  The keyboard is 120 pt taller while the panel shows. Each tab scrolls its own results between
+  The keyboard is 120 pt taller while the panel shows (that extra gives way to keep the keyboard
+  within 60 % of the screen in landscape), and it closes when the keyboard hides. Each tab scrolls its own results between
   its controls and its buttons; there is no outer scroll view (on Android one measured the
   results at zero height, fixed in PR #153).
 

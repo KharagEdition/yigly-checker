@@ -1,4 +1,3 @@
-import Combine
 import SwiftUI
 import UIKit
 import YiglyCore
@@ -12,7 +11,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     private lazy var feedback = KeyFeedbackPlayer()
     private var hosting: UIHostingController<KeyboardRootView>?
     private var heightConstraint: NSLayoutConstraint?
-    private var modelChanges: AnyCancellable?
 
     /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
     /// `UIDevice.playInputClick()` requires.
@@ -55,15 +53,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         height.priority = UILayoutPriority(999)
         height.isActive = true
         heightConstraint = height
-        // The height follows the page, the settings and the ✨ panel (120 pt taller while it shows).
-        // objectWillChange fires before the change, so read the new value on the next turn.
-        modelChanges = model.objectWillChange.sink { [weak self] _ in
-            DispatchQueue.main.async { self?.updateHeight() }
-        }
+        // The height follows the page, the settings and the ✨ panel (120 pt taller while it shows),
+        // set in the same pass as the change so SwiftUI never lays out in the old height.
+        model.onSizingChange = { [weak self] _ in self?.updateHeight() }
     }
 
+    /// The model's height, but in landscape or on a small phone the ✨ panel's extra 120 pt gives
+    /// way so the keyboard stays within 60 % of the screen (the keys themselves are never cut).
     private func updateHeight() {
-        let height = CGFloat(model.sizing.totalHeight)
+        let sizing = model.sizing
+        let screen = view.window?.windowScene?.screen.bounds.height ?? UIScreen.main.bounds.height
+        let cap = max(sizing.totalHeight - sizing.bodyHeight + sizing.keysHeight, Double(screen) * 0.6)
+        let height = CGFloat(min(sizing.totalHeight, cap))
         guard let constraint = heightConstraint, constraint.constant != height else { return }
         constraint.constant = height
     }
@@ -84,6 +85,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        // As Android does when the keyboard hides: the next field opens on the keys, so nothing is
+        // sent for a field the user didn't open ✨ in.
+        model.showingAssistant = false
         model.assistant.panelClosed()
         Task { await Analytics.shared.flush() }
     }

@@ -53,8 +53,9 @@ struct KeyboardRootView: View {
                     KeysView(model: model)
                 }
             }
-            // Taller while the ✨ panel shows, so results get room between its controls and buttons.
-            .frame(height: CGFloat(model.sizing.bodyHeight))
+            // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
+            // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
+            .frame(maxHeight: .infinity)
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
         .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
@@ -236,6 +237,8 @@ private struct KeyButton: View {
     @State private var pressed = false
     /// Characters the cursor has moved during this press of space (space-bar slide).
     @State private var slid = 0
+    /// The finger slid along space during this press, even if it came back to the start.
+    @State private var didSlide = false
     /// The visible key in `keyboardSpace`, for placing the popup.
     @State private var frame: CGRect = .zero
 
@@ -266,7 +269,8 @@ private struct KeyButton: View {
         if isActive { return .characterKey }
         switch key.style {
         // A character key under its preview balloon keeps its color; the balloon covers it.
-        case .character: return pressed && !showsPreview ? .functionKey : .characterKey
+        // With Key preview off there is no balloon, so the key itself shows the press.
+        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .characterKey
         case .function: return pressed ? .characterKey : .functionKey
         case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
         }
@@ -307,12 +311,14 @@ private struct KeyButton: View {
                                 if steps != slid {
                                     model.moveCursor(by: steps - slid)
                                     slid = steps
+                                    didSlide = true
                                 }
                             }
                             return
                         }
                         pressed = true
                         slid = 0
+                        didSlide = false
                         model.keyDown()
                         if isBackspace {
                             model.tap(key)
@@ -333,9 +339,10 @@ private struct KeyButton: View {
                             model.stopRepeating()
                             return
                         }
-                        if isSpace && slid != 0 {
-                            // The slide moved the cursor: no space.
+                        if isSpace && didSlide {
+                            // The slide moved the cursor (even out and back): no space.
                             slid = 0
+                            didSlide = false
                             return
                         }
                         let release = press.release(keyID: key.id)
