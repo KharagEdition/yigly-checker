@@ -10,7 +10,7 @@ Where the data goes:
 |---|---|---|
 | Events (clicks, screens, AI requests) | BigQuery `yigly-checker.analytics.events` | **Never** |
 | Feedback (thumbs, issues, comment, input + output text, model) | Firestore `feedback` (admin review) and BigQuery `analytics.feedback` (analysis) — one row each | Yes — only because the user chose to send feedback, and the form says so |
-| Events and crashes, **Android only** (same events, copied) | Firebase Analytics, Amplitude (events); Firebase Crashlytics (crashes) — third-party processors | **Never** (no user text; only the anonymous install id, and the opaque backend user id once signed in — never email or name) |
+| Events and crashes, **Android only** (same events, copied) | Firebase Analytics, Amplitude (events); Firebase Crashlytics (crashes) — third-party processors | **Never** (no user text; only the anonymous install id, and the opaque backend user id once signed in — never email or name). **Events go to Firebase and Amplitude only while the user's analytics consent is on** (off by default), and so does the user id to Crashlytics; no advertising id, and Amplitude keeps no IP, city, location or carrier |
 
 ---
 
