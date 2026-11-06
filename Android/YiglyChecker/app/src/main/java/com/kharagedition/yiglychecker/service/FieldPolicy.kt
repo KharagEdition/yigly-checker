@@ -7,7 +7,8 @@ import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
  * check session (and sent when "check while typing" is on) only when this says yes. Plain Kotlin
  * so the rule is unit-tested; the service passes the node's fields.
  *
- * - Apps the user blocked (pill dropped on the X): never read, not only "no pill".
+ * - Blocked apps: the user's (pill dropped on the X) and the default list of password managers,
+ *   authenticators, banking apps and credential screens: never read, not only "no pill".
  * - Yigly's own screens: never read in release builds (debug builds allow them for testing).
  * - Password fields: `isPassword`, or a password `inputType` — which also covers a password the
  *   user switched to "show", where the framework reports `isPassword == false`.

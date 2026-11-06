@@ -231,8 +231,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             currentPackage = source.packageName?.toString()
             fieldAllowed = mayRead(source)
             if (fieldAllowed) {
-                nodeTextHandler.updateFocusedNode(source)
-                session.setText(nodeTextHandler.currentText())
+                val newField = nodeTextHandler.updateFocusedNode(source)
+                val text = nodeTextHandler.currentText()
+                if (newField) session.fieldChanged(text) else session.setText(text)
             } else {
                 // Never read or send anything typed in a password field or a blocked app.
                 forgetField()
@@ -259,9 +260,10 @@ class GrammarAccessibilityService : AccessibilityService(),
                 return
             }
             val text = source.text?.toString() ?: ""
+            val newField = nodeTextHandler.follow(source)
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
-            session.setText(text)
+            if (newField) session.fieldChanged(text) else session.setText(text)
             controller.onTextChanged()
         }
         source.recycle()
@@ -271,7 +273,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         packageName = node.packageName?.toString(),
         ownPackage = packageName,
         isDebug = BuildConfig.DEBUG,
-        blockedPackages = settings.value.blockedPackages,
+        blockedPackages = settings.value.allBlocked,
         isPassword = node.isPassword,
         inputType = node.inputType
     )
@@ -312,7 +314,7 @@ class GrammarAccessibilityService : AccessibilityService(),
                 fieldAllowed &&
                 !hiddenForSession &&
                 !bottomSheetManager.isVisible() &&
-                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.blockedPackages))
+                (pkg == null || ((BuildConfig.DEBUG || pkg != packageName) && pkg !in s.allBlocked))
 
         if (allowed) {
             if (!floatingButtonManager.isShowing()) Analytics.track("assistant_pill_shown", screen = AssistantController.SCREEN_ASSISTANT)
@@ -327,7 +329,8 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun handlePillClicked() {
         if (!fieldAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
-        session.setText(nodeTextHandler.getText(rootInActiveWindow))
+        val text = nodeTextHandler.getText(rootInActiveWindow)
+        if (nodeTextHandler.takeFieldChange()) session.fieldChanged(text) else session.setText(text)
         floatingButtonManager.hide()
         controller.onSheetOpened(AssistantTab.REVIEW)
         bottomSheetManager.show(
