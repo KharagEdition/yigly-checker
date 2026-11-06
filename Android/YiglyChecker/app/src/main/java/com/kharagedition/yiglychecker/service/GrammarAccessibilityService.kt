@@ -91,7 +91,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     /** Package of the app whose text field has focus (not the keyboard app). */
     private var currentPackage: String? = null
 
-    /** False in password fields. */
+    /** False in password fields and in apps Yigly must not read (see [FieldPolicy]). */
     private var fieldAllowed = true
 
     /** The pill was dropped on the X: stay hidden until the keyboard closes. */
@@ -121,7 +121,7 @@ class GrammarAccessibilityService : AccessibilityService(),
         overlayPrefs = OverlayPreferences(prefs)
         appPrefs = AppPreferences(applicationContext, Gson())
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        nodeTextHandler = NodeTextHandler()
+        nodeTextHandler = NodeTextHandler(mayRead = ::mayRead)
 
         // Debug builds can answer with canned results, so the assistant can be tried without signing in.
         val repository: AssistantRepository =
@@ -229,14 +229,13 @@ class GrammarAccessibilityService : AccessibilityService(),
         val source = event.source ?: return
         if (isEditableField(source)) {
             currentPackage = source.packageName?.toString()
-            fieldAllowed = !source.isPassword
+            fieldAllowed = mayRead(source)
             if (fieldAllowed) {
                 nodeTextHandler.updateFocusedNode(source)
                 session.setText(nodeTextHandler.currentText())
             } else {
-                // Never read or send anything typed in a password field.
-                nodeTextHandler.cleanup()
-                session.reset()
+                // Never read or send anything typed in a password field or a blocked app.
+                forgetField()
             }
             keyboardDetector.scheduleCheck()
             refreshPill()
@@ -248,7 +247,17 @@ class GrammarAccessibilityService : AccessibilityService(),
 
     private fun handleTextChanged(event: AccessibilityEvent) {
         val source = event.source ?: return
-        if (isEditableField(source) && !source.isPassword) {
+        if (isEditableField(source)) {
+            if (!mayRead(source)) {
+                // Also catches a password switched to "show" after focus, and an app blocked meanwhile.
+                if (fieldAllowed) {
+                    fieldAllowed = false
+                    forgetField()
+                    refreshPill()
+                }
+                source.recycle()
+                return
+            }
             val text = source.text?.toString() ?: ""
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
@@ -256,6 +265,22 @@ class GrammarAccessibilityService : AccessibilityService(),
             controller.onTextChanged()
         }
         source.recycle()
+    }
+
+    private fun mayRead(node: AccessibilityNodeInfo): Boolean = FieldPolicy.mayRead(
+        packageName = node.packageName?.toString(),
+        ownPackage = packageName,
+        isDebug = BuildConfig.DEBUG,
+        blockedPackages = settings.value.blockedPackages,
+        isPassword = node.isPassword,
+        inputType = node.inputType
+    )
+
+    /** Drops whatever was read from the field, so nothing of it can be checked or sent. */
+    private fun forgetField() {
+        nodeTextHandler.cleanup()
+        session.reset()
+        controller.onTextChanged()
     }
 
     private fun isEditableField(node: AccessibilityNodeInfo): Boolean =
@@ -300,6 +325,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     // ── Pill and sheet ───────────────────────────────────────────────────
 
     private fun handlePillClicked() {
+        if (!fieldAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
         session.setText(nodeTextHandler.getText(rootInActiveWindow))
         floatingButtonManager.hide()
@@ -319,6 +345,9 @@ class GrammarAccessibilityService : AccessibilityService(),
         val pkg = currentPackage
         if (pkg != null && pkg != packageName) {
             overlayPrefs.block(pkg)
+            // Stop reading this app now, not only when its next field gets focus.
+            fieldAllowed = false
+            forgetField()
             val label = try {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
             } catch (_: Exception) {
