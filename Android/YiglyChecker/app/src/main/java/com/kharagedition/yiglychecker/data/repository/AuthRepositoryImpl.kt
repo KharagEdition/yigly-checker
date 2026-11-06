@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
@@ -86,6 +87,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
 
     override suspend fun signOut(): Result<Unit> {
+        Analytics.setUser(null)
         return try {
             signOutFromBackend()
             firestore.clearPersistence().await()
@@ -118,6 +120,7 @@ class AuthRepositoryImpl @Inject constructor(
                 val data = response.body()?.data
                 if (data != null) {
                     tokenManager.saveTokens(data.accessToken, data.refreshToken)
+                    data.user?.uid?.takeIf { it.isNotEmpty() }?.let(Analytics::setUser)
                     Result.success(Unit)
                 } else {
                     Result.failure(Exception("Backend returned empty data"))
