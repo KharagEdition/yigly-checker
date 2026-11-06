@@ -27,6 +27,8 @@ final class KeyPressState: ObservableObject {
     }
 
     @Published private(set) var popup: Popup?
+    /// Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens).
+    @Published var previewVisible = true
     private var longPress: DispatchWorkItem?
 
     func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat) {
@@ -89,7 +91,7 @@ struct KeyPopupOverlay: View {
     @ObservedObject var press: KeyPressState
 
     var body: some View {
-        if let popup = press.popup {
+        if let popup = press.popup, popup.strip != nil || press.previewVisible {
             let geometry = BalloonGeometry(popup: popup)
             ZStack(alignment: .topLeading) {
                 Group {

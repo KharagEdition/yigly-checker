@@ -18,6 +18,10 @@ struct SettingsView: View {
     @AppStorage(Key.keySound, store: KeyboardSettings.sharedDefaults) private var keySound = true
     @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
+    @AppStorage(Key.numberRow, store: KeyboardSettings.sharedDefaults) private var numberRow = false
+    @AppStorage(Key.keyboardHeight, store: KeyboardSettings.sharedDefaults)
+    private var keyboardHeight = KeyboardHeight.normal.rawValue
+    @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
@@ -42,6 +46,30 @@ struct SettingsView: View {
                     Text("Writing")
                 } footer: {
                     Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.")
+                }
+
+                // Same rows as Android's Keyboard settings › Layout.
+                Section {
+                    Toggle(isOn: $numberRow) {
+                        SettingLabel("Number row", "Always show 1–0 (Tibetan ༡–༠) above the letters.")
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Keyboard height")
+                        Picker("Keyboard height", selection: $keyboardHeight) {
+                            ForEach(KeyboardHeight.allCases, id: \.self) { height in
+                                Text(height.title).tag(height.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                    }
+                    Toggle(isOn: $keyPreview) {
+                        SettingLabel("Key preview", "Show a larger letter above the key you press.")
+                    }
+                } header: {
+                    Text("Keyboard layout")
+                } footer: {
+                    Text("The ⚙ button in the keyboard opens this page.")
                 }
 
                 Section {
@@ -99,6 +127,24 @@ struct SettingsView: View {
         let subject = "Delete my Yigly account" + (session.userEmail.map { " (\($0))" } ?? "")
         if let url = AppLinks.mail(subject: subject) {
             UIApplication.shared.open(url)
+        }
+    }
+}
+
+/// A settings row title with a one-line description under it, as on Android.
+private struct SettingLabel: View {
+    let title: String
+    let detail: String
+
+    init(_ title: String, _ detail: String) {
+        self.title = title
+        self.detail = detail
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(detail).font(.footnote).foregroundColor(.secondary)
         }
     }
 }

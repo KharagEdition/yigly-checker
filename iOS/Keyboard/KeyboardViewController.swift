@@ -10,6 +10,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     private lazy var proxyDocument = ProxyDocument(controller: self)
     private lazy var feedback = KeyFeedbackPlayer()
     private var hosting: UIHostingController<KeyboardRootView>?
+    private var heightConstraint: NSLayoutConstraint?
 
     /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
     /// `UIDevice.playInputClick()` requires.
@@ -47,15 +48,33 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
             hosting.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         // Just below required, so iOS can still shrink us (e.g. on rotation) without a conflict.
-        let height = view.heightAnchor.constraint(equalToConstant: KeyboardMetrics.totalHeight)
+        model.applySettings()
+        let height = view.heightAnchor.constraint(equalToConstant: CGFloat(model.sizing.totalHeight))
         height.priority = UILayoutPriority(999)
         height.isActive = true
+        heightConstraint = height
+        // The height follows the page, the settings and the ✨ panel (120 pt taller while it shows),
+        // set in the same pass as the change so SwiftUI never lays out in the old height.
+        model.onSizingChange = { [weak self] _ in self?.updateHeight() }
+    }
+
+    /// The model's height, but in landscape or on a small phone the ✨ panel's extra 120 pt gives
+    /// way so the keyboard stays within 60 % of the screen (the keys themselves are never cut).
+    private func updateHeight() {
+        let sizing = model.sizing
+        let screen = view.window?.windowScene?.screen.bounds.height ?? UIScreen.main.bounds.height
+        let cap = max(sizing.totalHeight - sizing.bodyHeight + sizing.keysHeight, Double(screen) * 0.6)
+        let height = CGFloat(min(sizing.totalHeight, cap))
+        guard let constraint = heightConstraint, constraint.constant != height else { return }
+        constraint.constant = height
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // The switches may have changed in the app while the keyboard was hidden.
         feedback.reload(hasFullAccess: hasFullAccess)
+        model.applySettings()
+        updateHeight()
         applyTheme()
         // Default Rewrite style / Translate to may have changed in the app.
         model.assistant.loadPreferences()
@@ -66,6 +85,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        // As Android does when the keyboard hides: the next field opens on the keys, so nothing is
+        // sent for a field the user didn't open ✨ in.
+        model.showingAssistant = false
         model.assistant.panelClosed()
         Task { await Analytics.shared.flush() }
     }
@@ -130,6 +152,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     func playKeyFeedback() { feedback.keyPressed() }
 
     func playHaptic() { feedback.haptic() }
+
+    /// Opens the app on Settings. `UIApplication.open` is unavailable to extensions at compile time
+    /// and `extensionContext?.open` only works for widgets, so, like other keyboards, this finds the
+    /// `UIApplication` in the responder chain and calls `openURL:options:completionHandler:` through
+    /// the Objective-C runtime. Does nothing if that method is missing.
+    func openSettings() {
+        let url = AppDeepLink.keyboardSettings.url
+        let selector = NSSelectorFromString("openURL:options:completionHandler:")
+        var responder: UIResponder? = self
+        while let current = responder {
+            if current is UIApplication, current.responds(to: selector) {
+                typealias OpenURL = @convention(c) (AnyObject, Selector, NSURL, NSDictionary,
+                                                     (@convention(block) (Bool) -> Void)?) -> Void
+                let open = unsafeBitCast(current.method(for: selector), to: OpenURL.self)
+                open(current, selector, url as NSURL, NSDictionary(), nil)
+                return
+            }
+            responder = current.next
+        }
+    }
 
     var returnKeyLabel: String {
         switch textDocumentProxy.returnKeyType ?? .default {

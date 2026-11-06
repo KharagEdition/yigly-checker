@@ -17,6 +17,8 @@ protocol KeyboardHost: AnyObject {
     func playKeyFeedback()
     /// Haptic only (no click), e.g. when the long-press strip opens.
     func playHaptic()
+    /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
+    func openSettings()
 }
 
 /// SwiftUI face of `TypingEngine` (YiglyCore), which holds all the typing
@@ -31,7 +33,23 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var subjoinArmed = false
     @Published private(set) var suggestions: [Suggestion] = []
     @Published private(set) var wylieBuffer = ""
-    @Published var showingAssistant = false
+    @Published var showingAssistant = false { didSet { sizingChanged() } }
+
+    // Display settings, re-read each time the keyboard appears (`applySettings`).
+    @Published private(set) var numberRow = false { didSet { sizingChanged() } }
+    @Published private(set) var keyboardHeight: KeyboardHeight = .normal { didSet { sizingChanged() } }
+
+    /// Called with the new heights whenever they change (page, script, settings, ✨ panel), so the
+    /// view controller resizes in the same pass as SwiftUI, not a frame later.
+    var onSizingChange: ((KeyboardSizing) -> Void)?
+    private var lastSizing: KeyboardSizing?
+
+    private func sizingChanged() {
+        let sizing = self.sizing
+        guard sizing != lastSizing else { return }
+        lastSizing = sizing
+        onSizingChange?(sizing)
+    }
 
     weak var host: KeyboardHost? {
         didSet {
@@ -45,6 +63,7 @@ final class KeyboardModel: ObservableObject {
     let press: KeyPressState
 
     private let engine: TypingEngine
+    private let settings: KeyboardSettings
     private var repeatTimer: Timer?
 
     /// The engine reads and saves `script`/`wylie` in the App Group, so the
@@ -55,17 +74,63 @@ final class KeyboardModel: ObservableObject {
             english: EnglishEngineFactory.make(),
             tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
             settings: KeyboardSettings.sharedDefaults),
-         api: APIClient = APIClient()) {
+         api: APIClient = APIClient(),
+         settings: KeyboardSettings = KeyboardSettings()) {
         self.engine = engine
+        self.settings = settings
         self.assistant = AssistantModel(api: api)
         self.press = KeyPressState()
         self.script = engine.script
         self.wylie = engine.wylie
     }
 
+    /// Reads the display settings the app may have changed while the keyboard was hidden.
+    /// Without Full Access iOS hides the App Group, so the defaults apply.
+    func applySettings() {
+        numberRow = settings.numberRow
+        keyboardHeight = settings.keyboardHeight
+        press.previewVisible = settings.keyPreview
+    }
+
     // MARK: - Layout
 
+    /// The page's rows, with the number row on top of letter pages when that setting is on.
     var rows: KeyRows {
+        let base = baseRows
+        guard hasNumberRow else { return base }
+        let tibetanDigits = script == .tibetan && !wylie
+        let digits = NumberRow.digits(tibetan: tibetanDigits).map { KeySpec($0, .text($0), id: "num:" + $0) }
+        return [digits] + base
+    }
+
+    /// The number row shows on letter pages only (123 has its own digits).
+    var hasNumberRow: Bool { numberRow && page == .letters }
+
+    /// Rows of the current script's letter page, without the number row. Every page keeps
+    /// that height, so the keyboard does not change shape on 123.
+    private var letterPageRows: Int {
+        let globe = host?.needsInputModeSwitchKey ?? true
+        switch script {
+        case .english:
+            return EnglishLayout.rows(page: .letters, showGlobe: globe, returnLabel: "").count
+        case .tibetan:
+            return wylie ? TibetanLayout.wylieRows(showGlobe: globe, returnLabel: "").count
+                : TibetanLayout.rows(page: .letters, shifted: false, showGlobe: globe, returnLabel: "").count
+        }
+    }
+
+    /// The keyboard's heights for what is on screen now (same rules as Android, in YiglyCore).
+    var sizing: KeyboardSizing {
+        KeyboardSizing(height: keyboardHeight, numberRow: numberRow, pageRows: rows.count,
+                       pageHasNumberRow: hasNumberRow, letterPageRows: letterPageRows, body: content)
+    }
+
+    /// What replaces the keys.
+    var content: KeyboardSizing.Body {
+        showingAssistant ? .assistant : .keys
+    }
+
+    private var baseRows: KeyRows {
         let globe = host?.needsInputModeSwitchKey ?? true
         let returnLabel = host?.returnKeyLabel ?? "return"
         switch script {
@@ -123,6 +188,17 @@ final class KeyboardModel: ObservableObject {
         host?.playHaptic()
     }
 
+    /// Space-bar slide: moves the cursor by `offset` characters.
+    func moveCursor(by offset: Int) {
+        engine.moveCursor(by: offset)
+        sync()
+    }
+
+    /// The bar's ⚙ button.
+    func openSettings() {
+        host?.openSettings()
+    }
+
     func choose(_ suggestion: Suggestion) {
         engine.choose(suggestion)
         sync()
@@ -175,5 +251,6 @@ final class KeyboardModel: ObservableObject {
         if subjoinArmed != engine.subjoinArmed { subjoinArmed = engine.subjoinArmed }
         if suggestions != engine.suggestions { suggestions = engine.suggestions }
         if wylieBuffer != engine.wylieBuffer { wylieBuffer = engine.wylieBuffer }
+        sizingChanged()  // script, Wylie and page change the row count
     }
 }

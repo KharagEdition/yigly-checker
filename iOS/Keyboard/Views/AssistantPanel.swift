@@ -3,7 +3,8 @@ import YiglyCore
 
 /// The ✨ panel that replaces the keys (docs/design/ASSISTANT.md, screen 2 of
 /// docs/design/mobile-board.html): black and white, light/dark from `Palette`.
-/// The panel has a fixed height (`KeyboardMetrics.keysHeight`), so results scroll inside it.
+/// The panel has a fixed height (`KeyboardSizing.bodyHeight`: the keys plus 120 pt), and no outer
+/// scroll view: each tab scrolls its own results in the room left between its controls and buttons.
 struct AssistantPanel: View {
     @ObservedObject var assistant: AssistantModel
     @ObservedObject var feedback: FeedbackCenter

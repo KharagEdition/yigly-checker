@@ -52,6 +52,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: google-sign-in
             CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
+          # The keyboard's ⚙ button opens Settings (YiglyCore AppDeepLink).
+          - CFBundleURLName: yigly-app
+            CFBundleURLSchemes: [yiglychecker]
     entitlements:
       path: App/YiglyChecker.entitlements
       properties:
