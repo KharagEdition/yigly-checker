@@ -8,6 +8,7 @@ plugins {
     // Add Hilt plugin too
     id("com.google.dagger.hilt.android") version "2.57.2" apply false
     id("com.google.gms.google-services") version "4.4.4" apply false
+    id("com.google.firebase.crashlytics") version "3.0.6" apply false
 }
 
 // If you still need extra classpath dependencies (rarely needed with modern plugin DSL)
