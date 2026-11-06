@@ -70,8 +70,12 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 
 **✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
-needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
-- **Check**: tap *Check* (`/v1/grammar/check-v2`), then *Accept* / *Dismiss* each card or *Fix all*.
+needs *Allow Full Access* and a signed-in app. Tabs: **Review · Rewrite · Humanize · Translate**.
+- **Review** (as on Android): the panel opens on Review and checks the text straight away
+  (`/v1/grammar/check-v2`, free; the one request the design lets run on open). Not again for the
+  same text while the panel stays open; closing the panel resets it (`AssistantReview`, YiglyCore).
+  "Review suggestions · N suggestions", the cards (*Accept* / *Dismiss*), *Accept all (N)* at the
+  bottom; "All done" with *Close*; "Write something first" when the field is empty.
 - **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
   The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
   your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
@@ -85,7 +89,7 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
 - **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
   `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
   with a notice card and *Upgrade* (opens the website's pricing). The panel reads
-  `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
+  `GET /v1/user/quota` once each time it opens; apart from Review's check, nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
   Results scroll inside the panel (it keeps the keyboard's height).
 
@@ -96,7 +100,7 @@ Typing and English suggestions work offline and without Full Access.
 | Tab | What it shows | Backend |
 |---|---|---|
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
-| **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
+| **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
 | **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 

@@ -2,17 +2,19 @@ import SwiftUI
 import UIKit
 import YiglyCore
 
-/// The ✨ panel (docs/design/ASSISTANT.md): Check · Rewrite · Humanize · Translate
+/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Humanize · Translate
 /// on the text the keyboard can see (or the selection). Server features need Full
 /// Access and a signed-in app; typing never does.
 ///
-/// Nothing is sent just because the panel or a tab opened — except one quota read
-/// (`GET /v1/user/quota`) per opening, so the panel knows the plan and the Free
-/// extras lock. Rewrite's rules live in `AssistantRewriteState` (YiglyCore, tested).
+/// As on Android, the panel opens on Review and checks the text straight away (the free
+/// grammar check, the one request the design lets run on open; `AssistantReview`, tested),
+/// plus one quota read (`GET /v1/user/quota`) per opening, so the panel knows the plan and
+/// the Free extras lock. Every other tab waits for a tap. Rewrite's rules live in
+/// `AssistantRewriteState` (YiglyCore, tested).
 @MainActor
 final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
-        case check = "Check", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
+        case check = "Review", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
         var id: String { rawValue }
     }
 
@@ -76,6 +78,10 @@ final class AssistantModel: ObservableObject {
     private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
     /// Counts checks, so a result without a request id still has its own feedback key.
     private var checkRuns = 0
+    /// The text the last finished check was for, so Review doesn't check the same text twice.
+    private var checkedText: String?
+    /// Closes the panel ("All done" › Close). Set by the keyboard model.
+    var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
     private var quotaTask: Task<Void, Never>?
 
@@ -98,18 +104,38 @@ final class AssistantModel: ObservableObject {
 
     // MARK: - Opening
 
-    /// The panel became visible. Pre-selects the saved Rewrite style (no request)
-    /// and reads the quota once.
+    /// The panel became visible: opens on Review, which checks the text if there is any (as on
+    /// Android), pre-selects the saved Rewrite style (no request) and reads the quota once.
     func panelOpened() {
         rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+        if feature != .check {
+            cancel()
+            feature = .check
+        }
         loadQuota()
+        reviewIfNeeded()
     }
 
     /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
+    /// The next opening checks again, as Android resets its session.
     func panelClosed() {
         cancel()
         feedback.dismiss()
+        checkedText = nil
+        checkPhase = .idle
     }
+
+    /// Review's own check: runs when the panel or the tab opens, if the text is new.
+    private func reviewIfNeeded() {
+        guard blocker == nil, let host else { return }
+        let text = currentSource(host)?.text
+        guard AssistantReview.shouldCheck(text: text, checkedText: checkedText,
+                                          isChecking: checkPhase == .loading) else { return }
+        runCheck()
+    }
+
+    /// There is text to work on (the selection or the field's visible text).
+    var hasText: Bool { host.map { currentSource($0) != nil } ?? false }
 
     func select(_ feature: Feature) {
         guard feature != self.feature else { return }
@@ -126,6 +152,7 @@ final class AssistantModel: ObservableObject {
             break
         }
         self.feature = feature
+        if feature == .check { reviewIfNeeded() }
     }
 
     /// Stops waiting for a request (panel closed, tab switched).
@@ -212,11 +239,16 @@ final class AssistantModel: ObservableObject {
                                                         "language": .string(result.language)], screen: Self.screen)
             }
             return corrections.isEmpty ? .allGood : .corrections(corrections)
-        } done: { self.checkPhase = $0 }
+        } done: { phase in
+            self.checkPhase = phase
+            if case .failed = phase { return }
+            self.checkedText = source.text
+        }
     }
 
     func apply(_ correction: GrammarCorrection) {
-        guard let doc = host?.document, case .corrections(var remaining) = checkPhase else { return }
+        guard let host, case .corrections(var remaining) = checkPhase else { return }
+        let doc = host.document
         let text = DocumentEditor.snapshot(of: doc).text
         guard let range = CorrectionLocator.range(of: correction, in: text),
               DocumentEditor.replace(range, expected: (text as NSString).substring(with: range),
@@ -227,6 +259,8 @@ final class AssistantModel: ObservableObject {
         remaining.removeAll { $0.id == correction.id }
         checkLog[correction.id] = .accepted
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+        // The cards left still apply to the new text: coming back to Review keeps them.
+        checkedText = currentSource(host)?.text
         trackSuggestion(.suggestionAccepted, correction)
     }
 
@@ -243,6 +277,7 @@ final class AssistantModel: ObservableObject {
         let fixed = CorrectionLocator.applying(corrections, to: source.text)
         if replace(source, with: fixed) {
             checkPhase = .allGood
+            checkedText = host.flatMap { currentSource($0) }?.text
             corrections.forEach {
                 checkLog[$0.id] = .accepted
                 trackSuggestion(.suggestionAccepted, $0)

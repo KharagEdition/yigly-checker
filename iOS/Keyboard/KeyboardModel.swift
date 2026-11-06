@@ -61,6 +61,12 @@ final class KeyboardModel: ObservableObject {
         self.press = KeyPressState()
         self.script = engine.script
         self.wylie = engine.wylie
+        // "All done" › Close in the ✨ panel goes back to the keys.
+        assistant.onClose = { [weak self] in
+            guard let self else { return }
+            self.showingAssistant = false
+            self.assistant.panelClosed()
+        }
     }
 
     // MARK: - Layout
