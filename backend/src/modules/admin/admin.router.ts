@@ -35,6 +35,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { adminMiddleware } from '../../middleware/admin.middleware';
+import { SharedCounterStore } from '../../utils/shared-counter';
 import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { aiUsageRepository } from '../../repositories/ai-usage.repository';
 import { configRepository } from '../../repositories/config.repository';
@@ -73,6 +74,8 @@ const router = Router();
 /**
  * /admin is mounted outside the /v1 limiter. Only failed requests count (wrong key, bad input),
  * so scripts with the right key are not slowed down while key guessing is capped per IP.
+ * Counted in Redis when it is connected, so a restart or deploy doesn't reset the count
+ * (utils/shared-counter.ts; security audit 2026-11-04, BE-25 variant).
  */
 export const ADMIN_FAILED_REQUESTS_PER_MINUTE = 20;
 
@@ -80,6 +83,7 @@ router.use(
   rateLimit({
     windowMs: 60_000,
     max: ADMIN_FAILED_REQUESTS_PER_MINUTE,
+    store: new SharedCounterStore('admin'),
     skipSuccessfulRequests: true,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
