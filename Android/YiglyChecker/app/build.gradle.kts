@@ -199,7 +199,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
 
     // anonId for the event tracker
-    implementation("androidx.datastore:datastore-preferences:1.1.7")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     // Permissions
     implementation(libs.accompanist.permissions)
@@ -242,9 +242,9 @@ dependencies {
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
-    testImplementation("io.mockk:mockk:1.13.5")
-    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("com.google.truth:truth:1.4.5")
 
 
 }
