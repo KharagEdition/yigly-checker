@@ -81,8 +81,7 @@ Related: `backend/src/repositories/*` (today's data access), `backend/src/config
 ## 2. Principles (so we never have to "mix up" later)
 
 1. **The backend is the only writer.** Website and Android never touch the database
-   directly. Firestore security rules: deny all client access (`firebase/firestore.rules`,
-   tested on the emulator). This is what makes a
+   directly. Firestore security rules: deny all client access. This is what makes a
    later database move invisible to the apps.
 2. **One repository interface per collection**, with the database-specific code behind it
    (`backend/src/repositories/`). Swapping Firestore for Postgres = writing a second
