@@ -43,7 +43,9 @@ jobs:
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" areas "$BASE" "$HEAD"
       - name: Warn when the gate itself changes
         run: |
-          if git diff --name-only "$BASE...$HEAD" | grep -Eq '^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)'; then
+          # Here-string, not a pipe: with pipefail, grep -q exiting early fails a long `git diff` (SIGPIPE).
+          changed=$(git diff --name-only "$BASE...$HEAD")
+          if grep -Eq '^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)' <<<"$changed"; then
             echo "::warning title=Gate or rules changed::This PR edits CI, the PR Gate or the rules. A human must review these files line by line, then add the gate-change label (PR Rules and the deploy guard require it)."
             echo "### ⚠️ This PR changes the gate or the rules — human line-by-line review, then the gate-change label" >> "$GITHUB_STEP_SUMMARY"
           fi

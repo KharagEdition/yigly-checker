@@ -84,11 +84,13 @@ cmd_body() {
     return
   fi
   for section in "Why" "What changed" "Risk & rollback" "Testing" "Security & privacy" "AI-authored"; do
-    content=$(printf '%s\n' "$body" | awk -v s="## $section" '
+    # Here-strings, not `printf | grep -q`: under pipefail an early-exiting reader (grep -q, awk exit)
+    # kills printf with SIGPIPE on large input and the pipeline reports failure (PR #148).
+    content=$(awk -v s="## $section" '
       $0 == s {on=1; next}
       on && /^## / {exit}
-      on {print}')
-    if ! printf '%s\n' "$body" | grep -qxF "## $section"; then
+      on {print}' <<<"$body")
+    if ! grep -qxF "## $section" <<<"$body"; then
       fail "PR section missing: $section" \
         "The PR description has no '## $section' heading." \
         "Every PR must explain this so the change can be reviewed and rolled back safely." \
@@ -111,8 +113,8 @@ cmd_tests() {
   diff=$(git diff -U0 "$base...$head" -- Desktop 2>/dev/null || true)
   check() { # area srcRegex testRegex extraTestCondition hint
     local area=$1 src=$2 tst=$3 extra=$4 hint=$5
-    if printf '%s\n' "$files" | grep -Eq "$src"; then
-      if printf '%s\n' "$files" | grep -Eq "$tst" || [ "$extra" = yes ]; then
+    if grep -Eq "$src" <<<"$files"; then
+      if grep -Eq "$tst" <<<"$files" || [ "$extra" = yes ]; then
         ok "$area: source changes come with test changes"
       elif [ "${NO_TESTS_LABEL:-false}" = true ]; then
         warn "$area: no test changes (label no-tests-needed)" "Make sure the PR's Testing section says why no test is needed."
@@ -125,7 +127,8 @@ cmd_tests() {
     fi
   }
   local rust_test=no
-  printf '%s\n' "$diff" | grep -Eq '^\+.*#\[(tokio::)?test\]' && rust_test=yes
+  # Here-string, not a pipe: see cmd_body. A large Rust diff used to lose its #[test] lines (PR #148).
+  grep -Eq '^\+.*#\[(tokio::)?test\]' <<<"$diff" && rust_test=yes
   check backend '^backend/src/' '^backend/tests/' no "Add or update a Jest test in backend/tests/unit (route tests should cover 400/401/403, not only success)."
   check android '^Android/.*/src/main/.*\.(kt|java)$' '^Android/.*/src/(test|androidTest)/|^shared/keyboard-fixtures/' no "Add a JUnit/MockK test under app/src/test (keyboard engines: add a case to shared/keyboard-fixtures)."
   check ios '^iOS/Packages/.*/Sources/' '^iOS/Packages/.*/Tests/|^shared/keyboard-fixtures/' no "Add an XCTest in iOS/Packages/YiglyCore/Tests (keyboard engines: add a case to shared/keyboard-fixtures)."
