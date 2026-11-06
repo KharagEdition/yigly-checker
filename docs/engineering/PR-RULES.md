@@ -86,6 +86,8 @@ Rules:
 `.github/pull_request_template.md` is filled in, not deleted. Required sections: **Why**,
 **What changed**, **Risk & rollback**, **Testing**, **Security & privacy**, **AI-authored**.
 The gate fails if a required section is empty or still contains the placeholder text.
+Dependabot PRs are the one exception: the bot writes its own description, so only this
+check is skipped for them. Every other check still runs.
 
 ## 6. Dependencies
 
@@ -93,6 +95,10 @@ The gate fails if a required section is empty or still contains the placeholder 
 - The gate fails if the PR **adds** a High/Critical `npm audit` advisory compared with `main`.
   Existing advisories are tracked separately and do not block unrelated PRs.
 - New dependency → say in the PR what it is for, its licence, and why existing code can't do it.
+- Dependabot (`.github/dependabot.yml`) opens weekly PRs for **minor and patch** updates only,
+  grouped per area. Merge them once the PR Gate is green. Major upgrades (Express 5, Node 26,
+  Gradle 9, ...) are not opened by the bot: they break APIs, so plan each one as its own PR
+  with the migration, tests and a rollback note.
 
 ## 7. Environments: dev → staging → production
 
