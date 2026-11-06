@@ -4,12 +4,47 @@ Scope: the whole monorepo at `origin/main` commit `053b686` (includes the Androi
 the Desktop Tauri app, PR #104). Branch `security/audit-2026-11-04`. Method: threat model → scanners →
 eight parallel per-surface reviews → independent verification of every finding by a second agent that
 tried to disprove it → variant analysis across platforms → this report. Nothing was sent to production.
-Proofs are unit tests under `backend/tests/unit/security/` (they pass today by asserting the current
-behaviour) or cited code lines.
+Proofs were unit tests under `backend/tests/unit/security/` that asserted the vulnerable behaviour, or
+cited code lines. The proof tests are not merged: each fix PR adds a regression test that asserts the
+fixed behaviour in their place (see section 0).
 
 Supporting files in this folder: `THREAT-MODEL.md`, `findings.json` (machine-readable, same IDs),
 `PR-RULES-PROPOSALS.md`, `raw/reviews/*.md` (the full per-surface notes with complete fix diffs),
 `raw/verify/*.md` (the verification verdicts), `raw/scans/SCANNERS.md`.
+
+## 0. Fix status (updated 2026-11-06)
+
+Every finding was assigned to a fix PR. The **Fix** column in section 2 and the `resolution` and
+`fix_prs` fields in `findings.json` give the status of each one: "fixed in #N" means merged to `main`,
+"in #N" means the PR is still open.
+
+| PR | Findings | State |
+|---|---|---|
+| #112 | CI-3, CI-5 (and the deploy guard for CI-1) | merged |
+| #131 | BE-2, BE-3, BE-8, LLM-8 (allow-list) | merged |
+| #140 | BE-4, BE-9, BE-12, BE-14, BE-15, BE-16, BE-17, BE-18, BE-21 | merged |
+| #147 | CI-2, CI-4, CI-6, CI-7, CI-9, DSK-10 (unsigned build only) | merged |
+| #150 | deploy guard retries; still fails closed (CI-1 mitigation) | merged |
+| #134 | BE-1, BE-5 | open |
+| #141 | BE-6, BE-7, BE-20, BE-23, BE-25 | open |
+| #143 | BE-13, BE-24, WEB-3, web and iOS sign-out | open |
+| #144 | BE-11, DATA-6, LLM-6, LLM-8, LLM-9 | open |
+| #149 | DATA-1, DATA-2, DATA-7 (rules), DATA-10, DATA-11, BE-10, BE-19 | open |
+| #133 | AND-1, AND-2, AND-3, AND-4 | open |
+| #146 | AND-5, AND-6, AND-7, AND-9, DATA-7 (Android SDK) | open |
+| #145 | IOS-1, IOS-2, IOS-4, IOS-5, IOS-6, IOS-8, IOS-9 | open |
+| #135 | WEB-1, WEB-2, WEB-4 | open |
+| #142 | WEB-6, WEB-8, DATA-2 (web) | open |
+| #148 | DSK-1, DSK-3, DSK-4, DSK-5, DSK-7, DSK-8, DSK-11, DSK-12, IOS-6 (desktop) | open |
+
+Not fixed in code:
+
+- **CI-1, accepted.** The GitHub plan offers no branch protection. The deploy guard (#112, #150) only
+  deploys commits merged from a PR whose PR Gate and PR Rules checks passed.
+- **CI-8, open (maintainer).** Delete the unused `GCP_SA_KEY` secret and rotate the account-wide Heroku key.
+- **DSK-10, partly fixed.** CI builds the installer (#147). Code signing and an updater need certificates.
+- **LLM-5, open (product decision).** The apps say "our AI provider" although text goes to several companies.
+- **CI-11, no action.** Nothing real was found in history.
 
 ## 1. Executive summary (plain language)
 
@@ -81,83 +116,84 @@ is a compliance or product blocker rather than an exploit (DATA-1), the table sa
 
 Status: C = CONFIRMED (proof test or unambiguous code path), P = PLAUSIBLE (path exists, not proven).
 Effort: S < half a day, M = one to two days, L = more than two days.
+Fix: "fixed in #N" = merged to `main`; "in #N" = open PR; otherwise the reason it is not a code fix. See section 0.
 
-| ID | Title | Surface | Severity | Status | Effort |
-|---|---|---|---|---|---|
-| BE-2 | Unbounded `language`/`targetLang` fields reach the prompt uncounted and uncapped, including anonymously | backend, llm | High | C | S |
-| WEB-1 | `/desktop-signin` forwards a fresh Firebase ID token to any loopback port in the URL with no click | web, desktop | High | C | S |
-| AND-2 | Android IME has no password-field or no-learning gating; learns and sends from password fields | android | High | C | S |
-| CI-1 | `main` cannot be branch-protected on the current GitHub plan; every push deploys to production | ci | High | C | M |
-| BE-1 | A refresh token is accepted as an access token (30-day bearer) | backend | Medium | C | S |
-| BE-3 | Word usage is charged only on `finish`; a client that disconnects gets the LLM call free | backend | Medium | C | M |
-| BE-4 | `/admin/*`: static key, plain compare, no rate limit (mounted outside the `/v1` limiter) | backend, data | Medium | C | S |
-| BE-5 | No revocation: logout is a no-op, refresh never rotates, blocked users can refresh and use `/v1/user/*` | backend | Medium | C | M |
-| BE-6 | Word-quota check and charge are not atomic: N parallel requests all pass | backend | Medium | C | M |
-| BE-7 | Unauthenticated `/v1/feedback` and `/v1/events` accept ~260 KB bodies into Firestore and BigQuery with no per-identity cap | backend | Medium | C | S |
-| BE-8 | One request can trigger 5–8 paid model calls; a prompt-injected non-JSON reply advances the chain | backend, llm | Medium | C | S |
-| BE-9 | New Relic records every request header including `X-Admin-Key` | backend, data | Medium | C | S |
-| BE-11 | Model JSON is used and cached for 6 h without schema validation (empty `fixed_text` = delete-all) | backend, llm | Medium | C | M |
-| BE-13 | Firebase ID tokens accepted without `checkRevoked`, email verification or provider gating; mass sign-up only bounded by the global budget | backend, data, web | Medium | C/P | M |
-| WEB-2 | Firebase ID token travels in a GET query string to the loopback (browser history) | web, desktop | Medium | C | S |
-| WEB-3 | Both JWTs in localStorage for 30 days, no rotation or revocation; token prefix logged to console | web | Medium | C | M |
-| WEB-4 | No CSP, `frame-ancestors`, `Referrer-Policy` or HSTS on the website | web, ci | Medium | C | S |
-| AND-3 | Accessibility service: block list and own-app rule only hide the pill; text still read and auto-sent; `inputType` password variants not checked | android | Medium | C | S |
-| AND-4 | `allowBackup="true"` with empty rules: keyboard words, cached documents, Firebase session go to cloud backup; encrypted prefs crash after restore | android, data | Medium | C | S |
-| IOS-1 | Keyboard reads, learns from and sends non-secure sensitive fields (OTP, card, shown passwords) | ios | Medium | C | S |
-| IOS-2 | Keyboard history (100 entries of other apps' text) in App Group `UserDefaults`, backed up, never cleared on sign-out | ios, data | Medium | C | S |
-| IOS-5 | Write-back into the host app trusts host cursor semantics and never re-verifies after the move | ios | Medium | P | M |
-| IOS-6 | Model text inserted into the host unfiltered (newline, bidi, control characters) | ios, desktop | Medium | P | S |
-| DSK-3 | Desktop write-back types into whichever window is in front; target not re-verified after focus | desktop | Medium | C | S |
-| DSK-4 | `SetValue` after a truncated 20 000-unit read silently deletes the rest of a long native edit box | desktop | Medium | C | S |
-| DSK-5 | Every editable field in every app is read 4×/s and sent after 1.5 s by default; no deny-list, no consent, editable check fails open | desktop | Medium | C | M |
-| DATA-1 | No account-deletion endpoint and no cascade; all three apps say "email us" | backend, data | Medium (compliance: High) | C | M |
-| DATA-2 | A bare thumbs-up uploads the full text on all four clients, forever, ignoring analytics consent and under-18 | backend, data, clients | Medium | C | M |
-| DATA-6 | Shared Redis holds the user's text and the model's corrected text in clear at a third party for 6 h; MD5 keys; cache-probe oracle | backend, data | Medium | C | M |
-| DATA-7 | Firestore rules are not in the repo and untested; the Android app ships the Firestore client SDK | data, android | Medium | P | S |
-| CI-2 | `workflow_dispatch` deploys any branch to production with no gate | ci | Medium | C | S |
-| CI-3 | PR Gate runs the PR's own copy of the gate script and prompt files; gate changes only warn; AI review silently skipped | ci | Medium | C | M |
-| CI-4 | `boot-test` pulls every production config var onto a GitHub runner, unmasked, on the `docker run` command line | ci | Medium | C | S |
-| BE-10 | `/v1/user/stats` and document list load every document body; no per-user document cap | backend | Low | C | M |
-| BE-12 | Client `X-Request-ID` accepted unvalidated (any length), reflected, used as an in-memory key | backend, data | Low | C | S |
-| BE-14 | Placeholder `JWT_SECRET` / `ADMIN_SECRET` only warn in production | backend | Low | C | S |
-| BE-15 | CORS `*` with `Authorization` and `X-Admin-Key` allowed from any origin | backend | Low | C | S |
-| BE-16 | `/docs`, `/docs.json`, `/health` public in production (admin header, dev-token contract, model) | backend | Low | C | S |
-| BE-17 | SSE error event forwards raw internal error messages | backend, llm | Low | C | S |
-| BE-18 | Dependency advisories: body-parser (inflate on), zod, langsmith (unreachable), unused `urlencoded`/qs | backend | Low | C/P | S |
-| BE-19 | Path parameters go straight into Firestore `.doc()`; encoded `/` → 500 (no IDOR) | backend, data | Low | C | S |
-| BE-20 | Dead quota code: token-quota middleware unmounted; admin token limits have no effect | backend | Low | C | S |
-| BE-21 | `PATCH /admin/config` and `/tier` have no Zod schema; bad `wordLimits` or `expiresAt` go live | backend | Low | C | S |
-| BE-23 | Blocklist fails open and clears its cache on every refresh error | backend | Low | C | S |
-| BE-25 | In-memory rate limiters and free-try counters reset on every dyno restart | backend | Low | C | M |
-| LLM-5 | Apps say "our AI provider"; text goes to five companies via Gemini and OpenRouter | llm, legal | Low | P | S |
-| LLM-6 | LanguageTool prototype: no fetch timeout, third-party offsets trusted | backend, llm | Low | C | S |
-| WEB-6 | Vulnerable tiptap / nested postcss / grpc-js versions in the web lockfile (not reachable today) | web | Low | P | S |
-| AND-1 | OkHttp `Level.BODY` logging in both production clients; release silent only by an accidental R8 rule; debug builds leak bodies and tokens | android | Low | C | S |
-| AND-5 | Token refresh unsynchronised, ignores rotated token, clears session on any transport error | android, ios, web | Low | C | S |
-| AND-6 | Undo/redo and selection write-back can land in a different field after a focus change | android | Low | C | S |
-| AND-7 | Accessibility service covers all apps, no default block list for banking or password managers, FLAG_SECURE readable | android | Low | C | S |
-| IOS-4 | Keychain items `AfterFirstUnlock` (not `ThisDeviceOnly`); `SecItemAdd` status ignored | ios | Low | C | S |
-| IOS-9 | Swift package versions unpinned, no `Package.resolved` committed | ios | Low | C | S |
-| DSK-1 | Loopback listener not bound exclusively; `state` is the only check on the callback | desktop | Low | C/P | S |
-| DSK-7 | Correction text written to the clipboard without the "exclude from history/cloud" formats; other formats lost | desktop | Low | C | S |
-| DSK-8 | `build.rs` bakes any `.env` (dev sign-in, plain-http API) into release; runtime env overrides any endpoint | desktop | Low | C | S |
-| DSK-10 | No code signing, no updater, no CI build for the Desktop installer | desktop, ci | Low | C | L |
-| CI-5 | Dependabot alerts disabled; `dependabot.yml` covers only GitHub Actions | ci | Low | C | S |
-| CI-6 | Shell injection from `inputs.version_name` into the Gradle command line | ci | Low | C | S |
-| CI-7 | Third-party actions pinned to tags; `netlify-cli@27` floating; repo allows any action | ci, web | Low | C | S |
-| CI-8 | Stale unused `GCP_SA_KEY` in secrets; account-wide Heroku key; no rotation | ci | Low | C | S |
-| CI-9 | Backend image on Node 20 (EOL) and not digest-pinned; this Dockerfile is what runs in production | ci, backend | Low | C | S |
-| DATA-10 | Consent-off and under-18 events still linkable via a permanent `anonId`; `props` can carry prose | backend, data | Low | C | S |
-| DATA-11 | No retention policy or TTL anywhere; feedback text, audit log and BigQuery grow forever | data | Low | C | M |
-| BE-24 | `fcmToken` unbounded and never used | backend | Info | C | S |
-| LLM-8 | Free `language` string changes model routing and fragments the cache | llm | Info | C | S |
-| LLM-9 | `fresh` tone requests write a never-read Redis key | llm | Info | C | S |
-| WEB-8 | Web analytics `anonId` is a permanent cross-sign-in identifier, no consent gate | web | Info | C | S |
-| IOS-8 | Keyboard analytics: persistent `anonId` + device fields sent whenever Full Access is on | ios | Info | C | S |
-| AND-9 | Debug builds hit the production API; ngrok header sent to production; `google-services.json` public config | android | Info | C | S |
-| DSK-11 | Unused `opener:default` capability | desktop | Info | C | S |
-| DSK-12 | Integer overflow on server-supplied offsets in debug builds | desktop | Info | C | S |
-| CI-11 | Secrets in history: nothing real; gitleaks hits are public Firebase config and fakes | ci | Info | C | S |
+| ID | Title | Surface | Severity | Status | Effort | Fix |
+|---|---|---|---|---|---|---|
+| BE-2 | Unbounded `language`/`targetLang` fields reach the prompt uncounted and uncapped, including anonymously | backend, llm | High | C | S | fixed in #131 |
+| WEB-1 | `/desktop-signin` forwards a fresh Firebase ID token to any loopback port in the URL with no click | web, desktop | High | C | S | in #135 |
+| AND-2 | Android IME has no password-field or no-learning gating; learns and sends from password fields | android | High | C | S | in #133 |
+| CI-1 | `main` cannot be branch-protected on the current GitHub plan; every push deploys to production | ci | High | C | M | accepted: GitHub plan has no branch protection; mitigated by the deploy guard (#112, #150) |
+| BE-1 | A refresh token is accepted as an access token (30-day bearer) | backend | Medium | C | S | in #134 |
+| BE-3 | Word usage is charged only on `finish`; a client that disconnects gets the LLM call free | backend | Medium | C | M | fixed in #131 |
+| BE-4 | `/admin/*`: static key, plain compare, no rate limit (mounted outside the `/v1` limiter) | backend, data | Medium | C | S | fixed in #140 |
+| BE-5 | No revocation: logout is a no-op, refresh never rotates, blocked users can refresh and use `/v1/user/*` | backend | Medium | C | M | in #134 |
+| BE-6 | Word-quota check and charge are not atomic: N parallel requests all pass | backend | Medium | C | M | in #141 |
+| BE-7 | Unauthenticated `/v1/feedback` and `/v1/events` accept ~260 KB bodies into Firestore and BigQuery with no per-identity cap | backend | Medium | C | S | in #141 |
+| BE-8 | One request can trigger 5–8 paid model calls; a prompt-injected non-JSON reply advances the chain | backend, llm | Medium | C | S | fixed in #131 |
+| BE-9 | New Relic records every request header including `X-Admin-Key` | backend, data | Medium | C | S | fixed in #140 |
+| BE-11 | Model JSON is used and cached for 6 h without schema validation (empty `fixed_text` = delete-all) | backend, llm | Medium | C | M | in #144 |
+| BE-13 | Firebase ID tokens accepted without `checkRevoked`, email verification or provider gating; mass sign-up only bounded by the global budget | backend, data, web | Medium | C/P | M | in #143 |
+| WEB-2 | Firebase ID token travels in a GET query string to the loopback (browser history) | web, desktop | Medium | C | S | in #135 |
+| WEB-3 | Both JWTs in localStorage for 30 days, no rotation or revocation; token prefix logged to console | web | Medium | C | M | in #143 |
+| WEB-4 | No CSP, `frame-ancestors`, `Referrer-Policy` or HSTS on the website | web, ci | Medium | C | S | in #135 |
+| AND-3 | Accessibility service: block list and own-app rule only hide the pill; text still read and auto-sent; `inputType` password variants not checked | android | Medium | C | S | in #133 |
+| AND-4 | `allowBackup="true"` with empty rules: keyboard words, cached documents, Firebase session go to cloud backup; encrypted prefs crash after restore | android, data | Medium | C | S | in #133 |
+| IOS-1 | Keyboard reads, learns from and sends non-secure sensitive fields (OTP, card, shown passwords) | ios | Medium | C | S | in #145 |
+| IOS-2 | Keyboard history (100 entries of other apps' text) in App Group `UserDefaults`, backed up, never cleared on sign-out | ios, data | Medium | C | S | in #145 |
+| IOS-5 | Write-back into the host app trusts host cursor semantics and never re-verifies after the move | ios | Medium | P | M | in #145 |
+| IOS-6 | Model text inserted into the host unfiltered (newline, bidi, control characters) | ios, desktop | Medium | P | S | in #145, #148 |
+| DSK-3 | Desktop write-back types into whichever window is in front; target not re-verified after focus | desktop | Medium | C | S | in #148 |
+| DSK-4 | `SetValue` after a truncated 20 000-unit read silently deletes the rest of a long native edit box | desktop | Medium | C | S | in #148 |
+| DSK-5 | Every editable field in every app is read 4×/s and sent after 1.5 s by default; no deny-list, no consent, editable check fails open | desktop | Medium | C | M | in #148 |
+| DATA-1 | No account-deletion endpoint and no cascade; all three apps say "email us" | backend, data | Medium (compliance: High) | C | M | in #149 |
+| DATA-2 | A bare thumbs-up uploads the full text on all four clients, forever, ignoring analytics consent and under-18 | backend, data, clients | Medium | C | M | in #149, #142 |
+| DATA-6 | Shared Redis holds the user's text and the model's corrected text in clear at a third party for 6 h; MD5 keys; cache-probe oracle | backend, data | Medium | C | M | in #144 |
+| DATA-7 | Firestore rules are not in the repo and untested; the Android app ships the Firestore client SDK | data, android | Medium | P | S | in #149, #146 |
+| CI-2 | `workflow_dispatch` deploys any branch to production with no gate | ci | Medium | C | S | fixed in #147 |
+| CI-3 | PR Gate runs the PR's own copy of the gate script and prompt files; gate changes only warn; AI review silently skipped | ci | Medium | C | M | fixed in #112 |
+| CI-4 | `boot-test` pulls every production config var onto a GitHub runner, unmasked, on the `docker run` command line | ci | Medium | C | S | fixed in #147 |
+| BE-10 | `/v1/user/stats` and document list load every document body; no per-user document cap | backend | Low | C | M | in #149 |
+| BE-12 | Client `X-Request-ID` accepted unvalidated (any length), reflected, used as an in-memory key | backend, data | Low | C | S | fixed in #140 |
+| BE-14 | Placeholder `JWT_SECRET` / `ADMIN_SECRET` only warn in production | backend | Low | C | S | fixed in #140 |
+| BE-15 | CORS `*` with `Authorization` and `X-Admin-Key` allowed from any origin | backend | Low | C | S | fixed in #140 |
+| BE-16 | `/docs`, `/docs.json`, `/health` public in production (admin header, dev-token contract, model) | backend | Low | C | S | fixed in #140 |
+| BE-17 | SSE error event forwards raw internal error messages | backend, llm | Low | C | S | fixed in #140 |
+| BE-18 | Dependency advisories: body-parser (inflate on), zod, langsmith (unreachable), unused `urlencoded`/qs | backend | Low | C/P | S | fixed in #140 |
+| BE-19 | Path parameters go straight into Firestore `.doc()`; encoded `/` → 500 (no IDOR) | backend, data | Low | C | S | in #149 |
+| BE-20 | Dead quota code: token-quota middleware unmounted; admin token limits have no effect | backend | Low | C | S | in #141 |
+| BE-21 | `PATCH /admin/config` and `/tier` have no Zod schema; bad `wordLimits` or `expiresAt` go live | backend | Low | C | S | fixed in #140 |
+| BE-23 | Blocklist fails open and clears its cache on every refresh error | backend | Low | C | S | in #141 |
+| BE-25 | In-memory rate limiters and free-try counters reset on every dyno restart | backend | Low | C | M | in #141 |
+| LLM-5 | Apps say "our AI provider"; text goes to five companies via Gemini and OpenRouter | llm, legal | Low | P | S | open: product decision on naming the AI providers in the apps |
+| LLM-6 | LanguageTool prototype: no fetch timeout, third-party offsets trusted | backend, llm | Low | C | S | in #144 |
+| WEB-6 | Vulnerable tiptap / nested postcss / grpc-js versions in the web lockfile (not reachable today) | web | Low | P | S | in #142 |
+| AND-1 | OkHttp `Level.BODY` logging in both production clients; release silent only by an accidental R8 rule; debug builds leak bodies and tokens | android | Low | C | S | in #133 |
+| AND-5 | Token refresh unsynchronised, ignores rotated token, clears session on any transport error | android, ios, web | Low | C | S | in #146 |
+| AND-6 | Undo/redo and selection write-back can land in a different field after a focus change | android | Low | C | S | in #146 |
+| AND-7 | Accessibility service covers all apps, no default block list for banking or password managers, FLAG_SECURE readable | android | Low | C | S | in #146 |
+| IOS-4 | Keychain items `AfterFirstUnlock` (not `ThisDeviceOnly`); `SecItemAdd` status ignored | ios | Low | C | S | in #145 |
+| IOS-9 | Swift package versions unpinned, no `Package.resolved` committed | ios | Low | C | S | in #145 |
+| DSK-1 | Loopback listener not bound exclusively; `state` is the only check on the callback | desktop | Low | C/P | S | in #148 |
+| DSK-7 | Correction text written to the clipboard without the "exclude from history/cloud" formats; other formats lost | desktop | Low | C | S | in #148 |
+| DSK-8 | `build.rs` bakes any `.env` (dev sign-in, plain-http API) into release; runtime env overrides any endpoint | desktop | Low | C | S | in #148 |
+| DSK-10 | No code signing, no updater, no CI build for the Desktop installer | desktop, ci | Low | C | L | partly fixed in #147 (unsigned CI build); code signing and updater open (maintainer) |
+| CI-5 | Dependabot alerts disabled; `dependabot.yml` covers only GitHub Actions | ci | Low | C | S | fixed in #112 |
+| CI-6 | Shell injection from `inputs.version_name` into the Gradle command line | ci | Low | C | S | fixed in #147 |
+| CI-7 | Third-party actions pinned to tags; `netlify-cli@27` floating; repo allows any action | ci, web | Low | C | S | fixed in #147 |
+| CI-8 | Stale unused `GCP_SA_KEY` in secrets; account-wide Heroku key; no rotation | ci | Low | C | S | open: maintainer to delete the unused GCP_SA_KEY and rotate the Heroku key |
+| CI-9 | Backend image on Node 20 (EOL) and not digest-pinned; this Dockerfile is what runs in production | ci, backend | Low | C | S | fixed in #147 |
+| DATA-10 | Consent-off and under-18 events still linkable via a permanent `anonId`; `props` can carry prose | backend, data | Low | C | S | in #149 |
+| DATA-11 | No retention policy or TTL anywhere; feedback text, audit log and BigQuery grow forever | data | Low | C | M | in #149 |
+| BE-24 | `fcmToken` unbounded and never used | backend | Info | C | S | in #143 |
+| LLM-8 | Free `language` string changes model routing and fragments the cache | llm | Info | C | S | fixed in #131; in #144 |
+| LLM-9 | `fresh` tone requests write a never-read Redis key | llm | Info | C | S | in #144 |
+| WEB-8 | Web analytics `anonId` is a permanent cross-sign-in identifier, no consent gate | web | Info | C | S | in #142 |
+| IOS-8 | Keyboard analytics: persistent `anonId` + device fields sent whenever Full Access is on | ios | Info | C | S | in #145 |
+| AND-9 | Debug builds hit the production API; ngrok header sent to production; `google-services.json` public config | android | Info | C | S | in #146 |
+| DSK-11 | Unused `opener:default` capability | desktop | Info | C | S | in #148 |
+| DSK-12 | Integer overflow on server-supplied offsets in debug builds | desktop | Info | C | S | in #148 |
+| CI-11 | Secrets in history: nothing real; gitleaks hits are public Firebase config and fakes | ci | Info | C | S | no action: nothing real in history |
 
 Merged duplicates (same code path, verified once): LLM-1→BE-2, LLM-2→BE-11, LLM-3→BE-8, LLM-4 and BE-22→DATA-6,
 LLM-7→BE-17, DATA-3→BE-9, DATA-4→BE-4, DATA-5 and WEB-7→BE-13, DATA-8→AND-4/IOS-2, DATA-9→BE-12, DATA-12→BE-24,
@@ -167,9 +203,9 @@ WEB-5→CI-7, BE-26→CI-9, IOS-7 and VAR-1→AND-5, VAR-2→AND-1.
 
 Each section follows the Finding format. Full diffs and the reviewers' reasoning are in
 `raw/reviews/<surface>.md` under the same ID; the verification evidence is in `raw/verify/*.md`.
-Paths are relative to the repository root. "Test" names an existing proof test in
-`backend/tests/unit/security/` where one exists; those tests pass today by asserting the vulnerable
-behaviour and carry an `it.todo` with the post-fix assertion.
+Paths are relative to the repository root. "Test" names the proof test the audit wrote in
+`backend/tests/unit/security/`. Those proof tests asserted the vulnerable behaviour and were not merged;
+the fix PRs in section 0 add regression tests under the same folder that assert the fixed behaviour.
 
 ### BE-2 Unbounded `language` / `targetLang` / `sourceLang` reach the prompt uncounted and uncapped — High (confidence: high) — CONFIRMED
 Standard: OWASP LLM10:2025, LLM01:2025; ASVS 5.1.3/5.1.4; Top 10:2025 A03. CVSS 4.0: AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:L (cost and availability).
