@@ -8,8 +8,11 @@ import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 /**
  * Handles text extraction and replacement in accessibility nodes.
  * Filters out placeholder text by checking cursor position (selection).
+ *
+ * @param mayRead the service's [com.kharagedition.yiglychecker.service.FieldPolicy] check: a node
+ * that fails it is never read or written, and the cached text is dropped.
  */
-class NodeTextHandler {
+class NodeTextHandler(private val mayRead: (AccessibilityNodeInfo) -> Boolean = { true }) {
 
     private var cachedText: String = ""
     private var currentFocusedNode: AccessibilityNodeInfo? = null
@@ -21,7 +24,7 @@ class NodeTextHandler {
         currentFocusedNode?.recycle()
         currentFocusedNode = AccessibilityNodeInfo.obtain(node)
         cachedText = extractActualText(node)
-        Log.d(ServiceConstants.TAG, "📝 Captured text: '$cachedText'")
+        Log.d(ServiceConstants.TAG, "📝 Captured text (${cachedText.length} chars)")
     }
 
     /** The text last read from the focused field (placeholder text already removed). */
@@ -73,6 +76,12 @@ class NodeTextHandler {
             if (rootInActiveWindow != null) {
                 val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (focusedNode != null) {
+                    if (!mayRead(focusedNode)) {
+                        // Focus moved to a password field or a blocked app: read nothing, keep nothing.
+                        focusedNode.recycle()
+                        cleanup()
+                        return ""
+                    }
                     val text = extractActualText(focusedNode)
                     focusedNode.recycle()
                     if (text.isNotEmpty()) {
@@ -83,6 +92,10 @@ class NodeTextHandler {
             }
 
             // Strategy 2: Current focused node
+            if (currentFocusedNode?.let(mayRead) == false) {
+                cleanup()
+                return ""
+            }
             currentFocusedNode?.let {
                 val freshText = extractActualText(it)
                 if (freshText.isNotEmpty()) {
@@ -109,7 +122,7 @@ class NodeTextHandler {
             var success = false
 
             // Try with cached node first
-            currentFocusedNode?.let {
+            currentFocusedNode?.takeIf(mayRead)?.let {
                 success = performTextReplacement(it, newText)
                 if (success) {
                     cachedText = newText
@@ -121,7 +134,7 @@ class NodeTextHandler {
             if (!success && rootInActiveWindow != null) {
                 val focusedNode = rootInActiveWindow.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (focusedNode != null) {
-                    success = performTextReplacement(focusedNode, newText)
+                    success = mayRead(focusedNode) && performTextReplacement(focusedNode, newText)
                     focusedNode.recycle()
                     if (success) cachedText = newText
                 }

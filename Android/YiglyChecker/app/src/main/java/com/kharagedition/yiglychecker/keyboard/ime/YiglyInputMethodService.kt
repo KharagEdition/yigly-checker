@@ -32,6 +32,7 @@ import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
@@ -59,6 +60,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
     private lateinit var document: InputConnectionDocument
+    private lateinit var engine: TypingEngine
     private lateinit var model: KeyboardModel
     private lateinit var assistant: KeyboardAssistant
     private lateinit var appPrefs: AppPreferences
@@ -78,7 +80,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
         appPrefs = AppPreferences(applicationContext, Gson())
         document = InputConnectionDocument({ currentInputConnection }, { currentInputEditorInfo })
-        val engine = TypingEngine(
+        engine = TypingEngine(
             english = KeyboardEngines.english(this) ?: NoSuggestions,
             tibetan = KeyboardEngines.tibetan(this),
             settings = KeyboardEngines.store(this)
@@ -109,6 +111,22 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         composeView = view
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
         return view
+    }
+
+    /**
+     * Every new field, before its keys show: password, incognito and no-suggestion fields turn off
+     * learning, suggestions and the ✨ panel's server features (see [FieldPrivacy]).
+     */
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        if (!::engine.isInitialized) return
+        val privacy = if (attribute == null) FieldPrivacy.NORMAL else FieldPrivacy.of(attribute.inputType, attribute.imeOptions)
+        engine.privacy = privacy
+        assistant.privacy = privacy
+        if (!privacy.maySend && model.showingAssistant) {
+            model.showingAssistant = false
+            assistant.panelClosed()
+        }
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
