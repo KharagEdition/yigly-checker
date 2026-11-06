@@ -76,6 +76,19 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   shape. Heights are computed by `KeyboardSizing` (YiglyCore, tested), the same rules as Android.
 - **Space-bar slide**: slide a finger along space to move the cursor (12 pt per character);
   the slide types no space.
+- **🙂 Emoji page**: Recent (`recentEmoji`, 32, shared key with Android) and Smileys, People,
+  Hearts, Animals, Food, Activity, Travel, Objects, Symbols (`EmojiCatalog`, the same Unicode
+  blocks as Android; only what this iOS knows as emoji), an 8-column grid, ABC/ཀཁག and ⌫.
+  Emoji typed in a password or private field are not added to Recent.
+- **📋 Clipboard page**: what you copied in the last hour and pinned items (`ClipboardHistory`,
+  20 items, 5,000 characters each, same rules as Android); tap to paste, pin, ×, Clear. iOS
+  doesn't tell a keyboard when you copy, so the pasteboard is read only when you open 📋 (and
+  only if its change count moved since the last read); items password managers mark concealed
+  are skipped. Needs Full Access and *Clipboard history* on (`clipboardHistoryEnabled`, off
+  clears the list). Stored like the check history: its own file in the App Group with
+  complete data protection, not backed up, deleted on sign-out. In password, code, card, PIN
+  and no-autocorrect fields (`FieldPrivacy.mayUseClipboard`) the pasteboard isn't read and the
+  page shows no items.
 - **⚙ in the bar** opens the app on Settings (`yiglychecker://keyboard-settings`,
   `AppDeepLink`). Keyboards can't call `UIApplication.open`, so it goes through the responder
   chain like other keyboards do.
@@ -116,7 +129,7 @@ Typing and English suggestions work offline and without Full Access.
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
-| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium** uses StoreKit 2 auto-renewing subscriptions
 (`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
@@ -273,6 +286,9 @@ These behave differently per host app and can't be verified in code:
   - Number row, Keyboard height and Key preview from Settings take effect the next time the
     keyboard appears; the keyboard grows 120 pt with ✨ open and shrinks back.
   - Space-bar slide moves the cursor in Notes, Messages and Safari; ⚙ opens the app on Settings.
+  - 🙂 page: Recent fills as you tap, categories scroll; 📋 page: copy in Safari, open 📋, the
+    item shows; whether iOS shows an "Allow Paste" prompt to the keyboard; concealed items
+    (a password copied from Passwords/1Password) are skipped.
 
 ## Next steps
 

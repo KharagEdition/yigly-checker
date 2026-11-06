@@ -49,6 +49,10 @@ struct KeyboardRootView: View {
             Group {
                 if model.showingAssistant {
                     AssistantPanel(assistant: assistant)
+                } else if model.showingClipboard {
+                    ClipboardPage(model: model)
+                } else if model.showingEmoji {
+                    EmojiPage(model: model)
                 } else {
                     KeysView(model: model)
                 }
@@ -103,6 +107,12 @@ private struct TopBar: View {
             }
 
             if !model.showingAssistant {
+                BarButton(systemImage: model.showingClipboard ? "keyboard" : "doc.on.clipboard",
+                          label: model.showingClipboard ? "Back to keyboard" : "Clipboard",
+                          action: model.toggleClipboard)
+                BarButton(systemImage: model.showingEmoji ? "keyboard" : "face.smiling",
+                          label: model.showingEmoji ? "Back to keyboard" : "Emoji",
+                          action: model.toggleEmoji)
                 BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
                 Spacer().frame(width: 4)
             }
