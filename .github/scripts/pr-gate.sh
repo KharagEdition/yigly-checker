@@ -209,7 +209,9 @@ cmd_local() {
   cmd_tests "$base" "$head"
 
   if [ "$AREA_ci" = true ]; then
-    run_step "ci: deploy guard tests" bash .github/scripts/tests/deploy-guard.test.sh
+    for t in .github/scripts/tests/*.test.sh; do
+      run_step "ci: $(basename "$t" .test.sh) tests" bash "$t"
+    done
   fi
   if [ "$AREA_backend" = true ]; then
     ( cd backend && npm ci --silent ) || fail "backend: npm ci failed" "Dependencies did not install." "Nothing else can be checked." "Check package.json/package-lock.json are in sync (npm install, commit the lockfile)."
