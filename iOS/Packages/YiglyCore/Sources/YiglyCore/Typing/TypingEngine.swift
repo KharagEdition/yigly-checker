@@ -19,6 +19,10 @@ public final class TypingEngine {
 
     /// The text field. Set by the keyboard's view controller.
     public weak var document: TextDocument?
+    /// What the current field allows, set by the keyboard for each field (`FieldPrivacy`).
+    /// In password, PIN and no-autocorrect fields nothing is learned; in password and
+    /// no-autocorrect fields the suggestion bar and autocorrect are off.
+    public var privacy: FieldPrivacy = .normal
     /// Called for the 🌐 key.
     public var onNextKeyboard: (() -> Void)?
 
@@ -127,7 +131,7 @@ public final class TypingEngine {
             return
         }
         let context = TypingContext(textBeforeCursor: doc.textBeforeCursor)
-        if suggestion.kind == .verbatim { english.learn(suggestion.text) }
+        if suggestion.kind == .verbatim && privacy.mayLearn { english.learn(suggestion.text) }
         replaceCurrentWord(context.currentWord, with: suggestion.text)
         doc.insertText(" ")
         undoableAutocorrect = nil
@@ -138,7 +142,7 @@ public final class TypingEngine {
         commitWylie()
         let before = doc.textBeforeCursor
         let context = TypingContext.tibetan(textBeforeCursor: before)
-        if suggestion.kind == .verbatim { tibetan?.learn(suggestion.text) }
+        if suggestion.kind == .verbatim && privacy.mayLearn { tibetan?.learn(suggestion.text) }
         replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text)
         doc.insertText(TibetanScript.tsheg)
         observeCommit(suggestion.text, context: context)
@@ -153,8 +157,6 @@ public final class TypingEngine {
         let before = doc.textBeforeCursor
         let context = TypingContext.tibetan(textBeforeCursor: before)
         var committed = context.currentWord
-        // Same switch as English: the app's `autocorrect` setting (KeyboardSettings.Key.autocorrect).
-        let autocorrectOn = settings.object(forKey: "autocorrect") as? Bool ?? true
         if autocorrectOn, !context.currentWord.isEmpty,
            let fix = tibetan?.autocorrection(for: context.currentWord, context: context),
            fix != context.currentWord {
@@ -167,8 +169,14 @@ public final class TypingEngine {
         observeCommit(committed, context: context)
     }
 
+    /// The app's `autocorrect` setting (KeyboardSettings.Key.autocorrect), read on each use
+    /// so the switch applies without reloading the keyboard; never in a private field.
+    private var autocorrectOn: Bool {
+        privacy.maySuggest && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
+    }
+
     private func observeCommit(_ text: String, context: TypingContext) {
-        guard let observer = tibetan as? CommitObserving else { return }
+        guard privacy.mayLearn, let observer = tibetan as? CommitObserving else { return }
         var history = context.previousWords
         // A tapped word or a split fix can hold several syllables.
         for syllable in text.components(separatedBy: TibetanScript.tsheg) where !syllable.isEmpty {
@@ -269,8 +277,6 @@ public final class TypingEngine {
         }
 
         let context = TypingContext(textBeforeCursor: before)
-        // Read on each space so the app's switch applies without reloading the keyboard.
-        let autocorrectOn = settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true
         if autocorrectOn, let fix = english.autocorrection(for: context.currentWord, context: context),
            fix != context.currentWord {
             replaceCurrentWord(context.currentWord, with: fix)
@@ -290,7 +296,7 @@ public final class TypingEngine {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
             replaceCurrentWord(undo.replacement, with: undo.typed)
-            (script == .tibetan ? tibetan : english)?.learn(undo.typed)
+            if privacy.mayLearn { (script == .tibetan ? tibetan : english)?.learn(undo.typed) }
             undoableAutocorrect = nil
             return
         }
@@ -335,6 +341,8 @@ public final class TypingEngine {
         }
 
         switch script {
+        case _ where !privacy.maySuggest:
+            suggestions = []
         case .english:
             suggestions = english.suggestions(for: TypingContext(textBeforeCursor: before))
         case .tibetan where page == .letters && wylieBuffer.isEmpty:

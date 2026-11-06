@@ -20,15 +20,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
-        // Events go out only with Full Access; without it they are dropped, never queued.
+        // Events go out only with Full Access and the account's analytics consent (copied
+        // into the App Group by the app); otherwise they are dropped, never queued.
         #if DEBUG
         let device = Analytics.Device.current(debug: true)
         #else
         let device = Analytics.Device.current()
         #endif
-        Analytics.shared.configure(api: APIClient(), device: device) { [weak self] in
-            self?.hasFullAccess ?? false
-        }
+        let consent = AnalyticsConsent()
+        Analytics.shared.configure(api: APIClient(), device: device, canSend: { [weak self] in
+            (self?.hasFullAccess ?? false) && consent.isGranted
+        }, identified: { consent.isGranted })
 
         let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
         self.hosting = hosting
@@ -101,6 +103,29 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     var document: TextDocument { proxyDocument }
 
     var selectedText: String? { textDocumentProxy.selectedText }
+
+    /// Read from the field's traits each time: a "Show password" toggle can change them.
+    /// Content types are matched with UIKit's constants here, and by raw value in YiglyCore.
+    var fieldPrivacy: FieldPrivacy {
+        let proxy = textDocumentProxy
+        let contentType = proxy.textContentType ?? nil
+        let secret = contentType.map { Self.secretContentTypes.contains($0) } ?? false
+        return FieldPrivacy.of(isSecure: (proxy.isSecureTextEntry ?? false) || secret,
+                               contentType: contentType?.rawValue,
+                               keyboardType: proxy.keyboardType?.rawValue,
+                               autocorrectionOff: proxy.autocorrectionType == .no)
+    }
+
+    /// Passwords, one-time codes and card details (IOS-1).
+    private static let secretContentTypes: Set<UITextContentType> = {
+        var types: Set<UITextContentType> = [.password, .newPassword, .oneTimeCode, .creditCardNumber]
+        if #available(iOS 17.0, *) {
+            types.formUnion([.creditCardSecurityCode, .creditCardExpiration, .creditCardExpirationMonth,
+                             .creditCardExpirationYear, .creditCardName, .creditCardGivenName,
+                             .creditCardMiddleName, .creditCardFamilyName, .creditCardType])
+        }
+        return types
+    }()
 
     func playKeyFeedback() { feedback.keyPressed() }
 

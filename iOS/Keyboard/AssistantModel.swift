@@ -151,9 +151,13 @@ final class AssistantModel: ObservableObject {
 
     // MARK: - What the views ask
 
-    /// Why server features can't run right now, or nil if they can.
+    /// Why server features can't run right now, or nil if they can: never on a password,
+    /// code, card or other private field (nothing is read from it).
     var blocker: String? {
         guard let host else { return nil }
+        if !host.fieldPrivacy.maySend {
+            return "Yigly is off in password and private fields. Nothing here is read or sent."
+        }
         if !host.hasFullAccess {
             return "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it."
         }
@@ -198,14 +202,16 @@ final class AssistantModel: ObservableObject {
                                           "text_chars": .int(source.text.count)], screen: Self.screen)
         start { [api] in
             let result = try await api.checkGrammar(source.text)
+            // Model text is untrusted: cleaned before it is shown or typed (`ModelText`).
+            let corrections = result.corrections.map(\.cleaned)
             self.calls[.check] = result.call
-            self.checkOutput = (result.corrected, result.language)
-            self.checkCorrections = result.corrections
-            if !result.corrections.isEmpty {
-                self.analytics.track(.suggestionShown, ["count": .int(result.corrections.count),
+            self.checkOutput = (ModelText.clean(result.corrected, replacing: source.text), result.language)
+            self.checkCorrections = corrections
+            if !corrections.isEmpty {
+                self.analytics.track(.suggestionShown, ["count": .int(corrections.count),
                                                         "language": .string(result.language)], screen: Self.screen)
             }
-            return result.corrections.isEmpty ? .allGood : .corrections(result.corrections)
+            return corrections.isEmpty ? .allGood : .corrections(corrections)
         } done: { self.checkPhase = $0 }
     }
 
@@ -338,7 +344,7 @@ final class AssistantModel: ObservableObject {
         start { [api] in
             let response = try await api.humanize(source.text, voice: choice.voice, voiceSample: sample)
             self.calls[.humanize] = response.call
-            return .result(response.humanized)
+            return .result(ModelText.clean(response.humanized, replacing: source.text))
         } done: { self.humanizePhase = $0 } failed: { error in
             if (error as? APIError)?.isPremiumRequired == true {
                 self.analytics.track(.paywallViewed, ["trigger": "feature"], screen: Self.screen)
@@ -368,7 +374,7 @@ final class AssistantModel: ObservableObject {
         start { [api] in
             let response = try await api.translate(source.text, to: target)
             self.calls[.translate] = response.call
-            return .result(response.translated)
+            return .result(ModelText.clean(response.translated, replacing: source.text))
         } done: { self.translatePhase = $0 } failed: { error in
             if (error as? APIError)?.isExtrasLimit == true {
                 self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
@@ -523,6 +529,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentSource(_ host: KeyboardHost) -> Source? {
+        guard host.fieldPrivacy.maySend else { return nil }
         if let selected = host.selectedText, !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return Source(text: selected, isSelection: true)
         }
@@ -532,10 +539,13 @@ final class AssistantModel: ObservableObject {
     }
 
     /// Replaces the selection (typing over it) or the visible text. False if the text changed.
-    private func replace(_ source: Source, with text: String) -> Bool {
-        guard let doc = host?.document else { return false }
+    private func replace(_ source: Source, with output: String) -> Bool {
+        guard let host, host.fieldPrivacy.maySend else { return false }
+        let doc = host.document
+        let text = ModelText.clean(output, replacing: source.text)
         if source.isSelection {
-            // Typing while text is selected replaces the selection.
+            // Typing while text is selected replaces the selection, if it is still the same one.
+            guard host.selectedText == source.text else { return false }
             doc.insertText(text)
             return true
         }

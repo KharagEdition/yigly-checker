@@ -148,6 +148,9 @@ final class ProfileModel: ObservableObject {
                 if let consent = saved?.consent, section == .privacy {
                     profile.consent?.consentedAt = consent.consentedAt
                 }
+                if fields.contains(.analytics) {
+                    AnalyticsConsent().save(saved?.analyticsConsent ?? self.consent.analytics)
+                }
             } catch {
                 unsaved.formUnion(fields)
             }

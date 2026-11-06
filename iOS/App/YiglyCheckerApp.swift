@@ -14,6 +14,8 @@ struct YiglyCheckerApp: App {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
         }
+        // Tokens an older build stored as backup-eligible move to ThisDeviceOnly.
+        KeychainTokenStore.shared.upgradeAccessibility()
         // Product events (never the user's text): docs/design/FEEDBACK-AND-TRACKING.md, Part 2.
         AppAnalytics.configure(api: APIClient())
     }
