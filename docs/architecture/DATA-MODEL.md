@@ -108,6 +108,9 @@ Related: `backend/src/repositories/*` (today's data access), `backend/src/config
 8. **Soft delete + account deletion job.** `deletedAt` on users; a job that really
    erases everything 30 days later (Google Play and GDPR both require a working
    "delete my account").
+   *Built so far:* `DELETE /v1/user` erases at once (no soft delete), and the retention rules
+   are in `docs/privacy/RETENTION.md`. A new collection or store must be added to
+   `account.service.ts` and to that page.
 9. **Every collection has `schemaVersion`** so old rows can be migrated lazily.
 
 ---

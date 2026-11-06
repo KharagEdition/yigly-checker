@@ -9,7 +9,7 @@ Where the data goes:
 | What | Stored in | Has user text? |
 |---|---|---|
 | Events (clicks, screens, AI requests) | BigQuery `yigly-checker.analytics.events` | **Never** |
-| Feedback (thumbs, issues, comment, input + output text, model) | Firestore `feedback` (admin review) and BigQuery `analytics.feedback` (analysis) — one row each | Yes — only because the user chose to send feedback, and the form says so |
+| Feedback (thumbs, issues, comment, input + output text, model) | Firestore `feedback` (admin review) and BigQuery `analytics.feedback` (analysis) — one row each | The checked text only on a report (an issue or a comment) from a signed-in user who is 18+ with analytics consent on; never on a bare 👍 or 👎. Text is kept 180 days. Rules: `docs/privacy/RETENTION.md` |
 | Events and crashes, **Android only** (same events, copied) | Firebase Analytics, Amplitude (events); Firebase Crashlytics (crashes) — third-party processors | **Never** (no user text; only the anonymous install id, and the opaque backend user id once signed in — never email or name). **Events go to Firebase and Amplitude only while the user's analytics consent is on** (off by default), and so does the user id to Crashlytics; no advertising id, and Amplitude keeps no IP, city, location or carrier |
 
 ---
@@ -126,12 +126,12 @@ Errors: 422 = invalid (e.g. nothing to send), 429 = too many (20/min). Show "Cou
 - Web: `Web/landing/src/lib/analytics.ts`. Android: a `Analytics` singleton in `data/`. iOS: `YiglyCore` (shared by app and keyboard).
 - `track(event, props?, screen?)` only queues. Flush when 20 events are queued, every 10 s, and when the app goes to the background / the tab is hidden (web: `fetch(..., { keepalive: true })` on `visibilitychange`→hidden; Android `ON_STOP`; iOS `scenePhase` → background).
 - Batch body: `{ platform, anonId, sessionId, appVersion, osVersion, deviceModel, locale, events: [{ event, ts, eventId, screen, props }] }`, max 50 events per request. Send the Bearer token when signed in.
-- `anonId`: random UUID created on first launch, stored for good (web: `localStorage`; Android: DataStore; iOS: app-group `UserDefaults`, so the keyboard shares it). Kept across sign-in and sign-out.
+- `anonId`: random UUID created on first launch, stored for good (web: `localStorage`; Android: DataStore; iOS: app-group `UserDefaults`, so the keyboard shares it). Kept across sign-in and sign-out. The server stores it (and `sessionId`, device model, OS version) only for users who allow it — 18+, analytics consent on; see `docs/privacy/RETENTION.md`.
 - `sessionId`: new UUID at launch and after 30 minutes without events.
 - `eventId`: UUID per event (the server de-duplicates retries with it).
 - Fire-and-forget: never block or slow the UI; on failure retry the batch once, then drop it. Cap the queue at 500.
 - **Never put user text in props.** Only names, ids, counts, lengths, languages, choices.
-- Consent: send events regardless; the server removes the user id / age / country when the user has analytics consent off. Debug builds may send `appVersion` ending in `-dev` so the dashboard can filter them out.
+- Consent: send events regardless; the server removes the user id, age, country and the linkable ids when the user has analytics consent off, is under 18, or has no profile yet. `props` values and `screen` must be short codes (`[A-Za-z0-9_.:/+-]{1,64}`); anything else is stored as null. Debug builds may send `appVersion` ending in `-dev` so the dashboard can filter them out.
 
 ### 2.2 What to track
 

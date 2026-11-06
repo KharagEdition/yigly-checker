@@ -2,10 +2,18 @@
  * POST /v1/feedback — thumbs up / down on an AI result, what went wrong, and a comment;
  * or a general "Report a problem" (feature: "general").
  *
- * Sign-in is optional (website free tools). Stores one record with everything a reviewer
- * needs: input text, output text, model/provider, languages and the user's verdict —
- * in Firestore (`feedback`, the record admins review) and in BigQuery (`analytics.feedback`,
- * for analysis). Also emits a `feedback_submitted` event (without the text).
+ * Sign-in is optional (website free tools). Stores one record with the verdict, the
+ * model/provider and the languages — in Firestore (`feedback`, the record admins review) and
+ * in BigQuery (`analytics.feedback`, for analysis). Also emits a `feedback_submitted` event
+ * (without the text).
+ *
+ * The checked text (input, output, suggestions, expected text, document title) is kept only
+ * when the user reported a problem (an issue or a comment) and their profile
+ * allows it: not under 18, analytics consent on (domain/profile.ts allowsPersonalData).
+ * Otherwise only the verdict and the user's own comment are kept, and Firestore and BigQuery
+ * get no anon_id or request_id either. All text, the comment included, is stripped after
+ * FEEDBACK_TEXT_RETENTION_DAYS (services/retention.service.ts).
+ * The response says whether the text was kept (`textStored`).
  *
  * A full report on a grammar check ("Report a problem with this check") also sends
  * `suggestions` (every suggestion with accepted/dismissed/pending), `expectedText` (what the
@@ -30,7 +38,9 @@ import { eventUserContext } from '../../analytics/user-context';
 import { requestMeta } from '../../analytics/request-meta';
 import { feedbackRepository } from '../../repositories/feedback.repository';
 import { SharedCounterStore } from '../../utils/shared-counter';
-import type { FeedbackDoc } from '../../domain/feedback';
+import { profileRepository } from '../../repositories/profile.repository';
+import { allowsPersonalData } from '../../domain/profile';
+import { FEEDBACK_TEXT_RETENTION_DAYS, type FeedbackDoc } from '../../domain/feedback';
 import { feedbackSchema, type FeedbackDto } from './feedback.schema';
 
 const router = Router();
@@ -69,11 +79,20 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
     const known = dto.requestId ? requestMeta.get(dto.requestId) : undefined;
     const server = known && (known.uid === null || known.uid === uid) ? known : undefined;
 
+    // A bare thumbs up or down is a verdict, not a report: it never carries text. A report
+    // (issues or a comment, sent from the sheet that shows the notice) carries text only for a
+    // signed-in user whose profile allows it (signed out = age unknown).
+    const isReport = Boolean(dto.comment) || (dto.issues?.length ?? 0) > 0;
+    const personal = uid ? allowsPersonalData(await profileRepository.get(uid)) : false;
+    const keepText = isReport && personal;
+    const text = <T>(v: T): T | null => (keepText ? v : null);
+
+    const now = new Date();
     const doc: FeedbackDoc = {
       id: feedbackRepository.newId(),
-      createdAt: new Date().toISOString(),
+      createdAt: now.toISOString(),
       uid,
-      anonId: dto.anonId ?? null,
+      anonId: personal ? (dto.anonId ?? null) : null,
       platform: dto.platform as FeedbackDoc['platform'],
       appVersion: dto.appVersion ?? null,
       screen: dto.screen ?? null,
@@ -81,18 +100,19 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
       requestId: dto.requestId ?? null,
       rating: dto.rating ?? null,
       issues: dto.issues ?? [],
+      // The comment is the user's own message to us, typed into the feedback form: always kept.
       comment: dto.comment ?? null,
-      inputText: dto.inputText || null,
-      outputText: dto.outputText || null,
-      suggestion: dto.suggestion
+      inputText: text(dto.inputText || null),
+      outputText: text(dto.outputText || null),
+      suggestion: keepText && dto.suggestion
         ? {
             original: dto.suggestion.original ?? null,
             replacement: dto.suggestion.replacement ?? null,
             type: dto.suggestion.type ?? null,
           }
         : null,
-      expectedText: dto.expectedText || null,
-      suggestions: dto.suggestions
+      expectedText: text(dto.expectedText || null),
+      suggestions: keepText && dto.suggestions
         ? dto.suggestions.map((x) => ({
             original: x.original ?? null,
             replacement: x.replacement ?? null,
@@ -101,7 +121,7 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
           }))
         : null,
       documentId: dto.documentId ?? null,
-      documentTitle: dto.documentTitle || null,
+      documentTitle: text(dto.documentTitle || null),
       model: server?.model ?? dto.model ?? null,
       provider: server?.provider ?? dto.provider ?? null,
       language: server?.language ?? dto.language ?? null,
@@ -112,6 +132,7 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
       status: 'new',
       reviewNote: null,
       reviewedAt: null,
+      textExpiresAt: keepText || dto.comment ? new Date(now.getTime() + FEEDBACK_TEXT_RETENTION_DAYS * 86_400_000).toISOString() : null,
     };
     await feedbackRepository.create(doc);
 
@@ -122,14 +143,14 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
         feedback_id: doc.id,
         ts: doc.createdAt,
         user_id: userId,
-        anon_id: doc.anonId,
+        anon_id: personal ? doc.anonId : null,
         platform: doc.platform,
         app_version: doc.appVersion,
         screen: doc.screen,
         role: ctx?.role ?? null,
         tier: ctx?.tier ?? null,
         feature: doc.feature,
-        request_id: doc.requestId,
+        request_id: personal ? doc.requestId : null,
         rating: doc.rating,
         issues: doc.issues,
         comment: doc.comment,
@@ -154,6 +175,7 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
       analytics.track({
         event: 'feedback_submitted',
         source: 'server',
+        consent: personal,
         user_id: userId,
         anon_id: doc.anonId,
         platform: doc.platform,
@@ -183,7 +205,7 @@ router.post('/', maxBodyBytes(FEEDBACK_MAX_BODY_BYTES), feedbackLimiter, validat
       });
     }
 
-    res.status(201).json({ success: true, data: { id: doc.id } });
+    res.status(201).json({ success: true, data: { id: doc.id, textStored: keepText } });
   } catch (err) {
     next(err);
   }

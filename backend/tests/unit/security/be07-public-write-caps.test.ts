@@ -4,6 +4,11 @@
 
 jest.mock('../../../src/config/firebase', () => ({ firestoreDb: { collection: jest.fn() }, firebaseAuth: {} }));
 jest.mock('../../../src/repositories/feedback.repository');
+// Feedback text is kept only for a report from a signed-in adult with analytics consent (DATA-2),
+// so the clipping tests send one.
+jest.mock('../../../src/repositories/profile.repository', () => ({
+  profileRepository: { get: jest.fn().mockResolvedValue({ ageGroup: '25_34', consent: { analytics: true } }) },
+}));
 
 import express from 'express';
 import request from 'supertest';
@@ -54,8 +59,10 @@ describe('BE-7: /v1/feedback', () => {
     const res = await request(app())
       .post('/v1/feedback')
       .set('X-Forwarded-For', '10.0.0.2')
+      .set('Authorization', bearer('adult'))
       .send({
         ...feedback,
+        issues: ['missed_error'],
         inputText: 'i'.repeat(10_000),
         outputText: 'o'.repeat(20_000),
         expectedText: 'e'.repeat(20_000),
@@ -74,7 +81,8 @@ describe('BE-7: /v1/feedback', () => {
     await request(app())
       .post('/v1/feedback')
       .set('X-Forwarded-For', '10.0.0.3')
-      .send({ ...feedback, inputText: 'a'.repeat(FEEDBACK_TEXT_KEEP - 1) + '😀😀' });
+      .set('Authorization', bearer('adult'))
+      .send({ ...feedback, issues: ['missed_error'], inputText: 'a'.repeat(FEEDBACK_TEXT_KEEP - 1) + '😀😀' });
     const stored = repo.create.mock.calls[0][0];
     expect(stored.inputText).toBe('a'.repeat(FEEDBACK_TEXT_KEEP - 1));
   });

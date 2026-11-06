@@ -5,9 +5,10 @@
  * Never blocks or fails a user request: `track()` only queues; writing happens in the
  * background every few seconds, and a failed write is logged and dropped.
  *
- * Privacy: events never contain checked text. If a user has turned analytics consent off
- * (or is under 18 and has not turned it on) their events are stored without user id,
- * age group or country.
+ * Privacy: events never contain checked text. If a user has turned analytics consent off,
+ * is under 18, or has no profile yet (`consent: false` from user-context), their events are
+ * stored without user id, age group or country, and without the ids that would link them
+ * back to a person: anon_id, session_id, device model, OS version and request id.
  */
 import { randomUUID } from 'crypto';
 import { env } from '../config/env';
@@ -42,6 +43,8 @@ export type TrackInput = Partial<Omit<EventRow, 'event_id' | 'received_at' | 'ev
   event: EventName;
   source?: 'client' | 'server';
   event_id?: string;
+  /** false = store the event unlinkable (see the note at the top). Not stored itself. */
+  consent?: boolean;
 };
 
 /** One row of the BigQuery `feedback` table (see FeedbackDoc for the meaning of each field). */
@@ -84,6 +87,10 @@ export interface AnalyticsSink {
   write(rows: EventRow[]): Promise<void>;
   writeFeedback?(rows: FeedbackRow[]): Promise<void>;
   ensureTable?(): Promise<void>;
+  /** Account deletion: remove every row with this user id. */
+  eraseUser?(uid: string): Promise<void>;
+  /** Retention: null the text of old feedback rows. */
+  stripOldFeedbackText?(): Promise<void>;
 }
 
 const FLUSH_INTERVAL_MS = 5_000;
@@ -111,27 +118,28 @@ function resolveSink(): AnalyticsSink | null {
 
 function toRow(input: TrackInput): EventRow {
   const now = new Date().toISOString();
+  const linkable = input.consent !== false;
   return {
     event_id: input.event_id ?? randomUUID(),
     event: input.event,
     ts: input.ts ?? now,
     received_at: now,
     source: input.source ?? 'server',
-    user_id: input.user_id ?? null,
-    anon_id: input.anon_id ?? null,
-    session_id: input.session_id ?? null,
+    user_id: linkable ? (input.user_id ?? null) : null,
+    anon_id: linkable ? (input.anon_id ?? null) : null,
+    session_id: linkable ? (input.session_id ?? null) : null,
     platform: input.platform ?? (input.source === 'client' ? null : 'server'),
     app_version: input.app_version ?? null,
-    os_version: input.os_version ?? null,
-    device_model: input.device_model ?? null,
+    os_version: linkable ? (input.os_version ?? null) : null,
+    device_model: linkable ? (input.device_model ?? null) : null,
     locale: input.locale ?? null,
     screen: input.screen ?? null,
     role: input.role ?? null,
     tier: input.tier ?? null,
     group_id: input.group_id ?? null,
-    age_group: input.age_group ?? null,
-    country: input.country ?? null,
-    request_id: input.request_id ?? null,
+    age_group: linkable ? (input.age_group ?? null) : null,
+    country: linkable ? (input.country ?? null) : null,
+    request_id: linkable ? (input.request_id ?? null) : null,
     props: input.props ?? null,
   };
 }
@@ -199,6 +207,21 @@ export const analytics = {
         firstError: JSON.stringify(e.errors?.[0] ?? null).slice(0, 300),
       });
     }
+  },
+
+  /**
+   * Account deletion: removes this user's rows from the sink. Events still queued here are
+   * dropped first. Throws when the sink refuses (the caller retries later); does nothing
+   * when there is no sink.
+   */
+  async eraseUser(uid: string): Promise<void> {
+    queue = queue.filter((r) => r.user_id !== uid);
+    await resolveSink()?.eraseUser?.(uid);
+  },
+
+  /** Retention: nulls the text of feedback rows past their retention. No-op without a sink. */
+  async stripOldFeedbackText(): Promise<void> {
+    await resolveSink()?.stripOldFeedbackText?.();
   },
 
   /** Writes one test event straight away and reports what happened (admin health check). */
