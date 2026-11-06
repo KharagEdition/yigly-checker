@@ -31,9 +31,9 @@ public final class ClipboardHistory: @unchecked Sendable {
         self.now = now
     }
 
-    /// Pinned items first, then the rest, each newest first. Expired items are left out.
+    /// Pinned items first, then the rest, each newest first. Expired items are left out (and deleted).
     public var items: [Item] {
-        let live = load().filter(isLive)
+        let live = load()
         return live.filter(\.pinned) + live.filter { !$0.pinned }
     }
 
@@ -43,7 +43,7 @@ public final class ClipboardHistory: @unchecked Sendable {
         let clipped = String(text.prefix(Self.maxLength))
         let existing = load()
         let pinned = existing.first { $0.text == clipped }?.pinned ?? false
-        let rest = existing.filter { $0.text != clipped && isLive($0) }
+        let rest = existing.filter { $0.text != clipped }
         let unpinned = Array(rest.filter { !$0.pinned }.prefix(Self.maxItems - 1))
         save([Item(text: clipped, time: now().timeIntervalSince1970, pinned: pinned)] + rest.filter(\.pinned) + unpinned)
     }
@@ -71,9 +71,17 @@ public final class ClipboardHistory: @unchecked Sendable {
         item.pinned || now().timeIntervalSince1970 - item.time < Self.expiry
     }
 
+    /// The stored items without the expired ones, which are also deleted from storage right away,
+    /// so copied text never stays on the phone longer than the hour the Settings text promises.
     private func load() -> [Item] {
         guard let data = defaults.data(forKey: Self.key) else { return [] }
-        return (try? JSONDecoder().decode([Item].self, from: data)) ?? []
+        guard let all = try? JSONDecoder().decode([Item].self, from: data) else {
+            defaults.removeObject(forKey: Self.key)
+            return []
+        }
+        let live = all.filter(isLive)
+        if live.count != all.count { save(live) }
+        return live
     }
 
     private func save(_ items: [Item]) {

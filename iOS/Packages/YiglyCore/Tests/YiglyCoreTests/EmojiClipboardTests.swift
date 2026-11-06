@@ -95,6 +95,28 @@ final class EmojiClipboardTests: XCTestCase {
         XCTAssertEqual(h.items.map(\.text), ["keep me"])
     }
 
+    func testExpiredItemsAreDeletedFromStorageOnAnyAccess() {
+        let defaults = freshDefaults()
+        let h = history(defaults)
+        h.add("one-time code 123456")
+        clock += 10 * 60
+        h.add("later")
+        clock += 55 * 60  // the code is now 65 minutes old, "later" 55
+        h.remove("later")
+        let raw = String(data: defaults.data(forKey: ClipboardHistory.key) ?? Data(), encoding: .utf8) ?? ""
+        XCTAssertFalse(raw.contains("123456"))
+        XCTAssertTrue(h.items.isEmpty)
+    }
+
+    func testReadingTheListDeletesExpiredItems() {
+        let defaults = freshDefaults()
+        let h = history(defaults)
+        h.add("secret")
+        clock += ClipboardHistory.expiry + 1
+        XCTAssertTrue(h.items.isEmpty)
+        XCTAssertNil(defaults.object(forKey: ClipboardHistory.key))
+    }
+
     func testPinnedComeFirstAndAtMostTwentyUnpinned() {
         let h = history()
         h.add("pinned")
@@ -129,5 +151,6 @@ final class EmojiClipboardTests: XCTestCase {
         let defaults = freshDefaults()
         defaults.set(Data("not json".utf8), forKey: ClipboardHistory.key)
         XCTAssertTrue(history(defaults).items.isEmpty)
+        XCTAssertNil(defaults.object(forKey: ClipboardHistory.key))
     }
 }

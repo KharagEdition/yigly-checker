@@ -116,6 +116,7 @@ final class KeyboardModel: ObservableObject {
             clipboard = nil
         } else {
             clipboard = host?.hasFullAccess == true ? ClipboardHistory(defaults: settings.defaults) : nil
+            _ = clipboard?.items  // deletes items older than an hour each time the keyboard appears
         }
         if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
