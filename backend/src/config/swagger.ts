@@ -1,4 +1,5 @@
 import type { OpenAPIV3 } from 'openapi-types';
+import { env } from './env';
 
 // ─── Reusable Schema Components ───────────────────────────────────────────────
 
@@ -210,7 +211,7 @@ const aiProviderErrorResponse: OpenAPIV3.ResponseObject = {
 
 // ─── Full OpenAPI 3.0 Document ────────────────────────────────────────────────
 
-export const openApiSpec: OpenAPIV3.Document = {
+const fullSpec: OpenAPIV3.Document = {
   openapi: '3.0.3',
 
   info: {
@@ -369,7 +370,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
       get: {
         tags: ['💚 Health'],
         summary: 'Server health check',
-        description: 'Returns server status, active AI provider, and version. No auth required.',
+        description: 'Returns server status and version. No auth required.',
         operationId: 'healthCheck',
         responses: {
           '200': {
@@ -380,9 +381,6 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
                   status: 'ok',
                   timestamp: '2026-02-22T00:00:00.000Z',
                   version: '1.0.0',
-                  environment: 'production',
-                  aiProvider: 'gemini',
-                  aiModel: 'gpt-4o-mini',
                 },
               },
             },
@@ -1794,3 +1792,16 @@ data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":
     },
   },
 };
+
+/**
+ * The published spec. /dev/token (and its tag) only exists in development, so it is left out
+ * everywhere else. app.ts also refuses /docs and /docs.json in production.
+ */
+function withoutDevRoutes(spec: OpenAPIV3.Document): OpenAPIV3.Document {
+  const paths = Object.fromEntries(Object.entries(spec.paths).filter(([path]) => !path.startsWith('/dev/')));
+  const tags = spec.tags?.filter((tag) => !tag.name.includes('Dev'));
+  return { ...spec, paths, tags };
+}
+
+export const openApiSpec: OpenAPIV3.Document =
+  env.NODE_ENV === 'development' ? fullSpec : withoutDevRoutes(fullSpec);

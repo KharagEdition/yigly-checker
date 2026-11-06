@@ -3,6 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { contentService } from './content.service';
 import type { ContentGenerateDto } from './content.schema';
 import { getAiModelInfo } from '../../utils/ai-executor';
+import { customerMessage } from '../../utils/ai.error';
+import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 
 function sseEvent(res: Response, event: string, data: object): void {
@@ -58,8 +60,12 @@ export const contentController = {
         outputLength: fullText.length,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Generation failed';
-      logger.error('Content generation stream error', { sessionId, error: message });
+      logger.error('Content generation stream error', {
+        sessionId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      // AppError messages are written for users; anything else may carry internal detail.
+      const message = err instanceof AppError ? err.message : customerMessage('AI_PROVIDER_ERROR');
       sseEvent(res, 'error', { message });
     } finally {
       res.end();

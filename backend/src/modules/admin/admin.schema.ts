@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { USER_ROLES } from '../../domain/access';
+import { STORED_TIERS } from '../../domain/plans';
 
 /** A limit is a positive whole number, or null for "unlimited". */
 const limitValue = z.number().int().positive().nullable();
@@ -60,3 +61,91 @@ export const setLimitOverrideSchema = z.object({
   /** ISO date-time; after this the override is ignored. */
   expiresAt: z.string().datetime().optional(),
 });
+
+// ─── PATCH /admin/users/:uid/tier ──────────────────────────────────────────────
+
+export const setTierSchema = z.object({
+  tier: z.enum(STORED_TIERS),
+  /** ISO date-time; a value that is not a date would never expire. */
+  expiresAt: z.string().datetime().optional(),
+});
+
+// ─── PATCH /admin/config ───────────────────────────────────────────────────────
+// Mirrors AppConfig (config/schema.ts). Every level is partial (Firestore merges the update)
+// and strict, so a typo or an unknown key is refused instead of being stored.
+
+const positiveInt = z.number().int().positive();
+
+const featureSchema = z
+  .object({
+    enabled: z.boolean(),
+    languages: z.array(z.string().min(1).max(20)).max(50),
+    maxLength: positiveInt,
+  })
+  .partial()
+  .strict();
+
+const tokenTierSchema = z.object({ dailyTokens: positiveInt, maxRequestTokens: positiveInt }).partial().strict();
+
+const planLimitsSchema = z
+  .object({
+    period: z.enum(['day', 'month']),
+    words: positiveInt.nullable(),
+    maxChars: positiveInt.nullable(),
+    fairUseWordsPerDay: positiveInt,
+    extrasWords: z.number().int().min(0),
+  })
+  .partial()
+  .strict();
+
+export const configUpdateSchema = z
+  .object({
+    ai: z
+      .object({
+        provider: z.enum(['gemini', 'openai', 'anthropic']),
+        model: z.string().min(1).max(100),
+        maxTokens: positiveInt,
+        temperature: z.number().min(0).max(2),
+        topP: z.number().min(0).max(1),
+        topK: z.number().int().min(0),
+      })
+      .partial()
+      .strict(),
+    limits: z
+      .object({
+        userDailyQuota: positiveInt,
+        userRateLimitPerWindow: positiveInt,
+        maxConcurrentRequests: positiveInt,
+        maxTextLength: positiveInt,
+        maxPromptLength: positiveInt,
+      })
+      .partial()
+      .strict(),
+    features: z
+      .object({ grammar: featureSchema, tone: featureSchema, translation: featureSchema, content: featureSchema })
+      .partial()
+      .strict(),
+    rateLimits: z
+      .object({
+        windowMs: z.number().int().min(1000),
+        maxRequests: positiveInt,
+        sseMaxRequests: positiveInt,
+        userRateLimitMax: positiveInt,
+      })
+      .partial()
+      .strict(),
+    tokenLimits: z
+      .object({
+        tiers: z.object({ free: tokenTierSchema, paid: tokenTierSchema }).partial().strict(),
+        defaultTier: z.enum(['free', 'paid']),
+        tokenMultiplier: z.number().min(1),
+      })
+      .partial()
+      .strict(),
+    wordLimits: z
+      .object({ free: planLimitsSchema, starter: planLimitsSchema, premium: planLimitsSchema })
+      .partial()
+      .strict(),
+  })
+  .partial()
+  .strict();
