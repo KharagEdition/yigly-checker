@@ -1,12 +1,26 @@
 import { firebaseAuth } from '../../config/firebase';
 import { userRepository } from '../../repositories/user.repository';
 import { createTokenPair, verifyRefreshToken, signAccessToken } from '../../utils/jwt';
+import { blocklistRepository } from '../../repositories/blocklist.repository';
 import { AppError } from '../../middleware/error.middleware';
 import type { LoginDto, RefreshDto } from './auth.schema';
 import type { AuthUser, TokenPair } from '../../types';
 import logger from '../../utils/logger';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
+
+/**
+ * Fails open like blocklistMiddleware: a passing Firestore error must not sign users out (Android
+ * clears its tokens on any failed refresh). A blocked user then keeps access until the next check.
+ */
+async function isBlocked(uid: string): Promise<boolean> {
+  try {
+    return await blocklistRepository.isBlocked(uid);
+  } catch (err) {
+    logger.error('Failed to check blocklist', { uid, err });
+    return false;
+  }
+}
 
 export interface LoginResult {
   accessToken: string;
@@ -23,6 +37,11 @@ export const authService = {
     } catch (err) {
       logger.warn('Firebase token verification failed', { error: (err as Error).message });
       throw new AppError('FIREBASE_TOKEN_INVALID', 'Firebase token is invalid or expired.', 401);
+    }
+
+    // A blocked user must not get a new token pair by signing in again.
+    if (await isBlocked(decodedToken.uid)) {
+      throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
     }
 
     const user: AuthUser = {
@@ -43,8 +62,8 @@ export const authService = {
       ...(dto.fcmToken ? { fcmToken: dto.fcmToken } : {}),
     });
 
-    // 3. Issue custom JWT pair
-    const tokens = createTokenPair(user);
+    // 3. Issue custom JWT pair, bound to the user's current token generation
+    const tokens = createTokenPair(user, saved?.tokenGen ?? '');
 
     logger.info('User logged in', { uid: user.uid });
 
@@ -69,14 +88,19 @@ export const authService = {
       throw new AppError('INVALID_TOKEN', 'Refresh token is expired or invalid.', 401);
     }
 
-    if (decoded.type !== 'refresh') {
-      throw new AppError('INVALID_TOKEN', 'Provided token is not a refresh token.', 401);
-    }
-
     // Verify user still exists
     const user = await userRepository.getById(decoded.uid);
     if (!user) {
       throw new AppError('INVALID_TOKEN', 'User no longer exists.', 401);
+    }
+
+    // Signed out since this token was issued (logout changes tokenGen)
+    if ((decoded.gen ?? '') !== (user.tokenGen ?? '')) {
+      throw new AppError('INVALID_TOKEN', 'Refresh token has been revoked.', 401);
+    }
+
+    if (await isBlocked(decoded.uid)) {
+      throw new AppError('ACCOUNT_SUSPENDED', 'Your account has been suspended.', 403);
     }
 
     const accessToken = signAccessToken({
@@ -87,5 +111,10 @@ export const authService = {
     });
 
     return { accessToken };
+  },
+
+  async logout(uid: string): Promise<void> {
+    await userRepository.revokeTokens(uid);
+    logger.info('User logged out', { uid });
   },
 };

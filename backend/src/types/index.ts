@@ -219,6 +219,8 @@ export interface FirestoreUser {
   role?: import('../domain/access').UserRole;
   /** Group the user belongs to (limits and tier come from the group). */
   groupId?: string;
+  /** Changes on sign-out; refresh tokens issued with another value are refused. Absent = ''. */
+  tokenGen?: string;
   schemaVersion?: number;
 }
 
