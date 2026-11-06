@@ -25,11 +25,24 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$endpoint" in
-  */pulls) file=pulls.json ;;
-  */check-runs) file="checks-${check// /_}.json" ;;
-  */files) file=files.json ;;
+  */pulls) file=pulls.json kind=pulls ;;
+  */check-runs) file="checks-${check// /_}.json" kind=checks ;;
+  */files) file=files.json kind=files ;;
   *) echo "fake gh: unknown endpoint $endpoint" >&2; exit 1 ;;
 esac
+# Flaky GitHub: a file flaky-<kind> holding "N MODE" makes the first N calls of that kind fail.
+# MODE: truncated (half a JSON document, exit 0), empty (no output, exit 0), error (exit 1).
+echo x >> "$CASE_DIR/calls-$kind"
+if [ -f "$CASE_DIR/flaky-$kind" ]; then
+  read -r n mode < "$CASE_DIR/flaky-$kind"
+  if [ "$(wc -l < "$CASE_DIR/calls-$kind")" -le "$n" ]; then
+    case "$mode" in
+      truncated) head -c 20 "$CASE_DIR/$file"; exit 0 ;;
+      empty) exit 0 ;;
+      *) echo "HTTP 502: Bad Gateway" >&2; exit 1 ;;
+    esac
+  fi
+fi
 [ -f "$CASE_DIR/$file" ] || { echo "fake gh: no fixture $file" >&2; exit 1; }
 jq -r "$expr" "$CASE_DIR/$file"
 GH
@@ -54,7 +67,7 @@ PASS=0 FAILN=0
 run() {
   local name=$1 expect=$2 ref=$3 out code got
   out=$(PATH="$WORK/bin:$PATH" CASE_DIR="$CASE_DIR" GH_TOKEN=x REPO=o/r SHA=$SHA REF=$ref \
-        GITHUB_ACTIONS=false GITHUB_STEP_SUMMARY='' bash "$GUARD" 2>&1); code=$?
+        GITHUB_ACTIONS=false GITHUB_STEP_SUMMARY='' GH_RETRY_DELAYS="0 0" bash "$GUARD" 2>&1); code=$?
   got=$([ $code = 0 ] && echo allowed || echo blocked); [ -n "${VERBOSE:-}" ] && echo "$out" | grep -E "^(BLOCKED|ALLOWED)" | sed "s/^/       /"
   if [ "$got" = "$expect" ]; then PASS=$((PASS+1)); echo "ok   - $name"
   else FAILN=$((FAILN+1)); echo "FAIL - $name (expected $expect, got $got)"; echo "$out" | sed 's/^/       /'; fi
@@ -86,6 +99,40 @@ new_case gatelabel;   pr "$(label gate-change)" > "$CASE_DIR/pulls.json"; green;
                       run "a CI change with the gate-change label deploys" allowed refs/heads/main
 new_case hotfix;      pr "$(label hotfix)" > "$CASE_DIR/pulls.json"; checks failure > "$CASE_DIR/checks-PR_Gate.json"; files a > "$CASE_DIR/files.json"
                       run "an emergency hotfix deploys with a warning" allowed refs/heads/main
+
+# Flaky GitHub API (deploy run 42060941269: one "unexpected end of JSON input" blocked a release).
+# attempts NAME KIND EXPECTED — how many times the guard called that kind of endpoint
+attempts() {
+  local got; got=$(wc -l < "$CASE_DIR/calls-$2" 2>/dev/null | tr -d ' '); got=${got:-0}
+  if [ "$got" = "$3" ]; then PASS=$((PASS+1)); echo "ok   - $1"
+  else FAILN=$((FAILN+1)); echo "FAIL - $1 (expected $3 calls to $2, got $got)"; fi
+}
+flaky() { echo "$2 $3" > "$CASE_DIR/flaky-$1"; } # KIND N MODE
+mergedok() { pr "" > "$CASE_DIR/pulls.json"; green; files backend/a.ts > "$CASE_DIR/files.json"; }
+
+new_case retrytrunc;  mergedok; flaky checks 1 truncated
+                      run "a truncated check-runs reply is retried and the deploy goes ahead" allowed refs/heads/main
+                      attempts "  ...after one retry (2 checks + 1)" checks 3
+new_case retrytwice;  mergedok; flaky checks 2 truncated
+                      run "two bad replies in a row still succeed on the third attempt" allowed refs/heads/main
+new_case retryempty;  mergedok; flaky pulls 1 empty
+                      run "an empty pull-request reply is retried" allowed refs/heads/main
+                      attempts "  ...after one retry" pulls 2
+new_case retryerror;  pr "$(label gate-change)" > "$CASE_DIR/pulls.json"; green; files .github/x.yml > "$CASE_DIR/files.json"; flaky files 1 error
+                      run "a failed PR-files call is retried and the gate-change rule still applies" allowed refs/heads/main
+new_case retrynolabel; mergedok; files .github/x.yml > "$CASE_DIR/files.json"; flaky files 1 error
+                      run "after a retry, a CI change without gate-change is still refused" blocked refs/heads/main
+new_case giveupchk;   mergedok; flaky checks 99 truncated
+                      run "check-runs that never return valid JSON fail closed" blocked refs/heads/main
+                      attempts "  ...after exactly 3 attempts" checks 3
+new_case giveuppulls; mergedok; flaky pulls 99 error
+                      run "a pull-request lookup that keeps failing fails closed" blocked refs/heads/main
+                      attempts "  ...after exactly 3 attempts" pulls 3
+new_case giveupfiles; mergedok; flaky files 99 empty
+                      run "a PR-files call that keeps returning nothing fails closed" blocked refs/heads/main
+new_case validempty;  echo '[]' > "$CASE_DIR/pulls.json"
+                      run "a valid empty reply (direct push) is refused without retrying" blocked refs/heads/main
+                      attempts "  ...with a single call" pulls 1
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]
