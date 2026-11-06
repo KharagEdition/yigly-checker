@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -155,16 +153,32 @@ fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, 
                 Text(blocker, fontSize = 13.sp, color = bw.ink2)
                 return@Box
             }
-            val tab by assistant.controller.tab.collectAsState()
-            val write: (String) -> Unit = { assistant.writeText(it) }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                when (tab) {
-                    AssistantTab.REVIEW -> ReviewTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                    AssistantTab.REWRITE -> RewriteTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                    AssistantTab.HUMANIZE -> HumanizeTab(assistant.controller, write, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
-                    AssistantTab.TRANSLATE -> TranslateTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                }
-            }
+            KeyboardAssistantTabs(assistant.controller, { assistant.writeText(it) }, onUpgrade, onClose)
+        }
+    }
+}
+
+/**
+ * The current tab's content in the panel's fixed height. No scrolling wrapper here: each tab scrolls
+ * its own results (a weighted, scrollable area between its controls and its buttons). Inside a
+ * vertically scrolling Column the height is unbounded, Compose measures `weight(1f)` children at
+ * zero height, and the results vanished while the headers and buttons still showed.
+ */
+@Composable
+fun KeyboardAssistantTabs(
+    controller: AssistantController,
+    onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tab by controller.tab.collectAsState()
+    Column(modifier.fillMaxSize()) {
+        when (tab) {
+            AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
+            AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)
         }
     }
 }
