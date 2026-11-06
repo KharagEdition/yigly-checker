@@ -19,6 +19,9 @@ protocol KeyboardHost: AnyObject {
     func playHaptic()
     /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
     func openSettings()
+    /// Text copied since the last call, or nil (nothing new, not text, or marked concealed by a
+    /// password manager). Reading the pasteboard needs Full Access.
+    func newlyCopiedText() -> String?
 }
 
 /// SwiftUI face of `TypingEngine` (YiglyCore), which holds all the typing
@@ -33,7 +36,20 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var subjoinArmed = false
     @Published private(set) var suggestions: [Suggestion] = []
     @Published private(set) var wylieBuffer = ""
-    @Published var showingAssistant = false { didSet { sizingChanged() } }
+    @Published var showingAssistant = false {
+        didSet {
+            if showingAssistant { showingEmoji = false; showingClipboard = false }
+            sizingChanged()
+        }
+    }
+    /// The emoji page is showing instead of the keys.
+    @Published var showingEmoji = false { didSet { sizingChanged() } }
+    /// The clipboard page (📋 in the bar) is showing instead of the keys.
+    @Published var showingClipboard = false { didSet { sizingChanged() } }
+    @Published private(set) var clipboardItems: [ClipboardHistory.Item] = []
+    @Published private(set) var recentEmoji: [String] = []
+    /// nil when clipboard history is off in the app or the keyboard has no Full Access.
+    private(set) var clipboard: ClipboardHistory?
 
     // Display settings, re-read each time the keyboard appears (`applySettings`).
     @Published private(set) var numberRow = false { didSet { sizingChanged() } }
@@ -93,6 +109,15 @@ final class KeyboardModel: ObservableObject {
     /// Reads the display settings the app may have changed while the keyboard was hidden.
     /// Without Full Access iOS hides the App Group, so the defaults apply.
     func applySettings() {
+        recentEmoji = settings.recentEmoji
+        if !settings.clipboardHistory {
+            // Off clears the list, as on Android.
+            ClipboardHistory(defaults: settings.defaults).clearAll()
+            clipboard = nil
+        } else {
+            clipboard = host?.hasFullAccess == true ? ClipboardHistory(defaults: settings.defaults) : nil
+        }
+        if showingClipboard { refreshClipboard() }
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
         press.previewVisible = settings.keyPreview
@@ -133,8 +158,14 @@ final class KeyboardModel: ObservableObject {
 
     /// What replaces the keys.
     var content: KeyboardSizing.Body {
-        showingAssistant ? .assistant : .keys
+        if showingAssistant { return .assistant }
+        if showingClipboard { return .clipboard }
+        if showingEmoji { return .emoji }
+        return .keys
     }
+
+    /// The bottom-left key of the emoji and clipboard pages, back to the letters.
+    var lettersLabel: String { script == .tibetan ? "ཀཁག" : "ABC" }
 
     private var baseRows: KeyRows {
         let globe = host?.needsInputModeSwitchKey ?? true
@@ -192,6 +223,65 @@ final class KeyboardModel: ObservableObject {
     /// The long-press strip appeared under the finger.
     func alternatesOpened() {
         host?.playHaptic()
+    }
+
+    // MARK: - Emoji and clipboard pages
+
+    func toggleEmoji() {
+        showingEmoji.toggle()
+        if showingEmoji { showingClipboard = false }
+    }
+
+    /// An emoji from the emoji page: typed as is, and remembered as recent.
+    func insertEmoji(_ emoji: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(emoji)
+        settings.useEmoji(emoji)
+        recentEmoji = Array(([emoji] + recentEmoji.filter { $0 != emoji }).prefix(KeyboardSettings.recentEmojiLimit))
+        sync()
+    }
+
+    /// Opens or closes the clipboard page. Opening it picks up what was copied since last time:
+    /// the pasteboard is read only then, on the user's tap, never in the background.
+    func toggleClipboard() {
+        showingClipboard.toggle()
+        guard showingClipboard else { return }
+        showingEmoji = false
+        if let clipboard, let text = host?.newlyCopiedText() { clipboard.add(text) }
+        refreshClipboard()
+    }
+
+    func refreshClipboard() {
+        clipboardItems = clipboard?.items ?? []
+    }
+
+    /// A clipboard item, typed as is.
+    func pasteClip(_ text: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(text)
+        sync()
+    }
+
+    func setClipPinned(_ text: String, _ pinned: Bool) {
+        clipboard?.setPinned(text, pinned)
+        refreshClipboard()
+    }
+
+    func removeClip(_ text: String) {
+        clipboard?.remove(text)
+        refreshClipboard()
+    }
+
+    func clearClips() {
+        clipboard?.clearUnpinned()
+        refreshClipboard()
+    }
+
+    /// Backspace on the emoji and clipboard pages.
+    func backspace() {
+        host?.playKeyFeedback()
+        engine.handle(.backspace)
+        sync()
     }
 
     /// Space-bar slide: moves the cursor by `offset` characters.

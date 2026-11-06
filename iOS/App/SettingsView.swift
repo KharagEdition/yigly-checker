@@ -22,6 +22,7 @@ struct SettingsView: View {
     @AppStorage(Key.keyboardHeight, store: KeyboardSettings.sharedDefaults)
     private var keyboardHeight = KeyboardHeight.normal.rawValue
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
+    @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
@@ -66,10 +67,16 @@ struct SettingsView: View {
                     Toggle(isOn: $keyPreview) {
                         SettingLabel("Key preview", "Show a larger letter above the key you press.")
                     }
+                    Toggle(isOn: $clipboardHistory) {
+                        SettingLabel("Clipboard history", "Tap 📋 in the keyboard to paste something you copied. Items stay on this iPhone for an hour unless you pin them. Off clears the list.")
+                    }
+                    .onChange(of: clipboardHistory) { on in
+                        if !on { ClipboardHistory(defaults: KeyboardSettings.sharedDefaults).clearAll() }
+                    }
                 } header: {
                     Text("Keyboard layout")
                 } footer: {
-                    Text("The ⚙ button in the keyboard opens this page.")
+                    Text("The ⚙ button in the keyboard opens this page. Clipboard history needs Allow Full Access.")
                 }
 
                 Section {

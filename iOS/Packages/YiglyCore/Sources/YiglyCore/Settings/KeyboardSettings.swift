@@ -18,6 +18,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let numberRow = "numberRow"
         public static let keyboardHeight = "keyboardHeight"
         public static let keyPreview = "keyPreview"
+        public static let recentEmoji = "recentEmoji"
+        public static let clipboardHistory = "clipboardHistoryEnabled"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -40,6 +42,7 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.numberRow: false,
             Key.keyboardHeight: KeyboardHeight.normal.rawValue,
             Key.keyPreview: true,
+            Key.clipboardHistory: true,
         ])
     }
 
@@ -83,6 +86,30 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var numberRow: Bool {
         get { defaults.bool(forKey: Key.numberRow) }
         nonmutating set { defaults.set(newValue, forKey: Key.numberRow) }
+    }
+
+    /// The keyboard keeps what you copy for its 📋 page.
+    public var clipboardHistory: Bool {
+        get { defaults.bool(forKey: Key.clipboardHistory) }
+        nonmutating set { defaults.set(newValue, forKey: Key.clipboardHistory) }
+    }
+
+    public static let recentEmojiLimit = 32
+
+    /// Emoji used last, most recent first (at most `recentEmojiLimit`). Stored as one string
+    /// joined by newlines, as on Android.
+    public var recentEmoji: [String] {
+        get {
+            (defaults.string(forKey: Key.recentEmoji) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+        }
+        nonmutating set {
+            defaults.set(newValue.prefix(Self.recentEmojiLimit).joined(separator: "\n"), forKey: Key.recentEmoji)
+        }
+    }
+
+    /// Puts `emoji` first in the recent list.
+    public func useEmoji(_ emoji: String) {
+        recentEmoji = [emoji] + recentEmoji.filter { $0 != emoji }
     }
 
     /// How tall the keys are.

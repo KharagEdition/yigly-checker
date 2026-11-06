@@ -153,6 +153,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     func playHaptic() { feedback.haptic() }
 
+    /// The pasteboard's change count when it was last read, kept in the App Group so an item the
+    /// user removed isn't added again the next time the keyboard opens.
+    private static let clipboardChangeCountKey = "clipboardChangeCount"
+
+    /// Called only when the user opens the 📋 page. `changeCount` and `hasStrings` don't read the
+    /// content; `string` is read only when something new was copied. Items marked concealed (password
+    /// managers set `org.nspasteboard.ConcealedType`) are skipped, as Android skips sensitive clips.
+    func newlyCopiedText() -> String? {
+        guard hasFullAccess else { return nil }
+        let pasteboard = UIPasteboard.general
+        let defaults = KeyboardSettings.sharedDefaults
+        let count = pasteboard.changeCount
+        guard defaults.integer(forKey: Self.clipboardChangeCountKey) != count else { return nil }
+        defaults.set(count, forKey: Self.clipboardChangeCountKey)
+        guard pasteboard.hasStrings else { return nil }
+        let concealed = ["org.nspasteboard.ConcealedType", "com.agilebits.onepassword"]
+        if pasteboard.types.contains(where: concealed.contains) { return nil }
+        return pasteboard.string
+    }
+
     /// Opens the app on Settings. `UIApplication.open` is unavailable to extensions at compile time
     /// and `extensionContext?.open` only works for widgets, so, like other keyboards, this finds the
     /// `UIApplication` in the responder chain and calls `openURL:options:completionHandler:` through
