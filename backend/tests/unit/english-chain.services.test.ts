@@ -114,16 +114,16 @@ describe('grammar (English)', () => {
     expect(result.meta).toMatchObject({ model: DS_FLASH, provider: 'openrouter' });
   });
 
-  it('ling error, deepseek-v4-flash twice, then deepseek-v4.1-flash answers', async () => {
+  it('ling error, deepseek-v4-flash error, then Gemini answers as the third and last call', async () => {
     const text = unique('Me and him goes home.');
     behaviors[LING] = [boom('503 service unavailable')];
     behaviors[DS_FLASH] = [boom('429 rate limit'), boom('429 rate limit')];
-    behaviors[DS_FLASH_41] = [grammarJson('He and I go home.')];
+    behaviors[GEMINI] = [grammarJson('He and I go home.')];
 
     const result = await grammarService.check({ text, language: 'en' });
 
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41]);
-    expect(result.meta.model).toBe(DS_FLASH_41);
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
+    expect(result.meta.model).toBe(GEMINI);
   });
 
   it('every model failing gives the user a clean error, not a crash', async () => {
@@ -134,7 +134,7 @@ describe('grammar (English)', () => {
     behaviors[GEMINI] = [boom('provider error')];
 
     await expect(grammarService.check({ text, language: 'en' })).rejects.toBeInstanceOf(AppError);
-    expect(calls).toEqual([LING, DS_FLASH, DS_FLASH, DS_FLASH_41, GEMINI]);
+    expect(calls).toEqual([LING, DS_FLASH, GEMINI]);
   });
 
   it('OpenRouter down: Gemini answers as the last resort and the response says so', async () => {
