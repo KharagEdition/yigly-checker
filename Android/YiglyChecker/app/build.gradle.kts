@@ -238,7 +238,7 @@ dependencies {
     implementation(libs.gson)
 
     // Encrypted storage for JWT tokens
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.security:security-crypto:1.1.0")
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")
