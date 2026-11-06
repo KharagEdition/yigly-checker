@@ -1,8 +1,14 @@
 /**
- * Turns the language values clients send (ISO codes like "bo", or names like
- * "tibetan", "Chinese (Traditional)") into one clear English name for prompts.
- * Unknown values are passed through in title case.
+ * The language values clients may send (ISO codes like "bo", or names like "tibetan",
+ * "Chinese (Traditional)") and the one clear English name each becomes in prompts.
+ *
+ * Request schemas accept only these values (`languageField`), so a language field can never
+ * carry free text into a prompt (security audit 2026-11-04, BE-2). The names match the
+ * translation pickers in Web/landing/src/lib/languages.ts and the Android LanguageRepository;
+ * add a language to all three together.
  */
+import { z } from 'zod';
+
 
 const NAMES: Record<string, string> = {
   bo: 'Tibetan',
@@ -34,13 +40,124 @@ const NAMES: Record<string, string> = {
   korean: 'Korean',
   ar: 'Arabic',
   arabic: 'Arabic',
+  // The rest of the translation pickers' languages, by lower-case English name.
+  afrikaans: 'Afrikaans',
+  albanian: 'Albanian',
+  amharic: 'Amharic',
+  armenian: 'Armenian',
+  assamese: 'Assamese',
+  azerbaijani: 'Azerbaijani',
+  basque: 'Basque',
+  belarusian: 'Belarusian',
+  bengali: 'Bengali',
+  bosnian: 'Bosnian',
+  bulgarian: 'Bulgarian',
+  burmese: 'Burmese',
+  catalan: 'Catalan',
+  cebuano: 'Cebuano',
+  'chinese (traditional)': 'Chinese (Traditional)',
+  croatian: 'Croatian',
+  czech: 'Czech',
+  danish: 'Danish',
+  dutch: 'Dutch',
+  estonian: 'Estonian',
+  filipino: 'Filipino',
+  finnish: 'Finnish',
+  galician: 'Galician',
+  georgian: 'Georgian',
+  greek: 'Greek',
+  gujarati: 'Gujarati',
+  hausa: 'Hausa',
+  hebrew: 'Hebrew',
+  hungarian: 'Hungarian',
+  icelandic: 'Icelandic',
+  igbo: 'Igbo',
+  indonesian: 'Indonesian',
+  irish: 'Irish',
+  italian: 'Italian',
+  javanese: 'Javanese',
+  kannada: 'Kannada',
+  kazakh: 'Kazakh',
+  khmer: 'Khmer',
+  kurdish: 'Kurdish',
+  kyrgyz: 'Kyrgyz',
+  lao: 'Lao',
+  latin: 'Latin',
+  latvian: 'Latvian',
+  lithuanian: 'Lithuanian',
+  macedonian: 'Macedonian',
+  malay: 'Malay',
+  malayalam: 'Malayalam',
+  maltese: 'Maltese',
+  marathi: 'Marathi',
+  mongolian: 'Mongolian',
+  norwegian: 'Norwegian',
+  odia: 'Odia',
+  pashto: 'Pashto',
+  persian: 'Persian',
+  polish: 'Polish',
+  portuguese: 'Portuguese',
+  punjabi: 'Punjabi',
+  romanian: 'Romanian',
+  russian: 'Russian',
+  sanskrit: 'Sanskrit',
+  serbian: 'Serbian',
+  sindhi: 'Sindhi',
+  sinhala: 'Sinhala',
+  slovak: 'Slovak',
+  slovenian: 'Slovenian',
+  somali: 'Somali',
+  swahili: 'Swahili',
+  swedish: 'Swedish',
+  tajik: 'Tajik',
+  tamil: 'Tamil',
+  telugu: 'Telugu',
+  thai: 'Thai',
+  turkish: 'Turkish',
+  turkmen: 'Turkmen',
+  ukrainian: 'Ukrainian',
+  urdu: 'Urdu',
+  uyghur: 'Uyghur',
+  uzbek: 'Uzbek',
+  vietnamese: 'Vietnamese',
+  welsh: 'Welsh',
+  xhosa: 'Xhosa',
+  yoruba: 'Yoruba',
+  zulu: 'Zulu',
 };
 
-export function languageName(value: string): string {
-  const key = value.trim().toLowerCase();
-  if (NAMES[key]) return NAMES[key];
-  return value
+/** Longest value a language field accepts ("chinese (traditional)" is 21). */
+export const MAX_LANGUAGE_LENGTH = 40;
+
+/** True for a language the server knows (case and surrounding spaces ignored). */
+export function isKnownLanguage(value: string): boolean {
+  return Object.prototype.hasOwnProperty.call(NAMES, value.trim().toLowerCase());
+}
+
+/**
+ * Schema for a language field in a request: a known language, or "auto" when `allowAuto`.
+ * Anything else is a 422 before the request reaches quota or a model.
+ */
+export function languageField({ allowAuto }: { allowAuto: boolean }) {
+  return z
+    .string()
     .trim()
+    .max(MAX_LANGUAGE_LENGTH, 'language is not supported')
+    .refine((v) => (allowAuto && v === 'auto') || isKnownLanguage(v), {
+      message: allowAuto ? 'language must be "auto" or a supported language' : 'language is not supported',
+    });
+}
+
+/**
+ * The English name for a language value. Values it does not know (only server-side ones such as
+ * a detector's "unknown" get here) are reduced to letters and spaces, capped, and title-cased.
+ */
+export function languageName(value: string): string {
+  if (isKnownLanguage(value)) return NAMES[value.trim().toLowerCase()];
+  return value
+    .replace(/[^\p{L} ]+/gu, ' ')
+    .trim()
+    .slice(0, MAX_LANGUAGE_LENGTH)
     .split(/\s+/)
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
     .join(' ');
