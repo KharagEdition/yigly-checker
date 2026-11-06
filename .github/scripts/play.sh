@@ -5,6 +5,8 @@
 # Usage: bash .github/scripts/play.sh <command>
 #   check-key          Print the upload keystore's certificate SHA-1; fail if EXPECTED_SHA1 is set and differs
 #   next-version-code  Print the highest versionCode Play knows for PACKAGE_NAME, plus one
+#   check-version CODE [NAME]  Fail unless CODE is a valid versionCode and NAME (if given) a plain
+#                      version name such as 1.31 or 1.31.2-beta (no API calls, no env needed)
 #
 # Env: check-key         ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, [EXPECTED_SHA1]
 #      next-version-code PLAY_SA_JSON (path to the service-account key file), PACKAGE_NAME
@@ -99,8 +101,23 @@ cmd_check_key() {
   fi
 }
 
+# versionName comes from a workflow_dispatch input, so it is untrusted text that ends up as a Gradle
+# argument. Only plain version strings pass (security audit 2026-11-04, finding CI-6).
+cmd_check_version() {
+  local code=${1:-} name=${2:-}
+  # The rejected value is not echoed: it could carry workflow commands (::...::) into the log.
+  [[ "$code" =~ ^[0-9]{1,10}$ ]] && [ "$code" -gt 30 ] && [ "$code" -lt 2100000000 ] \
+    || fail "versionCode must be an integer between 31 and 2099999999"
+  if [ -n "$name" ]; then
+    [ "${#name}" -le 32 ] && [[ "$name" =~ ^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] \
+      || fail "versionName must look like 1.31, 1.31.2 or 1.31.2-beta.1 (digits, dots and one -suffix; at most 32 characters)"
+  fi
+  return 0
+}
+
 case "${1:-}" in
+  check-version)     cmd_check_version "${2:-}" "${3:-}" ;;
   check-key)         cmd_check_key ;;
   next-version-code) cmd_next_version_code ;;
-  *) echo "Usage: $0 {check-key|next-version-code}" >&2; exit 2 ;;
+  *) echo "Usage: $0 {check-key|next-version-code|check-version CODE [NAME]}" >&2; exit 2 ;;
 esac

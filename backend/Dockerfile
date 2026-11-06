@@ -1,5 +1,9 @@
+# Node 22 LTS, pinned by digest so a rebuild gets exactly the image that was tested (security audit
+# 2026-11-04, finding CI-9). Dependabot (docker, /backend) bumps the digest; both stages must match.
+# node:22-alpine = Node 22.23.4 at this digest.
+
 # ---- Stage 1: Build ----
-FROM node:20-alpine AS builder
+FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS builder
 
 WORKDIR /app
 
@@ -14,7 +18,7 @@ COPY newrelic.js ./
 RUN npm run build
 
 # ---- Stage 2: Production ----
-FROM node:20-alpine AS production
+FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS production
 
 WORKDIR /app
 
