@@ -123,6 +123,29 @@ public final class TypingEngine {
         refresh(autoCapitalize: action != .shift)
     }
 
+    /// Types `text` as is (an emoji or a clipboard item): no case, no stacking, no autocorrect.
+    /// A pending Wylie syllable is committed first.
+    public func insertLiteral(_ text: String) {
+        guard let doc = document else { return }
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.insertText(text)
+        refresh()
+    }
+
+    /// Moves the cursor by `offset` UTF-16 units (space-bar slide). A pending Wylie syllable is committed first.
+    public func moveCursor(by offset: Int) {
+        guard let doc = document else { return }
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.moveCursor(by: offset)
+        refresh()
+    }
+
     /// The user tapped a suggestion: it replaces the word being typed.
     public func choose(_ suggestion: Suggestion) {
         guard let doc = document else { return }

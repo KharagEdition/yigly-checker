@@ -14,6 +14,10 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let keySound = "soundEnabled"
         public static let haptics = "hapticsEnabled"
         public static let saveHistory = "saveHistory"
+        // Same keys as Android's KeyboardSettings (KeyValueStore.kt).
+        public static let numberRow = "numberRow"
+        public static let keyboardHeight = "keyboardHeight"
+        public static let keyPreview = "keyPreview"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -33,6 +37,9 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.keySound: true,
             Key.haptics: true,
             Key.saveHistory: true,
+            Key.numberRow: false,
+            Key.keyboardHeight: KeyboardHeight.normal.rawValue,
+            Key.keyPreview: true,
         ])
     }
 
@@ -70,5 +77,49 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var saveHistory: Bool {
         get { defaults.bool(forKey: Key.saveHistory) }
         nonmutating set { defaults.set(newValue, forKey: Key.saveHistory) }
+    }
+
+    /// A row of digits above the letters (English 1–0, Tibetan ༡–༠).
+    public var numberRow: Bool {
+        get { defaults.bool(forKey: Key.numberRow) }
+        nonmutating set { defaults.set(newValue, forKey: Key.numberRow) }
+    }
+
+    /// How tall the keys are.
+    public var keyboardHeight: KeyboardHeight {
+        get { KeyboardHeight(raw: defaults.string(forKey: Key.keyboardHeight)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.keyboardHeight) }
+    }
+
+    /// The enlarged balloon over a pressed key (the long-press strip opens either way).
+    public var keyPreview: Bool {
+        get { defaults.bool(forKey: Key.keyPreview) }
+        nonmutating set { defaults.set(newValue, forKey: Key.keyPreview) }
+    }
+}
+
+/// How tall the keys are, relative to the default (same values as Android).
+public enum KeyboardHeight: String, CaseIterable, Sendable {
+    case short, normal, tall
+
+    /// Unknown or missing values read as `normal`.
+    public init(raw: String?) {
+        self = raw.flatMap(KeyboardHeight.init(rawValue:)) ?? .normal
+    }
+
+    public var scale: Double {
+        switch self {
+        case .short: return 0.88
+        case .normal: return 1
+        case .tall: return 1.12
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .short: return "Short"
+        case .normal: return "Normal"
+        case .tall: return "Tall"
+        }
     }
 }

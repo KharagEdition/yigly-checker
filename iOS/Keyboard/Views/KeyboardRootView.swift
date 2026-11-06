@@ -4,9 +4,8 @@ import YiglyCore
 
 enum KeyboardMetrics {
     static let barHeight: CGFloat = 44
-    /// Room for five rows (the Tibetan letter page); four-row pages get taller keys.
-    static let keysHeight: CGFloat = 47 * 5 + 8
-    static let totalHeight: CGFloat = barHeight + keysHeight
+    /// Points the finger moves along space for each character the cursor moves (Android: 12 dp).
+    static let cursorStep: CGFloat = 12
     static let keySpacing: CGFloat = 6
     static let sidePadding: CGFloat = 3
 }
@@ -31,6 +30,8 @@ extension Color {
     static let keyPopup = dynamic(light: .white, dark: hex(0x77777A))
     /// Cards in the ✨ panel: darker than keys in dark mode so accent text stays readable.
     static let panelCard = dynamic(light: .white, dark: hex(0x3A3A3C))
+    /// Icons in the bar (Android `KeyboardColors.secondary`).
+    static let keySecondary = dynamic(light: hex(0x6B6B6D), dark: hex(0xB0B0B0))
     /// Brand accent, as in the Android theme.
     static let yigly = dynamic(light: hex(0x1155CC), dark: hex(0x8AB4F8))
     /// Text and icons on `yigly` fills.
@@ -52,7 +53,8 @@ struct KeyboardRootView: View {
                     KeysView(model: model)
                 }
             }
-            .frame(height: KeyboardMetrics.keysHeight)
+            // Taller while the ✨ panel shows, so results get room between its controls and buttons.
+            .frame(height: CGFloat(model.sizing.bodyHeight))
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
         .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
@@ -92,7 +94,31 @@ private struct TopBar: View {
             } else {
                 SuggestionStrip(model: model)
             }
+
+            if !model.showingAssistant {
+                BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
+                Spacer().frame(width: 4)
+            }
         }
+    }
+}
+
+/// A small icon button at the end of the bar (clipboard, emoji, settings), as on Android.
+private struct BarButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18))
+                .foregroundColor(.keySecondary)
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -177,14 +203,19 @@ private struct KeysView: View {
     var body: some View {
         GeometryReader { geo in
             let rows = model.rows
+            let numberRow = model.hasNumberRow
             let unit = (geo.size.width - KeyboardMetrics.sidePadding * 2) / 10
-            let rowHeight = (geo.size.height - 8) / CGFloat(max(rows.count, 1))
+            // Letter rows share the height; the number row is 82 % of one (KeyboardSizing).
+            let letterRows = CGFloat(max(rows.count - (numberRow ? 1 : 0), 1))
+            let rowHeight = (geo.size.height - 8)
+                / (letterRows + (numberRow ? CGFloat(KeyboardSizing.numberRowRatio) : 0))
             VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    let height = numberRow && index == 0 ? rowHeight * CGFloat(KeyboardSizing.numberRowRatio) : rowHeight
                     HStack(spacing: 0) {
                         ForEach(row) { key in
                             KeyButton(key: key, model: model, press: model.press, containerWidth: geo.size.width)
-                                .frame(width: unit * key.width, height: rowHeight)
+                                .frame(width: unit * key.width, height: height)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -203,10 +234,13 @@ private struct KeyButton: View {
     let press: KeyPressState
     let containerWidth: CGFloat
     @State private var pressed = false
+    /// Characters the cursor has moved during this press of space (space-bar slide).
+    @State private var slid = 0
     /// The visible key in `keyboardSpace`, for placing the popup.
     @State private var frame: CGRect = .zero
 
     private var isBackspace: Bool { key.action == .backspace }
+    private var isSpace: Bool { key.action == .space }
 
     /// Character keys that type text get the enlarged preview (not space).
     private var showsPreview: Bool {
@@ -267,9 +301,18 @@ private struct KeyButton: View {
                     .onChanged { value in
                         guard !pressed else {
                             press.track(keyID: key.id, location: value.location)
+                            if isSpace {
+                                // Space-bar slide (as on Android): each step of the finger moves the cursor.
+                                let steps = Int(value.translation.width / KeyboardMetrics.cursorStep)
+                                if steps != slid {
+                                    model.moveCursor(by: steps - slid)
+                                    slid = steps
+                                }
+                            }
                             return
                         }
                         pressed = true
+                        slid = 0
                         model.keyDown()
                         if isBackspace {
                             model.tap(key)
@@ -288,6 +331,11 @@ private struct KeyButton: View {
                         pressed = false
                         if isBackspace {
                             model.stopRepeating()
+                            return
+                        }
+                        if isSpace && slid != 0 {
+                            // The slide moved the cursor: no space.
+                            slid = 0
                             return
                         }
                         let release = press.release(keyID: key.id)

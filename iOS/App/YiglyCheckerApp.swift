@@ -6,6 +6,7 @@ import YiglyCore
 @main
 struct YiglyCheckerApp: App {
     @StateObject private var session = SessionModel()
+    @StateObject private var router = AppRouter()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -24,7 +25,15 @@ struct YiglyCheckerApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(session)
-                .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
+                .environmentObject(router)
+                .onOpenURL { url in
+                    // The keyboard's ⚙ button; everything else is Google sign-in's callback.
+                    if let link = AppDeepLink(url: url) {
+                        router.open(link)
+                    } else {
+                        GIDSignIn.sharedInstance.handle(url)
+                    }
+                }
         }
         .onChange(of: scenePhase) { phase in
             switch phase {

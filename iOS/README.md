@@ -68,6 +68,17 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   Keyboard Clicks on in Settings › Sounds & Haptics.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
+- **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
+  **Number row** (`numberRow`: 1–0, or ༡–༠ on the Tibetan standard layout, 82 % of a row,
+  letter pages only), **Keyboard height** (`keyboardHeight`: short 0.88 / normal / tall 1.12
+  × 50 pt rows) and **Key preview** (`keyPreview`: off hides the balloon; the long-press strip
+  still opens). Every page keeps the letter page's height, so 123 doesn't change the keyboard's
+  shape. Heights are computed by `KeyboardSizing` (YiglyCore, tested), the same rules as Android.
+- **Space-bar slide**: slide a finger along space to move the cursor (12 pt per character);
+  the slide types no space.
+- **⚙ in the bar** opens the app on Settings (`yiglychecker://keyboard-settings`,
+  `AppDeepLink`). Keyboards can't call `UIApplication.open`, so it goes through the responder
+  chain like other keyboards do.
 
 **✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
 needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
@@ -87,7 +98,9 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
   with a notice card and *Upgrade* (opens the website's pricing). The panel reads
   `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
-  Results scroll inside the panel (it keeps the keyboard's height).
+  The keyboard is 120 pt taller while the panel shows. Each tab scrolls its own results between
+  its controls and its buttons; there is no outer scroll view (on Android one measured the
+  results at zero height, fixed in PR #153).
 
 Typing and English suggestions work offline and without Full Access.
 
@@ -98,7 +111,7 @@ Typing and English suggestions work offline and without Full Access.
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
 | **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
-| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium** uses StoreKit 2 auto-renewing subscriptions
 (`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
@@ -252,6 +265,9 @@ These behave differently per host app and can't be verified in code:
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
   - Dark mode in a field with `keyboardAppearance = .dark` while the system is
     light (e.g. some password fields), and the reverse; the ✨ panel in both.
+  - Number row, Keyboard height and Key preview from Settings take effect the next time the
+    keyboard appears; the keyboard grows 120 pt with ✨ open and shrinks back.
+  - Space-bar slide moves the cursor in Notes, Messages and Safari; ⚙ opens the app on Settings.
 
 ## Next steps
 

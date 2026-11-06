@@ -1,24 +1,44 @@
 import SwiftUI
+import YiglyCore
 
 /// Signed-in app: Home (keyboard setup), History, Account, Settings.
 /// Same sections as the Android app's home, profile and settings screens.
 struct MainTabView: View {
     @EnvironmentObject private var session: SessionModel
+    @EnvironmentObject private var router: AppRouter
     @StateObject private var purchases = PurchaseManager()
 
     var body: some View {
-        TabView {
+        TabView(selection: $router.tab) {
             HomeView()
                 .tabItem { Label("Home", systemImage: "keyboard") }
+                .tag(AppRouter.Tab.home)
             HistoryView()
                 .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                .tag(AppRouter.Tab.history)
             AccountView()
                 .tabItem { Label("Account", systemImage: "person.crop.circle") }
+                .tag(AppRouter.Tab.account)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(AppRouter.Tab.settings)
         }
         .environmentObject(purchases)
         .task { purchases.start(api: session.api, userID: session.userID) }
+    }
+}
+
+/// The selected tab, so links from the keyboard (`AppDeepLink`) can open a tab.
+@MainActor
+final class AppRouter: ObservableObject {
+    enum Tab: Hashable { case home, history, account, settings }
+
+    @Published var tab: Tab = .home
+
+    func open(_ link: AppDeepLink) {
+        switch link {
+        case .keyboardSettings: tab = .settings
+        }
     }
 }
 
