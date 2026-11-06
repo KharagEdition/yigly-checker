@@ -4,7 +4,7 @@ Three independent GitHub Actions workflows. Each runs automatically on a push to
 
 | Workflow | Auto trigger: push to `main` touching… | Target | Manual inputs |
 |---|---|---|---|
-| **Deploy Android** (`workflows/deploy-android.yml`) | `Android/YiglyChecker/**`, the workflow, `scripts/play.sh` | Google Play, **internal testing** track | `track` (internal / alpha / beta), `version_code`, `version_name`, `changes_not_sent_for_review` |
+| **Deploy Android** (`workflows/deploy-android.yml`) | `Android/YiglyChecker/**`, the workflow, `scripts/play.sh` | Google Play: **internal** on every push to `main`; any track (internal / alpha / beta / production) by hand | `track`, `version_code` (empty = Play's highest + 1), `version_name` (empty = `1.<versionCode>`), `production_rollout_percent`, `changes_not_sent_for_review` |
 | **Deploy Web** (`workflows/deploy-web.yml`) | `Web/landing/**`, `netlify.toml`, the workflow | Netlify project `yiglychecker` | `prod` (off by default: a draft deploy with a preview URL, from any branch; tick it on `main` to publish) |
 | **Deploy Backend** (`workflows/deploy-backend.yml`) | `backend/**`, the workflow, `scripts/heroku.sh` | Heroku app `yiglychecker-api` (Docker) | none; deploys `main` only |
 | **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars | none |
@@ -58,11 +58,12 @@ Settings → Secrets and variables → Actions. Variables hold values that end u
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | secrets | android | Store password and key alias of that keystore (`keytool -list -keystore upload.jks` shows the alias) |
 | `ANDROID_KEY_PASSWORD` | secret (optional) | android | Only if the key password differs from the store password; PKCS12 keystores use one password for both |
 | `PLAY_SERVICE_ACCOUNT_JSON` | secret | android | The service-account key file, see below (`gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json`) |
+| `AMPLITUDE_API_KEY` | secret (optional) | android | Amplitude project API key, baked into the release build. Without it Amplitude is off. Locally: `amplitudeApiKey=…` in `~/.gradle/gradle.properties` |
 | `PLAY_UPLOAD_KEY_SHA1` | variable (optional) | android | Play Console → App integrity → Upload key certificate → SHA-1. When set, a wrong keystore fails the run before building. |
 
 ## One-time setup
 
-**Google Play service account.** Google Cloud Console → a project (the Firebase project is fine) → APIs & Services → enable *Google Play Android Developer API* → IAM & Admin → Service accounts → create one (no roles) → Keys → Add key → JSON. Then Play Console → Users and permissions → Invite new users → the service account's email → App permissions → add the app → tick *Release to testing tracks* (not *Release to production*) → Invite. Permissions can take a few minutes to propagate.
+**Google Play service account.** Google Cloud Console → a project (the Firebase project is fine) → APIs & Services → enable *Google Play Android Developer API* → IAM & Admin → Service accounts → create one (no roles) → Keys → Add key → JSON. Then Play Console → Users and permissions → Invite new users → the service account's email → App permissions → add the app → tick *Release to testing tracks*, and *Release to production* too if you want the workflow's `production` track to work → Invite. Permissions can take a few minutes to propagate.
 
 **Netlify.** Project configuration → Build & deploy → Continuous deployment → Build status → **Stop builds**, so pushes don't also trigger Netlify's own builder. CLI deploys keep working. Don't lock auto-publishing, or a production deploy silently becomes a draft.
 

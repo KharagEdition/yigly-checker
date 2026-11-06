@@ -31,6 +31,7 @@ playServicesAuth = "21.4.0"
 retrofit = "3.0.0"
 firebaseAuthKtx = "24.0.1"
 firebaseAuthCommon = "9.8.0"
+amplitude = "1.22.0"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
@@ -45,6 +46,8 @@ androidx-navigation-compose = { module = "androidx.navigation:navigation-compose
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+amplitude-analytics = { module = "com.amplitude:analytics-android", version.ref = "amplitude" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-bom-v3270 = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBomVersion" }
