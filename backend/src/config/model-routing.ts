@@ -9,6 +9,9 @@
  *       -> gemini-2.5-flash-lite (the old default, as the last resort)
  *   everything else (other translation, content, other languages) -> the task default (Gemini)
  *
+ * One request makes at most 3 of these calls, the last one kept for the chain's last step
+ * (MAX_CALLS_PER_REQUEST in utils/ai-executor.ts, security audit 2026-11-04 BE-8).
+ *
  * Why these models, with the benchmark numbers: docs/ai-models/ENGLISH-MODEL-ROUTING.md and
  * docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md
  *

@@ -2,12 +2,12 @@
  * Documents: richContent is accepted, saved, and left out of the list.
  */
 
-const mockGetAll = jest.fn();
+const mockList = jest.fn();
 const mockCreate = jest.fn();
 
 jest.mock('../../src/repositories/document.repository', () => ({
   documentRepository: {
-    getAll: (...a: unknown[]) => mockGetAll(...a),
+    list: (...a: unknown[]) => mockList(...a),
     create: (...a: unknown[]) => mockCreate(...a),
   },
 }));
@@ -36,14 +36,15 @@ describe('document schemas', () => {
 
 describe('documentController', () => {
   beforeEach(() => {
-    mockGetAll.mockReset();
+    mockList.mockReset();
     mockCreate.mockReset();
   });
 
-  it('list leaves out richContent', async () => {
-    mockGetAll.mockResolvedValue([{ id: 'd1', title: 'A', content: 'x', richContent: '{"big":true}' }]);
+  it('list returns what the repository lists (the repository leaves out richContent)', async () => {
+    mockList.mockResolvedValue([{ id: 'd1', title: 'A', content: 'x' }]);
     const r = res();
     await documentController.list({ user: { uid: 'u1' } } as unknown as Request, r, jest.fn());
+    expect(mockList).toHaveBeenCalledWith('u1');
     expect(r.json).toHaveBeenCalledWith({ success: true, data: { documents: [{ id: 'd1', title: 'A', content: 'x' }] } });
   });
 

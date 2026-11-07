@@ -9,9 +9,9 @@ This is the decision record for engineers and AI assistants. It says what the ap
 | Question | Decision |
 |---|---|
 | Which model answers English grammar, tone and humanize? | **`inclusionai/ling-3.0-flash`** (via OpenRouter, host Novita) |
-| What if it fails? | Fallback chain: **ling-3.0-flash × 1 attempt → deepseek-v4-flash × 2 attempts → deepseek-v4.1-flash × 1 attempt → Gemini 2.5 Flash-Lite × 1 attempt** (last resort, only if OpenRouter itself is failing) |
+| What if it fails? | Fallback chain: **ling-3.0-flash × 1 attempt → deepseek-v4-flash × 2 attempts → deepseek-v4.1-flash × 1 attempt → Gemini 2.5 Flash-Lite × 1 attempt** (last resort, only if OpenRouter itself is failing). **One request makes at most 3 calls**, the third kept for the last resort, so in practice: ling → deepseek-v4-flash → Gemini; and it stops after 2 replies that are not valid JSON (security audit 2026-11-04, BE-8; `MAX_CALLS_PER_REQUEST` in `backend/src/utils/ai-executor.ts`). |
 | What does a premium user get? | The **same models**. The tier changes quotas, never the model. |
-| What about Tibetan, translation, content, other languages? | **Tibetan grammar, tone, humanize and translation have their own chain** (DeepSeek v4.1-flash-1017 → DeepSeek v4.1-flash → hy3 → Gemini; `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Everything else: **unchanged, Gemini 2.5 Flash-Lite** (see section 7). |
+| What about Tibetan, translation, content, other languages? | **Tibetan grammar, tone, humanize and translation have their own chain** (DeepSeek v4.1-flash-1017 → DeepSeek v4.1-flash → hy3 → Gemini, within the same 3-call cap, so hy3 runs only without a Gemini key; `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md`, section 9.1). Everything else: **unchanged, Gemini 2.5 Flash-Lite** (see section 7). |
 | How do we keep the cost down? | Pin one host per model and keep the prompt prefix stable, so the host's **prompt cache** is hit (section 5). |
 | Thinking / reasoning mode? | **Off** for every request. The benchmark measured no-thinking mode. |
 | Rollback? | Set `AI_ENGLISH_CHAIN_ENABLED=false` (or remove `OPENROUTER_API_KEY`): English goes back to Gemini. No deploy of code needed. |

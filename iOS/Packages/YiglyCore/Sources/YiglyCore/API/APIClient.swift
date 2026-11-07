@@ -66,14 +66,13 @@ public final class APIClient: @unchecked Sendable {
         return response
     }
 
-    /// Best-effort server logout, then local sign-out.
+    /// Best-effort server logout (revokes the refresh token), then local sign-out.
+    /// Goes through the authorised path, so an expired access token is refreshed once first;
+    /// otherwise signing out after an hour idle would revoke nothing.
     public func logout() async {
         if tokens.accessToken != nil {
-            var request = makeRequest("auth/logout", body: Data("{}".utf8))
-            if let token = tokens.accessToken {
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            }
-            _ = try? await transport(request)
+            _ = try? await sendRaw("auth/logout", method: "POST", payload: Data("{}".utf8),
+                                   authorized: true, headers: [:])
         }
         tokens.clear()
     }

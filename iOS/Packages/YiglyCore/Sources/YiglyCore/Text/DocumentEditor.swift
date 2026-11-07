@@ -40,6 +40,14 @@ public enum DocumentEditor {
     /// Returns false, changing nothing, if the visible text no longer contains
     /// `expected` at that range (the user typed in between, or the host app
     /// shows a different window of text).
+    ///
+    /// The host app's cursor and delete semantics are not trusted (they differ
+    /// between apps, and some apply a cursor move later): after the move the text
+    /// before the cursor must be exactly what we expect, or the move is undone and
+    /// nothing is deleted. Each delete must remove part of the old span (a grapheme,
+    /// or one scalar of a Tibetan stack: hosts differ); if one removes anything else
+    /// or nothing, what was deleted so far is typed back, the cursor goes back, and
+    /// the result is false.
     @discardableResult
     public static func replace(_ range: NSRange, expected: String, with replacement: String,
                                in doc: TextDocument) -> Bool {
@@ -48,19 +56,68 @@ public enum DocumentEditor {
         guard NSMaxRange(range) <= ns.length,
               ns.substring(with: range).compare(expected) == .orderedSame else { return false }
 
-        // 1. Move the cursor to the end of the range.
+        // 1. Move the cursor to the end of the range, then check it landed there.
         let end = NSMaxRange(range)
+        var moved = 0
         if end > cursor {
-            doc.moveCursor(by: doc.cursorUnits(ns.substring(with: NSRange(location: cursor, length: end - cursor))))
+            moved = doc.cursorUnits(ns.substring(with: NSRange(location: cursor, length: end - cursor)))
         } else if end < cursor {
-            doc.moveCursor(by: -doc.cursorUnits(ns.substring(with: NSRange(location: end, length: cursor - end))))
+            moved = -doc.cursorUnits(ns.substring(with: NSRange(location: end, length: cursor - end)))
         }
-        // 2. Delete the old span, 3. type the new one.
+        if moved != 0 { doc.moveCursor(by: moved) }
+        let prefix = ns.substring(to: range.location)
         let old = ns.substring(with: range)
-        for _ in 0..<doc.deleteUnits(old) { doc.deleteBackward() }
+        guard matches(doc.textBeforeCursor, prefix + old) else {
+            if moved != 0 { doc.moveCursor(by: -moved) }
+            return false
+        }
+
+        // 2. Delete the old span. After each delete, find how much of `prefix + old`
+        //    is still before the cursor (`kept`, UTF-16 units): it must shrink, and
+        //    stay inside the old span. Otherwise type back everything removed
+        //    (also from the prefix, if the host deleted too much) and put the cursor back.
+        let all = Array(prefix.utf16) + Array(old.utf16)
+        let prefixLength = all.count - old.utf16.count
+        var kept = all.count
+        var before = Array(doc.textBeforeCursor.utf16)
+        while kept > prefixLength {
+            doc.deleteBackward()
+            let now = Array(doc.textBeforeCursor.utf16)
+            // A delete that changed nothing (or that the host reports late) is not progress.
+            let found = now == before ? nil
+                : stride(from: kept - 1, through: max(0, kept - maxUnitsPerDelete), by: -1)
+                    .first { matches(now, all[0..<$0]) }
+            before = now
+            guard let found, found >= prefixLength else {
+                let removed = String(decoding: all[(found ?? kept)...], as: UTF16.self)
+                if !removed.isEmpty { doc.insertText(removed) }
+                if moved != 0 { doc.moveCursor(by: -moved) }
+                return false
+            }
+            kept = found
+        }
+
+        // 3. Type the new one.
         if !replacement.isEmpty { doc.insertText(replacement) }
         return true
     }
+
+    /// The host shows only a window of text near the cursor, which can be shorter or
+    /// longer than what we saw, so the two must agree where they overlap. An empty
+    /// window while we expect text counts as a mismatch. Compared in UTF-16 units,
+    /// not characters, so a window that starts inside a Tibetan stack still matches.
+    static func matches(_ actual: String, _ expected: String) -> Bool {
+        matches(Array(actual.utf16), Array(expected.utf16)[...])
+    }
+
+    static func matches(_ actual: [UInt16], _ expected: ArraySlice<UInt16>) -> Bool {
+        if actual.isEmpty { return expected.isEmpty }
+        let n = min(actual.count, expected.count)
+        return actual.suffix(n).elementsEqual(expected.suffix(n))
+    }
+
+    /// The most one `deleteBackward()` may remove (a word, in hosts that delete by word).
+    static let maxUnitsPerDelete = 64
 
     /// Replaces everything the keyboard can see (used for "apply all", tone,
     /// humanize and translate when nothing is selected).

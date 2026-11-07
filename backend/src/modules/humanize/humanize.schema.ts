@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageField } from '../../utils/language-names';
 
 export const HUMANIZE_VOICES = ['natural', 'scholar', 'storyteller', 'concise', 'custom'] as const;
 export type HumanizeVoice = (typeof HUMANIZE_VOICES)[number];
@@ -23,7 +24,7 @@ export const humanizeSchema = z
       .trim()
       .max(1500, 'voiceSample must not exceed 1500 characters')
       .optional(),
-    language: z.string().default('auto'),
+    language: languageField({ allowAuto: true }).default('auto'),
   })
   .refine((d) => d.voice !== 'custom' || (d.voiceSample?.length ?? 0) >= MIN_VOICE_SAMPLE_LENGTH, {
     message: `voiceSample of at least ${MIN_VOICE_SAMPLE_LENGTH} characters is required when voice is "custom"`,

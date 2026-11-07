@@ -5,12 +5,33 @@
  * Uses the same service account as Firestore, which needs the roles
  * "BigQuery Data Editor" and "BigQuery Job User". The table is created on first use,
  * partitioned by day on `ts` and clustered by event and user, so queries stay cheap.
+ *
+ * Retention (docs/privacy/RETENTION.md): partitions expire after ANALYTICS_RETENTION_DAYS,
+ * set on create and on existing tables; feedback text is nulled after
+ * FEEDBACK_TEXT_RETENTION_DAYS by stripOldFeedbackText (run by the retention job).
  */
 import fs from 'fs';
 import path from 'path';
 import { BigQuery, type TableField } from '@google-cloud/bigquery';
 import { env } from '../config/env';
+import { FEEDBACK_TEXT_RETENTION_DAYS } from '../domain/feedback';
 import type { EventRow, FeedbackRow } from './analytics.service';
+
+/** Days a BigQuery partition (one day of events or feedback) is kept: about 13 months. */
+export const ANALYTICS_RETENTION_DAYS = 400;
+export const PARTITION_EXPIRATION_MS = ANALYTICS_RETENTION_DAYS * 86_400_000;
+
+/** The feedback columns that can hold the user's text. */
+export const FEEDBACK_TEXT_COLUMNS = [
+  'comment',
+  'input_text',
+  'output_text',
+  'suggestion_original',
+  'suggestion_replacement',
+  'expected_text',
+  'suggestions',
+  'document_title',
+] as const;
 
 export const EVENTS_TABLE_SCHEMA: TableField[] = [
   { name: 'event_id', type: 'STRING', mode: 'REQUIRED' },
@@ -138,11 +159,18 @@ export class BigQuerySink {
           if (missing.length) {
             await table.setMetadata({ schema: { fields: [...((meta.schema?.fields ?? []) as TableField[]), ...missing] } });
           }
+          // Tables made before retention existed: give them the partition expiry too.
+          const partitioning = meta.timePartitioning as { expirationMs?: string | number } | undefined;
+          if (partitioning && Number(partitioning.expirationMs) !== PARTITION_EXPIRATION_MS) {
+            await table.setMetadata({
+              timePartitioning: { ...partitioning, expirationMs: String(PARTITION_EXPIRATION_MS) },
+            });
+          }
           return;
         }
         await this.bq.dataset(this.datasetId).createTable(spec.id, {
           schema: { fields: spec.schema },
-          timePartitioning: { type: 'DAY', field: 'ts' },
+          timePartitioning: { type: 'DAY', field: 'ts', expirationMs: String(PARTITION_EXPIRATION_MS) },
           clustering: { fields: spec.clustering },
           description: spec.description,
         });
@@ -178,5 +206,37 @@ export class BigQuerySink {
       .dataset(this.datasetId)
       .table(this.feedback.id)
       .insert(rows.map((r) => ({ insertId: r.feedback_id, json: r })), { raw: true });
+  }
+
+  private tableRef(id: string): string {
+    return `\`${this.bq.projectId}.${this.datasetId}.${id}\``;
+  }
+
+  /**
+   * Account deletion: removes every row with this user id from both tables. Throws if
+   * BigQuery refuses (rows still in the streaming buffer, for up to ~90 minutes); the
+   * caller queues a retry.
+   */
+  async eraseUser(uid: string): Promise<void> {
+    for (const spec of [this.events, this.feedback]) {
+      await this.bq.query({
+        query: `DELETE FROM ${this.tableRef(spec.id)} WHERE user_id = @uid`,
+        params: { uid },
+        location: env.BIGQUERY_LOCATION,
+      });
+    }
+  }
+
+  /** Retention: nulls the text columns of feedback rows older than FEEDBACK_TEXT_RETENTION_DAYS. */
+  async stripOldFeedbackText(): Promise<void> {
+    const set = FEEDBACK_TEXT_COLUMNS.map((c) => `${c} = NULL`).join(', ');
+    const any = FEEDBACK_TEXT_COLUMNS.map((c) => `${c} IS NOT NULL`).join(' OR ');
+    await this.bq.query({
+      query:
+        `UPDATE ${this.tableRef(this.feedback.id)} SET ${set} ` +
+        `WHERE ts < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL @days DAY) AND (${any})`,
+      params: { days: FEEDBACK_TEXT_RETENTION_DAYS },
+      location: env.BIGQUERY_LOCATION,
+    });
   }
 }

@@ -177,10 +177,11 @@ describe('POST /v1/feedback', () => {
     expect(JSON.stringify(submitted)).not.toContain('phon');
   });
 
-  it('accepts anonymous feedback from the website free tools', async () => {
+  it('accepts anonymous feedback from the website free tools (verdict only: age unknown)', async () => {
     const res = await request(app()).post('/v1/feedback').send({ feature: 'grammar', platform: 'web', rating: 'up', anonId: 'anon-9' });
     expect(res.status).toBe(201);
-    expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ uid: null, anonId: 'anon-9', rating: 'up' }));
+    expect(res.body.data.textStored).toBe(false);
+    expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ uid: null, anonId: null, rating: 'up' }));
   });
 
   it('leaves the user id out of BigQuery when analytics consent is off, but keeps it in Firestore', async () => {

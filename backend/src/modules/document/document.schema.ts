@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/**
+ * A document id as Firestore generates it (20 characters) or as older clients made them.
+ * Rejects '/', '.', '..' and anything that would turn `.doc(id)` into a deeper path, and
+ * Firestore's reserved `__…__` ids.
+ */
+export const documentIdSchema = z.string().regex(/^(?!__.*__$)[A-Za-z0-9_-]{1,128}$/);
+
 /** Formatted document from the web editor (TipTap JSON, serialized). `content` stays plain text for the apps. */
 const richContent = z.string().max(400_000, 'richContent must not exceed 400,000 characters');
 

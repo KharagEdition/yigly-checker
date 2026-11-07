@@ -219,6 +219,8 @@ export interface FirestoreUser {
   role?: import('../domain/access').UserRole;
   /** Group the user belongs to (limits and tier come from the group). */
   groupId?: string;
+  /** Changes on sign-out; refresh tokens issued with another value are refused. Absent = ''. */
+  tokenGen?: string;
   schemaVersion?: number;
 }
 
@@ -232,4 +234,6 @@ export interface FirestoreDocument {
   userId: string;
   /** Formatted version from the web editor (serialized TipTap JSON). Optional; `content` is the plain text. */
   richContent?: string;
+  /** Whitespace-separated words in `content`, kept for /v1/user/stats. Missing on older documents. */
+  wordCount?: number;
 }

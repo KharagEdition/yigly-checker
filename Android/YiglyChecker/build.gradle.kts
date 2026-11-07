@@ -6,8 +6,9 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
 
     // Add Hilt plugin too
-    id("com.google.dagger.hilt.android") version "2.57.2" apply false
-    id("com.google.gms.google-services") version "4.4.4" apply false
+    id("com.google.dagger.hilt.android") version "2.58" apply false
+    id("com.google.gms.google-services") version "4.5.0" apply false
+    id("com.google.firebase.crashlytics") version "3.0.8" apply false
 }
 
 // If you still need extra classpath dependencies (rarely needed with modern plugin DSL)

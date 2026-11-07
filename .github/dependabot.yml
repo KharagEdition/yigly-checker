@@ -71,9 +71,31 @@ updates:
     groups:
       gradle-minor:
         update-types: [minor, patch]
+    # Held back until the AGP 9 upgrade (a major, its own PR). Each version below was built
+    # locally on AGP 8.13 (PR #139 investigation, 2026-11-06); remove an entry with that upgrade.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "com.google.dagger:*"          # Hilt >=2.59 Gradle plugin requires AGP 9
+        versions: [">=2.59"]
+      - dependency-name: "com.google.dagger.hilt.android" # same, as a plugin id
+        versions: [">=2.59"]
+      - dependency-name: "org.jetbrains.kotlin:*"       # Kotlin 2.4 metadata needs Hilt >=2.60 (AGP 9)
+        versions: [">=2.4.0"]
+      - dependency-name: "org.jetbrains.kotlin.*"       # Kotlin Gradle plugins (android, compose), same reason
+        versions: [">=2.4.0"]
+      - dependency-name: "com.google.android.libraries.identity.googleid:googleid" # 1.2.1 is built with Kotlin 2.4
+        versions: [">=1.2.1"]
+      - dependency-name: "androidx.core:*"              # 1.19 requires AGP 9.1 and compileSdk 37
+        versions: [">=1.19.0"]
+      - dependency-name: "androidx.navigation:*"        # 2.10 requires AGP 9.1 and compileSdk 37
+        versions: [">=2.10.0"]
+      - dependency-name: "androidx.hilt:*"              # 1.4 requires AGP 9.1 and compileSdk 37
+        versions: [">=1.4.0"]
+      - dependency-name: "androidx.lifecycle:*"         # 2.11 (pulled by the above) requires AGP 9.1
+        versions: [">=2.11.0"]
+      - dependency-name: "com.squareup.okhttp3:*"       # 5.5 requires compileSdk 37
+        versions: [">=5.5.0"]
 
   - package-ecosystem: swift
     directory: /iOS/Packages/YiglyCore

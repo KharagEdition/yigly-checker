@@ -9,11 +9,14 @@ enum AppAnalytics {
     private static var lastScreen: String?
     private static var launched = false
 
+    /// Until the account's analytics consent is known and given, batches carry no stored
+    /// install id and no device details (`AnalyticsConsent`).
     nonisolated static func configure(api: APIClient) {
+        let consent = AnalyticsConsent()
         #if DEBUG
-        Analytics.shared.configure(api: api, device: .current(debug: true))
+        Analytics.shared.configure(api: api, device: .current(debug: true), identified: { consent.isGranted })
         #else
-        Analytics.shared.configure(api: api, device: .current())
+        Analytics.shared.configure(api: api, device: .current(), identified: { consent.isGranted })
         #endif
     }
 

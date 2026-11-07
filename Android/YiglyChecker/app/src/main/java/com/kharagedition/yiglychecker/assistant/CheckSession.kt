@@ -108,6 +108,16 @@ class CheckSession(
         }
     }
 
+    /**
+     * Focus moved to a different field, holding [text]. Unlike [setText] this forgets the old field's
+     * results and Undo / Redo even when both fields hold the same text (two empty boxes), so an Undo
+     * can never write the old field's text into the new one.
+     */
+    fun fieldChanged(text: String) {
+        reset()
+        setText(text)
+    }
+
     /** Runs a check now (for example when the pill is tapped). No-op when already up to date. */
     fun check(trigger: String = TRIGGER_BUTTON) {
         val s = _state.value

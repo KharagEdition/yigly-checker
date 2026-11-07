@@ -14,6 +14,12 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let keySound = "soundEnabled"
         public static let haptics = "hapticsEnabled"
         public static let saveHistory = "saveHistory"
+        // Same keys as Android's KeyboardSettings (KeyValueStore.kt).
+        public static let numberRow = "numberRow"
+        public static let keyboardHeight = "keyboardHeight"
+        public static let keyPreview = "keyPreview"
+        public static let recentEmoji = "recentEmoji"
+        public static let clipboardHistory = "clipboardHistoryEnabled"
     }
 
     /// The App Group defaults; standard defaults where the group isn't available
@@ -33,6 +39,10 @@ public struct KeyboardSettings: @unchecked Sendable {
             Key.keySound: true,
             Key.haptics: true,
             Key.saveHistory: true,
+            Key.numberRow: false,
+            Key.keyboardHeight: KeyboardHeight.normal.rawValue,
+            Key.keyPreview: true,
+            Key.clipboardHistory: true,
         ])
     }
 
@@ -70,5 +80,73 @@ public struct KeyboardSettings: @unchecked Sendable {
     public var saveHistory: Bool {
         get { defaults.bool(forKey: Key.saveHistory) }
         nonmutating set { defaults.set(newValue, forKey: Key.saveHistory) }
+    }
+
+    /// A row of digits above the letters (English 1–0, Tibetan ༡–༠).
+    public var numberRow: Bool {
+        get { defaults.bool(forKey: Key.numberRow) }
+        nonmutating set { defaults.set(newValue, forKey: Key.numberRow) }
+    }
+
+    /// The keyboard keeps what you copy for its 📋 page.
+    public var clipboardHistory: Bool {
+        get { defaults.bool(forKey: Key.clipboardHistory) }
+        nonmutating set { defaults.set(newValue, forKey: Key.clipboardHistory) }
+    }
+
+    public static let recentEmojiLimit = 32
+
+    /// Emoji used last, most recent first (at most `recentEmojiLimit`). Stored as one string
+    /// joined by newlines, as on Android.
+    public var recentEmoji: [String] {
+        get {
+            (defaults.string(forKey: Key.recentEmoji) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+        }
+        nonmutating set {
+            defaults.set(newValue.prefix(Self.recentEmojiLimit).joined(separator: "\n"), forKey: Key.recentEmoji)
+        }
+    }
+
+    /// Puts `emoji` first in the recent list.
+    public func useEmoji(_ emoji: String) {
+        recentEmoji = [emoji] + recentEmoji.filter { $0 != emoji }
+    }
+
+    /// How tall the keys are.
+    public var keyboardHeight: KeyboardHeight {
+        get { KeyboardHeight(raw: defaults.string(forKey: Key.keyboardHeight)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.keyboardHeight) }
+    }
+
+    /// The enlarged balloon over a pressed key (the long-press strip opens either way).
+    public var keyPreview: Bool {
+        get { defaults.bool(forKey: Key.keyPreview) }
+        nonmutating set { defaults.set(newValue, forKey: Key.keyPreview) }
+    }
+}
+
+/// How tall the keys are, relative to the default (same values as Android).
+public enum KeyboardHeight: String, CaseIterable, Sendable {
+    case short, normal, tall
+
+    /// Unknown or missing values read as `normal`.
+    public init(raw: String?) {
+        self = raw.flatMap(KeyboardHeight.init(rawValue:)) ?? .normal
+    }
+
+    public var scale: Double {
+        switch self {
+        case .short: return 0.88
+        case .normal: return 1
+        case .tall: return 1.12
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .short: return "Short"
+        case .normal: return "Normal"
+        case .tall: return "Tall"
+        }
     }
 }

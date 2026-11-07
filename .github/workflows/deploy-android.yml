@@ -1,10 +1,12 @@
 name: Deploy Android
 
 # Runs the unit tests, builds a signed release bundle and uploads it to the Play Store internal
-# testing track on every push to main that changes the Android app or this pipeline. Promotion to
-# production is done by hand in the Play Console.
-# Manual deploy: Actions → Deploy Android → Run workflow on main (pick the track; leave
-# version_code empty to take the next free code from Play). The deploy guard refuses other branches.
+# testing track on every push to main that changes the Android app or this pipeline.
+# Manual release: Actions → Deploy Android → Run workflow on main, pick the track
+# (internal / alpha / beta / production). Leave version_code empty to take the next free code from Play
+# and version_name empty to get "1.<versionCode>" (e.g. code 31 → 1.31), so every release is
+# numbered automatically. Production can be a staged rollout (production_rollout_percent < 100).
+# The deploy guard refuses other branches.
 on:
   push:
     branches:
@@ -22,15 +24,20 @@ on:
           - internal
           - alpha
           - beta
+          - production
         default: internal
       version_code:
         description: "versionCode override (empty = highest code on Play + 1)"
         type: string
         default: ""
       version_name:
-        description: "versionName override (empty = value in app/build.gradle.kts)"
+        description: "versionName override (empty = 1.<versionCode>)"
         type: string
         default: ""
+      production_rollout_percent:
+        description: "Production only: share of users to roll out to, 1-100 (100 = everyone)"
+        type: string
+        default: "100"
       changes_not_sent_for_review:
         description: "Set changesNotSentForReview (only if Play asked for it on a previous run)"
         type: boolean
@@ -48,6 +55,7 @@ permissions:
 env:
   PACKAGE_NAME: com.kharagedition.yiglychecker
   TRACK: ${{ inputs.track || 'internal' }}
+  ROLLOUT_PERCENT: ${{ inputs.production_rollout_percent || '100' }}
   AAB: Android/YiglyChecker/app/build/outputs/bundle/release/app-release.aab
   MAPPING: Android/YiglyChecker/app/build/outputs/mapping/release/mapping.txt
   SYMBOLS: Android/YiglyChecker/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
@@ -90,6 +98,8 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # Optional: Amplitude project key baked into BuildConfig; without it Amplitude stays off.
+      AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
 
     steps:
       - name: Check GitHub settings
@@ -157,10 +167,16 @@ jobs:
           fi
           # Both overrides are dispatch inputs (untrusted text): they arrive through env, never through
           # an expression in a script, and only plain version strings pass (security audit 2026-11-04, CI-6).
-          bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" check-version "$code" "$VERSION_NAME_OVERRIDE"
+          # No name given: derive it from the code, the convention the app already follows (30 → 1.30).
+          name="${VERSION_NAME_OVERRIDE:-1.$code}"
+          bash "$GITHUB_WORKSPACE/.github/scripts/play.sh" check-version "$code" "$name"
+          case "$ROLLOUT_PERCENT" in
+            [1-9]|[1-9][0-9]|100) ;;
+            *) echo "::error::production_rollout_percent must be a whole number from 1 to 100"; exit 1 ;;
+          esac
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "name=$VERSION_NAME_OVERRIDE" >> "$GITHUB_OUTPUT"
-          echo "versionCode=$code${VERSION_NAME_OVERRIDE:+ versionName=$VERSION_NAME_OVERRIDE}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$code versionName=$name"
 
       # One Gradle invocation so the release compilation is shared between the tests and the bundle.
       - name: Unit tests & signed release bundle
@@ -168,8 +184,7 @@ jobs:
           VERSION_CODE: ${{ steps.version.outputs.code }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
-          props=(-PversionCode="$VERSION_CODE")
-          if [ -n "$VERSION_NAME" ]; then props+=(-PversionName="$VERSION_NAME"); fi
+          props=(-PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME")
           ./gradlew -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" "${props[@]}" \
             :app:testReleaseUnitTest :app:bundleRelease
 
@@ -205,16 +220,19 @@ jobs:
           mappingFile: ${{ env.MAPPING }}
           debugSymbols: ${{ steps.symbols.outputs.path }}
           track: ${{ env.TRACK }}
-          status: completed
+          # A staged production rollout stays inProgress until it is completed in the Play Console.
+          status: ${{ env.TRACK == 'production' && env.ROLLOUT_PERCENT != '100' && 'inProgress' || 'completed' }}
+          userFraction: ${{ env.TRACK == 'production' && env.ROLLOUT_PERCENT != '100' && format('0.{0}', env.ROLLOUT_PERCENT) || '' }}
           changesNotSentForReview: ${{ inputs.changes_not_sent_for_review == true }}
 
       - name: Summary
         env:
           VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
           {
             echo "### ✅ Android uploaded to Play ($TRACK track)"
-            echo "- versionCode: $VERSION_CODE"
+            echo "- versionCode: $VERSION_CODE, versionName: $VERSION_NAME"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Play Console → Test and release → Testing → $TRACK"
           } >> "$GITHUB_STEP_SUMMARY"

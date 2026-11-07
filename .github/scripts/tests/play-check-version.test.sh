@@ -13,7 +13,7 @@ run() {
   out=$(bash "$SCRIPT" check-version "$code" "$name" 2>&1) && got=ok || got=refused
   if [ "$got" != "$expect" ]; then
     FAILN=$((FAILN+1)); echo "FAIL - $desc (expected $expect, got $got)"; printf '%s\n' "$out" | sed 's/^/       /'
-  elif grep -v '^::error::' <<<"$out" | grep -q '^::' || grep -qE 'curl x|\$\(id\)|-Pfoo' <<<"$out"; then
+  elif grep -q '^::' <<<"$(grep -v '^::error::' <<<"$out")" ||grep -qE 'curl x|\$\(id\)|-Pfoo' <<<"$out"; then
     # A rejected value echoed into the log could smuggle in a workflow command (::...::).
     FAILN=$((FAILN+1)); echo "FAIL - $desc (the rejected value was echoed into the log)"
   else

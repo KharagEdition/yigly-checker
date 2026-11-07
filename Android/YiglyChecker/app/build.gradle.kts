@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -8,6 +9,7 @@ plugins {
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing. Priority: ANDROID_KEYSTORE_* environment variables (CI) → untracked
@@ -27,8 +29,35 @@ val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassw
 val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
 // PKCS12 keystores (the Android Studio default) use one password for store and key, so this one is optional.
 val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword") ?: releaseStorePassword
+// Amplitude project key (a client-side identifier, but kept out of git): AMPLITUDE_API_KEY env var (CI)
+// or amplitudeApiKey in ~/.gradle/gradle.properties. Blank = Amplitude is switched off.
+val amplitudeApiKey: String = providers.environmentVariable("AMPLITUDE_API_KEY").orNull?.takeIf { it.isNotBlank() }
+    ?: providers.gradleProperty("amplitudeApiKey").getOrElse("")
+
 val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
     releaseKeyAlias != null && releaseKeyPassword != null
+
+// API the builds talk to. Release: always production. Debug: a backend on this computer (10.0.2.2 is
+// the host from the emulator; `npm run dev` in backend/ listens on 3000), so debug builds never spend
+// production budget or show up in production data. Point a debug build elsewhere (a phone over ngrok,
+// a staging backend) with -PyiglyApiUrl=https://…/v1/ or `yigly.apiUrl=…` in local.properties. On a
+// phone over USB: `adb reverse tcp:3000 tcp:3000` and yigly.apiUrl=http://localhost:3000/v1/.
+val productionApiUrl = "https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/"
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val debugApiUrl = (providers.gradleProperty("yiglyApiUrl").orNull?.takeIf { it.isNotBlank() }
+    ?: localProps.getProperty("yigly.apiUrl")?.takeIf { it.isNotBlank() }
+    ?: "http://10.0.2.2:3000/v1/")
+    .let { if (it.endsWith("/")) it else "$it/" }
+    .also { url ->
+        // Debug builds allow plain HTTP only to these hosts (src/debug/res/xml/network_security_config.xml).
+        val host = URI(url).host
+        require(url.startsWith("https://") || (url.startsWith("http://") && host in setOf("10.0.2.2", "localhost", "127.0.0.1"))) {
+            "yiglyApiUrl must be https://, or http:// to 10.0.2.2 / localhost / 127.0.0.1 (phone: adb reverse tcp:3000 tcp:3000)."
+        }
+    }
 
 android {
     namespace = "com.kharagedition.yiglychecker"
@@ -45,6 +74,8 @@ android {
         versionName = providers.gradleProperty("versionName").getOrElse("1.30")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "AMPLITUDE_API_KEY", "\"$amplitudeApiKey\"")
 
         vectorDrawables {
             useSupportLibrary = true
@@ -73,11 +104,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField(
-                "String",
-                "BASE_URL",
-                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
-            )
+            buildConfigField("String", "BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "ENV", "\"dev\"")
             versionNameSuffix = "-dev"
         }
@@ -87,11 +114,7 @@ android {
                     debugSymbolLevel = "FULL"
                 }
             }
-            buildConfigField(
-                "String",
-                "BASE_URL",
-                "\"https://yiglychecker-api-db06ea020fe1.herokuapp.com/v1/\""
-            )
+            buildConfigField("String", "BASE_URL", "\"$productionApiUrl\"")
             buildConfigField("String", "ENV", "\"prod\"")
             isMinifyEnabled = true
             proguardFiles(
@@ -105,10 +128,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -156,6 +175,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
 
     // Core Android
@@ -189,7 +214,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
 
     // anonId for the event tracker
-    implementation("androidx.datastore:datastore-preferences:1.1.7")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     // Permissions
     implementation(libs.accompanist.permissions)
@@ -208,9 +233,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.amplitude.analytics)
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
     implementation(libs.firebase.messaging.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.coil.compose)
@@ -226,13 +252,13 @@ dependencies {
     implementation(libs.gson)
 
     // Encrypted storage for JWT tokens
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.security:security-crypto:1.1.0")
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
-    testImplementation("io.mockk:mockk:1.13.5")
-    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("com.google.truth:truth:1.4.5")
 
 
 }

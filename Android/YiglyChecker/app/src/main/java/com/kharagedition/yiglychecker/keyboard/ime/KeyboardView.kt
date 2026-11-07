@@ -90,6 +90,8 @@ object KeyboardMetrics {
     val totalHeight = barHeight + keysHeight
     val keySpacing = 6.dp
     val sidePadding = 3.dp
+    /** Extra height while the ✨ panel shows, so results get room between its controls and buttons. */
+    val assistantExtra = 120.dp
 }
 
 /** The keyboard's colours: light values follow the stock keyboard, dark values its dark appearance; brand accent as on iOS. */
@@ -162,12 +164,12 @@ fun KeyboardScreen(model: KeyboardModel, assistant: KeyboardAssistant, dark: Boo
                     .fillMaxWidth()
                     .background(if (model.showingAssistant) bwColors.panel else colors.keyboardBackground)
                     .padding(bottom = keyboardBottomInset())
-                    .height(KeyboardMetrics.barHeight + keysHeight(model))
+                    .height(KeyboardMetrics.barHeight + bodyHeight(model))
                     .onGloballyPositioned { rootCoordinates = it }
             ) {
                 Column(Modifier.fillMaxSize()) {
                     TopBar(model, assistant, Modifier.height(KeyboardMetrics.barHeight))
-                    Box(Modifier.fillMaxWidth().height(keysHeight(model))) {
+                    Box(Modifier.fillMaxWidth().height(bodyHeight(model))) {
                         when {
                             model.showingAssistant ->
                                 KeyboardAssistantPanel(assistant, onUpgrade = onUpgrade, onClose = { model.showingAssistant = false })
@@ -274,6 +276,10 @@ private fun rowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = 50.dp
 
 /** The number row is 82% of a letter row. */
 private fun numberRowHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp = rowHeight(model) * 0.82f
+
+/** Height under the top bar: the keys, or the ✨ panel (taller, see [KeyboardMetrics.assistantExtra]). */
+private fun bodyHeight(model: KeyboardModel): androidx.compose.ui.unit.Dp =
+    keysHeight(model) + if (model.showingAssistant) KeyboardMetrics.assistantExtra else 0.dp
 
 /** The page shows the number row on top. */
 private fun hasNumberRow(model: KeyboardModel): Boolean = model.numberRow && model.page == KeyboardPage.LETTERS

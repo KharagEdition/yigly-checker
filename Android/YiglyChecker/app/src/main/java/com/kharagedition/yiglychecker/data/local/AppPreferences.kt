@@ -3,6 +3,7 @@ package com.kharagedition.yiglychecker.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserProfile
 import com.kharagedition.yiglychecker.domain.model.UserQuota
@@ -135,5 +136,7 @@ class AppPreferences(context: Context, private val gson: Gson) {
         set(value) {
             if (value == null) prefs.edit().remove(KEY_CACHED_PROFILE).apply()
             else prefs.edit().putString(KEY_CACHED_PROFILE, gson.toJson(value)).apply()
+            // Every profile load, consent switch and sign-out (null) passes here.
+            Analytics.setAnalyticsConsent(value?.consent?.analytics == true)
         }
 }

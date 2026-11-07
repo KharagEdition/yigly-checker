@@ -45,5 +45,6 @@
     <string name="kb_setting_key_preview_desc">Show a larger letter above the key you press.</string>
     <string name="kb_setting_clipboard">Clipboard history</string>
     <string name="kb_setting_clipboard_desc">Tap 📋 in the keyboard to paste something you copied. Items stay on this phone for an hour unless you pin them. Off clears the list.</string>
+    <string name="kb_private_field">Yigly is off in password and private fields. Nothing here is read or sent.</string>
     <string name="kb_sign_in_first">Open the Yigly Checker app and sign in. The keyboard uses the same account.</string>
 </resources>

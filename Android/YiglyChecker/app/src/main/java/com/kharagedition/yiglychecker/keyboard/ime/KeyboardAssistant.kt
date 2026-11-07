@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +27,7 @@ import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.presentation.assistant.HumanizeTab
 import com.kharagedition.yiglychecker.presentation.assistant.ReviewTab
 import com.kharagedition.yiglychecker.presentation.assistant.RewriteTab
@@ -85,10 +84,19 @@ class KeyboardAssistant(
 
     private class Source(val text: String, val isSelection: Boolean)
 
-    /** Why server features can't run right now, or null if they can (the app must be signed in). */
+    /** The current field's rules, set by the service for each field. */
+    var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+
+    /**
+     * Why server features can't run right now, or null if they can: never on a password, incognito
+     * or no-suggestion field (nothing is read from it), and the app must be signed in.
+     */
     val blocker: String?
-        get() = if (tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) null
-        else context.getString(R.string.kb_sign_in_first)
+        get() = when {
+            !privacy.maySend -> context.getString(R.string.kb_private_field)
+            tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) -> null
+            else -> context.getString(R.string.kb_sign_in_first)
+        }
 
     /** Humanize is Premium-only. */
     val humanizeLocked: Boolean get() = !controller.isPaidUser()
@@ -126,6 +134,7 @@ class KeyboardAssistant(
     }
 
     private fun currentSource(): Source? {
+        if (!privacy.maySend) return null
         document.selectedText?.takeIf { it.isNotBlank() }?.let { return Source(it, isSelection = true) }
         val text = document.visibleText()
         return if (text.isBlank()) null else Source(text, isSelection = false)
@@ -134,7 +143,7 @@ class KeyboardAssistant(
     /** Puts [newText] (the whole new text of what was checked) into the field: over the selection, or the whole field. */
     fun writeText(newText: String): Boolean {
         val src = source ?: return false
-        val ok = if (src.isSelection) { document.replaceSelection(newText); true } else document.replaceWhole(src.text, newText)
+        val ok = if (src.isSelection) document.replaceSelection(src.text, newText) else document.replaceWhole(src.text, newText)
         if (ok) source = Source(newText, src.isSelection)
         return ok
     }
@@ -155,16 +164,32 @@ fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, 
                 Text(blocker, fontSize = 13.sp, color = bw.ink2)
                 return@Box
             }
-            val tab by assistant.controller.tab.collectAsState()
-            val write: (String) -> Unit = { assistant.writeText(it) }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                when (tab) {
-                    AssistantTab.REVIEW -> ReviewTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                    AssistantTab.REWRITE -> RewriteTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                    AssistantTab.HUMANIZE -> HumanizeTab(assistant.controller, write, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
-                    AssistantTab.TRANSLATE -> TranslateTab(assistant.controller, write, onUpgrade, onDone = onClose)
-                }
-            }
+            KeyboardAssistantTabs(assistant.controller, { assistant.writeText(it) }, onUpgrade, onClose)
+        }
+    }
+}
+
+/**
+ * The current tab's content in the panel's fixed height. No scrolling wrapper here: each tab scrolls
+ * its own results (a weighted, scrollable area between its controls and its buttons). Inside a
+ * vertically scrolling Column the height is unbounded, Compose measures `weight(1f)` children at
+ * zero height, and the results vanished while the headers and buttons still showed.
+ */
+@Composable
+fun KeyboardAssistantTabs(
+    controller: AssistantController,
+    onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tab by controller.tab.collectAsState()
+    Column(modifier.fillMaxSize()) {
+        when (tab) {
+            AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
+            AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)
         }
     }
 }

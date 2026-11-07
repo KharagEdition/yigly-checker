@@ -1,0 +1,64 @@
+package com.kharagedition.yiglychecker.keyboard.core
+
+/**
+ * What the field being typed in allows, read from its `EditorInfo.inputType` and `imeOptions`
+ * (the keyboard) or `AccessibilityNodeInfo.inputType` (the pill). Plain Kotlin so the rule is
+ * unit-tested; the constants are the framework's (`android.text.InputType`, `EditorInfo`).
+ *
+ * - Password fields (text, web, visible and number passwords): nothing is learned, no suggestions
+ *   or autocorrect, and nothing is read for or sent to the server.
+ * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps) and
+ *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`: nothing is learned or sent; suggestions follow the flag.
+ */
+data class FieldPrivacy(
+    val isPassword: Boolean,
+    val noLearning: Boolean,
+    val noSuggestions: Boolean
+) {
+    /** Words typed here may be remembered (learned words, the Tibetan personal lexicon). */
+    val mayLearn: Boolean get() = !isPassword && !noLearning && !noSuggestions
+
+    /** The suggestion bar and autocorrect may run. */
+    val maySuggest: Boolean get() = !isPassword && !noSuggestions
+
+    /** The field's text may be read and sent for a check, rewrite or translation. */
+    val maySend: Boolean get() = mayLearn
+
+    companion object {
+        val NORMAL = FieldPrivacy(isPassword = false, noLearning = false, noSuggestions = false)
+
+        // android.text.InputType
+        const val TYPE_MASK_CLASS = 0x0000000f
+        const val TYPE_MASK_VARIATION = 0x00000ff0
+        const val TYPE_CLASS_TEXT = 0x00000001
+        const val TYPE_CLASS_NUMBER = 0x00000002
+        const val TYPE_TEXT_VARIATION_PASSWORD = 0x00000080
+        const val TYPE_TEXT_VARIATION_VISIBLE_PASSWORD = 0x00000090
+        const val TYPE_TEXT_VARIATION_WEB_PASSWORD = 0x000000e0
+        const val TYPE_NUMBER_VARIATION_PASSWORD = 0x00000010
+        const val TYPE_TEXT_FLAG_NO_SUGGESTIONS = 0x00080000
+        // android.view.inputmethod.EditorInfo
+        const val IME_FLAG_NO_PERSONALIZED_LEARNING = 0x01000000
+
+        /** True for every password variation, including a password shown in clear ("show password"). */
+        fun isPasswordType(inputType: Int): Boolean {
+            val variation = inputType and TYPE_MASK_VARIATION
+            return when (inputType and TYPE_MASK_CLASS) {
+                TYPE_CLASS_TEXT -> variation == TYPE_TEXT_VARIATION_PASSWORD ||
+                    variation == TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                    variation == TYPE_TEXT_VARIATION_WEB_PASSWORD
+                TYPE_CLASS_NUMBER -> variation == TYPE_NUMBER_VARIATION_PASSWORD
+                else -> false
+            }
+        }
+
+        fun of(inputType: Int, imeOptions: Int = 0): FieldPrivacy {
+            val textClass = (inputType and TYPE_MASK_CLASS) == TYPE_CLASS_TEXT
+            return FieldPrivacy(
+                isPassword = isPasswordType(inputType),
+                noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0,
+                noSuggestions = textClass && (inputType and TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+            )
+        }
+    }
+}

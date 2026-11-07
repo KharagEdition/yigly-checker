@@ -5,6 +5,7 @@
 const mockGetAccess = jest.fn();
 const mockGetCounts = jest.fn();
 const mockAdd = jest.fn();
+const mockRelease = jest.fn();
 
 jest.mock('../../src/services/access.service', () => ({
   accessService: { getAccess: (...a: unknown[]) => mockGetAccess(...a) },
@@ -16,6 +17,15 @@ jest.mock('../../src/repositories/word-usage.repository', () => {
     wordUsageRepository: {
       getCounts: (...a: unknown[]) => mockGetCounts(...a),
       add: (...a: unknown[]) => mockAdd(...a),
+      // The real one runs in a Firestore transaction; here: read the mocked counts, charge via add.
+      reserve: async (uid: string, words: number, extra: boolean, refuse: (c: unknown) => unknown) => {
+        const counts = await mockGetCounts(uid);
+        const refused = refuse(counts);
+        if (refused !== null) return { refused };
+        await mockAdd(uid, words, new Date(), extra);
+        return { reservation: { uid, words, extra, day: 'd', month: 'm' }, counts };
+      },
+      release: (...a: unknown[]) => mockRelease(...a),
     },
   };
 });
@@ -143,6 +153,7 @@ describe('wordQuota middleware', () => {
     mockGetAccess.mockReset();
     mockGetCounts.mockReset();
     mockAdd.mockReset().mockResolvedValue(undefined);
+    mockRelease.mockReset().mockResolvedValue(undefined);
   });
 
   it('refuses text longer than the plan allows with 413', async () => {
@@ -165,22 +176,33 @@ describe('wordQuota middleware', () => {
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'WORD_LIMIT_REACHED' }));
   });
 
-  it('lets the request through and records words only after a successful response', async () => {
+  it('charges the words before the request runs and keeps them after a successful response', async () => {
     mockGetAccess.mockResolvedValue(free);
     mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
+    const { next, res } = await run({ text: 'one two three' });
+    expect(next).toHaveBeenCalledWith();
+    expect(mockAdd).toHaveBeenCalledWith('u1', 3, expect.any(Date), false);
+    res.emit('finish');
+    expect(mockAdd).toHaveBeenCalledTimes(1);
+    expect(mockRelease).not.toHaveBeenCalled();
+  });
+
+  it('refunds failed requests', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
+    const { res } = await run({ text: 'one two' }, 500);
+    res.emit('finish');
+    expect(mockRelease).toHaveBeenCalledWith(expect.objectContaining({ uid: 'u1', words: 2, extra: false }));
+  });
+
+  it('charges after a successful response when the check failed open', async () => {
+    mockGetAccess.mockResolvedValue(free);
+    mockGetCounts.mockRejectedValue(new Error('firestore down'));
     const { next, res } = await run({ text: 'one two three' });
     expect(next).toHaveBeenCalledWith();
     expect(mockAdd).not.toHaveBeenCalled();
     res.emit('finish');
     expect(mockAdd).toHaveBeenCalledWith('u1', 3, expect.any(Date), false);
-  });
-
-  it('does not charge failed requests', async () => {
-    mockGetAccess.mockResolvedValue(free);
-    mockGetCounts.mockResolvedValue({ today: 0, thisMonth: 0, extrasToday: 0, extrasThisMonth: 0 });
-    const { res } = await run({ text: 'one two' }, 500);
-    res.emit('finish');
-    expect(mockAdd).not.toHaveBeenCalled();
   });
 
   it('locks tone, translation and content once the Free extras allowance is used, but not grammar', async () => {

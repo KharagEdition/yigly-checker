@@ -2,17 +2,19 @@ import SwiftUI
 import UIKit
 import YiglyCore
 
-/// The ✨ panel (docs/design/ASSISTANT.md): Check · Rewrite · Humanize · Translate
+/// The ✨ panel (docs/design/ASSISTANT.md): Review · Rewrite · Humanize · Translate
 /// on the text the keyboard can see (or the selection). Server features need Full
 /// Access and a signed-in app; typing never does.
 ///
-/// Nothing is sent just because the panel or a tab opened — except one quota read
-/// (`GET /v1/user/quota`) per opening, so the panel knows the plan and the Free
-/// extras lock. Rewrite's rules live in `AssistantRewriteState` (YiglyCore, tested).
+/// As on Android, the panel opens on Review and checks the text straight away (the free
+/// grammar check, the one request the design lets run on open; `AssistantReview`, tested),
+/// plus one quota read (`GET /v1/user/quota`) per opening, so the panel knows the plan and
+/// the Free extras lock. Every other tab waits for a tap. Rewrite's rules live in
+/// `AssistantRewriteState` (YiglyCore, tested).
 @MainActor
 final class AssistantModel: ObservableObject {
     enum Feature: String, CaseIterable, Identifiable {
-        case check = "Check", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
+        case check = "Review", rewrite = "Rewrite", humanize = "Humanize", translate = "Translate"
         var id: String { rawValue }
     }
 
@@ -76,6 +78,10 @@ final class AssistantModel: ObservableObject {
     private var checkLog: [String: FeedbackRequest.SuggestionStatus] = [:]
     /// Counts checks, so a result without a request id still has its own feedback key.
     private var checkRuns = 0
+    /// The text the last finished check was for, so Review doesn't check the same text twice.
+    private var checkedText: String?
+    /// Closes the panel ("All done" › Close). Set by the keyboard model.
+    var onClose: (() -> Void)?
     private var task: Task<Void, Never>?
     private var quotaTask: Task<Void, Never>?
 
@@ -98,18 +104,38 @@ final class AssistantModel: ObservableObject {
 
     // MARK: - Opening
 
-    /// The panel became visible. Pre-selects the saved Rewrite style (no request)
-    /// and reads the quota once.
+    /// The panel became visible: opens on Review, which checks the text if there is any (as on
+    /// Android), pre-selects the saved Rewrite style (no request) and reads the quota once.
     func panelOpened() {
         rewrite.open(preferred: preferences.tone, text: host.flatMap { currentSource($0) }?.text)
+        if feature != .check {
+            cancel()
+            feature = .check
+        }
         loadQuota()
+        reviewIfNeeded()
     }
 
     /// The panel closed or the keyboard went away. An open 👎 sheet still sends its 👎.
+    /// The next opening checks again, as Android resets its session.
     func panelClosed() {
         cancel()
         feedback.dismiss()
+        checkedText = nil
+        checkPhase = .idle
     }
+
+    /// Review's own check: runs when the panel or the tab opens, if the text is new.
+    private func reviewIfNeeded() {
+        guard blocker == nil, let host else { return }
+        let text = currentSource(host)?.text
+        guard AssistantReview.shouldCheck(text: text, checkedText: checkedText,
+                                          isChecking: checkPhase == .loading) else { return }
+        runCheck()
+    }
+
+    /// There is text to work on (the selection or the field's visible text).
+    var hasText: Bool { host.map { currentSource($0) != nil } ?? false }
 
     func select(_ feature: Feature) {
         guard feature != self.feature else { return }
@@ -126,6 +152,7 @@ final class AssistantModel: ObservableObject {
             break
         }
         self.feature = feature
+        if feature == .check { reviewIfNeeded() }
     }
 
     /// Stops waiting for a request (panel closed, tab switched).
@@ -151,9 +178,13 @@ final class AssistantModel: ObservableObject {
 
     // MARK: - What the views ask
 
-    /// Why server features can't run right now, or nil if they can.
+    /// Why server features can't run right now, or nil if they can: never on a password,
+    /// code, card or other private field (nothing is read from it).
     var blocker: String? {
         guard let host else { return nil }
+        if !host.fieldPrivacy.maySend {
+            return "Yigly is off in password and private fields. Nothing here is read or sent."
+        }
         if !host.hasFullAccess {
             return "Turn on Allow Full Access for Yigly in Settings › General › Keyboard › Keyboards › Yigly to use Check, Rewrite, Humanize and Translate. Typing works without it."
         }
@@ -198,19 +229,26 @@ final class AssistantModel: ObservableObject {
                                           "text_chars": .int(source.text.count)], screen: Self.screen)
         start { [api] in
             let result = try await api.checkGrammar(source.text)
+            // Model text is untrusted: cleaned before it is shown or typed (`ModelText`).
+            let corrections = result.corrections.map(\.cleaned)
             self.calls[.check] = result.call
-            self.checkOutput = (result.corrected, result.language)
-            self.checkCorrections = result.corrections
-            if !result.corrections.isEmpty {
-                self.analytics.track(.suggestionShown, ["count": .int(result.corrections.count),
+            self.checkOutput = (ModelText.clean(result.corrected, replacing: source.text), result.language)
+            self.checkCorrections = corrections
+            if !corrections.isEmpty {
+                self.analytics.track(.suggestionShown, ["count": .int(corrections.count),
                                                         "language": .string(result.language)], screen: Self.screen)
             }
-            return result.corrections.isEmpty ? .allGood : .corrections(result.corrections)
-        } done: { self.checkPhase = $0 }
+            return corrections.isEmpty ? .allGood : .corrections(corrections)
+        } done: { phase in
+            self.checkPhase = phase
+            // Also after a failure: Review doesn't retry by itself, only "Try again" does (as Android).
+            self.checkedText = source.text
+        }
     }
 
     func apply(_ correction: GrammarCorrection) {
-        guard let doc = host?.document, case .corrections(var remaining) = checkPhase else { return }
+        guard let host, case .corrections(var remaining) = checkPhase else { return }
+        let doc = host.document
         let text = DocumentEditor.snapshot(of: doc).text
         guard let range = CorrectionLocator.range(of: correction, in: text),
               DocumentEditor.replace(range, expected: (text as NSString).substring(with: range),
@@ -221,6 +259,8 @@ final class AssistantModel: ObservableObject {
         remaining.removeAll { $0.id == correction.id }
         checkLog[correction.id] = .accepted
         checkPhase = remaining.isEmpty ? .allGood : .corrections(remaining)
+        // The cards left still apply to the new text: coming back to Review keeps them.
+        checkedText = currentSource(host)?.text
         trackSuggestion(.suggestionAccepted, correction)
     }
 
@@ -237,6 +277,7 @@ final class AssistantModel: ObservableObject {
         let fixed = CorrectionLocator.applying(corrections, to: source.text)
         if replace(source, with: fixed) {
             checkPhase = .allGood
+            checkedText = host.flatMap { currentSource($0) }?.text
             corrections.forEach {
                 checkLog[$0.id] = .accepted
                 trackSuggestion(.suggestionAccepted, $0)
@@ -338,7 +379,7 @@ final class AssistantModel: ObservableObject {
         start { [api] in
             let response = try await api.humanize(source.text, voice: choice.voice, voiceSample: sample)
             self.calls[.humanize] = response.call
-            return .result(response.humanized)
+            return .result(ModelText.clean(response.humanized, replacing: source.text))
         } done: { self.humanizePhase = $0 } failed: { error in
             if (error as? APIError)?.isPremiumRequired == true {
                 self.analytics.track(.paywallViewed, ["trigger": "feature"], screen: Self.screen)
@@ -368,7 +409,7 @@ final class AssistantModel: ObservableObject {
         start { [api] in
             let response = try await api.translate(source.text, to: target)
             self.calls[.translate] = response.call
-            return .result(response.translated)
+            return .result(ModelText.clean(response.translated, replacing: source.text))
         } done: { self.translatePhase = $0 } failed: { error in
             if (error as? APIError)?.isExtrasLimit == true {
                 self.analytics.track(.paywallViewed, ["trigger": "limit"], screen: Self.screen)
@@ -523,6 +564,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentSource(_ host: KeyboardHost) -> Source? {
+        guard host.fieldPrivacy.maySend else { return nil }
         if let selected = host.selectedText, !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return Source(text: selected, isSelection: true)
         }
@@ -532,10 +574,13 @@ final class AssistantModel: ObservableObject {
     }
 
     /// Replaces the selection (typing over it) or the visible text. False if the text changed.
-    private func replace(_ source: Source, with text: String) -> Bool {
-        guard let doc = host?.document else { return false }
+    private func replace(_ source: Source, with output: String) -> Bool {
+        guard let host, host.fieldPrivacy.maySend else { return false }
+        let doc = host.document
+        let text = ModelText.clean(output, replacing: source.text)
         if source.isSelection {
-            // Typing while text is selected replaces the selection.
+            // Typing while text is selected replaces the selection, if it is still the same one.
+            guard host.selectedText == source.text else { return false }
             doc.insertText(text)
             return true
         }

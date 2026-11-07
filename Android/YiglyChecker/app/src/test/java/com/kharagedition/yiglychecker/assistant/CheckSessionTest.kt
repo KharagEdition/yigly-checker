@@ -145,6 +145,37 @@ class CheckSessionTest {
         assertNull(session.undo())
     }
 
+    // AND-6: a rewrite empties field A, the user taps empty field B, then Undo. setText("") alone is
+    // a no-op (same text), so A's history used to survive and Undo wrote A's text into B.
+    @Test
+    fun `undo is forgotten when focus moves to another field with the same text`() = runTest {
+        val session = newSession(FakeAssistantRepository())
+        session.setText("private note")
+        session.replaceWholeText("")
+
+        session.fieldChanged("")
+
+        assertNull(session.undo())
+        assertNull(session.redo())
+        assertNull(session.state.value.undoText)
+        assertEquals("", session.state.value.text)
+    }
+
+    @Test
+    fun `field change drops the old field's fixes and loads the new text`() = runTest {
+        val repo = FakeAssistantRepository().also(::twoFixes)
+        val session = newSession(repo)
+        session.setText(text)
+        session.check()
+        settle()
+
+        session.fieldChanged(text)
+
+        assertEquals(text, session.state.value.text)
+        assertTrue(session.state.value.issues.isEmpty())
+        assertEquals(CheckStatus.IDLE, session.state.value.status)
+    }
+
     @Test
     fun `undo and redo step through each fix`() = runTest {
         val repo = FakeAssistantRepository().also(::twoFixes)

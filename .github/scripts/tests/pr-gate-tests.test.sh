@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Tests for `pr-gate.sh tests` (the "source changes come with test changes" rule) on large diffs.
+# Bug (seen on PR #148): `printf "$big" | grep -q` under `set -o pipefail`. grep -q exits at the
+# first match, printf then dies of SIGPIPE (status 141), so the pipeline counts as "no match" and a
+# real source or test change is missed. A throwaway git repository stands in for the PR.
+# Run: bash .github/scripts/tests/pr-gate-tests.test.sh
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+GATE="$HERE/../pr-gate.sh"
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+PASS=0 FAILN=0
+result() { # NAME PATTERN OUTPUT — passes when OUTPUT has a line containing PATTERN
+  if grep -qF -- "$2" <<<"$3"; then PASS=$((PASS+1)); echo "ok   - $1"
+  else FAILN=$((FAILN+1)); echo "FAIL - $1"; printf '%s\n' "$3" | sed 's/^/       /'; fi
+}
+
+# new_repo DIR — a repository with one base commit; prints nothing
+new_repo() {
+  mkdir -p "$1" && cd "$1" || exit 2
+  git init -q . && git config user.email t@example.invalid && git config user.name test
+  git config core.autocrlf false
+  mkdir -p Desktop/src-tauri/src && echo 'fn main() {}' > Desktop/src-tauri/src/main.rs
+  git add -A && git commit -qm base
+}
+gate_tests() { (cd "$1" && GITHUB_ACTIONS=false bash "$GATE" tests "$(git rev-list --max-parents=0 HEAD)" HEAD 2>&1); }
+
+# 1. Rust source change whose #[test] sits at the top of a ~2 MB diff (the PR #148 case).
+new_repo "$WORK/rust"
+{
+  echo '#[test]'
+  echo 'fn adds() { assert_eq!(1 + 1, 2); }'
+  awk 'BEGIN { for (i = 0; i < 40000; i++) printf "pub const C%d: &str = \"padding padding padding\";\n", i }'
+} >> Desktop/src-tauri/src/main.rs
+git add -A && git commit -qm "big rust change with a test"
+out=$(gate_tests "$WORK/rust")
+result "a #[test] early in a large Rust diff counts as a test change" "desktop: source changes come with test changes" "$out"
+
+# 2. Many changed files with the source file listed first: the source check must still see it,
+#    and a test file listed after thousands of other files must still count.
+new_repo "$WORK/files"
+mkdir -p Desktop/src Desktop/zassets Desktop/zz
+echo 'export const a = 1;' > Desktop/src/a.ts
+i=0
+while [ $i -lt 3000 ]; do echo "$i" > "Desktop/zassets/generated-asset-file-number-$i.txt"; i=$((i + 1)); done
+echo 'test("a", () => {});' > Desktop/zz/a.test.ts
+git add -A && git commit -qm "many files"
+out=$(gate_tests "$WORK/files")
+result "a source file at the top of a long file list is still seen, with the test file at the end" \
+  "desktop: source changes come with test changes" "$out"
+
+# 3. Control: a large source change with no test still fails the rule (the fix must not hide that).
+new_repo "$WORK/notest"
+awk 'BEGIN { for (i = 0; i < 40000; i++) printf "pub const C%d: &str = \"padding padding padding\";\n", i }' \
+  >> Desktop/src-tauri/src/main.rs
+git add -A && git commit -qm "big rust change without a test"
+out=$(gate_tests "$WORK/notest")
+result "a large source change without a test still fails the rule" "desktop: code changed but no tests changed" "$out"
+
+echo "$PASS passed, $FAILN failed"
+[ "$FAILN" = 0 ]
