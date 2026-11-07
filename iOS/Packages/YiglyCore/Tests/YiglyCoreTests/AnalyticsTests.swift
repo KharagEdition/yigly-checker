@@ -60,11 +60,12 @@ final class AnalyticsTests: XCTestCase {
 
     private func make(_ transport: RecordingTransport, clock: TestClock = TestClock(),
                       tokens: TokenStoring = MemoryTokenStore(), autoFlush: Bool = false,
-                      canSend: @escaping () -> Bool = { true }) -> Analytics {
+                      canSend: @escaping () -> Bool = { true },
+                      identified: @escaping () -> Bool = { true }) -> Analytics {
         let analytics = Analytics(defaults: defaults, now: { clock.now }, autoFlush: autoFlush)
         let api = APIClient(baseURL: URL(string: "https://example.test/v1/")!, tokens: tokens,
                             transport: { try await transport.handle($0) })
-        analytics.configure(api: api, device: device, canSend: canSend)
+        analytics.configure(api: api, device: device, canSend: canSend, identified: identified)
         return analytics
     }
 
@@ -228,5 +229,73 @@ final class AnalyticsTests: XCTestCase {
             "error_shown",
         ]
         XCTAssertTrue(Set(AnalyticsEvent.allCases.map(\.rawValue)).isSubset(of: server))
+    }
+
+    // MARK: - Consent and identity (IOS-8)
+
+    func testWithoutConsentBatchesHaveNoStoredIdOrDeviceFields() async throws {
+        let transport = RecordingTransport()
+        let analytics = make(transport, identified: { false })
+
+        analytics.track(.screenViewed, screen: "sign_in")
+        await analytics.flush()
+        analytics.track(.screenViewed, screen: "sign_in")
+        await analytics.flush()
+
+        let first = try transport.json(0), second = try transport.json(1)
+        XCTAssertNil(defaults.string(forKey: Analytics.anonIdKey), "no install id is stored")
+        XCTAssertNotNil(first["anonId"] as? String)
+        XCTAssertEqual(first["anonId"] as? String, second["anonId"] as? String, "one id per process")
+        XCTAssertEqual(first["appVersion"] as? String, "0.1.0")
+        XCTAssertNil(first["osVersion"])
+        XCTAssertNil(first["deviceModel"])
+        XCTAssertNil(first["locale"])
+    }
+
+    func testResetIdentityGivesANewAnonIdAndDropsTheQueue() async throws {
+        let transport = RecordingTransport()
+        let analytics = make(transport)
+        let before = analytics.anonId
+        analytics.track(.screenViewed, screen: "profile")
+
+        analytics.resetIdentity()
+
+        XCTAssertEqual(analytics.queuedCount, 0)
+        XCTAssertNil(defaults.string(forKey: Analytics.anonIdKey))
+        XCTAssertNotEqual(analytics.anonId, before)
+    }
+
+    func testOtherProcessPicksUpTheReset() {
+        // The keyboard process keeps running while the app signs out.
+        let app = Analytics(defaults: defaults, autoFlush: false)
+        let keyboard = Analytics(defaults: defaults, autoFlush: false)
+        let old = keyboard.anonId
+        XCTAssertEqual(app.anonId, old)
+
+        app.resetIdentity()
+
+        XCTAssertNotEqual(keyboard.anonId, old, "not linked to the previous account")
+        XCTAssertEqual(app.anonId, keyboard.anonId)
+    }
+
+    func testConsentIsUnknownUntilTheAppSavesIt() {
+        let consent = AnalyticsConsent(defaults: defaults)
+        XCTAssertFalse(consent.isGranted, "unknown counts as no")
+        consent.save(true)
+        XCTAssertTrue(AnalyticsConsent(defaults: defaults).isGranted, "the keyboard reads the app's copy")
+        consent.save(false)
+        XCTAssertFalse(consent.isGranted)
+        consent.save(true)
+        consent.clear()
+        XCTAssertFalse(consent.isGranted, "cleared on sign-out")
+        XCTAssertFalse(AnalyticsConsent(defaults: nil).isGranted)
+    }
+
+    func testProfileConsentDefaultsMatchTheServer() {
+        XCTAssertTrue(Profile().analyticsConsent)
+        XCTAssertFalse(Profile(ageGroup: "under_18").analyticsConsent)
+        XCTAssertFalse(Profile(consent: .init(analytics: false, marketing: false, research: false)).analyticsConsent)
+        XCTAssertTrue(Profile(ageGroup: "under_18",
+                              consent: .init(analytics: true, marketing: false, research: false)).analyticsConsent)
     }
 }

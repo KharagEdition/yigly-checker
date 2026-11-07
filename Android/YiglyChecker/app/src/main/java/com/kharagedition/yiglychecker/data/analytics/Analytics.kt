@@ -13,6 +13,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.amplitude.android.Amplitude
 import com.amplitude.android.Configuration
+import com.amplitude.android.TrackingOptions
+import com.google.gson.Gson
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.kharagedition.yiglychecker.BuildConfig
@@ -20,6 +22,7 @@ import com.kharagedition.yiglychecker.data.analytics.crash.CrashReporter
 import com.kharagedition.yiglychecker.data.analytics.crash.FirebaseCrashReporter
 import com.kharagedition.yiglychecker.assistant.FeedbackSession
 import com.kharagedition.yiglychecker.data.feedback.FeedbackRequest
+import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -66,6 +69,21 @@ object Analytics : EventSink {
     @Volatile
     private var crashReporter: CrashReporter = CrashReporter.None
 
+    /**
+     * The user's analytics consent (`consent.analytics`, off by default). Third parties (Firebase,
+     * Amplitude) get events and the user id only while it is on; Crashlytics gets the user id only
+     * while it is on. Our backend gets every event and applies consent itself.
+     */
+    @Volatile
+    private var analyticsConsent = false
+
+    @Volatile
+    private var userId: String? = null
+
+    private var gated: List<ConsentGatedDestination> = emptyList()
+    private var firebase: FirebaseAnalytics? = null
+    private var amplitude: Amplitude? = null
+
     @Volatile
     private var api: YiglyCheckerApi? = null
 
@@ -86,6 +104,11 @@ object Analytics : EventSink {
     fun init(context: Context) {
         if (sink != null) return
         appContext = context.applicationContext
+        analyticsConsent = try {
+            AppPreferences(appContext, Gson()).cachedProfile?.consent?.analytics == true
+        } catch (e: Exception) {
+            false
+        }
         val tracker = EventTracker(
             scope = scope,
             device = DeviceInfo(
@@ -127,8 +150,22 @@ object Analytics : EventSink {
 
     /** Ties events and crashes to the signed-in user's backend id; null after sign-out. */
     fun setUser(userId: String?) {
+        this.userId = userId
         sink?.setUserId(userId)
-        crashReporter.setUserId(userId)
+        crashReporter.setUserId(if (analyticsConsent) userId else null)
+    }
+
+    /**
+     * The user's analytics consent changed (profile loaded, switch flipped, signed out = off). Turns
+     * the third-party SDKs on or off and gives them the user id or takes it away.
+     */
+    fun setAnalyticsConsent(enabled: Boolean) {
+        if (enabled == analyticsConsent) return
+        analyticsConsent = enabled
+        firebase?.setAnalyticsCollectionEnabled(enabled && !BuildConfig.DEBUG)
+        amplitude?.configuration?.optOut = !enabled
+        gated.forEach { it.consentChanged() }
+        crashReporter.setUserId(if (enabled) userId else null)
     }
 
     /** `screen_viewed` for [screen], coming [from] the previous one. */
@@ -148,15 +185,41 @@ object Analytics : EventSink {
         backendTracker?.flush()
     }
 
-    /** Debug builds send nothing to Firebase (Analytics and Crashlytics), so test runs don't skew the data. */
-    private fun createDestinations(tracker: EventTracker): List<AnalyticsDestination> = buildList {
-        add(BackendDestination(tracker))
-        add(FirebaseDestination(FirebaseAnalytics.getInstance(appContext).apply {
-            setAnalyticsCollectionEnabled(!BuildConfig.DEBUG)
-        }))
-        if (BuildConfig.AMPLITUDE_API_KEY.isNotBlank()) {
-            add(AmplitudeDestination(Amplitude(Configuration(apiKey = BuildConfig.AMPLITUDE_API_KEY, context = appContext))))
+    /**
+     * Debug builds send nothing to Firebase (Analytics and Crashlytics), so test runs don't skew the
+     * data. Firebase and Amplitude sit behind [ConsentGatedDestination]; neither collects the
+     * advertising id, and Amplitude keeps no IP address, city, location or carrier
+     * (docs/design/FEEDBACK-AND-TRACKING.md: only the install id and the opaque user id).
+     */
+    private fun createDestinations(tracker: EventTracker): List<AnalyticsDestination> {
+        val consent = { analyticsConsent }
+        val thirdParty = buildList {
+            val fb = FirebaseAnalytics.getInstance(appContext).apply {
+                setAnalyticsCollectionEnabled(analyticsConsent && !BuildConfig.DEBUG)
+            }
+            firebase = fb
+            add(ConsentGatedDestination(FirebaseDestination(fb), consent))
+            if (BuildConfig.AMPLITUDE_API_KEY.isNotBlank()) {
+                val amp = Amplitude(
+                    Configuration(
+                        apiKey = BuildConfig.AMPLITUDE_API_KEY,
+                        context = appContext,
+                        optOut = !analyticsConsent,
+                        trackingOptions = TrackingOptions()
+                            .disableAdid()
+                            .disableAppSetId()
+                            .disableIpAddress()
+                            .disableCity()
+                            .disableLatLng()
+                            .disableCarrier()
+                    )
+                )
+                amplitude = amp
+                add(ConsentGatedDestination(AmplitudeDestination(amp), consent))
+            }
         }
+        gated = thirdParty
+        return listOf(BackendDestination(tracker)) + thirdParty
     }
 
     private fun createCrashReporter(): CrashReporter =

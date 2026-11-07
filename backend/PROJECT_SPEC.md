@@ -179,8 +179,8 @@ backend/
 │   │   ├── error.middleware.ts   # Global error handler
 │   │   ├── rateLimit.middleware.ts  # Rate limiting
 │   │   ├── request-id.middleware.ts  # Request ID generation
-│   │   ├── token-quota.middleware.ts # Token quota enforcement
-│   │   ├── user-quota.middleware.ts  # Legacy user quota
+│   │   ├── word-quota.middleware.ts  # Plan word limits (the quota that is enforced)
+│   │   ├── write-caps.middleware.ts  # Body-size and daily caps for /v1/feedback, /v1/events
 │   │   └── validate.middleware.ts # Zod validation wrapper
 │   │
 │   ├── modules/                   # Feature modules (vertical slices)
@@ -466,54 +466,24 @@ function calculateCostUsd(
 
 ---
 
-## 8. Token Quota System
+## 8. Quotas
 
-### Overview
+**Enforced:** word limits per plan, in `middleware/word-quota.middleware.ts` (mounted on every AI
+route). Each request's words are checked and charged in one Firestore transaction
+(`user_word_usage/{uid}`) before the AI call and refunded if the response fails. Limits come from
+the plan (`domain/plans.ts`, admin `wordLimits` config and per-user overrides).
 
-The token quota system enforces per-user daily limits using a **reservation/correction pattern**:
+**Not enforced:** the old token quota. Its middleware (`token-quota.middleware.ts`,
+`user-quota.middleware.ts`) was never mounted and was removed (security audit 2026-11-04, BE-20).
+What is left only records and reports usage:
 
-1. **Estimate**: Before AI call, estimate tokens from request body
-2. **Reserve**: Reserve tokens against daily quota
-3. **Execute**: Call AI provider
-4. **Correct**: Update quota with actual token usage
-
-### Middleware Integration
-
-```typescript
-// Applied to AI endpoints
-import { grammarTokenQuota, toneTokenQuota, translationTokenQuota, contentTokenQuota } from '../middleware/token-quota.middleware';
-
-router.post('/check', grammarTokenQuota(), grammarController.check);
-```
-
-### Token Estimation
-
-```typescript
-// src/utils/token-estimator.ts
-type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content';
-
-async function estimateTokensFromRequest(
-  body: unknown,
-  task: EstimateTask
-): Promise<number>
-```
-
-### Quota Tiers
-
-| Tier | Daily Token Limit |
-|------|-------------------|
-| Free | 100,000 tokens |
-| Paid | 1,000,000 tokens |
-
-### Firestore Schema
-
-```
-tokenQuota/{uid}/dates/{dateKey}
-  - reservationId: string
-  - estimatedTokens: number
-  - actualTokens: number (corrected after AI call)
-  - timestamp: Timestamp
-```
+- `tokenQuotaRepository.recordUsage` still logs token usage per call (services), and
+  `GET /admin/users/:uid/quota` and `GET /admin/token-usage` report it.
+- The admin `tokenLimits` config (`dailyTokens`, `maxRequestTokens`, `tokenMultiplier`) and
+  per-user token overrides limit nothing. `maxRequestTokens` is only echoed in the legacy fields
+  of `GET /v1/user/quota`. The tier set by `PATCH /admin/users/:uid/tier` still matters: it picks
+  the plan.
+- Cost caps per request live in `utils/ai-executor.ts` and the provider budget in `ai_usage`.
 
 ---
 

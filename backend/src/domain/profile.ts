@@ -74,3 +74,16 @@ export function defaultConsent(ageGroup: AgeGroup | undefined, now: string): Pro
     consentedAt: now,
   };
 }
+
+/**
+ * Whether we may keep data that can point back to this person beyond the bare minimum:
+ * the user id and linkable ids on analytics events, and the text in feedback.
+ *
+ * Needs a profile that says the user is not under 18 and has analytics consent on.
+ * No profile yet means the age is not known, so the answer is no until onboarding is done.
+ */
+export function allowsPersonalData(profile: Pick<ProfileDoc, 'ageGroup' | 'consent'> | null | undefined): boolean {
+  if (!profile) return false;
+  if (profile.ageGroup === 'under_18') return false;
+  return profile.consent?.analytics !== false;
+}

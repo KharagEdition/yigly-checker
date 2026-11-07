@@ -4,8 +4,23 @@
  * user gave, the text the model returned, which model and provider answered, the
  * languages, and the user's verdict.
  *
- * Text is stored only because the user chose to send feedback; the forms tell them so.
+ * Text is stored only when the user reported a problem and their profile allows it (not under
+ * 18, analytics consent on), and only for FEEDBACK_TEXT_RETENTION_DAYS. See feedback.router.ts.
  */
+
+/** Days the text of a feedback record is kept; the verdict is kept until the account is deleted. */
+export const FEEDBACK_TEXT_RETENTION_DAYS = 180;
+
+/** The fields of a feedback record that can hold the user's text; the retention job nulls them. */
+export const FEEDBACK_TEXT_FIELDS = [
+  'inputText',
+  'outputText',
+  'comment',
+  'suggestion',
+  'expectedText',
+  'suggestions',
+  'documentTitle',
+] as const;
 
 /** What the feedback is about. `general` = the app, not one result. */
 export const FEEDBACK_FEATURES = [
@@ -95,4 +110,6 @@ export interface FeedbackDoc {
   status: FeedbackStatus;
   reviewNote: string | null;
   reviewedAt: string | null;
+  /** When the text fields are stripped (ISO); null when no text was kept. Older records lack it. */
+  textExpiresAt?: string | null;
 }

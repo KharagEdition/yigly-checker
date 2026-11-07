@@ -18,6 +18,8 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../middleware/validate.middleware';
+import { dailyCaps, maxBodyBytes } from '../../middleware/write-caps.middleware';
+import { SharedCounterStore } from '../../utils/shared-counter';
 import { optionalUid } from '../../utils/optional-uid';
 import { analytics } from '../../analytics/analytics.service';
 import { userFields } from '../../analytics/user-context';
@@ -29,6 +31,7 @@ const MAX_CLOCK_SKEW_MS = 24 * 60 * 60 * 1000;
 
 const eventsLimiter = rateLimit({
   windowMs: 60_000,
+  store: new SharedCounterStore('events'),
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
@@ -42,7 +45,21 @@ function clampTs(ts: string | undefined, now: number): string {
   return Math.abs(t - now) > MAX_CLOCK_SKEW_MS ? new Date(now).toISOString() : new Date(t).toISOString();
 }
 
-router.post('/', eventsLimiter, validate(eventBatchSchema), async (req, res, next) => {
+/**
+ * Sign-in is optional, so cap what one address or account can send (security audit 2026-11-04,
+ * BE-7). A full batch of 50 events is well under 64 KB.
+ */
+const EVENTS_MAX_BODY_BYTES = 64 * 1024;
+const eventsDailyCaps = dailyCaps({
+  name: 'events',
+  perIp: 20_000,
+  perUser: 5_000,
+  global: 1_000_000,
+  code: 'RATE_LIMITED',
+  message: 'Too many event batches today.',
+});
+
+router.post('/', maxBodyBytes(EVENTS_MAX_BODY_BYTES), eventsLimiter, validate(eventBatchSchema), eventsDailyCaps, async (req, res, next) => {
   try {
     const batch = req.body as EventBatch;
     if (analytics.enabled()) {

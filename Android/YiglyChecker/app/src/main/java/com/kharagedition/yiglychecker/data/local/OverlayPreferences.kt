@@ -22,9 +22,14 @@ data class OverlaySettings(
     val compactPill: Boolean = false,
     /** Offer Undo for a few seconds after a change. */
     val showUndo: Boolean = true,
-    /** Packages where the assistant stays off. */
-    val blockedPackages: Set<String> = emptySet()
+    /** Packages the user blocked (pill dropped on the X). */
+    val blockedPackages: Set<String> = emptySet(),
+    /** Packages of [DefaultBlocklist] the user unblocked. */
+    val unblockedDefaults: Set<String> = emptySet()
 ) {
+    /** Every package where the assistant stays off: the user's blocks and the defaults still on. */
+    val allBlocked: Set<String> = blockedPackages + (DefaultBlocklist.packages - unblockedDefaults)
+
     companion object {
         const val MIN_LEVEL = 1
         const val MAX_LEVEL = 5
@@ -50,7 +55,8 @@ class OverlayPreferences(private val prefs: SharedPreferences) {
         pillTransparency = prefs.getInt(KEY_TRANSPARENCY, OverlaySettings.DEFAULT_TRANSPARENCY).coerceLevel(),
         compactPill = prefs.getBoolean(KEY_COMPACT, false),
         showUndo = prefs.getBoolean(KEY_UNDO, true),
-        blockedPackages = prefs.getStringSet(KEY_BLOCKED, emptySet())?.toSet() ?: emptySet()
+        blockedPackages = prefs.getStringSet(KEY_BLOCKED, emptySet())?.toSet() ?: emptySet(),
+        unblockedDefaults = prefs.getStringSet(KEY_UNBLOCKED_DEFAULTS, emptySet())?.toSet() ?: emptySet()
     )
 
     /** Settings now, then again after every change (from the app or the service). */
@@ -71,12 +77,21 @@ class OverlayPreferences(private val prefs: SharedPreferences) {
             .putBoolean(KEY_COMPACT, s.compactPill)
             .putBoolean(KEY_UNDO, s.showUndo)
             .putStringSet(KEY_BLOCKED, s.blockedPackages)
+            .putStringSet(KEY_UNBLOCKED_DEFAULTS, s.unblockedDefaults)
             .apply()
     }
 
-    fun block(packageName: String) = update { it.copy(blockedPackages = it.blockedPackages + packageName) }
+    fun block(packageName: String) = update {
+        it.copy(blockedPackages = it.blockedPackages + packageName, unblockedDefaults = it.unblockedDefaults - packageName)
+    }
 
-    fun unblock(packageName: String) = update { it.copy(blockedPackages = it.blockedPackages - packageName) }
+    /** Turns the assistant back on in [packageName], whether the user or [DefaultBlocklist] blocked it. */
+    fun unblock(packageName: String) = update {
+        it.copy(
+            blockedPackages = it.blockedPackages - packageName,
+            unblockedDefaults = if (packageName in DefaultBlocklist.packages) it.unblockedDefaults + packageName else it.unblockedDefaults
+        )
+    }
 
     fun resetAppearance() = update {
         it.copy(
@@ -102,6 +117,7 @@ class OverlayPreferences(private val prefs: SharedPreferences) {
         const val KEY_COMPACT = "overlay_pill_compact"
         const val KEY_UNDO = "overlay_show_undo"
         const val KEY_BLOCKED = "overlay_blocked_packages"
+        const val KEY_UNBLOCKED_DEFAULTS = "overlay_unblocked_default_packages"
         const val KEY_DEMO_BACKEND = "overlay_demo_backend"
     }
 }

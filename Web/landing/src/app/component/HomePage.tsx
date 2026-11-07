@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation, type Variants } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import Footer from "./Footer";
 import ContactUs from "./ContactUs";
@@ -21,7 +21,7 @@ export default function HomePage() {
   const t = useT();
   // Nav menu state was moved into NavBar component
 
-  const fadeInUp = {
+  const fadeInUp: Variants = {
     hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,

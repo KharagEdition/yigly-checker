@@ -68,10 +68,38 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   Keyboard Clicks on in Settings › Sounds & Haptics.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
+- **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
+  **Number row** (`numberRow`: 1–0, or ༡–༠ on the Tibetan standard layout, 82 % of a row,
+  letter pages only), **Keyboard height** (`keyboardHeight`: short 0.88 / normal / tall 1.12
+  × 50 pt rows) and **Key preview** (`keyPreview`: off hides the balloon; the long-press strip
+  still opens). Every page keeps the letter page's height, so 123 doesn't change the keyboard's
+  shape. Heights are computed by `KeyboardSizing` (YiglyCore, tested), the same rules as Android.
+- **Space-bar slide**: slide a finger along space to move the cursor (12 pt per character);
+  the slide types no space.
+- **🙂 Emoji page**: Recent (`recentEmoji`, 32, shared key with Android) and Smileys, People,
+  Hearts, Animals, Food, Activity, Travel, Objects, Symbols (`EmojiCatalog`, the same Unicode
+  blocks as Android; only what this iOS knows as emoji), an 8-column grid, ABC/ཀཁག and ⌫.
+  Emoji typed in a password or private field are not added to Recent.
+- **📋 Clipboard page**: what you copied in the last hour and pinned items (`ClipboardHistory`,
+  20 items, 5,000 characters each, same rules as Android); tap to paste, pin, ×, Clear. iOS
+  doesn't tell a keyboard when you copy, so the pasteboard is read only when you open 📋 (and
+  only if its change count moved since the last read); items password managers mark concealed
+  are skipped. Needs Full Access and *Clipboard history* on (`clipboardHistoryEnabled`, off
+  clears the list). Stored like the check history: its own file in the App Group with
+  complete data protection, not backed up, deleted on sign-out. In password, code, card, PIN
+  and no-autocorrect fields (`FieldPrivacy.mayUseClipboard`) the pasteboard isn't read and the
+  page shows no items.
+- **⚙ in the bar** opens the app on Settings (`yiglychecker://keyboard-settings`,
+  `AppDeepLink`). Keyboards can't call `UIApplication.open`, so it goes through the responder
+  chain like other keyboards do.
 
 **✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
-needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Humanize · Translate**.
-- **Check**: tap *Check* (`/v1/grammar/check-v2`), then *Accept* / *Dismiss* each card or *Fix all*.
+needs *Allow Full Access* and a signed-in app. Tabs: **Review · Rewrite · Humanize · Translate**.
+- **Review** (as on Android): the panel opens on Review and checks the text straight away
+  (`/v1/grammar/check-v2`, free; the one request the design lets run on open). Not again for the
+  same text while the panel stays open; closing the panel resets it (`AssistantReview`, YiglyCore).
+  "Review suggestions · N suggestions", the cards (*Accept* / *Dismiss*), *Accept all (N)* at the
+  bottom; "All done" with *Close*; "Write something first" when the field is empty.
 - **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
   The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
   your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
@@ -85,9 +113,12 @@ needs *Allow Full Access* and a signed-in app. Tabs: **Check · Rewrite · Human
 - **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
   `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
   with a notice card and *Upgrade* (opens the website's pricing). The panel reads
-  `GET /v1/user/quota` once each time it opens; nothing else is sent until a tap.
+  `GET /v1/user/quota` once each time it opens; apart from Review's check, nothing else is sent until a tap.
 - Works on the selection if there is one, otherwise on the text the keyboard can see.
-  Results scroll inside the panel (it keeps the keyboard's height).
+  The keyboard is 120 pt taller while the panel shows (that extra gives way to keep the keyboard
+  within 60 % of the screen in landscape), and it closes when the keyboard hides. Each tab scrolls its own results between
+  its controls and its buttons; there is no outer scroll view (on Android one measured the
+  results at zero height, fixed in PR #153).
 
 Typing and English suggestions work offline and without Full Access.
 
@@ -96,9 +127,9 @@ Typing and English suggestions work offline and without Full Access.
 | Tab | What it shows | Backend |
 |---|---|---|
 | **Home** | Keyboard setup steps and a field to try the keyboard. | — |
-| **History** | Results of Check, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
+| **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
 | **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
-| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics, keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
 
 **Premium** uses StoreKit 2 auto-renewing subscriptions
 (`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
@@ -183,6 +214,16 @@ Access, which the ✨ features need anyway.
 8. Turn the keyboard on: Settings › General › Keyboard › Keyboards › Add New
    Keyboard › Yigly, then turn on *Allow Full Access* for the ✨ features.
 
+### Package versions
+
+`project.yml` pins Firebase and GoogleSignIn to exact versions, and the lock file
+`YiglyChecker.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is
+committed (the only file of the generated project that is), so every build resolves the
+same versions of their dependencies too. To upgrade: change the version in `project.yml`,
+run `xcodegen`, *File › Packages › Update to Latest Package Versions* in Xcode, and commit
+both files. If `xcodegen` ever removes the lock file, restore it with
+`git checkout -- YiglyChecker.xcodeproj` before opening Xcode.
+
 Core tests (no simulator needed): `cd iOS/Packages/YiglyCore && swift test`.
 They also run on Windows/Linux with Docker (YiglyCore has no UIKit). Mount the
 whole repository: the keyboard tests read `shared/keyboard-fixtures`, the test
@@ -242,6 +283,12 @@ These behave differently per host app and can't be verified in code:
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
   - Dark mode in a field with `keyboardAppearance = .dark` while the system is
     light (e.g. some password fields), and the reverse; the ✨ panel in both.
+  - Number row, Keyboard height and Key preview from Settings take effect the next time the
+    keyboard appears; the keyboard grows 120 pt with ✨ open and shrinks back.
+  - Space-bar slide moves the cursor in Notes, Messages and Safari; ⚙ opens the app on Settings.
+  - 🙂 page: Recent fills as you tap, categories scroll; 📋 page: copy in Safari, open 📋, the
+    item shows; whether iOS shows an "Allow Paste" prompt to the keyboard; concealed items
+    (a password copied from Passwords/1Password) are skipped.
 
 ## Next steps
 

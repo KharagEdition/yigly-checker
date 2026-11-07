@@ -2,7 +2,6 @@ package com.kharagedition.yiglychecker.di
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
@@ -33,12 +32,6 @@ object AppModule {
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance()
-    }
-
-    @Provides
-    @Singleton
-    fun provideFirebaseFirestore(): FirebaseFirestore {
-        return FirebaseFirestore.getInstance()
     }
 
     @Provides
@@ -87,11 +80,10 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(
         firebaseAuth: FirebaseAuth,
-        firebaseFirestore: FirebaseFirestore,
         api: YiglyCheckerApi,
         tokenManager: TokenManager
     ): AuthRepository {
-        return AuthRepositoryImpl(firebaseAuth, firebaseFirestore, api, tokenManager)
+        return AuthRepositoryImpl(firebaseAuth, api, tokenManager)
     }
 
     @Provides

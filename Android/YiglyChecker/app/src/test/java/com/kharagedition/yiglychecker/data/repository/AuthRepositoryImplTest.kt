@@ -6,7 +6,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GetTokenResult
 import com.google.firebase.auth.UserProfileChangeRequest
-import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
@@ -48,7 +47,7 @@ class AuthRepositoryImplTest {
         coEvery { api.login(capture(request)) } returns
             Response.success(ApiResponse(success = true, data = LoginResponseData("access", "refresh")))
 
-        repo = AuthRepositoryImpl(auth, mockk<FirebaseFirestore>(relaxed = true), api, tokens)
+        repo = AuthRepositoryImpl(auth, api, tokens)
         repo.displayNameChange = { mockk<UserProfileChangeRequest>() }
     }
 

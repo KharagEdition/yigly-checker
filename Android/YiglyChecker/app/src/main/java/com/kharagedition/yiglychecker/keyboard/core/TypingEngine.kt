@@ -48,6 +48,11 @@ class TypingEngine(
 
     /** The text field. Set by the IME. */
     var document: TextDocument? = null
+    /**
+     * What the current field allows, set by the IME for each field. In password and incognito
+     * fields nothing is learned; in password and no-suggestion fields the bar and autocorrect are off.
+     */
+    var privacy: FieldPrivacy = FieldPrivacy.NORMAL
     /** Called for the 🌐 key. */
     var onNextKeyboard: (() -> Unit)? = null
 
@@ -162,7 +167,7 @@ class TypingEngine(
         val doc = document ?: return
         if (script == Script.TIBETAN) { chooseTibetan(suggestion, doc); return }
         val context = TypingContext.of(doc.textBeforeCursor)
-        if (suggestion.kind == Suggestion.Kind.VERBATIM) english.learn(suggestion.text)
+        if (suggestion.kind == Suggestion.Kind.VERBATIM && privacy.mayLearn) english.learn(suggestion.text)
         replaceCurrentWord(context.currentWord, suggestion.text)
         doc.insertText(" ")
         undoableAutocorrect = null
@@ -173,7 +178,7 @@ class TypingEngine(
         commitWylie()
         val before = doc.textBeforeCursor
         val context = TibetanText.typingContext(before)
-        if (suggestion.kind == Suggestion.Kind.VERBATIM) tibetan?.learn(suggestion.text)
+        if (suggestion.kind == Suggestion.Kind.VERBATIM && privacy.mayLearn) tibetan?.learn(suggestion.text)
         replaceCurrentWord(TibetanText.trailingSyllable(before), suggestion.text)
         doc.insertText(TibetanScript.TSHEG)
         observeCommit(suggestion.text, context)
@@ -187,8 +192,7 @@ class TypingEngine(
         val before = doc.textBeforeCursor
         val context = TibetanText.typingContext(before)
         var committed = context.currentWord
-        val autocorrectOn = settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true
-        if (autocorrectOn && context.currentWord.isNotEmpty()) {
+        if (autocorrectOn() && context.currentWord.isNotEmpty()) {
             val fix = tibetan?.autocorrection(context.currentWord, context)
             if (fix != null && fix != context.currentWord) {
                 val typed = TibetanText.trailingSyllable(before)
@@ -201,7 +205,11 @@ class TypingEngine(
         observeCommit(committed, context)
     }
 
+    private fun autocorrectOn(): Boolean =
+        privacy.maySuggest && (settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true)
+
     private fun observeCommit(text: String, context: TypingContext) {
+        if (!privacy.mayLearn) return
         val observer = tibetan as? CommitObserving ?: return
         var history = context.previousWords
         // A tapped word or a split fix can hold several syllables.
@@ -305,8 +313,7 @@ class TypingEngine(
         }
 
         val context = TypingContext.of(before)
-        val autocorrectOn = settings.getBoolean(KeyboardSettings.Key.AUTOCORRECT) ?: true
-        if (autocorrectOn) {
+        if (autocorrectOn()) {
             val fix = english.autocorrection(context.currentWord, context)
             if (fix != null && fix != context.currentWord) {
                 replaceCurrentWord(context.currentWord, fix)
@@ -327,7 +334,7 @@ class TypingEngine(
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
             replaceCurrentWord(undo.replacement, undo.typed)
-            (if (script == Script.TIBETAN) tibetan else english)?.learn(undo.typed)
+            if (privacy.mayLearn) (if (script == Script.TIBETAN) tibetan else english)?.learn(undo.typed)
             undoableAutocorrect = null
             return
         }
@@ -374,6 +381,7 @@ class TypingEngine(
         }
 
         suggestions = when {
+            !privacy.maySuggest -> emptyList()
             script == Script.ENGLISH -> english.suggestions(TypingContext.of(before))
             page == KeyboardPage.LETTERS && wylieBuffer.isEmpty() ->
                 tibetan?.suggestions(TibetanText.typingContext(before)) ?: emptyList()

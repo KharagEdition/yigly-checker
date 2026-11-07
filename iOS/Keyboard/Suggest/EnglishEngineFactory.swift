@@ -24,11 +24,11 @@ enum EnglishEngineFactory {
     }
 
     /// The letter page of `EnglishLayout`, in key-width units. Rows are as
-    /// tall as `KeysView` makes them on a 390-pt-wide iPhone.
+    /// tall as `KeysView` makes them on a 390-pt-wide iPhone at the default height.
     static var geometry: KeyboardGeometry {
         let rows = EnglishLayout.rows(page: .letters, showGlobe: false, returnLabel: "return")
         let unit = (390 - KeyboardMetrics.sidePadding * 2) / 10
-        let rowHeight = (KeyboardMetrics.keysHeight - 8) / CGFloat(rows.count)
+        let rowHeight = CGFloat(KeyboardSizing.baseRowHeight)
         return KeyboardGeometry(
             rows: rows.map { row in
                 row.map { key -> (character: Character?, width: Double) in

@@ -9,7 +9,8 @@
  *     updatedAt: ISO
  *
  * Both counters are bumped on every request, so switching a user between daily and
- * monthly plans needs no migration.
+ * monthly plans needs no migration. Requests are charged up front by `reserve` (check and
+ * charge in one transaction) and refunded by `release` if they fail.
  */
 import * as admin from 'firebase-admin';
 import { firestoreDb } from '../config/firebase';
@@ -43,38 +44,81 @@ export interface UsageCounts {
   extrasThisMonth: number;
 }
 
+/** Words taken by `reserve`, to give back with `release` if the request fails. */
+export interface WordReservation {
+  uid: string;
+  words: number;
+  extra: boolean;
+  /** The periods the words were counted in (a request can finish after midnight UTC). */
+  day: string;
+  month: string;
+}
+
+function countsFrom(data: admin.firestore.DocumentData | undefined, day: string, month: string): UsageCounts {
+  return {
+    today: data?.days?.[day] ?? 0,
+    thisMonth: data?.months?.[month] ?? 0,
+    extrasToday: data?.extrasDays?.[day] ?? 0,
+    extrasThisMonth: data?.extrasMonths?.[month] ?? 0,
+  };
+}
+
+function incrementFields(words: number, day: string, month: string, extra: boolean, now: Date) {
+  const inc = admin.firestore.FieldValue.increment(words);
+  return {
+    days: { [day]: inc },
+    months: { [month]: inc },
+    ...(extra ? { extrasDays: { [day]: inc }, extrasMonths: { [month]: inc } } : {}),
+    updatedAt: now.toISOString(),
+  };
+}
+
 export const wordUsageRepository = {
   async getCounts(uid: string, now = new Date()): Promise<UsageCounts> {
     const doc = await firestoreDb.collection(WORD_USAGE_COLLECTION).doc(uid).get();
-    const data = doc.data();
-    const day = periodKey('day', now);
-    const month = periodKey('month', now);
-    return {
-      today: data?.days?.[day] ?? 0,
-      thisMonth: data?.months?.[month] ?? 0,
-      extrasToday: data?.extrasDays?.[day] ?? 0,
-      extrasThisMonth: data?.extrasMonths?.[month] ?? 0,
-    };
+    return countsFrom(doc.data(), periodKey('day', now), periodKey('month', now));
   },
 
   /** Add a request's words; `extra` also counts them against the extra tools' allowance. */
   async add(uid: string, words: number, now = new Date(), extra = false): Promise<void> {
     if (words <= 0) return;
-    const day = periodKey('day', now);
-    const month = periodKey('month', now);
-    const inc = admin.firestore.FieldValue.increment(words);
     await firestoreDb
       .collection(WORD_USAGE_COLLECTION)
       .doc(uid)
-      .set(
-        {
-          days: { [day]: inc },
-          months: { [month]: inc },
-          ...(extra ? { extrasDays: { [day]: inc }, extrasMonths: { [month]: inc } } : {}),
-          updatedAt: now.toISOString(),
-        },
-        { merge: true },
-      );
+      .set(incrementFields(words, periodKey('day', now), periodKey('month', now), extra, now), { merge: true });
+  },
+
+  /**
+   * Check and charge in one Firestore transaction (security audit 2026-11-04, BE-6), so parallel
+   * requests can't all pass the check before any of them is charged. `refuse` sees the counts
+   * before this request and returns why it is refused, or null to charge `words` now.
+   */
+  async reserve<R>(
+    uid: string,
+    words: number,
+    extra: boolean,
+    refuse: (counts: UsageCounts) => R | null,
+    now = new Date(),
+  ): Promise<{ refused: R } | { reservation: WordReservation; counts: UsageCounts }> {
+    const day = periodKey('day', now);
+    const month = periodKey('month', now);
+    const ref = firestoreDb.collection(WORD_USAGE_COLLECTION).doc(uid);
+    return firestoreDb.runTransaction(async (tx) => {
+      const counts = countsFrom((await tx.get(ref)).data(), day, month);
+      const refused = refuse(counts);
+      if (refused !== null) return { refused };
+      if (words > 0) tx.set(ref, incrementFields(words, day, month, extra, now), { merge: true });
+      return { reservation: { uid, words, extra, day, month }, counts };
+    });
+  },
+
+  /** Give back a reservation's words (the request failed). */
+  async release(r: WordReservation, now = new Date()): Promise<void> {
+    if (r.words <= 0) return;
+    await firestoreDb
+      .collection(WORD_USAGE_COLLECTION)
+      .doc(r.uid)
+      .set(incrementFields(-r.words, r.day, r.month, r.extra, now), { merge: true });
   },
 };
 

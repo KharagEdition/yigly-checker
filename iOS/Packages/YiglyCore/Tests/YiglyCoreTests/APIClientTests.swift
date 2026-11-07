@@ -129,4 +129,47 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(tokens.refreshToken, "R")
         XCTAssertNil(stub.requests.first?.value(forHTTPHeaderField: "Authorization"))
     }
+
+    // Sign-out after the access token expired must still reach the backend with a valid token,
+    // or the refresh token is never revoked.
+    func testLogoutRefreshesOn401ThenRevokes() async {
+        let stub = StubTransport([
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"expired","statusCode":401}}"#),
+            (200, #"{"success":true,"data":{"accessToken":"A2"}}"#),
+            (200, #"{"success":true}"#),
+        ])
+        let tokens = MemoryTokenStore(accessToken: "A1", refreshToken: "R1")
+        let api = client(stub, tokens: tokens)
+
+        await api.logout()
+
+        XCTAssertEqual(stub.requests.map { $0.url?.path }, ["/v1/auth/logout", "/v1/auth/refresh", "/v1/auth/logout"])
+        XCTAssertEqual(stub.requests[0].value(forHTTPHeaderField: "Authorization"), "Bearer A1")
+        XCTAssertEqual(stub.requests[2].value(forHTTPHeaderField: "Authorization"), "Bearer A2")
+        XCTAssertNil(tokens.accessToken)
+        XCTAssertNil(tokens.refreshToken)
+    }
+
+    func testLogoutClearsTokensWhenRefreshFails() async {
+        let stub = StubTransport([
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"expired","statusCode":401}}"#),
+            (401, #"{"success":false,"error":{"code":"INVALID_TOKEN","message":"revoked","statusCode":401}}"#),
+        ])
+        let tokens = MemoryTokenStore(accessToken: "A1", refreshToken: "R1")
+
+        await client(stub, tokens: tokens).logout()
+
+        XCTAssertEqual(stub.requests.count, 2)
+        XCTAssertNil(tokens.accessToken)
+        XCTAssertNil(tokens.refreshToken)
+    }
+
+    func testLogoutWithoutSessionSendsNothing() async {
+        let stub = StubTransport([])
+        let tokens = MemoryTokenStore()
+
+        await client(stub, tokens: tokens).logout()
+
+        XCTAssertTrue(stub.requests.isEmpty)
+    }
 }

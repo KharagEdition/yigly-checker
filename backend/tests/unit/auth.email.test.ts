@@ -22,6 +22,9 @@ jest.mock('../../src/config/firebase', () => ({
     }),
   },
 }));
+jest.mock('../../src/repositories/blocklist.repository', () => ({
+  blocklistRepository: { isBlocked: async () => false },
+}));
 jest.mock('../../src/analytics/user-context', () => ({ userFields: async () => ({}) }));
 jest.mock('../../src/analytics/analytics.service', () => ({ analytics: { track: () => undefined } }));
 

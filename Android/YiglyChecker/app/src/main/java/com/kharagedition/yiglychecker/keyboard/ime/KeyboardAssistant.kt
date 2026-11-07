@@ -27,6 +27,7 @@ import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.presentation.assistant.HumanizeTab
 import com.kharagedition.yiglychecker.presentation.assistant.ReviewTab
 import com.kharagedition.yiglychecker.presentation.assistant.RewriteTab
@@ -83,10 +84,19 @@ class KeyboardAssistant(
 
     private class Source(val text: String, val isSelection: Boolean)
 
-    /** Why server features can't run right now, or null if they can (the app must be signed in). */
+    /** The current field's rules, set by the service for each field. */
+    var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+
+    /**
+     * Why server features can't run right now, or null if they can: never on a password, incognito
+     * or no-suggestion field (nothing is read from it), and the app must be signed in.
+     */
     val blocker: String?
-        get() = if (tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) null
-        else context.getString(R.string.kb_sign_in_first)
+        get() = when {
+            !privacy.maySend -> context.getString(R.string.kb_private_field)
+            tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) -> null
+            else -> context.getString(R.string.kb_sign_in_first)
+        }
 
     /** Humanize is Premium-only. */
     val humanizeLocked: Boolean get() = !controller.isPaidUser()
@@ -124,6 +134,7 @@ class KeyboardAssistant(
     }
 
     private fun currentSource(): Source? {
+        if (!privacy.maySend) return null
         document.selectedText?.takeIf { it.isNotBlank() }?.let { return Source(it, isSelection = true) }
         val text = document.visibleText()
         return if (text.isBlank()) null else Source(text, isSelection = false)
@@ -132,7 +143,7 @@ class KeyboardAssistant(
     /** Puts [newText] (the whole new text of what was checked) into the field: over the selection, or the whole field. */
     fun writeText(newText: String): Boolean {
         val src = source ?: return false
-        val ok = if (src.isSelection) { document.replaceSelection(newText); true } else document.replaceWhole(src.text, newText)
+        val ok = if (src.isSelection) document.replaceSelection(src.text, newText) else document.replaceWhole(src.text, newText)
         if (ok) source = Source(newText, src.isSelection)
         return ok
     }

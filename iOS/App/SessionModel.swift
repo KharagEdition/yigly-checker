@@ -219,15 +219,24 @@ final class SessionModel: ObservableObject {
         do {
             let profile = try await api.getProfile()
             SharedPreferencesStore().save(profile?.preferences)
+            // The keyboard sends events only with the account's analytics consent.
+            AnalyticsConsent().save((profile ?? Profile()).analyticsConsent)
         } catch {
             // Offline or signed out: keep what the keyboard already has.
         }
     }
 
-    /// Also "Use a different email" on "Check your inbox".
+    /// Also "Use a different email" on "Check your inbox". Clears what this account left on
+    /// the phone for the keyboard: preferences, the history of checked text, copied text (📋), the analytics
+    /// consent, and the analytics id (events after this can't be linked to the account).
     func signOut() async {
+        await Analytics.shared.flush()
         await api.logout()
         SharedPreferencesStore().clear()
+        HistoryStore.shared.clear()
+        ClipboardHistory.shared.clearAll()
+        AnalyticsConsent().clear()
+        Analytics.shared.resetIdentity()
         GIDSignIn.sharedInstance.signOut()
         if Auth.isConfigured { try? Auth.auth().signOut() }
         userName = nil

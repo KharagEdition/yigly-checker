@@ -73,7 +73,7 @@ bad()  { FAILN=$((FAILN+1)); echo "FAIL - $1"; [ -n "${2:-}" ] && printf '%s\n' 
 check() { if eval "$2"; then ok "$1"; else bad "$1" "${3:-}"; fi; }
 # env_value NAME — the value the container got for NAME (empty if not passed)
 env_value() { tr '\0' '\n' < "$STATE/env.lines" | sed -n "s/^$1=//p" | head -1; }
-has_env() { tr '\0' '\n' < "$STATE/env.lines" | grep -q "^$1="; }
+has_env() { grep -q "^$1=" <<<"$(tr '\0' '\n' < "$STATE/env.lines")"; }
 
 boot() { # AI_PROVIDER
   STATE="$WORK/$1"; mkdir -p "$STATE"; export STATE

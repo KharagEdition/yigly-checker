@@ -42,7 +42,7 @@ export function replaceScope(editor: Editor, scope: Scope, text: string) {
     const inline = content.length === 1 ? content[0].content ?? [] : content;
     editor.chain().focus().insertContentAt(scope.range, inline).run();
   } else {
-    editor.chain().focus().setContent({ type: "doc", content }, true).run();
+    editor.chain().focus().setContent({ type: "doc", content }, { emitUpdate: true }).run();
   }
 }
 

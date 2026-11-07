@@ -171,7 +171,9 @@ public struct AssistantRewriteState: Equatable, Sendable {
     public mutating func finish(_ request: Request, texts: [String], call: AICall? = nil) {
         guard running == request.style, request.text == text else { return }
         running = nil
-        var versions = texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        // Model text is untrusted: no hidden characters, newlines only if the source had them.
+        var versions = texts.map { ModelText.clean($0, replacing: request.text).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
         if request.style == .improve {
             let source = request.text.trimmingCharacters(in: .whitespacesAndNewlines)
             versions.removeAll { $0 == source }

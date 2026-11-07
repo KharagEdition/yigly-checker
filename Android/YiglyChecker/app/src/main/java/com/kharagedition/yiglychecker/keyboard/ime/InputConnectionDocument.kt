@@ -109,8 +109,15 @@ class InputConnectionDocument(
         return com.kharagedition.yiglychecker.keyboard.core.DocumentEditor.replaceAll(expected, replacement, this)
     }
 
-    /** Types over the selection. */
-    fun replaceSelection(replacement: String) {
-        connection()?.commitText(replacement, 1)
+    /**
+     * Types [replacement] over the selection if it still is [expected]. Returns false, changing
+     * nothing, when the user selected something else (or nothing) while the result was on its way.
+     * The selection is gone afterwards, so a second fix to the same text is refused rather than
+     * typed in again at the cursor.
+     */
+    fun replaceSelection(expected: String, replacement: String): Boolean {
+        val ic = connection() ?: return false
+        if (ic.getSelectedText(0)?.toString() != expected) return false
+        return ic.commitText(replacement, 1)
     }
 }
