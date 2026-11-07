@@ -1,12 +1,18 @@
 /**
- * "3 more" in the apps: `fresh` gives the request a one-off cache key, so new versions are written.
+ * "3 more" in the apps: `fresh` skips the cache both ways, so new versions are written and nothing
+ * is stored that no request would ever read (audit LLM-9).
  */
 
-const cacheKeys: Record<string, unknown>[] = [];
+const cacheCalls: { params: Record<string, unknown>; bypass?: boolean }[] = [];
 
 jest.mock('../../src/utils/cache', () => ({
-  withCache: async (_service: string, params: Record<string, unknown>, fn: () => Promise<unknown>) => {
-    cacheKeys.push(params);
+  withCache: async (
+    _service: string,
+    params: Record<string, unknown>,
+    fn: () => Promise<unknown>,
+    options: { bypass?: boolean } = {},
+  ) => {
+    cacheCalls.push({ params, bypass: options.bypass });
     return fn();
   },
 }));
@@ -29,7 +35,7 @@ describe('tone fresh flag', () => {
     expect(toneAdjustSchema.parse({ text: 'hi', tone: 'simple', fresh: true }).fresh).toBe(true);
   });
 
-  it('uses the same cache key normally and a one-off key when fresh', async () => {
+  it('uses the same cache key normally and bypasses the cache when fresh', async () => {
     const { toneService } = await import('../../src/modules/tone/tone.service');
     const dto = { text: 'This report is okay I guess.', tone: 'simple' as const, language: 'auto', variations: 3 };
     await toneService.adjust(dto).catch(() => undefined);
@@ -37,10 +43,12 @@ describe('tone fresh flag', () => {
     await toneService.adjust({ ...dto, fresh: true }).catch(() => undefined);
     await toneService.adjust({ ...dto, fresh: true }).catch(() => undefined);
 
-    expect(cacheKeys).toHaveLength(4);
-    expect(cacheKeys[0]).toEqual(cacheKeys[1]);
-    expect(cacheKeys[0]).not.toHaveProperty('fresh');
-    expect(cacheKeys[2]).toHaveProperty('fresh');
-    expect(cacheKeys[2].fresh).not.toEqual(cacheKeys[3].fresh);
+    expect(cacheCalls).toHaveLength(4);
+    expect(cacheCalls[0].params).toEqual(cacheCalls[1].params);
+    expect(cacheCalls[0].bypass).toBeFalsy();
+    expect(cacheCalls[2].bypass).toBe(true);
+    expect(cacheCalls[3].bypass).toBe(true);
+    // No one-off key material any more: nothing per-request goes into a key.
+    cacheCalls.forEach((c) => expect(c.params).not.toHaveProperty('fresh'));
   });
 });

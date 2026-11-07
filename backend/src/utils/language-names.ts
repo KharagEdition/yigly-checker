@@ -148,6 +148,19 @@ export function languageField({ allowAuto }: { allowAuto: boolean }) {
     });
 }
 
+/** Each English name's canonical value: the first key that names it ("bo", "en", "zh-cn", "afrikaans"). */
+const CANONICAL: Record<string, string> = {};
+for (const [key, name] of Object.entries(NAMES)) CANONICAL[name] ??= key;
+
+/**
+ * One value per language ("EN", "english", "eng" -> "en"; "Tibetan" -> "bo"), for model routing
+ * and cache keys, so an alias neither misses the English or Tibetan model chain nor splits the
+ * cache (security audit 2026-11-04, LLM-8). Unknown values are returned unchanged.
+ */
+export function canonicalLanguage(value: string): string {
+  return isKnownLanguage(value) ? CANONICAL[NAMES[value.trim().toLowerCase()]] : value;
+}
+
 /**
  * The English name for a language value. Values it does not know (only server-side ones such as
  * a detector's "unknown" get here) are reduced to letters and spaces, capped, and title-cased.

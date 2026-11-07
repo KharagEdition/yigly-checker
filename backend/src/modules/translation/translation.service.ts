@@ -7,13 +7,14 @@ import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
-import { languageName } from '../../utils/language-names';
+import { languageName, canonicalLanguage } from '../../utils/language-names';
+import { translationOutputSchema } from '../../utils/ai-output';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { TRANSLATION_SYSTEM_PROMPT, TRANSLATION_HUMAN_TEMPLATE } from './translation.prompt';
 import type { TranslationDto } from './translation.schema';
-import type { TranslationAiResponse, AiMeta } from '../../types';
+import type { AiMeta } from '../../types';
 
 export interface TranslationResult {
   original: string;
@@ -24,7 +25,7 @@ export interface TranslationResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<TranslationAiResponse>();
+const parser = new JsonOutputParser();
 
 const TIBETAN_SCRIPT = /[\u0F00-\u0FFF]/;
 
@@ -78,14 +79,17 @@ export const translationService = {
     }
 
     // Tibetan source text runs through the Tibetan model chain; other text uses the default model.
-    const routingLang = languageForRouting(sanitizedText, sourceLang);
+    const routingLang = languageForRouting(sanitizedText, canonicalLanguage(sourceLang));
 
-    // Build cache key params
+    // Build cache key params. One code per language, so "bo" and "Tibetan" share an entry (LLM-8).
     const cacheParams = {
       text: sanitizedText,
-      sourceLang,
-      targetLang: dto.targetLang,
+      sourceLang: canonicalLanguage(sourceLang),
+      targetLang: canonicalLanguage(dto.targetLang),
     };
+
+    // The reply must be a non-empty translation of plausible length (audit BE-11).
+    const outputSchema = translationOutputSchema(sanitizedText);
 
     // Execute with caching and concurrency control
     const result = await withCache('translation', cacheParams, async () => {
@@ -112,7 +116,7 @@ export const translationService = {
             language: routingLang,
             // A reply that is not valid translation JSON counts as a failed attempt, so the next model gets a turn.
             validate: async (raw) => {
-              await parseAiJson(parser, cleanAiJsonResponse(raw), 'translation', requestId);
+              await parseAiJson(parser, cleanAiJsonResponse(raw), 'translation', requestId, outputSchema);
             },
             onResult: (r) => { answered.value = r; },
             usageOptions: tokenTracking ? {
@@ -134,14 +138,14 @@ export const translationService = {
           });
 
           const cleaned = cleanAiJsonResponse(rawResponse);
-          return parseAiJson(parser, cleaned, 'translation', requestId);
+          return parseAiJson(parser, cleaned, 'translation', requestId, outputSchema);
         };
 
         let parsed = await callModel();
 
         // The model sometimes answers Tibetan requests in Wylie romanization.
         // Retry once with an explicit instruction rather than return unusable text.
-        if (targetName === 'Tibetan' && !TIBETAN_SCRIPT.test(parsed.translated_text ?? '')) {
+        if (targetName === 'Tibetan' && !TIBETAN_SCRIPT.test(parsed.translated_text)) {
           logger.warn('Tibetan translation came back without Tibetan script; retrying once', {
             request_id: requestId,
           });
@@ -174,7 +178,7 @@ export const translationService = {
       translated: result.parsed.translated_text,
       sourceLang,
       targetLang: dto.targetLang,
-      notes: result.parsed.notes ?? null,
+      notes: result.parsed.notes,
       meta: {
         model,
         provider,

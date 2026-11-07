@@ -8,6 +8,7 @@
  */
 
 import type { BaseMessage } from '@langchain/core/messages';
+import type { ZodType, ZodTypeDef } from 'zod';
 import { getAiProvider, getAiProviderForTask, getAiProviderForModel } from '../providers/ai/ai.factory';
 import { AppError } from '../middleware/error.middleware';
 import { parseAiError, calcAiTimeout, withAiTimeout, customerMessage } from './ai.error';
@@ -464,12 +465,30 @@ export function cleanAiJsonResponse(raw: string): string {
 
 /**
  * Parse AI JSON response with error handling.
+ *
+ * With a `schema` (see utils/ai-output.ts) the parsed reply must also have the task's shape; a
+ * reply that is JSON but not that shape is AI_INVALID_RESPONSE (502). Either error inside the
+ * model chain's `validate` counts as a rejected reply, and nothing is cached.
  */
 export async function parseAiJson<T>(
-  parser: { parse: (text: string) => Promise<T> | T },
+  parser: { parse: (text: string) => Promise<unknown> | unknown },
   cleaned: string,
   serviceName: string,
-  requestId = 'unknown'
+  requestId?: string,
+): Promise<T>;
+export async function parseAiJson<T>(
+  parser: { parse: (text: string) => Promise<unknown> | unknown },
+  cleaned: string,
+  serviceName: string,
+  requestId: string,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+): Promise<T>;
+export async function parseAiJson<T>(
+  parser: { parse: (text: string) => Promise<unknown> | unknown },
+  cleaned: string,
+  serviceName: string,
+  requestId = 'unknown',
+  schema?: ZodType<T, ZodTypeDef, unknown>,
 ): Promise<T> {
   const isDevelopment = env.NODE_ENV === 'development';
 
@@ -480,13 +499,13 @@ export async function parseAiJson<T>(
     input_preview: isDevelopment ? cleaned.slice(0, 300) : undefined,
   });
 
+  let result: unknown;
   try {
-    const result = await parser.parse(cleaned);
+    result = await parser.parse(cleaned);
     logger.debug(`JSON parse successful for ${serviceName}`, {
       request_id: requestId,
       service: serviceName,
     });
-    return result;
   } catch (err) {
     logger.error(`${serviceName} response JSON parse failed`, {
       request_id: requestId,
@@ -499,4 +518,19 @@ export async function parseAiJson<T>(
     // The real cause stays in the dev-only log above; the user only gets the error type.
     throw new AppError('AI_PROVIDER_ERROR', customerMessage('AI_PROVIDER_ERROR'), 502);
   }
+
+  if (!schema) return result as T;
+
+  const checked = schema.safeParse(result);
+  if (!checked.success) {
+    // Paths and messages only: they name fields, never the reply's text.
+    logger.warn(`${serviceName} response has the wrong shape`, {
+      request_id: requestId,
+      service: serviceName,
+      response_length: cleaned.length,
+      issues: checked.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).slice(0, 5),
+    });
+    throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
+  }
+  return checked.data;
 }

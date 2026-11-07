@@ -112,6 +112,12 @@ const envSchema = z.object({
 
   // Redis — Upstash Redis for caching
   REDIS_URL: z.string().optional(),
+  // Keys the cache's HMAC key names and encrypts its values (utils/cache.ts). Without it the
+  // cache stays off. Changing it empties the cache; nothing else depends on it.
+  CACHE_KEY_SECRET: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(32, 'CACHE_KEY_SECRET must be at least 32 characters').optional(),
+  ),
 
   // AI Fallback — enable/disable fallback to backup model on primary failure
   AI_FALLBACK_ENABLED: z.string().transform(val => val === 'true').default('true'),
@@ -169,6 +175,11 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.CORS_ORIGINS.trim() ===
 // Warn if ADMIN_SECRET not set in production
 if (parsed.data.NODE_ENV === 'production' && !parsed.data.ADMIN_SECRET) {
   console.warn('⚠️  WARNING: ADMIN_SECRET not set in production. Admin routes will be inaccessible.');
+}
+
+// Warn if the cache is configured but cannot be used
+if (parsed.data.NODE_ENV === 'production' && parsed.data.REDIS_URL && !parsed.data.CACHE_KEY_SECRET) {
+  console.warn('⚠️  WARNING: REDIS_URL is set but CACHE_KEY_SECRET is not. The AI response cache is off.');
 }
 
 // Validate rate limit values are positive numbers

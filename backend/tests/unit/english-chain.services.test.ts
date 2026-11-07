@@ -199,7 +199,8 @@ describe('premium and free users', () => {
   const tracking = (uid: string) => ({ uid, reservationId: 'r1', dateKey: '2026-10-26', estimatedTokens: 500 });
 
   it('get the same models: premium, free and signed-out all start with ling-3.0-flash', async () => {
-    behaviors[LING] = [grammarJson('Fine.')];
+    // A plausible correction: replies under half the input's length are rejected (audit BE-11).
+    behaviors[LING] = [grammarJson('Fine, all good.')];
 
     await grammarService.check({ text: unique('Fine one.'), language: 'en' }, 'req-1', tracking('premium-user'));
     await grammarService.check({ text: unique('Fine two.'), language: 'en' }, 'req-2', tracking('free-user'));
@@ -210,7 +211,7 @@ describe('premium and free users', () => {
 
   it('quota tracking still follows the user through every model that is called', async () => {
     behaviors[LING] = [boom('down')];
-    behaviors[DS_FLASH] = [grammarJson('Fine.')];
+    behaviors[DS_FLASH] = [grammarJson('Fine, all good.')];
 
     await grammarService.check({ text: unique('Fine four.'), language: 'en' }, 'req-4', tracking('premium-user'));
 

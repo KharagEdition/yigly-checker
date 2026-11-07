@@ -310,6 +310,10 @@ export function computeCorrections(
 ): GrammarCorrection[] {
   if (original === fixed) return [];
 
+  // Never turn a missing, non-string or blank model reply into "delete the whole text": the
+  // services reject such replies first (utils/ai-output.ts); this is the last guard (audit BE-11).
+  if (typeof fixed !== 'string' || (fixed.trim() === '' && original.trim() !== '')) return [];
+
   if (language === 'bo') return computeTibetanCorrections(original, fixed);
 
   const a = tokenize(original);

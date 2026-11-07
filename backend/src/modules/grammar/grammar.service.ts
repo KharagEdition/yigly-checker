@@ -7,6 +7,8 @@ import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
 import { computeCorrections } from '../../utils/grammar-diff';
+import { grammarOutputSchema } from '../../utils/ai-output';
+import { canonicalLanguage } from '../../utils/language-names';
 import { env } from '../../config/env';
 import { applyTibetanRuleFixes } from '../../utils/tibetan/rule-fixes';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
@@ -15,7 +17,7 @@ import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
-import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
+import type { AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
 
 export interface GrammarCheckResult {
   original: string;
@@ -29,7 +31,7 @@ export interface GrammarCheckResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<GrammarAiResponse>();
+const parser = new JsonOutputParser();
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', GRAMMAR_SYSTEM_PROMPT],
@@ -95,8 +97,12 @@ export const grammarService = {
       );
     }
 
-    // Detect language if auto
-    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
+    // The reply must be a plausible correction of this text (audit BE-11); see utils/ai-output.ts.
+    const outputSchema = grammarOutputSchema(sanitizedText);
+
+    // Detect language if auto. A given language is reduced to one code ("English", "EN" -> "en"),
+    // so aliases neither miss the English model chain nor split the cache (audit LLM-8).
+    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
 
     // ── Hybrid (PROTOTYPE, English-only, opt-in) ──
     // Try the deterministic LanguageTool engine first. If it resolves the text
@@ -105,7 +111,9 @@ export const grammarService = {
     if (isLanguageToolEnabled() && detectedLang === 'en') {
       const ltStart = Date.now();
       const lt = await tryLanguageTool(sanitizedText, 'en-US');
-      if (lt && lt.corrections.length > 0) {
+      // LanguageTool is a third party too: its corrected text gets the same plausibility check, and
+      // the LLM answers when it fails.
+      if (lt && lt.corrections.length > 0 && outputSchema.safeParse({ fixed_text: lt.fixedText }).success) {
         logger.info('Grammar resolved via LanguageTool (no LLM call)', {
           request_id: requestId,
           correction_count: lt.corrections.length,
@@ -152,7 +160,7 @@ export const grammarService = {
           language: languageForRouting(sanitizedText, detectedLang),
           // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
           validate: async (raw) => {
-            await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId);
+            await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId, outputSchema);
           },
           onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
@@ -177,12 +185,12 @@ export const grammarService = {
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId);
+        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId, outputSchema);
 
         logger.info('Grammar AI call completed', {
           request_id: requestId,
           language: detectedLang,
-          fixed_text_length: parsed.fixed_text?.length ?? 0,
+          fixed_text_length: parsed.fixed_text.length,
           elapsed_ms: processingTimeMs,
         });
 
@@ -190,7 +198,7 @@ export const grammarService = {
       });
     });
 
-    const modelText = result.parsed.fixed_text ?? sanitizedText;
+    const modelText = result.parsed.fixed_text;
     // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those
     // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
     const fixedText = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? applyTibetanRuleFixes(modelText).text : modelText;
@@ -221,7 +229,7 @@ export const grammarService = {
       corrected: fixedText,
       isCorrect,
       language: detectedLang,
-      honorificRegister: result.parsed.honorific_register ?? 'unknown',
+      honorificRegister: result.parsed.honorific_register,
       corrections,
       correctionGroups,
       suggestions: [],

@@ -6,12 +6,14 @@ import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
 import { detectGibberish } from '../../utils/gibberish-detector';
+import { toneOutputSchema } from '../../utils/ai-output';
+import { canonicalLanguage } from '../../utils/language-names';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { TONE_SYSTEM_PROMPT, TONE_HUMAN_TEMPLATE } from './tone.prompt';
 import type { ToneAdjustDto } from './tone.schema';
-import type { ToneAiResponse, AiMeta } from '../../types';
+import type { AiMeta } from '../../types';
 
 export interface ToneAdjustResult {
   original: string;
@@ -21,7 +23,7 @@ export interface ToneAdjustResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<ToneAiResponse>();
+const parser = new JsonOutputParser();
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', TONE_SYSTEM_PROMPT],
@@ -52,8 +54,9 @@ export const toneService = {
       );
     }
 
-    // Detect language server-side (no longer relying on AI echo)
-    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
+    // Detect language server-side (no longer relying on AI echo); a given one is reduced to one
+    // code, so aliases neither miss the English model chain nor split the cache (audit LLM-8).
+    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
 
     // Build cache key params — include language so same text in different langs never collides
     const cacheParams = {
@@ -61,11 +64,13 @@ export const toneService = {
       tone: dto.tone,
       variations: dto.variations,
       language: detectedLang,
-      // "3 more": a one-off key, so the cache is missed and new versions are written.
-      ...(dto.fresh ? { fresh: `${Date.now()}-${Math.random()}` } : {}),
     };
 
-    // Execute with caching and concurrency control
+    // The reply must be 1 to `variations` plausible rewrites (audit BE-11); see utils/ai-output.ts.
+    const outputSchema = toneOutputSchema(sanitizedText, dto.variations);
+
+    // Execute with caching and concurrency control. "3 more" (fresh) skips the cache both ways:
+    // its versions must be new, and nobody would ever read them back (audit LLM-9).
     const result = await withCache('tone', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
@@ -92,7 +97,7 @@ export const toneService = {
           language: languageForRouting(sanitizedText, detectedLang),
           // A reply that is not valid tone JSON counts as a failed attempt, so the next model gets a turn.
           validate: async (raw) => {
-            await parseAiJson(parser, cleanAiJsonResponse(raw), 'tone', requestId);
+            await parseAiJson(parser, cleanAiJsonResponse(raw), 'tone', requestId, outputSchema);
           },
           onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
@@ -117,18 +122,18 @@ export const toneService = {
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'tone', requestId);
+        const parsed = await parseAiJson(parser, cleaned, 'tone', requestId, outputSchema);
 
         logger.info('Tone adjustment completed', {
           request_id: requestId,
           tone: dto.tone,
-          variations_count: parsed.variations?.length ?? 0,
+          variations_count: parsed.variations.length,
           elapsed_ms: processingTimeMs,
         });
 
         return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
-    });
+    }, { bypass: dto.fresh });
 
     // The model that actually answered; the routed model when a cached result has none.
     const routed = getAiModelInfo('tone', detectedLang);
@@ -139,7 +144,7 @@ export const toneService = {
       original: sanitizedText,
       tone: dto.tone,
       language: detectedLang,
-      variations: result.parsed.variations ?? [],
+      variations: result.parsed.variations,
       meta: {
         model,
         provider,

@@ -1,5 +1,7 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { executeAiCall, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
+import { maxRewriteLength } from '../../utils/ai-output';
+import { canonicalLanguage } from '../../utils/language-names';
 import { customerMessage } from '../../utils/ai.error';
 import { withCache } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
@@ -79,7 +81,9 @@ export const humanizeService = {
       );
     }
 
-    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
+    // A given language is reduced to one code ("English" -> "en"), so aliases neither miss the
+    // English model chain nor split the cache (audit LLM-8).
+    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
 
     // The sample only matters for the custom voice; presets ignore it.
     const voiceSample =
@@ -92,6 +96,11 @@ export const humanizeService = {
       language: detectedLang,
     };
 
+    // A usable rewrite is non-empty and of plausible length (audit BE-11).
+    const maxLength = maxRewriteLength(sanitizedText.length);
+    const usable = (text: string) => text.length > 0 && text.length <= maxLength;
+
+    // A custom voice is one user's own writing sample: never put it in the shared cache (DATA-6).
     const result = await withCache('humanize', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
@@ -114,9 +123,9 @@ export const humanizeService = {
           task: 'humanize',
           requestId,
           language: languageForRouting(sanitizedText, detectedLang),
-          // An empty rewrite counts as a failed attempt, so the next model gets a turn.
+          // An empty or runaway rewrite counts as a failed attempt, so the next model gets a turn.
           validate: (raw) => {
-            if (!extractRewrite(raw)) throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
+            if (!usable(extractRewrite(raw))) throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
           },
           onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
@@ -141,8 +150,8 @@ export const humanizeService = {
 
         const text = extractRewrite(rawResponse);
 
-        // An empty rewrite is a model failure; don't cache it as a result.
-        if (!text) {
+        // An empty or runaway rewrite is a model failure; don't cache it as a result.
+        if (!usable(text)) {
           throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
         }
 
@@ -157,7 +166,7 @@ export const humanizeService = {
 
         return { text, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
-    });
+    }, { bypass: dto.voice === 'custom' });
 
     // The model that actually answered; the routed model when a cached result has none.
     const routed = getAiModelInfo('humanize', detectedLang);
