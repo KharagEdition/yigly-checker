@@ -26,7 +26,8 @@ pub struct UserInfo {
 pub struct Settings {
     /// Off: Yigly is paused everywhere (tray → Pause).
     pub enabled: bool,
-    /// Check 1.5 s after typing stops; off: only when the pill is clicked.
+    /// Check (send the field's text) 1.5 s after typing stops; off: only when the pill is
+    /// clicked. Off until the user turns it on.
     pub auto_check: bool,
     /// Executable names where Yigly stays hidden.
     pub disabled_apps: Vec<String>,
@@ -34,24 +35,33 @@ pub struct Settings {
     pub user: Option<UserInfo>,
     /// Random id sent with feedback (same idea as the web's anonId).
     pub anon_id: String,
+    /// Settings format. Below 1: written before auto-check became opt-in, so it is turned off once.
+    /// A file without it is from before versions: 0, not the new default.
+    #[serde(default)]
+    pub version: u32,
 }
+
+/// The current [Settings::version].
+const VERSION: u32 = 1;
 
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             enabled: true,
-            auto_check: true,
+            auto_check: false,
             disabled_apps: vec![],
             seen_apps: vec![],
             user: None,
             anon_id: uuid::Uuid::new_v4().to_string(),
+            version: VERSION,
         }
     }
 }
 
 impl Settings {
+    /// Apps on the privacy deny-list are never enabled.
     pub fn is_app_enabled(&self, id: &str) -> bool {
-        self.enabled && !self.disabled_apps.iter().any(|a| a.eq_ignore_ascii_case(id))
+        self.enabled && !crate::privacy::is_denied_app(id) && !self.disabled_apps.iter().any(|a| a.eq_ignore_ascii_case(id))
     }
 
     pub fn set_app_enabled(&mut self, id: &str, on: bool) {
@@ -76,7 +86,13 @@ impl Settings {
     }
 
     pub fn load(path: &PathBuf) -> Settings {
-        std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+        let mut s: Settings = std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        if s.version < VERSION {
+            // Checking while typing sends text without a click: earlier builds had it on by default.
+            s.auto_check = false;
+            s.version = VERSION;
+        }
+        s
     }
 
     pub fn save(&self, path: &PathBuf) {
@@ -108,6 +124,20 @@ mod tests {
     }
 
     #[test]
+    fn nothing_is_sent_while_typing_until_the_user_opts_in() {
+        assert!(!Settings::default().auto_check);
+    }
+
+    #[test]
+    fn default_denylist_blocks_terminals_and_password_managers() {
+        let mut s = Settings::default();
+        assert!(!s.is_app_enabled("windowsterminal.exe"));
+        assert!(!s.is_app_enabled("KeePassXC.exe"));
+        s.set_app_enabled("windowsterminal.exe", true);
+        assert!(!s.is_app_enabled("windowsterminal.exe"));
+    }
+
+    #[test]
     fn seen_apps_most_recent_first() {
         let mut s = Settings::default();
         assert!(s.note_app("a.exe", "A"));
@@ -125,9 +155,13 @@ mod tests {
         s.set_app_enabled("word.exe", false);
         s.save(&path);
         assert_eq!(Settings::load(&path), s);
-        std::fs::write(&path, r#"{"autoCheck":false}"#).unwrap();
+        std::fs::write(&path, r#"{"autoCheck":true,"version":1}"#).unwrap();
         let partial = Settings::load(&path);
-        assert!(!partial.auto_check);
+        assert!(partial.auto_check);
+        // A file from before auto-check was opt-in: it is turned off once.
+        std::fs::write(&path, r#"{"autoCheck":true,"disabledApps":["word.exe"]}"#).unwrap();
+        let old = Settings::load(&path);
+        assert!(!old.auto_check && old.version == VERSION && old.disabled_apps == vec!["word.exe"]);
         assert!(partial.enabled);
         let _ = std::fs::remove_dir_all(dir);
     }

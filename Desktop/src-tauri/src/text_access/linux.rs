@@ -4,7 +4,7 @@
 //! `Text.CaretOffset`, position from `Text.GetRangeExtents`; write with `EditableText.DeleteText`
 //! + `InsertText`. X11 first; on Wayland the pill falls back to a fixed corner.
 
-use super::{Edit, Focus, TextAccess, WriteError, WriteMethod};
+use super::{AppInfo, Edit, Focus, TextAccess, WriteError, WriteMethod};
 
 pub struct AtspiTextAccess;
 
@@ -15,7 +15,7 @@ impl AtspiTextAccess {
 }
 
 impl TextAccess for AtspiTextAccess {
-    fn focused_field(&mut self) -> Focus {
+    fn focused_field(&mut self, _allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus {
         Focus::None
     }
 

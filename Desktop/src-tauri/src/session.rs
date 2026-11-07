@@ -197,7 +197,7 @@ fn key(i: &ReviewIssue) -> String {
 fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
     r.corrections
         .iter()
-        .filter(|c| c.replacement != c.original)
+        .filter(|c| c.replacement != c.original && crate::issue::acceptable_replacement(&c.original, &c.replacement))
         .enumerate()
         .map(|(n, c)| ReviewIssue {
             id: n as u32,
@@ -363,7 +363,11 @@ impl Session {
             match result {
                 Ok(r) => {
                     let on_part = offsets::remap(to_issues(&r.response), &part, &r.response.original);
-                    let on_text = on_part.into_iter().map(|i| ReviewIssue { start: i.start + offset, end: i.end + offset, ..i });
+                    // Offsets come from the server: one that does not fit is dropped, never wrapped.
+                    let on_text = on_part.into_iter().filter_map(|i| {
+                        let (start, end) = (i.start.checked_add(offset)?, i.end.checked_add(offset)?);
+                        Some(ReviewIssue { start, end, ..i })
+                    });
                     let issues: Vec<ReviewIssue> =
                         ReviewIssue::anchor(on_text.collect(), &text).into_iter().filter(|i| !inner.dismissed.contains(&key(i))).collect();
                     let meta = r.response.meta.clone().unwrap_or_default();
@@ -401,11 +405,11 @@ impl Session {
                 .issues
                 .iter()
                 .filter(|i| i.id != id)
-                .map(|i| {
+                .filter_map(|i| {
                     if i.start >= end {
-                        ReviewIssue { start: (i.start as isize + shift) as usize, end: (i.end as isize + shift) as usize, ..i.clone() }
+                        Some(ReviewIssue { start: i.start.checked_add_signed(shift)?, end: i.end.checked_add_signed(shift)?, ..i.clone() })
                     } else {
-                        i.clone()
+                        Some(i.clone())
                     }
                 })
                 .collect();
@@ -742,6 +746,37 @@ mod tests {
         assert_eq!(st.status, CheckStatus::Ready);
         assert_eq!(st.issues.len(), 2);
         assert_eq!(st.request_id.as_deref(), Some("req-1"));
+    }
+
+    fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
+        Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), honorific_register: None, meta: None }))),
+        })
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn control_and_bidi_characters_in_a_fix_drop_the_fix() {
+        let s = session(answering(|t| {
+            vec![correction(t, "has", "have\u{0008}\u{0008}\u{0008}"), correction(t, "a apple", "an \u{202E}elppa"), correction(t, "I", "We")]
+        }));
+        s.set_text("I has a apple");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.issues.iter().map(|i| i.replacement.as_str()).collect::<Vec<_>>(), vec!["We"]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn huge_server_offsets_do_not_panic() {
+        let s = session(answering(|t| {
+            let mut c = correction(t, "has", "have");
+            c.start_index = usize::MAX;
+            c.end_index = usize::MAX;
+            vec![c]
+        }));
+        s.set_text("I has a apple");
+        settle().await;
+        assert_eq!(s.state().status, CheckStatus::Ready);
     }
 
     #[tokio::test(start_paused = true)]

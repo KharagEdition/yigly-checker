@@ -34,6 +34,7 @@ async-trait = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 uiautomation = "0.25"
+socket2 = "0.6"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_UI_Input_KeyboardAndMouse",
@@ -47,6 +48,7 @@ windows = { version = "0.62", features = [
   "Win32_System_Com",
   "Win32_System_Variant",
   "Win32_Storage_FileSystem",
+  "Win32_Networking_WinSock",
 ] }
 
 [dev-dependencies]

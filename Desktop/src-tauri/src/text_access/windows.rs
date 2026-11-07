@@ -6,7 +6,11 @@
 //!  2. select the range (`TextRange.Select`) and type the fix as Unicode keystrokes (`SendInput`),
 //!     which editors in browsers and Electron apps see as real typing,
 //!  3. select the range and paste the fix from the clipboard (the clipboard is put back after).
+//!
 //! The text is read again before writing (nothing is written if it changed) and after.
+//! Before any simulated key or paste, the target window must be in front and the target element
+//! focused, or nothing is sent. A field longer than [MAX_CHARS] is never written whole.
+//! Apps on the privacy deny-list, bank or payment pages and secret fields are not read at all.
 
 use std::ffi::c_void;
 use std::thread::sleep;
@@ -17,23 +21,28 @@ use uiautomation::types::{ControlType, TextPatternRangeEndpoint, TextUnit};
 use uiautomation::{UIAutomation, UIElement};
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
-use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, SetClipboardData};
+use windows::Win32::System::DataExchange::{
+    CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
+};
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
-use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE};
 use windows::Win32::System::Ole::{SafeArrayAccessData, SafeArrayDestroy, SafeArrayGetLBound, SafeArrayGetUBound, SafeArrayUnaccessData};
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Accessibility::IUIAutomationTextRange;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_DELETE, VK_V,
 };
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, SetForegroundWindow};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, SetForegroundWindow};
 
 use super::{same_text, AppInfo, Edit, Field, Focus, Rect, TextAccess, WriteError, WriteMethod};
-use crate::issue::{from_utf16, utf16};
+use crate::issue::{from_utf16, is_hidden_char, utf16};
+use crate::privacy;
 
 /// Longest text read from a field (UTF-16 units). Longer documents are checked up to here.
 const MAX_CHARS: i32 = 20_000;
 const CF_UNICODETEXT: u32 = 13;
+/// Most clipboard data (bytes) kept to put back after a paste; above it only the text is kept.
+const MAX_CLIPBOARD_BYTES: usize = 32 * 1024 * 1024;
 /// Reads (50 ms apart) after writing until the field shows the expected text.
 const VERIFY_TRIES: u32 = 40;
 
@@ -50,6 +59,9 @@ struct Current {
     key: String,
     element: UIElement,
     hwnd: HWND,
+    runtime_id: Vec<i32>,
+    /// The field holds more than [MAX_CHARS]: only part of it was read.
+    truncated: bool,
 }
 
 impl UiaTextAccess {
@@ -63,6 +75,13 @@ fn window_pid(hwnd: HWND) -> u32 {
     let mut pid = 0u32;
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
     pid
+}
+
+/// The window's title, only to recognise bank and payment pages; never kept.
+fn window_title(hwnd: HWND) -> String {
+    let mut buf = [0u16; 512];
+    let n = unsafe { GetWindowTextW(hwnd, &mut buf) };
+    from_utf16(&buf[..n.max(0) as usize])
 }
 
 /// Full path of the process's executable.
@@ -178,9 +197,13 @@ fn caret_offset(text: &UITextPattern) -> Option<usize> {
     Some(before.get_text(MAX_CHARS).ok()?.encode_utf16().count())
 }
 
-/// Whether the focused element is a field the user writes in (not a page, label or password).
+/// Whether the focused element is a field the user writes in (not a page, label, password or
+/// other secret field).
 fn is_editable(el: &UIElement) -> bool {
     if el.is_password().unwrap_or(true) || !el.is_enabled().unwrap_or(false) {
+        return false;
+    }
+    if privacy::is_sensitive_field(&el.get_name().unwrap_or_default(), &el.get_automation_id().unwrap_or_default()) {
         return false;
     }
     if let Ok(value) = el.get_pattern::<UIValuePattern>() {
@@ -188,36 +211,73 @@ fn is_editable(el: &UIElement) -> bool {
         return !value.is_readonly().unwrap_or(true);
     }
     let Ok(text) = el.get_pattern::<UITextPattern>() else { return false };
-    // Rich editors in browsers and Electron apps (contenteditable) show as groups or custom elements.
-    let kind = el.get_control_type().ok();
+    editable_without_value(el.get_control_type().ok(), text.get_caret_range().ok().map(|(active, _)| active))
+}
+
+/// A text element without a value: rich editors in browsers and Electron apps (contenteditable)
+/// show as groups or custom elements. Only a live caret says the text can be typed in; when the
+/// app does not say, only an `Edit` counts (fail closed: a reading pane is not read).
+fn editable_without_value(kind: Option<ControlType>, caret_active: Option<bool>) -> bool {
     if !matches!(
         kind,
         Some(ControlType::Edit) | Some(ControlType::Document) | Some(ControlType::Group) | Some(ControlType::Custom) | Some(ControlType::Pane)
     ) {
         return false;
     }
-    // Without a value, only a live caret says the text can be typed in.
-    text.get_caret_range().map(|(active, _)| active).unwrap_or(true)
+    caret_active.unwrap_or(kind == Some(ControlType::Edit))
+}
+
+/// May simulated input go out now: the target window is in front and the target element has focus.
+fn write_allowed(target_in_front: bool, focused: Option<&[i32]>, target: &[i32]) -> bool {
+    target_in_front && !target.is_empty() && focused == Some(target)
+}
+
+/// Cuts a read to [MAX_CHARS] units (never inside a surrogate pair); true when something was cut.
+fn clip(units: &[u16]) -> (String, bool) {
+    let max = MAX_CHARS as usize;
+    if units.len() <= max {
+        return (from_utf16(units), false);
+    }
+    let mut end = max;
+    if (0xD800..0xDC00).contains(&units[end - 1]) {
+        end -= 1;
+    }
+    (from_utf16(&units[..end]), true)
+}
+
+/// Whether a field shows `expected`. When the read was cut at [MAX_CHARS], both are the start of
+/// the same document, so only their common length is compared.
+fn shows_expected(read: &str, truncated: bool, expected: &str) -> bool {
+    if !truncated {
+        return same_text(read, expected);
+    }
+    let (r, e) = (utf16(read), utf16(expected));
+    let n = r.len().min(e.len());
+    same_text(&from_utf16(&r[..n]), &from_utf16(&e[..n]))
 }
 
 /// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
-fn wait_for_text(el: &UIElement, expected: &str) -> bool {
+/// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
+fn wait_for_text(el: &UIElement, expected: &str, was_truncated: bool) -> bool {
     for _ in 0..VERIFY_TRIES {
-        if same_text(&read_text(el).unwrap_or_default(), expected) {
-            return true;
+        if let Some((read, truncated)) = read_text(el) {
+            if shows_expected(&read, truncated || was_truncated, expected) {
+                return true;
+            }
         }
         sleep(Duration::from_millis(50));
     }
     false
 }
 
-fn read_text(el: &UIElement) -> Option<String> {
+/// The field's text, at most [MAX_CHARS] units, and whether it holds more.
+fn read_text(el: &UIElement) -> Option<(String, bool)> {
     if let Ok(text) = el.get_pattern::<UITextPattern>() {
-        if let Ok(t) = text.get_document_range().and_then(|r| r.get_text(MAX_CHARS)) {
-            return Some(t);
+        if let Ok(t) = text.get_document_range().and_then(|r| r.get_text(MAX_CHARS + 1)) {
+            return Some(clip(&utf16(&t)));
         }
     }
-    el.get_pattern::<UIValuePattern>().and_then(|v| v.get_value()).ok()
+    el.get_pattern::<UIValuePattern>().and_then(|v| v.get_value()).ok().map(|t| clip(&utf16(&t)))
 }
 
 fn key_input(vk: VIRTUAL_KEY, scan: u16, flags: windows::Win32::UI::Input::KeyboardAndMouse::KEYBD_EVENT_FLAGS) -> INPUT {
@@ -245,64 +305,153 @@ fn type_text(text: &str) -> bool {
     send(&inputs)
 }
 
-fn clipboard_text() -> Option<String> {
-    unsafe {
-        let h = GetClipboardData(CF_UNICODETEXT).ok()?;
-        let hg = windows::Win32::Foundation::HGLOBAL(h.0);
-        let p = GlobalLock(hg) as *const u16;
-        if p.is_null() {
-            return None;
-        }
-        let mut len = 0;
-        while *p.add(len) != 0 {
-            len += 1;
-        }
-        let s = from_utf16(std::slice::from_raw_parts(p, len));
-        let _ = GlobalUnlock(hg);
-        Some(s)
-    }
+/// Clipboard formats whose data is an HGLOBAL that can be copied and put back. GDI handles
+/// (bitmaps, metafiles, palettes), owner-drawn and private formats cannot; a bitmap still comes
+/// back through its CF_DIB / CF_DIBV5 copy.
+fn restorable_format(format: u32) -> bool {
+    !matches!(format, 2 | 3 | 9 | 14 | 0x80 | 0x82 | 0x83 | 0x8E | 0x200..=0x3FF)
 }
 
-fn set_clipboard(text: &str) -> bool {
-    unsafe {
-        let units: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
-        let Ok(hg) = GlobalAlloc(GMEM_MOVEABLE, units.len() * 2) else { return false };
-        let p = GlobalLock(hg) as *mut u16;
-        if p.is_null() {
-            return false;
-        }
-        std::ptr::copy_nonoverlapping(units.as_ptr(), p, units.len());
-        let _ = GlobalUnlock(hg);
-        EmptyClipboard().is_ok() && SetClipboardData(CF_UNICODETEXT, Some(HANDLE(hg.0))).is_ok()
-    }
+const CF_TEXT: u32 = 1;
+const CF_OEMTEXT: u32 = 7;
+const CF_DIB: u32 = 8;
+const CF_DIBV5: u32 = 17;
+
+/// Which of the clipboard's formats (format, size in bytes) to copy and put back. Formats Windows
+/// makes from another one are left out (CF_TEXT / CF_OEMTEXT from CF_UNICODETEXT, CF_DIBV5 from
+/// CF_DIB). Text comes first, then the smallest, up to [MAX_CLIPBOARD_BYTES] together, so a big
+/// format is dropped rather than everything.
+fn formats_to_keep(formats: &[(u32, usize)]) -> Vec<u32> {
+    let has = |f: u32| formats.iter().any(|(x, _)| *x == f);
+    let mut wanted: Vec<(u32, usize)> = formats
+        .iter()
+        .copied()
+        .filter(|(f, _)| restorable_format(*f))
+        .filter(|(f, _)| !(has(CF_UNICODETEXT) && (*f == CF_TEXT || *f == CF_OEMTEXT)))
+        .filter(|(f, _)| !(*f == CF_DIBV5 && has(CF_DIB)))
+        .collect();
+    wanted.sort_by_key(|(f, size)| (*f != CF_UNICODETEXT, *size));
+    let mut total = 0usize;
+    wanted
+        .into_iter()
+        .filter(|(_, size)| {
+            let fits = total.saturating_add(*size) <= MAX_CLIPBOARD_BYTES;
+            if fits {
+                total += size;
+            }
+            fits
+        })
+        .map(|(f, _)| f)
+        .collect()
 }
 
-/// Pastes `text` over the selection and puts the user's clipboard back.
-fn paste_text(text: &str) -> bool {
-    unsafe {
-        if OpenClipboard(None).is_err() {
-            return false;
-        }
-        let saved = clipboard_text();
-        let ok = set_clipboard(text);
-        let _ = CloseClipboard();
-        if !ok {
-            return false;
-        }
-        let sent = send(&[
-            key_input(VK_CONTROL, 0, Default::default()),
-            key_input(VK_V, 0, Default::default()),
-            key_input(VK_V, 0, KEYEVENTF_KEYUP),
-            key_input(VK_CONTROL, 0, KEYEVENTF_KEYUP),
-        ]);
-        sleep(Duration::from_millis(250));
-        if let Some(saved) = saved {
-            if OpenClipboard(None).is_ok() {
-                set_clipboard(&saved);
-                let _ = CloseClipboard();
+/// Copies the bytes of an HGLOBAL clipboard handle (bounded by its real size).
+unsafe fn global_bytes(h: HANDLE) -> Option<Vec<u8>> {
+    let hg = windows::Win32::Foundation::HGLOBAL(h.0);
+    let size = GlobalSize(hg);
+    let p = GlobalLock(hg) as *const u8;
+    if p.is_null() {
+        return None;
+    }
+    let bytes = std::slice::from_raw_parts(p, size).to_vec();
+    let _ = GlobalUnlock(hg);
+    Some(bytes)
+}
+
+unsafe fn set_global(format: u32, bytes: &[u8]) -> bool {
+    let Ok(hg) = GlobalAlloc(GMEM_MOVEABLE, bytes.len().max(1)) else { return false };
+    let p = GlobalLock(hg) as *mut u8;
+    if p.is_null() {
+        return false;
+    }
+    std::ptr::copy_nonoverlapping(bytes.as_ptr(), p, bytes.len());
+    let _ = GlobalUnlock(hg);
+    SetClipboardData(format, Some(HANDLE(hg.0))).is_ok()
+}
+
+/// What was on the clipboard (the clipboard must be open): the formats [formats_to_keep] picks,
+/// sized first so nothing over the limit is copied.
+unsafe fn save_clipboard() -> Vec<(u32, Vec<u8>)> {
+    let mut sizes = vec![];
+    let mut format = EnumClipboardFormats(0);
+    while format != 0 {
+        if restorable_format(format) {
+            if let Ok(h) = GetClipboardData(format) {
+                sizes.push((format, GlobalSize(windows::Win32::Foundation::HGLOBAL(h.0))));
             }
         }
-        sent
+        format = EnumClipboardFormats(format);
+    }
+    formats_to_keep(&sizes)
+        .into_iter()
+        .filter_map(|f| GetClipboardData(f).ok().and_then(|h| global_bytes(h)).map(|bytes| (f, bytes)))
+        .collect()
+}
+
+/// Marks what is on the clipboard (the clipboard must be open) as kept out of Clipboard History,
+/// Cloud Clipboard and clipboard managers.
+unsafe fn mark_private() {
+    let zero = 0u32.to_ne_bytes();
+    for name in ["ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"] {
+        let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+        let format = RegisterClipboardFormatW(PCWSTR(wide.as_ptr()));
+        if format != 0 {
+            set_global(format, &zero);
+        }
+    }
+}
+
+/// Puts `text` on the clipboard, marked private.
+unsafe fn set_clipboard_text(text: &str) -> bool {
+    let bytes: Vec<u8> = text.encode_utf16().chain(std::iter::once(0)).flat_map(u16::to_ne_bytes).collect();
+    if EmptyClipboard().is_err() || !set_global(CF_UNICODETEXT, &bytes) {
+        return false;
+    }
+    mark_private();
+    true
+}
+
+/// Pastes `text` over the selection and puts the user's clipboard back (all formats it can). The
+/// fix is never recorded in Clipboard History. `ready` is asked right before Ctrl+V is sent.
+fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
+    unsafe {
+        if OpenClipboard(None).is_err() {
+            return Err(WriteError::Failed("The app didn't accept the change.".into()));
+        }
+        let saved = save_clipboard();
+        let ok = set_clipboard_text(text);
+        let _ = CloseClipboard();
+        let on_target = ok && ready();
+        let sent = on_target && {
+            send(&[
+                key_input(VK_CONTROL, 0, Default::default()),
+                key_input(VK_V, 0, Default::default()),
+                key_input(VK_V, 0, KEYEVENTF_KEYUP),
+                key_input(VK_CONTROL, 0, KEYEVENTF_KEYUP),
+            ])
+        };
+        if sent {
+            sleep(Duration::from_millis(250));
+        }
+        // The user's clipboard comes back marked private too: it is already in their history.
+        if OpenClipboard(None).is_ok() {
+            let _ = EmptyClipboard();
+            for (format, bytes) in &saved {
+                set_global(*format, bytes);
+            }
+            if !saved.is_empty() {
+                mark_private();
+            }
+            let _ = CloseClipboard();
+        }
+        if ok && !on_target {
+            return Err(WriteError::FieldGone);
+        }
+        if sent {
+            Ok(())
+        } else {
+            Err(WriteError::Failed("The app didn't accept the change.".into()))
+        }
     }
 }
 
@@ -369,11 +518,22 @@ impl UiaTextAccess {
         sleep(Duration::from_millis(60));
     }
 
+    /// The target window is in front and the target element has keyboard focus.
+    fn on_target(&self, cur: &Current) -> bool {
+        let in_front = unsafe { GetForegroundWindow() } == cur.hwnd;
+        let focused = self.uia.as_ref().and_then(|u| u.get_focused_element().ok()).and_then(|f| f.get_runtime_id().ok());
+        write_allowed(in_front, focused.as_deref(), &cur.runtime_id)
+    }
+
     fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit]) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
         let mut method = WriteMethod::Typed;
         let mut working = utf16(before);
         self.focus_target(cur);
+        // Keys go to whatever is in front: if focus moved, nothing is sent.
+        if !self.on_target(cur) {
+            return Err(WriteError::FieldGone);
+        }
         for edit in edits {
             let e = findable(&working, edit);
             let original = utf16(&e.original);
@@ -388,13 +548,15 @@ impl UiaTextAccess {
             }
             range.select().map_err(|err| WriteError::Failed(err.to_string()))?;
             sleep(Duration::from_millis(30));
-            // Enter in a chat box would send the message: line breaks go in by paste.
-            let multiline = e.replacement.contains(['\n', '\r']);
-            let ok = if multiline { false } else { type_text(&e.replacement) };
+            if !self.on_target(cur) {
+                return Err(WriteError::FieldGone);
+            }
+            // Enter in a chat box would send the message, and a typed control character acts as a
+            // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
+            let plain = !e.replacement.chars().any(is_hidden_char);
+            let ok = plain && type_text(&e.replacement);
             if !ok {
-                if !paste_text(&e.replacement) {
-                    return Err(WriteError::Failed("The app didn't accept the change.".into()));
-                }
+                paste_text(&e.replacement, || self.on_target(cur))?;
                 method = WriteMethod::Clipboard;
             }
             let mut next = working[..e.start].to_vec();
@@ -402,7 +564,7 @@ impl UiaTextAccess {
             next.extend_from_slice(&working[e.end..]);
             working = next;
             // Keystrokes are queued: selecting the next range before they land would type into it.
-            if !wait_for_text(&cur.element, &from_utf16(&working)) {
+            if !wait_for_text(&cur.element, &from_utf16(&working), cur.truncated) {
                 return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
             }
         }
@@ -411,7 +573,7 @@ impl UiaTextAccess {
 }
 
 impl TextAccess for UiaTextAccess {
-    fn focused_field(&mut self) -> Focus {
+    fn focused_field(&mut self, allow: &mut dyn FnMut(&AppInfo) -> bool) -> Focus {
         let Some(uia) = &self.uia else { return Focus::None };
         let hwnd = unsafe { GetForegroundWindow() };
         if hwnd.0.is_null() {
@@ -425,11 +587,22 @@ impl TextAccess for UiaTextAccess {
         if el.get_process_id().ok() == Some(self.own_pid) {
             return Focus::Own;
         }
+        // Nothing is read in a denied or switched-off app, on a bank or payment page, or in a window
+        // showing a secret file (`.env`, a private key).
+        let app = app_info(pid);
+        if privacy::is_denied_app(&app.id) || privacy::is_sensitive_window(&app.id, &window_title(hwnd)) {
+            self.current = None;
+            return Focus::Blocked;
+        }
         if !is_editable(&el) {
             self.current = None;
             return Focus::None;
         }
-        let Some(text) = read_text(&el) else { return Focus::None };
+        if !allow(&app) {
+            self.current = None;
+            return Focus::Blocked;
+        }
+        let Some((text, truncated)) = read_text(&el) else { return Focus::None };
         let runtime = el.get_runtime_id().unwrap_or_default();
         let key = format!("{:?}:{}", hwnd.0, runtime.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."));
         // A field taller than its window (a long page) is cut to the part that shows.
@@ -442,19 +615,20 @@ impl TextAccess for UiaTextAccess {
         let pattern = el.get_pattern::<UITextPattern>().ok();
         let caret = pattern.as_ref().and_then(caret_rect);
         let caret_offset = pattern.as_ref().and_then(caret_offset);
-        let app = app_info(pid);
-        self.current = Some(Current { key: key.clone(), element: el, hwnd });
+        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated });
         Focus::Field(Field { key, app, text, bounds, caret, caret_offset })
     }
 
     fn replace(&mut self, key: &str, before: &str, edits: &[Edit], after: &str) -> Result<WriteMethod, WriteError> {
         let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return Err(WriteError::FieldGone) };
-        let now = read_text(&cur.element).ok_or(WriteError::FieldGone)?;
+        let (now, now_truncated) = read_text(&cur.element).ok_or(WriteError::FieldGone)?;
         if !same_text(&now, before) {
             return Err(WriteError::TextChanged);
         }
+        // SetValue replaces the whole value: only when the whole value was read.
+        let whole = !cur.truncated && !now_truncated;
         let framework = cur.element.get_framework_id().unwrap_or_default();
-        let simple = NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
+        let simple = whole && NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
         let mut method = None;
         if simple {
             if let Ok(value) = cur.element.get_pattern::<UIValuePattern>() {
@@ -467,7 +641,7 @@ impl TextAccess for UiaTextAccess {
             Some(m) => m,
             None => self.select_and_write(cur, before, edits)?,
         };
-        if wait_for_text(&cur.element, after) {
+        if wait_for_text(&cur.element, after, cur.truncated || now_truncated) {
             return Ok(method);
         }
         log::warn!("write-back via {method:?} did not give the expected text");
@@ -486,6 +660,73 @@ mod tests {
         assert_eq!(occurrences_before(&t, &n, 0), 0);
         assert_eq!(occurrences_before(&t, &n, 8), 1);
         assert_eq!(occurrences_before(&t, &n, 16), 2);
+    }
+
+    #[test]
+    fn keys_go_out_only_to_the_focused_target() {
+        let target = [42, 1, 2];
+        assert!(write_allowed(true, Some(&target), &target));
+        assert!(!write_allowed(false, Some(&target), &target), "another window is in front");
+        assert!(!write_allowed(true, Some(&[42, 9]), &target), "another element has focus");
+        assert!(!write_allowed(true, None, &target));
+        assert!(!write_allowed(true, Some(&[]), &[]));
+    }
+
+    #[test]
+    fn long_reads_are_marked_truncated() {
+        let max = MAX_CHARS as usize;
+        assert_eq!(clip(&utf16("short")), ("short".to_string(), false));
+        let (t, cut) = clip(&utf16(&"a".repeat(max)));
+        assert!(!cut && t.len() == max);
+        let (t, cut) = clip(&utf16(&"a".repeat(max + 5000)));
+        assert!(cut && t.len() == max);
+        // Never cut inside a surrogate pair.
+        let mut long = "a".repeat(max - 1);
+        long.push('😀');
+        let (t, cut) = clip(&utf16(&long));
+        assert!(cut && !t.contains('\u{FFFD}') && utf16(&t).len() == max - 1);
+    }
+
+    #[test]
+    fn truncated_fields_compare_only_what_was_read() {
+        assert!(shows_expected("I have", false, "I have"));
+        assert!(!shows_expected("I has", false, "I have"));
+        // The read is the start of the field: the expected text may run past it, or stop short.
+        assert!(shows_expected("I have a long", true, "I have a long docu"));
+        assert!(shows_expected("I have a long docu", true, "I have a long"));
+        assert!(!shows_expected("I has a long", true, "I have a long"));
+    }
+
+    #[test]
+    fn caret_failure_counts_as_editable_only_for_edit_controls() {
+        assert!(editable_without_value(Some(ControlType::Edit), None));
+        assert!(!editable_without_value(Some(ControlType::Document), None));
+        assert!(!editable_without_value(Some(ControlType::Pane), None));
+        assert!(!editable_without_value(Some(ControlType::Custom), None));
+        assert!(editable_without_value(Some(ControlType::Document), Some(true)));
+        assert!(!editable_without_value(Some(ControlType::Edit), Some(false)));
+        assert!(!editable_without_value(Some(ControlType::Text), Some(true)));
+    }
+
+    #[test]
+    fn only_hglobal_clipboard_formats_are_copied_back() {
+        for f in [1, 7, 8, 13, 15, 16, 17, 0xC000, 0xC123] {
+            assert!(restorable_format(f), "{f}");
+        }
+        for f in [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E, 0x200, 0x2FF, 0x300, 0x3FF] {
+            assert!(!restorable_format(f), "{f}");
+        }
+    }
+
+    #[test]
+    fn a_big_screenshot_on_the_clipboard_is_kept() {
+        let mb = 1024 * 1024;
+        // Win+Shift+S at 2560x1440: CF_DIB and CF_DIBV5 (made from each other) plus a PNG.
+        let shot = [(CF_DIB, 15 * mb), (CF_DIBV5, 15 * mb), (0xC0A1, 4 * mb), (2, 0)];
+        assert_eq!(formats_to_keep(&shot), vec![0xC0A1, CF_DIB]);
+        // Too big together: the biggest goes, text always stays.
+        let big = [(CF_UNICODETEXT, 10), (CF_TEXT, 5), (0xC001, 40 * mb), (0xC002, mb)];
+        assert_eq!(formats_to_keep(&big), vec![CF_UNICODETEXT, 0xC002]);
     }
 
     #[test]

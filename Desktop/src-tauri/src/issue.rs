@@ -55,6 +55,28 @@ pub struct ReviewIssue {
     pub confidence: f64,
 }
 
+/// Longest replacement accepted from the API (UTF-16 units): this many, or 4 times the original.
+pub const MAX_REPLACEMENT: usize = 200;
+
+/// Characters that change how text is entered or shown without being visible: C0/C1 controls
+/// (a typed U+0008 is Backspace), line breaks and tabs, bidi embeddings/overrides/isolates (Trojan
+/// Source), zero-width and other format characters.
+pub fn is_hidden_char(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}')
+        // Invisible fillers, variation selectors and tag characters (hidden "ASCII smuggling").
+        || matches!(c, '\u{034F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}' | '\u{E0100}'..='\u{E01EF}')
+}
+
+/// Whether a fix from the model may be shown and written: it brings in no hidden character
+/// (see [is_hidden_char]) that `original` did not already have, and it is not far longer.
+/// Model output is untrusted; a fix that fails this is dropped, not cleaned, so what the card
+/// shows is exactly what would be written.
+pub fn acceptable_replacement(original: &str, replacement: &str) -> bool {
+    let cap = MAX_REPLACEMENT.max(original.encode_utf16().count().saturating_mul(4));
+    replacement.encode_utf16().count() <= cap && !replacement.chars().any(|c| is_hidden_char(c) && !original.contains(c))
+}
+
 /// The whole word (or Tibetan syllable) around a change, before and after.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct WordChange {
@@ -111,7 +133,7 @@ impl ReviewIssue {
             return None;
         }
         let from = s.saturating_sub(MAX_DRIFT);
-        let to = (s + MAX_DRIFT).min(units.len());
+        let to = s.saturating_add(MAX_DRIFT).min(units.len());
         let mut best: Option<usize> = None;
         let mut at = index_of(&units, &original, from);
         while let Some(i) = at {
@@ -190,6 +212,33 @@ pub(crate) fn issue(id: u32, start: usize, end: usize, original: &str, replaceme
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn huge_offsets_do_not_panic() {
+        assert_eq!(issue(0, usize::MAX, usize::MAX, "a", "b").locate_in("a b"), None);
+        assert_eq!(issue(0, usize::MAX - 1, usize::MAX, "zz", "b").locate_in("a b"), None);
+    }
+
+    #[test]
+    fn replacements_with_new_hidden_characters_are_refused() {
+        assert!(acceptable_replacement("teh", "the"));
+        assert!(acceptable_replacement("བཀྲ་ཤིས", "བཀྲ་ཤིས་"));
+        for bad in ["the\u{E0049}\u{E0047}", "the\u{FE0F}", "the\u{0008}\u{0008}", "the\u{202E}gnp.exe", "th\u{200B}e", "the\nsend", "the\t", "a\u{2066}b", "\u{001B}[2J"] {
+            assert!(!acceptable_replacement("teh", bad), "{bad:?}");
+        }
+        // A line break or joiner the text already had may stay.
+        assert!(acceptable_replacement("line one\nline tow", "line one\nline two"));
+        assert!(acceptable_replacement("a\u{200D}b", "a\u{200D}c"));
+    }
+
+    #[test]
+    fn replacement_length_is_capped() {
+        assert!(acceptable_replacement("a", &"b".repeat(MAX_REPLACEMENT)));
+        assert!(!acceptable_replacement("a", &"b".repeat(MAX_REPLACEMENT + 1)));
+        let long = "x".repeat(100);
+        assert!(acceptable_replacement(&long, &"y".repeat(400)));
+        assert!(!acceptable_replacement(&long, &"y".repeat(401)));
+    }
 
     #[test]
     fn locates_at_the_reported_offset() {
