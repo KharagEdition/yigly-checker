@@ -184,8 +184,8 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
 /// Opens the sign-in page in the default browser and waits for it to come back on 127.0.0.1.
 #[tauri::command]
 async fn sign_in(handle: AppHandle, app: App<'_>) -> Result<UserInfo, String> {
-    let loopback = auth::Loopback::bind().map_err(|e| e.to_string())?;
-    let url = loopback.signin_url(&config::signin_url());
+    let loopback = auth::Loopback::bind(&config::signin_url()).map_err(|e| e.to_string())?;
+    let url = loopback.signin_url().to_string();
     handle.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())?;
     let token = tauri::async_runtime::spawn_blocking(move || loopback.wait()).await.map_err(|e| e.to_string())??;
     let data = app.api.login(&token).await.map_err(|e| e.message)?;
