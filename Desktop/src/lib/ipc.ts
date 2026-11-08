@@ -8,6 +8,8 @@ import type { Settings, SuggestionReport, UserInfo, View } from "./types";
 export const ipc = {
   view: () => invoke<View>("get_view"),
   pillClicked: () => invoke<void>("pill_clicked"),
+  pillDragStarted: () => invoke<void>("pill_drag_started"),
+  resetPill: () => invoke<void>("reset_pill"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),

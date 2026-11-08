@@ -33,6 +33,7 @@ function view(overrides: Partial<View> = {}): View {
     app: { id: "notepad.exe", title: "Untitled - Notepad" },
     signedIn: true,
     cardOpen: true,
+    docked: null,
     ...overrides,
   };
 }

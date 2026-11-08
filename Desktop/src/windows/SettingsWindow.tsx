@@ -134,6 +134,18 @@ export function SettingsWindow() {
             <input type="checkbox" checked={settings.enabled} onChange={(e) => ipc.setEnabled(e.target.checked)} />
             <span>Show the Yigly pill</span>
           </label>
+          <div className="row">
+            <span>
+              {settings.pillDock
+                ? `The pill is docked at the ${settings.pillDock.right ? "right" : "left"} edge of the screen.`
+                : "The pill sits next to the text you type. Drag it to the side of the screen to keep it there."}
+            </span>
+            {settings.pillDock && (
+              <button type="button" className="btn" onClick={() => ipc.resetPill()}>
+                Put the pill back next to the text
+              </button>
+            )}
+          </div>
           <label className="switch">
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
             <span>Check while I type: send the field's text to Yigly 1.5 s after I stop (off: only when I click the pill)</span>

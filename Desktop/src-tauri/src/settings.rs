@@ -21,7 +21,16 @@ pub struct UserInfo {
     pub name: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+/// Where the pill sits after the user dragged it: against the left or right edge of the screen,
+/// `y` of the way down (0 = top, 1 = bottom), like Grammarly's side button.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PillDock {
+    pub right: bool,
+    pub y: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     /// Off: Yigly is paused everywhere (tray → Pause).
@@ -35,6 +44,8 @@ pub struct Settings {
     pub user: Option<UserInfo>,
     /// Random id sent with feedback (same idea as the web's anonId).
     pub anon_id: String,
+    /// None: the pill follows the text field. Set once the user drags it to a screen edge.
+    pub pill_dock: Option<PillDock>,
     /// Settings format. Below 1: written before auto-check became opt-in, so it is turned off once.
     /// A file without it is from before versions: 0, not the new default.
     #[serde(default)]
@@ -53,6 +64,7 @@ impl Default for Settings {
             seen_apps: vec![],
             user: None,
             anon_id: uuid::Uuid::new_v4().to_string(),
+            pill_dock: None,
             version: VERSION,
         }
     }

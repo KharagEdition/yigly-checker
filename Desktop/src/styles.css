@@ -146,6 +146,27 @@ button:disabled {
   border-color: var(--fg);
 }
 
+.pill {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Docked at a screen edge: flat on the edge side, like a tab. */
+.pill.docked {
+  inset: 4px 0;
+}
+.pill.docked-right {
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+}
+.pill.docked-left {
+  border-left: none;
+  border-radius: 0 999px 999px 0;
+  flex-direction: row-reverse;
+  padding: 0 4px 0 10px;
+}
+
 .pill-dot {
   display: inline-grid;
   place-items: center;

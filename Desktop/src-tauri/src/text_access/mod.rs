@@ -125,6 +125,19 @@ pub fn same_text(a: &str, b: &str) -> bool {
     a == b || norm(a).trim_end() == norm(b).trim_end()
 }
 
+/// Whether the main mouse button is held down now (a window drag is still going on).
+pub fn mouse_button_down() -> bool {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+        (unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } as u16 & 0x8000) != 0
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// The adapter for this OS.
 pub fn platform() -> Box<dyn TextAccess> {
     #[cfg(windows)]

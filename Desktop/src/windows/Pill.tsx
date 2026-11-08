@@ -1,24 +1,58 @@
-// The floating pill beside the field: issue count, click for the suggestion card.
+// The floating pill beside the field: issue count, click for the suggestion card. Drag it to dock
+// it at a screen edge (like Grammarly's side button); Settings → General puts it back.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ipc, useView } from "../lib/ipc";
 import { pillLabel } from "../lib/labels";
 import type { PillKind } from "../lib/types";
 
 /** The green "All good" shows this long after a clean check, then the pill goes quiet. */
 const ALL_GOOD_MS = 2000;
+/** A press that moves further than this (CSS pixels) is a drag, not a click. */
+export const DRAG_THRESHOLD = 4;
 
 export function Pill() {
   const view = useView();
   const kind = useShownKind(view?.pill ?? "idle");
   const count = view?.count ?? 0;
   const label = pillLabel(kind, count);
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    press.current = { x: e.screenX, y: e.screenY };
+    dragged.current = false;
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    const p = press.current;
+    if (!p || dragged.current) return;
+    if (Math.hypot(e.screenX - p.x, e.screenY - p.y) < DRAG_THRESHOLD) return;
+    dragged.current = true;
+    press.current = null;
+    // The OS moves the window from here; the core docks it when the button comes up.
+    void ipc.pillDragStarted().catch(() => {});
+    void getCurrentWindow().startDragging().catch(() => {});
+  };
+  const onClick = () => {
+    press.current = null;
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    void ipc.pillClicked();
+  };
+
+  const side = view?.docked ?? null;
   return (
     <button
       type="button"
-      className={`pill pill-${kind}${view?.cardOpen ? " open" : ""}`}
-      onClick={() => ipc.pillClicked()}
-      title={kind === "found" ? `Yigly found ${label}` : "Yigly"}
+      className={`pill pill-${kind}${view?.cardOpen ? " open" : ""}${side ? ` docked docked-${side}` : ""}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onClick={onClick}
+      title={(kind === "found" ? `Yigly found ${label}` : "Yigly") + " — drag to move"}
       aria-label={`Yigly: ${label}`}
     >
       <span className="pill-dot" aria-hidden>

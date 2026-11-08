@@ -17,7 +17,7 @@ use tokio::sync::oneshot;
 use crate::api::{ApiClient, Tokens};
 use crate::placement;
 use crate::session::{cards, Applied, Card, CheckStatus, Session, SessionState, TRIGGER_BUTTON};
-use crate::settings::{Settings, UserInfo};
+use crate::settings::{PillDock, Settings, UserInfo};
 use crate::text_access::{self, AppInfo, Focus, Rect, WriteError, WriteMethod};
 
 /// Twice a second: the pill keeps up with the caret, and a field is read no more often than that.
@@ -54,6 +54,15 @@ pub struct View {
     pub app: Option<AppInfo>,
     pub signed_in: bool,
     pub card_open: bool,
+    /// The pill is docked at a screen edge (dragged there by the user).
+    pub docked: Option<PillSide>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PillSide {
+    Left,
+    Right,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -77,6 +86,8 @@ pub struct Assistant {
     settings_path: PathBuf,
     field: Mutex<Option<FieldView>>,
     card_open: AtomicBool,
+    /// The user is dragging the pill: it is not moved back to the field meanwhile.
+    dragging: Arc<AtomicBool>,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
 }
 
@@ -106,6 +117,7 @@ impl Assistant {
             settings_path,
             field: Mutex::new(None),
             card_open: AtomicBool::new(false),
+            dragging: Arc::new(AtomicBool::new(false)),
             cmd: Mutex::new(None),
         }
     }
@@ -125,6 +137,7 @@ impl Assistant {
             app: self.field.lock().unwrap().as_ref().map(|f| f.app.clone()),
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
+            docked: self.settings.lock().unwrap().pill_dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
             session,
         }
     }
@@ -172,10 +185,17 @@ impl Assistant {
 
     fn place_pill(&self, f: &FieldView) {
         let Some(pill) = self.window(PILL) else { return };
-        let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
-        let (x, y) = placement::pill(f.bounds, f.caret, Self::size_of(&pill), area);
-        if pill.outer_position().ok() != Some(PhysicalPosition::new(x, y)) {
-            let _ = pill.set_position(PhysicalPosition::new(x, y));
+        // While the user drags it, the pill goes where the mouse takes it.
+        if !self.dragging.load(Ordering::SeqCst) {
+            let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
+            let dock = self.settings.lock().unwrap().pill_dock;
+            let (x, y) = match dock {
+                Some(d) => placement::docked(d.right, d.y, Self::size_of(&pill), area),
+                None => placement::pill(f.bounds, f.caret, Self::size_of(&pill), area),
+            };
+            if pill.outer_position().ok() != Some(PhysicalPosition::new(x, y)) {
+                let _ = pill.set_position(PhysicalPosition::new(x, y));
+            }
         }
         if !pill.is_visible().unwrap_or(false) {
             let _ = pill.show();
@@ -190,8 +210,67 @@ impl Assistant {
         let Ok(p) = pill.outer_position() else { return };
         let (pw, ph) = Self::size_of(&pill);
         let pill_rect = Rect { x: p.x, y: p.y, width: pw, height: ph };
-        let (x, y) = placement::card(pill_rect, Self::size_of(&card), self.work_area(p.x, p.y));
+        let area = self.work_area(p.x + pw / 2, p.y + ph / 2);
+        let dock = self.settings.lock().unwrap().pill_dock;
+        let (x, y) = match dock {
+            Some(d) => placement::card_beside(pill_rect, Self::size_of(&card), area, d.right),
+            None => placement::card(pill_rect, Self::size_of(&card), area),
+        };
         let _ = card.set_position(PhysicalPosition::new(x, y));
+    }
+
+    /// The pill's current place on screen.
+    fn pill_rect(&self) -> Option<Rect> {
+        let pill = self.window(PILL)?;
+        let p = pill.outer_position().ok()?;
+        let (w, h) = Self::size_of(&pill);
+        Some(Rect { x: p.x, y: p.y, width: w, height: h })
+    }
+
+    /// Puts the pill where it belongs now (beside the field, or at its dock).
+    fn replace_pill(&self) {
+        let view = self.field.lock().unwrap().clone();
+        if let Some(v) = view {
+            self.place_pill(&v);
+        }
+    }
+
+    /// The user started dragging the pill. When the mouse button comes up it docks to the nearer
+    /// screen edge at that height, and stays there for every app until reset in Settings.
+    pub fn pill_drag_started(self: &Arc<Self>) {
+        if self.dragging.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        if self.card_open.load(Ordering::SeqCst) {
+            self.close_card();
+        }
+        let me = Arc::clone(self);
+        std::thread::spawn(move || {
+            // The drag runs in the OS's move loop: wait for the button to come up (at most a minute).
+            std::thread::sleep(Duration::from_millis(80));
+            for _ in 0..1200 {
+                if !text_access::mouse_button_down() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            if let Some(r) = me.pill_rect() {
+                let (right, y) = placement::dock_for(r, me.work_area(r.x + r.width / 2, r.y + r.height / 2));
+                me.settings.lock().unwrap().pill_dock = Some(PillDock { right, y });
+                me.save_settings();
+            }
+            me.dragging.store(false, Ordering::SeqCst);
+            me.replace_pill();
+            me.publish();
+        });
+    }
+
+    /// Settings → "Put the pill back next to the text".
+    pub fn reset_pill(&self) {
+        self.settings.lock().unwrap().pill_dock = None;
+        self.save_settings();
+        self.replace_pill();
+        self.publish();
     }
 
     /// Sets the card's height (logical pixels, within [CARD_MIN_HEIGHT]..[CARD_MAX_HEIGHT]).

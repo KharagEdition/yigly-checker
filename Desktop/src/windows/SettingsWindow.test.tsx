@@ -14,7 +14,7 @@ vi.mock("@tauri-apps/plugin-autostart", () => ({
 const { SettingsWindow } = await import("./SettingsWindow");
 
 function settings(overrides: Partial<Settings> = {}): Settings {
-  return { enabled: true, autoCheck: false, disabledApps: [], seenApps: [], user: null, anonId: "anon", ...overrides };
+  return { enabled: true, autoCheck: false, disabledApps: [], seenApps: [], user: null, anonId: "anon", pillDock: null, ...overrides };
 }
 
 function answer(s: Settings) {

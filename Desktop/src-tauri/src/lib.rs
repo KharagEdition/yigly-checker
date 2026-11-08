@@ -50,6 +50,17 @@ fn pill_clicked(app: App) {
     app.pill_clicked();
 }
 
+/// The pill is being dragged (the window is already moving with the mouse).
+#[tauri::command]
+fn pill_drag_started(app: App) {
+    app.inner().pill_drag_started();
+}
+
+#[tauri::command]
+fn reset_pill(app: App) {
+    app.reset_pill();
+}
+
 #[tauri::command]
 fn close_card(app: App) {
     app.close_card();
@@ -394,6 +405,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_view,
             pill_clicked,
+            pill_drag_started,
+            reset_pill,
             close_card,
             set_card_height,
             set_card_focusable,

@@ -32,6 +32,30 @@ pub fn pill(field: Rect, caret: Option<Rect>, size: (i32, i32), area: Rect) -> (
     clamp_into(x, y, w, h, area)
 }
 
+/// The pill docked against a screen edge: flush with the right (or left) edge, `y` of the way
+/// down the work area (0 = top, 1 = bottom).
+pub fn docked(right: bool, y: f64, size: (i32, i32), area: Rect) -> (i32, i32) {
+    let (w, h) = size;
+    let x = if right { area.right() - w } else { area.x };
+    let y = area.y + ((area.height - h).max(0) as f64 * y.clamp(0.0, 1.0)).round() as i32;
+    clamp_into(x, y, w, h, area)
+}
+
+/// Where a pill dropped at `pill` docks: the nearer side edge, at the same height.
+pub fn dock_for(pill: Rect, area: Rect) -> (bool, f64) {
+    let right = pill.x + pill.width / 2 >= area.x + area.width / 2;
+    let room = (area.height - pill.height).max(1) as f64;
+    (right, ((pill.y - area.y) as f64 / room).clamp(0.0, 1.0))
+}
+
+/// The card beside a docked pill (to its left when docked right), centred on it.
+pub fn card_beside(pill: Rect, size: (i32, i32), area: Rect, right: bool) -> (i32, i32) {
+    let (w, h) = size;
+    let x = if right { pill.x - w - GAP } else { pill.right() + GAP };
+    let y = pill.y + pill.height / 2 - h / 2;
+    clamp_into(x, y, w, h, area)
+}
+
 /// The card above the pill when it fits, otherwise below it; right edges aligned.
 pub fn card(pill: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
     let (w, h) = size;
@@ -71,6 +95,33 @@ mod tests {
         let field = Rect { x: 1800, y: 1000, width: 400, height: 30 };
         let (x, y) = pill(field, None, (90, 32), SCREEN);
         assert!(x + 90 <= 1920 && y + 32 <= 1040);
+    }
+
+    #[test]
+    fn a_dropped_pill_docks_to_the_nearer_edge_at_its_height() {
+        let (right, y) = dock_for(Rect { x: 1500, y: 504, width: 90, height: 32 }, SCREEN);
+        assert!(right);
+        assert!((y - 0.5).abs() < 0.01);
+        assert_eq!(docked(right, y, (90, 32), SCREEN), (1920 - 90, 504));
+        let (right, y) = dock_for(Rect { x: 40, y: -50, width: 90, height: 32 }, SCREEN);
+        assert!(!right && y == 0.0);
+        assert_eq!(docked(right, y, (90, 32), SCREEN), (0, 0));
+    }
+
+    #[test]
+    fn a_dock_on_another_monitor_keeps_its_share_of_the_height() {
+        let small = Rect { x: -1280, y: 0, width: 1280, height: 680 };
+        assert_eq!(docked(true, 1.0, (90, 32), small), (-90, 648));
+    }
+
+    #[test]
+    fn card_opens_beside_a_docked_pill() {
+        let p = Rect { x: 1830, y: 500, width: 90, height: 32 };
+        assert_eq!(card_beside(p, (380, 400), SCREEN, true), (1830 - 380 - GAP, 516 - 200));
+        let p = Rect { x: 0, y: 1000, width: 90, height: 32 };
+        let (x, y) = card_beside(p, (380, 400), SCREEN, false);
+        assert_eq!(x, 90 + GAP);
+        assert!(y + 400 <= 1040);
     }
 
     #[test]
