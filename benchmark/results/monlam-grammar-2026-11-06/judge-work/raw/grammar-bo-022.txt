@@ -1,0 +1,9 @@
+grammar-bo-328 A 100 75 100 85 | all four fixed; needless shad inserted after གནང་ན
+grammar-bo-341 A,B 85 50 95 85 | clean control: two needless shads inserted after ལ and ཞིང
+grammar-bo-338 A 90 25 40 60 | errors fixed (དེ་ལ valid); changed སྐད་སྒྲ་སྲི་ཞུ་ཁང to སྐད་སྒྱུར་ཞབས་ཞུ་ཁང, wrong institution
+grammar-bo-344 B 100 50 95 80 | all three fixed; three needless shads inserted after ཞིང
+grammar-bo-345 A 50 75 95 55 | genitive fixed; missed ergative ངས; needless shad after ལ
+grammar-bo-346 A 90 50 95 80 | སྔོན་ལ acceptable alt to སྔོན་དུ; rest fixed; three needless shads after ལ, ཅིང, ཡང
+grammar-bo-349 A 100 75 100 90 | all four fixed; needless shad after ལ
+grammar-bo-356 A 50 75 95 60 | ergative fixed; honorific བཤད→གསུངས missed; needless ས་ཁྲའི་སྐོར change
+grammar-bo-358 A 50 60 85 60 | genitive fixed; honorific ཕེབས missed; needless འཛུལ་ཤོག→འཛིན་ཤོག word change

@@ -1,0 +1,20 @@
+grammar-bo-232 A 85 95 100 85 | all fixed but ང་ཡིས instead of standard ངས; metrical ergative, unusual in prose
+grammar-bo-234 A 100 70 100 75 | errors fixed; needlessly respelled སམྦྷོ་ཊ as སམ་བྷོ་ཊ, stray extra shad after བཟོས་སོ།
+grammar-bo-234 B 90 75 90 90 | fixed བཟོས་དོ by rewording to བཟོས་པ་རེད, register shift; other two fixed
+grammar-bo-236 A 85 95 100 85 | ergatives fixed but ང་ཡིས instead of standard ངས
+grammar-bo-236 B 100 75 85 90 | all fixed; needless ཁྱོད to honorific ཁྱེད
+grammar-bo-238 A 100 40 75 55 | errors fixed; added shad after ཅིང and wrong ergative ངས on intransitive འགྱེལ
+grammar-bo-239 A 65 35 70 65 | སྔོན་ཏུ unfixed; reworded ལ to པས, ཁྱོད to ཁྱེད/ཁྱེད་རང throughout
+grammar-bo-239 B 100 55 80 85 | all fixed; ཁྱོད changed to ཁྱེད three times, extra shad after ལ
+grammar-bo-241 A 100 80 100 85 | all fixed; needless shad added after ཤིང
+grammar-bo-241 B 85 85 95 85 | གསརཔ to འཕྲིན་གསར, dropped པ; plausible word but differs, unsure; others fixed
+grammar-bo-243 A,B 95 100 100 95 | དྲུག་པ་ལ instead of དྲུག་པར, valid la-don alternative; others fixed
+grammar-bo-246 A,B 100 80 100 90 | errors fixed; needless shad added after ལ
+grammar-bo-248 A 70 80 100 70 | concessive གིས་ཡང not fixed; needless shad after ཞིང
+grammar-bo-248 B 70 100 100 75 | concessive གིས་ཡང not fixed; other two fixed
+grammar-bo-247 A 60 70 90 60 | honorific བཤད not fixed, ང་ཚོ་ཡི nonstandard genitive, extra shads added
+grammar-bo-247 B 65 100 95 70 | honorific བཤད not fixed; ང་ཚོ་ཡི metrical genitive instead of ང་ཚོའི
+grammar-bo-249 A,B 100 60 85 85 | all fixed; needless ཁྱོད to ཁྱེད and བྱེད to honorific གནང for addressee
+grammar-bo-250 A 100 65 95 80 | all fixed; three needless shads inserted mid-sentence
+grammar-bo-251 A,B 95 100 100 90 | all fixed, also valid ཡར་འབྲོག spelling fix; ལྷ་ས་རུ metrical, ལྷ་སར standard
+grammar-bo-254 A,B 50 75 90 55 | genitive དགོང་དྲོ་གྱི not fixed; needless ཁྱོད to ཁྱེད

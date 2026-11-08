@@ -150,7 +150,7 @@ async function runJob({ m, ds, c }) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), m.timeoutMs);
     try {
-      res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: msgs.system, user: msgs.user, temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal, routing: m.openrouterProvider ?? null, reasoningEffort: m.reasoningEffort ?? null });
+      res = await CALLERS[m.provider]({ key: keys[m.provider], model: m.id, system: msgs.system, user: msgs.user, temperature: m.temperature, maxOutputTokens: m.maxOutputTokens, signal: ctrl.signal, routing: m.openrouterProvider ?? null, reasoningEffort: m.reasoningEffort ?? null, testCase: c, endpoint: m.endpoint ?? 'chat' });
     } catch (e) {
       res = { ok: false, ms: m.timeoutMs, status: 0, error: e.name === 'AbortError' ? 'timeout' : e.message };
     } finally {

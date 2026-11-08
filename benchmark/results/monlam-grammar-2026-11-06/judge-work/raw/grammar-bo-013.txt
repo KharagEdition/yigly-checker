@@ -1,0 +1,5 @@
+grammar-bo-087 A,B 0 100 100 50 | unchanged; missing ergative གིས not added
+grammar-bo-088 A,B 75 50 75 70 | clean control: dropped རེད, changing the evidential
+grammar-bo-096 B 100 80 100 95 | both fixed; needless ར added to མང་པོར (acceptable adverbial)
+grammar-bo-107 A 85 70 85 90 | final fixed via colloquial སོང་ instead of སོ, register shift
+grammar-bo-107 B 0 100 100 50 | unchanged; final particle ཏོ->སོ not fixed

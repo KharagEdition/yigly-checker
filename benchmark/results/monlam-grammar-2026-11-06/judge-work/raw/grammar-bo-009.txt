@@ -1,0 +1,3 @@
+grammar-bo-035 A,B 0 100 100 60 | returned unchanged; concessive ཡིན་ཀྱང not fixed to ཡིན་ཡང
+grammar-bo-175 A,B 50 25 70 60 | shad issue avoided only by changing ཡོང to honorific ཕེབས for plain ཁོ, wrong register
+grammar-bo-080 A,B 50 100 100 75 | tsheg fixed; honorific འགྲོ to ཕེབས missed

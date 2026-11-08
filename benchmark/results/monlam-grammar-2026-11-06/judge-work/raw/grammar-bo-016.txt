@@ -1,0 +1,7 @@
+grammar-bo-186 A 50 100 100 75 | ཡི་གེ fixed; missing ergative ཨ་མས not added
+grammar-bo-194 A,B 0 100 100 60 | returned unchanged; connective ཅིང after ཡིན not fixed to ཞིང
+grammar-bo-201 A,B 100 75 95 95 | ergative fixed; needlessly changed ཚོར to ལ, dropping plural
+grammar-bo-203 A,B 50 100 100 70 | ergative fixed; final particle ནོ not changed to དོ
+grammar-bo-206 A 85 70 100 95 | replaced དུས་ཚོད་ཏུ with idiomatic དུས་ཐོག་ཏུ; valid but rewords instead of fixing particle
+grammar-bo-206 B 100 95 100 95 | fixed with ལ, a valid la-don variant
+grammar-bo-207 A,B 0 70 90 50 | missing ergative not added; needless change སྤྲད to humble ཕུལ

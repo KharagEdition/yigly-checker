@@ -29,6 +29,12 @@ export function keyFor(env, provider) {
     anthropic: ['ANTHROPIC_API_KEY'],
     openrouter: ['OpenRouter_API_KEY', 'OPENROUTER_API_KEY'],
   }[provider];
+  // Monlam: every MonlamAI_API_key, MonlamAI_API_key2, ... that has a value, used round-robin (each key has its own allowance).
+  if (provider === 'monlam') {
+    const all = Object.keys(env).filter((n) => /^monlamai_api_key\d*$/i.test(n) && env[n]).sort().map((n) => env[n]);
+    if (all.length) return all;
+    throw new Error('no API key for provider "monlam" (expected MonlamAI_API_key, MonlamAI_API_key2, ... in backend/.env)');
+  }
   for (const n of names ?? []) if (env[n]) return env[n];
   throw new Error(`no API key for provider "${provider}" (expected ${names?.join(' or ')} in backend/.env)`);
 }
