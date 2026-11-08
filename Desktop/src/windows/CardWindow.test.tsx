@@ -50,6 +50,40 @@ describe("CardWindow", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0 }));
   });
 
+  it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    fireEvent.click(screen.getByText("Formal"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
+    fireEvent.click(await screen.findByText("I've got an apple."));
+    fireEvent.click(screen.getByText("Use this"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
+    fireEvent.click(screen.getByText("3 more"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: true }));
+  });
+
+  it("Translate tab: English text goes to Tibetan by default", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།"], requestId: "t" }) : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "bo" }));
+    expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
+  });
+
+  it("Humanize tab: shows why it failed", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "humanize" ? Promise.reject("Out of words for today") : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Storyteller"));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("humanize", { voice: "storyteller" }));
+    expect(await screen.findByText("Out of words for today")).toBeTruthy();
+  });
+
   it("accepts all", async () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByText("Accept all 2"));

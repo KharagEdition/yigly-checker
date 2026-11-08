@@ -52,13 +52,18 @@ export function Pill() {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onClick={onClick}
-      title={(kind === "found" ? `Yigly found ${label}` : "Yigly") + " — drag to move"}
+      title={`Yigly: ${label}. Click to check, drag to move.`}
       aria-label={`Yigly: ${label}`}
     >
-      <span className="pill-dot" aria-hidden>
-        {kind === "found" ? count : kind === "all_good" ? "✓" : kind === "error" ? "!" : kind === "checking" ? "" : "Y"}
+      {/* Just the Y; a small badge says how many fixes (or ✓ / !). */}
+      <span className="pill-y" aria-hidden>
+        Y
       </span>
-      <span className="pill-text">{label}</span>
+      {(kind === "found" || kind === "all_good" || kind === "error") && (
+        <span className="pill-badge" aria-hidden>
+          {kind === "found" ? (count > 99 ? "99+" : count) : kind === "all_good" ? "✓" : "!"}
+        </span>
+      )}
     </button>
   );
 }

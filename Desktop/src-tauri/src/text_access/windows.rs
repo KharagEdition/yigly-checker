@@ -637,6 +637,22 @@ impl UiaTextAccess {
             return Err(WriteError::FieldGone);
         }
         for edit in edits {
+            // A whole new version (Rewrite, Translate): select everything and paste it.
+            if edit.start == 0 && edit.end == working.len() && !cur.truncated {
+                let doc = pattern.get_document_range().map_err(|e| WriteError::Failed(e.to_string()))?;
+                doc.select().map_err(|err| WriteError::Failed(err.to_string()))?;
+                sleep(Duration::from_millis(30));
+                if !self.on_target(cur) {
+                    return Err(WriteError::FieldGone);
+                }
+                paste_text(&edit.replacement, || self.on_target(cur))?;
+                method = WriteMethod::Clipboard;
+                working = utf16(&edit.replacement);
+                if !wait_for_text(&cur.element, &edit.replacement, false) {
+                    return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+                }
+                continue;
+            }
             let e = findable(&working, edit);
             let original = utf16(&e.original);
             if e.end > working.len() || working[e.start..e.end] != *original {

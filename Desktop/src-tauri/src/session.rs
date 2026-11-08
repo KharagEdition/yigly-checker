@@ -433,6 +433,24 @@ impl Session {
         Some(applied)
     }
 
+    /// Puts a whole new version of the text in (a Rewrite, Humanize or Translate result): one
+    /// smallest edit, one Undo step. The old fixes no longer apply and are cleared.
+    pub fn replace_text(&self, new_text: &str) -> Option<Applied> {
+        let applied = {
+            let mut inner = self.inner.lock().unwrap();
+            let before = inner.state.text.clone();
+            if before == new_text {
+                return None;
+            }
+            Self::cancel(&mut inner);
+            remember(&mut inner, &before);
+            inner.state = SessionState { text: new_text.into(), undo_text: Some(before.clone()), ..Default::default() };
+            Applied::diff(&before, new_text)
+        };
+        self.publish();
+        Some(applied)
+    }
+
     /// The open fixes, last in the text first: accepting them in this order leaves the offsets of
     /// the ones still to come untouched.
     pub fn issue_ids_back_to_front(&self) -> Vec<u32> {
@@ -928,6 +946,21 @@ mod tests {
         let rest = &st.issues[0];
         assert_eq!(rest.locate_in(&st.text), Some((rest.start, rest.end)));
         assert_eq!((rest.start, rest.end), (7, 14));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_new_version_replaces_the_text_in_one_undo_step() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let applied = s.replace_text("I have one apple.").unwrap();
+        assert_eq!(applied.edits.len(), 1);
+        let e = &applied.edits[0];
+        assert_eq!(replace_range(&applied.before, e.start, e.end, &e.replacement), "I have one apple.");
+        assert!(s.state().issues.is_empty());
+        assert_eq!(s.state().text, "I have one apple.");
+        assert_eq!(s.undo().unwrap().after, "I has a apple");
+        assert!(s.replace_text("I has a apple").is_none());
     }
 
     #[tokio::test(start_paused = true)]

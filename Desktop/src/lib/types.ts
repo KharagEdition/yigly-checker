@@ -54,6 +54,12 @@ export interface View {
   docked: "left" | "right" | null;
 }
 
+/** Versions of the whole text from Rewrite, Humanize or Translate. */
+export interface Versions {
+  versions: string[];
+  requestId: string;
+}
+
 export interface UserInfo {
   uid: string;
   email: string;

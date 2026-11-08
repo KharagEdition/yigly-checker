@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
+import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
@@ -30,6 +31,7 @@ export function CardWindow({ view }: { view: View | null }) {
   /** Ratings by request id: once rated, the pair stays filled. */
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
   const [thanks, setThanks] = useState(false);
+  const [tab, setTab] = useState<Tab>("review");
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
   const formOpen = draft !== null;
@@ -42,6 +44,9 @@ export function CardWindow({ view }: { view: View | null }) {
   useEffect(() => {
     if (open) setNote(null);
   }, [open]);
+  // A different field starts on Review.
+  const fieldApp = view?.app?.id;
+  useEffect(() => setTab("review"), [fieldApp]);
 
   // The window follows the content's height (the core clamps it and keeps it on screen): after
   // each render, and again when a part changes size on its own (fonts loading, text wrapping).
@@ -145,8 +150,24 @@ export function CardWindow({ view }: { view: View | null }) {
         </button>
       </header>
 
+      {!draft && view.signedIn && (
+        <nav className="tabs card-tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {draft ? (
         <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+      ) : view.signedIn && tab !== "review" ? (
+        <div className="panel-body">
+          {tab === "rewrite" && <RewritePanel />}
+          {tab === "humanize" && <HumanizePanel />}
+          {tab === "translate" && <TranslatePanel text={session.text} />}
+        </div>
       ) : (
         <div className="panel-body">
           {!view.signedIn && (
@@ -206,7 +227,7 @@ export function CardWindow({ view }: { view: View | null }) {
         </div>
       )}
 
-      {!draft && checked && (
+      {!draft && checked && tab === "review" && (
         <footer className="panel-foot">
           {cards.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>

@@ -131,6 +131,63 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
     }
 }
 
+/// The backend takes at most this many characters for Rewrite, Humanize and Translate.
+const MAX_REWRITE_CHARS: usize = 3000;
+
+/// The field's text for Rewrite / Humanize / Translate, or why there is none.
+fn text_for_rewrite(app: &App<'_>) -> Result<String, String> {
+    let text = app.session.state().text;
+    if text.trim().is_empty() {
+        return Err("Type something first, then pick what to do with it.".into());
+    }
+    if text.chars().count() > MAX_REWRITE_CHARS {
+        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Select a shorter part, or split the text."));
+    }
+    Ok(text)
+}
+
+/// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
+#[tauri::command]
+async fn rewrite(app: App<'_>, tone: String, fresh: bool) -> Result<api::Rewrite, String> {
+    const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+    if !TONES.contains(&tone.as_str()) {
+        return Err("Unknown style.".into());
+    }
+    let text = text_for_rewrite(&app)?;
+    app.api.rewrite(&text, &tone, fresh).await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+async fn humanize(app: App<'_>, voice: String) -> Result<api::Rewrite, String> {
+    const VOICES: &[&str] = &["natural", "scholar", "storyteller", "concise"];
+    if !VOICES.contains(&voice.as_str()) {
+        return Err("Unknown voice.".into());
+    }
+    let text = text_for_rewrite(&app)?;
+    app.api.humanize(&text, &voice).await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+async fn translate(app: App<'_>, source: String, target: String) -> Result<api::Rewrite, String> {
+    let text = text_for_rewrite(&app)?;
+    app.api.translate(&text, &source, &target).await.map_err(|e| e.message)
+}
+
+/// "Use this": the chosen version replaces the field's text (one Undo step).
+#[tauri::command]
+async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
+    let snapshot = app.session.snapshot();
+    let mut applied = app.session.replace_text(&text).ok_or("The text is already like this.")?;
+    // One edit over the whole text: the field is selected as a whole and the version pasted in.
+    applied.edits = vec![session::Edit {
+        start: 0,
+        end: applied.before.encode_utf16().count(),
+        original: applied.before.clone(),
+        replacement: applied.after.clone(),
+    }];
+    app.write(applied, snapshot).await.map(|_| ())
+}
+
 #[tauri::command]
 async fn undo(app: App<'_>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
@@ -275,7 +332,7 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     // Pill and card never take focus, so the app being written in keeps the caret.
     WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
         .title("Yigly")
-        .inner_size(104.0, 40.0)
+        .inner_size(44.0, 44.0)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -407,6 +464,10 @@ pub fn run() {
             pill_clicked,
             pill_drag_started,
             reset_pill,
+            rewrite,
+            humanize,
+            translate,
+            use_version,
             close_card,
             set_card_height,
             set_card_focusable,
