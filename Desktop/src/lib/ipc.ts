@@ -14,6 +14,7 @@ export const ipc = {
   translate: (source: string, target: string) => invoke<Versions>("translate", { source, target }),
   useVersion: (text: string) => invoke<void>("use_version", { text }),
   resetPill: () => invoke<void>("reset_pill"),
+  openLink: (which: "website" | "privacy" | "terms" | "support") => invoke<void>("open_link", { which }),
   showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),

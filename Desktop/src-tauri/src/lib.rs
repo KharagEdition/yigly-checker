@@ -67,6 +67,26 @@ fn reset_pill(app: App) {
     app.reset_pill();
 }
 
+/// The pages Settings links to, by name. Only these: the page can't ask to open any other address.
+fn link_url(which: &str) -> Option<String> {
+    Some(match which {
+        "website" => {
+            let signin = config::signin_url();
+            signin.strip_suffix("/desktop-signin").unwrap_or(&signin).to_string()
+        }
+        "privacy" => "https://kharagedition.github.io/privacy-policy/yigly-checker.html".into(),
+        "terms" => "https://kharagedition.github.io/term-and-condition/yigly-checker.html".into(),
+        "support" => "mailto:support@kharagedition.com?subject=Yigly%20Desktop".into(),
+        _ => return None,
+    })
+}
+
+#[tauri::command]
+fn open_link(handle: AppHandle, which: String) -> Result<(), String> {
+    let url = link_url(&which).ok_or("Unknown link.")?;
+    handle.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn close_card(app: App) {
     app.close_card();
@@ -489,6 +509,7 @@ pub fn run() {
             pill_clicked,
             pill_drag_started,
             reset_pill,
+            open_link,
             show_all_suggestions,
             rewrite,
             humanize,
@@ -518,4 +539,19 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Yigly");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::link_url;
+
+    #[test]
+    fn settings_opens_only_the_named_pages() {
+        assert_eq!(link_url("website").as_deref(), Some("https://yiglychecker.kharagedition.com"));
+        assert!(link_url("privacy").unwrap().starts_with("https://"));
+        assert!(link_url("terms").unwrap().starts_with("https://"));
+        assert!(link_url("support").unwrap().starts_with("mailto:"));
+        assert_eq!(link_url("https://evil.example"), None);
+        assert_eq!(link_url(""), None);
+    }
 }

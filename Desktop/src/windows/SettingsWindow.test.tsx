@@ -33,7 +33,7 @@ describe("SettingsWindow → General", () => {
     answer(settings());
     render(<SettingsWindow />);
     fireEvent.click(await screen.findByRole("tab", { name: "General" }));
-    const toggle = screen.getByRole("checkbox", { name: /send the field's text to Yigly/i }) as HTMLInputElement;
+    const toggle = screen.getByRole("checkbox", { name: /send the field's text to Yigly 3 s after I stop/i }) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     fireEvent.click(toggle);
     expect(invoke).toHaveBeenCalledWith("set_auto_check", { on: true });
@@ -46,5 +46,30 @@ describe("SettingsWindow → General", () => {
     const note = screen.getByText(/never reads password fields/i).textContent ?? "";
     expect(note).toMatch(/terminals, password managers, remote\s+desktops/i);
     expect(note).toMatch(/bank and payment pages/i);
+  });
+});
+
+describe("SettingsWindow → links", () => {
+  it("opens help, privacy and terms by name", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Help & feedback"));
+    fireEvent.click(screen.getByText("Privacy Policy"));
+    fireEvent.click(screen.getByText("Terms of Service"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "support" });
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "privacy" });
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "terms" });
+  });
+
+  it("links a signed-in user to their account and plan on the website", async () => {
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      if (cmd === "quota") return Promise.reject(new Error("offline"));
+      return Promise.resolve(null);
+    });
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Your account and plan on the website"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
   });
 });

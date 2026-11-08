@@ -87,9 +87,14 @@ export function SettingsWindow() {
                 {words.limit ? ` of ${words.limit}` : ""}
               </p>
             )}
-            <button type="button" className="btn" disabled={busy} onClick={() => act(ipc.signOut)}>
-              Sign out
-            </button>
+            <div className="links">
+              <button type="button" className="btn" onClick={() => act(() => ipc.openLink("website"))}>
+                Your account and plan on the website
+              </button>
+              <button type="button" className="btn" disabled={busy} onClick={() => act(ipc.signOut)}>
+                Sign out
+              </button>
+            </div>
           </section>
         ) : (
           <section>
@@ -148,7 +153,7 @@ export function SettingsWindow() {
           </div>
           <label className="switch">
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
-            <span>Check while I type: send the field's text to Yigly 1.5 s after I stop (off: only when I click the pill)</span>
+            <span>Check while I type: send the field's text to Yigly 3 s after I stop (off: only when I click the pill)</span>
           </label>
           <p className="muted">
             Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote
@@ -162,6 +167,17 @@ export function SettingsWindow() {
       )}
 
       <footer className="settings-foot muted">
+        <span className="links">
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("support"))}>
+            Help &amp; feedback
+          </button>
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("privacy"))}>
+            Privacy Policy
+          </button>
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("terms"))}>
+            Terms of Service
+          </button>
+        </span>
         Yigly Desktop {info?.version}
         {info && !info.apiBaseUrl.includes("herokuapp.com") ? ` · ${info.apiBaseUrl}` : ""}
       </footer>

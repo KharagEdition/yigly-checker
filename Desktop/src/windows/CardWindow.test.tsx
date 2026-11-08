@@ -155,8 +155,25 @@ describe("CardWindow", () => {
       return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
     });
     try {
-      render(<CardWindow view={view()} />);
+      const { container } = render(<CardWindow view={view()} />);
       await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 30 + 300 + 6 + 50 + 2 + 12 }));
+      // It fits, so the body never shows a scrollbar (not even while the window is resizing).
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("lets the body scroll only when the card is at its tallest", async () => {
+    const heights = { "panel-head": 40, tabs: 30, "panel-body": 900, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(<CardWindow view={view()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", expect.anything()));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(false);
     } finally {
       spy.mockRestore();
     }
