@@ -609,6 +609,39 @@ fn find_nth(doc: &UITextRange, needle: &str, n: usize) -> Option<UITextRange> {
     }
 }
 
+/// Underlines drawn at most (each costs a few `FindText` calls per poll).
+const MAX_MARKS: usize = 40;
+
+/// The on-screen rectangles of UTF-16 [start, end) of `text`: found with neighbouring words (as a
+/// fix is), then narrowed back to the spot itself.
+fn locate_spot(doc: &UITextRange, text: &[u16], start: usize, end: usize) -> Option<Vec<Rect>> {
+    let spot = with_neighbour(text, &Edit { start, end, original: from_utf16(&text[start..end]), replacement: String::new() });
+    if spot.original.trim().is_empty() && spot.original.len() > 0 && spot.end - spot.start > 1 {
+        // A run of spaces has nothing to underline.
+        return None;
+    }
+    let wide = widen(text, &spot);
+    let needle = utf16(&wide.original);
+    let n = occurrences_before(text, &needle, wide.start);
+    let breaks = text[..wide.start].iter().filter(|&&u| u == '\n' as u16).count() as i32;
+    let range = find_nth(doc, &wide.original, n).and_then(|r| align(r, &wide.original, breaks))?;
+    let lead = (spot.start - wide.start) as i32;
+    let tail = (wide.end - spot.end) as i32;
+    if lead > 0 && range.move_endpoint_by_unit(TextPatternRangeEndpoint::Start, TextUnit::Character, lead).ok()? != lead {
+        return None;
+    }
+    if tail > 0 && range.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, -tail).ok()? != -tail {
+        return None;
+    }
+    // The narrowed range must still hold the spot (UI Automation may count characters differently).
+    if !same_text(&range.get_text(-1).unwrap_or_default(), &spot.original) {
+        return None;
+    }
+    let raw: &IUIAutomationTextRange = range.as_ref();
+    let rects: Vec<Rect> = range_rects(raw).into_iter().filter(|r| r.width > 0 && r.height > 0).collect();
+    (!rects.is_empty()).then_some(rects)
+}
+
 impl UiaTextAccess {
     fn focus_target(&self, cur: &Current) {
         unsafe {
@@ -775,6 +808,23 @@ impl TextAccess for UiaTextAccess {
         }
         log::warn!("write-back via {method:?} did not give the expected text");
         Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+    }
+
+    fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
+        let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return vec![] };
+        let Ok(pattern) = cur.element.get_pattern::<UITextPattern>() else { return vec![] };
+        let Ok(doc) = pattern.get_document_range() else { return vec![] };
+        let working = utf16(text);
+        let mut out = vec![];
+        for &(id, start, end) in spots.iter().take(MAX_MARKS) {
+            if start > end || end > working.len() {
+                continue;
+            }
+            if let Some(rects) = locate_spot(&doc, &working, start, end) {
+                out.push((id, rects));
+            }
+        }
+        out
     }
 }
 

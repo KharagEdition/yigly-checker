@@ -46,7 +46,8 @@ body {
 
 /* Pill and card windows are transparent: only their shapes show. */
 html[data-window="pill"] body,
-html[data-window="card"] body {
+html[data-window="card"] body,
+html[data-window="marks"] body {
   background: transparent;
   overflow: hidden;
   user-select: none;
@@ -526,4 +527,31 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* ── Underlines (marks window) ──────────────────────── */
+
+:root {
+  --mark-error: #e5484d;
+  --mark-style: #3b82f6;
+  --mark-honorific: #8e4ec6;
+}
+
+.marks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mark {
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0.9;
+}
+
+/* The card for one hovered word. */
+.panel.word .panel-body {
+  padding-top: 4px;
 }

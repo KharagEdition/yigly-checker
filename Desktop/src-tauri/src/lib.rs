@@ -23,7 +23,7 @@ use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt;
 
 use api::{ApiClient, Tokens};
-use assistant::{Assistant, View, CARD, PILL, SETTINGS};
+use assistant::{Assistant, View, CARD, MARKS, PILL, SETTINGS};
 use settings::{Settings, UserInfo};
 
 type App<'a> = State<'a, Arc<Assistant>>;
@@ -54,6 +54,12 @@ fn pill_clicked(app: App) {
 #[tauri::command]
 fn pill_drag_started(app: App) {
     app.inner().pill_drag_started();
+}
+
+/// "See all" on a hovered word's card.
+#[tauri::command]
+fn show_all_suggestions(app: App) {
+    app.show_all_suggestions();
 }
 
 #[tauri::command]
@@ -356,6 +362,21 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .focused(false)
         .visible(false)
         .build()?;
+    // The underlines: laid over the field, see-through, and every click goes through to the app.
+    let marks = WebviewWindowBuilder::new(app, MARKS, WebviewUrl::App("index.html".into()))
+        .title("Yigly underlines")
+        .inner_size(100.0, 40.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    let _ = marks.set_ignore_cursor_events(true);
     let settings = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(520.0, 640.0)
@@ -437,6 +458,7 @@ pub fn run() {
             create_windows(app)?;
             create_tray(app, assistant.clone())?;
             assistant.start();
+            assistant.start_hover();
 
             let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
             // A stored sign-in: get a fresh access token now rather than on the first check. If the
@@ -464,6 +486,7 @@ pub fn run() {
             pill_clicked,
             pill_drag_started,
             reset_pill,
+            show_all_suggestions,
             rewrite,
             humanize,
             translate,

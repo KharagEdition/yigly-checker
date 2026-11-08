@@ -48,6 +48,13 @@ export function CardWindow({ view }: { view: View | null }) {
   const fieldApp = view?.app?.id;
   useEffect(() => setTab("review"), [fieldApp]);
 
+  // A hovered word's card closes once its fix is accepted or dismissed.
+  const focusId = view?.focusIssue ?? null;
+  const focusGone = focusId !== null && !(view?.cards ?? []).some((c) => c.id === focusId);
+  useEffect(() => {
+    if (focusGone) void ipc.closeCard().catch(() => {});
+  }, [focusGone]);
+
   // The window follows the content's height (the core clamps it and keeps it on screen): after
   // each render, and again when a part changes size on its own (fonts loading, text wrapping).
   const fit = () => {
@@ -137,6 +144,31 @@ export function CardWindow({ view }: { view: View | null }) {
 
   const checking = session.status === "checking";
   const checked = session.status === "ready";
+
+  // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
+  const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
+  if (word) {
+    return (
+      <div className="panel word" ref={panel}>
+        <div className="panel-body">
+          {note && <p className="note">{note}</p>}
+          <SuggestionCard
+            key={`${session.requestId}-${word.id}`}
+            card={word}
+            busy={busy}
+            onAccept={() => run(() => ipc.accept(word.id))}
+            onDismiss={() => ipc.dismiss(word.id)}
+            onWrong={() => setDraft(openDraft("suggestion", session, word))}
+          />
+        </div>
+        <footer className="panel-foot">
+          <button type="button" className="link" onClick={() => ipc.showAllSuggestions()}>
+            {cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly"}
+          </button>
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div className="panel" ref={panel}>

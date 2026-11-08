@@ -27,6 +27,27 @@ const MISSES_BEFORE_HIDE: u32 = 2;
 
 pub const PILL: &str = "pill";
 pub const CARD: &str = "card";
+/// The see-through, click-through window over the field that draws the underlines.
+pub const MARKS: &str = "marks";
+/// How often the mouse is checked for hovering an underlined word.
+const HOVER_TICK: Duration = Duration::from_millis(100);
+/// Ticks on a word before its card opens, and away from word and card before it closes.
+const HOVER_OPEN_TICKS: u32 = 3;
+const HOVER_CLOSE_TICKS: u32 = 6;
+
+/// One underlined fix: its rectangles on screen (physical pixels), one per line.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Mark {
+    pub id: u32,
+    pub kind: crate::issue::IssueType,
+    pub rects: Vec<Rect>,
+}
+
+/// What the marks window draws: rectangles relative to the window.
+#[derive(Debug, Clone, Serialize)]
+struct MarksView {
+    marks: Vec<Mark>,
+}
 pub const SETTINGS: &str = "settings";
 
 pub const CARD_WIDTH: f64 = 380.0;
@@ -56,6 +77,8 @@ pub struct View {
     pub card_open: bool,
     /// The pill is docked at a screen edge (dragged there by the user).
     pub docked: Option<PillSide>,
+    /// The card was opened by hovering this underlined fix: it shows only that one.
+    pub focus_issue: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -88,6 +111,14 @@ pub struct Assistant {
     card_open: AtomicBool,
     /// The user is dragging the pill: it is not moved back to the field meanwhile.
     dragging: Arc<AtomicBool>,
+    /// Underlines on screen now (absolute physical pixels).
+    marks: Mutex<Vec<Mark>>,
+    /// The card shows only this fix (opened by hovering its underline).
+    focus_issue: Mutex<Option<u32>>,
+    /// The card sits at this word instead of at the pill.
+    card_anchor: Mutex<Option<Rect>>,
+    /// The card was opened by a hover: it closes when the mouse leaves word and card.
+    hover_opened: AtomicBool,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
 }
 
@@ -118,6 +149,10 @@ impl Assistant {
             field: Mutex::new(None),
             card_open: AtomicBool::new(false),
             dragging: Arc::new(AtomicBool::new(false)),
+            marks: Mutex::new(vec![]),
+            focus_issue: Mutex::new(None),
+            card_anchor: Mutex::new(None),
+            hover_opened: AtomicBool::new(false),
             cmd: Mutex::new(None),
         }
     }
@@ -138,6 +173,7 @@ impl Assistant {
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
             docked: self.settings.lock().unwrap().pill_dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
+            focus_issue: *self.focus_issue.lock().unwrap(),
             session,
         }
     }
@@ -210,6 +246,12 @@ impl Assistant {
         let Ok(p) = pill.outer_position() else { return };
         let (pw, ph) = Self::size_of(&pill);
         let pill_rect = Rect { x: p.x, y: p.y, width: pw, height: ph };
+        if let Some(word) = *self.card_anchor.lock().unwrap() {
+            let area = self.work_area(word.x, word.y);
+            let (x, y) = placement::card_at_word(word, Self::size_of(&card), area);
+            let _ = card.set_position(PhysicalPosition::new(x, y));
+            return;
+        }
         let area = self.work_area(p.x + pw / 2, p.y + ph / 2);
         let dock = self.settings.lock().unwrap().pill_dock;
         let (x, y) = match dock {
@@ -298,10 +340,28 @@ impl Assistant {
 
     pub fn close_card(&self) {
         self.card_open.store(false, Ordering::SeqCst);
+        self.hover_opened.store(false, Ordering::SeqCst);
+        *self.focus_issue.lock().unwrap() = None;
+        *self.card_anchor.lock().unwrap() = None;
         if let Some(card) = self.window(CARD) {
             let _ = card.set_focusable(false);
             let _ = card.hide();
         }
+        self.publish();
+    }
+
+    /// Opens the small card for one underlined fix, at its word.
+    fn open_card_for(&self, id: u32, word: Rect) {
+        *self.focus_issue.lock().unwrap() = Some(id);
+        *self.card_anchor.lock().unwrap() = Some(word);
+        self.hover_opened.store(true, Ordering::SeqCst);
+        self.open_card();
+    }
+
+    /// "See all": the hovered card becomes the full card (and stays open).
+    pub fn show_all_suggestions(&self) {
+        *self.focus_issue.lock().unwrap() = None;
+        self.hover_opened.store(false, Ordering::SeqCst);
         self.publish();
     }
 
@@ -312,6 +372,7 @@ impl Assistant {
         if self.card_open.load(Ordering::SeqCst) {
             self.close_card();
         }
+        self.set_marks(vec![], Rect::default());
     }
 
     /// The pill was clicked: open or close the card, and check now if nothing is shown yet.
@@ -321,11 +382,135 @@ impl Assistant {
             return;
         }
         if self.card_open.load(Ordering::SeqCst) {
+            // A word's card becomes the full card at the pill; the full card closes.
+            if self.focus_issue.lock().unwrap().is_some() {
+                *self.card_anchor.lock().unwrap() = None;
+                self.show_all_suggestions();
+                self.place_card();
+                return;
+            }
             self.close_card();
             return;
         }
-        self.session.check(TRIGGER_BUTTON);
+        // Results for this very text are on screen already (the underlines): just show them.
+        let s = self.session.state();
+        let fresh = s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str());
+        if !fresh {
+            self.session.check(TRIGGER_BUTTON);
+        }
         self.open_card();
+    }
+
+    // ── Underlines ───────────────────────────────────────────────────────
+
+    /// Finds where each open fix shows in the field and draws the underlines there. Runs on the
+    /// text-access thread, right after each poll of the field.
+    fn refresh_marks(&self, access: &mut dyn text_access::TextAccess, key: &str) {
+        let Some(field) = self.field.lock().unwrap().clone() else { return };
+        let s = self.session.state();
+        let current = s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str());
+        if !current || s.issues.is_empty() || self.dragging.load(Ordering::SeqCst) {
+            self.set_marks(vec![], field.bounds);
+            return;
+        }
+        let spots: Vec<(u32, usize, usize)> = s.issues.iter().map(|i| (i.id, i.start, i.end)).collect();
+        let marks = access
+            .locate(key, &s.text, &spots)
+            .into_iter()
+            .filter_map(|(id, rects)| {
+                let kind = s.issues.iter().find(|i| i.id == id)?.kind;
+                // Only what shows inside the field (scrolled-away words are not drawn).
+                let rects: Vec<Rect> = rects.into_iter().filter_map(|r| r.intersect(field.bounds)).collect();
+                (!rects.is_empty()).then_some(Mark { id, kind, rects })
+            })
+            .collect();
+        self.set_marks(marks, field.bounds);
+    }
+
+    /// Shows `marks` in the marks window laid over `bounds` (or hides it when there are none).
+    fn set_marks(&self, marks: Vec<Mark>, bounds: Rect) {
+        *self.marks.lock().unwrap() = marks.clone();
+        let Some(w) = self.window(MARKS) else { return };
+        if marks.is_empty() || bounds.width <= 0 || bounds.height <= 0 {
+            if w.is_visible().unwrap_or(false) {
+                let _ = w.hide();
+            }
+            return;
+        }
+        let pos = PhysicalPosition::new(bounds.x, bounds.y);
+        if w.outer_position().ok() != Some(pos) {
+            let _ = w.set_position(pos);
+        }
+        let size = tauri::PhysicalSize::new(bounds.width as u32, bounds.height as u32);
+        if w.outer_size().ok() != Some(size) {
+            let _ = w.set_size(size);
+        }
+        let relative = marks
+            .into_iter()
+            .map(|m| Mark { rects: m.rects.iter().map(|r| Rect { x: r.x - bounds.x, y: r.y - bounds.y, ..*r }).collect(), ..m })
+            .collect();
+        let _ = w.emit_to(MARKS, "marks", MarksView { marks: relative });
+        if !w.is_visible().unwrap_or(false) {
+            let _ = w.show();
+            let _ = w.set_ignore_cursor_events(true);
+        }
+    }
+
+    /// Watches the mouse: resting on an underlined word opens its card; leaving word and card
+    /// closes a card that a hover opened.
+    pub fn start_hover(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        std::thread::Builder::new()
+            .name("hover".into())
+            .spawn(move || {
+                let (mut on, mut ticks, mut away) = (None::<u32>, 0u32, 0u32);
+                loop {
+                    std::thread::sleep(HOVER_TICK);
+                    let Some((x, y)) = text_access::cursor_pos() else { continue };
+                    let hit = me
+                        .marks
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .find_map(|m| m.rects.iter().find(|r| placement::contains(**r, x, y, 2)).map(|r| (m.id, *r)));
+                    match hit {
+                        Some((id, word)) => {
+                            away = 0;
+                            if on == Some(id) {
+                                ticks += 1;
+                            } else {
+                                (on, ticks) = (Some(id), 1);
+                            }
+                            // A card the user opened from the pill is not taken over by a hover.
+                            let user_card = me.card_open.load(Ordering::SeqCst) && !me.hover_opened.load(Ordering::SeqCst);
+                            if ticks == HOVER_OPEN_TICKS && !user_card && *me.focus_issue.lock().unwrap() != Some(id) {
+                                me.open_card_for(id, word);
+                            }
+                        }
+                        None => {
+                            on = None;
+                            if !me.hover_opened.load(Ordering::SeqCst) {
+                                continue;
+                            }
+                            let in_card = me
+                                .window(CARD)
+                                .and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c))))
+                                .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 8));
+                            let near_word = me.card_anchor.lock().unwrap().is_some_and(|r| placement::contains(r, x, y, 8));
+                            if in_card || near_word {
+                                away = 0;
+                            } else {
+                                away += 1;
+                                if away >= HOVER_CLOSE_TICKS {
+                                    away = 0;
+                                    me.close_card();
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+            .expect("hover thread");
     }
 
     // ── Field polling ────────────────────────────────────────────────────
@@ -349,7 +534,9 @@ impl Assistant {
                         Err(RecvTimeoutError::Timeout) => match access.focused_field(&mut |app| me.allow_app(app)) {
                             Focus::Field(f) => {
                                 misses = 0;
+                                let key = f.key.clone();
                                 me.on_field(f);
+                                me.refresh_marks(access.as_mut(), &key);
                             }
                             Focus::Own => misses = 0,
                             Focus::Blocked => {

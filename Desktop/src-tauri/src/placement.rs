@@ -56,6 +56,20 @@ pub fn card_beside(pill: Rect, size: (i32, i32), area: Rect, right: bool) -> (i3
     clamp_into(x, y, w, h, area)
 }
 
+/// The small card for one underlined word: just below the word (above it when there is no room),
+/// left edges aligned.
+pub fn card_at_word(word: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
+    let (w, h) = size;
+    let below = word.bottom() + GAP;
+    let y = if below + h <= area.bottom() { below } else { word.y - h - GAP };
+    clamp_into(word.x, y, w, h, area)
+}
+
+/// Whether point (x, y) is in `r` grown by `pad` on every side.
+pub fn contains(r: Rect, x: i32, y: i32, pad: i32) -> bool {
+    x >= r.x - pad && x < r.right() + pad && y >= r.y - pad && y < r.bottom() + pad
+}
+
 /// The card above the pill when it fits, otherwise below it; right edges aligned.
 pub fn card(pill: Rect, size: (i32, i32), area: Rect) -> (i32, i32) {
     let (w, h) = size;
@@ -112,6 +126,17 @@ mod tests {
     fn a_dock_on_another_monitor_keeps_its_share_of_the_height() {
         let small = Rect { x: -1280, y: 0, width: 1280, height: 680 };
         assert_eq!(docked(true, 1.0, (90, 32), small), (-90, 648));
+    }
+
+    #[test]
+    fn word_card_goes_under_the_word_or_above_near_the_bottom() {
+        let word = Rect { x: 300, y: 400, width: 60, height: 20 };
+        assert_eq!(card_at_word(word, (380, 200), SCREEN), (300, 420 + GAP));
+        let low = Rect { x: 1700, y: 950, width: 60, height: 20 };
+        let (x, y) = card_at_word(low, (380, 200), SCREEN);
+        assert_eq!(y, 950 - 200 - GAP);
+        assert!(x + 380 <= 1920);
+        assert!(contains(word, 299, 419, 2) && !contains(word, 290, 400, 2));
     }
 
     #[test]

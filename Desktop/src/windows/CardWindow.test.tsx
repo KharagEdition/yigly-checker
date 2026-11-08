@@ -34,6 +34,7 @@ function view(overrides: Partial<View> = {}): View {
     signedIn: true,
     cardOpen: true,
     docked: null,
+    focusIssue: null,
     ...overrides,
   };
 }
@@ -82,6 +83,22 @@ describe("CardWindow", () => {
     fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("humanize", { voice: "storyteller" }));
     expect(await screen.findByText("Out of words for today")).toBeTruthy();
+  });
+
+  it("a hovered word's card shows only that fix and can open the rest", async () => {
+    render(<CardWindow view={view({ focusIssue: 1 })} />);
+    expect(screen.getByText("an")).toBeTruthy();
+    expect(screen.queryByText("have")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+    fireEvent.click(screen.getByText("Accept"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1 }));
+    fireEvent.click(screen.getByText("See all 2 suggestions"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
+  });
+
+  it("a hovered word's card closes when its fix is gone", async () => {
+    render(<CardWindow view={view({ focusIssue: 7 })} />);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
   });
 
   it("accepts all", async () => {

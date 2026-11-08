@@ -52,6 +52,8 @@ export interface View {
   cardOpen: boolean;
   /** The pill is docked at this screen edge (the user dragged it there); null: it follows the field. */
   docked: "left" | "right" | null;
+  /** The card was opened by hovering this underlined fix: show only it. */
+  focusIssue: number | null;
 }
 
 /** Versions of the whole text from Rewrite, Humanize or Translate. */
