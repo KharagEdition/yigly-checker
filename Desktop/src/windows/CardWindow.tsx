@@ -11,15 +11,32 @@ import type { View } from "../lib/types";
 
 /** Space around the panel inside the window (see `.panel` in styles.css). */
 const PANEL_INSET = 6;
+/** Pixels added to the body's measured height (see contentHeight). */
+const BODY_SLACK = 6;
 
 /**
  * The window height that shows the whole panel without scrolling: the natural height of each
- * part (the body's is its scroll height, since it is the part that scrolls when clamped).
+ * part. The scrolling body counts its items (plus padding and gaps), not its scroll height:
+ * that never drops below the space the body has now, so the card could grow but never shrink.
  */
 export function wantedHeight(panel: HTMLElement): number {
   let h = 2; // the panel's border
-  for (const part of Array.from(panel.children)) h += (part as HTMLElement).scrollHeight;
+  for (const part of Array.from(panel.children) as HTMLElement[]) {
+    h += part.classList.contains("panel-body") ? contentHeight(part) : part.getBoundingClientRect().height;
+  }
   return Math.ceil(h + PANEL_INSET * 2);
+}
+
+/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
+function contentHeight(body: HTMLElement): number {
+  const saved = body.style.cssText;
+  body.style.flex = "none";
+  body.style.height = "auto";
+  body.style.overflow = "visible";
+  const h = body.getBoundingClientRect().height;
+  body.style.cssText = saved;
+  // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
+  return h + BODY_SLACK;
 }
 
 export function CardWindow({ view }: { view: View | null }) {
@@ -41,8 +58,12 @@ export function CardWindow({ view }: { view: View | null }) {
 
   // A note belongs to the card it was shown on: start clean every time the card opens.
   const open = view?.cardOpen ?? false;
+  // Each opening starts clean, on Review (what the pill's count is about).
   useEffect(() => {
-    if (open) setNote(null);
+    if (open) {
+      setNote(null);
+      setTab("review");
+    }
   }, [open]);
   // A different field starts on Review.
   const fieldApp = view?.app?.id;
@@ -60,7 +81,8 @@ export function CardWindow({ view }: { view: View | null }) {
   const fit = () => {
     if (!panel.current) return;
     const h = wantedHeight(panel.current);
-    if (h === lastHeight.current) return;
+    // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
+    // opens at its own starting height). The core skips a size it already has.
     lastHeight.current = h;
     ipc.setCardHeight(h).catch(() => {});
   };

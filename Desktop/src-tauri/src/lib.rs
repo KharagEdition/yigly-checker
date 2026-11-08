@@ -339,6 +339,9 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(44.0, 44.0)
+        // Without an explicit minimum, Windows keeps a window at least ~135 px wide: the see-through
+        // rest would catch clicks and push the pill away from the field's corner.
+        .min_inner_size(44.0, 44.0)
         .decorations(false)
         .transparent(true)
         .shadow(false)

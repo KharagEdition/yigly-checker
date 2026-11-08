@@ -148,14 +148,15 @@ describe("CardWindow", () => {
   });
 
   it("sizes its window to the content", async () => {
-    // jsdom lays nothing out: give the head, body and foot a height each.
-    const heights = { "panel-head": 40, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
-    const spy = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
-      return heights[this.className.split(" ")[0]] ?? 0;
+    // jsdom lays nothing out: give the head, tabs, body (its natural height) and foot a height each.
+    const heights = { "panel-head": 40, tabs: 30, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
     });
     try {
       render(<CardWindow view={view()} />);
-      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 300 + 50 + 2 + 12 }));
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 30 + 300 + 6 + 50 + 2 + 12 }));
     } finally {
       spy.mockRestore();
     }

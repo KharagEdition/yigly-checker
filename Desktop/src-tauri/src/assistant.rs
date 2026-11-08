@@ -221,6 +221,7 @@ impl Assistant {
 
     fn place_pill(&self, f: &FieldView) {
         let Some(pill) = self.window(PILL) else { return };
+        keep_pill_size(&pill);
         // While the user drags it, the pill goes where the mouse takes it.
         if !self.dragging.load(Ordering::SeqCst) {
             let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
@@ -334,6 +335,8 @@ impl Assistant {
         self.place_card();
         if let Some(card) = self.window(CARD) {
             let _ = card.show();
+            // Above the underlines, which may have been shown after it.
+            let _ = card.set_always_on_top(true);
         }
         self.publish();
     }
@@ -414,8 +417,13 @@ impl Assistant {
             return;
         }
         let spots: Vec<(u32, usize, usize)> = s.issues.iter().map(|i| (i.id, i.start, i.end)).collect();
-        let marks = access
-            .locate(key, &s.text, &spots)
+        let located = access.locate(key, &s.text, &spots);
+        if located.len() < spots.len() {
+            // Positions only: never the user's text in a log.
+            let missing: Vec<(usize, usize)> = spots.iter().filter(|(id, ..)| !located.iter().any(|(l, _)| l == id)).map(|&(_, a, b)| (a, b)).collect();
+            log::debug!("underlines: {} of {} found; not found at {:?}", located.len(), spots.len(), missing);
+        }
+        let marks = located
             .into_iter()
             .filter_map(|(id, rects)| {
                 let kind = s.issues.iter().find(|i| i.id == id)?.kind;
@@ -453,6 +461,19 @@ impl Assistant {
         if !w.is_visible().unwrap_or(false) {
             let _ = w.show();
             let _ = w.set_ignore_cursor_events(true);
+            // Showing put the underlines on top: the pill and an open card go back above them.
+            self.raise_above_marks();
+        }
+    }
+
+    /// Pill and card above the underlines (all three are always-on-top; the last raised wins).
+    fn raise_above_marks(&self) {
+        for label in [PILL, CARD] {
+            if let Some(w) = self.window(label) {
+                if w.is_visible().unwrap_or(false) {
+                    let _ = w.set_always_on_top(true);
+                }
+            }
         }
     }
 
@@ -603,6 +624,27 @@ impl Assistant {
     }
 
     // ── Writing fixes back ───────────────────────────────────────────────
+}
+
+/// The pill window's size (logical pixels): just the round "Y" and its badge.
+pub const PILL_SIZE: f64 = 44.0;
+
+/// Keeps the pill window at [PILL_SIZE]. Windows holds a window at least ~135 px wide however it
+/// is created; the see-through rest would catch clicks over the app and push the pill off the
+/// field's corner. Sizing it without the "changing" message skips that minimum.
+fn keep_pill_size(pill: &WebviewWindow) {
+    let scale = pill.scale_factor().unwrap_or(1.0);
+    let want = (PILL_SIZE * scale).round() as i32;
+    let Ok(size) = pill.outer_size() else { return };
+    if size.width as i32 == want && size.height as i32 == want {
+        return;
+    }
+    #[cfg(windows)]
+    if let Ok(hwnd) = pill.hwnd() {
+        use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSENDCHANGING, SWP_NOZORDER};
+        let hwnd = windows::Win32::Foundation::HWND(hwnd.0 as _);
+        let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, want, want, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOSENDCHANGING) };
+    }
 }
 
 /// The error when the field lost focus before (or while) a fix was written.

@@ -235,7 +235,8 @@ button:disabled {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  /* Small enough to stay inside the window's 6 px margin (a bigger one shows as a grey box). */
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 }
 
@@ -352,7 +353,7 @@ button:disabled {
   margin: 0 0 10px;
 }
 
-.chips {
+.opts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -487,26 +488,6 @@ button:disabled {
   font-size: 12px;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  font-size: 12px;
-}
-
-.chip[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
-}
-
 .version {
   text-align: left;
   white-space: pre-wrap;
@@ -554,4 +535,20 @@ button:disabled {
 /* The card for one hovered word. */
 .panel.word .panel-body {
   padding-top: 4px;
+  overflow: hidden;
+}
+
+/* Items keep their natural height, so the window can measure and fit them (no squeeze-then-shrink loop). */
+.panel-body > * {
+  flex-shrink: 0;
+}
+
+/* "Use this / Copy / 3 more" stay in view at the bottom while the versions scroll. */
+.version-actions {
+  position: sticky;
+  bottom: -10px;
+  margin: 0 -10px -10px;
+  padding: 8px 10px 10px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }

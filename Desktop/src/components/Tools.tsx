@@ -92,9 +92,9 @@ function useVersions() {
 
 function Chips({ items, value, onPick, disabled }: { items: { id: string; label: string }[]; value: string | null; onPick: (id: string) => void; disabled?: boolean }) {
   return (
-    <div className="chips" role="group">
+    <div className="opts" role="group">
       {items.map((i) => (
-        <button key={i.id} type="button" className="chip" aria-pressed={value === i.id} disabled={disabled} onClick={() => onPick(i.id)}>
+        <button key={i.id} type="button" className="chip-btn" aria-pressed={value === i.id} disabled={disabled} onClick={() => onPick(i.id)}>
           {i.label}
         </button>
       ))}
@@ -113,7 +113,7 @@ function Results({ v, onMore }: { v: ReturnType<typeof useVersions>; onMore?: ()
           {text}
         </button>
       ))}
-      <div className="row">
+      <div className="row version-actions">
         <button type="button" className="btn pri" onClick={() => void v.use()}>
           Use this
         </button>
