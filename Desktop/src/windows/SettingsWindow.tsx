@@ -6,6 +6,9 @@ import { errorText, ipc, useSettings, useView } from "../lib/ipc";
 
 type Tab = "account" | "apps" | "general";
 
+/** The backend's plan ids, as the website names them. */
+const PLAN_NAMES: Record<string, string> = { free: "Free", starter: "Starter", premium: "Premium" };
+
 interface Words {
   used?: number;
   limit?: number | null;
@@ -21,6 +24,7 @@ export function SettingsWindow() {
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState<Words | null>(null);
   const [atLogin, setAtLogin] = useState<boolean | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
 
   const signedIn = view?.signedIn ?? false;
 
@@ -30,11 +34,20 @@ export function SettingsWindow() {
   }, []);
 
   useEffect(() => {
-    if (!signedIn) return setWords(null);
+    if (!signedIn) {
+      setWords(null);
+      setPlan(null);
+      return;
+    }
     ipc
       .quota()
       .then((q) => setWords((q.words as Words) ?? null))
       .catch(() => setWords(null));
+    // Also brings back the name and email if the app only knew "you".
+    ipc
+      .account()
+      .then((a) => setPlan(a.unlimited ? "Unlimited" : (PLAN_NAMES[a.plan ?? ""] ?? null)))
+      .catch(() => setPlan(null));
   }, [signedIn]);
 
   const act = async (f: () => Promise<unknown>) => {
@@ -81,6 +94,7 @@ export function SettingsWindow() {
               Signed in as <b>{user?.name || user?.email || "you"}</b>
               {user?.email && user?.name ? <span className="muted"> · {user.email}</span> : null}
             </p>
+            {plan && <p className="muted">Plan: {plan}</p>}
             {words && typeof words.used === "number" && (
               <p className="muted">
                 Words used this {words.period ?? "period"}: {words.used}

@@ -293,6 +293,12 @@ fn app_info(app: App) -> AppInfo {
     AppInfo { version: env!("CARGO_PKG_VERSION"), api_base_url: app.api.base_url().to_string(), dev_signin: config::dev_signin() }
 }
 
+/// The uid, email and name in a user object from the backend.
+fn user_from(u: &Value) -> UserInfo {
+    let s = |k: &str| u.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+    UserInfo { uid: s("uid"), email: s("email"), name: s("name") }
+}
+
 async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> {
     let access = data.get("accessToken").and_then(Value::as_str).ok_or("No access token in the answer")?;
     let refresh = data.get("refreshToken").and_then(Value::as_str).ok_or("No refresh token in the answer")?;
@@ -302,11 +308,22 @@ async fn finish_login(app: &Assistant, data: Value) -> Result<UserInfo, String> 
         t.refresh = Some(refresh.into());
     }
     auth::store_refresh_token(refresh);
-    let u = data.get("user").cloned().unwrap_or(Value::Null);
-    let s = |k: &str| u.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
-    let user = UserInfo { uid: s("uid"), email: s("email"), name: s("name") };
+    let user = user_from(data.get("user").unwrap_or(&Value::Null));
     app.set_user(Some(user.clone()));
     Ok(user)
+}
+
+/// The signed-in account, fresh from the backend, for Settings → Account: name, email and plan.
+/// Also brings back the saved name and email if they were lost (the app stays signed in through
+/// its stored refresh token, but Settings would only say "you").
+#[tauri::command]
+async fn account(app: App<'_>) -> Result<Value, String> {
+    let me = app.api.me().await.map_err(|e| e.message)?;
+    let user = user_from(&me);
+    if !user.uid.is_empty() && app.settings.lock().unwrap().user.as_ref() != Some(&user) {
+        app.set_user(Some(user));
+    }
+    Ok(serde_json::json!({ "plan": me.get("plan"), "tier": me.get("tier"), "unlimited": me.get("unlimited") }))
 }
 
 /// Opens the sign-in page in the default browser and waits for it to come back on 127.0.0.1.
@@ -510,6 +527,7 @@ pub fn run() {
             pill_drag_started,
             reset_pill,
             open_link,
+            account,
             show_all_suggestions,
             rewrite,
             humanize,
@@ -543,7 +561,17 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::link_url;
+    use super::{link_url, user_from};
+
+    #[test]
+    fn reads_the_user_from_a_me_answer() {
+        let me = serde_json::json!({ "uid": "u1", "email": "a@example.com", "name": "A", "plan": "free" });
+        let u = user_from(&me);
+        assert_eq!((u.uid.as_str(), u.email.as_str(), u.name.as_str()), ("u1", "a@example.com", "A"));
+        // Missing fields are empty, never a panic.
+        let u = user_from(&serde_json::Value::Null);
+        assert!(u.uid.is_empty() && u.email.is_empty() && u.name.is_empty());
+    }
 
     #[test]
     fn settings_opens_only_the_named_pages() {

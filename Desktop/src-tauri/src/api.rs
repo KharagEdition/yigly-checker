@@ -231,6 +231,12 @@ impl ApiClient {
         Ok(data.get("quota").cloned().unwrap_or(data))
     }
 
+    /// `GET /v1/user/me`: who is signed in (uid, email, name) and their plan.
+    pub async fn me(&self) -> Result<Value, ApiError> {
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/me", None, None).await?;
+        Ok(data)
+    }
+
     fn signed_in_or_err(&self) -> Result<(), ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });

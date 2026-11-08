@@ -66,9 +66,12 @@ describe("SettingsWindow → links", () => {
       if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
       if (cmd === "get_view") return Promise.resolve({ signedIn: true });
       if (cmd === "quota") return Promise.reject(new Error("offline"));
+      if (cmd === "account") return Promise.resolve({ plan: "starter", tier: "free", unlimited: false });
       return Promise.resolve(null);
     });
     render(<SettingsWindow />);
+    expect(await screen.findByText("Plan: Starter")).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("account");
     fireEvent.click(await screen.findByText("Your account and plan on the website"));
     expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
   });
