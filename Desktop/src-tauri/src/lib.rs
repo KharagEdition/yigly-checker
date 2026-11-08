@@ -23,7 +23,7 @@ use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt;
 
 use api::{ApiClient, Tokens};
-use assistant::{Assistant, View, CARD, PILL, SETTINGS};
+use assistant::{Assistant, View, CARD, MARKS, PILL, SETTINGS};
 use settings::{Settings, UserInfo};
 
 type App<'a> = State<'a, Arc<Assistant>>;
@@ -48,6 +48,23 @@ fn get_view(app: App) -> View {
 #[tauri::command]
 fn pill_clicked(app: App) {
     app.pill_clicked();
+}
+
+/// The pill is being dragged (the window is already moving with the mouse).
+#[tauri::command]
+fn pill_drag_started(app: App) {
+    app.inner().pill_drag_started();
+}
+
+/// "See all" on a hovered word's card.
+#[tauri::command]
+fn show_all_suggestions(app: App) {
+    app.show_all_suggestions();
+}
+
+#[tauri::command]
+fn reset_pill(app: App) {
+    app.reset_pill();
 }
 
 #[tauri::command]
@@ -82,8 +99,98 @@ async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
 
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
+    // One fix at a time, through the same path as a single Accept: a fix the app can't take is
+    // skipped and stays in the list instead of stopping (and losing) all the others.
+    let ids = app.session.issue_ids_back_to_front();
+    if ids.is_empty() {
+        return Err("Nothing to change.".into());
+    }
+    let depth = app.session.undo_depth();
+    let (mut done, mut skipped) = (0usize, 0usize);
+    let mut last_error = None;
+    for id in ids {
+        let snapshot = app.session.snapshot();
+        let Some(applied) = app.session.accept(id) else {
+            skipped += 1;
+            continue;
+        };
+        match app.write(applied, snapshot).await {
+            Ok(_) => done += 1,
+            Err(e) => {
+                skipped += 1;
+                let gone = e == assistant::FIELD_GONE;
+                last_error = Some(e);
+                // Focus left the field: nothing more can be written.
+                if gone {
+                    break;
+                }
+            }
+        }
+    }
+    if done > 0 {
+        app.session.squash_undo(depth);
+    }
+    match (done, last_error) {
+        (_, None) => Ok(()),
+        (0, Some(e)) => Err(e),
+        (n, Some(_)) => Err(format!("Fixed {n}. {skipped} couldn't be changed here; they're still in the list.")),
+    }
+}
+
+/// The backend takes at most this many characters for Rewrite, Humanize and Translate.
+const MAX_REWRITE_CHARS: usize = 3000;
+
+/// The field's text for Rewrite / Humanize / Translate, or why there is none.
+fn text_for_rewrite(app: &App<'_>) -> Result<String, String> {
+    let text = app.session.state().text;
+    if text.trim().is_empty() {
+        return Err("Type something first, then pick what to do with it.".into());
+    }
+    if text.chars().count() > MAX_REWRITE_CHARS {
+        return Err(format!("This works on up to {MAX_REWRITE_CHARS} characters. Select a shorter part, or split the text."));
+    }
+    Ok(text)
+}
+
+/// Rewrite tab: three versions in `tone` (formal, simple, shorter, longer, academic, funny, standard).
+#[tauri::command]
+async fn rewrite(app: App<'_>, tone: String, fresh: bool) -> Result<api::Rewrite, String> {
+    const TONES: &[&str] = &["formal", "simple", "standard", "longer", "shorter", "academic", "funny"];
+    if !TONES.contains(&tone.as_str()) {
+        return Err("Unknown style.".into());
+    }
+    let text = text_for_rewrite(&app)?;
+    app.api.rewrite(&text, &tone, fresh).await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+async fn humanize(app: App<'_>, voice: String) -> Result<api::Rewrite, String> {
+    const VOICES: &[&str] = &["natural", "scholar", "storyteller", "concise"];
+    if !VOICES.contains(&voice.as_str()) {
+        return Err("Unknown voice.".into());
+    }
+    let text = text_for_rewrite(&app)?;
+    app.api.humanize(&text, &voice).await.map_err(|e| e.message)
+}
+
+#[tauri::command]
+async fn translate(app: App<'_>, source: String, target: String) -> Result<api::Rewrite, String> {
+    let text = text_for_rewrite(&app)?;
+    app.api.translate(&text, &source, &target).await.map_err(|e| e.message)
+}
+
+/// "Use this": the chosen version replaces the field's text (one Undo step).
+#[tauri::command]
+async fn use_version(app: App<'_>, text: String) -> Result<(), String> {
     let snapshot = app.session.snapshot();
-    let applied = app.session.accept_all().ok_or("Nothing to change.")?;
+    let mut applied = app.session.replace_text(&text).ok_or("The text is already like this.")?;
+    // One edit over the whole text: the field is selected as a whole and the version pasted in.
+    applied.edits = vec![session::Edit {
+        start: 0,
+        end: applied.before.encode_utf16().count(),
+        original: applied.before.clone(),
+        replacement: applied.after.clone(),
+    }];
     app.write(applied, snapshot).await.map(|_| ())
 }
 
@@ -231,7 +338,10 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
     // Pill and card never take focus, so the app being written in keeps the caret.
     WebviewWindowBuilder::new(app, PILL, WebviewUrl::App("index.html".into()))
         .title("Yigly")
-        .inner_size(104.0, 40.0)
+        .inner_size(44.0, 44.0)
+        // Without an explicit minimum, Windows keeps a window at least ~135 px wide: the see-through
+        // rest would catch clicks and push the pill away from the field's corner.
+        .min_inner_size(44.0, 44.0)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -255,6 +365,21 @@ fn create_windows(app: &tauri::App) -> tauri::Result<()> {
         .focused(false)
         .visible(false)
         .build()?;
+    // The underlines: laid over the field, see-through, and every click goes through to the app.
+    let marks = WebviewWindowBuilder::new(app, MARKS, WebviewUrl::App("index.html".into()))
+        .title("Yigly underlines")
+        .inner_size(100.0, 40.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    let _ = marks.set_ignore_cursor_events(true);
     let settings = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("index.html".into()))
         .title("Yigly")
         .inner_size(520.0, 640.0)
@@ -336,6 +461,7 @@ pub fn run() {
             create_windows(app)?;
             create_tray(app, assistant.clone())?;
             assistant.start();
+            assistant.start_hover();
 
             let hidden = std::env::args().any(|a| a == HIDDEN_ARG);
             // A stored sign-in: get a fresh access token now rather than on the first check. If the
@@ -361,6 +487,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_view,
             pill_clicked,
+            pill_drag_started,
+            reset_pill,
+            show_all_suggestions,
+            rewrite,
+            humanize,
+            translate,
+            use_version,
             close_card,
             set_card_height,
             set_card_focusable,

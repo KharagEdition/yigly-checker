@@ -99,6 +99,28 @@ pub trait TextAccess {
     /// Makes `edits` (in order) in the field with key `key`, whose text must still be `before`.
     /// The text is read again first and nothing is written if it changed.
     fn replace(&mut self, key: &str, before: &str, edits: &[Edit], after: &str) -> Result<WriteMethod, WriteError>;
+
+    /// Where each spot (id, UTF-16 [start, end) of `text`, the field's text now) shows on screen,
+    /// in physical pixels: one rectangle per line it covers. Spots that can't be found are left
+    /// out. For the underlines; an OS without it returns nothing (no underlines, cards still work).
+    fn locate(&mut self, _key: &str, _text: &str, _spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
+        vec![]
+    }
+}
+
+/// The mouse pointer's position on screen (physical pixels).
+pub fn cursor_pos() -> Option<(i32, i32)> {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::Foundation::POINT;
+        use ::windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+        let mut p = POINT::default();
+        unsafe { GetCursorPos(&mut p) }.ok().map(|_| (p.x, p.y))
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -123,6 +145,19 @@ pub fn same_text(a: &str, b: &str) -> bool {
             .replace('\u{00A0}', " ")
     }
     a == b || norm(a).trim_end() == norm(b).trim_end()
+}
+
+/// Whether the main mouse button is held down now (a window drag is still going on).
+pub fn mouse_button_down() -> bool {
+    #[cfg(windows)]
+    {
+        use ::windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+        (unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } as u16 & 0x8000) != 0
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
 }
 
 /// The adapter for this OS.

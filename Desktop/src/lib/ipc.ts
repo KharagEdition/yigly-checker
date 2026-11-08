@@ -3,11 +3,18 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { Settings, SuggestionReport, UserInfo, View } from "./types";
+import type { Settings, SuggestionReport, UserInfo, Versions, View } from "./types";
 
 export const ipc = {
   view: () => invoke<View>("get_view"),
   pillClicked: () => invoke<void>("pill_clicked"),
+  pillDragStarted: () => invoke<void>("pill_drag_started"),
+  rewrite: (tone: string, fresh = false) => invoke<Versions>("rewrite", { tone, fresh }),
+  humanize: (voice: string) => invoke<Versions>("humanize", { voice }),
+  translate: (source: string, target: string) => invoke<Versions>("translate", { source, target }),
+  useVersion: (text: string) => invoke<void>("use_version", { text }),
+  resetPill: () => invoke<void>("reset_pill"),
+  showAllSuggestions: () => invoke<void>("show_all_suggestions"),
   closeCard: () => invoke<void>("close_card"),
   setCardHeight: (height: number) => invoke<void>("set_card_height", { height }),
   setCardFocusable: (focusable: boolean) => invoke<void>("set_card_focusable", { focusable }),

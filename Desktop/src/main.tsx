@@ -6,6 +6,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Pill } from "./windows/Pill";
 import { CardWindow } from "./windows/CardWindow";
 import { SettingsWindow } from "./windows/SettingsWindow";
+import { Marks } from "./windows/Marks";
 import { useView } from "./lib/ipc";
 import "./styles.css";
 
@@ -17,5 +18,5 @@ const label = getCurrentWindow().label;
 document.documentElement.dataset.window = label;
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>{label === "pill" ? <Pill /> : label === "card" ? <Card /> : <SettingsWindow />}</StrictMode>,
+  <StrictMode>{label === "pill" ? <Pill /> : label === "card" ? <Card /> : label === "marks" ? <Marks /> : <SettingsWindow />}</StrictMode>,
 );

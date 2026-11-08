@@ -46,7 +46,8 @@ body {
 
 /* Pill and card windows are transparent: only their shapes show. */
 html[data-window="pill"] body,
-html[data-window="card"] body {
+html[data-window="card"] body,
+html[data-window="marks"] body {
   background: transparent;
   overflow: hidden;
   user-select: none;
@@ -125,59 +126,98 @@ button:disabled {
 
 /* ── Pill ─────────────────────────────────────────────── */
 
+/* Just a round "Y" (like Grammarly's G); a small badge on its corner shows the count. */
 .pill {
   position: absolute;
-  inset: 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px 0 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  left: 6px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
   background: var(--bg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 
 .pill:hover,
 .pill.open {
-  border-color: var(--fg);
+  box-shadow: 0 0 0 3px var(--soft), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-.pill-dot {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
+.pill-y {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.pill-found {
+  border-color: var(--found);
+}
+
+.pill-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-size: 12px;
-}
-
-.pill-found .pill-dot {
   background: var(--found);
   color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
-.pill-all_good .pill-dot {
+.pill-all_good .pill-badge {
   background: var(--good);
-  color: #fff;
 }
 
-.pill-checking .pill-dot {
-  background: none;
-  border: 2px solid var(--line);
+.pill-error .pill-badge {
+  background: #888;
+}
+
+/* Checking: the ring turns. */
+.pill-checking {
+  border-color: var(--line);
   border-top-color: var(--fg);
-  min-width: 18px;
-  width: 18px;
-  height: 18px;
-  margin: 2px;
   animation: spin 0.8s linear infinite;
 }
+.pill-checking .pill-y {
+  animation: spin 0.8s linear infinite reverse;
+}
+
+/* Docked at a screen edge: a half-round tab flat against the edge. */
+.pill.docked {
+  width: 34px;
+}
+.pill.docked-right {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+}
+.pill.docked-left {
+  left: 0;
+  border-left: none;
+  border-radius: 0 999px 999px 0;
+}
+.pill.docked-left .pill-badge {
+  right: -10px;
+}
+.pill.docked-right .pill-badge {
+  right: auto;
+  left: -8px;
+}
+
 
 @keyframes spin {
   to {
@@ -195,7 +235,8 @@ button:disabled {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  /* Small enough to stay inside the window's 6 px margin (a bigger one shows as a grey box). */
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 }
 
@@ -312,7 +353,7 @@ button:disabled {
   margin: 0 0 10px;
 }
 
-.chips {
+.opts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -432,4 +473,82 @@ button:disabled {
   margin-top: auto;
   padding-top: 24px;
   font-size: 12px;
+}
+
+/* ── Card tabs: Review · Rewrite · Humanize · Translate ── */
+
+.card-tabs {
+  margin: 0;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+.card-tabs button {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.version {
+  text-align: left;
+  white-space: pre-wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.version[aria-pressed="true"] {
+  border-color: var(--fg);
+  box-shadow: inset 3px 0 0 var(--fg);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Underlines (marks window) ──────────────────────── */
+
+:root {
+  --mark-error: #e5484d;
+  --mark-style: #3b82f6;
+  --mark-honorific: #8e4ec6;
+}
+
+.marks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mark {
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0.9;
+}
+
+/* The card for one hovered word. */
+.panel.word .panel-body {
+  padding-top: 4px;
+  overflow: hidden;
+}
+
+/* Items keep their natural height, so the window can measure and fit them (no squeeze-then-shrink loop). */
+.panel-body > * {
+  flex-shrink: 0;
+}
+
+/* "Use this / Copy / 3 more" stay in view at the bottom while the versions scroll. */
+.version-actions {
+  position: sticky;
+  bottom: -10px;
+  margin: 0 -10px -10px;
+  padding: 8px 10px 10px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }

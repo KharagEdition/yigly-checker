@@ -17,7 +17,7 @@ use tokio::sync::oneshot;
 use crate::api::{ApiClient, Tokens};
 use crate::placement;
 use crate::session::{cards, Applied, Card, CheckStatus, Session, SessionState, TRIGGER_BUTTON};
-use crate::settings::{Settings, UserInfo};
+use crate::settings::{PillDock, Settings, UserInfo};
 use crate::text_access::{self, AppInfo, Focus, Rect, WriteError, WriteMethod};
 
 /// Twice a second: the pill keeps up with the caret, and a field is read no more often than that.
@@ -27,6 +27,27 @@ const MISSES_BEFORE_HIDE: u32 = 2;
 
 pub const PILL: &str = "pill";
 pub const CARD: &str = "card";
+/// The see-through, click-through window over the field that draws the underlines.
+pub const MARKS: &str = "marks";
+/// How often the mouse is checked for hovering an underlined word.
+const HOVER_TICK: Duration = Duration::from_millis(100);
+/// Ticks on a word before its card opens, and away from word and card before it closes.
+const HOVER_OPEN_TICKS: u32 = 3;
+const HOVER_CLOSE_TICKS: u32 = 6;
+
+/// One underlined fix: its rectangles on screen (physical pixels), one per line.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Mark {
+    pub id: u32,
+    pub kind: crate::issue::IssueType,
+    pub rects: Vec<Rect>,
+}
+
+/// What the marks window draws: rectangles relative to the window.
+#[derive(Debug, Clone, Serialize)]
+struct MarksView {
+    marks: Vec<Mark>,
+}
 pub const SETTINGS: &str = "settings";
 
 pub const CARD_WIDTH: f64 = 380.0;
@@ -54,6 +75,17 @@ pub struct View {
     pub app: Option<AppInfo>,
     pub signed_in: bool,
     pub card_open: bool,
+    /// The pill is docked at a screen edge (dragged there by the user).
+    pub docked: Option<PillSide>,
+    /// The card was opened by hovering this underlined fix: it shows only that one.
+    pub focus_issue: Option<u32>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PillSide {
+    Left,
+    Right,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -77,6 +109,16 @@ pub struct Assistant {
     settings_path: PathBuf,
     field: Mutex<Option<FieldView>>,
     card_open: AtomicBool,
+    /// The user is dragging the pill: it is not moved back to the field meanwhile.
+    dragging: Arc<AtomicBool>,
+    /// Underlines on screen now (absolute physical pixels).
+    marks: Mutex<Vec<Mark>>,
+    /// The card shows only this fix (opened by hovering its underline).
+    focus_issue: Mutex<Option<u32>>,
+    /// The card sits at this word instead of at the pill.
+    card_anchor: Mutex<Option<Rect>>,
+    /// The card was opened by a hover: it closes when the mouse leaves word and card.
+    hover_opened: AtomicBool,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
 }
 
@@ -106,6 +148,11 @@ impl Assistant {
             settings_path,
             field: Mutex::new(None),
             card_open: AtomicBool::new(false),
+            dragging: Arc::new(AtomicBool::new(false)),
+            marks: Mutex::new(vec![]),
+            focus_issue: Mutex::new(None),
+            card_anchor: Mutex::new(None),
+            hover_opened: AtomicBool::new(false),
             cmd: Mutex::new(None),
         }
     }
@@ -125,6 +172,8 @@ impl Assistant {
             app: self.field.lock().unwrap().as_ref().map(|f| f.app.clone()),
             signed_in,
             card_open: self.card_open.load(Ordering::SeqCst),
+            docked: self.settings.lock().unwrap().pill_dock.map(|d| if d.right { PillSide::Right } else { PillSide::Left }),
+            focus_issue: *self.focus_issue.lock().unwrap(),
             session,
         }
     }
@@ -172,10 +221,18 @@ impl Assistant {
 
     fn place_pill(&self, f: &FieldView) {
         let Some(pill) = self.window(PILL) else { return };
-        let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
-        let (x, y) = placement::pill(f.bounds, f.caret, Self::size_of(&pill), area);
-        if pill.outer_position().ok() != Some(PhysicalPosition::new(x, y)) {
-            let _ = pill.set_position(PhysicalPosition::new(x, y));
+        keep_pill_size(&pill);
+        // While the user drags it, the pill goes where the mouse takes it.
+        if !self.dragging.load(Ordering::SeqCst) {
+            let area = self.work_area(f.bounds.x + f.bounds.width / 2, f.bounds.y + f.bounds.height / 2);
+            let dock = self.settings.lock().unwrap().pill_dock;
+            let (x, y) = match dock {
+                Some(d) => placement::docked(d.right, d.y, Self::size_of(&pill), area),
+                None => placement::pill(f.bounds, f.caret, Self::size_of(&pill), area),
+            };
+            if pill.outer_position().ok() != Some(PhysicalPosition::new(x, y)) {
+                let _ = pill.set_position(PhysicalPosition::new(x, y));
+            }
         }
         if !pill.is_visible().unwrap_or(false) {
             let _ = pill.show();
@@ -190,8 +247,73 @@ impl Assistant {
         let Ok(p) = pill.outer_position() else { return };
         let (pw, ph) = Self::size_of(&pill);
         let pill_rect = Rect { x: p.x, y: p.y, width: pw, height: ph };
-        let (x, y) = placement::card(pill_rect, Self::size_of(&card), self.work_area(p.x, p.y));
+        if let Some(word) = *self.card_anchor.lock().unwrap() {
+            let area = self.work_area(word.x, word.y);
+            let (x, y) = placement::card_at_word(word, Self::size_of(&card), area);
+            let _ = card.set_position(PhysicalPosition::new(x, y));
+            return;
+        }
+        let area = self.work_area(p.x + pw / 2, p.y + ph / 2);
+        let dock = self.settings.lock().unwrap().pill_dock;
+        let (x, y) = match dock {
+            Some(d) => placement::card_beside(pill_rect, Self::size_of(&card), area, d.right),
+            None => placement::card(pill_rect, Self::size_of(&card), area),
+        };
         let _ = card.set_position(PhysicalPosition::new(x, y));
+    }
+
+    /// The pill's current place on screen.
+    fn pill_rect(&self) -> Option<Rect> {
+        let pill = self.window(PILL)?;
+        let p = pill.outer_position().ok()?;
+        let (w, h) = Self::size_of(&pill);
+        Some(Rect { x: p.x, y: p.y, width: w, height: h })
+    }
+
+    /// Puts the pill where it belongs now (beside the field, or at its dock).
+    fn replace_pill(&self) {
+        let view = self.field.lock().unwrap().clone();
+        if let Some(v) = view {
+            self.place_pill(&v);
+        }
+    }
+
+    /// The user started dragging the pill. When the mouse button comes up it docks to the nearer
+    /// screen edge at that height, and stays there for every app until reset in Settings.
+    pub fn pill_drag_started(self: &Arc<Self>) {
+        if self.dragging.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        if self.card_open.load(Ordering::SeqCst) {
+            self.close_card();
+        }
+        let me = Arc::clone(self);
+        std::thread::spawn(move || {
+            // The drag runs in the OS's move loop: wait for the button to come up (at most a minute).
+            std::thread::sleep(Duration::from_millis(80));
+            for _ in 0..1200 {
+                if !text_access::mouse_button_down() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            if let Some(r) = me.pill_rect() {
+                let (right, y) = placement::dock_for(r, me.work_area(r.x + r.width / 2, r.y + r.height / 2));
+                me.settings.lock().unwrap().pill_dock = Some(PillDock { right, y });
+                me.save_settings();
+            }
+            me.dragging.store(false, Ordering::SeqCst);
+            me.replace_pill();
+            me.publish();
+        });
+    }
+
+    /// Settings → "Put the pill back next to the text".
+    pub fn reset_pill(&self) {
+        self.settings.lock().unwrap().pill_dock = None;
+        self.save_settings();
+        self.replace_pill();
+        self.publish();
     }
 
     /// Sets the card's height (logical pixels, within [CARD_MIN_HEIGHT]..[CARD_MAX_HEIGHT]).
@@ -213,16 +335,36 @@ impl Assistant {
         self.place_card();
         if let Some(card) = self.window(CARD) {
             let _ = card.show();
+            // Above the underlines, which may have been shown after it.
+            let _ = card.set_always_on_top(true);
         }
         self.publish();
     }
 
     pub fn close_card(&self) {
         self.card_open.store(false, Ordering::SeqCst);
+        self.hover_opened.store(false, Ordering::SeqCst);
+        *self.focus_issue.lock().unwrap() = None;
+        *self.card_anchor.lock().unwrap() = None;
         if let Some(card) = self.window(CARD) {
             let _ = card.set_focusable(false);
             let _ = card.hide();
         }
+        self.publish();
+    }
+
+    /// Opens the small card for one underlined fix, at its word.
+    fn open_card_for(&self, id: u32, word: Rect) {
+        *self.focus_issue.lock().unwrap() = Some(id);
+        *self.card_anchor.lock().unwrap() = Some(word);
+        self.hover_opened.store(true, Ordering::SeqCst);
+        self.open_card();
+    }
+
+    /// "See all": the hovered card becomes the full card (and stays open).
+    pub fn show_all_suggestions(&self) {
+        *self.focus_issue.lock().unwrap() = None;
+        self.hover_opened.store(false, Ordering::SeqCst);
         self.publish();
     }
 
@@ -233,6 +375,7 @@ impl Assistant {
         if self.card_open.load(Ordering::SeqCst) {
             self.close_card();
         }
+        self.set_marks(vec![], Rect::default());
     }
 
     /// The pill was clicked: open or close the card, and check now if nothing is shown yet.
@@ -242,11 +385,153 @@ impl Assistant {
             return;
         }
         if self.card_open.load(Ordering::SeqCst) {
+            // A word's card becomes the full card at the pill; the full card closes.
+            if self.focus_issue.lock().unwrap().is_some() {
+                *self.card_anchor.lock().unwrap() = None;
+                self.show_all_suggestions();
+                self.place_card();
+                return;
+            }
             self.close_card();
             return;
         }
-        self.session.check(TRIGGER_BUTTON);
+        // Results for this very text are on screen already (the underlines): just show them.
+        let s = self.session.state();
+        let fresh = s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str());
+        if !fresh {
+            self.session.check(TRIGGER_BUTTON);
+        }
         self.open_card();
+    }
+
+    // ── Underlines ───────────────────────────────────────────────────────
+
+    /// Finds where each open fix shows in the field and draws the underlines there. Runs on the
+    /// text-access thread, right after each poll of the field.
+    fn refresh_marks(&self, access: &mut dyn text_access::TextAccess, key: &str) {
+        let Some(field) = self.field.lock().unwrap().clone() else { return };
+        let s = self.session.state();
+        let current = s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str());
+        if !current || s.issues.is_empty() || self.dragging.load(Ordering::SeqCst) {
+            self.set_marks(vec![], field.bounds);
+            return;
+        }
+        let spots: Vec<(u32, usize, usize)> = s.issues.iter().map(|i| (i.id, i.start, i.end)).collect();
+        let located = access.locate(key, &s.text, &spots);
+        if located.len() < spots.len() {
+            // Positions only: never the user's text in a log.
+            let missing: Vec<(usize, usize)> = spots.iter().filter(|(id, ..)| !located.iter().any(|(l, _)| l == id)).map(|&(_, a, b)| (a, b)).collect();
+            log::debug!("underlines: {} of {} found; not found at {:?}", located.len(), spots.len(), missing);
+        }
+        let marks = located
+            .into_iter()
+            .filter_map(|(id, rects)| {
+                let kind = s.issues.iter().find(|i| i.id == id)?.kind;
+                // Only what shows inside the field (scrolled-away words are not drawn).
+                let rects: Vec<Rect> = rects.into_iter().filter_map(|r| r.intersect(field.bounds)).collect();
+                (!rects.is_empty()).then_some(Mark { id, kind, rects })
+            })
+            .collect();
+        self.set_marks(marks, field.bounds);
+    }
+
+    /// Shows `marks` in the marks window laid over `bounds` (or hides it when there are none).
+    fn set_marks(&self, marks: Vec<Mark>, bounds: Rect) {
+        *self.marks.lock().unwrap() = marks.clone();
+        let Some(w) = self.window(MARKS) else { return };
+        if marks.is_empty() || bounds.width <= 0 || bounds.height <= 0 {
+            if w.is_visible().unwrap_or(false) {
+                let _ = w.hide();
+            }
+            return;
+        }
+        let pos = PhysicalPosition::new(bounds.x, bounds.y);
+        if w.outer_position().ok() != Some(pos) {
+            let _ = w.set_position(pos);
+        }
+        let size = tauri::PhysicalSize::new(bounds.width as u32, bounds.height as u32);
+        if w.outer_size().ok() != Some(size) {
+            let _ = w.set_size(size);
+        }
+        let relative = marks
+            .into_iter()
+            .map(|m| Mark { rects: m.rects.iter().map(|r| Rect { x: r.x - bounds.x, y: r.y - bounds.y, ..*r }).collect(), ..m })
+            .collect();
+        let _ = w.emit_to(MARKS, "marks", MarksView { marks: relative });
+        if !w.is_visible().unwrap_or(false) {
+            let _ = w.show();
+            let _ = w.set_ignore_cursor_events(true);
+            // Showing put the underlines on top: the pill and an open card go back above them.
+            self.raise_above_marks();
+        }
+    }
+
+    /// Pill and card above the underlines (all three are always-on-top; the last raised wins).
+    fn raise_above_marks(&self) {
+        for label in [PILL, CARD] {
+            if let Some(w) = self.window(label) {
+                if w.is_visible().unwrap_or(false) {
+                    let _ = w.set_always_on_top(true);
+                }
+            }
+        }
+    }
+
+    /// Watches the mouse: resting on an underlined word opens its card; leaving word and card
+    /// closes a card that a hover opened.
+    pub fn start_hover(self: &Arc<Self>) {
+        let me = Arc::clone(self);
+        std::thread::Builder::new()
+            .name("hover".into())
+            .spawn(move || {
+                let (mut on, mut ticks, mut away) = (None::<u32>, 0u32, 0u32);
+                loop {
+                    std::thread::sleep(HOVER_TICK);
+                    let Some((x, y)) = text_access::cursor_pos() else { continue };
+                    let hit = me
+                        .marks
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .find_map(|m| m.rects.iter().find(|r| placement::contains(**r, x, y, 2)).map(|r| (m.id, *r)));
+                    match hit {
+                        Some((id, word)) => {
+                            away = 0;
+                            if on == Some(id) {
+                                ticks += 1;
+                            } else {
+                                (on, ticks) = (Some(id), 1);
+                            }
+                            // A card the user opened from the pill is not taken over by a hover.
+                            let user_card = me.card_open.load(Ordering::SeqCst) && !me.hover_opened.load(Ordering::SeqCst);
+                            if ticks == HOVER_OPEN_TICKS && !user_card && *me.focus_issue.lock().unwrap() != Some(id) {
+                                me.open_card_for(id, word);
+                            }
+                        }
+                        None => {
+                            on = None;
+                            if !me.hover_opened.load(Ordering::SeqCst) {
+                                continue;
+                            }
+                            let in_card = me
+                                .window(CARD)
+                                .and_then(|c| Some((c.outer_position().ok()?, Self::size_of(&c))))
+                                .is_some_and(|(p, (w, h))| placement::contains(Rect { x: p.x, y: p.y, width: w, height: h }, x, y, 8));
+                            let near_word = me.card_anchor.lock().unwrap().is_some_and(|r| placement::contains(r, x, y, 8));
+                            if in_card || near_word {
+                                away = 0;
+                            } else {
+                                away += 1;
+                                if away >= HOVER_CLOSE_TICKS {
+                                    away = 0;
+                                    me.close_card();
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+            .expect("hover thread");
     }
 
     // ── Field polling ────────────────────────────────────────────────────
@@ -270,7 +555,9 @@ impl Assistant {
                         Err(RecvTimeoutError::Timeout) => match access.focused_field(&mut |app| me.allow_app(app)) {
                             Focus::Field(f) => {
                                 misses = 0;
+                                let key = f.key.clone();
                                 me.on_field(f);
+                                me.refresh_marks(access.as_mut(), &key);
                             }
                             Focus::Own => misses = 0,
                             Focus::Blocked => {
@@ -337,6 +624,33 @@ impl Assistant {
     }
 
     // ── Writing fixes back ───────────────────────────────────────────────
+}
+
+/// The pill window's size (logical pixels): just the round "Y" and its badge.
+pub const PILL_SIZE: f64 = 44.0;
+
+/// Keeps the pill window at [PILL_SIZE]. Windows holds a window at least ~135 px wide however it
+/// is created; the see-through rest would catch clicks over the app and push the pill off the
+/// field's corner. Sizing it without the "changing" message skips that minimum.
+fn keep_pill_size(pill: &WebviewWindow) {
+    let scale = pill.scale_factor().unwrap_or(1.0);
+    let want = (PILL_SIZE * scale).round() as i32;
+    let Ok(size) = pill.outer_size() else { return };
+    if size.width as i32 == want && size.height as i32 == want {
+        return;
+    }
+    #[cfg(windows)]
+    if let Ok(hwnd) = pill.hwnd() {
+        use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSENDCHANGING, SWP_NOZORDER};
+        let hwnd = windows::Win32::Foundation::HWND(hwnd.0 as _);
+        let _ = unsafe { SetWindowPos(hwnd, None, 0, 0, want, want, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOSENDCHANGING) };
+    }
+}
+
+/// The error when the field lost focus before (or while) a fix was written.
+pub const FIELD_GONE: &str = "The text field isn't focused any more.";
+
+impl Assistant {
 
     /// Writes a change the session already made into the field; on failure the session is put back.
     pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, String> {
@@ -344,7 +658,7 @@ impl Assistant {
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
             self.session.restore(snapshot);
-            return Err("The text field isn't focused any more.".into());
+            return Err(FIELD_GONE.into());
         };
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
@@ -359,7 +673,7 @@ impl Assistant {
             Ok(Err(e)) => {
                 self.session.restore(snapshot);
                 Err(match e {
-                    WriteError::FieldGone => "The text field isn't focused any more.".into(),
+                    WriteError::FieldGone => FIELD_GONE.into(),
                     WriteError::TextChanged => "The text changed. Check again.".into(),
                     WriteError::Failed(m) => m,
                 })

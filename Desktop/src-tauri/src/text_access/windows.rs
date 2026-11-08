@@ -16,7 +16,7 @@ use std::ffi::c_void;
 use std::thread::sleep;
 use std::time::Duration;
 
-use uiautomation::patterns::{UITextPattern, UITextRange, UIValuePattern};
+use uiautomation::patterns::{UILegacyIAccessiblePattern, UITextPattern, UITextRange, UIValuePattern};
 use uiautomation::types::{ControlType, TextPatternRangeEndpoint, TextUnit};
 use uiautomation::{UIAutomation, UIElement};
 use windows::core::{PCWSTR, PWSTR};
@@ -62,7 +62,13 @@ struct Current {
     runtime_id: Vec<i32>,
     /// The field holds more than [MAX_CHARS]: only part of it was read.
     truncated: bool,
+    /// Fixes go in by paste, never typed (see [PASTE_APPS]).
+    paste_only: bool,
 }
+
+/// Apps that drop or mix up typed Unicode keys: Windows 11 Notepad turned "going to the" into
+/// "going    he" even with the keys 6 ms apart. Fixes go in there by (private) paste.
+const PASTE_APPS: &[&str] = &["notepad.exe"];
 
 impl UiaTextAccess {
     pub fn new() -> Self {
@@ -211,7 +217,22 @@ fn is_editable(el: &UIElement) -> bool {
         return !value.is_readonly().unwrap_or(true);
     }
     let Ok(text) = el.get_pattern::<UITextPattern>() else { return false };
-    editable_without_value(el.get_control_type().ok(), text.get_caret_range().ok().map(|(active, _)| active))
+    // Chrome's rich editors (contenteditable) have no TextPattern2 caret: the focused element's
+    // MSAA state says whether it is a live editor (focusable, focused, not read-only).
+    let caret = text.get_caret_range().ok().map(|(active, _)| active).or_else(|| {
+        let state = el.get_pattern::<UILegacyIAccessiblePattern>().ok()?.get_state().ok()?;
+        Some(msaa_editable(state))
+    });
+    editable_without_value(el.get_control_type().ok(), caret)
+}
+
+const STATE_SYSTEM_READONLY: u32 = 0x40;
+const STATE_SYSTEM_FOCUSED: u32 = 0x4;
+const STATE_SYSTEM_FOCUSABLE: u32 = 0x100000;
+
+/// An MSAA state that means "a text editor with the keyboard focus".
+fn msaa_editable(state: u32) -> bool {
+    state & STATE_SYSTEM_READONLY == 0 && state & STATE_SYSTEM_FOCUSED != 0 && state & STATE_SYSTEM_FOCUSABLE != 0
 }
 
 /// A text element without a value: rich editors in browsers and Electron apps (contenteditable)
@@ -297,13 +318,31 @@ fn type_text(text: &str) -> bool {
     if text.is_empty() {
         return send(&[key_input(VK_DELETE, 0, Default::default()), key_input(VK_DELETE, 0, KEYEVENTF_KEYUP)]);
     }
-    let mut inputs = Vec::new();
-    for unit in text.encode_utf16() {
-        inputs.push(key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE));
-        inputs.push(key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
+    // One key at a time with a short gap: Windows 11 Notepad keeps only the last character of a
+    // burst of Unicode keys ("tomorrow" came out as "wwwwwwww"); 5 ms apart it takes them all.
+    let units: Vec<u16> = text.encode_utf16().collect();
+    for (i, &unit) in units.iter().enumerate() {
+        // A surrogate pair goes in together (one character).
+        if (0xDC00..0xE000).contains(&unit) && i > 0 && (0xD800..0xDC00).contains(&units[i - 1]) {
+            continue;
+        }
+        let mut inputs = vec![key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE), key_input(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)];
+        if (0xD800..0xDC00).contains(&unit) {
+            if let Some(&low) = units.get(i + 1) {
+                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE));
+                inputs.push(key_input(VIRTUAL_KEY(0), low, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
+            }
+        }
+        if !send(&inputs) {
+            return false;
+        }
+        sleep(TYPE_GAP);
     }
-    send(&inputs)
+    true
 }
+
+/// Pause between typed characters (see [type_text]).
+const TYPE_GAP: Duration = Duration::from_millis(6);
 
 /// Clipboard formats whose data is an HGLOBAL that can be copied and put back. GDI handles
 /// (bitmaps, metafiles, palettes), owner-drawn and private formats cannot; a bitmap still comes
@@ -455,9 +494,53 @@ fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
     }
 }
 
-/// An edit whose `original` is not empty, so it can be found in the field: a pure insertion takes
-/// the character before (or after) it along.
+/// Shortest text searched for: a shorter `original` ("i", a space) takes neighbouring words along,
+/// so `FindText` hits the right spot and a drifting match can be realigned safely.
+const MIN_FIND_UNITS: usize = 12;
+
+/// An edit that can be found in the field: never empty, and at least [MIN_FIND_UNITS] long where
+/// its line allows, by taking whole neighbouring words along (they are typed back unchanged).
 fn findable(text: &[u16], e: &Edit) -> Edit {
+    widen(text, &with_neighbour(text, e))
+}
+
+fn widen(text: &[u16], e: &Edit) -> Edit {
+    let nl = '\n' as u16;
+    // Word breaks: spaces, and Tibetan's tsheg (་) and shad (།), which separate its syllables.
+    let space = |u: u16| u == ' ' as u16 || u == '\t' as u16 || u == 0x0F0B || u == 0x0F0D || u == 0x0F0E;
+    let (mut s, mut end) = (e.start, e.end);
+    while end - s < MIN_FIND_UNITS {
+        let (s0, e0) = (s, end);
+        // One word (and the spaces before it) to the left, then one to the right; never past a line.
+        while s > 0 && space(text[s - 1]) {
+            s -= 1;
+        }
+        while s > 0 && !space(text[s - 1]) && text[s - 1] != nl {
+            s -= 1;
+        }
+        if end - s >= MIN_FIND_UNITS {
+            break;
+        }
+        while end < text.len() && space(text[end]) {
+            end += 1;
+        }
+        while end < text.len() && !space(text[end]) && text[end] != nl {
+            end += 1;
+        }
+        if (s, end) == (s0, e0) {
+            break;
+        }
+    }
+    if (s, end) == (e.start, e.end) {
+        return e.clone();
+    }
+    let before = from_utf16(&text[s..e.start]);
+    let after = from_utf16(&text[e.end..end]);
+    Edit { start: s, end, original: from_utf16(&text[s..end]), replacement: format!("{before}{}{after}", e.replacement) }
+}
+
+/// A pure insertion takes the character before (or after) it along, so it has text to find.
+fn with_neighbour(text: &[u16], e: &Edit) -> Edit {
     if !e.original.is_empty() {
         return e.clone();
     }
@@ -489,6 +572,71 @@ fn occurrences_before(hay: &[u16], needle: &[u16], at: usize) -> usize {
     (0..at.min(hay.len().saturating_sub(needle.len() - 1))).filter(|&i| hay[i..].starts_with(needle)).count()
 }
 
+fn clone_range(r: &UITextRange) -> Option<UITextRange> {
+    let raw: &IUIAutomationTextRange = r.as_ref();
+    Some(UITextRange::from(unsafe { raw.Clone().ok()? }))
+}
+
+/// How far a found range may sit off the words it matched. Chrome's rich editors count each line
+/// break before a match differently in `FindText` than in the range it returns, so a match on the
+/// fourth line comes back three characters late ("egst wh" for "sugegst").
+const MAX_DRIFT: i32 = 64;
+
+/// `found` moved so that it holds exactly `needle`: as is, or shifted back (then forward) by up to
+/// [MAX_DRIFT] characters. `hint` (line breaks before the match) is tried first.
+fn align(found: UITextRange, needle: &str, hint: i32) -> Option<UITextRange> {
+    if same_text(&found.get_text(-1).unwrap_or_default(), needle) {
+        return Some(found);
+    }
+    let mut shifts: Vec<i32> = vec![-hint, hint];
+    // A short word could match a neighbour of the same spelling: only the hint is safe for it.
+    if needle.chars().count() >= 4 {
+        for d in 1..=MAX_DRIFT {
+            shifts.push(-d);
+            shifts.push(d);
+        }
+    }
+    // Rebuilt from the found start each time and grown one character at a time until it holds
+    // `needle`: works when a match came back cut short at a line end ("ready loggined." clamped at
+    // the line break), and whatever a "character" is to the app (Tibetan stacks count as one).
+    let mut tried = std::collections::HashSet::new();
+    for d in shifts {
+        if d == 0 || !tried.insert(d) {
+            continue;
+        }
+        let r = clone_range(&found)?;
+        let _ = r.move_endpoint_by_range(TextPatternRangeEndpoint::End, &found, TextPatternRangeEndpoint::Start);
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::Start, TextUnit::Character, d).ok()? != d {
+            continue;
+        }
+        let _ = r.move_endpoint_by_range(TextPatternRangeEndpoint::End, &r, TextPatternRangeEndpoint::Start);
+        if grow_to(&r, needle) {
+            log::debug!("match realigned by {d} characters");
+            return Some(r);
+        }
+    }
+    None
+}
+
+/// Grows the empty range `r` character by character until it holds `needle` (true) or can't.
+fn grow_to(r: &UITextRange, needle: &str) -> bool {
+    let want = utf16(needle);
+    for _ in 0..=want.len() {
+        if r.move_endpoint_by_unit(TextPatternRangeEndpoint::End, TextUnit::Character, 1).ok() != Some(1) {
+            return false;
+        }
+        let got = utf16(&r.get_text(-1).unwrap_or_default());
+        if same_text(&from_utf16(&got), needle) {
+            return true;
+        }
+        // Stop as soon as it no longer starts like the needle.
+        if got.len() >= want.len() || !want.starts_with(&got) {
+            return false;
+        }
+    }
+    false
+}
+
 /// The `n`-th (from 0) occurrence of `needle` in the document.
 fn find_nth(doc: &UITextRange, needle: &str, n: usize) -> Option<UITextRange> {
     let raw: &IUIAutomationTextRange = doc.as_ref();
@@ -505,6 +653,58 @@ fn find_nth(doc: &UITextRange, needle: &str, n: usize) -> Option<UITextRange> {
             return None;
         }
     }
+}
+
+/// Underlines drawn at most (each costs a few `FindText` calls per poll).
+const MAX_MARKS: usize = 40;
+
+/// The on-screen rectangles of UTF-16 [start, end) of `text`: found with neighbouring words (as a
+/// fix is), then narrowed back to the spot itself.
+fn locate_spot(doc: &UITextRange, text: &[u16], start: usize, end: usize) -> Option<Vec<Rect>> {
+    // The line goes under the words only, not the spaces or line breaks a fix also covers.
+    let blank = |u: u16| u == ' ' as u16 || u == '\t' as u16 || u == '\n' as u16 || u == '\r' as u16;
+    let (mut start, mut end) = (start, end);
+    while end > start + 1 && blank(text[end - 1]) {
+        end -= 1;
+    }
+    while end > start + 1 && blank(text[start]) {
+        start += 1;
+    }
+    let spot = with_neighbour(text, &Edit { start, end, original: from_utf16(&text[start..end]), replacement: String::new() });
+    if spot.original.trim().is_empty() && spot.original.len() > 0 && spot.end - spot.start > 1 {
+        // A run of spaces has nothing to underline.
+        return None;
+    }
+    let wide = widen(text, &spot);
+    let needle = utf16(&wide.original);
+    let n = occurrences_before(text, &needle, wide.start);
+    let breaks = text[..wide.start].iter().filter(|&&u| u == '\n' as u16).count() as i32;
+    let Some(range) = find_nth(doc, &wide.original, n).and_then(|r| align(r, &wide.original, breaks)) else {
+        log::debug!("locate: {} units (n={n}) not found", needle.len());
+        return None;
+    };
+    // Narrowed to the spot by searching inside the found words (no character counting: apps count
+    // Tibetan stacks and other clusters their own way). The widened text never spans a line.
+    let range = if (spot.start, spot.end) == (wide.start, wide.end) {
+        range
+    } else {
+        let inner = utf16(&spot.original);
+        let k = occurrences_before(&needle, &inner, spot.start - wide.start);
+        let found = find_nth(&range, &spot.original, k)?;
+        if same_text(&found.get_text(-1).unwrap_or_default(), &spot.original) {
+            found
+        } else {
+            align(found, &spot.original, 0)?
+        }
+    };
+    let got = range.get_text(-1).unwrap_or_default();
+    if !same_text(&got, &spot.original) {
+        log::debug!("locate: narrowed match does not hold the spot ({} units)", spot.end - spot.start);
+        return None;
+    }
+    let raw: &IUIAutomationTextRange = range.as_ref();
+    let rects: Vec<Rect> = range_rects(raw).into_iter().filter(|r| r.width > 0 && r.height > 0).collect();
+    (!rects.is_empty()).then_some(rects)
 }
 
 impl UiaTextAccess {
@@ -535,6 +735,22 @@ impl UiaTextAccess {
             return Err(WriteError::FieldGone);
         }
         for edit in edits {
+            // A whole new version (Rewrite, Translate): select everything and paste it.
+            if edit.start == 0 && edit.end == working.len() && !cur.truncated {
+                let doc = pattern.get_document_range().map_err(|e| WriteError::Failed(e.to_string()))?;
+                doc.select().map_err(|err| WriteError::Failed(err.to_string()))?;
+                sleep(Duration::from_millis(30));
+                if !self.on_target(cur) {
+                    return Err(WriteError::FieldGone);
+                }
+                paste_text(&edit.replacement, || self.on_target(cur))?;
+                method = WriteMethod::Clipboard;
+                working = utf16(&edit.replacement);
+                if !wait_for_text(&cur.element, &edit.replacement, false) {
+                    return Err(WriteError::Failed("The app changed the text differently than expected.".into()));
+                }
+                continue;
+            }
             let e = findable(&working, edit);
             let original = utf16(&e.original);
             if e.end > working.len() || working[e.start..e.end] != *original {
@@ -542,7 +758,11 @@ impl UiaTextAccess {
             }
             let n = occurrences_before(&working, &original, e.start);
             let doc = pattern.get_document_range().map_err(|e| WriteError::Failed(e.to_string()))?;
-            let range = find_nth(&doc, &e.original, n).ok_or_else(|| WriteError::Failed("Couldn't find the words to fix.".into()))?;
+            let breaks = working[..e.start].iter().filter(|&&u| u == '\n' as u16).count() as i32;
+            let range = find_nth(&doc, &e.original, n).and_then(|r| align(r, &e.original, breaks)).ok_or_else(|| {
+                log::debug!("find failed: {} units, n={} start={}", original.len(), n, e.start);
+                WriteError::Failed("Couldn't find the words to fix.".into())
+            })?;
             if !same_text(&range.get_text(-1).unwrap_or_default(), &e.original) {
                 return Err(WriteError::Failed("Couldn't find the words to fix.".into()));
             }
@@ -553,7 +773,7 @@ impl UiaTextAccess {
             }
             // Enter in a chat box would send the message, and a typed control character acts as a
             // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
-            let plain = !e.replacement.chars().any(is_hidden_char);
+            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
             let ok = plain && type_text(&e.replacement);
             if !ok {
                 paste_text(&e.replacement, || self.on_target(cur))?;
@@ -595,6 +815,13 @@ impl TextAccess for UiaTextAccess {
             return Focus::Blocked;
         }
         if !is_editable(&el) {
+            log::trace!(
+                "not editable: app={} type={:?} msaa={:?} caret={:?}",
+                app.id,
+                el.get_control_type().ok(),
+                el.get_pattern::<UILegacyIAccessiblePattern>().ok().and_then(|l| l.get_state().ok()).map(|s| format!("{s:#x}")),
+                el.get_pattern::<UITextPattern>().ok().map(|t| t.get_caret_range().map(|(a, _)| a).map_err(|e| e.to_string()))
+            );
             self.current = None;
             return Focus::None;
         }
@@ -615,7 +842,8 @@ impl TextAccess for UiaTextAccess {
         let pattern = el.get_pattern::<UITextPattern>().ok();
         let caret = pattern.as_ref().and_then(caret_rect);
         let caret_offset = pattern.as_ref().and_then(caret_offset);
-        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated });
+        let paste_only = PASTE_APPS.contains(&app.id.to_lowercase().as_str());
+        self.current = Some(Current { key: key.clone(), element: el, hwnd, runtime_id: runtime, truncated, paste_only });
         Focus::Field(Field { key, app, text, bounds, caret, caret_offset })
     }
 
@@ -646,6 +874,23 @@ impl TextAccess for UiaTextAccess {
         }
         log::warn!("write-back via {method:?} did not give the expected text");
         Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+    }
+
+    fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
+        let Some(cur) = self.current.as_ref().filter(|c| c.key == key) else { return vec![] };
+        let Ok(pattern) = cur.element.get_pattern::<UITextPattern>() else { return vec![] };
+        let Ok(doc) = pattern.get_document_range() else { return vec![] };
+        let working = utf16(text);
+        let mut out = vec![];
+        for &(id, start, end) in spots.iter().take(MAX_MARKS) {
+            if start > end || end > working.len() {
+                continue;
+            }
+            if let Some(rects) = locate_spot(&doc, &working, start, end) {
+                out.push((id, rects));
+            }
+        }
+        out
     }
 }
 
@@ -732,9 +977,34 @@ mod tests {
     #[test]
     fn insertion_takes_a_neighbour_along() {
         let t = utf16("dont");
-        let e = findable(&t, &Edit { start: 3, end: 3, original: String::new(), replacement: "'".into() });
+        let e = with_neighbour(&t, &Edit { start: 3, end: 3, original: String::new(), replacement: "'".into() });
         assert_eq!(e, Edit { start: 2, end: 3, original: "n".into(), replacement: "n'".into() });
-        let e = findable(&t, &Edit { start: 0, end: 0, original: String::new(), replacement: "I ".into() });
+        let e = with_neighbour(&t, &Edit { start: 0, end: 0, original: String::new(), replacement: "I ".into() });
         assert_eq!(e, Edit { start: 0, end: 1, original: "d".into(), replacement: "I d".into() });
+        // The whole word, since the line holds nothing more.
+        assert_eq!(findable(&t, &Edit { start: 3, end: 3, original: String::new(), replacement: "'".into() }).original, "dont");
+    }
+
+    #[test]
+    fn short_fixes_take_whole_neighbouring_words_on_their_line() {
+        let t = utf16("ok seem like i m logged in now.\nnext line here");
+        // "i" -> "I'm" at 13..14
+        let e = findable(&t, &Edit { start: 13, end: 14, original: "i".into(), replacement: "I'm".into() });
+        assert_eq!(e.original, "seem like i m");
+        assert_eq!(e.replacement, "seem like I'm m");
+        assert_eq!(from_utf16(&t[e.start..e.end]), e.original);
+        // A removed space at the end of line 1 never reaches into line 2.
+        let e = findable(&t, &Edit { start: 26, end: 27, original: " ".into(), replacement: String::new() });
+        assert!(!e.original.contains('\n'));
+        assert_eq!(from_utf16(&t[e.start..e.end]), e.original);
+        // Tibetan: whole syllables either side (tsheg is a word break), not the whole line.
+        let bo = utf16("དཔེ་མཛོད་གི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།");
+        let gi = from_utf16(&bo).find("གི").map(|b| from_utf16(&bo)[..b].encode_utf16().count()).unwrap();
+        let e = findable(&bo, &Edit { start: gi, end: gi + 2, original: "གི".into(), replacement: "ཀྱི".into() });
+        assert!(e.end - e.start < bo.len() && e.original.contains("གི"));
+        assert_eq!(from_utf16(&bo[e.start..e.end]), e.original);
+        // Long enough already: unchanged.
+        let long = Edit { start: 3, end: 16, original: "seem like i m".into(), replacement: "seems like I'm".into() };
+        assert_eq!(findable(&t, &long), long);
     }
 }

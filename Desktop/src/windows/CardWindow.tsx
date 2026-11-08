@@ -4,21 +4,39 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SuggestionCard } from "../components/SuggestionCard";
 import { FeedbackForm } from "../components/FeedbackForm";
+import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
 import { errorText, ipc } from "../lib/ipc";
 import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
 import type { View } from "../lib/types";
 
 /** Space around the panel inside the window (see `.panel` in styles.css). */
 const PANEL_INSET = 6;
+/** Pixels added to the body's measured height (see contentHeight). */
+const BODY_SLACK = 6;
 
 /**
  * The window height that shows the whole panel without scrolling: the natural height of each
- * part (the body's is its scroll height, since it is the part that scrolls when clamped).
+ * part. The scrolling body counts its items (plus padding and gaps), not its scroll height:
+ * that never drops below the space the body has now, so the card could grow but never shrink.
  */
 export function wantedHeight(panel: HTMLElement): number {
   let h = 2; // the panel's border
-  for (const part of Array.from(panel.children)) h += (part as HTMLElement).scrollHeight;
+  for (const part of Array.from(panel.children) as HTMLElement[]) {
+    h += part.classList.contains("panel-body") ? contentHeight(part) : part.getBoundingClientRect().height;
+  }
   return Math.ceil(h + PANEL_INSET * 2);
+}
+
+/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
+function contentHeight(body: HTMLElement): number {
+  const saved = body.style.cssText;
+  body.style.flex = "none";
+  body.style.height = "auto";
+  body.style.overflow = "visible";
+  const h = body.getBoundingClientRect().height;
+  body.style.cssText = saved;
+  // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
+  return h + BODY_SLACK;
 }
 
 export function CardWindow({ view }: { view: View | null }) {
@@ -30,6 +48,7 @@ export function CardWindow({ view }: { view: View | null }) {
   /** Ratings by request id: once rated, the pair stays filled. */
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
   const [thanks, setThanks] = useState(false);
+  const [tab, setTab] = useState<Tab>("review");
 
   // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
   const formOpen = draft !== null;
@@ -39,16 +58,31 @@ export function CardWindow({ view }: { view: View | null }) {
 
   // A note belongs to the card it was shown on: start clean every time the card opens.
   const open = view?.cardOpen ?? false;
+  // Each opening starts clean, on Review (what the pill's count is about).
   useEffect(() => {
-    if (open) setNote(null);
+    if (open) {
+      setNote(null);
+      setTab("review");
+    }
   }, [open]);
+  // A different field starts on Review.
+  const fieldApp = view?.app?.id;
+  useEffect(() => setTab("review"), [fieldApp]);
+
+  // A hovered word's card closes once its fix is accepted or dismissed.
+  const focusId = view?.focusIssue ?? null;
+  const focusGone = focusId !== null && !(view?.cards ?? []).some((c) => c.id === focusId);
+  useEffect(() => {
+    if (focusGone) void ipc.closeCard().catch(() => {});
+  }, [focusGone]);
 
   // The window follows the content's height (the core clamps it and keeps it on screen): after
   // each render, and again when a part changes size on its own (fonts loading, text wrapping).
   const fit = () => {
     if (!panel.current) return;
     const h = wantedHeight(panel.current);
-    if (h === lastHeight.current) return;
+    // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
+    // opens at its own starting height). The core skips a size it already has.
     lastHeight.current = h;
     ipc.setCardHeight(h).catch(() => {});
   };
@@ -133,6 +167,31 @@ export function CardWindow({ view }: { view: View | null }) {
   const checking = session.status === "checking";
   const checked = session.status === "ready";
 
+  // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
+  const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
+  if (word) {
+    return (
+      <div className="panel word" ref={panel}>
+        <div className="panel-body">
+          {note && <p className="note">{note}</p>}
+          <SuggestionCard
+            key={`${session.requestId}-${word.id}`}
+            card={word}
+            busy={busy}
+            onAccept={() => run(() => ipc.accept(word.id))}
+            onDismiss={() => ipc.dismiss(word.id)}
+            onWrong={() => setDraft(openDraft("suggestion", session, word))}
+          />
+        </div>
+        <footer className="panel-foot">
+          <button type="button" className="link" onClick={() => ipc.showAllSuggestions()}>
+            {cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly"}
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className="panel" ref={panel}>
       <header className="panel-head" data-tauri-drag-region>
@@ -145,8 +204,24 @@ export function CardWindow({ view }: { view: View | null }) {
         </button>
       </header>
 
+      {!draft && view.signedIn && (
+        <nav className="tabs card-tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {draft ? (
         <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+      ) : view.signedIn && tab !== "review" ? (
+        <div className="panel-body">
+          {tab === "rewrite" && <RewritePanel />}
+          {tab === "humanize" && <HumanizePanel />}
+          {tab === "translate" && <TranslatePanel text={session.text} />}
+        </div>
       ) : (
         <div className="panel-body">
           {!view.signedIn && (
@@ -206,7 +281,7 @@ export function CardWindow({ view }: { view: View | null }) {
         </div>
       )}
 
-      {!draft && checked && (
+      {!draft && checked && tab === "review" && (
         <footer className="panel-foot">
           {cards.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>

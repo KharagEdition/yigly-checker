@@ -50,6 +50,16 @@ export interface View {
   app: AppInfo | null;
   signedIn: boolean;
   cardOpen: boolean;
+  /** The pill is docked at this screen edge (the user dragged it there); null: it follows the field. */
+  docked: "left" | "right" | null;
+  /** The card was opened by hovering this underlined fix: show only it. */
+  focusIssue: number | null;
+}
+
+/** Versions of the whole text from Rewrite, Humanize or Translate. */
+export interface Versions {
+  versions: string[];
+  requestId: string;
 }
 
 export interface UserInfo {
@@ -65,6 +75,7 @@ export interface Settings {
   seenApps: AppInfo[];
   user: UserInfo | null;
   anonId: string;
+  pillDock: { right: boolean; y: number } | null;
 }
 
 export interface SuggestionReport {

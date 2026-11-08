@@ -96,6 +96,14 @@ pub fn unwrap_data(json: Value) -> Value {
     }
 }
 
+/// Versions of the whole text from Rewrite (tone), Humanize or Translate.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rewrite {
+    pub versions: Vec<String>,
+    pub request_id: String,
+}
+
 /// What the session needs from the backend; a fake in tests.
 #[async_trait]
 pub trait CheckApi: Send + Sync {
@@ -221,6 +229,52 @@ impl ApiClient {
     pub async fn quota(&self) -> Result<Value, ApiError> {
         let (data, _) = self.send(reqwest::Method::GET, "/v1/user/quota", None, None).await?;
         Ok(data.get("quota").cloned().unwrap_or(data))
+    }
+
+    fn signed_in_or_err(&self) -> Result<(), ApiError> {
+        if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
+            return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
+        }
+        Ok(())
+    }
+
+    /// `POST /v1/tone/adjust`: up to three rewrites of `text` in `tone` (formal, simple, shorter…).
+    pub async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "tone": tone, "language": "auto", "variations": 3, "fresh": fresh });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/tone/adjust", Some(&body), Some(&request_id)).await?;
+        let versions: Vec<String> = data
+            .get("variations")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty()).collect())
+            .unwrap_or_default();
+        if versions.is_empty() {
+            return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
+        }
+        Ok(Rewrite { versions, request_id })
+    }
+
+    /// `POST /v1/humanize`: `text` rewritten to read as written by a person, in `voice`.
+    pub async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "voice": voice, "language": "auto" });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
+        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
+        Ok(Rewrite { versions: vec![out.to_string()], request_id })
+    }
+
+    /// `POST /v1/translation/translate` from `source` ("auto" allowed) to `target`.
+    pub async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "sourceLang": source, "targetLang": target });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
+        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
+        Ok(Rewrite { versions: vec![out.to_string()], request_id })
     }
 
     /// `POST /v1/feedback`; returns the stored id.
