@@ -82,9 +82,42 @@ async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
 
 #[tauri::command]
 async fn accept_all(app: App<'_>) -> Result<(), String> {
-    let snapshot = app.session.snapshot();
-    let applied = app.session.accept_all().ok_or("Nothing to change.")?;
-    app.write(applied, snapshot).await.map(|_| ())
+    // One fix at a time, through the same path as a single Accept: a fix the app can't take is
+    // skipped and stays in the list instead of stopping (and losing) all the others.
+    let ids = app.session.issue_ids_back_to_front();
+    if ids.is_empty() {
+        return Err("Nothing to change.".into());
+    }
+    let depth = app.session.undo_depth();
+    let (mut done, mut skipped) = (0usize, 0usize);
+    let mut last_error = None;
+    for id in ids {
+        let snapshot = app.session.snapshot();
+        let Some(applied) = app.session.accept(id) else {
+            skipped += 1;
+            continue;
+        };
+        match app.write(applied, snapshot).await {
+            Ok(_) => done += 1,
+            Err(e) => {
+                skipped += 1;
+                let gone = e == assistant::FIELD_GONE;
+                last_error = Some(e);
+                // Focus left the field: nothing more can be written.
+                if gone {
+                    break;
+                }
+            }
+        }
+    }
+    if done > 0 {
+        app.session.squash_undo(depth);
+    }
+    match (done, last_error) {
+        (_, None) => Ok(()),
+        (0, Some(e)) => Err(e),
+        (n, Some(_)) => Err(format!("Fixed {n}. {skipped} couldn't be changed here; they're still in the list.")),
+    }
 }
 
 #[tauri::command]

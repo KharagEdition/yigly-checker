@@ -337,6 +337,12 @@ impl Assistant {
     }
 
     // ── Writing fixes back ───────────────────────────────────────────────
+}
+
+/// The error when the field lost focus before (or while) a fix was written.
+pub const FIELD_GONE: &str = "The text field isn't focused any more.";
+
+impl Assistant {
 
     /// Writes a change the session already made into the field; on failure the session is put back.
     pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, String> {
@@ -344,7 +350,7 @@ impl Assistant {
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
             self.session.restore(snapshot);
-            return Err("The text field isn't focused any more.".into());
+            return Err(FIELD_GONE.into());
         };
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
@@ -359,7 +365,7 @@ impl Assistant {
             Ok(Err(e)) => {
                 self.session.restore(snapshot);
                 Err(match e {
-                    WriteError::FieldGone => "The text field isn't focused any more.".into(),
+                    WriteError::FieldGone => FIELD_GONE.into(),
                     WriteError::TextChanged => "The text changed. Check again.".into(),
                     WriteError::Failed(m) => m,
                 })

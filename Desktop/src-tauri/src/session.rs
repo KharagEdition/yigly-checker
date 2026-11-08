@@ -433,6 +433,35 @@ impl Session {
         Some(applied)
     }
 
+    /// The open fixes, last in the text first: accepting them in this order leaves the offsets of
+    /// the ones still to come untouched.
+    pub fn issue_ids_back_to_front(&self) -> Vec<u32> {
+        let inner = self.inner.lock().unwrap();
+        let mut issues: Vec<(usize, u32)> = inner.state.issues.iter().map(|i| (i.start, i.id)).collect();
+        issues.sort_by_key(|&k| std::cmp::Reverse(k));
+        issues.into_iter().map(|(_, id)| id).collect()
+    }
+
+    /// How many steps Undo holds now (pass to [Session::squash_undo] after a run of accepts).
+    pub fn undo_depth(&self) -> usize {
+        self.inner.lock().unwrap().undo.len()
+    }
+
+    /// Turns the steps added since `depth` into one, so Undo after "Accept all" puts back the text
+    /// from before it in one go.
+    pub fn squash_undo(&self, depth: usize) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.undo.len() <= depth + 1 {
+                return;
+            }
+            inner.undo.truncate(depth + 1);
+            let back = inner.undo.back().cloned();
+            inner.state.undo_text = back;
+        }
+        self.publish();
+    }
+
     /// Applies every fix at once (back to front, so each edit's offsets hold when it is made).
     pub fn accept_all(&self) -> Option<Applied> {
         let applied = {
@@ -899,6 +928,27 @@ mod tests {
         let rest = &st.issues[0];
         assert_eq!(rest.locate_in(&st.text), Some((rest.start, rest.end)));
         assert_eq!((rest.start, rest.end), (7, 14));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn accepting_one_by_one_back_to_front_is_one_undo_step() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let depth = s.undo_depth();
+        let ids = s.issue_ids_back_to_front();
+        assert_eq!(ids.len(), 2);
+        let starts: Vec<usize> = ids.iter().map(|id| s.state().issues.iter().find(|i| i.id == *id).unwrap().start).collect();
+        assert!(starts[0] > starts[1]);
+        for id in ids {
+            s.accept(id).unwrap();
+        }
+        assert_eq!(s.state().text, "I have an apple");
+        s.squash_undo(depth);
+        assert_eq!(s.state().undo_text.as_deref(), Some("I has a apple"));
+        let back = s.undo().unwrap();
+        assert_eq!(back.after, "I has a apple");
+        assert!(s.undo().is_none());
     }
 
     #[tokio::test(start_paused = true)]
