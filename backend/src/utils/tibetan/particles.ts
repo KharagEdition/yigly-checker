@@ -84,8 +84,19 @@ const AUX = new Set(['ཡོད', 'རེད', 'ཡིན', 'མེད', 'འད
 /** Final-particle forms that are also very common word endings (པོ་ བོ་ མོ་: ཆེན་པོ, བུ་མོ). */
 const NOUN_ENDINGS = new Set(['མོ', 'བོ', 'བམ', 'མམ']);
 
+/**
+ * Words that kept the old "da-drag" ending (a silent ད after ན / ར / ལ), so the particle after them takes
+ * the form it takes after ད-like finals: ཀུན་ཏུ "always", not ཀུན་དུ. Modern writing keeps this only in fixed
+ * words: the reviewed benchmark data treats ཕྱིན་ཅིང as wrong (ཕྱིན་ཞིང), so the list stays this short.
+ * Classical forms after ར (གྱུར་ཏོ) are accepted separately below.
+ */
+const DA_DRAG_WORDS = new Set(['ཀུན']);
+const DA_DRAG_FORMS = new Set(['ཏུ', 'ཀྱང', 'ཅིང', 'ཏེ', 'ཅེས', 'ཅིག', 'ཏོ', 'ཏམ']);
+const isDaDragForm = (prev: string, tok: string): boolean => DA_DRAG_WORDS.has(prev) && DA_DRAG_FORMS.has(tok);
+
 /** Words that look like a particle but are not. Kept small on purpose (see the file comment). */
 function isLexicalException(kind: ParticleKind, prev: string, tok: string, next: string | null, atEnd: boolean, before2: string | null = null): boolean {
+  if (isDaDragForm(prev, tok)) return true; // ཀུན་ཏུ always
   if (kind === 'genitive' && tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'ཙི')) return true; // ཡི་གེ letter, ཡི་ཙི a little
   if (kind === 'genitive' && prev === 'ང' && before2 === 'ག') return true; // ཀ་ཁ་ག་ང་གི the alphabet: ང is the letter's name
   if (kind === 'ergative' && atEnd) return true; // བྱེད་པ་གྱིས། imperative
@@ -141,7 +152,9 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       if (want.joined) {
         const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && AUX.has(nextSyl)))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
         if (accepted) break;
-        issues.push({ start: sep.s, end: tk.e, found: sep.t + tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
+        // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
+        const start = cls === 'འ' ? prev.e - 1 : sep.s;
+        issues.push({ start, end: tk.e, found: text.slice(start, tk.e), suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: kind === 'ladon' && tk.t === 'སུ', anchor: prev.t, cls });
       } else if (tk.t !== want.form && !(kind === 'concessive' && isOpen(cls) && tk.t === 'འང')) {
         issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want.form, kind, subtype: `${kind}_allomorph`, risky: (kind === 'connective' && tk.t !== 'ཅིང') || (kind === 'ladon' && tk.t === 'སུ'), anchor: prev.t, cls }); // སུ is usually "who"
       }
@@ -155,7 +168,7 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       if (!FINAL_FORMS[kind].has(tk.t)) continue;
       const want = FINAL_PARTICLE[kind][cls];
       const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
-      const classicalTo = cls === 'ར' && tk.t === 'ཏོ'; // classical "གྱུར་ཏོ"
+      const classicalTo = (cls === 'ར' && tk.t === 'ཏོ') || isDaDragForm(prev.t, tk.t); // classical "གྱུར་ཏོ"
       if (tk.t !== want && !accepted && !classicalTo) {
         issues.push({ start: tk.s, end: tk.e, found: tk.t, suggest: want, kind, subtype: 'final_particle', risky: NOUN_ENDINGS.has(tk.t) || NOUN_ENDINGS.has(want), anchor: prev.t, cls });
       }
@@ -175,7 +188,8 @@ export function explainParticle(issue: ParticleIssue): string {
   if (isOpen(issue.cls) && spec.joined) {
     // same wording as the reviewed data: "the genitive is འི joined to the syllable (ཁོའི), not a separate ཀྱི"
     const short = spec.name.replace(' particle', '');
-    return `After ${where} the ${short} is ${issue.suggest} joined to the syllable (${issue.anchor}${issue.suggest}), not a separate ${wrong}.`;
+    const stem = issue.cls === 'འ' ? issue.anchor.replace(/འ$/, '') : issue.anchor;
+    return `After ${where} the ${short} is ${issue.suggest} joined to the syllable (${stem}${issue.suggest}), not a separate ${wrong.replace(/^འ/, '')}.`;
   }
   return `After ${where} the ${spec.name} is ${issue.suggest}, not ${wrong}.`;
 }
