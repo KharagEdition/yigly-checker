@@ -473,6 +473,22 @@ button:disabled {
   margin-top: auto;
   padding-top: 24px;
   font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+/* The card's body scrolls only once the card is at its tallest; below that the window is sized
+   to the content, and a scrollbar would only flash while the new size is on its way. */
+.panel.fits .panel-body {
+  overflow: hidden;
 }
 
 /* ── Card tabs: Review · Rewrite · Humanize · Translate ── */
