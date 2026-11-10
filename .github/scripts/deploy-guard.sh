@@ -90,7 +90,9 @@ IFS=',' read -ra checks <<<"$REQUIRED_CHECKS"
 for name in "${checks[@]}"; do
   runs=$(gh_json -X GET "repos/$REPO/commits/$head/check-runs" -f check_name="$name" -f filter=latest) \
     || block "GitHub API error" "Could not read the '$name' check of PR #$number." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'checks: read'."
-  conclusion=$(jq -r '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.completed_at // "") | last | .conclusion // "missing"' <<<"$runs")
+  # Skipped runs are ignored: PR Rules skips events that cannot change its result (a title edit, an
+  # unrelated label) and PR Gate skips drafts. The latest run that actually checked something decides.
+  conclusion=$(jq -r '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion != "skipped")] | sort_by(.completed_at // "") | last | .conclusion // "missing"' <<<"$runs")
   [ "$conclusion" = success ] || block "'$name' did not pass" \
     "PR #$number was merged while its '$name' check was '${conclusion}'." \
     "Merging is releasing; the gate is the only thing standing between a change and production." \

@@ -47,5 +47,7 @@ Ready for PR: YES | NO — <what must happen first>
 <the drafted PR body>
 ```
 
-Do not open the PR or push unless the user asked for it. Never use `--no-verify`, never skip or
+Do not open the PR or push unless the user asked for it. When you do open one, open it as a draft
+(`gh pr create --draft`) and run `gh pr ready <n>` only once this check passes: the PR Gate does not
+run on drafts, which saves GitHub Actions minutes (PR-RULES §8). Never use `--no-verify`, never skip or
 weaken a test or check to get a PASS, and never merge.
