@@ -1,8 +1,8 @@
 {
   "run": "monlam-grammar-2026-11-06",
   "started_at": "2026-11-06T18:35:47.132Z",
-  "updated_at": "2026-11-08T12:35:11.452Z",
-  "git_commit": "c03c7bd8",
+  "updated_at": "2026-11-10T03:06:22.255Z",
+  "git_commit": "64ac39f3",
   "prompt_hashes": {
     "grammar": "a4a0adf2a1ef",
     "translation": "8755509b8984",
@@ -782,11 +782,11 @@
     }
   ],
   "totals": {
-    "jobs_planned": 1468,
-    "jobs_this_session": 1036,
-    "ok": 405,
-    "failed": 631,
-    "cost_usd_this_session": 0.2953,
-    "wall_seconds": 421
+    "jobs_planned": 734,
+    "jobs_this_session": 179,
+    "ok": 179,
+    "failed": 0,
+    "cost_usd_this_session": 0.1436,
+    "wall_seconds": 633
   }
 }

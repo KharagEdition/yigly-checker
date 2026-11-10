@@ -2,6 +2,8 @@ grammar-bo-240 A,B 75 100 100 75 | three fixed; missing ergative ང to ངས l
 grammar-bo-289 A 80 70 95 70 | four fixed; ང་གིས not corrected to ངས; two needless shads added
 grammar-bo-289 B 90 95 100 85 | all addressed; ང་ཡིས is a valid but archaic variant of ངས (unsure in modern prose)
 grammar-bo-363 B 85 75 95 85 | clean control; needless shad inserted after ཞིང་
+grammar-bo-425 A 70 70 95 70 | fixed tsheg and ergative, missed honorific བཤད→གསུངས, added a shad mid-clause after སྦས་པར
+grammar-bo-425 B 70 100 100 80 | fixed tsheg and ergative, missed honorific བཤད→གསུངས; nothing else changed
 grammar-bo-286 A,B 85 75 95 85 | clean control; needless shad inserted after ཡོད་ལ
 grammar-bo-421 A,B 100 75 95 85 | all three fixed; needless shad added after དགོས་ལ
 grammar-bo-441 A,B 60 100 100 70 | first ergative fixed; ཚང་མ to ཚང་མས left
@@ -14,5 +16,3 @@ grammar-bo-482 A 100 40 75 85 | both fixed; needless honorifics ཁྱེད, �
 grammar-bo-482 B 100 55 90 85 | both fixed; needless ཁྱོད to ཁྱེད and added གི before ཐོ་གཞུང
 grammar-bo-329 A,B 90 95 100 85 | tsheg fixed; ཨ་མ་ཡིས archaic variant instead of ཨ་མས (unsure)
 grammar-bo-415 A 100 60 85 75 | both fixed; needless honorific ཟེར to གསུངས for brother referred to with ཁོས
-grammar-bo-425 A 70 70 95 70 | fixed tsheg and ergative, missed honorific བཤད→གསུངས, added a shad mid-clause after སྦས་པར
-grammar-bo-425 B 70 100 100 80 | fixed tsheg and ergative, missed honorific བཤད→གསུངས; nothing else changed

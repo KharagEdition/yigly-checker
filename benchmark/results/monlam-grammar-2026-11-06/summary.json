@@ -1,7 +1,7 @@
 {
   "run": "monlam-grammar-2026-11-06",
   "judge": "claude-session",
-  "generated_at": "2026-11-08T17:44:10.120Z",
+  "generated_at": "2026-11-10T03:08:50.130Z",
   "weights": {
     "judge": 0.7,
     "auto": 0.3
@@ -12,40 +12,40 @@
   "models": {
     "melong-2.5": {
       "overall": {
-        "combined": 69.47687417883918,
-        "judge": 72.890234948605,
-        "auto": 61.512365716052244,
-        "judged_cases": 681,
+        "combined": 83.34509841531622,
+        "judge": 88.00558583106267,
+        "auto": 72.47062777857451,
+        "judged_cases": 734,
         "pending_cases": 0,
-        "failed": 126,
-        "total_cases": 681
+        "failed": 0,
+        "total_cases": 734
       },
       "tasks": {
         "grammar": {
-          "auto": 61.512365716052244,
-          "judge": 72.890234948605,
-          "combined": 69.47687417883918,
-          "n": 681,
-          "judged": 681,
-          "failed": 126,
-          "median_ms": 3927,
-          "p90_ms": 8063,
-          "cost_per_1k_usd": 0.47277881081081113,
+          "auto": 72.47062777857451,
+          "judge": 88.00558583106267,
+          "combined": 83.34509841531622,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
+          "median_ms": 4895,
+          "p90_ms": 12528,
+          "cost_per_1k_usd": 0.5531767574931883,
           "criteria_judge": {
-            "JG1": 86.35135135135135,
-            "JG2": 89.09909909909909,
-            "JG3": 96.86486486486487,
-            "JG4": 87.83783783783784
+            "JG1": 84.52316076294278,
+            "JG2": 87.91553133514986,
+            "JG3": 96.63487738419619,
+            "JG4": 85.58310626702998
           },
           "criteria_auto": {
-            "G1": 49.007936507936506,
-            "G2": 79.10119047619048,
-            "G3": 90.03174603174604,
-            "G6": 95.63063063063063,
-            "G7": 98.50992063492063,
-            "G4": 64.70588235294117
+            "G1": 41.82908545727136,
+            "G2": 78.2023988005997,
+            "G3": 90.58170914542728,
+            "G6": 93.80108991825612,
+            "G7": 98.67016491754123,
+            "G4": 56.71641791044776
           },
-          "false_positive_rate": 0.3529411764705883,
+          "false_positive_rate": 0.4328358208955224,
           "by_bucket": {
             "short": {
               "auto": 87.4300687799043,
@@ -55,25 +55,24 @@
               "judged": 220
             },
             "medium": {
-              "auto": 66.3753154289834,
-              "judge": 84.95205479452055,
-              "combined": 79.37903298485945,
+              "auto": 67.86696782624368,
+              "judge": 86.86986301369863,
+              "combined": 81.16899445746219,
               "n": 292,
               "judged": 292
             },
             "long": {
-              "auto": 19.37108766739334,
-              "judge": 25.49852071005917,
-              "combined": 23.660290797259428,
-              "n": 169,
-              "judged": 169
+              "auto": 63.70122095779988,
+              "judge": 84.26621621621621,
+              "combined": 78.09671763869133,
+              "n": 222,
+              "judged": 222
             }
           },
           "flags": {
-            "bo_missing_tsheg": 83,
-            "bo_shad_after_ga": 13,
-            "bo_tsheg_before_shad": 1,
-            "format_failure": 126
+            "bo_missing_tsheg": 147,
+            "bo_shad_after_ga": 34,
+            "bo_tsheg_before_shad": 1
           }
         }
       },
@@ -84,50 +83,50 @@
           "auto": 87.4300687799043
         },
         "medium": {
-          "combined": 79.37903298485945,
-          "judge": 84.95205479452055,
-          "auto": 66.3753154289834
+          "combined": 81.16899445746219,
+          "judge": 86.86986301369863,
+          "auto": 67.86696782624368
         },
         "long": {
-          "combined": 23.660290797259428,
-          "judge": 25.49852071005917,
-          "auto": 19.37108766739334
+          "combined": 78.09671763869133,
+          "judge": 84.26621621621621,
+          "auto": 63.70122095779988
         }
       },
       "datasets": {
         "grammar-bo": {
-          "auto": 61.512365716052244,
-          "judge": 72.890234948605,
-          "combined": 69.47687417883918,
-          "n": 681,
-          "judged": 681,
-          "failed": 126,
+          "auto": 72.47062777857451,
+          "judge": 88.00558583106267,
+          "combined": 83.34509841531622,
+          "n": 734,
+          "judged": 734,
+          "failed": 0,
           "task": "grammar"
         }
       },
       "speed": {
-        "median_ms": 3927,
-        "p90_ms": 8063,
-        "first_try_rate": 0.954954954954955
+        "median_ms": 4895,
+        "p90_ms": 12528,
+        "first_try_rate": 0.9645776566757494
       },
       "cost": {
-        "total_usd": 0.26239224000000017,
-        "per_1k_requests_usd": 0.47277881081081113,
-        "n": 555
+        "total_usd": 0.4060317400000002,
+        "per_1k_requests_usd": 0.5531767574931883,
+        "n": 734
       },
       "usage": {
-        "avg_in_tokens": 1255.8576576576577,
-        "avg_out_tokens": 163.7009009009009,
-        "avg_answer_tokens": 163.7009009009009,
+        "avg_in_tokens": 1334.3855585831063,
+        "avg_out_tokens": 242.633514986376,
+        "avg_answer_tokens": 242.633514986376,
         "avg_reasoning_tokens": 0,
         "reasoning_share": 0,
-        "median_out_tokens_per_s": 35.3,
-        "billed_vs_list": 262392240000.00018,
+        "median_out_tokens_per_s": 39.150000000000006,
+        "billed_vs_list": 406031740000.0002,
         "cost_source": "provider",
         "hosts": {
-          "monlam#key1": 170,
-          "monlam#key3": 201,
-          "monlam#key2": 184
+          "monlam#key1": 230,
+          "monlam#key3": 260,
+          "monlam#key2": 244
         }
       }
     },

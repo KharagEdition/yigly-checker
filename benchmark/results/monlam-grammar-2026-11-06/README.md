@@ -2,7 +2,7 @@
 
 Monlam AI's Tibetan-specialist models **Melong 2.8** and **Melong 2.5** on the reviewed Tibetan grammar set (`grammar-bo`, 734 cases), with the same prompt, scoring and blind Claude judging as the 44-model run `tib-2026-10-27`, then ranked against those models **on the same cases**.
 
-**Status: INCOMPLETE.** Melong 2.8 answered 413 of 734 cases, Melong 2.5 answered 555. The rest were blocked by Monlam limits, not by the models (see "Why incomplete").
+**Status:** Melong 2.5 **complete** (734 of 734, finished 2026-11-10). Melong 2.8 **incomplete** (413 of 734): its free monthly allowance ran out (see "Why incomplete").
 
 ## Result (grammar, judged)
 
@@ -20,40 +20,40 @@ Combined = 70% judge + 30% automatic, as in every run. Each table ranks all mode
 | 6 | deepseek-v4.1-flash-1017 (production) | 84.7 | 87.7 | 77.5 | 88.8 | 81.1 | 77.9 | 0.10 | 0.7 |
 | 20 | gemini-2.5-flash-lite (old default) | 76.6 | 81.1 | 66.2 | 80.0 | 73.7 | 70.9 | 0.19 | 1.4 |
 
-**On the 555 cases Melong 2.5 answered** (short 220 / medium 285 / long 50):
+**Melong 2.5 on all 734 cases** (short 220 / medium 292 / long 222), the same cases as the 44-model run:
 
 | # of 42 | Model | Combined | Judge | Auto | Short | Medium | Long | $ / 1k checks | Median s |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | gemini-3.8-flash | 85.5 | 90.2 | 74.5 | 94.3 | 80.5 | 75.2 | 2.86 | 3.6 |
-| 2 | **melong-2.5** | **85.3** | 89.4 | 75.5 | 91.5 | 81.3 | 80.0 | 0.47 | 3.9 |
-| 3 | z-ai/glm-5.2 | 84.9 | 89.2 | 74.7 | 88.5 | 82.4 | 82.7 | 2.41 | 2.1 |
-| 4 | gemini-3.5-flash-lite | 84.6 | 88.3 | 75.8 | 90.8 | 80.6 | 80.2 | 0.78 | 1.0 |
-| 5 | deepseek-v4.1-flash-1017 (production) | 84.3 | 87.6 | 76.6 | 88.5 | 82.2 | 77.4 | 0.11 | 0.7 |
-| 20 | gemini-2.5-flash-lite (old default) | 75.9 | 80.7 | 64.6 | 79.9 | 73.8 | 70.8 | 0.19 | 1.6 |
+| 1 | **melong-2.5** | **83.3** | 88.0 | 72.5 | 91.5 | 81.2 | 78.1 | 0.55 | 4.9 |
+| 2 | z-ai/glm-5.2 | 83.2 | 88.1 | 71.9 | 88.5 | 82.3 | 79.1 | 3.06 | 2.2 |
+| 3 | gemini-3.8-flash | 83.1 | 88.2 | 71.3 | 94.3 | 80.6 | 75.3 | 3.09 | 4.2 |
+| 4 | gemini-3.5-flash-lite | 82.6 | 86.7 | 73.0 | 90.8 | 80.6 | 77.2 | 1.00 | 1.2 |
+| 5 | deepseek-v4.1-flash-1017 (production) | 82.6 | 86.3 | 74.0 | 88.5 | 82.2 | 77.3 | 0.16 | 0.7 |
+| 19 | gemini-2.5-flash-lite (old default) | 74.5 | 79.5 | 62.9 | 79.9 | 73.9 | 70.0 | 0.23 | 1.8 |
 
-For reference, on all 734 cases (`tib-2026-10-27`): glm-5.2 83.2, gemini-3.8-flash 83.1, gemini-3.5-flash-lite 82.6, deepseek-v4.1-flash-1017 82.6, gemini-2.5-flash-lite 74.5.
+Judge criteria on all 734, Melong 2.5 vs the production model: errors fixed (JG1) 84.5 vs 75.8, no harm (JG2) 87.9 vs 97.1, meaning kept (JG3) 96.6 vs 99.3, final text quality (JG4) 85.6 vs 80.6. Clean control texts changed: Melong 2.5 43%, DeepSeek 6%.
 
 ## What it means
 
-1. **Melong is in the top group, not above it.** Melong 2.8 is first and Melong 2.5 is second or third, but the top five are within about 3 points. On 413 cases that gap is not decisive.
-2. **Melong 2.8 is the most precise editor.** It has the best "no harm" (JG2 93.3) and "final text quality" (JG4 90.4) of the two, and it changed 21% of the clean control texts (Melong 2.5: 35%; the production DeepSeek model: 6%; glm-5.2: 42%). Its errors-found rate (G2) is 82.7%.
-3. **The long-text result is thin.** Only 48–50 of the 222 long texts were answered, because the cases ran short-first. Melong scores well on those (84.0 and 80.0), but the full set's long texts are where most models drop, so the final rank can still move.
-4. **Cost and speed.** Melong 2.8 costs about 13 times the production DeepSeek model per check ($1.34 vs $0.10 per 1,000) for about 3 points more on these cases. Melong 2.5 is cheaper ($0.47) but slow (median 3–4 s, often 7 s or more).
-5. **No change to production yet.** DeepSeek stays the Tibetan model. Melong 2.8 is worth re-checking once the full 734 cases are in, and as a second opinion on long texts.
+1. **Melong is in the top group, not above it.** On the full set Melong 2.5 is first by 0.1 point (83.3 vs glm-5.2 83.2, gemini-3.8-flash 83.1, gemini-3.5-flash-lite and DeepSeek 82.6): a five-way tie. On its 413 cases Melong 2.8 is first by 0.9 point.
+2. **Melong fixes more, but also changes more.** Melong 2.5 fixes clearly more planted errors than the production model (JG1 84.5 vs 75.8) but does more harm (JG2 87.9 vs 97.1) and changed 43% of the clean control texts against DeepSeek's 6%. For a checker that underlines suggestions this means more false alarms on correct writing. Melong 2.8 is more careful (21% of clean texts changed, JG2 93.3).
+3. **Long texts hold up.** With all 222 long texts, Melong 2.5 scores 78.1 on long, in line with the best models (glm-5.2 79.1, DeepSeek 77.3). Melong 2.8's long-text result (84.0) is still on only 48 texts.
+4. **Cost and speed.** Melong 2.5 costs $0.55 per 1,000 checks, about 3.5 times the production DeepSeek model ($0.16), and is slow (median 4.9 s vs 0.7 s). Melong 2.8 costs about $1.34 per 1,000 on its cases (DeepSeek $0.10 on the same cases).
+5. **No change to production.** DeepSeek stays the Tibetan model: same quality band, far cheaper and faster, and much safer on correct text. Re-check Melong 2.8 when its 321 remaining cases can run (after 2026-12-01).
 
 ## Why incomplete
 
 - **Melong 2.8:** the free monthly allowance (200k tokens per account, 3 accounts) ran out. Monlam returns `free_allowance_exhausted`, resetting 2026-12-01 00:00 UTC. 321 cases left.
-- **Melong 2.5:** Monlam's daily cap, "Organization rate limit exceeded: 500000 usage units per day maximum", stopped it after 555 cases. It frees up within a day. 179 cases left.
+- **Melong 2.5:** done. Monlam's daily cap ("Organization rate limit exceeded: 500000 usage units per day maximum") paused it twice; the last 179 cases ran on 2026-11-10.
 - Also: a per-model limit of 10 requests per minute. The benchmark now waits as told instead of failing.
 - Input tokens count against the allowance (the API spec says output only; the dashboard shows otherwise).
 
-The standard `report.md` in this folder counts every blocked call as a failed answer scoring 0 (that is how `report.mjs` treats a failure), so its 49.5 / 69.5 "combined" are **not** the model's quality. Use the matched tables above.
+The standard `report.md` in this folder counts every blocked call as a failed answer scoring 0 (that is how `report.mjs` treats a failure), so Melong 2.8's low "combined" there is **not** the model's quality. Use the matched tables above.
 
 ## Files
 
 - `outputs/`, `scores/`: every answer (blocked calls kept as failed rows, so `run.mjs --retry-failed` picks them up).
-- `judgments/claude-session/grammar-bo.jsonl`: Claude's blind judge scores for all 965 answered calls (8 parallel judges, `JUDGE_GUIDE.md`, re-judged from scratch on 2026-11-08). `judge-work/raw/` holds the judges' lines; `judge-work/prefill/` the answers equal to the key (scored 100 by rule).
+- `judgments/claude-session/grammar-bo.jsonl`: Claude's blind judge scores for all 1,144 answered calls (965 re-judged from scratch by 8 parallel judges on 2026-11-08, the 179 new Melong 2.5 answers judged on 2026-11-10 by 10 judges; `JUDGE_GUIDE.md`). `judge-work/raw/` holds the judges' lines; `judge-work/prefill/` the answers equal to the key (scored 100 by rule).
 - `compare-melong-2.8.md/json`, `compare-melong-2.5.md/json`: the matched rankings.
 - `report.md`, `summary.json`, `charts.html`: the standard report (see the note above about failures).
 

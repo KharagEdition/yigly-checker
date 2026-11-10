@@ -1,0 +1,16 @@
+grammar-bo-542 A 80 100 100 85 | fixed 3 of 4; double shad after ཟ་ཆོག left
+grammar-bo-545 A 80 90 100 85 | fixed 2 of 3; སློབ་གྲྭ་ཡིས is a poetic variant, not the standard སློབ་གྲྭས
+grammar-bo-543 A 55 45 85 60 | fixed 4 of 7 (+ཕ་མ་གཉིས་ཀྱིས adds a word); missed བུས and double shad; added quotes and བཅུའི
+grammar-bo-546 A 30 100 100 45 | fixed only 2 of 6; missing ergatives, ཁོ་གིས, double shad, honorific left
+grammar-bo-547 A 90 75 95 95 | clean control: needless change གཉིས་ཕྱོགས to གཡས་གཡོན
+grammar-bo-558 A 85 75 95 85 | clean control: added needless འགྲོ before འགོ་བཙུགས, slightly awkward
+grammar-bo-557 A 100 60 95 80 | all 3 fixed; added two needless shads (after ན and དེར་བརྟེན)
+grammar-bo-559 A 60 95 100 70 | fixed 4 of 7; ནས for agent acceptable in letters (unsure); སྡོད and བལྟས honorifics left
+grammar-bo-560 A 30 100 100 50 | fixed 1 of 3; double shad and missing ergative ཚང་མས left
+grammar-bo-564 A 85 100 100 85 | fixed 4 of 5; double shad after བཞག left
+grammar-bo-562 A 70 100 100 75 | fixed 5 of 7; missing ergative རེ་རེས and connective ཅིང left
+grammar-bo-567 A 80 95 100 80 | fixed 4 of 5 (ཆེན་མོ་རུ valid variant); missing ergative ཕ་མ་ཚོས left
+grammar-bo-565 A 90 100 100 90 | fixed 7 of 8; connective ཅིང after བཏོན not changed to ཞིང
+grammar-bo-568 A 65 100 100 70 | fixed 4 of 6; double shad and ཁོ་གིས left
+grammar-bo-569 A 75 45 95 75 | clean control: added three shads and ཞིག needlessly
+grammar-bo-571 A 95 65 90 95 | all fixed (འབྲོག་ཁུལ་དུ valid alternative); needless word-order change in milking sentence
