@@ -1,0 +1,15 @@
+grammar-bo-256 B 90 60 75 80 | la-don fixed; shad fixed only by adding པས, which adds a causal link not in the input
+grammar-bo-257 A 100 75 95 85 | all three fixed; needless shad inserted after ཤིང་ splitting the sentence
+grammar-bo-260 A,B 100 70 85 90 | both fixed; needless change ཁྱོད to ཁྱེད shifts register to a friend
+grammar-bo-258 A,B 100 55 90 85 | all five fixed; needless additions ནི and ལ changed to པ་དང་།
+grammar-bo-261 A 80 90 100 75 | genitive fixed; ergatives as archaic ཡིས instead of ཚོས/མས, valid variant but odd in prose (unsure)
+grammar-bo-263 A 85 65 95 75 | four fixed; ཁོ་ཡིས archaic variant instead of ཁོས; two needless shads added after ཤིང་
+grammar-bo-263 B 85 95 100 85 | four fixed; ཁོ་ཡིས archaic variant instead of ཁོས (valid but unusual, unsure)
+grammar-bo-268 A 65 55 80 70 | genitives fixed; missed ལྟ to མཇལ; needless honorifics བཤད to གསུངས and ཟེར to གསུངས
+grammar-bo-268 B 65 100 100 75 | genitives fixed; missed honorific ལྟ་བར to མཇལ་བར
+grammar-bo-267 A,B 80 100 100 75 | four fixed; spelling གུན་ཁ not corrected to དགུན་ཁ
+grammar-bo-271 A 100 50 90 70 | all fixed; restyled punctuation throughout with double shads and added shad after ཀྱང་
+grammar-bo-273 A,B 70 100 100 75 | genitive and tsheg fixed; missed honorific སྦྱོང to གནང
+grammar-bo-276 A,B 65 60 50 65 | shad and genitive fixed; missing ergative replaced by དང, changing who thanks whom
+grammar-bo-278 A 70 100 100 75 | two fixed; missed honorific ཁང་པར to གཟིམ་ཤག་ཏུ
+grammar-bo-280 A,B 95 35 65 80 | errors fixed; changed ལ to ལགས and ཁྱོད to ཁྱེད/ཁྱེད་རང throughout, register shift, added shad

@@ -1,0 +1,7 @@
+grammar-bo-141 A,B 75 100 100 80 | ergative fixed; བྲིས not changed to བྱས, though ལས་འགན་བྲིས is arguably acceptable (unsure)
+grammar-bo-036 A 90 90 100 90 | ལྷ་ས་ལ is a valid colloquial la-don fix, though ལྷ་སར is the standard form
+grammar-bo-055 A 50 50 75 60 | clean control; changed ལོ་གསར་རྩིས to ལོ་གསར་རོལ, an unidiomatic change of a correct verb
+grammar-bo-108 A,B 0 100 100 50 | concessive ཡང after ས not corrected to ཀྱང
+grammar-bo-147 A,B 90 90 100 90 | ལ for clock time is a valid fix instead of སུ
+grammar-bo-121 A,B 75 75 100 90 | clean control; needless change ཆེ་པོ to ཆེན་པོ
+grammar-bo-061 A 100 75 95 85 | genitive fixed; needless spelling change ལོ་ཐོག to ལོ་ཏོག

@@ -1,0 +1,1 @@
+grammar-bo-032 A,B 85 75 85 95 | replaced wrong གི with ལ (school has a big playground); grammatical, slight structure shift from genitive འི

@@ -1,0 +1,17 @@
+grammar-bo-307 A,B 50 100 100 75 | tsheg fixed; concessive ཡིན་ཀྱང not changed to ཡིན་ཡང
+grammar-bo-308 A 85 70 100 90 | clean control; needless change བླུགས to བླུག
+grammar-bo-308 B 80 50 95 90 | clean control; two needless changes: སྤོ་རྒྱུ and བླུག
+grammar-bo-309 A 100 70 100 85 | all 5 fixed; needlessly changed རྟ་རྒྱུགས་ཀྱི to རྟ་རྒྱུག་གི
+grammar-bo-309 B 100 95 100 90 | all 5 fixed; དེ་ཡི is a valid poetic genitive variant for དེའི
+grammar-bo-311 A 100 75 100 85 | all fixed; ཚོ་ཡིས valid variant; needless shad after ཡོད་ལ
+grammar-bo-314 A,B 60 50 75 65 | dropped final particles instead of fixing, incl. correct རོ; ཅིང not fixed; register shifted
+grammar-bo-315 A,B 100 75 100 95 | both ergatives fixed; needless rewording བློར་འཛིན་བྱས to བློར་བཟུང
+grammar-bo-316 A,B 100 95 100 95 | both fixed; དྲུག་པ་ལ is a valid la-don variant
+grammar-bo-319 B 75 70 100 80 | clean control; needless change རྩེས to བརྩེས, likely wrong
+grammar-bo-320 A 50 70 90 75 | ergative fixed; མགོ not made honorific; ཟེར needlessly changed to གསུངས
+grammar-bo-322 B 50 100 100 75 | honorific fixed; concessive ཀྱིས་ཡང not fixed
+grammar-bo-323 A 65 60 95 70 | 2 of 3 fixed, དབྱར་ཀྱི left; added extra shads after each sentence
+grammar-bo-324 A 100 75 100 90 | all fixed; ཁོ་ཡིས valid variant; ལྷག་པའི་ཉིན rewording instead of ལྷག་པར
+grammar-bo-325 A 95 85 100 95 | all fixed; དགེ་རྒན་ལགས instead of རྒན་ལགས, valid but adds a syllable
+grammar-bo-326 A 100 95 100 95 | all fixed; སྨན་པ་ལ is a valid la-don variant
+grammar-bo-331 A 50 100 100 75 | ergative fixed; honorific འགྲོ to ཕེབས missed
