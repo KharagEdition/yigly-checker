@@ -38,6 +38,7 @@ jest.mock('../../../src/utils/cache', () => ({
     if (!options.bypass) cacheWrites.push({ service, params });
     return result;
   },
+  cacheVersion: () => 'test',
 }));
 
 jest.mock('../../../src/config/env', () => ({

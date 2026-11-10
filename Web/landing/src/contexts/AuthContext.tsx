@@ -4,6 +4,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useRef, useMemo, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { clearCachedResults } from "@/lib/ai-result-cache";
 import { User as FirebaseUser } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -422,6 +423,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await signOutUser();
       resetProfile();
+      clearCachedResults(); // the kept AI results hold this user's text
       clearAuthState(setUser, setAccessToken, setRefreshToken, setIsAuthenticated, setQuota, {
         isAuthenticatedRef,
         userRef,

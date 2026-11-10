@@ -177,7 +177,7 @@ export function TranslatePanel({ ctx }: { ctx: PanelContext }) {
     setError(null);
     try {
       const res = await apiClient.translate({ text: asked.text, sourceLang: src, targetLang: dst });
-      ctx.onCharged(countWords(asked.text).billable);
+      if (!res.fromDevice) ctx.onCharged(countWords(asked.text).billable);
       cache.current.set(k, {
         scope: asked,
         text: res.translated ?? "",

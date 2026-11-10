@@ -325,7 +325,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           const text = batch.join(SEPARATOR);
           const result = await apiClient.checkGrammar({ text, language: "auto" });
           sent++;
-          opts.current.onCharged(countWords(text).billable);
+          if (!result.fromDevice) opts.current.onCharged(countWords(text).billable);
           language = result.language || language;
           const check = { requestId: result.requestId, model: result.meta?.model, provider: result.meta?.provider, language: result.language };
           shown += applyResult(editor, batch, text, result.corrections, check);
