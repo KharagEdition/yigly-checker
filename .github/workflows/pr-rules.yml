@@ -2,6 +2,11 @@ name: PR Rules
 
 # Cheap checks that depend on the PR description and labels, so they re-run when those change
 # without re-running the builds in pr-gate.yml. Rules: docs/engineering/PR-RULES.md
+#
+# Runs only when something it checks can have changed: new commits, the description or base branch
+# edited, or the gate-change / no-tests-needed label added or removed. A title edit or any other
+# label is skipped (GitHub bills every run as at least a minute; these were most of the runs). A
+# skipped run shows as "skipped"; the deploy guard ignores it and uses the latest real result.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
@@ -9,13 +14,23 @@ on:
 permissions:
   contents: read
 
+# Skipped events get a group of their own, so they never cancel a real run that is still going.
 concurrency:
-  group: pr-rules-${{ github.event.pull_request.number }}
+  group: >-
+    pr-rules-${{ github.event.pull_request.number }}-${{
+    ((github.event.action == 'edited' && github.event.changes.body == null && github.event.changes.base == null)
+    || ((github.event.action == 'labeled' || github.event.action == 'unlabeled')
+    && github.event.label.name != 'gate-change' && github.event.label.name != 'no-tests-needed'))
+    && github.run_id || 'run' }}
   cancel-in-progress: true
 
 jobs:
   rules:
     name: PR Rules
+    if: >-
+      !((github.event.action == 'edited' && github.event.changes.body == null && github.event.changes.base == null)
+      || ((github.event.action == 'labeled' || github.event.action == 'unlabeled')
+      && github.event.label.name != 'gate-change' && github.event.label.name != 'no-tests-needed'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

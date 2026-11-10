@@ -13,6 +13,8 @@ import type { View } from "../lib/types";
 const PANEL_INSET = 6;
 /** Pixels added to the body's measured height (see contentHeight). */
 const BODY_SLACK = 6;
+/** Same as CARD_MAX_HEIGHT in assistant.rs: past this the card stops growing and its body scrolls. */
+export const CARD_MAX_HEIGHT = 560;
 
 /**
  * The window height that shows the whole panel without scrolling: the natural height of each
@@ -81,6 +83,8 @@ export function CardWindow({ view }: { view: View | null }) {
   const fit = () => {
     if (!panel.current) return;
     const h = wantedHeight(panel.current);
+    // Scroll only when the card can't grow any more (the core's CARD_MAX_HEIGHT).
+    panel.current.classList.toggle("fits", h <= CARD_MAX_HEIGHT);
     // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
     // opens at its own starting height). The core skips a size it already has.
     lastHeight.current = h;

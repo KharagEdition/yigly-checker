@@ -6,6 +6,9 @@ import { errorText, ipc, useSettings, useView } from "../lib/ipc";
 
 type Tab = "account" | "apps" | "general";
 
+/** The backend's plan ids, as the website names them. */
+const PLAN_NAMES: Record<string, string> = { free: "Free", starter: "Starter", premium: "Premium" };
+
 interface Words {
   used?: number;
   limit?: number | null;
@@ -21,6 +24,7 @@ export function SettingsWindow() {
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState<Words | null>(null);
   const [atLogin, setAtLogin] = useState<boolean | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
 
   const signedIn = view?.signedIn ?? false;
 
@@ -30,11 +34,20 @@ export function SettingsWindow() {
   }, []);
 
   useEffect(() => {
-    if (!signedIn) return setWords(null);
+    if (!signedIn) {
+      setWords(null);
+      setPlan(null);
+      return;
+    }
     ipc
       .quota()
       .then((q) => setWords((q.words as Words) ?? null))
       .catch(() => setWords(null));
+    // Also brings back the name and email if the app only knew "you".
+    ipc
+      .account()
+      .then((a) => setPlan(a.unlimited ? "Unlimited" : (PLAN_NAMES[a.plan ?? ""] ?? null)))
+      .catch(() => setPlan(null));
   }, [signedIn]);
 
   const act = async (f: () => Promise<unknown>) => {
@@ -81,15 +94,21 @@ export function SettingsWindow() {
               Signed in as <b>{user?.name || user?.email || "you"}</b>
               {user?.email && user?.name ? <span className="muted"> · {user.email}</span> : null}
             </p>
+            {plan && <p className="muted">Plan: {plan}</p>}
             {words && typeof words.used === "number" && (
               <p className="muted">
                 Words used this {words.period ?? "period"}: {words.used}
                 {words.limit ? ` of ${words.limit}` : ""}
               </p>
             )}
-            <button type="button" className="btn" disabled={busy} onClick={() => act(ipc.signOut)}>
-              Sign out
-            </button>
+            <div className="links">
+              <button type="button" className="btn" onClick={() => act(() => ipc.openLink("website"))}>
+                Your account and plan on the website
+              </button>
+              <button type="button" className="btn" disabled={busy} onClick={() => act(ipc.signOut)}>
+                Sign out
+              </button>
+            </div>
           </section>
         ) : (
           <section>
@@ -148,7 +167,7 @@ export function SettingsWindow() {
           </div>
           <label className="switch">
             <input type="checkbox" checked={settings.autoCheck} onChange={(e) => ipc.setAutoCheck(e.target.checked)} />
-            <span>Check while I type: send the field's text to Yigly 1.5 s after I stop (off: only when I click the pill)</span>
+            <span>Check while I type: send the field's text to Yigly 3 s after I stop (off: only when I click the pill)</span>
           </label>
           <p className="muted">
             Yigly never reads password fields, card, PIN or one-time-code fields, terminals, password managers, remote
@@ -162,6 +181,17 @@ export function SettingsWindow() {
       )}
 
       <footer className="settings-foot muted">
+        <span className="links">
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("support"))}>
+            Help &amp; feedback
+          </button>
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("privacy"))}>
+            Privacy Policy
+          </button>
+          <button type="button" className="link" onClick={() => act(() => ipc.openLink("terms"))}>
+            Terms of Service
+          </button>
+        </span>
         Yigly Desktop {info?.version}
         {info && !info.apiBaseUrl.includes("herokuapp.com") ? ` · ${info.apiBaseUrl}` : ""}
       </footer>

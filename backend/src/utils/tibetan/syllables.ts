@@ -77,9 +77,9 @@ export function finalClass(syllable: string): FinalClass | null {
   if (last === undefined) return null;
   if (isVowelSign(last) || isSubjoined(last)) return 'V';
   if (!isBase(last)) return null;
-  if (last === 'འ') return 'འ';
-  if (!SUFFIX_LETTERS.includes(last)) return 'V';
   if (chars.filter(isBase).length === 1) return 'V'; // the only consonant is the root: "a" is the open vowel
+  if (last === 'འ') return 'འ'; // a suffix འ (དགའ, མཐའ): dropped when a joined particle is added (དགའི, མཐར)
+  if (!SUFFIX_LETTERS.includes(last)) return 'V';
   return last as FinalClass;
 }
 

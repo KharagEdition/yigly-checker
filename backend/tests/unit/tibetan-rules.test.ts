@@ -4,6 +4,7 @@
  */
 
 import { applyTibetanRuleFixes } from '../../src/utils/tibetan/rule-fixes';
+import { detectParticleErrors, explainParticle } from '../../src/utils/tibetan/particles';
 import { HONORIFIC_PAIRS } from '../../src/utils/tibetan/honorifics';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM } from '../../src/modules/grammar/grammar.prompt';
 
@@ -20,6 +21,11 @@ describe('applyTibetanRuleFixes()', () => {
     ['question particle after ན', 'ཁྱེད་ཡིན་དམ།', 'ཁྱེད་ཡིན་ནམ།'],
     ['tsheg before a shad', 'ཁོ་ཚོ་ཕྱིན་ཡོད་།', 'ཁོ་ཚོ་ཕྱིན་ཡོད།'],
     ['shad right after ང needs its tsheg', 'ཁོ་ཚོ་སོང།', 'ཁོ་ཚོ་སོང་།'],
+    // A suffix འ is dropped when a particle joins (regression: the rules wrote དགའའི, བཀའས, མཐའར)
+    ['genitive after a suffix འ joins and drops the འ', 'ཁོ་དགའ་གི་ཁང་པ་རེད།', 'ཁོ་དགའི་ཁང་པ་རེད།'],
+    ['ergative after a suffix འ joins and drops the འ', 'བཀའ་གིས་བསྒྲགས་སོང་།', 'བཀས་བསྒྲགས་སོང་།'],
+    ['la-don after a suffix འ joins and drops the འ', 'མཐའ་དུ་སླེབས་སོང་།', 'མཐར་སླེབས་སོང་།'],
+    ['la-don ཏུ after ཕྱིན is still corrected (only ཀུན keeps ཏུ)', 'ཕྱིན་ཏུ་སོང་།', 'ཕྱིན་དུ་སོང་།'],
   ])('%s', (_name, input, expected) => {
     const { text, applied } = applyTibetanRuleFixes(input);
     expect(text).toBe(expected);
@@ -37,10 +43,23 @@ describe('applyTibetanRuleFixes()', () => {
     'ཁོང་ཡི་གེ་ཀློག་གི་ཡོད།', // ཡི་གེ "letter"; གི་ཡོད is the imperfective
     'ང་ལྷ་སར་འགྲོ་གི་མ་རེད།', // གི་མ་རེད
     'འོན་ཀྱང་ཁོ་མི་འགྲོ།', // འོན་ཀྱང "however"
+    // da-drag words keep their old particle forms (regression: ཀུན་ཏུ was "corrected" to ཀུན་དུ)
+    'ཀུན་ཏུ་བཟང་པོ་རེད།',
+    'ཁོ་ཀུན་ཏུ་ཡོང་གི་ཡོད།',
+    'ཁོ་ཚོ་ཀུན་དུ་ཡོད།', // the modern spelling is accepted too
+    'ཁོ་དགའི་ཁང་པ་རེད།', // already joined
     'Hello world.',
     '',
   ])('leaves correct text alone: %s', (text) => {
     expect(applyTibetanRuleFixes(text)).toEqual({ text, applied: { particles: 0, shad: 0 } });
+  });
+
+  it('explains a joined particle after a suffix འ with the right spelling', () => {
+    const issues = detectParticleErrors('མཐའ་དུ་སླེབས་སོང་།');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ found: 'འ་དུ', suggest: 'ར', cls: 'འ' });
+    expect(explainParticle(issues[0])).toContain('(མཐར)');
+    expect(explainParticle(issues[0])).not.toContain('མཐའར');
   });
 
   it('is idempotent', () => {

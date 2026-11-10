@@ -1,5 +1,6 @@
 //! The text being checked and the fixes found for it. Port of Android `CheckSession.kt`, with the
-//! same rules: check 1.5 s after typing stops, skip text that did not change, ignore an answer for
+//! same rules (except the wait: 3 s here, so a desktop typist mid-sentence is not interrupted):
+//! check 3 s after typing stops, skip text that did not change, ignore an answer for
 //! text the user has typed over since, keep dismissed fixes away, Undo / Redo of Yigly's changes.
 //!
 //! Writing into the field is the caller's job: `accept`, `accept_all`, `undo` and `redo` return the
@@ -18,7 +19,7 @@ use crate::issue::{replace_range, utf16, IssueType, ReviewIssue, WordChange};
 use crate::offsets;
 use crate::text_access::same_text;
 
-pub const DEBOUNCE: Duration = Duration::from_millis(1_500);
+pub const DEBOUNCE: Duration = Duration::from_millis(3_000);
 pub const MIN_CHARS: usize = 6;
 /// The server takes 5000 characters per check; longer texts are checked around the caret.
 pub const WINDOW_CHARS: usize = 5000;
@@ -775,7 +776,7 @@ mod tests {
     }
 
     async fn settle() {
-        tokio::time::sleep(Duration::from_secs(3)).await;
+        tokio::time::sleep(DEBOUNCE + Duration::from_secs(2)).await;
     }
 
     #[tokio::test(start_paused = true)]
@@ -785,8 +786,8 @@ mod tests {
         s.set_text("I has an");
         tokio::time::sleep(Duration::from_millis(500)).await;
         s.set_text("I has a apple");
-        tokio::time::sleep(Duration::from_millis(1_400)).await;
-        assert_eq!(api.calls.load(Ordering::SeqCst), 0, "still within the 1.5 s debounce");
+        tokio::time::sleep(Duration::from_millis(2_900)).await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 0, "still within the 3 s debounce");
         settle().await;
         assert_eq!(api.calls.load(Ordering::SeqCst), 1);
         let st = s.state();

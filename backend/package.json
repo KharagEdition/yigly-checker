@@ -53,7 +53,7 @@
     "eslint": "^9.39.5",
     "gpt-tokenizer": "^3.4.0",
     "jest": "^29.7.0",
-    "supertest": "^7.3.1",
+    "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
