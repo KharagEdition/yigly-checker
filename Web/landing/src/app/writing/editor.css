@@ -91,6 +91,9 @@
 .yg-editor .ProseMirror blockquote { border-left: 3px solid var(--yg-line); margin: 0 0 0.9em; padding-left: 1em; color: var(--yg-ink-2); }
 .yg-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--yg-ink-3); float: left; height: 0; pointer-events: none; }
 .yg-editor .yg-bo { font-family: var(--font-tibetan), serif; font-size: 1.15em; line-height: 1.9; }
+/* Tibetan outside the editor: suggestion cards and translate languages (side panel), document titles.
+   Without this the Tibetan in those places fell back to the small interface font. */
+.yg-side .yg-bo, .yg-docs .yg-bo { font-family: var(--font-tibetan), serif; font-size: 1.25em; line-height: 1.6; }
 
 .yg-issue { border-bottom: 2px solid var(--yg-red); cursor: pointer; transition: background 0.12s; }
 .yg-issue.clarity { border-color: var(--yg-blue); }
