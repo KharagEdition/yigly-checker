@@ -9,6 +9,7 @@
 use std::collections::{HashSet, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tokio::time::Instant;
 
 use serde::Serialize;
 use tokio::runtime::Handle;
@@ -179,9 +180,21 @@ impl Default for Inner {
     }
 }
 
+/// How many other fields keep their fixes, and for how long.
+pub const PARKED_FIELDS: usize = 10;
+pub const PARKED_FOR: Duration = Duration::from_secs(60 * 60);
+
+struct Parked {
+    key: String,
+    snap: Snapshot,
+    dismissed: HashSet<String>,
+    at: Instant,
+}
+
 #[derive(Clone)]
 pub struct Session {
     inner: Arc<Mutex<Inner>>,
+    parked: Arc<Mutex<VecDeque<Parked>>>,
     api: Arc<dyn CheckApi>,
     rt: Handle,
     listener: Listener,
@@ -219,7 +232,7 @@ impl Session {
     }
 
     pub fn with_debounce(api: Arc<dyn CheckApi>, rt: Handle, listener: Listener, debounce: Duration) -> Self {
-        Session { inner: Arc::new(Mutex::new(Inner::default())), api, rt, listener, debounce }
+        Session { inner: Arc::new(Mutex::new(Inner::default())), parked: Arc::default(), api, rt, listener, debounce }
     }
 
     pub fn state(&self) -> SessionState {
@@ -283,7 +296,24 @@ impl Session {
             // The user changed the text themselves: earlier versions no longer line up with it.
             inner.undo.clear();
             inner.redo.clear();
-            inner.state = SessionState { text: text.into(), ..Default::default() };
+            // Fixes for words the user did not touch stay (like Grammarly's underlines); a fix
+            // whose words were edited or are gone is dropped. The new words wait for a check.
+            let old = std::mem::take(&mut inner.state);
+            let kept = if old.issues.is_empty() { vec![] } else { ReviewIssue::anchor(old.issues, text) };
+            inner.state = if kept.is_empty() {
+                SessionState { text: text.into(), ..Default::default() }
+            } else {
+                SessionState {
+                    text: text.into(),
+                    status: CheckStatus::Ready,
+                    issues: kept,
+                    honorific: old.honorific,
+                    request_id: old.request_id,
+                    model: old.model,
+                    provider: old.provider,
+                    ..Default::default()
+                }
+            };
             self.schedule_auto(&mut inner, text);
         }
         self.publish();
@@ -305,7 +335,7 @@ impl Session {
         inner.job = Some(self.rt.spawn(async move { me.run_check(text, trigger).await }));
     }
 
-    /// Forgets the text and results (the field lost focus).
+    /// Forgets the text and results of this field.
     pub fn reset(&self) {
         {
             let mut inner = self.inner.lock().unwrap();
@@ -314,6 +344,70 @@ impl Session {
             *inner = Inner { auto_check: auto, max_chars, ..Default::default() };
         }
         self.publish();
+    }
+
+    /// The user moved to another field: keeps this field's open fixes (in memory only) so coming
+    /// back shows them again without a new check, then starts empty. A field with no open fixes
+    /// left (all accepted or dismissed) keeps nothing.
+    pub fn park(&self, key: &str) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            Self::cancel(&mut inner);
+            if !inner.state.issues.is_empty() {
+                let mut state = inner.state.clone();
+                // A check that was running is dropped; the fixes found before it stay.
+                state.status = CheckStatus::Ready;
+                let entry = Parked {
+                    key: key.into(),
+                    snap: Snapshot { state, outcomes: inner.outcomes.clone(), undo: inner.undo.clone(), redo: inner.redo.clone() },
+                    dismissed: inner.dismissed.clone(),
+                    at: Instant::now(),
+                };
+                let mut parked = self.parked.lock().unwrap();
+                parked.retain(|p| p.key != key);
+                parked.push_front(entry);
+                parked.truncate(PARKED_FIELDS);
+            }
+            let (auto, max_chars) = (inner.auto_check, inner.max_chars);
+            *inner = Inner { auto_check: auto, max_chars, ..Default::default() };
+        }
+        self.publish();
+    }
+
+    /// The user came to a field: brings back its kept fixes (found by field, or by the same text
+    /// in a field the app recreated), re-placed on the text as it is now. False when none.
+    pub fn resume(&self, key: &str, text: &str, caret: Option<usize>) -> bool {
+        let entry = {
+            let mut parked = self.parked.lock().unwrap();
+            parked.retain(|p| p.at.elapsed() < PARKED_FOR);
+            let at = parked
+                .iter()
+                .position(|p| p.key == key)
+                .or_else(|| parked.iter().position(|p| same_text(text, &p.snap.state.text)));
+            match at.and_then(|i| parked.remove(i)) {
+                Some(e) => e,
+                None => return false,
+            }
+        };
+        {
+            let mut inner = self.inner.lock().unwrap();
+            Self::cancel(&mut inner);
+            inner.state = entry.snap.state;
+            inner.outcomes = entry.snap.outcomes;
+            inner.undo = entry.snap.undo;
+            inner.redo = entry.snap.redo;
+            inner.dismissed = entry.dismissed;
+        }
+        // Follows any change made while away (and starts the auto-check for it).
+        self.set_text_at(text, caret);
+        self.publish();
+        true
+    }
+
+    /// Signed out: forgets every field's fixes.
+    pub fn forget_all(&self) {
+        self.parked.lock().unwrap().clear();
+        self.reset();
     }
 
     async fn run_check(&self, text: String, trigger: &str) {
@@ -825,6 +919,85 @@ mod tests {
         s.set_text("I has a apple");
         settle().await;
         assert_eq!(s.state().status, CheckStatus::Ready);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn typing_elsewhere_keeps_the_other_fixes() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        s.check(TRIGGER_BUTTON);
+        settle().await;
+        s.set_text("Today I has a apple");
+        let st = s.state();
+        assert_eq!(st.status, CheckStatus::Ready);
+        assert_eq!(st.issues.len(), 2, "both fixes follow the text");
+        let has = st.issues.iter().find(|i| i.original == "has").unwrap();
+        assert_eq!((has.start, has.end), (8, 11));
+        // The user fixed one word themselves: only that fix goes.
+        s.set_text("Today I have a apple");
+        let st = s.state();
+        assert_eq!(st.issues.iter().map(|i| i.original.as_str()).collect::<Vec<_>>(), vec!["a apple"]);
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn coming_back_to_a_field_brings_its_fixes_back_without_a_check() {
+        let api = fake();
+        let s = session(api.clone());
+        s.set_text("I has a apple");
+        settle().await;
+        let dismissed = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
+        s.dismiss(dismissed);
+        s.park("field-a");
+        assert!(s.state().issues.is_empty());
+        assert!(!s.resume("field-b", "Other text here", None));
+        s.set_text("Other text here");
+        s.park("field-b");
+        assert!(s.resume("field-a", "I has a apple", None));
+        let st = s.state();
+        assert_eq!(st.issues.iter().map(|i| i.original.as_str()).collect::<Vec<_>>(), vec!["a apple"], "the dismissed fix stays away");
+        settle().await;
+        assert_eq!(api.calls.load(Ordering::SeqCst), 1, "not checked again");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_recreated_field_is_found_by_its_text_and_edits_made_away_are_followed() {
+        let s = session(fake());
+        s.set_auto_check(false);
+        s.set_text("I has a apple");
+        s.check(TRIGGER_BUTTON);
+        settle().await;
+        s.park("old-key");
+        assert!(s.resume("new-key", "I has a apple", None));
+        assert_eq!(s.state().issues.len(), 2);
+        s.park("new-key");
+        assert!(s.resume("new-key", "I have a apple", None));
+        assert_eq!(s.state().issues.len(), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_field_with_nothing_left_to_fix_and_old_fields_are_not_kept() {
+        let s = session(fake());
+        s.set_text("I has a apple");
+        settle().await;
+        let ids = s.issue_ids_back_to_front();
+        for id in ids {
+            s.accept(id);
+        }
+        s.park("done");
+        assert!(!s.resume("done", "I have an apple", None));
+        s.set_text("I has a apple");
+        settle().await;
+        s.park("old");
+        tokio::time::sleep(PARKED_FOR + Duration::from_secs(1)).await;
+        assert!(!s.resume("old", "I has a apple", None), "expired");
+        s.set_text("I has a apple");
+        settle().await;
+        s.park("x");
+        s.forget_all();
+        assert!(!s.resume("x", "I has a apple", None), "signed out");
     }
 
     #[tokio::test(start_paused = true)]
