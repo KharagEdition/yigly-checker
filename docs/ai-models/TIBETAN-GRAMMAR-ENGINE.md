@@ -252,3 +252,5 @@ Raw model answers are in `results/run1.jsonl` and `results/run2.jsonl`. The `.mj
 3. Restore missing tsheg with a dictionary (about 12% of errors; models already fix 24 to 96%). Needs the dictionary licence decision in section 7.
 4. Missing ergative and honorific choice need meaning; compare models on those two types specifically before picking the Tibetan model.
 5. ~~Decide the Tibetan model for production.~~ Done (section 9.1): all Tibetan tasks use the DeepSeek chain. Tibetan tone and humanize still need their own benchmark.
+
+7. The next rules (tense and verb forms, wrong ergative, missing la-don, word order, honorific agreement, syllable spelling) are researched and ranked in [TIBETAN-GRAMMAR-RULES.md](TIBETAN-GRAMMAR-RULES.md), with the build order and the questions for the Tibetan reviewer.
