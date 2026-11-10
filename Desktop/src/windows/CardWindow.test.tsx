@@ -184,4 +184,13 @@ describe("CardWindow", () => {
     fireEvent.click(screen.getByText("Sign in"));
     expect(invoke).toHaveBeenCalledWith("open_settings");
   });
+  it("keeps its tab while focus is outside the field, and starts on Review in another app", () => {
+    const { rerender } = render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    rerender(<CardWindow view={view({ app: null })} />);
+    rerender(<CardWindow view={view()} />);
+    expect(screen.getByRole("tab", { name: "Rewrite" }).getAttribute("aria-selected")).toBe("true");
+    rerender(<CardWindow view={view({ app: { id: "chrome.exe", title: "Chrome" } })} />);
+    expect(screen.getByRole("tab", { name: "Review" }).getAttribute("aria-selected")).toBe("true");
+  });
 });

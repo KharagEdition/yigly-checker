@@ -354,7 +354,7 @@ async fn sign_out(app: App<'_>) -> Result<(), String> {
     app.api.logout().await;
     *app.tokens.lock().unwrap() = Tokens::default();
     auth::clear_refresh_token();
-    app.session.reset();
+    app.session.forget_all();
     app.set_user(None);
     Ok(())
 }

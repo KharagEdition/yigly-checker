@@ -54,6 +54,8 @@ unless "Check while I type" is turned on in Settings (off by default). It never 
 secret fields (card, PIN, one-time code), terminals, password managers, remote desktops or system
 tools (`src-tauri/src/privacy.rs`), or browser windows on bank and payment pages. Fixes pasted through
 the clipboard are kept out of Clipboard History and Cloud Clipboard, and the user's clipboard is put back.
+Open fixes for the last 10 fields are kept in memory for up to an hour, so going back to a field shows
+them again without a new check; they are never written to disk and are forgotten on sign-out or quit.
 
 ## Sign-in
 
