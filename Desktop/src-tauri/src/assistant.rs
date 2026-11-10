@@ -108,6 +108,8 @@ pub struct Assistant {
     pub settings: Mutex<Settings>,
     settings_path: PathBuf,
     field: Mutex<Option<FieldView>>,
+    /// The field focus left for something that isn't a field: coming back to it keeps everything.
+    last_key: Mutex<Option<String>>,
     card_open: AtomicBool,
     /// The user is dragging the pill: it is not moved back to the field meanwhile.
     dragging: Arc<AtomicBool>,
@@ -147,6 +149,7 @@ impl Assistant {
             settings: Mutex::new(settings),
             settings_path,
             field: Mutex::new(None),
+            last_key: Mutex::new(None),
             card_open: AtomicBool::new(false),
             dragging: Arc::new(AtomicBool::new(false)),
             marks: Mutex::new(vec![]),
@@ -411,8 +414,9 @@ impl Assistant {
     fn refresh_marks(&self, access: &mut dyn text_access::TextAccess, key: &str) {
         let Some(field) = self.field.lock().unwrap().clone() else { return };
         let s = self.session.state();
-        let current = s.status == CheckStatus::Ready && s.checked_text.as_deref() == Some(s.text.as_str());
-        if !current || s.issues.is_empty() || self.dragging.load(Ordering::SeqCst) {
+        // Open fixes are always placed on the text as it is now, so they are drawn even while
+        // newer words wait for a check.
+        if s.issues.is_empty() || self.dragging.load(Ordering::SeqCst) {
             self.set_marks(vec![], field.bounds);
             return;
         }
@@ -562,12 +566,12 @@ impl Assistant {
                             Focus::Own => misses = 0,
                             Focus::Blocked => {
                                 misses = MISSES_BEFORE_HIDE;
-                                me.on_no_field();
+                                me.on_no_field(true);
                             }
                             Focus::None => {
                                 misses += 1;
                                 if misses == MISSES_BEFORE_HIDE {
-                                    me.on_no_field();
+                                    me.on_no_field(false);
                                 }
                             }
                         },
@@ -597,17 +601,22 @@ impl Assistant {
     }
 
     fn on_field(&self, f: text_access::Field) {
-        let changed_field = {
+        let previous = {
             let mut field = self.field.lock().unwrap();
-            let changed = field.as_ref().map(|v| v.key != f.key).unwrap_or(true);
+            let previous = field.as_ref().map(|v| v.key.clone()).or_else(|| self.last_key.lock().unwrap().take());
             *field = Some(FieldView { key: f.key.clone(), app: f.app.clone(), bounds: f.bounds, caret: f.caret });
-            changed
+            previous
         };
-        if changed_field {
+        if previous.as_deref() != Some(f.key.as_str()) {
             if self.card_open.load(Ordering::SeqCst) {
                 self.close_card();
             }
-            self.session.reset();
+            // The last field keeps its fixes; this one gets back what it had.
+            match previous {
+                Some(key) => self.session.park(&key),
+                None => self.session.reset(),
+            }
+            self.session.resume(&f.key, &f.text, f.caret_offset);
         }
         self.session.set_text_at(&f.text, f.caret_offset);
         let view = self.field.lock().unwrap().clone();
@@ -616,11 +625,28 @@ impl Assistant {
         }
     }
 
-    fn on_no_field(&self) {
-        if self.field.lock().unwrap().take().is_some() {
-            self.session.reset();
+    /// Focus left the field for something that isn't one (a click elsewhere, another window).
+    /// The fixes stay, and a card the user opened stays open until they close it, like
+    /// Grammarly's. `blocked` (a password field, a denied app) closes the card too.
+    fn on_no_field(&self, blocked: bool) {
+        if let Some(f) = self.field.lock().unwrap().take() {
+            *self.last_key.lock().unwrap() = Some(f.key);
         }
-        self.hide_all();
+        if blocked {
+            if let Some(key) = self.last_key.lock().unwrap().take() {
+                self.session.park(&key);
+            }
+            self.hide_all();
+            return;
+        }
+        if let Some(pill) = self.window(PILL) {
+            let _ = pill.hide();
+        }
+        if self.card_open.load(Ordering::SeqCst) && self.hover_opened.load(Ordering::SeqCst) {
+            self.close_card();
+        }
+        self.set_marks(vec![], Rect::default());
+        self.publish();
     }
 
     // ── Writing fixes back ───────────────────────────────────────────────
@@ -648,7 +674,7 @@ fn keep_pill_size(pill: &WebviewWindow) {
 }
 
 /// The error when the field lost focus before (or while) a fix was written.
-pub const FIELD_GONE: &str = "The text field isn't focused any more.";
+pub const FIELD_GONE: &str = "Click back in your text, then try again.";
 
 impl Assistant {
 
