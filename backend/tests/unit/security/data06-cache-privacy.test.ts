@@ -2,8 +2,10 @@
 //
 // The shared Redis cache held users' text and the corrected text in clear for 6 h, under
 // md5(params) keys anyone could recompute. Now: HMAC-SHA256 keys under CACHE_KEY_SECRET, values
-// AES-256-GCM encrypted and bound to their key, 1 h TTL, no cache without the secret, and
+// AES-256-GCM encrypted and bound to their key, no cache without the secret, and
 // requests that bypass the cache ("3 more" tone versions, a custom voice) neither read nor write it.
+// Since 2026-11-10 an answer is stored only after the model gave it 3 times, for 1 day; the count
+// towards that holds only HMACs of answers (no text).
 // Redis is an in-memory fake; nothing leaves the process.
 
 import crypto from 'crypto';
@@ -30,7 +32,26 @@ const fakeClient = {
     store.set(key, { value, ttl });
   }),
   del: jest.fn(async (key: string) => store.delete(key)),
+  // the confirmation count: a hash per answer
+  multi: () => {
+    const ops: Array<() => unknown> = [];
+    const chain = {
+      hIncrBy: (key: string, field: string, by: number) => {
+        ops.push(() => {
+          const h = votes.get(key) ?? new Map<string, number>();
+          h.set(field, (h.get(field) ?? 0) + by);
+          votes.set(key, h);
+          return h.get(field);
+        });
+        return chain;
+      },
+      expire: () => chain,
+      exec: async () => ops.map((op) => op()),
+    };
+    return chain;
+  },
 };
+const votes = new Map<string, Map<string, number>>();
 const createClient = jest.fn(() => fakeClient);
 jest.mock('redis', () => ({ createClient: () => createClient() }));
 
@@ -54,6 +75,7 @@ afterAll(async () => {
 });
 beforeEach(() => {
   store.clear();
+  votes.clear();
   fakeClient.get.mockClear();
   fakeClient.setEx.mockClear();
 });
@@ -64,7 +86,7 @@ describe('DATA-6: cache keys', () => {
     const key = generateCacheKey('grammar', params);
     const md5 = crypto.createHash('md5').update(JSON.stringify({ language: 'en', text: USER_TEXT })).digest('hex');
 
-    expect(key).toMatch(/^grammar:v2:[0-9a-f]{64}$/);
+    expect(key).toMatch(/^grammar:v3:[0-9a-f]{64}$/);
     expect(key).not.toContain(md5);
     // Unkeyed SHA-256 of the same params does not give the key either.
     const sha = crypto.createHash('sha256').update(JSON.stringify({ language: 'en', text: USER_TEXT })).digest('hex');
@@ -73,19 +95,21 @@ describe('DATA-6: cache keys', () => {
 });
 
 describe('DATA-6: cached values', () => {
-  it('never hold the text in clear, live 1 h, and read back', async () => {
+  it('never hold the text in clear, live 1 day once confirmed, and read back', async () => {
     const fn = jest.fn(async () => ({ parsed: { fixed_text: USER_TEXT }, processingTimeMs: 5 }));
     const params = { text: USER_TEXT, language: 'en' };
 
-    await withCache('grammar', params, fn);
+    for (let i = 0; i < 3; i++) await withCache('grammar', params, fn);
     expect(fakeClient.setEx).toHaveBeenCalledTimes(1);
     const [key, ttl, value] = fakeClient.setEx.mock.calls[0];
-    expect(ttl).toBe(3600);
+    expect(ttl).toBe(86_400);
     expect(value).not.toContain('merger');
     expect(Buffer.from(value, 'base64').toString('utf8')).not.toContain('merger');
+    const counted = [...votes.entries()].flatMap(([k, h]) => [k, ...h.keys()]).join(' ');
+    expect(counted).not.toContain('merger');
 
     const again = await withCache('grammar', params, fn);
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenCalledTimes(3);
     expect(again).toEqual({ parsed: { fixed_text: USER_TEXT }, processingTimeMs: 5 });
     expect(key).toBe(generateCacheKey('grammar', params));
   });

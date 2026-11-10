@@ -323,6 +323,10 @@ export interface AiMeta {
   model?: string;
   provider?: string;
   processingTimeMs?: number;
+  /** The server answered from its cache: the model gave this same answer 3 times. */
+  cached?: boolean;
+  /** Fingerprint of the prompt, model and rules behind the answer (keys the browser's own copy). */
+  cacheVersion?: string;
 }
 
 /** Kept with every AI result so feedback can point at it. */
@@ -330,6 +334,8 @@ export interface AiCall {
   /** The UUID sent as X-Request-ID (the server stores the model under it). */
   requestId: string;
   meta?: AiMeta;
+  /** Served from this browser's own copy of a confirmed result: no request was sent, nothing charged. */
+  fromDevice?: boolean;
 }
 
 // --------------------------------------------

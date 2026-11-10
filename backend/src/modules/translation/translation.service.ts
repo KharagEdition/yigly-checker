@@ -2,7 +2,7 @@ import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { HumanMessage } from '@langchain/core/messages';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
-import { withCache } from '../../utils/cache';
+import { withCache, cacheVersion } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
@@ -82,11 +82,15 @@ export const translationService = {
     const routingLang = languageForRouting(sanitizedText, canonicalLanguage(sourceLang));
 
     // Build cache key params. One code per language, so "bo" and "Tibetan" share an entry (LLM-8).
+    // The prompt and the model are part of the key, so a changed prompt or model never reuses old answers.
+    const promptVersion = cacheVersion(TRANSLATION_SYSTEM_PROMPT, TRANSLATION_HUMAN_TEMPLATE, getAiModelInfo('translation', routingLang).model);
     const cacheParams = {
       text: sanitizedText,
       sourceLang: canonicalLanguage(sourceLang),
       targetLang: canonicalLanguage(dto.targetLang),
+      prompt: promptVersion,
     };
+    let fromCache = false;
 
     // The reply must be a non-empty translation of plausible length (audit BE-11).
     const outputSchema = translationOutputSchema(sanitizedText);
@@ -166,6 +170,9 @@ export const translationService = {
 
         return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
+    }, {
+      answerOf: (r) => ({ translated: r.parsed.translated_text, notes: r.parsed.notes ?? null }),
+      onHit: () => { fromCache = true; },
     });
 
     // The model that actually answered; the routed model when a cached result has none.
@@ -182,7 +189,9 @@ export const translationService = {
       meta: {
         model,
         provider,
-        processingTimeMs: result.processingTimeMs,
+        processingTimeMs: fromCache ? 0 : result.processingTimeMs,
+        cached: fromCache,
+        cacheVersion: promptVersion,
       },
     };
   },

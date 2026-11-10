@@ -1,0 +1,35 @@
+/**
+ * The web app keeps a copy of a confirmed grammar result for 3 days, keyed by meta.cacheVersion, which
+ * includes TIBETAN_RULES_VERSION. If the Tibetan rules change what they do but the version stays the same,
+ * users keep seeing results made by the old rules for up to 3 days.
+ *
+ * This test runs the rules on every reviewed benchmark text and compares a fingerprint of the output.
+ * When it fails: bump TIBETAN_RULES_VERSION in src/utils/tibetan/rule-fixes.ts and add the new pair below.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { applyTibetanRuleFixes, TIBETAN_RULES_VERSION } from '../../src/utils/tibetan/rule-fixes';
+
+/** Rules version -> fingerprint of the rules' output on the benchmark texts. */
+const KNOWN: Record<string, string> = {
+  '2026-11-10': '9fe96b57b1bc3e32',
+};
+
+describe('Tibetan rules version', () => {
+  it('changes whenever the rules give a different result', () => {
+    const file = path.join(__dirname, '../../../benchmark/data/grammar/bo.jsonl');
+    const texts = fs
+      .readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .filter((l) => l.trim())
+      .flatMap((l) => {
+        const c = JSON.parse(l) as { input: string; expected: string };
+        return [c.input, c.expected];
+      });
+    const hash = crypto.createHash('sha256');
+    for (const t of texts) hash.update(applyTibetanRuleFixes(t).text + '\u0000');
+    const fingerprint = hash.digest('hex').slice(0, 16);
+    expect({ version: TIBETAN_RULES_VERSION, fingerprint }).toEqual({ version: TIBETAN_RULES_VERSION, fingerprint: KNOWN[TIBETAN_RULES_VERSION] });
+  });
+});

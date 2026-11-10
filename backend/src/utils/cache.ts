@@ -3,7 +3,7 @@
  *
  * Provides intelligent caching for AI services with:
  * - Automatic cache key generation
- * - Service-specific TTL configuration (1 hour for all services)
+ * - Confirmed answers only (the same answer 3 times), kept 1 day; grammar and translation only
  * - Graceful degradation (continues working without Redis)
  * - Hit/miss metrics for monitoring
  * - Smart deduplication of in-flight requests
@@ -14,8 +14,14 @@
  *   matched to a guessed text without the secret, and nobody outside the server can compute a key;
  * - values are encrypted with AES-256-GCM under a key derived from the same secret, bound to their
  *   key, so a leaked REDIS_URL reads nothing;
- * - entries live 1 hour, not 6;
  * - without CACHE_KEY_SECRET the cache stays off.
+ *
+ * Only CONFIRMED answers are reused (2026-11-10). A model can give a different answer to the same
+ * text, and a cached wrong answer would be shown to every user who checks that text. So an answer is
+ * stored only after the model gave the SAME answer to the same request CONFIRMATIONS_NEEDED times;
+ * until then every request goes to the model. The count is kept as HMACs of the answers (no text).
+ * Confirmed answers live 1 day. Only grammar and translation are cached: a rewrite (tone, humanize)
+ * should come out fresh each time, so those calls are only de-duplicated while in flight.
  */
 
 import { createClient, type RedisClientType } from 'redis';
@@ -32,28 +38,24 @@ const metrics = {
   hits: 0,
   misses: 0,
   errors: 0,
+  /** Answers that reached CONFIRMATIONS_NEEDED and were stored. */
+  confirmed: 0,
   get hitRate() { return this.hits + this.misses > 0 ? this.hits / (this.hits + this.misses) : 0; },
 };
 
 // In-flight request deduplication
 const pendingRequests = new Map<string, Promise<unknown>>();
 
-/**
- * Service-specific cache TTL configuration (in seconds)
- *
- * One hour: most hits are the same text checked again soon after (a re-check, the keyboard asking
- * twice), and every extra hour is another hour of users' text held at a third party (DATA-6).
- */
-const DEFAULT_TTL_SECONDS = 3600;
-const CACHE_TTL: Record<string, number> = {
-  grammar: DEFAULT_TTL_SECONDS,
-  tone: DEFAULT_TTL_SECONDS,
-  translation: DEFAULT_TTL_SECONDS,
-  humanize: DEFAULT_TTL_SECONDS,
-};
+/** How many identical model answers make an answer safe to reuse. */
+export const CONFIRMATIONS_NEEDED = 3;
+/** How long a confirmed answer, and the count towards confirming one, is kept (seconds). */
+export const CONFIRMED_TTL_SECONDS = 24 * 3600;
+
+/** Services whose answers are cached (after confirmation). Others are only de-duplicated in flight. */
+const CACHED_SERVICES = new Set(['grammar', 'translation']);
 
 /** Bump to orphan every existing entry (new key and value format). */
-const CACHE_FORMAT = 'v2';
+const CACHE_FORMAT = 'v3'; // v3: confirmed answers only (v2 entries were reused after one answer)
 
 /**
  * Keys for the cache, derived from CACHE_KEY_SECRET (HKDF, one key per use). Without the secret
@@ -254,18 +256,13 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
 }
 
 /**
- * Set cached value with service-specific TTL.
+ * Set a cached value (encrypted, bound to its key).
  */
-export async function cacheSet(
-  key: string,
-  value: unknown,
-  service?: string
-): Promise<void> {
+export async function cacheSet(key: string, value: unknown, ttl: number = CONFIRMED_TTL_SECONDS): Promise<void> {
   const client = readyClient();
   if (!client) return;
 
   try {
-    const ttl = service ? CACHE_TTL[service] ?? DEFAULT_TTL_SECONDS : DEFAULT_TTL_SECONDS;
     await client.setEx(key, ttl, encryptCacheValue(key, JSON.stringify(value)));
   } catch (err) {
     logger.warn('Cache set failed', { key, error: (err as Error).message });
@@ -306,36 +303,77 @@ export function getCacheMetrics() {
 }
 
 /**
+ * Count one model answer towards confirming it. Returns true when this answer has now been given
+ * CONFIRMATIONS_NEEDED times (and stores it), false otherwise or when Redis is down.
+ */
+async function recordAnswer(cacheKey: string, answerId: string, value: unknown): Promise<boolean> {
+  const client = readyClient();
+  if (!client) return false;
+  const votesKey = `${cacheKey}:votes`;
+  // The answer is named by an HMAC, so the count holds no text.
+  const field = crypto.createHmac('sha256', cacheKeys().hmac).update(answerId).digest('hex').slice(0, 32);
+  try {
+    const [count] = (await client
+      .multi()
+      .hIncrBy(votesKey, field, 1)
+      .expire(votesKey, CONFIRMED_TTL_SECONDS)
+      .exec()) as unknown as [number, unknown];
+    if (Number(count) < CONFIRMATIONS_NEEDED) return false;
+    await cacheSet(cacheKey, value, CONFIRMED_TTL_SECONDS);
+    await client.del(votesKey);
+    metrics.confirmed++;
+    return true;
+  } catch (err) {
+    logger.warn('Cache vote failed', { key: cacheKey, error: (err as Error).message });
+    metrics.errors++;
+    return false;
+  }
+}
+
+export interface CacheOptions<T> {
+  /** Neither read nor write the cache (and no deduplication): for requests that must be new ("3 more"
+   *  tone versions) or hold one user's own data (a custom-voice sample). */
+  bypass?: boolean;
+  /** What makes two answers "the same" (default: the whole value as JSON). Leave out timings and the model. */
+  answerOf?: (value: T) => unknown;
+  /** Called when the value came from the cache (a confirmed answer). */
+  onHit?: () => void;
+}
+
+/**
  * Execute a function with caching and request deduplication.
  *
  * This is the primary caching function for AI services:
- * 1. Check cache - return if hit
+ * 1. Check the cache (grammar, translation) - return a confirmed answer if there is one
  * 2. Check for in-flight request - wait if exists
- * 3. Execute function and cache result
+ * 3. Execute function and count its answer; store it once it has been confirmed
  *
  * @template T The result type
  * @param service - Service name for TTL selection
  * @param params - Parameters to generate cache key
  * @param fn - Async function to execute if cache miss
- * @param options.bypass - Neither read nor write the cache (and no deduplication): for requests
- *   that must be new ("3 more" tone versions) or hold one user's own data (a custom-voice sample)
+ * @param options - see CacheOptions
  * @returns Cached or computed result
  */
 export async function withCache<T>(
   service: string,
   params: Record<string, unknown>,
   fn: () => Promise<T>,
-  options: { bypass?: boolean } = {},
+  options: CacheOptions<T> = {},
 ): Promise<T> {
   if (options.bypass) return fn();
 
   const cacheKey = generateCacheKey(service, params);
+  const cacheable = CACHED_SERVICES.has(service);
 
-  // Try cache first
-  const cached = await cacheGet<T>(cacheKey);
-  if (cached) {
-    logger.debug(`Cache hit for ${service}`, { key: cacheKey });
-    return cached;
+  // Try cache first: only confirmed answers are ever stored.
+  if (cacheable) {
+    const cached = await cacheGet<T>(cacheKey);
+    if (cached) {
+      logger.debug(`Cache hit for ${service}`, { key: cacheKey });
+      options.onHit?.();
+      return cached;
+    }
   }
 
   // Check for in-flight request (deduplication)
@@ -344,9 +382,12 @@ export async function withCache<T>(
     return pendingRequests.get(cacheKey)! as Promise<T>;
   }
 
-  // Execute and cache
+  // Execute, then count the answer towards confirming it
   const promise = fn().then(async (result) => {
-    await cacheSet(cacheKey, result, service);
+    if (cacheable) {
+      const answer = options.answerOf ? options.answerOf(result) : result;
+      await recordAnswer(cacheKey, JSON.stringify(answer), result);
+    }
     return result;
   }).finally(() => {
     pendingRequests.delete(cacheKey);
@@ -354,4 +395,9 @@ export async function withCache<T>(
 
   pendingRequests.set(cacheKey, promise);
   return promise as Promise<T>;
+}
+
+/** A short fingerprint of a prompt and model, for cache keys: a new prompt or model never reuses old answers. */
+export function cacheVersion(...parts: Array<string | undefined>): string {
+  return crypto.createHash('sha256').update(parts.map((p) => p ?? '').join(' ')).digest('hex').slice(0, 12);
 }
