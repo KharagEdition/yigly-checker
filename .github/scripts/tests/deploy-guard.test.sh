@@ -91,6 +91,12 @@ new_case fakeapp;     pr "" > "$CASE_DIR/pulls.json"; checks success@some-other-
                       run "a check of the same name from another app does not count" blocked refs/heads/main
 new_case rerunred;    pr "" > "$CASE_DIR/pulls.json"; checks success@@2026-11-04T01:00:00Z failure@@2026-11-04T02:00:00Z > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
                       run "the latest run of a check decides" blocked refs/heads/main
+new_case skipafterok; pr "" > "$CASE_DIR/pulls.json"; checks success > "$CASE_DIR/checks-PR_Gate.json"; checks success@@2026-11-04T01:00:00Z skipped@@2026-11-04T02:00:00Z > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "a skipped PR Rules run (title edit) after a pass still deploys" allowed refs/heads/main
+new_case skipafterred; pr "" > "$CASE_DIR/pulls.json"; checks success > "$CASE_DIR/checks-PR_Gate.json"; checks failure@@2026-11-04T01:00:00Z skipped@@2026-11-04T02:00:00Z > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "a skipped run does not hide an earlier failure" blocked refs/heads/main
+new_case onlyskipped; pr "" > "$CASE_DIR/pulls.json"; checks skipped > "$CASE_DIR/checks-PR_Gate.json"; checks success > "$CASE_DIR/checks-PR_Rules.json"; files a > "$CASE_DIR/files.json"
+                      run "a check that only ever skipped (draft) is refused" blocked refs/heads/main
 new_case gatenolabel; pr "" > "$CASE_DIR/pulls.json"; green; files .github/workflows/deploy-backend.yml > "$CASE_DIR/files.json"
                       run "a CI change without the gate-change label is refused" blocked refs/heads/main
 new_case gitleaks;    pr "" > "$CASE_DIR/pulls.json"; green; files .gitleaks.toml > "$CASE_DIR/files.json"

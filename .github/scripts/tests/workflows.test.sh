@@ -80,5 +80,16 @@ problems=$(find "$ROOT" -name Dockerfile -not -path '*/node_modules/*' -print0 |
 done)
 result "every Docker base image is pinned by digest" "$problems"
 
+# Actions minutes (2026-11-10): the PR Gate runs nothing on drafts, and its app jobs still run when
+# the scan job reports a problem (so one run lists everything), but not after a cancel.
+gate="$WF/pr-gate.yml"
+problems=$(
+  grep -qF 'if: ${{ !github.event.pull_request.draft }}' "$gate" || echo "pr-gate.yml: the changes (scan) job must skip drafts"
+  grep -qF 'if: ${{ always() && !github.event.pull_request.draft }}' "$gate" || echo "pr-gate.yml: the PR Gate job must skip drafts"
+  awk '/^    needs: changes$/ { n = FNR; next }
+       n && FNR == n + 1 { if (index($0, "    if: ${{ !cancelled() && (") != 1) print "pr-gate.yml:" FNR ": a job that needs changes must use if: ${{ !cancelled() && (...) }}"; n = 0 }' "$gate"
+)
+result "PR Gate skips drafts; app jobs run after a failed scan but not after a cancel" "$problems"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

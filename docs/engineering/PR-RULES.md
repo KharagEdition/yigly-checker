@@ -95,7 +95,7 @@ check is skipped for them. Every other check still runs.
 - The gate fails if the PR **adds** a High/Critical `npm audit` advisory compared with `main`.
   Existing advisories are tracked separately and do not block unrelated PRs.
 - New dependency → say in the PR what it is for, its licence, and why existing code can't do it.
-- Dependabot (`.github/dependabot.yml`) opens weekly PRs for **minor and patch** updates only,
+- Dependabot (`.github/dependabot.yml`) opens monthly PRs for **minor and patch** updates only,
   grouped per area. Merge them once the PR Gate is green. Major upgrades (Express 5, Node 26,
   Gradle 9, ...) are not opened by the bot: they break APIs, so plan each one as its own PR
   with the migration, tests and a rollback note.
@@ -123,6 +123,18 @@ bash .github/scripts/pr-gate.sh local
 Claude: run the `/pr-check` skill, which runs that script, does the AI security review of your diff
 with [`prompts/security-review.md`](prompts/security-review.md), and fills the PR template. Paste
 its summary into the PR.
+
+**Open the PR as a draft, mark it ready once.** GitHub Actions minutes are limited (the free plan
+gives 2,000 a month, and every job is billed as at least one minute). On a draft PR the PR Gate
+runs nothing. So:
+
+1. `gh pr create --draft ...` while you are still pushing fixes.
+2. Run the local gate (and `/pr-check`) on your PC until it passes.
+3. `gh pr ready <number>`: the PR Gate runs once on GitHub. Push again only for real fixes.
+
+PR Rules still runs on drafts (it is cheap and checks the description), but only when something it
+checks changes: new commits, the description or base branch, or the `gate-change` /
+`no-tests-needed` label. A skipped run shows as "skipped" and does not replace the last real result.
 
 ## 9. Emergency hotfix
 

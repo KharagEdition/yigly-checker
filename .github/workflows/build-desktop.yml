@@ -1,7 +1,10 @@
 name: Build Desktop
 
 # Builds the Windows installer (Tauri NSIS bundle) of the Desktop app on a clean runner, so every
-# change to Desktop/ proves the installer still builds from the repository alone. Build only: nothing
+# change to Desktop/ merged into main proves the installer still builds from the repository alone.
+# Not on pull requests (2026-11-10): Windows minutes count double against the free plan, and the PR
+# Gate already runs the Desktop tests. To check a risky branch before merging, run this workflow by
+# hand (Actions → Build Desktop → Run workflow → pick the branch). Build only: nothing
 # is signed, published or uploaded anywhere but this run's artifacts (kept 14 days).
 # Security audit 2026-11-04, finding DSK-10. Code signing and an auto-updater need a certificate and
 # an updater key held by a maintainer; they come in a later workflow.
@@ -9,10 +12,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "Desktop/**"
-      - ".github/workflows/build-desktop.yml"
-  pull_request:
     paths:
       - "Desktop/**"
       - ".github/workflows/build-desktop.yml"
