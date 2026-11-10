@@ -80,6 +80,28 @@ export const DEPENDENT_FORMS: ReadonlySet<string> = new Set([
 
 /** Auxiliary verbs after which གི / ཀྱི is the imperfective marker, not a genitive ("འགྲོ་གི་ཡོད"). */
 const AUX = new Set(['ཡོད', 'རེད', 'ཡིན', 'མེད', 'འདུག', 'མིན', 'མ', 'མི']); // གི་མ་རེད, གི་མི་འདུག
+/** A misspelled auxiliary still starts like one (ཡིནས, ཡོདད): གི before it is the imperfective, not a genitive. */
+const AUX_STEMS = ['ཡོད', 'རེད', 'ཡིན', 'མེད', 'འདུག'];
+const isAux = (syl: string): boolean => AUX.has(syl) || AUX_STEMS.some((a) => syl.startsWith(a));
+
+/**
+ * ལམ "road" ends a sentence far more often than a wrong question particle does, so a final ལམ is never
+ * read as a (wrong) particle.
+ */
+const FINAL_LOOKALIKE_FORMS = new Set(['ལམ']);
+/**
+ * ལོ at a sentence end is "year" after a year word (རྟ་ལོ, ད་ལོ, ཕྱི་ལོ) and the hearsay ལོ after an auxiliary
+ * (ཡིན་ལོ "they say it is"). After anything else a wrong ལོ is still corrected (གྱུར་ལོ → གྱུར་རོ).
+ */
+const BEFORE_LO = new Set([
+  'བྱི', 'གླང', 'སྟག', 'ཡོས', 'འབྲུག', 'སྦྲུལ', 'རྟ', 'ལུག', 'སྤྲེལ', 'བྱ', 'ཁྱི', 'ཕག', // the twelve year animals
+  'ད', 'ན', 'སང', 'ཕྱི', 'གནམ', 'དགུང', 'རང', 'འདས', 'རབ', // ད་ལོ this year, སང་ལོ next year, ཕྱི་ལོ, དགུང་ལོ age …
+  'ཡིན', 'རེད', 'ཡོད', 'མེད', 'འདུག', 'མིན', 'ཟེར', // hearsay
+]);
+/** Whole words whose last syllable looks like a sentence-final particle: ཧ་གོ "understand", སོ་སོ "each". */
+const FINAL_LOOKALIKE_WORDS: ReadonlyArray<readonly [string, string]> = [['ཧ', 'གོ'], ['སོ', 'སོ'], ['གོ', 'གོ']];
+const isFinalLookalike = (prev: string, tok: string): boolean =>
+  FINAL_LOOKALIKE_FORMS.has(tok) || (tok === 'ལོ' && BEFORE_LO.has(prev)) || FINAL_LOOKALIKE_WORDS.some(([a, b]) => a === prev && b === tok);
 
 /** Final-particle forms that are also very common word endings (པོ་ བོ་ མོ་: ཆེན་པོ, བུ་མོ). */
 const NOUN_ENDINGS = new Set(['མོ', 'བོ', 'བམ', 'མམ']);
@@ -94,10 +116,19 @@ const DA_DRAG_WORDS = new Set(['ཀུན']);
 const DA_DRAG_FORMS = new Set(['ཏུ', 'ཀྱང', 'ཅིང', 'ཏེ', 'ཅེས', 'ཅིག', 'ཏོ', 'ཏམ']);
 const isDaDragForm = (prev: string, tok: string): boolean => DA_DRAG_WORDS.has(prev) && DA_DRAG_FORMS.has(tok);
 
+/** Syllables that follow ཡི in a word (ཡི is then not a genitive): ཡི་གེ letter, ཡི་ཙི a little, ཡི་རང rejoice, ཡི་མུག despair, ཡི་དམ deity, ཡི་དྭགས hungry ghost, ཡི་ག appetite. */
+const AFTER_YI = new Set(['ཙི', 'རང', 'མུག', 'དམ', 'དྭགས', 'ག']);
+/** Second syllables of personal names that start with ཡང (ཡང་ཆེན, ཡང་འཛོམས, ཡང་སྐྱིད): ཡང is then not "also". */
+const YANG_NAMES = new Set(['ཆེན', 'འཛོམས', 'སྐྱིད']);
+
 /** Words that look like a particle but are not. Kept small on purpose (see the file comment). */
-function isLexicalException(kind: ParticleKind, prev: string, tok: string, next: string | null, atEnd: boolean, before2: string | null = null): boolean {
+function isLexicalException(kind: ParticleKind, prev: string, tok: string, next: string | null, atEnd: boolean, before2: string | null = null, next2: string | null = null): boolean {
   if (isDaDragForm(prev, tok)) return true; // ཀུན་ཏུ always
-  if (kind === 'genitive' && tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'ཙི')) return true; // ཡི་གེ letter, ཡི་ཙི a little
+  // ཡི is itself a particle form, never a word that takes one: ཡི་གི is a misspelled ཡི་གེ, not "ཡིའི".
+  if (prev === 'ཡི') return true;
+  if (kind === 'genitive' && tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'གི' || AFTER_YI.has(next))) return true; // ཡི་གེ letter (also misspelled ཡི་གི), ཡི་རང rejoice …
+  // A name: ཡང་ཆེན, ཡང་འཛོམས. Not ཡང་ཆེན་པོ / ཡང་ཆེན་མོ ("also big").
+  if (kind === 'concessive' && tok === 'ཡང' && next !== null && YANG_NAMES.has(next) && !(next === 'ཆེན' && (next2 === 'པོ' || next2 === 'མོ'))) return true;
   if (kind === 'genitive' && prev === 'ང' && before2 === 'ག') return true; // ཀ་ཁ་ག་ང་གི the alphabet: ང is the letter's name
   if (kind === 'ergative' && atEnd) return true; // བྱེད་པ་གྱིས། imperative
   if (kind === 'ladon') {
@@ -148,9 +179,10 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
       if (!spec.forms.includes(tk.t)) continue;
       const want = correctParticle(kind, cls);
       const before2 = toks[i - 3]?.kind === 'tsheg' && toks[i - 4]?.kind === 'syl' ? toks[i - 4].t : null;
-      if (!want || isLexicalException(kind, prev.t, tk.t, nextSyl, atEnd, before2)) break;
+      const next2Syl = nextSyl !== null && toks[i + 3]?.kind === 'tsheg' && toks[i + 4]?.kind === 'syl' ? toks[i + 4].t : null;
+      if (!want || isLexicalException(kind, prev.t, tk.t, nextSyl, atEnd, before2, next2Syl)) break;
       if (want.joined) {
-        const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && AUX.has(nextSyl)))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
+        const accepted = (kind === 'genitive' && (tk.t === 'ཡི' || (nextSyl !== null && isAux(nextSyl)))) || (kind === 'ergative' && tk.t === 'ཡིས') || (kind === 'ladon' && tk.t === 'རུ');
         if (accepted) break;
         // A suffix འ is dropped when the particle joins: དགའ + འི = དགའི, མཐའ + ར = མཐར (never དགའའི, མཐའར).
         const start = cls === 'འ' ? prev.e - 1 : sep.s;
@@ -165,7 +197,7 @@ export function detectParticleErrors(text: string): ParticleIssue[] {
     const sentenceEnd = !next || next.kind === 'shad' || next.kind === 'space' || (next.kind === 'tsheg' && (next2?.kind === 'shad' || !next2));
     if (!sentenceEnd) continue;
     for (const kind of ['statement', 'question'] as const) {
-      if (!FINAL_FORMS[kind].has(tk.t)) continue;
+      if (!FINAL_FORMS[kind].has(tk.t) || isFinalLookalike(prev.t, tk.t)) continue;
       const want = FINAL_PARTICLE[kind][cls];
       const accepted = isOpen(cls) && (tk.t === 'འོ' || tk.t === 'ཝོ' || tk.t === 'འམ');
       const classicalTo = (cls === 'ར' && tk.t === 'ཏོ') || isDaDragForm(prev.t, tk.t); // classical "གྱུར་ཏོ"
