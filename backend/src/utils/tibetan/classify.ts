@@ -6,7 +6,7 @@
  */
 
 import type { GrammarCorrection, IssueType } from '../../types';
-import { HONORIFIC_PAIRS } from './honorifics';
+import { HONORIFIC_PAIRS, HUMBLE_PAIRS } from './honorifics';
 import { DEPENDENT_FORMS, detectParticleErrors, explainParticle } from './particles';
 import { finalClass, isOpen } from './syllables';
 import { diffWords, type RawEdit } from './word-diff';
@@ -26,6 +26,8 @@ const RECOGNISED_ONLY: ReadonlyArray<readonly [string, string]> = [
 ];
 
 const HONORIFICS = [...HONORIFIC_PAIRS, ...RECOGNISED_ONLY].map(([plain, honorific]) => ({ plain: syllablesOf(plain), honorific: syllablesOf(honorific) }));
+/** The writer's own giving / saying to a respected person: plain -> humble (སྤྲད -> ཕུལ). */
+const HUMBLES = HUMBLE_PAIRS.map(([plain, humble]) => ({ plain: syllablesOf(plain), humble: syllablesOf(humble) }));
 
 /** Same word, ignoring the past-tense ས a model may add or drop (གསུང / གསུངས). */
 const sameWord = (a: string, b: string): boolean => a === b || a.replace(/ས$/, '') === b.replace(/ས$/, '');
@@ -92,6 +94,15 @@ export function classifyEdit(edit: RawEdit, text: string): Classification {
     if (findRun(oSyl, h.plain) >= 0 && at >= 0) {
       const used = rSyl.slice(at, at + h.honorific.length).join('་'); // the form actually written
       return { type: 'honorific', subtype: 'honorific_mismatch', explanation: `Use the honorific ${used} instead of ${h.plain.join('་')} when speaking about or to a respected person.`, rule: true };
+    }
+  }
+
+  // 3a. A plain word replaced by its humble form (the writer towards a respected person).
+  for (const h of HUMBLES) {
+    const at = findRun(rSyl, h.humble);
+    if (findRun(oSyl, h.plain) >= 0 && at >= 0) {
+      const used = rSyl.slice(at, at + h.humble.length).join('་');
+      return { type: 'honorific', subtype: 'honorific_mismatch', explanation: `Use the humble ${used} instead of ${h.plain.join('་')} for your own action towards a respected person.`, rule: true };
     }
   }
 

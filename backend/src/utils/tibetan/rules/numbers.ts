@@ -161,7 +161,7 @@ function detectConnectors(ctx: RuleContext): RuleFinding[] {
 // ── NEW-NUM-17 / 18: ordinals ───────────────────────────────────────────────────────────────────────────────
 
 /** After གཅིག་པ these show "is the same", not "the first". */
-const SAME_NEXT: ReadonlySet<string> = new Set(['རེད', 'ཡིན', 'མིན', 'མ', 'མི', 'ཡོད', 'མེད', 'འདྲ', 'རང', 'ཞིག', 'ཡིན་པ', 'ལྟ']);
+const SAME_NEXT: ReadonlySet<string> = new Set(['རེད', 'ཡིན', 'མིན', 'མ', 'མི', 'ཡོད', 'མེད', 'འདྲ', 'རང', 'ཞིག']);
 /** After a bare བ these show the noun "cow", not a misspelled ordinal (བ་གཉིས, བ་ཕྱུགས, བ་གླང, བ་མོ). */
 const COW_NEXT: ReadonlySet<string> = new Set(['ཕྱུགས', 'གླང', 'མོ', 'ཕྲུག', 'ལང']);
 
@@ -202,7 +202,6 @@ function detectOrdinals(ctx: RuleContext): RuleFinding[] {
 /** After དག these show the word "pure / correct" (དག་པ, དག་ཆ, དག་སྣང), not the plural marker. */
 const AFTER_DAG_WORD: ReadonlySet<string> = new Set(['པ', 'པོ', 'པའི', 'པར', 'པས', 'ཆ', 'སྣང', 'ཐེར', 'སེལ', 'བྱེད', 'ཡིག', 'བཅོས']);
 const DEMONSTRATIVES: ReadonlySet<string> = new Set(['དེ', 'འདི']);
-const TSHO: ReadonlySet<string> = new Set(['ཚོ']);
 
 function detectPlurals(ctx: RuleContext): RuleFinding[] {
   const out: RuleFinding[] = [];
@@ -322,8 +321,13 @@ function detectPronouns(ctx: RuleContext): RuleFinding[] {
 // ── NEW-NUM-21 / 22 / 23 / 25: dates and times ──────────────────────────────────────────────────────────────
 
 const isDayNumber = (t: string): boolean => DAY_NUMBER_STARTS.has(t) || TIBETAN_DIGITS.test(t);
-/** Straight before ཚེས in a date: this / that / next / last month's …, or the month word itself. */
-const BEFORE_DAY: ReadonlySet<string> = new Set(['འདིའི', 'དེའི', 'མའི', 'ཟླའི', 'བའི', 'ཟླ']);
+/** Straight before ཚེས in a date, with the syllable that must stand before it: ཟླ་བའི, ཟླ་(བ་)འདིའི, ཟླ་བ་རྗེས་མའི / སྔོན་མའི. */
+const BEFORE_DAY: Readonly<Record<string, ReadonlySet<string>>> = {
+  བའི: new Set(['ཟླ']),
+  འདིའི: new Set(['ཟླ', 'བ']),
+  དེའི: new Set(['ཟླ', 'བ']),
+  མའི: new Set(['རྗེས', 'སྔོན']),
+};
 const AFTER_MONTH: ReadonlySet<string> = new Set(['དང', 'འདི', 'འདིའི', 'དེ', 'དེའི', 'རེ', 'རེར', 'རྗེས', 'སྔོན', 'གཅིག', 'གཉིས', 'གསུམ', 'བཞི', 'ལྔ', 'དྲུག', 'བདུན', 'བརྒྱད', 'དགུ', 'བཅུ']);
 
 function detectDates(ctx: RuleContext): RuleFinding[] {
@@ -336,14 +340,14 @@ function detectDates(ctx: RuleContext): RuleFinding[] {
     // ཚེ + day number inside a date → ཚེས
     if (s.t === 'ཚེ' && n && isDayNumber(n.t) && before) {
       // WHY: ཚེ་གཅིག is "one lifetime" and སྐུ་ཚེ་བརྒྱད་ཅུ "eighty years of age": it is a date only when the month
-      // word is in the four syllables before it …
+      // word is in the six syllables before it (ཟླ་བ་བཅུ་གཉིས་པའི་ཚེ) …
       let month = false;
-      for (let k = 1; k <= 4 && s.i - k >= 0 && syls[s.i - k].clause === s.clause; k++) if (syls[s.i - k].t.startsWith('ཟླ')) month = true;
+      for (let k = 1; k <= 6 && s.i - k >= 0 && syls[s.i - k].clause === s.clause; k++) if (syls[s.i - k].t.startsWith('ཟླ')) month = true;
       // … and what stands right before it is the month phrase: an ordinal (གསུམ་པའི, དང་པོའི, ༥ པའི), "this / last
       // month's", the month word or a digit. WHY: "ཟླ་བ་ཤར་བའི་ཚེ་གཉིས…" ("when the moon rose, the two …") has ཚེ "when".
       const b2 = syls[s.i - 2] && syls[s.i - 2].clause === s.clause ? syls[s.i - 2] : null;
       const ordinal = /^(པ|པའི|པོའི)$/.test(before.t) && !!b2 && (isCardinal(b2.t) || b2.t === 'དང');
-      const monthPhrase = ordinal || TIBETAN_DIGITS.test(before.t) || (BEFORE_DAY.has(before.t) && (before.t !== 'བའི' || b2?.t === 'ཟླ'));
+      const monthPhrase = ordinal || TIBETAN_DIGITS.test(before.t) || before.t === 'ཟླའི' || (!!b2 && !!BEFORE_DAY[before.t]?.has(b2.t));
       if (month && monthPhrase) out.push(auto('NEW-NUM-21', s.s, s.e, 'ཚེས', 'spelling', 'date_form', 'The day of the month is ཚེས; ཚེ is "life".'));
       continue;
     }
@@ -410,9 +414,9 @@ function detectDates(ctx: RuleContext): RuleFinding[] {
       const p = ctx.prev(s.i);
       // WHY: ནམ་སངས "dawn broke" + ཉིན, ཁ་སངས…: སངས is then part of the word before it.
       if (a === 'སངས' && p && (p.t === 'ནམ' || p.t === 'ཁ')) continue;
-      const [ra] = w.right.split('་');
+      const fixed = w.right + n.t.slice(b.length);
       const why = `The word is ${w.right}.`;
-      out.push(w.sure ? auto('NEW-NUM-25', s.s, s.e, ra, 'spelling', 'date_form', why) : flag('NEW-NUM-25', s.s, s.e, [ra], 'spelling', 'date_form', why));
+      out.push(w.sure ? auto('NEW-NUM-25', s.s, n.e, fixed, 'spelling', 'date_form', why) : flag('NEW-NUM-25', s.s, n.e, [fixed], 'spelling', 'date_form', why));
     }
   }
   return out;

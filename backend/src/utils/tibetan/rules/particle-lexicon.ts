@@ -86,8 +86,17 @@ function tableForms(): Set<string> {
 
 const TABLE_FORMS = tableForms();
 
+/**
+ * Pronouns that are also a rare verb stem in the table (ཁོང is the imperative of འགེངས "fill"). WHY: the
+ * pronoun is overwhelmingly more common, and a pronoun takes a real ergative (ཁོང་གིས་ཡིན "it was him"), so
+ * these never count as verbs here.
+ */
+const PRONOUN_HOMOGRAPHS = words('ཁོང ཁོ མོ ང ཁྱོད ཁྱེད ངེད རང');
+
 /** A verb, auxiliary or adjective stem: a syllable after which a sentence-final particle can stand. */
-export const PREDICATE_FORMS: ReadonlySet<string> = new Set([...TABLE_FORMS, ...AUXILIARIES, ...EXTRA_VERB_FORMS, ...FINAL_ADJECTIVE_STEMS]);
+export const PREDICATE_FORMS: ReadonlySet<string> = new Set(
+  [...TABLE_FORMS, ...AUXILIARIES, ...EXTRA_VERB_FORMS, ...FINAL_ADJECTIVE_STEMS].filter((f) => !PRONOUN_HOMOGRAPHS.has(f)),
+);
 
 export const isPredicate = (syllable: string): boolean => PREDICATE_FORMS.has(syllable);
 
@@ -229,4 +238,4 @@ const AGENT_NOUN_HOMOGRAPHS = words('འཁོར ཚོགས སློབ ལ�
 
 /** An unambiguous main-verb form (table stems and the extra list; not a linking verb, not an adjective). */
 export const isMainVerb = (syllable: string): boolean =>
-  (TABLE_FORMS.has(syllable) || EXTRA_VERB_FORMS.has(syllable)) && !IMPERFECTIVE_AUX.has(syllable) && !AGENT_NOUN_HOMOGRAPHS.has(syllable);
+  (TABLE_FORMS.has(syllable) || EXTRA_VERB_FORMS.has(syllable)) && !IMPERFECTIVE_AUX.has(syllable) && !AGENT_NOUN_HOMOGRAPHS.has(syllable) && !PRONOUN_HOMOGRAPHS.has(syllable);
