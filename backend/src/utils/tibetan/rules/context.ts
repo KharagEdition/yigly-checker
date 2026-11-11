@@ -7,6 +7,7 @@ import type { RuleContext, Syl } from './types';
 const OPEN_QUOTES = '«“"‘༼';
 const CLOSE_QUOTES = '»”"’༽';
 /** Marks found only in Sanskrit transliteration and mantras: anusvara, visarga, long vowels, reversed letters, halanta. */
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
 const SANSKRIT_MARKS = /[ཱཾཿྂ-྄ཊ-ཎཥྚ-ྞྵ]/;
 
 /** Spans inside quotation marks (the quoted speaker's words are not the writer's to correct). */

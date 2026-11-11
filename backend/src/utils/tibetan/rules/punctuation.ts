@@ -100,7 +100,7 @@ const spaceBeforeShad: TibetanRule = {
   group: 'punct',
   detect: (ctx) => {
     const out: RuleFinding[] = [];
-    for (const m of ctx.text.matchAll(/(?<=[ཀ-ྼ་༌])[ \t ]+(?=།)/g)) {
+    for (const m of ctx.text.matchAll(/(?<=[ཀ-ྼ་༌])[ \t\u00A0]+(?=།)/g)) {
       // WHY: after a final ག / ཀ the traditional double shad is written "ག །" (space, one shad): leave it.
       if (/[གཀ]/.test(ctx.text[m.index - 1])) continue;
       out.push(punct({ ruleId: 'PUNCT-09', action: 'auto', start: m.index, end: m.index + m[0].length, replacement: '', subtype: 'shad_tsheg', explanation: 'No space is written before a shad (།).' }));
@@ -112,7 +112,7 @@ const spaceBeforeShad: TibetanRule = {
 // ── PUNCT-10: a shad never starts a text or a line ─────────────────────────────────────────────────────────
 
 /** Marks of verse and traditional layout: double shad, yig mgo, sbrul shad, rin chen spungs shad, gter shad. */
-const VERSE_MARKS = /།[ \t ]*།|[༄༅༈༎༑༔]/;
+const VERSE_MARKS = /།[ \t\u00A0]*།|[༄༅༈༎༑༔]/;
 
 const leadingShad: TibetanRule = {
   id: 'PUNCT-10',
@@ -121,7 +121,7 @@ const leadingShad: TibetanRule = {
     // WHY: in verse and pecha layout a line may begin with the second half of "། །"; never touch such texts.
     if (VERSE_MARKS.test(ctx.text)) return [];
     const out: RuleFinding[] = [];
-    for (const m of ctx.text.matchAll(/(?<=^|\n)([ \t ]*)།[ \t ]*(?=[ཀ-ཬ])/g)) {
+    for (const m of ctx.text.matchAll(/(?<=^|\n)([ \t\u00A0]*)།[ \t\u00A0]*(?=[ཀ-ཬ])/g)) {
       // WHY: a line that follows a line ending in a shad may be a wrapped "། །".
       if (/།\s*$/.test(ctx.text.slice(0, m.index))) continue;
       const at = m.index + m[1].length;
@@ -137,7 +137,7 @@ const leadingShad: TibetanRule = {
  * Particles that can never start a clause. WHY the list is short: ལ, ན, དང, དུ, སུ, ལས, ཡི and ཡང also start
  * ordinary words (ལ་དྭགས, ན་ཚ, དང་པོ, དུ་མ, སུ, ལས་ཀ, ཡི་གེ, ཡང་སྐྱར, རུ་ཁག), and ཞེས follows a quoted sentence's shad.
  */
-const SHAD_BEFORE_PARTICLE = /(?<=([ཀ-ྼ]+)[་༌]?)(།{1,2}[ \t ]*)(གིས|ཀྱིས|གྱིས|ཡིས|གི|ཀྱི|གྱི|ཏུ|ཀྱང|ནས)(?=[་༌།\s]|$)/g;
+const SHAD_BEFORE_PARTICLE = /(?<=([ཀ-ྼ]+)[་༌]?)(།{1,2}[ \t\u00A0]*)(གིས|ཀྱིས|གྱིས|ཡིས|གི|ཀྱི|གྱི|ཏུ|ཀྱང|ནས)(?=[་༌།\s]|$)/g;
 const GENITIVES = new Set(['གི', 'ཀྱི', 'གྱི', 'ཡི']);
 
 const shadInsidePhrase: TibetanRule = {
@@ -164,7 +164,7 @@ const shadInsidePhrase: TibetanRule = {
     }
     // PUNCT-NEW-04 (not in the catalogue): "།།" with the sentence going on after it. WHY flag only, and only the
     // unspaced pair with text after it on the same line: ། ། and ༎ at the end of a verse line or paragraph are correct.
-    for (const m of ctx.text.matchAll(/(?<=([ཀ-ྼ]+)[་༌]?)།།[ \t ]*(?=[ཀ-ཬ])/g)) {
+    for (const m of ctx.text.matchAll(/(?<=([ཀ-ྼ]+)[་༌]?)།།[ \t\u00A0]*(?=[ཀ-ཬ])/g)) {
       const closed = FINAL_AUX.has(m[1]);
       const single = `${shadAfter(m[1])} `;
       const at = isTshegChar(ctx.text[m.index - 1]) ? m.index - 1 : m.index;
@@ -186,7 +186,7 @@ const shadAfterGa: TibetanRule = {
       // WHY: a lone ཀ། / ག། that is not the end of a word is a list label (ཀ། ཁ། ག།).
       if (sy.t.length < 2 && !ctx.prev(sy.i)) continue;
       // WHY not before another shad: "ག། །" is a section end, which this rule does not judge.
-      if (/^[ \t ]*[།༎]/.test(ctx.text.slice(sy.e + 1, sy.e + 6))) continue;
+      if (/^[ \t\u00A0]*[།༎]/.test(ctx.text.slice(sy.e + 1, sy.e + 6))) continue;
       const after = ctx.text[sy.e + 1];
       const letter = sy.t[sy.t.length - 1];
       // the sentence break stays visible: a space takes the place of the shad when text follows directly
@@ -238,7 +238,7 @@ const spaceBetweenSyllables: TibetanRule = {
 // ── PUNCT-NEW-01: the last sentence of a line has no shad ──────────────────────────────────────────────────
 // (not in the catalogue; the reviewed cases say "The sentence must end with a shad (།).")
 
-const LINE_END = /[་༌]?[ \t ]*(?:\r?\n|$)/y;
+const LINE_END = /[་༌]?[ \t\u00A0]*(?:\r?\n|$)/y;
 
 const missingFinalShad: TibetanRule = {
   id: 'PUNCT-NEW-01',
@@ -265,7 +265,7 @@ const missingFinalShad: TibetanRule = {
 
 /** WHY no colon: "མིང་: …" is common in forms. WHY not before a letter, digit or dot: 1.5, URLs, "…". */
 const WESTERN_AFTER_SYLLABLE = /(?<=([ཀ-ྼ]+))[་༌]?[?!.,;？！，。；](?![A-Za-z0-9.])/g;
-const WESTERN_AFTER_SHAD = /།[ \t ]*[?!.,;？！，。；](?![A-Za-z0-9.])/g;
+const WESTERN_AFTER_SHAD = /།[ \t\u00A0]*[?!.,;？！，。；](?![A-Za-z0-9.])/g;
 
 const westernPunctuation: TibetanRule = {
   id: 'PUNCT-11',

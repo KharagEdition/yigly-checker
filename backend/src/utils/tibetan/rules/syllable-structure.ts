@@ -68,10 +68,12 @@ export function isStandardSyllable(syllable: string): boolean {
  * ༀ, the tsa-phru ༹ (ཕ༹ ཝ༹ for f / v in loanwords), fixed-form letters.
  * WHY: these syllables follow Sanskrit spelling, so the Tibetan syllable rules do not apply to them.
  */
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
 const SANSKRIT = /[\u0F00\u0F39\u0F43\u0F4A-\u0F4E\u0F52\u0F57\u0F5C\u0F65\u0F69-\u0F6C\u0F71\u0F73\u0F75-\u0F79\u0F7B\u0F7D-\u0F84\u0F86-\u0F8F\u0F93\u0F9A-\u0F9E\u0FA2\u0FA7\u0FAC\u0FB0\u0FB5\u0FB7\u0FB9-\u0FBC]/;
 export const isSanskritSyllable = (syllable: string): boolean => SANSKRIT.test(syllable);
 
 /** Only Tibetan letters, subjoined letters and the four vowel signs: the alphabet native words are written in. */
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
 const NATIVE_ONLY = /^[\u0F40-\u0F68\u0F90-\u0FB8\u0F72\u0F74\u0F7A\u0F7C]+$/;
 export const isNativeAlphabet = (syllable: string): boolean => NATIVE_ONLY.test(syllable);
 

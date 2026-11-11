@@ -27,7 +27,7 @@ function* matches(text: string, re: RegExp): Generator<RegExpMatchArray & { inde
 // ── ORTH-06: invisible and look-alike characters ───────────────────────────────────────────────────────────
 
 /** Zero-width space / joiners, word joiner, BOM, soft hyphen. */
-const INVISIBLE = /(?<=[ཀ-ྼ])[​-‍⁠﻿­]+(?=[ཀ-ྼ])/g;
+const INVISIBLE = /(?<=[ཀ-ྼ])[\u200B-\u200D\u2060\uFEFF\u00AD]+(?=[ཀ-ྼ])/g;
 /** Dots from other scripts typed for a tsheg: middle dot, hyphenation point, dot operator, bullet operator, katakana dot. */
 const DOT_FOR_TSHEG = /(?<=[ཀ-ྼ])[·‧⋅∙・](?=[ཀ-ཬ])/g;
 /** The Devanagari danda / double danda look exactly like the shad. */
@@ -65,6 +65,7 @@ const DECOMPOSED: Readonly<Record<string, string>> = {
   'གྷ': 'གྷ', 'ཌྷ': 'ཌྷ', 'དྷ': 'དྷ', 'བྷ': 'བྷ', 'ཛྷ': 'ཛྷ', 'ཀྵ': 'ཀྵ',
   'ྒྷ': 'ྒྷ', 'ྜྷ': 'ྜྷ', 'ྡྷ': 'ྡྷ', 'ྦྷ': 'ྦྷ', 'ྫྷ': 'ྫྷ', 'ྐྵ': 'ྐྵ',
 };
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
 const PRECOMPOSED = /[ཱཱིུ-ཹཱྀགྷཌྷདྷབྷཛྷཀྵྒྷྜྷྡྷྦྷྫྷྐྵ]/g;
 
 const unicodeForm: TibetanRule = {
@@ -81,6 +82,7 @@ const VOWEL_BEFORE_SUBJOINED = /([ིེོུ])([ྐ-ྼ]+)/;
 const DOUBLED_VOWEL = /([ིེོྀུ])\1+/g;
 /** Fixed-form letters are for transliteration; in a native syllable they are the ordinary letter (ཪྒྱ = རྒྱ). */
 const FIXED_FORM: Readonly<Record<string, string>> = { 'ཪ': 'ར', 'ྺ': 'ྭ', 'ྻ': 'ྱ', 'ྼ': 'ྲ' };
+// eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
 const FIXED_FORM_RE = /[ཪྺ-ྼ]/g;
 const REVERSED_GIGU = /ྀ/g;
 
@@ -105,6 +107,7 @@ const marks: TibetanRule = {
         }
       }
       // ORTH-05: fixed-form ra / wa / ya in an otherwise native syllable.
+      // eslint-disable-next-line no-misleading-character-class -- Tibetan vowel signs and subjoined letters are listed one code point at a time on purpose
       if (/[ཪྺ-ྼ]/.test(sy.t)) {
         const fixed = sy.t.replace(FIXED_FORM_RE, (ch) => FIXED_FORM[ch]);
         if (isStandardSyllable(fixed)) {
