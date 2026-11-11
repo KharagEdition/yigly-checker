@@ -1,0 +1,791 @@
+{
+ "_about": "Standard (Lhasa-based) Tibetan auxiliary combinations for the rule layer. Sources: WG = Wikipedia 'Modern Standard Tibetan grammar' (copula and aspect table, fetched); THL = THL grammar reference (question particles are spoken-only); T&D = Tournadre & Sangda Dorje, Manual of Standard Tibetan (FROM MEMORY, not re-opened); K = general knowledge. Everything marked T&D or K needs the native reviewer. Complements research/02-verbs-tense.md section 3 (do not duplicate its stem/person table).",
+ "connector_gi": {
+  "after_ག_ང_and_open": "གི",
+  "after_ད_བ_ས": "ཀྱི",
+  "after_ན_མ_ར_ལ": "གྱི"
+ },
+ "valid_after_connector_gi": [
+  "ཡོད",
+  "མེད",
+  "ཡོད་རེད",
+  "ཡོག་རེད",
+  "ཡོད་མ་རེད",
+  "འདུག",
+  "མི་འདུག",
+  "ཡིན",
+  "མིན",
+  "རེད",
+  "མ་རེད",
+  "ཡོད་པ་རེད",
+  "ཡོད་པ་འདྲ",
+  "ཡོད་ས་རེད",
+  "ཡོད་ཀྱི་རེད",
+  "ཡོད་པས",
+  "ཡོད་རེད་པས",
+  "འདུག་གས",
+  "ཡིན་པས",
+  "རེད་པས"
+ ],
+ "invalid_after_connector_gi": {
+  "list": [
+   "སོང",
+   "བྱུང",
+   "བཞག",
+   "ཞག",
+   "ཚར",
+   "མྱོང",
+   "པ་ཡིན",
+   "པ་རེད"
+  ],
+  "why": "གི marks the imperfective / future; these are perfective endings. ✗ འགྲོ་གི་སོང → ཕྱིན་སོང ; ✗ ཟ་གི་བྱུང",
+  "guard": "Only when the syllable before གི is a verb from the table. བྱུང་བ / བྱུང་རིམ / བྱུང་ཁུངས after a genitive are nouns (ལོ་རྒྱུས་ཀྱི་བྱུང་རིམ).",
+  "source": "WG table + K"
+ },
+ "valid_after_bare_past_stem": [
+  "སོང",
+  "བྱུང",
+  "བཞག",
+  "ཞག",
+  "ཡོད",
+  "མེད",
+  "ཡོད་རེད",
+  "ཡོག་རེད",
+  "ཡོད་མ་རེད",
+  "འདུག",
+  "མི་འདུག",
+  "ཚར",
+  "མྱོང",
+  "པ་ཡིན",
+  "བ་ཡིན",
+  "པ་རེད",
+  "བ་རེད",
+  "པ་མ་རེད",
+  "པས",
+  "ངས",
+  "གས"
+ ],
+ "valid_after_pa_ba": [
+  "ཡིན",
+  "མིན",
+  "རེད",
+  "མ་རེད",
+  "ཡིན་པས",
+  "རེད་པས",
+  "ཡིན་པ་འདྲ",
+  "འདྲ",
+  "ཡིན་ན",
+  "ཡིན་ཙང"
+ ],
+ "invalid_after_pa_ba": {
+  "list": [
+   "སོང",
+   "འདུག (as past: ✗ ཕྱིན་པ་འདུག)"
+  ],
+  "note": "✗ ཕྱིན་པ་སོང mixes ཕྱིན་པ་རེད and ཕྱིན་སོང. FLAG only (literary V་བ་བྱུང / V་པར་འདུག exist).",
+  "source": "K"
+ },
+ "valid_after_rgyu": [
+  "ཡིན",
+  "མིན",
+  "རེད",
+  "མ་རེད",
+  "ཡོད",
+  "མེད",
+  "འདུག",
+  "མི་འདུག",
+  "ཡོད་རེད",
+  "ཡོད་མ་རེད",
+  "བྱུང",
+  "མ་བྱུང"
+ ],
+ "valid_after_mkhan": [
+  "ཡིན",
+  "མིན",
+  "རེད",
+  "མ་རེད",
+  "ཡོད",
+  "མེད",
+  "འདུག",
+  "མི་འདུག",
+  "ཡོད་རེད"
+ ],
+ "copulas": {
+  "essential": {
+   "ego": "ཡིན",
+   "neg_ego": "མིན",
+   "assertive": "རེད",
+   "neg_assertive": "མ་རེད",
+   "revelatory": "རེད་བཞག",
+   "neg_revelatory": "རེད་མི་འདུག",
+   "source": "WG"
+  },
+  "existential": {
+   "ego": "ཡོད",
+   "neg_ego": "མེད",
+   "assertive": "ཡོད་རེད",
+   "neg_assertive": "ཡོད་མ་རེད",
+   "testimonial": "འདུག",
+   "neg_testimonial": "མི་འདུག",
+   "source": "WG"
+  },
+  "compound_valid": [
+   "ཡིན་པ་རེད",
+   "ཡོད་པ་རེད",
+   "ཡིན་པ་འདྲ",
+   "ཡོད་པ་འདྲ",
+   "ཡིན་གྱི་རེད",
+   "ཡོད་ཀྱི་རེད",
+   "ཡིན་ས་རེད",
+   "ཡོད་ས་རེད",
+   "ཡིན་པ་ཡོད",
+   "ཡོད་པ་ཡིན",
+   "མེད་པ་རེད",
+   "མིན་པ་རེད",
+   "རེད་བཞག",
+   "རེད་འདུག",
+   "ཡིན་འགྲོ",
+   "ཡོད་འགྲོ",
+   "ཡིན་ནམ",
+   "ཡོད་དམ"
+  ]
+ },
+ "illegal_adjacent_pairs": {
+  "_use": "NEW-VERB-02. Two final auxiliaries side by side with no nominaliser or connector. FLAG, never AUTO (a missing shad between two sentences gives the same picture: then PUNCT-04 is the better message).",
+  "pairs": [
+   [
+    "འདུག",
+    "རེད"
+   ],
+   [
+    "འདུག",
+    "ཡིན"
+   ],
+   [
+    "འདུག",
+    "ཡོད"
+   ],
+   [
+    "ཡོད",
+    "ཡིན"
+   ],
+   [
+    "ཡིན",
+    "ཡོད"
+   ],
+   [
+    "རེད",
+    "ཡིན"
+   ],
+   [
+    "རེད",
+    "ཡོད"
+   ],
+   [
+    "སོང",
+    "རེད"
+   ],
+   [
+    "སོང",
+    "ཡིན"
+   ],
+   [
+    "བྱུང",
+    "རེད"
+   ],
+   [
+    "བྱུང",
+    "ཡིན"
+   ],
+   [
+    "ཡིན",
+    "རེད"
+   ],
+   [
+    "ཡོད",
+    "འདུག"
+   ],
+   [
+    "སོང",
+    "འདུག"
+   ],
+   [
+    "སོང",
+    "ཡོད"
+   ]
+  ],
+  "valid_lookalikes": [
+   "ཡོད་རེད",
+   "རེད་བཞག",
+   "རེད་འདུག",
+   "ཡོད་མེད",
+   "ཡིན་མིན",
+   "ཡིན་ཡང",
+   "ཡོད་པ་རེད",
+   "སོང་བ་རེད",
+   "བྱུང་བ་རེད",
+   "བྱུང་ཡོད (perfect of བྱུང as main verb)",
+   "སོང་ཡོད (V as main verb 'has gone', literary)"
+  ],
+  "source": "K"
+ },
+ "question_particles_spoken": {
+  "rule": "གས after a final ག, ངས after a final ང, པས after everything else. Spoken register only; literary Tibetan uses the འམ set (གམ ངམ དམ ནམ བམ མམ འམ རམ ལམ སམ) or ཨེ before the verb.",
+  "forms": {
+   "ཡིན": "ཡིན་པས",
+   "མིན": "མིན་པས",
+   "རེད": "རེད་པས",
+   "མ་རེད": "མ་རེད་པས",
+   "ཡོད": "ཡོད་པས",
+   "མེད": "མེད་པས",
+   "ཡོད་རེད": "ཡོད་རེད་པས",
+   "འདུག": "འདུག་གས",
+   "མི་འདུག": "མི་འདུག་གས",
+   "སོང": "སོང་ངས",
+   "བྱུང": "བྱུང་ངས",
+   "བཞག": "བཞག་གས",
+   "past stem (= པ་ཡིན་པས)": "V་པས (ཕྱིན་པས, ཟས་པས)"
+  },
+  "wrong_at_sentence_end": {
+   "འདུག་པས": "འདུག་གས",
+   "སོང་པས": "སོང་ངས",
+   "བྱུང་པས": "བྱུང་ངས",
+   "ཡིན་གས": "ཡིན་པས",
+   "ཡོད་གས": "ཡོད་པས",
+   "རེད་གས": "རེད་པས",
+   "ཡིན་བས": "ཡིན་པས",
+   "ཡོད་བས": "ཡོད་པས",
+   "རེད་བས": "རེད་པས"
+  },
+  "mid_sentence_guard": "འདུག་པས / ཡིན་པས / ཡོད་པས in the middle of a sentence is the causal 'because' (literary) and is correct. Apply the map only directly before a sentence-final shad, '?', or the end of the text.",
+  "with_question_word": "No པས / གས / ངས when the clause has a question word (ག་རེ ག་པར ག་དུས ག་ཚོད ག་འདྲས སུ གང): ✓ ཁྱེད་རང་ག་པར་འགྲོ་གི་ཡིན། ✗ …འགྲོ་གི་ཡིན་པས། Exception: an embedded question (ག་པར་ཡོད་པ་ཤེས་ཀྱི་ཡོད་པས 'do you know where it is?').",
+  "source": "THL (existence, spoken-only); MSU search snippet (no particle after a question word; རེད་པས); allomorph table T&D from memory"
+ },
+ "modal_verbs": {
+  "_use": "NEW-VERB-06/07. Stem before the modal, where the negative goes, and which final auxiliaries follow.",
+  "list": [
+   {
+    "modal": "དགོས",
+    "gloss": "must, need",
+    "stem_before": "present",
+    "negative": "V་མི་དགོས / V་དགོས་མ་རེད / V་མ་དགོས (past)",
+    "finals": [
+     "(bare)",
+     "ཀྱི་ཡོད",
+     "ཀྱི་འདུག",
+     "ཀྱི་རེད",
+     "རེད",
+     "ཡོད",
+     "བྱུང",
+     "པ་རེད"
+    ]
+   },
+   {
+    "modal": "ཐུབ",
+    "gloss": "can, be able",
+    "stem_before": "present",
+    "negative": "V་མི་ཐུབ / V་ཐུབ་ཀྱི་མ་རེད / V་མ་ཐུབ (past)",
+    "finals": [
+     "ཀྱི་ཡོད",
+     "ཀྱི་འདུག",
+     "ཀྱི་རེད",
+     "སོང",
+     "བྱུང",
+     "པ་རེད"
+    ]
+   },
+   {
+    "modal": "ཆོག",
+    "gloss": "may, be allowed",
+    "stem_before": "present",
+    "negative": "V་མི་ཆོག / V་ཆོག་གི་མ་རེད",
+    "finals": [
+     "གི་རེད",
+     "གི་འདུག",
+     "པ་རེད",
+     "(bare)"
+    ]
+   },
+   {
+    "modal": "འདོད",
+    "gloss": "want",
+    "stem_before": "present",
+    "negative": "V་འདོད་མེད / V་འདོད་མི་འདུག",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད",
+     "བྱུང"
+    ]
+   },
+   {
+    "modal": "ཤེས",
+    "gloss": "know how to",
+    "stem_before": "present",
+    "negative": "V་མི་ཤེས / V་ཤེས་ཀྱི་མེད",
+    "finals": [
+     "ཀྱི་ཡོད",
+     "ཀྱི་འདུག",
+     "ཀྱི་ཡོད་རེད"
+    ]
+   },
+   {
+    "modal": "སྲིད",
+    "gloss": "be possible",
+    "stem_before": "present",
+    "negative": "V་མི་སྲིད",
+    "finals": [
+     "(bare)",
+     "པ་རེད",
+     "ཀྱི་རེད"
+    ]
+   },
+   {
+    "modal": "ནུས",
+    "gloss": "be able (literary)",
+    "stem_before": "present",
+    "negative": "V་མི་ནུས / V་མ་ནུས",
+    "finals": [
+     "(bare)"
+    ]
+   },
+   {
+    "modal": "རན",
+    "gloss": "be time to",
+    "stem_before": "present",
+    "negative": "V་རན་མི་འདུག",
+    "finals": [
+     "འདུག",
+     "སོང",
+     "ཡོད་རེད"
+    ]
+   },
+   {
+    "modal": "ལོང",
+    "gloss": "have time to",
+    "stem_before": "present",
+    "negative": "V་ལོང་མེད / V་ལོང་མི་འདུག",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད",
+     "བྱུང"
+    ]
+   },
+   {
+    "modal": "རྩིས",
+    "gloss": "plan to",
+    "stem_before": "present",
+    "negative": "V་རྩིས་མེད",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད"
+    ]
+   },
+   {
+    "modal": "གྲབས",
+    "gloss": "be about to",
+    "stem_before": "present",
+    "negative": "—",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད"
+    ]
+   },
+   {
+    "modal": "མྱོང",
+    "gloss": "have ever (experience)",
+    "stem_before": "past",
+    "negative": "V་མ་མྱོང / V་མྱོང་མེད",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད",
+     "མེད",
+     "ངས (question)"
+    ]
+   },
+   {
+    "modal": "ཚར",
+    "gloss": "finish",
+    "stem_before": "past (present also heard)",
+    "negative": "V་མ་ཚར / V་ཚར་མི་འདུག",
+    "finals": [
+     "སོང",
+     "བ་རེད",
+     "བ་ཡིན",
+     "འདུག",
+     "ཡོད",
+     "བཞག"
+    ]
+   },
+   {
+    "modal": "བསྡད",
+    "gloss": "keep on, stay doing",
+    "stem_before": "past or present",
+    "negative": "—",
+    "finals": [
+     "ཡོད",
+     "འདུག",
+     "ཡོད་རེད",
+     "པ་ཡིན",
+     "པ་རེད"
+    ]
+   }
+  ],
+  "negation_order": "The negative stands directly before the modal (འགྲོ་མི་དགོས), or on the final auxiliary (འགྲོ་དགོས་མ་རེད). ✗ མི་འགྲོ་དགོས.",
+  "past_stem_before_present_modal_exempt": [
+   "བསྡད",
+   "བལྟས",
+   "ལངས",
+   "སླེབས",
+   "ཐོན",
+   "ཡོང",
+   "ཉལ",
+   "ལབ",
+   "ཤེས",
+   "གོ",
+   "མཐོང"
+  ],
+  "source": "T&D (from memory) + K; all rows need the reviewer"
+ },
+ "imperative": {
+  "particles": [
+   {
+    "form": "ཅིག / ཞིག / ཤིག",
+    "after": "imperative stem; allomorph by final letter (CASE-10)",
+    "register": "written"
+   },
+   {
+    "form": "དང",
+    "after": "imperative or present stem",
+    "register": "spoken, friendly",
+    "example": "ཉོན་དང"
+   },
+   {
+    "form": "ཨ",
+    "after": "honorific or present stem",
+    "register": "spoken, polite",
+    "example": "ཕེབས་ཨ"
+   },
+   {
+    "form": "རོགས་གནང / རོགས་གནང་དང",
+    "after": "present stem (honorific verb preferred)",
+    "register": "polite request",
+    "example": "གསུང་རོགས་གནང"
+   },
+   {
+    "form": "རོགས་བྱེད / རོགས",
+    "after": "present stem",
+    "register": "plain request"
+   },
+   {
+    "form": "གནང་རོགས / གནང་རོགས་ཞུ",
+    "after": "noun or present stem",
+    "register": "formal written request"
+   },
+   {
+    "form": "ཨང",
+    "after": "stem",
+    "register": "spoken, insisting"
+   }
+  ],
+  "imperative_only_stems": {
+   "ལྟོས": "ལྟ / བལྟས",
+   "ཉོན": "ཉན / མཉན",
+   "ཟོ": "ཟ / བཟས",
+   "ཤོག": "ཡོང",
+   "བྱོས": "བྱེད / བྱས",
+   "ཞོག": "འཇོག / བཞག",
+   "ཐོང": "གཏོང / བཏང",
+   "ལོངས": "ལེན / བླངས",
+   "སྒུགས": "སྒུག / བསྒུགས",
+   "ཁྱེར་ཤོག": "ཁྱེར་ཡོང"
+  },
+  "imperative_stem_with_tense_auxiliary_is_wrong": "✗ ཁོས་ལྟོས་སོང → བལྟས་སོང ; ✗ ང་ཟོ་གི་ཡོད → ཟ་གི་ཡོད",
+  "optative": [
+   "V་པར་ཤོག / V་བར་ཤོག (པ/བ by the final letter)",
+   "གྱུར་ཅིག",
+   "V་བར་གྱུར་ཅིག"
+  ],
+  "wrong_spellings": {
+   "རོག་གནང": "རོགས་གནང",
+   "རོགས་རྣང": "རོགས་གནང",
+   "རོགས་ནང": "རོགས་གནང",
+   "རོགས་གནངས": "རོགས་གནང"
+  },
+  "hortative_go": "The brief lists གོ as an imperative particle. I could not confirm such a use (གོ is the sentence-final statement particle after ག, as in ཤོག་གོ). UNVERIFIED.",
+  "source": "DL (ཅིག/ཞིག/ཤིག as imperative and prayer marker), T&D from memory, K"
+ },
+ "nominalizers": [
+  {
+   "form": "པ / བ",
+   "stem": "any",
+   "meaning": "the act / the fact / the one who (literary)",
+   "allomorph": "པ after ག ད ན བ མ ས; བ after ང འ ར ལ and open"
+  },
+  {
+   "form": "མཁན",
+   "stem": "present (past also heard for 'the one who did')",
+   "meaning": "the one who does",
+   "wrong": [
+    "ཁན",
+    "མཁེན",
+    "མཁན་པོ (= abbot)"
+   ]
+  },
+  {
+   "form": "ས",
+   "stem": "present",
+   "meaning": "the place where (འགྲོ་ས, སྡོད་ས)",
+   "note": "looks like a joined ergative: འགྲོ་ས is two syllables, འགྲོས is 'gait'"
+  },
+  {
+   "form": "སྟངས",
+   "stem": "present",
+   "meaning": "the way of doing",
+   "wrong": [
+    "སྟང",
+    "བསྟངས",
+    "ཐངས"
+   ]
+  },
+  {
+   "form": "ཚུལ",
+   "stem": "present or past",
+   "meaning": "the way / the fact that (news style: གསུངས་ཚུལ)"
+  },
+  {
+   "form": "ལུགས",
+   "stem": "present",
+   "meaning": "the way, system"
+  },
+  {
+   "form": "རྒྱུ",
+   "stem": "present or future",
+   "meaning": "the thing to do; future auxiliary with ཡིན / རེད",
+   "wrong": [
+    "རྒྱུད",
+    "རྒྱུར (before ཡིན/རེད)",
+    "རྒྱུས"
+   ]
+  },
+  {
+   "form": "ཡག",
+   "stem": "present",
+   "meaning": "spoken form of རྒྱུ",
+   "wrong": [
+    "ཡགས",
+    "གཡག (= yak)"
+   ]
+  },
+  {
+   "form": "ཐབས",
+   "stem": "present",
+   "meaning": "a way to (V་ཐབས་མེད 'no way to')"
+  },
+  {
+   "form": "ལོང",
+   "stem": "present",
+   "meaning": "time to"
+  },
+  {
+   "form": "འདོད",
+   "stem": "present",
+   "meaning": "wish to"
+  },
+  {
+   "form": "སྲོལ",
+   "stem": "present",
+   "meaning": "custom of"
+  },
+  {
+   "form": "དུས / སྐབས / ཚེ",
+   "stem": "present or past",
+   "meaning": "when"
+  }
+ ],
+ "connectives_and_stems_new": [
+  {
+   "connective": "ཙང",
+   "meaning": "because (spoken)",
+   "before": "verb or auxiliary, no particle between",
+   "wrong": {
+    "aux + གཙང": "ཙང",
+    "ཙངས": "ཙང"
+   }
+  },
+  {
+   "connective": "སྟབས",
+   "meaning": "because (written)",
+   "before": "verb / auxiliary, or པའི་སྟབས་ཀྱིས",
+   "wrong": {
+    "aux + སྟོབས": "སྟབས",
+    "aux + ཐབས": "སྟབས"
+   }
+  },
+  {
+   "connective": "པས / བས",
+   "meaning": "because (written)",
+   "before": "verb / auxiliary",
+   "allomorph": "པ/བ rule"
+  },
+  {
+   "connective": "གོང་ལ / སྔོན་ལ",
+   "meaning": "before",
+   "before": "མ + verb (མ་འགྲོ་གོང་ལ, མ་ཕྱིན་གོང་ལ), or པའི་སྔོན་ལ with the present stem",
+   "stem": "not a bare past stem"
+  },
+  {
+   "connective": "མ་ཐག (ཏུ)",
+   "meaning": "as soon as",
+   "before": "verb stem"
+  },
+  {
+   "connective": "པ་དང",
+   "meaning": "as soon as; and then",
+   "before": "past stem"
+  },
+  {
+   "connective": "རིང་ལ",
+   "meaning": "while",
+   "before": "present stem, or པའི་རིང་ལ"
+  },
+  {
+   "connective": "བཞིན་དུ",
+   "meaning": "while",
+   "before": "present stem, no གི"
+  },
+  {
+   "connective": "ནའང / ན་ཡང / ཀྱང / རུང / མོད",
+   "meaning": "although, even if",
+   "before": "verb / auxiliary"
+  },
+  {
+   "connective": "པར / བར",
+   "meaning": "in order to; complement",
+   "before": "present or future stem",
+   "allomorph": "པ/བ rule"
+  }
+ ],
+ "reported_speech": {
+  "written": "quote + ཅེས / ཞེས + speech verb (གསུངས, བཤད, སྨྲས, ཞུས, དྲིས, བརྗོད, བྲིས, བསམས, ཟེར); ཞེས་པ / ཅེས་པ, ཞེས་བྱ་བ / ཅེས་བྱ་བ to name things",
+  "spoken": "quote + ཟེར / ལབ / གསུངས ; hearsay ཟེ / ཟ at the very end (ཡོད་ཟ)",
+  "speech_verbs": [
+   "ཟེར",
+   "ལབ",
+   "བཤད",
+   "གསུངས",
+   "གསུང",
+   "ཞུས",
+   "ཞུ",
+   "དྲིས",
+   "སྨྲས",
+   "བརྗོད",
+   "བསམས",
+   "སྙམ",
+   "བྲིས",
+   "འབྲི",
+   "བཀོད",
+   "འཁོད",
+   "གྲགས",
+   "འབོད",
+   "བྱ",
+   "པ",
+   "པའི"
+  ],
+  "wrong": {
+   "ཞེས་བ": "ཞེས་པ",
+   "ཅེས་བ": "ཅེས་པ",
+   "ཞེས་བྱ་པ": "ཞེས་བྱ་བ",
+   "after ཞེས/ཅེས: བརྗེད": "བརྗོད",
+   "after a quote: གཟེར་གྱི་འདུག": "ཟེར་གྱི་འདུག (FLAG: མགོ་གཟེར་གྱི་འདུག 'head aches' is correct)"
+  },
+  "source": "DL speech-marks; K"
+ },
+ "comparison": {
+  "pattern": "X་ལས་Y་ + short adjective stem + (བ / པ / ག) + auxiliary ; superlative: stem + ཤོས ; 'too': stem + དྲགས ; 'more and more': ཇེ་ + stem + རུ་འགྲོ",
+  "long_to_stem": {
+   "ཆེན་པོ": "ཆེ",
+   "ཆུང་ཆུང": "ཆུང",
+   "མང་པོ": "མང",
+   "ཉུང་ཉུང": "ཉུང",
+   "ཡག་པོ": "ཡག",
+   "སྡུག་ཅག": "སྡུག",
+   "རིང་པོ": "རིང",
+   "ཐུང་ཐུང": "ཐུང",
+   "མཐོ་པོ": "མཐོ",
+   "དམའ་པོ": "དམའ",
+   "མགྱོགས་པོ": "མགྱོགས",
+   "ཚ་པོ": "ཚ",
+   "གྲང་མོ": "གྲང",
+   "སྐྱིད་པོ": "སྐྱིད",
+   "དཀའ་ལས་ཁག་པོ": "ཁག",
+   "ལས་སླ་པོ": "སླ",
+   "གསར་པ": "གསར",
+   "རྙིང་པ": "རྙིང",
+   "གོང་ཆེན་པོ": "གོང་ཆེ",
+   "ཁེ་པོ": "ཁེ",
+   "ལྗིད་པོ": "ལྗིད",
+   "ཡང་པོ": "ཡང",
+   "སྦོམ་པོ": "སྦོམ",
+   "ཕྲ་པོ": "ཕྲ",
+   "མཛེས་པོ": "མཛེས",
+   "སྙིང་རྗེ་པོ": "སྙིང་རྗེ",
+   "བདེ་པོ": "བདེ",
+   "དྲག་པོ": "དྲག"
+  },
+  "stem_suffixes": [
+   "ཤོས",
+   "དྲགས",
+   "ལོས",
+   "རུ",
+   "ཐག་ཆོད"
+  ],
+  "wrong": {
+   "ཆེན་པོ་ཤོས": "ཆེ་ཤོས",
+   "ཡག་པོ་ཤོས": "ཡག་ཤོས",
+   "མང་པོ་ཤོས": "མང་ཤོས",
+   "ཆེན་པོ་དྲགས": "ཆེ་དྲགས",
+   "མང་པོ་དྲགས": "མང་དྲགས"
+  },
+  "source": "T&D from memory; K"
+ },
+ "copula_choice": {
+  "possession_or_location": "X་ལ་ … ཡོད / འདུག / ཡོད་རེད (never ཡིན / རེད)",
+  "identity": "X … ཡིན / རེད (never ཡོད)",
+  "experiencer_la_verbs": [
+   "ཡོད",
+   "མེད",
+   "འདུག",
+   "དགོས (need a thing)",
+   "རག",
+   "འབྱོར",
+   "དགའ་པོ་ཡོད"
+  ],
+  "identity_nouns_for_rule": [
+   "སློབ་ཕྲུག",
+   "དགེ་རྒན",
+   "སྨན་པ",
+   "བོད་པ",
+   "ཨམ་ཆི",
+   "གྲྭ་པ",
+   "ཨ་ནི",
+   "ཚོང་པ",
+   "ཞིང་པ",
+   "འབྲོག་པ",
+   "ལས་བྱེད",
+   "དམག་མི",
+   "སློབ་དཔོན",
+   "རྒྱ་གར་བ",
+   "ཨ་རི་བ",
+   "ཕྱི་རྒྱལ་བ",
+   "མི",
+   "གྲོགས་པོ",
+   "སྤུན"
+  ],
+  "source": "T&D from memory; WG (copula table)"
+ }
+}

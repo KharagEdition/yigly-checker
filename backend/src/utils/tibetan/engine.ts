@@ -87,8 +87,9 @@ interface AppliedEdit {
  * Flags are found in the corrected text; the client shows them on the ORIGINAL text. Shift each flag back
  * by the length changes of the corrections before it, and drop a flag that touches a correction (the user
  * deals with that correction first; the flag comes back on the next check if it still applies).
+ * `original` and `fixed` are the two texts; a flag whose words differ between them is dropped.
  */
-export function flagsForOriginal(flags: RuleFinding[], corrections: ReadonlyArray<AppliedEdit>): RuleFinding[] {
+export function flagsForOriginal(flags: RuleFinding[], corrections: ReadonlyArray<AppliedEdit>, original: string, fixed: string): RuleFinding[] {
   const edits = [...corrections].sort((a, b) => a.start_index - b.start_index);
   let delta = 0;
   const spans = edits.map((c) => {
@@ -103,7 +104,11 @@ export function flagsForOriginal(flags: RuleFinding[], corrections: ReadonlyArra
     if (touches) continue;
     const before = spans.filter((s) => s.fixedEnd <= f.start);
     const shift = before.length ? before[before.length - 1].deltaAfter : 0;
-    out.push({ ...f, start: f.start - shift, end: f.end - shift });
+    const start = f.start - shift;
+    const end = f.end - shift;
+    // the flagged words must be the same in both texts, or the offsets cannot be trusted
+    if (start < 0 || end > original.length || original.slice(start, end) !== fixed.slice(f.start, f.end)) continue;
+    out.push({ ...f, start, end });
   }
   return out;
 }

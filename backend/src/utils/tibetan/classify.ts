@@ -10,6 +10,7 @@ import { HONORIFIC_PAIRS } from './honorifics';
 import { DEPENDENT_FORMS, detectParticleErrors, explainParticle } from './particles';
 import { finalClass, isOpen } from './syllables';
 import { diffWords, type RawEdit } from './word-diff';
+import { detectRuleFindings } from './engine';
 
 const strip = (s: string): string => s.replace(/[་༌\s།༎]/g, '');
 const countOf = (s: string, ch: string): number => [...s].filter((c) => c === ch).length;
@@ -73,6 +74,14 @@ export function classifyEdit(edit: RawEdit, text: string): Classification {
     if (issue.start < edit.end && issue.end > edit.start && r.includes(strip(issue.suggest))) {
       return { type: 'grammar', subtype: issue.subtype, explanation: explainParticle(issue), rule: true };
     }
+  }
+
+  // 2b. Any other rule of the engine (verbs, case, spelling, honorifics …) that would make this same change:
+  // its reason is the explanation. A "possible issue" rule counts when one of its options is what was written.
+  for (const f of detectRuleFindings(text)) {
+    if (f.ruleId === 'CASE-01' || !(f.start < edit.end && f.end > edit.start)) continue;
+    const wanted = (f.action === 'flag' && f.options?.length ? f.options : [f.replacement]).map(strip).filter(Boolean);
+    if (wanted.some((w) => r.includes(w))) return { type: f.type, subtype: f.subtype, explanation: f.explanation, rule: true };
   }
 
   // 3. A plain word replaced by its honorific.

@@ -17,7 +17,8 @@ export const LEGACY_RULES: TibetanRule[] = [
     detect: (ctx) =>
       detectParticleErrors(ctx.text)
         .filter((i) => !i.risky)
-        .map((i): RuleFinding => ({ ruleId: 'CASE-01', action: 'auto', start: i.start, end: i.end, replacement: i.suggest, type: 'grammar', subtype: i.subtype, explanation: explainParticle(i) })),
+        // a 'word' issue repairs the syllable before the particle (རྣམ་ཀྱི → རྣམས་ཀྱི): that is a spelling fix
+        .map((i): RuleFinding => ({ ruleId: 'CASE-01', action: 'auto', start: i.start, end: i.end, replacement: i.suggest, type: i.target === 'word' ? 'spelling' : 'grammar', subtype: i.subtype, explanation: explainParticle(i) })),
   },
   {
     id: 'PUNCT-01',

@@ -15,7 +15,7 @@
 import type { IssueType } from '../../../types';
 
 export type RuleAction = 'auto' | 'flag';
-export type RuleGroup = 'orth' | 'punct' | 'particle' | 'case' | 'verb' | 'honorific' | 'order';
+export type RuleGroup = 'orth' | 'punct' | 'particle' | 'number' | 'case' | 'verb' | 'honorific' | 'order' | 'sentence';
 
 export interface RuleFinding {
   /** Catalogue id, e.g. 'VERB-CONN-02'. */
