@@ -35,3 +35,19 @@ describe("WEB-3: the API client refreshes from the tab-scoped token store", () =
     expect(localStorage.getItem("yigly_access_token")).toBeNull();
   });
 });
+
+describe("account deletion", () => {
+  it("sends DELETE /v1/user with the fresh Firebase token and the access token", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockResolvedValueOnce(json(200, { success: true, data: { deleted: true } }));
+
+    await apiClient.deleteAccount("fresh-firebase-token");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://api.test/v1/user");
+    expect(init.method).toBe("DELETE");
+    expect(JSON.parse(init.body)).toEqual({ firebaseToken: "fresh-firebase-token" });
+    expect(init.headers.Authorization).toBe("Bearer access-1");
+  });
+});

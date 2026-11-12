@@ -65,8 +65,6 @@
 /* Delete account: red, the one place outside writing marks that uses it (docs/design/COLORS.md). */
 .pf-btn.danger { border-color: var(--pf-red); color: var(--pf-red); font-weight: 500; }
 .pf-btn.danger:disabled { opacity: 0.45; cursor: not-allowed; }
-.pf-confirm { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--pf-red); border-radius: 10px; display: grid; gap: 10px; max-width: 460px; }
-.pf-confirm p { margin: 0; color: var(--pf-ink-2); font-size: 14px; }
 
 .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
 .pf-field label, .pf-field .pf-lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }

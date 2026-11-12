@@ -262,6 +262,14 @@ class ApiClient {
     return this.request("/v1/user/profile", { method: "PUT", body: JSON.stringify(patch) });
   }
 
+  /**
+   * Deletes the signed-in account and everything stored about it. `firebaseToken` must come from a
+   * sign-in made in the last five minutes, or the server answers 401 REAUTH_REQUIRED.
+   */
+  async deleteAccount(firebaseToken: string): Promise<void> {
+    await this.request("/v1/user", { method: "DELETE", body: JSON.stringify({ firebaseToken }) });
+  }
+
   // Documents (shared with the Android app)
   async listDocuments(): Promise<DocumentSummary[]> {
     return this.request("/v1/documents");

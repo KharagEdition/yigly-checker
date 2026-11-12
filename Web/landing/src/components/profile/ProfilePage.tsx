@@ -32,9 +32,6 @@ const STYLES: RewriteStyle[] = ["simple", "formal", "standard", "shorter", "long
 const SUPPORT = "support@yiglychecker.com";
 
 // Same order as Settings in the apps (docs/design/COLORS.md): who you are, writing, then account.
-/** Typed to confirm Delete account, so it is never done by a stray click. */
-const DELETE_WORD = "DELETE";
-
 const SECTIONS = [
   { id: "account", key: "profile.nav.account" },
   { id: "prefs", key: "profile.nav.prefs" },
@@ -142,8 +139,6 @@ export function ProfilePage() {
   const { locale, setLocale } = useLocale();
   const { user, plan, wordUsage, refreshQuota, signOut } = useAuth();
   const { profile, status, prefs, save, savePrefs } = useProfile();
-  const [deleting, setDeleting] = useState(false);
-  const [deleteTyped, setDeleteTyped] = useState("");
   const [me, setMe] = useState<Me | null>(null);
   const [region, setRegion] = useState("");
   const [voice, setVoice] = useState("");
@@ -475,40 +470,12 @@ export function ProfilePage() {
               <a className="pf-btn" href={mail("Data export request")}>
                 {t("profile.download")}
               </a>
-              <button type="button" className="pf-btn danger" onClick={() => setDeleting(true)}>
+              {/* The account is deleted on /delete-account: type DELETE, sign in again, gone at once. */}
+              <Link className="pf-btn danger" href="/delete-account">
                 {t("profile.delete")}
-              </button>
+              </Link>
             </div>
-            {deleting && (
-              <div className="pf-confirm" role="alertdialog" aria-labelledby="pf-del-title">
-                <b id="pf-del-title">{t("profile.deleteTitle")}</b>
-                <p>{t("profile.deleteBody", { word: DELETE_WORD })}</p>
-                <input
-                  id="pf-del-word"
-                  type="text"
-                  value={deleteTyped}
-                  onChange={(e) => setDeleteTyped(e.target.value)}
-                  placeholder={DELETE_WORD}
-                  autoComplete="off"
-                  aria-label={t("profile.deleteTitle")}
-                />
-                <div className="pf-row">
-                  <button type="button" className="pf-btn" onClick={() => { setDeleting(false); setDeleteTyped(""); }}>
-                    {t("profile.cancel")}
-                  </button>
-                  {deleteTyped.trim().toUpperCase() === DELETE_WORD ? (
-                    <a className="pf-btn danger" href={mail("Account deletion request")}>
-                      {t("profile.delete")}
-                    </a>
-                  ) : (
-                    <button type="button" className="pf-btn danger" disabled>
-                      {t("profile.delete")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            <p className="pf-hint">{t("profile.byEmailHint")}</p>
+            <p className="pf-hint">{t("profile.exportHint")}</p>
           </section>
         </main>
       </div>

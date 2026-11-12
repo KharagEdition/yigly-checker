@@ -134,6 +134,11 @@ const Footer = () => {
                   {t("footer.terms")}
                 </a>
               </li>
+              <li>
+                <Link href="/delete-account" className={linkClass}>
+                  {t("profile.delete")}
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

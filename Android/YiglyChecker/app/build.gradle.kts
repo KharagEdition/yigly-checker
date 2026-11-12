@@ -77,8 +77,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes -PversionCode=<n> (and optionally -PversionName=<s>); the defaults keep local builds as before.
-        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(35)
-        versionName = providers.gradleProperty("versionName").getOrElse("1.35")
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(60)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.60")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
