@@ -89,12 +89,16 @@ final class KeyboardModel: ObservableObject {
     /// app's Settings choose how the keyboard opens. The Tibetan model
     /// (Resources/tibetan.ylm, built by tools/tibetan-lm) is optional;
     /// personal learning lives in the same App Group defaults.
-    init(engine: TypingEngine = TypingEngine(
-            english: EnglishEngineFactory.make(),
-            tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
-            settings: KeyboardSettings.sharedDefaults),
+    init(engine: TypingEngine? = nil,
          api: APIClient = APIClient(),
          settings: KeyboardSettings = KeyboardSettings()) {
+        // Built here, not as a default argument: TypingEngine is @MainActor, and under
+        // Swift 5 language mode a default argument is evaluated outside the main actor
+        // ("call to main actor-isolated initializer ... in a synchronous nonisolated context").
+        let engine = engine ?? TypingEngine(
+            english: EnglishEngineFactory.make(),
+            tibetan: TibetanSuggestionEngine.bundled(defaults: KeyboardSettings.sharedDefaults),
+            settings: KeyboardSettings.sharedDefaults)
         self.engine = engine
         self.settings = settings
         self.assistant = AssistantModel(api: api)
