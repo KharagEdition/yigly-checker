@@ -1,0 +1,77 @@
+translation-bo-en-040 A,T,AL 100 95 100 | clean
+translation-bo-en-040 B 70 90 100 | phone call became "send a message"
+translation-bo-en-040 C,S 100 95 100 | clean
+translation-bo-en-040 D,AF 70 100 100 | phone call dropped
+translation-bo-en-040 E 10 30 60 | garbled, wrong meaning
+translation-bo-en-040 F 100 85 100 | correct; "make ... and make" repetitive
+translation-bo-en-040 G 100 100 100 | clean
+translation-bo-en-040 H 100 95 100 | clean
+translation-bo-en-040 I,AD,AN,AP 100 95 100 | clean
+translation-bo-en-040 J 100 100 100 | clean; clinic acceptable
+translation-bo-en-040 K,W,AB 100 95 100 | clean
+translation-bo-en-040 L,U 100 95 100 | clean
+translation-bo-en-040 M 70 90 100 | phone call became "send a message"
+translation-bo-en-040 N,V 100 95 100 | clean
+translation-bo-en-040 O 60 85 100 | appointment became "keep to allotted time"
+translation-bo-en-040 P 0 90 50 | unrelated text
+translation-bo-en-040 Q 90 90 100 | conditional restructured; meaning kept
+translation-bo-en-040 R 100 100 100 | clean
+translation-bo-en-040 X 55 90 100 | phone call dropped; adds arrive-on-time
+translation-bo-en-040 Y 0 90 50 | unrelated text
+translation-bo-en-040 Z 100 95 100 | clean
+translation-bo-en-040 AA 70 100 100 | phone call dropped
+translation-bo-en-040 AC 100 85 100 | correct; "make ... to make" repetitive
+translation-bo-en-040 AE 100 90 100 | clean; "ahead first" redundant
+translation-bo-en-040 AG 45 80 100 | phone call dropped; "wait for the time" wrong
+translation-bo-en-040 AH 100 100 100 | clean
+translation-bo-en-040 AI 100 95 100 | clean
+translation-bo-en-040 AJ 100 90 100 | clean; "need ... need" repetition
+translation-bo-en-040 AK 100 95 100 | clean
+translation-bo-en-040 AM 100 95 100 | clean
+translation-bo-en-040 AO 100 90 100 | clean; "first ... ahead" redundant
+translation-bo-en-041 A 95 100 100 | "about two months ago" fine; minor restructuring
+translation-bo-en-041 B 0 70 50 | unrelated text
+translation-bo-en-041 C 70 90 100 | "lighter" became "stronger"
+translation-bo-en-041 D,E,F,H,T,AC,AM,AO 100 95 100 | clean
+translation-bo-en-041 G 100 100 100 | clean
+translation-bo-en-041 I 30 50 80 | "setting aside time" misreads; stronger
+translation-bo-en-041 J,O,AI 100 95 100 | clean
+translation-bo-en-041 K 0 50 50 | garbled, wrong meaning
+translation-bo-en-041 L 100 90 100 | clean; "I feel that my body is" slightly stiff
+translation-bo-en-041 M 0 70 50 | unrelated text
+translation-bo-en-041 N 100 90 100 | clean; slightly stiff
+translation-bo-en-041 P 20 75 80 | limit not stop; feels unwell, opposite
+translation-bo-en-041 Q 65 75 100 | "setting a limit" instead of stopping
+translation-bo-en-041 R 70 90 100 | "lighter" became "stronger"
+translation-bo-en-041 S,AE,AF,AP 100 100 100 | clean
+translation-bo-en-041 U 75 90 100 | "lighter" became "better"
+translation-bo-en-041 V 0 70 50 | wrong meaning
+translation-bo-en-041 W 95 90 100 | "even lighter" adds slight nuance
+translation-bo-en-041 X 65 95 100 | "about" and "lighter" lost
+translation-bo-en-041 Y 0 50 50 | unrelated, garbled
+translation-bo-en-041 Z 75 85 100 | "lighter" became "healthier"
+translation-bo-en-041 AA 95 95 100 | "much" adds slight emphasis
+translation-bo-en-041 AB 55 95 100 | "about" and "lighter" lost; "better than ever" overstates
+translation-bo-en-041 AD 30 90 100 | "lighter" became "more tired", opposite
+translation-bo-en-041 AG 95 95 100 | "even lighter" slight nuance
+translation-bo-en-041 AH 0 75 50 | unrelated text
+translation-bo-en-041 AJ 65 90 100 | "lighter" became "younger"
+translation-bo-en-041 AK 75 80 100 | "lighter" became "better"; clumsy start
+translation-bo-en-041 AL 65 95 100 | "about" and "lighter" lost
+translation-bo-en-041 AN 0 50 50 | garbled, wrong meaning
+translation-bo-en-042 A,Q,AC 100 95 100 | clean
+translation-bo-en-042 B,H,J,K,O,R,T,V,X,AB,AH,AJ,AM 100 95 100 | clean
+translation-bo-en-042 C 100 100 100 | clean
+translation-bo-en-042 D 100 100 100 | clean
+translation-bo-en-042 E 100 95 100 | clean; direct quote acceptable
+translation-bo-en-042 F,N,AP 100 100 100 | clean
+translation-bo-en-042 G,I,L,S,AA,AI 100 100 100 | clean
+translation-bo-en-042 M,U,AL 100 95 100 | clean
+translation-bo-en-042 P,AF 100 95 100 | clean
+translation-bo-en-042 W 85 95 100 | "patient" replaced by "he"
+translation-bo-en-042 Y,Z 100 95 100 | clean
+translation-bo-en-042 AD,AE 100 100 100 | clean
+translation-bo-en-042 AG 0 80 50 | unrelated text
+translation-bo-en-042 AK 35 40 80 | turned into a question; patient lost; garbled
+translation-bo-en-042 AN 100 100 100 | clean
+translation-bo-en-042 AO 70 80 100 | doctor as speaker lost; "placed" awkward

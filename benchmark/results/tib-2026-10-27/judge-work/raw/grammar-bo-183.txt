@@ -1,0 +1,105 @@
+grammar-bo-729 A,C,H,Q,U,AG 65 100 100 65 | missed bsdad->bzhugs and final to->no
+grammar-bo-729 B 65 100 100 65 | missed bar-skor gyi and final no
+grammar-bo-729 D 95 25 75 80 | errors fixed (final particle dropped); many needless rewordings and honorifics added
+grammar-bo-729 E 0 75 95 25 | nothing fixed; chu-tshod changed to chu'i-tshod
+grammar-bo-729 F,N,AF 0 70 75 25 | nothing fixed; paragraphs merged
+grammar-bo-729 G 0 40 75 15 | nothing fixed; tsheg removed before shad after nga; paragraphs merged
+grammar-bo-729 I 70 0 30 10 | text corrupted with dropped letters; needless honorifics added
+grammar-bo-729 J 65 70 75 55 | missed gyi and final no; paragraphs merged
+grammar-bo-729 K 50 100 100 55 | missed du, khong gis and final no
+grammar-bo-729 L 80 55 75 55 | missed final no; zhogs misspelled zhos; paragraphs merged
+grammar-bo-729 M 65 75 90 60 | missed bzhugs and final no; gla-'khor changed to rlangs-'khor
+grammar-bo-729 O 0 10 30 15 | nothing fixed; sentence duplicated, phrases deleted, paragraphs merged
+grammar-bo-729 P 35 100 100 45 | fixed 2 of 6
+grammar-bo-729 R 100 40 70 80 | all fixed; paragraphs merged and needless honorifics for mother
+grammar-bo-729 S 50 75 95 55 | missed du, khong gis, final no; phebs for pilgrims needless
+grammar-bo-729 T 50 100 100 55 | missed gyi, du and final no
+grammar-bo-729 V 100 50 70 65 | all fixed; rgan-pa rgan-mo garbled to rgon; paragraphs merged
+grammar-bo-729 W 0 90 100 30 | nothing fixed; extra shad after 'dug
+grammar-bo-729 X 20 100 100 40 | fixed only bar-skor gyi
+grammar-bo-729 Y 50 100 100 55 | missed ergative gis twice and final no
+grammar-bo-729 Z 65 50 90 50 | missed gyi and final no; phyag-khug downgraded to lag-khug thrice
+grammar-bo-729 AA 0 100 100 30 | no error fixed
+grammar-bo-729 AB 35 75 95 40 | fixed 2 of 6; phebs for narrator's own going wrong
+grammar-bo-729 AC 65 75 90 55 | missed du and bzhugs; zhugs changed to zug
+grammar-bo-729 AD 20 100 100 40 | only ergative gis after zhig fixed
+grammar-bo-729 AE,AI 80 100 100 80 | missed final to->no
+grammar-bo-729 AH 65 40 75 45 | missed du and final no; gnang->phul wrong; paragraphs merged
+grammar-bo-729 AJ 35 65 75 40 | fixed 2 of 6; paragraphs merged; kho->khong needless
+grammar-bo-729 AK 50 100 100 55 | missed du, bzhugs and final no
+grammar-bo-729 AL 50 75 95 50 | missed gyi, bzhugs, final no; shad inserted after zhing
+grammar-bo-730 A 90 65 95 90 | lam bar-du is an acceptable fix; nye-sar rewording needless
+grammar-bo-730 B 70 100 100 80 | bag-leb gyi still wrong particle (needs kyi)
+grammar-bo-730 C 100 65 95 90 | all fixed; nye-bo and 'dzul needless changes
+grammar-bo-730 D,G,M,AH 0 100 100 50 | input unchanged; none fixed
+grammar-bo-730 F 65 85 100 75 | missed bag-leb kyi; nye-bar needless
+grammar-bo-730 H,K,N,AE,AF,AM,AN 65 100 100 80 | missed bag-leb gi->kyi
+grammar-bo-730 I 35 100 100 65 | fixed only the genitive
+grammar-bo-730 J 90 65 90 90 | lam-nas fix shifts meaning slightly; nye-bar needless
+grammar-bo-730 L 0 90 100 45 | nothing fixed; needless shad after 'dug
+grammar-bo-730 O 35 100 100 65 | fixed only the tsheg
+grammar-bo-730 P 90 60 95 75 | lam bar-du acceptable; shad inserted after zhing breaks sentence
+grammar-bo-730 Q,AJ 65 90 100 75 | missed bag-leb kyi; needless shad after 'dug
+grammar-bo-730 R 100 80 100 90 | all fixed; zos->bzas needless
+grammar-bo-730 V 100 55 95 75 | all fixed; bzhes for our own eating wrong; phye-phran->phye-ma
+grammar-bo-730 W 35 15 70 30 | one fix; phyag-lags inserted, wrong honorifics for students, tsheg error
+grammar-bo-730 X 100 45 90 70 | all fixed; phebs and bzhes for ourselves wrong
+grammar-bo-730 Y 100 65 90 80 | all fixed; bzhengs for the wind wrong
+grammar-bo-730 AA 65 35 85 50 | missed kyi; phyag-lag, bzhes, bzhengs wrongly added
+grammar-bo-730 AB 100 65 95 90 | all fixed; phye-ma and 'dzul needless
+grammar-bo-730 AD 35 90 100 55 | fixed tsheg only; needless shad
+grammar-bo-730 AL 100 35 90 60 | all fixed; many needless changes and shads inserted mid-sentence
+grammar-bo-731 A 20 50 90 40 | fixed 1 of 5; honorifics for old nomad needless
+grammar-bo-731 B 20 70 95 40 | only ngas fixed; added yin-zhes and extra shads
+grammar-bo-731 C 0 40 85 15 | nothing fixed; lo-rer and phyu misspelled, stray non-Tibetan mark inserted
+grammar-bo-731 D 60 70 95 60 | kyi after khrom is wrong; missed cing; lta-bur reworded
+grammar-bo-731 E 40 100 100 55 | fixed gyi and cing only
+grammar-bo-731 G 0 85 95 35 | nothing fixed; paragraph spacing changed
+grammar-bo-731 H 0 35 70 15 | nothing fixed; thug->thugs error, phul, paragraphs merged
+grammar-bo-731 I 20 25 70 25 | one fix; nga->ngas at start wrong, many insertions, paragraphs merged
+grammar-bo-731 J,R,AL 20 100 100 40 | fixed only rdzong-khrom gyi
+grammar-bo-731 K 100 75 100 80 | all fixed; sprod changed to sprad, wrong tense
+grammar-bo-731 L 60 100 100 65 | missed gyi and ngas
+grammar-bo-731 M 0 75 100 30 | nothing fixed; tsheg replaced space after thug
+grammar-bo-731 N 20 40 90 40 | fixed spelling only; kho->khong four times needless
+grammar-bo-731 O 60 100 100 65 | missed cing and ngas
+grammar-bo-731 P 80 75 100 80 | missed cing; added tu and yin-zhes needlessly
+grammar-bo-731 Q 40 70 75 45 | fixed 2 of 5; paragraphs merged
+grammar-bo-731 S 20 70 75 35 | fixed genitive only; paragraphs merged
+grammar-bo-731 T,AB,AH,AK 0 100 100 40 | input unchanged; none fixed
+grammar-bo-731 U 80 90 100 80 | missed ngas; dron-po->dron-mo needless
+grammar-bo-731 V 60 90 100 65 | missed cing and ngas; rgan-pa->rgan-po needless
+grammar-bo-731 W 80 60 95 65 | missed gyi; shad inserted inside color list; phebs needless
+grammar-bo-731 X 40 55 80 45 | fixed 2; smug-po deleted from list; bshad->yin
+grammar-bo-731 Y 0 75 95 25 | nothing fixed; thug->thugs error, extra shad
+grammar-bo-731 Z 80 100 100 80 | missed nga->ngas
+grammar-bo-731 AA 60 100 100 65 | missed cing and og-tu
+grammar-bo-731 AC 40 100 100 55 | missed cing, jam spelling and og-tu
+grammar-bo-731 AD 0 70 75 30 | nothing fixed; paragraphs merged
+grammar-bo-731 AE,AI 60 100 100 65 | missed ngas and og-tu
+grammar-bo-731 AF 20 100 100 45 | fixed spelling only
+grammar-bo-731 AG 80 70 75 65 | missed ngas; paragraphs merged with double shad
+grammar-bo-731 AJ 80 70 75 65 | missed ngas; paragraphs merged
+grammar-bo-732 A 35 75 100 60 | fixed gyis only; lags added, las-kar reworded
+grammar-bo-732 B 35 60 85 45 | fixed gyis; mani grangs gyis breaks the verb
+grammar-bo-732 C 0 25 50 25 | dge-rgan gsum gis adds three teachers; khyod->khyed throughout
+grammar-bo-732 D,AG,AH 35 85 100 55 | fixed gyis; bgrang misspelled as grangs; missed yang
+grammar-bo-732 E 65 70 100 70 | missed lon yang; khyed->khyod and nas added needlessly
+grammar-bo-732 F,I,O,R,Y,AE,AF,AI,AM,AN 35 100 100 65 | fixed gyis only
+grammar-bo-732 G 65 10 70 35 | missed yang; honorifics for mother's own body and waiting; stray shads
+grammar-bo-732 H 35 15 70 30 | one fix; sku-gzugs and bzhugs for mother herself wrong; many honorifics
+grammar-bo-732 J 35 5 50 10 | one fix; mani clause garbled with a Chinese character; wrong honorifics
+grammar-bo-732 K 45 50 90 55 | fixed gyis; grangs-gcog odd; dropped la and chung; sdod tense
+grammar-bo-732 L 0 85 100 40 | nothing fixed; grangs kyi misspelling
+grammar-bo-732 M 0 75 100 40 | nothing fixed; grangs kyi; khyed->khyod needless
+grammar-bo-732 N,Q,T,U,V,W,AC 0 100 100 50 | input unchanged; none fixed
+grammar-bo-732 P 35 20 80 35 | one fix; khyed for daughter throughout, wrong ergative, grangs
+grammar-bo-732 S 0 40 85 20 | nothing fixed; Devanagari and Gujarati letters injected
+grammar-bo-732 X 65 90 100 75 | mani bzla is a valid fix; missed lon yang
+grammar-bo-732 Z 35 85 100 55 | fixed gyis; bgrang misspelled as grangs
+grammar-bo-732 AA 65 70 90 60 | missed yang; sku-gzugs for mother's own body wrong
+grammar-bo-732 AB 35 10 70 30 | one fix; honorifics for mother herself and daughter throughout
+grammar-bo-732 AD 35 15 70 30 | one fix; 'grang misspelled; self honorifics added
+grammar-bo-732 AJ 35 75 95 55 | fixed gyis; bzhugs for mother's own waiting wrong
+grammar-bo-732 AK 0 80 95 45 | nothing fixed; rab inserted needlessly
+grammar-bo-732 AL 65 100 100 80 | missed lon kyang->yang

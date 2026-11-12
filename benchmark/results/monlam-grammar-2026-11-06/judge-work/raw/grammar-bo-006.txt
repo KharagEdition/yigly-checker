@@ -1,0 +1,25 @@
+grammar-bo-423 A 75 50 90 70 | honorific སྤྲད not fixed; inserted three needless shads after ཞིང/ཅིང mid-sentence
+grammar-bo-423 B 50 100 100 55 | fixed shad and ཅིང only; missed ergative ཚོས and honorific གནང
+grammar-bo-226 A,B 90 95 100 90 | ལྷ་ས་རུ is a valid la-don variant (key ལྷ་སར), less usual in prose; honorific fixed; fairly sure
+grammar-bo-407 A,B 50 50 85 80 | clean control: changed བཤད to གསུངས twice for the doctor, needless
+grammar-bo-388 B 75 100 100 75 | missed honorific བཤད→གསུངས; other two fixed
+grammar-bo-404 A 85 70 95 75 | ཡི genitive after vowel is a verse variant, not standard prose; added shad after ཞིང
+grammar-bo-404 B 85 90 100 85 | all fixed but ལྷ་ས་ཡི / ད་ལྟ་ཡི verse-style variant instead of འི; unsure acceptability
+grammar-bo-235 A 100 75 95 90 | both errors fixed; needless change དུས་སུ→དུས་ཐོག་ཏུ
+grammar-bo-355 A,B 70 100 100 75 | two allomorphs fixed; honorific རྒྱག→གནང missed
+grammar-bo-461 A 100 50 85 80 | all four fixed; added word ཡིག (སྐད་ཡིག) and a needless shad after ཞིང
+grammar-bo-461 B 100 75 90 90 | all four fixed; added word ཡིག (སྐད་ཡིག)
+grammar-bo-465 A 100 50 85 85 | all fixed; needless བཤད→གསུངས and ཁྱོད→ཁྱེད register change
+grammar-bo-465 B 100 75 90 90 | all fixed; needless ཁྱོད→ཁྱེད register change
+grammar-bo-519 A 70 85 95 70 | missed རིན་པོ་ཆེ་གིས→རིན་པོ་ཆེས; dropped final particle (ཕུལ།) instead of ཕུལ་ལོ, acceptable
+grammar-bo-519 B 85 85 95 85 | ཡིས verse variant for ཆེས; final particle dropped (ཕུལ།) rather than fixed; rest fixed
+grammar-bo-527 A 85 95 100 85 | རི་ཡི verse-style variant instead of རིའི; other two fixed
+grammar-bo-596 A 80 70 95 70 | missed ergative ཚེ་རིང་གཉིས་ཀྱིས; needless awkward བཤད→གསུངས་པ་གནང
+grammar-bo-596 B 70 100 100 70 | missed ergative and double shad ལོག།; other five fixed
+grammar-bo-669 A 65 75 95 70 | final ནོ→དོ missed; needless tense change དྲངས→འདྲེན་གྱི
+grammar-bo-669 B 70 100 100 75 | final particle ནོ→དོ missed; other two fixed
+grammar-bo-640 A 100 100 100 100 | all fixed; ཙམ་པ→རྩམ་པ corrects a real misspelling the key missed
+grammar-bo-540 A 100 60 90 85 | all fixed; needless བྱས→གནང for opening and final བཤད→གསུངས
+grammar-bo-540 B 100 80 95 90 | all fixed; needless final བཤད→གསུངས for the principal
+grammar-bo-548 A 50 100 100 50 | fixed 4 of 8; missed ཡང, གཟིགས, ergative ཚོས, ལྷ་མོས
+grammar-bo-548 B 50 100 100 50 | fixed 4 of 8 (ཡིས variant); missed ཡང, གཟིགས, ཚོས, བཞེས

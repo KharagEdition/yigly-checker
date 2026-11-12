@@ -1,0 +1,36 @@
+grammar-bo-069 E 50 90 100 50 | shad added but tsheg after ང dropped
+grammar-bo-069 F 100 75 100 95 | fixed, needless ན to ནང
+grammar-bo-069 G,H,T,AE,AF 0 100 100 60 | input unchanged, shad missing
+grammar-bo-069 L,M 100 40 75 55 | fixed, honorific ཕེབས wrongly used for self
+grammar-bo-069 Q 40 40 60 40 | verb ending changed to པས, double space
+grammar-bo-069 R 100 25 70 35 | fixed, two honorifics wrongly applied to self
+grammar-bo-069 Z 0 40 70 25 | shad missing, ངས་ཚོ error introduced
+grammar-bo-069 AL 100 75 100 90 | fixed, needless ན to ལ (valid)
+grammar-bo-069 AM 0 10 50 15 | shad missing, ergative, honorific and garbled words added
+grammar-bo-070 A,D,F,J,Q,R,U,X,Y,AM 0 100 100 60 | input unchanged, la-don error left
+grammar-bo-070 B 0 25 50 25 | error left, dropped ཕ
+grammar-bo-070 C,AG 0 40 70 25 | error left, ངས་ཚོ error introduced
+grammar-bo-070 G 0 60 85 35 | error left, ཡིན wrongly changed to ཡོད
+grammar-bo-070 H 100 40 60 45 | fixed, but tense changed to པ་ཡིན and double shad
+grammar-bo-070 K,AJ 100 60 85 60 | fixed, ཡིན wrongly changed to ཡོད
+grammar-bo-070 V,AC 0 60 90 40 | error left, ergative with intransitive verb
+grammar-bo-070 AI 0 50 60 35 | error left, verb ending changed to ཡོད
+grammar-bo-071 A 100 25 30 30 | genitive fixed, ལག་ཟས garbled into ལག་པ་ལ་ཟས
+grammar-bo-071 D,E,I,M,N,P,X,AC,AF,AH,AK,AO 0 100 100 60 | input unchanged, genitive error left
+grammar-bo-071 F 100 25 30 35 | genitive fixed, ལག་ཟས changed to handicraft
+grammar-bo-071 G 100 30 35 40 | genitive fixed, ལག་ཟས changed to skill
+grammar-bo-071 J 100 65 90 75 | fixed, needless honorific ཕྱག་ཟས
+grammar-bo-071 L,O,Y 0 65 90 40 | error left, needless honorific ཕྱག་ཟས
+grammar-bo-071 R 75 40 70 70 | genitive valid via ལགས་ཀྱི, but cooking changed to ཁ་ཟས
+grammar-bo-071 S 10 40 60 30 | ergative ཨ་མས instead of genitive, honorific change
+grammar-bo-071 T 0 10 30 10 | garbled text
+grammar-bo-071 U 0 60 70 30 | error left, dropped ལག
+grammar-bo-071 V 10 90 100 55 | changed to ཀྱི, still wrong after vowel
+grammar-bo-071 AB 0 80 80 35 | changed to ergative གྱིས, still wrong
+grammar-bo-071 AJ 100 50 70 50 | fixed, ལག་ཟས changed to odd ཕྱག་བཟས
+grammar-bo-072 A,C,H,P,R,U,V,AD,AF,AM,AO 0 100 100 60 | input unchanged, ergative error left
+grammar-bo-072 S 100 80 100 95 | fixed, needless ཨ་མར to ཨ་མ་ལ (valid)
+grammar-bo-072 W 100 50 60 75 | fixed, wrote changed to ཕུལ
+grammar-bo-072 X 0 25 40 30 | error left, wrote changed to said
+grammar-bo-072 AB 10 90 100 55 | changed to གིས, still wrong after ས
+grammar-bo-072 AJ 0 10 20 15 | error left, letter changed to རྡོ་རྗེ, garbled

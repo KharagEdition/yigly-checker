@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 export const loginSchema = z.object({
   firebaseToken: z.string().min(1, 'firebaseToken is required'),
-  fcmToken: z.string().optional(),
+  /** Saved for future push messages; nothing sends pushes yet. FCM registration tokens are ~160 chars. */
+  fcmToken: z.string().max(512, 'fcmToken is too long').regex(/^[A-Za-z0-9:_-]+$/, 'fcmToken is invalid').optional(),
+  /** Display name typed at email sign-up; used when the Firebase token has no name yet. */
+  name: z.string().trim().min(1).max(80).optional(),
 });
 
 export const refreshSchema = z.object({

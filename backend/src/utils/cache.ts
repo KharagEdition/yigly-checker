@@ -3,10 +3,25 @@
  *
  * Provides intelligent caching for AI services with:
  * - Automatic cache key generation
- * - Service-specific TTL configuration (6 hours for all services)
+ * - Confirmed answers only (the same answer 3 times), kept 1 day; grammar and translation only
  * - Graceful degradation (continues working without Redis)
  * - Hit/miss metrics for monitoring
  * - Smart deduplication of in-flight requests
+ *
+ * The cache holds users' text (the corrected text is the user's text) at a third party, shared by
+ * every user, so (security audit 2026-11-04, DATA-6):
+ * - keys are HMAC-SHA256 under a server secret (CACHE_KEY_SECRET), so a Redis dump cannot be
+ *   matched to a guessed text without the secret, and nobody outside the server can compute a key;
+ * - values are encrypted with AES-256-GCM under a key derived from the same secret, bound to their
+ *   key, so a leaked REDIS_URL reads nothing;
+ * - without CACHE_KEY_SECRET the cache stays off.
+ *
+ * Only CONFIRMED answers are reused (2026-11-10). A model can give a different answer to the same
+ * text, and a cached wrong answer would be shown to every user who checks that text. So an answer is
+ * stored only after the model gave the SAME answer to the same request CONFIRMATIONS_NEEDED times;
+ * until then every request goes to the model. The count is kept as HMACs of the answers (no text).
+ * Confirmed answers live 1 day. Only grammar and translation are cached: a rewrite (tone, humanize)
+ * should come out fresh each time, so those calls are only de-duplicated while in flight.
  */
 
 import { createClient, type RedisClientType } from 'redis';
@@ -23,27 +38,82 @@ const metrics = {
   hits: 0,
   misses: 0,
   errors: 0,
+  /** Answers that reached CONFIRMATIONS_NEEDED and were stored. */
+  confirmed: 0,
   get hitRate() { return this.hits + this.misses > 0 ? this.hits / (this.hits + this.misses) : 0; },
 };
 
 // In-flight request deduplication
 const pendingRequests = new Map<string, Promise<unknown>>();
 
-/**
- * Service-specific cache TTL configuration (in seconds)
- *
- * All AI services use 6 hours TTL for optimal balance between
- * freshness and cost savings.
- */
-const CACHE_TTL: Record<string, number> = {
-  grammar: 21600,      // 6 hours
-  tone: 21600,        // 6 hours
-  translation: 21600, // 6 hours
-  content: 21600,      // 6 hours
-};
+/** How many identical model answers make an answer safe to reuse. */
+export const CONFIRMATIONS_NEEDED = 3;
+/** How long a confirmed answer, and the count towards confirming one, is kept (seconds). */
+export const CONFIRMED_TTL_SECONDS = 24 * 3600;
+
+/** Services whose answers are cached (after confirmation). Others are only de-duplicated in flight. */
+const CACHED_SERVICES = new Set(['grammar', 'translation']);
+
+/** Bump to orphan every existing entry (new key and value format). */
+const CACHE_FORMAT = 'v3'; // v3: confirmed answers only (v2 entries were reused after one answer)
 
 /**
- * Initialize Redis connection (called once on startup)
+ * Keys for the cache, derived from CACHE_KEY_SECRET (HKDF, one key per use). Without the secret
+ * a random per-process key is used: keys stay consistent, but initCache keeps the cache off, so
+ * nothing is ever written under it.
+ */
+let derivedKeys: { hmac: Buffer; aes: Buffer } | null = null;
+function cacheKeys(): { hmac: Buffer; aes: Buffer } {
+  if (derivedKeys) return derivedKeys;
+  const secret = env.CACHE_KEY_SECRET ? Buffer.from(env.CACHE_KEY_SECRET, 'utf8') : crypto.randomBytes(32);
+  const derive = (info: string) => Buffer.from(crypto.hkdfSync('sha256', secret, Buffer.alloc(0), info, 32));
+  derivedKeys = { hmac: derive(`yigly-cache-key-${CACHE_FORMAT}`), aes: derive(`yigly-cache-value-${CACHE_FORMAT}`) };
+  return derivedKeys;
+}
+
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+/** AES-256-GCM, with the cache key as associated data so a value cannot be moved to another key. */
+export function encryptCacheValue(key: string, plaintext: string): string {
+  const iv = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv('aes-256-gcm', cacheKeys().aes, iv, { authTagLength: TAG_BYTES });
+  cipher.setAAD(Buffer.from(key, 'utf8'));
+  const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64');
+}
+
+/** The plaintext, or null when the value was not written by us under this key and secret. */
+export function decryptCacheValue(key: string, stored: string): string | null {
+  try {
+    const raw = Buffer.from(stored, 'base64');
+    if (raw.length < IV_BYTES + TAG_BYTES) return null;
+    // Only full 16-byte tags: a shorter tag is far easier to forge (GCM accepts 4 to 16 bytes).
+    const tag = raw.subarray(IV_BYTES, IV_BYTES + TAG_BYTES);
+    if (tag.length !== TAG_BYTES) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', cacheKeys().aes, raw.subarray(0, IV_BYTES), {
+      authTagLength: TAG_BYTES,
+    });
+    decipher.setAAD(Buffer.from(key, 'utf8'));
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(raw.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** Give up on Redis at startup after this long and run without the cache. */
+const CONNECT_TIMEOUT_MS = 5_000;
+/** Log repeated Redis errors at most this often. */
+const ERROR_LOG_INTERVAL_MS = 60_000;
+let lastErrorLogAt = 0;
+
+/**
+ * Initialize Redis connection (called once on startup).
+ *
+ * If Redis can't be reached within CONNECT_TIMEOUT_MS the cache is disabled
+ * for this process: the client is closed (no endless reconnect loop) and every
+ * AI call runs uncached instead of waiting on Redis.
  */
 export async function initCache(): Promise<void> {
   if (!env.REDIS_URL) {
@@ -53,6 +123,12 @@ export async function initCache(): Promise<void> {
 
   if (redisClient) return;
 
+  if (!env.CACHE_KEY_SECRET) {
+    logger.warn('CACHE_KEY_SECRET not set - cache disabled (it would hold user text unencrypted)');
+    return;
+  }
+
+  let client: RedisClient | null = null;
   try {
     // Trim whitespace and detect Upstash
     let redisUrl = env.REDIS_URL.trim();
@@ -63,31 +139,57 @@ export async function initCache(): Promise<void> {
       redisUrl = redisUrl.replace('redis://', 'rediss://');
     }
 
-    // Create client with proper socket configuration
-    if (isUpstash) {
-      redisClient = createClient({
-        url: redisUrl,
-        socket: { tls: true },
-      }) as RedisClient;
-    } else {
-      redisClient = createClient({ url: redisUrl }) as RedisClient;
-    }
+    client = createClient({
+      url: redisUrl,
+      // Fail commands immediately while disconnected instead of queueing them;
+      // a queued GET would block the AI request until Redis came back.
+      disableOfflineQueue: true,
+      socket: {
+        ...(isUpstash ? { tls: true as const } : {}),
+        connectTimeout: CONNECT_TIMEOUT_MS,
+        // Back off between reconnects after an outage (max 30s).
+        reconnectStrategy: (retries: number) => Math.min(retries * 1_000, 30_000),
+      },
+    }) as RedisClient;
 
-    redisClient.on('error', (err) => {
-      logger.error('Redis client error', { error: err.message });
+    client.on('error', (err) => {
       metrics.errors++;
+      const now = Date.now();
+      if (now - lastErrorLogAt >= ERROR_LOG_INTERVAL_MS) {
+        lastErrorLogAt = now;
+        logger.error('Redis client error', { error: err.message });
+      }
     });
 
-    await redisClient.connect();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      client.connect(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`could not connect within ${CONNECT_TIMEOUT_MS}ms`)),
+          CONNECT_TIMEOUT_MS,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
+
+    redisClient = client;
     logger.info('Redis cache initialized', {
       provider: isUpstash ? 'upstash' : 'redis',
       tls_enabled: isUpstash,
     });
   } catch (err) {
-    logger.error('Failed to initialize Redis cache', { error: (err as Error).message });
-    // Don't throw - allow app to start without cache (graceful degradation)
+    logger.error('Failed to initialize Redis cache - running without cache', {
+      error: (err as Error).message,
+    });
+    // Stop the reconnect loop; don't throw (graceful degradation).
+    if (client) await client.disconnect().catch(() => {});
     redisClient = null;
   }
+}
+
+/** The client, only while it can serve commands right now (also used by utils/shared-counter). */
+export function readyClient(): RedisClient | null {
+  return redisClient?.isReady ? redisClient : null;
 }
 
 /**
@@ -108,7 +210,8 @@ export async function closeCache(): Promise<void> {
 /**
  * Generate a cache key from service name and parameters.
  *
- * Uses MD5 hash of sorted parameters for consistent key generation.
+ * HMAC-SHA256 of the sorted parameters under the server's key: consistent for the same request,
+ * and impossible to compute (or to match to a text) without CACHE_KEY_SECRET.
  */
 export function generateCacheKey(service: string, params: Record<string, unknown>): string {
   const sortedParams = Object.keys(params)
@@ -116,24 +219,27 @@ export function generateCacheKey(service: string, params: Record<string, unknown
     .reduce((acc, key) => ({ ...acc, [key]: params[key] }), {});
 
   const hash = crypto
-    .createHash('md5')
-    .update(JSON.stringify(sortedParams))
+    .createHmac('sha256', cacheKeys().hmac)
+    .update(`${service}
+${JSON.stringify(sortedParams)}`)
     .digest('hex');
 
-  return `${service}:${hash}`;
+  return `${service}:${CACHE_FORMAT}:${hash}`;
 }
 
 /**
  * Get cached value with metrics tracking.
  */
 export async function cacheGet<T>(key: string): Promise<T | null> {
-  if (!redisClient) {
+  const client = readyClient();
+  if (!client) {
     metrics.misses++;
     return null;
   }
 
   try {
-    const data = await redisClient.get(key);
+    const stored = await client.get(key);
+    const data = stored ? decryptCacheValue(key, stored) : null;
     if (!data) {
       metrics.misses++;
       return null;
@@ -150,18 +256,14 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
 }
 
 /**
- * Set cached value with service-specific TTL.
+ * Set a cached value (encrypted, bound to its key).
  */
-export async function cacheSet(
-  key: string,
-  value: unknown,
-  service?: string
-): Promise<void> {
-  if (!redisClient) return;
+export async function cacheSet(key: string, value: unknown, ttl: number = CONFIRMED_TTL_SECONDS): Promise<void> {
+  const client = readyClient();
+  if (!client) return;
 
   try {
-    const ttl = service ? CACHE_TTL[service] ?? 21600 : 21600;
-    await redisClient.setEx(key, ttl, JSON.stringify(value));
+    await client.setEx(key, ttl, encryptCacheValue(key, JSON.stringify(value)));
   } catch (err) {
     logger.warn('Cache set failed', { key, error: (err as Error).message });
     metrics.errors++;
@@ -172,10 +274,11 @@ export async function cacheSet(
  * Delete cached value.
  */
 export async function cacheDel(key: string): Promise<void> {
-  if (!redisClient) return;
+  const client = readyClient();
+  if (!client) return;
 
   try {
-    await redisClient.del(key);
+    await client.del(key);
   } catch (err) {
     logger.warn('Cache delete failed', { key, error: (err as Error).message });
     metrics.errors++;
@@ -186,7 +289,7 @@ export async function cacheDel(key: string): Promise<void> {
  * Check if cache is available.
  */
 export function isCacheAvailable(): boolean {
-  return redisClient?.isOpen ?? false;
+  return redisClient?.isReady ?? false;
 }
 
 /**
@@ -200,31 +303,77 @@ export function getCacheMetrics() {
 }
 
 /**
+ * Count one model answer towards confirming it. Returns true when this answer has now been given
+ * CONFIRMATIONS_NEEDED times (and stores it), false otherwise or when Redis is down.
+ */
+async function recordAnswer(cacheKey: string, answerId: string, value: unknown): Promise<boolean> {
+  const client = readyClient();
+  if (!client) return false;
+  const votesKey = `${cacheKey}:votes`;
+  // The answer is named by an HMAC, so the count holds no text.
+  const field = crypto.createHmac('sha256', cacheKeys().hmac).update(answerId).digest('hex').slice(0, 32);
+  try {
+    const [count] = (await client
+      .multi()
+      .hIncrBy(votesKey, field, 1)
+      .expire(votesKey, CONFIRMED_TTL_SECONDS)
+      .exec()) as unknown as [number, unknown];
+    if (Number(count) < CONFIRMATIONS_NEEDED) return false;
+    await cacheSet(cacheKey, value, CONFIRMED_TTL_SECONDS);
+    await client.del(votesKey);
+    metrics.confirmed++;
+    return true;
+  } catch (err) {
+    logger.warn('Cache vote failed', { key: cacheKey, error: (err as Error).message });
+    metrics.errors++;
+    return false;
+  }
+}
+
+export interface CacheOptions<T> {
+  /** Neither read nor write the cache (and no deduplication): for requests that must be new ("3 more"
+   *  tone versions) or hold one user's own data (a custom-voice sample). */
+  bypass?: boolean;
+  /** What makes two answers "the same" (default: the whole value as JSON). Leave out timings and the model. */
+  answerOf?: (value: T) => unknown;
+  /** Called when the value came from the cache (a confirmed answer). */
+  onHit?: () => void;
+}
+
+/**
  * Execute a function with caching and request deduplication.
  *
  * This is the primary caching function for AI services:
- * 1. Check cache - return if hit
+ * 1. Check the cache (grammar, translation) - return a confirmed answer if there is one
  * 2. Check for in-flight request - wait if exists
- * 3. Execute function and cache result
+ * 3. Execute function and count its answer; store it once it has been confirmed
  *
  * @template T The result type
  * @param service - Service name for TTL selection
  * @param params - Parameters to generate cache key
  * @param fn - Async function to execute if cache miss
+ * @param options - see CacheOptions
  * @returns Cached or computed result
  */
 export async function withCache<T>(
   service: string,
   params: Record<string, unknown>,
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
+  options: CacheOptions<T> = {},
 ): Promise<T> {
-  const cacheKey = generateCacheKey(service, params);
+  if (options.bypass) return fn();
 
-  // Try cache first
-  const cached = await cacheGet<T>(cacheKey);
-  if (cached) {
-    logger.debug(`Cache hit for ${service}`, { key: cacheKey });
-    return cached;
+  const cacheKey = generateCacheKey(service, params);
+  const cacheable = CACHED_SERVICES.has(service);
+
+  // Try cache first: only confirmed answers are ever stored.
+  if (cacheable) {
+    const cached = await cacheGet<T>(cacheKey);
+    if (cached) {
+      logger.debug(`Cache hit for ${service}`, { key: cacheKey });
+      options.onHit?.();
+      return cached;
+    }
   }
 
   // Check for in-flight request (deduplication)
@@ -233,9 +382,12 @@ export async function withCache<T>(
     return pendingRequests.get(cacheKey)! as Promise<T>;
   }
 
-  // Execute and cache
+  // Execute, then count the answer towards confirming it
   const promise = fn().then(async (result) => {
-    await cacheSet(cacheKey, result, service);
+    if (cacheable) {
+      const answer = options.answerOf ? options.answerOf(result) : result;
+      await recordAnswer(cacheKey, JSON.stringify(answer), result);
+    }
     return result;
   }).finally(() => {
     pendingRequests.delete(cacheKey);
@@ -243,4 +395,9 @@ export async function withCache<T>(
 
   pendingRequests.set(cacheKey, promise);
   return promise as Promise<T>;
+}
+
+/** A short fingerprint of a prompt and model, for cache keys: a new prompt or model never reuses old answers. */
+export function cacheVersion(...parts: Array<string | undefined>): string {
+  return crypto.createHash('sha256').update(parts.map((p) => p ?? '').join(' ')).digest('hex').slice(0, 12);
 }

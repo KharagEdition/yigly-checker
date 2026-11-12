@@ -1,0 +1,122 @@
+translation-bo-en-268 A 55 85 95 | town, accounting classes, rainy season, "cannot afford": several errors
+translation-bo-en-268 B 95 90 100 | accurate; all paragraphs merged
+translation-bo-en-268 C 82 92 100 | morning dropped; "before roads are cleared" inverted
+translation-bo-en-268 D 65 88 95 | returned home, devotion meals, timing inverted, afternoon dropped
+translation-bo-en-268 E 98 96 100 | clean
+translation-bo-en-268 F 97 95 100 | clean
+translation-bo-en-268 G 5 70 40 | different story; mostly invented
+translation-bo-en-268 H 98 96 100 | clean
+translation-bo-en-268 I 95 95 100 | "rupees" for yuan; otherwise clean
+translation-bo-en-268 J 98 95 100 | clean
+translation-bo-en-268 K 98 95 100 | clean
+translation-bo-en-268 L 98 95 100 | clean
+translation-bo-en-268 M 82 88 100 | "upper primary", evenings, tense shift, "every day"
+translation-bo-en-268 N 97 95 100 | clean
+translation-bo-en-268 O 95 95 100 | "ngultrum" for yuan; otherwise clean
+translation-bo-en-268 P 88 90 100 | Lungpa, Dzong; turn-taking dropped; ngultrum
+translation-bo-en-268 Q 96 94 100 | "close again" slight
+translation-bo-en-268 R 85 94 100 | high school; "before the roads open" inverted
+translation-bo-en-268 S 97 95 100 | clean
+translation-bo-en-268 T 98 95 100 | clean
+translation-bo-en-268 U 98 95 100 | clean
+translation-bo-en-268 V 0 40 20 | unrelated monastery text
+translation-bo-en-268 W 92 92 100 | "Longba" name; supplement dropped
+translation-bo-en-268 X 90 93 100 | "Longba", upper dropped; supplement dropped
+translation-bo-en-268 Y 97 95 100 | clean; "young men" minor
+translation-bo-en-268 Z 0 20 20 | garbled "virtue" text
+translation-bo-en-268 AA 98 95 100 | clean
+translation-bo-en-268 AB 97 95 100 | clean
+translation-bo-en-268 AC 20 85 70 | invented details: one teacher, retired teacher, 300 thousand
+translation-bo-en-268 AD 92 92 100 | "Dzongthak" calque; rupees
+translation-bo-en-268 AE 94 95 100 | "mountain passes" for road
+translation-bo-en-268 AF 88 88 100 | merged; high school; community center
+translation-bo-en-268 AG 98 95 100 | clean
+translation-bo-en-268 AH 95 95 100 | rupees; otherwise clean
+translation-bo-en-268 AI 40 80 90 | teachers from monastery, evenings, timing and salary garbled
+translation-bo-en-268 AJ 40 80 90 | after classes, road repaired, young men teach: garbled
+translation-bo-en-268 AK 50 85 90 | kindergarten, teacher for monk, home cooking
+translation-bo-en-268 AL 88 94 100 | "before the roads reopen" inverted
+translation-bo-en-268 AM 97 94 100 | clean
+translation-bo-en-268 AN 96 92 100 | clean; slightly stiff
+translation-bo-en-268 AO 55 70 90 | monastery youths, at home, leader's line and timing wrong
+translation-bo-en-269 A 85 92 100 | motorcycle for train; "3 o'clock" for hours
+translation-bo-en-269 B 82 92 100 | flagpole brought in, dog lost; "3 o'clock"
+translation-bo-en-269 C 0 40 30 | garbled unrelated text
+translation-bo-en-269 D 68 90 100 | evening, grey, fire, three o'clock, roof replaced
+translation-bo-en-269 E 95 95 100 | kitchen for stove; otherwise clean
+translation-bo-en-269 F 97 95 100 | clean
+translation-bo-en-269 G 40 85 100 | curtain, overturned vessels, sheet landed among us, ending changed
+translation-bo-en-269 H 5 50 40 | garbled wind-energy text
+translation-bo-en-269 I 98 95 100 | clean
+translation-bo-en-269 J 95 95 100 | candles for butter lamp
+translation-bo-en-269 K 82 93 100 | flagpole, "secured" water, candles, leaves
+translation-bo-en-269 L 98 96 100 | clean
+translation-bo-en-269 M 62 75 100 | trellis, fireball, mani stones, "everything flew off", door panels
+translation-bo-en-269 N 78 92 100 | tarps, stored water, roaring fire, candle, screamed
+translation-bo-en-269 O 0 60 30 | unrelated Dharma text
+translation-bo-en-269 P 50 88 100 | grey, laundry lines, fire engine, Auntie incense, town
+translation-bo-en-269 Q 98 96 100 | clean
+translation-bo-en-269 R 20 80 80 | tent, herders, morning, thunder: mostly wrong
+translation-bo-en-269 S 15 85 60 | red sky, mother gave birth, snow: garbled
+translation-bo-en-269 T 98 95 100 | clean
+translation-bo-en-269 U 80 90 100 | canvas, whirlwind, children "tired"
+translation-bo-en-269 V 85 93 100 | tarpaulin, candle on floor, "froze"
+translation-bo-en-269 W 98 96 100 | clean
+translation-bo-en-269 X 98 95 100 | clean
+translation-bo-en-269 Y 95 94 100 | "women cooked food" for tea
+translation-bo-en-269 Z 98 96 100 | clean
+translation-bo-en-269 AA 98 95 100 | clean
+translation-bo-en-269 AB 78 85 100 | curtains, "took out the mantras", town
+translation-bo-en-269 AC 93 96 100 | "grown dark" for yellow sky
+translation-bo-en-269 AD 85 93 100 | "three o'clock" for hours; leaves
+translation-bo-en-269 AE 88 95 100 | dog dropped; "sat close to me"
+translation-bo-en-269 AF 62 92 100 | shutters, sealed openings, Mom cooking, roof repaired
+translation-bo-en-269 AG 82 93 100 | tarpaulin, candles, mala beads, veranda
+translation-bo-en-269 AH 98 96 100 | clean
+translation-bo-en-269 AI 92 90 100 | "fire wheel" calque for train
+translation-bo-en-269 AJ 98 95 100 | clean
+translation-bo-en-269 AK 98 96 100 | clean
+translation-bo-en-269 AL 98 96 100 | clean
+translation-bo-en-269 AM 15 75 70 | red scarves, birds, gate: mostly wrong
+translation-bo-en-269 AN 95 95 100 | "three" trees dropped
+translation-bo-en-269 AO 5 75 50 | unrelated story
+translation-bo-en-270 A 93 95 100 | "medical forms"; review nuance shifted
+translation-bo-en-270 B 88 92 100 | "last year" added; literal "eleventh month"
+translation-bo-en-270 C 93 95 100 | "medical forms"; review nuance shifted
+translation-bo-en-270 D 72 92 100 | receipt, "last month", any revisions, "this email"
+translation-bo-en-270 E 92 93 100 | dollars; "revisions by the client"
+translation-bo-en-270 F 90 90 100 | health certificate; "November last month" odd
+translation-bo-en-270 G 95 95 100 | Nu. currency; otherwise clean
+translation-bo-en-270 H 96 96 100 | rupees; otherwise clean
+translation-bo-en-270 I 94 95 100 | "revisions by the client" slight shift
+translation-bo-en-270 J 50 70 90 | per form, lunar month, merchants' customers, messaging
+translation-bo-en-270 K 93 88 100 | "Due to the translation" awkward; dollars
+translation-bo-en-270 L 95 96 100 | "brochure" drops health
+translation-bo-en-270 M 92 92 100 | "last November" odd
+translation-bo-en-270 N 90 95 100 | "any corrections" for one round
+translation-bo-en-270 O 15 70 70 | pages and copies, archive: mostly wrong
+translation-bo-en-270 P 90 95 100 | "attached document" drops health
+translation-bo-en-270 Q 15 65 70 | deposit slip, lines, audio: mostly wrong
+translation-bo-en-270 R 96 95 100 | clean; RMB
+translation-bo-en-270 S 35 70 90 | ticket, July, hygiene words, some corrections
+translation-bo-en-270 T 98 96 100 | clean
+translation-bo-en-270 U 45 85 100 | postage stamps, lines, copies, lunar month
+translation-bo-en-270 V 98 96 100 | clean
+translation-bo-en-270 W 5 80 70 | letterhead dimensions: unrelated
+translation-bo-en-270 X 92 94 100 | "Health Bureau's documents" off
+translation-bo-en-270 Y 96 95 100 | rupees; otherwise clean
+translation-bo-en-270 Z 98 96 100 | clean
+translation-bo-en-270 AA 82 92 100 | health leaflet dropped; text message for email
+translation-bo-en-270 AB 96 96 100 | rupees; otherwise clean
+translation-bo-en-270 AC 98 95 100 | clean
+translation-bo-en-270 AD 88 94 100 | "nutrition labels" wrong
+translation-bo-en-270 AE 95 95 100 | Ngultrum; "medical documents"
+translation-bo-en-270 AF 80 85 100 | service document, Tibetan calendar, bracket placeholders
+translation-bo-en-270 AG 94 95 100 | rupees; review nuance shifted
+translation-bo-en-270 AH 90 94 100 | "Record No." for invoice
+translation-bo-en-270 AI 94 93 100 | "last month" slight addition
+translation-bo-en-270 AJ 90 90 100 | medical certificates; "November last month"
+translation-bo-en-270 AK 97 95 100 | clean
+translation-bo-en-270 AL 0 20 20 | garbled unrelated text
+translation-bo-en-270 AM 97 94 100 | clean
+translation-bo-en-270 AN 5 75 60 | tracking number/warehouse: unrelated

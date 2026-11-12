@@ -1,0 +1,7 @@
+grammar-bo-162 A,B 90 70 80 90 | both fixed, but genitive via added ཚོ (ཞིང་པ་ཚོའི) makes farmer plural
+grammar-bo-009 A,B 0 100 100 50 | missing ergative ངས not fixed; returned unchanged
+grammar-bo-054 A,B 50 100 100 60 | fixed བཞེས but left plain ཁ་ལག instead of ཞལ་ལག
+grammar-bo-159 A,B 95 95 100 95 | ཁྲོམ་ལ valid alternative to ཁྲོམ་དུ for destination
+grammar-bo-112 A 60 60 95 60 | archaic ཡི genitive instead of འི (unsure); needless ལང→ལངས་ཀྱི change
+grammar-bo-112 B 100 70 95 80 | genitive fixed; needless ལང་གི→ལངས་ཀྱི change (unsure if acceptable)
+grammar-bo-145 A,B 70 100 100 75 | tsheg fixed; kept གི where key wants ཡི (colloquial གི common, unsure)

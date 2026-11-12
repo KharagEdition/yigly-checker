@@ -1,0 +1,43 @@
+grammar-bo-193 A,B,C,D,G,H,K,O,P,Q,R,V,W,AC,AF,AI,AM,AN 50 100 100 65 | ergative fixed; connective ཞིང not changed to ཤིང
+grammar-bo-193 E 0 15 30 15 | garbled ཁོས་མོ་ཞལ་ཕྱག, verb changed to བཟས; connective not fixed
+grammar-bo-193 F 100 50 60 65 | both fixed; བཟོས changed to བཟས (cooked to ate)
+grammar-bo-193 I,AH 50 75 100 50 | ergative fixed; connective not; removed required tsheg in སོང་།
+grammar-bo-193 J 0 85 100 45 | neither error fixed; added shad and double space
+grammar-bo-193 L 50 100 100 65 | connective fixed; missing ergative not fixed
+grammar-bo-193 M 0 40 70 30 | garbled ཁོ་མོ་རེས, added ལགས་ཀྱིས; connective not fixed
+grammar-bo-193 N,S,AD,AE 0 100 100 45 | returned unchanged; both errors remain
+grammar-bo-193 X 75 40 60 60 | ཁོ་མོ changed to ཁོང, སོང replaced by བྱས
+grammar-bo-193 AA 0 60 90 30 | neither fixed; removed correct ergative from ཨ་མས
+grammar-bo-193 AB 0 50 70 30 | neither fixed; སོང wrongly changed to ཕེབས
+grammar-bo-193 AG 10 10 20 10 | garbled throughout: ཁོས་མོས, ཞལ་ཕྱག, ཨིས་ཇིས
+grammar-bo-193 AJ 100 70 95 85 | both fixed; ཁ་ལག changed to ཟས, added shad
+grammar-bo-194 A,C,D,F,G,H,I,J,K,L,M,N,P,R,S,T,U,V,W,X,Y,AA,AB,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,AO 0 100 100 60 | returned unchanged; connective ཅིང not fixed
+grammar-bo-194 B,Q 0 60 80 30 | connective not fixed; ཁོ་མོ garbled to ཁོས་མོ
+grammar-bo-194 E,AC 0 70 90 50 | connective not fixed; needless honorific ཕྱག་ལས
+grammar-bo-194 O 0 85 100 55 | connective not fixed; needless ལས་ཀར contraction
+grammar-bo-194 Z 0 60 85 50 | connective not fixed; predicate reworded བརྩོན་འགྲུས་ཡོད
+grammar-bo-194 AN 0 35 80 45 | connective not fixed; honorific and predicate reworded
+grammar-bo-195 A,AA 0 100 100 60 | returned unchanged; ergative not fixed
+grammar-bo-195 C 70 30 60 40 | ཁོང་གིས valid but plural dropped; self-honorific ཕེབས, humble ཕུལ misused
+grammar-bo-195 E 100 65 85 75 | fixed; ending changed to སྤྲད་པ་ཡིན
+grammar-bo-195 F 100 35 75 50 | fixed; self-honorific ཕེབས for we, humble ཕུལ misused
+grammar-bo-195 G 100 55 85 65 | fixed; verb changed to humble ཕུལ་བ misused
+grammar-bo-195 H,L,P,Q,T,AL 100 80 95 90 | fixed; needless but fitting honorific གནང
+grammar-bo-195 J,M,S,W,AB,AF 100 60 85 70 | fixed; humble ཕུལ wrongly used for giving to us
+grammar-bo-195 K 30 30 70 20 | ངས་ཚོ garbled, double ergative ཚོས་གིས
+grammar-bo-195 O 0 80 95 55 | ergative not fixed; needless honorific གནང
+grammar-bo-195 U 20 35 70 30 | ཁོང་ཚིས misspelled; self-honorific ཕེབས, ཕུལ misused
+grammar-bo-195 V 0 75 100 45 | ergative not fixed; removed required tsheg in བྱུང་།
+grammar-bo-195 Z,AN 0 60 85 45 | ergative not fixed; humble ཕུལ misused
+grammar-bo-195 AD 100 50 85 65 | fixed; self-honorific ཕེབས for we, needless གནང
+grammar-bo-195 AE 100 65 85 75 | fixed; ending changed to སྤྲད་གནང
+grammar-bo-195 AH 20 15 50 15 | wrong ང་ཚོས, ཕེབས, double ergative, ཞོགས misspelled
+grammar-bo-195 AI 0 50 70 30 | ergative not fixed; ཇ garbled to ཇིས
+grammar-bo-195 AM 0 40 80 35 | ergative not fixed; self-honorific ཕེབས, ཕུལ misused
+grammar-bo-196 B,C,D,M,U,X,AA 0 100 100 60 | returned unchanged; genitive not fixed
+grammar-bo-196 H 0 50 60 30 | genitive not fixed; ལོན garbled to ལོའི
+grammar-bo-196 I,L 0 75 100 45 | genitive not fixed; removed required tsheg in སོང་།
+grammar-bo-196 P,AL 10 90 100 50 | changed to wrong allomorph གྱི; should be ཀྱི after ད
+grammar-bo-196 AE 0 70 60 40 | genitive changed to ergative གིས, wrong and meaning shifts
+grammar-bo-196 AI 0 60 85 35 | genitive not fixed; added stray པ
+grammar-bo-196 AN 100 70 90 75 | fixed; ལོ་ལྔ reordered to ལྔ་ལོ needlessly

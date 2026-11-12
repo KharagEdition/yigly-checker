@@ -1,0 +1,377 @@
+import Foundation
+
+/// Everything the keyboard does with a key press, with no UI attached, so the
+/// typing rules can be unit-tested on any platform. The keyboard target's
+/// `KeyboardModel` wraps this for SwiftUI.
+@MainActor
+public final class TypingEngine {
+    public enum Script: String, Sendable { case english, tibetan }
+    public enum Shift: Sendable { case off, once, locked }
+
+    public private(set) var script: Script
+    public private(set) var wylie: Bool
+    public private(set) var page: KeyboardPage = .letters
+    public private(set) var shift: Shift = .off
+    public private(set) var subjoinArmed = false
+    public private(set) var suggestions: [Suggestion] = []
+    /// Latin keys typed in Wylie mode that haven't been committed yet.
+    public private(set) var wylieBuffer = ""
+
+    /// The text field. Set by the keyboard's view controller.
+    public weak var document: TextDocument?
+    /// What the current field allows, set by the keyboard for each field (`FieldPrivacy`).
+    /// In password, PIN and no-autocorrect fields nothing is learned; in password and
+    /// no-autocorrect fields the suggestion bar and autocorrect are off.
+    public var privacy: FieldPrivacy = .normal
+    /// Called for the 🌐 key.
+    public var onNextKeyboard: (() -> Void)?
+
+    private let english: SuggestionEngine
+    /// Tibetan suggestions and autocorrect; nil when the build ships no model.
+    private let tibetan: SuggestionEngine?
+    private let settings: UserDefaults
+    private let now: () -> Date
+    private let doubleTapInterval: TimeInterval = 0.35
+
+    private var lastShiftTap = Date.distantPast
+    private var lastStackTap = Date.distantPast
+    private var subjoinLocked = false
+    /// The last space typed a tsheg (a second space turns it into a real space).
+    private var spaceTypedTsheg = false
+    /// Set right after an autocorrection so the next backspace can undo it.
+    private var undoableAutocorrect: (typed: String, replacement: String, separator: String)?
+
+    public init(english: SuggestionEngine, tibetan: SuggestionEngine? = nil, settings: UserDefaults = .standard,
+                now: @escaping () -> Date = Date.init) {
+        self.english = english
+        self.tibetan = tibetan
+        self.settings = settings
+        self.now = now
+        self.script = Script(rawValue: settings.string(forKey: "script") ?? "") ?? .tibetan
+        self.wylie = settings.bool(forKey: "wylie")
+    }
+
+    /// Shift changes letter case in English and in Wylie (EWTS uses capitals
+    /// for retroflex letters); the Tibetan standard layout has its own shift layer.
+    public var shiftAppliesCase: Bool {
+        page == .letters && (script == .english || wylie)
+    }
+
+    /// Live Tibetan rendering of the Wylie buffer, for the suggestion bar.
+    public var wyliePreview: String {
+        WylieConverter.toTibetan(wylieBuffer)
+    }
+
+    // MARK: - Keys
+
+    public func handle(_ action: KeyAction) {
+        // Only the very next backspace may undo an autocorrection.
+        if action != .backspace { undoableAutocorrect = nil }
+        if action != .space { spaceTypedTsheg = false }
+
+        switch action {
+        case .text(let text):
+            insert(text)
+        case .backspace:
+            backspace()
+        case .shift:
+            let time = now()
+            if shift == .once, time.timeIntervalSince(lastShiftTap) < doubleTapInterval {
+                shift = .locked
+            } else {
+                shift = shift == .off ? .once : .off
+            }
+            lastShiftTap = time
+        case .space:
+            space()
+        case .returnKey:
+            commitWylie()
+            resetStack()
+            document?.insertText("\n")
+        case .nextKeyboard:
+            commitWylie()
+            onNextKeyboard?()
+        case .page(let newPage):
+            commitWylie()
+            page = newPage
+        case .switchScript:
+            commitWylie()
+            script = script == .english ? .tibetan : .english
+            page = .letters
+            shift = .off
+            resetStack()
+            settings.set(script.rawValue, forKey: "script")
+        case .toggleWylie:
+            commitWylie()
+            wylie.toggle()
+            page = .letters
+            shift = .off
+            resetStack()
+            settings.set(wylie, forKey: "wylie")
+        case .subjoin:
+            // Tap: the next consonant stacks. Double-tap: keep stacking until a non-consonant.
+            let time = now()
+            if subjoinArmed, time.timeIntervalSince(lastStackTap) < doubleTapInterval {
+                subjoinLocked = true
+            } else {
+                subjoinArmed.toggle()
+                subjoinLocked = false
+            }
+            lastStackTap = time
+        }
+        // Don't let auto-capitalization undo a Shift the user just turned off.
+        refresh(autoCapitalize: action != .shift)
+    }
+
+    /// Types `text` as is (an emoji or a clipboard item): no case, no stacking, no autocorrect.
+    /// A pending Wylie syllable is committed first.
+    public func insertLiteral(_ text: String) {
+        guard let doc = document else { return }
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.insertText(text)
+        refresh()
+    }
+
+    /// Moves the cursor by `offset` UTF-16 units (space-bar slide). A pending Wylie syllable is committed first.
+    public func moveCursor(by offset: Int) {
+        guard let doc = document else { return }
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
+        commitWylie()
+        resetStack()
+        doc.moveCursor(by: offset)
+        refresh()
+    }
+
+    /// The user tapped a suggestion: it replaces the word being typed.
+    public func choose(_ suggestion: Suggestion) {
+        guard let doc = document else { return }
+        if script == .tibetan {
+            chooseTibetan(suggestion, in: doc)
+            return
+        }
+        let context = TypingContext(textBeforeCursor: doc.textBeforeCursor)
+        if suggestion.kind == .verbatim && privacy.mayLearn { english.learn(suggestion.text) }
+        replaceCurrentWord(context.currentWord, with: suggestion.text)
+        doc.insertText(" ")
+        undoableAutocorrect = nil
+        refresh()
+    }
+
+    private func chooseTibetan(_ suggestion: Suggestion, in doc: TextDocument) {
+        commitWylie()
+        let before = doc.textBeforeCursor
+        let context = TypingContext.tibetan(textBeforeCursor: before)
+        if suggestion.kind == .verbatim && privacy.mayLearn { tibetan?.learn(suggestion.text) }
+        replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text)
+        doc.insertText(TibetanScript.tsheg)
+        observeCommit(suggestion.text, context: context)
+        undoableAutocorrect = nil
+        spaceTypedTsheg = true
+        refresh()
+    }
+
+    /// The syllable before the cursor is complete (tsheg or space typed after
+    /// it): autocorrect it if that's on and the engine is sure, then learn it.
+    private func commitTibetanSyllable(in doc: TextDocument, separator: String) {
+        let before = doc.textBeforeCursor
+        let context = TypingContext.tibetan(textBeforeCursor: before)
+        var committed = context.currentWord
+        if autocorrectOn, !context.currentWord.isEmpty,
+           let fix = tibetan?.autocorrection(for: context.currentWord, context: context),
+           fix != context.currentWord {
+            let typed = TibetanText.trailingSyllable(before)
+            replaceCurrentWord(typed, with: fix)
+            undoableAutocorrect = (typed, fix, separator)
+            committed = fix
+        }
+        doc.insertText(separator)
+        observeCommit(committed, context: context)
+    }
+
+    /// The app's `autocorrect` setting (KeyboardSettings.Key.autocorrect), read on each use
+    /// so the switch applies without reloading the keyboard; never in a private field.
+    private var autocorrectOn: Bool {
+        privacy.maySuggest && (settings.object(forKey: KeyboardSettings.Key.autocorrect) as? Bool ?? true)
+    }
+
+    private func observeCommit(_ text: String, context: TypingContext) {
+        guard privacy.mayLearn, let observer = tibetan as? CommitObserving else { return }
+        var history = context.previousWords
+        // A tapped word or a split fix can hold several syllables.
+        for syllable in text.components(separatedBy: TibetanScript.tsheg) where !syllable.isEmpty {
+            observer.didCommit(syllable, context: TypingContext(currentWord: syllable, previousWords: history))
+            history = Array((history + [syllable]).suffix(3))
+        }
+    }
+
+    // MARK: - Typing
+
+    private func insert(_ text: String) {
+        guard let doc = document else { return }
+        let cased = shiftAppliesCase && shift != .off ? text.uppercased() : text
+        switch script {
+        case .english:
+            doc.insertText(cased)
+        case .tibetan where wylie && page == .letters:
+            wylieBuffer += cased
+            // A shad ends the syllable: convert and commit right away.
+            if text == "/" { commitWylie() }
+        case .tibetan:
+            insertTibetan(text, into: doc)
+        }
+        if shift == .once { shift = .off }
+    }
+
+    private func insertTibetan(_ text: String, into doc: TextDocument) {
+        let before = doc.textBeforeCursor
+        if text == TibetanScript.shad {
+            let shad = TibetanScript.shadInsertion(after: before)
+            for _ in 0..<shad.deleteBackward { doc.deleteBackward() }
+            doc.insertText(shad.insert)
+            resetStack()
+            return
+        }
+        if text == TibetanScript.tsheg, TibetanScript.isAfterSyllable(before) {
+            resetStack()
+            commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
+            return
+        }
+        let isConsonantKey = text.unicodeScalars.first.map(TibetanScript.isConsonant) ?? false
+        if subjoinArmed {
+            if !TibetanScript.canStack(after: before) {
+                // Nothing to stack under: a stray Stack tap does nothing, and doesn't linger.
+                resetStack()
+            } else if isConsonantKey || !subjoinLocked, let stacked = Self.stacked(text) {
+                // A locked Stack only stacks consonants; the vowel-key variants
+                // (ུ -> wa-zur etc.) need an explicit single tap.
+                doc.insertText(stacked)
+                if !subjoinLocked { subjoinArmed = false }
+                return
+            }
+        }
+        doc.insertText(text)
+        // A vowel, tsheg or mark ends a locked stack.
+        if let scalar = text.unicodeScalars.first, !TibetanScript.isConsonant(scalar) {
+            resetStack()
+        }
+    }
+
+    /// The Stack form of a key's text. Long-press alternates can be several
+    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it.
+    private static func stacked(_ text: String) -> String? {
+        guard let first = text.unicodeScalars.first,
+              let head = TibetanScript.subjoined(String(first)) else { return nil }
+        return head + String(text.unicodeScalars.dropFirst())
+    }
+
+    private func space() {
+        guard let doc = document else { return }
+        if script == .tibetan {
+            resetStack()
+            if wylie && !wylieBuffer.isEmpty {
+                commitWylie(separator: TibetanScript.tsheg)
+                spaceTypedTsheg = true
+            } else if spaceTypedTsheg, doc.textBeforeCursor.hasSuffix(TibetanScript.tsheg) {
+                // Second space in a row: the tsheg becomes a real space.
+                doc.deleteBackward()
+                doc.insertText(" ")
+                spaceTypedTsheg = false
+            } else if TibetanScript.isAfterSyllable(doc.textBeforeCursor) {
+                // Tibetan separates syllables with a tsheg.
+                commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
+                spaceTypedTsheg = true
+            } else {
+                doc.insertText(" ")
+            }
+            return
+        }
+
+        // Double space after a word -> ". " (standard iOS behaviour).
+        let before = doc.textBeforeCursor
+        if before.hasSuffix(" "), let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
+            doc.deleteBackward()
+            doc.insertText(". ")
+            shift = .once
+            return
+        }
+
+        let context = TypingContext(textBeforeCursor: before)
+        if autocorrectOn, let fix = english.autocorrection(for: context.currentWord, context: context),
+           fix != context.currentWord {
+            replaceCurrentWord(context.currentWord, with: fix)
+            undoableAutocorrect = (context.currentWord, fix, " ")
+        }
+        doc.insertText(" ")
+    }
+
+    private func backspace() {
+        guard let doc = document else { return }
+        if wylie && !wylieBuffer.isEmpty {
+            wylieBuffer.removeLast()
+            return
+        }
+        if let undo = undoableAutocorrect,
+           doc.textBeforeCursor.hasSuffix(undo.replacement + undo.separator) {
+            // Undo the autocorrection and remember the word the user meant.
+            doc.deleteBackward()
+            replaceCurrentWord(undo.replacement, with: undo.typed)
+            if privacy.mayLearn { (script == .tibetan ? tibetan : english)?.learn(undo.typed) }
+            undoableAutocorrect = nil
+            return
+        }
+        undoableAutocorrect = nil
+        doc.deleteBackward()
+    }
+
+    private func replaceCurrentWord(_ word: String, with replacement: String) {
+        guard let doc = document else { return }
+        for _ in 0..<doc.deleteUnits(word) { doc.deleteBackward() }
+        doc.insertText(replacement)
+    }
+
+    private func resetStack() {
+        subjoinArmed = false
+        subjoinLocked = false
+    }
+
+    private func commitWylie(separator: String = "") {
+        guard let doc = document, !wylieBuffer.isEmpty else { return }
+        var tibetan = WylieConverter.toTibetan(wylieBuffer)
+        // The converter writes "nga/" as ང། ; orthography keeps the tsheg: ང་།
+        if tibetan.hasSuffix("ང" + TibetanScript.shad) {
+            tibetan = String(tibetan.dropLast()) + TibetanScript.tsheg + TibetanScript.shad
+        }
+        doc.insertText(tibetan + separator)
+        wylieBuffer = ""
+    }
+
+    // MARK: - Refresh
+
+    /// Called after every key and when the host app's text changes.
+    public func refresh(autoCapitalize: Bool = true) {
+        guard let doc = document else { return }
+        let before = doc.textBeforeCursor
+
+        if autoCapitalize && script == .english && page == .letters && shift != .locked {
+            let trimmed = before.trimmingCharacters(in: .whitespaces)
+            let sentenceStart = before.isEmpty || before.hasSuffix("\n")
+                || (before.hasSuffix(" ") && [".", "!", "?"].contains(trimmed.last.map(String.init) ?? ""))
+            if sentenceStart { shift = .once }
+        }
+
+        switch script {
+        case _ where !privacy.maySuggest:
+            suggestions = []
+        case .english:
+            suggestions = english.suggestions(for: TypingContext(textBeforeCursor: before))
+        case .tibetan where page == .letters && wylieBuffer.isEmpty:
+            suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
+        case .tibetan:
+            suggestions = []
+        }
+    }
+}

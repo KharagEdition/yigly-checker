@@ -1,0 +1,334 @@
+//! Backend client: `POST /v1/grammar/check-v2`, feedback, quota and the token refresh. Same
+//! contract as `Web/landing/src/lib/api-client.ts` and the Android repository.
+
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::config;
+
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+pub struct Correction {
+    #[serde(default)]
+    pub error_type: String,
+    #[serde(default)]
+    pub original: String,
+    #[serde(default)]
+    pub replacement: String,
+    #[serde(default)]
+    pub start_index: usize,
+    #[serde(default)]
+    pub end_index: usize,
+    #[serde(default)]
+    pub explanation: String,
+    #[serde(default)]
+    pub confidence: f64,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq)]
+pub struct AiMeta {
+    pub model: Option<String>,
+    pub provider: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckResponse {
+    #[serde(default)]
+    pub original: String,
+    #[serde(default)]
+    pub corrections: Vec<Correction>,
+    pub honorific_register: Option<String>,
+    pub meta: Option<AiMeta>,
+}
+
+/// A check and the `X-Request-ID` it was sent with (feedback points at it).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CheckResult {
+    pub response: CheckResponse,
+    pub request_id: String,
+}
+
+/// A failed call, with the backend's error code (for example `WORD_LIMIT_REACHED`).
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct ApiError {
+    pub message: String,
+    pub code: Option<String>,
+    pub status: Option<u16>,
+    pub details: Option<Value>,
+}
+
+impl ApiError {
+    pub fn network(message: impl Into<String>) -> Self {
+        ApiError { message: message.into(), code: None, status: None, details: None }
+    }
+
+    /// The plan refused the check: text too long, or out of words for this period.
+    pub fn is_plan_limit(&self) -> bool {
+        matches!(self.code.as_deref(), Some("TEXT_TOO_LONG_FOR_PLAN") | Some("WORD_LIMIT_REACHED"))
+    }
+
+    /// `{ success: false, error: { code, message, details } }`, or a bare `{ message }`.
+    pub fn from_body(status: u16, body: &str) -> Self {
+        let json: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+        let err = json.get("error").cloned().unwrap_or(Value::Null);
+        let message = err
+            .get("message")
+            .or_else(|| json.get("message"))
+            .and_then(Value::as_str)
+            .unwrap_or("Request failed. Please try again.")
+            .to_string();
+        let code = err.get("code").and_then(Value::as_str).map(str::to_string);
+        let details = err.get("details").cloned().filter(|d| !d.is_null());
+        ApiError { message, code: code.or(Some("REQUEST_FAILED".into())), status: Some(status), details }
+    }
+}
+
+/// `{ success: true, data }` → `data`; anything else as it is.
+pub fn unwrap_data(json: Value) -> Value {
+    match json {
+        Value::Object(mut map) if map.get("success").and_then(Value::as_bool) == Some(true) && map.contains_key("data") => {
+            map.remove("data").unwrap_or(Value::Null)
+        }
+        other => other,
+    }
+}
+
+/// Versions of the whole text from Rewrite (tone), Humanize or Translate.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rewrite {
+    pub versions: Vec<String>,
+    pub request_id: String,
+}
+
+/// What the session needs from the backend; a fake in tests.
+#[async_trait]
+pub trait CheckApi: Send + Sync {
+    async fn check(&self, text: &str) -> Result<CheckResult, ApiError>;
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Tokens {
+    pub access: Option<String>,
+    pub refresh: Option<String>,
+}
+
+/// Called when the refresh token is refused, so the app can show "Sign in" again.
+pub type SignedOut = Arc<dyn Fn() + Send + Sync>;
+
+#[derive(Clone)]
+pub struct ApiClient {
+    base: String,
+    http: reqwest::Client,
+    tokens: Arc<Mutex<Tokens>>,
+    on_signed_out: Option<SignedOut>,
+}
+
+impl ApiClient {
+    pub fn new(tokens: Arc<Mutex<Tokens>>) -> Self {
+        let http = reqwest::Client::builder()
+            .user_agent(format!("YiglyDesktop/{}", env!("CARGO_PKG_VERSION")))
+            .timeout(std::time::Duration::from_secs(60))
+            .build()
+            .expect("http client");
+        ApiClient { base: config::api_base_url(), http, tokens, on_signed_out: None }
+    }
+
+    pub fn on_signed_out(mut self, f: SignedOut) -> Self {
+        self.on_signed_out = Some(f);
+        self
+    }
+
+    pub fn base_url(&self) -> &str {
+        &self.base
+    }
+
+    fn access(&self) -> Option<String> {
+        self.tokens.lock().unwrap().access.clone()
+    }
+
+    /// POST/GET with the access token, one retry after refreshing it on 401.
+    async fn send(&self, method: reqwest::Method, path: &str, body: Option<&Value>, request_id: Option<&str>) -> Result<(Value, Option<String>), ApiError> {
+        let mut retried = false;
+        loop {
+            let mut req = self.http.request(method.clone(), format!("{}{}", self.base, path));
+            if let Some(token) = self.access() {
+                req = req.bearer_auth(token);
+            }
+            if let Some(id) = request_id {
+                req = req.header("X-Request-ID", id);
+            }
+            if let Some(b) = body {
+                req = req.json(b);
+            }
+            let res = req.send().await.map_err(|e| ApiError::network(format!("Can't reach Yigly. Check your connection. ({e})")))?;
+            let status = res.status().as_u16();
+            if status == 401 && !retried && self.tokens.lock().unwrap().refresh.is_some() {
+                retried = true;
+                if self.refresh().await.is_ok() {
+                    continue;
+                }
+            }
+            let header_id = res.headers().get("x-request-id").and_then(|v| v.to_str().ok()).map(str::to_string);
+            let text = res.text().await.unwrap_or_default();
+            if !(200..300).contains(&status) {
+                return Err(ApiError::from_body(status, &text));
+            }
+            let json: Value = serde_json::from_str(&text).map_err(|_| ApiError::network("Unexpected answer from Yigly."))?;
+            return Ok((unwrap_data(json), header_id));
+        }
+    }
+
+    /// New access token from the refresh token. On refusal the tokens are cleared.
+    pub async fn refresh(&self) -> Result<(), ApiError> {
+        let refresh = self.tokens.lock().unwrap().refresh.clone().ok_or_else(|| ApiError::network("Not signed in"))?;
+        let res = self
+            .http
+            .post(format!("{}/v1/auth/refresh", self.base))
+            .json(&serde_json::json!({ "refreshToken": refresh }))
+            .send()
+            .await
+            .map_err(|e| ApiError::network(e.to_string()))?;
+        let status = res.status().as_u16();
+        let text = res.text().await.unwrap_or_default();
+        if !(200..300).contains(&status) {
+            if status == 401 || status == 403 || status == 400 {
+                *self.tokens.lock().unwrap() = Tokens::default();
+                if let Some(f) = &self.on_signed_out {
+                    f();
+                }
+            }
+            return Err(ApiError::from_body(status, &text));
+        }
+        let data = unwrap_data(serde_json::from_str(&text).unwrap_or(Value::Null));
+        let access = data.get("accessToken").and_then(Value::as_str).ok_or_else(|| ApiError::network("No access token"))?;
+        self.tokens.lock().unwrap().access = Some(access.to_string());
+        Ok(())
+    }
+
+    /// Firebase ID token → the backend's own tokens and user (`POST /v1/auth/login`).
+    pub async fn login(&self, firebase_token: &str) -> Result<Value, ApiError> {
+        let body = serde_json::json!({ "firebaseToken": firebase_token });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/auth/login", Some(&body), None).await?;
+        Ok(data)
+    }
+
+    /// Local development only: the backend's `/dev/token` (exists with NODE_ENV=development).
+    pub async fn dev_token(&self) -> Result<Value, ApiError> {
+        let (data, _) = self.send(reqwest::Method::POST, "/dev/token", Some(&serde_json::json!({})), None).await?;
+        Ok(data)
+    }
+
+    pub async fn logout(&self) {
+        let _ = self.send(reqwest::Method::POST, "/v1/auth/logout", Some(&serde_json::json!({})), None).await;
+    }
+
+    pub async fn quota(&self) -> Result<Value, ApiError> {
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/quota", None, None).await?;
+        Ok(data.get("quota").cloned().unwrap_or(data))
+    }
+
+    /// `GET /v1/user/me`: who is signed in (uid, email, name) and their plan.
+    pub async fn me(&self) -> Result<Value, ApiError> {
+        let (data, _) = self.send(reqwest::Method::GET, "/v1/user/me", None, None).await?;
+        Ok(data)
+    }
+
+    fn signed_in_or_err(&self) -> Result<(), ApiError> {
+        if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
+            return Err(ApiError { message: "Sign in to Yigly to use this.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
+        }
+        Ok(())
+    }
+
+    /// `POST /v1/tone/adjust`: up to three rewrites of `text` in `tone` (formal, simple, shorter…).
+    pub async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "tone": tone, "language": "auto", "variations": 3, "fresh": fresh });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/tone/adjust", Some(&body), Some(&request_id)).await?;
+        let versions: Vec<String> = data
+            .get("variations")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty()).collect())
+            .unwrap_or_default();
+        if versions.is_empty() {
+            return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
+        }
+        Ok(Rewrite { versions, request_id })
+    }
+
+    /// `POST /v1/humanize`: `text` rewritten to read as written by a person, in `voice`.
+    pub async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "voice": voice, "language": "auto" });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
+        let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
+        Ok(Rewrite { versions: vec![out.to_string()], request_id })
+    }
+
+    /// `POST /v1/translation/translate` from `source` ("auto" allowed) to `target`.
+    pub async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError> {
+        self.signed_in_or_err()?;
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "sourceLang": source, "targetLang": target });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
+        let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty());
+        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
+        Ok(Rewrite { versions: vec![out.to_string()], request_id })
+    }
+
+    /// `POST /v1/feedback`; returns the stored id.
+    pub async fn feedback(&self, payload: &Value) -> Result<Option<String>, ApiError> {
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/feedback", Some(payload), None).await?;
+        Ok(data.get("id").and_then(Value::as_str).map(str::to_string))
+    }
+}
+
+#[async_trait]
+impl CheckApi for ApiClient {
+    async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+        if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
+            return Err(ApiError { message: "Sign in to Yigly to check your writing.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
+        }
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let body = serde_json::json!({ "text": text, "language": "auto" });
+        let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
+        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
+        Ok(CheckResult { response, request_id })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_check_v2_answer() {
+        let body = r#"{"success":true,"data":{"original":"I has a apple","corrected":"I have an apple","isCorrect":false,
+          "language":"en","corrections":[{"error_type":"grammar","original":"has","replacement":"have","start_index":2,
+          "end_index":5,"explanation":"Subject-verb agreement","confidence":0.95}],"suggestions":[],
+          "meta":{"model":"m","provider":"p"},"engine":"llm+diff"}}"#;
+        let data = unwrap_data(serde_json::from_str(body).unwrap());
+        let r: CheckResponse = serde_json::from_value(data).unwrap();
+        assert_eq!(r.corrections.len(), 1);
+        assert_eq!(r.corrections[0].start_index, 2);
+        assert_eq!(r.meta.unwrap().model.as_deref(), Some("m"));
+    }
+
+    #[test]
+    fn reads_the_error_envelope() {
+        let e = ApiError::from_body(429, r#"{"success":false,"error":{"code":"WORD_LIMIT_REACHED","message":"Out of words","statusCode":429,"details":{"plan":"free"}}}"#);
+        assert_eq!(e.code.as_deref(), Some("WORD_LIMIT_REACHED"));
+        assert_eq!(e.message, "Out of words");
+        assert!(e.is_plan_limit());
+        let e = ApiError::from_body(502, "<html>bad gateway</html>");
+        assert_eq!(e.code.as_deref(), Some("REQUEST_FAILED"));
+        assert_eq!(e.status, Some(502));
+    }
+}

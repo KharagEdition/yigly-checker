@@ -1,0 +1,126 @@
+translation-bo-en-211 A 92 88 95 | "10th of next September" adds odd "next"; otherwise faithful
+translation-bo-en-211 B 58 60 80 | "big school" calque, wrong name, says teacher should bring gift
+translation-bo-en-211 C 98 95 95 | clean
+translation-bo-en-211 D 98 95 95 | clean
+translation-bo-en-211 E 92 92 92 | "ninth month" loses September; otherwise clean
+translation-bo-en-211 F 85 92 95 | invented "birthday" gift
+translation-bo-en-211 G 80 90 92 | khata lost, "until then" dropped
+translation-bo-en-211 H 98 95 98 | clean
+translation-bo-en-211 I 15 55 50 | mostly wrong meaning, invented presentation of work
+translation-bo-en-211 J 90 82 92 | "10th of September next month" awkward
+translation-bo-en-211 K 85 88 92 | "graduate school" wrong
+translation-bo-en-211 L 78 90 92 | greeting card and sweets instead of khata; name garbled
+translation-bo-en-211 M 10 65 40 | different content: Geshe, calligraphy, monastery
+translation-bo-en-211 N 90 85 98 | "10th of September next month" awkward
+translation-bo-en-211 O 97 93 95 | clean, minor sign-off merge
+translation-bo-en-211 P 98 95 95 | clean
+translation-bo-en-211 Q 85 92 95 | fruits instead of khata
+translation-bo-en-211 R 94 90 90 | "until then" dropped; "From, Dolkar" awkward
+translation-bo-en-211 S 90 88 95 | "ninth month"; name "Drolma Kar" slightly off
+translation-bo-en-211 T 10 60 50 | different content, visit and gift lost
+translation-bo-en-211 U 98 96 95 | clean
+translation-bo-en-211 V 60 70 80 | wrong name, misread first sentence, health line and sender lost
+translation-bo-en-211 W 75 85 90 | khata lost, sender name missing, name misspelled
+translation-bo-en-211 X 85 92 82 | "Tibetan calendar" wrong; "Venerable" overdone
+translation-bo-en-211 Y 50 75 85 | invented jacket, inverted who brings gifts
+translation-bo-en-211 Z 0 50 0 | unrelated text
+translation-bo-en-211 AA 50 80 85 | grammar, farewell gathering, snacks invented; sender misnamed
+translation-bo-en-211 AB 55 85 90 | "three years ago" wrong, no visit, health line lost
+translation-bo-en-211 AC 98 95 95 | clean
+translation-bo-en-211 AD 85 90 95 | "high school" wrong
+translation-bo-en-211 AE 98 95 95 | clean
+translation-bo-en-211 AF 80 95 95 | October instead of September
+translation-bo-en-211 AG 65 88 90 | farewell event by school instead of class visit
+translation-bo-en-211 AH 98 95 95 | clean
+translation-bo-en-211 AI 98 95 95 | clean
+translation-bo-en-211 AJ 88 95 95 | "next month" loses September
+translation-bo-en-211 AK 99 96 95 | clean
+translation-bo-en-211 AL 95 92 92 | khata as plain "scarf"; minor
+translation-bo-en-211 AM 78 90 92 | card and modest gifts instead of khata; name garbled
+translation-bo-en-211 AN 75 92 92 | "next month" and refreshments instead of khata
+translation-bo-en-211 AO 90 85 95 | "September next month" awkward
+translation-bo-en-211 AP 8 40 40 | garbled, different content
+translation-bo-en-212 A 50 60 90 | Tuesday wrong, "Mo" untranslated, Chengdu as son's name
+translation-bo-en-212 B 50 75 90 | cotton, "my studies", discount: several errors
+translation-bo-en-212 C 98 92 95 | clean
+translation-bo-en-212 D 97 93 95 | clean, paragraphs merged
+translation-bo-en-212 E 10 65 50 | different story
+translation-bo-en-212 F 98 95 95 | clean
+translation-bo-en-212 G 88 92 95 | "last week" loses Saturday; "sometimes" dropped
+translation-bo-en-212 H 93 90 95 | "Last" dropped, "Chentu" spelling
+translation-bo-en-212 I 82 92 95 | Christchurch wrong; "sometimes" dropped
+translation-bo-en-212 J 5 60 40 | unrelated story
+translation-bo-en-212 K 15 40 50 | garbled, mostly wrong
+translation-bo-en-212 L 40 85 85 | milk, Turin, milk bottles: many errors
+translation-bo-en-212 M 78 88 95 | Christchurch wrong; "old wool at cheap price"
+translation-bo-en-212 N 88 92 95 | old price misread as old yarn
+translation-bo-en-212 O 96 92 95 | clean
+translation-bo-en-212 P 88 92 95 | old price misread; "sometimes" dropped
+translation-bo-en-212 Q 97 93 95 | clean
+translation-bo-en-212 R 50 75 90 | angry, weaver, son named Chengdu, "nice day for her"
+translation-bo-en-212 S 15 60 60 | garbled, invented names and events
+translation-bo-en-212 T 0 55 0 | unrelated text
+translation-bo-en-212 U 85 93 95 | Tuesday instead of Saturday
+translation-bo-en-212 V 82 92 95 | scarves instead of yarn; old price lost
+translation-bo-en-212 W 72 75 95 | "Chen Tu" as name, China; awkward last sentence
+translation-bo-en-212 X 92 85 95 | "a day early on Sunday" muddled; "for an old price"
+translation-bo-en-212 Y 87 93 95 | Friday instead of Saturday
+translation-bo-en-212 Z 45 85 85 | Friday, Lhasa, grandson, butter tea invented
+translation-bo-en-212 AA 65 85 95 | Thursday, Tianjin, very low price wrong
+translation-bo-en-212 AB 98 95 95 | clean
+translation-bo-en-212 AC 88 92 95 | "from her old stock" misreads old price
+translation-bo-en-212 AD 98 94 95 | clean
+translation-bo-en-212 AE 62 92 95 | Thursday, main street, granddaughter; day-early lost
+translation-bo-en-212 AF 0 50 0 | unrelated text
+translation-bo-en-212 AG 78 92 95 | Tibet instead of Chengdu; bargain price; last line generalized
+translation-bo-en-212 AH 62 80 95 | Monday, son "Tundu", city lost, cheap price
+translation-bo-en-212 AI 35 85 85 | vegetables, walk, copper coins, night invented
+translation-bo-en-212 AJ 97 92 95 | clean, "an old price" slight
+translation-bo-en-212 AK 0 55 0 | unrelated text
+translation-bo-en-212 AL 5 50 30 | garbled, different story
+translation-bo-en-212 AM 98 95 95 | clean
+translation-bo-en-212 AN 97 93 95 | clean
+translation-bo-en-212 AO 99 95 95 | clean
+translation-bo-en-212 AP 0 25 20 | garbled, unrelated
+translation-bo-en-213 A 70 90 90 | lunch became presentation; "own materials" wrong; "fifth month"
+translation-bo-en-213 B 45 75 85 | "from 12", water pump and swings, bag: many errors
+translation-bo-en-213 C 99 95 95 | clean
+translation-bo-en-213 D 95 93 95 | "fifth month" instead of May; otherwise clean
+translation-bo-en-213 E 62 75 90 | water lost, "from 12 onwards", supply meeting wrong; run-on
+translation-bo-en-213 F 88 95 95 | boiler instead of school bus
+translation-bo-en-213 G 78 90 95 | "Tibetan calendar" wrong; bags instead of membership card
+translation-bo-en-213 H 99 95 95 | clean
+translation-bo-en-213 I 82 92 95 | lunar month wrong; school roads instead of bus
+translation-bo-en-213 J 99 95 95 | clean
+translation-bo-en-213 K 90 93 95 | handbooks instead of membership cards
+translation-bo-en-213 L 95 92 95 | playground for playroom; minor
+translation-bo-en-213 M 90 93 95 | "lunar month" wrong
+translation-bo-en-213 N 3 55 10 | unrelated invented content
+translation-bo-en-213 O 95 90 95 | "fifth month" instead of May
+translation-bo-en-213 P 94 95 95 | "Cooperative", ID cards: minor shifts
+translation-bo-en-213 Q 55 88 95 | lunar, bicycles and fence, hand tools wrong
+translation-bo-en-213 R 85 92 95 | Monday instead of Sunday
+translation-bo-en-213 S 95 92 95 | "Fifth Month" instead of May
+translation-bo-en-213 T 0 55 0 | unrelated text
+translation-bo-en-213 U 85 93 95 | fence instead of bus; refreshments
+translation-bo-en-213 V 62 90 90 | women's proposals, tea break until 5, notebooks wrong
+translation-bo-en-213 W 10 70 40 | mostly wrong content
+translation-bo-en-213 X 15 85 50 | invented course content
+translation-bo-en-213 Y 65 90 95 | financial report, windmill, playground in front wrong
+translation-bo-en-213 Z 85 85 95 | "outer calendar" literal; permits wrong
+translation-bo-en-213 AA 96 95 95 | refreshments for lunch, minor
+translation-bo-en-213 AB 99 95 95 | clean
+translation-bo-en-213 AC 30 85 70 | congress, performance, curriculum, restroom: many errors
+translation-bo-en-213 AD 99 95 95 | clean
+translation-bo-en-213 AE 95 92 92 | ID cards, refreshments: minor
+translation-bo-en-213 AF 72 90 95 | Tibetan calendar, playground, notebooks wrong
+translation-bo-en-213 AG 99 95 95 | clean
+translation-bo-en-213 AH 99 95 95 | clean
+translation-bo-en-213 AI 94 92 95 | "fifth month", ID cards: minor
+translation-bo-en-213 AJ 88 85 95 | road repairs instead of bridge; run-on paragraph
+translation-bo-en-213 AK 85 92 95 | Monday instead of Sunday
+translation-bo-en-213 AL 88 92 95 | lunar month wrong; ID cards
+translation-bo-en-213 AM 97 93 95 | clean
+translation-bo-en-213 AN 78 93 95 | bicycles and cups wrong
+translation-bo-en-213 AO 30 80 70 | past tense, several items garbled
+translation-bo-en-213 AP 5 25 20 | garbled

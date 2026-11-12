@@ -1,0 +1,69 @@
+translation-bo-en-007 A 90 65 80 | literal "life may be stable", awkward "welcome your coming"; "Your Holiness" overdone
+translation-bo-en-007 B 95 70 80 | "His Holiness" with "you" mismatched; title overdone
+translation-bo-en-007 C 95 70 95 | meaning kept, dangling dash clause awkward
+translation-bo-en-007 D 95 80 90 | "The highly venerable" odd vocative
+translation-bo-en-007 E 100 85 95 | third-to-second person shift slightly awkward
+translation-bo-en-007 F 85 85 90 | Rinpoche title dropped, rendered as "protector"
+translation-bo-en-007 G 100 95 100 | clean
+translation-bo-en-007 H 95 90 85 | "Your Holiness" overdone for Kyabje
+translation-bo-en-007 I 70 75 80 | turned address into past-tense narration
+translation-bo-en-007 J 95 95 90 | clean, "on behalf of" slight addition
+translation-bo-en-007 K 40 90 70 | invented "Dalai Lama" identity
+translation-bo-en-007 L 95 90 95 | "Khyabje" misspelling, third person fine
+translation-bo-en-007 M 95 85 90 | awkward "welcome you for visiting"
+translation-bo-en-007 N 100 100 100 | clean
+translation-bo-en-007 O 100 95 100 | clean
+translation-bo-en-007 P 60 85 85 | wrong title Khenpo, teachers/students and today dropped
+translation-bo-en-007 Q 85 80 80 | "today" dropped, His/your mismatch
+translation-bo-en-007 R 10 40 50 | garbled, wrong meaning
+translation-bo-en-007 S 35 65 50 | invented blessings and "I hope", meaning shifted
+translation-bo-en-007 T 100 95 95 | clean
+translation-bo-en-007 U 85 50 50 | "Refugee Guru" error
+translation-bo-en-007 V 95 85 90 | Kyabje Rinpoche reduced to "most precious one" fragment
+translation-bo-en-007 W 100 100 95 | clean
+translation-bo-en-007 X 100 85 85 | "His Holiness" vocative misused
+translation-bo-en-007 Y 100 75 80 | "His Holiness the Rinpoche" vocative, mismatch with you
+translation-bo-en-007 Z 25 60 70 | garbled name, roles wrong
+translation-bo-en-007 AA 85 90 80 | "sir" loses Rinpoche title
+translation-bo-en-007 AB 5 50 40 | wrong meaning
+translation-bo-en-007 AC 100 95 100 | clean
+translation-bo-en-007 AD 100 90 95 | slight third/second person shift
+translation-bo-en-007 AE 10 60 60 | unrelated meaning
+translation-bo-en-007 AF 100 85 85 | "His Holiness" with "you", wordy
+translation-bo-en-007 AG 100 85 95 | slightly wordy
+translation-bo-en-007 AH 80 70 80 | "today's school" error, His/your mismatch
+translation-bo-en-007 AI 100 95 100 | clean
+translation-bo-en-007 AJ 75 85 90 | invented name "Gyurme"
+translation-bo-en-007 AK 100 95 95 | clean
+translation-bo-en-007 AL 100 95 100 | clean
+translation-bo-en-007 AM 100 90 85 | "His Holiness" vocative misused
+translation-bo-en-007 AN 0 85 20 | unrelated text
+translation-bo-en-007 AO 100 95 100 | clean
+translation-bo-en-007 AP 85 85 80 | "today" dropped, His/your mismatch
+translation-bo-en-008 A 40 95 90 | walking lost, "have to" added
+translation-bo-en-008 B 100 80 100 | redundant "walk ... on foot"
+translation-bo-en-008 C 50 85 95 | on foot lost, "from home" added
+translation-bo-en-008 D,AD,AH,AI 100 90 100 | correct, slightly stiff
+translation-bo-en-008 E,M,P,Q,S,U,V,W,Z,AF,AJ,AK 100 100 100 | clean
+translation-bo-en-008 F 10 70 60 | wrong meaning (market, field)
+translation-bo-en-008 G,I,J,O,R,AL,AN,AO,AP 100 90 100 | correct, slightly stiff
+translation-bo-en-008 H 40 50 80 | walking lost, odd "from morning"
+translation-bo-en-008 K 40 75 80 | misread as "from the field"
+translation-bo-en-008 L,Y,AA,AG 100 100 100 | clean
+translation-bo-en-008 N 0 90 20 | unrelated sentence
+translation-bo-en-008 T 40 75 80 | misread as "from the field"
+translation-bo-en-008 X 0 30 20 | garbled, unrelated
+translation-bo-en-008 AB 30 80 80 | invented "airport", walking lost
+translation-bo-en-008 AC 20 80 80 | wrong meaning (workshop, during day)
+translation-bo-en-008 AE 100 85 100 | correct, "by foot" less idiomatic
+translation-bo-en-008 AM 90 95 100 | "from my home" slight addition
+translation-bo-en-009 A,B,E,G,H,K,M,N,O,P,R,S,T,U,X,Y,AH,AK,AL,AN 100 90 100 | correct, slightly literal word order
+translation-bo-en-009 C,I,L,Q,Z,AA,AE,AI,AJ,AM,AO,AP 100 100 100 | clean
+translation-bo-en-009 D 85 95 100 | "right now" instead of today
+translation-bo-en-009 F 40 90 90 | wrong time and tense ("that day", past)
+translation-bo-en-009 J 100 95 100 | clean
+translation-bo-en-009 V 85 90 100 | "right now" instead of today
+translation-bo-en-009 W 0 90 20 | unrelated sentence
+translation-bo-en-009 AB,AC,AD 100 100 100 | clean
+translation-bo-en-009 AF 40 85 90 | "until then" wrong time
+translation-bo-en-009 AG 20 40 60 | garbled, wrong meaning

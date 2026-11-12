@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile & plan screen (docs/design/PROFILE.md). English only for now; other locales fall back. -->
+<resources>
+    <string name="p_title">Settings</string>
+    <string name="p_group_writing">Writing</string>
+    <string name="p_link_prefs_desc">Rewrite style, translate to, voice</string>
+    <string name="p_link_language_theme">Language and theme</string>
+    <string name="p_link_privacy_desc">Consent, your devices, download or delete your data</string>
+    <string name="p_delete_word">DELETE</string>
+    <string name="p_delete_title">Delete your account?</string>
+    <string name="p_delete_body">Your account, documents and plan will be deleted for good. This can’t be undone. Type %1$s to confirm.</string>
+    <string name="p_group_app">App</string>
+    <string name="p_group_account">Account</string>
+    <string name="p_link_assistant">Assistant in other apps</string>
+    <string name="p_link_assistant_desc">Floating button, check while I type, blocked apps</string>
+    <string name="p_link_keyboard">Yigly keyboard</string>
+    <string name="p_link_keyboard_desc">Turn on, layout, Wylie, autocorrect, clipboard</string>
+    <string name="p_back">Back</string>
+
+    <!-- Section status -->
+    <string name="p_saving">Saving…</string>
+    <string name="p_saved">All changes saved</string>
+    <string name="p_save_failed">Couldn\'t save — check your connection</string>
+
+    <!-- 1. Account -->
+    <string name="p_section_account">Account</string>
+    <string name="p_badge_free">FREE</string>
+    <string name="p_badge_starter">STARTER</string>
+    <string name="p_badge_premium">PREMIUM</string>
+    <string name="p_signed_in_google">Signed in with Google</string>
+    <string name="p_member_since">Member since %1$s</string>
+    <string name="p_sign_out">Sign out</string>
+    <string name="p_photo">Profile photo</string>
+
+    <!-- 2. Plan & usage -->
+    <string name="p_section_plan">Plan and usage</string>
+    <string name="p_resets_daily">Resets daily at %1$s</string>
+    <string name="p_resets_on">Resets on %1$s</string>
+    <string name="p_words_left_today">words left today</string>
+    <string name="p_words_left_month">words left this month</string>
+    <string name="p_of_a_day">of %1$s a day</string>
+    <string name="p_of_a_month">of %1$s a month</string>
+    <string name="p_of_a_month_resets">of %1$s · resets %2$s</string>
+    <string name="p_extras_left">left for Rewrite, Translate, Write</string>
+    <string name="p_chars_per_check">characters per check</string>
+    <string name="p_next_plan_chars">%1$s: %2$s</string>
+    <string name="p_humanize_chars">Humanize: %1$s</string>
+    <string name="p_unlimited">Unlimited</string>
+    <string name="p_words">words</string>
+    <string name="p_used_this_month">%1$s used this month</string>
+    <string name="p_used_today">%1$s used today</string>
+    <string name="p_upgrade">Upgrade</string>
+    <string name="p_compare_plans">Compare plans</string>
+
+    <!-- 3. About you -->
+    <string name="p_section_about">About you</string>
+    <string name="p_about_why">Optional. It helps us improve Tibetan checks for people like you. We never show it to anyone or sell it.</string>
+    <string name="p_choose">Choose…</string>
+    <string name="p_age_group">Age group</string>
+    <string name="p_age_under_18">Under 18</string>
+    <string name="p_age_18_24">18–24</string>
+    <string name="p_age_25_34">25–34</string>
+    <string name="p_age_35_44">35–44</string>
+    <string name="p_age_45_54">45–54</string>
+    <string name="p_age_55_plus">55+</string>
+    <string name="p_prefer_not">Prefer not to say</string>
+    <string name="p_gender">Gender</string>
+    <string name="p_gender_female">Female</string>
+    <string name="p_gender_male">Male</string>
+    <string name="p_gender_non_binary">Non-binary</string>
+    <string name="p_country">Country</string>
+    <string name="p_country_search">Search countries</string>
+    <string name="p_region">City or region</string>
+    <string name="p_region_hint">e.g. Dharamsala</string>
+    <string name="p_occupation">What you do</string>
+    <string name="p_occ_student">Student</string>
+    <string name="p_occ_teacher">Teacher</string>
+    <string name="p_occ_monastic">Monastic</string>
+    <string name="p_occ_writer">Writer</string>
+    <string name="p_occ_translator">Translator</string>
+    <string name="p_occ_office">Office or professional</string>
+    <string name="p_other">Other</string>
+    <string name="p_tibetan_level">Your Tibetan</string>
+    <string name="p_level_beginner">Beginner</string>
+    <string name="p_level_learning">Learning</string>
+    <string name="p_level_fluent">Fluent</string>
+    <string name="p_level_native">Native</string>
+    <string name="p_writes_for">What you write in Tibetan</string>
+    <string name="p_writes_hint">Pick any that apply.</string>
+    <string name="p_writes_school">School &amp; study</string>
+    <string name="p_writes_work">Work</string>
+    <string name="p_writes_social">Social media</string>
+    <string name="p_writes_religious">Dharma &amp; prayers</string>
+    <string name="p_writes_publishing">Books &amp; articles</string>
+    <string name="p_writes_personal">Personal &amp; letters</string>
+    <string name="p_heard_from">How did you hear about us</string>
+    <string name="p_heard_friend">A friend</string>
+    <string name="p_heard_school">School or teacher</string>
+    <string name="p_heard_facebook_instagram">Facebook / Instagram</string>
+    <string name="p_heard_youtube">YouTube</string>
+    <string name="p_heard_google">Google search</string>
+    <string name="p_heard_play_store">Play Store</string>
+    <string name="p_heard_app_store">App Store</string>
+
+    <!-- 4. Writing preferences -->
+    <string name="p_section_prefs">Writing preferences</string>
+    <string name="p_prefs_caption">Saved to your account — used on web, Android and iPhone</string>
+    <string name="p_interface_language">Interface language</string>
+    <string name="p_lang_en">English</string>
+    <string name="p_lang_bo">བོད་ཡིག</string>
+    <string name="p_rewrite_style">Default Rewrite style</string>
+    <string name="p_style_standard">Standard</string>
+    <string name="p_translate_to">Translate to</string>
+    <string name="p_translate_hint">Used when you open Translate.</string>
+    <string name="p_check_typing">Check while I type</string>
+    <string name="p_voice">My voice (Humanize)</string>
+    <string name="p_voice_count">%1$s / 1,500 · at least 50 characters · Premium</string>
+
+    <!-- 5. Privacy & data -->
+    <string name="p_section_privacy">Privacy and data</string>
+    <string name="p_consent_analytics">Help improve the app</string>
+    <string name="p_consent_analytics_desc">Anonymous usage, like which tools are used. Never your text.</string>
+    <string name="p_consent_research">Research on Tibetan writing</string>
+    <string name="p_consent_research_desc">Let us use corrections you accept (without your name) to make Tibetan checks better.</string>
+    <string name="p_consent_marketing">News and offers by email</string>
+    <string name="p_consent_marketing_desc">A few emails a year. Unsubscribe any time.</string>
+    <string name="p_devices">Your devices</string>
+    <string name="p_device_web">Web</string>
+    <string name="p_device_android">Android</string>
+    <string name="p_device_iphone">iPhone</string>
+    <string name="p_this_device">This device</string>
+    <string name="p_device_unknown">—</string>
+    <string name="p_download_data">Download my data</string>
+    <string name="p_delete_account">Delete account</string>
+    <string name="p_data_hint">Both open an email to support@yiglychecker.com; we handle these requests by hand for now.</string>
+    <string name="p_no_email_app">No email app found. Write to support@yiglychecker.com.</string>
+
+    <!-- More -->
+    <string name="p_more">More settings</string>
+</resources>

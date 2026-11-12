@@ -51,6 +51,15 @@ export function detectLanguage(text: string): DetectedLanguage {
   return 'en';
 }
 
+/**
+ * The language used to choose a model. Normally the language the caller asked for (or the
+ * detected one), with one safeguard: text that is mostly Tibetan script always counts as
+ * Tibetan, even if a client labelled it "en". The English models are only for English.
+ */
+export function languageForRouting(text: string, language: string): string {
+  return isTibetan(text) ? 'bo' : language;
+}
+
 export function getLanguageDisplayName(code: string): string {
   const names: Record<string, string> = {
     bo: 'Tibetan (བོད་སྐད།)',

@@ -1,0 +1,1202 @@
+JUDGE CHUNK grammar-en-10: 20 cases (grammar-en-181 to grammar-en-199), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-181 | grammar | medium text | 15 answers
+INPUT:
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will chose the five most popular. I wrote the planetarium, because I have never saw the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [word_choice/confused_words] "she will chose" -> "she will choose"
+  2. [grammar/irregular_verb] "never saw the" -> "never seen the"
+
+ANSWER KEY (the fully corrected text):
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER A
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER B
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER C
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER D
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER E
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER F
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER G
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER H
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER I
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER J
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER K
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER L
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER M
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER N
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+----- ANSWER O
+Our class is planning a trip to the science museum next month. The teacher asked each of us to write down one exhibit we want to see, and then she will choose the five most popular. I wrote the planetarium, because I have never seen the stars through a real telescope. We also need to bring a signed form from our parents by Friday.
+
+=== END CASE grammar-en-181
+
+=== CASE grammar-en-182 | grammar | medium text | 16 answers
+INPUT:
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Dont forget sunscreen because the forecast says it will be hot.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "Everyone bringing" -> "Everyone is bringing"
+  2. [punctuation/comma] "to share, I am" -> "to share. I am"
+  3. [punctuation/apostrophe] "Dont forget" -> "Don't forget"
+
+ANSWER KEY (the fully corrected text):
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share. I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER A
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share. I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER B
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER C
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER D
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER E
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER F
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER G
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches, and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER H
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER I
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER J
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER K
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER L
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER M
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER N
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share. I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER O
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone bringing something to share, I am making sandwiches and Nima is bringing drinks. If it rains we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+----- ANSWER P
+Guys, the picnic is on! Saturday at eleven, at the park near the old bridge. Everyone is bringing something to share; I am making sandwiches and Nima is bringing drinks. If it rains, we will move to Nima's place instead, so check the group chat in the morning. Don't forget sunscreen because the forecast says it will be hot.
+
+=== END CASE grammar-en-182
+
+=== CASE grammar-en-184 | grammar | medium text | 15 answers
+INPUT:
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phone I have owned. Just dont expect it to feel premium.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/word_order] "lasts easily two days" -> "easily lasts two days"
+  2. [grammar/plural_form] "the better phone I" -> "the better phones I"
+  3. [punctuation/apostrophe] "Just dont expect" -> "Just don't expect"
+
+ANSWER KEY (the fully corrected text):
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery easily lasts two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER A
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER B
+I switched to this budget phone from a much more expensive model, and honestly, I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER C
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER D
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER E
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER F
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER G
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER H
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER I
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER J
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER K
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER L
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER M
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER N
+I switched to this budget phone from a much more expensive model, and honestly I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+----- ANSWER O
+I switched to this budget phone from a much more expensive model, and honestly, I do not miss much. The camera is weaker in low light, and the screen is not as sharp, but the battery lasts easily two days and the software is clean. For the price, it is one of the better phones I have owned. Just don't expect it to feel premium.
+
+=== END CASE grammar-en-184
+
+=== CASE grammar-en-183 | grammar | medium text | 16 answers
+INPUT:
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/pronoun_case] "families which carried" -> "families who carried"
+  2. [punctuation/capitalization] "the himalayas" -> "the Himalayas"
+
+ANSWER KEY (the fully corrected text):
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER A
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER B
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER C
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER D
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER E
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER F
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER G
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER H
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER I
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER J
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER K
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER L
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER M
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER N
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families which carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER O
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+----- ANSWER P
+A new Tibetan-language library opened in Dharamsala on Saturday, with more than 8,000 books and a reading room for children. The collection includes rare manuscripts that were donated by families who carried them across the Himalayas in the 1960s. The library will be open six days a week, and membership is free for students.
+
+=== END CASE grammar-en-183
+
+=== CASE grammar-en-185 | grammar | medium text | 16 answers
+INPUT:
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn in your own pace and you save money for transport. However, in my opinion the biggest disadvantage is that you do not meet other student face to face. Me personally, I would choose the traditional way.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/preposition] "in your own pace" -> "at your own pace"
+  2. [grammar/preposition] "save money for transport" -> "save money on transport"
+  3. [grammar/plural_form] "other student face" -> "other students face"
+  4. [grammar/extra_word] "Me personally, I" -> "Personally, I"
+
+ANSWER KEY (the fully corrected text):
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER A
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Me personally, I would choose the traditional way.
+
+----- ANSWER B
+Nowadays, many students prefer to study online instead of going to the university. There are some advantages; for example, you can learn at your own pace and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER C
+Nowadays many students prefer to study online instead of going to the university. There are some advantages; for example, you can learn at your own pace and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Me personally, I would choose the traditional way.
+
+----- ANSWER D
+Nowadays, many students prefer to study online instead of going to a university. There are some advantages; for example, you can learn at your own pace and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER E
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER F
+Nowadays, many students prefer to study online instead of going to university. There are some advantages; for example, you can learn at your own pace, and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face-to-face. Personally, I would choose the traditional way.
+
+----- ANSWER G
+Nowadays many students prefer to study online instead of going to university. There are some advantages; for example, you can learn at your own pace and save money for transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER H
+Nowadays, many students prefer to study online instead of going to the university. There are some advantages; for example, you can learn at your own pace and save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face-to-face. Personally, I would choose the traditional way.
+
+----- ANSWER I
+Nowadays, many students prefer to study online instead of going to university. There are some advantages; for example, you can learn at your own pace and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER J
+Nowadays many students prefer to study online instead of going to university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER K
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. I personally would choose the traditional way.
+
+----- ANSWER L
+Nowadays, many students prefer to study online instead of going to the university. There are some advantages; for example, you can learn at your own pace and save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER M
+Nowadays, many students prefer to study online instead of going to university. There are some advantages; for example, you can learn at your own pace and save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER N
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER O
+Nowadays many students prefer to study online instead of going to the university. There are some advantages, for example, you can learn at your own pace and you save money on transport. However, in my opinion the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+----- ANSWER P
+Nowadays, many students prefer to study online instead of going to the university. There are some advantages; for example, you can learn at your own pace and you save money on transport. However, in my opinion, the biggest disadvantage is that you do not meet other students face to face. Personally, I would choose the traditional way.
+
+=== END CASE grammar-en-185
+
+=== CASE grammar-en-187 | grammar | medium text | 15 answers
+INPUT:
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER B
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER C
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I'll bring you a coffee tomorrow.
+
+----- ANSWER D
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER E
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER F
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER G
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER H
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER I
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER J
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER K
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER L
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER M
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER N
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+----- ANSWER O
+Hey Lobsang, did you get the notes from today's chemistry class? I had to leave early for a dentist appointment and missed the whole section on acids. If you can send me a photo of your notebook tonight, I will bring you a coffee tomorrow.
+
+=== END CASE grammar-en-187
+
+=== CASE grammar-en-186 | grammar | medium text | 15 answers
+INPUT:
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurted, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning it makes the walk worth it.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "feet hurted" -> "feet hurt"
+  2. [grammar/extra_word] "morning it makes" -> "morning makes"
+
+ANSWER KEY (the fully corrected text):
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER A
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER B
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER C
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER D
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER E
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurted, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER F
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER G
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER H
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER I
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER J
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER K
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER L
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER M
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER N
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+----- ANSWER O
+My doctor told me to walk at least thirty minutes a day, so I started taking the long way to work. The first few days my feet hurt, but now I actually enjoy it. I pass a small bakery on the way, which is dangerous for my diet, but the smell of fresh bread in the morning makes the walk worth it.
+
+=== END CASE grammar-en-186
+
+=== CASE grammar-en-188 | grammar | medium text | 15 answers
+INPUT:
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submit their leave requests should do so by Friday.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/missing_word] "director informed that" -> "director informed us that"
+  2. [grammar/missing_word] "asked extra training" -> "asked for extra training"
+  3. [grammar/verb_tense] "not yet submit their" -> "not yet submitted their"
+
+ANSWER KEY (the fully corrected text):
+Minutes of the staff meeting, 12 August. The director informed us that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER A
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER B
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER C
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER D
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER E
+Minutes of the staff meeting, 12 August. The director informed us that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER F
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER G
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER H
+Minutes of the staff meeting, 12 August. The director informed the staff that the new timetable will start in September. Three teachers have requested extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER I
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER J
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER K
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER L
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER M
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER N
+Minutes of the staff meeting, 12 August. The director informed that the new timetable will start from September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+----- ANSWER O
+Minutes of the staff meeting, 12 August. The director informed the staff that the new timetable will start in September. Three teachers have asked for extra training in the online system, and the office will organise it in the last week of August. Teachers who have not yet submitted their leave requests should do so by Friday.
+
+=== END CASE grammar-en-188
+
+=== CASE grammar-en-189 | grammar | medium text | 16 answers
+INPUT:
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder then at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I use to.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "colder then at" -> "colder than at"
+  2. [grammar/verb_tense] "like I use to" -> "like I used to"
+
+ANSWER KEY (the fully corrected text):
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER A
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER B
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER C
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER D
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and is already keeping me warm, because the mornings here are much colder than at home. I am eating well; do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER E
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER F
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER G
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER H
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER I
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER J
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER K
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER L
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER M
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER N
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER O
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well; do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+----- ANSWER P
+Dear Grandmother, thank you for the sweater you knitted for me. It fits perfectly and it is already keeping me warm, because the mornings here are much colder than at home. I am eating well, do not worry. I will come home for the holidays in December, and I promise to help you in the garden like I used to.
+
+=== END CASE grammar-en-189
+
+=== CASE grammar-en-191 | grammar | medium text | 16 answers
+INPUT:
+I am writing about order number 48213, which I placed in your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither me nor my neighbours have received anything. I have already checked with the local post office, and they do not have no record of it. Please tell me what you intend to do about this.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/preposition] "placed in your website" -> "placed on your website"
+  2. [grammar/pronoun_case] "neither me nor" -> "neither I nor"
+  3. [grammar/double_negative] "have no record" -> "have any record"
+
+ANSWER KEY (the fully corrected text):
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER A
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER B
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER C
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+
+----- ANSWER D
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have a record of it. Please tell me what you intend to do about this.
+
+----- ANSWER E
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+
+----- ANSWER F
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER G
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER H
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER I
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither me nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER J
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+
+----- ANSWER K
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have a record of it. Please tell me what you intend to do about this.
+
+----- ANSWER L
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER M
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER N
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER O
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither my neighbours nor I have received anything. I have already checked with the local post office, and they do not have any record of it. Please tell me what you intend to do about this.
+
+----- ANSWER P
+I am writing about order number 48213, which I placed on your website three weeks ago. The parcel was marked as delivered on Tuesday, but neither I nor my neighbours have received anything. I have already checked with the local post office, and they have no record of it. Please tell me what you intend to do about this.
+
+=== END CASE grammar-en-191
+
+=== CASE grammar-en-190 | grammar | medium text | 15 answers
+INPUT:
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have readed that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful thanks in advance.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "have readed" -> "have read"
+  2. [punctuation/run_on] "really helpful thanks" -> "really helpful. Thanks"
+
+ANSWER KEY (the fully corrected text):
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER A
+Has anyone traveled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful thanks in advance.
+
+----- ANSWER B
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER C
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER D
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful, thanks in advance.
+
+----- ANSWER E
+Has anyone traveled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER F
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER G
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER H
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful, thanks in advance.
+
+----- ANSWER I
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER J
+Has anyone traveled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER K
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER L
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+----- ANSWER M
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful, thanks in advance.
+
+----- ANSWER N
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful; thanks in advance.
+
+----- ANSWER O
+Has anyone travelled from Kathmandu to Lhasa by road recently? I am trying to work out whether the permit can be arranged in a week or if it takes longer. I have read that the agencies need at least ten days, but a friend said she got hers in five. Any recent experiences would be really helpful. Thanks in advance.
+
+=== END CASE grammar-en-190
+
+=== CASE grammar-en-192 | grammar | medium text | 16 answers
+INPUT:
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us to say it with the right rhythm. I still mix up two of the letter, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/extra_word] "made us to say" -> "made us say"
+  2. [grammar/plural_form] "two of the letter" -> "two of the letters"
+
+ANSWER KEY (the fully corrected text):
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER A
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER B
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER C
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER D
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER E
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER F
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER G
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER H
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER I
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER J
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER K
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER L
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER M
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER N
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER O
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+----- ANSWER P
+Today I learned my first Tibetan proverb, and I have been repeating it all day. My teacher wrote it on the board, explained each word, and then made us say it with the right rhythm. I still mix up two of the letters, but the sound of the sentence is starting to feel familiar, which is a small victory for a Monday.
+
+=== END CASE grammar-en-192
+
+=== CASE grammar-en-193 | grammar | medium text | 16 answers
+INPUT:
+When my grandfather was young, he walked for three weeks to reach india. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that mountains were so quiet he could hear beating his own heart. I think every time about this story when I complain about a long bus ride.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/capitalization] "reach india" -> "reach India"
+  2. [grammar/article] "that mountains were" -> "that the mountains were"
+  3. [grammar/word_order] "hear beating his own heart" -> "hear his own heart beating"
+  4. [grammar/word_order] "think every time about this story" -> "think about this story every time"
+
+ANSWER KEY (the fully corrected text):
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time when I complain about a long bus ride.
+
+----- ANSWER A
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER B
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER C
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER D
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER E
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time when I complain about a long bus ride.
+
+----- ANSWER F
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time when I complain about a long bus ride.
+
+----- ANSWER G
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER H
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think of this story every time I complain about a long bus ride.
+
+----- ANSWER I
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER J
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think of this story every time I complain about a long bus ride.
+
+----- ANSWER K
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER L
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER M
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER N
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think of this story every time I complain about a long bus ride.
+
+----- ANSWER O
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+----- ANSWER P
+When my grandfather was young, he walked for three weeks to reach India. He carried only a small sack, a photo of his parents, and a bag of tsampa. He never liked to talk about the journey, but once he told me that the mountains were so quiet he could hear his own heart beating. I think about this story every time I complain about a long bus ride.
+
+=== END CASE grammar-en-193
+
+=== CASE grammar-en-194 | grammar | medium text | 16 answers
+INPUT:
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be loose. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find an solution.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [word_choice/confused_words] "will be loose" -> "will be lost"
+  2. [grammar/article] "an solution" -> "a solution"
+
+ANSWER KEY (the fully corrected text):
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER A
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER B
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER C
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER D
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER E
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER F
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER G
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER H
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER I
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER J
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER K
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER L
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER M
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER N
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER O
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+----- ANSWER P
+Reminder for everyone who works from home: the VPN will be down for maintenance on Saturday between 8 and 11 a.m. Please save your work and log out before then, because any unsaved changes will be lost. If you have an urgent deadline on Saturday morning, speak to your manager and we will try to find a solution.
+
+=== END CASE grammar-en-194
+
+=== CASE grammar-en-195 | grammar | medium text | 15 answers
+INPUT:
+This tea shop near the bus stand is an hidden gem. The owner roasts the barley himself, and the butter tea taste exactly like my aunt makes it. The prices are very reasonable, and their is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/article] "an hidden" -> "a hidden"
+  2. [grammar/subject_verb_agreement] "tea taste exactly" -> "tea tastes exactly"
+  3. [spelling/homophone] "their is always" -> "there is always"
+
+ANSWER KEY (the fully corrected text):
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER A
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER B
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER C
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER D
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER E
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER F
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER G
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER H
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER I
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER J
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER K
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt's. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER L
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER M
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER N
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+----- ANSWER O
+This tea shop near the bus stand is a hidden gem. The owner roasts the barley himself, and the butter tea tastes exactly like my aunt makes it. The prices are very reasonable, and there is always a seat by the window. The only thing missing is a proper toilet, so plan accordingly if you intend to stay for a few cups.
+
+=== END CASE grammar-en-195
+
+=== CASE grammar-en-196 | grammar | medium text | 15 answers
+INPUT:
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that change its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [punctuation/comma] "background, it is" -> "background. It is"
+  2. [grammar/subject_verb_agreement] "that change its" -> "that changes its"
+
+ANSWER KEY (the fully corrected text):
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background. It is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER A
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER B
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER C
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background; it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER D
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background; it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER E
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER F
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER G
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER H
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER I
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER J
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER K
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background; it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER L
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER M
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background, it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER N
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background; it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+----- ANSWER O
+The novel we read this term is set in a small fishing village during the war. What I liked most was the way the author describes the sea: it is never just a background; it is almost a character that changes its mood with the people. I did not expect to enjoy a book written eighty years ago, but I finished it in two days.
+
+=== END CASE grammar-en-196
+
+=== CASE grammar-en-197 | grammar | medium text | 16 answers
+INPUT:
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the drivers number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow for block my card.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/apostrophe] "the drivers number" -> "the driver's number"
+  2. [grammar/word_order] "has inside a small photo of my sister" -> "has a small photo of my sister inside"
+  3. [grammar/preposition] "for block my" -> "to block my"
+
+ANSWER KEY (the fully corrected text):
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER A
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER B
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER C
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER D
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER E
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER F
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER G
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER H
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER I
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER J
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER K
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER L
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER M
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER N
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has inside a small photo of my sister. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER O
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+----- ANSWER P
+Bro, I cannot find my wallet anywhere. I think I left it in the taxi last night, but I do not have the driver's number. Can you check if it is at your place? It is brown and has a small photo of my sister inside. If it is not there, I need to go to the bank tomorrow to block my card.
+
+=== END CASE grammar-en-197
+
+=== CASE grammar-en-198 | grammar | medium text | 16 answers
+INPUT:
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER B
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER C
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER D
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER E
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER F
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER G
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER H
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER I
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER J
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER K
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER L
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER M
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER N
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER O
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+----- ANSWER P
+The regional railway has announced that the morning express will stop at two additional stations from next month. The change follows a year of requests from commuters in the northern suburbs, and the company says it will add one carriage to cope with the extra passengers.
+
+=== END CASE grammar-en-198
+
+=== CASE grammar-en-200 | grammar | medium text | 16 answers
+INPUT:
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead thirty, and the signature block has the old company address. Once those are fixed I think we can send it to there lawyer. Let me know if you want me to make the changes myself.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/missing_word] "instead thirty" -> "instead of thirty"
+  2. [spelling/homophone] "to there lawyer" -> "to their lawyer"
+
+ANSWER KEY (the fully corrected text):
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER A
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER B
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER C
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER D
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER E
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER F
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER G
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER H
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER I
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER J
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER K
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER L
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER M
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER N
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed, I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER O
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+----- ANSWER P
+Hi Sonam, I had a look at the draft contract and it mostly looks fine. Two things: the payment terms on page 3 still say sixty days instead of thirty, and the signature block has the old company address. Once those are fixed I think we can send it to their lawyer. Let me know if you want me to make the changes myself.
+
+=== END CASE grammar-en-200
+
+=== CASE grammar-en-199 | grammar | medium text | 16 answers
+INPUT:
+We arrived to Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, a old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard something so powerful, and I stood there for almost a hour.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [grammar/preposition] "arrived to Shigatse" -> "arrived in Shigatse"
+  2. [grammar/article] "a old woman" -> "an old woman"
+  3. [grammar/extra_word] "where the hundreds of" -> "where hundreds of"
+  4. [word_choice/confused_words] "never heard something so" -> "never heard anything so"
+  5. [grammar/article] "almost a hour" -> "almost an hour"
+
+ANSWER KEY (the fully corrected text):
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER A
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER B
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER C
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER D
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER E
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER F
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard something so powerful, and I stood there for almost an hour.
+
+----- ANSWER G
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER H
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER I
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER J
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER K
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. Next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER L
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER M
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER N
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where the hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER O
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+----- ANSWER P
+We arrived in Shigatse late in the evening after a long drive from Gyantse. The guesthouse owner, an old woman with a huge smile, gave us hot water and noodles before we even asked. The next morning we visited Tashilhunpo Monastery, where hundreds of monks were chanting in the main hall. I have never heard anything so powerful, and I stood there for almost an hour.
+
+=== END CASE grammar-en-199

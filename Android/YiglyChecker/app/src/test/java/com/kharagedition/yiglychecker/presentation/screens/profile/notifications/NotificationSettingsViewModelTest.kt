@@ -1,13 +1,17 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile.notifications
 
+import com.google.firebase.messaging.FirebaseMessaging
 import com.kharagedition.yiglychecker.data.local.AppPreferences
 import com.kharagedition.yiglychecker.data.local.AppLanguage
 import com.kharagedition.yiglychecker.data.local.ThemeMode
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 
@@ -18,10 +22,18 @@ class NotificationSettingsViewModelTest {
 
     @Before
     fun setup() {
+        // The view model subscribes to FCM topics; FirebaseMessaging can't initialise in a JVM unit test.
+        mockkStatic(FirebaseMessaging::class)
+        every { FirebaseMessaging.getInstance() } returns mockk(relaxed = true)
         every { appPreferences.notificationsEnabled } returns true
         every { appPreferences.promotionalNotificationsEnabled } returns true
         every { appPreferences.announcementNotificationsEnabled } returns true
         viewModel = NotificationSettingsViewModel(appPreferences)
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic(FirebaseMessaging::class)
     }
 
     @Test

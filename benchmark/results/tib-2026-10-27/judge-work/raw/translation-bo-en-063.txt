@@ -1,0 +1,126 @@
+translation-bo-en-187 A 65 70 75 | Jo/Ache/Jungpo taken as names; "at home" dropped
+translation-bo-en-187 B 85 85 90 | "have four siblings"; hometown and monastery lost
+translation-bo-en-187 C 97 95 95 | clean; "eldest" slight
+translation-bo-en-187 D 100 98 95 | clean
+translation-bo-en-187 E 75 92 85 | elder brother rendered as elder sister
+translation-bo-en-187 F 98 85 95 | missing "my", stiff opening
+translation-bo-en-187 G 85 92 85 | farming and elder status lost
+translation-bo-en-187 H 100 97 95 | clean
+translation-bo-en-187 I 100 97 95 | clean
+translation-bo-en-187 J 85 80 85 | "Jolags" left untranslated
+translation-bo-en-187 K 0 0 0 | unrelated text
+translation-bo-en-187 L 80 75 85 | Jo-la and A-che left untranslated
+translation-bo-en-187 M 100 90 95 | clean; "homeland" slightly off
+translation-bo-en-187 N 100 97 95 | clean
+translation-bo-en-187 O 98 96 95 | clean
+translation-bo-en-187 P 100 92 95 | clean; comma splice
+translation-bo-en-187 Q 100 97 95 | clean
+translation-bo-en-187 R 100 96 95 | clean
+translation-bo-en-187 S 98 95 95 | clean
+translation-bo-en-187 T 100 92 95 | clean; "homeland" slightly off
+translation-bo-en-187 U 78 75 85 | Jola and Aje left as names
+translation-bo-en-187 V 5 70 50 | four sons, invented places
+translation-bo-en-187 W 100 97 95 | clean
+translation-bo-en-187 X 100 97 95 | clean
+translation-bo-en-187 Y 75 85 85 | elder brother rendered as sister
+translation-bo-en-187 Z 80 82 85 | "four brothers" contradicts sister
+translation-bo-en-187 AA 100 97 95 | clean
+translation-bo-en-187 AB 25 80 70 | aunt's husband, invented monastery name
+translation-bo-en-187 AC 100 97 95 | clean
+translation-bo-en-187 AD 100 98 95 | clean
+translation-bo-en-187 AE 75 95 90 | mother instead of elder sister
+translation-bo-en-187 AF 100 97 95 | clean
+translation-bo-en-187 AG 92 85 90 | "Jo-la (brother)" and "his hometown" awkward
+translation-bo-en-187 AH 5 50 40 | garbled, unrelated
+translation-bo-en-187 AI 97 85 95 | parenthetical transliteration; "have four siblings"
+translation-bo-en-187 AJ 100 97 95 | clean
+translation-bo-en-187 AK 5 40 40 | garbled, unrelated
+translation-bo-en-187 AL 5 60 40 | mostly wrong
+translation-bo-en-187 AM 35 85 70 | father and mother invented; roles merged
+translation-bo-en-187 AN 100 98 95 | clean
+translation-bo-en-187 AO 100 98 95 | clean
+translation-bo-en-187 AP 100 85 95 | clean; transliteration parentheticals clutter
+translation-bo-en-188 A 100 97 95 | clean
+translation-bo-en-188 B 100 90 95 | clean; "grow old", "meaning of that" stiff
+translation-bo-en-188 C 90 92 95 | "a few minutes" for five; "very" added
+translation-bo-en-188 D 60 88 75 | grandmother rendered as Uncle Rmo
+translation-bo-en-188 E 85 85 90 | Grandpa instead of grandmother; "again and again"
+translation-bo-en-188 F 70 70 75 | Rmolags left as name; awkward five-minutes line
+translation-bo-en-188 G 100 98 95 | clean
+translation-bo-en-188 H 100 95 95 | clean
+translation-bo-en-188 I 75 90 85 | aunt instead of grandmother
+translation-bo-en-188 J 75 92 85 | grandpa; whole day lost
+translation-bo-en-188 K 100 98 95 | clean
+translation-bo-en-188 L 50 80 70 | Momo as name; "five minutes to connect" wrong
+translation-bo-en-188 M 65 95 70 | Mr. Ro instead of grandmother
+translation-bo-en-188 N 100 95 95 | clean
+translation-bo-en-188 O 30 70 50 | roles reversed; five minutes misread
+translation-bo-en-188 P 20 80 30 | boyfriend, love, five stars invented
+translation-bo-en-188 Q 100 98 95 | clean
+translation-bo-en-188 R 100 97 95 | clean
+translation-bo-en-188 S 5 50 40 | letters, five o'clock; mostly wrong
+translation-bo-en-188 T 95 85 90 | "Girl.", "again and again" literal
+translation-bo-en-188 U 65 88 70 | Mr. Ramo instead of grandmother
+translation-bo-en-188 V 70 82 80 | Mo-la left as name; "he"
+translation-bo-en-188 W 100 97 95 | clean
+translation-bo-en-188 X 100 95 95 | clean
+translation-bo-en-188 Y 5 50 30 | unrelated advice
+translation-bo-en-188 Z 98 92 95 | clean; "when you are old"
+translation-bo-en-188 AA 0 50 20 | unrelated text about wealth
+translation-bo-en-188 AB 20 75 60 | letters, five months, reversed ending
+translation-bo-en-188 AC 100 96 95 | clean
+translation-bo-en-188 AD 60 95 75 | Uncle Mo instead of grandmother
+translation-bo-en-188 AE 5 40 30 | garbled
+translation-bo-en-188 AF 0 0 0 | unrelated text
+translation-bo-en-188 AG 100 97 95 | clean
+translation-bo-en-188 AH 50 92 75 | uncle; "for a while" instead of whole day
+translation-bo-en-188 AI 5 50 30 | gift to sister; unrelated
+translation-bo-en-188 AJ 55 90 75 | Ramo as name; "many days"
+translation-bo-en-188 AK 85 95 90 | Grandpa instead of grandmother
+translation-bo-en-188 AL 65 88 70 | Mr. Ramo instead of grandmother
+translation-bo-en-188 AM 5 40 40 | garbled
+translation-bo-en-188 AN 100 92 95 | clean; "again and again" literal
+translation-bo-en-188 AO 35 75 70 | messages, Molag, five stars
+translation-bo-en-188 AP 100 97 95 | clean
+translation-bo-en-189 A 100 97 95 | clean
+translation-bo-en-189 B 100 98 95 | clean
+translation-bo-en-189 C 100 96 95 | clean
+translation-bo-en-189 D 85 96 95 | Saturday instead of Friday
+translation-bo-en-189 E 85 95 95 | Saturday instead of Friday
+translation-bo-en-189 F 82 95 95 | Saturday and Sunday instead of Friday
+translation-bo-en-189 G 85 95 95 | Sunday instead of Friday
+translation-bo-en-189 H 100 95 95 | clean
+translation-bo-en-189 I 70 92 90 | homework rule became incense offering
+translation-bo-en-189 J 45 70 70 | several rules garbled
+translation-bo-en-189 K 100 98 95 | clean
+translation-bo-en-189 L 5 50 40 | monastery foundation; unrelated
+translation-bo-en-189 M 85 96 95 | Sunday instead of Friday
+translation-bo-en-189 N 70 92 85 | homework rule became tea for monks
+translation-bo-en-189 O 55 60 75 | shaking hands, parents' language, reports
+translation-bo-en-189 P 85 97 95 | Saturday instead of Friday
+translation-bo-en-189 Q 0 50 40 | unrelated content
+translation-bo-en-189 R 85 95 95 | "every day" instead of Friday
+translation-bo-en-189 S 0 0 0 | unrelated religious text
+translation-bo-en-189 T 30 70 60 | monastery, folded hands, flowers
+translation-bo-en-189 U 100 98 95 | clean
+translation-bo-en-189 V 98 98 95 | clean; school vs class rules
+translation-bo-en-189 W 100 96 95 | clean
+translation-bo-en-189 X 100 98 95 | clean
+translation-bo-en-189 Y 100 98 95 | clean
+translation-bo-en-189 Z 100 98 95 | clean
+translation-bo-en-189 AA 78 85 95 | Monday; "Do not speak; raise your hand" off
+translation-bo-en-189 AB 75 90 90 | homework rule became daily snack
+translation-bo-en-189 AC 100 96 95 | clean
+translation-bo-en-189 AD 100 98 95 | clean
+translation-bo-en-189 AE 100 98 95 | clean
+translation-bo-en-189 AF 100 96 95 | clean
+translation-bo-en-189 AG 5 60 40 | unrelated content
+translation-bo-en-189 AH 25 55 60 | mostly garbled
+translation-bo-en-189 AI 100 98 95 | clean
+translation-bo-en-189 AJ 70 75 90 | homework rule became daily offering
+translation-bo-en-189 AK 100 97 95 | clean
+translation-bo-en-189 AL 70 90 85 | homework rule became Sunday gift
+translation-bo-en-189 AM 100 98 95 | clean
+translation-bo-en-189 AN 82 92 95 | college; "every day" instead of Friday
+translation-bo-en-189 AO 100 98 95 | clean
+translation-bo-en-189 AP 100 96 95 | clean

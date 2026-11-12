@@ -1,0 +1,72 @@
+grammar-bo-317 A 0 70 85 15 | nothing fixed; ཆོས་རར garbled to ཆོས་རྒྱུར
+grammar-bo-317 B,AH 100 75 95 75 | both fixed; la-don dropped in ཆོས་ར
+grammar-bo-317 D 75 70 95 60 | ergative fixed; སྐོརབ fixed by dropping བ, la-don dropped in ཆོས་ར
+grammar-bo-317 H 0 10 40 10 | nothing fixed; several words garbled or dropped
+grammar-bo-317 I,J,AG 0 100 100 30 | returned input unchanged
+grammar-bo-317 L,S 50 100 100 55 | tsheg fixed; ཚོ་ཀྱིས left
+grammar-bo-317 N 100 50 75 70 | both fixed; ཆོས་རར changed to ཆོས་རྣམས, needless འདོན་པ
+grammar-bo-317 Q 0 70 90 15 | nothing fixed; garbage syllable མྱུན inserted
+grammar-bo-317 T 0 30 70 10 | nothing fixed; ཞོན, རེ་རེ, ཆོས་ལ garbles
+grammar-bo-317 V,X 25 90 100 30 | ergative left; སྐོརབ reduced to སྐོར, partial
+grammar-bo-317 Y 50 100 100 55 | ergative fixed; tsheg སྐོར་བ missed
+grammar-bo-317 AK 75 90 100 70 | ergative fixed; སྐོརབ reduced to སྐོར instead of སྐོར་བ
+grammar-bo-317 AM 100 90 100 90 | both fixed; needless བསྐོར->སྐོར
+grammar-bo-318 A,E,G,M,Y,Z,AB,AC,AF,AG,AJ 65 100 100 70 | connective ཤིང->ཅིང missed; rest fixed
+grammar-bo-318 B,X 35 100 100 40 | only genitive fixed
+grammar-bo-318 F,K,N,R,W 0 100 100 25 | returned input unchanged
+grammar-bo-318 H 15 80 95 15 | nothing correctly fixed; doubled ཚོས་གྱིས
+grammar-bo-318 I 35 15 70 15 | ཅིང left; words changed to ཚོགས, verb endings made wrong གྱི
+grammar-bo-318 J 20 10 40 10 | errors left; middle clause dropped, སས garbles
+grammar-bo-318 L 100 35 95 35 | all fixed; stray shads inserted mid-sentence three times
+grammar-bo-318 O 35 100 100 40 | only ergative fixed
+grammar-bo-318 P 65 75 95 55 | ཅིང left; རྒན་པོ changed to wrong རྒན་པ
+grammar-bo-318 U 100 80 100 95 | all fixed; needless སྐྱེལ->སྡོད
+grammar-bo-318 V 30 90 100 30 | genitive fixed; ཞིང wrong, ཚོ་གྱིས left
+grammar-bo-318 AA 100 50 100 50 | all fixed; stray shads before ལ and after པས
+grammar-bo-318 AD 65 70 95 65 | ཅིང left; needless honorific ཕེབས
+grammar-bo-318 AI 35 100 100 35 | genitive fixed; ཅིང left, ཚོ་གིས wrong
+grammar-bo-318 AK 100 45 100 40 | all fixed; verb endings changed to wrong ཡི three times
+grammar-bo-318 AL 65 35 90 35 | ཅིང left; stray shads, འདུག->ཡོད
+grammar-bo-318 AM 0 30 70 10 | nothing fixed; Latin garbage -cha, བའི
+grammar-bo-319 G 50 15 40 40 | clean control; tomorrow changed to today, ཕུལ, གནངས
+grammar-bo-319 H 75 50 85 75 | clean control; humble ཕུལ for mother, word order moved
+grammar-bo-319 K,Y,AD 100 75 100 95 | clean control; needless honorific གནང for mother
+grammar-bo-319 L,Z 85 75 100 85 | clean control; past རྩེས changed to རྩེད
+grammar-bo-319 T 100 75 100 95 | clean control; needless synonym བྱིན
+grammar-bo-319 U 50 40 80 45 | clean control; རྟེན wrong, སོང dropped, double shad
+grammar-bo-319 W 50 35 90 50 | clean control; wrong འབུལ and ངས
+grammar-bo-319 AA 85 55 100 85 | clean control; རྩེད and གནང needless
+grammar-bo-319 AF 50 35 95 45 | clean control; tsheg before shad after ང removed twice, rewording
+grammar-bo-319 AG 85 55 95 80 | clean control; སོང dropped, ending changed to སྤྲད་པ་རེད
+grammar-bo-319 AJ 70 75 100 70 | clean control; typo བྱུངས
+grammar-bo-319 AK 75 50 90 75 | clean control; སོང dropped, humble ཕུལ for mother
+grammar-bo-319 AL 85 50 100 85 | clean control; རུ་ཁག་ལ and གནང needless
+grammar-bo-319 AM 75 75 100 75 | clean control; humble ཕུལ for mother's giving
+grammar-bo-320 A 50 45 90 45 | དབུ missed; ergative ང་ཚོས dropped, honorific rewording
+grammar-bo-320 B,I 100 70 95 90 | both fixed; needless གསུངས and ཕྱག་ལས་གནང
+grammar-bo-320 C,D,Z 0 100 100 30 | returned input unchanged
+grammar-bo-320 E 75 35 60 40 | both fixed but ན replaced by nonsense སྐུང; honorific rewording
+grammar-bo-320 F 50 75 100 45 | དབུ missed; ན་གྱི wrong
+grammar-bo-320 G,R 50 80 100 55 | ངས missed; needless ཕྱག་ལས་གནང
+grammar-bo-320 H,AJ 50 85 100 55 | དབུ missed; needless གསུངས
+grammar-bo-320 J,Q,S,AE,AH,AN 50 100 100 60 | ངས fixed; honorific དབུ missed
+grammar-bo-320 K 0 40 75 25 | nothing fixed; གསུངས་ན garbles, mixed ཕྱག་ལས་བྱེད
+grammar-bo-320 L,AD 100 80 100 85 | both fixed; needless ཕྱག་ལས་བྱེད
+grammar-bo-320 M 100 55 90 75 | both fixed; སྐུ་བསྙུང, ཅེས་གསུངས, ཕྱག་ལས་གནང rewordings
+grammar-bo-320 N 50 60 95 40 | དབུ missed; ན་གྱི wrong, འཇུག་པར་མིན ungrammatical
+grammar-bo-320 O 50 90 100 55 | དབུ missed; needless ན་བ
+grammar-bo-320 P 50 55 95 55 | ངས missed; several honorific rewordings
+grammar-bo-320 T 50 50 95 40 | ངས missed; ན་གྱི wrong, honorific rewordings
+grammar-bo-320 U,AI 100 85 100 95 | both fixed; needless ཕྱག་ལས་གནང
+grammar-bo-320 V 50 70 100 55 | ངས missed; གསུངས and ཕྱག་ལས་གནང
+grammar-bo-320 W 100 75 100 85 | both fixed; གསུངས and ཕྱག་ལས་བྱེད
+grammar-bo-320 X 0 15 50 10 | nothing fixed; garbled numeral and syllables
+grammar-bo-320 Y 50 80 100 50 | ངས missed; ཕྱག་ལས་བྱེད
+grammar-bo-320 AA 0 80 100 25 | nothing fixed; ཕྱག་ལས་བྱེད added
+grammar-bo-320 AB 100 50 90 70 | both fixed; དྲོན changed to wrong དྲོད, honorific rewordings
+grammar-bo-320 AC 50 85 100 55 | ངས missed; ལས་ཀ་གནང
+grammar-bo-320 AF 50 50 95 40 | ངས missed; wrong ཞལ་སང for yesterday
+grammar-bo-320 AG 50 100 100 60 | དབུ fixed; ངས missed
+grammar-bo-320 AK 100 90 100 95 | both fixed; needless གསུངས
+grammar-bo-320 AL 100 40 75 60 | fixed; དྭངས changes meaning, honorific rewordings
+grammar-bo-320 AM 100 55 95 55 | both fixed; ན་བའི་འདུག wrong, honorific rewordings

@@ -1,0 +1,107 @@
+grammar-bo-713 A,L,P,T,V,Y,Z,AJ 75 100 100 80 | honorific phyag left as lag pa
+grammar-bo-713 C,AL 25 100 100 40 | la-don, honorific and tsheg left
+grammar-bo-713 D 40 70 85 40 | la-don and tsheg left; phyag pa half right; paragraphs merged
+grammar-bo-713 E,M,W 50 100 100 60 | la-don and honorific left
+grammar-bo-713 F 40 100 100 45 | la-don and tsheg left; phyag pa half right
+grammar-bo-713 G 0 85 100 25 | all four left; shad added after dug
+grammar-bo-713 H 100 60 90 80 | all fixed; phyag bsnyungs kyi rewording, khrid, bskyal
+grammar-bo-713 I 75 100 100 85 | la-don su left as du
+grammar-bo-713 J 25 75 85 35 | three left; paragraphs merged
+grammar-bo-713 K,AI 0 100 100 30 | returned input unchanged, all four errors left
+grammar-bo-713 N 75 60 85 60 | honorific left; khong du changed to khong gis, byas pa added
+grammar-bo-713 O 0 85 100 20 | all four left; tsheg and shad added after dug
+grammar-bo-713 Q 65 100 100 70 | tsheg left; phyag pa half right
+grammar-bo-713 R 25 75 85 35 | three left; paragraphs merged
+grammar-bo-713 S 0 75 95 20 | all four left; 'gro misspelt 'go
+grammar-bo-713 U 75 70 85 65 | honorific left; paragraphs merged with shads
+grammar-bo-713 X,AF 75 75 85 70 | honorific left; paragraphs merged
+grammar-bo-713 AA 100 90 100 100 | all fixed; khrid for khyer is a valid choice for a person
+grammar-bo-713 AB 50 75 85 55 | la-don and honorific left; paragraphs merged
+grammar-bo-713 AC 0 10 40 5 | nothing fixed; sentence deleted, garbage letter, bsas
+grammar-bo-713 AE 100 40 80 70 | all fixed; merges, gnang to phul wrong, verb rewordings
+grammar-bo-713 AG 100 85 100 90 | all fixed; needless shad after dug
+grammar-bo-713 AH 25 75 95 35 | three left; bzhugs for the driver
+grammar-bo-713 AK 25 80 100 30 | three left; shad after dug
+grammar-bo-714 A 0 75 95 25 | all three left; bkal misspelt bkol
+grammar-bo-714 B 0 75 95 25 | all three left; bshad misspelt shad
+grammar-bo-714 C,O 100 60 60 80 | all fixed; a phyis changed to a phas, grandmother became father
+grammar-bo-714 D,E,H,P,W,AI,AM 65 100 100 80 | shad after dug left
+grammar-bo-714 G 0 0 10 0 | spurious ergatives added to almost every word
+grammar-bo-714 I 0 60 65 20 | all three left; grandmother changed to father
+grammar-bo-714 J 65 55 85 55 | shad left; phebs and bzhes for own family
+grammar-bo-714 K 0 15 50 10 | none properly fixed; rdol leb, words dropped, grandmother to father
+grammar-bo-714 L 65 30 85 65 | shad left; honorifics added for family throughout
+grammar-bo-714 M 65 40 65 45 | shad left; grandmother to father, phebs, zas misspelt
+grammar-bo-714 N 35 85 95 50 | shad left; rdo leb miswritten rdol leb
+grammar-bo-714 Q 65 85 100 75 | shad left; 'phen to 'phangs
+grammar-bo-714 R 35 60 65 40 | shad left, rdol leb; grandmother to father
+grammar-bo-714 S,X 35 60 65 40 | tsheg and shad left; grandmother changed to father
+grammar-bo-714 T 100 55 65 80 | all fixed; grandmother to father, mtsho'i added twice
+grammar-bo-714 U 65 90 100 75 | shad left; chu'i valid
+grammar-bo-714 V,AB 65 100 100 75 | shad after dug left
+grammar-bo-714 Z 35 60 65 40 | tsheg and shad left; grandmother to father
+grammar-bo-714 AA 0 70 90 20 | all three left; ergative dropped from a pha
+grammar-bo-714 AC 35 100 100 55 | ergative a ma gis and shad left
+grammar-bo-714 AD 35 25 55 30 | two left; phub to phul, grandmother to father
+grammar-bo-714 AE,AH 65 100 100 80 | ergative a ma gis left
+grammar-bo-714 AG 0 20 60 15 | all three left; garbled a pha sngon mos, honorifics
+grammar-bo-714 AJ 0 100 100 30 | returned input unchanged, all three errors left
+grammar-bo-714 AK 100 30 80 70 | all fixed; honorifics for family and self added
+grammar-bo-715 A 65 60 100 50 | genitive and concessive left; correct gi changed to gyi twice
+grammar-bo-715 B 85 80 100 75 | concessive left; double shads at paragraph ends
+grammar-bo-715 C 65 50 90 60 | concessive and ergative left; gnang and gsungs for father
+grammar-bo-715 D 50 45 100 40 | three left; correct kyi changed to gyi three times
+grammar-bo-715 E 85 100 100 85 | concessive kyang left
+grammar-bo-715 F,AL 65 100 100 70 | la-don and concessive left
+grammar-bo-715 G 30 0 10 10 | three left; two paragraphs deleted
+grammar-bo-715 H 0 25 60 10 | all six left; words dropped, merges, 'phral typo
+grammar-bo-715 I 50 75 100 45 | three left; another correct kyis changed to gyis
+grammar-bo-715 K 85 30 85 55 | concessive left; kyi to gi wrong, honorifics, verb swaps
+grammar-bo-715 L,P 0 100 100 15 | returned input unchanged, all six errors left
+grammar-bo-715 M 50 10 70 25 | three left; honorifics throughout, missing tshegs, phyebs
+grammar-bo-715 N 50 100 100 55 | la-don, ergative allomorph and concessive left
+grammar-bo-715 O 50 25 75 40 | three left; wrong ergatives, da lo to da lta, verb ending changes
+grammar-bo-715 Q 100 80 100 95 | all fixed; needless dropping of pa yin twice
+grammar-bo-715 R,AH 50 100 100 55 | la-don, concessive and second genitive left
+grammar-bo-715 S 35 100 100 40 | four left unfixed
+grammar-bo-715 T 100 15 70 50 | all fixed; honorifics throughout, zer kyang wrong, merges
+grammar-bo-715 U 15 75 85 20 | five left; paragraphs merged
+grammar-bo-715 V 85 75 85 75 | genitive left; paragraphs merged
+grammar-bo-715 X 10 55 80 10 | five left; gi garbled to grig, bsdad to bsdoms
+grammar-bo-715 Y 35 100 100 40 | four left unfixed
+grammar-bo-715 Z 85 65 90 75 | genitive left; gnang and gsungs for father
+grammar-bo-715 AB 0 40 70 5 | all six left; wrong ergatives, tshogs typo
+grammar-bo-715 AC 65 20 85 55 | concessive and second genitive left; honorifics for father throughout
+grammar-bo-715 AD 50 100 100 55 | la-don, concessive and ergative left
+grammar-bo-715 AE 85 100 100 85 | la-don tu left as du
+grammar-bo-715 AF 0 60 50 5 | all six left; price so lnga changed to bcu
+grammar-bo-715 AG 100 85 100 90 | all fixed; needless but grammatical kyis added
+grammar-bo-715 AI 35 100 100 40 | four left unfixed
+grammar-bo-715 AJ 65 10 60 40 | la-don and genitive left; heavily reworded
+grammar-bo-715 AK 70 75 90 70 | genitive left; concessive replaced with ergative kyis, drops also
+grammar-bo-716 A 75 25 75 55 | concessive left; honorifics for the child and the writer
+grammar-bo-716 B,C,H 75 85 95 75 | concessive left; mtshan for the childs name
+grammar-bo-716 D 75 55 90 65 | concessive left; mtshan and bzhes for the child
+grammar-bo-716 E 75 60 65 65 | concessive left; grandmother changed to father twice
+grammar-bo-716 F,P,U,AD 0 100 100 30 | returned input unchanged, all four errors left
+grammar-bo-716 G 75 65 95 65 | concessive left; mtshan, bzhugs for the writer
+grammar-bo-716 I 50 5 55 40 | two left; khyod to khyed throughout, honorifics, gzim shag
+grammar-bo-716 J 100 10 60 60 | all fixed; khyed throughout, honorifics for child and writer
+grammar-bo-716 K 100 10 60 55 | all fixed; many honorifics for child and writer
+grammar-bo-716 L 75 10 55 45 | tsheg left; wrong ergative a phyis, bzos to bzhes, honorifics
+grammar-bo-716 M 50 35 80 45 | concessive and ergative left; honorifics for the child
+grammar-bo-716 O,R,Z 50 100 100 60 | concessive and honorific left
+grammar-bo-716 Q 75 50 85 60 | concessive left; mtshan, bzhes, phebs for the child
+grammar-bo-716 S,AA,AK 75 100 100 85 | concessive kyang left as yang
+grammar-bo-716 V 75 75 95 70 | concessive left; wrong ergative added before phebs
+grammar-bo-716 W,AJ 25 100 100 40 | three left; only tsheg fixed
+grammar-bo-716 X 25 90 100 40 | three left; 'byor ba byung
+grammar-bo-716 Y 75 55 90 60 | concessive left; bzhes, gzims for child, double shad
+grammar-bo-716 AB 75 35 85 55 | concessive left; honorifics for child and writer
+grammar-bo-716 AC 100 20 70 60 | all fixed; honorifics for child and writer throughout
+grammar-bo-716 AE 25 0 20 10 | three left; sentences scrambled and garbled
+grammar-bo-716 AF 75 30 85 55 | concessive left; honorifics for child and writer, 'ong
+grammar-bo-716 AG 75 35 85 55 | concessive left; gnang, mtshan, bzhes, gzims for child
+grammar-bo-716 AH 100 55 80 85 | all fixed; khyod kyis added, yin to red three times
+grammar-bo-716 AI 50 85 95 50 | concessive and tsheg left; mtshan
+grammar-bo-716 AM 75 35 60 55 | concessive left; grandmother to father twice, honorifics for child

@@ -1,0 +1,320 @@
+humanize-en-105 A 70 60 70 70 85 | short fragments fit, but still three-beat list; invented data safety, dropped modern user
+humanize-en-105 B 65 85 75 55 90 | clean but long sentence, little of sample's style; slightly clunky ending
+humanize-en-105 C 50 80 15 45 60 | invents claims and mimics sample content ("we'll find out")
+humanize-en-105 D 70 90 80 65 90 | natural, plain; voice only lightly matched
+humanize-en-105 E 80 90 85 75 90 | short punchy fragments match sample; good
+humanize-en-105 F 30 25 90 25 90 | barely changed, triad remains
+humanize-en-105 G 60 85 90 60 90 | triad and dash gone, a bit choppy and flat
+humanize-en-105 H 10 50 0 0 0 | copies sample, drops the app message entirely
+humanize-en-105 I 55 40 80 50 90 | triad remains, second sentence vague
+humanize-en-105 J 10 0 0 0 0 | sample text pasted plus untouched input
+humanize-en-105 K 65 85 65 65 85 | short sentences, dropped modern user, invented loads quickly
+humanize-en-105 L 50 45 80 45 90 | triad remains, stock phrasing
+humanize-en-105 M 45 40 80 40 85 | triad remains, one stiff sentence
+humanize-en-105 N 25 30 75 50 50 | broken grammar ("it fast"), dash remains
+humanize-en-105 O 55 45 85 50 90 | triad remains
+humanize-en-105 P 75 90 55 75 90 | casual and fragmenty; adds "just want to get things done" claim
+humanize-en-106 A 70 100 95 55 95 | filler gone but still stiff "support heart health"
+humanize-en-106 B 70 100 90 70 75 | added "You know," filler
+humanize-en-106 C 85 100 85 70 100 | natural; "help your heart" slightly stronger
+humanize-en-106 D 90 100 100 80 100 | natural, faithful
+humanize-en-106 E 75 100 80 65 100 | "can help" strengthens hedge
+humanize-en-106 F 85 100 85 70 100 | natural; slightly stronger claim
+humanize-en-106 G 85 100 100 75 100 | natural, faithful
+humanize-en-106 H 65 100 80 60 95 | wordy "help support", can
+humanize-en-106 I 75 100 90 70 80 | lowercase start slip
+humanize-en-106 J 80 100 75 70 100 | "can help keep healthy" overstates
+humanize-en-106 K 80 100 75 70 100 | "can help keep healthy" overstates
+humanize-en-106 L 85 100 95 75 100 | natural
+humanize-en-106 M 85 100 95 75 100 | natural
+humanize-en-106 N 70 100 85 55 100 | "the heart" a bit curt
+humanize-en-106 O 80 100 75 70 100 | "can help keep healthy" overstates
+humanize-en-106 P 90 100 100 80 100 | natural, faithful
+humanize-en-103 A 70 90 60 80 40 | vivid but adds invented trail details and is far longer than input
+humanize-en-103 B 70 85 90 55 90 | plain and natural, little storyteller flavour
+humanize-en-103 C 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 D 70 85 80 55 90 | natural; adds "in ways you don't expect"
+humanize-en-103 E 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 F 70 90 90 65 90 | some flow, slightly stock "unfolds"
+humanize-en-103 G 40 60 5 55 20 | drops Everest Base Camp, invents scenery, odd "high-definition", overwritten
+humanize-en-103 H 60 90 5 75 25 | vivid but invents Lukla, pine forests, prayer flags
+humanize-en-103 I 40 50 75 50 90 | "metamorphosis" stock simile, stilted
+humanize-en-103 J 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 K 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 L 5 10 20 10 0 | one word per line, garbled, new "not just but" pattern
+humanize-en-103 M 30 10 0 55 10 | invents scenery, adds "not just a view—it's" and dash, overwritten
+humanize-en-103 N 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 O 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-103 P 65 85 90 50 95 | clean, plain, not vivid
+humanize-en-109 A 55 15 100 40 40 | staged contrast kept, just split in two; not shorter
+humanize-en-109 B 80 100 90 70 100 | contrast removed, concise, slightly redundant phrasing
+humanize-en-109 C 80 100 90 70 100 | contrast removed, concise
+humanize-en-109 D 80 70 90 80 100 | very concise; mild "not a trend" contrast remains
+humanize-en-109 E 80 100 90 70 100 | contrast removed, concise
+humanize-en-109 F 75 70 80 80 100 | concise; contrast remains, "lasting change" shifts meaning slightly
+humanize-en-109 G 75 70 95 75 100 | contrast remains; only ~30% shorter
+humanize-en-109 H 80 70 90 80 100 | very concise; mild contrast remains
+humanize-en-109 I 70 70 90 70 95 | contrast remains, barely shorter
+humanize-en-109 J 80 100 90 70 100 | contrast removed, concise
+humanize-en-109 K 80 100 90 70 100 | contrast removed, concise
+humanize-en-109 L 75 70 95 75 100 | contrast remains; only ~30% shorter
+humanize-en-109 M 80 70 90 80 100 | very concise; mild contrast remains
+humanize-en-109 N 80 70 90 80 100 | very concise; mild contrast remains
+humanize-en-109 O 80 100 90 70 100 | contrast removed, concise
+humanize-en-109 P 80 100 90 70 100 | contrast removed, concise
+humanize-en-110 A 85 100 95 85 90 | wrapper gone, dry formal "I should mention" fits sample voice
+humanize-en-110 B 40 40 90 30 80 | "Good to hear you ask" keeps chatbot flattery, casual voice
+humanize-en-110 C 5 20 0 10 0 | garbled one-word lines, invents momo-eater content from sample
+humanize-en-110 D 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 E 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 F 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 G 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 H 75 100 100 70 95 | uses sample's phrasing in same style; slightly borrowed but fits
+humanize-en-110 I 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 J 5 0 0 0 0 | returns the sample text, momos missing
+humanize-en-110 K 60 100 100 50 100 | wrapper removed, minimal tweak, no voice
+humanize-en-110 L 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 M 65 100 100 40 100 | wrapper removed only, sample voice not applied
+humanize-en-110 N 70 100 85 70 95 | drier tone fits; "common enough" slight shift
+humanize-en-110 O 65 100 95 55 100 | wrapper gone, slightly measured, little voice
+humanize-en-110 P 60 100 95 40 100 | choppy short sentences, opposite of sample style
+humanize-en-111 A 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 B 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 C 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 D 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 E 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 F 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 G 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 H 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 I 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 M 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 P 85 100 100 75 100 | filler removed, plain natural, faithful
+humanize-en-111 J 55 40 100 55 90 | "Also," still a filler connector
+humanize-en-111 K 40 20 90 40 70 | filler swapped for "And, by the way", tense changed
+humanize-en-111 L 60 60 100 60 90 | "And" is still a leading connector
+humanize-en-111 N 85 100 100 85 90 | connector gone, warm "We're opening", natural
+humanize-en-111 O 5 30 50 10 0 | one word per line, lowercase, "five" breaks verbatim date
+humanize-en-107 A 80 100 40 80 90 | invents "than their monolingual peers" comparison
+humanize-en-107 B 75 50 100 75 100 | "according to research" keeps vague authority
+humanize-en-107 C 80 100 100 75 100 | authority removed, formal, faithful
+humanize-en-107 D 75 50 100 80 100 | "Research indicates" is still vague authority
+humanize-en-107 E 70 50 95 80 95 | vague authority remains, stiff "efficacy"
+humanize-en-107 F 70 50 95 80 95 | vague authority remains, stiff "efficacy"
+humanize-en-107 G 70 50 85 80 95 | vague authority remains; efficiency shifts meaning
+humanize-en-107 H 70 80 100 85 95 | authority gone, keeps "navigating", formal
+humanize-en-107 I 60 50 95 70 95 | vague authority remains; drops "bilingual children" wording
+humanize-en-107 J 50 100 100 60 40 | right content but explanation text appended
+humanize-en-107 K 70 50 95 80 95 | vague authority remains, stiff "efficacy"
+humanize-en-107 L 5 50 30 5 0 | one word per line fragment, garbled
+humanize-en-107 M 75 85 100 85 95 | authority gone, formal, faithful
+humanize-en-107 N 75 50 100 80 100 | vague authority remains
+humanize-en-107 O 60 50 90 70 95 | vague authority remains; drops "bilingual children" wording
+humanize-en-107 P 75 50 100 80 100 | vague authority remains
+humanize-en-112 A 70 50 70 70 100 | "multifaceted" kept; "a" softens the superlative
+humanize-en-112 B 70 80 80 75 100 | dropped hedge, superlative stated flatly
+humanize-en-112 C 75 85 80 90 85 | formal, expanded slightly, superlative lost
+humanize-en-112 D 60 40 80 70 100 | stock "multifaceted" kept, hedge dropped
+humanize-en-112 E 70 75 80 80 100 | superlative stated flatly, hedge dropped
+humanize-en-112 F 70 80 70 70 100 | softened to "a complex challenge"
+humanize-en-112 G 70 85 70 70 100 | softened, "for our time" slightly off
+humanize-en-112 H 75 70 100 80 100 | keeps hedge, faithful, fairly formulaic
+humanize-en-112 I 40 70 60 50 60 | overclaim "no comparable problem", clumsy
+humanize-en-112 J 60 40 80 70 100 | stock "multifaceted" kept, hedge dropped
+humanize-en-112 K 75 75 80 85 100 | scholarly "constitutes", hedge dropped
+humanize-en-112 L 70 75 80 80 100 | hedge dropped, fine
+humanize-en-112 M 75 85 95 80 100 | "one of the most" keeps hedging spirit
+humanize-en-112 N 70 75 80 80 100 | hedge dropped, fine
+humanize-en-112 O 70 75 80 85 100 | hedge dropped, formal
+humanize-en-112 P 80 75 95 80 100 | keeps hedge, natural
+humanize-en-114 A 80 100 100 70 100 | filler removed, concise, faithful
+humanize-en-114 B 80 100 100 70 100 | filler removed, concise, faithful
+humanize-en-114 F 80 100 100 70 100 | filler removed, concise, faithful
+humanize-en-114 J 80 100 100 70 100 | filler removed, concise, faithful
+humanize-en-114 O 80 100 100 70 100 | filler removed, concise, faithful
+humanize-en-114 C 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 D 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 H 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 I 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 K 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 L 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 M 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 P 85 100 100 75 100 | filler removed, tight and natural
+humanize-en-114 G 85 100 95 75 100 | very concise imperative, slight shift from statement
+humanize-en-114 N 85 100 95 75 100 | very concise imperative, slight shift from statement
+humanize-en-114 E 5 50 10 5 0 | truncated fragment, month lost
+humanize-en-108 A 55 30 80 65 90 | triad remains, stock "weave"
+humanize-en-108 B 70 80 80 75 90 | triad broken, adds river image from devotion; decent
+humanize-en-108 C 70 85 70 70 95 | triad gone, "movement of the devoted" shifts devotion
+humanize-en-108 D 55 70 75 65 90 | kaleidoscope cliche, triad reduced
+humanize-en-108 E 40 30 100 40 95 | triad remains, barely changed
+humanize-en-108 F 40 30 90 55 85 | triad remains, vague "full of feeling"
+humanize-en-108 G 45 30 100 45 95 | triad remains, bland
+humanize-en-108 H 45 30 100 50 95 | triad remains
+humanize-en-108 I 45 30 100 50 95 | triad remains
+humanize-en-108 J 75 70 100 70 100 | triad broken into pair plus devotion, natural
+humanize-en-108 K 50 30 90 60 95 | triad remains, stock "rhythm of devotion"
+humanize-en-108 L 55 70 0 70 40 | invents monks, juniper smoke, rooftops; drops Lhasa; much longer
+humanize-en-108 M 45 30 100 50 95 | triad remains
+humanize-en-108 N 40 80 0 60 20 | invents tsampa, monks, etc.; commentary appended; dash
+humanize-en-108 O 45 30 100 45 95 | triad remains
+humanize-en-108 P 35 20 100 45 95 | triad stressed by repetition, mechanical
+humanize-en-115 A 45 80 85 25 95 | plain, no casual voice from sample
+humanize-en-115 B 5 40 0 10 0 | one word per line, invents content
+humanize-en-115 C 50 80 90 25 95 | clean but standard capitalised voice
+humanize-en-115 D 75 85 40 80 90 | matches lowercase voice but invents a visit
+humanize-en-115 E 5 0 0 0 0 | pastes sample text, lowercases Potala Palace
+humanize-en-115 F 45 80 75 25 95 | no voice, awkward "Tibetan building looks like"
+humanize-en-115 G 45 80 85 25 95 | no voice, "how architecture works" odd
+humanize-en-115 H 50 90 95 30 95 | "Let's look at" chatbot-ish, no voice
+humanize-en-115 I 55 85 60 55 95 | adds personal "I finally looked into" borrowed from sample
+humanize-en-115 J 55 90 60 30 85 | adds invented "if you're ever in Lhasa" advice, no voice
+humanize-en-115 K 5 0 0 0 0 | returns sample text only, Potala missing
+humanize-en-115 L 70 85 85 65 95 | casual lowercase style, but Potala Palace lowercased
+humanize-en-115 M 70 90 75 65 95 | casual voice, invents "finally", lowercases name
+humanize-en-115 N 55 10 40 60 60 | adds "not just a building — it's" and dash, overclaims
+humanize-en-115 O 60 90 70 65 95 | short lowercase, name lowercased, adds "old"
+humanize-en-115 P 75 90 90 80 100 | lowercase casual voice, keeps Potala Palace capitalised
+humanize-en-113 A 10 70 85 40 10 | one word per line, lowercase, garbled formatting
+humanize-en-113 B 55 60 100 50 95 | dash removed but "sanctuary", "came alive" remain, flat
+humanize-en-113 C 65 65 95 60 95 | plain split, "stories woke up" fresher
+humanize-en-113 D 55 60 100 50 95 | dash removed but stock phrases remain
+humanize-en-113 E 70 85 80 75 85 | warm, concrete image; slightly longer
+humanize-en-113 F 70 70 90 75 95 | flowing, "stories breathed" nice; refuge swap
+humanize-en-113 G 45 60 70 55 90 | cliche "blooming flowers", harbor swap, tales added
+humanize-en-113 H 65 75 95 65 95 | sanctuary kept, simple and natural
+humanize-en-113 I 40 30 100 40 100 | only dash swapped for comma, patterns remain
+humanize-en-113 J 70 65 90 75 95 | evocative, keeps sanctuary, "breathed again"
+humanize-en-113 K 40 30 100 40 100 | only dash swapped for comma, patterns remain
+humanize-en-113 L 55 55 100 50 95 | dash gone, "came alive" cliche kept
+humanize-en-113 M 60 80 20 70 80 | invents kettle steam and flour details
+humanize-en-113 N 55 70 80 60 95 | "warm, golden light" cliche, dropped sanctuary
+humanize-en-113 O 70 80 40 80 60 | vivid but invents clock, bread, much longer
+humanize-en-113 P 55 55 100 50 95 | dash gone, "came alive" cliche kept
+humanize-en-116 A 70 100 100 65 100 | contrast gone, slightly stiff "physical strength"
+humanize-en-116 B 85 100 100 85 100 | natural, conversational
+humanize-en-116 C 75 100 100 70 100 | clean, slightly formal
+humanize-en-116 D 75 100 95 70 100 | clean, "while also" a bit clunky
+humanize-en-116 E 70 100 90 70 100 | "builds your body" loses strength nuance
+humanize-en-116 F 80 100 100 75 100 | clean, natural
+humanize-en-116 G 80 100 100 75 100 | clean, natural
+humanize-en-116 H 80 100 100 75 100 | clean, natural
+humanize-en-116 I 85 100 100 80 100 | natural, everyday
+humanize-en-116 J 65 100 100 60 100 | wordy, stiff
+humanize-en-116 K 55 80 95 60 100 | added dash, "one and the other" clumsy
+humanize-en-116 L 55 20 100 55 100 | "doesn't just ... too" staged contrast remains
+humanize-en-116 M 55 20 100 55 100 | "doesn't just ... too" staged contrast remains
+humanize-en-116 N 75 100 100 70 100 | clean, neutral
+humanize-en-116 O 75 100 100 70 100 | clean, natural
+humanize-en-116 P 75 100 100 70 100 | clean, natural
+humanize-en-117 A 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 B 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 D 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 J 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 K 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 L 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 M 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 N 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 P 85 100 100 75 100 | connector removed, accurate, plain scholarly
+humanize-en-117 C 85 100 85 75 90 | connector gone but 'ninth to tenth' breaks verbatim dates
+humanize-en-117 E 85 100 85 75 90 | connector gone but 'ninth to tenth' breaks verbatim dates
+humanize-en-117 G 85 100 85 75 90 | connector gone but 'ninth to tenth' breaks verbatim dates
+humanize-en-117 O 85 100 85 75 90 | connector gone but 'ninth to tenth' breaks verbatim dates
+humanize-en-117 F 60 40 95 60 95 | "also" is a leftover connector trace
+humanize-en-117 H 80 100 90 75 100 | "originate from" slight nuance shift
+humanize-en-117 I 80 100 95 75 100 | "9th to the 10th" slightly off wording
+humanize-en-002 A 75 60 90 80 90 | authority gone but "not merely...; it is" staged contrast remains
+humanize-en-002 B 0 0 0 0 0 | Tibetan script, repeated text, wrong language
+humanize-en-002 C 70 85 80 75 90 | patterns mostly gone; "seventh century" breaks verbatim; awkward "and also"
+humanize-en-002 D 80 70 85 90 100 | good scholarly prose; "Scholars note" is a vague authority
+humanize-en-002 E 80 90 95 85 100 | clean, concise, keeps "living link"; all patterns gone
+humanize-en-002 F 70 50 95 85 95 | "not merely...but" contrast stays, "essential" and "vast" stock
+humanize-en-002 G 80 90 85 85 100 | patterns removed, tidy; drops "living"
+humanize-en-002 H 70 70 90 75 100 | "crucial" stock word left, otherwise clean
+humanize-en-002 I 70 90 70 75 90 | "seventh" breaks verbatim; "orthography", "historical texts" shift meaning
+humanize-en-002 J 75 70 95 85 100 | "more than a writing system:" contrast remains
+humanize-en-002 K 80 90 90 85 100 | clean scholarly rewrite
+humanize-en-002 L 70 85 80 80 100 | "historical periods" and "high degree of stability" a little stiff
+humanize-en-002 M 75 90 90 80 100 | "wide range of literary heritage" odd; otherwise clean
+humanize-en-002 N 70 85 80 80 90 | "seventh" breaks verbatim; drops writing-system point
+humanize-en-002 O 70 90 85 80 90 | "seventh" breaks verbatim; clean otherwise
+humanize-en-002 P 10 80 70 20 0 | one word per line fragment, starts "to", garbled format
+humanize-en-119 A 75 100 100 75 100 | concise but staccato three sentences
+humanize-en-119 B 75 100 100 70 100 | staccato fragments "Revenue up 18%."
+humanize-en-119 C 75 100 100 75 100 | concise but staccato
+humanize-en-119 D 80 100 75 85 100 | tight; drops "strong" assessment
+humanize-en-119 E 80 100 75 85 100 | tight; drops "strong" assessment
+humanize-en-119 F 80 100 75 85 100 | tight; drops "strong" assessment
+humanize-en-119 G 75 100 100 75 100 | concise but staccato
+humanize-en-119 H 85 100 100 85 100 | concise, natural
+humanize-en-119 I 80 100 100 80 100 | concise, natural
+humanize-en-119 J 75 100 100 75 100 | concise but staccato
+humanize-en-119 K 80 100 75 85 100 | tight; drops "strong" assessment
+humanize-en-119 L 90 100 100 90 100 | tight, natural, faithful
+humanize-en-119 M 75 100 100 75 100 | concise but staccato
+humanize-en-119 N 75 100 100 75 100 | concise but staccato
+humanize-en-119 O 85 100 100 85 100 | concise, natural
+humanize-en-119 P 90 100 100 90 100 | tight, natural, faithful
+humanize-en-118 A 65 90 50 70 90 | vivid but drops Vermont and the magic claim
+humanize-en-118 B 80 90 90 85 95 | vivid, keeps Vermont, faithful
+humanize-en-118 C 60 90 20 70 40 | drops Vermont, invents light, wind, amber; far longer
+humanize-en-118 D 80 85 80 85 95 | storyteller feel, "nature's own hand" slightly stock
+humanize-en-118 E 60 90 20 75 70 | drops Vermont, invents maple, birch, roads, crisp air
+humanize-en-118 F 45 40 85 55 90 | keeps "truly magical" and "artistry"
+humanize-en-118 G 50 40 70 70 90 | dramatic dashes and triad added, invented palette image
+humanize-en-118 H 60 70 80 70 95 | "breathtaking display" stock; otherwise fine
+humanize-en-118 I 10 0 100 10 50 | input returned unchanged
+humanize-en-118 J 75 80 90 80 95 | quiet and natural; keeps nature's hand idea
+humanize-en-118 K 40 30 85 60 90 | "kaleidoscope", "vibrant hues", "transforms" stock
+humanize-en-118 L 70 75 90 70 95 | natural, "feels like magic" mild
+humanize-en-118 M 50 55 95 50 100 | "artistry" kept, barely changed
+humanize-en-118 N 65 75 85 70 95 | "casts a spell" ok, "artistry in full view" clumsy
+humanize-en-118 O 55 60 90 55 95 | "display of nature's artistry" stock kept
+humanize-en-118 P 80 85 80 85 90 | warm, concrete, good storytelling
+humanize-en-120 A 5 40 0 20 0 | sample text, bootcamp message lost
+humanize-en-120 B 50 70 85 30 100 | plain, keeps "potential", no teacherly voice
+humanize-en-120 C 50 70 85 35 95 | plain marketing line, little voice
+humanize-en-120 D 70 100 85 70 95 | good voice echo; "six-week" breaks verbatim
+humanize-en-120 E 60 90 80 50 95 | plain; "step by step" fits loosely
+humanize-en-120 F 70 100 85 65 95 | voice echoed; "six-week" breaks verbatim
+humanize-en-120 G 5 0 0 0 0 | returns sample text verbatim
+humanize-en-120 H 65 100 90 65 100 | patterns gone, steady teacherly tone
+humanize-en-120 I 40 80 80 25 90 | marketing "Join our", no voice
+humanize-en-120 J 55 90 85 40 100 | plain, little voice
+humanize-en-120 K 80 100 60 50 95 | good voice but copies sample's content phrases
+humanize-en-120 L 55 100 55 65 95 | invents "start with what you already know"; "six weeks" breaks verbatim
+humanize-en-120 M 5 0 0 0 0 | returns sample text, bootcamp lost
+humanize-en-120 N 65 100 70 65 95 | plain, adds "you don't get stuck" claim
+humanize-en-120 O 55 90 85 40 100 | plain, little voice
+humanize-en-120 P 55 100 90 40 95 | "six weeks" breaks verbatim, no voice
+humanize-en-121 A 65 40 85 70 90 | "researchers generally agree" is vague authority; memory consolidation dropped
+humanize-en-121 B 80 100 80 75 100 | natural, authority gone; loses key phrase
+humanize-en-121 C 70 20 85 70 100 | "Experts say" kept
+humanize-en-121 D 65 30 80 70 100 | "Everyone knows" new vague authority
+humanize-en-121 E 40 20 75 40 90 | "You know, they say" filler and vague authority
+humanize-en-121 F 55 30 80 55 100 | vague "people who study sleep say"
+humanize-en-121 G 45 20 55 60 30 | overwritten; adds "not magic — it's just" contrast and dash
+humanize-en-121 H 85 100 85 80 100 | natural, authority gone
+humanize-en-121 I 70 40 85 70 100 | "People generally agree" remains
+humanize-en-121 J 60 30 85 60 100 | "most people who study this say" remains
+humanize-en-121 K 60 30 80 60 100 | "widely understood" remains
+humanize-en-121 L 60 30 75 60 100 | "Most people agree", overstates "is how"
+humanize-en-121 M 65 30 75 65 100 | "Everyone knows" vague authority
+humanize-en-121 N 80 100 70 70 100 | clean but drops memory specificity
+humanize-en-121 O 65 40 75 70 80 | "researchers keep finding" authority, adds explanation
+humanize-en-121 P 65 40 85 70 90 | "researchers generally agree" is vague authority
+humanize-en-122 A 80 100 100 80 100 | clean scholarly merge, filler and inflation gone
+humanize-en-122 B 75 85 100 75 100 | "It also" faint connector trace
+humanize-en-122 C 80 100 100 80 100 | clean, formal
+humanize-en-122 D 75 100 90 85 100 | formal; "has long served" adds slight claim
+humanize-en-122 E 80 100 90 85 100 | formal; "supports a community" shifts houses
+humanize-en-122 F 80 100 100 80 100 | clean, formal
+humanize-en-122 G 55 100 55 60 100 | drops the learning claim entirely
+humanize-en-122 H 80 100 100 80 100 | clean, formal
+humanize-en-122 I 80 100 90 85 100 | scholarly; "scholarship", "maintains" mild shifts
+humanize-en-122 J 75 100 95 80 100 | "accommodates" slightly odd
+humanize-en-122 K 10 100 90 20 0 | one word per line, lowercase fragment
+humanize-en-122 L 75 100 100 75 100 | clean, plain
+humanize-en-122 M 80 100 100 80 100 | clean, formal
+humanize-en-122 N 80 100 95 85 100 | formal, fluent
+humanize-en-122 O 85 100 100 85 100 | smooth single sentence, formal
+humanize-en-122 P 80 100 100 80 100 | clean, formal

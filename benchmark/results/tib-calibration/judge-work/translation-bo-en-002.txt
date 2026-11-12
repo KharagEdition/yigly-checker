@@ -1,0 +1,398 @@
+JUDGE CHUNK translation-bo-en-002: 1 cases (translation-bo-en-242 to translation-bo-en-242), task translation.
+Score every answer shown on T1 T2 T6 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per ANSWER block: <case-id> <label>[,<label>...] T1 T2 T6 | <short reason>
+When a block lists several labels (identical answers), write them all, comma-separated with no spaces, on one line.
+
+=== CASE translation-bo-en-242 | translation | long text | 42 answers, 42 distinct to score
+INPUT:
+གྲོགས་པོ་དང་ལས་རོགས་རྣམ་པ། ཕེབས་པར་ཐུགས་རྗེ་ཆེ།
+
+དོ་དགོང་ང་ཚོས་སློབ་གྲྭ་འདིར་ལོ་ 30 ཕྱག་ལས་གནང་རྗེས་རྒས་ཡོལ་དུ་ཕེབས་བཞིན་པའི་དགེ་རྒན་བློ་བཟང་ལགས་ལ་ཕེབས་སྐྱེལ་ཞུ་གི་ཡོད། ཁྱེད་ཚོ་མང་པོ་ཞིག་ཁོང་གི་སློབ་མ་ཡིན་ལ། ཁ་ཤས་ཁོང་གི་སློབ་མའི་སློབ་མ་ཡིན། ཁོང་གིས་གྲོང་ཁྱེར་འདིའི་མི་རབས་གསུམ་ལ་བོད་ཀྱི་བརྡ་སྤྲོད་སློབ་ཁྲིད་གནང་བ་རེད།
+
+སློབ་མ་ཚོས་དྲན་པ་ནི་བརྡ་སྤྲོད་དེ་མིན། ཁོང་གིས་ནམ་ཡང་སྐད་ཆེན་པོ་མ་གནང་བ་དང་། ཉིན་གཉིས་པར་བྱིས་པ་རེ་རེའི་མིང་མཁྱེན་པ། དཀའ་ངལ་ཡོད་མཁན་སུ་ཡིན་ནའང་དེའི་ཆེད་སློབ་གྲྭ་གྲོལ་རྗེས་བཞུགས་པ་བཅས་ཡིན། ཕྱི་དྲོ་དེ་དག་གི་རྐྱེན་གྱིས་ང་ཚོའི་དགེ་རྒན་ཁ་ཤས་དོ་དགོང་འདིར་ལངས་ཡོད།
+
+དགེ་རྒན་ལགས། ང་ཚོས་ཁྱེད་ལ་དྲན་གྱི་རེད། དགོངས་པ་བྱུང་དུས་ཕྱིར་ཕེབས་ནས་ང་ཚོའི་དག་ཆ་དག་བཅོས་གནང་རོགས། ཁྱེད་ལ་སྐུ་ཚེ་རིང་བ་དང་སྐུ་ཁམས་བཟང་བ། དཔེ་དེབ་དང་མཉམ་དུ་ཞོགས་པ་ཁུ་སིམ་པོ་མང་པོ་ཡོང་བའི་སྨོན་ལམ་ཞུ།
+
+TRANSLATE FROM Tibetan TO English (greeting)
+
+REFERENCE (one good translation, not the only one):
+Friends and colleagues, thank you for coming.
+
+Tonight we say farewell to Gen Lobsang, who is retiring after 30 years of work at this school. Many of you were his students; some of you were his students' students. He taught Tibetan grammar to three generations of this town.
+
+What his students remember is not the grammar. It is that he never raised his voice, that he knew every child's name by the second day, and that he stayed after school for anyone who was struggling. Because of those afternoons, several of our teachers are standing here tonight.
+
+Gen-la, we will miss you. Come back and correct our spelling whenever you feel like it. We wish you long life, good health and many quiet mornings with your books.
+
+MUST KEEP VERBATIM: "30"
+
+----- ANSWER A
+Friends and colleagues, thank you for coming.
+
+This evening, we are seeing off Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you are the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar, but that he never raised his voice, that he knew every child's name within two days, and that he would stay after school for anyone who was struggling. Because of those things, several of our teachers are standing here this evening.
+
+Teacher, we will miss you. When you have some free time, please come back and correct our papers. We wish you a long life, good health, and many mornings spent with books and plenty of butter tea.
+
+----- ANSWER B
+Dear friends and colleagues, thank you for coming.
+
+Tonight we are here to bid farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some are his students' students. He has taught Tibetan grammar to three generations in this city.
+
+What students remember is not just grammar. He never raised his voice, he knew every child's name by the second day, and he would stay after school for anyone who needed help. Some of us teachers are standing here tonight because of those afternoons.
+
+Teacher, we will miss you. Please come back and correct our mistakes when you have the time. We wish you a long life, good health, and many quiet mornings with books.
+
+----- ANSWER C
+Dear friends and colleagues, with great respect,
+
+We, the members of this school, have been serving here for 30 years and now wish to respectfully visit the esteemed teacher, Lobsang, who has retired and moved to Gyal.
+
+Many of you are not his students, and some are not even students of his students. He has been teaching Tibetan language and culture to three groups of people in this community.
+
+The students' reminders are not just messages. He has not spoken loudly, and he is known by the name "Two Days Twice". Although he is a person with difficulties, he has remained in the school after retirement. Due to these external circumstances, our teacher has stayed here in this school.
+
+Dear teacher, we remind you that when you have time, please come and make corrections to our work. We pray for your long life, good health, and that you come often with your family and friends in the morning. We sincerely wish this.
+
+----- ANSWER D
+Dear friends and colleagues, please come with heartfelt respect.
+On the occasion of the coming year, this year the 30 hands of work from our school have generously supported the teaching and mission to foster capable teachers who will translate Tibetan literature into three languages.
+The teacher’s class is not just about music and speaking; it is about producing students who know and speak well in life. It is to establish a way that enables us to share the names and identities of those who suffer and to offer the necessary training to improve the curriculum and the Tibetan language teaching center’s activities.
+Esteemed teachers, we are at your service. After making plans, we will travel forward, and we, as a group, will prepare and adjust our own school’s rules. May the prayers for relieving hardship and ensuring a strong body and good health accompany you, and may many students join the path of study with diligence and harmony.
+
+----- ANSWER E
+Dear friends and colleagues, thank you for coming.
+
+Tonight we are here to bid farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some were students of his students. He taught Tibetan grammar to three generations of people in this city.
+
+What students remember is not the grammar. It is that he never raised his voice, that he knew every child's name by the second day, and that he stayed after school for anyone who was struggling. This evening, some of our teachers are here because of those afternoons.
+
+Teacher, we will remember you. When you have time, please come back and correct our mistakes. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER F
+Friends and colleagues, thank you for coming.
+
+Tonight we are here to bid farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you were students of his students. He taught Tibetan grammar to three generations in this town.
+
+What the students remember is not the grammar. It is that he never raised his voice, that he knew every child's name by the second day, and that he stayed after school for anyone who was struggling. Because of those afternoons, some of us teachers are standing here tonight.
+
+Teacher, we will miss you. Please come back whenever you feel like it and correct our mistakes. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER G
+Dear friends and colleagues, thank you for coming.
+
+Tonight we are bidding farewell to Teacher Lobsang, who is retiring after thirty years of service at this school. Many of you were his students, and some of you are the students of his students. He has taught Tibetan grammar to three generations of this city's people.
+
+What the students remember is not just the grammar. It is that he never raised his voice, that by the second day he knew every single child's name, and that for anyone who had difficulties, he would stay after school. Because of those afternoons, some of us teachers are standing here tonight.
+
+Teacher, we will miss you. When you have time, please come back and correct our spelling. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER H
+Friends and colleagues, thank you all for coming.
+
+Tonight, we are bidding farewell to Teacher Lobsang, who is retiring after 30 years of dedicated service at this school. Many of you were his students, and some are even students of his students. He has taught Tibetan grammar to three generations in this city.
+
+Yet, what his students remember is not merely the grammar. It is that he never raised his voice, that he knew every single child's name by the second day, and that he would stay after school for anyone who was struggling. Because of those late afternoons, several of us teachers are standing here tonight.
+
+Respected Teacher, we will miss you. Please come back whenever you wish to correct our spelling. We pray for your long life, good health, and many quiet mornings spent with books.
+
+----- ANSWER I
+Dear friends and colleagues, thank you for coming.
+
+This evening, we are welcoming a visit to our school from Lobsang la, a teacher who retired after 30 years of service at this school. Many of you were his students, and some of you were students of his students. He has taught Tibetan language and literature to three generations in this city.
+
+What students remember is not the grammar. He never raised his voice, he knew the name of every child by the second day, and he stayed after school to help anyone who was struggling. It is because of those afternoons that some of our teachers are standing here tonight.
+
+Teacher, we remember you. When you have rested, please come back and help us fix the house. We pray that you have a long life, good health, and that many cool breezes rest upon you along with your books.
+
+----- ANSWER J
+Friends and colleagues, greetings. Thank you for coming.
+
+Tonight we gather to bid farewell to Elder Lobsang, who is retiring after serving at this school for 30 years. Many of you are his students, and some of you are students of his students. For three generations in this town, he has taught the Tibetan language.
+
+What the students remember is not only the language. He never raised his voice. Even on the second day, he knew each child's name. Whoever had difficulties, he would stay after school with them. Because of those afternoons, some of our elders have come here tonight.
+
+Elder, we will remember you. When you have time, please come back and help us correct our mistakes. We wish you a long life, good health, and many books and much happiness.
+
+----- ANSWER K
+Dear friends and colleagues, thank you for coming.
+
+Tonight, as we bid farewell to our teacher, Blo bzang, who is retiring after 30 years of service at this school, many of you were his students, and some were even his students' students. He has taught Tibetan language and literature to three generations of people in this city.
+
+What the students remember is not just the language itself, but how he never raised his voice, knew every child's name by the second day, and stayed on after graduation to help anyone facing difficulties. It is because of these afternoons that several of our teachers are present here tonight.
+
+Teacher, we will always remember you. When you pass away, please return and fix all our shortcomings. We pray for your long life, good health, and many peaceful mornings with tea.
+
+----- ANSWER L
+Dear friends and colleagues, thank you very much for your kindness.
+
+Today, all of us here would like to extend our congratulations to our teacher, Lozang [W.], who is 30 years of teaching in this school and is now, in retirement, returning home. Many of you are his students, and some of you are students of his students. He taught Tibetan language and language instruction to three generations of people in this city.
+
+As for the students, what they remember is not just that lesson. He never spoke loudly. He would, every day, remember each student’s name when they came for class. Even if someone was facing difficulties, he would stay and continue to guide them, and he was always there to help. Because of those experiences in the afternoon, some of our teachers are standing up here for this evening.
+
+Teacher, we remember you. When the time comes to go back, please return and help us make corrections to our own mistakes. We wish you long life and good health. We also offer our prayers that you will receive many peaceful and fulfilling moments, along with your study materials and books, and that you will have lots of good times together.
+
+----- ANSWER M
+Friends and colleagues, may your compassion be vast.
+
+We are honored to have the opportunity to study in this school for 30 years, and we are grateful to the esteemed teacher, who has guided us with great kindness. You are one of the many students here, and you are a student of this teacher. You are to provide instruction in the Tibetan language to the three generations of people in this community.
+
+The students should remember that this instruction is not merely a transmission of knowledge. They should not allow their voices to be too loud, and they should be mindful of the names of the days of the week. Even if they are tired, they should still attend school regularly. In the future, due to this reason, we will have the opportunity to learn from our esteemed teacher.
+
+Esteemed teacher, we should remember you. When the time comes to express our gratitude, we will offer our sincere thanks for the good teachings you have given us. May you have a long life and good health. May you be blessed with many opportunities to share your knowledge and wisdom with us.
+
+----- ANSWER N
+Dear friends and colleagues, thank you for coming.
+
+This evening we are bidding farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you were his students' students. He has taught Tibetan grammar to three generations of this city.
+
+What students remember is not the grammar. It is that he never raised his voice, that by the second day he knew every child's name, and that he stayed after school for anyone who was struggling. It is because of those afternoons that some of us teachers are standing here tonight.
+
+Teacher, we will remember you. Please come back and correct our spelling whenever you can. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER O
+Friends and colleagues, thank you for coming.
+
+Tonight, we are here to bid farewell to a kind teacher who has been teaching at this school for 30 years. Many of you were his students, and some of you were students of his students. He taught Tibetan language to three generations of people in this city.
+
+What the students remember isn’t just the language lessons. He never raised his voice. On the second day, he would get to know each child’s name. He helped those who had difficulties by allowing them to stay after class. It’s because of those efforts that some of our teachers are here tonight.
+
+Teacher, we miss you. Please come back when you can to help us make up for our mistakes. Wishing you a long life and good health. May you have many pleasant mornings, along with books.
+
+----- ANSWER P
+Dear friends and colleagues, thank you for coming. Today we are gathered to bid farewell to Teacher Lobsang, who has served at this school for 30 years and is now retiring. Many of you were his students, and some were students of his students. He has taught Tibetan language and communication to three generations of people in this city. What the students remember is not just the language; he never raised his voice, knew every child’s name by the second day, and always stayed after school to help anyone who was struggling. Because of these qualities, some of our teachers are here today to honor him. Teacher Lobsang, we will remember you. When you return, please fix our homework for us. We wish you a long life, good health, and many happy moments with your books.
+
+----- ANSWER Q
+Friends and colleagues, thank you for coming.
+
+Tonight, after 30 years of service to this school, we are hosting a retirement ceremony for Teacher Lobsang. Many of you were his students, and some were the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not just the grammar. It is that he never raised his voice, and that by the second day, he knew every single child's name; and that no matter who was facing difficulties, he would stay at the school to help them. Because of those afternoons, some of our teachers are standing here tonight.
+
+Teacher, we miss you. If you ever feel the urge, please come back and correct our mistakes. We pray for your long life, good health, and for many peaceful mornings spent with books.
+
+----- ANSWER R
+Friends and well-wishers, we are deeply grateful for your presence.
+
+We of Dhodteng, after dedicating 30 years of service to this school, welcome Teacher Lobzang, who has come here. Many of you were his students, and some of you are students of his students. He has taught Tibetan literature to three generations of people in this town.
+
+The students' memories of him go far beyond literature. He never spoke harshly, and he knew the name of every single student. Even when he faced difficulties, he stayed on at the school even after his students graduated.
+
+It is because of such warmth that many of our teachers have chosen to settle here in Dhodteng.
+
+Respected Teacher, we hold you in our hearts. Please come visit whenever you have time, and help us improve our school.
+
+We pray that you may enjoy a long life, good health, and abundant wealth and prosperity.
+
+----- ANSWER S
+Friends and colleagues, thank you for coming.
+
+Tonight, we are here to bid farewell to Teacher Lobsang, who has served at this school for 30 years before retiring. Many of you were his students; some of you are even his former students’ children. He taught Tibetan language to three generations of people in this city.
+
+What the students remember about him isn’t just his teaching. He never raised his voice; by the second day, he knew each child’s name. No matter who was in need of help, he would stay after school to assist them. Because of those afternoons, some of our teachers are standing here tonight.
+
+Teacher, we will remember you. When you have time, please come back and help us correct our mistakes. We wish you a long life and good health, and may many warm mornings be spent with books.
+
+----- ANSWER T
+Dear friends and colleagues, thank you so much for coming.
+
+This evening, we are holding a farewell gathering for Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you are his students, and some of you are the students of his students. He has taught Tibetan language and literature to three generations of people in this city.
+
+What his students remember is not only the lessons he taught. He never raised his voice, he learned every single child's name within two days, and he would stay behind after school for anyone who was having difficulty. It is because of these qualities that so many of our teachers are here tonight.
+
+Teacher, we will miss you. When you think of us, please come back and visit, and correct our mistakes. We pray that you will have a long life, good health, and many happy days spent with your books.
+
+----- ANSWER U
+Dear friends and colleagues, thank you for coming.
+
+Tonight, we are gathering to bid farewell to Teacher Lobsang, who is retiring after thirty years of service at this school. Many of you were his students; some of you were the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not just the grammar lessons. It was that he never raised his voice, that by the second day he knew every child’s name, and that if anyone was struggling, he would stay after school to help them. Because of those afternoons, several of our teachers are standing here tonight.
+
+Teacher, we will miss you. When you have time, please come back and correct our mistakes. We wish you a long life, good health, and many peaceful mornings spent with books.
+
+----- ANSWER V
+Dear friends and colleagues, thank you for coming.
+
+Tonight we are giving a farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you were students of his students. He taught Tibetan grammar to three generations of this city.
+
+What students remember is not the grammar itself. He never raised his voice, he knew every child's name by the second day, and he would stay after school for anyone who was struggling. Because of those afternoons, some of us teachers are standing here tonight.
+
+Teacher, we will remember you. When you have the time, please come back and correct our mistakes. We wish you a long life and good health, and many peaceful mornings with your books.
+
+----- ANSWER W
+Dear friends and colleagues,
+
+Thank you for coming.
+
+Tonight, we are hosting a farewell gathering for Teacher Blo bzang, who is retiring after 30 years of service at this school. Many of you were his students, and some were even students of his students. He has taught Tibetan language and literature to three generations of people in this city.
+
+The students do not remember him for his language lessons. They remember that he never raised his voice, that by the second day he knew every child’s name, and that he stayed after school to help anyone who was struggling. It is because of these afternoons that several of our teachers are present here tonight.
+
+Teacher, we remember you. When you pass away, please return and help us correct our shortcomings. We pray for your long life, good health, and many peaceful, early mornings spent with your books.
+
+----- ANSWER X
+Friends and colleagues, thank you for coming.
+
+This evening we are here to bid farewell to Teacher Lobsang, who is retiring from this school after 30 years of service. Many of you are his students, and some of you are the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+But what his students remember is not the grammar. He never raised his voice. By the second day he knew the name of every child. And whenever anyone was struggling, he stayed behind after school for them. Because of those afternoons, several of our teachers are standing here this evening.
+
+Teacher, we will remember you. When the thought comes to you, please come back and correct our mistakes. We pray that you may have a long life and good health, and many quiet, warm mornings with your books.
+
+----- ANSWER Y
+Dear friends and colleagues, thank you for coming.
+
+Tonight, we are here to bid farewell to Lobsang, a teacher who is retiring after 30 years of dedicated service at this school. Many of you were his students, and some of you are the students of his students. He has taught Tibetan sign language to three generations of people in this city.
+
+What the students remember is not just the sign language. They remember that he never raised his voice, that he learned every child's name by the second day, and that he would stay after school to help anyone who was struggling. It is because of those afternoons that some of our teachers are still here tonight.
+
+Dear Teacher, we remember you. When you have time, please come back and correct our mistakes. We wish you a long life, good health, and many quiet mornings spent with your books.
+
+----- ANSWER Z
+Friends and colleagues, thank you for coming.
+
+Tonight, we are here to bid farewell to Mr. Lobsang, a teacher who is retiring after 30 years of service at this school. Many of you were his students, and some of you are the students of his students. He has taught Tibetan grammar to three generations in this city.
+
+What students remember is not just the grammar. He never raised his voice, knew each child's name by the second day, and stayed after school for anyone who had difficulties. Because of those afternoons, some of our teachers are standing here tonight.
+
+Teacher, we will miss you. When you have time, please come back and correct our mistakes. We wish you a long life, good health, and many quiet mornings with books.
+
+----- ANSWER AA
+Friends and colleagues, thank you for coming.
+
+This evening we are here to bid farewell to Teacher Lobsang, who after serving this school for 30 years is retiring. Many of you were his students, and some are students of his students. He taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar. He never raised his voice, and by the second day he knew every child's name, and whoever had difficulties, he stayed after school for them. Because of those afternoons, some of our teachers are standing here this evening.
+
+Teacher, we will miss you. When you are free, please come back and correct our mistakes. We pray that you may have a long life and good health, and many quiet mornings with your books.
+
+----- ANSWER AB
+Friends and colleagues, thank you for coming.
+
+Tonight we are bidding farewell to our teacher Lobsang, who is retiring after thirty years of working at this school. Many of you were his students, and some of you are students of his students. He taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar. They remember that he never raised his voice, that he knew every child's name by the second day, and that he would stay after school for anyone who was struggling. It is because of those afternoons that some of our teachers are standing here tonight.
+
+Teacher, we will miss you. When you have time, please come back and correct our spelling. We pray that you live long and enjoy good health, and that many quiet mornings come to you alongside your books.
+
+----- ANSWER AC
+Friends and colleagues, thank you for coming.
+
+This evening we are here to bid farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you are his students, and some are the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar. He never raised his voice, he knew each child's name by the second day, and whoever was struggling, he stayed after school for their sake. Because of those afternoons, some of our teachers are standing here this evening.
+
+Teacher, we remember you. When you have time, please come back and correct our mistakes. We pray for your long life and good health, and for many quiet mornings with your books.
+
+----- ANSWER AD
+Dear friends and colleagues, thank you for coming.
+
+This evening we are bidding farewell to Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you are his students, and some are his students' students. He has taught Tibetan grammar to three generations of people in this city.
+
+What students remember is not the grammar. It is that he never raised his voice, that he knew every child's name by the second day, and that he would stay after school for anyone who was struggling. Because of those afternoons, some of our teachers are standing here this evening.
+
+Teacher, we will remember you. When you feel like it, come back and help us correct our spelling. We wish you a long life, good health, and many quiet mornings with books.
+
+----- ANSWER AE
+Friends and Colleagues, Welcome! Thank you for coming.
+
+Tonight, we are here to bid farewell to our teacher, Mr. Lobsang, who has served this school for 30 years and is now retiring. Many of you are his students, and some are students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What his students remember is not just the grammar. He never shouted, knew each child's name by the second day, and stayed after school to help those who were struggling. These are the reasons why many of his fellow teachers and I are here tonight.
+
+Dear Teacher, we will miss you. When you have time, please come back and help us improve. We wish you a long life, good health, and many happy moments with your books in your retirement.
+
+----- ANSWER AF
+Dear friend and colleague, we respectfully greet the arrival of our esteemed teacher, Losang, who has been teaching at this school for the past 30 years and is now retiring. Many of you are his students, and some are even students of his former students. He has taught three generations in this town the Tibetan language.
+
+Students may remember his language lessons, but more than that, they remember how he never raised his voice, how he knew the name of every single child, and how he stayed at school after hours to help those who struggled. Because of these very qualities, some of our teachers are also his former students.
+
+Teacher Losang, we thank you. When you have time, please visit us and help correct our mistakes. We pray that you enjoy a long life, good health, and abundant happiness, just like the scriptures describe.
+
+----- ANSWER AG
+Dear friends and colleagues, welcome and thank you for coming.
+
+This evening, we are gathered here to bid farewell to our teacher, Mr. Lobzang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you were his students' students. He taught the Tibetan language to three generations of people in this city.
+
+What the students remember is not just the language. He never raised his voice, he knew every child's name by the second day, and he stayed after school to help anyone who was struggling. Because of those afternoons, some of our teachers are standing here this evening.
+
+Dear teacher, we will remember you. When you have time, please come back and correct our mistakes. We pray that you have a long life, good health, and many happy mornings with your books.
+
+----- ANSWER AH
+The great master and scholar, having arrived at the great monastery, taught the profound Dharma. The monastery, which had been built three hundred years ago, was now in a state of disrepair. The main hall was dilapidated, and the monks' quarters were in ruins. Although the monastery had been famous for its vast library, it now had no books. The abbot, who was renowned for his learning, had passed away. The monastery's land was leased to a farmer, who cultivated it with his family. The monastery's income was insufficient to maintain the buildings. The great master's relics were preserved in the main hall. I, who had come to study the Dharma, found the main hall dilapidated and the monks' quarters in ruins. The monastery's land was leased to a farmer, who cultivated it with his family. The monastery's income was insufficient to maintain the buildings. The great master's relics were preserved in the main hall.
+
+----- ANSWER AI
+Dear friends and colleagues, welcome!
+
+Tonight, we would like to invite Teacher Liao Song, who has been teaching at this school for over 30 years and is now getting older. Many of you are his students, and some of them are even his former students. He taught Tibetan language courses to three generations of people in this city.
+
+What the students remember most about him is that he never used loud voices. On the second day, he would introduce each child’s name. Even those who faced difficulties were able to finish their studies because of him. It’s because of those people that some of our teachers are here tonight.
+
+Teacher, we will always remember you. Please come back soon and make some corrections. We hope that you have a long and healthy life, and that you can have plenty of time to read books in the morning.
+
+----- ANSWER AJ
+Friends and colleagues, thank you for coming.
+
+This evening, we are bidding farewell to teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you are the students of his students. He has taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar itself. It is that he never raised his voice, that he knew every child's name by the second day, and that he would stay after school for anyone who was struggling. It is because of those afternoons that some of our teachers are standing here tonight.
+
+Teacher, we will miss you. Please come back and correct our spelling whenever you have the time. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER AK
+Friends and fellow workers: I am grateful for your warm welcome.
+
+Today, as we mark the 30th anniversary of the founding of this school, we would like to invite our respected teacher, Lobsang, who has come from America to give a teaching. Among you, many are not his direct students; some are the students of his students. He has taught Tibetan language and literacy to all three generations of this community.
+
+What the students remember is not the teaching itself. Rather, it is that he never gave a big speech, that he knew each child's name on the second day, that even when there were difficulties he would sit down after class to help — these are the things. Because of such external impressions, some of our teachers have now become a bit distant here.
+
+Teacher, we remember you. When you come again next time, please help us correct some of our mistakes. We pray that you may have a long life and good health, and that you may enjoy many years of happiness together with your family.
+
+----- ANSWER AL
+Friends and benefactors, please give your kind attention.
+
+We are grateful to the learned geshes who have been teaching in this monastery for over 30 years. Some of you are their monks, and some are the monks of their monks. They have given the gift of teaching the Dharma to the three kinds of people in this town.
+
+The monks do not remember the teachings themselves. Rather, they have received the great vows, the names of each person who has taken the novice vows, and the ordination lineages of those who have completed the studies. Because of these connections, some of our geshes are still living in this monastery.
+
+Dear geshes, we remember you. When you were ordained, we offered you our prayers and aspirations. We pray for your long life and good health, and for the great aspiration to study and practice the teachings together.
+
+----- ANSWER AM
+Friends and colleagues, thank you for coming.
+
+Tonight we are here to bid farewell to Teacher Lobsang, who, after 30 years of service at this school, is now retiring. Many of you are his students, and some of you are the students of his students. He taught Tibetan grammar to three generations of people in this city.
+
+What the students remember is not the grammar. He never raised his voice, and by the second day he knew each child's name; whoever was struggling, he would stay after school for their sake. Because of those afternoons, some of our teachers are standing here tonight.
+
+Teacher, we will miss you. When you have time, please come back and correct our mistakes. We pray for your long life and good health, and for many quiet mornings with books.
+
+----- ANSWER AN
+Friends and colleagues, thank you for coming.
+
+This evening, we are welcoming our teacher Lobsang, who is retiring after serving 30 years at this school. Many of you are his students, and some are his students' students. He has taught Tibetan language to three generations in this city.
+
+What the students remember is not the language. It is that he never raised his voice, knew every child's name by the second day, and stayed after school for anyone who was struggling. Because of those afternoons, some of our teachers are here tonight.
+
+Teacher, we miss you. Please come back when you can to correct our mistakes. We wish you a long life, good health, and many quiet mornings with your books.
+
+----- ANSWER AO
+Dear friends and colleagues, thank you for coming.
+
+Tonight, we are here to bid farewell to Teacher Lobzang, who is retiring after thirty years of dedicated service at this school. Many of you were his students, and some are even students of his students. He has taught Tibetan grammar to three generations in this city.
+
+What the students remember is not merely the grammar lessons. They remember that he never raised his voice, that he knew each child's name by the second day, and that he would stay behind after school to help anyone struggling with difficulties. It is because of those afternoons that several of us teachers are standing here tonight.
+
+Dear Teacher, we will miss you. Please visit us often when you have time to correct our mistakes. We wish you a long and healthy life, and many quiet mornings spent in the company of books.
+
+----- ANSWER AP
+Friends and colleagues, thank you very much for coming.
+
+Tonight we are seeing off Teacher Lobsang, who is retiring after 30 years of service at this school. Many of you were his students, and some of you were students of his students. He taught Tibetan grammar to three generations in this city.
+
+What the students remember is not grammar. He never raised his voice, he knew every child’s name by the second day, and he would stay after school for anyone who was having difficulties. Because of those afternoons, some of our teachers are standing here tonight.
+
+Teacher, we will miss you. Please come back when you have time and correct our spelling for us. We pray that you have a long life, good health, and many peaceful mornings spent with books.
+
+=== END CASE translation-bo-en-242

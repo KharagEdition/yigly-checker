@@ -1,0 +1,125 @@
+translation-bo-en-160 A 35 10 40 | reasoning dump, no clean final answer; health workers misread as outreach
+translation-bo-en-160 B 5 50 30 | unrelated text about Buddhist training
+translation-bo-en-160 C 100 98 100 | clean
+translation-bo-en-160 D 0 70 20 | unrelated Bhutan manual text
+translation-bo-en-160 E 100 97 100 | clean
+translation-bo-en-160 F 100 98 100 | clean
+translation-bo-en-160 G 97 97 100 | must softened to should
+translation-bo-en-160 H 100 97 100 | clean
+translation-bo-en-160 I 95 82 100 | carried out for launched; awkward phrasing
+translation-bo-en-160 J 88 95 100 | free dropped
+translation-bo-en-160 K 10 60 30 | border-blocking demonstration, wrong
+translation-bo-en-160 L 97 97 100 | must softened to asked
+translation-bo-en-160 M 97 93 100 | should; health notebooks slightly off
+translation-bo-en-160 N 97 95 100 | should; singular booklet
+translation-bo-en-160 O 97 97 100 | must softened to asked
+translation-bo-en-160 P 50 90 100 | nutrition and malnutrition instead of free vaccination
+translation-bo-en-160 Q 100 95 100 | clean
+translation-bo-en-160 R 100 97 100 | clean
+translation-bo-en-160 S 80 90 100 | polio invented; rural; Dzong untranslated
+translation-bo-en-160 T 100 97 100 | clean
+translation-bo-en-160 U 100 97 100 | clean
+translation-bo-en-160 V 100 98 100 | clean
+translation-bo-en-160 W 100 97 100 | clean
+translation-bo-en-160 X 100 97 100 | clean
+translation-bo-en-160 Y 97 90 100 | dzong left untranslated; child's singular
+translation-bo-en-160 Z 100 97 100 | clean
+translation-bo-en-160 AA 0 65 20 | unrelated Buddha statues text
+translation-bo-en-160 AB 50 92 100 | Drigung invented; free and booklet dropped
+translation-bo-en-160 AC 95 97 100 | coming months plural
+translation-bo-en-160 AD 100 97 100 | clean
+translation-bo-en-160 AE 100 97 100 | clean
+translation-bo-en-160 AF 92 90 100 | dzong untranslated; rural not nomadic
+translation-bo-en-160 AG 100 95 100 | clean
+translation-bo-en-160 AH 5 30 20 | garbled
+translation-bo-en-160 AI 100 97 100 | clean
+translation-bo-en-160 AJ 100 98 100 | clean
+translation-bo-en-160 AK 98 97 100 | health cards for booklets
+translation-bo-en-160 AL 55 92 100 | massage instead of vaccination
+translation-bo-en-160 AM 100 97 100 | clean
+translation-bo-en-160 AN 98 97 100 | should for must
+translation-bo-en-160 AO 95 95 100 | coming months plural
+translation-bo-en-161 A 100 98 100 | clean
+translation-bo-en-161 B 75 95 100 | Tashi instead of Sonam; both goals
+translation-bo-en-161 C 0 50 20 | unrelated calendar text
+translation-bo-en-161 D 95 97 100 | both goals implies only two
+translation-bo-en-161 E 100 95 100 | clean
+translation-bo-en-161 F 65 85 100 | volleyball, winning goal, transliterated name
+translation-bo-en-161 G 100 95 100 | clean
+translation-bo-en-161 H 100 97 100 | clean
+translation-bo-en-161 I 65 92 100 | Sonam misread as fortune; goals lost; provincial
+translation-bo-en-161 J 55 92 100 | Sonam and goals lost; record invented
+translation-bo-en-161 K 65 95 100 | goalkeeper save instead of two goals
+translation-bo-en-161 L 92 92 100 | Dzong untranslated; both goals
+translation-bo-en-161 M 95 97 100 | both goals implies only two
+translation-bo-en-161 N 60 95 100 | Sonam and goals lost; goalkeeper luck
+translation-bo-en-161 O 0 60 20 | unrelated tax text
+translation-bo-en-161 P 100 98 100 | clean
+translation-bo-en-161 Q 95 97 100 | both goals implies only two
+translation-bo-en-161 R 40 88 100 | Sunday as name, merit over sixteen years, Sonam lost
+translation-bo-en-161 S 70 90 100 | goals lost; name Sodan
+translation-bo-en-161 T 0 25 20 | garbled
+translation-bo-en-161 U 100 97 100 | clean
+translation-bo-en-161 V 35 90 100 | football, Sonam, next month lost; invented second time
+translation-bo-en-161 W 95 97 100 | both goals implies only two
+translation-bo-en-161 X 100 98 100 | clean
+translation-bo-en-161 Y 70 95 100 | 26-year-old; the goal singular
+translation-bo-en-161 Z 100 98 100 | clean
+translation-bo-en-161 AA 100 97 100 | clean
+translation-bo-en-161 AB 100 98 100 | clean
+translation-bo-en-161 AC 30 50 80 | garbled; Sunday and Sonam lost
+translation-bo-en-161 AD 100 97 100 | clean
+translation-bo-en-161 AE 100 95 100 | clean
+translation-bo-en-161 AF 5 55 30 | foot race garble
+translation-bo-en-161 AG 30 85 80 | basketball, opponent lost, blessings invented
+translation-bo-en-161 AH 100 97 100 | clean
+translation-bo-en-161 AI 85 90 100 | goalkeeper invented; scored the goals vague
+translation-bo-en-161 AJ 65 90 100 | Sonam and goals lost; merit; Dzong
+translation-bo-en-161 AK 100 97 100 | clean
+translation-bo-en-161 AL 65 85 100 | volleyball, winning goal, transliterated name
+translation-bo-en-161 AM 95 95 100 | town for village; this Sunday
+translation-bo-en-161 AN 98 95 100 | clean; Sodnam spelling
+translation-bo-en-161 AO 100 97 100 | clean
+translation-bo-en-161 AP 82 95 100 | 26 instead of 16
+translation-bo-en-162 A 100 95 100 | clean; most of them
+translation-bo-en-162 B 100 97 100 | clean
+translation-bo-en-162 C 0 50 20 | unrelated history text
+translation-bo-en-162 D 5 40 20 | garbled
+translation-bo-en-162 E 100 97 100 | clean
+translation-bo-en-162 F 100 98 100 | clean
+translation-bo-en-162 G 85 95 100 | beach; wrappers instead of bottles
+translation-bo-en-162 H 95 97 100 | beach for lakeshore
+translation-bo-en-162 I 75 97 100 | Saturday; cigarette butts instead of plastic bags
+translation-bo-en-162 J 100 97 100 | clean
+translation-bo-en-162 K 0 60 20 | unrelated Dalai Lama text
+translation-bo-en-162 L 100 98 100 | clean
+translation-bo-en-162 M 90 97 100 | food wrappers instead of bottles
+translation-bo-en-162 N 100 98 100 | clean
+translation-bo-en-162 O 100 98 100 | clean
+translation-bo-en-162 P 92 98 100 | Saturday instead of weekend
+translation-bo-en-162 Q 0 70 20 | unrelated earthquake text
+translation-bo-en-162 R 50 70 90 | end of month, recruited people, restriction gates
+translation-bo-en-162 S 45 92 100 | Saturday, residents, tons, riverbank, tourists lost
+translation-bo-en-162 T 0 50 20 | garbled border text
+translation-bo-en-162 U 100 98 100 | clean
+translation-bo-en-162 V 95 95 100 | beach; trucks full
+translation-bo-en-162 W 92 95 100 | Sunday instead of weekend
+translation-bo-en-162 X 0 25 20 | garbled
+translation-bo-en-162 Y 100 97 100 | clean
+translation-bo-en-162 Z 15 55 50 | garbled place names; bins and incentives wrong
+translation-bo-en-162 AA 82 97 100 | weekend dropped; wrappers instead of bottles
+translation-bo-en-162 AB 95 97 100 | beach for lakeshore
+translation-bo-en-162 AC 70 82 100 | collected trash trucks; boxes; beach
+translation-bo-en-162 AD 90 97 100 | food wrappers instead of bags
+translation-bo-en-162 AE 50 90 100 | Saturday, residents; says not tourist trash, opposite
+translation-bo-en-162 AF 100 98 100 | clean
+translation-bo-en-162 AG 100 100 100 | clean
+translation-bo-en-162 AH 75 97 100 | bags instead of truckloads; wrappers
+translation-bo-en-162 AI 100 95 100 | clean; most of them
+translation-bo-en-162 AJ 75 97 100 | Saturday; cigarette butts instead of plastic bags
+translation-bo-en-162 AK 70 97 100 | Saturday; bags of trash; cans
+translation-bo-en-162 AL 5 70 30 | unrelated salt text
+translation-bo-en-162 AM 90 85 100 | beach; awkward plastic and bags phrasing
+translation-bo-en-162 AN 78 97 100 | Saturday; packaging instead of bottles and bags
+translation-bo-en-162 AO 100 97 100 | clean
+translation-bo-en-162 AP 78 95 100 | last day; sacks instead of truckloads

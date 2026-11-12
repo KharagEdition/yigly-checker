@@ -1,0 +1,124 @@
+translation-bo-en-235 A 55 75 90 | spinning wheel, chair; takes wool to shop; saffron; phyu pa untranslated
+translation-bo-en-235 B 0 40 30 | unrelated repetitive Dharma text
+translation-bo-en-235 C 40 65 85 | spinning wheel, wears wool, black dye, niece; garbled
+translation-bo-en-235 D 90 90 95 | "stool" for frame; chuba lost
+translation-bo-en-235 E 75 78 95 | chair; black dye; "clothes worn by others" wrong; "carded" slip
+translation-bo-en-235 F 40 80 90 | bed instead of loom; spinning; dye details lost
+translation-bo-en-235 G 65 75 95 | dyes and wears wool; dark green; awkward chupa sentence
+translation-bo-en-235 H 65 75 95 | "gets tangled"; purple from yellow roots and onion skins
+translation-bo-en-235 I 0 40 30 | unrelated text
+translation-bo-en-235 J 5 70 60 | aunt's hairpin, unrelated
+translation-bo-en-235 K 3 70 50 | unrelated poetic text
+translation-bo-en-235 L 10 75 70 | chair on veranda, nets: wrong
+translation-bo-en-235 M 93 90 95 | "stool" for frame; otherwise accurate
+translation-bo-en-235 N 78 88 95 | "two circular patterns" for two weeks; carding lost
+translation-bo-en-235 O 97 93 95 | clean
+translation-bo-en-235 P 0 25 30 | garbled unrelated
+translation-bo-en-235 Q 98 93 95 | clean
+translation-bo-en-235 R 60 82 90 | chair, knitting, clean stone, gray dye
+translation-bo-en-235 S 50 80 90 | chair, shawl, dye details invented
+translation-bo-en-235 T 85 92 95 | room for kitchen; she uses (not her mother); carding lost
+translation-bo-en-235 U 0 45 30 | unrelated
+translation-bo-en-235 V 98 92 95 | clean
+translation-bo-en-235 W 62 75 95 | storage room, wraps around waist, star-nosed sheep wool
+translation-bo-en-235 X 82 85 95 | chair; apron for chuba; tense shifts
+translation-bo-en-235 Y 5 60 50 | aunt's blanket, unrelated
+translation-bo-en-235 Z 88 90 95 | chair for frame; Tsangpo fine
+translation-bo-en-235 AA 65 80 90 | carries wool on back, rhododendron; "you will"
+translation-bo-en-235 AB 99 95 95 | clean
+translation-bo-en-235 AC 92 92 95 | "table" for frame
+translation-bo-en-235 AD 50 80 90 | spinning wheel, wears shawl, safflower
+translation-bo-en-235 AE 98 93 95 | clean
+translation-bo-en-235 AF 20 70 80 | stool, rope: wrong
+translation-bo-en-235 AG 25 55 80 | garbled throughout
+translation-bo-en-235 AH 0 75 40 | unrelated text
+translation-bo-en-235 AI 98 93 95 | clean
+translation-bo-en-235 AJ 95 92 95 | "beside the kitchen" minor
+translation-bo-en-235 AK 85 82 95 | hearth, pomegranate bark, tense shifts, merged
+translation-bo-en-235 AL 10 50 70 | garbled, 2 months
+translation-bo-en-235 AM 92 88 95 | weaving room for kitchen
+translation-bo-en-235 AN 85 90 95 | washing/carding dropped; pomegranate; "you'll"
+translation-bo-en-235 AO 94 88 95 | spinning vague; "clothes you wear" awkward
+translation-bo-en-235 AP 88 88 95 | spinning wheel; "peel of a fruit"; "you will"
+translation-bo-en-236 A 93 92 95 | fourth reason generalized to impermanence; freedom dropped
+translation-bo-en-236 B 15 70 70 | mostly wrong content
+translation-bo-en-236 C 82 78 95 | wrong title; "not punishment" dropped; fragment sentence
+translation-bo-en-236 D 92 92 95 | "death ... uncertain" misstates certainty of death
+translation-bo-en-236 E 97 88 95 | "bearing of suffering" calque
+translation-bo-en-236 F 55 82 80 | worldly activities, hard-working people: first point wrong
+translation-bo-en-236 G 10 75 70 | unrelated doctrine
+translation-bo-en-236 H 97 93 95 | "reward" added, minor
+translation-bo-en-236 I 94 85 95 | last sentence awkwardly restructured
+translation-bo-en-236 J 99 95 95 | clean
+translation-bo-en-236 K 85 72 95 | "forced on" with bracketed glosses, garbled
+translation-bo-en-236 L 97 93 95 | clean
+translation-bo-en-236 M 97 93 95 | clean
+translation-bo-en-236 N 98 93 95 | clean
+translation-bo-en-236 O 20 70 75 | afflictions, mostly wrong
+translation-bo-en-236 P 90 90 95 | wrong title; fourth reason generalized
+translation-bo-en-236 Q 85 88 95 | "not meant to stir the mind"; thirsty dropped
+translation-bo-en-236 R 98 93 95 | clean
+translation-bo-en-236 S 90 93 95 | "not meant merely to inspire" wrong
+translation-bo-en-236 T 96 88 95 | "Mind-Changings" awkward
+translation-bo-en-236 U 99 95 95 | clean
+translation-bo-en-236 V 99 95 95 | clean
+translation-bo-en-236 W 96 92 95 | slight expansion
+translation-bo-en-236 X 30 85 80 | many points changed, swimming simile
+translation-bo-en-236 Y 98 92 95 | clean
+translation-bo-en-236 Z 20 55 60 | mostly wrong
+translation-bo-en-236 AA 98 92 95 | clean
+translation-bo-en-236 AB 70 75 90 | punishment lost, fourth reason altered, wrong "do not turn mind"
+translation-bo-en-236 AC 99 95 95 | clean
+translation-bo-en-236 AD 97 88 95 | "happiness is carried forth" calque
+translation-bo-en-236 AE 5 30 50 | garbled unrelated
+translation-bo-en-236 AF 97 93 95 | freedom dropped, minor
+translation-bo-en-236 AG 65 78 80 | leisurely moment, running from pleasure, garbled fourth
+translation-bo-en-236 AH 97 92 95 | "freedoms and endowments" redundancy
+translation-bo-en-236 AI 93 92 95 | "before practice" dropped
+translation-bo-en-236 AJ 93 88 95 | "not a flaw" for punishment
+translation-bo-en-236 AK 5 85 70 | four sufferings, unrelated
+translation-bo-en-236 AL 98 92 95 | clean
+translation-bo-en-236 AM 85 88 95 | fourth reason rephrased loosely; additions
+translation-bo-en-236 AN 98 93 95 | clean
+translation-bo-en-236 AO 98 94 95 | clean
+translation-bo-en-237 A 97 93 95 | "dust causes mistakes" slightly off
+translation-bo-en-237 B 15 75 80 | person named Khampti, wrong content
+translation-bo-en-237 C 98 93 95 | clean
+translation-bo-en-237 D 92 88 95 | "prone to dust", "even with high-quality software" odd
+translation-bo-en-237 E 95 90 95 | printed books for manuscripts
+translation-bo-en-237 F 98 93 95 | clean
+translation-bo-en-237 G 95 90 95 | false causal link stacking to tsheg
+translation-bo-en-237 H 85 70 90 | "Camphutara" left untranslated
+translation-bo-en-237 I 98 92 95 | clean
+translation-bo-en-237 J 85 80 95 | tsheg as "small spaces"; tangled abbreviations clause
+translation-bo-en-237 K 65 70 90 | Gambudar untranslated; stains, tsheg lost; roles confused
+translation-bo-en-237 L 30 75 85 | person Kampa Tar, mostly wrong
+translation-bo-en-237 M 98 93 95 | clean
+translation-bo-en-237 N 98 93 95 | clean
+translation-bo-en-237 O 45 70 85 | KambuTir untranslated, details lost
+translation-bo-en-237 P 60 75 90 | Cambride, manuscripts "errors", roles muddled
+translation-bo-en-237 Q 85 72 95 | "Kamputor" left untranslated
+translation-bo-en-237 R 88 90 95 | tsheg/dust replaced by pixelation
+translation-bo-en-237 S 98 93 95 | clean
+translation-bo-en-237 T 5 30 60 | garbled
+translation-bo-en-237 U 85 88 95 | "even a dirty scan" reverses clean
+translation-bo-en-237 V 80 78 95 | dirty image wrong; paragraphs merged
+translation-bo-en-237 W 85 85 95 | human correction role dropped
+translation-bo-en-237 X 25 60 80 | Kamtapatra, front/back, mostly wrong
+translation-bo-en-237 Y 92 85 95 | last sentence garbled
+translation-bo-en-237 Z 98 93 95 | clean
+translation-bo-en-237 AA 50 55 85 | garbled last paragraph, Camputer
+translation-bo-en-237 AB 25 70 85 | process and outcome wrong
+translation-bo-en-237 AC 72 85 95 | OCR described wrongly; abbreviations lost
+translation-bo-en-237 AD 98 93 95 | clean
+translation-bo-en-237 AE 0 20 50 | garbled nonsense
+translation-bo-en-237 AF 92 92 95 | "cursive writing" for abbreviations
+translation-bo-en-237 AG 5 70 70 | unrelated content
+translation-bo-en-237 AH 98 92 95 | clean
+translation-bo-en-237 AI 70 78 95 | a month not a week; abbreviations wrong; merged
+translation-bo-en-237 AJ 93 90 95 | "prone to smudging"
+translation-bo-en-237 AK 92 90 95 | "easily damaged" for dust confusion
+translation-bo-en-237 AL 97 92 95 | clean
+translation-bo-en-237 AM 99 95 95 | clean
+translation-bo-en-237 AN 98 93 95 | clean
+translation-bo-en-237 AO 98 95 95 | clean

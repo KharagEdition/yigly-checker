@@ -13,6 +13,16 @@ class AppConstant {
         const val KharagEditionWebsite =
             "https://kharagedition.com"
 
+        /** Where "See plans" sends people. Point this at the pricing section of the Yigly website. */
+        const val PricingUrl =
+            "https://kharagedition.com"
+
+        /**
+         * Sign in with Apple comes later (needs the Apple Developer Program). Nothing is shown
+         * while this is false (docs/design/SIGN_IN.md).
+         */
+        const val APPLE_SIGN_IN_ENABLED = false
+
         // Environment Configuration
         val BASE_URL: String get() = BuildConfig.BASE_URL
         val ENV: String get() = BuildConfig.ENV

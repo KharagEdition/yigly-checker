@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/lib/i18n";
 
 const TryDemo = () => {
+  const t = useT();
   return (
-    <section className="py-20 md:py-28 bg-primary relative overflow-hidden">
+    <section className="py-20 md:py-28 bg-[#1155cc] relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div
@@ -18,19 +22,20 @@ const TryDemo = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 tracking-tight">
-            Ready to Perfect Your Tibetan Writing?
+            {t("try.title")}
           </h2>
           <p className="text-lg md:text-xl text-white/90 mb-10 leading-relaxed">
-            Join thousands of writers, students, and professionals who trust
-            Yigly Checker for flawless Tibetan writing.
+            {t("try.body")}
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
             <Link
               href="/writing"
-              className="inline-flex items-center justify-center px-8 py-4 bg-white text-primary rounded-lg hover:bg-white/95 active:bg-white/90 transition-all font-semibold text-lg shadow-lg hover:shadow-xl group"
+              data-cta="start_writing"
+              data-cta-location="try_section"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#1155cc] rounded-lg hover:bg-white/95 active:bg-white/90 transition-all font-semibold text-lg shadow-lg hover:shadow-xl group"
             >
-              Try Yigly Checker Free
+              {t("try.cta")}
               <svg
                 className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform"
                 fill="none"
@@ -47,9 +52,11 @@ const TryDemo = () => {
             </Link>
             <a
               href="#how-it-works"
+              data-cta="how_it_works"
+              data-cta-location="try_section"
               className="inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-lg hover:bg-white/20 transition-all font-semibold text-lg border border-white/20"
             >
-              View Demo
+              {t("try.demo")}
             </a>
           </div>
 
@@ -59,19 +66,19 @@ const TryDemo = () => {
               <div className="text-3xl md:text-4xl font-bold text-white mb-2">
                 10K+
               </div>
-              <div className="text-sm text-white/80">Active Users</div>
+              <div className="text-sm text-white/80">{t("try.users")}</div>
             </div>
             <div>
               <div className="text-3xl md:text-4xl font-bold text-white mb-2">
                 95%
               </div>
-              <div className="text-sm text-white/80">Accuracy Rate</div>
+              <div className="text-sm text-white/80">{t("try.accuracy")}</div>
             </div>
             <div>
               <div className="text-3xl md:text-4xl font-bold text-white mb-2">
                 24/7
               </div>
-              <div className="text-sm text-white/80">Support</div>
+              <div className="text-sm text-white/80">{t("try.support")}</div>
             </div>
           </div>
         </div>

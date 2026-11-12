@@ -1,20 +1,23 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
-import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo } from '../../utils/ai-executor';
-import { withCache } from '../../utils/cache';
+import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
+import { withCache, cacheVersion } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
-import { detectLanguage } from '../../utils/language.detector';
+import { detectLanguage, languageForRouting } from '../../utils/language.detector';
+import { detectGibberish } from '../../utils/gibberish-detector';
+import { computeCorrections } from '../../utils/grammar-diff';
+import { grammarOutputSchema } from '../../utils/ai-output';
+import { canonicalLanguage } from '../../utils/language-names';
+import { env } from '../../config/env';
+import { applyTibetanRuleFixes, TIBETAN_RULES_VERSION } from '../../utils/tibetan/rule-fixes';
+import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
-import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
+import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
-import type { GrammarAiResponse, AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
-
-/** Minimum confidence threshold for corrections. If average confidence is below this,
- * the system will ask the user to clarify their input instead of providing uncertain corrections. */
-const MIN_CONFIDENCE_THRESHOLD = 0.55;
+import type { AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
 
 export interface GrammarCheckResult {
   original: string;
@@ -28,10 +31,16 @@ export interface GrammarCheckResult {
   meta: AiMeta;
 }
 
-const parser = new JsonOutputParser<GrammarAiResponse>();
+const parser = new JsonOutputParser();
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
   ['system', GRAMMAR_SYSTEM_PROMPT],
+  ['human', GRAMMAR_HUMAN_TEMPLATE],
+]);
+
+/** Tibetan text gets the same prompt plus a checklist for what models miss (honorifics, ergative). */
+const tibetanPromptTemplate = ChatPromptTemplate.fromMessages([
+  ['system', GRAMMAR_SYSTEM_PROMPT + GRAMMAR_TIBETAN_ADDENDUM],
   ['human', GRAMMAR_HUMAN_TEMPLATE],
 ]);
 
@@ -67,19 +76,6 @@ function createCorrectionGroups(corrections: GrammarCorrection[]): CorrectionGro
   }));
 }
 
-function normalizeCorrections(aiCorrections: GrammarAiResponse['corrections']): GrammarCorrection[] {
-  return aiCorrections.map((correction) => ({
-    error_type: correction.error_type,
-    original: correction.original,
-    replacement: correction.replacement,
-    start_index: correction.start_index,
-    end_index: correction.end_index,
-    explanation: correction.explanation,
-    confidence: correction.confidence ?? 0.8,
-    group_id: correction.group_id ?? correction.original.toLowerCase().trim().replace(/\s+/g, ''),
-  }));
-}
-
 export const grammarService = {
   async check(
     dto: GrammarCheckDto,
@@ -89,14 +85,66 @@ export const grammarService = {
     // Sanitize input
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
-    // Detect language if auto
-    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : dto.language;
+    // Reject gibberish / unintelligible input up-front — saves the AI call.
+    // (Previously this relied on per-correction confidence from the model;
+    //  detection is now local and consistent with tone/translation.)
+    if (detectGibberish(sanitizedText)) {
+      logger.info('Rejected unintelligible grammar input', { request_id: requestId });
+      throw new AppError(
+        'UNINTELLIGIBLE_INPUT',
+        'Could not understand the input. Please check your text and try again with clearer language.',
+        400,
+      );
+    }
 
-    // Build cache key params
+    // The reply must be a plausible correction of this text (audit BE-11); see utils/ai-output.ts.
+    const outputSchema = grammarOutputSchema(sanitizedText);
+
+    // Detect language if auto. A given language is reduced to one code ("English", "EN" -> "en"),
+    // so aliases neither miss the English model chain nor split the cache (audit LLM-8).
+    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
+
+    // ── Hybrid (PROTOTYPE, English-only, opt-in) ──
+    // Try the deterministic LanguageTool engine first. If it resolves the text
+    // we return WITHOUT an LLM call. Tibetan has no rule engine, so it always
+    // uses the LLM path below.
+    if (isLanguageToolEnabled() && detectedLang === 'en') {
+      const ltStart = Date.now();
+      const lt = await tryLanguageTool(sanitizedText, 'en-US');
+      // LanguageTool is a third party too: its corrected text gets the same plausibility check, and
+      // the LLM answers when it fails.
+      if (lt && lt.corrections.length > 0 && outputSchema.safeParse({ fixed_text: lt.fixedText }).success) {
+        logger.info('Grammar resolved via LanguageTool (no LLM call)', {
+          request_id: requestId,
+          correction_count: lt.corrections.length,
+        });
+        return {
+          original: sanitizedText,
+          corrected: lt.fixedText,
+          isCorrect: false,
+          language: detectedLang,
+          honorificRegister: 'unknown',
+          corrections: lt.corrections,
+          correctionGroups: createCorrectionGroups(lt.corrections),
+          suggestions: [],
+          meta: { model: 'languagetool', provider: 'languagetool', processingTimeMs: Date.now() - ltStart },
+        };
+      }
+    }
+
+    // Build cache key params. The prompt and the model are part of the key, so a changed prompt or a new
+    // model never reuses an answer given under the old one.
+    const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
+    const routedModel = getAiModelInfo('grammar', detectedLang).model;
+    const promptVersion = cacheVersion(GRAMMAR_SYSTEM_PROMPT, tibetanPrompt ? GRAMMAR_TIBETAN_ADDENDUM : '', GRAMMAR_HUMAN_TEMPLATE, routedModel);
     const cacheParams = {
       text: sanitizedText,
       language: detectedLang,
+      prompt: promptVersion,
     };
+    // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
+    const resultVersion = cacheVersion(promptVersion, detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? TIBETAN_RULES_VERSION : '');
+    let fromCache = false;
 
     // Execute with caching and concurrency control
     const result = await withCache('grammar', cacheParams, async () => {
@@ -104,7 +152,11 @@ export const grammarService = {
         const startTime = Date.now();
 
         // Build messages
-        const messages = await promptTemplate.formatMessages({ text: sanitizedText });
+        const template = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED ? tibetanPromptTemplate : promptTemplate;
+        const messages = await template.formatMessages({ text: sanitizedText });
+
+        // Which model answered (the English chain may fall back to a later model).
+        const answered: { value?: AiCallResult } = {};
 
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
@@ -113,6 +165,12 @@ export const grammarService = {
           textLength: sanitizedText.length,
           task: 'grammar',
           requestId,
+          language: languageForRouting(sanitizedText, detectedLang),
+          // A reply that is not valid grammar JSON counts as a failed attempt, so the next model gets a turn.
+          validate: async (raw) => {
+            await parseAiJson(parser, cleanAiJsonResponse(raw), 'grammar', requestId, outputSchema);
+          },
+          onResult: (r) => { answered.value = r; },
           usageOptions: tokenTracking ? {
             uid: tokenTracking.uid,
             reservationId: tokenTracking.reservationId,
@@ -135,69 +193,64 @@ export const grammarService = {
 
         // Clean and parse response
         const cleaned = cleanAiJsonResponse(rawResponse);
-        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId);
+        const parsed = await parseAiJson(parser, cleaned, 'grammar', requestId, outputSchema);
 
-        logger.info('Grammar check completed', {
+        logger.info('Grammar AI call completed', {
           request_id: requestId,
           language: detectedLang,
-          issue_count: parsed.corrections?.length ?? 0,
+          fixed_text_length: parsed.fixed_text.length,
           elapsed_ms: processingTimeMs,
         });
 
-        return { parsed, processingTimeMs };
+        return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
+    }, {
+      // Two answers are the same when the model's text and register are; timings and model are not compared.
+      answerOf: (r) => r.parsed,
+      onHit: () => { fromCache = true; },
     });
 
-    // Process corrections (group_id is now assigned in normalizeCorrections)
-    const corrections = normalizeCorrections(result.parsed.corrections ?? []);
+    const modelText = result.parsed.fixed_text;
+    // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those
+    // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
+    const fixedText = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? applyTibetanRuleFixes(modelText).text : modelText;
 
-    // Check if AI is confident enough (avoid returning uncertain corrections for gibberish)
-    if (corrections.length > 0) {
-      const avgConfidence = corrections.reduce((sum, c) => sum + c.confidence, 0) / corrections.length;
-      const hasLowConfidenceCorrections = corrections.some(c => c.confidence < MIN_CONFIDENCE_THRESHOLD);
+    // Reconstruct corrections by diffing original against the model's output.
+    // This replaces the verbose per-error array the model used to emit, which
+    // was the dominant output-token cost. Offsets index into sanitizedText.
+    const corrections = computeCorrections(sanitizedText, fixedText, detectedLang);
 
-      // If there are corrections but low average confidence, likely gibberish/unintelligible
-      if (avgConfidence < MIN_CONFIDENCE_THRESHOLD) {
-        logger.info('Low confidence response - likely unintelligible input', {
-          request_id: requestId,
-          avg_confidence: avgConfidence,
-          correction_count: corrections.length,
-        });
-
-        throw new AppError(
-          'UNINTELLIGIBLE_INPUT',
-          'Could not understand the input. Please check your text and try again with clearer language.',
-          400
-        );
-      }
-
-      // Log warning if some corrections have low confidence but still proceed
-      if (hasLowConfidenceCorrections) {
-        logger.warn('Some corrections have low confidence', {
-          request_id: requestId,
-          avg_confidence: avgConfidence,
-        });
-      }
-    }
+    // isCorrect is derived: no diff means the text was already correct.
+    const isCorrect = corrections.length === 0;
 
     const correctionGroups = createCorrectionGroups(corrections);
 
-    // Get model info from task-based routing
-    const { model, provider } = getAiModelInfo('grammar');
+    logger.info('Grammar corrections computed', {
+      request_id: requestId,
+      language: detectedLang,
+      correction_count: corrections.length,
+    });
+
+    // The model that actually answered; the routed model when a cached result has none.
+    const routed = getAiModelInfo('grammar', detectedLang);
+    const model = result.model ?? routed.model;
+    const provider = result.provider ?? routed.provider;
 
     return {
       original: sanitizedText,
-      corrected: result.parsed.fixed_text,
-      isCorrect: result.parsed.is_correct,
+      corrected: fixedText,
+      isCorrect,
       language: detectedLang,
-      honorificRegister: result.parsed.honorific_register ?? 'unknown',
+      honorificRegister: result.parsed.honorific_register,
       corrections,
       correctionGroups,
-      suggestions: result.parsed.suggestions ?? [],
+      suggestions: [],
       meta: {
         model,
         provider,
-        processingTimeMs: result.processingTimeMs,
+        processingTimeMs: fromCache ? 0 : result.processingTimeMs,
+        cached: fromCache,
+        cacheVersion: resultVersion,
       },
     };
   },

@@ -17,12 +17,31 @@ data class DocumentDto(
 data class CreateDocumentRequest(
     @SerializedName("title")   val title: String,
     @SerializedName("content") val content: String
-)
+) {
+    companion object {
+        /** What the website calls a document without a title. */
+        const val UNTITLED = "Untitled document"
+        const val MAX_TITLE = 200
+
+        /**
+         * The server needs a title (1..200 characters after trimming) and answers 422 without one,
+         * so a new draft with no title is saved as "Untitled document", like on the website.
+         */
+        fun of(title: String, content: String) =
+            CreateDocumentRequest(title = title.trim().take(MAX_TITLE).ifEmpty { UNTITLED }, content = content)
+    }
+}
 
 data class UpdateDocumentRequest(
     @SerializedName("title")   val title: String? = null,
     @SerializedName("content") val content: String? = null
-)
+) {
+    companion object {
+        /** A blank title is left out (the server refuses an empty one), so the saved title is kept. */
+        fun of(title: String, content: String) =
+            UpdateDocumentRequest(title = title.trim().take(CreateDocumentRequest.MAX_TITLE).ifEmpty { null }, content = content)
+    }
+}
 
 data class IncrementCorrectionsRequest(
     @SerializedName("count") val count: Int = 1

@@ -1,0 +1,12 @@
+grammar-bo-385 A 90 75 100 95 | clean control; needlessly added ལ after དུས་ཙམ, grammatical but unasked
+grammar-bo-386 A 100 50 90 85 | all fixed; reworded ཚེས་ཉི་ཤུར to ཉི་ཤུ་ཉིན, འགྲོ་གི to འགྲོ་རྒྱུ, extra shad
+grammar-bo-390 A 0 100 100 40 | returned unchanged; both པེ་མཛོད to དཔེ་མཛོད spelling errors left
+grammar-bo-391 A 70 80 100 70 | honorific ལངས to བཞེངས not fixed; needless shad after ཞིང
+grammar-bo-392 A 95 55 85 70 | errors fixed (ཞིང་པ་དེས valid); shads changed to double-shad style throughout, stray spacing
+grammar-bo-395 A 100 80 100 90 | all fixed; needless ཤོ་ཏོན to ཤོ་སྟོན respelling, unsure which form preferred
+grammar-bo-398 A,B 55 100 100 70 | la-don fixed; honorific ཡོང to ཕེབས not fixed
+grammar-bo-403 A 55 60 60 65 | tsheg fixed; ང changed to ང་ལ not ངས, shifts meaning; extra shad
+grammar-bo-405 A 55 100 100 65 | missing ergative fixed; ཨ་མ་ཀྱིས not fixed
+grammar-bo-406 A 80 65 80 85 | genitive and shad fixed; ཀྱང་པོ reworded to བདེ་པོ, meaning shift; extra shad
+grammar-bo-410 A 55 100 100 65 | tsheg fixed; la-don བར་སུ not fixed
+grammar-bo-408 A 70 100 100 75 | ergatives fixed; honorific འགྲོ to ཕེབས not fixed

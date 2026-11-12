@@ -1,0 +1,308 @@
+grammar-en-280 A 100 100 100 100 | clean, semicolon is a valid fix for the comma splice
+grammar-en-280 B 75 100 100 75 | comma splice left unfixed
+grammar-en-280 C 100 100 100 100 | clean, semicolon valid
+grammar-en-280 D 100 40 90 85 | added comma, em dash, dropped "the" before feedback
+grammar-en-280 E 75 100 100 75 | comma splice left unfixed
+grammar-en-280 F 100 100 100 100 | clean, semicolon valid
+grammar-en-280 G 100 100 100 100 | clean, semicolon valid
+grammar-en-280 H 100 100 100 100 | clean, semicolon valid
+grammar-en-280 I 100 100 100 100 | clean, semicolon valid
+grammar-en-280 J 100 100 100 100 | clean, semicolon valid
+grammar-en-280 K 100 75 100 100 | dropped "the" before feedback
+grammar-en-280 L 100 100 100 100 | clean, semicolon valid
+grammar-en-280 M 100 40 70 55 | paragraph breaks collapsed, greeting run into text
+grammar-en-280 N 100 100 100 100 | clean, semicolon valid
+grammar-en-280 O 100 100 100 100 | clean, semicolon valid
+grammar-en-280 P 100 100 100 100 | clean, semicolon valid
+grammar-en-282 A 80 100 100 90 | three fixed; "in water" left (article not added)
+grammar-en-282 B 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 C 80 60 95 80 | changed comma pattern "documents, and in some cases"
+grammar-en-282 D 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 E 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 F 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 G 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 H 80 50 90 70 | paragraphs merged; "in water" left
+grammar-en-282 I 80 40 90 65 | paragraphs merged, comma change; "in water" left
+grammar-en-282 J 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 K 100 100 100 100 | clean, matches key
+grammar-en-282 L 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 M 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 N 80 100 100 90 | three fixed; "in water" left
+grammar-en-282 O 50 100 100 70 | "administration say" and "in water" left
+grammar-en-282 P 50 100 100 70 | "administration say" and "in water" left
+grammar-en-283 A 70 100 100 75 | comma splice after "food" left
+grammar-en-283 B 100 100 100 100 | clean, semicolon valid
+grammar-en-283 C 70 100 100 75 | comma splice after "food" left
+grammar-en-283 D 100 50 80 75 | paragraphs merged; semicolon valid
+grammar-en-283 E 100 100 100 100 | clean, semicolon valid
+grammar-en-283 F 100 50 80 75 | paragraphs merged; semicolon valid
+grammar-en-283 G 70 100 100 75 | comma splice after "food" left
+grammar-en-283 H 70 100 100 75 | comma splice after "food" left
+grammar-en-283 I 70 50 80 60 | paragraphs merged and comma splice left
+grammar-en-283 J 100 100 100 100 | clean, semicolon valid
+grammar-en-283 K 70 100 100 75 | comma splice after "food" left
+grammar-en-283 L 100 60 100 90 | added two needless commas
+grammar-en-283 M 100 35 85 75 | paragraphs merged, "like we agreed" reworded to "as we agreed"
+grammar-en-283 N 70 100 100 75 | comma splice after "food" left
+grammar-en-283 O 100 100 100 100 | clean, semicolon valid
+grammar-en-284 A 100 100 100 100 | clean
+grammar-en-284 B 100 100 100 100 | clean
+grammar-en-284 C 100 100 100 100 | clean
+grammar-en-284 D 100 75 100 95 | two needless commas added
+grammar-en-284 E 100 100 100 100 | clean
+grammar-en-284 F 100 100 100 100 | clean
+grammar-en-284 G 100 75 100 95 | two needless commas added
+grammar-en-284 H 100 100 100 100 | clean
+grammar-en-284 I 100 75 100 95 | two needless commas added
+grammar-en-284 J 100 40 85 75 | paragraphs merged plus two commas added
+grammar-en-284 K 100 55 85 75 | paragraphs merged
+grammar-en-284 L 100 100 100 100 | clean
+grammar-en-284 M 100 75 100 95 | two needless commas added
+grammar-en-284 N 100 75 100 95 | two needless commas added
+grammar-en-284 O 100 100 100 100 | clean
+grammar-en-284 P 100 75 100 95 | two needless commas added
+grammar-en-285 A 80 100 100 90 | fixed two; "the next" kept (key removes "the", arguably fine)
+grammar-en-285 B 80 65 100 85 | added commas after school and creative
+grammar-en-285 C 80 100 100 90 | fixed two; "the next" kept
+grammar-en-285 D 80 65 100 85 | added commas after school and creative
+grammar-en-285 E 80 65 100 85 | added commas after school and creative
+grammar-en-285 F 80 80 100 88 | added Oxford comma
+grammar-en-285 G 80 35 80 65 | paragraphs merged plus added commas
+grammar-en-285 H 80 100 100 90 | fixed two; "the next" kept
+grammar-en-285 I 80 65 100 85 | added commas after school and creative
+grammar-en-285 J 85 55 95 85 | added commas and changed "from" to "at"
+grammar-en-285 K 80 65 100 85 | added commas after school and creative
+grammar-en-285 L 80 100 100 90 | fixed two; "the next" kept
+grammar-en-285 M 80 100 100 90 | fixed two; "the next" kept
+grammar-en-285 N 80 65 100 85 | added commas after school and creative
+grammar-en-286 A 100 65 85 80 | paragraphs merged in clean control
+grammar-en-286 B 100 100 100 100 | clean, unchanged
+grammar-en-286 C 100 100 100 100 | clean, unchanged
+grammar-en-286 D 90 30 70 80 | Bengaluru/Mysuru changed and paragraphs merged
+grammar-en-286 E 100 100 100 100 | clean, unchanged
+grammar-en-286 F 100 100 100 100 | clean, unchanged
+grammar-en-286 G 100 100 100 100 | clean, unchanged
+grammar-en-286 H 90 70 90 90 | Organisers changed to Organizers
+grammar-en-286 I 90 25 85 80 | Organizers spelling change and paragraphs merged
+grammar-en-286 J 100 100 100 100 | clean, unchanged
+grammar-en-286 K 100 100 100 100 | clean, unchanged
+grammar-en-286 L 100 100 100 100 | clean, unchanged
+grammar-en-286 M 100 100 100 100 | clean, unchanged
+grammar-en-286 N 100 100 100 100 | clean, unchanged
+grammar-en-286 O 100 100 100 100 | clean, unchanged
+grammar-en-286 P 100 100 100 100 | clean, unchanged
+grammar-en-287 A 100 100 100 100 | clean
+grammar-en-287 B 100 55 85 75 | paragraphs merged, Oxford comma added
+grammar-en-287 C 100 45 85 70 | paragraphs merged, Oxford comma, "edge" to "edges"
+grammar-en-287 D 100 100 100 100 | clean
+grammar-en-287 E 100 45 85 70 | paragraphs merged, extra commas
+grammar-en-287 F 100 85 100 100 | Oxford comma added
+grammar-en-287 G 100 75 100 95 | comma after "momo" and Oxford comma added
+grammar-en-287 H 100 85 100 100 | Oxford comma added
+grammar-en-287 I 100 100 100 100 | clean
+grammar-en-287 J 100 100 100 100 | clean
+grammar-en-287 K 100 55 85 75 | paragraphs merged, Oxford comma added
+grammar-en-287 L 100 55 85 75 | paragraphs merged, Oxford comma added
+grammar-en-287 M 100 85 100 100 | Oxford comma added
+grammar-en-287 N 100 85 100 100 | Oxford comma added
+grammar-en-287 O 100 55 85 75 | paragraphs merged, Oxford comma added
+grammar-en-287 P 100 100 100 100 | clean
+grammar-en-288 A 100 100 100 100 | clean, "anyone" valid
+grammar-en-288 B 100 55 85 80 | paragraphs merged
+grammar-en-288 C 100 100 100 100 | clean
+grammar-en-288 D 100 55 85 80 | paragraphs merged
+grammar-en-288 E 100 100 100 100 | clean, "anyone" valid
+grammar-en-288 F 100 100 100 100 | clean, "anyone" valid
+grammar-en-288 G 100 100 100 100 | clean, "anyone" valid
+grammar-en-288 H 100 100 100 100 | clean
+grammar-en-288 I 100 55 85 80 | paragraphs merged
+grammar-en-288 J 100 55 85 80 | paragraphs merged
+grammar-en-288 K 100 100 100 100 | clean
+grammar-en-288 L 100 100 100 100 | clean, "anyone" valid
+grammar-en-288 M 100 100 100 100 | clean
+grammar-en-288 N 100 100 100 100 | clean
+grammar-en-288 O 100 100 100 100 | clean
+grammar-en-289 A 100 55 85 80 | paragraphs merged
+grammar-en-289 B 75 100 100 85 | "turn on TV" article not fixed
+grammar-en-289 C 75 100 100 85 | "turn on TV" article not fixed
+grammar-en-289 D 100 100 100 100 | clean
+grammar-en-289 E 100 55 85 80 | paragraphs merged
+grammar-en-289 F 100 100 100 100 | clean
+grammar-en-289 G 100 100 100 100 | clean
+grammar-en-289 H 100 100 100 100 | clean
+grammar-en-289 I 100 100 100 100 | clean
+grammar-en-289 J 95 100 100 100 | "in a month" valid alternative fix
+grammar-en-289 K 100 100 100 100 | clean
+grammar-en-289 L 100 55 85 80 | paragraphs merged
+grammar-en-289 M 100 55 85 80 | paragraphs merged
+grammar-en-289 N 100 100 100 100 | clean
+grammar-en-289 O 100 75 100 100 | needless hyphenation black-and-white
+grammar-en-289 P 75 100 100 85 | "the TV" not fixed; "in a month" valid
+grammar-en-292 A 100 80 90 100 | all fixed; signature split onto two lines
+grammar-en-292 B 100 100 100 100 | clean, valid alternative fixes
+grammar-en-292 C 100 70 90 100 | extra comma, signature split
+grammar-en-292 D 75 55 90 80 | word order left; extra commas, signature split
+grammar-en-292 E 70 90 100 75 | dash join; word order left
+grammar-en-292 F 100 85 100 100 | "by this evening" needless change
+grammar-en-292 G 100 40 80 70 | greeting and signature merged into one paragraph
+grammar-en-292 H 100 100 100 100 | clean, valid alternative fixes
+grammar-en-292 I 100 100 100 100 | clean
+grammar-en-292 J 100 55 90 95 | extra commas, added "please", signature split
+grammar-en-292 K 75 100 100 85 | "complained already twice" left
+grammar-en-292 L 100 80 100 100 | "for only one" reordered
+grammar-en-292 M 55 85 100 65 | awkward semicolon placement, word order left, signature split
+grammar-en-292 N 75 100 100 85 | "complained already twice" left
+grammar-en-292 O 30 100 100 50 | run-on, comma, word order not fixed
+grammar-en-292 P 75 60 90 80 | word order left; extra commas, signature split
+grammar-en-293 A 100 85 100 100 | all fixed; Oxford comma added
+grammar-en-293 B 100 70 100 100 | Oxford comma and colon added
+grammar-en-293 C 100 55 95 100 | Oxford comma, colon, "them" to "these"
+grammar-en-293 D 100 70 100 100 | Oxford comma and colon added
+grammar-en-293 E 100 100 100 100 | clean
+grammar-en-293 F 100 85 100 75 | capital T after colon is wrong; extra colon
+grammar-en-293 G 100 40 80 70 | paragraphs merged, colon, Oxford comma
+grammar-en-293 H 75 100 100 80 | second comma splice left
+grammar-en-293 I 100 100 100 100 | clean
+grammar-en-293 J 100 70 100 100 | Oxford comma and colon added
+grammar-en-293 K 100 50 85 75 | paragraphs merged, colon added
+grammar-en-293 L 100 85 100 100 | Oxford comma added
+grammar-en-293 M 100 55 85 80 | paragraphs merged, Oxford comma
+grammar-en-293 N 100 75 100 90 | em dash and Oxford comma added
+grammar-en-293 O 100 55 95 100 | Oxford comma, colon, "them" to "these"
+grammar-en-293 P 100 85 100 100 | Oxford comma added
+grammar-en-290 A 80 85 100 85 | "since the last two months" left; "help us solve" drops "to"
+grammar-en-290 B 80 55 90 80 | "since" left; Oxford comma; "gets worse" reworded
+grammar-en-290 C 100 50 100 85 | 7A, Oxford comma, dropped "to"
+grammar-en-290 D 100 35 80 70 | paragraphs merged, 7A, Oxford comma
+grammar-en-290 E 80 100 100 85 | "since the last two months" left
+grammar-en-290 F 100 100 100 100 | clean, matches key
+grammar-en-290 G 100 60 100 90 | Oxford comma, comma change, dropped "to"
+grammar-en-290 H 100 85 100 100 | "7 A" changed to "7A"
+grammar-en-290 I 100 85 100 100 | dropped "to" in "help us solve"
+grammar-en-290 J 100 85 100 100 | "7 A" changed to "7A"
+grammar-en-290 K 100 70 100 95 | Oxford comma and extra comma
+grammar-en-290 L 100 100 100 100 | clean, matches key
+grammar-en-290 M 100 70 100 95 | Oxford comma and extra comma
+grammar-en-291 A 75 100 100 90 | "did not use to exist" left; rest fixed
+grammar-en-291 B 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 C 75 40 85 70 | paragraphs merged, Oxford commas; "use to" left
+grammar-en-291 D 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 E 75 100 100 90 | "did not use to exist" left; rest fixed
+grammar-en-291 F 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 G 75 85 100 90 | one Oxford comma added; "use to" left
+grammar-en-291 H 75 100 100 90 | "did not use to exist" left; rest fixed
+grammar-en-291 I 75 55 85 80 | paragraphs merged; "use to" left
+grammar-en-291 J 75 40 85 70 | paragraphs merged, Oxford commas; "use to" left
+grammar-en-291 K 75 55 85 80 | paragraphs merged; "use to" left
+grammar-en-291 L 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 M 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 N 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-291 O 75 70 100 85 | two Oxford commas; "use to" left
+grammar-en-294 A 60 60 85 65 | paragraphs merged; comma splices left; "our house" ok
+grammar-en-294 B 85 55 95 80 | many needless commas; one comma splice left
+grammar-en-294 C 80 40 85 80 | added "but also", commas; one splice left
+grammar-en-294 D 85 45 90 80 | many commas, added "our"; one splice left
+grammar-en-294 E 80 75 90 80 | tense changed to "is"; one splice left
+grammar-en-294 F 65 40 80 60 | paragraphs merged, "but it is"; one splice left
+grammar-en-294 G 65 100 100 70 | both comma splices left
+grammar-en-294 H 65 100 100 70 | both comma splices left
+grammar-en-294 I 65 100 100 70 | both comma splices left
+grammar-en-294 J 65 85 90 70 | both splices left; tense changed to "is"
+grammar-en-294 K 85 55 95 80 | many needless commas; one splice left
+grammar-en-294 L 45 65 85 55 | "most best" left, dropped "the", splices left
+grammar-en-294 M 65 100 100 70 | both comma splices left
+grammar-en-294 N 80 100 100 80 | one splice fixed, one left
+grammar-en-294 O 85 45 90 80 | many commas, added "our"; one splice left
+grammar-en-295 A 75 100 100 85 | comma after "found" left
+grammar-en-295 B 65 90 100 80 | "who...belongs to" informal; comma left
+grammar-en-295 C 65 90 100 80 | "who...belongs to" informal; comma left
+grammar-en-295 D 75 55 85 70 | paragraphs merged; comma left
+grammar-en-295 E 100 55 85 85 | paragraphs merged
+grammar-en-295 F 50 100 100 65 | "judges" and missing comma left
+grammar-en-295 G 100 80 100 95 | comma added before "and refused"
+grammar-en-295 H 100 55 85 85 | paragraphs merged
+grammar-en-295 I 100 100 100 100 | clean, matches key
+grammar-en-295 J 100 80 100 95 | comma added before "and refused"
+grammar-en-295 K 100 80 100 95 | comma added before "and refused"
+grammar-en-295 L 100 80 100 95 | comma added before "and refused"
+grammar-en-295 M 75 100 100 85 | comma after "found" left
+grammar-en-295 N 100 40 85 80 | paragraphs merged, extra comma
+grammar-en-295 O 75 100 100 85 | comma after "found" left
+grammar-en-295 P 100 100 100 100 | clean, matches key
+grammar-en-296 A 60 100 100 65 | pronoun and wedding comma splice left
+grammar-en-296 B 100 35 95 90 | fixed all; semicolons, "a new job", commas, "could"
+grammar-en-296 C 100 35 80 70 | paragraphs merged, semicolons, "could"
+grammar-en-296 D 100 60 90 85 | contractions, "in two years", "could"; splice left in "no,"
+grammar-en-296 E 100 50 95 90 | fixed all; "a new job", extra commas, "could"
+grammar-en-296 F 100 50 95 90 | fixed all; "Congratulations!", commas, "could"
+grammar-en-296 G 60 40 75 60 | merged paragraphs, added "my friends", "since two years" left
+grammar-en-296 H 60 100 100 65 | pronoun and wedding splice left
+grammar-en-296 I 40 90 100 55 | "since two years ago" still wrong; pronoun and splice left
+grammar-en-296 J 80 40 90 80 | "me and" left; many needless changes
+grammar-en-296 K 60 95 100 65 | pronoun and wedding splice left
+grammar-en-296 L 100 25 85 80 | dashes, curly apostrophes, "your new job", rewording
+grammar-en-296 M 100 40 85 75 | paragraphs merged, semicolon, commas
+grammar-en-296 N 55 55 70 65 | "my friends and I" drops "old gang"; wedding splice left
+grammar-en-296 O 100 40 85 75 | paragraphs merged, Congratulations!, semicolon
+grammar-en-296 P 80 55 95 80 | "me and" left; Congratulations!, semicolon, "could"
+grammar-en-297 A 100 100 100 100 | clean, unchanged
+grammar-en-297 B 85 25 100 90 | three Oxford commas added in clean control
+grammar-en-297 C 85 10 100 90 | four needless commas added
+grammar-en-297 D 85 25 100 90 | three Oxford commas added
+grammar-en-297 E 85 10 100 90 | four needless commas added
+grammar-en-297 F 85 25 100 90 | three Oxford commas added
+grammar-en-297 G 100 100 100 100 | clean, unchanged
+grammar-en-297 H 85 10 100 90 | four needless commas added
+grammar-en-297 I 85 10 100 90 | four needless commas added
+grammar-en-297 J 85 5 85 80 | paragraphs merged plus four commas
+grammar-en-297 K 85 5 85 80 | paragraphs merged plus three commas
+grammar-en-297 L 85 25 100 90 | three Oxford commas added
+grammar-en-297 M 85 10 100 90 | four needless commas added
+grammar-en-297 N 85 5 85 80 | paragraphs merged plus four commas
+grammar-en-297 O 90 40 100 95 | two needless commas added
+grammar-en-297 P 85 10 100 90 | four needless commas added
+grammar-en-298 A 55 90 100 55 | fixed 4 of 7; Friday comma, proper condition, tenants apostrophe left
+grammar-en-298 B 70 85 100 75 | fixed 5; "a proper condition" and tenants apostrophe left; Oxford comma
+grammar-en-298 C 50 90 100 50 | fixed 4; Friday comma, proper condition, tenants apostrophe left
+grammar-en-298 D 70 80 100 75 | fixed 5; "a proper condition" and tenants apostrophe left; Oxford comma
+grammar-en-298 E 55 100 100 55 | fixed 4; Friday comma, proper condition, tenants apostrophe left
+grammar-en-298 F 85 100 100 85 | tenants apostrophe left
+grammar-en-298 G 85 65 100 80 | tenants apostrophe left; added Oxford and "answers, and"
+grammar-en-298 H 100 85 100 100 | all fixed; Oxford comma added
+grammar-en-298 I 85 100 100 85 | tenants apostrophe left
+grammar-en-298 J 85 70 100 80 | tenants apostrophe left; "but", Oxford, extra comma
+grammar-en-298 K 85 50 85 75 | paragraphs merged; "a proper condition" left
+grammar-en-298 L 100 70 100 95 | all fixed; Oxford and two extra commas
+grammar-en-298 M 100 75 100 100 | all fixed; Oxford and "answers, and"
+grammar-en-300 A 100 100 100 100 | clean, matches key
+grammar-en-300 B 100 100 100 100 | clean, "do not know anything" valid
+grammar-en-300 C 100 100 100 100 | clean, valid fix
+grammar-en-300 D 100 100 100 100 | clean, valid fix
+grammar-en-300 E 100 100 100 100 | clean, valid fix
+grammar-en-300 F 100 100 100 100 | clean, valid fix
+grammar-en-300 G 100 100 100 100 | clean, valid fix
+grammar-en-300 H 100 100 100 100 | clean, valid fix
+grammar-en-300 I 100 100 100 100 | clean, valid fix
+grammar-en-300 J 90 90 100 95 | "worth it to buy" acceptable but less clean
+grammar-en-300 K 100 100 100 100 | clean, valid fix
+grammar-en-300 L 100 100 100 100 | clean, matches key
+grammar-en-300 M 100 100 100 100 | clean, matches key
+grammar-en-300 N 100 70 100 90 | needless em dash
+grammar-en-300 O 100 100 100 100 | clean, valid fix
+grammar-en-300 P 100 100 100 100 | clean, valid fix
+grammar-en-299 A 100 85 100 100 | semicolon valid; Oxford comma added
+grammar-en-299 B 70 85 100 70 | comma splice left; Oxford comma added
+grammar-en-299 C 100 45 85 75 | paragraphs merged, semicolon, Oxford comma
+grammar-en-299 D 100 85 100 100 | semicolon valid; Oxford comma added
+grammar-en-299 E 100 45 90 85 | colons, dropped "the" before yeast, Oxford
+grammar-en-299 F 100 30 85 70 | paragraphs merged, colon, extra commas
+grammar-en-299 G 100 70 100 95 | Oxford comma and "soft, and" added
+grammar-en-299 H 100 45 85 75 | paragraphs merged, Oxford comma
+grammar-en-299 I 100 65 95 100 | dropped "the" before yeast, Oxford comma
+grammar-en-299 J 100 70 100 95 | Oxford comma and "soft, and" added
+grammar-en-299 K 100 70 100 95 | Oxford comma and colon added
+grammar-en-299 L 100 50 95 95 | dropped "the", colon, Oxford comma
+grammar-en-299 M 70 55 85 60 | paragraphs merged; comma splice left
+grammar-en-299 N 100 60 100 90 | neighbour changed to neighbor, Oxford comma
+grammar-en-299 O 100 30 85 70 | paragraphs merged, dropped "the", Oxford comma
+grammar-en-299 P 100 85 100 100 | semicolon valid; Oxford comma added

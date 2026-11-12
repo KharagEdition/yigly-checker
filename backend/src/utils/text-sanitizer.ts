@@ -36,6 +36,7 @@ export function sanitizeInput(
   cleaned = cleaned.normalize('NFC');
 
   // Remove control characters except newlines, tabs, and carriage returns
+  // eslint-disable-next-line no-control-regex -- stripping control chars is the point
   cleaned = cleaned.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 
   // Limit line length
@@ -91,7 +92,8 @@ export function sanitizeSingleLine(text: string, maxLength: number): string {
 export function detectSuspiciousPatterns(text: string): string[] {
   const patterns: string[] = [];
 
-  if (/(.{10,}?\1{5,})/.test(text)) {
+  // A 10+ char chunk immediately repeated 5+ more times.
+  if (/(.{10,}?)\1{5,}/.test(text)) {
     patterns.push('excessive_repetition');
   }
 
@@ -99,6 +101,7 @@ export function detectSuspiciousPatterns(text: string): string[] {
     patterns.push('null_bytes');
   }
 
+  // eslint-disable-next-line no-control-regex -- counting control chars is the point
   const controlCharCount = (text.match(/[\x00-\x1F\x7F]/g) || []).length;
   if (controlCharCount > text.length * 0.1) {
     patterns.push('excessive_control_chars');

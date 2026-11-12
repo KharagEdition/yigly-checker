@@ -7,6 +7,7 @@
  * Config is cached in-memory for 5 minutes to reduce Firestore reads.
  */
 
+import { mergeWordLimits, type WordLimitsConfig } from '../domain/plans';
 import { firestoreDb } from '../config/firebase';
 import { env } from '../config/env';
 import logger from '../utils/logger';
@@ -401,6 +402,12 @@ export const configRepository = {
     // Fallback to default config if tokenLimits is not set in Firestore
     const tokenLimits = config.tokenLimits ?? DEFAULT_CONFIG.tokenLimits;
     return tokenLimits.tiers[tier];
+  },
+
+  /** Word limits per plan, with defaults for anything not set in Firestore. */
+  async getWordLimits(): Promise<WordLimitsConfig> {
+    const config = await this.get();
+    return mergeWordLimits(config.wordLimits);
   },
 
   /**

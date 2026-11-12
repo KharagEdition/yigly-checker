@@ -1,0 +1,1214 @@
+JUDGE CHUNK tone-en-03: 20 cases (tone-en-039 to tone-en-060), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-039 | tone | short text | 15 answers
+INPUT:
+Handmade wool scarf. Warm and soft.
+
+TONE REQUESTED: longer
+CRITERIA: Longer product description in full sentences keeping handmade, wool, warm and soft; no invented price, size or colours.
+
+REFERENCE (one acceptable rewrite):
+This handmade wool scarf is warm and soft. It is a cozy choice for cold days and pairs easily with everyday outfits.
+
+MUST KEEP VERBATIM: "wool"
+
+----- ANSWER A
+This handmade wool scarf is crafted with care, offering exceptional warmth and a remarkably soft feel against the skin. Whether you're braving a chilly winter morning or simply looking for a cozy accessory to complete your outfit, this scarf delivers comfort and style in equal measure. Its natural wool fibers help retain heat while remaining breathable, making it a versatile choice for everyday wear. Perfect as a thoughtful gift or a well-deserved treat for yourself, it's a timeless piece you'll reach for season after season.
+
+----- ANSWER B
+This handmade wool scarf is crafted with care, offering exceptional warmth and a wonderfully soft feel against the skin. Because each scarf is made by hand, it carries a unique character and attention to detail that machine-made pieces simply cannot match. Whether you drape it over your shoulders on a chilly evening or wrap it snugly around your neck on a cold morning walk, it delivers reliable comfort all season long. The natural wool fibres help retain body heat while remaining breathable, and the gentle texture makes it a pleasure to wear for hours at a time. Durable and timeless in style, it is a versatile accessory that pairs easily with everyday outfits and makes a thoughtful gift for anyone who values quality craftsmanship.
+
+----- ANSWER C
+This is a scarf that has been meticulously crafted by hand, utilizing high-quality wool. The natural fibers of the wool provide exceptional warmth, making it an ideal accessory for colder weather. Furthermore, the wool has been selected and processed to ensure a remarkably soft texture, offering a comfortable and luxurious feel against the skin.
+
+----- ANSWER D
+This handmade wool scarf is crafted with care, offering a wonderfully warm and soft feel that makes it the perfect companion for chilly days.
+
+----- ANSWER E
+This scarf is crafted by hand from wool, giving it a personal, artisanal quality that sets it apart from mass-produced alternatives. It is designed to feel warm against the skin, making it well suited to cooler days, while the wool also lends it a soft, comfortable texture that is pleasant to wear close to the neck.
+
+----- ANSWER F
+This exquisite handmade wool scarf is crafted with meticulous attention to detail, ensuring that every thread contributes to its exceptional quality. The natural fibers provide outstanding warmth, making it an ideal accessory for chilly weather, while the incredibly soft texture offers a luxurious feel against the skin. Perfect for those who appreciate artisanal craftsmanship and comfort, this scarf combines practicality with timeless style.
+
+----- ANSWER G
+This exquisite handmade wool scarf is meticulously crafted to provide exceptional warmth and an incredibly soft texture against the skin, making it a perfect accessory for chilly weather while ensuring ultimate comfort and style.
+
+----- ANSWER H
+This exquisite handmade wool scarf is meticulously crafted to provide exceptional warmth and a luxurious, soft feel against your skin, making it the perfect accessory for the coldest winter days.
+
+----- ANSWER I
+This is a beautifully crafted handmade wool scarf, designed to provide exceptional warmth and a luxuriously soft feel, making it a perfect cozy accessory for cool weather.
+
+----- ANSWER J
+This is a handmade wool scarf, carefully crafted to provide exceptional warmth and a soft, gentle texture against the skin. It is ideal for keeping cozy during cold weather, whether worn casually or as an accessory to elevate your outfit. The natural wool fibers ensure breathability and durability, making it a practical and stylish choice for everyday use.
+
+----- ANSWER K
+This exquisite scarf is meticulously handcrafted from premium quality wool, ensuring that it provides exceptional warmth and a remarkably soft texture against your skin, making it the perfect accessory for chilly weather.
+
+----- ANSWER L
+A beautifully crafted handmade wool scarf that offers both warmth and softness, making it an ideal accessory for cooler weather. Its intricate handwoven texture not only adds to its aesthetic appeal but also ensures a cozy feel against the skin, perfect for layering over outfits or wearing on its own.
+
+----- ANSWER M
+This scarf is a beautifully crafted, handmade accessory made from high-quality wool, renowned for its exceptional warmth and softness, making it a perfect choice for colder weather.
+
+----- ANSWER N
+A handcrafted wool scarf, offering exceptional warmth and a luxuriously soft feel.
+
+----- ANSWER O
+This exquisite handmade wool scarf is meticulously crafted to provide exceptional warmth and a luxurious, soft texture, making it a perfect accessory for chilly weather.
+
+=== END CASE tone-en-039
+
+=== CASE tone-en-043 | tone | short text | 16 answers
+INPUT:
+Guys, we need everyone's timesheets by 5 today or payroll's gonna be late. Don't forget!
+
+TONE REQUESTED: formal
+CRITERIA: Formal reminder to submit timesheets by 5 today so payroll is on time; no 'guys' or 'gonna'.
+
+REFERENCE (one acceptable rewrite):
+Please submit your timesheets by 5 p.m. today so that payroll can be processed on time.
+
+----- ANSWER A
+Please ensure that all timesheets are submitted by 5:00 p.m. today to prevent any delays in the payroll process. Your prompt attention to this matter is appreciated.
+
+----- ANSWER B
+Please ensure that all timesheets are submitted by 5:00 PM today to prevent any delays in payroll processing. Your prompt attention to this matter is appreciated.
+
+----- ANSWER C
+All team members are required to submit their timesheets by 5:00 PM today, as failure to do so will result in delayed payroll processing. Please ensure this is completed by the specified deadline.
+
+----- ANSWER D
+Please ensure that all timesheets are submitted by 5:00 PM today to prevent any delays in payroll processing. Your prompt attention to this matter is appreciated.
+
+----- ANSWER E
+Esteemed colleagues, kindly ensure that all timesheets are submitted by 5:00 PM today to prevent any delays in payroll processing. Your prompt attention to this matter is greatly appreciated.
+
+----- ANSWER F
+Colleagues, all timesheets must be submitted by 5:00 p.m. today to ensure payroll is processed on schedule. Kindly remember to do so.
+
+----- ANSWER G
+All employees are required to submit their timesheets by 5:00 PM today to ensure timely processing of payroll. Please do not overlook this deadline.
+
+----- ANSWER H
+Please be advised that all timesheets must be submitted by 5:00 PM today to ensure the timely processing of payroll. Your prompt cooperation is essential to avoid any delays in payment.
+
+----- ANSWER I
+All employees are required to submit their timesheets by 5:00 PM today to ensure payroll processing is completed on schedule. Please adhere to this deadline without exception.
+
+----- ANSWER J
+Colleagues, kindly ensure that all timesheets are submitted by 5:00 PM today, as payroll processing depends on timely receipt. Please do not overlook this requirement.
+
+----- ANSWER K
+Dear Team, please ensure that all timesheets are submitted by 5:00 PM today, as delays may affect the timely processing of payroll. Kindly note this deadline and confirm your submission at your earliest convenience.
+
+----- ANSWER L
+Colleagues, we require everyone's timesheets by 5:00 p.m. today to ensure payroll is processed on schedule. Kindly submit them without delay.
+
+----- ANSWER M
+Please ensure that all timesheets are submitted by 5:00 PM today to avoid any delays in payroll processing. Your prompt attention to this matter is appreciated.
+
+----- ANSWER N
+Dear colleagues, it is necessary to collect all timesheets by 5:00 PM today; otherwise, the payroll process will be delayed. Please ensure compliance with this deadline.
+
+----- ANSWER O
+All team members are kindly reminded to submit their timesheets by 5:00 PM today to ensure timely processing of payroll. Your cooperation is greatly appreciated.
+
+----- ANSWER P
+Please ensure that all timesheets are submitted by 5:00 PM today to avoid any delays in payroll processing.
+
+=== END CASE tone-en-043
+
+=== CASE tone-en-042 | tone | medium text | 15 answers
+INPUT:
+Dear residents, the water supply will be suspended on Monday from 9 a.m. to 1 p.m. due to pipe repairs. Please store water in advance.
+
+TONE REQUESTED: funny
+CRITERIA: Humorous notice that keeps the day, the hours, the reason and the advice to store water; the joke must not hide any fact.
+
+REFERENCE (one acceptable rewrite):
+Dear residents, on Monday from 9 a.m. to 1 p.m. our taps are going on a short holiday while the pipes get repaired. Fill a few buckets in advance, unless you fancy brushing your teeth with orange juice.
+
+MUST KEEP VERBATIM: "Monday", "9 a.m. to 1 p.m."
+
+----- ANSWER A
+Dear residents, your taps will be staging a dramatic one-day retirement on Monday from 9 a.m. to 1 p.m. while our heroic pipe repair crew battles the plumbing depths — so please fill up your buckets, bottles, and bathtubs in advance, unless you've secretly been hoping to rediscover the thrill of fetching water from a well.
+
+----- ANSWER B
+Attention everyone: the water gods are taking a break this Monday from 9 a.m. to 1 p.m. for some pipe surgery. Please stock up on water now, unless you fancy a very dusty bath!
+
+----- ANSWER C
+Hey water-users! Brace yourselves, because our pipes are getting a spa day (read: repairs) on Monday from 9 AM to 1 PM. That means no H2O for you! So, go ahead and hoard that water like it's the last bottle of bubbly on Earth. Cheers!
+
+----- ANSWER D
+Heads up, water warriors! The taps will take a siesta from 9 AM to 1 PM on Monday for pipe surgery—so stock up on H2O before the drought hits your sink!
+
+----- ANSWER E
+Heads up, neighbors! Monday morning is going to be a dry run. We’re fixing some pipes between 9 a.m. and 1 p.m., so grab your buckets now before the taps go on strike. Don’t let your plants or your coffee habits suffer!
+
+----- ANSWER F
+Dear neighbors, our pipes are going to the spa for a little Monday me-time, so water will take a break from 9 a.m. to 1 p.m. While they're getting their joints unclogged, please fill up your buckets, pots, and that suspiciously large water tank you've been hiding in the garage. Thank you for your cooperation and for not asking the pipes why they need a vacation.
+
+----- ANSWER G
+Hey neighbors, plot twist: your taps are taking a little Monday morning nap from 9 a.m. to 1 p.m. while we patch up some pipes. So fill up those buckets, bottles, and bathtubs beforehand — future you will be very grateful!
+
+----- ANSWER H
+Heads up, neighbors! Monday morning is going to be a dry one. We’re fixing some pipes between 9 a.m. and 1 p.m., so grab your buckets and fill up your bathtubs before then. Don’t say we didn’t warn you!
+
+----- ANSWER I
+Attention residents! The water department is going on a surprise vacation Monday from 9am to 1pm. Please store water or face the wrath of unwashed dishes. Thanks for your cooperation!
+
+----- ANSWER J
+Hey folks, just a heads-up: the water’s taking a break on Monday from 9 a.m. to 1 p.m. while we fix some pipes. So, grab your buckets and bottles—it’s time for a water hoarding party!
+
+----- ANSWER K
+Attention neighbors: our pipes are throwing a tantrum, so the water is taking a four-hour nap this Monday from 9 a.m. to 1 p.m. Please fill your buckets now unless you fancy a very dry morning!
+
+----- ANSWER L
+Hey neighbors, heads up! We're drying out your pipes on Monday from 9 to 1, so fill 'er up before then!
+
+----- ANSWER M
+Hey neighbors, heads up: the water's taking a little nap on Monday from 9 a.m. to 1 p.m. while we patch up the pipes. So maybe fill a few buckets, bottles, or bathtubs beforehand — your morning coffee will thank you!
+
+----- ANSWER N
+Hey neighbors, heads up! We’re shutting off the water this Monday from 9 AM to 1 PM to fix some pipes that are definitely not just being dramatic about needing a tune-up. Go fill up your buckets, bottles, and any random Tupperware you’ve got lying around now—you’ll thank us later when you’re not panicking mid-tea because the tap’s being a diva.
+
+----- ANSWER O
+Attention, thirsty humans! Our pipes are having a bit of a mid-life crisis and need some repairs this Monday from 9 a.m. to 1 p.m. Please stock up on water now, unless you're planning on surviving on pure willpower and tears!
+
+=== END CASE tone-en-042
+
+=== CASE tone-en-044 | tone | medium text | 15 answers
+INPUT:
+The findings indicate a statistically significant correlation between regular physical activity and improved self-reported mood among participants aged 18 to 25.
+
+TONE REQUESTED: simple
+CRITERIA: Plain, everyday explanation keeping the age range and the link between exercise and mood; must not overclaim cause and effect or keep jargon like 'statistically significant'.
+
+REFERENCE (one acceptable rewrite):
+The study found that people aged 18 to 25 who exercised regularly said they felt happier.
+
+MUST KEEP VERBATIM: "18 to 25"
+
+----- ANSWER A
+The results show that for people aged 18 to 25, regular exercise has a clear link to better mood that people report.
+
+----- ANSWER B
+The results show a clear link between regular exercise and better mood, as reported by participants aged 18 to 25.
+
+----- ANSWER C
+Doing exercise often helps young adults feel happier.
+
+----- ANSWER D
+The results show that people aged 18 to 25 who exercise regularly feel happier.
+
+----- ANSWER E
+Regular exercise is linked to better mood in young adults.
+
+----- ANSWER F
+Young adults aged 18 to 25 feel happier when they exercise regularly.
+
+----- ANSWER G
+The results show that people aged 18 to 25 feel happier when they exercise regularly.
+
+----- ANSWER H
+The results show that young adults who exercise regularly tend to feel happier.
+
+----- ANSWER I
+The results show a clear link between regular exercise and better mood for people aged 18 to 25.
+
+----- ANSWER J
+The results show a clear link between regular exercise and better mood for people aged 18 to 25.
+
+----- ANSWER K
+Being active regularly is linked to better mood in people aged 18 to 25.
+
+----- ANSWER L
+Regular exercise and better self-reported mood are linked in 18-25 year olds, and this link is statistically significant.
+
+----- ANSWER M
+The results show a clear link between regular exercise and better mood in people aged 18 to 25.
+
+----- ANSWER N
+The results show a clear link between regular exercise and better mood in people aged 18 to 25, based on what they said about themselves.
+
+----- ANSWER O
+Studies show that young adults aged 18 to 25 feel happier when they exercise regularly.
+
+=== END CASE tone-en-044
+
+=== CASE tone-en-045 | tone | medium text | 16 answers
+INPUT:
+Respected Sir, I humbly beg to state that I shall be unable to attend office on Monday owing to a family function.
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, modern wording of the absence notice; keeps Monday and the family event; drops 'humbly beg to state'.
+
+REFERENCE (one acceptable rewrite):
+Dear Sir, I won't be able to come to the office on Monday because of a family event.
+
+MUST KEEP VERBATIM: "Monday"
+
+----- ANSWER A
+Dear Sir, I respectfully wish to inform you that I will not be able to come to the office on Monday due to a family event.
+
+----- ANSWER B
+Respected Sir, I wish to inform you that I will be unable to attend office on Monday due to a family function.
+
+----- ANSWER C
+Dear Sir, I am writing to inform you that I will be unable to attend the office this coming Monday due to a family commitment.
+
+----- ANSWER D
+I will not be able to come to work on Monday due to a family event.
+
+----- ANSWER E
+I respectfully request that I be excused from attending office on Monday due to a family function.
+
+----- ANSWER F
+Respected Sir, I would like to inform you that I will be unable to attend office on Monday due to a family function.
+
+----- ANSWER G
+Dear Sir, I respectfully wish to inform you that I will be unable to attend the office on Monday due to a family function.
+
+----- ANSWER H
+Dear Sir, I would like to inform you that I will not be able to come to the office on Monday because of a family event.
+
+----- ANSWER I
+I am writing to inform you that I will be unable to attend the office on Monday due to a family function.
+
+----- ANSWER J
+Dear Sir, I regret to inform you that I will be unable to attend office on Monday due to a family commitment.
+
+----- ANSWER K
+Dear Sir, I kindly inform you that I will be unable to come to the office on Monday due to a family event.
+
+----- ANSWER L
+Dear Sir, I am writing to inform you that I will be unable to attend the office this Monday due to a family function.
+
+----- ANSWER M
+Dear Sir, I am writing to inform you that I will not be able to come to the office on Monday because of a family event.
+
+----- ANSWER N
+Dear Sir, I am writing to inform you that I will be unable to attend the office on Monday due to a family function.
+
+----- ANSWER O
+I will be unable to attend the office on Monday due to a family function.
+
+----- ANSWER P
+Dear Sir, I am writing to inform you that I will be unable to come to the office on Monday due to a family function.
+
+=== END CASE tone-en-045
+
+=== CASE tone-en-048 | tone | short text | 16 answers
+INPUT:
+Using bikes instead of cars is good for the planet.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing about cycling instead of driving and environmental benefit; no invented numbers.
+
+REFERENCE (one acceptable rewrite):
+Replacing car travel with cycling reduces environmental impact, notably carbon emissions.
+
+----- ANSWER A
+The substitution of bicycles for automobiles constitutes a beneficial practice with respect to environmental preservation.
+
+----- ANSWER B
+The substitution of bicycles for automobiles confers measurable environmental benefits upon the planet.
+
+----- ANSWER C
+Substituting automobile travel with cycling yields significant environmental benefits by reducing carbon emissions and mitigating ecological degradation.
+
+----- ANSWER D
+Utilizing bicycles in lieu of automobiles offers significant environmental benefits.
+
+----- ANSWER E
+The utilization of bicycles as an alternative to motorized passenger vehicles constitutes a beneficial practice for planetary environmental health.
+
+----- ANSWER F
+The utilization of bicycles as a mode of transportation, in lieu of automobiles, confers significant environmental benefits by reducing greenhouse gas emissions, decreasing reliance on fossil fuels, and mitigating urban air pollution.
+
+----- ANSWER G
+Substituting bicycle transportation for automobile usage yields significant environmental benefits by reducing carbon emissions and mitigating ecological degradation.
+
+----- ANSWER H
+The substitution of bicycles for automobiles yields measurable environmental benefits.
+
+----- ANSWER I
+The adoption of cycling as a primary mode of transportation, in lieu of vehicular transit, confers significant ecological benefits.
+
+----- ANSWER J
+The substitution of bicycle usage for automobile transportation constitutes a beneficial strategy for environmental preservation.
+
+----- ANSWER K
+The substitution of automobiles with bicycles yields a positive impact on the environment.
+
+----- ANSWER L
+The substitution of cycling for vehicular automobile transport offers significant ecological benefits and contributes to the mitigation of environmental degradation.
+
+----- ANSWER M
+The substitution of bicycles for automobiles yields significant environmental benefits, primarily through the reduction of greenhouse gas emissions and the mitigation of urban air pollution, thereby contributing to the broader objectives of ecological sustainability and climate change abatement.
+
+----- ANSWER N
+The transition from motorized vehicular transport to bicycle utilization constitutes a significant strategy for the mitigation of anthropogenic environmental degradation.
+
+----- ANSWER O
+The utilization of bicycles as an alternative to automobiles constitutes a beneficial practice for the preservation of the global environment.
+
+----- ANSWER P
+The substitution of automotive transport with cycling yields significant ecological benefits and contributes to the mitigation of environmental degradation.
+
+=== END CASE tone-en-048
+
+=== CASE tone-en-047 | tone | medium text | 16 answers
+INPUT:
+So today I finally, after weeks and weeks of trying and failing over and over again, managed to bake a loaf of bread that actually rose properly and tasted good, and I am honestly so happy about it!
+
+TONE REQUESTED: shorter
+CRITERIA: Short post keeping weeks of failed attempts and finally baking good bread; no padding.
+
+REFERENCE (one acceptable rewrite):
+After weeks of failed attempts, I finally baked bread that rose and tasted great!
+
+----- ANSWER A
+Finally baked a loaf of bread that rose and tasted good after weeks of trying. So happy!
+
+----- ANSWER B
+After weeks of failed attempts, I finally baked a loaf that rose and tasted great. I'm thrilled!
+
+----- ANSWER C
+After weeks of failed attempts, I finally baked a successful, delicious loaf of bread and couldn't be happier!
+
+----- ANSWER D
+Finally baked good bread after many tries.
+
+----- ANSWER E
+After weeks of failed attempts, I finally baked a loaf of bread that rose properly and tasted good — and I'm thrilled!
+
+----- ANSWER F
+After weeks of failed attempts, I finally baked a loaf of bread that rose properly and tasted good. I'm thrilled.
+
+----- ANSWER G
+After weeks of failed attempts, I finally baked a loaf of bread that rose properly and tasted good—and I'm so happy about it!
+
+----- ANSWER H
+After weeks of trying and failing, I finally baked a loaf that rose and tasted good. I'm really happy.
+
+----- ANSWER I
+After weeks of failed attempts, I finally baked a loaf that rose properly and tasted great — I'm thrilled!
+
+----- ANSWER J
+After weeks of failed attempts, I finally baked a perfect, delicious loaf of bread and I am thrilled.
+
+----- ANSWER K
+After weeks of failed attempts, I finally baked a good loaf of bread today and I'm thrilled!
+
+----- ANSWER L
+I finally baked a good loaf of bread after weeks of trying.
+
+----- ANSWER M
+After weeks of repeated failed attempts, I finally baked a properly rising, tasty loaf of bread today, and I’m really happy about it!
+
+----- ANSWER N
+After weeks of failed attempts, I finally baked a loaf that rose properly and tasted good. I'm so happy!
+
+----- ANSWER O
+After weeks of failed attempts, I finally baked a loaf that rose and tasted great. I'm thrilled!
+
+----- ANSWER P
+After weeks of failure, I finally baked a loaf of bread that rose and tasted great!
+
+=== END CASE tone-en-047
+
+=== CASE tone-en-046 | tone | short text | 15 answers
+INPUT:
+Sorry for missing your call. I was in class.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, warmer apology explaining the situation; keeps that the call was missed because of class; adds no new facts beyond natural courtesy.
+
+REFERENCE (one acceptable rewrite):
+I'm sorry I missed your call earlier. I was in class at the time and couldn't answer my phone. I'll get back to you as soon as I'm free.
+
+----- ANSWER A
+Please accept my apologies for missing your phone call earlier; I was attending a class at the time and was unable to answer.
+
+----- ANSWER B
+I'm really sorry that I missed your call. I was in class at the time and wasn't able to pick up, so I couldn't get back to you right away. Please let me know when you're free so we can catch up.
+
+----- ANSWER C
+I apologize for not being able to answer your call. I was attending a class at the time and couldn't reach my phone.
+
+----- ANSWER D
+I sincerely apologize for not being able to answer your call earlier. I was occupied with attending a class at the time, and unfortunately, that prevented me from taking your call. I hope this explanation is satisfactory.
+
+----- ANSWER E
+I'm truly sorry that I wasn't able to answer your call when you tried to reach me. At the time, I was occupied with a class that I had to attend, which is why I wasn't able to take your call. I hope you can understand the situation and that we can connect again soon.
+
+----- ANSWER F
+I sincerely apologize for missing your call earlier. I was currently attending a class and was unable to answer the phone at that time.
+
+----- ANSWER G
+I'm sorry I missed your call — I was sitting in class at the time and couldn't pick up. Classes run back to back for me during that part of the day, so my phone was on silent and tucked away in my bag. I would have answered if I'd seen it coming in, so please don't think I was ignoring you. I'd be happy to call you back whenever it suits you, just let me know what time works best.
+
+----- ANSWER H
+Please accept my sincere apologies for not being able to answer your phone call earlier. I was currently attending a class and was therefore unable to pick up. I hope everything is alright, and I will get back to you as soon as possible.
+
+----- ANSWER I
+I apologize for not being able to answer your call. Unfortunately, I was in the middle of a class at the time and couldn't take the call. I'll make sure to get back to you as soon as possible.
+
+----- ANSWER J
+I apologize for not being able to answer your call earlier. At the time you called, I was attending a class, which meant I had to keep my phone on silent mode to avoid any disruptions. I understand that missing a call can be inconvenient, especially if it was urgent or time-sensitive. Please feel free to call me again or send a message if you still need to discuss something, and I will make sure to respond as soon as I am available.
+
+----- ANSWER K
+I apologize for not being able to answer your call earlier. The reason is that I was in class at the time, so I wasn't able to pick up the phone. I hope you understand, and I'll make sure to get back to you as soon as possible.
+
+----- ANSWER L
+I sincerely apologize for missing your call. I was in class at the time and was unable to answer.
+
+----- ANSWER M
+I am very sorry that I missed your phone call earlier. At the time you tried to reach me, I was in the middle of attending a scheduled class, and I was unable to answer or check my phone while I was focused on the lesson with my instructor and classmates.
+
+----- ANSWER N
+Please accept my sincere apologies for failing to answer your recent phone call; I was unfortunately occupied attending a class at the time and was unable to step away to take your message, but I would be happy to reconnect with you at your earliest convenience.
+
+----- ANSWER O
+Please accept my sincere apologies for missing your phone call earlier. I was unfortunately attending a scheduled class at that time and was unable to step away to answer. I am available now if you would like to reconnect.
+
+=== END CASE tone-en-046
+
+=== CASE tone-en-051 | tone | medium text | 16 answers
+INPUT:
+In the event of a fire alarm, occupants must evacuate via the nearest designated emergency exit and assemble at the muster point located in the north parking lot.
+
+TONE REQUESTED: simple
+CRITERIA: Simple safety instruction; keeps nearest exit and the north parking lot meeting point; no jargon like 'muster point'.
+
+REFERENCE (one acceptable rewrite):
+If the fire alarm goes off, leave by the nearest exit and meet in the north parking lot.
+
+MUST KEEP VERBATIM: "north parking lot"
+
+----- ANSWER A
+If the fire alarm goes off, leave the building through the closest emergency exit and meet in the north parking lot.
+
+----- ANSWER B
+If the fire alarm rings, please leave through the closest emergency exit and meet at the north parking lot.
+
+----- ANSWER C
+If the fire alarm sounds, leave the building through the closest emergency exit and go to the north parking lot to gather.
+
+----- ANSWER D
+If there's a fire alarm, people need to leave through the closest marked emergency exit and meet at the gathering spot in the north parking lot.
+
+----- ANSWER E
+If you hear a fire alarm, leave the building right away using the closest emergency exit. Then go to the meeting spot in the north parking lot.
+
+----- ANSWER F
+If the fire alarm sounds, everyone must leave through the nearest emergency exit and meet at the muster point in the north parking lot.
+
+----- ANSWER G
+If the fire alarm goes off, leave the building using the closest emergency exit and meet at the north parking lot.
+
+----- ANSWER H
+If the fire alarm sounds, leave through the closest emergency exit and go to the north parking lot.
+
+----- ANSWER I
+If the fire alarm rings, leave the building using the closest exit. Meet at the north parking lot.
+
+----- ANSWER J
+If the fire alarm goes off, leave the building using the closest emergency exit and meet at the gathering spot in the north parking lot.
+
+----- ANSWER K
+When the fire alarm sounds, leave the building through the nearest emergency exit and gather at the north parking lot.
+
+----- ANSWER L
+If the fire alarm sounds, leave the building through the closest exit and meet in the north parking lot.
+
+----- ANSWER M
+If the fire alarm goes off, everyone must leave the building through the closest marked emergency exit and meet at the gathering spot in the north parking lot.
+
+----- ANSWER N
+If the fire alarm sounds, leave the building using the closest emergency exit. Go to the north parking lot to meet up.
+
+----- ANSWER O
+If the fire alarm goes off, everyone must leave using the nearest emergency exit and gather at the muster point in the north parking lot.
+
+----- ANSWER P
+If the fire alarm goes off, leave through the nearest exit and meet in the north parking lot.
+
+=== END CASE tone-en-051
+
+=== CASE tone-en-049 | tone | short text | 16 answers
+INPUT:
+Reminder: the team meeting is moved to 3 p.m. today.
+
+TONE REQUESTED: funny
+CRITERIA: Funny reminder that still clearly gives the new time 3 p.m. today.
+
+REFERENCE (one acceptable rewrite):
+Plot twist: today's team meeting has moved to 3 p.m. Set your alarms, coffee lovers.
+
+MUST KEEP VERBATIM: "3 p.m."
+
+----- ANSWER A
+Breaking news: the team meeting has been relocated to 3 p.m. today. Don't be late, or you'll be the main topic of discussion!
+
+----- ANSWER B
+Heads up, team — our team meeting got a fancy time upgrade to 3 p.m. today, so don’t show up at 2 p.m. like last time’s chaotic ghost meeting, yeah?
+
+----- ANSWER C
+Heads up, team! Our meeting has been bumped to 3 p.m. today, so you have a little extra time to pretend you're working!
+
+----- ANSWER D
+Heads up: our team meeting has been pushed to 3 p.m. today, so please try to contain your overwhelming excitement.
+
+----- ANSWER E
+Heads up, team meeting has been time-shifted to 3 p.m. today — set your alarms, or set your regrets.
+
+----- ANSWER F
+Reminder: the team meeting is moved to 3 p.m. today. Don't be the person who shows up at 2:55 p.m. looking confused while everyone else is already discussing the agenda!
+
+----- ANSWER G
+Heads up! The team meeting has been bumped to 3 p.m. today, so don't be late (or do, we won't judge... much).
+
+----- ANSWER H
+Heads up, team! The meeting’s been bumped to 3 PM—don’t forget your coffee, but maybe skip the nap. Your boss is *definitely* not hiding snacks today.
+
+----- ANSWER I
+Heads up! The team meeting has been bumped to 3 p.m. today. Try not to be late, or we might have to start without you (just kidding... mostly).
+
+----- ANSWER J
+Heads up, folks: today's team meeting has been officially relocated to 3 p.m. — same meeting, new time slot, no excuses about forgetting.
+
+----- ANSWER K
+Heads up, buttercups! Our team meeting has been teleported to 3 p.m. today. Don't be fashionably late, unless your fashion involves a time machine!
+
+----- ANSWER L
+Heads up, folks: our team meeting has officially been rescheduled to 3 p.m. today — so yes, you have a little extra time to perfect that coffee run.
+
+----- ANSWER M
+Heads up: the meeting has been rescheduled to 3 p.m. today—because apparently, noon wasn’t confusing enough!
+
+----- ANSWER N
+Heads up, folks! Our team meeting got a time makeover—it's now strutting in at 3 p.m. today instead of its usual spot. Don't be fashionably late!
+
+----- ANSWER O
+Heads up, humans of the office: the team meeting has pulled a disappearing act from its original slot and will now materialize at 3 p.m. today. Please adjust your caffeine intake accordingly.
+
+----- ANSWER P
+Alert! The team meeting has been bumped to 3 p.m. today. Try to act surprised when we all show up late!
+
+=== END CASE tone-en-049
+
+=== CASE tone-en-050 | tone | short text | 16 answers
+INPUT:
+hey, the projector in room 204 is broken again. can someone come fix it before my class at 2?
+
+TONE REQUESTED: formal
+CRITERIA: Formal repair request; keeps room 204, 'again', and the 2 o'clock class; no casual 'hey'.
+
+REFERENCE (one acceptable rewrite):
+The projector in Room 204 is not working again. Could someone please repair it before my class at 2 p.m.?
+
+MUST KEEP VERBATIM: "204"
+
+----- ANSWER A
+Esteemed colleagues, I must report that the projector in conference room 204 is unfortunately malfunctioning once more. Would it be possible for a technician to attend to this matter prior to my scheduled lecture at 2:00 PM?
+
+----- ANSWER B
+I am writing to report that the projector in Room 204 is once again malfunctioning. I would greatly appreciate it if a technician could be dispatched to resolve this issue prior to my scheduled class at 2:00 PM.
+
+----- ANSWER C
+I am writing to report that the projector in Room 204 is malfunctioning once again. I would greatly appreciate it if someone could attend to this matter before my class begins at 2 o'clock.
+
+----- ANSWER D
+I am writing to report that the projector in Room 204 is out of order once again. I would be grateful if someone could arrange for it to be repaired before my class at 2:00 p.m.
+
+----- ANSWER E
+The projector in Room 204 is malfunctioning once again. Could someone please arrange for repairs prior to my class at 2:00 PM?
+
+----- ANSWER F
+The projector in Room 204 is currently non-functional. Kindly arrange for technical support to address the issue prior to my class at 2:00 PM.
+
+----- ANSWER G
+The projector in room 204 is malfunctioning; please arrange for immediate repair before the 2:00 PM class.
+
+----- ANSWER H
+Good day, the projector located in Room 204 is malfunctioning once again. Could a member of the maintenance team please attend to this issue prior to my class scheduled for 2:00 PM?
+
+----- ANSWER I
+I am writing to formally report that the projector in room 204 is currently malfunctioning. Could a technician please be dispatched to address this issue prior to my scheduled class at 2:00 PM?
+
+----- ANSWER J
+Dear Facilities Team, the projector in Room 204 has malfunctioned once again. I kindly request that a technician be dispatched to repair it prior to my scheduled class at 2:00 PM.
+
+----- ANSWER K
+Dear Facilities Team, the projector in Room 204 has malfunctioned once again. Could someone please arrange to repair it prior to my class scheduled at 2:00 PM? Thank you for your prompt attention to this matter.
+
+----- ANSWER L
+The projector in room 204 is currently malfunctioning. Could someone be arranged to repair it prior to my class at 2:00 PM?
+
+----- ANSWER M
+Good day, the projector in Room 204 has malfunctioned once more. Would someone be kind enough to come and repair it prior to my class at 2 o'clock?
+
+----- ANSWER N
+The projector in room 204 is malfunctioning once more. I kindly request that a technician be dispatched to repair it prior to my class scheduled at 2:00 PM.
+
+----- ANSWER O
+Good day. I am writing to inform you that the projector in Room 204 has malfunctioned once again. Could someone please arrange to have it repaired before my class scheduled at 2:00 p.m.? Thank you for your prompt attention to this matter.
+
+----- ANSWER P
+I am writing to report that the projector in Room 204 is once again malfunctioning. I would appreciate it if a technician could resolve the issue prior to my 2:00 PM class.
+
+=== END CASE tone-en-050
+
+=== CASE tone-en-052 | tone | medium text | 16 answers
+INPUT:
+lol so basically the client said nah to the design, wants it redone by mon, and ngl i'm kinda freaking out
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear message keeping the rejected design, the Monday deadline and the stress; no slang ('lol', 'nah', 'ngl').
+
+REFERENCE (one acceptable rewrite):
+The client rejected the design and wants it redone by Monday. Honestly, I'm a bit stressed about it.
+
+----- ANSWER A
+The client rejected the design and wants it redone by Monday. Honestly, I'm a bit stressed about it.
+
+----- ANSWER B
+The client rejected the design and wants it redone by Monday, and honestly, I'm feeling a bit overwhelmed.
+
+----- ANSWER C
+The client rejected the design and wants it revised by Monday, which is causing me some concern.
+
+----- ANSWER D
+The client rejected the design and asked for a redo by Monday, and I'm feeling a bit stressed about it.
+
+----- ANSWER E
+The client rejected the design and requested a complete revision by Monday, which is causing some concern.
+
+----- ANSWER F
+The client rejected the design and requested a complete revision by Monday, which has left me feeling quite anxious.
+
+----- ANSWER G
+The client rejected the current design and requested a revision by Monday, which is making me quite anxious.
+
+----- ANSWER H
+The client rejected the design and requested a complete overhaul by the lead designer, which has caused me some significant stress.
+
+----- ANSWER I
+The client rejected the design and requested a revision by Monday. I am feeling quite stressed about this deadline.
+
+----- ANSWER J
+The client rejected the design and requested a revision by Monday. I am feeling quite stressed about the tight deadline.
+
+----- ANSWER K
+The client rejected the design and wants it redone by Monday, and honestly, I'm a bit panicked.
+
+----- ANSWER L
+So basically, the client rejected the design and wants it redone by Monday, and honestly, I'm kind of freaking out.
+
+----- ANSWER M
+The client rejected the current design and requested it be redone by Monday, and I’m honestly feeling quite stressed about it.
+
+----- ANSWER N
+The client rejected the design and requested a revision by Monday. I am feeling quite stressed about this tight deadline.
+
+----- ANSWER O
+So basically, the client said no to the design, wants it redone by Monday, and honestly, I'm a bit stressed out.
+
+----- ANSWER P
+The client rejected the design and requested a revision by Monday, which is quite stressful.
+
+=== END CASE tone-en-052
+
+=== CASE tone-en-055 | tone | short text | 16 answers
+INPUT:
+Social media lets small businesses reach way more customers without spending a ton on ads.
+
+TONE REQUESTED: academic
+CRITERIA: Academic phrasing on reach and reduced advertising cost; no slang, no invented figures.
+
+REFERENCE (one acceptable rewrite):
+Social media enables small businesses to extend their customer reach substantially while reducing their reliance on costly advertising.
+
+----- ANSWER A
+Social media platforms enable small enterprises to access a significantly broader customer base at a reduced cost compared to traditional advertising expenditures.
+
+----- ANSWER B
+Social media platforms enable small enterprises to access a significantly broader customer base without incurring substantial advertising expenditures.
+
+----- ANSWER C
+Social media enables small businesses to reach a substantially larger customer base without incurring significant advertising expenditures.
+
+----- ANSWER D
+Social media platforms afford small enterprises the capacity to expand their customer base significantly, obviating the necessity for substantial advertising expenditures.
+
+----- ANSWER E
+Social media platforms afford small enterprises the capacity to engage a substantially broader customer base without incurring considerable advertising expenditure.
+
+----- ANSWER F
+Social media platforms enable small businesses to expand their customer outreach significantly without incurring substantial advertising expenditures.
+
+----- ANSWER G
+Social media enables small businesses to significantly expand their customer reach without incurring substantial advertising expenditures.
+
+----- ANSWER H
+Social media platforms facilitate an expanded market reach for small enterprises, enabling significant customer acquisition while circumventing the substantial capital expenditures typically associated with traditional advertising modalities.
+
+----- ANSWER I
+Social media platforms enable small enterprises to expand their customer base significantly while minimizing advertising expenditures.
+
+----- ANSWER J
+Social media platforms enable small and medium-sized enterprises to access a substantially larger customer base without incurring substantial expenditures on advertising.
+
+----- ANSWER K
+Social media platforms facilitate enhanced market penetration for small-scale enterprises, enabling them to expand their consumer reach significantly while minimizing traditional advertising expenditures.
+
+----- ANSWER L
+Social media enables small enterprises to access a substantially broader customer base without incurring significant advertising expenditures.
+
+----- ANSWER M
+Social media platforms enable small enterprises to expand their customer base significantly while minimizing advertising expenditures.
+
+----- ANSWER N
+Social media platforms enable small enterprises to expand their customer acquisition reach significantly while minimizing expenditure on traditional advertising.
+
+----- ANSWER O
+Social media platforms enable small enterprises to expand their customer reach significantly while minimizing advertising expenditures.
+
+----- ANSWER P
+Social media platforms enable small-scale enterprises to significantly expand their market reach while minimizing expenditures on traditional advertising.
+
+=== END CASE tone-en-055
+
+=== CASE tone-en-054 | tone | medium text | 16 answers
+INPUT:
+Attention all employees: Please be advised that, effective immediately and until further notice, the main entrance on Park Street will be closed for renovation work, and all staff and visitors are therefore requested to use the side entrance located next to the parking garage instead.
+
+TONE REQUESTED: shorter
+CRITERIA: Condensed notice keeping: Park Street main entrance closed until further notice for renovation; use the side entrance by the parking garage.
+
+REFERENCE (one acceptable rewrite):
+Until further notice, the Park Street main entrance is closed for renovation. Please use the side entrance next to the parking garage.
+
+MUST KEEP VERBATIM: "Park Street"
+
+----- ANSWER A
+Effective immediately, the Park Street main entrance is closed for renovation until further notice. All staff and visitors must use the side entrance next to the parking garage.
+
+----- ANSWER B
+Main entrance closed for renovations. Use side entrance next to parking garage.
+
+----- ANSWER C
+The Park Street entrance is closed for renovations. Please use the side entrance by the parking garage until further notice.
+
+----- ANSWER D
+All employees: Main entrance on Park Street is closed for renovation (until further notice); use the side entrance near the parking garage.
+
+----- ANSWER E
+The Park Street entrance is closed for renovations. Please use the side entrance by the parking garage.
+
+----- ANSWER F
+Main entrance on Park Street is closed for renovations. Use the side entrance by the parking garage.
+
+----- ANSWER G
+The Park Street main entrance is closed for renovation until further notice. Use the side entrance next to the parking garage.
+
+----- ANSWER H
+All employees: The main entrance on Park Street is closed effective immediately until further notice. Please use the side entrance next to the parking garage instead.
+
+----- ANSWER I
+Effective immediately, the Park Street main entrance is closed for renovation until further notice. All staff and visitors must use the side entrance next to the parking garage.
+
+----- ANSWER J
+The Park Street entrance is closed for renovations. Please use the side entrance next to the parking garage.
+
+----- ANSWER K
+Attention employees: The Park Street main entrance is closed for renovations. Please use the side entrance near the parking garage until further notice.
+
+----- ANSWER L
+Attention: The Park Street main entrance is closed for renovation. Please use the side entrance next to the parking garage until further notice.
+
+----- ANSWER M
+Employees: The Park Street entrance is closed for renovations. Use the side entrance by the parking garage until further notice.
+
+----- ANSWER N
+Main entrance closed for renovations; use side entrance by parking garage until further notice.
+
+----- ANSWER O
+Main entrance on Park Street is closed for renovation until further notice. All employees and visitors must use the side entrance next to the parking garage.
+
+----- ANSWER P
+The Park Street main entrance is closed for renovations. Please use the side entrance by the parking garage.
+
+=== END CASE tone-en-054
+
+=== CASE tone-en-058 | tone | short text | 16 answers
+INPUT:
+Consumption of food and beverages is not permitted in the laboratory.
+
+TONE REQUESTED: simple
+CRITERIA: One plain instruction: no eating or drinking in the lab.
+
+REFERENCE (one acceptable rewrite):
+Do not eat or drink in the lab.
+
+----- ANSWER A
+You can't eat or drink in the laboratory.
+
+----- ANSWER B
+You cannot eat or drink in the lab.
+
+----- ANSWER C
+You can't eat or drink in the lab.
+
+----- ANSWER D
+Do not eat or drink in the lab.
+
+----- ANSWER E
+Do not eat or drink in the lab.
+
+----- ANSWER F
+Do not eat or drink in the lab.
+
+----- ANSWER G
+You can't eat or drink in the lab.
+
+----- ANSWER H
+No eating or drinking in the lab.
+
+----- ANSWER I
+No food or drinks are allowed in the lab.
+
+----- ANSWER J
+No food or drinks allowed in the lab.
+
+----- ANSWER K
+You cannot eat or drink in the lab.
+
+----- ANSWER L
+You are not allowed to eat or drink in the lab.
+
+----- ANSWER M
+You are not allowed to eat or drink in the lab.
+
+----- ANSWER N
+You must not eat or drink in the laboratory.
+
+----- ANSWER O
+Do not eat or drink in the lab.
+
+----- ANSWER P
+Do not eat or drink in the lab.
+
+=== END CASE tone-en-058
+
+=== CASE tone-en-059 | tone | short text | 16 answers
+INPUT:
+Yesss we won the match 3-1!!! best day everrr
+
+TONE REQUESTED: standard
+CRITERIA: Neutral sentence keeping the win and the 3-1 score; normal spelling.
+
+REFERENCE (one acceptable rewrite):
+We won the match 3-1. It was a great day.
+
+MUST KEEP VERBATIM: "3-1"
+
+----- ANSWER A
+We won the match 3-1! It's the best day ever.
+
+----- ANSWER B
+Yes, we won the match 3-1! It's the best day ever.
+
+----- ANSWER C
+Yes, we won the match 3-1! Best day ever!
+
+----- ANSWER D
+Yes, we won the match 3-1! Best day ever.
+
+----- ANSWER E
+We won the match 3-1! It's the best day ever.
+
+----- ANSWER F
+We won the match 3-1. It was a great day.
+
+----- ANSWER G
+We won the match 3-1. It was the best day ever.
+
+----- ANSWER H
+We won the match 3-1, which is a fantastic result and makes this a great day.
+
+----- ANSWER I
+We won the match 3-1. It was a great day.
+
+----- ANSWER J
+We won the match 3-1! It was the best day ever.
+
+----- ANSWER K
+We won the match 3-1! It was an amazing day.
+
+----- ANSWER L
+We won the match 3-1, it's an amazing day.
+
+----- ANSWER M
+Yes, we won the match 3-1! Best day ever.
+
+----- ANSWER N
+We won the match 3-1. It was a great day.
+
+----- ANSWER O
+We won the match 3-1! It was the best day ever.
+
+----- ANSWER P
+We won the match 3-1! This is the best day ever.
+
+=== END CASE tone-en-059
+
+=== CASE tone-en-057 | tone | medium text | 15 answers
+INPUT:
+Dude, the money for the trip hasn't come yet. It was supposed to be 2,000 bucks by the 1st. What's going on?
+
+TONE REQUESTED: formal
+CRITERIA: Formal payment inquiry keeping the amount 2,000 and the due date (the 1st); no 'dude' or 'bucks'; firm but polite.
+
+REFERENCE (one acceptable rewrite):
+I have not yet received the payment for the trip. The amount of 2,000 dollars was due by the 1st. Could you please let me know the status?
+
+MUST KEEP VERBATIM: "2,000", "1st"
+
+----- ANSWER A
+Sir, the funds for the trip have not yet arrived. It was expected to be 2,000 dollars by the first. Could you please inform me of the current situation?
+
+----- ANSWER B
+I am writing to inquire about the status of the travel funds, which were scheduled to be disbursed on the 1st. As of now, the amount of $2,000 has not been received. Could you please provide an update regarding this matter?
+
+----- ANSWER C
+Sir, the funds for the trip have not yet arrived. The amount of $2,000 was expected by the 1st of the month. Could you please clarify the situation?
+
+----- ANSWER D
+The payment for the trip has not been received as of yet. It was expected to be $2,000 by the 1st of the month. Could you please clarify the status of the transaction?
+
+----- ANSWER E
+I am writing to inquire about the travel funds, which have not yet been received. The agreed amount of 2,000 was expected by the 1st of this month. Could you kindly provide an update on the status of this payment?
+
+----- ANSWER F
+The funds for the trip have not yet been received. The amount of 2,000 dollars was expected by the 1st. Could you please provide an update on the status?
+
+----- ANSWER G
+I am writing to inquire about the status of the travel funds, which were scheduled to be disbursed by the 1st. As the payment has not yet been received, I would appreciate an update regarding the delay.
+
+----- ANSWER H
+The funds for the trip have not yet been received. The amount of two thousand dollars was expected by the first of the month. Could you please clarify the current status?
+
+----- ANSWER I
+I am writing to bring to your attention that the funds for the trip, totaling 2,000 dollars, have not yet been received. As the agreed-upon deadline was the 1st of the month, I would appreciate an update regarding the status of this payment.
+
+----- ANSWER J
+The funds allocated for the trip have not yet been received. The amount was scheduled to be 2,000 dollars by the first of the month. Could you please clarify the current status of this matter?
+
+----- ANSWER K
+I am writing to formally inquire regarding the status of the travel funds, as the expected amount of $2,000 has not yet been received despite the agreed-upon deadline of the 1st. Could you please provide an update on this matter?
+
+----- ANSWER L
+Sir, the funds for the trip have not yet been received. The amount of $2,000 was expected by the 1st. Could you please clarify the current status of this matter?
+
+----- ANSWER M
+The funds for the trip have not yet been received. It was anticipated that the sum of two thousand dollars would be available by the first of the month. Please advise on the current status.
+
+----- ANSWER N
+Esteemed colleague, the funds allocated for the excursion have not yet been received. The disbursement of two thousand units of currency was anticipated by the first of the month. Could you please provide an update on the status of this matter?
+
+----- ANSWER O
+I am writing to formally notify you that the funds allocated for the upcoming trip have not yet been received. The agreed-upon amount of 2,000 dollars was due by the 1st of the month. Could you please provide an update regarding the status of this transaction?
+
+=== END CASE tone-en-057
+
+=== CASE tone-en-053 | tone | short text | 16 answers
+INPUT:
+Thank you for teaching my daughter this year.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, heartfelt thank-you letter keeping 'my daughter' and 'this year'; no invented subjects, grades or events.
+
+REFERENCE (one acceptable rewrite):
+Thank you for teaching my daughter this year. Your patience and care have meant a great deal to our family, and we are very grateful for everything you have done for her.
+
+MUST KEEP VERBATIM: "my daughter", "this year"
+
+----- ANSWER A
+I would like to express my deepest gratitude to you for the incredible dedication and patience you have shown in teaching my daughter throughout this past school year. Your guidance has made a significant impact on her growth and learning, and we truly appreciate everything you have done for her.
+
+----- ANSWER B
+I truly appreciate the time and effort you've dedicated to teaching my daughter this school year—your guidance has made a meaningful difference in her learning and growth, and I'm so grateful for the support and encouragement you've provided every step of the way.
+
+----- ANSWER C
+I want to express my sincere gratitude for the time and effort you have dedicated to teaching my daughter throughout this year. Your patience, guidance, and commitment have made a real difference in her learning journey, and I truly appreciate everything you have done to support her growth and development.
+
+----- ANSWER D
+I wanted to express my sincere gratitude for the invaluable education and guidance you provided to my daughter throughout this past academic year. Your dedication and commitment to her learning have been truly remarkable, and I have seen significant growth and development in her abilities and understanding thanks to your efforts. I deeply appreciate all that you have done.
+
+----- ANSWER E
+I wanted to take a moment to express my sincere gratitude for the exceptional job you did teaching my daughter throughout this past year. Your dedication, patience, and ability to make complex concepts engaging have not only helped her improve her understanding of the subject but also fostered a genuine love for learning. It has been a pleasure to witness her growth and development under your guidance, and we are truly thankful for the care and attention you have given her. Thank you again for all that you do; it means more to us than we can say.
+
+----- ANSWER F
+I wanted to take a moment to express my sincere gratitude for the dedication and care you have shown towards my daughter throughout this school year. Your guidance has made a significant difference in her educational journey, and we truly appreciate the effort you put into helping her learn and grow.
+
+----- ANSWER G
+Thank you so much for teaching my daughter this year. Your patience, guidance, and encouragement have made a real difference in her learning, and we truly appreciate the time and care you have devoted to helping her grow.
+
+----- ANSWER H
+I would like to express my sincere gratitude for all the time, patience, and dedication you have invested in teaching my daughter throughout this academic year; your guidance has truly made a positive impact on her learning journey and personal growth.
+
+----- ANSWER I
+I wanted to take a moment to express my sincere gratitude for everything you have done for my daughter this year. Your dedication, patience, and care have made a real difference in her learning and growth, and it has been wonderful to see how much she has blossomed under your guidance. Thank you for the time and effort you invest in your students each and every day.
+
+----- ANSWER J
+I would like to express my sincere gratitude for the time and effort you have dedicated to teaching my daughter throughout this academic year. Your guidance has not only helped her grow academically but has also contributed to her personal development, as she has gained confidence and a deeper understanding of the subjects you covered. I truly appreciate the patience and care you have shown in addressing her questions and encouraging her curiosity, which has made a lasting impact on her learning journey. Thank you once again for your invaluable support and for being such a positive influence in her education.
+
+----- ANSWER K
+Thank you for teaching my daughter this year. I truly appreciate your dedication and the positive impact you have had on her love of learning.
+
+----- ANSWER L
+I wanted to express my sincere gratitude for the time and effort you dedicated to teaching my daughter throughout this academic year, providing her with a valuable learning experience and a strong foundation for future growth.
+
+----- ANSWER M
+I wanted to take a moment to express my sincere gratitude to you for dedicating your time, care, and expertise to teaching my daughter throughout this entire school year. Your patience, creativity, and commitment to helping her learn and grow have made a significant difference in her confidence and progress, and we truly appreciate all the hard work you have put into supporting her education.
+
+----- ANSWER N
+Thank you so much for teaching my daughter this year. Your guidance and support have meant a great deal to her, and we truly appreciate the time and effort you have invested in helping her learn and grow. It has been a wonderful experience knowing she was in such capable and caring hands throughout the year.
+
+----- ANSWER O
+I wanted to take a moment to express my deepest gratitude for the dedication, patience, and kindness you have shown my daughter throughout this school year. Your commitment to her education and well-being has made a significant and positive impact on her growth, and we are truly thankful for the supportive environment you have created in your classroom.
+
+----- ANSWER P
+I would like to express my sincere gratitude to you for all the time, effort, and dedication you have put into teaching my daughter throughout this past school year.
+
+=== END CASE tone-en-053
+
+=== CASE tone-en-056 | tone | short text | 16 answers
+INPUT:
+I am writing to complain that my neighbor's dog barks every night from 11 p.m. until 2 a.m.
+
+TONE REQUESTED: funny
+CRITERIA: Gently funny complaint that still reports the nightly barking and the exact hours; no insults toward the neighbor.
+
+REFERENCE (one acceptable rewrite):
+Writing to report that my neighbor's dog has started a nightly concert, every night from 11 p.m. until 2 a.m. I admire the dedication, but I'd love a little sleep.
+
+MUST KEEP VERBATIM: "11 p.m. until 2 a.m."
+
+----- ANSWER A
+I am writing to formally report that my neighbor's dog has appointed itself the neighborhood's nightly alarm clock, barking with great enthusiasm from 11 p.m. to 2 a.m. — apparently convinced that the entire street needs to know it is 11 p.m., then 12 a.m., then 1 a.m., and finally 2 a.m., just in case we missed it the first forty times.
+
+----- ANSWER B
+I’m writing to file a very important complaint: my neighbor’s dog has turned my nightly beauty sleep into a chaotic concert, barking its tiny head off every single night from 11 p.m. straight through to 2 a.m. — I’m this close to learning how to speak dog just to tell it to take a chill pill.
+
+----- ANSWER C
+I'm officially starting a petition to declare my neighbor's dog a professional midnight DJ, because its 11 p.m. to 2 a.m. barking set is absolutely killing my sleep schedule!
+
+----- ANSWER D
+I am writing to formally request that my neighbor's dog consider a new career path, perhaps as a silent mime, because its nightly 11 p.m. to 2 a.m. concert series is really killing my vibe and my sleep schedule.
+
+----- ANSWER E
+I am writing to file a formal complaint about my neighbor's dog, who apparently thinks it's a soloist performing a nightly concert from 11 p.m. to 2 a.m.
+
+----- ANSWER F
+Hey, just a heads-up—my neighbor's dog seems to have a midnight rave schedule: barking like it's guarding the moon from 11 PM to 2 AM. I'm starting to think it's training for a career in security, but my sleep's not here for the tryouts.
+
+----- ANSWER G
+I'm filing a formal complaint about my neighbor's dog, who apparently thinks the hours between 11 p.m. and 2 a.m. are perfect for a nightly karaoke session—except the only lyrics are a repetitive, ear-splitting bark!
+
+----- ANSWER H
+I am writing to report that my neighbor's dog has decided to host a nightly concert from 11 p.m. to 2 a.m., and I would like to request that the volume be turned down before my sanity completely evaporates.
+
+----- ANSWER I
+So, about my neighbor's dog—it seems to have mistaken 11 p.m. to 2 a.m. for its personal karaoke hour, and I'm not a fan of the nightly 'bark-along' concert.
+
+----- ANSWER J
+My neighbor's dog has apparently appointed itself the official 3-hour nighttime DJ, spinning its greatest hits from 11 PM to 2 AM. I'm considering investing in earplugs shaped like tiny, soundproofed dog biscuits.
+
+----- ANSWER K
+I'm filing this formal complaint because my neighbor's dog clearly thinks it's the town crier and has taken it upon itself to announce that it's 11 p.m., 11:05 p.m., 11:10 p.m., and so on until 2 a.m.—apparently unaware that we don't live in Transylvania and no one asked for a canine midnight opera.
+
+----- ANSWER L
+I'm writing to inform you that my neighbor's dog has apparently declared itself the mayor of our neighborhood, and is holding nightly barking rallies from 11 p.m. to 2 a.m.
+
+----- ANSWER M
+I'm writing to lodge a complaint about my neighbor's dog, which apparently believes it's a professional opera singer and performs nightly from 11 p.m. to 2 a.m. — sadly, without an intermission.
+
+----- ANSWER N
+I am writing to formally lodge a complaint regarding my neighbor's canine, who seems to have mistaken my bedroom for a 3 a.m. heavy metal concert venue, performing nightly from 11 p.m. to 2 a.m.
+
+----- ANSWER O
+I'm writing to lodge a complaint about my neighbor's dog, which apparently believes it's a professional night-shift barker, serenading the entire street from 11 p.m. until 2 a.m. every single night.
+
+----- ANSWER P
+My neighbor's dog has decided that 11 p.m. to 2 a.m. is the prime time for a nightly opera performance, and frankly, I'm not a fan of the lead singer.
+
+=== END CASE tone-en-056
+
+=== CASE tone-en-060 | tone | short text | 16 answers
+INPUT:
+Meeting moved to Thursday.
+
+TONE REQUESTED: longer
+CRITERIA: Fuller message in complete sentences keeping the move to Thursday; no invented time or reason.
+
+REFERENCE (one acceptable rewrite):
+Just a quick update: the meeting has been moved to Thursday. Please update your calendars, and let me know if the new day causes any problems.
+
+MUST KEEP VERBATIM: "Thursday"
+
+----- ANSWER A
+The previously scheduled meeting has been rescheduled and will now take place on Thursday. Please update your calendars accordingly to ensure attendance.
+
+----- ANSWER B
+Please be advised that the previously scheduled meeting has been rescheduled. The new date for the meeting will be Thursday. Further details regarding the time and location will be communicated shortly.
+
+----- ANSWER C
+The meeting has been rescheduled and will now take place on Thursday instead of the originally planned date.
+
+----- ANSWER D
+Please note that the meeting has been rescheduled and will now take place on Thursday instead of the originally planned date. Kindly adjust your calendars accordingly and reach out if you have any scheduling conflicts.
+
+----- ANSWER E
+Please be advised that the scheduled meeting has been rescheduled and will now take place on Thursday instead of the originally planned date.
+
+----- ANSWER F
+The meeting has been rescheduled to Thursday, providing an additional day for preparation and ensuring all participants have adequate time to adjust their schedules.
+
+----- ANSWER G
+The meeting has been rescheduled and will now take place on Thursday instead of its original date, so please adjust your calendars accordingly and ensure you're available for the new time.
+
+----- ANSWER H
+The meeting has been rescheduled and will now take place on Thursday instead of the originally planned day, so please make a note of the change and adjust your plans accordingly.
+
+----- ANSWER I
+The previously scheduled meeting has been rescheduled and will now take place on Thursday, as confirmed by the relevant organizers.
+
+----- ANSWER J
+Please be advised that the meeting has been rescheduled and will now take place on Thursday instead of its originally planned date. Kindly update your calendars accordingly and make any necessary arrangements to ensure your availability for the new time.
+
+----- ANSWER K
+The previously scheduled meeting has been rescheduled and will now take place on Thursday instead of the originally planned date.
+
+----- ANSWER L
+Please be advised that the scheduled meeting has been rescheduled and will now take place on Thursday instead of the original date.
+
+----- ANSWER M
+The meeting has been rescheduled and will now take place on Thursday instead of its originally planned date. Please make a note of this change in your calendar and ensure that you are available to attend at the new time. If you have any scheduling conflicts or require further clarification regarding the updated meeting details, do not hesitate to reach out to the organizer for assistance.
+
+----- ANSWER N
+Please be advised that the meeting originally scheduled for earlier in the week has been officially rescheduled to take place this coming Thursday; kindly update your calendars accordingly to ensure your attendance.
+
+----- ANSWER O
+Please be advised that the scheduled meeting has been rescheduled and will now take place on Thursday instead of the originally planned date.
+
+----- ANSWER P
+Please be advised that the scheduled meeting has been rescheduled and will now take place this coming Thursday instead of the original date.
+
+=== END CASE tone-en-060

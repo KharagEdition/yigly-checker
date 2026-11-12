@@ -3,7 +3,8 @@ package com.kharagedition.yiglychecker.data.repository
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
@@ -14,7 +15,6 @@ import javax.inject.Singleton
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-    private val firestore: FirebaseFirestore,
     private val api: YiglyCheckerApi,
     private val tokenManager: TokenManager
 ) : AuthRepository {
@@ -35,11 +35,59 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun signInWithEmail(email: String, password: String): Result<FirebaseUser> = runCatchingSuspend {
+        val user = firebaseAuth.signInWithEmailAndPassword(email.trim(), password).await().user
+            ?: throw IllegalStateException("Authentication failed: User is null")
+        authenticateWithBackend().getOrThrow()
+        user
+    }
+
+    override suspend fun createAccount(name: String, email: String, password: String): Result<FirebaseUser> = runCatchingSuspend {
+        val cleanName = name.trim()
+        val user = firebaseAuth.createUserWithEmailAndPassword(email.trim(), password).await().user
+            ?: throw IllegalStateException("Account creation failed: User is null")
+        // The name and the verification email are best effort: the account exists either way.
+        runCatching { user.updateProfile(displayNameChange(cleanName)).await() }
+        runCatching { user.sendEmailVerification().await() }
+        authenticateWithBackend(name = cleanName).getOrThrow()
+        user
+    }
+
+    override suspend fun sendPasswordReset(email: String): Result<Unit> = runCatchingSuspend {
+        firebaseAuth.sendPasswordResetEmail(email.trim()).await()
+        Unit
+    }
+
+    override suspend fun sendEmailVerification(): Result<Unit> = runCatchingSuspend {
+        val user = firebaseAuth.currentUser ?: throw IllegalStateException("No Firebase user")
+        user.sendEmailVerification().await()
+        Unit
+    }
+
+    override suspend fun reloadEmailVerified(): Result<Boolean> = runCatchingSuspend {
+        val user = firebaseAuth.currentUser ?: throw IllegalStateException("No Firebase user")
+        user.reload().await()
+        (firebaseAuth.currentUser ?: user).isEmailVerified
+    }
+
+    /** Separate so tests can avoid building the Parcelable request. */
+    internal var displayNameChange: (String) -> UserProfileChangeRequest = { name ->
+        UserProfileChangeRequest.Builder().setDisplayName(name).build()
+    }
+
+    private inline fun <T> runCatchingSuspend(block: () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
     override suspend fun signOut(): Result<Unit> {
+        Analytics.setUser(null)
         return try {
             signOutFromBackend()
-            firestore.clearPersistence().await()
-            firestore.terminate().await()
             firebaseAuth.signOut()
             Result.success(Unit)
         } catch (e: Exception) {
@@ -54,7 +102,7 @@ class AuthRepositoryImpl @Inject constructor(
     override fun isUserLoggedIn(): Boolean =
         firebaseAuth.currentUser != null && tokenManager.getAccessToken() != null
 
-    override suspend fun authenticateWithBackend(): Result<Unit> {
+    override suspend fun authenticateWithBackend(name: String?): Result<Unit> {
         return try {
             val currentUser = firebaseAuth.currentUser
                 ?: return Result.failure(Exception("No Firebase user"))
@@ -62,12 +110,13 @@ class AuthRepositoryImpl @Inject constructor(
             val idToken = currentUser.getIdToken(true).await()?.token
                 ?: return Result.failure(Exception("Failed to get Firebase ID token"))
 
-            val response = api.login(LoginRequest(firebaseToken = idToken))
+            val response = api.login(LoginRequest(firebaseToken = idToken, name = name?.trim()?.takeIf { it.isNotEmpty() }))
 
             if (response.isSuccessful && response.body()?.success == true) {
                 val data = response.body()?.data
                 if (data != null) {
                     tokenManager.saveTokens(data.accessToken, data.refreshToken)
+                    data.user?.uid?.takeIf { it.isNotEmpty() }?.let(Analytics::setUser)
                     Result.success(Unit)
                 } else {
                     Result.failure(Exception("Backend returned empty data"))

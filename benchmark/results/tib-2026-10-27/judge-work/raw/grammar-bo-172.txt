@@ -1,0 +1,127 @@
+grammar-bo-685 A 60 100 100 65 | la-don ཏུ and honorific སྤྲོད not fixed
+grammar-bo-685 B,AH 75 100 100 70 | ཏུ not fixed; ཕུལ past stem instead of འབུལ
+grammar-bo-685 C 80 90 100 85 | ཏུ not fixed; humble མཇལ for ཐུག, acceptable
+grammar-bo-685 D 80 45 85 55 | ཡང missed; ཞུ་ཀྱི, གནང་ཀྱི wrong particles; paragraph merged
+grammar-bo-685 E,G 55 100 100 55 | གཟིགས་གི wrong particle; ཡང and ཏུ not fixed
+grammar-bo-685 F 40 100 100 45 | honorifics and ཡང not fixed
+grammar-bo-685 H 80 90 100 80 | ཡང not fixed; humble མཇལ, acceptable
+grammar-bo-685 I 80 100 100 80 | concessive ཡང not fixed to ཀྱང
+grammar-bo-685 J,Y 0 100 100 25 | returned input unchanged
+grammar-bo-685 K 55 80 95 60 | ཡང, ཏུ missed; ཕུལ stem; added ཕྱག་ལས, མཇལ
+grammar-bo-685 L 60 75 100 55 | ཏུ, སྤྲོད missed; ཞུ་ཀྱི wrong particle introduced
+grammar-bo-685 M 10 65 90 25 | almost nothing fixed; ཞིབ་ཕྲོས contraction, double shad
+grammar-bo-685 N 55 45 75 45 | ཡང, ཏུ missed; རྒན་པ to རྒན་ལགས, ལས་ཀ་ནར error
+grammar-bo-685 O 40 75 85 40 | ཡང, ཏུ, སྤྲོད missed; paragraph merged
+grammar-bo-685 P 20 85 90 30 | only tsheg fixed; paragraph merged
+grammar-bo-685 Q 50 80 95 50 | གཟིགས་གི wrong particle; ཡང, ཏུ missed; ཕུལ stem
+grammar-bo-685 R 50 100 100 50 | གཟིགས་གི wrong; ཡང, ཏུ missed; ཕུལ stem
+grammar-bo-685 S 55 85 90 55 | ཡང, ཏུ missed; ཕུལ stem; paragraph merged
+grammar-bo-685 T 70 80 95 60 | གཟིགས་གི wrong, ཏུ missed, ཕུལ stem; added ཕྱག honorifics
+grammar-bo-685 U 95 75 90 85 | all fixed (ཕུལ stem); paragraph merged, མཇལ
+grammar-bo-685 V 100 35 85 75 | fixed, but many additions (ཅུའི, ཕྱག, པ་རེད, མཇལ)
+grammar-bo-685 W 0 15 50 15 | nothing fixed; བོད་ཀྱི garbled to བདོན་པོའི, ཞིབ་འཇུག
+grammar-bo-685 X 55 90 100 55 | གཟིགས་གི wrong; ཡང, སྤྲོད missed
+grammar-bo-685 Z 40 100 100 45 | honorifics and ཏུ not fixed
+grammar-bo-685 AA,AE 40 100 100 45 | ཡང, ཏུ, སྤྲོད not fixed
+grammar-bo-685 AB 80 70 85 75 | ཏུ missed; dropped ཡོད, paragraph merged
+grammar-bo-685 AC 0 50 85 15 | nothing fixed; dropped རེད, བྱེད to བེད, paragraph merged
+grammar-bo-685 AD 0 95 100 25 | returned input essentially unchanged
+grammar-bo-685 AG 50 80 95 50 | གཟིགས་གི wrong; ཡང, ཏུ missed; ཕུལ, ཕྱག added
+grammar-bo-685 AI 20 100 100 35 | only tsheg fixed
+grammar-bo-685 AJ 55 75 95 55 | ཡང, ཏུ missed; ཕུལ stem; ཕྱག and མཇལ added
+grammar-bo-685 AK 0 50 75 20 | nothing fixed; ཞིབ་ཕྲ་པོས reworded to ཞིབ་འཇུག་བྱས
+grammar-bo-686 A 70 50 85 70 | ཀྱིས missed; ས་རུད reworded to ས་ཆག, closing cut, སྦྱོང
+grammar-bo-686 B,AD 20 100 100 35 | only གཤིས fixed
+grammar-bo-686 C 85 10 60 60 | heavily reworded (སྔོན་བརྡ, རེད, གནང, དྭངས)
+grammar-bo-686 D 95 65 90 80 | fixed; ཁུག་རྣ misspelled ཁུག་རླབས, closing shortened
+grammar-bo-686 E 65 40 65 55 | ས་རུད changed to ས་གཤིས (meaning), བའི for བས; paragraph merged
+grammar-bo-686 F,M 80 100 100 80 | tsheg in སརུད not fixed
+grammar-bo-686 G 80 100 100 80 | missing ergative བས not added
+grammar-bo-686 H 75 60 85 70 | ergative wrongly made བ་དང; paragraph merged; closing སོ།།
+grammar-bo-686 I 40 40 70 40 | གཞིས changed to གཉིས in place name; བས, ཀྱིས, shad missed
+grammar-bo-686 J 80 85 90 75 | བས missed; paragraph merged
+grammar-bo-686 K 0 30 75 10 | nothing fixed; འབྲག, རབས errors, paragraph merged
+grammar-bo-686 L,AK,AO 0 100 100 20 | returned input unchanged
+grammar-bo-686 N 60 75 95 55 | བས, shad missed; ཁུག changed to ཁུགས
+grammar-bo-686 O,Z 0 85 90 15 | nothing fixed; paragraph merged
+grammar-bo-686 P 0 10 60 5 | nothing fixed; nonsense honorifics (ཕེབས, གནང, ཕུལ) for weather
+grammar-bo-686 Q 80 75 95 75 | བས missed; closing changed to ཞུ་གི་ཡིན
+grammar-bo-686 R 80 85 90 75 | གཤིས missed; paragraph merged
+grammar-bo-686 S 20 85 90 25 | only final shad fixed; paragraph merged
+grammar-bo-686 T 95 60 85 80 | fixed; closing shortened, ཏེ for ནས, paragraph merged
+grammar-bo-686 U 0 75 95 10 | nothing fixed; ཀླད misspelt ཀྲད
+grammar-bo-686 V 60 30 70 40 | ས་ཚུད, གཟབ་རྒྱུས errors; རྒན་པ་ཚོས wrong case; shad missed
+grammar-bo-686 W,X 40 100 100 45 | only གཤིས and ཀྱིས fixed
+grammar-bo-686 Y 0 50 90 10 | nothing fixed; added པར twice, ཆེན་པོ
+grammar-bo-686 AA 60 100 100 55 | བས and shad tsheg missed
+grammar-bo-686 AB 65 75 90 60 | genitive བའི for ergative; tsheg missed; paragraph merged
+grammar-bo-686 AC 40 75 90 40 | བས, shad missed; སརྒྱུད wrong
+grammar-bo-686 AE 20 75 90 25 | བས, ཀྱིས, shad missed; སྲུད wrong
+grammar-bo-686 AF 60 100 100 55 | བས and tsheg missed
+grammar-bo-686 AG 60 80 90 55 | སར་སུད wrong; shad missed
+grammar-bo-686 AH 55 75 95 50 | ཀྱིས, tsheg missed; closing shortened, སྦྱོང
+grammar-bo-686 AI 70 30 70 45 | ས་རུད to སྲིད, འགྲུལ་བ, ཀྱིན་ཡོད errors
+grammar-bo-686 AJ,AN 20 85 90 25 | only ཀྱིས fixed; paragraph merged
+grammar-bo-686 AL 60 30 50 35 | ཁུག་རྣ to ཁུ་བྱུག (cuckoo), ས་རྡུལ; shad missed
+grammar-bo-686 AM 40 100 100 40 | གཤིས, བས, tsheg not fixed
+grammar-bo-687 A 0 85 100 15 | nothing fixed; shad added after འདུག
+grammar-bo-687 B 15 100 100 25 | only honorific གསུངས fixed
+grammar-bo-687 C 0 80 90 15 | nothing fixed; paragraphs merged
+grammar-bo-687 D,X 15 100 100 25 | only tsheg fixed
+grammar-bo-687 E 65 75 95 60 | ཅིང, honorific missed; correct གསུངས changed to བཤད
+grammar-bo-687 F,AB 65 100 100 65 | ཅིང and final དོ not fixed
+grammar-bo-687 G,J,L,N,O,P,AF,AG,AJ 50 100 100 50 | honorific, ཅིང, final དོ not fixed
+grammar-bo-687 H,AK 0 100 100 15 | returned input unchanged
+grammar-bo-687 I 85 80 95 80 | ཅིང missed; final made ཡིན (valid); སྦྱང reworded
+grammar-bo-687 K 50 75 90 45 | honorific, ཅིང, དོ missed; paragraph breaks to double shad
+grammar-bo-687 M 65 30 80 45 | ཀྱིས, ཅིང missed; wrong honorifics བཞུགས, གནང for patients
+grammar-bo-687 Q 65 75 95 60 | ཅིང, དོ missed; ཕེབས for patients
+grammar-bo-687 R 85 55 90 75 | ཅིང missed; reworded ཡོང་རྒྱུ་ཡིན་པ, ཡིན to རེད, གསན
+grammar-bo-687 S 85 75 100 70 | ཅིང missed; གྲོང་ཁྱེར་གྱི changed to wrong གི
+grammar-bo-687 T 0 75 90 10 | nothing fixed; གཉིས changed to གཉིད
+grammar-bo-687 U 85 60 95 60 | ཅིང missed; extra shads added throughout
+grammar-bo-687 V 85 25 80 55 | ཅིང missed; many wrong honorifics, paragraphs merged
+grammar-bo-687 W 50 100 100 50 | ཀྱིས, ཅིང, དོ not fixed
+grammar-bo-687 Y 0 5 20 5 | dropped a sentence and མེད (free becomes paid), typos
+grammar-bo-687 Z 65 35 85 50 | ཅིང, དོ missed; honorifics added for patients and opening
+grammar-bo-687 AA 50 75 95 45 | ཀྱིས, ཅིང, དོ missed; ཕེབས for patients
+grammar-bo-687 AC 15 60 90 20 | only tsheg fixed; honorific གནང added twice
+grammar-bo-687 AD 85 60 90 55 | ཅིང missed; corrupted འགྱurའི with Latin letters
+grammar-bo-687 AE 85 100 100 80 | connective ཅིང not fixed to ཞིང
+grammar-bo-687 AH 15 85 95 25 | only tsheg fixed; paragraph spacing changed
+grammar-bo-687 AI 35 100 100 40 | honorific, ཀྱིས, ཅིང, དོ not fixed
+grammar-bo-688 A 70 100 100 70 | ཆུས missed; པོ་གྱི wrong genitive
+grammar-bo-688 B 70 85 90 65 | ཆུས missed; པོ་གི kept; paragraphs merged
+grammar-bo-688 C 30 75 100 25 | only two fixed; tsheg removed in བཞུནས
+grammar-bo-688 D,AC 85 75 95 75 | ཆུས missed; imperative དྲོངས changed to དྲངས
+grammar-bo-688 E 30 100 100 30 | only tsheg and ཤིས fixed
+grammar-bo-688 F 45 85 90 40 | four errors left; paragraphs merged
+grammar-bo-688 G 45 100 100 40 | ཆུས, གྱིས, གྱི, shad left
+grammar-bo-688 H 55 100 100 55 | ཆུས, གྱིས, ཤི left
+grammar-bo-688 I 85 65 100 80 | ཆུས missed; needless ཆུའི, སྣོད་ཀྱི, བཞུས
+grammar-bo-688 K,W,AG,AM 0 100 100 15 | returned input unchanged
+grammar-bo-688 L 85 65 95 70 | ཆུས missed; སྦངས to སྦང, added nyis-shads
+grammar-bo-688 M 70 85 90 65 | ཆུས missed; པོ་གྱི wrong; paragraphs merged
+grammar-bo-688 N 55 75 95 50 | ཆུས, གྱིས, shad left; ཞུ་གྱི wrong
+grammar-bo-688 O 30 100 100 30 | only genitive གྱི and tsheg fixed
+grammar-bo-688 P 45 65 85 35 | four errors left; paragraphs merged with double shad, དྲངས
+grammar-bo-688 Q 70 85 90 65 | ཆུས, shad missed; paragraphs merged
+grammar-bo-688 R 85 70 95 75 | ཆུས missed; ཞུ་ཡི odd, ཟོས to བཞེས
+grammar-bo-688 S 30 85 95 30 | only tsheg and ཤིས fixed; དྲངས
+grammar-bo-688 T 55 100 100 55 | ཆུས, tsheg, ཤི left
+grammar-bo-688 U 30 100 100 30 | only གིས and ཤིས fixed
+grammar-bo-688 V 55 90 100 50 | གི, ཆུས, shad left; ཞིག་གི valid
+grammar-bo-688 X 55 100 100 55 | ཆུས, གྱིས left; པོ་གྱི wrong
+grammar-bo-688 Y 45 70 85 40 | four left; མཛེས་པོ་གཏིང garbled
+grammar-bo-688 Z 45 85 100 40 | ཆུས, གྱིས, པོ་གི, shad left
+grammar-bo-688 AA 85 70 95 75 | ཆུས missed; dropped རེད, དྲངས
+grammar-bo-688 AB 0 40 85 5 | nothing fixed; བཀྲས, ཤི་དེ, འབལ errors
+grammar-bo-688 AD 70 90 100 65 | གི, ཆུས missed; ཞིག་གི valid
+grammar-bo-688 AE 85 65 90 70 | ཆུས missed; paragraphs merged, ཟོས to བཞེས
+grammar-bo-688 AF 55 90 100 50 | ཆུས, གྱིས, shad missed
+grammar-bo-688 AH 15 100 100 20 | only tsheg fixed
+grammar-bo-688 AI 15 90 95 15 | only closing fixed by dropping དང
+grammar-bo-688 AJ 45 25 75 30 | dropped words, ཁ་ཁེབས, དྲངས to དྲོངས twice
+grammar-bo-688 AK 55 85 95 50 | ཆུས, tsheg, པོ་གི left; དྲངས
+grammar-bo-688 AL 55 70 90 50 | གི, ཆུས, པོ་གི left; ཁྱེད་ཚོས to ཁྱེད་ཀྱིས
+grammar-bo-688 J 55 85 95 50 | ཆུས, གྱིས, shad left; དྲོངས changed to དྲངས

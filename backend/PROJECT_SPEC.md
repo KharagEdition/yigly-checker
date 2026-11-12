@@ -1,8 +1,12 @@
 # YiglyChecker Backend — Project Specification
 
-> **Status**: Production — Deployed on Google Cloud Run (asia-south1)
+> **Status**: Production — Deployed on Heroku (us region, Eco dyno, Docker container stack)
 > **Version**: 1.0.0
 > **Last Updated**: 2026-03-06
+
+> **Deployment note (2026-10)**: The CI workflow (`.github/workflows/deploy-backend.yml`) and `backend/.do/app.yaml` deploy to **DigitalOcean App Platform** (nyc3). The Cloud Run references below (sections 3, 13 and the ops commands) describe the earlier setup and may be outdated — verify before relying on them.
+>
+> **Grammar endpoints**: the Android app uses `POST /v1/grammar/check-v2` (adds `engine` + `summary`); `/v1/grammar/check` is the v1 contract.
 
 ---
 
@@ -72,7 +76,7 @@ YiglyChecker is a Grammarly-style mobile writing assistant with a primary focus 
 | **Security** | Helmet 8.x, cors, express-rate-limit | Security headers, CORS, rate limiting |
 | **API Docs** | Swagger UI (OpenAPI 3.0) | Interactive API documentation |
 | **Testing** | Jest, Supertest | Unit and integration tests |
-| **Deployment** | Docker, Cloud Run, GitHub Actions | CI/CD pipeline |
+| **Deployment** | Docker, Heroku (container stack), GitHub Actions | CI/CD pipeline |
 | **Logging** | Winston + New Relic enricher | Structured JSON logging |
 
 ---
@@ -92,7 +96,7 @@ YiglyChecker is a Grammarly-style mobile writing assistant with a primary focus 
           │   HTTPS / SSE    │                  │
           ▼                  ▼                  ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                         CLOUD RUN (asia-south1)                             │
+│                         HEROKU (region us, Eco)                             │
 │  ┌──────────────────────────────────────────────────────────────────────┐  │
 │  │                         EXPRESS.JS API                               │  │
 │  │                                                                       │  │
@@ -143,7 +147,7 @@ Request → Request ID → Proxy Trust → Security Headers → CORS
 | Order | Middleware | Purpose |
 |-------|------------|---------|
 | 1 | `requestIdMiddleware` | Generate unique request ID for tracing |
-| 2 | `trust proxy` | Identify real client IP behind Cloud Run |
+| 2 | `trust proxy` | Identify real client IP behind the Heroku router |
 | 3 | `helmet` | Security headers (CSP, HSTS, etc.) |
 | 4 | `cors` | Cross-origin resource sharing |
 | 5 | `express.json` | Body parsing (1MB limit) |
@@ -175,8 +179,8 @@ backend/
 │   │   ├── error.middleware.ts   # Global error handler
 │   │   ├── rateLimit.middleware.ts  # Rate limiting
 │   │   ├── request-id.middleware.ts  # Request ID generation
-│   │   ├── token-quota.middleware.ts # Token quota enforcement
-│   │   ├── user-quota.middleware.ts  # Legacy user quota
+│   │   ├── word-quota.middleware.ts  # Plan word limits (the quota that is enforced)
+│   │   ├── write-caps.middleware.ts  # Body-size and daily caps for /v1/feedback, /v1/events
 │   │   └── validate.middleware.ts # Zod validation wrapper
 │   │
 │   ├── modules/                   # Feature modules (vertical slices)
@@ -338,7 +342,7 @@ interface JwtPayload {
 
 ## 6. API Endpoints
 
-**Base URL**: `https://yiglychecker-api-730775765637.asia-south1.run.app`
+**Base URL**: `https://yiglychecker-api-db06ea020fe1.herokuapp.com`
 **API Prefix**: `/v1`
 **Documentation**: `/docs` (Swagger UI)
 
@@ -430,7 +434,13 @@ interface AiProvider {
 |---------------------|-------------|
 | `AI_PROVIDER` | Primary AI provider: `gemini` \| `openai` \| `anthropic` |
 | `AI_FALLBACK_ENABLED` | Enable fallback to backup provider on failure |
+| `NODE_ENV` | `development` turns on full console logs and detailed errors (set it in `backend/.env` locally). `production` (the default when unset) writes **no logs** and shows users only a summary plus the error type. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md`, "Logging and errors" |
 | `GEMINI_MODEL` | Gemini model (default: `gemini-2.5-flash-lite`) |
+| `OPENROUTER_API_KEY` | OpenRouter key for the English model chain (`OpenRouter_API_KEY` also accepted). Without it English uses the default model. See `docs/ai-models/ENGLISH-MODEL-ROUTING.md` |
+| `AI_ENGLISH_CHAIN_ENABLED` | `false` turns the English chain off (English goes back to Gemini). Default `true` |
+| `AI_CHAIN_RETRY_DELAY_MS` | Pause between attempts inside the chain (default `200`) |
+| `TIBETAN_RULES_ENABLED` | `false` turns off the Tibetan rule safety net (particle agreement and shad / tsheg repairs applied to the model's text). Default `true`. See `docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md` |
+| `TIBETAN_PROMPT_HINTS_ENABLED` | `false` removes the Tibetan checklist (honorific words, ergative) from the grammar prompt for Tibetan text. Default `true` |
 | `OPENAI_MODEL` | OpenAI model (default: `gpt-4o`) |
 | `ANTHROPIC_MODEL` | Anthropic model (default: `claude-opus-4-6`) |
 
@@ -456,54 +466,24 @@ function calculateCostUsd(
 
 ---
 
-## 8. Token Quota System
+## 8. Quotas
 
-### Overview
+**Enforced:** word limits per plan, in `middleware/word-quota.middleware.ts` (mounted on every AI
+route). Each request's words are checked and charged in one Firestore transaction
+(`user_word_usage/{uid}`) before the AI call and refunded if the response fails. Limits come from
+the plan (`domain/plans.ts`, admin `wordLimits` config and per-user overrides).
 
-The token quota system enforces per-user daily limits using a **reservation/correction pattern**:
+**Not enforced:** the old token quota. Its middleware (`token-quota.middleware.ts`,
+`user-quota.middleware.ts`) was never mounted and was removed (security audit 2026-11-04, BE-20).
+What is left only records and reports usage:
 
-1. **Estimate**: Before AI call, estimate tokens from request body
-2. **Reserve**: Reserve tokens against daily quota
-3. **Execute**: Call AI provider
-4. **Correct**: Update quota with actual token usage
-
-### Middleware Integration
-
-```typescript
-// Applied to AI endpoints
-import { grammarTokenQuota, toneTokenQuota, translationTokenQuota, contentTokenQuota } from '../middleware/token-quota.middleware';
-
-router.post('/check', grammarTokenQuota(), grammarController.check);
-```
-
-### Token Estimation
-
-```typescript
-// src/utils/token-estimator.ts
-type EstimateTask = 'grammar' | 'tone' | 'translation' | 'content';
-
-async function estimateTokensFromRequest(
-  body: unknown,
-  task: EstimateTask
-): Promise<number>
-```
-
-### Quota Tiers
-
-| Tier | Daily Token Limit |
-|------|-------------------|
-| Free | 100,000 tokens |
-| Paid | 1,000,000 tokens |
-
-### Firestore Schema
-
-```
-tokenQuota/{uid}/dates/{dateKey}
-  - reservationId: string
-  - estimatedTokens: number
-  - actualTokens: number (corrected after AI call)
-  - timestamp: Timestamp
-```
+- `tokenQuotaRepository.recordUsage` still logs token usage per call (services), and
+  `GET /admin/users/:uid/quota` and `GET /admin/token-usage` report it.
+- The admin `tokenLimits` config (`dailyTokens`, `maxRequestTokens`, `tokenMultiplier`) and
+  per-user token overrides limit nothing. `maxRequestTokens` is only echoed in the legacy fields
+  of `GET /v1/user/quota`. The tier set by `PATCH /admin/users/:uid/tier` still matters: it picks
+  the plan.
+- Cost caps per request live in `utils/ai-executor.ts` and the provider budget in `ai_usage`.
 
 ---
 
@@ -724,46 +704,59 @@ CMD ["node", "dist/server.js"]
 on:
   push:
     branches: [main]
-    paths: ["backend/**"]
+    paths: ["backend/**", ".github/workflows/deploy-backend.yml", ".github/scripts/heroku.sh"]
+  workflow_dispatch:          # manual: Actions → Deploy Backend → Run workflow
 
-env:
-  REGION: asia-south1
-  SERVICE: yiglychecker-api
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: true    # a newer deploy cancels one still running
 
 jobs:
-  deploy:
-    - Checkout code
-    - Authenticate to GCP
-    - Build & push Docker image
-    - Deploy to Cloud Run (0-10 instances, 512Mi, 1 CPU)
+  test:
+    - npm ci, typecheck, unit tests
+  deploy:            # needs: test
+    - Preflight: API key, app, stack and required config vars
+    - Build image (linux/amd64, Docker v2 manifest, no provenance)
+    - Push to registry.heroku.com/<app>/web
+    - Boot test: run the image on the runner with the app's Heroku config vars
+    - Release via Heroku Platform API (PATCH /apps/<app>/formation)
+    - Ensure web = 1 × Eco (cost guardrail)
+    - Smoke test GET /health and check the dyno stays up
 ```
 
-### Cloud Run Configuration
+The Heroku API steps live in `.github/scripts/heroku.sh` and can be run locally.
+Required GitHub settings: secret `HEROKU_API_KEY`, repository variable `HEROKU_APP_NAME`.
+
+### Heroku Configuration
 
 | Setting | Value |
 |---------|-------|
-| Region | asia-south1 |
-| Min Instances | 0 (scale to zero) |
-| Max Instances | 10 |
-| CPU | 1 |
-| Memory | 512Mi |
-| Port | 3000 |
-| Authentication | Allow unauthenticated (app handles auth) |
+| Stack | `container` (Docker) |
+| Region | us (Common Runtime) |
+| Dyno | 1 × Eco (sleeps after 30 min idle) |
+| Memory | 512MB |
+| Port | `$PORT` (injected by Heroku) |
+| Router timeout | 30 s to first byte (AI calls capped at 25 s) |
+| Add-ons | None — Redis is Upstash, DB is Firestore |
 
 ### Environment Variables (Production)
 
-All secrets are stored in GitHub Secrets and injected during deployment:
+Secrets live in GitHub Secrets and are copied to Heroku config vars by the manual
+`.github/workflows/sync-heroku-config.yml` workflow (run it after changing a secret):
 - `JWT_SECRET`
 - `ADMIN_SECRET`
 - `GEMINI_API_KEY`
 - `OPENAI_API_KEY`
-- `ANTHROPIC_API_KEY`
+- `OPENAI_MODEL`
+- `OPENROUTER_API_KEY` (English model chain; when the GitHub secret is not set the workflow leaves any value already on Heroku untouched)
 - `NEW_RELIC_LICENSE_KEY`
 - `NEW_RELIC_ACCOUNT_ID`
 - `REDIS_URL`
 - `FIREBASE_PROJECT_ID`
 - `FIREBASE_CLIENT_EMAIL`
 - `FIREBASE_PRIVATE_KEY`
+
+The workflow also sets `NODE_ENV=production`, `AI_PROVIDER=gemini` and `NEW_RELIC_APP_NAME=yiglychecker-api`.
 
 ---
 
@@ -865,8 +858,8 @@ All secrets are stored in GitHub Secrets and injected during deployment:
 
 - **CI/CD Pipeline**: GitHub Actions for automated deployment
 - **Docker Multi-stage Build**: Optimized production images
-- **Zero-Downtime Deployments**: Cloud Run handles rolling updates
-- **Scalability**: Auto-scales from 0 to 10 instances
+- **Heroku Container Stack**: Image built in CI, released via the Platform API
+- **Cost-Capped Hosting**: Single Eco dyno, enforced on every deploy
 
 ---
 
@@ -925,9 +918,10 @@ npm run test:coverage    # Run tests with coverage
 docker build -t yiglychecker-api .
 docker run -p 3000:3000 yiglychecker-api
 
-# Deployment
-gcloud run services describe yiglychecker-api --region=asia-south1
-gcloud logs tail yiglychecker-api --region=asia-south1
+# Deployment (Heroku CLI)
+heroku ps -a <app>          # Dyno status
+heroku logs --tail -a <app> # Stream logs
+heroku config -a <app>      # List config vars
 ```
 
 ### Environment Variables Reference

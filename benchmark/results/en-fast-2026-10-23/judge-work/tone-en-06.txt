@@ -1,0 +1,1219 @@
+JUDGE CHUNK tone-en-06: 20 cases (tone-en-104 to tone-en-119), task tone.
+Score every answer on JT1 JT2 JT3 JT4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JT1 JT2 JT3 JT4 | <short reason>
+
+=== CASE tone-en-104 | tone | medium text | 16 answers
+INPUT:
+Please be advised that your policy will lapse unless the outstanding premium of $240 is remitted on or before 30 September. Failure to do so will result in the cessation of coverage with effect from the aforementioned date.
+
+TONE REQUESTED: simple
+CRITERIA: Plain short sentences: pay the $240 by 30 September or the insurance ends from that date; no legal words like 'remitted', 'cessation' or 'aforementioned'.
+
+REFERENCE (one acceptable rewrite):
+Your insurance will end unless you pay the $240 you owe by 30 September. If you do not pay by then, you will not be covered after that date.
+
+MUST KEEP VERBATIM: "$240", "30 September"
+
+----- ANSWER A
+Please pay your $240 premium by September 30, or your insurance will end.
+
+----- ANSWER B
+Please note: your policy will end unless you pay the $240 you still owe by 30 September. If you do not pay by then, your cover will stop from that date.
+
+----- ANSWER C
+Your policy will end on 30 September unless you pay the $240 premium by that date. After that, your coverage will stop.
+
+----- ANSWER D
+Your policy will stop unless you pay the $240 premium by 30 September. If you do not pay, your coverage will end on that date.
+
+----- ANSWER E
+Your policy will end if you don't pay the $240 you owe by September 30. If you don't pay, your coverage will stop on that date.
+
+----- ANSWER F
+Your policy will end if you don't pay the $240 premium by September 30. If you don't pay, your coverage will stop on that date.
+
+----- ANSWER G
+Your policy will end if you don't pay the $240 you owe by 30 September. If you miss that date, your coverage will stop from that day.
+
+----- ANSWER H
+Your policy will stop unless you pay the $240 balance by September 30. If you do not pay, your coverage will end on that date.
+
+----- ANSWER I
+Your insurance will end if you do not pay the $240 premium by September 30. Please pay on time to keep your coverage active.
+
+----- ANSWER J
+Your insurance policy will end if you don't pay the $240 outstanding premium by September 30. If you don't pay on time, your coverage will stop starting that date.
+
+----- ANSWER K
+Please pay your $240 premium by September 30 to keep your insurance active. If you do not pay by this date, your coverage will end.
+
+----- ANSWER L
+Your policy will end if you don't pay the $240 premium by September 30. After that date, you will no longer have coverage.
+
+----- ANSWER M
+Your policy will end unless you pay the $240 owed by September 30. If you don't, coverage stops on that date.
+
+----- ANSWER N
+Your insurance will stop on September 30 if you don't pay the $240 you owe by then.
+
+----- ANSWER O
+Your policy will end if you don't pay the $240 you owe by September 30. After that date, you won't have coverage anymore.
+
+----- ANSWER P
+Your policy will end if you don't pay the $240 premium by September 30. Coverage will stop from that date if payment is not made.
+
+=== END CASE tone-en-104
+
+=== CASE tone-en-105 | tone | medium text | 15 answers
+INPUT:
+Honestly, kids who grow up speaking two languages seem to switch between tasks way more easily than kids who only speak one. I've seen it with my own nieces, and a bunch of studies back it up too.
+
+TONE REQUESTED: academic
+CRITERIA: Scholarly, hedged phrasing about bilingual children and task switching; may mention the personal observation and that studies support it, but must not cite specific invented authors or numbers.
+
+REFERENCE (one acceptable rewrite):
+Children who grow up speaking two languages appear to exhibit greater facility in task switching than their monolingual peers. This pattern, observed anecdotally within the author's own family, is consistent with findings reported in a number of empirical studies.
+
+MUST KEEP VERBATIM: "two languages"
+
+----- ANSWER A
+Empirical evidence suggests that children raised in bilingual environments demonstrate markedly superior cognitive flexibility when transitioning between tasks, a phenomenon corroborated by developmental research and observable in familial contexts.
+
+----- ANSWER B
+Empirical evidence and observational data suggest that bilingual children exhibit enhanced cognitive flexibility, particularly in task-switching paradigms, compared to their monolingual peers. This phenomenon, corroborated by controlled studies and anecdotal accounts, underscores the neurocognitive advantages conferred by multilingual language acquisition during developmental stages.
+
+----- ANSWER C
+Bilingual children demonstrate superior executive function capabilities, specifically in task-switching proficiency, compared to their monolingual peers. Empirical research consistently supports this phenomenon, which is further corroborated by anecdotal observations of multilingual youth.
+
+----- ANSWER D
+Empirical evidence, corroborated by anecdotal observations of bilingual individuals such as the author's nieces, indicates that children acquiring two languages demonstrate superior executive control and task-switching efficiency compared to their monolingual peers.
+
+----- ANSWER E
+Empirical research consistently demonstrates that children raised in bilingual environments exhibit significantly greater cognitive flexibility, as evidenced by their enhanced ability to switch between distinct tasks relative to monolingual peers. This observation is supported by both longitudinal studies and anecdotal evidence from familial contexts, such as the author’s personal experience with their nieces.
+
+----- ANSWER F
+Empirical evidence, complemented by anecdotal observation, suggests that bilingual children exhibit superior cognitive flexibility and task-switching capabilities compared to their monolingual peers.
+
+----- ANSWER G
+Empirical evidence and anecdotal observations suggest that bilingual children exhibit significantly higher levels of cognitive flexibility and task-switching proficiency compared to their monolingual counterparts.
+
+----- ANSWER H
+Empirical evidence suggests a correlation between bilingualism in childhood and enhanced cognitive flexibility, specifically in the domain of task switching. This observation is supported by anecdotal accounts and a body of scholarly research.
+
+----- ANSWER I
+Empirical research in cognitive science indicates that children raised in bilingual environments demonstrate greater facility in task-switching than their monolingual counterparts. This observation is corroborated by both personal anecdotal evidence and a substantial body of scholarly studies.
+
+----- ANSWER J
+Children raised in bilingual environments appear to demonstrate markedly greater task-switching facility than their monolingual counterparts. This observation, which I have noted in my own nieces, is corroborated by a substantial body of empirical research.
+
+----- ANSWER K
+Empirical evidence suggests that bilingual children exhibit superior executive control, facilitating more efficient task-switching compared to their monolingual peers. This cognitive advantage is supported by both anecdotal observations and a substantial body of academic research.
+
+----- ANSWER L
+Empirically, children exposed to bilingualism during childhood exhibit enhanced task-switching abilities compared to monolingual peers. This observation is supported by both personal anecdotal evidence from the author's nieces and a body of empirical research.
+
+----- ANSWER M
+Empirical evidence consistently indicates that bilingual children demonstrate superior cognitive flexibility and task-switching proficiency compared to their monolingual counterparts, a phenomenon corroborated by both observational data and rigorous psychological research.
+
+----- ANSWER N
+Children raised in bilingual environments appear to exhibit markedly greater ease in task-switching than their monolingual peers. This observation, supported by anecdotal evidence from my own nieces, is further corroborated by a substantial body of empirical research.
+
+----- ANSWER O
+Empirical evidence suggests that bilingual children exhibit enhanced executive functioning, particularly in task-switching abilities, compared to their monolingual peers; this observation, supported by multiple studies, aligns with anecdotal accounts from personal experience, such as those observed in the speaker's nieces.
+
+=== END CASE tone-en-105
+
+=== CASE tone-en-103 | tone | medium text | 15 answers
+INPUT:
+Staff are reminded that the kitchen refrigerator is cleared every Friday at 5 p.m. Any items remaining at that time will be disposed of without exception. Please label your food with your name and date.
+
+TONE REQUESTED: funny
+CRITERIA: Light, humorous office reminder that keeps the Friday 5 p.m. clear-out, that leftovers are thrown away, and the request to label food with name and date; no mean jokes about specific people.
+
+REFERENCE (one acceptable rewrite):
+Friendly warning from the fridge police: every Friday at 5 p.m. the refrigerator gets a clean sweep, and anything left behind goes to the great bin in the sky. No exceptions, no appeals, no rescue missions. Label your food with your name and the date, or say goodbye to that yoghurt.
+
+MUST KEEP VERBATIM: "Friday", "5 p.m."
+
+----- ANSWER A
+Friendly reminder: the kitchen fridge gets its Friday 5 p.m. purge, and anything still lurking in there will be shown the door — no exceptions, no last-minute reprieves. So slap your name and the date on your food, or your leftovers are on their own.
+
+----- ANSWER B
+Attention, staff: the office fridge goes full zombie mode every Friday at 5 p.m. — anything left behind gets the one-way ticket to Trashville. So slap a name tag and a date on your leftovers, or kiss that yogurt goodbye. No exceptions, no mercy, no second chances!
+
+----- ANSWER C
+Friendly reminder, brave souls of the break room: every Friday at 5 p.m., the office fridge undergoes its weekly purge. Anything still lurking inside past that hour will be banished without mercy, appeal, or a farewell note. To keep your lunch from meeting an untimely end, slap your name and the date on it — otherwise, your mysterious Tupperware may become someone else's treasure, and no one wants to explain that in the group chat.
+
+----- ANSWER D
+Heads up, team! The kitchen fridge gets a weekly cleanup every Friday at 5 PM—anything left behind after that’s toast (or whatever’s in there, but no takebacks). Pro tip: label your stuff with your name and the date, or it might end up in the ‘mystery leftovers’ bin forever.
+
+----- ANSWER E
+Heads up, team! The kitchen fridge gets a weekly eviction every Friday at 5 p.m. sharp. Any unclaimed snacks or lunches left behind will be sent to the great compost bin in the sky—no mercy, no exceptions. So slap your name and date on your food, or risk a tragic goodbye to your leftovers!
+
+----- ANSWER F
+Friendly reminder, dear colleagues: the kitchen fridge gets its weekly purge every Friday at 5 p.m. sharp. Anything still lurking in there at that fateful hour will be sent to the great beyond (aka the bin) — no exceptions, no last-minute rescues. So please slap your name and the date on your food, unless you enjoy playing fridge roulette with your leftovers.
+
+----- ANSWER G
+Heads up, food hoarders! The office fridge is getting a deep clean every Friday at 5 PM. Anything left behind will be unceremoniously yeeted into the void. So slap your name and the date on your goodies, unless you enjoy playing fridge roulette!
+
+----- ANSWER H
+Attention food owners: The kitchen fridge undergoes a weekly purge every Friday at 5 p.m. If your leftovers are still hanging out when the clock strikes five, they are headed straight for the trash bin—no mercy! To save your snacks from this tragic fate, please slap a name and date on them immediately.
+
+----- ANSWER I
+Attention food hoarders: our fridge is going on a strict diet every Friday at 5 p.m. If your mystery leftovers aren't labeled with your name and a date, they will be evicted into the trash without a second thought. Don't let your lunch become a landfill legend!
+
+----- ANSWER J
+Attention food hoarders: the kitchen fridge undergoes a Great Purge every Friday at 5 p.m. If your leftovers are still hanging in there, they're getting evicted—no trials, no appeals. Put your name and date on your snacks unless you want them to become a science experiment for the cleaning crew!
+
+----- ANSWER K
+Attention all food hoarders! The kitchen fridge is getting a weekly eviction notice every Friday at 5 p.m. If your lunch is still hanging out in there, it’s getting tossed into the void without mercy. Please label your grub with your name and date so you don’t accidentally eat someone else’s mystery leftovers.
+
+----- ANSWER L
+Kitchen fridge clearance alert! Every Friday at 5 p.m., anything unlabeled or unwanted will be tossed. So, slap your name and the date on your lunch, or it might just become someone else's mystery meal!
+
+----- ANSWER M
+Attention all food hoarders: The kitchen fridge gets a weekly eviction notice every Friday at 5 p.m. sharp. If your leftovers haven't been claimed by then, they’re getting the boot—no appeals, no mercy. Please slap your name and the date on your grub so we know who’s responsible for the mystery Tupperware.
+
+----- ANSWER N
+Heads up, team! The kitchen fridge gets a total wipeout every Friday at 5 p.m. Any random snacks, leftovers, or mystery containers still hanging around at that time are getting tossed — no takebacks. Pro tip: slap your name and the date on your food so it doesn’t become part of the fridge’s forgotten graveyard.
+
+----- ANSWER O
+Staff, please note: The kitchen fridge gets a weekly purge every Friday at 5 p.m. — anything left behind will be tossed faster than you can say 'not my leftovers.' Label your food with your name and date, or risk becoming part of the mystery science experiment!
+
+=== END CASE tone-en-103
+
+=== CASE tone-en-106 | tone | medium text | 15 answers
+INPUT:
+Hey all, potluck at my place sat 7pm. Bring a dish, I'll do momos. Let me know if you're coming. Kids welcome too.
+
+TONE REQUESTED: longer
+CRITERIA: Fuller, warm invitation in complete sentences keeping Saturday 7pm, bring a dish, host makes momos, kids welcome, and the request to confirm; must not invent an address or a theme.
+
+REFERENCE (one acceptable rewrite):
+Hi everyone, I'm hosting a potluck at my place this Saturday at 7pm and would love for you all to come. The idea is simple: everyone brings one dish to share, and I'll take care of the momos. Children are very welcome too, so feel free to bring the whole family. It would help me plan the space and the table if you could let me know whether you're coming, so please send me a quick reply when you get a chance.
+
+MUST KEEP VERBATIM: "7pm", "momos"
+
+----- ANSWER A
+Hello everyone, I would like to cordially invite you all to a potluck dinner at my home this coming Saturday evening at 7:00 PM. I will be preparing a large batch of momos for the occasion, and I kindly ask that each guest brings along a dish to share with the group. Please let me know at your earliest convenience if you are able to attend so that I can plan accordingly. Additionally, please feel free to bring your children along, as they are more than welcome to join us for the evening.
+
+----- ANSWER B
+Hi everyone, I'm hosting a potluck dinner at my place this Saturday at 7pm. The plan is simple: each of you brings a dish to share, and I'll take care of the momos, so we'll have a nice mix of homemade goodies on the table. It would really help if you could let me know whether you're coming, so I can plan the food and seating properly. And of course, kids are very welcome too — bring the whole family along for a relaxed evening of good food and company.
+
+----- ANSWER C
+Hey everyone, I wanted to let you all know that I'm hosting a potluck at my place this Saturday at 7pm. Please bring a dish to share, and I'll be making momos for everyone. It would really help me plan if you could let me know whether you're coming, so just send me a quick message either way. Kids are absolutely welcome too, so feel free to bring them along. Hope to see you there!
+
+----- ANSWER D
+Hello everyone, I am hosting a potluck gathering at my home this Saturday at 7:00 PM. Please bring a dish to share, and I will be preparing momos for everyone. Kindly let me know if you plan to attend. Children are also welcome to join us.
+
+----- ANSWER E
+Hi everyone! I am hosting a potluck dinner at my house this coming Saturday starting at 7:00 PM. I will be preparing a large batch of momos for everyone to enjoy, so please bring along a dish of your choice to share with the group. It should be a fun evening, and please feel free to bring your children along as well. Could you please let me know if you will be able to make it so I can get an accurate headcount? Looking forward to seeing you all!
+
+----- ANSWER F
+Hey everyone, I wanted to let you know that I'm hosting a potluck at my place this Saturday at 7pm. Please bring a dish to share, and I'll be making momos for everyone. It would be great if you could let me know whether you're coming so I can plan accordingly. Kids are welcome too, so feel free to bring them along.
+
+----- ANSWER G
+I hope this message finds you well! I am writing to warmly invite all of you to a casual potluck gathering at my home this coming Saturday evening, with the event scheduled to begin promptly at 7:00 PM. To make things easy for everyone, I will be taking care of preparing and bringing a batch of delicious homemade momos for the occasion. However, I kindly ask that each guest please bring along one additional dish or side item to share with the group, ensuring we have a wonderful variety of food to enjoy together. Please do let me know if you are able to attend so that I can finalize the arrangements accordingly. Additionally, I want to extend a very special welcome to your children as well; they are absolutely encouraged to join us, and it would be great to see them there too.
+
+----- ANSWER H
+Hello everyone! I am excited to invite you all to a potluck gathering at my home this Saturday evening at 7:00 PM. It would be wonderful if you could bring a dish to share with the group, and I will be responsible for preparing momos for everyone to enjoy. Please let me know if you are able to make it so I can plan accordingly. Also, please feel free to bring your children along, as they are very welcome to join us for the evening.
+
+----- ANSWER I
+Hello everyone! I would like to invite you all to a potluck dinner at my home this coming Saturday starting at 7:00 PM. Please bring along a dish of your choice to share with the group; I will be taking care of the momos for everyone. Kindly let me know if you are able to make it so I can get a headcount. Also, please feel free to bring your children along as they are more than welcome to join the fun!
+
+----- ANSWER J
+Hello everyone, I'm writing to let you know about a potluck dinner at my house this Saturday at 7 PM. It would be great if you could bring a dish to share, and I will be preparing momos, which are a traditional Tibetan dumpling dish that I make with a special recipe. Please let me know if you are planning to attend so that I can make sure there is enough food and seating for everyone. Also, feel free to bring your kids along—they are always welcome at my gatherings, and I can provide some snacks for them as well.
+
+----- ANSWER K
+I'm hosting a potluck dinner at my place this Saturday at 7pm and I'd love for you to join us. Please bring a dish to share with the group, and I'll be making momos. If you could let me know whether you can make it, that would be great. The event is family-friendly, so feel free to bring your kids along as well. Looking forward to seeing you there!
+
+----- ANSWER L
+Hello everyone! I’m hosting a potluck at my home this Saturday at 7 PM. Please bring a dish to share with the group, and I’ll be preparing momos for everyone to enjoy. If you plan to attend, feel free to let me know so I can get a rough headcount, and kids are more than welcome to join in the fun too.
+
+----- ANSWER M
+Hello everyone, I'm hosting a potluck dinner at my home this Saturday at 7 PM. Please bring a dish to share, and I'll be preparing momos for everyone. Kindly let me know if you plan to attend so I can make arrangements. Children are also welcome to join the gathering.
+
+----- ANSWER N
+Hello everyone, I'm hosting a potluck dinner at my residence this Saturday evening, starting at 7:00 PM. The idea is for each of us to contribute a dish to share, and I will be preparing momos for everyone. Please RSVP so I can get a headcount. Children are also welcome to attend.
+
+----- ANSWER O
+Hey everyone, you're invited to a potluck at my place this Saturday at 7 PM. Please bring a dish to share, and I'll provide the momos. Kindly let me know if you can make it. Children are welcome to attend as well.
+
+=== END CASE tone-en-106
+
+=== CASE tone-en-108 | tone | medium text | 15 answers
+INPUT:
+I bought a kettle from your shop on Oct 3 and it stopped working after 5 days. I went back and the guy there was super rude and said no refunds. That's not ok, I want my money back. Order number is KT-4471.
+
+TONE REQUESTED: formal
+CRITERIA: Formal complaint keeping the purchase date, the kettle failing after 5 days, the rude staff member, the refund refusal, the refund request and order number KT-4471; measured tone, no 'guy' or 'super rude'.
+
+REFERENCE (one acceptable rewrite):
+On 3 October I purchased a kettle from your store, which ceased to function after only 5 days. When I returned to the store, the member of staff I spoke with was discourteous and informed me that refunds were not possible. I consider this unacceptable and request a full refund. My order number is KT-4471.
+
+MUST KEEP VERBATIM: "KT-4471", "5 days"
+
+----- ANSWER A
+I am writing to formally express my dissatisfaction regarding a kettle purchased from your establishment on October 3, order number KT-4471. The appliance ceased to function after only five days of use. Furthermore, upon returning to your store, I encountered unprofessional conduct from a staff member who refused to provide a refund. Given these circumstances, I request a full refund for the defective product.
+
+----- ANSWER B
+I am writing to formally raise a complaint regarding a kettle purchased from your establishment on October 3rd, which ceased to function after only five days of use. Upon returning to the store to seek a resolution, I was met with discourteous treatment by a member of staff, who informed me that no refund would be issued. I find this response entirely unacceptable and respectfully request a full refund of the purchase price. For your reference, the relevant order number is KT-4471.
+
+----- ANSWER C
+I purchased a kettle from your establishment on October 3rd, and it ceased to function after five days. Upon returning, the individual present was extremely impolite and stated that no refunds would be provided. This is not acceptable, and I am requesting the return of my funds. The order number is KT-4471.
+
+----- ANSWER D
+On October 3, I purchased a kettle from your establishment. The item ceased functioning after only five days of use. Upon returning to your shop to address the issue, the staff member I encountered was extremely discourteous and declined to process a refund. This is unacceptable, and I hereby request a full refund for my purchase. My order number is KT-4471.
+
+----- ANSWER E
+I am writing to formally lodge a complaint regarding a kettle purchased from your establishment on October 3 (Order No. KT-4471). The appliance ceased to function after only five days of use. Upon returning to the store to seek a resolution, I encountered a staff member who was unprofessional and summarily denied my request for a refund. I find this level of service unacceptable and request a full reimbursement for the defective product.
+
+----- ANSWER F
+I purchased a kettle from your establishment on October 3rd; however, it ceased functioning after five days. Upon my return, the staff member was discourteous and declined a refund. This is unacceptable. I respectfully request a full refund. My order number is KT-4471.
+
+----- ANSWER G
+I purchased a kettle from your establishment on October 3rd, and it ceased functioning after five days. Upon returning the item, the staff member I encountered displayed discourteous behavior and refused a refund. I find this unacceptable and am requesting a refund for order KT-4471.
+
+----- ANSWER H
+I purchased a kettle from your establishment on October 3, and it ceased to function after only five days of use. Upon returning to your shop, I was met with considerable rudeness from a member of your staff, who informed me that refunds are not provided. This is entirely unacceptable, and I respectfully request a full refund. My order number is KT-4471.
+
+----- ANSWER I
+I am writing to formally request a refund for a kettle purchased from your establishment on October 3rd (Order Number: KT-4471). The appliance ceased functioning after only five days of use. Furthermore, I was treated unprofessionally by your staff during my attempt to resolve this matter, who incorrectly denied any possibility of a return. Given the product's failure and the poor service experience, I expect an immediate reimbursement.
+
+----- ANSWER J
+I am writing to express my dissatisfaction with a recent purchase. On October 3rd, I acquired a kettle from your establishment, which regrettably ceased functioning after only five days of use. Upon returning to your shop to seek a resolution, I encountered discourteous behavior from a staff member who denied any possibility of a refund. This response is unacceptable, and I request a full reimbursement for my purchase. My order number is KT-4471.
+
+----- ANSWER K
+I purchased a kettle from your shop on October 3, and it ceased to function after five days. Upon returning to the store, I was met with considerable rudeness from a member of your staff, who informed me that no refunds would be issued. This is unacceptable, and I respectfully request a full refund. The order number is KT-4471.
+
+----- ANSWER L
+I purchased a kettle from your establishment on October 3, and it ceased functioning after five days of use. Upon returning to the store, I was met with discourteous treatment from a staff member who refused to process a refund. This is unacceptable, and I respectfully request a full reimbursement. My order number is KT-4471.
+
+----- ANSWER M
+I am writing to formally request a refund for a kettle purchased from your establishment on October 3, which ceased to function after only five days of use. Upon returning to the store to address this issue, I was met with unprofessional conduct by the staff member and was informed that no refunds would be issued. This response is unacceptable. I respectfully insist on a full reimbursement for the defective item. The relevant order number is KT-4471.
+
+----- ANSWER N
+I am writing to formally lodge a complaint regarding a kettle purchased from your establishment on October 3rd (Order No. KT-4471). The product became non-functional after only five days of use. Upon returning to your store to seek a resolution, I encountered unprofessional and discourteous behavior from your staff member, who refused to process a refund. I find this level of service unacceptable and kindly request a full reimbursement of the purchase price at your earliest convenience.
+
+----- ANSWER O
+I purchased a kettle from your store on October 3, which ceased functioning after five days. Upon returning, I was met with unacceptably rude service and informed that no refunds would be issued. This is unsatisfactory. I respectfully request a refund. My order number is KT-4471.
+
+=== END CASE tone-en-108
+
+=== CASE tone-en-107 | tone | medium text | 16 answers
+INPUT:
+ugh so the landlord STILL hasn't fixed the heater, its been like 2 weeks now and its freezing in here. called him 3 times, nothing. anyone know if i can like withhold rent or smth??
+
+TONE REQUESTED: standard
+CRITERIA: Neutral, clear sentences with normal capitalization; keeps the broken heater, the 2 weeks, the 3 unanswered calls and the question about withholding rent; no 'ugh', 'smth' or shouting capitals.
+
+REFERENCE (one acceptable rewrite):
+The landlord still hasn't fixed the heater. It has been about 2 weeks and the apartment is very cold. I have called him 3 times with no response. Does anyone know whether I can withhold rent or take some other step?
+
+MUST KEEP VERBATIM: "2 weeks", "3 times"
+
+----- ANSWER A
+I'm having issues with my landlord as the heater is still not fixed after two weeks, despite multiple calls. Is there an option to withhold rent until the issue is resolved?
+
+----- ANSWER B
+Ugh, the landlord still hasn't fixed the heater. It's been like two weeks, and it's freezing in here. I called him three times, but nothing happened. Does anyone know if I can withhold rent or something?
+
+----- ANSWER C
+The landlord still hasn't fixed the heater after two weeks, and the apartment is freezing. I've called three times with no response. Is it legally permissible to withhold rent in this situation?
+
+----- ANSWER D
+The landlord still hasn't fixed the heater after two weeks, and it's freezing inside. I've called three times with no response. Does anyone know if I can withhold rent or take similar action?
+
+----- ANSWER E
+So the landlord still hasn't fixed the heater, and it's been about two weeks now. It's freezing in here. I've called him three times and gotten no response. Does anyone know if I can withhold rent or something like that?
+
+----- ANSWER F
+The landlord still hasn't fixed the heater after two weeks, and it's freezing inside. I've called three times with no response. Can I withhold rent or take other action?
+
+----- ANSWER G
+I'm frustrated because my landlord still hasn't repaired the heater — it's been about two weeks and it's freezing in the apartment. I've called three times with no response. Does anyone know whether I'm allowed to withhold rent in a situation like this?
+
+----- ANSWER H
+My landlord still hasn't repaired the heater after two weeks, and it is freezing inside. I have called him three times with no response. Does anyone know if I am legally allowed to withhold rent in this situation?
+
+----- ANSWER I
+My landlord has not yet fixed the heater, which has been out for two weeks, making the apartment very cold. I have called three times with no response. Does anyone know if I can withhold rent?
+
+----- ANSWER J
+The landlord still hasn't fixed the heater, and it's been about two weeks now—it's freezing in here. I've called him three times with no response. Does anyone know if I can withhold rent or something?
+
+----- ANSWER K
+My landlord still hasn't repaired the heater after two weeks, and the apartment is freezing. I have called him three times with no response. Does anyone know if I am legally allowed to withhold rent in this situation?
+
+----- ANSWER L
+The landlord still hasn't fixed the heater, and it has been about two weeks. It is freezing inside. I have called three times with no response. Does anyone know if I can withhold rent or something similar?
+
+----- ANSWER M
+The landlord still hasn't fixed the heater, and it has been two weeks now, making the apartment very cold. I have called him three times with no response. Does anyone know if I can withhold rent or take similar action?
+
+----- ANSWER N
+The landlord still hasn't fixed the heater after two weeks, and it's freezing inside. I've called him three times with no response. Does anyone know if I can withhold rent?
+
+----- ANSWER O
+The landlord still hasn't repaired the heater despite it being broken for two weeks, and the apartment is freezing. I have called him three times with no response. Does anyone know if it is legal to withhold rent in this situation?
+
+----- ANSWER P
+The landlord still hasn't fixed the heater after two weeks, and it's freezing in here. I've called three times with no response. Does anyone know if I can withhold rent or something?
+
+=== END CASE tone-en-107
+
+=== CASE tone-en-095 | tone | short text | 15 answers
+INPUT:
+Please bring your ID to the exam.
+
+TONE REQUESTED: longer
+CRITERIA: Longer, friendly reminder keeping the ID and the exam; must not invent rules such as entry being refused.
+
+REFERENCE (one acceptable rewrite):
+Please remember to bring your ID with you to the exam. It is easy to forget on a busy morning, so it may help to pack it the night before.
+
+MUST KEEP VERBATIM: "ID"
+
+----- ANSWER A
+Please remember to bring your ID to the exam. It is important that you have it with you, as you may be asked to present it before you are allowed to enter the examination room. Without a valid form of identification, you might not be permitted to take the exam, so be sure to check that you have it well in advance.
+
+----- ANSWER B
+Kindly make sure to bring your identification document with you when you come to take the exam, as it will be required for verification purposes before you are allowed to sit for the test.
+
+----- ANSWER C
+For your upcoming exam, it is essential that you bring a valid form of official identification with you to the testing location. This is a standard requirement to confirm your identity, ensure that only registered candidates are allowed to take the exam, and to prevent any issues with test administration or score reporting. Be sure to have your ID ready and easily accessible when you arrive, as you will need to present it before you are permitted to enter the exam room.
+
+----- ANSWER D
+For the purpose of the examination, it is required that you bring along a valid form of identification, such as a government-issued ID card, driver's license, or passport. This is necessary to verify your identity before you are permitted to enter the exam room. Without proper ID, you may be denied entry, so please ensure you have it with you on the day of the test. Additionally, it is advisable to check the specific requirements of your exam provider, as some may accept alternative forms of ID or have additional rules regarding identification.
+
+----- ANSWER E
+In order to be admitted to the examination, it is essential that you bring a valid form of identification with you. This is a standard procedure to ensure the integrity of the testing process and to verify the identity of each candidate. Please ensure you have your ID readily available when you arrive for your exam.
+
+----- ANSWER F
+Please ensure you bring your identification document to the examination hall.
+
+----- ANSWER G
+It is absolutely essential that you remember to bring a valid form of identification with you when you arrive for your exam, as this document will be required for verification purposes before you are permitted to begin the test.
+
+----- ANSWER H
+We kindly request that you remember to bring a valid form of government-issued identification with you when you arrive to take your examination.
+
+----- ANSWER I
+It is absolutely essential that you remember to bring your valid identification document with you to the examination venue, as it will be strictly required for verification purposes before you are permitted to sit for the test.
+
+----- ANSWER J
+Please remember to bring your ID to the exam. You will need it to verify your identity before you are allowed to enter the examination room, so be sure to have it ready and accessible when you arrive.
+
+----- ANSWER K
+It is mandatory that you bring a valid form of identification with you to the examination hall on the day of the exam. This is a strict requirement and failure to comply may result in you being denied entry to the exam. Acceptable forms of ID typically include a government-issued photo ID, such as a driver's license or passport. Please ensure that your ID is not expired and is in good condition.
+
+----- ANSWER L
+Please remember to bring a valid form of identification with you when you come to the exam, such as a government-issued ID card, passport, or student card, as you may be asked to present it at the entrance before you are allowed to sit down, and without it you might not be permitted to take the exam, so it is best to check it the night before and keep it somewhere safe and easy to find on the morning of the test.
+
+----- ANSWER M
+To ensure a smooth check-in process and verify your identity, please remember to bring a valid form of government-issued identification with you to the examination room.
+
+----- ANSWER N
+To ensure a smooth check-in process, please remember to bring a valid form of government-issued identification with you to the examination hall, as you will be required to present it to the proctors for identity verification before you are permitted to begin your test.
+
+----- ANSWER O
+Please remember to bring your valid identification document with you to the examination venue, as it will be required for verification purposes before you are allowed to sit for the exam.
+
+=== END CASE tone-en-095
+
+=== CASE tone-en-110 | tone | medium text | 16 answers
+INPUT:
+Hi team, just a quick note to say that I've gone ahead and booked the large meeting room on the third floor for our planning session next Wednesday from 2 to 4. I've also sent a calendar invite to everyone, so please accept it when you get a moment. If the time doesn't work for you for any reason, just let me know and we can look at alternatives.
+
+TONE REQUESTED: shorter
+CRITERIA: Brief message with the essentials: planning session next Wednesday 2 to 4, large room on the third floor, invite sent, say if the time doesn't work.
+
+REFERENCE (one acceptable rewrite):
+Planning session: next Wednesday, 2 to 4, large meeting room on the third floor. Calendar invite sent; tell me if the time doesn't work.
+
+MUST KEEP VERBATIM: "Wednesday", "third floor"
+
+----- ANSWER A
+Meeting room booked for next Wednesday, 2-4 PM. Calendar invite sent; please accept or advise of conflicts.
+
+----- ANSWER B
+Booked the large third-floor meeting room for next Wednesday, 2–4. Calendar invite sent—please accept. Let me know if the time doesn't work.
+
+----- ANSWER C
+Team, I've booked the third-floor large meeting room for our planning session next Wednesday, 2–4. Calendar invite sent—please accept when you can. If the time doesn't work, let me know and we'll find alternatives.
+
+----- ANSWER D
+Booked the 3rd-floor large meeting room for next Wednesday's planning session (2–4 PM). Calendar invite sent—please accept. Let me know if the time doesn't work.
+
+----- ANSWER E
+I've booked the third-floor meeting room for our planning session next Wednesday, 2–4 PM. Please accept the calendar invite, or let me know if you need to reschedule.
+
+----- ANSWER F
+I've booked the third-floor meeting room for our planning session next Wednesday from 2-4 PM and sent out calendar invites. Let me know if the time doesn't work for you.
+
+----- ANSWER G
+Hi team, I booked the third floor large meeting room for our next Wednesday 2–4 planning session and sent calendar invites. Accept when you can, and let me know if the time doesn’t work so we can adjust.
+
+----- ANSWER H
+Team, I've booked the large meeting room on the third floor for our planning session next Wednesday, 2–4 PM. A calendar invite has been sent; please accept it when you can. If the time doesn't work, let me know and we'll find an alternative.
+
+----- ANSWER I
+I've booked the third-floor meeting room for next Wednesday, 2-4 PM, and sent calendar invites. Please accept or suggest alternatives if needed.
+
+----- ANSWER J
+I've booked the 3rd-floor large meeting room for next Wednesday, 2–4 PM. Please accept the calendar invite or let me know if you need to reschedule.
+
+----- ANSWER K
+I've booked the 3rd floor large meeting room for next Wednesday, 2-4 PM. Please accept the calendar invite or let me know if you need to reschedule.
+
+----- ANSWER L
+I've booked the 3rd-floor large room for next Wednesday, 2-4 PM, and sent a calendar invite. Please accept or suggest alternatives if needed.
+
+----- ANSWER M
+Hi team, booked 3rd floor large meeting room for next Wed 2-4 planning session. Sent calendar invite; accept when you can. Let me know if time doesn't work, and we'll find alternatives.
+
+----- ANSWER N
+I've booked the third-floor meeting room for our planning session next Wednesday, 2–4. Calendar invite sent—please accept when you can. Let me know if the time doesn't work.
+
+----- ANSWER O
+I've booked the large meeting room on the third floor for next Wednesday, 2–4 PM. A calendar invite is going out to everyone—please accept it. Let me know if the time doesn't work.
+
+----- ANSWER P
+Hi team, I've booked the third-floor meeting room for next Wednesday 2–4 and sent a calendar invite. Please accept it. Let me know if the time doesn’t work.
+
+=== END CASE tone-en-110
+
+=== CASE tone-en-111 | tone | medium text | 16 answers
+INPUT:
+Altitude sickness is caused by reduced oxygen availability at elevation. Travellers ascending to Lhasa, at approximately 3,650 metres, are advised to limit physical exertion for the initial 48 hours and to maintain adequate hydration.
+
+TONE REQUESTED: simple
+CRITERIA: Plain everyday explanation: less oxygen high up makes people sick, Lhasa is about 3,650 metres, rest and drink water for the first 48 hours; no words like 'exertion' or 'hydration'.
+
+REFERENCE (one acceptable rewrite):
+At high places there is less oxygen, and this can make you sick. Lhasa is about 3,650 metres high. For the first 48 hours there, take it easy and drink plenty of water.
+
+MUST KEEP VERBATIM: "Lhasa", "3,650", "48 hours"
+
+----- ANSWER A
+Altitude sickness happens because there's less oxygen at high places. People going to Lhasa, which is about 3,650 metres up, should take it easy for the first two days and drink plenty of water.
+
+----- ANSWER B
+You can get altitude sickness when there is less oxygen at high places. If you travel to Lhasa, try to rest for the first two days and drink plenty of water.
+
+----- ANSWER C
+Altitude sickness happens because there is less oxygen high up. If you travel to Lhasa, which is about 3,650 metres high, take it easy for the first 48 hours and drink plenty of water.
+
+----- ANSWER D
+Altitude sickness happens because there is less oxygen at high places. If you go to Lhasa, which is about 3,650 meters up, you should take it easy for the first two days and drink plenty of water.
+
+----- ANSWER E
+Altitude sickness happens when there is less oxygen in the air at high places. If you travel to Lhasa, which is about 3,650 metres high, do not do heavy exercise for the first two days. Also, make sure to drink plenty of water.
+
+----- ANSWER F
+Altitude sickness happens because there is less oxygen in the air when you go up high. If you travel up to Lhasa, which is about 3,650 metres high, take it easy for the first 48 hours and drink plenty of water.
+
+----- ANSWER G
+Altitude sickness happens because there is less oxygen at high places. When you travel to Lhasa, which is about 3,650 metres high, you should rest and not do too much physical activity for the first two days. You should also drink plenty of water.
+
+----- ANSWER H
+Altitude sickness happens because there is less oxygen in the air at high heights. If you are going to Lhasa, try to rest for the first two days and drink plenty of water.
+
+----- ANSWER I
+Altitude sickness happens because there is less oxygen in the air at high places. If you are travelling up to Lhasa, which is about 3,650 metres high, it is best to take it easy for the first 48 hours and drink plenty of water.
+
+----- ANSWER J
+Altitude sickness happens because there is less oxygen at high places. People going up to Lhasa, which is about 3,650 meters high, should not do too much hard exercise for the first two days and should drink enough water.
+
+----- ANSWER K
+Altitude sickness happens because there is less oxygen at high places. If you are going to Lhasa, which is about 3,650 meters high, you should take it easy for the first two days. Make sure to drink plenty of water.
+
+----- ANSWER L
+Going up high makes it hard to breathe because there's less air. If you go to Lhasa, which is very high up, take it easy for the first two days and drink lots of water.
+
+----- ANSWER M
+Altitude sickness happens because there's less oxygen when you're high up. People going to Lhasa, which is about 3,650 meters, should not do much physical activity for the first two days and should drink enough water.
+
+----- ANSWER N
+Altitude sickness happens because there is less oxygen at high places. When you go to Lhasa, which is about 3,650 meters up, you should take it easy for the first two days and drink plenty of water.
+
+----- ANSWER O
+When you travel to high places like Lhasa, which is about 3,650 metres high, you might feel unwell because there's less oxygen. To feel better, take it easy for the first 48 hours and drink plenty of water.
+
+----- ANSWER P
+Altitude sickness happens because there is less oxygen at high places. People going to Lhasa, which is about 3,650 meters above sea level, should avoid heavy activity for the first two days and drink plenty of water.
+
+=== END CASE tone-en-111
+
+=== CASE tone-en-109 | tone | medium text | 15 answers
+INPUT:
+Parents are reminded that the school gates close at 8:15 a.m. sharp. Students arriving after this time must report to the front office and will be marked late.
+
+TONE REQUESTED: funny
+CRITERIA: Playful school notice keeping the 8:15 a.m. gate closure, reporting to the front office and being marked late; humour must not undermine the rule.
+
+REFERENCE (one acceptable rewrite):
+A gentle nudge from the gate: at 8:15 a.m. sharp it swings shut, no matter how dramatically you sprint across the car park. Late arrivals get the VIP treatment at the front office, which sadly includes being marked late. Set those alarms, heroes.
+
+MUST KEEP VERBATIM: "8:15 a.m."
+
+----- ANSWER A
+Attention parents: the school gates slam shut at 8:15 a.m. sharp! If you're running late, your kid gets a little field trip to the front office and a fancy 'tardy' stamp on their record.
+
+----- ANSWER B
+Friendly reminder to parents: the school gates slam shut at 8:15 a.m. sharp — not 8:16, not 'five more minutes,' sharp. If your little one struts in after that, they must report to the front office, where they will be officially stamped as 'late' and possibly judged by the clock.
+
+----- ANSWER C
+Attention parents: The school gates slam shut at 8:15 a.m. sharp, so please don't let your kids become professional latecomers! Anyone missing the cutoff will have to make a formal, slightly embarrassing appearance at the front office to get marked late. Speed is key!
+
+----- ANSWER D
+Heads up, parents: those school gates slam shut at 8:15 a.m. sharp — no exceptions, no heroic last-second sprints. Anyone sneaking in after that has to report to the front office, where they'll be officially branded... er, marked late.
+
+----- ANSWER E
+Heads up, parents—school gates slam shut at 8:15 a.m. sharp! Any kid who rolls in after that? They’re heading straight to the front office to get a ‘late’ stamp, like a fancy (but not really) award for being a few minutes slow.
+
+----- ANSWER F
+Listen up, parents: our school gates turn into pumpkins at 8:15 a.m. sharp! If your student rolls in any later, they’ll have to do the walk of shame to the front office and accept their fate as an official latecomer.
+
+----- ANSWER G
+Hey parents, listen up! Those school gates are like a grumpy bouncer at 8:15 AM sharp. If your kiddo saunters in after that, they'll have to do the walk of shame to the front office and get branded a "latecomer" – which, let's be honest, is basically a scarlet letter for the school day.
+
+----- ANSWER H
+Heads up, parents! The school gates slam shut at 8:15 a.m. sharp—no snoozing in. If your student shows up after that, they’ll have to check in at the front office and get marked late. Let’s keep those clocks ticking!
+
+----- ANSWER I
+Heads up, parents! The school gates slam shut at 8:15 a.m. sharp. If your student shows up after that, they’ll have to check in at the front office and earn themselves a ‘late’ stamp. Let’s not make the office staff’s day any harder than it already is!
+
+----- ANSWER J
+Attention all parents! The school gates are like a velociraptor's jaws - they shut tight at 8:15 a.m. sharp! If your little bundle of joy strolls in late, they'll need to check in at the front office and get a 'tardy' stamp on their attendance card.
+
+----- ANSWER K
+Heads up, parents! The school gates slam shut at 8:15 a.m. exactly — like, not a second later. If your kid rolls in after that, they’ve gotta mosey on down to the front office and get marked as a delinquent (okay, fine, just ‘late’ but don’t tell them I said that).
+
+----- ANSWER L
+Heads up, parents! The school gates slam shut at 8:15 a.m. on the dot. If your little sleepyhead rolls in after that, they'll have to check in at the front office and get the official 'late' stamp of shame.
+
+----- ANSWER M
+Heads up, parents: those school gates slam shut at 8:15 a.m. sharp — no exceptions, no mercy. Roll in after that and your kid gets a scenic detour to the front office, plus a shiny 'late' stamp on their record.
+
+----- ANSWER N
+Parents: the school gates slam shut at 8:15 a.m. sharp — not 8:16, not 8:14, not 'just a few seconds late.' If your child shows up after the bell, they'll need a hall pass from the front office and a very convincing story about why they're late. Again, 8:15 a.m. sharp. The clocks don't lie, and neither does the attendance sheet.
+
+----- ANSWER O
+Parents, please note: the school gates shut at 8:15 a.m. on the dot. Arrive late? Your kid gets a 'tardy' badge and a trip to the front office!
+
+=== END CASE tone-en-109
+
+=== CASE tone-en-113 | tone | medium text | 16 answers
+INPUT:
+People always say social media is ruining teenagers' attention spans but honestly nobody's actually proven that. Most of the studies I've seen just show correlation, and half of them use tiny samples.
+
+TONE REQUESTED: academic
+CRITERIA: Academic register keeping the three claims: the popular belief, the lack of causal proof, and the correlational/small-sample weakness of studies; no first-person chattiness, no invented citations.
+
+REFERENCE (one acceptable rewrite):
+Although it is widely asserted that social media erodes adolescents' attention spans, the claim lacks robust empirical support. The majority of existing studies report correlational rather than causal evidence, and many rely on small samples.
+
+MUST KEEP VERBATIM: "social media"
+
+----- ANSWER A
+While it is frequently asserted that social media usage detrimentally impacts the attention spans of adolescents, empirical evidence substantiating this causal relationship remains inconclusive. A critical review of the existing literature reveals that the majority of studies demonstrate only correlational associations rather than causation, and a significant proportion of these investigations are limited by small sample sizes, thereby compromising their statistical power and generalizability.
+
+----- ANSWER B
+The notion that social media is detrimental to the attention spans of teenagers is a prevalent assertion; however, empirical evidence substantiating this claim remains elusive. A review of existing studies reveals that many merely establish a correlation between social media usage and attention span, while others are limited by their reliance on small sample sizes.
+
+----- ANSWER C
+While it is frequently asserted that social media consumption precipitates a decline in adolescent attentional capacity, empirical evidence remains inconclusive. Existing literature predominantly demonstrates correlation rather than causation, and a significant portion of these studies are constrained by insufficient sample sizes.
+
+----- ANSWER D
+While the discourse surrounding the deleterious impact of social media on adolescent attention spans remains pervasive, empirical evidence substantiating a causal relationship is notably absent. Current literature frequently relies upon correlational data and is often constrained by limited sample sizes, thereby precluding definitive conclusions regarding the cognitive effects of digital engagement.
+
+----- ANSWER E
+While popular discourse frequently attributes the erosion of adolescent attention spans to social media platforms, rigorous empirical validation of this causal claim remains conspicuously absent. The prevailing body of research predominantly demonstrates mere correlational relationships, and a significant proportion of these investigations suffer from severely limited sample sizes, thereby constraining the generalizability of their findings.
+
+----- ANSWER F
+It is frequently asserted that social media is eroding adolescents' capacity for sustained attention; however, this claim remains empirically unsubstantiated. The majority of extant studies demonstrate only correlational relationships, and a considerable proportion of them rely upon samples of limited size.
+
+----- ANSWER G
+While it is frequently asserted that social media negatively impacts the attentional capacities of adolescents, empirical evidence remains inconclusive. A critical analysis of existing literature reveals that many studies demonstrate mere correlation rather than causation, often compounded by the limitation of small sample sizes.
+
+----- ANSWER H
+It is frequently asserted that social media is eroding the attention spans of adolescents; however, this claim has not been empirically substantiated. The majority of studies on the subject demonstrate only correlation, and a considerable proportion of them rely on small sample sizes.
+
+----- ANSWER I
+The prevailing discourse that social media platforms are detrimentally affecting the attention spans of adolescents lacks robust empirical substantiation. The majority of extant studies in this domain report correlational findings, often derived from inadequately small sample sizes, which precludes the establishment of causal relationships.
+
+----- ANSWER J
+While social media is commonly perceived as detrimental to teenagers' attention spans, empirical evidence supporting this claim remains unsubstantiated. Existing studies predominantly demonstrate correlational relationships, with a significant proportion utilizing small sample sizes, limiting the generalizability of their findings.
+
+----- ANSWER K
+The prevailing assertion that social media platforms are detrimental to adolescent attention spans remains empirically unsubstantiated. The majority of extant studies demonstrate only correlational relationships, and a significant proportion of these investigations employ notably limited sample sizes, thereby constraining the generalizability of their findings.
+
+----- ANSWER L
+The prevailing assertion that social media is detrimental to adolescent attention spans lacks empirical substantiation. The majority of extant studies merely demonstrate correlational relationships, and a significant proportion rely on insufficiently small sample sizes.
+
+----- ANSWER M
+While popular discourse frequently asserts that social media platforms are eroding the attention spans of adolescents, empirical verification of this claim remains absent in extant research. The majority of studies examining this association document only correlational relationships, and a substantial proportion of these investigations rely on statistically underpowered, small-scale sample sizes.
+
+----- ANSWER N
+Empirical evidence substantiating the purported detrimental effect of social media on adolescent attentional capacity remains notably scarce. A significant proportion of existing research predominantly demonstrates correlational relationships, often with methodological limitations such as diminutive sample sizes.
+
+----- ANSWER O
+While it is frequently asserted that social media usage detrimentally impacts adolescent attention spans, empirical evidence substantiating this causal relationship remains inconclusive. A critical review of the existing literature reveals that the majority of studies demonstrate only correlational associations rather than causation, and a significant proportion suffer from methodological limitations, particularly small sample sizes.
+
+----- ANSWER P
+While it is commonly asserted that social media negatively impacts adolescents' attention spans, empirical evidence establishing a causal relationship remains limited; much of the existing research demonstrates only correlational associations, and a significant portion relies on studies with small sample sizes, thereby constraining the generalizability and robustness of the findings.
+
+=== END CASE tone-en-113
+
+=== CASE tone-en-114 | tone | medium text | 16 answers
+INPUT:
+yo so printer on 2nd floor is dead AGAIN 🙄 jammed and now shows error E-07. told facilities thru the portal, ticket #5582. use the one by reception till then i guess
+
+TONE REQUESTED: standard
+CRITERIA: Neutral workplace message keeping the 2nd floor printer, error E-07, ticket #5582 and the advice to use the reception printer; no emoji, no 'yo'.
+
+REFERENCE (one acceptable rewrite):
+The printer on the 2nd floor is out of order again. It jammed and now shows error E-07. I reported it to facilities through the portal; the ticket number is #5582. Until it is fixed, please use the printer by reception.
+
+MUST KEEP VERBATIM: "2nd floor", "E-07", "#5582"
+
+----- ANSWER A
+The printer on the second floor is out of order again due to a paper jam and error code E-07. I have submitted a request to facilities via the portal (ticket #5582). Please use the printer located by the reception desk in the meantime.
+
+----- ANSWER B
+The printer on the 2nd floor is out of order again. It's jammed and now showing error E-07. I've reported it to facilities through the portal, ticket #5582. In the meantime, please use the printer by reception.
+
+----- ANSWER C
+The printer on the 2nd floor is down again — it's jammed and now showing error E-07. I've reported it to facilities through the portal, ticket #5582. In the meantime, please use the printer by reception.
+
+----- ANSWER D
+The printer on the second floor is malfunctioning again; it is jammed and displaying error code E-07. I have submitted a maintenance request through the portal, ticket #5582. In the meantime, please use the printer located near the reception area.
+
+----- ANSWER E
+The printer on the second floor is out of order again. It is jammed and displaying error E-07. I have submitted a request to facilities through the portal under ticket number 5582. Please use the printer near the reception area in the meantime.
+
+----- ANSWER F
+The printer on the 2nd floor is currently out of order, displaying an E-07 error due to a paper jam. A ticket has been submitted to facilities via the portal, reference #5582. In the meantime, please use the printer located near reception.
+
+----- ANSWER G
+The printer on the 2nd floor is down again. It's jammed and showing error E-07. I've submitted a ticket (#5582) through the portal. Use the one by reception until it's fixed.
+
+----- ANSWER H
+The printer on the second floor is down again. It is jammed and displaying error E-07. I have submitted a ticket to facilities via the portal (ticket #5582). Please use the printer near reception in the meantime.
+
+----- ANSWER I
+The printer on the second floor is not working again — it is jammed and displaying error E-07. I submitted a request to facilities through the portal, and the ticket number is 5582. I think we should use the printer near the reception area until this issue is resolved.
+
+----- ANSWER J
+The printer on the second floor is out of order again. It's jammed and now showing error E-07. I've reported it to facilities through the portal, ticket #5582. In the meantime, please use the printer by reception.
+
+----- ANSWER K
+The printer on the second floor is out of order again due to a paper jam and is displaying error E-07. I have submitted a request to facilities via the portal (ticket #5582). Please use the printer by reception in the meantime.
+
+----- ANSWER L
+The printer on the 2nd floor is malfunctioning again, displaying error E-07 due to a paper jam. I have reported this to facilities via the portal under ticket #5582. Please use the printer by reception in the meantime.
+
+----- ANSWER M
+The printer on the second floor is malfunctioning again—it is jammed and displaying error E-07. A maintenance request has been submitted through the facilities portal under ticket #5582. In the meantime, please use the printer located near the reception area.
+
+----- ANSWER N
+The printer on the second floor is down again. It is jammed and displaying error E-07. I have submitted a ticket to facilities via the portal (ticket #5582). Please use the printer near reception in the meantime.
+
+----- ANSWER O
+Hey, the printer on the 2nd floor is broken again. It's jammed and now displays error E-07. I reported it through the portal, and the ticket number is 5582. For now, please use the printer near the reception desk.
+
+----- ANSWER P
+The printer on the 2nd floor is down again—jammed and showing error E-07. I've reported it to Facilities via the portal (Ticket #5582). In the meantime, please use the one near reception.
+
+=== END CASE tone-en-114
+
+=== CASE tone-en-112 | tone | medium text | 14 answers
+INPUT:
+Mom, landed safely in Dharamsala. Bus from Delhi took 12 hours. Staying with Pema's family tonight. Will call tomorrow.
+
+TONE REQUESTED: longer
+CRITERIA: Expanded, reassuring message in full sentences keeping the safe arrival in Dharamsala, the 12-hour bus from Delhi, staying at Pema's family tonight and the call tomorrow; must not invent events from the journey.
+
+REFERENCE (one acceptable rewrite):
+Mom, I just wanted to let you know that I have landed safely in Dharamsala. The bus ride from Delhi was long, about 12 hours, but it went fine and I am here now. Tonight I am staying with Pema's family, so you do not need to worry about where I am sleeping. I will call you tomorrow when I have had some rest and can talk properly.
+
+MUST KEEP VERBATIM: "Dharamsala", "Delhi", "12 hours", "Pema"
+
+----- ANSWER A
+Hi Mom, just wanted to let you know that I landed safely in Dharamsala. The bus ride from Delhi took about 12 hours, but everything went smoothly. I'm staying with Pema's family tonight, and they've been very welcoming. I'll give you a call tomorrow so we can catch up properly. Love you!
+
+----- ANSWER B
+Dearest Mom, I wanted to let you know that I have arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking about twelve hours in total, but I made it here without any issues. I am staying with Pema's family for the night, and everything is very comfortable. I will make sure to give you a call tomorrow once I have settled in properly.
+
+----- ANSWER C
+Hi Mom, I wanted to let you know that I have arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking about twelve hours in total to complete. For tonight, I will be staying at Pema's family home to rest. I will give you a proper call tomorrow once I am settled in and have more time to talk.
+
+----- ANSWER D
+Dearest Mom, I wanted to let you know that I have arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking approximately 12 hours, but I managed to get here without any issues. I'll be staying with Pema's family for the night, and they've been very kind and welcoming. I'll give you a call tomorrow once I'm settled and have a moment to chat. Love you!
+
+----- ANSWER E
+Mom, I've arrived safely in Dharamsala. The bus journey from Delhi took about 12 hours. I'm staying with Pema's family for the night. I'll give you a call tomorrow.
+
+----- ANSWER F
+Dear Mom, I am writing to inform you that I have landed safely in Dharamsala. The bus ride from Delhi was quite long, taking a total of 12 hours, but I arrived without any issues. Tonight, I will be staying with Pema's family, and they have been very kind and welcoming. I plan to call you tomorrow to update you on my journey and share more about my time here in Dharamsala.
+
+----- ANSWER G
+I am writing to let you know that Mom has arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking approximately 12 hours to complete. She will be staying with Pema's family for the night, so she is in good hands. I plan to give her a call tomorrow to check in further.
+
+----- ANSWER H
+Mom, I wanted to let you know that I've landed safely in Dharamsala. The bus ride from Delhi took about 12 hours, so it was quite a long journey, but everything went smoothly and I arrived without any problems. Tonight I'll be staying with Pema's family, and they've been very welcoming. I'll give you a call tomorrow so we can talk properly. Take care until then.
+
+----- ANSWER I
+I wanted to let you know that I have arrived safely in Dharamsala after a long journey. The bus ride from Delhi took approximately 12 hours, which was quite exhausting but manageable. For tonight, I am staying with Pema's family, who have been very welcoming and kind. I will make sure to call you tomorrow to share more details about my trip and how things are going here. Please don't worry about me—I am in good hands and will keep you updated.
+
+----- ANSWER J
+I am writing to let you know that Mom has arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking a total of 12 hours to complete. For tonight, she will be staying with Pema's family, which is a great relief. We will be sure to give you a call tomorrow to catch up properly.
+
+----- ANSWER K
+Mom, I’ve landed safely in Dharamsala after a long journey. The bus ride from Delhi took a full 12 hours, which was longer than I expected, but the scenery along the way made the time pass more quickly. I’m staying with Pema’s family for tonight, and they’ve already been so welcoming and helpful with getting settled in. I’ll definitely give you a call tomorrow to fill you in on all the details of my trip so far.
+
+----- ANSWER L
+Dear Mom, I wanted to let you know that I have arrived safely in Dharamsala. The bus journey from Delhi was quite long, taking about twelve hours in total, but I made it. For tonight, I will be staying with Pema's family. I'll give you a call tomorrow once I've settled in to tell you more about the trip.
+
+----- ANSWER M
+Mom, I just wanted to let you know that I landed safely in Dharamsala. The bus ride from Delhi was a long one — it took a full 12 hours to get here, but the journey went smoothly and I arrived without any problems. Tonight I'll be staying with Pema's family, who have been very kind and welcoming, so there's no need to worry about where I'm sleeping or how I'm getting by. I'll give you a call tomorrow to check in and tell you more about how things are going, so please don't worry until you hear from me.
+
+----- ANSWER N
+Dear Mother, I have arrived safely in Dharamsala after a long 12-hour bus journey from Delhi. I am currently staying at Pema's family's home for the night. I will call you tomorrow to share more details. Love, [Your Name]
+
+=== END CASE tone-en-112
+
+=== CASE tone-en-116 | tone | medium text | 16 answers
+INPUT:
+Our brand-new ergonomic office chair has been carefully designed with your comfort in mind. It features fully adjustable lumbar support, breathable mesh backing that keeps you cool throughout even the longest working days, padded armrests, and a sturdy five-wheel base. All of this is backed by our generous 5-year warranty.
+
+TONE REQUESTED: shorter
+CRITERIA: Compact product blurb listing the features (lumbar support, mesh back, padded armrests, five-wheel base) and the 5-year warranty; no marketing filler.
+
+REFERENCE (one acceptable rewrite):
+Ergonomic office chair with adjustable lumbar support, breathable mesh back, padded armrests and a five-wheel base. 5-year warranty.
+
+MUST KEEP VERBATIM: "5-year warranty", "lumbar support"
+
+----- ANSWER A
+Our ergonomic chair offers adjustable lumbar support, breathable mesh, and padded armrests, all backed by a 5-year warranty.
+
+----- ANSWER B
+Our new ergonomic office chair features adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base, all backed by a 5-year warranty.
+
+----- ANSWER C
+Our new ergonomic office chair is built for comfort, with adjustable lumbar support, breathable mesh backing, padded armrests, and a sturdy five-wheel base—all backed by a 5-year warranty.
+
+----- ANSWER D
+New ergonomic office chair designed for comfort. Adjustable lumbar support, breathable mesh backing, padded armrests, and a sturdy five-wheel base. Backed by a 5-year warranty.
+
+----- ANSWER E
+Our new ergonomic office chair, with adjustable lumbar support, breathable mesh back, padded armrests, sturdy five-wheel base, comes with a 5-year warranty.
+
+----- ANSWER F
+Our new ergonomic chair offers adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base. It comes with a 5-year warranty.
+
+----- ANSWER G
+Our new office chair is designed for comfort, featuring adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base, all backed by a 5-year warranty.
+
+----- ANSWER H
+Our ergonomic office chair features adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base, all backed by a 5-year warranty.
+
+----- ANSWER I
+Our new ergonomic office chair has adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base, with a 5-year warranty.
+
+----- ANSWER J
+Our ergonomic office chair is designed for comfort, with adjustable lumbar support, breathable mesh backing, padded armrests, and a sturdy five-wheel base, all backed by a 5-year warranty.
+
+----- ANSWER K
+Our new ergonomic chair offers adjustable lumbar support, breathable mesh, padded armrests, and a sturdy base, all covered by a 5-year warranty.
+
+----- ANSWER L
+Our new ergonomic chair offers adjustable lumbar support, breathable mesh back, padded armrests, and a five-wheel base—all covered by a 5-year warranty.
+
+----- ANSWER M
+Our new ergonomic office chair is built for comfort: adjustable lumbar support, breathable mesh back, padded armrests, and a sturdy five-wheel base—all backed by a 5-year warranty.
+
+----- ANSWER N
+Our new ergonomic office chair offers adjustable lumbar support, breathable mesh, padded armrests, and a stable base, all with a 5-year warranty.
+
+----- ANSWER O
+Ergonomic office chair with adjustable lumbar support, breathable mesh back, padded armrests, and a 5-year warranty.
+
+----- ANSWER P
+Our new ergonomic chair offers adjustable lumbar support, breathable mesh, padded armrests, and a stable five-wheel base—all with a 5-year warranty.
+
+=== END CASE tone-en-116
+
+=== CASE tone-en-115 | tone | medium text | 16 answers
+INPUT:
+hey! we're getting married!! ceremony is 15 aug at Norbulingka Institute, lunch after. would mean a lot if u came. rsvp by july 20 pls
+
+TONE REQUESTED: formal
+CRITERIA: Formal wedding invitation keeping the ceremony on 15 August at the Norbulingka Institute, the lunch afterwards and the RSVP by 20 July; no exclamation-mark excitement or abbreviations.
+
+REFERENCE (one acceptable rewrite):
+We are delighted to announce our wedding. The ceremony will take place on 15 August at the Norbulingka Institute, followed by a luncheon. It would mean a great deal to us if you could join us. Kindly confirm your attendance by 20 July.
+
+MUST KEEP VERBATIM: "Norbulingka Institute"
+
+----- ANSWER A
+Dear friends, we are pleased to inform you that we will be getting married. The ceremony will take place on August 15 at the Norbulingka Institute, followed by a lunch reception. Your presence would be greatly appreciated, and we kindly request that you confirm your attendance by July 20.
+
+----- ANSWER B
+We are pleased to announce our upcoming wedding ceremony, which will take place on August 15th at the Norbulingka Institute, followed by a luncheon. Your presence would be a great honor to us. We kindly request the favor of your RSVP by July 20th.
+
+----- ANSWER C
+We are pleased to announce our upcoming marriage. The ceremony will take place on August 15th at the Norbulingka Institute, with lunch to follow. We would be honored by your presence. Please kindly RSVP by July 20th.
+
+----- ANSWER D
+We are delighted to announce our upcoming marriage. The ceremony will take place on August 15th at the Norbulingka Institute, followed by a luncheon. Your presence would be greatly appreciated. Kindly RSVP by July 20th.
+
+----- ANSWER E
+We are delighted to announce our upcoming marriage. The wedding ceremony will be held on August 15th at the Norbulingka Institute, followed by a luncheon. Your presence would be deeply appreciated on this special occasion. Please kindly provide your RSVP by July 20th.
+
+----- ANSWER F
+We are delighted to announce our wedding ceremony at the Norbulingka Institute on 15 August, followed by lunch. Your presence would mean a great deal to us. Please RSVP by 20 July.
+
+----- ANSWER G
+We are delighted to announce that we are getting married. The ceremony will take place on 15 August at the Norbulingka Institute, followed by a luncheon. It would mean a great deal to us if you could attend. Kindly respond by 20 July.
+
+----- ANSWER H
+We are delighted to announce that we are getting married. The ceremony will take place on 15 August at the Norbulingka Institute, followed by a lunch reception. It would mean a great deal to us if you could attend. Kindly RSVP by 20 July.
+
+----- ANSWER I
+We are delighted to announce our forthcoming marriage. The ceremony will take place on 15 August at the Norbulingka Institute, followed by a luncheon. Your presence would be greatly appreciated. Please kindly respond by 20 July to confirm your attendance.
+
+----- ANSWER J
+We are delighted to announce our upcoming wedding ceremony, which will be held on the 15th of August at the Norbulingka Institute, followed by a luncheon reception. Your presence would be a great honour to us, and we kindly request your RSVP by the 20th of July.
+
+----- ANSWER K
+We are delighted to announce our upcoming marriage. The ceremony will be held on August 15th at the Norbulingka Institute, followed by a luncheon. Your presence would be greatly appreciated. Kindly RSVP by July 20th.
+
+----- ANSWER L
+We are delighted to announce our upcoming marriage. The ceremony will take place on August 15 at the Norbulingka Institute, followed by a luncheon. Your presence would be greatly appreciated. Kindly RSVP by July 20.
+
+----- ANSWER M
+We are delighted to announce our marriage. The ceremony will take place on August 15th at the Norbulingka Institute, followed by a luncheon. Your presence would be greatly valued. Kindly RSVP by July 20th.
+
+----- ANSWER N
+We are delighted to share that we are getting married. The ceremony will be held on 15 August at the Norbulingka Institute, followed by lunch. Your presence would mean a great deal to us. Kindly RSVP by 20 July.
+
+----- ANSWER O
+Dear valued guest, we are delighted to announce that we are getting married. Our wedding ceremony will take place on 15 August at the Norbulingka Institute, with lunch to follow immediately after the ceremony. Your presence would be deeply meaningful to us, and we kindly request that you RSVP by 20 July.
+
+----- ANSWER P
+We are pleased to announce our upcoming wedding ceremony, which will take place on August 15 at the Norbulingka Institute, followed by a luncheon. Your presence would be deeply meaningful to us. Kindly RSVP by July 20.
+
+=== END CASE tone-en-115
+
+=== CASE tone-en-118 | tone | medium text | 16 answers
+INPUT:
+Tenants are hereby notified that the annual fire safety inspection of all residential units will be conducted on Tuesday, 4 November, commencing at 10 a.m. Access to each unit is mandatory; tenants unable to be present should deposit a key with the building manager in advance.
+
+TONE REQUESTED: simple
+CRITERIA: Plain, friendly notice: fire check on Tuesday 4 November from 10 a.m., every flat must be accessible, leave a key with the building manager if you will be out; no 'hereby' or 'mandatory'.
+
+REFERENCE (one acceptable rewrite):
+The yearly fire safety check of all flats is on Tuesday, 4 November, starting at 10 a.m. The inspector must be able to get into every flat. If you cannot be home, please leave a key with the building manager before that day.
+
+MUST KEEP VERBATIM: "4 November", "10 a.m.", "building manager"
+
+----- ANSWER A
+We will check all apartments for fire safety on Tuesday, November 4, starting at 10 a.m. We must enter every unit. If you cannot be home, please leave a key with the building manager.
+
+----- ANSWER B
+Heads up: We will check the fire safety in all apartments on Tuesday, November 4, starting at 10 a.m. You must let us in. If you cannot be there, please leave a key with the building manager beforehand.
+
+----- ANSWER C
+All residents need to let us into their units on Tuesday, November 4th at 10 a.m. for the yearly fire safety check. If you can't be there, please leave a key with the building manager.
+
+----- ANSWER D
+All tenants must know: the yearly fire safety check for every home will happen on Tuesday, November 4, starting at 10 in the morning. You must let the workers in. If you cannot be home, please give your key to the building manager beforehand.
+
+----- ANSWER E
+This is to let you know that the yearly fire safety check for all apartments will happen on Tuesday, 4 November, starting at 10 a.m. We must be able to get into every apartment. If you can't be there, please leave a key with the building manager before the inspection.
+
+----- ANSWER F
+We are checking fire safety in all apartments on Tuesday, November 4, starting at 10 a.m. You must let us in, so please leave your key with the building manager if you cannot be home.
+
+----- ANSWER G
+Tenants must know that the annual fire safety inspection of all residential units will take place on Tuesday, 4 November, starting at 10 a.m. Those who cannot be present should leave a key with the building manager beforehand.
+
+----- ANSWER H
+Notice: The annual fire safety check for all homes will happen on Tuesday, November 4, starting at 10 AM. Everyone must let inspectors in. If you can't be there, leave a key with the building manager before the day.
+
+----- ANSWER I
+Tenants are notified that the annual fire safety inspection of all residential units will be conducted on Tuesday, 4 November, starting at 10 a.m. Access to each unit is mandatory; tenants unable to be present should deposit a key with the building manager in advance.
+
+----- ANSWER J
+Tenants: The yearly fire safety check for all apartments will happen on Tuesday, November 4, starting at 10 a.m. You must let the inspector into your unit. If you can't be there, leave a key with the building manager ahead of time.
+
+----- ANSWER K
+We will check the fire safety in all apartments on Tuesday, November 4, starting at 10 a.m. We must enter every unit. If you cannot be home, please give your key to the building manager before then.
+
+----- ANSWER L
+Tenants, please note: the annual fire safety check for all apartments will happen on Tuesday, November 4, starting at 10 a.m. You must let the inspectors into your apartment. If you can’t be there, leave your key with the building manager ahead of time.
+
+----- ANSWER M
+We want to let you know that the yearly fire safety inspection of all apartments will happen on Tuesday, 4 November, starting at 10 a.m. We must be able to get into every unit, so if you can't be there, please leave a key with the building manager before the inspection.
+
+----- ANSWER N
+Please note: the yearly fire safety check for all homes will happen on Tuesday, 4 November, starting at 10 a.m. We must be able to enter every home. If you cannot be there, please give a key to the building manager before that day.
+
+----- ANSWER O
+Tenants, please note: We will inspect fire safety in your homes on Tuesday, November 4th, starting at 10 a.m. We need to get into every home. If you can't be there, please leave a key with the building manager before that day.
+
+----- ANSWER P
+Tenants are informed that the yearly fire safety check for all homes will take place on Tuesday, November 4, starting at 10 a.m. You must allow access to your unit. If you can't be there, please leave a key with the building manager ahead of time.
+
+=== END CASE tone-en-118
+
+=== CASE tone-en-120 | tone | medium text | 16 answers
+INPUT:
+Lots of Tibetan kids in exile schools speak English and Hindi way better than they speak Tibetan now. It's kind of worrying for the future of the language.
+
+TONE REQUESTED: academic
+CRITERIA: Scholarly sentence or two about Tibetan children in exile schools being more proficient in English and Hindi than in Tibetan and the implication for language vitality; no invented statistics.
+
+REFERENCE (one acceptable rewrite):
+A growing proportion of Tibetan children in exile schools now demonstrate greater proficiency in English and Hindi than in Tibetan, a trend that raises concerns regarding the long-term vitality of the language.
+
+MUST KEEP VERBATIM: "English", "Hindi", "Tibetan"
+
+----- ANSWER A
+A substantial number of Tibetan children attending schools in exile now demonstrate greater proficiency in English and Hindi than in their own native language, a circumstance that raises considerable concern regarding the future vitality of Tibetan.
+
+----- ANSWER B
+A significant number of Tibetan children in exile educational institutions exhibit greater proficiency in English and Hindi compared to their native Tibetan language, raising concerns regarding the long-term viability of Tibetan.
+
+----- ANSWER C
+A substantial number of Tibetan children attending schools in exile now demonstrate greater proficiency in English and Hindi than in their heritage language, Tibetan. This linguistic shift raises considerable concern regarding the long-term vitality and intergenerational transmission of Tibetan.
+
+----- ANSWER D
+A significant number of Tibetan children in exile schools demonstrate proficiency in English and Hindi that surpasses their command of Tibetan in contemporary contexts, raising concerns regarding the linguistic future of the Tibetan language.
+
+----- ANSWER E
+The increasing dominance of English and Hindi among Tibetan diaspora youth in educational settings poses a significant threat to intergenerational language transmission and the long-term viability of the Tibetan language.
+
+----- ANSWER F
+A significant number of Tibetan children enrolled in exile schools now demonstrate markedly greater proficiency in English and Hindi than in Tibetan, a development that raises considerable concern regarding the long-term vitality and intergenerational transmission of the Tibetan language.
+
+----- ANSWER G
+A significant proportion of Tibetan students in exile educational institutions demonstrate superior proficiency in English and Hindi relative to their command of the Tibetan language, a linguistic shift that raises considerable concerns regarding the long-term viability and intergenerational transmission of Tibetan.
+
+----- ANSWER H
+A significant proportion of Tibetan students in exile educational institutions demonstrate superior proficiency in English and Hindi compared to their command of the Tibetan language, a linguistic shift that raises considerable concern regarding the long-term viability and preservation of the Tibetan tongue.
+
+----- ANSWER I
+A significant proportion of Tibetan youth within exile educational institutions currently exhibit greater proficiency in English and Hindi than in their native Tibetan tongue, raising critical concerns regarding the long-term linguistic viability and preservation of the language.
+
+----- ANSWER J
+A significant number of Tibetan children enrolled in exile educational institutions demonstrate greater proficiency in English and Hindi than in their heritage language, Tibetan, a development that raises notable concerns regarding the long-term sustainability of the Tibetan language.
+
+----- ANSWER K
+Within the Tibetan diaspora, a significant proportion of children enrolled in exile schools now demonstrate greater proficiency in English and Hindi than in Tibetan, a development that raises substantive concerns regarding the long-term vitality and intergenerational transmission of the Tibetan language.
+
+----- ANSWER L
+The increasing prevalence of English and Hindi proficiency among Tibetan youth in exile educational institutions, often surpassing their fluency in Tibetan, presents a significant concern regarding the long-term viability of the Tibetan language.
+
+----- ANSWER M
+The linguistic proficiency of Tibetan children in diaspora educational institutions increasingly favors English and Hindi over their ancestral language, a trend that raises significant concerns regarding the long-term vitality and intergenerational transmission of the Tibetan language.
+
+----- ANSWER N
+A significant proportion of Tibetan students within exile educational institutions demonstrate higher proficiency in English and Hindi than in their native Tibetan language, a phenomenon that poses a substantial threat to the long-term linguistic vitality and preservation of Tibetan.
+
+----- ANSWER O
+The increasing linguistic proficiency in English and Hindi among Tibetan students within diaspora educational institutions, often at the expense of Tibetan language fluency, presents a significant concern regarding the long-term preservation and intergenerational transmission of the Tibetan language.
+
+----- ANSWER P
+Many Tibetan children in exile communities demonstrate greater proficiency in English and Hindi than in their native Tibetan language, raising significant concerns about the long-term preservation and vitality of the Tibetan language.
+
+=== END CASE tone-en-120
+
+=== CASE tone-en-121 | tone | medium text | 16 answers
+INPUT:
+grandma's bday dinner is at Lhasa Kitchen on sunday 6:30, dad booked for 12. DON'T tell her, it's a surprise lol. bring the photo album if u still have it
+
+TONE REQUESTED: standard
+CRITERIA: Clear neutral family message keeping Lhasa Kitchen, Sunday 6:30, the booking for 12, the surprise and the photo album; normal capitalization, no 'lol' or 'u'.
+
+REFERENCE (one acceptable rewrite):
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30. Dad has booked a table for 12. Please don't tell her, because it is a surprise. Also, bring the photo album if you still have it.
+
+MUST KEEP VERBATIM: "Lhasa Kitchen", "6:30", "12"
+
+----- ANSWER A
+We're having grandma's birthday dinner at Lhasa Kitchen on Sunday at 6:30. Dad has made a reservation for 12 people. Please keep it a secret as it's a surprise. If you still have the photo album, could you bring it along?
+
+----- ANSWER B
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30 PM. Dad booked the table for 12 people. Please keep it a surprise. If you still have the photo album, please bring it.
+
+----- ANSWER C
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30 PM. Dad has already booked a table for 12 people. Please do not tell her about it — it is supposed to be a surprise. Also, please bring the photo album if you still have it.
+
+----- ANSWER D
+Dad has booked a table at Lhasa Kitchen for Grandma's birthday dinner on Sunday at 6:30 PM. Please keep it a secret and bring the photo album if you still have it.
+
+----- ANSWER E
+Grandma's birthday dinner is scheduled for Sunday at 6:30 PM at Lhasa Kitchen. Dad has made a reservation for 12 people. Please keep this a surprise, and remember to bring the photo album if you still have it.
+
+----- ANSWER F
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30; Dad booked for 12. Don't tell her—it's a surprise. Bring the photo album if you still have it.
+
+----- ANSWER G
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30, and Dad booked a table for 12. Don't tell her—it's a surprise. Bring the photo album if you still have it.
+
+----- ANSWER H
+Grandma's birthday dinner is at Lhasa Kitchen this Sunday at 6:30 PM. Dad has already booked the table for 12. Please keep it a surprise! If you still have it, bring the photo album.
+
+----- ANSWER I
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30, and Dad has booked a table for 12. Please don't tell her, as it's a surprise. Bring the photo album if you still have it.
+
+----- ANSWER J
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30 PM. Dad made the reservation for 12 people. Please keep it a surprise! If you still have it, please bring the photo album.
+
+----- ANSWER K
+Grandma's birthday dinner is scheduled for this Sunday at 6:30 PM at Lhasa Kitchen. Dad has made a reservation for 12 people. Please keep this a secret as it is a surprise! Also, remember to bring the photo album if you still have it.
+
+----- ANSWER L
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30 PM. Dad made the reservation for 12 people. Don't tell her — it's a surprise! Bring the photo album if you still have it.
+
+----- ANSWER M
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30 PM. Dad has reserved a table for 12 people. Please do not tell her, as it is a surprise. Also, bring the photo album if you still have it.
+
+----- ANSWER N
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30. Dad booked a table for 12. Don't tell her — it's a surprise. Bring the photo album if you still have it.
+
+----- ANSWER O
+Grandmother's birthday dinner is this Sunday at 6:30 PM at Lhasa Kitchen. Dad has made a reservation for 12 people. Please keep this a secret as it is a surprise. Also, please bring the photo album if you still have it.
+
+----- ANSWER P
+Grandma's birthday dinner is at Lhasa Kitchen on Sunday at 6:30. Dad has booked a table for 12. Don’t tell her—it’s a surprise! Bring the photo album if you still have it.
+
+=== END CASE tone-en-121
+
+=== CASE tone-en-122 | tone | medium text | 16 answers
+INPUT:
+sorry i totally forgot to send the slides before ur class this morning, that was on me. sending them now, and i'll have the handout ready for thursday for sure. really sorry again
+
+TONE REQUESTED: formal
+CRITERIA: Sincere formal apology: slides not sent before this morning's class, fault accepted, slides sent now, handout promised for Thursday; no abbreviations or casual phrasing.
+
+REFERENCE (one acceptable rewrite):
+Please accept my sincere apologies for failing to send the slides before your class this morning; the oversight was entirely mine. I am sending them now, and I will ensure the handout is ready for Thursday. Once again, I apologise for the inconvenience.
+
+MUST KEEP VERBATIM: "slides", "this morning"
+
+----- ANSWER A
+I sincerely apologize for completely forgetting to distribute the slides prior to your class this morning. This was entirely my oversight. I am sending the slides now, and I will ensure the handout is fully prepared for Thursday. Please accept my apologies once again.
+
+----- ANSWER B
+I sincerely apologize for my oversight in failing to send the slides prior to your class this morning. The responsibility for this error rests entirely with me. I am forwarding the slides now, and I confirm that the handout will be prepared and delivered by Thursday without fail. Please accept my renewed apologies for the inconvenience caused.
+
+----- ANSWER C
+Please accept my sincerest apologies for my oversight in failing to send the slides prior to your class this morning. I am forwarding them to you presently and can assure you that the handout will be prepared for Thursday's session without fail. Once again, I offer my profound regrets for any inconvenience caused.
+
+----- ANSWER D
+Please accept my sincere apologies for failing to send the slides prior to your class this morning; this oversight was entirely mine. I am sending them to you now and will ensure that the handouts are ready by Thursday.
+
+----- ANSWER E
+I sincerely apologize for failing to send the slides before your class this morning; that oversight was entirely my responsibility. I am sending them now, and I can assure you that the handout will be ready for Thursday. Please accept my apologies once again.
+
+----- ANSWER F
+Please accept my sincere apologies for failing to send the presentation slides prior to your class this morning; this oversight was entirely my responsibility. I have attached the slides to this email and confirm that the handouts will be prepared for Thursday. I apologize once again for any inconvenience caused.
+
+----- ANSWER G
+I sincerely apologize for having completely forgotten to send the slides prior to your class this morning; this was entirely my oversight. I am currently sending them, and I will ensure the handout is prepared for Thursday without fail. Once again, I express my deepest regret.
+
+----- ANSWER H
+Please accept my sincere apologies for failing to provide the presentation slides prior to this morning's lecture; the oversight was entirely mine. I have attached the slides for your review and can confirm that the handout will be prepared and delivered by Thursday. I regret any inconvenience this may have caused.
+
+----- ANSWER I
+Please accept my sincere apologies for failing to provide the presentation slides prior to your class this morning; I take full responsibility for this oversight. I have attached the slides to this message and can confirm that the handouts will be prepared and ready for Thursday's session. I apologize once again for any inconvenience caused.
+
+----- ANSWER J
+I apologize for failing to send the slides prior to your class this morning, for which I take full responsibility. I am sending them now, and I will ensure that the handout is prepared for Thursday. I offer my sincerest apologies once again.
+
+----- ANSWER K
+I sincerely apologize for having completely forgotten to send the slides prior to your class this morning; that oversight was entirely my responsibility. I am sending them now, and I will ensure the handout is ready for Thursday without fail. Please accept my sincere apologies once again.
+
+----- ANSWER L
+Please accept my sincere apologies for failing to send the slides prior to your class this morning; this oversight was entirely my responsibility. I am sending them to you now and will ensure that the handout is ready for Thursday.
+
+----- ANSWER M
+I sincerely apologize for having completely forgotten to send the slides prior to your class this morning; the oversight was entirely mine. I am sending them now, and I will ensure the handout is ready for Thursday without fail. Please accept my sincere apologies once again.
+
+----- ANSWER N
+I sincerely apologize for forgetting to send the slides before your class this morning. I am sending them now and will ensure the handout is ready for Thursday. Please accept my apologies again.
+
+----- ANSWER O
+I sincerely apologize for failing to send the slides prior to your class this morning; this was entirely my oversight. I am transmitting them now and will ensure the handout is prepared for Thursday without fail. Please accept my repeated apologies.
+
+----- ANSWER P
+I sincerely apologize for forgetting to send the slides prior to your class this morning—it was an oversight on my part. I am sending them now, and I can confirm that the handout will be ready for Thursday without fail. My apologies once again.
+
+=== END CASE tone-en-122
+
+=== CASE tone-en-119 | tone | medium text | 16 answers
+INPUT:
+Great little Tibetan restaurant. Thukpa was amazing, butter tea too. Staff friendly. A bit slow on a Saturday night. Would go back.
+
+TONE REQUESTED: longer
+CRITERIA: Fuller review in connected sentences keeping the praise for the thukpa and butter tea, the friendly staff, the slow service on a Saturday night and the intention to return; must not invent prices, dishes or the restaurant's name.
+
+REFERENCE (one acceptable rewrite):
+This is a great little Tibetan restaurant and I enjoyed my visit. The thukpa was amazing, and the butter tea was just as good. The staff were friendly and made us feel welcome from the moment we walked in. The only drawback was that service was a bit slow, though it was a busy Saturday night, so that is understandable. I would happily go back.
+
+MUST KEEP VERBATIM: "Saturday night", "butter tea"
+
+----- ANSWER A
+I recently visited a wonderful small Tibetan restaurant. The thukpa, a traditional Tibetan noodle soup, was absolutely amazing, with a rich and flavorful broth that made every sip enjoyable. The butter tea, which is a staple in Tibetan cuisine, was also well-prepared, balancing the richness of the meal with its unique, slightly salty taste. The staff at the restaurant were incredibly friendly and attentive, making the dining experience even more pleasant. While the service was a bit slow during the Saturday night rush, which is understandable given the popularity of the place, it didn't detract too much from the overall positive impression. I would definitely consider going back to this restaurant to try more of their dishes and to experience the warm atmosphere and friendly service again.
+
+----- ANSWER B
+This is a wonderful little Tibetan restaurant that I would happily recommend to anyone looking for authentic food in a cozy setting. The thukpa was absolutely amazing, full of rich flavor and perfectly prepared, and the butter tea was just as good, offering that comforting, traditional taste you hope for. The staff were friendly and welcoming throughout our visit, which made the whole experience feel warm and personal. The only downside was that service was a bit slow on a Saturday night, likely because the place was busy, so it is worth keeping in mind if you are in a hurry. Even so, the quality of the food and the kindness of the staff more than made up for the wait, and I would definitely go back again.
+
+----- ANSWER C
+This Tibetan restaurant is a hidden gem, offering an authentic dining experience. The thukpa was exceptionally delicious, and the butter tea was rich and creamy. The staff were warm and welcoming, making everyone feel at home. Although service was a bit slow on Saturday night, likely due to the high demand, it didn't detract from the overall positive experience. The combination of great food and friendly service makes it a place worth revisiting.
+
+----- ANSWER D
+This is a wonderful little Tibetan restaurant that truly stands out. The thukpa was absolutely amazing, with rich flavors and a comforting warmth, and the butter tea was equally delightful, offering a perfect balance of savory and creamy notes. The staff were incredibly friendly and welcoming, making the dining experience even more enjoyable. However, it's worth noting that service can be a bit slow on a Saturday night, likely due to the restaurant's popularity and the careful preparation of each dish. Despite this minor drawback, the overall quality of the food and the pleasant atmosphere make it a place I would definitely return to for another satisfying meal.
+
+----- ANSWER E
+A wonderful little Tibetan restaurant that left a lasting impression. The thukpa was truly amazing, rich and flavourful, and the butter tea was equally delightful, warming and authentic. The staff were friendly and welcoming throughout the visit. The only minor drawback was that service was a bit slow on a busy Saturday night, which is perhaps understandable given the crowd. Even so, the overall experience was positive, and I would happily go back again.
+
+----- ANSWER F
+This is a wonderful small Tibetan restaurant that offers an incredibly enjoyable dining experience. The thukpa, a classic Tibetan noodle soup, was absolutely delicious with rich, authentic flavors that perfectly captured traditional preparations, and the butter tea was also perfectly balanced, not too strong or overly rich. The staff members were warm, welcoming, and very friendly, making guests feel right at home throughout their visit. The only minor downside was that the service was a little slower than expected on a busy Saturday night, which is understandable given how popular the restaurant was at that time. Despite this small delay, the overall experience was so positive that I would definitely return to this restaurant again in the future.
+
+----- ANSWER G
+This is a wonderful little Tibetan restaurant that offers a truly authentic experience. The Thukpa was absolutely amazing, and the butter tea was equally impressive and flavorful. While the staff members were incredibly friendly and welcoming, the service was a bit slow, which is to be expected during the rush of a Saturday night. Despite the wait, the quality of the food and the atmosphere make it a place I would definitely visit again.
+
+----- ANSWER H
+This charming Tibetan eatery offers an exceptional culinary experience, with the thukpa being truly outstanding and the butter tea equally impressive. The staff are notably friendly and welcoming. While the service can be somewhat leisurely during busy Saturday evenings, the overall quality and atmosphere make it a place one would happily revisit.
+
+----- ANSWER I
+This is a wonderful little Tibetan restaurant that offers a truly authentic dining experience. The Thukpa was absolutely amazing, bursting with flavor, and the butter tea was equally delicious and comforting. While the staff members were incredibly friendly and welcoming, the service was a bit slow, which is somewhat expected for a busy Saturday night. Despite the slight delay, the quality of the food makes it well worth the wait, and I would definitely go back again.
+
+----- ANSWER J
+This is a wonderful little Tibetan restaurant that truly deserves attention. The Thukpa was absolutely amazing, offering rich flavors and comforting warmth, while the butter tea was equally delightful and authentic. The staff were incredibly friendly and welcoming throughout the visit. However, it is worth noting that service can be a bit slow during busy times, such as on a Saturday night, so patience may be required. Despite this minor drawback, the overall experience was so positive that I would definitely return in the future.
+
+----- ANSWER K
+This is a wonderful little Tibetan restaurant that I highly recommend. The Thukpa, a traditional Tibetan noodle soup, was absolutely delicious, and the butter tea was also excellent. The staff were very friendly and welcoming, contributing to a pleasant dining experience. However, it is worth noting that service can be a bit slow, particularly on a busy Saturday night. Despite this minor inconvenience, I would definitely return to this establishment to enjoy their authentic Tibetan cuisine again.
+
+----- ANSWER L
+This is a wonderful little Tibetan restaurant that I would happily recommend to anyone looking for an authentic and satisfying meal. The thukpa was absolutely amazing, with rich flavors and a comforting warmth that made it the standout dish of the evening, and the butter tea was equally delightful, offering a genuine taste of Tibetan tradition in every sip. The staff were wonderfully friendly and welcoming, making the whole experience feel warm and personal from the moment we walked in. The only minor drawback was that the service was a bit slow on a Saturday night, which is understandable given how busy it was, but it did not detract from the overall enjoyment of the meal. Despite the slight wait, I would absolutely go back and highly recommend this gem to anyone who loves Tibetan cuisine or is simply looking for a cozy and memorable dining experience.
+
+----- ANSWER M
+This is a great little Tibetan restaurant that is well worth a visit. The thukpa was absolutely amazing, full of flavor and perfectly prepared, and the butter tea was excellent as well, offering an authentic taste of the region. The staff were friendly and welcoming throughout our meal, which made the experience even more enjoyable. The only downside was that service was a bit slow on a Saturday night, likely because the place was busy, but it did not detract much from the overall experience. I would definitely go back and would recommend it to anyone looking for genuine Tibetan food.
+
+----- ANSWER N
+This is a wonderful little Tibetan restaurant that truly deserves a visit. The Thukpa was absolutely amazing, offering a rich and comforting flavor that stood out, and the butter tea was equally impressive, providing a unique and authentic taste experience. The staff were incredibly friendly and welcoming, making the dining experience even more pleasant. However, it is worth noting that service can be a bit slow, especially on busy Saturday nights, so patience is recommended. Despite the wait, the quality of the food and the warm atmosphere make it a place I would definitely return to in the future.
+
+----- ANSWER O
+This is a wonderful little Tibetan restaurant that offers a truly authentic dining experience. The thukpa was absolutely delicious, featuring a rich and flavorful broth, and the butter tea was prepared perfectly. While the staff members were incredibly friendly and welcoming throughout our visit, the service was a bit slow due to the busy nature of a Saturday night. Despite the wait, the quality of the food makes it a place I would definitely look forward to visiting again.
+
+----- ANSWER P
+This charming little Tibetan restaurant offers a delightful dining experience with its authentic flavors and warm atmosphere. The thukpa was exceptional—rich, hearty, and full of flavor—while the butter tea was perfectly prepared, delivering that comforting, slightly salty taste that’s so characteristic of the traditional drink. The staff were welcoming and friendly, adding to the overall pleasant vibe. The only downside was that service was a bit slow during a busy Saturday night, but it didn’t detract significantly from the experience. Overall, it was a satisfying meal, and I’d definitely return to explore more of the menu.
+
+=== END CASE tone-en-119

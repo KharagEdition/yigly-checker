@@ -1,0 +1,187 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { View } from "../lib/types";
+
+const invoke = vi.fn();
+vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
+
+const { CardWindow } = await import("./CardWindow");
+
+function view(overrides: Partial<View> = {}): View {
+  return {
+    session: {
+      text: "I has a apple",
+      status: "ready",
+      honorific: null,
+      error: null,
+      errorCode: null,
+      planLimit: false,
+      checkedText: "I has a apple",
+      undoText: null,
+      redoText: null,
+      requestId: "req-1",
+      model: null,
+      provider: null,
+    },
+    cards: [
+      { id: 0, type: "grammar", original: "has", replacement: "have", explanation: "Agreement", word: { before: "has", after: "have", start: 2, end: 5 } },
+      { id: 1, type: "grammar", original: "a apple", replacement: "an apple", explanation: "Article", word: { before: "a", after: "an", start: 6, end: 7 } },
+    ],
+    pill: "found",
+    count: 2,
+    app: { id: "notepad.exe", title: "Untitled - Notepad" },
+    signedIn: true,
+    cardOpen: true,
+    docked: null,
+    focusIssue: null,
+    ...overrides,
+  };
+}
+
+beforeEach(() => invoke.mockReset().mockResolvedValue(undefined));
+afterEach(cleanup);
+
+describe("CardWindow", () => {
+  it("shows each suggestion and accepts one", async () => {
+    render(<CardWindow view={view()} />);
+    expect(screen.getByText("2 suggestions")).toBeTruthy();
+    expect(screen.getByText("have")).toBeTruthy();
+    fireEvent.click(screen.getAllByText("Accept")[0]);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 0 }));
+  });
+
+  it("Rewrite tab: picks a style, shows the versions, uses the chosen one", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "rewrite" ? Promise.resolve({ versions: ["I have an apple.", "I've got an apple."], requestId: "r" }) : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Rewrite" }));
+    fireEvent.click(screen.getByText("Formal"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: false }));
+    fireEvent.click(await screen.findByText("I've got an apple."));
+    fireEvent.click(screen.getByText("Use this"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("use_version", { text: "I've got an apple." }));
+    fireEvent.click(screen.getByText("3 more"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("rewrite", { tone: "formal", fresh: true }));
+  });
+
+  it("Translate tab: English text goes to Tibetan by default", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "translate" ? Promise.resolve({ versions: ["ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།"], requestId: "t" }) : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    fireEvent.click(screen.getByText("Translate", { selector: "button.btn" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("translate", { source: "auto", target: "bo" }));
+    expect(await screen.findByText("ང་ལ་ཀུ་ཤུ་གཅིག་ཡོད།")).toBeTruthy();
+  });
+
+  it("Humanize tab: shows why it failed", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "humanize" ? Promise.reject("Out of words for today") : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Storyteller"));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("humanize", { voice: "storyteller" }));
+    expect(await screen.findByText("Out of words for today")).toBeTruthy();
+  });
+
+  it("a hovered word's card shows only that fix and can open the rest", async () => {
+    render(<CardWindow view={view({ focusIssue: 1 })} />);
+    expect(screen.getByText("an")).toBeTruthy();
+    expect(screen.queryByText("have")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+    fireEvent.click(screen.getByText("Accept"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept", { id: 1 }));
+    fireEvent.click(screen.getByText("See all 2 suggestions"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("show_all_suggestions"));
+  });
+
+  it("a hovered word's card closes when its fix is gone", async () => {
+    render(<CardWindow view={view({ focusIssue: 7 })} />);
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("accepts all", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByText("Accept all 2"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept_all"));
+  });
+
+  it("shows why a write failed", async () => {
+    invoke.mockImplementation((cmd: string) => (cmd === "accept" ? Promise.reject("The text changed. Check again.") : Promise.resolve()));
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getAllByText("Accept")[0]);
+    expect(await screen.findByText("The text changed. Check again.")).toBeTruthy();
+  });
+
+  it("thumbs up sends at once and the pair stays filled", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByLabelText("Good result"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1" }) }));
+  });
+
+  it("closing the thumbs-down form still sends the bare thumbs down", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByLabelText("Bad result"));
+    expect(screen.getByText("What went wrong?")).toBeTruthy();
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_focusable", { focusable: true }));
+    fireEvent.click(screen.getByText("Cancel"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "down" }) }));
+  });
+
+  it("reports a problem with the check, with every suggestion", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "suggestion_report" ? Promise.resolve([{ original: "has", replacement: "have", type: "grammar", status: "pending" }]) : Promise.resolve(null),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByText("Report a problem with this check"));
+    const send = screen.getByText("Send") as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText("Tell us what went wrong"), { target: { value: "Missed a mistake" } });
+    fireEvent.click(screen.getByText("Send"));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("send_feedback", {
+        payload: expect.objectContaining({ comment: "Missed a mistake", suggestions: [expect.objectContaining({ status: "pending" })] }),
+      }),
+    );
+    expect(await screen.findByText("Thanks — we got your feedback.")).toBeTruthy();
+  });
+
+  it("sizes its window to the content", async () => {
+    // jsdom lays nothing out: give the head, tabs, body (its natural height) and foot a height each.
+    const heights = { "panel-head": 40, tabs: 30, "panel-body": 300, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(<CardWindow view={view()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", { height: 40 + 30 + 300 + 6 + 50 + 2 + 12 }));
+      // It fits, so the body never shows a scrollbar (not even while the window is resizing).
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("lets the body scroll only when the card is at its tallest", async () => {
+    const heights = { "panel-head": 40, tabs: 30, "panel-body": 900, "panel-foot": 50 } as Record<string, number>;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = heights[this.className.split(" ")[0]] ?? 0;
+      return { height, width: 0, x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const { container } = render(<CardWindow view={view()} />);
+      await waitFor(() => expect(invoke).toHaveBeenCalledWith("set_card_height", expect.anything()));
+      expect(container.querySelector(".panel")?.classList.contains("fits")).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("asks a signed-out user to sign in", () => {
+    render(<CardWindow view={view({ signedIn: false, cards: [], session: { ...view().session, status: "idle" } })} />);
+    fireEvent.click(screen.getByText("Sign in"));
+    expect(invoke).toHaveBeenCalledWith("open_settings");
+  });
+});

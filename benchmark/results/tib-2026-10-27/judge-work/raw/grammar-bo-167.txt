@@ -1,0 +1,111 @@
+grammar-bo-665 A 65 100 100 65 | khang pa honorific and concessive yang left
+grammar-bo-665 B 100 25 55 50 | all fixed; brother's actions made honorific (bzhengs, bzhes, gsungs); paragraph merged
+grammar-bo-665 C 35 75 85 40 | four errors left; brother's rising made honorific bzhengs
+grammar-bo-665 D 0 10 30 10 | no errors fixed; many new errors (dpe chungs, zer, khongs kyis, wrong particles)
+grammar-bo-665 E 35 75 85 40 | four errors left; paragraph merged; phyag ma spelling change
+grammar-bo-665 F 75 25 60 40 | gzim shag misspelled; brother's arrival phebs; broom task changed; object dropped
+grammar-bo-665 G,AJ 0 100 100 35 | input unchanged; all 6 errors left
+grammar-bo-665 I 35 65 70 35 | four errors left; phyags ma reduced to phyag (prostrate), meaning shifts
+grammar-bo-665 J 85 60 90 70 | concessive left; gra pa byed dropped; phyag mar rgyag wrong
+grammar-bo-665 K 35 100 100 45 | four errors left (khang pa, mdun tu, spyikhang, yang)
+grammar-bo-665 L 65 80 85 65 | khang pa and nyal left; paragraph merged; rtsam spelling change
+grammar-bo-665 M 15 100 100 35 | only mdun du fixed; five errors left
+grammar-bo-665 N 65 90 100 65 | mdun tu and yang left; drangs to phul, valid
+grammar-bo-665 O,AD 35 100 100 45 | four errors left
+grammar-bo-665 P 65 100 100 65 | both honorific errors left (khang pa, nyal)
+grammar-bo-665 Q 35 25 55 25 | four errors left; shads inserted mid-sentence; brother's acts made honorific
+grammar-bo-665 R 35 85 85 40 | four errors left; paragraph merged
+grammar-bo-665 S 0 85 85 30 | no errors fixed; paragraph merged
+grammar-bo-665 T 35 100 100 45 | four errors left
+grammar-bo-665 U 65 95 100 65 | khang pa and mdun tu left; rtsam spelling change
+grammar-bo-665 V 65 60 90 60 | mdun tu and yang left; khos added; phyag mo wrong; tshang mas acceptable
+grammar-bo-665 W 0 25 55 15 | no errors fixed; langs to bzhes wrong; wrong khos four times; phebs
+grammar-bo-665 X 50 100 100 55 | khang pa, nyal and yang left
+grammar-bo-665 Y 50 100 100 55 | mdun tu, dge rgan gis and yang left
+grammar-bo-665 Z 50 85 85 50 | three errors left; paragraph merged
+grammar-bo-665 AA 65 15 45 30 | broom changed to prostration; brother's acts honorific; spyil khang wrong
+grammar-bo-665 AB 85 100 100 80 | honorific gzim shag not applied
+grammar-bo-665 AC 65 85 85 60 | khang pa and yang left; paragraph merged
+grammar-bo-665 AE 85 100 100 80 | concessive yang left
+grammar-bo-665 AF 0 95 100 35 | no errors fixed; stray space before paragraph break
+grammar-bo-665 AG 50 85 85 50 | three errors left; paragraph merged
+grammar-bo-665 AH 15 100 100 35 | only spyi khang fixed; five errors left
+grammar-bo-665 AI 0 20 40 15 | no errors fixed; langs to gnas; lamp clause garbled; wrong khos
+grammar-bo-665 AK 35 100 100 45 | four errors left
+grammar-bo-665 AL 35 90 100 45 | four errors left; drangs to phul, valid
+grammar-bo-666 A,AE 70 100 100 65 | missing ergative lha mos and double shad left
+grammar-bo-666 B 0 100 100 30 | input unchanged; all 7 errors left
+grammar-bo-666 C 15 50 90 20 | only tsheg fixed; lags corrupted with Latin s; shads added after 'dug
+grammar-bo-666 D 0 85 85 30 | no errors fixed; paragraph merged
+grammar-bo-666 E 0 95 100 30 | no errors fixed; stray space before paragraph break
+grammar-bo-666 F 45 100 100 45 | four errors left (mar gi, lha mo, bag ma gi, thub gyi)
+grammar-bo-666 G 85 70 80 75 | ergative left; paragraph merged; thug changed to mjal
+grammar-bo-666 H,O,W,AI 85 100 100 80 | missing ergative lha mos left
+grammar-bo-666 I 85 85 95 80 | ergative left; byed rgyu yin changed to red
+grammar-bo-666 J,AD 70 100 100 65 | ergative and bag ma gi left
+grammar-bo-666 K,Y 55 100 100 55 | ergative, bag ma gi and double shad left
+grammar-bo-666 L 70 100 100 65 | mar gi and ergative left
+grammar-bo-666 M 55 85 85 50 | three errors left; paragraph merged
+grammar-bo-666 N 55 100 100 55 | ergative, double shad and thub gyi left
+grammar-bo-666 P 0 50 85 20 | no errors fixed; paragraph merged; extra shads after 'dug
+grammar-bo-666 Q 15 25 50 15 | ergatives corrupted to 0yis; farmer's dropped; paragraph merged
+grammar-bo-666 R 15 100 100 35 | only tsheg fixed; six errors left
+grammar-bo-666 S 15 100 100 35 | only double shad fixed; six errors left
+grammar-bo-666 T,AH 55 100 100 55 | ergative, bag ma gi and thub gyi left
+grammar-bo-666 U 55 85 85 50 | three errors left; paragraph merged
+grammar-bo-666 V 70 60 85 60 | zhig kyi and double shad left; erg on kho mo drops her; mjal
+grammar-bo-666 X 85 75 85 75 | ergative left; paragraph merged; byed to gnang
+grammar-bo-666 Z,AF 55 100 100 55 | mar gi, ergative and bag ma gi left
+grammar-bo-666 AA 85 65 85 75 | ergative avoided by restructuring with dang; paragraph merged
+grammar-bo-666 AB 55 100 100 55 | mar gi, ergative and double shad left
+grammar-bo-666 AC 55 75 85 50 | mar gi and ergative left; bag ma gi corrupted to me'i
+grammar-bo-666 AG 55 100 100 55 | mar gi, ergative and thub gyi left
+grammar-bo-666 AJ 0 50 90 20 | no errors fixed; extra shads after 'dug; needless kho tshos
+grammar-bo-667 A 0 50 85 15 | no errors fixed; stray brackets inserted; khyed rang gyi wrong
+grammar-bo-667 B 40 35 55 30 | five errors left; barley (nas) dropped twice; ngar to nga'i
+grammar-bo-667 C 65 60 80 60 | three errors left; zla ba gsum phyin wrongly made phebs
+grammar-bo-667 D 50 70 80 50 | four errors left; paragraphs merged
+grammar-bo-667 E 25 35 90 15 | six errors left; shads after 'dug; tsheg dropped before shad after nga
+grammar-bo-667 F 65 80 95 60 | three errors left; shad after salutation removed
+grammar-bo-667 G 40 90 95 40 | five errors left; needless phyag las
+grammar-bo-667 H 75 80 90 65 | kyang and nor bu kyis left; needless phebs twice
+grammar-bo-667 I 40 35 55 30 | five errors left; barley words dropped; paragraphs merged
+grammar-bo-667 J 100 50 80 85 | all fixed; many needless honorific additions (sku gzugs, sku phyag las)
+grammar-bo-667 K 10 40 65 15 | seven errors left; dictionary word dropped; double shads
+grammar-bo-667 L,AF 40 100 100 40 | five errors left (du, kyang, khong, nam, nor bu kyis)
+grammar-bo-667 M 0 20 45 10 | no errors fixed; sentence dropped; several misspellings introduced
+grammar-bo-667 N 65 55 85 55 | three errors left; shad inserted after a pha lags mid-sentence
+grammar-bo-667 O 40 55 75 35 | five errors left; barley dropped; mog mog to mo mo
+grammar-bo-667 P 50 75 95 45 | four errors left; 'gro gi made wrong gyi
+grammar-bo-667 Q 40 25 60 25 | five errors left; yod changed to 'dug four times; yin zhes corrupted
+grammar-bo-667 R 40 100 100 40 | five errors left
+grammar-bo-667 S 10 0 20 0 | text corrupted: letters dropped throughout
+grammar-bo-667 T 40 50 70 35 | five errors left; ngar to nga rang loses dative; paragraphs merged
+grammar-bo-667 U 25 100 100 30 | six errors left
+grammar-bo-667 V 0 100 100 25 | input unchanged; all 8 errors left
+grammar-bo-667 W 25 100 100 30 | six errors left
+grammar-bo-667 X 15 85 80 20 | only tsheg fixed; paragraphs merged
+grammar-bo-667 Y 65 90 100 55 | kyang, missing khong gis and nam left
+grammar-bo-667 Z 65 100 100 55 | kyang, missing khong gis and nam left
+grammar-bo-667 AA 100 25 60 55 | all fixed; heavy honorific rewrites, shads inserted, paragraphs merged
+grammar-bo-667 AB 0 0 15 10 | last two paragraphs dropped; first errors left
+grammar-bo-667 AC 50 35 65 35 | four errors left; barley dropped; shad inserted; phebs and phyag las
+grammar-bo-667 AD 65 95 100 55 | khong gis and nam left; a pha lags gyis wrong allomorph
+grammar-bo-667 AE 40 90 95 40 | five errors left; needless phebs
+grammar-bo-667 AG 50 90 95 45 | four errors left; needless phebs
+grammar-bo-667 AH 90 60 80 75 | lags du left; phyin dropped; paragraphs merged
+grammar-bo-667 AI 0 95 100 25 | no errors fixed; stray space before paragraph break
+grammar-bo-668 B 90 75 85 90 | clean text; students' kho changed to honorific khong
+grammar-bo-668 D 75 75 85 80 | teacher's own trip 'gro made honorific phebs
+grammar-bo-668 F 25 25 90 30 | double shads added after every sentence
+grammar-bo-668 G 20 20 40 20 | title and words garbled (slob 'od tsha ba, nas-nor)
+grammar-bo-668 I 75 75 95 75 | snyan misspelled smyan
+grammar-bo-668 J 25 25 80 35 | nga tshos and nga tsho broken to ngas tshos; 'dugs added
+grammar-bo-668 M 90 55 85 90 | tsho chung to tshogs chung valid; spar ba to sprad pa needless
+grammar-bo-668 O 50 60 100 60 | shad added after 'dug; tsheg removed before shad after nga
+grammar-bo-668 Q,V 90 75 85 90 | extended a week changed to gave a week, needless
+grammar-bo-668 U 75 70 95 70 | zhib corrupted with Latin b
+grammar-bo-668 W 95 80 100 95 | needless zhig added; otherwise untouched
+grammar-bo-668 X 70 70 85 70 | king's name sgam misspelled gsam
+grammar-bo-668 Y 95 80 95 95 | pha ma tshos changed to rnam pas, valid but needless
+grammar-bo-668 AB,AI 90 75 95 90 | dropped duplicate-looking tsho, valid but needless

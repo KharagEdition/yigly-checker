@@ -1,0 +1,1425 @@
+JUDGE CHUNK humanize-en-07: 20 cases (humanize-en-124 to humanize-en-144), task humanize.
+Score every answer on JH1 JH2 JH3 JH4 JH5 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JH1 JH2 JH3 JH4 JH5 | <short reason>
+
+=== CASE humanize-en-124 | humanize | short text | 16 answers
+INPUT:
+Our platform leverages cutting-edge AI to seamlessly streamline your workflow.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Our platform uses AI to simplify your workflow.
+
+----- ANSWER A
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER B
+Our AI streamlines your workflow.
+
+----- ANSWER C
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER D
+Our platform uses advanced AI to streamline your workflow.
+
+----- ANSWER E
+Our platform uses cutting-edge AI to simplify your workflow.
+
+----- ANSWER F
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER G
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER H
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER I
+Our AI simplifies your workflow.
+
+----- ANSWER J
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER K
+AI
+
+----- ANSWER L
+Our AI streamlines your workflow.
+
+----- ANSWER M
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER N
+Our platform uses AI to streamline your workflow.
+
+----- ANSWER O
+Our AI streamlines your workflow.
+
+----- ANSWER P
+Our platform uses AI to simplify your workflow.
+
+=== END CASE humanize-en-124
+
+=== CASE humanize-en-125 | humanize | short text | 16 answers
+INPUT:
+In essence, mindfulness is a journey, not a destination. It takes patience.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The sourdough starter is alive again. I'd given it up for dead, left it at the back of the fridge, and then one morning it had bubbles. Fed it. Waited. Bubbles again. Some things just need a bit of attention, it turns out.
+AI_PATTERNS PRESENT IN THE INPUT: summary_ending, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Mindfulness isn't something you finish. You keep at it, and it takes patience.
+
+----- ANSWER A
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER B
+Mindfulness isn’t something you reach and finish. It’s a process, and it needs patience.
+
+----- ANSWER C
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER D
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER E
+Mindfulness isn't something you arrive at; it's the path itself. It takes a while to get somewhere with it.
+
+----- ANSWER F
+Mindfulness is a practice, not a finish line. It takes patience.
+
+----- ANSWER G
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER H
+to
+
+wait.
+
+----- ANSWER I
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER J
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER K
+Mindfulness isn't a place you arrive at. It's a process, and it takes patience.
+
+----- ANSWER L
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER M
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER N
+Mindfulness isn't a place you arrive at. It's a practice. You have to be patient with it.
+
+----- ANSWER O
+Mindfulness is a journey, not a destination. It takes patience.
+
+----- ANSWER P
+Mindfulness isn't something you finish. It takes patience.
+
+=== END CASE humanize-en-125
+
+=== CASE humanize-en-123 | humanize | short text | 16 answers
+INPUT:
+Ultimately, the journey matters more than the destination. Every step tells a story.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, summary_ending
+
+REFERENCE (one acceptable rewrite):
+The road counts for more than where it ends, and each step along it has something to tell.
+
+----- ANSWER A
+The journey matters more than where it ends up. Each step along the way holds its own tale.
+
+----- ANSWER B
+The path itself holds more weight than where it leads. Each step leaves a story behind.
+
+----- ANSWER C
+The road itself holds more meaning than the place you arrive. Each footfall writes a chapter.
+
+----- ANSWER D
+The path itself holds more weight than the place you arrive. Each step unfolds a story.
+
+----- ANSWER E
+The journey matters more than the destination. Each step along the way carries its own story.
+
+----- ANSWER F
+The journey matters more than the destination. Each step carries its own story.
+
+----- ANSWER G
+The path itself holds more weight than the place you end up. Each step you take writes its own story.
+
+----- ANSWER H
+The journey carries more weight than the place where it ends. Every step tells a story.
+
+----- ANSWER I
+The journey holds more weight than the place you reach. Each step you take carries its own story.
+
+----- ANSWER J
+The journey unfolds, step by step, each one weaving a tale that overshadows the final destination.
+
+----- ANSWER K
+The journey matters more than the destination. Every step tells a story.
+
+----- ANSWER L
+The path unfolds beneath your feet, stone by stone, shadow by shadow. Each step carries a whisper—of dust rising, of breath falling, of time bending around the weight of movement. The end waits, distant and quiet, but the story lives here, in the sway of your stride, in the silence between footfalls.
+
+----- ANSWER M
+The journey matters more than the destination. Every step tells a story.
+
+----- ANSWER N
+And the path? It’s the one that leaves marks. Each footfall, a word in a book no one’s written yet. The end? Just a dot on a map, easy to miss. The steps—they’re the ink.
+
+----- ANSWER O
+The road unspools behind us, each mile a sentence spoken into the wind. We do not rush to the end; we linger in the going, for it is in the walking that the tale unfolds.
+
+----- ANSWER P
+The journey matters more than the destination. Every step tells a story.
+
+=== END CASE humanize-en-123
+
+=== CASE humanize-en-127 | humanize | short text | 16 answers
+INPUT:
+Furthermore, the robust framework underscores the intricate relationship between diet and mood.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+The framework shows a close relationship between diet and mood.
+
+----- ANSWER A
+The framework shows a close relationship between diet and mood.
+
+----- ANSWER B
+the
+
+complex
+
+interplay
+
+between
+
+diet
+
+and
+
+mood.
+
+----- ANSWER C
+The framework shows the complex connection between what people eat and their mood.
+
+----- ANSWER D
+The framework also traces the close connection between diet and mood.
+
+----- ANSWER E
+And the framework clearly shows the close link between diet and mood.
+
+----- ANSWER F
+The framework underscores the intricate relationship between diet and mood.
+
+----- ANSWER G
+The framework shows the relationship between diet and mood.
+
+----- ANSWER H
+The framework also highlights the relationship between diet and mood.
+
+----- ANSWER I
+The framework clarifies the relationship between diet and mood.
+
+----- ANSWER J
+This framework demonstrates the connection between diet and mood.
+
+----- ANSWER K
+The framework makes clear the precise connection between diet and mood.
+
+----- ANSWER L
+The framework demonstrates the relationship between diet and mood.
+
+----- ANSWER M
+This framework clarifies the relationship between diet and mood.
+
+----- ANSWER N
+The framework highlights the complex relationship between diet and mood.
+
+----- ANSWER O
+The framework clarifies the relationship between diet and mood.
+
+----- ANSWER P
+The framework shows a close relationship between diet and mood.
+
+=== END CASE humanize-en-127
+
+=== CASE humanize-en-129 | humanize | short text | 15 answers
+INPUT:
+It's not about working harder; it's about working smarter.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast
+
+REFERENCE (one acceptable rewrite):
+The point is to work smarter.
+
+----- ANSWER A
+Work smarter, not harder.
+
+----- ANSWER B
+Work smarter, not harder.
+
+----- ANSWER C
+Work smarter, not harder.
+
+----- ANSWER D
+Work smarter, not harder.
+
+----- ANSWER E
+Work smarter, not harder.
+
+----- ANSWER F
+Work smarter, not harder.
+
+----- ANSWER G
+Work smarter, not harder.
+
+----- ANSWER H
+Work smarter, not harder.
+
+----- ANSWER I
+Work smarter, not harder.
+
+----- ANSWER J
+Work smarter, not harder.
+
+----- ANSWER K
+Work harder. Work smarter.
+
+----- ANSWER L
+Work smarter, not harder.
+
+----- ANSWER M
+Work smarter, not harder.
+
+----- ANSWER N
+Work smarter, not harder.
+
+----- ANSWER O
+Work smarter, not harder.
+
+=== END CASE humanize-en-129
+
+=== CASE humanize-en-128 | humanize | short text | 16 answers
+INPUT:
+The old man's hands told a thousand stories — each wrinkle a chapter in his life.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+You could read the old man's life in his hands, one wrinkle at a time.
+
+----- ANSWER A
+The old man’s hands held a thousand stories. Every wrinkle on them was a chapter of his life.
+
+----- ANSWER B
+The old man's hands held a thousand stories, every wrinkle a chapter of the life he had lived.
+
+----- ANSWER C
+The old man’s hands held a thousand tales. Each wrinkle was a page, soft and worn, from his life.
+
+----- ANSWER D
+The old man's hands, etched with a thousand stories, moved like ancient maps, each wrinkle a chapter unfolding across his skin.
+
+----- ANSWER E
+The old man's hands were a map of his life, every wrinkle a line etched by experience, telling a thousand tales of love, loss, and laughter.
+
+----- ANSWER F
+The old man's hands were a map of his life, every wrinkle a story told in skin.
+
+----- ANSWER G
+The old man's hands told a thousand stories — each wrinkle a chapter in his life.
+
+----- ANSWER H
+The old man’s hands spoke volumes, every wrinkle a chapter of his life.
+
+----- ANSWER I
+The old man's hands told a thousand stories. Each wrinkle was a chapter in his life.
+
+----- ANSWER J
+The old man's hands held a thousand stories. Every wrinkle was a chapter.
+
+----- ANSWER K
+The old man's hands carried a thousand stories, each wrinkle a chapter from his life.
+
+----- ANSWER L
+His hands were maps of a long life, every wrinkle a chapter written in skin.
+
+----- ANSWER M
+to
+
+the
+
+earth,
+
+his
+
+hands
+
+moved
+
+like
+
+roots
+
+through
+
+soil,
+
+knuckled
+
+and
+
+twisted,
+
+each
+
+crease
+
+a
+
+path
+
+worn
+
+by
+
+time.
+
+----- ANSWER N
+The old man’s hands held a thousand stories, every wrinkle a chapter of his life.
+
+----- ANSWER O
+The old man's hands told a thousand stories. Every wrinkle was a chapter in his life.
+
+----- ANSWER P
+The old man's hands told a thousand stories. Every wrinkle was a chapter.
+
+=== END CASE humanize-en-128
+
+=== CASE humanize-en-126 | humanize | short text | 16 answers
+INPUT:
+Hey there! Of course. The bus to Dharamsala leaves at 6:30 a.m. Hope this helps!
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+The bus to Dharamsala leaves at 6:30 a.m.
+
+MUST KEEP VERBATIM: "Dharamsala", "6:30 a.m."
+
+----- ANSWER A
+Hi! Sure thing. The bus to Dharamsala leaves at 6:30 a.m.
+
+----- ANSWER B
+Hey! Just so you know, the bus to Dharamsala leaves at 6:30 a.m. Fingers crossed it works for you.
+
+----- ANSWER C
+The bus to Dharamsala leaves at 6:30 a.m.
+
+----- ANSWER D
+The bus to Dharamsala leaves at 6:30 a.m. Hope that helps!
+
+----- ANSWER E
+Hey, the bus to Dharamsala leaves at 6:30 a.m. Hope that helps!
+
+----- ANSWER F
+The bus to Dharamsala leaves at 6:30 a.m. Hope that helps!
+
+----- ANSWER G
+Hey! The bus to Dharamsala leaves at 6:30 a.m. Hope that helps.
+
+----- ANSWER H
+Hey! The bus to Dharamsala leaves at 6:30 a.m. Hope that helps.
+
+----- ANSWER I
+Hey! Sure thing. The bus to Dharamsala leaves at 6:30 a.m.
+
+----- ANSWER J
+The bus to Dharamsala leaves at 6:30 a.m. Hope that helps!
+
+----- ANSWER K
+Hey! Of course. The bus to Dharamsala leaves at 6:30 a.m. Hope this helps!
+
+----- ANSWER L
+Hey, no problem. The bus to Dharamsala leaves at 6:30 a.m. Let me know if you need anything else.  
+
+This version keeps the original meaning, uses plain, conversational language with contractions ("Let me know"), and maintains a warm, everyday tone. It removes the "Hope this helps!" which feels a bit formal for a personal message, replacing it with a more natural offer of further assistance. The sentence structure is simple and varied, fitting a relaxed rhythm.
+
+----- ANSWER M
+The bus to Dharamsala leaves at 6:30 a.m.
+
+----- ANSWER N
+Hey there! The bus to Dharamsala leaves at 6:30 a.m. That answers your question, right?
+
+----- ANSWER O
+The bus to Dharamsala leaves at 6:30 a.m.
+
+----- ANSWER P
+Hey! Sure thing. The bus to Dharamsala leaves at 6:30 a.m.
+
+=== END CASE humanize-en-126
+
+=== CASE humanize-en-130 | humanize | short text | 16 answers
+INPUT:
+Nestled in the Himalayas, Bhutan boasts a vibrant culture and breathtaking landscapes.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+The train was late again, which nobody mentioned because it is always late. We stood on the platform and looked at the board as if looking would change it. It did not. Eventually it came.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Bhutan sits in the Himalayas. The culture is alive, the mountains are enormous, and that is about the size of it.
+
+MUST KEEP VERBATIM: "Himalayas", "Bhutan"
+
+----- ANSWER A
+Bhutan is in the Himalayas. It has a vibrant culture and breathtaking landscapes.
+
+----- ANSWER B
+The train was late again, which nobody mentioned because it is always late. We stood on the platform and looked at the board as if looking would change it. It did not. Eventually it came.
+
+----- ANSWER C
+Bhutan sits in the Himalayas. The culture is vibrant, the landscapes breathtaking.
+
+----- ANSWER D
+Bhutan sits in the Himalayas, surrounded by mountains and a culture that feels very much alive.
+
+----- ANSWER E
+Bhutan is in the Himalayas and has a lively culture and beautiful scenery.
+
+----- ANSWER F
+The train was late again, which nobody mentioned because it is always late. We stood on the platform and looked at the board as if looking would change it. It did not. Eventually it came.
+
+Nestled in the Himalayas, Bhutan boasts a vibrant culture and breathtaking landscapes.
+
+----- ANSWER G
+Bhutan sits in the Himalayas and has a strong culture and striking views.
+
+----- ANSWER H
+Bhutan sits in the Himalayas. It has a lively culture and beautiful scenery.
+
+----- ANSWER I
+Bhutan sits in the Himalayas. It has a culture that doesn’t shout but lives in the quiet ways—how people move, speak, build. The land rises sharply, green and steep, with paths that follow old trails. You see it and feel something close to stillness.
+
+----- ANSWER J
+Bhutan sits in the Himalayas, with a culture and scenery that people talk about as if they need adjectives to survive. They do not. The country is there, and the mountains are there, and that is most of what the sentence requires.
+
+----- ANSWER K
+Bhutan sits in the Himalayas, with a culture that feels alive and scenery that takes your breath away.
+
+----- ANSWER L
+Bhutan is in the Himalayas. It has a bright culture and the landscapes are beautiful.
+
+----- ANSWER M
+Bhutan sits in the Himalayas. The culture there is distinct and the views are striking.
+
+----- ANSWER N
+Bhutan sits in the Himalayas, with its own culture and mountains that stop you where you stand.
+
+----- ANSWER O
+Bhutan sits in the Himalayas. It has a distinct culture and the scenery is striking.
+
+----- ANSWER P
+Bhutan sits in the Himalayas, with a culture of its own and mountains worth the trip.
+
+=== END CASE humanize-en-130
+
+=== CASE humanize-en-132 | humanize | short text | 16 answers
+INPUT:
+In today's digital age, data privacy has become more crucial than ever before.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Data privacy now matters more than it once did.
+
+----- ANSWER A
+In the current digital era, data privacy is a matter of greater importance than at any prior time.
+
+----- ANSWER B
+Data privacy matters more now than it did before the digital age.
+
+----- ANSWER C
+Digital data privacy requires greater attention than in previous eras.
+
+----- ANSWER D
+Data privacy has become more essential than in previous eras.
+
+----- ANSWER E
+Data privacy now demands greater attention than in earlier periods of digital development.
+
+----- ANSWER F
+In the contemporary digital era, data privacy has assumed heightened significance.
+
+----- ANSWER G
+that
+
+data
+
+privacy
+
+has
+
+become
+
+increasingly
+
+important
+
+----- ANSWER H
+Data privacy has become increasingly important in the digital era.
+
+----- ANSWER I
+The growing centrality of digital systems has made data privacy a matter of increasing urgency.
+
+----- ANSWER J
+In the digital age, data privacy has become more important than before.
+
+----- ANSWER K
+Data privacy has become increasingly significant in the current digital era.
+
+----- ANSWER L
+In the digital age, data privacy has grown more important.
+
+----- ANSWER M
+Data privacy is of increasing importance in the current digital era.
+
+----- ANSWER N
+In the contemporary digital era, data privacy has assumed heightened significance.
+
+----- ANSWER O
+Data privacy is now more essential than in previous eras of computing.
+
+----- ANSWER P
+Data privacy matters more now than it did before digital technology became so widespread.
+
+=== END CASE humanize-en-132
+
+=== CASE humanize-en-134 | humanize | short text | 16 answers
+INPUT:
+Certainly! Here's a summary: the 2024 budget totals $450,000 across 4 departments.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: chatbot_wrapper
+
+REFERENCE (one acceptable rewrite):
+The 2024 budget is $450,000 across 4 departments.
+
+MUST KEEP VERBATIM: "2024", "$450,000", "4 departments"
+
+----- ANSWER A
+The 2024 budget is $450,000. It covers 4 departments.
+
+----- ANSWER B
+The 2024 budget is $450,000 across four departments.
+
+----- ANSWER C
+The 2024 budget is $450,000 across four departments.
+
+----- ANSWER D
+The 2024 budget totals $450,000 across 4 departments.
+
+----- ANSWER E
+The 2024 budget is $450,000 across 4 departments.
+
+----- ANSWER F
+The 2024 budget totals $450,000 across 4 departments.
+
+----- ANSWER G
+The 2024 budget totals $450,000 across 4 departments.
+
+----- ANSWER H
+The 2024 budget totals $450,000 across 4 departments.
+
+----- ANSWER I
+2024 budget: $450,000 across 4 departments.
+
+----- ANSWER J
+The 2024 budget is $450,000 across four departments.
+
+----- ANSWER K
+2024 budget totals $450,000 across 4 departments.
+
+----- ANSWER L
+The 2024 budget is $450,000 across four departments.
+
+----- ANSWER M
+The 2024 budget is $450,000, split across four departments.
+
+----- ANSWER N
+The 2024 budget is $450,000 for 4 departments.
+
+----- ANSWER O
+The 2024 budget is $450,000 across 4 departments.
+
+----- ANSWER P
+The 2024 budget totals $450,000 across 4 departments.
+
+=== END CASE humanize-en-134
+
+=== CASE humanize-en-133 | humanize | short text | 16 answers
+INPUT:
+The monks' chants echoed through the valley — a timeless melody of peace and devotion.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: dramatic_dash, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The monks' chanting carried down the valley, slow and even, the way it has for a very long time.
+
+----- ANSWER A
+The monks' chants filled the valley, their timeless melody weaving a thread of peace and devotion through the air.
+
+----- ANSWER B
+The monks' chants drifted through the valley, a steady melody of peace and devotion.
+
+----- ANSWER C
+The monks' chants echoed through the valley, a timeless melody of peace and devotion.
+
+----- ANSWER D
+The monks' chants spilled out across the valley, a song of peace and devotion that seemed to have no beginning and no end.
+
+----- ANSWER E
+through
+
+the
+
+valley
+
+came
+
+the
+
+monks'
+
+chant
+
+a
+
+steady
+
+stream
+
+of
+
+sound
+
+carrying
+
+peace
+
+and
+
+prayer
+
+on
+
+its
+
+rhythm
+
+each
+
+syllable
+
+hanging
+
+in
+
+the
+
+air
+
+like
+
+smoke
+
+rising
+
+from
+
+a
+
+fire
+
+unhurried
+
+unbroken
+
+moving
+
+with
+
+the
+
+weight
+
+of
+
+centuries
+
+----- ANSWER F
+The monks' chants wove through the valley, a melody that had hummed in the air for ages, soft as a breath, steady as the river below.
+
+----- ANSWER G
+The monks were chanting, and their voices carried across the valley — a long, unhurried sound, steady as the mountains themselves.
+
+----- ANSWER H
+The monks' chants echoed through the valley. A timeless melody of peace and devotion.
+
+----- ANSWER I
+The monks' chants rolled through the valley, a timeless melody of peace and devotion.
+
+----- ANSWER J
+The monks’ chants drifted through the valley, a timeless melody of peace and devotion.
+
+----- ANSWER K
+The monks’ chants rolled through the valley, a timeless melody of peace and devotion.
+
+----- ANSWER L
+The monks chanted, and their voices carried across the valley in a long, steady melody of peace and devotion.
+
+----- ANSWER M
+The monks' chants drifted through the valley, a melody of peace and devotion that seemed to have no beginning or end.
+
+----- ANSWER N
+The monks chanted, and the sound moved out across the valley, carrying with it a peace that seemed to have no beginning.
+
+----- ANSWER O
+The monks' chants rolled out across the valley, an old melody of peace and devotion carried on the air.
+
+----- ANSWER P
+The monks' chants carried through the valley, a melody of peace and devotion that seemed to have no beginning.
+
+=== END CASE humanize-en-133
+
+=== CASE humanize-en-135 | humanize | short text | 16 answers
+INPUT:
+Studies suggest that walking 30 minutes a day can significantly elevate your mood.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Pack light. Two shirts, one pair of trousers, a jumper you can sleep in. Nobody on the trail cares what you look like, and your knees will thank you. Wash things in the evening; they dry by morning.
+AI_PATTERNS PRESENT IN THE INPUT: vague_authority, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Walk 30 minutes a day. Your mood will be noticeably better for it.
+
+MUST KEEP VERBATIM: "30 minutes"
+
+----- ANSWER A
+Walk for thirty minutes every day. It helps your mood.
+
+----- ANSWER B
+Walk half an hour a day. It lifts your mood, and the studies say so.
+
+----- ANSWER C
+Walking 30 minutes a day, studies show, lifts your mood a lot.
+
+----- ANSWER D
+Walk for half an hour. It lifts your mood.
+
+----- ANSWER E
+Walk for half an hour. It lifts your mood.
+
+----- ANSWER F
+Walking for just 30 minutes a day can boost your mood.
+
+----- ANSWER G
+Walk half an hour a day and you'll feel better for it.
+
+----- ANSWER H
+Walking for 30 minutes each day can make you feel much better, studies suggest.
+
+----- ANSWER I
+Walk 30 minutes a day. It helps your mood.
+
+----- ANSWER J
+Walk half an hour a day. It lifts your mood.
+
+----- ANSWER K
+Walk thirty minutes a day. It lifts your mood, more than you’d expect.
+
+----- ANSWER L
+Walking 30 minutes a day can lift your mood.
+
+----- ANSWER M
+Walking for 30 minutes a day can help lift your mood.
+
+----- ANSWER N
+A 30-minute walk each day can lift your mood.
+
+----- ANSWER O
+Walking 30 minutes a day lifts your mood. It’s a simple habit, and your body will thank you.
+
+----- ANSWER P
+Walk half an hour a day and your mood lifts.
+
+=== END CASE humanize-en-135
+
+=== CASE humanize-en-131 | humanize | short text | 16 answers
+INPUT:
+Moreover, drinking 2 liters of water daily fosters optimal hydration.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+Drinking 2 liters of water a day keeps you well hydrated.
+
+MUST KEEP VERBATIM: "2 liters"
+
+----- ANSWER A
+Drinking 2 liters of water a day keeps you well hydrated.
+
+----- ANSWER B
+Drinking 2 liters of water a day helps keep you well hydrated.
+
+----- ANSWER C
+Drinking two liters of water a day keeps you well hydrated.
+
+----- ANSWER D
+Drinking two liters of water every day keeps you well hydrated.  
+
+This version removes the filler connector "Moreover" and the stock vocabulary "fosters optimal hydration," replacing them with plain, conversational language ("keeps you well hydrated") that fits a warm, everyday tone. The sentence is short and direct, matching the relaxed rhythm of a personal message.
+
+----- ANSWER E
+Drinking 2 liters of water a day also keeps you well hydrated.
+
+----- ANSWER F
+Drinking 2 liters of water each day keeps you properly hydrated.
+
+----- ANSWER G
+Drinking about 2 liters of water a day keeps you well hydrated.
+
+----- ANSWER H
+Drinking 2 liters of water a day helps you stay properly hydrated.
+
+----- ANSWER I
+Drinking two liters of water a day keeps you well hydrated.
+
+----- ANSWER J
+to
+
+keep
+
+your
+
+body
+
+well-hydrated.
+
+----- ANSWER K
+And drinking 2 liters of water each day helps you stay well hydrated.
+
+----- ANSWER L
+Drinking two liters of water a day keeps you well hydrated.
+
+----- ANSWER M
+Drinking 2 liters of water each day keeps you nicely hydrated.
+
+----- ANSWER N
+Drinking 2 liters of water a day keeps you well hydrated.
+
+----- ANSWER O
+It also helps to drink about 2 liters of water every day to stay hydrated.
+
+----- ANSWER P
+Drinking 2 liters of water a day is a good way to stay properly hydrated.
+
+=== END CASE humanize-en-131
+
+=== CASE humanize-en-137 | humanize | short text | 16 answers
+INPUT:
+Not only does the Gesar epic span thousands of verses, but it also remains orally performed.
+
+VOICE REQUESTED: scholar
+AI_PATTERNS PRESENT IN THE INPUT: staged_contrast
+
+REFERENCE (one acceptable rewrite):
+The Gesar epic runs to thousands of verses and is still performed orally.
+
+MUST KEEP VERBATIM: "Gesar"
+
+----- ANSWER A
+The Gesar epic consists of thousands of verses and continues to be performed orally.
+
+----- ANSWER B
+The Gesar epic spans thousands of verses and continues to be performed orally.
+
+----- ANSWER C
+The Gesar epic spans thousands of verses and remains orally performed.
+
+----- ANSWER D
+The Gesar epic, comprising thousands of verses, continues to be transmitted through oral performance.
+
+----- ANSWER E
+The Gesar epic comprises thousands of verses and continues to be transmitted through oral performance.
+
+----- ANSWER F
+The Gesar epic spans thousands of verses and remains orally performed.
+
+----- ANSWER G
+The Gesar epic extends over thousands of verses and remains in oral performance.
+
+----- ANSWER H
+The Gesar epic comprises thousands of verses and continues to be performed orally.
+
+----- ANSWER I
+The Gesar epic comprises thousands of verses and continues to be transmitted through oral performance.
+
+----- ANSWER J
+The Gesar epic spans thousands of verses, and it is still performed orally.
+
+----- ANSWER K
+The Gesar epic is a lengthy work comprising thousands of verses and continues to be performed orally.
+
+----- ANSWER L
+The Gesar epic comprises thousands of verses and continues to be performed orally.
+
+----- ANSWER M
+The Gesar epic comprises thousands of verses and continues to be performed orally.
+
+----- ANSWER N
+The Gesar epic comprises thousands of verses and continues to be performed orally.
+
+----- ANSWER O
+The Gesar epic consists of thousands of verses and is also performed orally.
+
+----- ANSWER P
+The Gesar epic spans thousands of verses and is still performed orally.
+
+=== END CASE humanize-en-137
+
+=== CASE humanize-en-138 | humanize | short text | 16 answers
+INPUT:
+Overall, the Mekong is a vibrant lifeline. It weaves through six countries, nurturing millions.
+
+VOICE REQUESTED: storyteller
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, stock_vocabulary, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The Mekong runs through six countries, and millions of people live by what it gives them.
+
+MUST KEEP VERBATIM: "Mekong", "six countries"
+
+----- ANSWER A
+through six countries, the Mekong flows—wide and brown, glinting under the sun. It carries silt and stories, feeding villages, fields, forests. Millions drink from it, fish in it, plant by its shifting banks. A river alive, not just with water, but with movement, with breath.
+
+----- ANSWER B
+The Mekong flows like a vibrant lifeline through six countries, nurturing millions.
+
+----- ANSWER C
+The Mekong flows through six countries, a living artery that sustains millions of lives along its path.
+
+----- ANSWER D
+The Mekong runs through six countries and feeds millions of people along the way.
+
+----- ANSWER E
+The Mekong River pulses with life, flowing through six countries, its waters nourishing millions along its path.
+
+----- ANSWER F
+The Mekong threads through six countries, a river that feeds millions.
+
+----- ANSWER G
+The Mekong runs like a living thread through six nations, feeding millions along its path.
+
+----- ANSWER H
+The Mekong runs through six countries, a lifeline for the millions who live along its banks. Its water moves from one nation to the next, feeding the people it passes.
+
+----- ANSWER I
+The Mekong flows through six countries, acting as a lifeline that sustains millions of people along its path.
+
+----- ANSWER J
+The Mekong River flows, a bright thread of life. It winds its way through six nations, feeding the lives of countless people.
+
+----- ANSWER K
+The Mekong runs like a living vein, threading through six nations and feeding millions along its path.
+
+----- ANSWER L
+The Mekong is a lively lifeline. It winds through six countries, feeding millions.
+
+----- ANSWER M
+The Mekong is a lifeline. It winds through six countries, sustaining the millions who live along its banks.
+
+----- ANSWER N
+The Mekong moves through six countries, carrying life to millions along its banks.
+
+----- ANSWER O
+The Mekong is a lifeline that runs through six countries, feeding millions along its path.
+
+----- ANSWER P
+The Mekong is a lifeline. It runs through six countries, and millions of people live off its waters.
+
+=== END CASE humanize-en-138
+
+=== CASE humanize-en-140 | humanize | short text | 16 answers
+INPUT:
+Let's delve into the intricate world of Tibetan calligraphy.
+
+VOICE REQUESTED: custom
+VOICE_SAMPLE (style reference only):
+Thanks for reading along this month. I've been thinking a lot about how we keep small habits going when life gets loud. No answers yet, just noticing. More next time, as always.
+AI_PATTERNS PRESENT IN THE INPUT: stock_vocabulary
+
+REFERENCE (one acceptable rewrite):
+This time I want to look at Tibetan calligraphy, which has more going on in it than you'd guess.
+
+MUST KEEP VERBATIM: "Tibetan calligraphy"
+
+----- ANSWER A
+I've been looking into Tibetan calligraphy.
+
+----- ANSWER B
+Let's talk about Tibetan calligraphy.
+
+----- ANSWER C
+Tibetan calligraphy has a lot going on in its strokes and shapes. I've been looking closely at it lately. More on that soon, as always.
+
+----- ANSWER D
+Let's look at Tibetan calligraphy.
+
+----- ANSWER E
+Let's look at Tibetan calligraphy.
+
+----- ANSWER F
+I've been thinking about Tibetan calligraphy.
+
+----- ANSWER G
+Let's look at Tibetan calligraphy.
+
+----- ANSWER H
+Thanks for reading along this month. I've been thinking a lot about how we keep small habits going when life gets loud. No answers yet, just noticing. More next time, as always.
+
+----- ANSWER I
+Let's look at the world of Tibetan calligraphy.
+
+----- ANSWER J
+Let's look at Tibetan calligraphy.
+
+----- ANSWER K
+I’ve been looking at Tibetan calligraphy lately.
+
+----- ANSWER L
+I’ve been looking at Tibetan calligraphy lately.
+
+----- ANSWER M
+a
+
+look
+
+at
+
+Tibetan
+
+calligraphy
+
+lately.
+
+----- ANSWER N
+Let's look at the details of Tibetan calligraphy.
+
+----- ANSWER O
+Let's get into Tibetan calligraphy.
+
+----- ANSWER P
+Let's get into Tibetan calligraphy.
+
+=== END CASE humanize-en-140
+
+=== CASE humanize-en-139 | humanize | short text | 16 answers
+INPUT:
+Our team is passionate, dedicated, and committed to excellence in everything we do.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: reflexive_triad, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Our team cares about doing good work.
+
+----- ANSWER A
+Our team is passionate, dedicated, committed to excellence.
+
+----- ANSWER B
+Our team is passionate and dedicated to doing excellent work.
+
+----- ANSWER C
+Our team is passionate, dedicated, and committed to excellence in all we do.
+
+----- ANSWER D
+We are dedicated to excellence.
+
+----- ANSWER E
+We are dedicated to excellence.
+
+----- ANSWER F
+We work hard and aim for excellence in everything we do.
+
+----- ANSWER G
+Our team strives for excellence in everything we do.
+
+----- ANSWER H
+Our team is dedicated to excellence.
+
+----- ANSWER I
+excellence.
+
+----- ANSWER J
+Our team cares about doing good work.
+
+----- ANSWER K
+Our team is passionate, dedicated, and committed to excellence.
+
+----- ANSWER L
+Our team is dedicated to excellence.
+
+----- ANSWER M
+Our team is passionate and dedicated to excellence.
+
+----- ANSWER N
+Our team is passionate, dedicated, and committed to excellence.
+
+----- ANSWER O
+We do our work well.
+
+----- ANSWER P
+We do the work well.
+
+=== END CASE humanize-en-139
+
+=== CASE humanize-en-136 | humanize | short text | 16 answers
+INPUT:
+Dear valued customer, we are thrilled to announce our store now opens at 7 a.m.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: inflated_significance
+
+REFERENCE (one acceptable rewrite):
+Good news: the store now opens at 7 a.m.
+
+MUST KEEP VERBATIM: "7 a.m."
+
+----- ANSWER A
+Hey there, just wanted to let you know we're opening up earlier now, at 7 a.m.
+
+----- ANSWER B
+We're happy to let you know our store now opens at 7 a.m.
+
+----- ANSWER C
+Hi there, just a quick note to let you know our store now opens at 7 a.m.
+
+----- ANSWER D
+Hi there, just wanted to let you know the store’s now opening at 7 a.m.  
+
+---  
+**Breakdown of changes:**  
+- Removed "Dear valued customer" (too formal; replaced with warm, conversational "Hi there").  
+- Changed "we are thrilled to announce" to "just wanted to let you know" (plain, everyday tone).  
+- Shortened "our store now opens at 7 a.m." to "the store’s now opening at 7 a.m." (contractions for warmth, relaxed rhythm).  
+- Maintained the core information (store opening time) and kept the paragraph break.  
+
+This fits the "warm and everyday" voice, with a natural, personal feel.
+
+----- ANSWER E
+Hi there, just wanted to let you know that our store is now opening at 7 a.m.
+
+----- ANSWER F
+Hi there, we're happy to let you know our store now opens at 7 a.m.
+
+----- ANSWER G
+We’re opening at 7 a.m. now—thought you’d like to know.
+
+----- ANSWER H
+Hey there, just wanted to let you know our store now opens at 7 a.m.
+
+----- ANSWER I
+Our store's now opening at 7 a.m.
+
+----- ANSWER J
+Hi there, good news: we're now open at 7 a.m. We hope the earlier start makes things easier for you.
+
+----- ANSWER K
+Hey there! We're excited to let you know our store now opens at 7 a.m.
+
+----- ANSWER L
+Hi there, just wanted to let you know that we're now opening the store at 7 a.m.
+
+----- ANSWER M
+Hi there, just wanted to let you know that we're opening our doors a bit earlier now—starting at 7 a.m.
+
+----- ANSWER N
+Hey there, just wanted to let you know our store now opens at 7 a.m.
+
+----- ANSWER O
+Hey there, just wanted to let you know we’re opening at 7 a.m. now.
+
+----- ANSWER P
+Hi there, our store now opens at 7 a.m.
+
+=== END CASE humanize-en-136
+
+=== CASE humanize-en-141 | humanize | short text | 16 answers
+INPUT:
+It's worth noting that Tsampa, roasted barley flour, is a staple of the Tibetan diet.
+
+VOICE REQUESTED: natural
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector
+
+REFERENCE (one acceptable rewrite):
+Tsampa, roasted barley flour, is a staple of the Tibetan diet.
+
+MUST KEEP VERBATIM: "Tsampa", "roasted barley flour"
+
+----- ANSWER A
+Tsampa, which is roasted barley flour, is a staple of the Tibetan diet.
+
+----- ANSWER B
+Tsampa — roasted barley flour — is a staple of the Tibetan diet.
+
+----- ANSWER C
+Tsampa, which is roasted barley flour, is a staple in the Tibetan diet.
+
+----- ANSWER D
+You know, Tsampa, that roasted barley flour, is a really common food for Tibetans.
+
+----- ANSWER E
+Tsampa, roasted barley flour, is a staple of the Tibetan diet.
+
+----- ANSWER F
+Tsampa, which is just roasted barley flour, is a staple in Tibetan food.
+
+----- ANSWER G
+Tsampa, roasted barley flour, is a staple of the Tibetan diet.
+
+----- ANSWER H
+Tsampa is roasted barley flour, and it's a staple of the Tibetan diet.
+
+----- ANSWER I
+Tsampa, which is just roasted barley flour, is a staple of the Tibetan diet.
+
+----- ANSWER J
+Tsampa, roasted barley flour, is a staple of the Tibetan diet.
+
+----- ANSWER K
+Tsampa, or roasted barley flour, is a big part of the Tibetan diet.
+
+----- ANSWER L
+Tsampa, which is roasted barley flour, is a staple of the Tibetan diet.  
+
+(Note: The original text is already quite plain, but "It's worth noting that" was removed to fit the "warm and everyday" voice. The sentence structure is simplified, and the explanation of tsampa is integrated naturally, maintaining the core meaning. Contractions are not needed here, but the tone remains relaxed and conversational.)
+
+----- ANSWER M
+Tsampa, which is roasted barley flour, is a staple in the Tibetan diet.
+
+----- ANSWER N
+Tsampa, roasted barley flour, is a main food in the Tibetan diet.
+
+----- ANSWER O
+Tsampa, which is roasted barley flour, is a staple in the Tibetan diet.
+
+----- ANSWER P
+Tsampa is roasted barley flour, and it's a staple of the Tibetan diet.
+
+=== END CASE humanize-en-141
+
+=== CASE humanize-en-144 | humanize | short text | 16 answers
+INPUT:
+Moreover, the new policy will reduce paperwork by 40%, saving countless hours.
+
+VOICE REQUESTED: concise
+AI_PATTERNS PRESENT IN THE INPUT: filler_connector, inflated_significance
+
+REFERENCE (one acceptable rewrite):
+The new policy cuts paperwork by 40% and saves a lot of time.
+
+MUST KEEP VERBATIM: "40%"
+
+----- ANSWER A
+The new policy cuts paperwork by 40%, saving hours.
+
+----- ANSWER B
+The new policy cuts paperwork by 40%, saving countless hours.
+
+----- ANSWER C
+The new policy will cut paperwork by 40%, saving hours.
+
+----- ANSWER D
+The new policy cuts paperwork by 40%, saving many hours.
+
+----- ANSWER E
+The new policy cuts paperwork by 40%. This saves many hours.
+
+----- ANSWER F
+The new policy cuts paperwork by 40%, saving countless hours.
+
+----- ANSWER G
+The new policy cuts paperwork by 40%, saving many hours.
+
+----- ANSWER H
+The new policy cuts paperwork by 40%, saving many hours.
+
+----- ANSWER I
+The new policy cuts paperwork by 40%.
+
+----- ANSWER J
+to
+
+the
+
+new
+
+policy
+
+paperwork
+
+will
+
+drop
+
+40%
+
+saving
+
+countless
+
+hours
+
+----- ANSWER K
+The new policy cuts paperwork by 40%, saving hours.
+
+----- ANSWER L
+The new policy will reduce paperwork by 40%, saving countless hours.
+
+----- ANSWER M
+The new policy cuts paperwork by 40%, saving hours.
+
+----- ANSWER N
+The new policy cuts paperwork by 40%, saving hours.
+
+----- ANSWER O
+The new policy cuts paperwork by 40%, saving hours of time.
+
+----- ANSWER P
+The new policy cuts paperwork by 40%, saving hours.
+
+=== END CASE humanize-en-144

@@ -1,0 +1,382 @@
+import SwiftUI
+import UIKit
+import YiglyCore
+
+enum KeyboardMetrics {
+    static let barHeight: CGFloat = 44
+    /// Points the finger moves along space for each character the cursor moves (Android: 12 dp).
+    static let cursorStep: CGFloat = 12
+    static let keySpacing: CGFloat = 6
+    static let sidePadding: CGFloat = 3
+}
+
+extension Color {
+    private static func dynamic(light: UIColor, dark: UIColor) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
+
+    private static func hex(_ value: UInt32) -> UIColor {
+        UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+    }
+
+    // Light values follow the stock iOS keyboard; dark values its dark appearance.
+    static let keyboardBackground = dynamic(light: hex(0xD1D4D9), dark: hex(0x2B2B2D))
+    static let characterKey = dynamic(light: .white, dark: hex(0x6B6B6D))
+    static let functionKey = dynamic(light: hex(0xABB0BA), dark: hex(0x464648))
+    static let keyText = dynamic(light: .black, dark: .white)
+    static let keyShadow = dynamic(light: UIColor(white: 0, alpha: 0.3), dark: UIColor(white: 0, alpha: 0.6))
+    /// Key preview and long-press strip.
+    static let keyPopup = dynamic(light: .white, dark: hex(0x77777A))
+    /// Cards in the ✨ panel: darker than keys in dark mode so accent text stays readable.
+    static let panelCard = dynamic(light: .white, dark: hex(0x3A3A3C))
+    /// Icons in the bar (Android `KeyboardColors.secondary`).
+    static let keySecondary = dynamic(light: hex(0x6B6B6D), dark: hex(0xB0B0B0))
+    /// Brand accent, as in the Android theme.
+    static let yigly = dynamic(light: hex(0x1155CC), dark: hex(0x8AB4F8))
+    /// Text and icons on `yigly` fills.
+    static let onYigly = dynamic(light: .white, dark: hex(0x062E6F))
+}
+
+struct KeyboardRootView: View {
+    @ObservedObject var model: KeyboardModel
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TopBar(model: model, assistant: assistant)
+                .frame(height: KeyboardMetrics.barHeight)
+            Group {
+                if model.showingAssistant {
+                    AssistantPanel(assistant: assistant)
+                } else if model.showingClipboard {
+                    ClipboardPage(model: model)
+                } else if model.showingEmoji {
+                    EmojiPage(model: model)
+                } else {
+                    KeysView(model: model)
+                }
+            }
+            // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
+            // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
+            .frame(maxHeight: .infinity)
+        }
+        // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
+        .background(model.showingAssistant ? Palette.panel : Color.keyboardBackground)
+        .overlay(KeyPopupOverlay(press: model.press))
+        .coordinateSpace(name: keyboardSpace)
+    }
+}
+
+// MARK: - Top bar: Yigly button + suggestions / Wylie preview / feature tabs
+
+private struct TopBar: View {
+    @ObservedObject var model: KeyboardModel
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button {
+                if model.showingAssistant {
+                    model.showingAssistant = false
+                    assistant.panelClosed()
+                } else {
+                    // Before the panel shows, so its first frame is already "Checking your text…".
+                    assistant.panelOpened()
+                    model.showingAssistant = true
+                }
+            } label: {
+                Image(systemName: model.showingAssistant ? "keyboard" : "sparkles")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(model.showingAssistant ? Palette.ink : Palette.paper)
+                    .frame(width: 34, height: 30)
+                    .background(RoundedRectangle(cornerRadius: 8)
+                        .fill(model.showingAssistant ? Palette.panel : Palette.ink))
+                    .overlay(RoundedRectangle(cornerRadius: 8)
+                        .stroke(model.showingAssistant ? Palette.line : Palette.ink, lineWidth: 1))
+            }
+            .accessibilityLabel(model.showingAssistant ? "Back to keyboard" : "Yigly assistant")
+            .padding(.horizontal, 8)
+
+            if model.showingAssistant {
+                FeatureTabs(assistant: assistant)
+            } else if !model.wylieBuffer.isEmpty {
+                WyliePreview(latin: model.wylieBuffer, tibetan: model.wyliePreview)
+            } else {
+                SuggestionStrip(model: model)
+            }
+
+            if !model.showingAssistant {
+                BarButton(systemImage: model.showingClipboard ? "keyboard" : "doc.on.clipboard",
+                          label: model.showingClipboard ? "Back to keyboard" : "Clipboard",
+                          action: model.toggleClipboard)
+                BarButton(systemImage: model.showingEmoji ? "keyboard" : "face.smiling",
+                          label: model.showingEmoji ? "Back to keyboard" : "Emoji",
+                          action: model.toggleEmoji)
+                BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
+                Spacer().frame(width: 4)
+            }
+        }
+    }
+}
+
+/// A small icon button at the end of the bar (clipboard, emoji, settings), as on Android.
+private struct BarButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18))
+                .foregroundColor(.keySecondary)
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct SuggestionStrip: View {
+    @ObservedObject var model: KeyboardModel
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(model.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                if index > 0 { Divider().frame(height: 22) }
+                Button { model.choose(suggestion) } label: {
+                    Text(suggestion.kind == .verbatim ? "“\(suggestion.text)”" : suggestion.text)
+                        .font(.system(size: 16, weight: suggestion.isAutocorrect ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundColor(.keyText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+            }
+            if model.suggestions.isEmpty { Spacer() }
+        }
+    }
+}
+
+private struct WyliePreview: View {
+    let latin: String
+    let tibetan: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(latin).font(.system(size: 14, design: .monospaced)).foregroundColor(.secondary)
+            Image(systemName: "arrow.right").font(.system(size: 11)).foregroundColor(.secondary)
+            Text(tibetan).font(.system(size: 22)).foregroundColor(.keyText)
+            Spacer()
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Check · Rewrite · Humanize · Translate. Selected: `ink` text with a 2 pt `ink`
+/// underline; others `ink-3`. Humanize shows a small crown when not Premium.
+private struct FeatureTabs: View {
+    @ObservedObject var assistant: AssistantModel
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(AssistantModel.Feature.allCases) { feature in
+                let selected = assistant.feature == feature
+                Button { assistant.select(feature) } label: {
+                    HStack(spacing: 3) {
+                        Text(feature.rawValue)
+                        if feature == .humanize && assistant.humanizeLocked {
+                            Image(systemName: "crown").font(.system(size: 9))
+                        }
+                    }
+                    .font(.system(size: 14, weight: selected ? .semibold : .regular))
+                    .foregroundColor(selected ? Palette.ink : Palette.ink3)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.vertical, 8)
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(selected ? Palette.ink : Color.clear).frame(height: 2)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+}
+
+// MARK: - Keys
+
+private struct KeysView: View {
+    @ObservedObject var model: KeyboardModel
+
+    var body: some View {
+        GeometryReader { geo in
+            let rows = model.rows
+            let numberRow = model.hasNumberRow
+            let unit = (geo.size.width - KeyboardMetrics.sidePadding * 2) / 10
+            // Letter rows share the height; the number row is 82 % of one (KeyboardSizing).
+            let letterRows = CGFloat(max(rows.count - (numberRow ? 1 : 0), 1))
+            let rowHeight = (geo.size.height - 8)
+                / (letterRows + (numberRow ? CGFloat(KeyboardSizing.numberRowRatio) : 0))
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    let height = numberRow && index == 0 ? rowHeight * CGFloat(KeyboardSizing.numberRowRatio) : rowHeight
+                    HStack(spacing: 0) {
+                        ForEach(row) { key in
+                            KeyButton(key: key, model: model, press: model.press, containerWidth: geo.size.width)
+                                .frame(width: unit * key.width, height: height)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.vertical, 4)
+            .padding(.horizontal, KeyboardMetrics.sidePadding)
+        }
+    }
+}
+
+private struct KeyButton: View {
+    let key: KeySpec
+    @ObservedObject var model: KeyboardModel
+    /// Not observed: only the popup overlay redraws while a finger moves.
+    let press: KeyPressState
+    let containerWidth: CGFloat
+    @State private var pressed = false
+    /// Characters the cursor has moved during this press of space (space-bar slide).
+    @State private var slid = 0
+    /// The finger slid along space during this press, even if it came back to the start.
+    @State private var didSlide = false
+    /// The visible key in `keyboardSpace`, for placing the popup.
+    @State private var frame: CGRect = .zero
+
+    private var isBackspace: Bool { key.action == .backspace }
+    private var isSpace: Bool { key.action == .space }
+
+    /// Character keys that type text get the enlarged preview (not space).
+    private var showsPreview: Bool {
+        guard key.style == .character, case .text = key.action else { return false }
+        return true
+    }
+
+    private var isActive: Bool {
+        switch key.action {
+        case .shift: return model.shift != .off
+        case .subjoin: return model.subjoinArmed
+        case .toggleWylie: return model.wylie
+        default: return false
+        }
+    }
+
+    private var title: String {
+        if key.action == .shift { return model.shift == .locked ? "⇪" : "⇧" }
+        return model.label(for: key)
+    }
+
+    private var fill: Color {
+        if isActive { return .characterKey }
+        switch key.style {
+        // A character key under its preview balloon keeps its color; the balloon covers it.
+        // With Key preview off there is no balloon, so the key itself shows the press.
+        case .character: return pressed && (!showsPreview || !press.previewVisible) ? .functionKey : .characterKey
+        case .function: return pressed ? .characterKey : .functionKey
+        case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
+        }
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: key.style == .character && key.label.count <= 2 ? 23 : 16))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .foregroundColor(key.style == .primary ? .onYigly : .keyText)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(fill)
+                    .shadow(color: .keyShadow, radius: 0, x: 0, y: 1)
+            )
+            .background(
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { frame = geo.frame(in: .named(keyboardSpace)) }
+                        .onChange(of: geo.frame(in: .named(keyboardSpace))) { frame = $0 }
+                }
+            )
+            .padding(.horizontal, KeyboardMetrics.keySpacing / 2)
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+            // Touch-down for feedback, the preview and backspace (so it can repeat);
+            // touch-up for everything else, or for the chosen long-press alternate.
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(keyboardSpace))
+                    .onChanged { value in
+                        guard !pressed else {
+                            press.track(keyID: key.id, location: value.location)
+                            if isSpace {
+                                // Space-bar slide (as on Android): each step of the finger moves the cursor.
+                                let steps = Int(value.translation.width / KeyboardMetrics.cursorStep)
+                                if steps != slid {
+                                    model.moveCursor(by: steps - slid)
+                                    slid = steps
+                                    didSlide = true
+                                }
+                            }
+                            return
+                        }
+                        pressed = true
+                        slid = 0
+                        didSlide = false
+                        model.keyDown()
+                        if isBackspace {
+                            model.tap(key)
+                            model.startRepeatingBackspace()
+                        } else if showsPreview {
+                            press.showPreview(keyID: key.id, label: title, keyFrame: frame,
+                                              containerWidth: containerWidth)
+                            let alternates = model.alternates(for: key)
+                            if !alternates.isEmpty {
+                                press.scheduleAlternates(keyID: key.id, alternates: alternates,
+                                                         opened: model.alternatesOpened)
+                            }
+                        }
+                    }
+                    .onEnded { _ in
+                        pressed = false
+                        if isBackspace {
+                            model.stopRepeating()
+                            return
+                        }
+                        if isSpace && didSlide {
+                            // The slide moved the cursor (even out and back): no space.
+                            slid = 0
+                            didSlide = false
+                            return
+                        }
+                        let release = press.release(keyID: key.id)
+                        if release.wasShowingAlternates {
+                            if let text = release.text { model.insert(text) }
+                        } else {
+                            model.tap(key)
+                        }
+                    }
+            )
+            .accessibilityElement()
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(.isKeyboardKey)
+            .accessibilityActions {
+                // VoiceOver can't hold and slide, so the alternates are actions.
+                ForEach(model.alternates(for: key), id: \.self) { alternate in
+                    Button(LongPressAlternates.label(for: alternate)) { model.insert(alternate) }
+                }
+            }
+    }
+}

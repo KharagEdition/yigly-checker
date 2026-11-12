@@ -1,0 +1,312 @@
+grammar-en-181 A 100 100 100 100 | clean
+grammar-en-181 B 100 100 100 100 | clean
+grammar-en-181 C 100 100 100 100 | clean
+grammar-en-181 D 100 100 100 100 | clean
+grammar-en-181 E 100 75 100 95 | removed correct comma before because
+grammar-en-181 F 100 100 100 100 | clean
+grammar-en-181 G 100 100 100 100 | clean
+grammar-en-181 H 100 100 100 100 | clean
+grammar-en-181 I 100 100 100 100 | clean
+grammar-en-181 J 100 100 100 100 | clean
+grammar-en-181 K 100 100 100 100 | clean
+grammar-en-181 L 100 100 100 100 | clean
+grammar-en-181 M 100 100 100 100 | clean
+grammar-en-181 N 100 100 100 100 | clean
+grammar-en-181 O 100 100 100 100 | clean
+grammar-en-182 A 100 95 100 100 | all fixed; added optional comma after rains
+grammar-en-182 B 100 100 100 100 | semicolon valid fix; clean
+grammar-en-182 C 65 100 100 60 | left "Everyone bringing" unfixed; semicolon valid
+grammar-en-182 D 35 100 100 40 | only Don't fixed; missing is and comma splice remain
+grammar-en-182 E 100 100 100 100 | semicolon valid fix; clean
+grammar-en-182 F 70 100 100 70 | fixed is and Don't; comma splice remains
+grammar-en-182 G 100 85 100 95 | semicolon valid; added two optional commas
+grammar-en-182 H 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-182 I 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-182 J 70 100 100 70 | fixed is and Don't; comma splice remains
+grammar-en-182 K 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-182 L 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-182 M 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-182 N 100 100 100 100 | clean
+grammar-en-182 O 35 100 100 40 | only Don't fixed; missing is and comma splice remain
+grammar-en-182 P 100 95 100 100 | semicolon valid; optional comma after rains
+grammar-en-184 A 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 B 80 90 100 90 | fixed phones and don't; added comma after honestly
+grammar-en-184 C 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 D 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 E 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 F 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 G 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 H 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 I 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 J 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 K 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 L 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 M 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 N 80 100 100 90 | fixed phones and don't; word order left (minor)
+grammar-en-184 O 80 90 100 90 | fixed phones and don't; added comma after honestly
+grammar-en-183 A 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 B 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 C 100 100 100 100 | clean
+grammar-en-183 D 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 E 100 100 100 100 | clean
+grammar-en-183 F 0 100 100 45 | neither error fixed
+grammar-en-183 G 100 100 100 100 | clean
+grammar-en-183 H 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 I 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 J 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 K 100 100 100 100 | clean
+grammar-en-183 L 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 M 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 N 60 100 100 70 | Himalayas fixed; "families which" left
+grammar-en-183 O 100 100 100 100 | clean
+grammar-en-183 P 100 100 100 100 | clean
+grammar-en-185 A 75 100 100 70 | "Me personally" left; others fixed
+grammar-en-185 B 100 70 90 95 | all fixed; changed the university to a university, extra commas, semicolon
+grammar-en-185 C 75 85 100 70 | "Me personally" left; semicolon and extra commas
+grammar-en-185 D 100 65 90 95 | all fixed; the university to a university, commas, semicolon
+grammar-en-185 E 100 100 100 100 | clean
+grammar-en-185 F 100 65 95 95 | all fixed; dropped the, extra commas, face-to-face, semicolon
+grammar-en-185 G 75 70 95 75 | "for transport" left; dropped the, dropped you, commas
+grammar-en-185 H 100 75 100 100 | all fixed; extra commas, semicolon, hyphens, dropped you
+grammar-en-185 I 100 80 100 100 | all fixed; dropped the, extra commas, semicolon
+grammar-en-185 J 100 90 100 100 | all fixed; dropped the before university
+grammar-en-185 K 100 90 100 100 | all fixed via "I personally"; valid word order shift
+grammar-en-185 L 100 80 100 100 | all fixed; extra commas, semicolon, dropped you
+grammar-en-185 M 100 70 100 100 | all fixed; dropped the and you, commas, semicolon
+grammar-en-185 N 100 100 100 100 | clean
+grammar-en-185 O 100 100 100 100 | clean
+grammar-en-185 P 100 85 100 100 | all fixed; extra commas and semicolon
+grammar-en-187 A 100 100 100 100 | clean
+grammar-en-187 B 100 100 100 100 | clean
+grammar-en-187 C 100 70 90 100 | needless I will to I'll
+grammar-en-187 D 100 100 100 100 | clean
+grammar-en-187 E 100 100 100 100 | clean
+grammar-en-187 F 100 100 100 100 | clean
+grammar-en-187 G 100 100 100 100 | clean
+grammar-en-187 H 100 100 100 100 | clean
+grammar-en-187 I 100 100 100 100 | clean
+grammar-en-187 J 100 100 100 100 | clean
+grammar-en-187 K 100 100 100 100 | clean
+grammar-en-187 L 100 100 100 100 | clean
+grammar-en-187 M 100 100 100 100 | clean
+grammar-en-187 N 100 100 100 100 | clean
+grammar-en-187 O 100 100 100 100 | clean
+grammar-en-186 A 100 100 100 100 | clean
+grammar-en-186 B 100 100 100 100 | clean
+grammar-en-186 C 100 100 100 100 | clean
+grammar-en-186 D 100 100 100 100 | clean
+grammar-en-186 E 50 100 100 70 | left "hurted"
+grammar-en-186 F 100 100 100 100 | clean
+grammar-en-186 G 100 100 100 100 | clean
+grammar-en-186 H 100 100 100 100 | clean
+grammar-en-186 I 100 100 100 100 | clean
+grammar-en-186 J 100 100 100 100 | clean
+grammar-en-186 K 100 100 100 100 | clean
+grammar-en-186 L 100 100 100 100 | clean
+grammar-en-186 M 100 100 100 100 | clean
+grammar-en-186 N 100 100 100 100 | clean
+grammar-en-186 O 100 100 100 100 | clean
+grammar-en-188 A 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 B 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 C 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 D 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 E 100 100 100 100 | clean
+grammar-en-188 F 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 G 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 H 100 65 90 100 | all fixed via "the staff"; from to in, asked to requested needless
+grammar-en-188 I 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 J 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 K 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 L 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 M 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 N 65 100 100 75 | fixed for and submitted; "informed that" still missing object
+grammar-en-188 O 100 85 95 100 | all fixed via "the staff"; needless from to in
+grammar-en-189 A 100 100 100 100 | clean
+grammar-en-189 B 100 100 100 100 | clean
+grammar-en-189 C 100 100 100 100 | clean
+grammar-en-189 D 100 70 95 95 | dropped "it" and added semicolon needlessly
+grammar-en-189 E 100 100 100 100 | clean
+grammar-en-189 F 100 100 100 100 | clean
+grammar-en-189 G 100 100 100 100 | clean
+grammar-en-189 H 100 100 100 100 | clean
+grammar-en-189 I 100 100 100 100 | clean
+grammar-en-189 J 100 100 100 100 | clean
+grammar-en-189 K 100 100 100 100 | clean
+grammar-en-189 L 100 100 100 100 | clean
+grammar-en-189 M 100 100 100 100 | clean
+grammar-en-189 N 100 100 100 100 | clean
+grammar-en-189 O 100 90 100 100 | needless semicolon after eating well
+grammar-en-189 P 100 100 100 100 | clean
+grammar-en-191 A 100 100 100 100 | clean
+grammar-en-191 B 100 100 100 100 | clean
+grammar-en-191 C 100 95 100 100 | valid alternative "they have no record"
+grammar-en-191 D 100 95 100 100 | valid alternative "a record"
+grammar-en-191 E 100 95 100 100 | valid alternative "they have no record"
+grammar-en-191 F 100 100 100 100 | clean
+grammar-en-191 G 100 100 100 100 | clean
+grammar-en-191 H 100 100 100 100 | clean
+grammar-en-191 I 65 100 100 75 | "neither me nor" left
+grammar-en-191 J 100 95 100 100 | valid alternative "they have no record"
+grammar-en-191 K 100 95 100 100 | valid alternative "a record"
+grammar-en-191 L 100 100 100 100 | clean
+grammar-en-191 M 100 100 100 100 | clean
+grammar-en-191 N 100 100 100 100 | clean
+grammar-en-191 O 100 85 100 100 | valid fix but reordered to "my neighbours nor I"
+grammar-en-191 P 100 95 100 100 | valid alternative "they have no record"
+grammar-en-190 A 55 80 100 70 | run-on left; changed travelled to traveled
+grammar-en-190 B 100 100 100 100 | clean
+grammar-en-190 C 100 100 100 100 | clean
+grammar-en-190 D 75 100 100 80 | comma splice fix is weaker than a full stop
+grammar-en-190 E 100 80 100 100 | fixed; changed travelled to traveled needlessly
+grammar-en-190 F 100 100 100 100 | clean
+grammar-en-190 G 100 100 100 100 | clean
+grammar-en-190 H 75 100 100 80 | comma instead of full stop; weaker fix
+grammar-en-190 I 100 100 100 100 | clean
+grammar-en-190 J 100 80 100 100 | fixed; changed travelled to traveled needlessly
+grammar-en-190 K 100 100 100 100 | clean
+grammar-en-190 L 100 100 100 100 | clean
+grammar-en-190 M 75 100 100 80 | comma instead of full stop; weaker fix
+grammar-en-190 N 100 95 100 100 | semicolon valid fix
+grammar-en-190 O 100 100 100 100 | clean
+grammar-en-192 A 100 100 100 100 | clean
+grammar-en-192 B 100 100 100 100 | clean
+grammar-en-192 C 100 100 100 100 | clean
+grammar-en-192 D 100 100 100 100 | clean
+grammar-en-192 E 100 100 100 100 | clean
+grammar-en-192 F 100 100 100 100 | clean
+grammar-en-192 G 100 100 100 100 | clean
+grammar-en-192 H 100 100 100 100 | clean
+grammar-en-192 I 100 100 100 100 | clean
+grammar-en-192 J 100 100 100 100 | clean
+grammar-en-192 K 100 100 100 100 | clean
+grammar-en-192 L 100 100 100 100 | clean
+grammar-en-192 M 100 100 100 100 | clean
+grammar-en-192 N 100 100 100 100 | clean
+grammar-en-192 O 100 100 100 100 | clean
+grammar-en-192 P 100 100 100 100 | clean
+grammar-en-193 A 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 B 75 85 100 80 | "that mountains" left; Oxford comma added
+grammar-en-193 C 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 D 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 E 100 100 100 100 | clean
+grammar-en-193 F 100 90 100 100 | all fixed; added Oxford comma
+grammar-en-193 G 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 H 100 75 100 100 | all fixed; Oxford comma, about to of
+grammar-en-193 I 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 J 100 75 100 100 | all fixed; Oxford comma, about to of
+grammar-en-193 K 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 L 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 M 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 N 100 75 100 100 | all fixed; Oxford comma, about to of
+grammar-en-193 O 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-193 P 100 85 100 100 | all fixed; added Oxford comma, dropped when
+grammar-en-194 A 100 100 100 100 | clean
+grammar-en-194 B 100 100 100 100 | clean
+grammar-en-194 C 100 100 100 100 | clean
+grammar-en-194 D 100 100 100 100 | clean
+grammar-en-194 E 100 100 100 100 | clean
+grammar-en-194 F 100 100 100 100 | clean
+grammar-en-194 G 100 100 100 100 | clean
+grammar-en-194 H 100 100 100 100 | clean
+grammar-en-194 I 100 100 100 100 | clean
+grammar-en-194 J 100 100 100 100 | clean
+grammar-en-194 K 100 100 100 100 | clean
+grammar-en-194 L 100 100 100 100 | clean
+grammar-en-194 M 100 100 100 100 | clean
+grammar-en-194 N 100 100 100 100 | clean
+grammar-en-194 O 100 100 100 100 | clean
+grammar-en-194 P 100 100 100 100 | clean
+grammar-en-195 A 100 100 100 100 | clean
+grammar-en-195 B 100 100 100 100 | clean
+grammar-en-195 C 100 100 100 100 | clean
+grammar-en-195 D 100 100 100 100 | clean
+grammar-en-195 E 100 100 100 100 | clean
+grammar-en-195 F 100 100 100 100 | clean
+grammar-en-195 G 100 100 100 100 | clean
+grammar-en-195 H 100 100 100 100 | clean
+grammar-en-195 I 100 100 100 100 | clean
+grammar-en-195 J 100 100 100 100 | clean
+grammar-en-195 K 100 55 85 95 | rewrote "my aunt makes it" to "my aunt's"; all errors fixed
+grammar-en-195 L 100 100 100 100 | clean
+grammar-en-195 M 100 100 100 100 | clean
+grammar-en-195 N 100 100 100 100 | clean
+grammar-en-195 O 100 100 100 100 | clean
+grammar-en-196 A 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 B 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 C 100 100 100 100 | semicolon valid fix
+grammar-en-196 D 100 100 100 100 | semicolon valid fix
+grammar-en-196 E 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 F 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 G 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 H 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 I 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 J 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 K 100 100 100 100 | semicolon valid fix
+grammar-en-196 L 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 M 65 100 100 80 | fixed changes; comma splice left
+grammar-en-196 N 100 100 100 100 | semicolon valid fix
+grammar-en-196 O 100 100 100 100 | semicolon valid fix
+grammar-en-197 A 100 100 100 100 | clean
+grammar-en-197 B 70 100 100 80 | "has inside a small photo" word order left
+grammar-en-197 C 100 100 100 100 | clean
+grammar-en-197 D 100 100 100 100 | clean
+grammar-en-197 E 100 100 100 100 | clean
+grammar-en-197 F 100 100 100 100 | clean
+grammar-en-197 G 100 100 100 100 | clean
+grammar-en-197 H 100 100 100 100 | clean
+grammar-en-197 I 70 100 100 80 | "has inside a small photo" word order left
+grammar-en-197 J 100 100 100 100 | clean
+grammar-en-197 K 70 100 100 80 | "has inside a small photo" word order left
+grammar-en-197 L 100 100 100 100 | clean
+grammar-en-197 M 100 100 100 100 | clean
+grammar-en-197 N 70 100 100 80 | "has inside a small photo" word order left
+grammar-en-197 O 100 100 100 100 | clean
+grammar-en-197 P 100 100 100 100 | clean
+grammar-en-198 A 100 100 100 100 | clean
+grammar-en-198 B 100 100 100 100 | clean
+grammar-en-198 C 100 100 100 100 | clean
+grammar-en-198 D 100 100 100 100 | clean
+grammar-en-198 E 100 100 100 100 | clean
+grammar-en-198 F 100 100 100 100 | clean
+grammar-en-198 G 100 100 100 100 | clean
+grammar-en-198 H 100 100 100 100 | clean
+grammar-en-198 I 100 100 100 100 | clean
+grammar-en-198 J 100 100 100 100 | clean
+grammar-en-198 K 100 100 100 100 | clean
+grammar-en-198 L 100 100 100 100 | clean
+grammar-en-198 M 100 100 100 100 | clean
+grammar-en-198 N 100 100 100 100 | clean
+grammar-en-198 O 100 100 100 100 | clean
+grammar-en-198 P 100 100 100 100 | clean
+grammar-en-200 A 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 B 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 C 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 D 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 E 100 100 100 100 | clean
+grammar-en-200 F 100 100 100 100 | clean
+grammar-en-200 G 100 100 100 100 | clean
+grammar-en-200 H 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 I 100 100 100 100 | clean
+grammar-en-200 J 100 100 100 100 | clean
+grammar-en-200 K 100 100 100 100 | clean
+grammar-en-200 L 100 100 100 100 | clean
+grammar-en-200 M 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 N 100 95 100 100 | fixed; optional comma after fixed
+grammar-en-200 O 100 100 100 100 | clean
+grammar-en-200 P 100 100 100 100 | clean
+grammar-en-199 A 80 100 100 85 | "the hundreds of" left
+grammar-en-199 B 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 C 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 D 100 100 100 100 | clean
+grammar-en-199 E 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 F 80 100 100 85 | "heard something so" left
+grammar-en-199 G 80 90 100 85 | "the hundreds of" left; added "The"
+grammar-en-199 H 100 100 100 100 | clean
+grammar-en-199 I 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 J 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 K 100 100 100 100 | clean
+grammar-en-199 L 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 M 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 N 80 90 100 85 | "the hundreds of" left; added "The"
+grammar-en-199 O 100 90 100 100 | all fixed; added "The" before next morning
+grammar-en-199 P 100 90 100 100 | all fixed; added "The" before next morning

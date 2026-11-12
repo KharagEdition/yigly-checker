@@ -1,4 +1,5 @@
 import type { OpenAPIV3 } from 'openapi-types';
+import { env } from './env';
 
 // ─── Reusable Schema Components ───────────────────────────────────────────────
 
@@ -210,7 +211,7 @@ const aiProviderErrorResponse: OpenAPIV3.ResponseObject = {
 
 // ─── Full OpenAPI 3.0 Document ────────────────────────────────────────────────
 
-export const openApiSpec: OpenAPIV3.Document = {
+const fullSpec: OpenAPIV3.Document = {
   openapi: '3.0.3',
 
   info: {
@@ -267,12 +268,19 @@ Built with Node.js + TypeScript + LangChain (gpt-4o-mini).
 4. All protected endpoints are now unlocked
 \`\`\`
 
-## Daily Quota
+## Plans and word limits
 
-Each authenticated user is limited by daily token quota (UTC). This limit is configurable at runtime via \`PATCH /admin/config\` without redeploying.
+Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits per plan (UTC periods), configurable in \`config/settings.wordLimits\`:
 
-- Call \`GET /v1/user/quota\` after any AI call to refresh the displayed counter in the app.
-- When the limit is hit, AI endpoints return **429 TOKEN_QUOTA_EXCEEDED**.
+| Plan | Words | Characters per request |
+|---|---|---|
+| free | 5,000 per day (at most 200 of them for tone, translation and content) | 500 |
+| starter | 200,000 per month | 2,000 |
+| premium | unlimited | endpoint maximum |
+
+- Call \`GET /v1/user/quota\` and read \`quota.words\` to show the counter.
+- Text over the plan's characters-per-request: **413 TEXT_TOO_LONG_FOR_PLAN** (\`error.details.maxChars\`).
+- Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
 
 ## Tibetan Grammar Notes
 - \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
@@ -292,12 +300,8 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
       description: 'Local development',
     },
     {
-      url: 'https://yiglychecker-api-p7ljj.ondigitalocean.app',
-      description: 'Production (DigitalOcean)',
-    },
-    {
-      url: 'https://api.yiglychecker.kharagedition.com',
-      description: 'Production (Custom Domain)',
+      url: 'https://yiglychecker-api-db06ea020fe1.herokuapp.com',
+      description: 'Production (Heroku)',
     },
   ],
 
@@ -366,7 +370,7 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
       get: {
         tags: ['💚 Health'],
         summary: 'Server health check',
-        description: 'Returns server status, active AI provider, and version. No auth required.',
+        description: 'Returns server status and version. No auth required.',
         operationId: 'healthCheck',
         responses: {
           '200': {
@@ -377,9 +381,6 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
                   status: 'ok',
                   timestamp: '2026-02-22T00:00:00.000Z',
                   version: '1.0.0',
-                  environment: 'production',
-                  aiProvider: 'gemini',
-                  aiModel: 'gpt-4o-mini',
                 },
               },
             },
@@ -543,7 +544,11 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
             },
           },
           '401': {
-            description: 'Refresh token invalid or expired.',
+            description: 'Refresh token invalid, expired, not a refresh token, or revoked by a logout. Sign in again.',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '403': {
+            description: 'ACCOUNT_SUSPENDED — the account is blocked.',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
           },
         },
@@ -555,7 +560,7 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
         tags: ['🔑 Auth'],
         summary: 'Logout the current user',
         description:
-          'Stateless logout — the client discards both tokens. The server confirms receipt. Call this before clearing local storage.',
+          'Signs the user out on every device: all refresh tokens issued so far stop working. Access tokens already issued stay valid until they expire (1 hour). Call this before clearing local storage.',
         operationId: 'authLogout',
         security: [{ BearerAuth: [] }],
         responses: {
@@ -1057,7 +1062,125 @@ Each authenticated user is limited by daily token quota (UTC). This limit is con
       },
     },
 
+    '/v1/grammar/check-v2': {
+      post: {
+        tags: ['✍️ Grammar'],
+        summary: 'Check text for grammar errors (v2, richer response)',
+        description:
+          'Same request contract and corrections as `/v1/grammar/check`, plus `engine` (which engine produced the result) and `summary` (correction counts by error type). This is the endpoint the Android app uses. Counts against the daily token quota of the user.',
+        operationId: 'grammarCheckV2',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 5000, description: 'Text to analyze.', example: 'She dont know what to do about it.' },
+                  language: { type: 'string', description: 'ISO 639-1 code or `auto` for automatic detection.', default: 'auto', example: 'en' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Grammar analysis complete',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'She dont know.',
+                    corrected: "She doesn't know.",
+                    isCorrect: false,
+                    language: 'en',
+                    honorificRegister: 'unknown',
+                    corrections: [],
+                    correctionGroups: [],
+                    suggestions: [],
+                    engine: 'llm+diff',
+                    summary: { total: 1, byType: { spelling: 0, grammar: 1, punctuation: 0, honorific: 0, word_choice: 0 } },
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 420 },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Input was unintelligible (`UNINTELLIGIBLE_INPUT`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': unauthorizedResponse,
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
     // ─── Tone ─────────────────────────────────────────────────────────────────
+    '/v1/humanize': {
+      post: {
+        tags: ['✍️ Humanize'],
+        summary: 'Rewrite text to sound natural, in a chosen voice (Premium)',
+        description:
+          'Rewrites text so it reads as if a person wrote it: removes stock phrasing, filler connectors, staged contrasts and similar patterns, without changing meaning or facts.\n\n**Voices:** `natural`, `scholar`, `storyteller`, `concise`, or `custom` with a `voiceSample` (50–1500 characters) whose style is imitated.\n\n**Premium only:** free-tier users get 403 `PREMIUM_REQUIRED`. Counts against the daily token quota.',
+        operationId: 'humanize',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['text'],
+                properties: {
+                  text: { type: 'string', maxLength: 3000, example: 'Moreover, this tool plays a pivotal role in helping writers navigate the complex landscape of Tibetan grammar.' },
+                  voice: { type: 'string', enum: ['natural', 'scholar', 'storyteller', 'concise', 'custom'], default: 'natural' },
+                  voiceSample: { type: 'string', minLength: 50, maxLength: 1500, description: 'Required when voice is `custom`. A sample of your own writing.' },
+                  language: { type: 'string', default: 'auto', example: 'en' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Rewritten text',
+            content: {
+              'application/json': {
+                example: {
+                  success: true,
+                  data: {
+                    original: 'Moreover, this tool plays a pivotal role in helping writers navigate the complex landscape of Tibetan grammar.',
+                    humanized: 'This tool helps writers find their way through Tibetan grammar.',
+                    voice: 'natural',
+                    language: 'en',
+                    meta: { model: 'gemini-2.5-flash-lite', provider: 'gemini', processingTimeMs: 900 },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Input was unintelligible (`UNINTELLIGIBLE_INPUT`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '401': unauthorizedResponse,
+          '403': {
+            description: 'Not on the Premium plan (`PREMIUM_REQUIRED`).',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ApiError' } } },
+          },
+          '422': validationErrorResponse,
+          '429': quotaExceededResponse,
+          '502': aiProviderErrorResponse,
+        },
+      },
+    },
+
     '/v1/tone/adjust': {
       post: {
         tags: ['🎨 Tone'],
@@ -1673,3 +1796,16 @@ data: {"fullText":"བོད་རིག་གཞུང་...","characterCount":
     },
   },
 };
+
+/**
+ * The published spec. /dev/token (and its tag) only exists in development, so it is left out
+ * everywhere else. app.ts also refuses /docs and /docs.json in production.
+ */
+function withoutDevRoutes(spec: OpenAPIV3.Document): OpenAPIV3.Document {
+  const paths = Object.fromEntries(Object.entries(spec.paths).filter(([path]) => !path.startsWith('/dev/')));
+  const tags = spec.tags?.filter((tag) => !tag.name.includes('Dev'));
+  return { ...spec, paths, tags };
+}
+
+export const openApiSpec: OpenAPIV3.Document =
+  env.NODE_ENV === 'development' ? fullSpec : withoutDevRoutes(fullSpec);

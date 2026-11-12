@@ -1,0 +1,306 @@
+# Yigly Checker for iOS
+
+An iPhone app plus a **custom keyboard** (the iOS equivalent of the Android
+floating button). iOS doesn't let apps read other apps' text, so the Grammarly-style
+features live inside our keyboard, the same way Grammarly does it on iPhone.
+
+| Target | What it is |
+|---|---|
+| `YiglyChecker` (`App/`) | Containing app: sign-in (Google, email + password), then four tabs: Home (keyboard setup, a field to try it, Profile & plan via the avatar), History, Account (plan, usage, Premium), Settings. |
+| `YiglyKeyboard` (`Keyboard/`) | The keyboard extension: Tibetan (standard layout + Wylie) and English typing, Tibetan and English suggestions and autocorrect, and the ✨ panel (Check, Rewrite, Humanize, Translate). |
+| `YiglyCore` (`Packages/YiglyCore`) | Shared Swift package, no UIKit: API client, shared-Keychain tokens, keyboard settings and history in the App Group, correction locating/applying, Tibetan rules and prediction, Wylie converter, the ✨ panel's Rewrite/Humanize rules, sign-in validation and error messages. Tested with `swift test`. |
+| `YiglyEnglish` (same package) | English suggestion engine: a Swift port of the AOSP LatinIME suggestion core plus its 7.7 MB dictionary. Only the keyboard links it. |
+| `Shared/` | SwiftUI/UIKit code compiled into both targets (`Palette`, the black-and-white colour tokens). |
+
+## What the keyboard does
+
+**Tibetan, standard layout** — adapted from the Unicode CLDR "Tibetan (PRC) -
+Updated" layout (see `THIRD_PARTY_NOTICES.md`):
+- **Stack key** (`◌ྐ`): tap, then a consonant → subjoined form (སྒྲ = ས, Stack, ག, Stack, ར).
+  Double-tap keeps stacking until a vowel or tsheg. Ignored when there's nothing to stack under.
+- **Space** types a tsheg (་) after a syllable; a second space turns it into a real space.
+- **Shad** follows orthography: ང་། keeps the tsheg, ཀ་ + ། → ཀ།.
+- **Shift** (one-shot): Sanskrit letters and marks. **༡༢༣**: Tibetan digits and punctuation.
+
+**Tibetan, Wylie mode** (`wylie` key): type Extended Wylie on Latin keys
+(`bkra shis` → བཀྲ་ཤིས). A live preview shows in the bar; space commits the
+syllable with a tsheg, `/` commits with a shad. `'` is a-chung, `.` stops
+stacking (`g.yag` → གཡག).
+
+**English**: QWERTY, auto-capitals, double-space for a period, autocorrect on
+space with **backspace to undo** (the word is then learned), and a three-slot
+suggestion bar. Suggestions come from `LatinEnglishEngine`, a Swift port of
+the AOSP LatinIME suggestion core (Apache-2.0):
+- typo correction that knows the key layout (`hwllo` → hello because w is
+  next to e), plus swapped, missing and extra letters (`teh`, `becuase`,
+  `acommodate`), apostrophes (`dont` → don't) and AOSP's shortcut list (`alot` → a lot);
+- completions ranked by word frequency (`mornin` → morning);
+- next-word prediction after a space (`How are ` → you), and the previous word
+  re-ranks what you're typing (`I want to g` → go);
+- learned words: tap your own word or backspace an autocorrection, and it is
+  never corrected again and shows up as a completion.
+
+Autocorrect uses LatinIME's "modest" threshold, and three safety rules on top:
+a dictionary or learned word is never replaced, shortcuts only replace
+non-words, and completions are only offered, never applied. If the dictionary
+can't be loaded, the keyboard falls back to Apple's `UITextChecker`
+(`SystemEnglishEngine`); `UITextChecker` also vouches for words that aren't in
+our dictionary at all, such as names. Dictionary sources and how to rebuild it:
+`Tools/EnglishDictionary/README.md`.
+
+**Keys** (all layouts):
+- **Preview**: a character key shows an enlarged balloon above it while pressed.
+- **Hold for more**: hold a key, slide to a character, let go to type it. Slide
+  well below the key to cancel. VoiceOver gets the same characters as actions.
+  - English: accents (e → è é ê ë ē ė ę, a, c, i, l, n, o, s, u, y, z) and
+    punctuation (- → – — •, . → …, ' → ’ ‘, " → “ ” „ « », $ → € £ ¥ ₹ ¢ ₩, ? → ¿, ! → ¡).
+  - Tibetan (standard layout): Sanskrit letters on related keys (ཏ → ཊ, ཐ → ཋ,
+    ད → ཌ དྷ ཌྷ, ན → ཎ, ཤ → ཥ, ཀ → ཀྵ, ག → གྷ, བ → བྷ, ཛ → ཛྷ), marks (མ → ཾ ྃ ྂ,
+    ཧ → ཿ, ར → ཪ རྀ རཱྀ, ལ → ལྀ ལཱྀ, ཨ → ༀ, འ → ཱ), long vowels (ི → ཱི ྀ ཱྀ,
+    ུ → ཱུ, ེ → ཻ, ོ → ཽ), tsheg variants (་ → ༌ ༔ ྄) and shad forms (། → ༎ ༑ ༏ ༐ ༈ ༄ ༅).
+    Taken from Unicode character names and decompositions only; aspirated letters
+    are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
+    Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
+- **Click and haptics** on key-down, following the app's switches (App Group
+  `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
+  `KeyFeedbackSettings` in YiglyCore). iOS allows both only with *Allow Full
+  Access*, so without it the keyboard skips them. The click also needs
+  Keyboard Clicks on in Settings › Sounds & Haptics.
+- **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
+  system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
+- **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
+  **Number row** (`numberRow`: 1–0, or ༡–༠ on the Tibetan standard layout, 82 % of a row,
+  letter pages only), **Keyboard height** (`keyboardHeight`: short 0.88 / normal / tall 1.12
+  × 50 pt rows) and **Key preview** (`keyPreview`: off hides the balloon; the long-press strip
+  still opens). Every page keeps the letter page's height, so 123 doesn't change the keyboard's
+  shape. Heights are computed by `KeyboardSizing` (YiglyCore, tested), the same rules as Android.
+- **Space-bar slide**: slide a finger along space to move the cursor (12 pt per character);
+  the slide types no space.
+- **🙂 Emoji page**: Recent (`recentEmoji`, 32, shared key with Android) and Smileys, People,
+  Hearts, Animals, Food, Activity, Travel, Objects, Symbols (`EmojiCatalog`, the same Unicode
+  blocks as Android; only what this iOS knows as emoji), an 8-column grid, ABC/ཀཁག and ⌫.
+  Emoji typed in a password or private field are not added to Recent.
+- **📋 Clipboard page**: what you copied in the last hour and pinned items (`ClipboardHistory`,
+  20 items, 5,000 characters each, same rules as Android); tap to paste, pin, ×, Clear. iOS
+  doesn't tell a keyboard when you copy, so the pasteboard is read only when you open 📋 (and
+  only if its change count moved since the last read); items password managers mark concealed
+  are skipped. Needs Full Access and *Clipboard history* on (`clipboardHistoryEnabled`, off
+  clears the list). Stored like the check history: its own file in the App Group with
+  complete data protection, not backed up, deleted on sign-out. In password, code, card, PIN
+  and no-autocorrect fields (`FieldPrivacy.mayUseClipboard`) the pasteboard isn't read and the
+  page shows no items.
+- **⚙ in the bar** opens the app on Settings (`yiglychecker://keyboard-settings`,
+  `AppDeepLink`). Keyboards can't call `UIApplication.open`, so it goes through the responder
+  chain like other keyboards do.
+
+**✨ Yigly panel** — built to `docs/design/ASSISTANT.md` (black and white, light/dark);
+needs *Allow Full Access* and a signed-in app. Tabs: **Review · Rewrite · Humanize · Translate**.
+- **Review** (as on Android): the panel opens on Review and checks the text straight away
+  (`/v1/grammar/check-v2`, free; the one request the design lets run on open). Not again for the
+  same text while the panel stays open; closing the panel resets it (`AssistantReview`, YiglyCore).
+  "Review suggestions · N suggestions", the cards (*Accept* / *Dismiss*), *Accept all (N)* at the
+  bottom; "All done" with *Close*; "Write something first" when the field is empty.
+- **Rewrite**: 4 × 2 tiles — Improve, Formal, Simple, Shorter / Longer, Academic, Funny, Standard.
+  The saved *Default Rewrite style* is pre-selected but **not run** ("Tap a style to rewrite
+  your text."); tapping a tile runs it. Improve = the grammar check's corrected text (free);
+  the others call `/v1/tone/adjust` (`variations: 3`). Three cards (tap to choose; the first is
+  chosen), "↻ 3 more {Style} versions" (`fresh: true`) and *Use*. Results are kept per style
+  until the text changes. The rules live in `AssistantRewriteState` (YiglyCore, tested).
+- **Humanize** (Premium): voice chips Natural, Scholar, Storyteller, Concise, My voice
+  (`preferences.voiceSample`, at least 50 characters — otherwise the panel asks for one in
+  Profile). Not Premium: chips greyed and a notice; no request.
+- **Translate**: target chips (Translate to from preferences), *Translate*, then *Use* or *Copy*.
+- **Free extras lock**: when `words.extras` is used up (quota, or a 429 with
+  `details.scope = "extras"`), the Rewrite tiles (except Improve) and Translate are disabled
+  with a notice card and *Upgrade* (opens the website's pricing). The panel reads
+  `GET /v1/user/quota` once each time it opens; apart from Review's check, nothing else is sent until a tap.
+- Works on the selection if there is one, otherwise on the text the keyboard can see.
+  The keyboard is 120 pt taller while the panel shows (that extra gives way to keep the keyboard
+  within 60 % of the screen in landscape), and it closes when the keyboard hides. Each tab scrolls its own results between
+  its controls and its buttons; there is no outer scroll view (on Android one measured the
+  results at zero height, fixed in PR #153).
+
+Typing and English suggestions work offline and without Full Access.
+
+## What the app does
+
+| Tab | What it shows | Backend |
+|---|---|---|
+| **Home** | Keyboard setup steps and a field to try the keyboard. | — |
+| **History** | Results of Review, Tone, Translate and Humanize from the keyboard (input, result, date; copy, swipe to delete, clear). Below them, documents saved in the Android/web editor. | `GET /v1/documents`. There is no history endpoint, so `APIClient` records each successful result in `HistoryStore` (App Group `UserDefaults`, last 100, on the phone only). |
+| **Account** | Name, plan (Free / Premium), today's tokens used and left, reset time, writing stats; Premium plans, Restore purchases, Manage subscription. | `GET /v1/user/quota`, `GET /v1/user/stats` |
+| **Settings** | Default script, Wylie, autocorrect (English and Tibetan), key sound, haptics; keyboard layout (number row, keyboard height, key preview, clipboard history); keep history; keyboard setup; privacy policy, terms, support; sign out; delete account. | `POST /v1/auth/logout` |
+
+**Premium** uses StoreKit 2 auto-renewing subscriptions
+(`com.kharagedition.yiglychecker.premium.monthly` / `.yearly`, see
+`App/PurchaseManager.swift`). The backend decides the plan, and it has **no
+endpoint to verify App Store purchases yet**: the app sends each signed
+transaction to the proposed `POST /v1/billing/apple/verify` and, until that
+exists, shows "waiting for the server". Proposal, plus account deletion
+(also missing; Settings opens a support email for now):
+[`docs/ios-purchases.md`](docs/ios-purchases.md). To test purchases in Xcode
+before App Store Connect is set up, add a StoreKit Configuration file with those
+two product IDs (File › New › File › StoreKit Configuration File) and select it
+in the scheme's Run › Options.
+
+**Keyboard settings** are stored by `KeyboardSettings` in the App Group
+defaults, and the keyboard reads them: `TypingEngine` is built with
+`KeyboardSettings.sharedDefaults`, so `script` and `wylie` choose how it opens
+(it also saves the last script used there), and `autocorrect` is checked on
+every space. The key sound and haptic switches use `soundEnabled` and
+`hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
+keyboard polish work). Without Full Access iOS gives the keyboard no shared
+container, so it then falls back to its own defaults.
+## Sign in (app)
+
+Built to `docs/design/SIGN_IN.md` (same black-and-white design as web and Android):
+**Continue with Google**, "or", then **Email + Password** (Show/Hide) and **Continue**;
+*Forgot password?* (Send reset link, then the same neutral confirmation whether or not the
+account exists) and *New here? Create an account* (Name, Email, Password ≥ 8).
+- **Create account**: Firebase `createUser` → display name → `sendEmailVerification` →
+  `POST /v1/auth/login { firebaseToken, name }` → **Check your inbox** (*I've verified* reloads
+  the Firebase user; *Resend email* is disabled for 60 s after each send; *Use a different
+  email* signs out; *Continue to the app*). Until verified, Home shows "Verify your email to
+  keep your account safe." with *Resend*.
+- Firebase errors map to the spec's messages in one notice line under the form.
+  Validation, the error table (`AuthErrorCode` ints and `auth/…` / `ERROR_…` names), the
+  resend cooldown and the optional `name` in the login body are in YiglyCore
+  (`Auth/EmailAuth.swift`, tested in `EmailAuthTests`).
+- Firebase console: *Authentication › Sign-in method* needs **Email/Password** turned on
+  (Google is already on), and account linking set to "one account per email".
+- **Sign in with Apple** is off: `AppConfig.appleSignInEnabled = false`, nothing on screen.
+  Turning it on needs the paid Apple Developer Program, the **Apple** provider in Firebase
+  Authentication (Services ID, key), and the *Sign in with Apple* capability on the
+  `YiglyChecker` target (`com.apple.developer.applesignin` in `project.yml` entitlements).
+
+## Profile & plan (app)
+
+The avatar at the top of the home screen opens **Profile & plan**, built to
+`docs/design/PROFILE.md` (same black-and-white design as web and Android):
+Account, Plan & usage (`/v1/user/quota`: words left with bars, Free extras),
+About you, Writing preferences, Privacy & data. Each change is saved on its own
+(`PUT /v1/user/profile` with just that field); the section header shows
+"Saving…" / "All changes saved" / "Couldn't save — check your connection" and the
+value stays on screen. Download my data / Delete account open an email to
+support until the server supports them. Colours are an asset-free `Palette`
+(`Shared/Palette.swift`) with light/dark values. English only for now (the app has
+no localization yet).
+
+**Shared preferences:** the app copies `profile.preferences` into the App Group's
+UserDefaults (`SharedPreferencesStore` in YiglyCore) on launch, when Profile
+loads and after each save. The keyboard re-reads them each time it appears:
+Rewrite opens on *Default Rewrite style* (Simple if unset, selected but not run) and Translate on
+*Translate to* (Tibetan; English when the text is Tibetan; another language such
+as Hindi gets its own chip). Reading the App Group from the keyboard needs Full
+Access, which the ✨ features need anyway.
+
+## Build on the Mac
+
+1. Install **Xcode** (App Store) and open it once to install components.
+2. Install XcodeGen: `brew install xcodegen` (Homebrew: https://brew.sh).
+3. Clone the repo and check out `feat/ios-keyboard`.
+4. Firebase (needed for sign-in): in the Firebase console, open the existing
+   Yigly project → Project settings → *Add app* → iOS, bundle ID
+   `com.kharagedition.yiglychecker`. Download `GoogleService-Info.plist` into
+   `iOS/App/` (it's gitignored).
+5. `cp iOS/Config/Secrets.example.xcconfig iOS/Config/Secrets.xcconfig` and fill in
+   your Apple Team ID and `REVERSED_CLIENT_ID` from the plist.
+6. `cd iOS && xcodegen` → opens as `YiglyChecker.xcodeproj`.
+7. In Xcode, select the **YiglyChecker** scheme and a simulator or your iPhone, then Run.
+   - Signing: both targets use automatic signing with your team. The App Group
+     `group.com.kharagedition.yiglychecker` and the Keychain group are created
+     from the entitlements; with a free Apple ID, App Groups may need a paid
+     developer account.
+8. Turn the keyboard on: Settings › General › Keyboard › Keyboards › Add New
+   Keyboard › Yigly, then turn on *Allow Full Access* for the ✨ features.
+
+### Package versions
+
+`project.yml` pins Firebase and GoogleSignIn to exact versions, and the lock file
+`YiglyChecker.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` is
+committed (the only file of the generated project that is), so every build resolves the
+same versions of their dependencies too. To upgrade: change the version in `project.yml`,
+run `xcodegen`, *File › Packages › Update to Latest Package Versions* in Xcode, and commit
+both files. If `xcodegen` ever removes the lock file, restore it with
+`git checkout -- YiglyChecker.xcodeproj` before opening Xcode.
+
+Core tests (no simulator needed): `cd iOS/Packages/YiglyCore && swift test`.
+They also run on Windows/Linux with Docker (YiglyCore has no UIKit). Mount the
+whole repository: the keyboard tests read `shared/keyboard-fixtures`, the test
+vectors the Android keyboard's unit tests run too (see the README there):
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo/iOS/Packages/YiglyCore swift:6.0 swift test
+```
+
+123 tests cover the API client (token refresh, error mapping, quota/stats/documents,
+purchase verification, history recording), keyboard settings, correction
+locating and applying, the Tibetan rules, all 210 EWTS Wylie vectors, Tibetan
+prediction and autocorrect, the `TypingEngine` key-by-key behaviour (Stack,
+tsheg/shad, Wylie commit, autocorrect + undo), the English engine against the
+real dictionary (typos, completions, next word, learned words, key geometry,
+memory), the long-press alternates table, the strip's slide-to-select math
+(`AlternatesStrip`), and the feedback and theme switches.
+(`Packages/YiglyCore/.gitattributes` keeps the Wylie vector file LF; with
+`core.autocrlf=true` a CRLF copy fails to parse.) `ProfileTests` (16 more)
+cover the profile models, the one-field `PUT` bodies, the plan cards per plan and
+the shared preferences; `AssistantTests` (17 more) cover the `fresh` and
+`voiceSample` request bodies, the `details.scope` extras error, the Rewrite tile order and tone
+mapping, and `AssistantRewriteState` (no request on open, tap runs, per-style results,
+"3 more", extras lock); `EmailAuthTests` (14 more) cover sign-in validation, the Firebase
+error table, the 60 s resend cooldown and the login body's optional `name`. They pass on Swift 6.0 (Linux). The keyboard and app
+targets (UIKit/SwiftUI) only build in Xcode; they were syntax-checked but not
+type-checked, so the **first Xcode build may need small fixes**.
+
+## Check on a real device
+
+These behave differently per host app and can't be verified in code:
+- How far `adjustTextPosition` moves and how much `deleteBackward()` removes for
+  Tibetan stacks and emoji (Notes, Messages, WhatsApp). Adjust
+  `ProxyDocument.cursorUnits` / `deleteUnits` if Apply hits the wrong spot.
+- How much text `documentContextBeforeInput` exposes in each app.
+- Reading the shared Keychain from the keyboard with Full Access on and off.
+- The ✨ panel's *Upgrade* button uses SwiftUI `openURL`; keyboard extensions may not be
+  allowed to open URLs. If it does nothing on a device, say "Upgrade in the Yigly app" instead.
+- The ✨ panel at 243 pt: tiles, three result cards and the bottom row on the smallest iPhone.
+- Memory: keyboards are killed silently above roughly 50–60 MB; profile with Instruments.
+  The English engine measured on Linux: the 7.4 MB dictionary is memory-mapped
+  (clean, file-backed pages, which iOS doesn't count against the limit),
+  +0.6 MB heap after 132 queries, about 1 ms per query in a release build.
+  Check the footprint and the speed of typing on an older iPhone.
+- English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
+  inside the keyboard extension (otherwise the `UITextChecker` fallback is used
+  silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
+- Apple's own Tibetan layout, for comparison (screenshots of every layer).
+- Key polish:
+  - The preview balloon and long-press strip on the top row: they rise into the
+    suggestion bar and shrink to fit; check nothing is clipped.
+  - Hold delay (0.4 s) and the cancel distance (one key height below the key) feel right.
+  - Fast typing with two thumbs: the preview of one key and the tap of the next.
+  - Tibetan alternates render correctly in the key font (stacked གྷ, ཱྀ, ༀ, ◌ྃ).
+  - Click and haptic with Full Access on, nothing with it off; the app's switches
+    take effect the next time the keyboard appears.
+  - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Dark mode in a field with `keyboardAppearance = .dark` while the system is
+    light (e.g. some password fields), and the reverse; the ✨ panel in both.
+  - Number row, Keyboard height and Key preview from Settings take effect the next time the
+    keyboard appears; the keyboard grows 120 pt with ✨ open and shrinks back.
+  - Space-bar slide moves the cursor in Notes, Messages and Safari; ⚙ opens the app on Settings.
+  - 🙂 page: Recent fills as you tap, categories scroll; 📋 page: copy in Safari, open 📋, the
+    item shows; whether iOS shows an "Allow Paste" prompt to the keyboard; concealed items
+    (a password copied from Passwords/1Password) are skipped.
+
+## Next steps
+
+- **English engine, next steps:** pass real touch coordinates from the key
+  views (`TouchPoint` already takes them; LatinIME is much sharper with them);
+  learn the user's word pairs (LatinIME's user-history dictionary); two-word
+  context (trigrams: "Thank you very" → much); multi-word fixes ("ofthe" → of
+  the); a setting for the autocorrect level.
+- **Tibetan suggestions and autocorrect:** later (needs licensed data; see the
+  research notes on Monlam and OpenPecha).
+- Sign in with Apple (App Store review usually expects it next to Google; see "Sign in" above).
+- Backend: App Store purchase verification, server notifications and
+  `DELETE /v1/user` ([`docs/ios-purchases.md`](docs/ios-purchases.md)).
+- Acknowledgements screen in the app for `THIRD_PARTY_NOTICES.md`.
+- App icon (`App/Assets.xcassets/AppIcon.appiconset` is empty).

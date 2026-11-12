@@ -1,0 +1,1209 @@
+JUDGE CHUNK grammar-en-01: 20 cases (grammar-en-001 to grammar-en-020), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-001 | grammar | short text | 16 answers
+INPUT:
+She go to school every day by the bus.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/subject_verb_agreement] "She go" -> "She goes"
+  2. [grammar/article] "by the bus" -> "by bus"
+
+ANSWER KEY (the fully corrected text):
+She goes to school every day by bus.
+
+----- ANSWER A
+She goes to school every day by bus.
+
+----- ANSWER B
+She goes to school every day by bus.
+
+----- ANSWER C
+She goes to school every day by bus.
+
+----- ANSWER D
+She goes to school every day by bus.
+
+----- ANSWER E
+She goes to school every day by bus.
+
+----- ANSWER F
+She goes to school every day by bus.
+
+----- ANSWER G
+She goes to school every day by bus.
+
+----- ANSWER H
+She goes to school every day by the bus.
+
+----- ANSWER I
+She goes to school every day by bus.
+
+----- ANSWER J
+She goes to school every day by bus.
+
+----- ANSWER K
+She goes to school every day by bus.
+
+----- ANSWER L
+She goes to school every day by bus.
+
+----- ANSWER M
+She goes to school every day by bus.
+
+----- ANSWER N
+She goes to school every day by bus.
+
+----- ANSWER O
+She goes to school every day by bus.
+
+----- ANSWER P
+She goes to school every day by bus.
+
+=== END CASE grammar-en-001
+
+=== CASE grammar-en-002 | grammar | short text | 16 answers
+INPUT:
+I have two brother and one sister.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/plural_form] "two brother" -> "two brothers"
+
+ANSWER KEY (the fully corrected text):
+I have two brothers and one sister.
+
+----- ANSWER A
+I have two brothers and one sister.
+
+----- ANSWER B
+I have two brothers and one sister.
+
+----- ANSWER C
+I have two brothers and one sister.
+
+----- ANSWER D
+I have two brothers and one sister.
+
+----- ANSWER E
+I have two brothers and one sister.
+
+----- ANSWER F
+I have two brothers and one sister.
+
+----- ANSWER G
+I have two brothers and one sister.
+
+----- ANSWER H
+I have two brothers and one sister.
+
+----- ANSWER I
+I have two brothers and one sister.
+
+----- ANSWER J
+I have two brothers and one sister.
+
+----- ANSWER K
+I have two brothers and one sister.
+
+----- ANSWER L
+I have two brothers and one sister.
+
+----- ANSWER M
+I have two brothers and one sister.
+
+----- ANSWER N
+I have two brothers and one sister.
+
+----- ANSWER O
+I have two brothers and one sister.
+
+----- ANSWER P
+I have two brothers and one sister.
+
+=== END CASE grammar-en-002
+
+=== CASE grammar-en-003 | grammar | short text | 16 answers
+INPUT:
+Yesterday I buy a new phone, but the battery runs out very fast.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/verb_tense] "I buy" -> "I bought"
+
+ANSWER KEY (the fully corrected text):
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER A
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER B
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER C
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER D
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER E
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER F
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER G
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER H
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER I
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER J
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER K
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER L
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER M
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER N
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER O
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+----- ANSWER P
+Yesterday I bought a new phone, but the battery runs out very fast.
+
+=== END CASE grammar-en-003
+
+=== CASE grammar-en-004 | grammar | short text | 16 answers
+INPUT:
+Please send me the report until Friday and let me know if you have any question.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/preposition] "until Friday" -> "by Friday"
+  2. [grammar/plural_form] "any question" -> "any questions"
+
+ANSWER KEY (the fully corrected text):
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER A
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER B
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER C
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER D
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER E
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER F
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER G
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER H
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER I
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER J
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER K
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER L
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER M
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER N
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER O
+Please send me the report by Friday and let me know if you have any questions.
+
+----- ANSWER P
+Please send me the report by Friday and let me know if you have any questions.
+
+=== END CASE grammar-en-004
+
+=== CASE grammar-en-005 | grammar | short text | 16 answers
+INPUT:
+Their going to the market after lunch with there cousins.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "Their going" -> "They're going"
+  2. [spelling/homophone] "there cousins" -> "their cousins"
+
+ANSWER KEY (the fully corrected text):
+They're going to the market after lunch with their cousins.
+
+----- ANSWER A
+They're going to the market after lunch with their cousins.
+
+----- ANSWER B
+They're going to the market after lunch with their cousins.
+
+----- ANSWER C
+They're going to the market after lunch with their cousins.
+
+----- ANSWER D
+They're going to the market after lunch with their cousins.
+
+----- ANSWER E
+They're going to the market after lunch with their cousins.
+
+----- ANSWER F
+They're going to the market after lunch with their cousins.
+
+----- ANSWER G
+They're going to the market after lunch with their cousins.
+
+----- ANSWER H
+They're going to the market after lunch with their cousins.
+
+----- ANSWER I
+They're going to the market after lunch with their cousins.
+
+----- ANSWER J
+They're going to the market after lunch with their cousins.
+
+----- ANSWER K
+They're going to the market after lunch with their cousins.
+
+----- ANSWER L
+They're going to the market after lunch with their cousins.
+
+----- ANSWER M
+They're going to the market after lunch with their cousins.
+
+----- ANSWER N
+They're going to the market after lunch with their cousins.
+
+----- ANSWER O
+They're going to the market after lunch with their cousins.
+
+----- ANSWER P
+They're going to the market after lunch with their cousins.
+
+=== END CASE grammar-en-005
+
+=== CASE grammar-en-006 | grammar | short text | 16 answers
+INPUT:
+Excuse me, can you tell me where is the library? I need to return a book to librarian.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/word_order] "where is the library" -> "where the library is"
+  2. [grammar/article] "to librarian" -> "to the librarian"
+
+ANSWER KEY (the fully corrected text):
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER A
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER B
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER C
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER D
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER E
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER F
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER G
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER H
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER I
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER J
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER K
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER L
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER M
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER N
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER O
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+----- ANSWER P
+Excuse me, can you tell me where the library is? I need to return a book to the librarian.
+
+=== END CASE grammar-en-006
+
+=== CASE grammar-en-007 | grammar | short text | 16 answers
+INPUT:
+He is a honest man who allways helps his neighbors.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/article] "a honest" -> "an honest"
+  2. [spelling/spelling] "allways" -> "always"
+
+ANSWER KEY (the fully corrected text):
+He is an honest man who always helps his neighbors.
+
+----- ANSWER A
+He is an honest man who always helps his neighbors.
+
+----- ANSWER B
+He is an honest man who always helps his neighbors.
+
+----- ANSWER C
+He is an honest man who always helps his neighbors.
+
+----- ANSWER D
+He is an honest man who always helps his neighbors.
+
+----- ANSWER E
+He is an honest man who always helps his neighbors.
+
+----- ANSWER F
+He is an honest man who always helps his neighbors.
+
+----- ANSWER G
+He is an honest man who always helps his neighbors.
+
+----- ANSWER H
+He is an honest man who always helps his neighbors.
+
+----- ANSWER I
+He is an honest man who always helps his neighbors.
+
+----- ANSWER J
+He is an honest man who always helps his neighbors.
+
+----- ANSWER K
+He is an honest man who always helps his neighbors.
+
+----- ANSWER L
+He is an honest man who always helps his neighbors.
+
+----- ANSWER M
+He is an honest man who always helps his neighbors.
+
+----- ANSWER N
+He is an honest man who always helps his neighbors.
+
+----- ANSWER O
+He is an honest man who always helps his neighbors.
+
+----- ANSWER P
+He is an honest man who always helps his neighbors.
+
+=== END CASE grammar-en-007
+
+=== CASE grammar-en-008 | grammar | short text | 16 answers
+INPUT:
+Me and my friend visit the Potala Palace on last summer.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/pronoun_case] "Me and my friend" -> "My friend and I"
+  2. [grammar/verb_tense] "I visit the" -> "I visited the"
+  3. [grammar/preposition] "on last summer" -> "last summer"
+
+ANSWER KEY (the fully corrected text):
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER A
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER B
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER C
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER D
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER E
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER F
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER G
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER H
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER I
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER J
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER K
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER L
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER M
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER N
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER O
+My friend and I visited the Potala Palace last summer.
+
+----- ANSWER P
+My friend and I visited the Potala Palace last summer.
+
+=== END CASE grammar-en-008
+
+=== CASE grammar-en-009 | grammar | short text | 16 answers
+INPUT:
+I recieved your message this morning and will reply tommorow.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/spelling] "recieved" -> "received"
+  2. [spelling/spelling] "tommorow" -> "tomorrow"
+
+ANSWER KEY (the fully corrected text):
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER A
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER B
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER C
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER D
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER E
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER F
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER G
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER H
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER I
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER J
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER K
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER L
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER M
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER N
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER O
+I received your message this morning and will reply tomorrow.
+
+----- ANSWER P
+I received your message this morning and will reply tomorrow.
+
+=== END CASE grammar-en-009
+
+=== CASE grammar-en-010 | grammar | short text | 16 answers
+INPUT:
+I don't know nothing about the new schedule, can you explain it?
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/double_negative] "don't know nothing" -> "don't know anything"
+  2. [punctuation/comma] "schedule, can" -> "schedule. Can"
+
+ANSWER KEY (the fully corrected text):
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER A
+I don't know anything about the new schedule, can you explain it?
+
+----- ANSWER B
+I don't know anything about the new schedule; can you explain it?
+
+----- ANSWER C
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER D
+I don't know anything about the new schedule; can you explain it?
+
+----- ANSWER E
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER F
+I don't know anything about the new schedule, can you explain it?
+
+----- ANSWER G
+I don't know anything about the new schedule, can you explain it?
+
+----- ANSWER H
+I don't know anything about the new schedule; can you explain it?
+
+----- ANSWER I
+I don't know anything about the new schedule, can you explain it?
+
+----- ANSWER J
+I don't know anything about the new schedule; can you explain it?
+
+----- ANSWER K
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER L
+I don't know anything about the new schedule; can you explain it?
+
+----- ANSWER M
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER N
+I don't know anything about the new schedule. Can you explain it?
+
+----- ANSWER O
+I don't know anything about the new schedule, can you explain it?
+
+----- ANSWER P
+I don't know anything about the new schedule, can you explain it?
+
+=== END CASE grammar-en-010
+
+=== CASE grammar-en-011 | grammar | short text | 16 answers
+INPUT:
+Thank you for your help with the presentation yesterday.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER B
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER C
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER D
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER E
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER F
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER G
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER H
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER I
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER J
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER K
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER L
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER M
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER N
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER O
+Thank you for your help with the presentation yesterday.
+
+----- ANSWER P
+Thank you for your help with the presentation yesterday.
+
+=== END CASE grammar-en-011
+
+=== CASE grammar-en-012 | grammar | short text | 16 answers
+INPUT:
+There are less students in our class this year.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [word_choice/confused_words] "less students" -> "fewer students"
+
+ANSWER KEY (the fully corrected text):
+There are fewer students in our class this year.
+
+----- ANSWER A
+There are fewer students in our class this year.
+
+----- ANSWER B
+There are fewer students in our class this year.
+
+----- ANSWER C
+There are fewer students in our class this year.
+
+----- ANSWER D
+There are fewer students in our class this year.
+
+----- ANSWER E
+There are fewer students in our class this year.
+
+----- ANSWER F
+There are fewer students in our class this year.
+
+----- ANSWER G
+There are fewer students in our class this year.
+
+----- ANSWER H
+There are fewer students in our class this year.
+
+----- ANSWER I
+There are fewer students in our class this year.
+
+----- ANSWER J
+There are fewer students in our class this year.
+
+----- ANSWER K
+There are fewer students in our class this year.
+
+----- ANSWER L
+There are fewer students in our class this year.
+
+----- ANSWER M
+There are fewer students in our class this year.
+
+----- ANSWER N
+There are fewer students in our class this year.
+
+----- ANSWER O
+There are fewer students in our class this year.
+
+----- ANSWER P
+There are fewer students in our class this year.
+
+=== END CASE grammar-en-012
+
+=== CASE grammar-en-013 | grammar | short text | 16 answers
+INPUT:
+This book is more better than the movie.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/comparative_superlative] "more better" -> "better"
+
+ANSWER KEY (the fully corrected text):
+This book is better than the movie.
+
+----- ANSWER A
+This book is better than the movie.
+
+----- ANSWER B
+This book is better than the movie.
+
+----- ANSWER C
+This book is better than the movie.
+
+----- ANSWER D
+This book is better than the movie.
+
+----- ANSWER E
+This book is better than the movie.
+
+----- ANSWER F
+This book is better than the movie.
+
+----- ANSWER G
+This book is better than the movie.
+
+----- ANSWER H
+This book is better than the movie.
+
+----- ANSWER I
+This book is better than the movie.
+
+----- ANSWER J
+This book is better than the movie.
+
+----- ANSWER K
+This book is better than the movie.
+
+----- ANSWER L
+This book is better than the movie.
+
+----- ANSWER M
+This book is better than the movie.
+
+----- ANSWER N
+This book is better than the movie.
+
+----- ANSWER O
+This book is better than the movie.
+
+----- ANSWER P
+This book is better than the movie.
+
+=== END CASE grammar-en-013
+
+=== CASE grammar-en-014 | grammar | short text | 16 answers
+INPUT:
+i will call you when I get home.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/capitalization] "i will" -> "I will"
+
+ANSWER KEY (the fully corrected text):
+I will call you when I get home.
+
+----- ANSWER A
+I will call you when I get home.
+
+----- ANSWER B
+I will call you when I get home.
+
+----- ANSWER C
+I will call you when I get home.
+
+----- ANSWER D
+I will call you when I get home.
+
+----- ANSWER E
+I will call you when I get home.
+
+----- ANSWER F
+I will call you when I get home.
+
+----- ANSWER G
+I will call you when I get home.
+
+----- ANSWER H
+I will call you when I get home.
+
+----- ANSWER I
+I will call you when I get home.
+
+----- ANSWER J
+I will call you when I get home.
+
+----- ANSWER K
+I will call you when I get home.
+
+----- ANSWER L
+i will call you when I get home.
+
+----- ANSWER M
+I will call you when I get home.
+
+----- ANSWER N
+I will call you when I get home.
+
+----- ANSWER O
+I will call you when I get home.
+
+----- ANSWER P
+I will call you when I get home.
+
+=== END CASE grammar-en-014
+
+=== CASE grammar-en-015 | grammar | short text | 16 answers
+INPUT:
+My sisters phone is broken, so she can't answer your calls.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/apostrophe] "sisters phone" -> "sister's phone"
+
+ANSWER KEY (the fully corrected text):
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER A
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER B
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER C
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER D
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER E
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER F
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER G
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER H
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER I
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER J
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER K
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER L
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER M
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER N
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER O
+My sister's phone is broken, so she can't answer your calls.
+
+----- ANSWER P
+My sister's phone is broken, so she can't answer your calls.
+
+=== END CASE grammar-en-015
+
+=== CASE grammar-en-016 | grammar | short text | 16 answers
+INPUT:
+When I arrived at the station the train had already left.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/comma] "station the" -> "station, the"
+
+ANSWER KEY (the fully corrected text):
+When I arrived at the station, the train had already left.
+
+----- ANSWER A
+When I arrived at the station, the train had already left.
+
+----- ANSWER B
+When I arrived at the station, the train had already left.
+
+----- ANSWER C
+When I arrived at the station, the train had already left.
+
+----- ANSWER D
+When I arrived at the station, the train had already left.
+
+----- ANSWER E
+When I arrived at the station, the train had already left.
+
+----- ANSWER F
+When I arrived at the station the train had already left.
+
+----- ANSWER G
+When I arrived at the station, the train had already left.
+
+----- ANSWER H
+When I arrived at the station, the train had already left.
+
+----- ANSWER I
+When I arrived at the station, the train had already left.
+
+----- ANSWER J
+When I arrived at the station, the train had already left.
+
+----- ANSWER K
+When I arrived at the station, the train had already left.
+
+----- ANSWER L
+When I arrived at the station, the train had already left.
+
+----- ANSWER M
+When I arrived at the station, the train had already left.
+
+----- ANSWER N
+When I arrived at the station, the train had already left.
+
+----- ANSWER O
+When I arrived at the station the train had already left.
+
+----- ANSWER P
+When I arrived at the station, the train had already left.
+
+=== END CASE grammar-en-016
+
+=== CASE grammar-en-017 | grammar | short text | 16 answers
+INPUT:
+I finished my homework early I went outside to play basketball with my cousins.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [punctuation/run_on] "early I went" -> "early. I went"
+
+ANSWER KEY (the fully corrected text):
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER A
+I finished my homework early; I went outside to play basketball with my cousins.
+
+----- ANSWER B
+I finished my homework early, so I went outside to play basketball with my cousins.
+
+----- ANSWER C
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER D
+I finished my homework early, so I went outside to play basketball with my cousins.
+
+----- ANSWER E
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER F
+I finished my homework early, so I went outside to play basketball with my cousins.
+
+----- ANSWER G
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER H
+I finished my homework early; I went outside to play basketball with my cousins.
+
+----- ANSWER I
+I finished my homework early, and I went outside to play basketball with my cousins.
+
+----- ANSWER J
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER K
+I finished my homework early, and I went outside to play basketball with my cousins.
+
+----- ANSWER L
+I finished my homework early; I went outside to play basketball with my cousins.
+
+----- ANSWER M
+I finished my homework early, and I went outside to play basketball with my cousins.
+
+----- ANSWER N
+I finished my homework early. I went outside to play basketball with my cousins.
+
+----- ANSWER O
+I finished my homework early; I went outside to play basketball with my cousins.
+
+----- ANSWER P
+I finished my homework early, so I went outside to play basketball with my cousins.
+
+=== END CASE grammar-en-017
+
+=== CASE grammar-en-018 | grammar | short text | 16 answers
+INPUT:
+I am agree with your idea.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/extra_word] "I am agree" -> "I agree"
+
+ANSWER KEY (the fully corrected text):
+I agree with your idea.
+
+----- ANSWER A
+I agree with your idea.
+
+----- ANSWER B
+I agree with your idea.
+
+----- ANSWER C
+I agree with your idea.
+
+----- ANSWER D
+I agree with your idea.
+
+----- ANSWER E
+I agree with your idea.
+
+----- ANSWER F
+I agree with your idea.
+
+----- ANSWER G
+I agree with your idea.
+
+----- ANSWER H
+I agree with your idea.
+
+----- ANSWER I
+I agree with your idea.
+
+----- ANSWER J
+I agree with your idea.
+
+----- ANSWER K
+I agree with your idea.
+
+----- ANSWER L
+I agree with your idea.
+
+----- ANSWER M
+I agree with your idea.
+
+----- ANSWER N
+I agree with your idea.
+
+----- ANSWER O
+I agree with your idea.
+
+----- ANSWER P
+I agree with your idea.
+
+=== END CASE grammar-en-018
+
+=== CASE grammar-en-019 | grammar | short text | 16 answers
+INPUT:
+She very happy about her exam results.
+
+ERRORS PLANTED IN THE INPUT (1), wrong -> right:
+  1. [grammar/missing_word] "She very" -> "She is very"
+
+ANSWER KEY (the fully corrected text):
+She is very happy about her exam results.
+
+----- ANSWER A
+She is very happy about her exam results.
+
+----- ANSWER B
+She is very happy about her exam results.
+
+----- ANSWER C
+She is very happy about her exam results.
+
+----- ANSWER D
+She is very happy about her exam results.
+
+----- ANSWER E
+She is very happy about her exam results.
+
+----- ANSWER F
+She is very happy about her exam results.
+
+----- ANSWER G
+She is very happy about her exam results.
+
+----- ANSWER H
+She is very happy about her exam results.
+
+----- ANSWER I
+She is very happy about her exam results.
+
+----- ANSWER J
+She is very happy about her exam results.
+
+----- ANSWER K
+She is very happy about her exam results.
+
+----- ANSWER L
+She is very happy about her exam results.
+
+----- ANSWER M
+She is very happy about her exam results.
+
+----- ANSWER N
+She was very happy about her exam results.
+
+----- ANSWER O
+She is very happy about her exam results.
+
+----- ANSWER P
+She is very happy about her exam results.
+
+=== END CASE grammar-en-019
+
+=== CASE grammar-en-020 | grammar | short text | 16 answers
+INPUT:
+Tenzin have went to Dharamsala to study Tibetan.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/subject_verb_agreement] "Tenzin have" -> "Tenzin has"
+  2. [grammar/irregular_verb] "has went" -> "has gone"
+
+ANSWER KEY (the fully corrected text):
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER A
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER B
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER C
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER D
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER E
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER F
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER G
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER H
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER I
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER J
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER K
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER L
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER M
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER N
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER O
+Tenzin has gone to Dharamsala to study Tibetan.
+
+----- ANSWER P
+Tenzin has gone to Dharamsala to study Tibetan.
+
+=== END CASE grammar-en-020

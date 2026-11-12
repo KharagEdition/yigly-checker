@@ -1,0 +1,21 @@
+{
+  "_comment": "Tibetan prediction, completion and autocorrect on tibetan-fixture.ylm (tools/tibetan-lm, --max-vocab 2500). 'suggestions' cases check the bar for a text before the cursor; 'autocorrect' cases the autocorrection of a word in context (null = leave alone); 'corrections' the top correction candidate; 'wordExtension' runs with wordContinuation 0 and expects a multi-syllable (tsheg-joined) suggestion. tibetan-fixture-parity.json holds the model-reader parity cases from the Python reference.",
+  "prefixRange": { "prefix": "བ", "empty": "ཀཀཀཀ" },
+  "suggestions": [
+    { "before": "དེ་", "count": 3, "allKind": "prediction" },
+    { "before": "བོད་ཀྱི་རྒྱ", "nonEmpty": true, "allHavePrefix": "རྒྱ" },
+    { "before": "བོད་ཀཡི", "first": "ཀྱི", "firstIsAutocorrect": true }
+  ],
+  "autocorrect": [
+    { "word": "ཡོད", "before": "ཡོད", "expect": null },
+    { "word": "བཀ", "before": "བཀ", "expect": null },
+    { "word": "ཀཡི", "before": "བོད་ཀཡི", "expect": "ཀྱི" }
+  ],
+  "corrections": [
+    { "typed": "ཡོདཔ", "history": [], "first": "ཡོད་པ" }
+  ],
+  "wordExtension": [
+    { "before": "བཀྲ" }
+  ],
+  "learn": { "word": "ཀཡི", "before": "བོད་ཀཡི" }
+}

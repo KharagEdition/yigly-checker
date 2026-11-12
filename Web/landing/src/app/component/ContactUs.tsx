@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 const ContactUs = () => {
+  const t = useT();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -29,11 +31,10 @@ const ContactUs = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight">
-            Get In Touch
+            {t("contact.title")}
           </h2>
           <p className="max-w-2xl mx-auto text-lg text-foreground-secondary leading-relaxed">
-            Have questions or need support? Our team is here to help you with
-            any inquiries.
+            {t("contact.intro")}
           </p>
         </div>
 
@@ -42,11 +43,10 @@ const ContactUs = () => {
           <div className="space-y-8">
             <div>
               <h3 className="text-2xl font-semibold text-foreground mb-6">
-                Contact Information
+                {t("contact.infoTitle")}
               </h3>
               <p className="text-foreground-secondary leading-relaxed mb-8">
-                Reach out to us through any of these channels. We typically
-                respond within 24 hours.
+                {t("contact.infoBody")}
               </p>
             </div>
 
@@ -69,7 +69,7 @@ const ContactUs = () => {
                 </div>
                 <div className="ml-4">
                   <h4 className="text-base font-semibold text-foreground mb-1">
-                    Email
+                    {t("contact.email")}
                   </h4>
                   <a
                     href="mailto:support@yiglychecker.com"
@@ -98,7 +98,7 @@ const ContactUs = () => {
                 </div>
                 <div className="ml-4">
                   <h4 className="text-base font-semibold text-foreground mb-1">
-                    Phone
+                    {t("contact.phone")}
                   </h4>
                   <a
                     href="tel:+11234567890"
@@ -132,7 +132,7 @@ const ContactUs = () => {
                 </div>
                 <div className="ml-4">
                   <h4 className="text-base font-semibold text-foreground mb-1">
-                    Office
+                    {t("contact.office")}
                   </h4>
                   <p className="text-foreground-secondary">
                     123 Language Street
@@ -146,22 +146,22 @@ const ContactUs = () => {
             {/* Business Hours */}
             <div className="pt-6 border-t border-border">
               <h4 className="text-base font-semibold text-foreground mb-3">
-                Business Hours
+                {t("contact.hours")}
               </h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-foreground-secondary">
-                    Monday - Friday
+                    {t("contact.monFri")}
                   </span>
                   <span className="text-foreground">9:00 AM - 6:00 PM</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-secondary">Saturday</span>
+                  <span className="text-foreground-secondary">{t("contact.saturday")}</span>
                   <span className="text-foreground">10:00 AM - 4:00 PM</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-secondary">Sunday</span>
-                  <span className="text-foreground">Closed</span>
+                  <span className="text-foreground-secondary">{t("contact.sunday")}</span>
+                  <span className="text-foreground">{t("contact.closed")}</span>
                 </div>
               </div>
             </div>
@@ -179,7 +179,7 @@ const ContactUs = () => {
                     className="block text-sm font-medium text-foreground mb-2"
                     htmlFor="name"
                   >
-                    Name <span className="text-error">*</span>
+                    {t("contact.name")} <span className="text-error">*</span>
                   </label>
                   <input
                     className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -187,7 +187,7 @@ const ContactUs = () => {
                     id="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Your full name"
+                    placeholder={t("contact.namePlaceholder")}
                     required
                   />
                 </div>
@@ -197,7 +197,7 @@ const ContactUs = () => {
                     className="block text-sm font-medium text-foreground mb-2"
                     htmlFor="email"
                   >
-                    Email <span className="text-error">*</span>
+                    {t("contact.email")} <span className="text-error">*</span>
                   </label>
                   <input
                     className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -215,7 +215,7 @@ const ContactUs = () => {
                     className="block text-sm font-medium text-foreground mb-2"
                     htmlFor="subject"
                   >
-                    Subject <span className="text-error">*</span>
+                    {t("contact.subject")} <span className="text-error">*</span>
                   </label>
                   <input
                     className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -223,7 +223,7 @@ const ContactUs = () => {
                     id="subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    placeholder="How can we help?"
+                    placeholder={t("contact.subjectPlaceholder")}
                     required
                   />
                 </div>
@@ -233,7 +233,7 @@ const ContactUs = () => {
                     className="block text-sm font-medium text-foreground mb-2"
                     htmlFor="message"
                   >
-                    Message <span className="text-error">*</span>
+                    {t("contact.message")} <span className="text-error">*</span>
                   </label>
                   <textarea
                     className="w-full px-4 py-3 bg-background border border-border rounded-lg text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
@@ -241,20 +241,20 @@ const ContactUs = () => {
                     rows={5}
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Tell us more about your inquiry..."
+                    placeholder={t("contact.messagePlaceholder")}
                     required
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
+                  className="w-full bg-primary text-on-primary py-3 px-6 rounded-lg hover:bg-primary-hover active:bg-primary-active transition-colors font-medium shadow-sm"
                 >
-                  Send Message
+                  {t("contact.send")}
                 </button>
 
                 <p className="text-xs text-foreground-tertiary text-center">
-                  We&apos;ll get back to you within 24 hours
+                  {t("contact.replyNote")}
                 </p>
               </div>
             </form>

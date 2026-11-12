@@ -1,0 +1,14 @@
+grammar-bo-666 A 55 85 100 50 | fixed 4 of 7; missed ལྷ་མོས and double shad; བག་མ་གི changed to wrong བག་མ་གྱི instead of བག་མའི
+grammar-bo-671 A 30 75 95 50 | fixed only ཤིང; missed གཟིགས and ཚོས; needless ནས to ཏེ change
+grammar-bo-667 A 65 75 95 65 | missed ལགས་སུ and ཡང; ཡིས for ས is a poetic variant; added needless shad after ཞུས་ན
+grammar-bo-672 A 50 85 100 55 | fixed tsheg and ཀྱི; missed བཞེས and སོ; added extra shad after འོ
+grammar-bo-673 A 75 100 100 75 | fixed 3 of 4; missed ergative ཆར་པས
+grammar-bo-675 A 100 30 60 85 | all 5 fixed, but changed ལ to ལགས and ཁྱོད to ཁྱེད throughout, ངར to ང་ལ: register raised
+grammar-bo-680 A 100 60 85 80 | all fixed; needless མགོ to དབུ for baby's head and སྤྲད to ཕུལ, questionable honorific shifts
+grammar-bo-677 A 75 95 100 75 | fixed 5; གྲི་ཡིས poetic variant of གྲིས, acceptable but unusual; missed ཀྱང
+grammar-bo-682 A 90 100 100 90 | fixed all; ས་རུ is a valid variant of སར though less standard than the key
+grammar-bo-684 A 80 75 85 85 | fixed tsheg and གི; ཡིས variant for ཆེས; final འོ reworded to འདུག instead of ངོ་།, shifts ending
+grammar-bo-690 A 90 75 85 90 | clean control: needlessly dropped རེད from first sentence's ཡོད་རེད
+grammar-bo-688 A 70 100 100 70 | fixed 5 of 7; missed ergative ཆུས and tsheg in དང་།
+grammar-bo-687 A 65 100 100 65 | fixed 4 of 6; missed honorific གསུངས and connective ཞིང
+grammar-bo-691 A 70 100 100 75 | fixed 2 of 3; missed honorific བཞེས for grandfather

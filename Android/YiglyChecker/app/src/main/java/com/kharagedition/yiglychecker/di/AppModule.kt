@@ -2,8 +2,8 @@ package com.kharagedition.yiglychecker.di
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
@@ -12,6 +12,8 @@ import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.AuthRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepositoryImpl
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
 import com.kharagedition.yiglychecker.data.repository.UserRepositoryImpl
 import com.google.gson.Gson
@@ -34,12 +36,6 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideFirebaseFirestore(): FirebaseFirestore {
-        return FirebaseFirestore.getInstance()
-    }
-
-    @Provides
-    @Singleton
     fun provideTokenManager(
         @ApplicationContext context: Context
     ): TokenManager {
@@ -53,6 +49,14 @@ object AppModule {
         gson: Gson
     ): AppPreferences {
         return AppPreferences(context, gson)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOverlayPreferences(
+        @ApplicationContext context: Context
+    ): OverlayPreferences {
+        return OverlayPreferences(context)
     }
 
     @Provides
@@ -76,11 +80,10 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(
         firebaseAuth: FirebaseAuth,
-        firebaseFirestore: FirebaseFirestore,
         api: YiglyCheckerApi,
         tokenManager: TokenManager
     ): AuthRepository {
-        return AuthRepositoryImpl(firebaseAuth, firebaseFirestore, api, tokenManager)
+        return AuthRepositoryImpl(firebaseAuth, api, tokenManager)
     }
 
     @Provides
@@ -100,5 +103,15 @@ object AppModule {
         prefs: AppPreferences
     ): DocumentRepository {
         return DocumentRepositoryImpl(api, prefs)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileRepository(
+        api: YiglyCheckerApi,
+        prefs: AppPreferences,
+        overlayPreferences: OverlayPreferences
+    ): ProfileRepository {
+        return ProfileRepositoryImpl(api, prefs, overlayPreferences)
     }
 }

@@ -1,0 +1,192 @@
+name: Deploy Web
+
+# Deploys the landing site (Web/landing) to Netlify on every push to main that changes it or this
+# pipeline. Netlify's own git builds are stopped on purpose (Project configuration → Build & deploy →
+# Build status → Stop builds), so only this workflow publishes.
+# Manual deploy: Actions → Deploy Web → Run workflow. A manual run is a draft deploy with a preview
+# URL unless "prod" is ticked, and works from any branch. Production runs only from main (the deploy
+# guard checks it; security audit 2026-11-04, finding CI-2).
+# Only KharagEdition/yigly-checker holds the Netlify secrets, so in forks (such as the old
+# CodingWithTashi/yigly-checker) both jobs are skipped instead of failing.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Web/landing/**"
+      - "netlify.toml"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+    inputs:
+      prod:
+        description: "Publish to production (main only; leave unticked for a draft deploy with a preview URL)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NETLIFY_CLI: netlify-cli@27.16.2
+  # Pushes always publish; manual runs publish only when "prod" is ticked.
+  PUBLISH: ${{ github.event_name == 'push' || inputs.prod == true }}
+  CONTEXT: ${{ (github.event_name == 'push' || inputs.prod == true) && 'production' || 'deploy-preview' }}
+
+jobs:
+  guard:
+    name: Deploy guard
+    if: github.repository == 'KharagEdition/yigly-checker' && (github.event_name == 'push' || inputs.prod == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Stand-in for branch protection (needs GitHub Team on a private repo): only a commit merged
+    # into main from a pull request whose PR Gate and PR Rules passed may deploy. See the script.
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Only merged, gate-approved commits reach production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-guard.sh
+
+  lint:
+    name: Lint
+    if: github.repository == 'KharagEdition/yigly-checker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newer push cancels a lint that's still running; the deploy job below is never cancelled.
+    concurrency:
+      group: web-lint-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: Web/landing
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: Web/landing/.nvmrc
+          cache: npm
+          cache-dependency-path: Web/landing/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  deploy:
+    name: Build & Deploy → Netlify
+    needs: [lint, guard]
+    # Previews skip the guard; production deploys need it to pass and only ever run from main.
+    if: >-
+      always() && github.repository == 'KharagEdition/yigly-checker' && needs.lint.result == 'success' &&
+      ((needs.guard.result == 'success' && github.ref == 'refs/heads/main') ||
+      (needs.guard.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.prod != true))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One web deploy at a time, never cancelled mid-upload. GitHub keeps only the newest pending
+    # run, so the latest commit still wins.
+    concurrency:
+      group: web-deploy
+      cancel-in-progress: false
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      # Public browser config, inlined by `next build` (repository variables, not secrets).
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      # The Heroku backend (yiglychecker-api). The site's built-in fallback is the same URL.
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+
+    steps:
+      - name: Check GitHub settings
+        run: |
+          missing=0
+          for s in NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID; do
+            [ -n "${!s}" ] || { echo "::error::Secret $s is not set"; missing=1; }
+          done
+          for v in NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN NEXT_PUBLIC_FIREBASE_PROJECT_ID \
+                   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID NEXT_PUBLIC_FIREBASE_APP_ID; do
+            [ -n "${!v}" ] || { echo "::error::Repository variable $v is not set"; missing=1; }
+          done
+          [ "$missing" = 0 ]
+          [ -n "$NEXT_PUBLIC_API_BASE_URL" ] || echo "::notice::NEXT_PUBLIC_API_BASE_URL is not set; the site falls back to its built-in API URL"
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: Web/landing/.nvmrc
+          cache: npm
+          cache-dependency-path: Web/landing/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Web/landing
+        run: npm ci
+
+      # The CLI runs from the repo root so netlify.toml (base = Web/landing, Next.js plugin) applies.
+      - name: Preflight (resolved Netlify config)
+        run: npx --yes "$NETLIFY_CLI" build --dry --context "$CONTEXT"
+
+      # Build and upload must be ONE `netlify deploy` (it builds by default). @netlify/plugin-nextjs
+      # swaps the static files into the publish folder (.next) in onPostBuild and swaps them back in
+      # onEnd; `netlify deploy` uploads between the two. A separate `netlify build` followed by
+      # `deploy --no-build` would upload the un-swapped folder, and CLI 27 also rejects --context
+      # without a build. A failed build stops before anything is uploaded.
+      # --json keeps stdout parseable; --verbose copies the build log to stderr so it shows here.
+      - name: Build & Deploy
+        id: deploy
+        run: |
+          set -euo pipefail
+          prod=()
+          if [ "$PUBLISH" = "true" ]; then prod=(--prod); fi
+          npx --yes "$NETLIFY_CLI" deploy --context "$CONTEXT" "${prod[@]}" --json --verbose \
+            --message "GitHub ${GITHUB_SHA::7} (${GITHUB_EVENT_NAME})" > "$RUNNER_TEMP/deploy.json"
+          jq -r 'del(.logs)' "$RUNNER_TEMP/deploy.json"
+          deploy_url=$(jq -r '.deploy_url // empty' "$RUNNER_TEMP/deploy.json")
+          site_url=$(jq -r '.url // empty' "$RUNNER_TEMP/deploy.json")
+          [ -n "$deploy_url" ] || { echo "::error::Netlify did not return a deploy URL"; exit 1; }
+          if [ "$PUBLISH" = "true" ] && [ -n "$site_url" ]; then url=$site_url; else url=$deploy_url; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Checks the page AND one of its /_next/static scripts: a deploy of the wrong folder still
+      # serves HTML (from the server function) but 404s every script.
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          code=000
+          for i in $(seq 1 6); do
+            code=$(curl -sS -o "$RUNNER_TEMP/home.html" -w '%{http_code}' --max-time 30 -L "$URL" || true)
+            echo "  [$i] $URL → $code"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          [ "$code" = "200" ] || { echo "::error::Site did not return 200"; exit 1; }
+          asset=$(grep -oE '/_next/static/[^"]+\.js' "$RUNNER_TEMP/home.html" | head -1 || true)
+          [ -n "$asset" ] || { echo "::error::The page references no /_next/static script"; exit 1; }
+          acode=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "${URL%/}$asset" || true)
+          echo "  ${URL%/}$asset → $acode"
+          [ "$acode" = "200" ] || { echo "::error::Static asset returned $acode, so the wrong folder was deployed"; exit 1; }
+          {
+            echo "### ✅ Web deployed to Netlify ($([ "$PUBLISH" = "true" ] && echo production || echo draft))"
+            echo "- URL: $URL"
+            echo "- API: ${NEXT_PUBLIC_API_BASE_URL:-built-in fallback}"
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

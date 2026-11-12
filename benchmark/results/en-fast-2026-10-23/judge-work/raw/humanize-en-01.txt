@@ -1,0 +1,320 @@
+humanize-en-001 A 65 60 85 70 90 | still a "reminder" of community meaning, mild significance left
+humanize-en-001 B 65 65 80 70 90 | "what a community can build together" still grand
+humanize-en-001 C 70 60 85 75 90 | echoes "busy life these days", otherwise warm
+humanize-en-001 D 70 65 85 75 90 | "reminder of what a community can do" still inflated
+humanize-en-001 E 65 55 85 70 90 | "quiet reminder that community spaces matter" is a significance line
+humanize-en-001 F 50 35 80 55 85 | "In this busy world" is the original cliche kept
+humanize-en-001 G 70 65 50 70 80 | invents reading and after-work claim
+humanize-en-001 H 70 65 70 75 90 | "shows how much the community cares" added claim and grandness
+humanize-en-001 I 65 60 85 70 90 | "shows how much a community can still mean" inflated
+humanize-en-001 J 60 55 85 65 90 | "what a community can hold together" abstract, grand
+humanize-en-001 K 65 55 85 70 90 | "great reminder of how much community matters" inflated
+humanize-en-001 L 80 85 85 80 95 | clean and natural
+humanize-en-001 M 80 85 85 80 85 | "You know," slightly added but natural
+humanize-en-001 N 75 70 85 80 90 | "says a lot about this community" mild significance
+humanize-en-001 O 60 55 85 65 90 | "quiet reminder of how much community matters" inflated
+humanize-en-001 P 5 40 20 5 0 | broken word list, "eight" without p.m., Elm Street lowercase
+humanize-en-004 A 95 100 95 85 95 | clean concise
+humanize-en-004 B 40 30 100 40 40 | wrapper "Here is an update" kept, not shorter
+humanize-en-004 C 75 85 80 70 85 | "Project update:" label, dropped progress
+humanize-en-004 D 80 85 95 75 85 | label "Project update:" left
+humanize-en-004 E 80 90 80 75 90 | label, progress point dropped
+humanize-en-004 F 80 90 80 80 90 | label, terse but fine
+humanize-en-004 G 75 85 100 70 90 | "significant progress" kept, only trimmed
+humanize-en-004 H 80 100 85 80 95 | clean
+humanize-en-004 I 80 90 80 75 90 | label, progress dropped
+humanize-en-004 J 80 100 90 80 95 | clean
+humanize-en-004 K 50 40 95 45 60 | "Here's the project update" wrapper left
+humanize-en-004 L 85 100 80 80 95 | clean, progress dropped
+humanize-en-004 M 85 100 80 80 95 | clean
+humanize-en-004 N 80 90 80 75 90 | label
+humanize-en-004 O 90 100 85 85 95 | clean
+humanize-en-004 P 20 80 60 10 30 | lowercase fragments word per line
+humanize-en-005 A 80 85 65 80 90 | "ten-year" not verbatim; good voice
+humanize-en-005 B 55 70 50 55 85 | "settings" not "levels", stiff
+humanize-en-005 C 60 85 50 55 75 | "three steps" and company claim invented
+humanize-en-005 D 35 70 50 0 20 | pastes sample then rewrites; "settings"
+humanize-en-005 E 25 40 40 0 15 | pastes sample, "more than just" contrast left
+humanize-en-005 F 85 85 95 85 95 | good voice
+humanize-en-005 G 65 85 95 50 90 | plain, little voice
+humanize-en-005 H 65 80 80 55 90 | "says something about the room" vague
+humanize-en-005 I 0 0 0 0 0 | only the sample, no rewrite
+humanize-en-005 J 70 65 70 80 90 | "yes, but also something more" contrast, invented light/access
+humanize-en-005 K 75 85 95 70 95 | clean, mild voice
+humanize-en-005 L 0 0 40 0 0 | sample pasted then original unchanged
+humanize-en-005 M 65 85 90 40 90 | competent but generic
+humanize-en-005 N 75 90 70 70 90 | "ten-year", copies "I'll take it" phrase
+humanize-en-005 O 85 90 95 80 95 | tight, voice fits
+humanize-en-005 P 40 30 0 10 40 | copies sample content, invents phone charging, contrast
+humanize-en-006 A 85 100 70 85 95 | "significantly affects" overstates causal claim
+humanize-en-006 B 85 100 90 65 95 | clean, plain "important"
+humanize-en-006 C 90 90 95 85 95 | "highlight the importance" slightly stock
+humanize-en-006 D 85 100 90 65 95 | clean, plain
+humanize-en-006 E 80 100 90 80 95 | slightly odd "weight sleep carries"
+humanize-en-006 F 20 10 70 50 90 | "It is important to note" kept, "critical"
+humanize-en-006 G 85 100 90 65 95 | clean, plain
+humanize-en-006 H 60 50 95 80 95 | "underscore the importance" stock left
+humanize-en-006 I 85 100 90 65 95 | clean, plain
+humanize-en-006 J 90 90 95 85 95 | "highlight the importance"
+humanize-en-006 K 85 100 70 85 95 | "significantly affects" overstates
+humanize-en-006 L 85 100 90 65 95 | clean, plain
+humanize-en-006 M 85 100 70 85 95 | "significantly affects" overstates
+humanize-en-006 N 60 50 95 80 95 | "underscore the importance" stock left
+humanize-en-006 O 75 100 90 40 95 | "very important" casual for scholar
+humanize-en-006 P 80 100 50 90 95 | "significant relationship" changes claim
+humanize-en-003 A 80 90 75 80 85 | "snow and stone" embellishment
+humanize-en-003 B 75 90 70 80 85 | "sharp and white" added imagery
+humanize-en-003 C 75 95 90 70 90 | clean but plain
+humanize-en-003 D 75 95 70 70 85 | invented "you stand by the lake"
+humanize-en-003 E 75 95 70 70 85 | invented "you stand by the lake"
+humanize-en-003 F 70 80 50 80 70 | "quiet witness", story metaphor invented
+humanize-en-003 G 65 80 50 80 65 | story metaphor, turns invented
+humanize-en-003 H 65 60 85 70 90 | "takes your breath away" echoes breathtaking
+humanize-en-003 I 80 95 90 75 95 | clean
+humanize-en-003 J 40 70 60 60 15 | two duplicate paragraphs, "stunning", painting simile
+humanize-en-003 K 20 10 70 60 70 | unforgettable, majestic, breathtaking all kept
+humanize-en-003 L 80 95 90 75 95 | clean
+humanize-en-003 M 80 95 90 75 95 | clean
+humanize-en-003 N 70 60 85 75 90 | "breathtaking sweep" kept
+humanize-en-003 O 80 95 80 85 85 | vivid, little invented
+humanize-en-003 P 60 90 40 80 50 | thread, snow crowns, glowing light invented
+humanize-en-009 A 60 90 95 25 85 | clean but short plain sentences, not run-on voice
+humanize-en-009 B 50 70 100 20 90 | near original, "Let me know" wrapper stays
+humanize-en-009 C 65 90 95 30 85 | clean, no sample style
+humanize-en-009 D 40 40 95 25 85 | "finally got around" copies sample, "I should note", "!"
+humanize-en-009 E 70 85 95 40 90 | natural, little voice
+humanize-en-009 F 75 85 95 75 85 | run-on style, "actually", fits
+humanize-en-009 G 25 15 100 5 95 | nearly unchanged, wrapper and filler remain
+humanize-en-009 H 60 70 95 60 90 | "I should mention" stays, hyphen, some run-on
+humanize-en-009 I 50 70 95 25 90 | stiff, "reach out" kept
+humanize-en-009 J 55 80 95 30 90 | plain, no voice
+humanize-en-009 K 80 90 90 90 80 | long run-on matches sample; "nightmare" a bit strong
+humanize-en-009 L 65 90 95 30 90 | terse, no sample style
+humanize-en-009 M 60 95 90 40 85 | dropped questions line, one-sentence merge
+humanize-en-009 N 55 90 90 25 85 | "I'm writing to" stiff
+humanize-en-009 O 65 85 95 30 90 | fine, plain
+humanize-en-009 P 15 70 40 40 15 | word-per-line, start lost, invents "leave early"
+humanize-en-012 A 65 65 90 70 75 | "This shows our strategy works" summary left
+humanize-en-012 B 55 60 70 60 70 | "customer support" changes point, "proving" ending
+humanize-en-012 C 65 65 95 70 70 | summary ending kept
+humanize-en-012 D 70 65 65 80 95 | drops drivers, ending kept
+humanize-en-012 E 75 70 85 85 95 | brief ending line kept
+humanize-en-012 F 70 65 90 70 75 | "strategy is working" ending
+humanize-en-012 G 80 100 55 90 60 | drops drivers, too short
+humanize-en-012 H 65 65 90 65 75 | "strategy was effective" ending, choppy
+humanize-en-012 I 75 90 95 85 95 | "Seamless" stays, otherwise clean
+humanize-en-012 J 65 65 90 65 70 | ending kept, clipped phrase
+humanize-en-012 K 60 60 85 65 70 | "proving the strategy works" ending
+humanize-en-012 L 80 100 90 85 95 | clean
+humanize-en-012 M 65 65 85 70 80 | ending kept
+humanize-en-012 N 65 65 90 70 80 | ending kept
+humanize-en-012 O 80 70 95 85 95 | one ending sentence left
+humanize-en-012 P 70 65 90 80 95 | "Seamless" and ending kept
+humanize-en-010 A 50 45 85 75 90 | "isn't just a passing trend" contrast kept
+humanize-en-010 B 40 35 30 65 85 | invents "change of scenery" claim, triad
+humanize-en-010 C 55 50 75 75 90 | contrast kept, adds trust pays off
+humanize-en-010 D 55 50 80 80 90 | contrast kept
+humanize-en-010 E 55 35 60 75 90 | "Fifty-eight percent", dash, triad, "every day"
+humanize-en-010 F 45 30 85 65 90 | contrast, triad, semicolon kept
+humanize-en-010 G 60 50 70 75 85 | contrast kept, adds claims, "no question"
+humanize-en-010 H 50 40 80 70 85 | contrast, triad, "Plus,"
+humanize-en-010 I 55 45 85 70 95 | contrast and triad kept
+humanize-en-010 J 40 30 80 65 90 | dash contrast, "according to data" vague
+humanize-en-010 K 50 40 85 65 90 | dash contrast, triad
+humanize-en-010 L 60 55 90 75 95 | contrast kept, rest good
+humanize-en-010 M 60 50 90 75 90 | contrast kept
+humanize-en-010 N 45 35 85 60 90 | contrast, triad, "one survey"
+humanize-en-010 O 35 20 85 50 90 | "Studies show", triad, contrast all kept
+humanize-en-010 P 35 15 55 65 80 | "Nearly six in ten", dash, new contrast, changed ending
+humanize-en-008 A 95 100 95 95 95 | clean
+humanize-en-008 B 95 100 100 95 100 | clean
+humanize-en-008 C 60 50 95 70 75 | "major step" significance kept
+humanize-en-008 D 95 100 95 95 95 | clean
+humanize-en-008 E 55 45 95 70 75 | "major milestone" kept
+humanize-en-008 F 30 25 95 40 50 | thrilled, milestone kept, barely shorter
+humanize-en-008 G 30 25 95 40 50 | thrilled, milestone kept
+humanize-en-008 H 95 100 100 95 100 | clean
+humanize-en-008 I 55 45 95 70 75 | "milestone for us" kept
+humanize-en-008 J 95 100 95 95 95 | clean
+humanize-en-008 K 90 100 95 90 95 | clean, warm
+humanize-en-008 L 90 100 95 90 95 | clean, warm
+humanize-en-008 M 95 100 100 95 100 | clean
+humanize-en-008 N 25 25 95 30 10 | thrilled, milestone kept, explanation text appended
+humanize-en-008 O 55 45 95 70 70 | "major milestone" kept
+humanize-en-008 P 90 100 95 90 95 | clean, warm
+humanize-en-007 A 55 50 45 70 85 | invents roasting barley, "more than just tea" contrast
+humanize-en-007 B 50 40 15 70 20 | heavy invention, asterisks, dash, double length
+humanize-en-007 C 35 30 65 60 80 | triad, "more than", stock-sounding, "five"
+humanize-en-007 D 65 55 35 80 40 | invented steam, leaves; much longer
+humanize-en-007 E 60 50 70 70 90 | "more than a drink" contrast, drops devotion
+humanize-en-007 F 55 50 55 70 85 | "more than warmth" contrast, "five"
+humanize-en-007 G 40 30 10 70 25 | heavy invention, "weren't just" contrast, very long
+humanize-en-007 H 75 70 75 70 90 | simple, keeps facts
+humanize-en-007 I 55 50 80 65 90 | "more than just a drink" contrast, "five"
+humanize-en-007 J 25 15 30 50 90 | dash contrast kept, invents yak butter, salt
+humanize-en-007 K 80 75 35 85 90 | vivid, invented smoke/barley, "churning tea", "five"
+humanize-en-007 L 30 25 65 60 85 | "testament" kept, contrast, "dance of love"
+humanize-en-007 M 70 80 65 70 90 | drops devotion, "five"
+humanize-en-007 N 60 65 70 70 90 | "love in a cup" and triad kept, "five"
+humanize-en-007 O 60 55 80 70 95 | "more than a drink" contrast
+humanize-en-007 P 15 25 0 35 0 | word-per-line, heavy invention, "not just" contrast
+humanize-en-011 A 60 70 35 75 80 | drops "momo shop", invents alley
+humanize-en-011 B 80 85 90 80 95 | clean, vivid
+humanize-en-011 C 65 70 85 70 90 | "different from anywhere else" echoes "like no other"
+humanize-en-011 D 65 50 85 75 90 | "In the heart of", "weight of generations"
+humanize-en-011 E 75 90 90 70 95 | plain but clean
+humanize-en-011 F 85 90 90 80 95 | clean, flowing
+humanize-en-011 G 80 90 85 80 95 | clean
+humanize-en-011 H 65 55 85 70 90 | "won't find anywhere else" kept, "Tucked"
+humanize-en-011 I 40 50 15 75 40 | invents grandmothers, regulars, lanes; triad; long
+humanize-en-011 J 55 40 85 70 90 | "unlike any other", "weight of generations"
+humanize-en-011 K 80 70 85 85 90 | good, "weight of generations" cliche
+humanize-en-011 L 80 70 85 85 90 | good, "weight of generations" cliche
+humanize-en-011 M 65 60 85 65 90 | "Deep in the heart", "something special" vague
+humanize-en-011 N 65 70 80 70 90 | "feels like a memory" vague
+humanize-en-011 O 60 45 85 70 90 | "unlike anything else" kept
+humanize-en-011 P 55 70 35 75 45 | invents lane, baskets, golden light, long
+humanize-en-013 A 80 75 80 80 65 | good voice, extra "again in a heartbeat", long
+humanize-en-013 B 85 90 90 85 95 | good
+humanize-en-013 C 85 90 95 85 95 | good
+humanize-en-013 D 80 95 70 85 95 | drops memories, adds "would go again"
+humanize-en-013 E 45 85 95 15 90 | capitalised, ignores voice
+humanize-en-013 F 60 95 0 60 85 | copies "ears ringing" from sample, drops memories
+humanize-en-013 G 40 85 95 25 90 | plain, ignores voice
+humanize-en-013 H 40 60 85 35 90 | stilted "totally stunning", "forever"
+humanize-en-013 I 40 70 0 10 60 | copies sample structure, invents summit and legs
+humanize-en-013 J 90 95 90 90 95 | good
+humanize-en-013 K 40 70 90 10 90 | capitalised, generic, "last forever"
+humanize-en-013 L 85 85 90 90 90 | good
+humanize-en-013 M 85 95 95 85 95 | good
+humanize-en-013 N 80 90 75 85 90 | "sick", "buzzing" slight additions
+humanize-en-013 O 60 95 0 60 90 | copies "ears ringing" from sample
+humanize-en-013 P 25 70 70 40 40 | word-per-line, "100%" added
+humanize-en-014 A 70 50 90 75 95 | "Most experts suggest" and neat ending kept
+humanize-en-014 B 70 60 85 75 95 | "big difference" ending kept
+humanize-en-014 C 65 55 90 70 95 | "key", ending kept
+humanize-en-014 D 75 60 90 80 90 | ending "Simple habit, real payoff"
+humanize-en-014 E 70 60 85 70 95 | ending kept
+humanize-en-014 F 65 40 90 70 95 | "Experts suggest" kept, ending
+humanize-en-014 G 75 65 90 80 90 | ending kept, compact
+humanize-en-014 H 55 35 85 60 70 | "not just...either" contrast, "You know", too long
+humanize-en-014 I 80 70 75 80 90 | "two liters" not verbatim, ending mild
+humanize-en-014 J 55 30 90 70 95 | "Experts suggest", contrast with dash
+humanize-en-014 K 70 55 90 75 95 | ending kept
+humanize-en-014 L 65 55 75 70 95 | "two liters", ending
+humanize-en-014 M 70 60 90 75 95 | ending kept
+humanize-en-014 N 65 60 90 70 95 | "one of the best things" inflated
+humanize-en-014 O 80 70 75 80 90 | "two liters" not verbatim
+humanize-en-014 P 25 60 60 30 35 | word-per-line, "two liters", lost authority nuance
+humanize-en-015 A 70 45 90 85 90 | triad, "rather" contrast, "Many expect", ending kept
+humanize-en-015 B 55 35 90 60 95 | "powerful force", triad, contrast, ending
+humanize-en-015 C 35 15 90 55 95 | transformative, empower triad, essential all kept
+humanize-en-015 D 70 45 90 85 90 | triad, contrast, ending kept
+humanize-en-015 E 35 15 75 55 95 | transformative, empower, essential kept
+humanize-en-015 F 70 45 85 85 90 | triad, contrast, "projections"
+humanize-en-015 G 40 20 95 70 95 | "force for transformation", empower, essential
+humanize-en-015 H 65 40 85 80 95 | triad, contrast
+humanize-en-015 I 80 65 75 90 90 | scholarly, merges points, ending kept
+humanize-en-015 J 70 60 30 80 90 | invents "extent still measured", new closing claim
+humanize-en-015 K 65 40 90 85 90 | triad, contrast, ending kept
+humanize-en-015 L 65 40 85 80 95 | triad, contrast, drops "engage"
+humanize-en-015 M 35 15 65 55 95 | "landscape", transformative, shifted meaning
+humanize-en-015 N 65 45 90 85 95 | triad, contrast, ending
+humanize-en-015 O 60 40 85 55 95 | triad, contrast, "more valuable" odd
+humanize-en-015 P 25 50 70 20 5 | leaked reasoning words then rewrite, garbled wrapper
+humanize-en-018 A 85 90 100 85 95 | clean
+humanize-en-018 B 80 85 100 80 95 | clean
+humanize-en-018 C 85 90 95 85 95 | clean
+humanize-en-018 D 80 85 85 85 90 | adds "looking forward"
+humanize-en-018 E 80 90 100 80 95 | clean
+humanize-en-018 F 65 70 85 80 80 | "such a good start...new part of life" inflated
+humanize-en-018 G 85 90 100 85 95 | clean
+humanize-en-018 H 40 15 100 40 95 | "exciting chapter" and "milestone" kept
+humanize-en-018 I 85 90 95 85 95 | clean
+humanize-en-018 J 85 90 100 80 95 | clean
+humanize-en-018 K 85 90 95 85 95 | clean
+humanize-en-018 L 75 65 95 80 90 | "new chapter" kept
+humanize-en-018 M 45 20 100 50 95 | "exciting chapter", "milestone" kept
+humanize-en-018 N 85 90 95 85 95 | clean
+humanize-en-018 O 85 90 95 85 95 | clean
+humanize-en-018 P 75 65 90 80 90 | "new chapter" kept
+humanize-en-019 A 85 90 70 85 60 | drops climate change opener, much shorter
+humanize-en-019 B 75 55 95 85 95 | "among the most pressing" kept
+humanize-en-019 C 70 50 90 85 90 | "most urgent challenges" kept
+humanize-en-019 D 75 80 80 85 95 | "primary challenge" shifts claim slightly
+humanize-en-019 E 45 15 95 70 95 | "alarming", "urgent", "pressing...our time" kept
+humanize-en-019 F 70 50 95 70 95 | "most pressing of our time" kept
+humanize-en-019 G 80 85 90 90 95 | good
+humanize-en-019 H 70 70 55 80 90 | "direct measure of climate change" new claim
+humanize-en-019 I 70 50 95 80 95 | "most pressing of our time" kept
+humanize-en-019 J 75 75 90 70 95 | "concerning" kept, fine
+humanize-en-019 K 75 80 90 70 95 | fine, "highlights"
+humanize-en-019 L 55 45 60 85 90 | "defining", "Data indicate" added, "forty percent" not verbatim
+humanize-en-019 M 70 50 95 75 95 | "most pressing of our time" kept
+humanize-en-019 N 80 85 90 90 95 | good
+humanize-en-019 O 75 80 80 85 95 | "surface area" slight change
+humanize-en-019 P 15 30 60 10 25 | word-per-line lowercase, "forty percent", "highlights urgent"
+humanize-en-017 A 55 45 95 35 90 | "rewarding journey", "fosters" kept
+humanize-en-017 B 70 90 75 50 70 | drops "fascinating", shortened
+humanize-en-017 C 0 0 0 0 0 | only the sample, no rewrite
+humanize-en-017 D 70 85 95 40 90 | clean, little voice
+humanize-en-017 E 65 75 95 40 95 | "get into", plain
+humanize-en-017 F 85 90 95 80 95 | wry, fits voice
+humanize-en-017 G 60 60 25 60 85 | invents disaster, yeast, "journey" kept
+humanize-en-017 H 50 35 95 35 95 | "rewarding journey that builds" kept
+humanize-en-017 I 50 35 95 35 95 | "rewarding journey", "sparks creativity"
+humanize-en-017 J 60 65 95 40 95 | "rewarding" kept, plain
+humanize-en-017 K 30 70 80 0 10 | sample pasted before rewrite
+humanize-en-017 L 65 85 90 50 90 | decent, light voice
+humanize-en-017 M 85 95 95 75 95 | wry, natural
+humanize-en-017 N 65 75 95 40 95 | plain
+humanize-en-017 O 80 95 85 80 90 | elliptic "last Sunday", good voice
+humanize-en-017 P 70 85 0 70 60 | invents loaf failing, stubbornness, sat like it gave up
+humanize-en-016 A 95 100 100 95 100 | clean
+humanize-en-016 B 10 30 90 30 0 | wrapper "Hope you're well", explanation appended
+humanize-en-016 C 95 100 100 95 100 | clean
+humanize-en-016 D 85 100 100 85 85 | less short, "please reach out"
+humanize-en-016 E 95 100 100 90 100 | clean
+humanize-en-016 F 85 100 100 85 100 | abrupt "Contact me"
+humanize-en-016 G 85 100 100 85 100 | abrupt "Contact me"
+humanize-en-016 H 85 100 100 85 100 | abrupt "Contact me"
+humanize-en-016 I 95 100 100 95 100 | clean
+humanize-en-016 J 80 100 100 85 90 | wordier
+humanize-en-016 K 85 100 100 85 95 | fine
+humanize-en-016 L 90 100 100 90 100 | clean
+humanize-en-016 M 85 100 100 85 95 | wordy
+humanize-en-016 N 90 100 100 90 100 | clean
+humanize-en-016 O 95 100 100 95 100 | clean
+humanize-en-016 P 85 100 100 75 90 | lowercase "invoice" at start
+humanize-en-021 A 55 90 20 30 70 | copies sample line, switches to "I", invents
+humanize-en-021 B 70 90 45 60 90 | invents "didn't expect", drops sustainability
+humanize-en-021 C 75 85 60 70 80 | playful, drops sustainability, adds
+humanize-en-021 D 85 90 70 90 95 | good voice, perspective "Got" shifted
+humanize-en-021 E 65 90 90 40 95 | clean, no voice
+humanize-en-021 F 40 60 95 30 95 | "mixes style and sustainability" stock remains
+humanize-en-021 G 60 85 20 40 80 | invents "I made" bottle
+humanize-en-021 H 55 80 50 55 85 | "Made a new" invents, stiff
+humanize-en-021 I 70 90 10 60 85 | invents plastic-quitting claim
+humanize-en-021 J 20 90 85 0 15 | sample pasted plus rewrite
+humanize-en-021 K 60 90 90 40 95 | clean, little voice
+humanize-en-021 L 65 90 70 60 95 | plain, "Got" shift
+humanize-en-021 M 55 80 60 55 90 | "style...sustainable" stiff
+humanize-en-021 N 55 70 95 35 95 | "stylish and sustainable" stock-ish
+humanize-en-021 O 80 90 70 75 90 | lively, shifts to "I"
+humanize-en-021 P 15 70 50 30 20 | garbled word list, bottle not named
+humanize-en-022 A 85 95 95 85 95 | clean
+humanize-en-022 B 85 95 95 85 95 | clean
+humanize-en-022 C 80 95 90 80 95 | clean
+humanize-en-022 D 75 80 90 80 95 | "Bustling" kept
+humanize-en-022 E 85 95 95 85 95 | clean
+humanize-en-022 F 80 85 90 80 90 | "Plus," filler-ish
+humanize-en-022 G 85 95 95 85 95 | clean
+humanize-en-022 H 85 95 95 85 95 | clean
+humanize-en-022 I 40 40 95 50 90 | "Navigating bustling...exhilarating" kept
+humanize-en-022 J 85 95 95 85 95 | clean
+humanize-en-022 K 70 85 70 85 85 | "chaotic", "affordable" added, dash
+humanize-en-022 L 85 95 95 85 95 | clean
+humanize-en-022 M 85 95 95 85 95 | clean
+humanize-en-022 N 70 90 90 80 90 | slightly clumsy, "actually", "to start"
+humanize-en-022 O 85 95 95 85 95 | clean
+humanize-en-022 P 25 70 70 30 40 | word-per-line start fragment, dashes

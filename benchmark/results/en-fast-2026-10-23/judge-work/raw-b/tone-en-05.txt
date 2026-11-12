@@ -1,0 +1,307 @@
+tone-en-082 A 90 80 95 90 | dropped annual, June 10-14 format; otherwise short
+tone-en-082 B 65 100 95 85 | keeps by management, not very short
+tone-en-082 C 85 100 95 90 | good but a bit long
+tone-en-082 D 90 100 95 95 | concise, keeps exact phrase
+tone-en-082 E 98 100 100 100 | clean
+tone-en-082 F 85 100 95 90 | ok, slightly wordy
+tone-en-082 G 40 100 85 70 | two sentences, barely shorter
+tone-en-082 H 95 100 100 100 | clean
+tone-en-082 I 90 100 100 100 | clean, June 10 to 14 order
+tone-en-082 J 80 100 95 90 | request wording adds length
+tone-en-082 K 90 100 100 100 | clean
+tone-en-082 L 90 80 95 90 | dropped annual
+tone-en-082 M 95 100 100 100 | clean
+tone-en-082 N 80 100 95 90 | wordier than needed
+tone-en-082 O 85 100 95 90 | fine, slightly long
+tone-en-081 A 90 95 95 95 | warm, longer, no invented facts
+tone-en-081 B 92 95 95 95 | good expansion
+tone-en-081 C 92 90 95 95 | warm; people who matter most is mild
+tone-en-081 D 75 100 95 90 | only modestly longer
+tone-en-081 E 95 95 95 95 | clean, well expanded
+tone-en-081 F 88 95 95 95 | good
+tone-en-081 G 92 95 95 95 | good
+tone-en-081 H 88 95 90 90 | one long sentence, slightly clumsy
+tone-en-081 I 90 90 95 95 | family and friends small addition
+tone-en-081 J 95 95 95 95 | clean
+tone-en-081 K 90 60 95 80 | invents accomplishments over the year
+tone-en-081 L 80 100 95 90 | modest expansion
+tone-en-081 M 90 95 95 95 | good
+tone-en-081 N 85 90 95 95 | wonderful surprises slightly added
+tone-en-081 O 95 95 95 95 | clean
+tone-en-081 P 88 95 95 95 | good
+tone-en-083 A 92 95 95 95 | clean academic hedged
+tone-en-083 B 88 70 95 90 | adds moderating factors claim not in input
+tone-en-083 C 88 85 95 95 | empirical research indicates, slight authority add
+tone-en-083 D 85 95 85 90 | individual subjects clumsy
+tone-en-083 E 90 90 90 95 | good, a bit heavy
+tone-en-083 F 90 90 95 95 | correlation ok, variation hedged
+tone-en-083 G 90 95 95 95 | good
+tone-en-083 H 95 100 100 100 | clean
+tone-en-083 I 92 95 95 95 | good
+tone-en-083 J 90 95 95 95 | good, loses likely
+tone-en-083 K 95 100 100 100 | clean
+tone-en-083 L 75 75 85 90 | has been shown overclaims, populations drift
+tone-en-083 M 70 70 65 85 | overclaims significant, awkward appreciative reflections
+tone-en-083 N 90 90 95 95 | good
+tone-en-083 O 85 90 90 95 | systematic added, heavy
+tone-en-083 P 92 95 95 95 | good
+tone-en-085 A 90 100 95 95 | concise formal
+tone-en-085 B 95 100 100 100 | clean
+tone-en-085 C 90 100 95 95 | good
+tone-en-085 D 88 100 90 90 | ceased to function stiff
+tone-en-085 E 95 100 100 100 | clean
+tone-en-085 F 95 100 100 100 | clean
+tone-en-085 G 88 90 90 90 | critical failure overstates
+tone-en-085 H 88 100 95 95 | good, plain
+tone-en-085 I 92 100 100 100 | good
+tone-en-085 J 92 90 95 95 | adds prevented completing on time
+tone-en-085 K 90 95 95 95 | good
+tone-en-085 L 95 100 100 100 | clean
+tone-en-085 M 90 100 95 95 | good
+tone-en-085 N 92 100 100 100 | good
+tone-en-085 O 92 100 100 100 | good
+tone-en-085 P 92 100 95 95 | good
+tone-en-086 A 80 75 95 90 | poor and everyone shift meaning
+tone-en-086 B 65 90 90 85 | keeps underserved, easily added
+tone-en-086 C 60 100 100 95 | underserved and educational resources not plain
+tone-en-086 D 80 65 95 90 | school supplies narrows meaning
+tone-en-086 E 70 55 70 75 | people not communities, repeated need
+tone-en-086 F 60 90 90 85 | still jargon
+tone-en-086 G 75 60 85 85 | school stuff narrows, casual
+tone-en-086 H 85 95 90 90 | plain, long
+tone-en-086 I 70 95 95 90 | underserved kept
+tone-en-086 J 82 70 85 90 | dropped communities
+tone-en-086 K 65 90 95 90 | underserved kept
+tone-en-086 L 80 55 95 90 | drops fair and communities
+tone-en-086 M 85 85 95 90 | plain, same opportunities shift
+tone-en-086 N 70 95 95 90 | underserved, organization
+tone-en-086 O 85 90 95 95 | plain and good
+tone-en-086 P 65 90 95 90 | underserved kept
+tone-en-087 A 60 95 95 90 | still has at your earliest convenience
+tone-en-087 B 60 95 95 90 | same, kept earliest convenience
+tone-en-087 C 58 95 95 90 | same
+tone-en-087 D 60 95 95 90 | same
+tone-en-087 E 60 95 95 70 | greeting dropped, convenience kept
+tone-en-087 F 50 95 95 90 | added kindly
+tone-en-087 G 90 95 95 90 | both removed, direct
+tone-en-087 H 60 95 95 90 | convenience kept
+tone-en-087 I 50 95 95 90 | added kindly
+tone-en-087 J 60 95 95 90 | convenience kept
+tone-en-087 K 65 85 95 90 | as soon as possible adds urgency
+tone-en-087 L 55 95 95 70 | greeting dropped, academic added
+tone-en-087 M 50 95 95 90 | added kindly
+tone-en-087 N 60 95 95 90 | convenience kept
+tone-en-087 O 70 85 95 70 | polite, no greeting, ASAP
+tone-en-087 P 45 95 95 90 | added respectfully
+tone-en-089 A 90 70 95 90 | dropped last night
+tone-en-089 B 90 100 100 100 | good
+tone-en-089 C 90 100 100 95 | good
+tone-en-089 D 95 100 100 100 | clean
+tone-en-089 E 80 100 100 100 | barely shorter
+tone-en-089 F 80 100 100 100 | barely shorter
+tone-en-089 G 85 100 95 95 | good, attending stiff
+tone-en-089 H 95 100 100 100 | clean
+tone-en-089 I 85 100 80 95 | comma splice
+tone-en-089 J 98 100 100 100 | clean
+tone-en-089 K 95 100 100 100 | clean
+tone-en-089 L 85 100 100 95 | fine
+tone-en-089 M 75 100 100 95 | little shorter
+tone-en-089 N 98 100 100 100 | clean
+tone-en-089 O 98 100 100 100 | clean
+tone-en-089 P 85 100 100 95 | fine
+tone-en-088 A 80 90 95 90 | longer, regretful, minor padding
+tone-en-088 B 70 85 95 85 | little empathy, minimum required added
+tone-en-088 C 85 85 95 90 | considerate, minimum added
+tone-en-088 D 60 60 70 70 | invents cost reasoning, clumsy
+tone-en-088 E 55 60 80 65 | cold, invents far below
+tone-en-088 F 88 85 95 95 | empathy, good
+tone-en-088 G 85 70 95 90 | invents efforts, financial, future plans
+tone-en-088 H 40 15 90 30 | invents refunds and advice
+tone-en-088 I 55 85 95 85 | longer but no empathy
+tone-en-088 J 90 90 95 95 | good
+tone-en-088 K 70 55 90 80 | invents safety and costs
+tone-en-088 L 55 85 95 85 | longer, no empathy
+tone-en-088 M 30 100 95 85 | barely longer
+tone-en-088 N 5 85 95 70 | shorter than input
+tone-en-088 O 80 90 95 90 | good
+tone-en-090 A 88 95 90 95 | good
+tone-en-090 B 85 95 80 95 | enabling individuals awkward
+tone-en-090 C 88 95 95 95 | good
+tone-en-090 D 85 95 95 95 | plain academic
+tone-en-090 E 92 95 90 95 | good
+tone-en-090 F 85 95 90 95 | allowing less academic
+tone-en-090 G 85 95 95 95 | good
+tone-en-090 H 90 95 85 95 | heavy but academic
+tone-en-090 I 95 95 95 95 | clean
+tone-en-090 J 88 95 95 95 | good
+tone-en-090 K 75 70 85 90 | loses same-money point
+tone-en-090 L 70 65 85 90 | drifts to monetary holdings
+tone-en-090 M 88 95 95 95 | good
+tone-en-090 N 85 95 85 95 | enabling awkward
+tone-en-090 O 88 95 90 95 | good
+tone-en-091 A 65 95 95 85 | stiff opening, humor modest
+tone-en-091 B 88 100 95 95 | funny, proud
+tone-en-091 C 70 85 90 90 | LOTR claim inaccurate
+tone-en-091 D 60 65 85 80 | marathon not named
+tone-en-091 E 85 100 90 90 | funny
+tone-en-091 F 80 100 90 90 | fun, casual
+tone-en-091 G 80 100 90 90 | funny, a bit long
+tone-en-091 H 70 100 95 90 | mild humor
+tone-en-091 I 65 100 90 85 | weak joke
+tone-en-091 J 80 95 95 90 | movies claim plausible
+tone-en-091 K 80 100 95 90 | fine
+tone-en-091 L 85 100 95 95 | funny
+tone-en-091 M 80 100 95 90 | wry
+tone-en-091 N 75 100 90 90 | hey repeated
+tone-en-091 O 80 100 95 95 | fine
+tone-en-093 A 85 100 95 95 | clean simple
+tone-en-093 B 90 85 95 95 | works best mild addition
+tone-en-093 C 90 90 95 95 | loses preferably
+tone-en-093 D 92 100 100 100 | clean
+tone-en-093 E 92 100 95 95 | good
+tone-en-093 F 90 90 95 95 | loses preference
+tone-en-093 G 88 95 95 95 | good
+tone-en-093 H 90 100 95 95 | medication less plain
+tone-en-093 I 98 100 100 100 | clean
+tone-en-093 J 92 98 100 100 | good
+tone-en-093 K 50 55 85 70 | drops by mouth, with meals changed
+tone-en-093 L 92 100 100 100 | good
+tone-en-093 M 88 90 95 95 | drops bad
+tone-en-093 N 88 90 95 95 | loses preference
+tone-en-093 O 92 100 100 100 | good
+tone-en-093 P 88 90 95 95 | drops bad
+tone-en-094 A 70 100 95 90 | still thrilled and exclamation
+tone-en-094 B 80 100 95 95 | thrilled, one exclamation
+tone-en-094 C 95 100 100 100 | clean
+tone-en-094 D 90 100 100 100 | good
+tone-en-094 E 88 100 100 100 | good
+tone-en-094 F 85 95 95 95 | exclamation, new position
+tone-en-094 G 70 100 95 90 | absolutely thrilled
+tone-en-094 H 20 95 85 20 | emoji kept, casual
+tone-en-094 I 70 100 95 90 | absolutely thrilled
+tone-en-094 J 15 95 85 20 | emoji and thrilled
+tone-en-094 K 90 95 100 100 | good
+tone-en-094 L 90 100 95 95 | terse
+tone-en-094 M 92 100 100 100 | good
+tone-en-094 N 75 70 95 90 | joined changes accepted
+tone-en-094 O 95 100 100 100 | clean
+tone-en-094 P 85 95 95 95 | slightly warm
+tone-en-096 A 95 100 100 100 | clean
+tone-en-096 B 75 100 100 95 | two sentences
+tone-en-096 C 80 100 90 95 | redundant reserved for visitors only
+tone-en-096 D 90 100 100 100 | good
+tone-en-096 E 88 95 100 100 | guests ok
+tone-en-096 F 70 90 95 90 | two sentences, adds personal vehicles
+tone-en-096 G 95 100 100 100 | clean
+tone-en-096 H 50 85 40 60 | awkward, confusing
+tone-en-096 I 70 100 100 95 | long
+tone-en-096 J 85 50 90 80 | do not park here misstates rule
+tone-en-096 K 75 100 100 95 | two sentences
+tone-en-096 L 95 100 100 100 | clean
+tone-en-096 M 70 95 100 95 | extra clause
+tone-en-096 N 75 95 100 95 | extra clause
+tone-en-097 A 70 100 100 100 | only mildly academic
+tone-en-097 B 75 75 95 90 | adds risk claims
+tone-en-097 C 90 95 95 100 | good
+tone-en-097 D 70 60 90 85 | invents myocardial, circulation details
+tone-en-097 E 92 100 100 100 | good
+tone-en-097 F 85 90 95 95 | overall cardiac health extra
+tone-en-097 G 85 80 95 90 | adds risk mitigation
+tone-en-097 H 92 100 100 100 | good
+tone-en-097 I 92 100 100 100 | good
+tone-en-097 J 90 100 100 100 | good
+tone-en-097 K 70 55 95 85 | invents coronary disease claims
+tone-en-097 L 85 85 95 95 | extra detail
+tone-en-097 M 60 90 90 90 | weak academic, well-being of heart
+tone-en-097 N 85 80 95 90 | adds risk reduction
+tone-en-097 O 85 85 95 95 | extra mitigation claim
+tone-en-100 A 92 100 100 100 | good
+tone-en-100 B 90 100 100 100 | good
+tone-en-100 C 92 100 100 100 | good
+tone-en-100 D 95 100 100 100 | clean
+tone-en-100 E 20 85 80 70 | stays stiff, know shifts meaning
+tone-en-100 F 95 100 100 100 | clean
+tone-en-100 G 85 75 100 95 | drops conference, meetings
+tone-en-100 H 92 100 100 100 | good
+tone-en-100 I 90 100 100 100 | good
+tone-en-100 J 88 85 100 95 | talks for sessions
+tone-en-100 K 92 100 100 100 | good
+tone-en-100 L 92 100 100 100 | good
+tone-en-100 M 90 100 100 100 | good
+tone-en-100 N 85 100 100 100 | review less plain
+tone-en-100 O 95 100 100 100 | clean
+tone-en-098 A 85 92 95 95 | funny, adds menu detail
+tone-en-098 B 85 92 90 90 | funny, long
+tone-en-098 C 65 100 95 90 | mild humor
+tone-en-098 D 75 95 95 95 | spa day, ok
+tone-en-098 E 85 100 95 95 | funny
+tone-en-098 F 85 100 95 95 | funny
+tone-en-098 G 85 100 90 95 | funny
+tone-en-098 H 70 100 95 90 | mild
+tone-en-098 I 80 90 95 90 | funny, floor dust
+tone-en-098 J 60 60 85 80 | lunchbox line misleading
+tone-en-098 K 65 75 90 85 | adds see you the day after
+tone-en-098 L 78 100 95 90 | ok
+tone-en-098 M 85 100 90 90 | funny, long
+tone-en-098 N 60 100 95 90 | mild
+tone-en-099 A 92 95 95 95 | good
+tone-en-099 B 92 95 100 95 | good
+tone-en-099 C 92 95 95 95 | good
+tone-en-099 D 92 95 95 95 | good
+tone-en-099 E 92 100 95 95 | good
+tone-en-099 F 92 95 95 95 | good
+tone-en-099 G 92 95 95 95 | good
+tone-en-099 H 92 95 95 95 | good
+tone-en-099 I 88 85 95 90 | design department changes team
+tone-en-099 J 92 95 95 95 | good
+tone-en-099 K 88 92 90 90 | 11 AM, comma odd
+tone-en-099 L 90 95 90 95 | semicolon fine
+tone-en-099 M 90 95 95 95 | good
+tone-en-099 N 92 95 95 95 | good
+tone-en-099 O 92 95 95 95 | good
+tone-en-099 P 90 95 95 95 | good
+tone-en-092 A 95 95 95 95 | good
+tone-en-092 B 95 95 95 95 | good
+tone-en-092 C 92 95 95 95 | good
+tone-en-092 D 85 80 90 90 | no request for Monday extension
+tone-en-092 E 90 90 95 95 | good, brief added
+tone-en-092 F 92 95 95 95 | good
+tone-en-092 G 92 95 95 95 | good
+tone-en-092 H 92 95 95 95 | good
+tone-en-092 I 92 95 95 95 | good
+tone-en-092 J 90 95 95 95 | stock opener
+tone-en-092 K 92 95 95 95 | good
+tone-en-092 L 88 85 95 95 | adds unable to complete
+tone-en-092 M 93 95 95 95 | good
+tone-en-092 N 93 95 95 95 | good
+tone-en-101 A 95 100 100 100 | clean
+tone-en-101 B 95 95 100 100 | passport appointment becomes regarding passport
+tone-en-101 C 85 90 90 90 | Kindly provide abrupt, matter vague
+tone-en-101 D 95 100 100 100 | good
+tone-en-101 E 90 95 95 95 | no me, fine
+tone-en-101 F 93 100 100 100 | good
+tone-en-101 G 90 100 100 70 | placeholder Your Name
+tone-en-101 H 90 90 95 95 | drops younger
+tone-en-101 I 80 95 80 90 | purpose of handling clumsy
+tone-en-101 J 90 90 95 95 | drops younger
+tone-en-101 K 95 95 100 100 | good
+tone-en-101 L 95 100 100 100 | good
+tone-en-101 M 90 95 95 95 | formalities vague
+tone-en-101 N 90 95 90 95 | processing slightly off
+tone-en-101 O 90 100 100 70 | placeholder Your Name
+tone-en-101 P 82 90 85 90 | passport-related matters, vague
+tone-en-102 A 92 92 98 95 | clean, US date
+tone-en-102 B 80 100 95 90 | keeps thanks, long
+tone-en-102 C 90 95 100 95 | good
+tone-en-102 D 92 92 98 95 | clean
+tone-en-102 E 80 100 95 90 | keeps thanks
+tone-en-102 F 80 100 95 90 | keeps thanks
+tone-en-102 G 78 100 95 90 | keeps thanks, long
+tone-en-102 H 90 85 100 95 | adds this Saturday
+tone-en-102 I 98 92 100 100 | tight, clean
+tone-en-102 J 90 98 100 95 | good
+tone-en-102 K 75 100 95 90 | longest, keeps thanks
+tone-en-102 L 92 98 100 95 | good
+tone-en-102 M 92 90 80 90 | telegraphic apology
+tone-en-102 N 80 90 70 80 | Sat abbreviation, clipped grammar
+tone-en-102 O 78 98 100 95 | keeps thanks

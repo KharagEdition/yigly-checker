@@ -1,0 +1,124 @@
+translation-bo-en-121 A 95 96 100 | "do not eat breakfast" drops "come without"; otherwise clean
+translation-bo-en-121 B 100 95 100 | clean
+translation-bo-en-121 C 40 70 80 | "next month" instead of Monday, no doctor, cancel instead of call
+translation-bo-en-121 D 10 40 40 | garbled: lunar month, tooth decay, dinner
+translation-bo-en-121 E 100 85 100 | "morning at 9:30 AM", "breakfast in the morning" redundant
+translation-bo-en-121 F 50 90 100 | drops bring medicines; adds "after midnight"
+translation-bo-en-121 G 100 98 100 | clean
+translation-bo-en-121 H,P 100 88 100 | "breakfast in the morning" redundant
+translation-bo-en-121 I 0 50 30 | unrelated text
+translation-bo-en-121 J 100 98 100 | clean
+translation-bo-en-121 K 95 96 100 | "do not eat breakfast" drops "come without"; clean otherwise
+translation-bo-en-121 L 100 92 100 | "morning at 9:30 AM" redundant
+translation-bo-en-121 M 95 85 100 | "send a message via phone" awkward
+translation-bo-en-121 N 95 97 100 | near clean; slight loss of "come without"
+translation-bo-en-121 O 25 70 80 | Wednesday, physical exam, come early; medicines dropped
+translation-bo-en-121 Q 60 60 90 | Wednesday wrong, blank placeholder inserted
+translation-bo-en-121 R 75 92 100 | Wednesday instead of Monday
+translation-bo-en-121 S 0 50 30 | unrelated text about committee meeting
+translation-bo-en-121 T 92 95 100 | adds "except water"
+translation-bo-en-121 U 98 95 100 | breakfast only implied
+translation-bo-en-121 V 100 95 95 | clean, slightly blunt
+translation-bo-en-121 W 100 95 100 | clean
+translation-bo-en-121 X 98 95 100 | breakfast only implied
+translation-bo-en-121 Y 98 90 100 | "morning at 9:30 AM", "fasting in the morning" redundant
+translation-bo-en-121 Z 90 95 100 | "send a message" instead of call
+translation-bo-en-121 AA 100 97 100 | clean
+translation-bo-en-121 AB 75 95 100 | Saturday instead of Monday
+translation-bo-en-121 AC 100 95 100 | clean
+translation-bo-en-121 AD 75 92 100 | "if you can't bring them" mistranslates "if you cannot come"
+translation-bo-en-121 AE 75 95 100 | throat examination instead of blood test
+translation-bo-en-121 AF 100 97 100 | clean
+translation-bo-en-121 AG 100 85 100 | "morning at 9:30 AM", "breakfast in the morning" redundant
+translation-bo-en-121 AH 100 95 100 | clean
+translation-bo-en-121 AI 100 93 100 | clean; parenthetical a bit clunky
+translation-bo-en-121 AJ 100 98 100 | clean
+translation-bo-en-121 AK 90 92 100 | adds "right away"
+translation-bo-en-121 AL 100 90 100 | "breakfast in the morning" redundant
+translation-bo-en-121 AM 100 95 100 | clean
+translation-bo-en-121 AN 100 94 100 | clean
+translation-bo-en-121 AO 100 97 100 | clean
+translation-bo-en-121 AP 100 90 100 | "breakfast in the morning" redundant
+translation-bo-en-122 A 100 97 100 | clean
+translation-bo-en-122 B,AL 100 98 100 | clean
+translation-bo-en-122 C 92 88 100 | "improved even more than before" off
+translation-bo-en-122 D 70 92 100 | "at half past six" instead of half an hour
+translation-bo-en-122 E 100 95 100 | clean
+translation-bo-en-122 F 95 98 100 | "much better" slight overstatement
+translation-bo-en-122 G 100 98 100 | clean
+translation-bo-en-122 H 100 93 100 | "is taking ... , and walks" slightly clumsy
+translation-bo-en-122 I 100 96 100 | clean
+translation-bo-en-122 J 100 92 100 | "goes for a walk for half an hour" clunky
+translation-bo-en-122 K 25 80 70 | drops doctor, salt and walking; invents content
+translation-bo-en-122 L 100 93 100 | "take less salt" slightly odd
+translation-bo-en-122 M 100 97 100 | clean
+translation-bo-en-122 N 100 98 100 | clean
+translation-bo-en-122 O 100 98 100 | clean
+translation-bo-en-122 P 50 75 90 | walk replaced by invented warm water routine
+translation-bo-en-122 Q 100 94 100 | clean
+translation-bo-en-122 R 100 98 100 | clean
+translation-bo-en-122 S 92 95 100 | "since then" shifts comparison
+translation-bo-en-122 T 100 97 100 | clean
+translation-bo-en-122 U 100 96 100 | clean
+translation-bo-en-122 V 5 60 40 | unrelated: rough hands soaked in water
+translation-bo-en-122 W 100 97 100 | clean
+translation-bo-en-122 X 100 97 100 | clean
+translation-bo-en-122 Y 100 98 100 | clean
+translation-bo-en-122 Z 100 96 100 | clean
+translation-bo-en-122 AA 15 75 50 | high fever, river foot soaking: wrong content
+translation-bo-en-122 AB 0 70 40 | unrelated text about government doctor
+translation-bo-en-122 AC 5 65 40 | wrong: fever, water trough, deterioration
+translation-bo-en-122 AD 100 98 100 | clean
+translation-bo-en-122 AE 100 98 100 | clean
+translation-bo-en-122 AF 35 80 80 | elder brother, measuring blood pressure; walk dropped
+translation-bo-en-122 AG 100 98 100 | clean
+translation-bo-en-122 AH 100 92 100 | "walk on foot" redundant
+translation-bo-en-122 AI 0 60 30 | unrelated Dalai Lama quote
+translation-bo-en-122 AJ 100 98 100 | clean
+translation-bo-en-122 AK 100 98 100 | clean
+translation-bo-en-122 AM 100 97 100 | clean
+translation-bo-en-122 AN 30 80 80 | tea instead of salt, swollen legs instead of walk
+translation-bo-en-122 AO 100 95 100 | clean
+translation-bo-en-122 AP 100 95 100 | clean
+translation-bo-en-123 A 0 50 30 | unrelated religious text
+translation-bo-en-123 B 10 60 50 | garbled: strained cloth, paste, no momo or filling
+translation-bo-en-123 C 0 40 30 | unrelated nonsense about bronze and glaze
+translation-bo-en-123 D 70 85 100 | onion as radish, brown sugar instead of ginger
+translation-bo-en-123 E 75 95 100 | barley flour, garlic for ginger, "ready" dropped
+translation-bo-en-123 F 85 97 100 | garlic for ginger, "ready" dropped
+translation-bo-en-123 G 98 95 100 | clean; "pleat" slight addition
+translation-bo-en-123 H 92 97 100 | garlic for ginger
+translation-bo-en-123 I 100 98 100 | clean
+translation-bo-en-123 J 50 80 100 | scallions, purple cabbage, paste and balls
+translation-bo-en-123 K 92 98 100 | garlic for ginger
+translation-bo-en-123 L 45 90 100 | filling ingredients lost, oil added
+translation-bo-en-123 M 60 92 100 | roasted barley flour, cheese, garlic
+translation-bo-en-123 N 60 88 100 | scallions, no rolling, "delicious" added
+translation-bo-en-123 O 100 82 100 | accurate but stiff passives
+translation-bo-en-123 P 98 88 100 | "black ginger" calque
+translation-bo-en-123 Q 80 95 100 | cold water, garlic for ginger
+translation-bo-en-123 R 100 97 100 | clean
+translation-bo-en-123 S 100 97 100 | clean
+translation-bo-en-123 T 100 97 100 | clean
+translation-bo-en-123 U 85 96 100 | hot water, garlic for ginger
+translation-bo-en-123 V 60 88 100 | tsampa and scallions in filling, no rolling
+translation-bo-en-123 W 95 97 100 | adds garlic
+translation-bo-en-123 X 88 85 100 | "chop ... salt together" awkward, garlic
+translation-bo-en-123 Y 40 75 90 | garbled opening, soy sauce and chili invented
+translation-bo-en-123 Z 60 85 100 | no onion, "seasoning mixture", balls
+translation-bo-en-123 AA 85 95 100 | "dumplings", flour and onion dropped
+translation-bo-en-123 AB 100 96 100 | clean
+translation-bo-en-123 AC 15 85 90 | yeast and baking: wrong recipe
+translation-bo-en-123 AD 70 95 100 | barley flour, black pepper for ginger, "ready" dropped
+translation-bo-en-123 AE 75 85 100 | "finely chopped flour", black pepper for ginger
+translation-bo-en-123 AF 45 88 100 | fried dough and frying instead of steaming
+translation-bo-en-123 AG 92 97 100 | garlic for ginger
+translation-bo-en-123 AH 88 96 100 | cilantro for ginger
+translation-bo-en-123 AI 92 97 100 | garlic for ginger
+translation-bo-en-123 AJ 50 80 100 | dough made of meat, pepper, "ready" dropped
+translation-bo-en-123 AK 10 75 70 | wrong: mushrooms, 20 centimeters
+translation-bo-en-123 AL 0 45 40 | unrelated tea text
+translation-bo-en-123 AM 100 96 100 | clean
+translation-bo-en-123 AN 92 98 100 | garlic for ginger
+translation-bo-en-123 AO 0 20 20 | transliteration and invented ritual nonsense
+translation-bo-en-123 AP 100 97 100 | clean

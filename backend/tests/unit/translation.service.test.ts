@@ -145,4 +145,24 @@ describe('translationService.translate()', () => {
     const result = await translationService.translate({ text: 'Hello', sourceLang: 'en', targetLang: 'bo' });
     expect(result.notes).toBe('Honorific form used.');
   });
+  it('sends clear language names to the model, not raw codes', async () => {
+    await translationService.translate({ text: 'Good morning, how are you?', sourceLang: 'en', targetLang: 'bo' });
+    const prompt = JSON.stringify(mockInvoke.mock.calls[0]);
+    expect(prompt).toContain('from English into Tibetan');
+    expect(prompt).not.toContain('return the text unchanged');
+  });
+
+  it('returns same-language text unchanged without calling the AI', async () => {
+    const result = await translationService.translate({ text: 'Good morning', sourceLang: 'english', targetLang: 'en' });
+    expect(result.translated).toBe('Good morning');
+    expect(mockInvoke).not.toHaveBeenCalled();
+  });
+  it('retries once when a Tibetan translation comes back romanized', async () => {
+    mockInvoke
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: "bka' drin che", notes: null }))
+      .mockResolvedValueOnce(JSON.stringify({ translated_text: 'བཀའ་དྲིན་ཆེ།', notes: null }));
+    const result = await translationService.translate({ text: 'Thank you', sourceLang: 'en', targetLang: 'bo' });
+    expect(result.translated).toBe('བཀའ་དྲིན་ཆེ།');
+    expect(mockInvoke).toHaveBeenCalledTimes(2);
+  });
 });

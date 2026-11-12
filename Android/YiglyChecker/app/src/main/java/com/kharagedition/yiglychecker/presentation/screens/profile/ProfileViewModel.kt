@@ -1,13 +1,26 @@
 package com.kharagedition.yiglychecker.presentation.screens.profile
 
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.feedback.FeedbackFeature
+import com.kharagedition.yiglychecker.data.feedback.FeedbackTarget
+import com.kharagedition.yiglychecker.data.feedback.WorkingText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
 import com.kharagedition.yiglychecker.data.repository.AuthRepository
 import com.kharagedition.yiglychecker.data.repository.DocumentRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepository
+import com.kharagedition.yiglychecker.data.repository.ProfileRepositoryImpl
 import com.kharagedition.yiglychecker.data.repository.UserRepository
+import com.kharagedition.yiglychecker.domain.model.ProfileChange
+import com.kharagedition.yiglychecker.domain.model.ProfileOptions
+import com.kharagedition.yiglychecker.domain.model.ProfileSection
+import com.kharagedition.yiglychecker.domain.model.UserProfile
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,78 +28,103 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** What a section header says about its last changes. */
+enum class SaveStatus { IDLE, SAVING, SAVED, FAILED }
+
 data class ProfileState(
     val userName: String = "",
     val userEmail: String = "",
     val userPhotoUrl: String? = null,
-    val documentCount: Int = 0,
-    val wordsChecked: String = "0",
-    val accuracy: String = "0%",
+    /** ISO time from `/v1/user/me`; null until known. */
+    val memberSince: String? = null,
     val quota: UserQuota? = null,
     val isLoadingQuota: Boolean = false,
-    val isLoading: Boolean = false,
+    /** The profile as the user sees it: server values plus their changes (kept even if a save fails). */
+    val profile: UserProfile = UserProfile(),
+    /** "en" or "bo" on this device, used when the account has no interface language yet. */
+    val deviceLanguage: String = "en",
+    /** This device's "Check while I type", used when the account has no value yet. */
+    val deviceAutoCheck: Boolean = false,
+    val saveStatus: Map<ProfileSection, SaveStatus> = emptyMap(),
+    /** The interface language changed: the screen restarts the activity once. */
+    val restartForLanguage: Boolean = false,
     val isLoggingOut: Boolean = false,
     val logoutSuccess: Boolean = false,
     val error: String? = null
-)
+) {
+    fun status(section: ProfileSection): SaveStatus = saveStatus[section] ?: SaveStatus.IDLE
 
+    val interfaceLanguage: String get() = profile.preferences.interfaceLanguage ?: deviceLanguage
+    val rewriteStyle: String get() = profile.preferences.rewriteStyle ?: ProfileOptions.DEFAULT_REWRITE_STYLE
+    val translateTo: String get() = profile.preferences.translateTo ?: ProfileOptions.DEFAULT_TRANSLATE_TO
+    val autoCheck: Boolean get() = profile.preferences.autoCheck ?: deviceAutoCheck
+    val voiceSample: String get() = profile.preferences.voiceSample.orEmpty()
+}
+
+/**
+ * "Profile & plan" (docs/design/PROFILE.md). Every change is saved on its own straight away
+ * (`PUT /v1/user/profile` with just that field); typed text is saved after a short pause.
+ */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val documentRepository: DocumentRepository,
-    private val appPreferences: AppPreferences
+    private val profileRepository: ProfileRepository,
+    private val appPreferences: AppPreferences,
+    private val overlayPreferences: OverlayPreferences
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ProfileState())
+    private val _state = MutableStateFlow(
+        ProfileState(
+            quota = appPreferences.cachedQuota,
+            profile = profileRepository.cachedProfile() ?: UserProfile(),
+            deviceLanguage = ProfileRepositoryImpl.interfaceLanguageFor(appPreferences.appLanguage) ?: "en",
+            deviceAutoCheck = overlayPreferences.read().checkWhileTyping
+        )
+    )
     val state: StateFlow<ProfileState> = _state.asStateFlow()
 
+    /** Saves in flight per section, and whether one of them failed. */
+    private val pending = mutableMapOf<ProfileSection, Int>()
+    private val failed = mutableSetOf<ProfileSection>()
+
+    /** Waiting saves for typed text, by field. */
+    private val textJobs = mutableMapOf<Class<out ProfileChange>, Job>()
+    private val pendingText = mutableMapOf<Class<out ProfileChange>, ProfileChange>()
+
     init {
-        // Show cached quota immediately for instant UX
-        appPreferences.cachedQuota?.let { cached ->
-            _state.update { it.copy(quota = cached) }
-        }
-        loadUserProfile()
+        loadAccount()
         loadUserQuota()
+        loadProfile()
     }
 
-    private fun loadUserProfile() {
+    private fun loadAccount() {
+        authRepository.getCurrentUser()?.let { user ->
+            _state.update {
+                it.copy(
+                    userName = user.displayName ?: "",
+                    userEmail = user.email ?: "",
+                    userPhotoUrl = user.photoUrl?.toString()
+                )
+            }
+        }
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-            try {
-                val firebaseUser = authRepository.getCurrentUser()
-                if (firebaseUser != null) {
-                    val userStats = userRepository.getUserProfile()
-                    _state.update {
-                        it.copy(
-                            userName = firebaseUser.displayName ?: "User",
-                            userEmail = firebaseUser.email ?: "",
-                            userPhotoUrl = firebaseUser.photoUrl?.toString(),
-                            documentCount = userStats.documentCount,
-                            wordsChecked = userStats.wordsChecked,
-                            accuracy = userStats.accuracy,
-                            isLoading = false
-                        )
-                    }
-                } else {
-                    _state.update { it.copy(isLoading = false, error = "User not found") }
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Failed to load profile"
-                    )
-                }
+            val account = profileRepository.getAccount() ?: return@launch
+            _state.update {
+                it.copy(
+                    userName = it.userName.ifBlank { account.name.orEmpty() },
+                    userEmail = it.userEmail.ifBlank { account.email.orEmpty() },
+                    userPhotoUrl = it.userPhotoUrl ?: account.picture?.takeIf { p -> p.isNotBlank() },
+                    memberSince = account.memberSince
+                )
             }
         }
     }
 
     fun loadUserQuota() {
         viewModelScope.launch {
-            // Only show spinner when there's no cached data
-            val hasCache = _state.value.quota != null
-            if (!hasCache) _state.update { it.copy(isLoadingQuota = true) }
+            if (_state.value.quota == null) _state.update { it.copy(isLoadingQuota = true) }
             try {
                 val quota = userRepository.getUserQuota()
                 appPreferences.cachedQuota = quota
@@ -97,20 +135,113 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    private fun loadProfile() {
+        viewModelScope.launch {
+            profileRepository.refreshProfile().onSuccess { profile ->
+                // Don't overwrite a change the user made while this was loading.
+                if (pending.values.all { it == 0 } && textJobs.values.none { it.isActive }) {
+                    _state.update {
+                        it.copy(profile = profile, deviceAutoCheck = overlayPreferences.read().checkWhileTyping)
+                    }
+                }
+            }
+        }
+    }
+
+    /** A choice, chip or switch changed: show it and save it now. */
+    fun onChange(change: ProfileChange) {
+        if (change is ProfileChange.InterfaceLanguage) {
+            ProfileRepositoryImpl.appLanguageFor(change.value)?.let { lang ->
+                if (appPreferences.appLanguage != lang) {
+                    Analytics.track("ui_language_changed", mapOf("from" to appPreferences.appLanguage.code, "to" to lang.code))
+                    appPreferences.appLanguage = lang
+                    _state.update { it.copy(restartForLanguage = true) }
+                }
+            }
+        }
+        _state.update { it.copy(profile = change.applyTo(it.profile)) }
+        save(change)
+    }
+
+    /** Typed text changed (city, My voice): show it now, save after a short pause. */
+    fun onTextChange(change: ProfileChange) {
+        _state.update { it.copy(profile = change.applyTo(it.profile)) }
+        textJobs[change.javaClass]?.cancel()
+        pendingText[change.javaClass] = change
+        textJobs[change.javaClass] = viewModelScope.launch {
+            delay(TEXT_SAVE_DELAY_MS)
+            pendingText.remove(change.javaClass)
+            save(change)
+        }
+    }
+
+    fun toggleWritesFor(value: String) {
+        val current = _state.value.profile.writesFor
+        val next = if (value in current) current - value else current + value
+        // Keep the API's order so the request is stable.
+        onChange(ProfileChange.WritesFor(ProfileOptions.WRITES_FOR.filter { it in next }))
+    }
+
+    private fun save(change: ProfileChange) {
+        val section = change.section
+        pending[section] = (pending[section] ?: 0) + 1
+        setStatus(section, SaveStatus.SAVING)
+        viewModelScope.launch {
+            val ok = profileRepository.save(change).isSuccess
+            if (ok) Analytics.track("profile_updated", mapOf("fields" to change.fieldName))
+            if (!ok) failed += section
+            val left = (pending[section] ?: 1) - 1
+            pending[section] = left
+            if (left == 0) {
+                setStatus(section, if (section in failed) SaveStatus.FAILED else SaveStatus.SAVED)
+                failed -= section
+            }
+        }
+    }
+
+    private fun setStatus(section: ProfileSection, status: SaveStatus) {
+        _state.update { it.copy(saveStatus = it.saveStatus + (section to status)) }
+    }
+
+    /** "Report a problem" (docs/design/FEEDBACK-AND-TRACKING.md, 1.4). */
+    val feedback = Analytics.feedbackSession(viewModelScope)
+
+    fun reportProblem() {
+        feedback.reportProblem(
+            FeedbackTarget(feature = FeedbackFeature.GENERAL, screen = "profile", inputText = WorkingText.current?.takeIf { it.isNotBlank() })
+        )
+    }
+
+    fun onRestartHandled() {
+        _state.update { it.copy(restartForLanguage = false) }
+    }
+
     fun logout() {
         viewModelScope.launch {
             _state.update { it.copy(isLoggingOut = true) }
             try {
                 documentRepository.clearListeners()
                 authRepository.signOut()
-                _state.update { it.copy(isLoggingOut = false, logoutSuccess = true) }
-            } catch (e: Exception) {
-                _state.update { it.copy(isLoggingOut = false, logoutSuccess = true) }
+            } catch (_: Exception) {
+                // Signed out locally either way.
             }
+            appPreferences.cachedProfile = null
+            _state.update { it.copy(isLoggingOut = false, logoutSuccess = true) }
         }
+    }
+
+    /** Leaving the screen before the pause ends still saves what was typed. */
+    override fun onCleared() {
+        pendingText.values.forEach(profileRepository::saveInBackground)
+        pendingText.clear()
+        super.onCleared()
     }
 
     fun clearError() {
         _state.update { it.copy(error = null) }
+    }
+
+    private companion object {
+        const val TEXT_SAVE_DELAY_MS = 800L
     }
 }

@@ -1,0 +1,121 @@
+translation-bo-en-274 A 30 55 75 | garbled: holy land, friend, Longka Thamandur, tenth lunar month, patience lost
+translation-bo-en-274 B 65 80 75 | "since we stopped coming", wisdom for blessing; Rinpoche address lost
+translation-bo-en-274 C 70 82 90 | "took refuge", children practiced, "long understood", "our schedule"
+translation-bo-en-274 D 90 88 95 | faithful; odd "October next month"
+translation-bo-en-274 E 60 88 95 | settled in Nepal, brother for husband, high school, children practiced
+translation-bo-en-274 F 95 94 96 | clean
+translation-bo-en-274 G 88 85 95 | "quietly know", "small Dharma teachings" calque
+translation-bo-en-274 H 82 88 95 | "three-year retreat" changes the time sense
+translation-bo-en-274 I 93 92 96 | faithful; "began retreat" minor
+translation-bo-en-274 J 95 94 96 | clean
+translation-bo-en-274 K 95 93 96 | clean
+translation-bo-en-274 L 96 94 96 | clean
+translation-bo-en-274 M 90 92 96 | "we completed our retreat", "short Dharma talks"
+translation-bo-en-274 N 35 85 85 | Burma, wife, ceremony date, daughter's wish all wrong
+translation-bo-en-274 O 55 75 80 | residence, "observations", two days, His Holiness overdone
+translation-bo-en-274 P 90 92 92 | no addressee in heading, "short Dharma talks"
+translation-bo-en-274 Q 96 93 96 | clean
+translation-bo-en-274 R 92 85 96 | "tenth month of Western calendar" and "small teachings" awkward
+translation-bo-en-274 S 35 55 80 | Balyul, forgiveness, two more months of life: wrong
+translation-bo-en-274 T 40 85 90 | India, mistakes by children, wife, twenty days: wrong
+translation-bo-en-274 U 10 50 70 | mostly invented: Bhutan, two circles
+translation-bo-en-274 V 97 93 97 | clean
+translation-bo-en-274 W 93 93 97 | "tried ... with my children" slight shift
+translation-bo-en-274 X 85 85 95 | wife for husband, awkward "know slowly and surely"
+translation-bo-en-274 Y 5 30 55 | garbled, unrelated content
+translation-bo-en-274 Z 95 90 95 | faithful; "small teachings" calque
+translation-bo-en-274 AA 95 90 96 | faithful; tense slightly off
+translation-bo-en-274 AB 5 50 60 | invented content
+translation-bo-en-274 AC 0 20 20 | entirely different text
+translation-bo-en-274 AD 72 90 85 | "last visited Nepal", children practiced, His Holiness overdone
+translation-bo-en-274 AE 50 82 90 | sacred land, spouse apart, Kathmandu visit lost
+translation-bo-en-274 AF 87 93 96 | children practiced it, "know clearly" for slowly
+translation-bo-en-274 AG 68 88 90 | Tibet for Nepal, next month for October, children practiced
+translation-bo-en-274 AH 92 90 85 | addressee lost; "success in endeavors" weak register
+translation-bo-en-274 AI 80 85 95 | "established the boundary in Balyul", children carried out
+translation-bo-en-274 AJ 10 60 20 | Lord Krishna, weaving: wrong text and register
+translation-bo-en-274 AK 65 90 85 | "since our last meeting", wife, His Holiness
+translation-bo-en-274 AL 82 90 96 | "over three years ... doing retreat" changes sense
+translation-bo-en-274 AM 78 92 96 | brother for husband, "slowly" lost
+translation-bo-en-274 AN 10 70 70 | invented illness, son, monastery
+translation-bo-en-275 A 5 50 40 | garbled, unrelated content
+translation-bo-en-275 B 90 93 95 | apple, "we planted"; otherwise faithful
+translation-bo-en-275 C 35 85 85 | many inventions: clothes, vine, jewelry, city, Auntie Mo
+translation-bo-en-275 D 5 40 40 | garbled
+translation-bo-en-275 E 20 70 70 | mostly wrong: child asleep, snow, elder sister
+translation-bo-en-275 F 90 95 95 | peach, "we planted"
+translation-bo-en-275 G 90 95 95 | apple, "we planted"
+translation-bo-en-275 H 98 97 97 | clean
+translation-bo-en-275 I 85 95 95 | apple, "Uncle Mo" for grandmother
+translation-bo-en-275 J 45 75 85 | braids, volleyball, preserves you made, Uncle Ramo
+translation-bo-en-275 K 82 88 92 | father "calls" to ask, strawberry, weak "Anyway"
+translation-bo-en-275 L 72 92 95 | move lost, apple, favorite jam jar, Uncle Rimo
+translation-bo-en-275 M 97 95 97 | clean
+translation-bo-en-275 N 98 96 97 | clean
+translation-bo-en-275 O 25 75 80 | little boy, footsteps, salt, teahouse reopened, father reads
+translation-bo-en-275 P 75 92 95 | incense, last year, dried apricots
+translation-bo-en-275 Q 15 70 60 | mostly invented content
+translation-bo-en-275 R 91 95 95 | peach; otherwise faithful
+translation-bo-en-275 S 82 95 95 | plum, Auntie, "wherever you go"
+translation-bo-en-275 T 75 95 95 | apple, jam lost, Aunt Mo
+translation-bo-en-275 U 98 95 97 | clean
+translation-bo-en-275 V 90 95 95 | cherry, jelly, "we planted"
+translation-bo-en-275 W 92 96 97 | peach; otherwise faithful
+translation-bo-en-275 X 72 90 95 | moving in lost, added missing, stickers, Auntie Rmo
+translation-bo-en-275 Y 72 92 92 | grown up, soccer team, strawberry jam, Uncle Norbu
+translation-bo-en-275 Z 72 92 95 | flowers not fruit, candies, weak ending
+translation-bo-en-275 AA 91 96 97 | peach, "we planted"
+translation-bo-en-275 AB 0 40 30 | unrelated garbled content
+translation-bo-en-275 AC 82 85 95 | "grown into your room", Mo-la he, sent a message
+translation-bo-en-275 AD 91 96 97 | peach, "we planted"
+translation-bo-en-275 AE 62 88 92 | father asks if I called, perfume, preserves you made, Uncle
+translation-bo-en-275 AF 98 96 97 | clean
+translation-bo-en-275 AG 50 90 90 | partner, room cold, bloomed, honey, Grandpa
+translation-bo-en-275 AH 55 85 85 | one paragraph, photo on desk, plum, sugar, Uncle Rmao
+translation-bo-en-275 AI 92 96 97 | peach; otherwise faithful
+translation-bo-en-275 AJ 92 96 97 | peach; otherwise faithful
+translation-bo-en-275 AK 45 72 85 | smile faded, volleyball, glass jar, Uncle Rampa
+translation-bo-en-275 AL 45 75 85 | calls reversed, quiet, jewelry, uncle checks in
+translation-bo-en-275 AM 0 50 40 | different text, son and father
+translation-bo-en-275 AN 30 55 70 | garbled: my father said, uncle moved, sugar
+translation-bo-en-276 A 95 97 95 | faithful; gray box minor
+translation-bo-en-276 B 35 55 70 | "radio broadcast", uncle died, ending wrong
+translation-bo-en-276 C 35 60 75 | radio station, uncle lost, few people, cold ending
+translation-bo-en-276 D 80 88 92 | funeral turned into his final moments, main road
+translation-bo-en-276 E 92 95 95 | wooden box, decades, courtyard; otherwise faithful
+translation-bo-en-276 F 35 75 80 | morning, summer, hill, 1 a.m.: many errors
+translation-bo-en-276 G 82 88 95 | "foreign object", "brought light" for gave ears
+translation-bo-en-276 H 88 92 95 | "brought the village together" for gave ears
+translation-bo-en-276 I 60 92 90 | mother instead of father throughout
+translation-bo-en-276 J 97 97 96 | clean
+translation-bo-en-276 K 93 94 96 | "never had it repaired" for not tried
+translation-bo-en-276 L 95 96 96 | clean
+translation-bo-en-276 M 75 90 92 | window, ending reversed to radio still on
+translation-bo-en-276 N 97 96 96 | clean
+translation-bo-en-276 O 94 92 96 | faithful; "thangchen" left in
+translation-bo-en-276 P 90 85 95 | tense mixing, black box
+translation-bo-en-276 Q 3 40 40 | wind instrument, invented content
+translation-bo-en-276 R 35 80 80 | luxury, mythical continent, aunt, 1 a.m., broadcast ending
+translation-bo-en-276 S 72 88 92 | rule reversed to no eating, ending changed
+translation-bo-en-276 T 0 40 20 | unrelated political content
+translation-bo-en-276 U 98 97 96 | clean
+translation-bo-en-276 V 96 95 96 | clean
+translation-bo-en-276 W 93 90 96 | "thang chen" untranslated
+translation-bo-en-276 X 97 96 96 | clean
+translation-bo-en-276 Y 95 95 96 | "over 1,000 nights" minor
+translation-bo-en-276 Z 3 45 40 | father's letter, invented content
+translation-bo-en-276 AA 97 96 96 | clean
+translation-bo-en-276 AB 0 15 20 | garbled
+translation-bo-en-276 AC 72 92 95 | covered with cloth, autumn, aunt
+translation-bo-en-276 AD 96 96 96 | clean
+translation-bo-en-276 AE 88 93 95 | wooden table, stove lost
+translation-bo-en-276 AF 93 95 96 | black box, fields; faithful
+translation-bo-en-276 AG 90 92 95 | added round-cheeked, thoroughfare
+translation-bo-en-276 AH 85 90 92 | stove lost, "quiet reverence" added
+translation-bo-en-276 AI 97 95 96 | clean
+translation-bo-en-276 AJ 72 80 90 | one paragraph, village, sound, "quiet hum" ending
+translation-bo-en-276 AK 98 97 96 | clean
+translation-bo-en-276 AL 94 95 96 | "beyond our village", stand
+translation-bo-en-276 AM 97 97 96 | clean
+translation-bo-en-276 AN 30 75 80 | cow's horn, provinces, winter, aunt, 1,000 meters
+translation-bo-en-276 AO 2 60 40 | father's letter, invented content

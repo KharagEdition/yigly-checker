@@ -107,12 +107,13 @@ export class UsageTrackingAiProvider implements AiProvider {
     outputTokens: number,
     systemTokens: number,
     requestId: string,
+    cachedInputTokens = 0,
   ): Promise<void> {
     // User input = total API input minus system prompt
     const userInputTokens = Math.max(0, apiInputTokens - systemTokens);
     const userTokens = userInputTokens + outputTokens;
 
-    const costUsd = calculateCostUsd(this.modelName, apiInputTokens, outputTokens);
+    const costUsd = calculateCostUsd(this.modelName, apiInputTokens, outputTokens, cachedInputTokens);
 
     // Record server-wide AI usage (full cost for billing/analytics)
     aiUsageRepository
@@ -157,6 +158,8 @@ export class UsageTrackingAiProvider implements AiProvider {
       task: this.currentTask,
       uid: this.options?.uid,
       api_input_tokens: apiInputTokens,
+      cached_input_tokens: cachedInputTokens,
+      cache_hit_ratio: apiInputTokens > 0 ? Number((cachedInputTokens / apiInputTokens).toFixed(2)) : 0,
       output_tokens: outputTokens,
       system_tokens: systemTokens,
       user_input_tokens: userInputTokens,
@@ -192,9 +195,10 @@ export class UsageTrackingAiProvider implements AiProvider {
 
     const apiInputTokens = response.usage_metadata?.input_tokens ?? 0;
     const outputTokens = response.usage_metadata?.output_tokens ?? 0;
+    const cachedInputTokens = response.usage_metadata?.input_token_details?.cache_read ?? 0;
 
     // Fire-and-forget: record usage but don't block the response
-    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId).catch(err => {
+    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId, cachedInputTokens).catch(err => {
       logger.error('Failed to record token usage', { request_id: requestId, error: (err as Error).message });
     });
 
@@ -228,6 +232,7 @@ export class UsageTrackingAiProvider implements AiProvider {
     // Token counts are aggregated on the final chunk for Gemini (and most providers).
     let apiInputTokens = 0;
     let outputTokens = 0;
+    let cachedInputTokens = 0;
 
     for await (const chunk of stream) {
       const text = String(chunk.content);
@@ -236,11 +241,12 @@ export class UsageTrackingAiProvider implements AiProvider {
       if (chunk.usage_metadata) {
         apiInputTokens = chunk.usage_metadata.input_tokens ?? apiInputTokens;
         outputTokens = chunk.usage_metadata.output_tokens ?? outputTokens;
+        cachedInputTokens = chunk.usage_metadata.input_token_details?.cache_read ?? cachedInputTokens;
       }
     }
 
     // Fire-and-forget: record usage but don't block the stream completion
-    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId).catch(err => {
+    this.recordTokenUsage(apiInputTokens, outputTokens, systemTokens, requestId, cachedInputTokens).catch(err => {
       logger.error('Failed to record token usage (stream)', { request_id: requestId, error: (err as Error).message });
     });
   }

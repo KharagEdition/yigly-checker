@@ -1,7 +1,7 @@
 [build]
   base = "Web/landing"
   publish = ".next"
-  command = "npm install && npm run build"
+  command = "npm run build"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

@@ -1,0 +1,104 @@
+// Loads the app's real prompts from backend/src/modules/*/*.prompt.ts and
+// builds the exact system + user messages the app would send for a case.
+//
+// The .prompt.ts files are plain TypeScript with template-literal exports, so
+// they are read as text and the exported constants extracted; no TS toolchain
+// needed. LangChain escaping ({{ }} -> { }) is undone here, as LangChain does.
+
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { PROMPTS_DIR } from './paths.mjs';
+
+const FILES = {
+  grammar: 'grammar/grammar.prompt.ts',
+  translation: 'translation/translation.prompt.ts',
+  tone: 'tone/tone.prompt.ts',
+  humanize: 'humanize/humanize.prompt.ts',
+};
+
+/** Resolve the escapes a JS template literal would: \n \t \" \' \` \\ (and \${). */
+function unescapeTemplate(s) {
+  return s.replace(/\\(n|t|r|"|'|`|\\|\$)/g, (_, c) => ({ n: '\n', t: '\t', r: '\r', '"': '"', "'": "'", '`': '`', '\\': '\\', $: '$' })[c]);
+}
+
+function extractConst(src, name) {
+  // export const NAME = `...`;  (a template literal; the app's prompts use no ${} interpolation)
+  const re = new RegExp(`export const ${name}\\s*=\\s*\`([\\s\\S]*?)\`;`, 'm');
+  const m = src.match(re);
+  if (!m) throw new Error(`prompt constant ${name} not found`);
+  return unescapeTemplate(m[1]);
+}
+
+function extractVoices(src) {
+  // VOICE_INSTRUCTIONS: Record<...> = { natural: '...', scholar: "...", ... };
+  const block = src.match(/VOICE_INSTRUCTIONS[^=]*=\s*\{([\s\S]*?)\n\};/m);
+  if (!block) throw new Error('VOICE_INSTRUCTIONS not found');
+  const voices = {};
+  const re = /(\w+):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  let m;
+  while ((m = re.exec(block[1]))) voices[m[1]] = (m[2] ?? m[3]).replace(/\\'/g, "'").replace(/\\"/g, '"');
+  return voices;
+}
+
+/** LangChain-style fill: {var} -> value; {{ -> {, }} -> }. */
+function fill(template, vars) {
+  return template
+    .replace(/\{\{/g, '\u0001')
+    .replace(/\}\}/g, '\u0002')
+    .replace(/\{(\w+)\}/g, (_, k) => {
+      if (!(k in vars)) throw new Error(`prompt variable {${k}} has no value`);
+      return vars[k];
+    })
+    .replace(/\u0001/g, '{')
+    .replace(/\u0002/g, '}');
+}
+
+export function loadPrompts() {
+  // Normalise line endings so the hash depends on the prompt text, not on CRLF vs LF checkouts.
+  const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, readFileSync(join(PROMPTS_DIR, f), 'utf8').replace(/\r\n/g, '\n')]));
+  const hashes = Object.fromEntries(Object.entries(src).map(([k, s]) => [k, createHash('sha256').update(s).digest('hex').slice(0, 12)]));
+  const P = {
+    grammar: { system: extractConst(src.grammar, 'GRAMMAR_SYSTEM_PROMPT'), human: extractConst(src.grammar, 'GRAMMAR_HUMAN_TEMPLATE'), tibetanAddendum: extractConst(src.grammar, 'GRAMMAR_TIBETAN_ADDENDUM') },
+    translation: { system: extractConst(src.translation, 'TRANSLATION_SYSTEM_PROMPT'), human: extractConst(src.translation, 'TRANSLATION_HUMAN_TEMPLATE') },
+    tone: { system: extractConst(src.tone, 'TONE_SYSTEM_PROMPT'), human: extractConst(src.tone, 'TONE_HUMAN_TEMPLATE') },
+    humanize: { system: extractConst(src.humanize, 'HUMANIZE_SYSTEM_PROMPT'), human: extractConst(src.humanize, 'HUMANIZE_HUMAN_TEMPLATE'), voices: extractVoices(src.humanize) },
+  };
+  return { prompts: P, hashes };
+}
+
+const LANG_NAME = { en: 'English', bo: 'Tibetan' };
+
+/** The messages the app would send for this case. Tone asks for 1 variation. */
+export function buildMessages(prompts, c) {
+  switch (c.task) {
+    case 'grammar':
+      // Tibetan text gets the app's Tibetan checklist appended to the system prompt (grammar.service.ts).
+      return { system: fill(prompts.grammar.system, {}) + (c.language === 'bo' ? fill(prompts.grammar.tibetanAddendum, {}) : ''), user: fill(prompts.grammar.human, { text: c.input }) };
+    case 'translation':
+      return {
+        system: fill(prompts.translation.system, {}),
+        user: fill(prompts.translation.human, { sourceLang: LANG_NAME[c.source_lang] ?? c.source_lang, targetLang: LANG_NAME[c.target_lang] ?? c.target_lang, text: c.input }),
+      };
+    case 'tone':
+      return {
+        system: fill(prompts.tone.system, { variations: '1', tone: c.tone, text: c.input, language: c.language }),
+        user: fill(prompts.tone.human, { language: c.language, tone: c.tone, variations: '1', text: c.input }),
+      };
+    case 'humanize': {
+      const voice_block = c.voice === 'custom' && c.voice_sample ? `Writing sample (style reference only):\n<<<\n${c.voice_sample}\n>>>\n\n` : '';
+      return {
+        system: fill(prompts.humanize.system, {}),
+        user: fill(prompts.humanize.human, { language: c.language, voice: c.voice, voice_instructions: prompts.humanize.voices[c.voice] ?? '', voice_block, text: c.input }),
+      };
+    }
+    default:
+      throw new Error(`unknown task ${c.task}`);
+  }
+}
+
+/** Tencent Hunyuan-MT models take one user turn in their own template. */
+export function hyMtMessages(c) {
+  const target = LANG_NAME[c.target_lang] ?? c.target_lang;
+  return { system: null, user: `Translate the following segment into ${target}, without additional explanation.\n\n${c.input}` };
+}

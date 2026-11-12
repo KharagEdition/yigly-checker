@@ -1,0 +1,126 @@
+translation-bo-en-163 A 5 75 30 | unrelated river water-level text
+translation-bo-en-163 B 45 90 100 | crops yield instead of caterpillar fungus price; farming
+translation-bo-en-163 C 100 97 100 | clean
+translation-bo-en-163 D 0 70 20 | unrelated tourism statistics
+translation-bo-en-163 E 5 70 30 | unrelated anniversary text
+translation-bo-en-163 F 70 95 100 | fodder instead of caterpillar fungus
+translation-bo-en-163 G 100 97 100 | clean
+translation-bo-en-163 H 70 95 100 | hay instead of caterpillar fungus
+translation-bo-en-163 I 55 85 100 | height of grasses and barley instead of price
+translation-bo-en-163 J 95 85 100 | summer grass cordyceps is an awkward calque
+translation-bo-en-163 K 70 92 100 | summer grass and winter fodder wrong
+translation-bo-en-163 L 100 97 100 | clean
+translation-bo-en-163 M 88 82 100 | summer grass and winter worm calque
+translation-bo-en-163 N 100 97 100 | clean
+translation-bo-en-163 O 100 97 100 | clean
+translation-bo-en-163 P 15 50 50 | mostly wrong, temperature text
+translation-bo-en-163 Q 88 85 100 | split into summer grass and winter fungus
+translation-bo-en-163 R 98 95 100 | clean; summer caterpillar fungus
+translation-bo-en-163 S 55 80 100 | grass and insects; reliance on income lost
+translation-bo-en-163 T 100 97 100 | clean
+translation-bo-en-163 U 70 95 100 | summer grass instead of caterpillar fungus
+translation-bo-en-163 V 100 97 100 | clean
+translation-bo-en-163 W 100 97 100 | clean
+translation-bo-en-163 X 70 95 100 | yak butter instead of caterpillar fungus
+translation-bo-en-163 Y 100 95 100 | clean
+translation-bo-en-163 Z 82 80 100 | summer grass and winter caterpillars calque
+translation-bo-en-163 AA 70 88 100 | summer grass for winter fodder wrong
+translation-bo-en-163 AB 0 25 20 | garbled
+translation-bo-en-163 AC 15 55 50 | garbled infections text
+translation-bo-en-163 AD 0 70 20 | unrelated wool text
+translation-bo-en-163 AE 100 97 100 | clean
+translation-bo-en-163 AF 100 97 100 | clean
+translation-bo-en-163 AG 90 85 100 | winter worms calque
+translation-bo-en-163 AH 100 95 100 | clean
+translation-bo-en-163 AI 100 93 100 | clean; literal gloss in parentheses
+translation-bo-en-163 AJ 100 97 100 | clean
+translation-bo-en-163 AK 100 97 100 | clean
+translation-bo-en-163 AL 100 97 100 | clean
+translation-bo-en-163 AM 82 80 100 | summer grass and winter worms calque
+translation-bo-en-163 AN 100 97 100 | clean
+translation-bo-en-163 AO 100 97 100 | clean
+translation-bo-en-163 AP 88 85 100 | split into summer grass and winter fungus
+translation-bo-en-164 A 100 98 100 | clean
+translation-bo-en-164 B 100 97 100 | clean
+translation-bo-en-164 C 40 90 100 | Republic of China invented; more than and thought lost dropped
+translation-bo-en-164 D 88 95 100 | lost in the past instead of thought lost; many
+translation-bo-en-164 E 0 65 20 | unrelated monastery text
+translation-bo-en-164 F 92 92 100 | about instead of over two hundred
+translation-bo-en-164 G 95 97 100 | around 200 instead of over
+translation-bo-en-164 H 100 97 100 | clean
+translation-bo-en-164 I 100 98 100 | clean
+translation-bo-en-164 J 97 98 100 | rare books for old books
+translation-bo-en-164 K 100 98 100 | clean
+translation-bo-en-164 L 100 97 100 | clean
+translation-bo-en-164 M 98 93 100 | Dzong left untranslated
+translation-bo-en-164 N 95 97 100 | around instead of over two hundred
+translation-bo-en-164 O 100 97 100 | clean
+translation-bo-en-164 P 75 90 100 | archive; mental medicine; otherwise lost wrong
+translation-bo-en-164 Q 100 97 100 | clean
+translation-bo-en-164 R 100 98 100 | clean
+translation-bo-en-164 S 0 40 20 | unrelated garbled text
+translation-bo-en-164 T 5 30 20 | garbled
+translation-bo-en-164 U 92 93 100 | museum instead of library
+translation-bo-en-164 V 98 93 100 | Dzong left untranslated
+translation-bo-en-164 W 100 95 100 | clean
+translation-bo-en-164 X 100 98 100 | clean
+translation-bo-en-164 Y 5 75 30 | unrelated dictionary text
+translation-bo-en-164 Z 100 97 100 | clean
+translation-bo-en-164 AA 100 98 100 | clean
+translation-bo-en-164 AB 100 98 100 | clean
+translation-bo-en-164 AC 100 98 100 | clean
+translation-bo-en-164 AD 100 98 100 | clean
+translation-bo-en-164 AE 100 98 100 | clean
+translation-bo-en-164 AF 92 95 100 | around 200; anyone can read folded in
+translation-bo-en-164 AG 55 90 100 | thousand years and still wrong; thought lost dropped
+translation-bo-en-164 AH 98 88 100 | Dzong untranslated; it includes agreement slip
+translation-bo-en-164 AI 100 98 100 | clean
+translation-bo-en-164 AJ 97 85 100 | redundant lost texts thought to be gone
+translation-bo-en-164 AK 97 95 100 | rare medical texts slight addition
+translation-bo-en-164 AL 100 97 100 | clean
+translation-bo-en-164 AM 88 93 100 | around 300 and around two hundred instead of more than
+translation-bo-en-164 AN 100 98 100 | clean
+translation-bo-en-164 AO 30 50 80 | Rinmedu misread; twelve years; restoration documents wrong
+translation-bo-en-164 AP 98 93 100 | Dzong untranslated
+translation-bo-en-165 A 40 70 90 | afternoon lost, minus 5 in morning, medication invented
+translation-bo-en-165 B 55 88 100 | below 5 not minus 5; warm clothes instead of chains
+translation-bo-en-165 C 75 75 100 | steel rope; drivers lost; awkward 5 below
+translation-bo-en-165 D 100 95 100 | clean
+translation-bo-en-165 E 100 98 100 | clean
+translation-bo-en-165 F 100 97 100 | clean
+translation-bo-en-165 G 95 95 100 | below -5 slightly off
+translation-bo-en-165 H 100 95 100 | clean
+translation-bo-en-165 I 100 95 100 | clean
+translation-bo-en-165 J 100 97 100 | clean
+translation-bo-en-165 K 55 75 100 | yesterday; below 5; pass dropped; tense mix
+translation-bo-en-165 L 88 95 100 | below -5; pass dropped
+translation-bo-en-165 M 85 95 100 | porters instead of drivers
+translation-bo-en-165 N 85 95 100 | ropes instead of chains; drivers lost
+translation-bo-en-165 O 10 75 50 | mostly wrong temperatures and dates
+translation-bo-en-165 P 65 92 100 | below 5 not minus 5; ropes
+translation-bo-en-165 Q 85 95 100 | evening; pass dropped; passengers added
+translation-bo-en-165 R 100 97 100 | clean
+translation-bo-en-165 S 45 75 100 | fog, rain light snow, below 5, ropes
+translation-bo-en-165 T 100 97 100 | clean
+translation-bo-en-165 U 100 95 100 | clean
+translation-bo-en-165 V 100 97 100 | clean
+translation-bo-en-165 W 25 60 70 | this morning, rain, plus 5, warm clothing
+translation-bo-en-165 X 100 98 100 | clean
+translation-bo-en-165 Y 0 15 0 | garbled
+translation-bo-en-165 Z 100 97 100 | clean
+translation-bo-en-165 AA 5 65 30 | garbled altitude and bridge text
+translation-bo-en-165 AB 100 95 100 | clean
+translation-bo-en-165 AC 100 97 100 | clean
+translation-bo-en-165 AD 100 97 100 | clean
+translation-bo-en-165 AE 100 97 100 | clean
+translation-bo-en-165 AF 75 92 100 | sunny lost; below 5 not minus 5
+translation-bo-en-165 AG 95 95 100 | below minus 5 slightly off
+translation-bo-en-165 AH 93 93 100 | travelers for drivers; below minus 5
+translation-bo-en-165 AI 95 85 100 | awkward mountain-crossing travelers phrasing
+translation-bo-en-165 AJ 65 70 100 | warm clothing instead of chains; run-on sentence
+translation-bo-en-165 AK 82 95 100 | below 5 not minus 5
+translation-bo-en-165 AL 50 92 100 | day after tomorrow; clouds and chains dropped
+translation-bo-en-165 AM 0 65 20 | unrelated lunar calendar text
+translation-bo-en-165 AN 0 65 20 | unrelated memorial text
+translation-bo-en-165 AO 100 95 100 | clean
+translation-bo-en-165 AP 78 95 100 | sunny lost; below 5 not minus 5

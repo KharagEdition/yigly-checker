@@ -1,0 +1,123 @@
+package com.kharagedition.yiglychecker.keyboard.ime
+
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
+import com.kharagedition.yiglychecker.keyboard.core.TextDocument
+
+/**
+ * The field being edited, seen through the current `InputConnection` as the core's [TextDocument]
+ * (the Android counterpart of iOS `ProxyDocument` over `UITextDocumentProxy`).
+ *
+ * - The cursor moves in UTF-16 units; backspace removes one code point, so a vowel sign or a
+ *   subjoined letter comes off on its own.
+ * - Inserting "\n" performs the field's editor action (Search, Send, Go…) when it has one, as the
+ *   Return key does on the stock keyboard.
+ */
+class InputConnectionDocument(
+    private val connection: () -> InputConnection?,
+    private val editorInfo: () -> EditorInfo?
+) : TextDocument {
+    private companion object {
+        /** How much context the engines look at (the iOS proxy also sees a window, not the field). */
+        const val LOOKBACK = 1000
+        const val LOOKAHEAD = 1000
+    }
+
+    override val textBeforeCursor: String
+        get() = connection()?.getTextBeforeCursor(LOOKBACK, 0)?.toString() ?: ""
+
+    override val textAfterCursor: String
+        get() = connection()?.getTextAfterCursor(LOOKAHEAD, 0)?.toString() ?: ""
+
+    /** The text the user selected in the field, if any. */
+    val selectedText: String?
+        get() = connection()?.getSelectedText(0)?.toString()?.takeIf { it.isNotEmpty() }
+
+    override fun moveCursor(offset: Int) {
+        val ic = connection() ?: return
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+        val position = if (extracted != null) extracted.startOffset + extracted.selectionEnd
+        else ic.getTextBeforeCursor(Int.MAX_VALUE / 2, 0)?.length ?: return
+        val target = maxOf(0, position + offset)
+        ic.setSelection(target, target)
+    }
+
+    override fun deleteBackward() {
+        val ic = connection() ?: return
+        // Delete the selection first, as a backspace does.
+        val selected = ic.getSelectedText(0)
+        if (!selected.isNullOrEmpty()) { ic.commitText("", 1); return }
+        val before = ic.getTextBeforeCursor(2, 0)?.toString() ?: return
+        if (before.isEmpty()) return
+        val last = before.codePointBefore(before.length)
+        // An emoji with a variation selector (heart + U+FE0F) goes in one press.
+        if (last == 0xFE0F) {
+            val two = ic.getTextBeforeCursor(3, 0)?.toString() ?: before
+            ic.deleteSurroundingText(if (two.length >= 2) 1 + Character.charCount(two.codePointBefore(two.length - 1)) else 1, 0)
+            return
+        }
+        ic.deleteSurroundingText(Character.charCount(last), 0)
+    }
+
+    override fun insertText(text: String) {
+        val ic = connection() ?: return
+        if (text == "\n") {
+            val action = editorAction()
+            if (action != null) { ic.performEditorAction(action); return }
+        }
+        ic.commitText(text, 1)
+    }
+
+    /** The editor action the Return key should perform, or null to insert a line break. */
+    private fun editorAction(): Int? {
+        val info = editorInfo() ?: return null
+        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
+        val multiLine = info.inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0
+        if (multiLine) return null
+        return when (val action = info.imeOptions and EditorInfo.IME_MASK_ACTION) {
+            EditorInfo.IME_ACTION_NONE, EditorInfo.IME_ACTION_UNSPECIFIED -> null
+            else -> action
+        }
+    }
+
+    // MARK: Whole-field access for the ✨ panel
+
+    /** The whole field's text, or the window around the cursor when the app won't give the whole field. */
+    fun visibleText(): String {
+        val ic = connection() ?: return ""
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+        return extracted?.text?.toString() ?: (textBeforeCursor + textAfterCursor)
+    }
+
+    /**
+     * Replaces the whole field with [replacement], in one edit, if it still holds [expected].
+     * Returns false, changing nothing, when the text changed in between.
+     */
+    fun replaceWhole(expected: String, replacement: String): Boolean {
+        val ic = connection() ?: return false
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+        if (extracted != null) {
+            if (extracted.text?.toString() != expected) return false
+            ic.beginBatchEdit()
+            ic.setSelection(extracted.startOffset, extracted.startOffset + expected.length)
+            ic.commitText(replacement, 1)
+            ic.endBatchEdit()
+            return true
+        }
+        // No extracted text: edit the window we can see, key by key.
+        return com.kharagedition.yiglychecker.keyboard.core.DocumentEditor.replaceAll(expected, replacement, this)
+    }
+
+    /**
+     * Types [replacement] over the selection if it still is [expected]. Returns false, changing
+     * nothing, when the user selected something else (or nothing) while the result was on its way.
+     * The selection is gone afterwards, so a second fix to the same text is refused rather than
+     * typed in again at the cursor.
+     */
+    fun replaceSelection(expected: String, replacement: String): Boolean {
+        val ic = connection() ?: return false
+        if (ic.getSelectedText(0)?.toString() != expected) return false
+        return ic.commitText(replacement, 1)
+    }
+}

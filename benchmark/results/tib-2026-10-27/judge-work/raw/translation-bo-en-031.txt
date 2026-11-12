@@ -1,0 +1,111 @@
+translation-bo-en-091 A 95 98 100 | "the" for "this" lake; otherwise clean
+translation-bo-en-091 B,AJ 100 85 100 | complete; "walk on the ice on foot" redundant
+translation-bo-en-091 C 30 70 90 | "bay", winter dropped, causal framing wrong
+translation-bo-en-091 D 100 95 100 | clean
+translation-bo-en-091 E 55 75 100 | winter dropped, "frozen lake covered in ice" muddled
+translation-bo-en-091 F,J,AK 100 92 100 | clean; "on foot" slightly redundant
+translation-bo-en-091 G 95 95 100 | clean; minor restructure as when-clause
+translation-bo-en-091 H 70 85 100 | winter dropped
+translation-bo-en-091 I 100 92 100 | clean; "travel by foot" slightly stiff
+translation-bo-en-091 K 85 85 100 | adds "from one shore to the other"
+translation-bo-en-091 L 0 80 50 | unrelated content
+translation-bo-en-091 M 0 80 50 | unrelated content
+translation-bo-en-091 N 100 98 100 | clean
+translation-bo-en-091 O 100 95 100 | clean; ice implicit
+translation-bo-en-091 P 100 95 100 | clean
+translation-bo-en-091 Q 75 95 100 | "sea" for lake
+translation-bo-en-091 R 0 30 50 | garbled unrelated text
+translation-bo-en-091 S 100 98 100 | clean
+translation-bo-en-091 T 100 88 100 | clean; "on the ice on foot" redundant
+translation-bo-en-091 U 85 75 100 | "the winter lake" awkward, ice dropped
+translation-bo-en-091 V 0 80 50 | unrelated content
+translation-bo-en-091 W 100 80 100 | "across it on foot on the ice" clunky
+translation-bo-en-091 X 70 95 100 | "the entire sea", lost "this"
+translation-bo-en-091 Y,AA 100 95 100 | clean
+translation-bo-en-091 Z 100 95 100 | clean
+translation-bo-en-091 AB 100 97 100 | clean
+translation-bo-en-091 AC 100 95 100 | clean
+translation-bo-en-091 AD 100 95 100 | clean
+translation-bo-en-091 AE 95 97 100 | ice not explicit; fine
+translation-bo-en-091 AF 55 85 100 | "sea" and "barefoot" are wrong
+translation-bo-en-091 AG 0 80 50 | unrelated content
+translation-bo-en-091 AH 95 95 100 | "so that" implies purpose; minor
+translation-bo-en-091 AI 100 98 100 | clean
+translation-bo-en-091 AL 100 95 100 | clean
+translation-bo-en-091 AM 100 95 100 | clean
+translation-bo-en-091 AN 100 95 100 | clean
+translation-bo-en-091 AO 0 70 50 | wrong meaning, invented pollution
+translation-bo-en-091 AP 85 75 100 | "this winter lake" misparse, awkward
+translation-bo-en-092 A 75 80 75 | "cold" not wind; please lost, choppy
+translation-bo-en-092 B,S 100 92 100 | clean; "sun has risen" slightly literal
+translation-bo-en-092 C,Q,W,X,AJ 100 92 100 | clean; "sun has risen" slightly literal
+translation-bo-en-092 D 0 80 50 | unrelated content
+translation-bo-en-092 E,AC 100 95 100 | clean
+translation-bo-en-092 F,AN 100 97 100 | clean
+translation-bo-en-092 G,AO 100 90 100 | clean; "has come up" a little literal
+translation-bo-en-092 H,Y,AH 100 97 100 | clean
+translation-bo-en-092 I 95 90 100 | reordered; fine
+translation-bo-en-092 J 15 75 50 | cold and advice missing, "strong wind"
+translation-bo-en-092 K 100 92 100 | clean
+translation-bo-en-092 L 100 92 100 | clean
+translation-bo-en-092 M 100 97 100 | clean
+translation-bo-en-092 N 100 88 100 | "cold wind has risen" calque
+translation-bo-en-092 O 95 88 100 | "sun is rising" slight shift
+translation-bo-en-092 P 95 92 100 | clean; wind has picked up nuance lost
+translation-bo-en-092 R 10 80 50 | gentle breeze, pleasant: wrong meaning
+translation-bo-en-092 T 40 65 40 | advice replaced by "please help, kind sir"
+translation-bo-en-092 U 75 92 75 | "strong" for cold, coat; please dropped
+translation-bo-en-092 V 30 65 60 | "help me with my clothes" wrong
+translation-bo-en-092 Z 100 85 100 | missing article "a cold wind"
+translation-bo-en-092 AA 95 92 100 | "sun is rising" slight shift
+translation-bo-en-092 AB 100 92 100 | clean
+translation-bo-en-092 AD 95 95 100 | clean
+translation-bo-en-092 AE 15 85 50 | clothes not drying: wrong meaning
+translation-bo-en-092 AF 85 92 100 | wind dropped
+translation-bo-en-092 AG 95 75 100 | "cold wind has blown" ungrammatical
+translation-bo-en-092 AI 95 92 100 | "sun is rising" slight shift
+translation-bo-en-092 AK 100 92 100 | clean
+translation-bo-en-092 AL 85 95 100 | "cold" lost from wind
+translation-bo-en-092 AM 100 95 100 | clean
+translation-bo-en-092 AP 100 88 100 | "the cold wind" article off
+translation-bo-en-093 A 15 70 80 | invented six/nine month seasons; farmers lost
+translation-bo-en-093 B 100 92 100 | clean
+translation-bo-en-093 C 85 90 100 | "likely to occur" loses "mostly"
+translation-bo-en-093 D 100 95 100 | clean
+translation-bo-en-093 E 85 95 100 | "mostly" dropped
+translation-bo-en-093 F 85 90 100 | "mostly" dropped
+translation-bo-en-093 G 100 95 100 | clean
+translation-bo-en-093 H 100 97 100 | clean
+translation-bo-en-093 I 95 95 100 | "most areas" for many; minor
+translation-bo-en-093 J 0 60 50 | unrelated content
+translation-bo-en-093 K 100 93 100 | clean
+translation-bo-en-093 L 30 80 90 | snowfall instead of rain, wrong second clause
+translation-bo-en-093 M 95 93 100 | adds "annual"
+translation-bo-en-093 N 95 85 100 | "most regions"; "mostly" repeated
+translation-bo-en-093 O 100 95 100 | clean
+translation-bo-en-093 P 100 95 100 | clean
+translation-bo-en-093 Q 100 95 100 | clean
+translation-bo-en-093 R 100 93 100 | clean
+translation-bo-en-093 S 100 95 100 | clean
+translation-bo-en-093 T 100 92 100 | clean
+translation-bo-en-093 U 0 80 50 | unrelated content
+translation-bo-en-093 V 100 95 100 | clean
+translation-bo-en-093 W,AD 100 95 100 | clean
+translation-bo-en-093 X 40 85 90 | invented building construction instead of farmers
+translation-bo-en-093 Y 85 95 100 | "mostly" dropped
+translation-bo-en-093 Z 100 95 100 | clean
+translation-bo-en-093 AA 100 93 100 | clean
+translation-bo-en-093 AB 100 95 100 | clean
+translation-bo-en-093 AC 100 93 100 | clean
+translation-bo-en-093 AE 100 95 100 | clean
+translation-bo-en-093 AF 0 60 50 | unrelated invented content
+translation-bo-en-093 AG 100 95 100 | clean
+translation-bo-en-093 AH 100 95 100 | clean
+translation-bo-en-093 AI 85 92 100 | "usually"; "crop planting" narrows work
+translation-bo-en-093 AJ 85 95 100 | "mostly" dropped, "most regions"
+translation-bo-en-093 AK 100 95 100 | clean
+translation-bo-en-093 AL 85 92 100 | "abundantly", "season" for weather
+translation-bo-en-093 AM 100 93 100 | clean
+translation-bo-en-093 AN 100 95 100 | clean
+translation-bo-en-093 AO 60 95 100 | "June to July" wrong date range
+translation-bo-en-093 AP 95 92 100 | "most regions" for many

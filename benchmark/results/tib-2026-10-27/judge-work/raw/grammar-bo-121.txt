@@ -1,0 +1,106 @@
+grammar-bo-481 A 100 55 90 70 | all 3 fixed; needless shads mid-sentence x3 and བཤད to གསུངས
+grammar-bo-481 B 45 50 85 55 | only body honorific fixed, ལྟ kept, particle dropped; ཁྱེད x2, གསུངས, double shad
+grammar-bo-481 C 0 40 70 25 | no error fixed; ཨ་མས corrupted to ཨམ་ས, stray space
+grammar-bo-481 D 15 45 75 35 | body and la-don unfixed; གཟིགས wrong honorific for visit; reworded verb ending
+grammar-bo-481 E 70 45 85 60 | 2 of 3 fixed (རུ ok), ལུས་པོ kept; ཁྱེད x2, གསུངས x2, double shad
+grammar-bo-481 F 60 30 70 45 | 2 fixed, ཏུ wrong la-don; dropped ལ three times, ཟེར reworded
+grammar-bo-481 G 95 50 85 80 | all fixed (པ་རུ variant); needless ཁྱེད x2, གསུངས x2
+grammar-bo-481 H 40 40 80 40 | body fixed, གཟིགས wrong for visit, la-don missed; ཁྱེད x2, Devanagari danda
+grammar-bo-481 I 65 50 85 65 | 2 fixed, la-don missed; ཤོག to ཕེབས, གསུངས x2 needless
+grammar-bo-481 J 65 45 65 55 | 2 fixed, la-don missed; ཁྲིད to ཕེབས changes meaning, གསུངས
+grammar-bo-481 K 65 45 85 50 | ལུས་པོ kept; ཕེབས་ཤོག mixed register, གསུང་ tsheg before shad, གསུངས
+grammar-bo-481 L 0 20 40 25 | no error fixed; ཨ་མས changed to ང, mother becomes I
+grammar-bo-481 M 60 30 75 50 | body and la-don fixed, གཟིགས wrong for visit; inserted ཕེབས, ཁྱེད x2, གསུངས x2
+grammar-bo-481 N 35 85 95 50 | only body honorific fixed; བཤད to གསུངས needless
+grammar-bo-481 O 65 85 95 70 | 2 fixed, la-don བཅུ་པ་དུ left; བཤད to གསུངས
+grammar-bo-481 P 95 45 80 65 | all fixed (མཇལ་དུ, རུ valid); ཁྲིད་སོང to ཁྲིད་ཕེབས, གསུངས x2
+grammar-bo-481 Q 100 50 90 75 | all fixed; added ཐུགས, བཞུགས, ཅེས་གསུངས, odd shad placement
+grammar-bo-481 R 65 15 50 20 | 2 fixed, la-don missed; corrupted པས, ཁང x2, འདུག
+grammar-bo-481 S 30 35 80 45 | only visit verb fixed; body and la-don missed; reworded verb endings
+grammar-bo-481 T 35 85 95 50 | ཨང་བཅུ་པ་ན valid; body and visit honorifics missed; གསུངས
+grammar-bo-481 U 65 60 90 65 | 2 fixed, la-don missed; ཁྱེད x2, གསུངས
+grammar-bo-481 V 70 55 85 65 | body and la-don fixed, གཟིགས wrong for visit; ཅེས་གསུངས, གསུངས
+grammar-bo-481 W 100 25 80 65 | all fixed; heavy honorific rewording, ཁྱེད་རང, dropped ལ, ཕེབས་རོགས
+grammar-bo-481 X,AD,AJ 0 100 100 25 | input returned unchanged, no error fixed
+grammar-bo-481 Y 100 60 90 85 | all fixed; needless ཁྱེད x2 and གསུངས
+grammar-bo-481 Z 100 55 85 80 | all fixed; གསུངས, ཟེར to ཅེས་གསུངས་སོང shifts tense
+grammar-bo-481 AA 60 35 80 50 | body fixed, ལ alt la-don ok, ལྟ kept; ཁྱེད x2, dropped ལ, གསུངས x2
+grammar-bo-481 AB,AG 65 70 90 70 | 2 fixed, la-don missed; གསུངས x2 needless
+grammar-bo-481 AC 65 80 95 70 | 2 fixed, la-don missed; ཟེར to གསུངས
+grammar-bo-481 AE 0 10 50 10 | no error fixed; ཁའི, ཁོངས x4, wrong ཀྱིས/ཀྱི added
+grammar-bo-481 AF 65 55 85 65 | 2 fixed, la-don missed; ཁྱེད x2, room changed to གཟིམ་ཤག
+grammar-bo-481 AH 35 70 90 45 | only body fixed; visit and la-don missed; གསུངས x2
+grammar-bo-481 AI 100 85 95 95 | all fixed; one needless བཤད to གསུངས
+grammar-bo-481 AK 90 65 95 70 | all fixed but མཇལབར lost tsheg; གསུངས x2
+grammar-bo-481 AL 70 60 90 75 | body fixed, གཟིགས wrong for visit, la-don reworded validly
+grammar-bo-481 AM 0 50 85 25 | no error fixed; added པ, double shad, ཞེས
+grammar-bo-482 A,X,Z,AA 100 55 90 85 | both fixed; needless ཁྱེད, གཟིགས, གསུངས to an employee
+grammar-bo-482 B,AD 0 55 90 25 | neither fixed; needless ཁྱེད, གཟིགས, གསུངས
+grammar-bo-482 D,AN 50 100 100 60 | genitive fixed, ལས་ཁུང spelling missed
+grammar-bo-482 E,AI 50 55 90 50 | genitive fixed, spelling missed; needless ཁྱེད, གཟིགས, གསུངས
+grammar-bo-482 F,W 100 55 90 85 | both fixed; needless ཁྱེད, གཟིགས, གསུང
+grammar-bo-482 G 100 50 90 85 | both fixed; ཁྱེད་རང་གིས, གཟིགས, གསུངས needless
+grammar-bo-482 H 100 65 95 90 | both fixed; needless གཟིགས and གསུང
+grammar-bo-482 I 50 100 100 60 | spelling fixed, genitive ཀྱི left
+grammar-bo-482 J,AC 45 95 100 55 | genitive fixed; ལས་ཁུང kept (with matching དུ)
+grammar-bo-482 L 45 30 80 40 | genitive fixed, spelling missed; ཕེབས for boxes wrong, ཁྱེད, གཟིགས, གསུངས
+grammar-bo-482 N,P,AG 50 85 100 55 | genitive fixed, spelling missed; ཁྱེད needless
+grammar-bo-482 O 0 25 70 20 | neither fixed; ཕྱག added to name, ཅ་ཕྱག corrupts word, བཤད
+grammar-bo-482 Q 0 85 95 25 | neither fixed; གཟིགས needless
+grammar-bo-482 R 45 50 90 50 | genitive fixed, spelling missed; ཁྱེད, བརྟག, གསུངས
+grammar-bo-482 S 100 85 95 95 | both fixed; one needless ལབ to གསུང
+grammar-bo-482 T,AK 50 65 95 50 | genitive fixed, spelling missed; གཟིགས, གསུང needless
+grammar-bo-482 U,Y,AF 0 100 100 25 | input returned unchanged
+grammar-bo-482 V 100 70 95 90 | both fixed; needless ཁྱེད and གསུང
+grammar-bo-482 AB 50 55 90 50 | genitive fixed, spelling missed; ཁྱེད, གཟིགས, གསུང
+grammar-bo-482 AE 45 85 100 55 | genitive fixed, ལས་ཁུང kept; བལྟ to ལྟ
+grammar-bo-482 AH 50 65 95 50 | spelling fixed, genitive missed; གཟིགས, གསུང needless
+grammar-bo-482 AJ 50 65 95 50 | genitive fixed, spelling missed; ཁྱེད, གཟིགས needless
+grammar-bo-482 AL 0 65 95 20 | neither fixed; གཟིགས, གསུངས needless
+grammar-bo-482 AM 30 30 75 20 | genitive fixed; ཁུངས corrupted to ུང, དེ་རིང to ད་རིང
+grammar-bo-483 A 70 40 70 50 | concessive missed, ཁྲོམ་རར; ཁབ་སེ garbled, མང་པོས, མིས
+grammar-bo-483 B,E 65 90 95 70 | tsheg issue solved by dropping ར, concessive ཀྱང left
+grammar-bo-483 C 95 30 80 65 | all fixed (ཁྲོམ་རར); reworded ལོ་གསར, ལམ་ཁག་ཏུ, ཉིན་མོར, extra shads
+grammar-bo-483 D,AJ,AK 25 100 100 35 | only final shad fixed; tsheg, ergative, concessive left
+grammar-bo-483 F 0 55 90 20 | nothing fixed, final shad still missing; ཚོང་ཁ་ཁང corrupted, stray shad
+grammar-bo-483 G 75 70 90 75 | concessive missed; གྱིས to གྱི, dropped ཀྱི
+grammar-bo-483 H 70 70 90 70 | concessive missed, ཁྲོམ་རར; མིས, ཚང་མས needless
+grammar-bo-483 I 65 65 85 65 | dropped ར, concessive missed; ཀའི to འགྲོ, གྱིས to གྱི
+grammar-bo-483 J 50 70 90 55 | tsheg and concessive missed; དེའི, double shad after ག
+grammar-bo-483 K 50 25 70 50 | tsheg and concessive missed; ཁ་ཟས, ལམ་ཁག་ཏུ, tense change རྒྱག་གི
+grammar-bo-483 L 45 90 95 50 | ཁྲོམ་རར, ergative fixed; concessive and final shad missed
+grammar-bo-483 M 75 50 75 70 | ergative missed; ཁབ་སེ to ཁ་ཟས changes meaning, གྱི
+grammar-bo-483 N,Y 50 100 100 55 | tsheg and shad fixed; ergative and concessive missed
+grammar-bo-483 O 25 75 95 35 | only final shad fixed; dropped པ་རེད
+grammar-bo-483 P 75 60 90 65 | concessive missed; དེའི, ཁམ་སེ misspelling introduced
+grammar-bo-483 Q 25 80 95 30 | only ergative fixed; extra mid-sentence shad, final shad missing
+grammar-bo-483 R 35 55 85 40 | ཁྲོམ་གཞུང wrong word; ergative, concessive missed; ཚོང་བྱེད
+grammar-bo-483 S 90 20 65 60 | errors fixed but dropped ཚང་མ, ཁ་ཟས, many rewordings and shads
+grammar-bo-483 T 40 65 85 40 | ར dropped, ergative and concessive missed; ཀྱི garbled, double shad
+grammar-bo-483 U 75 30 70 55 | concessive missed; ཁ་བཟས misspelled, དེ་དག, ལམ་ཁར, ཉིན་མོར
+grammar-bo-483 V 70 20 70 55 | concessive missed; many rewordings, ཁ་ཟས, shads, ཅན added
+grammar-bo-483 W 75 60 90 65 | concessive missed; two mid-sentence shads, གྱི
+grammar-bo-483 X 70 90 95 75 | concessive missed, ཁྲོམ་རར adds la-don
+grammar-bo-483 Z 75 70 85 65 | concessive missed; ཀའི changed to garbage སྐུ
+grammar-bo-483 AA 50 60 85 50 | ཁྲོམར kept and ཚང་མ dropped; concessive missed; ལམ་ཁར
+grammar-bo-483 AC 25 50 75 30 | only shad fixed; inserted རེད breaks sentence, merged sentences
+grammar-bo-483 AD 45 90 95 45 | ར dropped, shad fixed; ergative and concessive missed
+grammar-bo-483 AE 75 100 100 80 | 3 of 4 fixed, concessive ཀྱང left
+grammar-bo-483 AF 75 40 90 50 | concessive missed; ཉོ་གྱི, རྒྱག་གྱི wrong allomorphs introduced
+grammar-bo-483 AG 60 5 30 5 | many syllables corrupted (རད, ང, ེད, རྒག, ོད)
+grammar-bo-483 AH 55 60 80 55 | ཁྲོམ་གཞིས wrong word; concessive missed; གྱི
+grammar-bo-483 AI 25 85 100 30 | only shad fixed; double shad after ག
+grammar-bo-483 AL 75 85 95 75 | concessive missed; དེར་ཀའི to དེའི
+grammar-bo-483 AM 50 15 65 35 | ཁྲོམ་རྟེན wrong; concessive missed; many rewordings, རྒྱག་ཏུ wrong
+grammar-bo-484 A 90 75 100 95 | clean control; འཁྱེར to ཁྱེར needless but valid
+grammar-bo-484 D 60 40 95 60 | three wrong mid-sentence shads added
+grammar-bo-484 F 50 25 50 55 | ཞལ་ལག for own mother, བཞེས changes made to ate
+grammar-bo-484 I 70 60 75 70 | ཁ་ལག changed to wrong ཕྱག་ལག
+grammar-bo-484 K 30 20 60 30 | ངས་ཚོ wrong twice, ཨ་ཕས garbled to ཨས
+grammar-bo-484 R 65 40 90 70 | ཕེབས honorific for own family, ཕུབ to བཙུགས
+grammar-bo-484 T 70 60 100 70 | ཤིང after ས changed to wrong ཅིང
+grammar-bo-484 U 10 5 35 10 | many syllables corrupted
+grammar-bo-484 V 70 60 100 70 | རྩེས to རྩེད breaks connective agreement
+grammar-bo-484 AB 75 70 95 80 | needless honorific ཞལ་ལག for own mother's food
+grammar-bo-484 AI 30 20 70 30 | wrong ergative ང་ཚོས x2, ཨ་ཕགས garbled, extra shad
+grammar-bo-484 AN 85 75 100 85 | removed required tsheg in སོང་།

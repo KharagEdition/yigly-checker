@@ -1,0 +1,62 @@
+grammar-bo-253 G 0 0 0 0 | clean control: replaced text with garbage and an English note
+grammar-bo-253 I 50 70 90 70 | clean control: misspelled བསྔགས་བརྗོད as བསྔགས་རྗོད
+grammar-bo-253 M 75 50 95 75 | clean control: shad added after connective ཞིང and extra end shad
+grammar-bo-253 N 75 75 90 90 | clean control: needless སོང to བྱུང evidential change
+grammar-bo-253 T 50 60 80 60 | clean control: ང་ཚོའི corrupted to ངས་ཚོའི
+grammar-bo-253 AH 50 75 100 70 | clean control: removed tsheg after ང before final shad
+grammar-bo-253 AM 50 75 100 65 | clean control: correct ཀྱིས changed to wrong གིས after ད
+grammar-bo-254 A,G,S 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-254 B,C,J,V,AD,AE 50 100 100 60 | ergative fixed; genitive དགོང་དྲོ་གྱི left
+grammar-bo-254 D 100 40 60 60 | both fixed; ཐུག་གི་ཡིན changed to odd འཚམ་འདུག, meaning shifts
+grammar-bo-254 H 100 85 100 95 | both fixed; དགོང་མོའི valid but needless synonym
+grammar-bo-254 I,N 0 75 90 20 | nothing fixed (ང་གིས still wrong); needless ཁྱེད
+grammar-bo-254 K 0 75 100 20 | nothing fixed; needless ཚར to ཟིན
+grammar-bo-254 L 100 65 90 90 | both fixed; needless honorific ཁྱེད་རང for friend
+grammar-bo-254 M 45 75 100 50 | ergative fixed; genitive changed to wrong གི; needless ཡོད་པས
+grammar-bo-254 P,Q,T,AF,AG,AM 100 75 90 90 | both fixed; needless honorific ཁྱེད for friend
+grammar-bo-254 W 100 70 95 75 | both fixed; shad after བས breaks the causal clause
+grammar-bo-254 X 35 95 100 40 | genitive left; ང་ཡིས nonstandard ergative
+grammar-bo-254 Y 50 50 90 55 | ergative fixed; genitive left; ཁྱེད and འཛོམས་ཀྱི swaps
+grammar-bo-254 Z 0 0 25 0 | nothing fixed; inserted nonsense phrase, corrupted ཆུ་ཚོད to ཚེ་ཚད
+grammar-bo-254 AB 0 75 90 20 | nothing fixed; needless ཁྱེད
+grammar-bo-254 AC 15 30 70 15 | genitive left; ངས་གྱིས doubled, ངས་ཚོ wrong, ཕྱག added to name
+grammar-bo-254 AH 50 75 90 55 | ergative fixed; genitive left; needless ཁྱེད
+grammar-bo-254 AJ 50 100 100 55 | genitive fixed; ergative made ང་གིས, still wrong
+grammar-bo-255 A 100 80 95 90 | all fixed; needless རྒན་པོ to རྒན་པ
+grammar-bo-255 B 35 35 75 35 | only tsheg fixed; self honorific དབུ, lama's ཁོང downgraded to ཁོ
+grammar-bo-255 C 0 15 40 10 | nothing fixed; garbled རྒྱལ་བསྐུར, dropped part of last sentence
+grammar-bo-255 D,E,F,H,I,K,L,P,R,T,AA,AC,AF,AH,AI,AK,AN 70 100 100 75 | concessive བཏགས་ཡང left, other two fixed
+grammar-bo-255 G 65 60 80 60 | ཡང left; རྒན་པོ corrupted to རྒན་པ་རྣོམ
+grammar-bo-255 J 100 80 100 90 | fixed (ན་ཡང valid concessive); needless བརྐྱང
+grammar-bo-255 M 35 85 100 45 | only tsheg fixed; needless shad after ཆོག
+grammar-bo-255 N 35 65 90 35 | only tsheg fixed; ཁོང་གིས wrong; shad after ཆོག
+grammar-bo-255 O 100 50 85 75 | all fixed; giver's own hands and head made honorific ཕྱག, དབུ
+grammar-bo-255 S,Z 65 85 100 70 | ཡང left; needless shad after ཆོག
+grammar-bo-255 U 65 60 90 55 | ཡང left; སྤྲོད changed to སྤྲད twice, wrong tense
+grammar-bo-255 V 0 5 40 5 | nothing fixed; many garbled syllables and spacing
+grammar-bo-255 W 30 25 75 20 | only tsheg fixed; དབུ, malformed ཁོང་འི, སྐུ for friends' neck
+grammar-bo-255 X 65 50 70 65 | ཡང left; elders changed to རྒན་ལགས (teacher)
+grammar-bo-255 Y 100 75 95 90 | all fixed; needless བརྐྱང and ཁོང་རྣམ་པའི
+grammar-bo-255 AB 35 75 90 40 | only tsheg fixed; own hands made honorific ཕྱག
+grammar-bo-255 AE 65 60 90 55 | ཡང left; self honorific དབུ; spaced shad after ཆོག
+grammar-bo-255 AG 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-255 AJ 0 0 15 0 | nothing fixed; ཁ་བཏགས corrupted throughout to ཁོས་བཟུགས
+grammar-bo-255 AL 0 85 90 15 | nothing fixed; tsheg fix wrong (ཁབ་ཏགས)
+grammar-bo-255 AM 100 50 90 80 | all fixed; རྒན་པ, རྣམས་ལ, self honorific དབུ
+grammar-bo-256 A,H,I,K,P,T,U,V,AA,AB,AE,AJ,AN 50 100 100 60 | shad-tsheg fixed; la-don ཚོ་དུ left
+grammar-bo-256 B 100 75 95 90 | both fixed (ཚོ་ལ valid); needless ཡོད to འདུག
+grammar-bo-256 C 100 40 60 60 | both fixed; ཉི་འོད་ལ changed to nonsensical བསྲེས་ནས
+grammar-bo-256 D,G,R,X,AK 0 100 100 25 | returned input unchanged, no errors fixed
+grammar-bo-256 E,AC,AD 100 100 100 100 | clean; ཚོ་ལ is a valid la-don alternative to ཚོར
+grammar-bo-256 J 100 40 85 75 | both fixed; reworded last sentence (ཀྱི་འོག་ཏུ་བསྡད), added དྲོ
+grammar-bo-256 L 50 90 100 50 | tsheg fixed; ཚོ་ལ་དུ doubled particle, wrong
+grammar-bo-256 N 50 90 100 45 | tsheg fixed; ཚོས་དུ wrong
+grammar-bo-256 O 40 30 85 30 | tsheg fixed; ཚོ་དུ left; several needless edits, tsheg dropped after ང
+grammar-bo-256 W 50 60 95 55 | tsheg fixed; ཚོས wrong ergative on intransitive; reworded འོག་ཏུ
+grammar-bo-256 Y 0 85 95 20 | nothing fixed; སྡོད་ཀྱིས wrong
+grammar-bo-256 Z 100 45 85 70 | both fixed; honorific ཕེབས for spring and བཞུགས for people
+grammar-bo-256 AF 0 90 100 15 | nothing fixed; ཚོས་དུ wrong
+grammar-bo-256 AG 40 70 100 35 | ཚོ་དུ left; dropped tsheg after ང; extra shad
+grammar-bo-256 AH 40 45 90 35 | tsheg fixed; ཚོས་དུ wrong; needless shads and བཞུགས
+grammar-bo-256 AI 100 80 100 95 | both fixed via valid but wordier ཚོའི་སྟེང་དུ
+grammar-bo-256 AM 0 55 85 15 | nothing fixed; honorific ཕེབས for spring; སོ ending

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Deploy guard — production deploys ship only commits that reached main through a merged pull
+# request whose required checks passed.
+#
+# Why: KharagEdition is a free-plan organisation, so GitHub cannot protect `main` on this private
+# repository (that needs GitHub Team). Without this guard a direct push to main deploys straight to
+# production. Security audit 2026-11-04, finding CI-1; rules in docs/engineering/PR-RULES.md §1.
+#
+# Limit: the deploy workflows run from the merged commit, so a reviewed PR could still remove this
+# guard. That is why PRs touching CI need the `gate-change` label (a human's line-by-line review).
+# Only branch protection closes that gap fully.
+#
+# Env: GH_TOKEN, REPO (owner/name), SHA (commit to deploy), REF (e.g. refs/heads/main)
+#      REQUIRED_CHECKS (optional, comma-separated; default "PR Gate,PR Rules")
+#      GH_RETRY_DELAYS (optional, seconds between GitHub API attempts; default "5 15" = 3 attempts)
+# Exit 0 = deploy may continue.
+
+set -uo pipefail
+
+REQUIRED_CHECKS=${REQUIRED_CHECKS:-PR Gate,PR Rules}
+GATE_PATHS='^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)'
+IN_CI=${GITHUB_ACTIONS:-false}
+
+summary() { [ -n "${GITHUB_STEP_SUMMARY:-}" ] && printf '%s\n' "$@" >> "$GITHUB_STEP_SUMMARY"; return 0; }
+block() { # title what why how
+  [ "$IN_CI" = true ] && echo "::error title=Deploy blocked: $1::$2 — How to fix: $4"
+  printf 'BLOCKED: %s\n  What: %s\n  Why:  %s\n  Fix:  %s\n' "$1" "$2" "$3" "$4"
+  summary "### ❌ Deploy blocked: $1" "- **What:** $2" "- **Why:** $3" "- **How to fix:** $4"
+  exit 1
+}
+pass() {
+  echo "ALLOWED: $1"
+  summary "### ✅ Deploy guard: $1"
+  exit 0
+}
+
+# gh_json ARGS... — `gh api ARGS` with retries; prints the raw JSON reply. A failed call, an empty
+# reply or invalid JSON (GitHub once answered "unexpected end of JSON input" and a plain re-run
+# deployed fine) is retried after each delay in GH_RETRY_DELAYS; after the last attempt it returns 1
+# and the caller fails closed. Callers filter the reply with jq themselves, because a filtered reply
+# can be legitimately empty (no merged PR) and must not be confused with a broken one.
+GH_RETRY_DELAYS=${GH_RETRY_DELAYS:-5 15}
+gh_json() {
+  local out delay attempt=1
+  for delay in $GH_RETRY_DELAYS last; do
+    if out=$(gh api "$@") && [ -n "$out" ] && jq -e . >/dev/null 2>&1 <<<"$out"; then
+      printf '%s\n' "$out"
+      return 0
+    fi
+    [ "$delay" = last ] && break
+    echo "GitHub API call failed or returned invalid JSON (attempt $attempt); retrying in ${delay}s" >&2
+    [ "$IN_CI" = true ] && echo "::warning title=Deploy guard retry::GitHub API call failed or returned invalid JSON (attempt $attempt); retrying in ${delay}s" >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+  done
+  echo "GitHub API call failed after $attempt attempts" >&2
+  return 1
+}
+
+for v in GH_TOKEN REPO SHA REF; do
+  [ -n "${!v:-}" ] || block "missing $v" "The guard was called without \$$v." "It cannot tell where this commit came from." "Pass $v in the workflow step's env."
+done
+
+[ "$REF" = refs/heads/main ] || block "not main" \
+  "This run is for $REF, not main." \
+  "Production must only run code that was reviewed and merged into main." \
+  "Merge the branch into main through a pull request. For a test deploy use the workflow's preview option where it has one."
+
+# The merged PR whose merge (or squash) commit is exactly this commit. A direct push on top of a
+# merge has no such PR and is refused.
+pulls=$(gh_json "repos/$REPO/commits/$SHA/pulls") \
+  || block "GitHub API error" "Could not list the pull requests for $SHA." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'pull-requests: read'."
+pr=$(jq -c --arg sha "$SHA" '[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | first // empty' <<<"$pulls")
+[ -n "$pr" ] || block "no merged pull request" \
+  "Commit ${SHA:0:7} was pushed to main directly, not merged from a pull request." \
+  "Direct pushes skip the PR Gate, the AI review and human review (PR-RULES rule 1)." \
+  "Revert the direct push, then open a pull request with the change and merge it once its checks pass."
+
+number=$(jq -r .number <<<"$pr")
+head=$(jq -r .head.sha <<<"$pr")
+labels=$(jq -r '[.labels[].name] | join(",")' <<<"$pr")
+echo "Commit ${SHA:0:7} is the merge of PR #$number (head ${head:0:7}, labels: ${labels:-none})"
+
+if [[ ",$labels," == *",hotfix,"* ]]; then
+  [ "$IN_CI" = true ] && echo "::warning title=Emergency deploy::PR #$number has the hotfix label; checks were not enforced. A follow-up PR is due within 24 hours (PR-RULES §9)."
+  pass "PR #$number is an emergency hotfix (checks not enforced, follow-up PR due within 24 h)"
+fi
+
+IFS=',' read -ra checks <<<"$REQUIRED_CHECKS"
+for name in "${checks[@]}"; do
+  runs=$(gh_json -X GET "repos/$REPO/commits/$head/check-runs" -f check_name="$name" -f filter=latest) \
+    || block "GitHub API error" "Could not read the '$name' check of PR #$number." "The guard fails closed." "Re-run the job; if it keeps failing check the job has 'checks: read'."
+  # Skipped runs are ignored: PR Rules skips events that cannot change its result (a title edit, an
+  # unrelated label) and PR Gate skips drafts. The latest run that actually checked something decides.
+  conclusion=$(jq -r '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion != "skipped")] | sort_by(.completed_at // "") | last | .conclusion // "missing"' <<<"$runs")
+  [ "$conclusion" = success ] || block "'$name' did not pass" \
+    "PR #$number was merged while its '$name' check was '${conclusion}'." \
+    "Merging is releasing; the gate is the only thing standing between a change and production." \
+    "Fix the PR's failing check in a new pull request (or revert this merge). Emergencies use the hotfix label (PR-RULES §9)."
+  echo "check '$name': success"
+done
+
+files=$(gh_json --paginate "repos/$REPO/pulls/$number/files") \
+  || block "GitHub API error" "Could not list the files of PR #$number." "The guard fails closed." "Re-run the job."
+files=$(jq -r '.[].filename' <<<"$files")
+if grep -Eq "$GATE_PATHS" <<<"$files" && [[ ",$labels," != *",gate-change,"* ]]; then
+  block "CI or rules changed without the gate-change label" \
+    "PR #$number edits CI, the gate or the rules, and nobody added the 'gate-change' label." \
+    "A PR that edits the pipeline can switch off the checks that judge it, so a human must read it line by line." \
+    "Read the PR's CI changes line by line, add the 'gate-change' label to PR #$number, then re-run this deploy."
+fi
+
+pass "commit ${SHA:0:7} is PR #$number, merged with ${REQUIRED_CHECKS//,/ and } green"

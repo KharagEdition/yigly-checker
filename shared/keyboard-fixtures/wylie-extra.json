@@ -1,0 +1,34 @@
+{
+  "_comment": "Wylie (EWTS) -> Tibetan cases beyond ewts-test.txt. 'warnings' is the exact warning list when given, otherwise only the text is checked. 'prefixes' are inputs every prefix of which must convert without throwing (the keyboard re-converts its buffer on every keystroke).",
+  "cases": [
+    { "wylie": "pa'ng", "unicode": "པའང", "warnings": [] },
+    { "wylie": "be\u2019u'i'o", "unicode": "བེའུའིའོ", "warnings": [] },
+    { "wylie": "pa'm", "unicode": "པའམ", "warnings": [] },
+    { "wylie": "ga&", "unicode": "ག྅" },
+    { "wylie": "sO", "unicode": "སཱོ" },
+    { "wylie": "bkra shis", "unicode": "བཀྲ་ཤིས" },
+    { "wylie": "rgyal", "unicode": "རྒྱལ" },
+    { "wylie": "lha", "unicode": "ལྷ" },
+    { "wylie": "bsgrubs", "unicode": "བསྒྲུབས" },
+    { "wylie": "g.yag", "unicode": "གཡག" },
+    { "wylie": "gyag", "unicode": "གྱག" },
+    { "wylie": "moX", "unicode": "\u0F58\u0F7C\u0F37" },
+    { "wylie": "kaH ka", "unicode": "\u0F40\u0F7F\u0F0B\u0F40" },
+    { "wylie": "pa\u2019i", "unicode": "པའི" },
+    { "wylie": "pa\u2018i", "unicode": "པའི" },
+    { "wylie": "", "unicode": "", "warnings": ["No Tibetan characters found!"] },
+    { "wylie": "\\u0f40", "unicode": "\u0F40" },
+    { "wylie": "\\u0F40", "unicode": "", "warnings": ["line 1: \"\\u0F40\": invalid hex code.", "No Tibetan characters found!"] },
+    { "wylie": "\\ud83d\\ude00", "unicode": "\uD83D\uDE00" },
+    { "wylie": "nga/", "unicode": "ང།" },
+    { "wylie": "bkra shis/", "unicode": "བཀྲ་ཤིས།" },
+    { "wylie": "Ta", "unicode": "ཊ" },
+    { "wylie": "oM aHhU~M` badzra gu ru pad+ma sid+dhi hU~M`:", "unicode": "ཨོཾ་ཨཿཧཱུྂ་བཛྲ་གུ་རུ་པདྨ་སིདྡྷི་ཧཱུྂ༔" }
+  ],
+  "prefixes": [
+    "bsgrubs", "g.yag", "oM aHhU~M` badzra gu ru pad+ma sid+dhi hU~M`:",
+    "[comment\\u0020with embedded\\U00000020unicode escapes] a",
+    "bla\\u0f20\\u0fc2", "\\uD83D\\uDE00", "\\U0001f600", "a\\", "\r\n  ka", "\uFEFFbla",
+    "rgyal ba'i bstan pa//", "k?", "~M`", "-d+h", "^", "+", ".", "[", "]"
+  ]
+}

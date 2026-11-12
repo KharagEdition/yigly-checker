@@ -1,0 +1,40 @@
+grammar-bo-013 A 0 60 80 20 | neither fixed; garbled ཚོར་གྱི
+grammar-bo-013 B 40 30 50 30 | ergative fixed; genitive left; པར changed to ཕར, meaning lost
+grammar-bo-013 H 50 100 100 60 | genitive fixed; ergative གྱིས left
+grammar-bo-013 I 90 85 95 95 | ergative fixed; genitive replaced by dative ཚོར, natural and valid
+grammar-bo-013 J 60 40 70 45 | ergative fixed; ཚོ changed to ཚོགས; tsheg dropped in སོང།
+grammar-bo-013 K 0 70 95 25 | neither fixed; misspelling བརྒྱབས introduced
+grammar-bo-013 M 0 25 40 20 | neither fixed; པར changed to རྒྱས, meaning lost
+grammar-bo-013 O,Z 50 100 100 60 | ergative fixed; genitive ཚོ་གྱི left
+grammar-bo-013 P,Q,X,AF,AL,AN,AO 0 100 100 35 | unchanged; both errors left
+grammar-bo-013 U 0 10 30 15 | neither fixed; garbled རིགས་ཀྱིས, photo lost
+grammar-bo-013 V 40 50 85 25 | genitive fixed; wrong ergative གིས; བརྒབ misspelled; final shad dropped
+grammar-bo-014 B,D,L,M,S,T,U,AJ,AK,AO 50 100 100 60 | ergative fixed; la-don ཏུ left
+grammar-bo-014 C,E,F,W,AG,AL 0 100 100 35 | unchanged; both errors left
+grammar-bo-014 J,AF,AI 50 100 100 60 | la-don fixed; ergative missing
+grammar-bo-014 O 50 75 90 55 | la-don fixed; ཁོ changed to ཁོང, still no ergative
+grammar-bo-014 X 50 85 100 45 | ergative fixed; la-don left; tsheg dropped in སོང།
+grammar-bo-014 Z 100 70 95 95 | both fixed; needless ཚོ to ཟོག change
+grammar-bo-014 AA 50 50 70 25 | ergative fixed; la-don left; ཆུ corrupted to bare vowel
+grammar-bo-014 AM 0 40 50 30 | neither fixed; ཚོ changed to པོ, meaning shifted
+grammar-bo-015 B,C,F,K,S,V,W,AF,AJ 95 80 95 95 | both fixed via ཨ་ཕ་ལགས་ཀྱིས; valid, adds ལགས
+grammar-bo-015 D,G,H,O,P,X,AC,AE,AG,AL,AM 50 100 100 60 | tsheg fixed; ergative ཨ་ཕ་ཀྱིས left
+grammar-bo-015 E 25 60 80 40 | ergative left; dropped ཆ instead of adding tsheg
+grammar-bo-015 M 0 20 50 15 | ergative left; gift garbled into སྐྱེས་པ་སྐེས་ཙང
+grammar-bo-015 Q 50 50 60 50 | ergative fixed via ལགས; gift changed to སྐྱེས་སྐོར
+grammar-bo-015 R 50 60 85 35 | tsheg fixed; wrong ergative གྱིས; verb ending ཕྱིན changed
+grammar-bo-015 U 0 60 60 30 | ergative left; gift misspelled སྐྱེས་ཆོས
+grammar-bo-015 AA 0 100 100 35 | unchanged; both errors left
+grammar-bo-015 AH 100 40 60 80 | both fixed via ལགས; bought changed to gave གནང
+grammar-bo-015 AI 50 85 100 45 | tsheg fixed; ergative left; tsheg dropped in སོང།
+grammar-bo-015 AN 0 20 30 40 | ergative left; gift changed to meat ཤ་ཆ
+grammar-bo-016 A,C,W 0 25 25 40 | ergative put on ང, ལ dropped; doer reversed
+grammar-bo-016 B,Y 0 40 40 20 | ergative put on ང, garbled ངས་ལ
+grammar-bo-016 F 0 10 20 10 | garbled ངས་ལ and ཁོས; ergative missing
+grammar-bo-016 G 0 40 50 40 | ergative missing; ངའི changes meaning
+grammar-bo-016 J,R,AA,AC,AF,AI,AJ,AL,AN 0 100 100 50 | unchanged; missing ergative left
+grammar-bo-016 O 0 0 30 10 | error left; name and ལམ corrupted
+grammar-bo-016 U 25 50 80 30 | ergative wrong form གིས (should be པདྨས); unwarranted honorific གནང
+grammar-bo-016 V,AO 40 95 100 50 | ergative added but wrong allomorph གིས after vowel
+grammar-bo-016 AG 0 25 20 50 | dropped ང; ergative missing; meaning reversed
+grammar-bo-016 AK 30 40 85 25 | ergative wrong allomorph ཀྱིས; dropped ཁ; wrong final ཏོ

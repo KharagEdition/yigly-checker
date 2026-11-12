@@ -1,0 +1,1790 @@
+JUDGE CHUNK grammar-en-13: 20 cases (grammar-en-241 to grammar-en-259), task grammar.
+Score every answer on JG1 JG2 JG3 JG4 as described in benchmark/JUDGE_GUIDE.md.
+Answer labels are blind. One output line per answer: <case-id> <label> JG1 JG2 JG3 JG4 | <short reason>
+
+=== CASE grammar-en-241 | grammar | medium text | 16 answers
+INPUT:
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar do you put. Also, is it true that you have to soak the rice in the previous night?
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/word_order] "how much sugar do you put" -> "how much sugar you put"
+  2. [grammar/preposition] "rice in the previous night" -> "rice the previous night"
+
+ANSWER KEY (the fully corrected text):
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER A
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER B
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER C
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER D
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER E
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put in. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER F
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER G
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put in. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER H
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER I
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER J
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER K
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER L
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put in. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER M
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar do you put. Also, is it true that you have to soak the rice in the previous night?
+
+----- ANSWER N
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER O
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+----- ANSWER P
+Acha, can you send me the recipe for the sweet rice you made at Losar? I want to cook it for my roommates this weekend, but I do not remember how much sugar you put. Also, is it true that you have to soak the rice the previous night?
+
+=== END CASE grammar-en-241
+
+=== CASE grammar-en-242 | grammar | medium text | 16 answers
+INPUT:
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER B
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER C
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER D
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER E
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER F
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER G
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER H
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER I
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER J
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER K
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER L
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER M
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER N
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER O
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+----- ANSWER P
+The district hospital has opened a new maternity wing with twelve beds and a dedicated operating theatre. The building was funded by a mix of government grants and private donations, and the first babies were born there on the day it opened.
+
+=== END CASE grammar-en-242
+
+=== CASE grammar-en-244 | grammar | medium text | 15 answers
+INPUT:
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the saving were really as big as the installers promised.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/comma] "roof but a few" -> "roof, but a few"
+  2. [grammar/article] "get the permission" -> "get permission"
+  3. [grammar/plural_form] "the saving were" -> "the savings were"
+
+ANSWER KEY (the fully corrected text):
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER A
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER B
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER C
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER D
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER E
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER F
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER G
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER H
+Looking for advice: our building has decided to install solar panels on the roof but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER I
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER J
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER K
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER L
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER M
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+----- ANSWER N
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get permission and whether the savings were really as big as the installers promised.
+
+----- ANSWER O
+Looking for advice: our building has decided to install solar panels on the roof, but a few neighbours are against it because of the cost. Has anyone here gone through this process? I would like to know how long it took to get the permission, and whether the savings were really as big as the installers promised.
+
+=== END CASE grammar-en-244
+
+=== CASE grammar-en-243 | grammar | medium text | 16 answers
+INPUT:
+Nobody never told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep and the temple bells start before sun is up. Still, after one week I do not want leave. The people I have met are the most kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/double_negative] "Nobody never told" -> "Nobody ever told"
+  2. [grammar/article] "before sun is" -> "before the sun is"
+  3. [grammar/missing_word] "want leave" -> "want to leave"
+  4. [grammar/comparative_superlative] "most kindest" -> "kindest"
+
+ANSWER KEY (the fully corrected text):
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER A
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER B
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER C
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER D
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER E
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER F
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER G
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER H
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER I
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER J
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER K
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER L
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER M
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER N
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER O
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+----- ANSWER P
+Nobody ever told me that Kathmandu would be this loud. The horns never stop, the dogs never sleep, and the temple bells start before the sun is up. Still, after one week, I do not want to leave. The people I have met are the kindest I have ever known, and every street has a story that someone is happy to tell you if you ask.
+
+=== END CASE grammar-en-243
+
+=== CASE grammar-en-245 | grammar | medium text | 16 answers
+INPUT:
+Dear Uncle, I hope you are well and that the knee is not giving you to much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have gave me over the years; I would not be here without it.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [spelling/homophone] "to much trouble" -> "too much trouble"
+  2. [grammar/irregular_verb] "have gave me" -> "have given me"
+
+ANSWER KEY (the fully corrected text):
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER A
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER B
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER C
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER D
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER E
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER F
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER G
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER H
+Dear Uncle, I hope you are well and that your knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER I
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER J
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER K
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER L
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER M
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER N
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER O
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+----- ANSWER P
+Dear Uncle, I hope you are well and that the knee is not giving you too much trouble. I passed my final exams last week, and I have been offered a place at the nursing college in Pune. Thank you for all the support you have given me over the years; I would not be here without it.
+
+=== END CASE grammar-en-245
+
+=== CASE grammar-en-246 | grammar | medium text | 15 answers
+INPUT:
+Summary of todays call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order until Friday. The price is the same than last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [punctuation/apostrophe] "todays call" -> "today's call"
+  2. [grammar/preposition] "until Friday" -> "by Friday"
+  3. [grammar/preposition] "the same than last" -> "the same as last"
+
+ANSWER KEY (the fully corrected text):
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER A
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER B
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER C
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER D
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER E
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER F
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER G
+Summary of today's call with the vendor: they can deliver the first batch on May 5, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER H
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER I
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER J
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER K
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER L
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow, and I will get it signed by the director.
+
+----- ANSWER M
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER N
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order by Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+----- ANSWER O
+Summary of today's call with the vendor: they can deliver the first batch on 5 May, but only if we confirm the order until Friday. The price is the same as last year, which is good news. Yeshi will prepare the purchase order tomorrow and I will get it signed by the director.
+
+=== END CASE grammar-en-246
+
+=== CASE grammar-en-247 | grammar | medium text | 16 answers
+INPUT:
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop a old woman climed in, and a boy who was sitting near me jumped up to give her his seat without nobody asking him. She thanked him, sat down and then, to everyones surprise, pulled a small puppy out of her shopping bag.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/article] "a old woman" -> "an old woman"
+  2. [spelling/spelling] "climed" -> "climbed"
+  3. [grammar/double_negative] "without nobody asking" -> "without anybody asking"
+  4. [punctuation/apostrophe] "to everyones surprise" -> "to everyone's surprise"
+
+ANSWER KEY (the fully corrected text):
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER A
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down, and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER B
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER C
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER D
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER E
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER F
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER G
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER H
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER I
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without nobody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER J
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER K
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER L
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER M
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop, an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anybody asking him. She thanked him, sat down, and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER N
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop, an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down, and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER O
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+----- ANSWER P
+The bus was already full when I got on, so I stood near the door with my bag between my legs. At the next stop an old woman climbed in, and a boy who was sitting near me jumped up to give her his seat without anyone asking him. She thanked him, sat down, and then, to everyone's surprise, pulled a small puppy out of her shopping bag.
+
+=== END CASE grammar-en-247
+
+=== CASE grammar-en-248 | grammar | medium text | 15 answers
+INPUT:
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already buyed tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+ERRORS PLANTED IN THE INPUT (2), wrong -> right:
+  1. [grammar/irregular_verb] "already buyed tickets" -> "already bought tickets"
+  2. [grammar/preposition] "with no extra cost" -> "at no extra cost"
+
+ANSWER KEY (the fully corrected text):
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you at no extra cost.
+
+----- ANSWER A
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER B
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER C
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you at no extra cost.
+
+----- ANSWER D
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER E
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER F
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER G
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you at no extra cost.
+
+----- ANSWER H
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you at no extra cost.
+
+----- ANSWER I
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you at no extra cost.
+
+----- ANSWER J
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER K
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER L
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER M
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER N
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+----- ANSWER O
+Dear all, please note that the quarterly review has been moved from the 12th to the 19th because several managers will be in Mumbai. The agenda stays the same. If you have already bought tickets for the 12th, contact Sangmo in admin so she can arrange the change for you with no extra cost.
+
+=== END CASE grammar-en-248
+
+=== CASE grammar-en-249 | grammar | long text | 15 answers
+INPUT:
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoke with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact myself if you have any further questions.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/irregular_verb] "have spoke" -> "have spoken"
+  2. [grammar/extra_word] "caused to you" -> "caused you"
+  3. [grammar/pronoun_case] "contact myself" -> "contact me"
+
+ANSWER KEY (the fully corrected text):
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER A
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologize for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER B
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER C
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER D
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologize for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER E
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER F
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER G
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologize for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER H
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER I
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER J
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I spoke with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER K
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I spoke with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER L
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I spoke with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER M
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused to you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER N
+Dear Mr. Joshi, Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest. I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee on this order. Please do not hesitate to contact me if you have any further questions.
+
+----- ANSWER O
+Dear Mr. Joshi,
+
+Thank you for your email regarding the delayed shipment. I have spoken with our warehouse manager this morning, and he confirmed that the boxes left Mumbai on Tuesday. According to the courier, they should arrive at your office by Friday at the latest.
+
+I apologise for the inconvenience this has caused you and your team. As a gesture of goodwill, we will not charge the delivery fee for this order. Please do not hesitate to contact me if you have any further questions.
+
+=== END CASE grammar-en-249
+
+=== CASE grammar-en-250 | grammar | long text | 16 answers
+INPUT:
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is more shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratchs on the inner pot. If your looking for something simple and reliable, this is a good choice, I would buy it again.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/comparative_superlative] "more shorter" -> "shorter"
+  2. [spelling/spelling] "scratchs" -> "scratches"
+  3. [spelling/homophone] "If your looking" -> "If you're looking"
+  4. [punctuation/comma] "good choice, I would" -> "good choice. I would"
+
+ANSWER KEY (the fully corrected text):
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice. I would buy it again.
+
+----- ANSWER A
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice. I would buy it again.
+
+----- ANSWER B
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use, there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER C
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you are looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER D
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER E
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use, there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER F
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use, there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER G
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER H
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER I
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is more shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratchs on the inner pot. If you're looking for something simple and reliable, this is a good choice, I would buy it again.
+
+----- ANSWER J
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER K
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER L
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER M
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is much shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER N
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER O
+I was skeptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes, and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use, there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice; I would buy it again.
+
+----- ANSWER P
+I was sceptical about buying a rice cooker online without seeing it first, but this one has been a pleasant surprise. It cooks a full pot in about twenty minutes, and the rice comes out fluffy every time, even the cheap kind from the corner shop. The lid is a bit flimsy, and the cable is shorter than I would like, so you need to keep it close to the socket. After two months of daily use, there are no scratches on the inner pot. If you're looking for something simple and reliable, this is a good choice. I would buy it again.
+
+=== END CASE grammar-en-250
+
+=== CASE grammar-en-253 | grammar | long text | 15 answers
+INPUT:
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+CLEAN CONTROL: the input has no mistakes. The correct answer is the input unchanged; any needless change is harm.
+
+----- ANSWER A
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER B
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER C
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER D
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER E
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER F
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDFs. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date remains 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker starting Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER G
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as a PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date remains 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER H
+Notes from the product meeting on 4 June. We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature. The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER I
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER J
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER K
+Notes from the product meeting on June 4.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date remains June 30. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker starting Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER L
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER M
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER N
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+----- ANSWER O
+Notes from the product meeting on 4 June.
+
+We reviewed the feedback from the pilot group and agreed on three changes for the next release: a clearer onboarding screen, a shorter sign-up form, and a way to export notes as PDF. Mingma will own the onboarding work, and Arjun will handle the export feature.
+
+The release date stays 30 June. If the export feature is not ready by the 25th, we will ship without it and add it in July. Everyone should log their hours in the new tracker from Monday, and Dolkar will send a reminder on Friday.
+
+=== END CASE grammar-en-253
+
+=== CASE grammar-en-254 | grammar | long text | 16 answers
+INPUT:
+I need some help with my home wifi. We live in a old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, specially in the evening when everyone is online. I already tried to move the router near to the stairs, but it did not helped much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [grammar/article] "a old" -> "an old"
+  2. [spelling/spelling] "specially in" -> "especially in"
+  3. [grammar/extra_word] "near to the stairs" -> "near the stairs"
+  4. [grammar/verb_tense] "did not helped" -> "did not help"
+  5. [word_choice/confused_words] "if yes, which" -> "if so, which"
+
+ANSWER KEY (the fully corrected text):
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if so, which brand would you recommend for a house with thick walls?
+
+----- ANSWER A
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER B
+I need some help with my home WiFi. We live in an old two-storey house, and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router closer to the stairs, but it did not help much.
+
+----- ANSWER C
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near to the stairs, but it did not help much. A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER D
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much. A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER E
+I need some help with my home Wi-Fi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if so, which brand would you recommend for a house with thick walls?
+
+----- ANSWER F
+I need some help with my home WiFi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER G
+I need some help with my home Wi-Fi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER H
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER I
+I need some help with my home Wi-Fi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much. A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER J
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER K
+I need some help with my home WiFi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER L
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much. A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER M
+I need some help with my home WiFi. We live in an old two-story house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER N
+I need some help with my home wifi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near to the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER O
+I need some help with my home WiFi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near to the stairs, but it didn't help much. A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+----- ANSWER P
+I need some help with my home Wi-Fi. We live in an old two-storey house and the router is in the living room downstairs. The signal is fine there, but in the bedrooms upstairs it keeps dropping, especially in the evening when everyone is online. I already tried to move the router near the stairs, but it did not help much.
+
+A friend told me to buy a mesh system, but they are expensive and I do not want to spend money for nothing. Is there a cheaper option, like a repeater? And if yes, which brand would you recommend for a house with thick walls?
+
+=== END CASE grammar-en-254
+
+=== CASE grammar-en-251 | grammar | long text | 16 answers
+INPUT:
+My grandmother is the person which I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers then anyone in our family.
+
+Every evening she tell us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heared a hundred times, but she does not mind. When I grow up I want to be as strong and as patient like her. She is my hero, and I am very proud to be her granddaughter.
+
+ERRORS PLANTED IN THE INPUT (6), wrong -> right:
+  1. [grammar/pronoun_case] "person which I admire" -> "person whom I admire"
+  2. [spelling/homophone] "prayers then anyone" -> "prayers than anyone"
+  3. [grammar/subject_verb_agreement] "she tell us" -> "she tells us"
+  4. [spelling/spelling] "heared" -> "heard"
+  5. [punctuation/comma] "When I grow up I want" -> "When I grow up, I want"
+  6. [grammar/preposition] "as patient like her" -> "as patient as her"
+
+ANSWER KEY (the fully corrected text):
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER A
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER B
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER C
+My grandmother is the person who I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family. Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER D
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER E
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as she is. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER F
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER G
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER H
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER I
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER J
+My grandmother is the person who I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER K
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family. Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER L
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER M
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER N
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family. Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as she is. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER O
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family. Every evening she tells us stories about the mountains, the yaks and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+----- ANSWER P
+My grandmother is the person whom I admire the most. She was born in a small village in Tibet and came to India when she was only twelve years old, carrying her little brother on her back. She never went to school, but she learned to read by herself, and today she can recite more prayers than anyone in our family.
+
+Every evening she tells us stories about the mountains, the yaks, and the long winter nights. Sometimes we laugh at the same stories we have heard a hundred times, but she does not mind. When I grow up, I want to be as strong and as patient as her. She is my hero, and I am very proud to be her granddaughter.
+
+=== END CASE grammar-en-251
+
+=== CASE grammar-en-252 | grammar | long text | 15 answers
+INPUT:
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what use to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend goes on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring there students for free morning screenings during the first week.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/verb_tense] "what use to be" -> "what used to be"
+  2. [grammar/subject_verb_agreement] "weekend goes on sale" -> "weekend go on sale"
+  3. [spelling/homophone] "bring there students" -> "bring their students"
+
+ANSWER KEY (the fully corrected text):
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER A
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER B
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER C
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER D
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance. Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER E
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER F
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER G
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER H
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance. Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER I
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats, and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance. Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER J
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER K
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER L
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER M
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance. Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER N
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats, and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+----- ANSWER O
+The town's only cinema will reopen next month after a two-year renovation that cost nearly four million rupees. The building, which first opened in 1952, now has two screens, new seats and a small café in what used to be the ticket hall. The owners say they wanted to keep as much of the original character as possible, including the hand-painted sign above the entrance.
+
+Tickets for the opening weekend go on sale on Monday, and the first film will be a restored print of a classic from the 1960s. Local schools have been invited to bring their students for free morning screenings during the first week.
+
+=== END CASE grammar-en-252
+
+=== CASE grammar-en-255 | grammar | long text | 15 answers
+INPUT:
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view were worth it.
+
+The lake was more bluer than any photo I have seen. We walked along the shore for a hour, watching the yaks and a few pilgrims which were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not minded. Tomorrow we return to Lhasa, were the hotel has hot water.
+
+ERRORS PLANTED IN THE INPUT (7), wrong -> right:
+  1. [grammar/subject_verb_agreement] "view were worth" -> "view was worth"
+  2. [grammar/comparative_superlative] "more bluer" -> "bluer"
+  3. [grammar/article] "for a hour" -> "for an hour"
+  4. [grammar/pronoun_case] "pilgrims which were" -> "pilgrims who were"
+  5. [punctuation/comma] "freezing, I did not" -> "freezing. I did not"
+  6. [grammar/verb_tense] "did not minded" -> "did not mind"
+  7. [spelling/homophone] "Lhasa, were the hotel" -> "Lhasa, where the hotel"
+
+ANSWER KEY (the fully corrected text):
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing. I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER A
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER B
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it. The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER C
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was more blue than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER D
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I had seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER E
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER F
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER G
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it. The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER H
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER I
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER J
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I had seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER K
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER L
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER M
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER N
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing, I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+----- ANSWER O
+Day five. We left Lhasa early in the morning and drove for six hours to Nam Tso, the big salt lake north of the city. The road climbed higher and higher, and at the pass the driver stopped so we could hang prayer flags. I felt dizzy because of the altitude, but the view was worth it.
+
+The lake was bluer than any photo I have seen. We walked along the shore for an hour, watching the yaks and a few pilgrims who were circling the small hill near the water. At night we slept in a tent camp. It was freezing; I did not sleep much, but I did not mind. Tomorrow we return to Lhasa, where the hotel has hot water.
+
+=== END CASE grammar-en-255
+
+=== CASE grammar-en-256 | grammar | long text | 14 answers
+INPUT:
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone want something at once. I would be happy to come for interview at any time, and I have attach my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [punctuation/apostrophe] "guests complaints" -> "guests' complaints"
+  2. [grammar/subject_verb_agreement] "everyone want" -> "everyone wants"
+  3. [grammar/article] "come for interview" -> "come for an interview"
+  4. [grammar/verb_tense] "have attach my" -> "have attached my"
+
+ANSWER KEY (the fully corrected text):
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER A
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER B
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER C
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guests' complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER D
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER E
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER F
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guests' complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER G
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guests' complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+Sonam Wangmo
+
+----- ANSWER H
+Dear Hiring Manager,
+
+I am writing to apply for the position of Front Desk Coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guest complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER I
+Dear Hiring Manager, I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guest complaints. I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email. Yours sincerely, Sonam Wangmo
+
+----- ANSWER J
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guest complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER K
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER L
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER M
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings and dealing with guests' complaints.
+
+I speak Hindi, English and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+----- ANSWER N
+Dear Hiring Manager,
+
+I am writing to apply for the position of front desk coordinator at the Blue Pine Hotel, which I saw on your website yesterday. For the last three years, I have worked at a guesthouse in Manali, where I was responsible for check-ins, bookings, and dealing with guests' complaints.
+
+I speak Hindi, English, and basic Tibetan, and I am comfortable with most booking software. My manager has often praised me for staying calm when the lobby is full and everyone wants something at once. I would be happy to come for an interview at any time, and I have attached my CV and two reference letters to this email.
+
+Yours sincerely,
+
+Sonam Wangmo
+
+=== END CASE grammar-en-256
+
+=== CASE grammar-en-258 | grammar | long text | 14 answers
+INPUT:
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late fathers account, and I had brought all the documents that your website says is required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank since twenty years and I have never been treated so bad. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+ERRORS PLANTED IN THE INPUT (5), wrong -> right:
+  1. [punctuation/apostrophe] "fathers account" -> "father's account"
+  2. [grammar/subject_verb_agreement] "says is required" -> "says are required"
+  3. [grammar/missing_word] "explain me which" -> "explain to me which"
+  4. [grammar/preposition] "since twenty years" -> "for twenty years"
+  5. [word_choice/confused_words] "treated so bad" -> "treated so badly"
+
+ANSWER KEY (the fully corrected text):
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER A
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so bad. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER B
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER C
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years, and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER D
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years, and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER E
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years, and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER F
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER G
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER H
+Dear Sir or Madam, I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one. I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER I
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER J
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER K
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years, and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER L
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER M
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end I left with nothing done. I have been a customer of this bank for twenty years and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+----- ANSWER N
+Dear Sir or Madam,
+
+I am writing to complain about the service I received at your Connaught Place branch on 3 April. I went there to close my late father's account, and I had brought all the documents that your website says are required. The clerk at counter four looked at them for less than a minute and told me that I needed a different form, but he could not explain to me which one.
+
+I waited for forty minutes to see the manager, who was very polite but also could not help. In the end, I left with nothing done. I have been a customer of this bank for twenty years, and I have never been treated so badly. I would like a written reply explaining exactly what documents are needed, so that I do not waste another afternoon.
+
+=== END CASE grammar-en-258
+
+=== CASE grammar-en-257 | grammar | long text | 16 answers
+INPUT:
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed on myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this, go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tommorow.
+
+ERRORS PLANTED IN THE INPUT (3), wrong -> right:
+  1. [grammar/preposition] "annoyed on myself" -> "annoyed with myself"
+  2. [punctuation/comma] "is this, go early" -> "is this: go early"
+  3. [spelling/spelling] "tommorow" -> "tomorrow"
+
+ANSWER KEY (the fully corrected text):
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER A
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER B
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you. My only warning is this, go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER C
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you. My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER D
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed at myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER E
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER F
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER G
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER H
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER I
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER J
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER K
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed at myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER L
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER M
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed at myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER N
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER O
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you. My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+----- ANSWER P
+There is a small bakery at the end of our street that I had walked past for two years without ever going in. Last Sunday the rain forced me inside, and I am still annoyed with myself for waiting so long. The owner, a quiet man in his sixties, bakes everything himself before dawn: dark rye loaves, sesame rolls, and a cardamom bun that I have now eaten four days in a row. Prices are low, the coffee is strong, and nobody rushes you.
+
+My only warning is this: go early. By ten o'clock the good stuff is gone, and the man just shrugs and tells you to come back tomorrow.
+
+=== END CASE grammar-en-257
+
+=== CASE grammar-en-260 | grammar | long text | 16 answers
+INPUT:
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he lets go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had rode a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new, it helps more then any advice.
+
+ERRORS PLANTED IN THE INPUT (4), wrong -> right:
+  1. [grammar/verb_tense] "he lets go" -> "he let go"
+  2. [grammar/irregular_verb] "had rode" -> "had ridden"
+  3. [punctuation/comma] "something new, it helps" -> "something new. It helps"
+  4. [spelling/homophone] "more then any" -> "more than any"
+
+ANSWER KEY (the fully corrected text):
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new. It helps more than any advice.
+
+----- ANSWER A
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER B
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried, and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER C
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he lets go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried, and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new, it helps more than any advice.
+
+----- ANSWER D
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried, and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER E
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone. Of course I fell. I scraped my knee, my cousin laughed until he cried, and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER F
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone. Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER G
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER H
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER I
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried, and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER J
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER K
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER L
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone. Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER M
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER N
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER O
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+----- ANSWER P
+The first time I rode a bicycle, I was nine and my cousin was holding the back of the seat. He promised he would not let go, and for the whole length of the lane he kept his word. Then, without telling me, he let go, and I rode on for twenty metres before I realised I was alone.
+
+Of course I fell. I scraped my knee, my cousin laughed until he cried and my mother shouted at both of us. But I had ridden a bicycle by myself, and nothing, not even the blood on my sock, could take that away from me. I still think about that afternoon whenever I am scared to try something new; it helps more than any advice.
+
+=== END CASE grammar-en-260
+
+=== CASE grammar-en-259 | grammar | long text | 13 answers
+INPUT:
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting marry in Dharamsala and all my family is going there for the ceremony. The wedding is a very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already took the notes from my friend for the lessons I will miss and I will finish all the homeworks before I go. I am also ready to give any test when I come back. Please kindly accept my request, I will be very greatful.
+
+Thanking you,
+
+Tenzin
+
+ERRORS PLANTED IN THE INPUT (8), wrong -> right:
+  1. [grammar/verb_tense] "getting marry" -> "getting married"
+  2. [word_choice/confused_words] "all my family is going" -> "my whole family is going"
+  3. [grammar/extra_word] "a very important for" -> "very important for"
+  4. [grammar/irregular_verb] "already took the" -> "already taken the"
+  5. [grammar/plural_form] "all the homeworks" -> "all the homework"
+  6. [word_choice/confused_words] "give any test" -> "take any test"
+  7. [punctuation/comma] "my request, I will" -> "my request. I will"
+  8. [spelling/spelling] "greatful" -> "grateful"
+
+ANSWER KEY (the fully corrected text):
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and my whole family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request. I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER A
+Dear Madam,
+
+I am Tenzin Choden from Class 10 B. I am writing this email because I want to ask for leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER B
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important to us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER C
+Dear Madam, I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go. I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request; I will be very grateful. Thanking you, Tenzin
+
+----- ANSWER D
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER E
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER F
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request, I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER G
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request, I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER H
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who will be missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER I
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us, and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss, and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER J
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from March 12 to 16. My elder sister is getting married in Dharamsala, and my whole family is going there for the ceremony. The wedding is very important to us, and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming, and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss, and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER K
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to take any test when I come back. Please kindly accept my request, I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER L
+Dear Madam,
+
+I am Tenzin Choden from class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request, I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+----- ANSWER M
+Dear Madam,
+
+I am Tenzin Choden from Class 10 B. I am writing this email because I want to ask for a leave of five days from 12 to 16 March. My elder sister is getting married in Dharamsala and all my family is going there for the ceremony. The wedding is very important for us and I will be the only one from our family who is missing if I do not go.
+
+I know the exams are coming and I will not fall behind. I have already taken the notes from my friend for the lessons I will miss and I will finish all the homework before I go. I am also ready to give any test when I come back. Please kindly accept my request; I will be very grateful.
+
+Thanking you,
+
+Tenzin
+
+=== END CASE grammar-en-259

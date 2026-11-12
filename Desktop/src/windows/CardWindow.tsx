@@ -1,0 +1,316 @@
+// The suggestion card opened from the pill: cards, Accept / Accept all, Undo, thumbs feedback and
+// "Report a problem with this check". Same behaviour as the Android assistant sheet.
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SuggestionCard } from "../components/SuggestionCard";
+import { FeedbackForm } from "../components/FeedbackForm";
+import { HumanizePanel, RewritePanel, TABS, type Tab, TranslatePanel } from "../components/Tools";
+import { errorText, ipc } from "../lib/ipc";
+import { draftRating, type Draft, openDraft, payload } from "../lib/feedback";
+import type { View } from "../lib/types";
+
+/** Space around the panel inside the window (see `.panel` in styles.css). */
+const PANEL_INSET = 6;
+/** Pixels added to the body's measured height (see contentHeight). */
+const BODY_SLACK = 6;
+/** Same as CARD_MAX_HEIGHT in assistant.rs: past this the card stops growing and its body scrolls. */
+export const CARD_MAX_HEIGHT = 560;
+
+/**
+ * The window height that shows the whole panel without scrolling: the natural height of each
+ * part. The scrolling body counts its items (plus padding and gaps), not its scroll height:
+ * that never drops below the space the body has now, so the card could grow but never shrink.
+ */
+export function wantedHeight(panel: HTMLElement): number {
+  let h = 2; // the panel's border
+  for (const part of Array.from(panel.children) as HTMLElement[]) {
+    h += part.classList.contains("panel-body") ? contentHeight(part) : part.getBoundingClientRect().height;
+  }
+  return Math.ceil(h + PANEL_INSET * 2);
+}
+
+/** The body's natural height: measured for a moment unclamped (no flex sizing, no scrolling). */
+function contentHeight(body: HTMLElement): number {
+  const saved = body.style.cssText;
+  body.style.flex = "none";
+  body.style.height = "auto";
+  body.style.overflow = "visible";
+  const h = body.getBoundingClientRect().height;
+  body.style.cssText = saved;
+  // A little slack: at 125–150 % scaling, rounding can leave the content a few pixels taller.
+  return h + BODY_SLACK;
+}
+
+export function CardWindow({ view }: { view: View | null }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  /** Ratings by request id: once rated, the pair stays filled. */
+  const [rated, setRated] = useState<Record<string, "up" | "down">>({});
+  const [thanks, setThanks] = useState(false);
+  const [tab, setTab] = useState<Tab>("review");
+
+  // The form needs the keyboard; otherwise the card must leave focus in the app being written in.
+  const formOpen = draft !== null;
+  useEffect(() => {
+    ipc.setCardFocusable(formOpen).catch(() => {});
+  }, [formOpen]);
+
+  // A note belongs to the card it was shown on: start clean every time the card opens.
+  const open = view?.cardOpen ?? false;
+  // Each opening starts clean, on Review (what the pill's count is about).
+  useEffect(() => {
+    if (open) {
+      setNote(null);
+      setTab("review");
+    }
+  }, [open]);
+  // A different field starts on Review.
+  const fieldApp = view?.app?.id;
+  useEffect(() => setTab("review"), [fieldApp]);
+
+  // A hovered word's card closes once its fix is accepted or dismissed.
+  const focusId = view?.focusIssue ?? null;
+  const focusGone = focusId !== null && !(view?.cards ?? []).some((c) => c.id === focusId);
+  useEffect(() => {
+    if (focusGone) void ipc.closeCard().catch(() => {});
+  }, [focusGone]);
+
+  // The window follows the content's height (the core clamps it and keeps it on screen): after
+  // each render, and again when a part changes size on its own (fonts loading, text wrapping).
+  const fit = () => {
+    if (!panel.current) return;
+    const h = wantedHeight(panel.current);
+    // Scroll only when the card can't grow any more (the core's CARD_MAX_HEIGHT).
+    panel.current.classList.toggle("fits", h <= CARD_MAX_HEIGHT);
+    // Sent even when unchanged here: the window may have been sized meanwhile (a word's card
+    // opens at its own starting height). The core skips a size it already has.
+    lastHeight.current = h;
+    ipc.setCardHeight(h).catch(() => {});
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    if (!panel.current || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    for (const part of Array.from(panel.current.children)) ro.observe(part);
+    for (const part of Array.from(panel.current.querySelectorAll(".panel-body > *"))) ro.observe(part);
+    return () => ro.disconnect();
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") (draft ? closeForm() : ipc.closeCard());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (!view) return <div className="panel" />;
+  const { session, cards } = view;
+  const ratingKey = session.requestId ?? "";
+  const rating = rated[ratingKey];
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      await action();
+    } catch (e) {
+      setNote(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const send = async (body: Record<string, unknown>) => {
+    try {
+      await ipc.sendFeedback(body);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const thumbsUp = () => {
+    if (rating) return;
+    setRated({ ...rated, [ratingKey]: "up" });
+    setThanks(true);
+    window.setTimeout(() => setThanks(false), 2000);
+    void send(payload(session, cards, "up"));
+  };
+
+  const thumbsDown = () => {
+    if (rating) return;
+    setRated({ ...rated, [ratingKey]: "down" });
+    setDraft(openDraft("thumbs_down", session));
+  };
+
+  /** Cancel: after 👎 the bare 👎 is still sent, once. */
+  const closeForm = () => {
+    if (draft?.entry === "thumbs_down") void send(payload(session, cards, "down"));
+    setDraft(null);
+  };
+
+  const submit = async () => {
+    if (!draft) return;
+    const d = { ...draft, sending: true, failed: false };
+    setDraft(d);
+    const suggestions = d.entry === "check" ? await ipc.suggestionReport().catch(() => []) : undefined;
+    const ok = await send(payload(session, cards, draftRating(d), d, suggestions));
+    if (ok) {
+      if (d.entry === "suggestion") setRated({ ...rated, [ratingKey]: "down" });
+      setDraft(null);
+      setNote("Thanks — we got your feedback.");
+    } else {
+      setDraft({ ...d, sending: false, failed: true });
+    }
+  };
+
+  const checking = session.status === "checking";
+  const checked = session.status === "ready";
+
+  // Opened by hovering an underlined word: just that fix (Grammarly-style), and "See all".
+  const word = focusId !== null && !draft ? cards.find((c) => c.id === focusId) : undefined;
+  if (word) {
+    return (
+      <div className="panel word" ref={panel}>
+        <div className="panel-body">
+          {note && <p className="note">{note}</p>}
+          <SuggestionCard
+            key={`${session.requestId}-${word.id}`}
+            card={word}
+            busy={busy}
+            onAccept={() => run(() => ipc.accept(word.id))}
+            onDismiss={() => ipc.dismiss(word.id)}
+            onWrong={() => setDraft(openDraft("suggestion", session, word))}
+          />
+        </div>
+        <footer className="panel-foot">
+          <button type="button" className="link" onClick={() => ipc.showAllSuggestions()}>
+            {cards.length > 1 ? `See all ${cards.length} suggestions` : "Open Yigly"}
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="panel" ref={panel}>
+      <header className="panel-head" data-tauri-drag-region>
+        <strong data-tauri-drag-region>Yigly</strong>
+        <span className="muted" data-tauri-drag-region>
+          {checking ? "Checking…" : checked ? (cards.length ? `${cards.length} suggestion${cards.length === 1 ? "" : "s"}` : "No suggestions") : ""}
+        </span>
+        <button type="button" className="icon" aria-label="Close" onClick={() => ipc.closeCard()}>
+          ×
+        </button>
+      </header>
+
+      {!draft && view.signedIn && (
+        <nav className="tabs card-tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {draft ? (
+        <FeedbackForm draft={draft} onChange={setDraft} onSend={submit} onClose={closeForm} />
+      ) : view.signedIn && tab !== "review" ? (
+        <div className="panel-body">
+          {tab === "rewrite" && <RewritePanel />}
+          {tab === "humanize" && <HumanizePanel />}
+          {tab === "translate" && <TranslatePanel text={session.text} />}
+        </div>
+      ) : (
+        <div className="panel-body">
+          {!view.signedIn && (
+            <div className="empty">
+              <p>Sign in to Yigly to check your writing.</p>
+              <button type="button" className="btn pri" onClick={() => ipc.openSettings()}>
+                Sign in
+              </button>
+            </div>
+          )}
+
+          {(session.undoText !== null || session.redoText !== null) && (
+            <div className="undo">
+              <span>Changed</span>
+              <button type="button" className="link" disabled={busy || session.undoText === null} onClick={() => run(ipc.undo)}>
+                Undo
+              </button>
+              <button type="button" className="link" disabled={busy || session.redoText === null} onClick={() => run(ipc.redo)}>
+                Redo
+              </button>
+            </div>
+          )}
+
+          {note && <p className="note">{note}</p>}
+
+          {session.status === "error" && (
+            <div className="empty">
+              <p className="error">{session.error}</p>
+              {!session.planLimit && (
+                <button type="button" className="btn" onClick={() => ipc.recheck()}>
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
+
+          {checking && cards.length === 0 && <p className="empty muted">Checking your text…</p>}
+          {session.status === "idle" && view.signedIn && <p className="empty muted">Type a little more, then click the pill to check.</p>}
+          {checked && cards.length === 0 && (
+            <div className="empty">
+              <p>
+                <b>No suggestions.</b> Keep writing — Yigly checks as you go.
+              </p>
+            </div>
+          )}
+
+          {cards.map((c) => (
+            <SuggestionCard
+              key={`${session.requestId}-${c.id}`}
+              card={c}
+              busy={busy}
+              onAccept={() => run(() => ipc.accept(c.id))}
+              onDismiss={() => ipc.dismiss(c.id)}
+              onWrong={() => setDraft(openDraft("suggestion", session, c))}
+            />
+          ))}
+        </div>
+      )}
+
+      {!draft && checked && tab === "review" && (
+        <footer className="panel-foot">
+          {cards.length > 1 && (
+            <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
+              Accept all {cards.length}
+            </button>
+          )}
+          <span className="thumbs">
+            {thanks ? (
+              <span className="muted">Thanks!</span>
+            ) : (
+              <>
+                <button type="button" className="icon" aria-label="Good result" aria-pressed={rating === "up"} onClick={thumbsUp}>
+                  👍
+                </button>
+                <button type="button" className="icon" aria-label="Bad result" aria-pressed={rating === "down"} onClick={thumbsDown}>
+                  👎
+                </button>
+              </>
+            )}
+          </span>
+          <button type="button" className="link" onClick={() => setDraft(openDraft("check", session))}>
+            Report a problem with this check
+          </button>
+        </footer>
+      )}
+    </div>
+  );
+}

@@ -21,6 +21,12 @@ const config: Config = {
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov'],
   setupFiles: ['<rootDir>/tests/setup.ts'],
+  // Force the process to exit after tests finish. Some modules (Redis client,
+  // logger transports, Firebase) keep async handles open which otherwise leave
+  // the jest runner hanging indefinitely after a green run.
+  forceExit: true,
+  // Fail fast instead of hanging if a single test stalls.
+  testTimeout: 30000,
 };
 
 export default config;

@@ -1,0 +1,16 @@
+grammar-bo-513 A 90 95 100 90 | used བརྒྱད་པ་ལ instead of བརྒྱད་པར; ལ is an acceptable la-don for time, slightly less standard; tshegs fixed
+grammar-bo-515 A 80 100 100 80 | honorific བལྟས→གཟིགས not fixed; other five fixed
+grammar-bo-520 A 90 80 95 95 | ཁང་པ་དུ fixed by rewording to ཁྱིམ་དུ (valid but word changed); others fixed
+grammar-bo-521 A 75 100 100 75 | double shad ཆོག། left; other two fixed
+grammar-bo-522 A 40 100 100 40 | only 3 of 7 fixed: རྒན་པོ་གིས, ར་བ་གི, ལོག།, missing ergative མི་ཚང་མས left
+grammar-bo-523 A 85 100 100 85 | missing ergative ང་ཚོ→ང་ཚོས not fixed; other five fixed
+grammar-bo-526 A 100 60 95 90 | all four fixed; needless additions: གྱི in ཉིན་གསུམ་གྱི་རྗེས and extra shad after ལྟར་ན
+grammar-bo-529 A 90 100 100 85 | པདྨ་ཡིས instead of པདྨས; archaic/metrical form, unsure if acceptable in prose; rest fixed
+grammar-bo-532 A 80 100 100 85 | missing ergative ར་ལུག་གིས not added; other three fixed
+grammar-bo-531 A 90 100 100 88 | concessive རེད་ཡང→ཀྱང not fixed; other seven fixed
+grammar-bo-533 A 90 100 100 85 | ཝ་མོ་ཡིས instead of ཝ་མོས; archaic form, unsure if acceptable; other five fixed
+grammar-bo-534 A 55 100 100 65 | connective ཅིང→ཞིང left; ནོར་བུ་ཡིས archaic instead of ནོར་བུས; genitive fixed
+grammar-bo-535 A 45 45 90 50 | ergative ལས་ཁུངས་ཀྱིས and ཆོག། missed; ཆུ་ཡི archaic; five needless shads inserted
+grammar-bo-538 A 75 65 95 70 | ཆོག། left; needless changes དཀོན་པའི, ངན་པའི; ཁ་ཁྲུས arguably valid spelling fix
+grammar-bo-537 A 70 100 100 70 | concessive ཀྱང→ཡང and missing ergative ངས not fixed; other five fixed
+grammar-bo-539 A 50 100 100 55 | ཚོང་པ་གིས and ཐང་ཆད་ཡང left; tsheg and la-don fixed

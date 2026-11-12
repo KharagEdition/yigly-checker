@@ -1,0 +1,350 @@
+package com.kharagedition.yiglychecker.presentation.assistant
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.CheckStatus
+import com.kharagedition.yiglychecker.assistant.ReviewIssue
+import com.kharagedition.yiglychecker.assistant.SessionState
+import com.kharagedition.yiglychecker.presentation.feedback.GrammarCheckFeedback
+import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.ui.theme.textStyleFor
+
+/** Tab 1: what Yigly found, one suggestion card at a time. */
+@Composable
+fun ReviewTab(
+    controller: AssistantController,
+    onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
+    onDone: () -> Unit
+) {
+    val state by controller.session.state.collectAsState()
+    val session = controller.session
+
+    when {
+        state.text.isBlank() -> StateMessage(
+            icon = Icons.Filled.EditNote,
+            title = stringResource(R.string.a_write_first),
+            body = stringResource(R.string.a_write_first_desc)
+        )
+
+        state.status == CheckStatus.ERROR -> ErrorState(
+            state = state,
+            onRetry = { session.check() },
+            onUpgrade = onUpgrade
+        )
+
+        state.isAllGood -> AllDone(controller, onDone)
+
+        state.status == CheckStatus.READY -> IssueList(
+            state = state,
+            controller = controller,
+            onAccept = { id ->
+                controller.onReviewAction("accept")
+                session.accept(id)?.let(onWriteText)
+            },
+            onDismiss = { id ->
+                controller.onReviewAction("dismiss")
+                session.dismiss(id)
+            },
+            onAcceptAll = {
+                controller.onReviewAction("accept_all")
+                session.acceptAll()?.let(onWriteText)
+            }
+        )
+
+        else -> Column(Modifier.padding(top = 4.dp)) {
+            Text(
+                text = stringResource(R.string.a_checking),
+                style = SheetBodyStyle,
+                color = bw.ink3,
+                modifier = Modifier.padding(bottom = 14.dp)
+            )
+            LoadingBars()
+        }
+    }
+}
+
+@Composable
+private fun IssueList(
+    state: SessionState,
+    controller: AssistantController,
+    onAccept: (Int) -> Unit,
+    onDismiss: (Int) -> Unit,
+    onAcceptAll: () -> Unit
+) {
+    val issues = state.issues
+    var expandedId by remember { mutableStateOf(issues.firstOrNull()?.id) }
+    // Keep one card open: when the open one is accepted or dismissed, open the next.
+    LaunchedEffect(issues.map { it.id }) {
+        if (issues.none { it.id == expandedId }) expandedId = issues.firstOrNull()?.id
+    }
+
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = stringResource(R.string.a_review_title), style = SheetTitleStyle, color = bw.ink)
+            Text(
+                text = pluralStringResource(R.plurals.a_issue_count, issues.size, issues.size),
+                style = SheetSmallStyle,
+                color = bw.ink3
+            )
+        }
+        state.honorific?.takeIf { it.isNotBlank() && it != "unknown" }?.let {
+            Text(
+                text = stringResource(R.string.a_register, it),
+                style = SheetSmallStyle,
+                color = bw.ink3,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+        // Thumbs for the check as a whole, under the "N suggestions" summary, and the full report.
+        CheckFeedbackRow(controller, state)
+        Spacer(Modifier.height(6.dp))
+
+        LazyColumn(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(issues, key = { it.id }) { issue ->
+                IssueCard(
+                    issue = issue,
+                    text = state.text,
+                    expanded = issue.id == expandedId,
+                    onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
+                    onAccept = { onAccept(issue.id) },
+                    onDismiss = { onDismiss(issue.id) },
+                    onWrong = controller.feedback?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
+                    modifier = Modifier.animateItem()
+                )
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton(
+            text = stringResource(R.string.a_accept_all, issues.size),
+            onClick = onAcceptAll,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** A suggestion card: category, `word → fix` in context, a one-line reason, Accept / Dismiss. */
+@Composable
+private fun IssueCard(
+    issue: ReviewIssue,
+    text: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onAccept: () -> Unit,
+    onDismiss: () -> Unit,
+    onWrong: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(BwSmallShape)
+            .background(bw.panel)
+            .border(if (expanded) 1.5.dp else 1.dp, if (expanded) bw.ink else bw.line, BwSmallShape)
+            .clickable(onClick = onToggle)
+            .animateContentSize(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = stringResource(issue.type.labelRes()),
+            style = SheetSmallStyle,
+            color = bw.ink3
+        )
+        Spacer(Modifier.height(4.dp))
+
+        val snippet = issueSnippet(
+            text = text,
+            word = issue.wordChange(text),
+            oldColor = bw.ink3,
+            fixColor = bw.ink
+        )
+        Text(
+            text = snippet,
+            color = bw.ink2,
+            style = textStyleFor(snippet.text, SheetBodyStyle.copy(fontSize = 16.sp, lineHeight = 23.sp))
+        )
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Column {
+                if (issue.explanation.isNotBlank()) {
+                    Text(
+                        text = issue.explanation,
+                        style = SheetSmallStyle.copy(fontSize = 13.sp),
+                        color = bw.ink2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onWrong != null) {
+                        WrongSuggestionButton(onWrong)
+                        Spacer(Modifier.weight(1f))
+                    }
+                    SecondaryButton(stringResource(R.string.a_dismiss), onClick = onDismiss)
+                    PrimaryButton(stringResource(R.string.a_accept), onClick = onAccept)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllDone(controller: AssistantController, onDone: () -> Unit) {
+    val state by controller.session.state.collectAsState()
+    StateMessage(
+        icon = Icons.Filled.Check,
+        title = stringResource(R.string.a_all_done),
+        body = stringResource(R.string.a_all_done_desc)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Nothing found is a result too ("Missed a mistake"), and so is the end of Accept all.
+            CheckFeedbackRow(controller, state, modifier = Modifier.padding(bottom = 8.dp))
+            PrimaryButton(stringResource(R.string.a_close), onClick = onDone)
+        }
+    }
+}
+
+/**
+ * Thumbs for the finished check and "Report a problem with this check". Shown whenever a check has
+ * finished, whatever it found; the report is built when tapped so it has the latest statuses.
+ */
+@Composable
+private fun CheckFeedbackRow(controller: AssistantController, state: SessionState, modifier: Modifier = Modifier) {
+    val feedback = controller.feedback ?: return
+    GrammarCheckFeedback(
+        feedback = feedback,
+        target = remember(state.requestId, state.checkedText) { controller.grammarTarget() },
+        onReport = { controller.checkReportTarget()?.let(feedback::reportCheck) },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun ErrorState(state: SessionState, onRetry: () -> Unit, onUpgrade: () -> Unit) {
+    // Too long for the plan (413 TEXT_TOO_LONG_FOR_PLAN) or out of words (429 WORD_LIMIT_REACHED,
+    // or TOKEN_QUOTA_EXCEEDED from older servers): retrying won't help, upgrading might.
+    val planError = state.planError
+    if (planError != null) {
+        PlanLimitNotice(planError, onUpgrade)
+        return
+    }
+    NoticeCard(
+        icon = Icons.Filled.ErrorOutline,
+        title = stringResource(R.string.a_error_title),
+        body = state.error.orEmpty(),
+        actionLabel = stringResource(R.string.a_retry),
+        onAction = onRetry
+    )
+}
+
+/** A centred icon (in an outlined circle), title and line of text, with optional actions below. */
+@Composable
+fun StateMessage(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    actions: @Composable (() -> Unit)? = null
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 20.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(bw.paper)
+                .border(1.dp, bw.line, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, null, tint = bw.ink, modifier = Modifier.size(26.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(text = title, style = SheetTitleStyle, color = bw.ink, textAlign = TextAlign.Center)
+        if (body.isNotBlank()) {
+            Text(
+                text = body,
+                style = SheetBodyStyle,
+                color = bw.ink2,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+        }
+        if (actions != null) {
+            Spacer(Modifier.height(16.dp))
+            actions()
+        }
+    }
+}

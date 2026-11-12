@@ -1,0 +1,47 @@
+grammar-bo-733 A 5 0 5 5 | two whole paragraphs deleted; most errors not fixed
+grammar-bo-733 B 68 100 100 55 | phyag-pas wrong particle; missed ama-tshos and final so
+grammar-bo-733 C,K 75 100 100 65 | missed lag-pas->phyag-gis and final to->so
+grammar-bo-733 D 62 70 85 50 | missed honorific hand, tsheg and final so; brgya-phrag deleted
+grammar-bo-733 E,Q,S,AG 0 100 100 25 | input unchanged; none of 8 errors fixed
+grammar-bo-733 F 62 90 100 55 | missed hand honorific, thang du, final so; nyin-mor needless
+grammar-bo-733 G 75 60 75 55 | missed tsheg and final so; paragraphs merged; gsungs needless
+grammar-bo-733 H 12 100 100 30 | fixed only dus-dran gyi
+grammar-bo-733 I 62 100 100 55 | missed dus-dran gyi, thang du and final so
+grammar-bo-733 J 85 100 100 80 | missed final to->so
+grammar-bo-733 L 62 80 95 45 | missed hand honorific, tsheg, rdzong gi; tshad-med misspelled
+grammar-bo-733 M 62 75 95 55 | missed hand, ama-tshos, thang du; gnang added, double shad
+grammar-bo-733 N 85 80 100 75 | missed tsheg before shad; nyin-mor and gsungs needless
+grammar-bo-733 O 85 100 100 80 | missed lag-pas->phyag-gis
+grammar-bo-733 P 0 70 75 20 | nothing fixed; paragraphs merged
+grammar-bo-733 R 62 80 95 45 | missed du, gi and final so; ltad-mo misspelled
+grammar-bo-733 T 80 100 100 70 | phyag-pas should be phyag-gis; missed final so
+grammar-bo-733 U 75 100 100 65 | missed tsheg and thang du
+grammar-bo-733 V 62 55 75 45 | missed du, gi, final so; paragraphs merged; khyod->khyed
+grammar-bo-733 W 85 70 75 70 | missed final so; paragraphs merged
+grammar-bo-733 X 25 100 100 35 | fixed 2 of 8
+grammar-bo-733 Y,AA 85 90 100 80 | missed tsheg before shad; gsungs for mother needless
+grammar-bo-733 Z 100 40 70 70 | all fixed; paragraphs merged, shad splits the quote, needless rewordings
+grammar-bo-733 AB 75 35 85 55 | missed hand and tsheg; several needless particle changes, gdan-zhu cut
+grammar-bo-733 AD 62 90 100 55 | missed dus-dran gyi, tsheg, final so; gsungs needless
+grammar-bo-733 AE 50 100 100 45 | missed hand, tsheg, rdzong gi and final so
+grammar-bo-733 AF 25 70 90 30 | fixed 2 of 8; gi dropped from verb ending, par inserted
+grammar-bo-733 AH 0 30 60 10 | nothing fixed; several new misspellings, paragraphs merged
+grammar-bo-733 AI 62 100 100 55 | missed hand honorific, tsheg and final so
+grammar-bo-733 AJ 75 100 100 65 | missed hand honorific and ama-tshos
+grammar-bo-733 AK 75 85 100 65 | missed rdzong gi and final so; chags->byung needless
+grammar-bo-733 AL 62 70 80 50 | missed hand, tsheg, final so; 'dzin-grwa changed to slob-grwa
+grammar-bo-734 D 85 50 95 85 | clean control: nas->par, la moved, sman-par; needless changes
+grammar-bo-734 F 15 0 50 30 | honorifics for the narrator's own work and stay; paragraphs merged
+grammar-bo-734 I 15 0 55 35 | many honorifics wrongly added for narrator himself, patients, child
+grammar-bo-734 K 0 0 20 10 | garbled: phrases deleted and many syllables misspelled
+grammar-bo-734 L 40 35 75 65 | bzhugs and phyag-las gnang for narrator himself wrong
+grammar-bo-734 M,Z,AL 75 75 100 80 | ergative ngas wrongly added before intransitive bsdad
+grammar-bo-734 O 60 50 75 55 | ngas wrongly added; paragraph breaks replaced with stray shads
+grammar-bo-734 R 50 50 90 65 | ngas added and bzhugs for narrator himself
+grammar-bo-734 S 0 0 5 10 | two paragraphs deleted
+grammar-bo-734 W 20 15 60 25 | several syllables garbled (gyinong, gnad, brtan)
+grammar-bo-734 AA 50 30 70 60 | bzhugs for narrator; gsungs for mother; paragraphs merged
+grammar-bo-734 AH 40 35 80 65 | bzhugs and phyag-las for narrator wrong; phebs for child
+grammar-bo-734 AI 90 60 100 90 | clean control: sman-par and thang-chad-pa zhig needless
+grammar-bo-734 AJ 80 40 80 85 | last sentence reworded (yang-du 'gro nges); nas->par
+grammar-bo-734 AK 25 25 75 45 | ngas, bzhugs, gnang wrongly added; gnyid misspelled gnyis

@@ -20,7 +20,8 @@ import { firestoreDb } from './config/firebase';
 import { initAiProvider } from './providers/ai/ai.factory';
 import { configRepository } from './repositories/config.repository';
 import { initCache, closeCache } from './utils/cache';
-import logger from './utils/logger';
+import logger, { lifecycleLog } from './utils/logger';
+import { analytics } from './analytics/analytics.service';
 
 // Eagerly import Firebase so connection errors surface at startup, not on first use
 import './config/firebase';
@@ -71,12 +72,16 @@ async function initializeServices(): Promise<void> {
     try {
       await task.fn();
       logger.info(`${task.name} ready`);
+      // Fixed sentence for production: the deploy pipeline's boot test looks for it.
+      lifecycleLog(`${task.name} ready`);
     } catch (err) {
       const error = err as Error;
       const logLevel = task.required ? 'error' : 'warn';
       logger[logLevel](`${task.name} initialization failed`, {
         error: error.message,
       });
+      // The reason (error.message) stays out of production output; only the fixed sentence is printed.
+      lifecycleLog(`${task.name} initialization failed`, logLevel);
     }
   }
 }
@@ -91,6 +96,7 @@ async function shutdown(signal: string): Promise<void> {
     logger.info('HTTP server closed');
 
     try {
+      await analytics.flush(); // write queued analytics events before exit
       await Promise.all([closeCache(), firestoreDb.terminate()]);
       logger.info('All connections closed');
       process.exit(0);
@@ -111,10 +117,12 @@ async function shutdown(signal: string): Promise<void> {
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection', { reason });
+  lifecycleLog('Unhandled promise rejection', 'error');
 });
 
 process.on('uncaughtException', (err) => {
   logger.error('Uncaught exception', { error: err.message, stack: err.stack });
+  lifecycleLog('Uncaught exception: exiting', 'error');
   process.exit(1);
 });
 

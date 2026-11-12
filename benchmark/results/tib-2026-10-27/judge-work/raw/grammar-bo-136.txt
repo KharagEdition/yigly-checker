@@ -1,0 +1,85 @@
+grammar-bo-541 A,B,M,O,W,X,AA,AD,AM,AO 70 100 100 75 | fixed 2 of 3; final ཡིན་སོ left
+grammar-bo-541 C,E,F,G,P,T,AF,AJ 0 100 100 40 | input returned unchanged, no errors fixed
+grammar-bo-541 D 30 60 90 35 | fixed genitive only; added wrong མཚོའི་འདི; du and so left
+grammar-bo-541 H,V,AI,AL 35 100 100 50 | fixed genitive only; ladon and final particle left
+grammar-bo-541 I,U,Y 95 95 100 100 | all fixed; final particle dropped (ཡིན།), valid alternative
+grammar-bo-541 J 75 30 80 50 | errors fixed but wrong shads after པས and ལོ་ལྟར, verb endings rewritten
+grammar-bo-541 K 35 55 85 45 | only genitive fixed; rewrote བསྐོར་བ་རྒྱག, double shad
+grammar-bo-541 N 95 70 90 85 | all fixed; needless བསྐོར→སྐོར change
+grammar-bo-541 Q 85 75 90 75 | fixed; ending changed to odd གྲས་ཤིག་ཡིན
+grammar-bo-541 R 5 0 30 5 | garbled: many letters dropped throughout
+grammar-bo-541 S 0 15 40 15 | no fixes; བརྒྱ corrupted to རྒྱག twice
+grammar-bo-541 AB 65 95 100 75 | ladon དུ left; others fixed
+grammar-bo-541 AC 65 65 95 70 | ladon left; needless སུ་གཏོགས rewrites, double shad
+grammar-bo-541 AE 65 100 100 75 | ladon དུ left; others fixed
+grammar-bo-541 AG 35 100 100 50 | only ladon fixed; genitive and final particle left
+grammar-bo-541 AK 0 20 50 15 | no fixes; corrupted སྤྱི་ལེ→ཀི་ལོ and སྨི→མི
+grammar-bo-541 AN 65 75 95 70 | genitive གྱི left; needless འཚོ་བཞིན་པ་ཡོད
+grammar-bo-542 A 25 60 85 40 | only one tsheg fixed; ལགས་ཀྱིས wrong; ergative and shad missed
+grammar-bo-542 B 75 100 100 75 | double shad after ཆོག left
+grammar-bo-542 C,D,G,M,N,R,U,Z,AD,AE,AK,AM 50 100 100 55 | tshegs fixed; ergative མཛུབ་མོས and shad missed
+grammar-bo-542 E,F,I,L,S 0 100 100 30 | input returned unchanged
+grammar-bo-542 H,J,T,X,AG,AI,AO 75 100 100 75 | ergative མཛུབ་མོས missed
+grammar-bo-542 K 50 55 70 45 | ergative and shad missed; ཞོགས→ཞོ changes meaning
+grammar-bo-542 O 75 85 100 75 | shad after ཆོག left; added དགོས needlessly
+grammar-bo-542 Q 0 10 50 10 | nothing fixed; corrupted སྟངས, ལྔ, སླ་པོ
+grammar-bo-542 V 50 95 100 50 | ergative missed; shad kept with space
+grammar-bo-542 W 50 80 95 50 | ergative and shad missed; བཞུ→ཞུ changed
+grammar-bo-542 Y 75 100 100 75 | tsheg in ཕོརཔའི missed
+grammar-bo-542 AA 50 80 100 50 | ergative and shad missed; དྲོ་པོ→དྲོ་མོ needless
+grammar-bo-542 AB 50 70 85 45 | ergative and shad missed; དུམ་བུ corrupted to དུ་མ་བུ
+grammar-bo-542 AF 45 50 70 35 | ergative, shad missed; མཁྲེགས→མཁར, ཆུར→ཆུ་ར corruptions
+grammar-bo-542 AH 15 5 20 15 | step 5 and a sentence replaced by duplicated steps; garbled
+grammar-bo-542 AL 50 65 100 45 | ergative, shad missed; removed tsheg in ཞིང་།, needless བཞུར
+grammar-bo-543 A 85 60 85 75 | shad after བཞག left; paragraphs merged, extra shads
+grammar-bo-543 B 55 100 100 55 | ergatives ཕ་མས, བུས and shad missed
+grammar-bo-543 C,J 70 60 80 65 | shad and བུས missed; ཚོར→ཁོར changed twice
+grammar-bo-543 D 85 85 95 80 | ཕ་མ་གཉིས་ཀྱིས valid; བུས missed
+grammar-bo-543 E 50 10 50 30 | honorifics wrongly added for son/father throughout; several errors left
+grammar-bo-543 F 15 80 85 25 | only tsheg fixed; paragraphs merged
+grammar-bo-543 G,P 0 100 100 25 | input returned unchanged
+grammar-bo-543 H,AG,AJ 85 100 100 85 | missing ergative བུས not added
+grammar-bo-543 I,AD 70 100 100 70 | shad after བཞག and བུས missed
+grammar-bo-543 K 55 85 85 50 | ཕ་མས, shad, བུས missed; paragraphs merged
+grammar-bo-543 L 0 15 60 15 | no errors fixed; wrong honorifics added
+grammar-bo-543 M 100 55 80 70 | all fixed; moved ཧ་ཅང, merged paragraphs, stray space and shads
+grammar-bo-543 N 15 100 100 25 | only genitive fixed
+grammar-bo-543 O 55 40 80 50 | 3 errors left; ཅིག→གཅིག, dropped དཀའ་ལས
+grammar-bo-543 Q 0 0 0 0 | garbled, invented text
+grammar-bo-543 R 85 55 85 60 | shad kept, paragraphs merged; needless སྔ་པོར edits
+grammar-bo-543 S 15 100 100 25 | only tsheg fixed
+grammar-bo-543 T 0 50 75 10 | no fixes; ཁོས→ཁས corrupted
+grammar-bo-543 U 40 40 50 35 | 4 errors left; ཨ་ཕ་དྲག→ན flips meaning, ཨ་ཕར→ཨ་ཕ
+grammar-bo-543 V 15 45 85 20 | only tsheg fixed; wrong ergative ཁོས added, ལས deleted
+grammar-bo-543 W 45 100 100 45 | ladon, shad, བུས, genitive missed
+grammar-bo-543 X 55 40 75 45 | 3 left; བུའི wrong; རོགས→དགོས, དཀའ་ལས dropped
+grammar-bo-543 Y 70 90 100 70 | shad after བཞག and ཀྱིས left; double shad end
+grammar-bo-543 AA 70 100 100 70 | བུས and tsheg missed
+grammar-bo-543 AB 25 5 45 15 | wrong honorifics, corruption སྞ; most errors left
+grammar-bo-543 AC 85 80 100 75 | shad after བཞག left; needless སྔ་པོར, double shad
+grammar-bo-543 AE 40 35 50 35 | 4 left; dropped ན (sick), ཨ་ཕར→ཨ་ཕ
+grammar-bo-543 AF 25 20 55 20 | most left; ཚོར སོང rewritten wrongly, དྲག→དྲོ
+grammar-bo-543 AH 70 55 60 55 | shad, བུས missed; dropped ན (sick); paragraphs merged
+grammar-bo-543 AI 15 70 95 20 | only tsheg fixed; duplicated ལོ added
+grammar-bo-544 A,U,W,AB,AK 60 100 100 60 | connective ཤིང and ladon ཏུ missed
+grammar-bo-544 B 55 75 95 55 | connective and genitive missed; dropped སྤྲོད
+grammar-bo-544 C 0 50 90 15 | no fixes; wrong shads added mid-sentence
+grammar-bo-544 D 40 35 75 35 | 3 left; honorific གནང for self, tense changed
+grammar-bo-544 E 65 90 100 65 | connective, ladon missed; ཁྱིམ་སྦྱོང compound valid
+grammar-bo-544 F 100 80 100 90 | all fixed; needless གྱིས→ལ
+grammar-bo-544 G,M,AI 60 100 100 60 | connective and genitive missed
+grammar-bo-544 H,O,Q,Z 40 100 100 40 | connective, ladon, genitive missed
+grammar-bo-544 J 20 100 100 25 | only ladon fixed
+grammar-bo-544 K,N,S,AJ 0 100 100 20 | input returned unchanged
+grammar-bo-544 L 0 25 85 10 | no fixes; tshegs before shad after ང removed, rewordings
+grammar-bo-544 P 55 75 95 55 | connective and honorific missed; སྦྱར་དུ→ལ
+grammar-bo-544 T 80 100 100 80 | connective ཤིང missed
+grammar-bo-544 V 80 100 100 80 | honorific གཟིགས missed
+grammar-bo-544 X 40 80 95 40 | 3 missed; odd ལ inserted
+grammar-bo-544 Y 0 0 20 10 | two sentences dropped, corruptions, no fixes
+grammar-bo-544 AA 20 100 100 25 | only ergative fixed
+grammar-bo-544 AC,AE 60 100 100 60 | connective and honorific missed
+grammar-bo-544 AD 100 55 85 75 | all fixed; rewrote སློབ་ཁྲིད་ཐེབས, སྦྱར་དུ
+grammar-bo-544 AF 40 60 70 35 | 3 missed; རྒྱུགས→རྟགས changes meaning
+grammar-bo-544 AH 20 100 100 25 | only honorific fixed
+grammar-bo-544 AL 100 70 85 85 | all fixed; སྤྲོད→humble འབུལ wrong register

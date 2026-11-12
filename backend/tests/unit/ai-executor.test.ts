@@ -218,9 +218,9 @@ describe('parseAiJson()', () => {
     ).rejects.toThrow(AppError);
   });
 
-  it('includes service name in error message', async () => {
+  it('tells the user only the error type, never why the reply could not be read', async () => {
     const parser = {
-      parse: jest.fn().mockRejectedValue(new Error('Parse error')),
+      parse: jest.fn().mockRejectedValue(new Error('Unexpected token S in JSON at position 0')),
     };
 
     try {
@@ -229,7 +229,9 @@ describe('parseAiJson()', () => {
     } catch (err) {
       expect(err).toBeInstanceOf(AppError);
       if (err instanceof AppError) {
-        expect(err.message).toContain('grammar');
+        expect(err.code).toBe('AI_PROVIDER_ERROR');
+        expect(err.message).toContain('Error type: AI_PROVIDER_ERROR');
+        expect(err.message).not.toMatch(/JSON|token|parse|grammar/i);
       }
     }
   });

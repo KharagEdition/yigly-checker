@@ -1,0 +1,343 @@
+package com.kharagedition.yiglychecker.presentation.screens.keyboard
+
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardHeight
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
+import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
+import com.kharagedition.yiglychecker.presentation.components.YiglyButton
+import com.kharagedition.yiglychecker.service.GrammarAccessibilityService
+import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
+import com.kharagedition.yiglychecker.utils.openAccessibilitySettings
+
+/**
+ * How to turn the Yigly keyboard on, a field to try it in, and its switches: the Android version
+ * of the iOS Home `KeyboardSetupSection` and the keyboard rows of its Settings tab. The switches
+ * write the same keys the keyboard reads ([KeyboardSettings]).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KeyboardSetupScreen(onBackClick: () -> Unit) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(isYiglyKeyboardEnabled(context)) }
+    var selected by remember { mutableStateOf(isYiglyKeyboardSelected(context)) }
+    var pill by remember { mutableStateOf(pillStatus(context)) }
+    val settings = remember { KeyboardEngines.settings(context) }
+    var script by remember { mutableStateOf(settings.script) }
+    var wylie by remember { mutableStateOf(settings.wylie) }
+    var autocorrect by remember { mutableStateOf(settings.autocorrect) }
+    var sound by remember { mutableStateOf(settings.keySound) }
+    var haptics by remember { mutableStateOf(settings.haptics) }
+    var numberRow by remember { mutableStateOf(settings.numberRow) }
+    var height by remember { mutableStateOf(settings.keyboardHeight) }
+    var keyPreview by remember { mutableStateOf(settings.keyPreview) }
+    var clipboardHistory by remember { mutableStateOf(settings.clipboardHistory) }
+    var tryText by remember { mutableStateOf("") }
+
+    // Back from the system settings or the keyboard picker: the ticks may have changed.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        enabled = isYiglyKeyboardEnabled(context)
+        selected = isYiglyKeyboardSelected(context)
+        pill = pillStatus(context)
+        script = settings.script
+        wylie = settings.wylie
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.kb_setup_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item { SectionLabel(stringResource(R.string.kb_setup_section)) }
+            item {
+                Card {
+                    SetupStep(1, stringResource(R.string.kb_step_1), done = enabled,
+                        status = if (enabled) stringResource(R.string.kb_status_enabled) else stringResource(R.string.kb_status_not_yet))
+                    Divider()
+                    SetupStep(2, stringResource(R.string.kb_step_2), done = selected,
+                        status = if (selected) stringResource(R.string.kb_status_selected) else stringResource(R.string.kb_status_not_yet))
+                    Divider()
+                    SetupStep(3, stringResource(R.string.kb_step_3), done = null, status = null)
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        YiglyButton(stringResource(R.string.kb_open_settings), { openKeyboardSettings(context) }, Modifier.weight(1f).height(46.dp))
+                        YiglyButton(stringResource(R.string.kb_choose_keyboard), { showKeyboardPicker(context) }, Modifier.weight(1f).height(46.dp), enabled = enabled)
+                    }
+                }
+            }
+
+            // The floating Yigly button comes from the accessibility service, not the keyboard: it shows
+            // over any keyboard (Yigly's too) once that service is on and running.
+            item { SectionLabel(stringResource(R.string.kb_pill_section)) }
+            item {
+                Card {
+                    SetupStep(4, stringResource(R.string.kb_pill_step), done = pill == PillStatus.RUNNING,
+                        status = stringResource(when (pill) {
+                            PillStatus.RUNNING -> R.string.kb_pill_on
+                            PillStatus.NOT_RUNNING -> R.string.kb_pill_not_running
+                            PillStatus.OFF -> R.string.kb_pill_off
+                        }))
+                    if (pill != PillStatus.RUNNING) {
+                        Row(Modifier.padding(16.dp)) {
+                            YiglyButton(stringResource(R.string.kb_pill_open), { openAccessibilitySettings(context) }, Modifier.weight(1f).height(46.dp))
+                        }
+                    }
+                }
+            }
+
+            item { SectionLabel(stringResource(R.string.kb_try_section)) }
+            item {
+                OutlinedTextField(
+                    value = tryText,
+                    onValueChange = { tryText = it },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp),
+                    placeholder = { Text(stringResource(R.string.kb_try_hint)) },
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+
+            item { SectionLabel(stringResource(R.string.kb_settings_section)) }
+            item {
+                Card {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.kb_setting_script), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        ScriptChip(stringResource(R.string.kb_script_tibetan), script == TypingEngine.Script.TIBETAN) {
+                            script = TypingEngine.Script.TIBETAN; settings.script = script
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        ScriptChip(stringResource(R.string.kb_script_english), script == TypingEngine.Script.ENGLISH) {
+                            script = TypingEngine.Script.ENGLISH; settings.script = script
+                        }
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_wylie), stringResource(R.string.kb_setting_wylie_desc), wylie) { wylie = it; settings.wylie = it }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_autocorrect), stringResource(R.string.kb_setting_autocorrect_desc), autocorrect) { autocorrect = it; settings.autocorrect = it }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_sound), null, sound) { sound = it; settings.keySound = it }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
+                }
+            }
+
+            item { SectionLabel(stringResource(R.string.kb_layout_section)) }
+            item {
+                Card {
+                    SwitchRow(stringResource(R.string.kb_setting_number_row), stringResource(R.string.kb_setting_number_row_desc), numberRow) {
+                        numberRow = it; settings.numberRow = it
+                    }
+                    Divider()
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.kb_setting_height), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        for ((value, label) in listOf(
+                            KeyboardHeight.SHORT to R.string.kb_height_short,
+                            KeyboardHeight.NORMAL to R.string.kb_height_normal,
+                            KeyboardHeight.TALL to R.string.kb_height_tall
+                        )) {
+                            ScriptChip(stringResource(label), height == value) { height = value; settings.keyboardHeight = value }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_key_preview), stringResource(R.string.kb_setting_key_preview_desc), keyPreview) {
+                        keyPreview = it; settings.keyPreview = it
+                    }
+                    Divider()
+                    SwitchRow(stringResource(R.string.kb_setting_clipboard), stringResource(R.string.kb_setting_clipboard_desc), clipboardHistory) {
+                        clipboardHistory = it; settings.clipboardHistory = it
+                        if (!it) ClipboardHistory(settings.store).clearAll()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Home card: whether the keyboard is on, opening the setup screen. */
+@Composable
+fun KeyboardHomeCard(enabled: Boolean, onClick: () -> Unit) {
+    // White card, blue when on (green is kept for writing fixes).
+    val accent = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val tile = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tile), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Keyboard, contentDescription = null, tint = accent)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(if (enabled) R.string.kb_home_card_on else R.string.kb_home_card_off), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (enabled) R.string.kb_home_card_on_desc else R.string.kb_home_card_off_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+fun openKeyboardSettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+fun showKeyboardPicker(context: Context) {
+    (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun Card(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
+    ) { Column { content() } }
+}
+
+@Composable
+private fun Divider() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)))
+}
+
+private enum class PillStatus { RUNNING, NOT_RUNNING, OFF }
+
+/** On in Settings and bound; on in Settings but stopped by the phone; or off. */
+private fun pillStatus(context: android.content.Context): PillStatus = when {
+    !isAccessibilityServiceEnabled(context) -> PillStatus.OFF
+    GrammarAccessibilityService.isRunning -> PillStatus.RUNNING
+    else -> PillStatus.NOT_RUNNING
+}
+
+@Composable
+private fun SetupStep(number: Int, text: String, done: Boolean?, status: String?) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            Modifier.size(22.dp).clip(CircleShape)
+                .background(if (done == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            if (done == true) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
+            else Text("$number", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            if (status != null) {
+                Text(status, style = MaterialTheme.typography.bodySmall,
+                    color = if (done == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun ScriptChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    )
+}

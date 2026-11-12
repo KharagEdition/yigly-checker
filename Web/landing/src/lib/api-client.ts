@@ -1,17 +1,10 @@
 // API Client - Centralized API Communication
 // Handles authentication, token refresh, and API requests
 
-import { getAccessToken, clearTokens } from "./auth";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  " https://jacques-nondeviating-overlavishly.ngrok-free.dev";
-
-// Storage keys
-const STORAGE_KEYS = {
-  ACCESS_TOKEN: "yigly_access_token",
-  REFRESH_TOKEN: "yigly_refresh_token",
-} as const;
+import { API_BASE_URL } from "./config";
+import { readCachedResult, rememberResult } from "./ai-result-cache";
+import { getAccessToken, getRefreshToken, storeAccessToken, clearTokens } from "./auth";
+import { uuid } from "./analytics";
 
 // --------------------------------------------
 // Token Refresh
@@ -36,7 +29,7 @@ async function refreshAccessToken(): Promise<string | null> {
   isRefreshing = true;
   refreshPromise = (async () => {
     try {
-      const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+      const refreshToken = getRefreshToken();
 
       if (!refreshToken) {
         console.warn("[ApiClient] No refresh token available");
@@ -60,7 +53,7 @@ async function refreshAccessToken(): Promise<string | null> {
       const data = json.data || json;
       const accessToken = data.accessToken;
 
-      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+      storeAccessToken(accessToken);
       return accessToken;
     } catch (error) {
       console.error("[ApiClient] Token refresh error:", error);
@@ -76,85 +69,20 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 // --------------------------------------------
-// Token Estimation Utilities
+// Errors
 // --------------------------------------------
 
-const CHARS_PER_TOKEN_MAP = {
-  cjk: 2, // Chinese, Japanese, Korean
-  latin: 4, // English, Spanish, French, German, etc.
-  default: 3, // Mixed or unknown languages
-} as const;
-
-const OUTPUT_MULTIPLIERS = {
-  grammar: 0.5,
-  tone: 1.5,
-  translation: 1.0,
-  content: 0.8,
-} as const;
-
-const MIN_TOKENS_BY_TASK = {
-  grammar: { input: 5, output: 3 },
-  tone: { input: 5, output: 8 },
-  translation: { input: 5, output: 6 },
-  content: { input: 5, output: 20 },
-} as const;
-
-export function getCharsPerToken(language: string): number {
-  const lowerLang = language.toLowerCase();
-
-  // CJK languages
-  if (["chinese", "japanese", "korean", "zh", "ja", "ko", "tibetan", "bo"]
-    .some(l => lowerLang.includes(l))) {
-    return CHARS_PER_TOKEN_MAP.cjk;
+/** A failed API call, with the backend's error code (e.g. WORD_LIMIT_REACHED) and details. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly status: number,
+    public readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+    this.name = "ApiError";
   }
-
-  // Latin languages
-  if (["english", "spanish", "french", "german", "italian", "portuguese", "dutch",
-      "en", "es", "fr", "de", "it", "pt", "nl"]
-    .some(l => lowerLang.includes(l) || lowerLang.startsWith(l))) {
-    return CHARS_PER_TOKEN_MAP.latin;
-  }
-
-  return CHARS_PER_TOKEN_MAP.default;
-}
-
-export function estimateTokens(
-  text: string,
-  task: keyof typeof OUTPUT_MULTIPLIERS = "grammar",
-  language = "english",
-  maxLength?: number
-): { input: number; output: number; total: number } {
-  const charsPerToken = getCharsPerToken(language);
-
-  // Use minimum tokens for very short texts
-  if (text.length < 20) {
-    const min = MIN_TOKENS_BY_TASK[task];
-    return {
-      input: min.input,
-      output: min.output,
-      total: min.input + min.output,
-    };
-  }
-
-  const estimatedInput = Math.ceil(text.length / charsPerToken);
-  const multiplier = OUTPUT_MULTIPLIERS[task];
-
-  let estimatedOutput: number;
-  if (task === "content" && maxLength) {
-    estimatedOutput = Math.ceil(maxLength / charsPerToken);
-  } else if (task === "content") {
-    estimatedOutput = 1000;
-  } else {
-    estimatedOutput = Math.ceil(estimatedInput * multiplier);
-  }
-
-  // Add small buffer for accuracy
-  const BUFFER = 1.05;
-  return {
-    input: Math.ceil(estimatedInput * BUFFER),
-    output: Math.ceil(estimatedOutput * BUFFER),
-    total: Math.ceil((estimatedInput + estimatedOutput) * BUFFER),
-  };
 }
 
 // --------------------------------------------
@@ -164,9 +92,12 @@ export function estimateTokens(
 class ApiClient {
   constructor(private baseUrl: string) {}
 
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  /** fetch with the access token, one retry after refreshing it, and ApiError on failure. */
+  private async send(endpoint: string, options?: RequestInit, requestId?: string): Promise<Response> {
     const token = getAccessToken();
-    const headers: HeadersInit = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    // AI calls carry our own id so feedback can point at the result (and its model).
+    if (requestId) headers["X-Request-ID"] = requestId;
 
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
@@ -185,11 +116,20 @@ class ApiClient {
     }
 
     if (!response.ok) {
-      const error = await response.json()
-        .catch(() => ({ message: "Request failed" }));
-      throw new Error(error.error?.message || error.message || "Request failed");
+      const body = await response.json().catch(() => ({}));
+      const err = body.error ?? {};
+      throw new ApiError(
+        err.message || body.message || "Request failed. Please try again.",
+        err.code || "REQUEST_FAILED",
+        response.status,
+        err.details,
+      );
     }
+    return response;
+  }
 
+  private async request<T>(endpoint: string, options?: RequestInit, requestId?: string): Promise<T> {
+    const response = await this.send(endpoint, options, requestId);
     const json = await response.json();
 
     // Extract from {success: true, data: {...}}
@@ -201,6 +141,25 @@ class ApiClient {
     }
 
     return json as T;
+  }
+
+  /** An AI call: sends a new X-Request-ID and returns it with the result (and data.meta). */
+  private async ai<T extends { meta?: AiMeta }>(endpoint: string, body: unknown): Promise<T & AiCall> {
+    const requestId = uuid();
+    const data = await this.request<T>(endpoint, { method: "POST", body: JSON.stringify(body) }, requestId);
+    return { ...data, requestId };
+  }
+
+  /**
+   * An AI call whose confirmed answers this browser keeps for 3 days (lib/ai-result-cache.ts): a kept result
+   * is returned without a request (`fromDevice`, nothing charged); otherwise the server is asked.
+   */
+  private async aiKept<T extends AiCall>(endpoint: string, body: unknown): Promise<T> {
+    const kept = await readCachedResult<T>(endpoint, body);
+    if (kept) return { ...kept, fromDevice: true };
+    const data = await this.ai<T>(endpoint, body);
+    await rememberResult(endpoint, body, data);
+    return data;
   }
 
   // Auth endpoints
@@ -219,40 +178,109 @@ class ApiClient {
   }
 
   // Grammar
-  async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse> {
-    return this.request("/v1/grammar/check", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse & AiCall> {
+    return this.aiKept<GrammarCheckResponse & AiCall>("/v1/grammar/check-v2", data);
   }
 
   // Tone
-  async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse> {
-    return this.request("/v1/tone/adjust", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async adjustTone(data: ToneAdjustRequest): Promise<ToneAdjustResponse & AiCall> {
+    return this.ai<ToneAdjustResponse>("/v1/tone/adjust", data);
+  }
+
+  // Humanize (Premium)
+  async humanize(data: HumanizeRequest): Promise<HumanizeResponse & AiCall> {
+    return this.ai<HumanizeResponse>("/v1/humanize", data);
   }
 
   // Translation
-  async translate(data: TranslateRequest): Promise<TranslateResponse> {
-    return this.request("/v1/translation/translate", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  async translate(data: TranslateRequest): Promise<TranslateResponse & AiCall> {
+    return this.aiKept<TranslateResponse & AiCall>("/v1/translation/translate", data);
   }
 
   // Content Generation
-  async generateContent(data: ContentGenerateRequest): Promise<ContentGenerateResponse> {
-    return this.request("/v1/content/generate", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  /**
+   * Content generation streams server-sent events: start, chunk {text}…, done {fullText} or
+   * error {message}. `onText` gets the text so far after each chunk.
+   */
+  async generateContent(data: ContentGenerateRequest, onText?: (soFar: string) => void): Promise<ContentGenerateResponse & AiCall> {
+    const requestId = uuid();
+    const response = await this.send(
+      "/v1/content/generate",
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+      requestId,
+    );
+    if (!response.body) throw new ApiError("Request failed. Please try again.", "REQUEST_FAILED", response.status);
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let text = "";
+    let meta: AiMeta | undefined;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (value) buffer += decoder.decode(value, { stream: !done });
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const event = /^event: (.*)$/m.exec(block)?.[1];
+        const raw = /^data: (.*)$/m.exec(block)?.[1];
+        const payload = raw ? JSON.parse(raw) : {};
+        if (event === "chunk" && typeof payload.text === "string") {
+          text += payload.text;
+          onText?.(text);
+        } else if (event === "done" && typeof payload.fullText === "string") {
+          text = payload.fullText;
+          meta = payload.meta;
+        } else if (event === "error") {
+          throw new ApiError(payload.message || "Generation failed. Please try again.", "GENERATION_FAILED", 500);
+        }
+      }
+      if (done) break;
+    }
+    return { text, meta, requestId };
   }
 
   // Quota
   async getQuota(): Promise<QuotaResponse> {
     return this.request("/v1/user/quota");
+  }
+
+  // Me and profile
+  async getMe(): Promise<Me> {
+    return this.request("/v1/user/me");
+  }
+
+  async getProfile(): Promise<Profile | null> {
+    return this.request("/v1/user/profile");
+  }
+
+  async updateProfile(patch: ProfilePatch): Promise<Profile> {
+    return this.request("/v1/user/profile", { method: "PUT", body: JSON.stringify(patch) });
+  }
+
+  // Documents (shared with the Android app)
+  async listDocuments(): Promise<DocumentSummary[]> {
+    return this.request("/v1/documents");
+  }
+
+  async getDocument(id: string): Promise<SavedDocument> {
+    return this.request(`/v1/documents/${encodeURIComponent(id)}`);
+  }
+
+  async createDocument(data: DocumentInput & { title: string }): Promise<SavedDocument> {
+    return this.request("/v1/documents", { method: "POST", body: JSON.stringify(data) });
+  }
+
+  async updateDocument(id: string, data: DocumentInput): Promise<void> {
+    await this.request(`/v1/documents/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(data) });
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    await this.request(`/v1/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 }
 
@@ -271,11 +299,21 @@ import type {
   GrammarCheckResponse,
   ToneAdjustRequest,
   ToneAdjustResponse,
+  HumanizeRequest,
+  HumanizeResponse,
   TranslateRequest,
   TranslateResponse,
   ContentGenerateRequest,
   ContentGenerateResponse,
   QuotaResponse,
+  DocumentSummary,
+  SavedDocument,
+  DocumentInput,
+  Me,
+  Profile,
+  ProfilePatch,
+  AiCall,
+  AiMeta,
 } from "./api-types";
 
 export type {

@@ -1,0 +1,12 @@
+grammar-bo-492 A 85 70 95 70 | ergatives given as archaic ཡིས instead of ཨ་མས/སྨན་པས (valid variant, unsure); two needless shads added
+grammar-bo-494 A 80 75 95 75 | four fixed; connective ཅིང to ཞིང missed; needless shad after ཀྱང་
+grammar-bo-495 A 85 75 95 85 | clean control; needless shad inserted after ཞིང་
+grammar-bo-498 A 100 65 95 85 | all four fixed; needless shad after ལ and བཤད changed to གསུངས
+grammar-bo-504 A 75 35 80 70 | three fixed, honorific missed; needless གི་རེད to གི་ཡོད twice, added shads, ཡོད་མེད and གིས
+grammar-bo-505 A 100 75 100 90 | all four fixed; needless addition གཞན་པའི instead of གཞན
+grammar-bo-507 A 40 70 95 60 | only ergative fixed; both honorifics འགྲོ and ཡོང to ཕེབས missed; needless shads added
+grammar-bo-508 A 50 60 90 55 | fixed བསླབས་སོ but གྱུར་ཏོ wrong (should be རོ); added double shad between sentences throughout
+grammar-bo-510 A 100 75 90 80 | both errors fixed; needless shad inserted after ཤིང་ splitting the sentence
+grammar-bo-509 A 70 90 95 75 | missed honorific སྤྲད→གནང; ང་ཚོ་ཡིས is a poetic ergative, valid but odd in prose
+grammar-bo-511 A 100 75 90 80 | all three fixed; needless shad inserted after ཅིང་ splitting the sentence
+grammar-bo-512 A 35 50 75 45 | tsheg fix wrong (རྒན་ལགས། མཆོག), missed ergative and honorific; needless shad and བཤད→གསུངས

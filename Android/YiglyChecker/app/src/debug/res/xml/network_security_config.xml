@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: plain HTTP to a backend on this computer (the emulator's 10.0.2.2, or
+     localhost over `adb reverse tcp:3000 tcp:3000`). Everything else stays HTTPS-only. Release
+     builds have no network security config, so cleartext is off everywhere. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

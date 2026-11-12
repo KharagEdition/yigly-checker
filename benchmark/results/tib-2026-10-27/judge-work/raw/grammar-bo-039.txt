@@ -1,0 +1,37 @@
+grammar-bo-153 A,E,F,I,P,V,W,X,Z,AM,AO 0 100 100 50 | unchanged, wrong la-don left
+grammar-bo-153 C,K,R,Y 100 50 90 60 | fixed, but wrong ergative ཁོས with intransitive སླེབས
+grammar-bo-153 D,G 0 25 85 20 | not fixed, wrong ergative ཁོས, removed tsheg in སོང་།
+grammar-bo-153 H,U 100 50 90 65 | fixed, needless honorific ཕེབས with plain ཁོ
+grammar-bo-153 M 0 0 30 10 | not fixed, ཁོས ངས garbles roles, needless ཕེབས
+grammar-bo-153 N 0 60 90 40 | not fixed, needless pronoun change to ཁོང
+grammar-bo-153 O,T,AA,AN 0 50 90 30 | not fixed, wrong ergative ཁོས added
+grammar-bo-153 S 0 15 40 15 | not fixed, ཁོས ངས garbles roles
+grammar-bo-153 AB 95 90 100 95 | valid alternative fix with ལ
+grammar-bo-153 AF 0 10 30 25 | not fixed, ཁོ་ང merged into ཁོང, me dropped
+grammar-bo-153 AI 0 0 30 10 | not fixed, ཁོང ངས garbled, needless ཕེབས
+grammar-bo-153 AK 0 40 85 40 | not fixed, honorific upgrade ཁོང and ཕེབས unasked
+grammar-bo-153 AL 0 50 90 35 | not fixed, needless ཕེབས
+grammar-bo-154 N 40 30 50 40 | clean control: ང changed to ངས, ungrammatical
+grammar-bo-154 S 40 40 60 40 | clean control: misspelling གསེར introduced
+grammar-bo-154 AB 50 50 95 50 | clean control: correct ཏུ changed to wrong རུ
+grammar-bo-155 C,Y 50 50 90 45 | spelling fixed, ཏུ left, needless honorific ཕེབས
+grammar-bo-155 D,G,L,Q,X,AB,AK 50 100 100 60 | spelling fixed, wrong la-don ཏུ left
+grammar-bo-155 E 50 100 100 60 | la-don fixed as ར, spelling གྲ left
+grammar-bo-155 F 0 0 20 10 | garbled: ཁོས་རིང་ལ, misspelling གྲྀ
+grammar-bo-155 H,O,S,AD,AL,AM,AO 0 100 100 40 | unchanged, both errors left
+grammar-bo-155 I,V 100 50 90 65 | both fixed, but wrong ergative ཁོས with intransitive verb
+grammar-bo-155 K 100 40 90 60 | both fixed, wrong ergative ཁོས, needless ཕྱིན
+grammar-bo-155 N 0 25 80 20 | not fixed, wrong ergative ཁོས, needless ཕེབས
+grammar-bo-155 P 100 55 90 70 | both fixed, needless honorific ཕེབས for plain ཁོ
+grammar-bo-155 T 50 50 90 45 | la-don fixed as རུ, spelling left, wrong ergative ཁོས
+grammar-bo-155 Z 0 50 70 20 | not fixed, misspelling གྲུ
+grammar-bo-155 AE 0 40 95 15 | not fixed, spaces inserted between syllables
+grammar-bo-155 AH 100 50 90 80 | both fixed, unasked honorific upgrade ཁོང and ཕེབས
+grammar-bo-155 AI,AJ 0 50 90 30 | not fixed, wrong ergative ཁོས added
+grammar-bo-155 AN 50 70 95 55 | spelling fixed, ཏུ left, needless ཁོང
+grammar-bo-156 B,M,AL 100 75 100 70 | fixed, removed tsheg in སོང་།
+grammar-bo-156 D 100 70 95 85 | fixed, needless ཅིག to གཅིག
+grammar-bo-156 G,H,I,S,U,Y,AB,AI,AJ,AO 0 100 100 50 | unchanged, wrong allomorph left
+grammar-bo-156 P,R 100 85 100 95 | fixed, དྲི་བར valid alternative, needless
+grammar-bo-156 T 100 60 90 85 | fixed, needless word change to སློབ་མ
+grammar-bo-156 AD 100 50 95 60 | fixed, but ཞིག wrong after ག

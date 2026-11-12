@@ -1,0 +1,195 @@
+package com.kharagedition.yiglychecker.keyboard.ime
+
+import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.gson.Gson
+import com.kharagedition.yiglychecker.BuildConfig
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.assistant.CheckSession
+import com.kharagedition.yiglychecker.assistant.RewriteMode
+import com.kharagedition.yiglychecker.data.analytics.Analytics
+import com.kharagedition.yiglychecker.data.local.AppPreferences
+import com.kharagedition.yiglychecker.data.local.OverlayPreferences
+import com.kharagedition.yiglychecker.data.local.TokenManager
+import com.kharagedition.yiglychecker.data.repository.AssistantRepository
+import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
+import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
+import com.kharagedition.yiglychecker.presentation.assistant.HumanizeTab
+import com.kharagedition.yiglychecker.presentation.assistant.ReviewTab
+import com.kharagedition.yiglychecker.presentation.assistant.RewriteTab
+import com.kharagedition.yiglychecker.presentation.assistant.TranslateTab
+import com.kharagedition.yiglychecker.service.utils.RepositoryFactory
+import com.kharagedition.yiglychecker.ui.theme.BwTheme
+import com.kharagedition.yiglychecker.ui.theme.bw
+import kotlinx.coroutines.CoroutineScope
+
+/**
+ * The ✨ panel behind the keys (the iOS `AssistantModel`): Review · Rewrite · Humanize · Translate on
+ * the text the keyboard can see (or the selection). It is the same [AssistantController] and
+ * [CheckSession] the floating pill and the in-app editor use, so auth, API client, plan limits and
+ * events are shared; only the way text goes back into the field differs.
+ *
+ * Nothing is sent just because the panel opened; Review runs when its tab is opened with text in
+ * the field (as the pill's sheet does), the other tabs on a tap.
+ */
+class KeyboardAssistant(
+    private val context: Context,
+    private val document: InputConnectionDocument,
+    scope: CoroutineScope
+) {
+    private val appPrefs = AppPreferences(context.applicationContext, Gson())
+    private val overlayPrefs = OverlayPreferences(context.getSharedPreferences("yigly_checker_prefs", Context.MODE_PRIVATE))
+    private val tokenManager = TokenManager(context.applicationContext)
+
+    private val repository: AssistantRepository =
+        if (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) DemoAssistantRepository()
+        else PlanLimitedAssistantRepository(
+            RepositoryFactory.create(context.applicationContext),
+            onExtrasUsedUp = { refusal -> appPrefs.cachedQuota?.let { appPrefs.cachedQuota = it.withExtrasUsedUp(refusal) } }
+        ) { appPrefs.cachedQuota }
+
+    val session = CheckSession(repository, scope, events = Analytics)
+
+    val controller = AssistantController(
+        repository = repository,
+        session = session,
+        scope = scope,
+        isPaid = { appPrefs.cachedQuota?.isPremium() == true },
+        extrasLocked = { appPrefs.cachedQuota?.extrasLimit() },
+        startMode = { RewriteMode.fromStyle(appPrefs.cachedProfile?.preferences?.rewriteStyle) },
+        translateTo = { appPrefs.cachedProfile?.preferences?.translateTo },
+        voiceSample = { appPrefs.cachedProfile?.preferences?.voiceSample },
+        events = Analytics,
+        screen = SCREEN,
+        // The keyboard can't type into its own comment box, so the "What went wrong?" sheet stays off here.
+        feedback = null
+    )
+
+    /** The text a request was made on, so results are applied only while it is still there. */
+    private var source: Source? = null
+
+    private class Source(val text: String, val isSelection: Boolean)
+
+    /** The current field's rules, set by the service for each field. */
+    var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+
+    /**
+     * Why server features can't run right now, or null if they can: never on a password, incognito
+     * or no-suggestion field (nothing is read from it), and the app must be signed in.
+     */
+    val blocker: String?
+        get() = when {
+            !privacy.maySend -> context.getString(R.string.kb_private_field)
+            tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) -> null
+            else -> context.getString(R.string.kb_sign_in_first)
+        }
+
+    /** Humanize is Premium-only. */
+    val humanizeLocked: Boolean get() = !controller.isPaidUser()
+
+    /** The panel became visible: load the field's text and open on Review (a check runs if there is text). */
+    fun panelOpened() {
+        Analytics.track("keyboard_action", mapOf("action" to "open_panel"), SCREEN)
+        if (blocker != null) return
+        val current = currentSource()
+        source = current
+        session.setText(current?.text ?: "")
+        controller.onSheetOpened(AssistantTab.REVIEW)
+    }
+
+    /** The panel closed or the keyboard went away. */
+    fun panelClosed() {
+        session.reset()
+        source = null
+    }
+
+    fun select(tab: AssistantTab) {
+        if (blocker != null) return
+        refreshSource()
+        controller.openTab(tab)
+    }
+
+    /** The field may have changed since the panel opened: re-read it, dropping stale results. */
+    private fun refreshSource() {
+        val current = currentSource()
+        if (current?.text != source?.text) {
+            source = current
+            session.setText(current?.text ?: "")
+            controller.onTextChanged()
+        }
+    }
+
+    private fun currentSource(): Source? {
+        if (!privacy.maySend) return null
+        document.selectedText?.takeIf { it.isNotBlank() }?.let { return Source(it, isSelection = true) }
+        val text = document.visibleText()
+        return if (text.isBlank()) null else Source(text, isSelection = false)
+    }
+
+    /** Puts [newText] (the whole new text of what was checked) into the field: over the selection, or the whole field. */
+    fun writeText(newText: String): Boolean {
+        val src = source ?: return false
+        val ok = if (src.isSelection) document.replaceSelection(src.text, newText) else document.replaceWhole(src.text, newText)
+        if (ok) source = Source(newText, src.isSelection)
+        return ok
+    }
+
+    companion object {
+        /** `screen` for events: the keyboard's panel. */
+        const val SCREEN = "keyboard_panel"
+    }
+}
+
+/** The panel's body: the current tab's content, in the black-and-white look of docs/design/ASSISTANT.md. */
+@Composable
+fun KeyboardAssistantPanel(assistant: KeyboardAssistant, onUpgrade: () -> Unit, onClose: () -> Unit) {
+    BwTheme {
+        Box(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
+            val blocker = assistant.blocker
+            if (blocker != null) {
+                Text(blocker, fontSize = 13.sp, color = bw.ink2)
+                return@Box
+            }
+            KeyboardAssistantTabs(assistant.controller, { assistant.writeText(it) }, onUpgrade, onClose)
+        }
+    }
+}
+
+/**
+ * The current tab's content in the panel's fixed height. No scrolling wrapper here: each tab scrolls
+ * its own results (a weighted, scrollable area between its controls and its buttons). Inside a
+ * vertically scrolling Column the height is unbounded, Compose measures `weight(1f)` children at
+ * zero height, and the results vanished while the headers and buttons still showed.
+ */
+@Composable
+fun KeyboardAssistantTabs(
+    controller: AssistantController,
+    onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tab by controller.tab.collectAsState()
+    Column(modifier.fillMaxSize()) {
+        when (tab) {
+            AssistantTab.REVIEW -> ReviewTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.REWRITE -> RewriteTab(controller, onWriteText, onUpgrade, onDone = onClose)
+            AssistantTab.HUMANIZE -> HumanizeTab(controller, onWriteText, onUpgrade, onOpenProfile = onUpgrade, onDone = onClose)
+            AssistantTab.TRANSLATE -> TranslateTab(controller, onWriteText, onUpgrade, onDone = onClose)
+        }
+    }
+}

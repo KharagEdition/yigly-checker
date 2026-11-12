@@ -109,7 +109,8 @@ object ErrorHandler {
             401 -> "Unauthorized. Please login again."
             403 -> "Access forbidden."
             404 -> "Service not found."
-            429 -> "Too many requests. Please wait a moment."
+            413 -> "This text is too long for your plan. Select a shorter part or upgrade."
+            429 -> "Too many requests, or your plan's words are used up. Please try again later."
             500, 502, 503 -> "Server error. Please try again later."
             else -> "Error code: $code"
         }
@@ -154,7 +155,7 @@ object ResponseValidator {
  * Logger utility for debugging
  */
 object AppLogger {
-    private const val TAG = "Articula"
+    private const val TAG = "YiglyChecker"
 
     fun d(message: String) {
         android.util.Log.d(TAG, message)
@@ -288,32 +289,6 @@ object DateTimeUtils {
             parser.parse(isoString)?.let { dateFormat().format(it) } ?: isoString
         } catch (e: Exception) {
             isoString
-        }
-    }
-}
-
-/**
- * Color utilities for tone types
- */
-object ToneColors {
-    val formal = androidx.compose.ui.graphics.Color(0xFF1976D2)
-    val simple = androidx.compose.ui.graphics.Color(0xFFFFA726)
-    val standard = androidx.compose.ui.graphics.Color(0xFF66BB6A)
-    val longer = androidx.compose.ui.graphics.Color(0xFF42A5F5)
-    val shorter = androidx.compose.ui.graphics.Color(0xFFEF5350)
-    val academic = androidx.compose.ui.graphics.Color(0xFF7E57C2)
-    val funny = androidx.compose.ui.graphics.Color(0xFFFFCA28)
-
-    fun getColorForTone(toneId: String): androidx.compose.ui.graphics.Color {
-        return when (toneId) {
-            "formal" -> formal
-            "simple" -> simple
-            "standard" -> standard
-            "longer" -> longer
-            "shorter" -> shorter
-            "academic" -> academic
-            "funny" -> funny
-            else -> androidx.compose.ui.graphics.Color.Gray
         }
     }
 }

@@ -1,0 +1,260 @@
+package com.kharagedition.yiglychecker.presentation.assistant
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Notes
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.SentimentSatisfied
+import androidx.compose.material.icons.filled.ShortText
+import androidx.compose.material.icons.filled.Subject
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.AssistantController
+import com.kharagedition.yiglychecker.assistant.RewriteMode
+import com.kharagedition.yiglychecker.assistant.RewriteState
+import com.kharagedition.yiglychecker.assistant.TextDiff
+import com.kharagedition.yiglychecker.presentation.feedback.FeedbackThumbs
+import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
+import com.kharagedition.yiglychecker.ui.theme.PrimaryButton
+import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
+import com.kharagedition.yiglychecker.ui.theme.bw
+
+@StringRes
+internal fun RewriteMode.labelRes(): Int = when (this) {
+    RewriteMode.IMPROVE -> R.string.a_mode_improve
+    RewriteMode.FORMAL -> R.string.a_mode_formal
+    RewriteMode.SIMPLE -> R.string.a_mode_simple
+    RewriteMode.SHORTER -> R.string.a_mode_shorter
+    RewriteMode.LONGER -> R.string.a_mode_longer
+    RewriteMode.ACADEMIC -> R.string.a_mode_academic
+    RewriteMode.FUNNY -> R.string.a_mode_funny
+    RewriteMode.STANDARD -> R.string.a_mode_standard
+}
+
+private fun RewriteMode.icon(): ImageVector = when (this) {
+    RewriteMode.IMPROVE -> Icons.Filled.AutoAwesome
+    RewriteMode.FORMAL -> Icons.Filled.Work
+    RewriteMode.SIMPLE -> Icons.Filled.Lightbulb
+    RewriteMode.SHORTER -> Icons.Filled.ShortText
+    RewriteMode.LONGER -> Icons.Filled.Notes
+    RewriteMode.ACADEMIC -> Icons.Filled.School
+    RewriteMode.FUNNY -> Icons.Filled.SentimentSatisfied
+    RewriteMode.STANDARD -> Icons.Filled.Subject
+}
+
+/**
+ * Tab 2 (ASSISTANT.md, "Rewrite tab"): a 4 × 2 grid of styles, then up to three version cards, then
+ * "↻ 3 more {Style} versions" and Use. Opening the tab only pre-selects the saved style.
+ */
+@Composable
+fun RewriteTab(
+    controller: AssistantController,
+    onWriteText: (String) -> Unit,
+    onUpgrade: () -> Unit,
+    onDone: () -> Unit
+) {
+    val rewrite by controller.rewrite.collectAsState()
+    val session by controller.session.state.collectAsState()
+    // Tone styles use the daily words for Rewrite/Translate/Write; Improve is grammar and stays open.
+    val extrasLock = remember(rewrite) { controller.extrasLock() }
+
+    Column {
+        ToneGrid(
+            selected = rewrite.mode,
+            extrasLocked = extrasLock != null,
+            onSelect = controller::selectRewriteMode
+        )
+        Spacer(Modifier.height(10.dp))
+
+        Box(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(min = 72.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (extrasLock != null) PlanLimitNotice(extrasLock, onUpgrade)
+                ResultArea(
+                    rewrite = rewrite,
+                    originalText = session.text,
+                    locked = extrasLock != null,
+                    onUpgrade = onUpgrade,
+                    controller = controller
+                )
+            }
+        }
+
+        val hasResult = rewrite.current != null && !rewrite.loading
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (rewrite.mode.usesExtras && hasResult && extrasLock == null) {
+                SecondaryButton(
+                    text = stringResource(R.string.a_more_versions, stringResource(rewrite.mode.labelRes())),
+                    onClick = controller::moreVersions,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            PrimaryButton(
+                text = stringResource(R.string.a_use),
+                onClick = { controller.useRewrite()?.let(onWriteText); onDone() },
+                enabled = hasResult,
+                modifier = Modifier.testTag("rewrite_use")
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResultArea(
+    rewrite: RewriteState,
+    originalText: String,
+    locked: Boolean,
+    onUpgrade: () -> Unit,
+    controller: AssistantController
+) {
+    when {
+        // The lock notice above already says why; nothing else to show for a tone.
+        locked && rewrite.mode.usesExtras -> Unit
+        rewrite.error != null && rewrite.planError != null -> PlanLimitNotice(rewrite.planError, onUpgrade)
+        rewrite.error != null -> NoticeCard(
+            icon = Icons.Filled.ErrorOutline,
+            title = stringResource(R.string.a_rewrite_error),
+            body = rewrite.error,
+            actionLabel = stringResource(R.string.a_retry),
+            onAction = controller::retryRewrite
+        )
+        rewrite.loading -> SkeletonCards(if (rewrite.mode == RewriteMode.IMPROVE) 1 else 3)
+        // A style runs only when its tile is tapped: until then, say so instead of spinning.
+        rewrite.current == null && rewrite.mode.usesExtras -> SheetHint(stringResource(R.string.a_rewrite_pick))
+        rewrite.current == null -> SkeletonCards(1)
+        rewrite.mode == RewriteMode.IMPROVE -> {
+            val result = rewrite.current.orEmpty()
+            // Improve is a small edit, so what changed is worth marking.
+            val changed = remember(originalText, result) { TextDiff.changedRanges(originalText, result) }
+            ResultCard(selected = true) {
+                HighlightedText(text = result, changed = changed, modifier = Modifier.fillMaxWidth())
+                ResultThumbs(controller, rewrite, 0)
+            }
+        }
+        else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            rewrite.results.forEachIndexed { i, version ->
+                val label = stringResource(R.string.a_version_of, i + 1, rewrite.results.size)
+                ResultCard(
+                    selected = i == rewrite.index,
+                    onClick = { controller.selectVersion(i) },
+                    modifier = Modifier.semantics { contentDescription = "$label. $version" }
+                ) {
+                    Text(version, style = resultStyle(version), color = bw.ink)
+                    ResultThumbs(controller, rewrite, i)
+                }
+            }
+        }
+    }
+}
+
+/** 👍 / 👎 at the foot of a result card, for version [index]. */
+@Composable
+private fun ColumnScope.ResultThumbs(controller: AssistantController, rewrite: RewriteState, index: Int) {
+    val feedback = controller.feedback ?: return
+    FeedbackThumbs(
+        feedback,
+        remember(rewrite.origin, rewrite.results, index) { controller.rewriteTarget(index) },
+        modifier = Modifier.align(Alignment.End)
+    )
+}
+
+/** Eight tiles, four per row: an icon above a label. The selected tile is filled with ink. */
+@Composable
+private fun ToneGrid(selected: RewriteMode, extrasLocked: Boolean, onSelect: (RewriteMode) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RewriteMode.entries.chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { mode ->
+                    ToneTile(
+                        mode = mode,
+                        selected = mode == selected,
+                        enabled = !(mode.usesExtras && extrasLocked),
+                        onClick = { onSelect(mode) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToneTile(mode: RewriteMode, selected: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val fill = if (selected && enabled) bw.ink else bw.panel
+    val content = when {
+        selected && enabled -> bw.paper
+        else -> bw.ink2
+    }
+    Column(
+        modifier = modifier
+            .heightIn(min = 60.dp)
+            .clip(BwSmallShape)
+            .background(fill)
+            .border(1.dp, if (selected && enabled) bw.ink else bw.line, BwSmallShape)
+            .selectable(selected = selected, enabled = enabled, role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.4f)
+            .padding(horizontal = 2.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(mode.labelRes()),
+            color = content,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
+    }
+}

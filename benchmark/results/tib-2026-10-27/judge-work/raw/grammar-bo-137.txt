@@ -1,0 +1,102 @@
+grammar-bo-545 A 55 70 95 65 | སློབ་གྲྭས missed; ཆག་ཡང་ཀྱིས reworded to ཆག་ཆད་བྱས་ནས
+grammar-bo-545 B,AD 35 100 100 45 | only ergative སློབ་གྲྭས fixed
+grammar-bo-545 C,E,O,AC,AF 0 100 100 30 | input returned unchanged
+grammar-bo-545 F 30 35 75 35 | 2 errors left; ང་ཚོས, ལྷག→ཕྲག, verb endings changed
+grammar-bo-545 G 100 70 100 75 | all fixed; verb ending གི changed to wrong ཡི
+grammar-bo-545 H 30 50 85 35 | 2 left; ཆག→ཆུང corrupts, odd དོ added in title
+grammar-bo-545 J 25 85 100 35 | ergative and ladon left; dropped particle after ཆག་ཡང
+grammar-bo-545 K,Q,T,V,W,X 70 100 100 75 | ཆག་ཡང་ཀྱིས not corrected to གིས
+grammar-bo-545 L 0 75 95 25 | no fixes; list shads removed
+grammar-bo-545 M 100 85 100 95 | all fixed; needless བྱེད→བྱ
+grammar-bo-545 N,AH 70 100 100 75 | ladon ཏུ not corrected
+grammar-bo-545 S 70 70 100 75 | ཆག་ཡང་ཀྱིས left; needless པའི་བར་དུ, dropped རང
+grammar-bo-545 U 30 90 100 40 | ergative changed to wrong ཀྱིས; ཆག་ཡང་ཀྱིས left
+grammar-bo-545 Y,AA 70 100 100 75 | ergative སློབ་གྲྭས missed
+grammar-bo-545 Z 35 100 100 45 | only ladon fixed
+grammar-bo-545 AB 60 50 90 50 | ཀྱིས left; གོ་སྒྲིག→འགོ, ཆག→ཆགས corruptions
+grammar-bo-545 AE 70 75 100 70 | ཀྱིས left; dropped གོ in གོ་སྒྲིག
+grammar-bo-545 AG 0 60 85 20 | no fixes; ཚང་མ corrupted to ཚོང
+grammar-bo-545 AI 60 25 75 45 | ཆགས་ཀྱིས wrong; dropped ཞོགས་པ, tsheg before shad removed, rewordings
+grammar-bo-545 AM 65 100 100 70 | ཆག་ཡང་ཡིས still wrong
+grammar-bo-546 A 0 85 95 10 | no fixes; ཁོས་གིས wrong
+grammar-bo-546 B 65 90 100 65 | ཟ་ཁང་དེས and honorific missed; stray space
+grammar-bo-546 C,T 50 100 100 50 | ergative དེས, shad, honorific missed
+grammar-bo-546 D 25 20 80 15 | 4 left; wrong ཚོས, tshegs dropped before shad, extra shads
+grammar-bo-546 E 0 20 70 10 | no fixes; several corruptions
+grammar-bo-546 F,R 0 100 100 25 | input returned unchanged
+grammar-bo-546 G,S,U,AH,AJ 65 100 100 65 | ཟ་ཁང་དེས and honorific གཟིགས missed
+grammar-bo-546 H 30 60 95 30 | 3 left; shads added after འདུག wrongly
+grammar-bo-546 I,Y 85 100 100 85 | honorific གཟིགས missed
+grammar-bo-546 J,K,AL 50 100 100 50 | དེས, honorific, ཀྱིས missed
+grammar-bo-546 L 50 75 95 50 | དེས, honorific missed; ཁོ་པས wrong form
+grammar-bo-546 M 30 45 85 30 | most left; honorifics ཁོང, གནང for owner
+grammar-bo-546 N 35 95 100 35 | པ་གྱི wrong; དེས, shad, honorific missed
+grammar-bo-546 O 85 60 60 75 | honorific missed; ཟླ་བ་གཉིས་པ changes meaning
+grammar-bo-546 P 50 75 95 45 | 3 left; གུས་པས wrong
+grammar-bo-546 Q 80 20 70 45 | honorific missed; wrong honorifics for children, rewordings
+grammar-bo-546 V 0 5 30 5 | corrupted སྡེ→སས, words dropped, no fixes
+grammar-bo-546 W 65 60 90 65 | 2 missed; added ཀྱི་སྔོན, ཁྱེད་རྣམ་པས
+grammar-bo-546 X 65 90 100 65 | དེས, honorific missed; གུས་པ variant
+grammar-bo-546 Z 50 45 65 45 | 3 left; ཟླ་བ་གཉིས་པ changes meaning, words dropped
+grammar-bo-546 AA 35 90 100 35 | པ་གྱི wrong; 3 others missed
+grammar-bo-546 AB 15 50 80 20 | most left; གཟིམས for kids, ཞིབ་འཇུག wrong
+grammar-bo-546 AC 30 70 95 30 | 4 left; ཁོང honorific, གུས་པས
+grammar-bo-546 AD 35 100 100 35 | only genitive and shad fixed
+grammar-bo-546 AE 45 85 100 45 | archaic ཡི/ཡིས; དེས, honorific missed
+grammar-bo-546 AF 70 100 100 70 | ཁོས and honorific missed
+grammar-bo-546 AG 10 70 95 15 | almost nothing fixed; extra shads
+grammar-bo-546 AI,AK 35 100 100 35 | 4 errors left
+grammar-bo-546 AM 50 90 100 50 | 3 left; needless ལ→སུ
+grammar-bo-547 A,C,V,AE 75 75 95 75 | clean control; space after ཐང་ག changed to tsheg
+grammar-bo-547 B,F,H,AC 75 75 100 75 | clean control; wrong shad added after ཐང་ག
+grammar-bo-547 D 40 20 85 60 | clean control reworded in 5 places
+grammar-bo-547 I 85 75 100 90 | clean control; ཕྱོགས moved, valid but needless
+grammar-bo-547 J 40 30 90 45 | tsheg before shad removed, shads changed, སྟེ added
+grammar-bo-547 L,AL 50 50 95 50 | ཐང་གརྒྱན merged, shad after ག added
+grammar-bo-547 O 50 45 75 50 | ཐང་གི changes meaning; sentences joined
+grammar-bo-547 P 70 55 100 75 | two needless changes
+grammar-bo-547 Q 60 60 75 60 | ཐང་ག corrupted to གཟེར།
+grammar-bo-547 S 75 75 95 70 | ཐང་གརྒྱན merged syllables
+grammar-bo-547 T 25 25 75 25 | dropped བར, ཐང་གི, མཐོང corrupted
+grammar-bo-547 U 25 20 50 25 | ཐང་ཆད→ཁྲག་ཆད changes meaning; other errors added
+grammar-bo-547 AB 85 75 100 90 | one needless shad after དང
+grammar-bo-547 AD 85 75 100 90 | one needless shad after ཞིང
+grammar-bo-547 AH 60 50 95 65 | merged ཐང་གརྒྱན, reworded verb
+grammar-bo-547 AJ 40 25 90 45 | list rewritten with དང, extra shads
+grammar-bo-547 AK 25 25 95 30 | three verb endings wrongly changed to ཀྱི
+grammar-bo-547 AN 90 75 100 95 | སོགས→བཅས needless
+grammar-bo-548 A,G 45 100 100 45 | concessive, genitive, ergatives missed; བཞེས་གི half-fixed
+grammar-bo-548 B 85 100 100 85 | concessive ཡང missed
+grammar-bo-548 C 15 100 100 20 | only honorific གཟིགས fixed
+grammar-bo-548 D 35 50 85 35 | 5 left; self honorific བཞེངས, paragraphs merged
+grammar-bo-548 E 50 10 70 30 | many wrong self-honorifics, ཏུ wrong; 3 left
+grammar-bo-548 F 0 70 90 10 | no fixes; གྲྭར corrupted
+grammar-bo-548 H 50 55 95 45 | 4 left; self honorific བཞུགས, tense change
+grammar-bo-548 I 65 85 85 60 | concessive, genitive left; paragraphs merged
+grammar-bo-548 J 85 70 85 80 | concessive missed; paragraphs merged, needless changes
+grammar-bo-548 K 0 5 60 10 | most left; wrong ergatives and self-honorifics added
+grammar-bo-548 L 30 100 100 30 | only 2 fixed; བཞེས་གི half
+grammar-bo-548 M 60 100 100 60 | concessive, ergative ཚོས, honorific བཞེས missed
+grammar-bo-548 N,W 85 85 85 80 | concessive missed; paragraphs merged
+grammar-bo-548 O 50 75 100 50 | 4 left; extra shad after འདུག
+grammar-bo-548 P 5 100 100 10 | almost nothing fixed
+grammar-bo-548 Q 55 15 60 25 | tshegs before shad dropped, ཞུས་ཤིག, ཡོང→ཕྱིན meaning change
+grammar-bo-548 R 80 100 100 80 | concessive missed; བཞེས་གི agreement wrong
+grammar-bo-548 S,X 0 85 85 10 | almost no fixes; paragraphs merged
+grammar-bo-548 T 75 35 85 50 | concessive missed; self-honorifics བཞེངས, ཕེབས
+grammar-bo-548 U 60 100 100 60 | concessive, honorific བཞེས, ལྷ་མོས missed
+grammar-bo-548 V 10 50 80 15 | most left; སྙན་གཅོད wrong, ཀྱིས added wrongly
+grammar-bo-548 Y 10 0 30 10 | self-honorifics everywhere, ལུས་རྩལ→སྐུ་བསྙུང changes meaning
+grammar-bo-548 Z 0 75 85 10 | no real fixes; paragraphs merged
+grammar-bo-548 AA 25 100 100 25 | only 2 fixed
+grammar-bo-548 AB 85 45 90 60 | concessive missed; self honorific བཞེངས, ཕེབས added
+grammar-bo-548 AC 65 40 60 50 | སྙན་ངག corrupted to སྙིང་ནག; concessive missed
+grammar-bo-548 AD 100 75 100 95 | all fixed; needless ང་ལ, ཐུགས, ཀྱིས edits
+grammar-bo-548 AE 10 100 100 15 | only tsheg fixed
+grammar-bo-548 AF 50 5 65 30 | extensive wrong self-honorifics; 3 errors left
+grammar-bo-548 AG 50 70 100 45 | 4 left; tense change, འཚམས corrupted
+grammar-bo-548 AH 55 100 100 55 | concessive, spelling, genitive missed
+grammar-bo-548 AI 60 100 100 60 | concessive, spelling, genitive missed
+grammar-bo-548 AJ 70 100 100 70 | concessive and honorific གཟིགས missed
+grammar-bo-548 AK 100 15 70 45 | all fixed; many wrong self-honorifics, paragraphs merged
+grammar-bo-548 AL 70 100 100 70 | concessive and ergative ཚོས missed

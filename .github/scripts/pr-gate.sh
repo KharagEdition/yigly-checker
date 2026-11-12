@@ -1,0 +1,266 @@
+#!/usr/bin/env bash
+# PR Gate — the checks every change must pass before it can merge into main.
+# Rules and reasons: docs/engineering/PR-RULES.md
+#
+# Used by .github/workflows/pr-gate.yml and by people/agents locally:
+#   bash .github/scripts/pr-gate.sh local            # everything CI runs, against origin/main
+#   bash .github/scripts/pr-gate.sh areas BASE HEAD  # which parts of the repo changed
+#   bash .github/scripts/pr-gate.sh body             # PR description (reads $PR_BODY)
+#   bash .github/scripts/pr-gate.sh tests BASE HEAD  # source changed => tests changed
+#   bash .github/scripts/pr-gate.sh audit DIR BASE   # no NEW high/critical npm advisories in DIR
+#   bash .github/scripts/pr-gate.sh secrets BASE HEAD
+#
+# Every failure says WHAT is wrong, WHY it matters and HOW to fix it.
+
+set -uo pipefail
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT" || exit 2
+FAILS=0
+IN_CI=${GITHUB_ACTIONS:-false}
+
+# ---------- output helpers ----------
+summary() { [ -n "${GITHUB_STEP_SUMMARY:-}" ] && printf '%s\n' "$*" >> "$GITHUB_STEP_SUMMARY"; return 0; }
+
+# fail "title" "what" "why" "how"
+fail() {
+  FAILS=$((FAILS + 1))
+  if [ "$IN_CI" = true ]; then
+    echo "::error title=$1::$2 — How to fix: $4"
+  fi
+  printf '\n\033[31m✗ %s\033[0m\n  What: %s\n  Why:  %s\n  Fix:  %s\n' "$1" "$2" "$3" "$4"
+  summary "### ❌ $1" "- **What:** $2" "- **Why:** $3" "- **How to fix:** $4" ""
+}
+warn() {
+  [ "$IN_CI" = true ] && echo "::warning title=$1::$2"
+  printf '\n\033[33m! %s\033[0m\n  %s\n' "$1" "$2"
+  summary "### ⚠️ $1" "$2" ""
+}
+ok() { printf '\033[32m✓ %s\033[0m\n' "$1"; summary "- ✅ $1"; }
+finish() {
+  if [ "$FAILS" -gt 0 ]; then
+    printf '\n\033[31m%d check(s) failed.\033[0m Rules: docs/engineering/PR-RULES.md\n' "$FAILS"
+    exit 1
+  fi
+  exit 0
+}
+
+changed_files() { git diff --name-only --diff-filter=ACMR "$1...$2"; }
+
+# ---------- areas ----------
+cmd_areas() {
+  # Plain variables, not an associative array: macOS ships bash 3.2.
+  local base=$1 head=$2 files f line
+  local backend=false web=false android=false ios=false desktop=false ci=false
+  files=$(changed_files "$base" "$head")
+  while IFS= read -r f; do
+    case "$f" in
+      backend/*) backend=true ;;
+      Web/landing/*|netlify.toml) web=true ;;
+      Android/*) android=true ;;
+      iOS/*) ios=true ;;
+      Desktop/*) desktop=true ;;
+      shared/*) android=true; ios=true ;;
+      .github/*) ci=true ;;
+    esac
+  done <<< "$files"
+  for line in "backend=$backend" "web=$web" "android=$android" "ios=$ios" "desktop=$desktop" "ci=$ci"; do
+    echo "$line"
+    [ -n "${GITHUB_OUTPUT:-}" ] && echo "$line" >> "$GITHUB_OUTPUT"
+  done
+  return 0
+}
+
+# ---------- PR description ----------
+cmd_body() {
+  local body=${PR_BODY:-} section content
+  # Drop HTML comments so placeholder hints don't count as content.
+  body=$(printf '%s' "$body" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs')
+  if [ -z "$(printf '%s' "$body" | tr -d '[:space:]')" ]; then
+    fail "PR description is empty" \
+      "The pull request has no description." \
+      "Reviewers (human or AI) need to know why the change exists, how it was tested and what to do if it breaks production." \
+      "Edit the PR and paste .github/pull_request_template.md, then fill in every section."
+    return
+  fi
+  for section in "Why" "What changed" "Risk & rollback" "Testing" "Security & privacy" "AI-authored"; do
+    # Here-strings, not `printf | grep -q`: under pipefail an early-exiting reader (grep -q, awk exit)
+    # kills printf with SIGPIPE on large input and the pipeline reports failure (PR #148).
+    content=$(awk -v s="## $section" '
+      $0 == s {on=1; next}
+      on && /^## / {exit}
+      on {print}' <<<"$body")
+    if ! grep -qxF "## $section" <<<"$body"; then
+      fail "PR section missing: $section" \
+        "The PR description has no '## $section' heading." \
+        "Every PR must explain this so the change can be reviewed and rolled back safely." \
+        "Add a '## $section' section (see .github/pull_request_template.md)."
+    elif [ -z "$(printf '%s' "$content" | sed 's/TODO//g' | tr -d '[:space:]')" ]; then
+      fail "PR section not filled in: $section" \
+        "'## $section' is empty or still says TODO." \
+        "An empty section means the author has not thought it through (or an AI skipped it)." \
+        "Replace TODO under '## $section' with real content. For AI-authored write 'no' or 'yes — <model>, <session>'."
+    fi
+  done
+  [ "$FAILS" -eq 0 ] && ok "PR description complete"
+  return 0
+}
+
+# ---------- tests touched ----------
+cmd_tests() {
+  local base=$1 head=$2 files diff
+  files=$(changed_files "$base" "$head")
+  diff=$(git diff -U0 "$base...$head" -- Desktop 2>/dev/null || true)
+  check() { # area srcRegex testRegex extraTestCondition hint
+    local area=$1 src=$2 tst=$3 extra=$4 hint=$5
+    if grep -Eq "$src" <<<"$files"; then
+      if grep -Eq "$tst" <<<"$files" || [ "$extra" = yes ]; then
+        ok "$area: source changes come with test changes"
+      elif [ "${NO_TESTS_LABEL:-false}" = true ]; then
+        warn "$area: no test changes (label no-tests-needed)" "Make sure the PR's Testing section says why no test is needed."
+      else
+        fail "$area: code changed but no tests changed" \
+          "Files under $area source changed, but no test file in $area was added or updated." \
+          "Untested changes are how regressions reach production; main deploys on merge." \
+          "$hint If a test really is impossible, add the 'no-tests-needed' label and explain why in the Testing section."
+      fi
+    fi
+  }
+  local rust_test=no
+  # Here-string, not a pipe: see cmd_body. A large Rust diff used to lose its #[test] lines (PR #148).
+  grep -Eq '^\+.*#\[(tokio::)?test\]' <<<"$diff" && rust_test=yes
+  check backend '^backend/src/' '^backend/tests/' no "Add or update a Jest test in backend/tests/unit (route tests should cover 400/401/403, not only success)."
+  check android '^Android/.*/src/main/.*\.(kt|java)$' '^Android/.*/src/(test|androidTest)/|^shared/keyboard-fixtures/' no "Add a JUnit/MockK test under app/src/test (keyboard engines: add a case to shared/keyboard-fixtures)."
+  check ios '^iOS/Packages/.*/Sources/' '^iOS/Packages/.*/Tests/|^shared/keyboard-fixtures/' no "Add an XCTest in iOS/Packages/YiglyCore/Tests (keyboard engines: add a case to shared/keyboard-fixtures)."
+  check desktop '^Desktop/(src|src-tauri/src)/' '^Desktop/.*(/tests?/|\.test\.|\.spec\.)' "$rust_test" "Add a #[test] next to the Rust code or a frontend test in Desktop/."
+  return 0
+}
+
+# ---------- dependency audit (new advisories only) ----------
+audit_set() { # dir -> lines "pkg:severity" for high/critical, prod deps only
+  (cd "$1" && npm audit --package-lock-only --omit=dev --json 2>/dev/null) \
+    | jq -r '.vulnerabilities // {} | to_entries[] | select(.value.severity=="high" or .value.severity=="critical") | "\(.key):\(.value.severity)"' \
+    | sort -u
+}
+cmd_audit() {
+  local dir=$1 base=$2 tmp new
+  [ -f "$dir/package-lock.json" ] || { ok "$dir: no package-lock.json, audit skipped"; return 0; }
+  command -v jq >/dev/null || { warn "jq not installed" "Install jq to run the dependency audit locally."; return 0; }
+  tmp=$(mktemp -d)
+  if git cat-file -e "$base:$dir/package-lock.json" 2>/dev/null; then
+    git show "$base:$dir/package.json" > "$tmp/package.json"
+    git show "$base:$dir/package-lock.json" > "$tmp/package-lock.json"
+    audit_set "$tmp" > "$tmp/base.txt"
+  else
+    : > "$tmp/base.txt"
+  fi
+  audit_set "$dir" > "$tmp/head.txt"
+  new=$(comm -13 "$tmp/base.txt" "$tmp/head.txt")
+  rm -rf "$tmp"
+  if [ -n "$new" ]; then
+    fail "$dir: new high/critical dependency vulnerabilities" \
+      "This PR adds: $(echo "$new" | tr '\n' ' ')" \
+      "Known-vulnerable packages in production code are the easiest way in for an attacker." \
+      "Run 'npm audit' in $dir, upgrade or replace the package (npm audit fix, without --force unless you test the major upgrade), or explain in Security & privacy why it is not reachable."
+  else
+    ok "$dir: no new high/critical npm advisories"
+  fi
+  return 0
+}
+
+# ---------- secrets ----------
+cmd_secrets() {
+  local base=$1 head=$2
+  if ! command -v gitleaks >/dev/null; then
+    if [ "$IN_CI" = true ]; then
+      fail "gitleaks missing" "The secret scanner is not installed on the runner." "Secrets must be scanned on every PR." "Fix the 'Install gitleaks' step in pr-gate.yml."
+    else
+      warn "gitleaks not installed — secret scan skipped locally" "Install it (winget install gitleaks / brew install gitleaks) so you catch leaks before pushing; CI will scan anyway."
+    fi
+    return 0
+  fi
+  if gitleaks git --no-banner --redact --log-opts="$base..$head" . ; then
+    ok "No secrets in the new commits"
+  else
+    fail "Secret found in the commits of this PR" \
+      "gitleaks found a credential-like value (redacted in the log above)." \
+      "Anything pushed to GitHub must be treated as leaked, even after deleting it — history keeps it." \
+      "1) Rotate/revoke the key now. 2) Remove it from the code (use env vars / GitHub secrets). 3) Rewrite the branch history so the value is gone. If it is a test fixture, add a narrow allowlist entry with a reason in .gitleaks.toml."
+  fi
+  return 0
+}
+
+# ---------- local: everything CI runs ----------
+run_step() { # title, command...
+  local title=$1; shift
+  printf '\n\033[36m▶ %s\033[0m\n' "$title"
+  if "$@"; then ok "$title"; else
+    fail "$title failed" "The command '$*' failed (output above)." "CI runs the same command; the PR cannot merge until it passes." "Fix the errors shown above and run this script again."
+  fi
+}
+cmd_local() {
+  git fetch -q origin main || warn "git fetch failed" "Comparing against the last fetched origin/main."
+  local base head
+  base=$(git merge-base origin/main HEAD); head=HEAD
+  if [ -n "$(git status --porcelain)" ]; then
+    warn "Uncommitted changes" "Only committed changes are compared with origin/main; commit first so the result matches CI."
+  fi
+  eval "$(cmd_areas "$base" "$head" | sed 's/^/AREA_/')"
+  echo "Changed areas: backend=$AREA_backend web=$AREA_web android=$AREA_android ios=$AREA_ios desktop=$AREA_desktop ci=$AREA_ci"
+
+  cmd_secrets "$base" "$head"
+  cmd_tests "$base" "$head"
+
+  if [ "$AREA_ci" = true ]; then
+    for t in .github/scripts/tests/*.test.sh; do
+      run_step "ci: $(basename "$t" .test.sh) tests" bash "$t"
+    done
+  fi
+  if [ "$AREA_backend" = true ]; then
+    ( cd backend && npm ci --silent ) || fail "backend: npm ci failed" "Dependencies did not install." "Nothing else can be checked." "Check package.json/package-lock.json are in sync (npm install, commit the lockfile)."
+    run_step "backend: typecheck" bash -c "cd backend && npm run typecheck"
+    run_step "backend: lint" bash -c "cd backend && npm run lint"
+    run_step "backend: unit tests" bash -c "cd backend && npm test -- --ci tests/unit"
+    cmd_audit backend "$base"
+  fi
+  if [ "$AREA_web" = true ]; then
+    ( cd Web/landing && npm ci --silent ) || fail "web: npm ci failed" "Dependencies did not install." "Nothing else can be checked." "Sync package.json and package-lock.json."
+    run_step "web: lint" bash -c "cd Web/landing && npm run lint"
+    run_step "web: build" bash -c "cd Web/landing && ${WEB_BUILD_ENV:-NEXT_PUBLIC_FIREBASE_API_KEY=ci NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ci.example NEXT_PUBLIC_FIREBASE_PROJECT_ID=ci NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=ci NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=0 NEXT_PUBLIC_FIREBASE_APP_ID=ci} npm run build"
+    cmd_audit Web/landing "$base"
+  fi
+  if [ "$AREA_android" = true ]; then
+    run_step "android: unit tests + debug build" bash -c "cd Android/YiglyChecker && ./gradlew --no-daemon -q :app:testDebugUnitTest :app:assembleDebug"
+  fi
+  if [ "$AREA_ios" = true ]; then
+    if command -v swift >/dev/null; then
+      run_step "ios: YiglyCore swift test" bash -c "cd iOS/Packages/YiglyCore && swift test"
+    elif command -v docker >/dev/null && timeout 10 docker info >/dev/null 2>&1; then
+      run_step "ios: YiglyCore swift test (docker)" docker run --rm -v "$ROOT:/src" -w /src/iOS/Packages/YiglyCore swift:6.0 swift test
+    else
+      warn "ios: swift not available" "Install Swift or start Docker to run YiglyCore tests locally; CI will run them."
+    fi
+  fi
+  if [ "$AREA_desktop" = true ] && [ -d Desktop ]; then
+    run_step "desktop: cargo test" bash -c "cd Desktop/src-tauri && cargo test"
+    if [ -f Desktop/package.json ]; then
+      ( cd Desktop && npm ci --silent ) && run_step "desktop: frontend tests" bash -c "cd Desktop && npm test --if-present"
+      cmd_audit Desktop "$base"
+    fi
+  fi
+
+  printf '\n\033[36m▶ Next: security review of your diff\033[0m\n'
+  echo "  Claude: run /pr-check. Other AI or human: review 'git diff origin/main...HEAD' with docs/engineering/prompts/security-review.md"
+  echo "  and paste the verdict into the PR's 'Security & privacy' section."
+  finish
+}
+
+case "${1:-}" in
+  areas)   cmd_areas "$2" "$3" ;;
+  body)    cmd_body; finish ;;
+  tests)   cmd_tests "$2" "$3"; finish ;;
+  audit)   cmd_audit "$2" "$3"; finish ;;
+  secrets) cmd_secrets "$2" "$3"; finish ;;
+  local)   cmd_local ;;
+  *) echo "usage: $0 {local|areas BASE HEAD|body|tests BASE HEAD|audit DIR BASE|secrets BASE HEAD}"; exit 2 ;;
+esac

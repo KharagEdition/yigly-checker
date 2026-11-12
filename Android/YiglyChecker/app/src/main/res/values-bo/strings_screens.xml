@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tibetan for the sign-in screens (docs/design/SIGN_IN.md). Same wording as the website's
+    Tibetan (Web/landing/src/lib/i18n/messages/auth.ts) where the text is the same.
+    Needs a native speaker's review before it is final.
+-->
+<resources>
+    <!-- Sign in -->
+    <string name="s_login_title">བོད་ཡིག་ཡིད་ཆེས་ཐོག་འབྲི།</string>
+    <string name="s_login_subtitle">Yigly ཡིས་ཁྱེད་ཀྱིས་ཡི་གེ་འབྲི་སའི་ཉེར་སྤྱོད་ཚང་མའི་ནང་དག་ཆ། བརྡ་སྤྲོད། བརྗོད་ཚུལ་བཅས་ཞིབ་བཤེར་བྱེད།</string>
+    <string name="s_continue_google">Google གིས་མུ་མཐུད།</string>
+    <string name="s_terms_prefix">"མུ་མཐུད་ན་ "</string>
+    <string name="s_terms">ཞབས་ཞུའི་ཆ་རྐྱེན།</string>
+    <string name="s_and">" དང་ "</string>
+    <string name="s_privacy">སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།</string>
+    <string name="s_sign_in_failed">ནང་འཛུལ་མ་ཐུབ།</string>
+    <string name="s_demo_label">དཔེ་མཚོན་འཕྲིན།</string>
+    <string name="s_continue">མུ་མཐུད།</string>
+
+    <!-- Sign in with email -->
+    <string name="s_or">ཡང་ན།</string>
+    <string name="s_email">གློག་འཕྲིན།</string>
+    <string name="s_password">གསང་ཚིག</string>
+    <string name="s_name">མིང་།</string>
+    <string name="s_show">སྟོན།</string>
+    <string name="s_hide">སྦས།</string>
+    <string name="s_password_hint">ཉུང་མཐར་ཡིག་འབྲུ་ 8</string>
+    <string name="s_forgot_password">གསང་ཚིག་བརྗེད་སོང་ངམ།</string>
+    <string name="s_new_here">"གསར་པ་ཡིན་ནམ། "</string>
+    <string name="s_create_account_link">ཐོ་ཁོངས་གསར་བཟོ།</string>
+    <string name="s_create_account">ཐོ་ཁོངས་གསར་བཟོ།</string>
+    <string name="s_create_account_title">ཁྱེད་ཀྱི་ཐོ་ཁོངས་གསར་བཟོ།</string>
+    <string name="s_have_account">"ཐོ་ཁོངས་ཡོད་དམ། "</string>
+    <string name="s_sign_in">ནང་འཛུལ།</string>
+    <string name="s_reset_title">གསང་ཚིག་བསྐྱར་སྒྲིག</string>
+    <string name="s_reset_sub">ཁྱེད་ཀྱི་གློག་འཕྲིན་ཁ་བྱང་འབྲིས། གསང་ཚིག་བསྐྱར་སྒྲིག་བྱེད་པའི་སྦྲེལ་ཐག་གཏོང་།</string>
+    <string name="s_send_reset_link">བསྐྱར་སྒྲིག་སྦྲེལ་ཐག་གཏོང་།</string>
+    <string name="s_reset_sent">%1$s ལ་ཐོ་ཁོངས་ཡོད་ན། གསང་ཚིག་བསྐྱར་སྒྲིག་གི་སྦྲེལ་ཐག་བཏང་ཟིན།</string>
+    <string name="s_back_to_sign_in">ནང་འཛུལ་ལ་ཕྱིར་ལོག</string>
+
+    <!-- Check your inbox -->
+    <string name="s_inbox_title">འཕྲིན་སྒམ་ལ་ལྟོས།</string>
+    <string name="s_inbox_body">%1$s ལ་སྦྲེལ་ཐག་བཏང་ཡོད། དེ་ཁ་ཕྱེ་ནས་གློག་འཕྲིན་ར་སྤྲོད་གནང་།</string>
+    <string name="s_inbox_verified">ར་སྤྲོད་བྱས་ཟིན།</string>
+    <string name="s_inbox_resend">ཡང་བསྐྱར་གཏོང་།</string>
+    <string name="s_inbox_resend_in">ཡང་བསྐྱར་གཏོང་། (སྐར་ཆ་ %1$d)</string>
+    <string name="s_inbox_resent">ཡང་བསྐྱར་བཏང་ཟིན། འབྱོར་བར་སྐར་མ་གཅིག་ཙམ་འགོར་སྲིད།</string>
+    <string name="s_inbox_not_yet">ད་དུང་ར་སྤྲོད་མ་བྱུང་། གློག་འཕྲིན་ནང་གི་སྦྲེལ་ཐག་ཁ་ཕྱེ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="s_inbox_other_email">གློག་འཕྲིན་གཞན་ཞིག་བེད་སྤྱོད།</string>
+    <string name="s_inbox_continue">ཉེར་སྤྱོད་ལ་མུ་མཐུད།</string>
+    <string name="s_verify_banner">ཐོ་ཁོངས་བདེ་འཇགས་ཆེད་གློག་འཕྲིན་ར་སྤྲོད་གནང་།</string>
+    <string name="s_verify_resend">ཡང་བསྐྱར་གཏོང་།</string>
+    <string name="s_verify_sent">བཏང་ཟིན། འཕྲིན་སྒམ་ལ་ལྟོས།</string>
+
+    <!-- Errors -->
+    <string name="s_err_wrong_credentials">གློག་འཕྲིན་ནམ་གསང་ཚིག་ནོར་འདུག</string>
+    <string name="s_err_email_in_use">གློག་འཕྲིན་འདིའི་ཐོ་ཁོངས་ཡོད་ཟིན། ནང་འཛུལ་གནང་། ཡང་ན་ Google གིས་ཐོ་འགོད་བྱས་ན་ Google གིས་མུ་མཐུད་གནང་།</string>
+    <string name="s_err_weak_password">ཉུང་མཐར་ཡིག་འབྲུ་ 8 བེད་སྤྱོད་གནང་།</string>
+    <string name="s_err_invalid_email">གློག་འཕྲིན་ཁ་བྱང་ལ་བལྟ་རོགས།</string>
+    <string name="s_err_too_many_requests">ཚོད་ལྟ་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="s_err_network">དྲ་རྒྱ་མི་འདུག དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="s_err_user_disabled">ཐོ་ཁོངས་འདི་བཀག་ཡོད། support@yiglychecker.com ལ་འབྲེལ་བ་གནང་།</string>
+    <string name="s_err_name_required">ཁྱེད་ཀྱི་མིང་འབྲིས།</string>
+    <string name="s_err_password_required">ཁྱེད་ཀྱི་གསང་ཚིག་འབྲིས།</string>
+    <string name="s_err_google_no_account">ཁ་པར་འདིར་ Google ཐོ་ཁོངས་སྣོན། ཡང་ན་གློག་འཕྲིན་གྱིས་ནང་འཛུལ་གནང་།</string>
+    <string name="s_err_session_expired">ནང་འཛུལ་དུས་ཚོད་རྫོགས་སོང་། ཡང་བསྐྱར་ནང་འཛུལ་གནང་།</string>
+    <string name="s_err_unknown">ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+</resources>

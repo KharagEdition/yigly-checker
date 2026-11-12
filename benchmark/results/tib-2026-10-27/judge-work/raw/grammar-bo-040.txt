@@ -1,0 +1,27 @@
+grammar-bo-157 C,G,I,K,R,T,AE,AO 0 100 100 50 | unchanged, wrong ergative allomorph left
+grammar-bo-157 D 10 90 100 35 | changed to ཚོ་གྱིས, still wrong (should be ཚོས)
+grammar-bo-157 O 0 50 95 25 | not fixed, needless ལེགས་པོར, removed tsheg in སོང་།
+grammar-bo-157 S 10 90 100 35 | changed to ཚོ་ཀྱིས, still wrong (should be ཚོས)
+grammar-bo-157 V 100 75 100 90 | fixed, needless ལེགས་པོར, valid
+grammar-bo-157 Z 0 50 90 30 | not fixed, ending changed to སོ།།
+grammar-bo-157 AJ 0 75 100 30 | not fixed, removed tsheg in སོང་།
+grammar-bo-158 C,D,H,I,J,K,N,R,U,V,Z,AD,AF 0 100 100 50 | unchanged, wrong genitive left
+grammar-bo-158 O 60 90 100 65 | ང་ཡི is archaic/verse genitive, not standard ངའི
+grammar-bo-158 S 0 0 0 0 | truncated text with English note, unusable
+grammar-bo-158 AA 0 40 90 30 | not fixed, honorific མཚན for own name is wrong
+grammar-bo-158 AE 0 10 50 10 | garbled ངས་ཀྱིས, genitive lost
+grammar-bo-158 AG 0 20 60 15 | garbled ངས་གི
+grammar-bo-159 A,AB 100 80 100 95 | fixed, ཉིན་རེར valid but needless
+grammar-bo-159 B,D,F,G,J,L,M,O,S,W,AD,AF,AH,AI,AL,AM,AO 0 100 100 50 | unchanged, wrong la-don left
+grammar-bo-159 C,P,R,Y,AA,AE,AK,AN 95 90 100 95 | valid alternative fix with ལ
+grammar-bo-159 E,X 85 70 95 80 | ཁྲོམ་སར plausible, but alters the word; unsure
+grammar-bo-159 H 0 75 100 40 | not fixed, added ལ after ཉིན་རེ
+grammar-bo-159 N 0 30 85 15 | not fixed, garbled འགྲོ་འི
+grammar-bo-159 Q,AG 0 50 90 25 | not fixed, wrong ergative ང་ཚོས with intransitive verb
+grammar-bo-159 AJ 0 10 50 10 | not fixed, ངས་ཚོ garbled, wrong གིས
+grammar-bo-160 B,C,D,E,H,I,J,K,L,U,W,Y,Z,AA,AB,AG,AI,AJ,AK,AM,AN 0 100 100 50 | unchanged, missing ergative left
+grammar-bo-160 N 25 90 100 40 | ergative added with wrong allomorph ཨ་མ་གིས
+grammar-bo-160 R 100 65 95 85 | fixed, unasked honorific གནང added
+grammar-bo-160 V 0 75 95 40 | ergative still missing, ལགས added
+grammar-bo-160 AD 100 50 95 85 | fixed, unasked honorific upgrades ལགས and གནང
+grammar-bo-160 AF 100 15 30 50 | ergative fixed, but བཞེས changes baked to ate/took

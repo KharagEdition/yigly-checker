@@ -1,0 +1,26 @@
+grammar-bo-181 A,B,C,F,G,H,J,K,L,M,N,P,Q,R,X,Y,AA,AC,AD,AE,AH,AL,AM,AN,AO 0 100 100 60 | returned unchanged; concessive ཡང not fixed
+grammar-bo-181 O 100 85 100 90 | fixed; added an optional shad after ཀྱང
+grammar-bo-181 U 100 60 75 80 | fixed, but changed ཡོད to འདུག (evidential shift)
+grammar-bo-182 C,G,P,R,AB 100 70 90 75 | fixed; needless ergative ཚོས added to non-agentive predicate
+grammar-bo-182 D,I,N,Q,S,T,U,W,X,AM,AO 0 100 100 60 | returned unchanged; genitive not fixed
+grammar-bo-182 E 0 70 90 45 | genitive not fixed; needless ergative added
+grammar-bo-182 F 0 80 100 55 | genitive not fixed; needless ལས་ཀར contraction
+grammar-bo-182 H 100 75 90 80 | fixed; needless change བརྩོན་པོ to བརྩོན་པ
+grammar-bo-182 K 100 85 100 90 | fixed; needless but valid ལས་ཀར contraction
+grammar-bo-182 AC 100 50 85 65 | fixed; added ergative and honorific ཕྱག་ལས needlessly
+grammar-bo-182 AH 100 70 90 80 | fixed; needless honorific ཕྱག་ལས
+grammar-bo-182 AI 100 35 75 55 | fixed; added ergative and reworded predicate ཆེན་པོ་ཡོད
+grammar-bo-182 AL 0 60 80 30 | genitive turned into wrong ergative གྱིས; error remains
+grammar-bo-182 AN 100 30 80 60 | fixed but rewritten: རྣམས, ཕྱག་ལས, ཆེན་པོ added
+grammar-bo-183 A,F,G,H,O,Q,S,U,V,AA,AB,AC,AF,AH,AJ,AK,AM,AN,AO 50 100 100 70 | shad added; concessive ཡང not fixed
+grammar-bo-183 B 50 75 90 65 | shad added, concessive not fixed; needless ཐོན to ཐོབ
+grammar-bo-183 D 50 25 50 30 | concessive fixed but reworded, ཐོབ, stray ཀྱང at end garbles
+grammar-bo-183 E,W 100 85 100 90 | both fixed; needless but valid བཞིན added
+grammar-bo-183 I,R 50 85 100 65 | shad added, concessive not fixed; needless ཉིན་རེར
+grammar-bo-183 K 100 75 95 85 | both fixed; needless ཐོན to ཐོབ
+grammar-bo-183 N 50 35 70 35 | shad added; ངས་ཚོས garbled, མི་ཐོན tense change, concessive not fixed
+grammar-bo-183 X 0 100 100 50 | returned unchanged; both errors remain
+grammar-bo-183 AG 100 85 100 90 | both fixed; needless but valid ཉིན་རེར
+grammar-bo-183 AL 85 80 100 85 | shad added; བྱས་པ་ཡང is a valid alternative concessive, adds a word
+grammar-bo-184 B,M,T,U,V,Z,AB,AL,AM,AN,AO 0 100 100 60 | returned unchanged; genitive not fixed
+grammar-bo-184 S 0 40 70 25 | genitive not fixed; ཧ་ཅང garbled to ཧཱུའི་ཅང

@@ -1,0 +1,72 @@
+grammar-bo-377 A,D,G,AI,AJ 60 100 100 60 | 3 of 5 fixed; ཕྱག་ལས and ཞིང missed
+grammar-bo-377 B,E,H,K,Q,Y,AB 0 100 100 25 | input returned unchanged
+grammar-bo-377 C 80 100 100 80 | 4 of 5 fixed; ལས་ཀ not made ཕྱག་ལས
+grammar-bo-377 F 80 40 90 60 | 4 of 5 fixed; ཤིང left; ཞལ་ལག་བཞེས, གསུང for own family "we"
+grammar-bo-377 I 80 40 90 60 | 4 of 5 fixed; ཕྱག་ལས missed; བཞེས, གསུངས for "we"
+grammar-bo-377 J 80 75 95 75 | 4 of 5 fixed; མཉམ་ཏུ left; added འདེབས་གནང་གི་ཡོད
+grammar-bo-377 L 80 35 70 55 | 4 of 5 fixed; ཕྱག་ལས missed; བཞེས, གློག wrong word
+grammar-bo-377 M 100 80 100 95 | all fixed; needless ཉིན་ལྟར to ཉིན་རེ་བཞིན
+grammar-bo-377 N 0 45 90 15 | nothing fixed; introduced གནང་བ་ཡོད, བཞིན་པ་ལ changes
+grammar-bo-377 O 80 100 100 80 | 4 of 5 fixed; མཉམ་ཏུ left
+grammar-bo-377 P 60 100 100 60 | 3 of 5 fixed; ཤིང and པ་ཀྱི left
+grammar-bo-377 R 20 40 90 25 | only བཞུགས fixed; བཞེས, གསུངས for "we"
+grammar-bo-377 S 40 40 90 35 | 2 of 5 fixed; བཞེས, གསུངས for "we"
+grammar-bo-377 T 100 25 75 65 | all fixed; ཞལ་ཇ (tea) changes meaning, honorific "we", extra shads
+grammar-bo-377 U 80 25 80 45 | 4 of 5 fixed; ཤིང left; garbled བཞེས་ལག་གསོལ, གསུང
+grammar-bo-377 V 100 70 95 90 | all fixed; needless ཆུ་གཤོ་གནང rewording
+grammar-bo-377 W 40 75 95 40 | 2 of 5 fixed; བཞེས for "we"
+grammar-bo-377 X 60 40 90 50 | 3 of 5 fixed; བཞེས, གསུངས for "we"
+grammar-bo-377 Z 80 35 90 55 | 4 of 5 fixed; ཀྱི་ཡོད, ཞལ་ལག་བཞེས, གསུང needless
+grammar-bo-377 AA 0 0 40 5 | nothing fixed; garbled སློབ་གྲོག, grandparents turned into བདུད
+grammar-bo-377 AC 40 70 100 40 | 2 of 5 fixed; shads inserted after connectives
+grammar-bo-377 AD 80 100 100 80 | 4 of 5 fixed; པ་ཀྱི left
+grammar-bo-377 AE 100 15 50 40 | all fixed; grandparents garbled to སྤུ་བོ་མཛའ་བོ, ཁོ dropped, tsheg-shad errors
+grammar-bo-377 AF 40 75 95 40 | 2 of 5 fixed; ཁ་ལག truncated to ཁ
+grammar-bo-377 AG 20 75 95 25 | only བཞུགས fixed; བཞེས for "we"
+grammar-bo-377 AH 40 100 100 45 | 2 of 5 fixed (པའི, དུ)
+grammar-bo-377 AK 80 85 100 75 | 4 of 5 fixed; ཕྱག་ལས missed; རེད to ཡོད
+grammar-bo-377 AL 100 35 90 75 | all fixed; ཞལ་ལག་བཞེས, གསུང for "we", extra shads
+grammar-bo-378 A 0 45 90 20 | both made ཏོ, wrong after ར/ས; shads and འོག་ཏུ added
+grammar-bo-378 B,M,N,S,AA,AN 50 100 100 55 | བསྡུས་སོ fixed; གྱུར་ལོ left
+grammar-bo-378 C,E,H,K,L,T,AB,AE,AG,AH,AI,AJ,AK,AL 0 100 100 25 | input returned unchanged
+grammar-bo-378 D 0 85 100 20 | nothing fixed; stray spaces added
+grammar-bo-378 F 0 75 100 20 | nothing fixed; needless བཞུགས
+grammar-bo-378 G 40 50 90 40 | སོ fixed; ལོ left; བཞུགས, ནས changed to ལོ
+grammar-bo-378 I 0 50 75 15 | nothing fixed; dropped ནས, བསྡུ་དོ
+grammar-bo-378 J 0 70 80 20 | nothing fixed; dropped ནས (barley)
+grammar-bo-378 O 40 60 100 35 | སོ fixed; ཏོ wrong after ར; leading shads added
+grammar-bo-378 P,AM 50 85 100 55 | སོ fixed; ལོ left; སྡོད to བསྡད
+grammar-bo-378 Q 40 55 90 40 | སོ fixed; ཏོ wrong; reworded ཉི་མར་ལྡེ
+grammar-bo-378 R 0 70 85 15 | nothing fixed; garbled སྟོན་ཁོས
+grammar-bo-378 U 50 80 100 55 | བསྡུས་པའོ valid; ལོ left; བསྡད needless
+grammar-bo-378 V,AO 55 100 100 55 | སོ fixed; ཏོ is the wrong allomorph after ར
+grammar-bo-378 X 60 70 95 50 | སོ fixed; ལོ replaced by colloquial འདུག with double shad
+grammar-bo-378 Y 0 75 95 15 | nothing fixed; garbled སྟོན་ཁ་པོ
+grammar-bo-378 Z 55 85 100 55 | སོ fixed; ཏོ wrong after ར; བསྡད
+grammar-bo-378 AC 60 30 85 55 | final particles replaced by ཡོད; དུས་ཚིགས, ཤིག, སྤྲོ rewording
+grammar-bo-378 AD 60 50 90 65 | all final particles dropped incl. correct ནོ; register shifted
+grammar-bo-378 AF 50 75 100 55 | སོ fixed; ལོ left; needless བཞུགས
+grammar-bo-379 B,D,E,F,H,I,J,K,N,P,Q,R,S,T,U,X,Y,Z,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AM 50 100 100 60 | shad fixed; connective ཞིང after ས left
+grammar-bo-379 C 50 85 100 60 | shad fixed; ཞིང left; ཁོལ to བསྐོལ needless
+grammar-bo-379 G 50 50 70 40 | shad fixed; ཞིང left; ཀ་ར garbled to ཀྲ
+grammar-bo-379 L 50 90 100 55 | shad fixed; ཞིང left; extra shad after ན
+grammar-bo-379 M 50 60 85 45 | shad fixed; verb changed to བཙུགས, ཞིང still wrong
+grammar-bo-379 V 0 100 100 25 | input returned unchanged
+grammar-bo-379 AA 50 80 100 55 | shad fixed; ཞིང left; ཆགས to འབྱུང needless
+grammar-bo-379 AK 100 85 100 95 | both fixed; ཏེ is a valid connective after ས
+grammar-bo-380 A,J,AC 100 90 100 95 | both fixed; སྔ་པོར acceptable addition
+grammar-bo-380 B 50 85 100 50 | གྱི fixed; ཏུ left; shad after ཤིང
+grammar-bo-380 D,I,M,R,T,W,AA,AB,AI,AK,AM 0 100 100 25 | input returned unchanged
+grammar-bo-380 E,U,V 50 75 100 50 | སུ fixed; གི left; shads added
+grammar-bo-380 F 100 70 100 90 | both fixed; ཆུ་བླུགས and ཙམ་ལ needless
+grammar-bo-380 G,N,AF 50 100 100 55 | གྱི fixed; ཏུ left
+grammar-bo-380 H 50 70 100 50 | སུ fixed; གི left; ར and shads added
+grammar-bo-380 K 100 85 100 95 | both fixed; needless ཙམ་ལ
+grammar-bo-380 L 100 85 100 95 | both fixed; needless སྔ་མོ
+grammar-bo-380 P,Q,S,AE,AJ,AL 50 100 100 55 | སུ fixed; གི left
+grammar-bo-380 X 50 75 100 50 | སུ fixed; གི left; ར and shad added
+grammar-bo-380 Y 0 15 70 10 | nothing fixed; འདེབས garbled to འདབས, རྩབ
+grammar-bo-380 AD 100 70 100 85 | both fixed; ར and shads added
+grammar-bo-380 AG 50 55 100 40 | སུ fixed; གི left; ཙམ་དུ, shads, double shad
+grammar-bo-380 AH 100 60 100 85 | both fixed; བཏབ, ཙམ་ལ, ཤིང rewording
+grammar-bo-380 AN 100 35 90 75 | both fixed; འདེབས replaced by གཏོར throughout, shads

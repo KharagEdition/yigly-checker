@@ -1,0 +1,134 @@
+[
+ {
+  "id": "grammar-bo-001",
+  "dataset": "grammar-bo",
+  "task": "grammar",
+  "criteria": [
+   "JG1",
+   "JG2",
+   "JG3",
+   "JG4"
+  ],
+  "cases": [
+   "grammar-bo-058",
+   "grammar-bo-464"
+  ],
+  "answers": 81,
+  "to_judge": 31,
+  "view": "judge-work/grammar-bo-001.txt",
+  "raw": "judge-work/raw/grammar-bo-001.txt"
+ },
+ {
+  "id": "grammar-bo-002",
+  "dataset": "grammar-bo",
+  "task": "grammar",
+  "criteria": [
+   "JG1",
+   "JG2",
+   "JG3",
+   "JG4"
+  ],
+  "cases": [
+   "grammar-bo-519"
+  ],
+  "answers": 38,
+  "to_judge": 30,
+  "view": "judge-work/grammar-bo-002.txt",
+  "raw": "judge-work/raw/grammar-bo-002.txt"
+ },
+ {
+  "id": "humanize-bo-001",
+  "dataset": "humanize-bo",
+  "task": "humanize",
+  "criteria": [
+   "JH1",
+   "JH2",
+   "JH3",
+   "JH4",
+   "JH5"
+  ],
+  "cases": [
+   "humanize-bo-085",
+   "humanize-bo-122",
+   "humanize-bo-186"
+  ],
+  "answers": 122,
+  "to_judge": 105,
+  "view": "judge-work/humanize-bo-001.txt",
+  "raw": "judge-work/raw/humanize-bo-001.txt"
+ },
+ {
+  "id": "tone-bo-001",
+  "dataset": "tone-bo",
+  "task": "tone",
+  "criteria": [
+   "JT1",
+   "JT2",
+   "JT3",
+   "JT4"
+  ],
+  "cases": [
+   "tone-bo-046",
+   "tone-bo-033",
+   "tone-bo-115"
+  ],
+  "answers": 111,
+  "to_judge": 109,
+  "view": "judge-work/tone-bo-001.txt",
+  "raw": "judge-work/raw/tone-bo-001.txt"
+ },
+ {
+  "id": "translation-bo-en-001",
+  "dataset": "translation-bo-en",
+  "task": "translation",
+  "criteria": [
+   "T1",
+   "T2",
+   "T6"
+  ],
+  "cases": [
+   "translation-bo-en-056",
+   "translation-bo-en-196"
+  ],
+  "answers": 87,
+  "to_judge": 76,
+  "view": "judge-work/translation-bo-en-001.txt",
+  "raw": "judge-work/raw/translation-bo-en-001.txt"
+ },
+ {
+  "id": "translation-bo-en-002",
+  "dataset": "translation-bo-en",
+  "task": "translation",
+  "criteria": [
+   "T1",
+   "T2",
+   "T6"
+  ],
+  "cases": [
+   "translation-bo-en-242"
+  ],
+  "answers": 42,
+  "to_judge": 42,
+  "view": "judge-work/translation-bo-en-002.txt",
+  "raw": "judge-work/raw/translation-bo-en-002.txt"
+ },
+ {
+  "id": "translation-en-bo-001",
+  "dataset": "translation-en-bo",
+  "task": "translation",
+  "criteria": [
+   "T1",
+   "T2",
+   "T6"
+  ],
+  "cases": [
+   "translation-en-bo-051",
+   "translation-en-bo-166",
+   "translation-en-bo-259"
+  ],
+  "answers": 114,
+  "to_judge": 110,
+  "view": "judge-work/translation-en-bo-001.txt",
+  "raw": "judge-work/raw/translation-en-bo-001.txt"
+ }
+]

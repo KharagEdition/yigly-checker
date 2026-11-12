@@ -1,0 +1,78 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { Settings } from "../lib/types";
+
+const invoke = vi.fn();
+vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
+vi.mock("@tauri-apps/plugin-autostart", () => ({
+  enable: () => Promise.resolve(),
+  disable: () => Promise.resolve(),
+  isEnabled: () => Promise.resolve(false),
+}));
+
+const { SettingsWindow } = await import("./SettingsWindow");
+
+function settings(overrides: Partial<Settings> = {}): Settings {
+  return { enabled: true, autoCheck: false, disabledApps: [], seenApps: [], user: null, anonId: "anon", pillDock: null, ...overrides };
+}
+
+function answer(s: Settings) {
+  invoke.mockImplementation((cmd: string) => {
+    if (cmd === "get_settings") return Promise.resolve(s);
+    if (cmd === "app_info") return Promise.resolve({ version: "0.1.0", apiBaseUrl: "https://api.example.com", devSignin: false });
+    return Promise.resolve(null);
+  });
+}
+
+beforeEach(() => invoke.mockReset());
+afterEach(cleanup);
+
+describe("SettingsWindow → General", () => {
+  it("says checking while typing sends the text, and leaves it off until the user turns it on", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "General" }));
+    const toggle = screen.getByRole("checkbox", { name: /send the field's text to Yigly 3 s after I stop/i }) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(invoke).toHaveBeenCalledWith("set_auto_check", { on: true });
+  });
+
+  it("lists what Yigly never reads", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByRole("tab", { name: "General" }));
+    const note = screen.getByText(/never reads password fields/i).textContent ?? "";
+    expect(note).toMatch(/terminals, password managers, remote\s+desktops/i);
+    expect(note).toMatch(/bank and payment pages/i);
+  });
+});
+
+describe("SettingsWindow → links", () => {
+  it("opens help, privacy and terms by name", async () => {
+    answer(settings());
+    render(<SettingsWindow />);
+    fireEvent.click(await screen.findByText("Help & feedback"));
+    fireEvent.click(screen.getByText("Privacy Policy"));
+    fireEvent.click(screen.getByText("Terms of Service"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "support" });
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "privacy" });
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "terms" });
+  });
+
+  it("links a signed-in user to their account and plan on the website", async () => {
+    invoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_settings") return Promise.resolve(settings({ user: { uid: "u1", email: "a@example.com", name: "A" } }));
+      if (cmd === "get_view") return Promise.resolve({ signedIn: true });
+      if (cmd === "quota") return Promise.reject(new Error("offline"));
+      if (cmd === "account") return Promise.resolve({ plan: "starter", tier: "free", unlimited: false });
+      return Promise.resolve(null);
+    });
+    render(<SettingsWindow />);
+    expect(await screen.findByText("Plan: Starter")).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("account");
+    fireEvent.click(await screen.findByText("Your account and plan on the website"));
+    expect(invoke).toHaveBeenCalledWith("open_link", { which: "website" });
+  });
+});

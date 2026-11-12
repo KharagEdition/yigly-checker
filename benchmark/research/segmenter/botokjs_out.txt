@@ -1,0 +1,8 @@
+Beware of unexpected results: input string contains the non-expanded char "དྷ", found in "".
+Beware of unexpected results: input string contains the non-expanded char "ྡྷ", found in "ྡྷ་པཱ་".
+Beware of unexpected results: input string contains the non-expanded char "བྷ", found in "".
+Beware of unexpected results: input string contains the non-expanded char "ྦྷ", found in "".
+Beware of unexpected results: input string contains the non-expanded char "དྷ", found in "དྷྱཱ་".
+botok-js build trie from TSV: 547ms rss 51->341MB
+tokenize 559275 chars 2973ms => 5.3 ms/1000chars; rss 366MB; non-tiling 0
+agreement with python botok: boundary F1 1.00000, identical docs 1752/1752

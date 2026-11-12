@@ -1,0 +1,78 @@
+{
+  "_comment": "The LatinIME-based English engine against the real en_US.ygld dictionary (iOS/Packages/YiglyCore/Sources/YiglyEnglish/Resources). 'autocorrect': the word the engine substitutes on space (null = never). 'bar': the suggestion strip for the text before the cursor.",
+  "autocorrect": [
+    { "word": "teh", "expect": "the" },
+    { "word": "becuase", "expect": "because" },
+    { "word": "hwllo", "expect": "hello" },
+    { "word": "thsi", "expect": "this" },
+    { "word": "recieve", "expect": "receive" },
+    { "word": "definately", "expect": "definitely" },
+    { "word": "keybaord", "expect": "keyboard" },
+    { "word": "acommodate", "expect": "accommodate" },
+    { "word": "wierd", "expect": "weird" },
+    { "word": "liek", "expect": "like" },
+    { "word": "yuor", "expect": "your" },
+    { "word": "Teh", "expect": "The" },
+    { "word": "Hwllo", "expect": "Hello" },
+    { "word": "dont", "expect": "don't" },
+    { "word": "im", "expect": "I'm" },
+    { "word": "alot", "expect": "a lot" },
+    { "word": "i", "expect": "I" },
+    { "word": "paris", "expect": "Paris" },
+    { "word": "the", "expect": null },
+    { "word": "ill", "expect": null },
+    { "word": "Hello", "expect": null },
+    { "word": "The", "expect": null },
+    { "word": "THE", "expect": null },
+    { "word": "hello", "expect": null },
+    { "word": "form", "expect": null },
+    { "word": "from", "expect": null },
+    { "word": "us", "expect": null },
+    { "word": "I", "expect": null },
+    { "word": "qzx", "expect": null },
+    { "word": "beca", "expect": null },
+    { "word": "2nd", "expect": null }
+  ],
+  "bar": [
+    { "before": "hwllo", "autocorrectText": "hello" },
+    { "before": "gor", "containsAny": ["for", "got"] },
+    { "before": "I think teh", "first": "teh", "firstKind": "verbatim", "second": "the", "secondIsAutocorrect": true, "maxCount": 3 },
+    { "before": "I'm going to the mornin", "first": "morning" },
+    { "before": "mornin", "firstKind": "completion" },
+    { "before": "beca", "contains": "because" },
+    { "before": "beaut", "contains": "beautiful" },
+    { "before": "Thx for the keyb", "contains": "keyboard" },
+    { "before": "the", "first": "the", "firstKind": "verbatim", "restKind": "completion" },
+    { "before": "How are ", "first": "you" },
+    { "before": "thank ", "first": "you" },
+    { "before": "I want to ", "contains": "go" },
+    { "before": "Thank you very ", "contains": "much", "allKind": "prediction" },
+    { "before": "It works. ", "nonEmpty": true, "allCapitalized": true },
+    { "before": "", "first": "I" },
+    { "before": "I want to g", "first": "go" },
+    { "before": "Thank you very m", "first": "much" },
+    { "before": "zzqxv ", "empty": true }
+  ],
+  "learned": {
+    "word": "kharag",
+    "completionOf": "khara",
+    "correctionOf": "kharsg"
+  },
+  "geometry": {
+    "typed": ["e", "g"],
+    "proximity": { "0": "wrsd", "1": "ftyhvb" },
+    "substitution": { "0": "t" },
+    "additionalProximity": { "0": "a" },
+    "pointToKeyLength": [ { "index": 0, "key": "e", "expect": 0 }, { "index": 0, "key": "w", "expect": 1 } ],
+    "edgeTouch": { "character": "w", "x": 1.95, "y": 0.75, "closerTo": "e" }
+  },
+  "dictionary": {
+    "minWordCount": 150000,
+    "probabilityOfThe": 222,
+    "maxBytes": 10000000
+  },
+  "userDictionary": {
+    "entries": [ ["café", 200], ["cafe", 100], ["Kharag", 180] ],
+    "lookups": { "cafe": ["café", "cafe"], "kharag": ["Kharag"], "khar": [] }
+  }
+}

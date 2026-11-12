@@ -1,0 +1,112 @@
+translation-bo-en-034 A 40 70 90 | Namtso rendered "the sea"; second sentence garbled
+translation-bo-en-034 B 50 90 90 | Namtso rendered "the sea"
+translation-bo-en-034 C 100 95 100 | clean
+translation-bo-en-034 D,M,U,AH,AM 90 85 100 | "blue color becomes beautiful" slightly shifts meaning, awkward
+translation-bo-en-034 E 0 60 30 | unrelated text
+translation-bo-en-034 F 90 95 100 | "turns" nuance lost, otherwise right
+translation-bo-en-034 G 100 95 100 | clean; "blue color" slightly redundant
+translation-bo-en-034 H 100 90 100 | clean; "turns into" slightly stiff
+translation-bo-en-034 I 100 95 100 | clean
+translation-bo-en-034 J 40 90 90 | Namtso as "the sea"; blue dropped
+translation-bo-en-034 K 0 80 30 | unrelated text
+translation-bo-en-034 L 100 95 100 | clean
+translation-bo-en-034 N 10 85 60 | wrong content (white sand beach)
+translation-bo-en-034 O 0 60 30 | unrelated text
+translation-bo-en-034 P 90 85 100 | "blue color becomes beautiful" awkward shift
+translation-bo-en-034 Q 90 85 100 | "blue color becomes beautiful" awkward shift
+translation-bo-en-034 R 15 70 70 | sea, winter, "age-old"; wrong details
+translation-bo-en-034 S 95 95 100 | "turns" nuance lost
+translation-bo-en-034 T 100 95 100 | clean
+translation-bo-en-034 V 70 75 100 | Namtso lost as "the lake"; "becomes very beautiful blue" ungrammatical
+translation-bo-en-034 W 90 85 100 | "blue color becomes beautiful" awkward shift
+translation-bo-en-034 X 25 85 80 | sea; invents speaker fondness
+translation-bo-en-034 Y 0 85 40 | unrelated text
+translation-bo-en-034 Z 10 60 50 | wrong content (lotus)
+translation-bo-en-034 AA 95 95 100 | "turns" nuance lost
+translation-bo-en-034 AB 100 95 100 | clean
+translation-bo-en-034 AC 50 90 90 | Namtso rendered "the sea"
+translation-bo-en-034 AD 100 95 100 | clean
+translation-bo-en-034 AE 10 10 20 | reasoning dump, no final translation, truncated
+translation-bo-en-034 AF 55 85 95 | Namtso lost; blue dropped
+translation-bo-en-034 AG 95 95 100 | "turns" nuance lost
+translation-bo-en-034 AI 90 85 100 | "blue color becomes beautiful" awkward
+translation-bo-en-034 AJ 90 85 100 | "blue color becomes beautiful" awkward
+translation-bo-en-034 AK 100 95 100 | clean
+translation-bo-en-034 AL 100 95 100 | clean
+translation-bo-en-034 AN 50 90 90 | Namtso rendered ocean/sea
+translation-bo-en-034 AO 95 95 100 | "turns" nuance lost
+translation-bo-en-034 AP 100 100 100 | clean
+translation-bo-en-035 A 100 100 100 | clean
+translation-bo-en-035 B 100 85 100 | "how much is the price" unidiomatic
+translation-bo-en-035 C 100 85 100 | "how much is the price" unidiomatic
+translation-bo-en-035 D 50 90 100 | two nights became two beds
+translation-bo-en-035 E 0 50 50 | wrong meaning
+translation-bo-en-035 F 0 40 40 | unrelated, garbled
+translation-bo-en-035 G,AJ 100 95 100 | clean; guesthouse acceptable
+translation-bo-en-035 H 100 100 100 | clean
+translation-bo-en-035 I,AC 100 95 100 | clean
+translation-bo-en-035 J,O,P,Q,S,T 100 95 100 | clean
+translation-bo-en-035 K 50 95 100 | two nights became per night
+translation-bo-en-035 L 100 100 100 | clean
+translation-bo-en-035 M,AM 100 85 100 | "how much is the price" unidiomatic
+translation-bo-en-035 N 50 95 100 | two nights became double room
+translation-bo-en-035 R 50 95 100 | two nights became double room
+translation-bo-en-035 U 0 50 40 | unrelated text
+translation-bo-en-035 V 90 90 100 | "approximate" over-reads ག་ཚོད
+translation-bo-en-035 W 95 50 90 | awkward passive calque
+translation-bo-en-035 X 100 85 100 | "how much is the price" unidiomatic
+translation-bo-en-035 Y 0 40 40 | unrelated, garbled
+translation-bo-en-035 Z 100 95 100 | clean
+translation-bo-en-035 AA 100 85 100 | "how much is the price" unidiomatic
+translation-bo-en-035 AB 100 85 100 | "how much is the rate" unidiomatic
+translation-bo-en-035 AD 100 95 100 | clean
+translation-bo-en-035 AE 100 95 100 | clean
+translation-bo-en-035 AF 50 95 100 | two nights became double room
+translation-bo-en-035 AG 100 90 100 | clean; "in advance" slightly redundant
+translation-bo-en-035 AH 0 85 40 | unrelated text
+translation-bo-en-035 AI 15 60 70 | "look at a window", "two types" wrong
+translation-bo-en-035 AK 80 60 100 | "per night for two nights" muddled; clumsy first sentence
+translation-bo-en-035 AL 100 95 100 | clean
+translation-bo-en-035 AN 50 95 100 | two nights became per night
+translation-bo-en-035 AO 100 100 100 | clean
+translation-bo-en-035 AP 100 95 100 | clean
+translation-bo-en-036 A 90 95 100 | "etc." nuance dropped
+translation-bo-en-036 B 100 95 100 | clean
+translation-bo-en-036 C 100 95 100 | clean
+translation-bo-en-036 D 100 95 100 | clean; "one must" slightly formal
+translation-bo-en-036 E 100 90 100 | clean; "one suffers" slightly stiff
+translation-bo-en-036 F 0 50 30 | unrelated text
+translation-bo-en-036 G 90 95 100 | "etc." dropped
+translation-bo-en-036 H 100 95 100 | clean
+translation-bo-en-036 I 100 95 100 | clean
+translation-bo-en-036 J 90 95 100 | "etc." dropped
+translation-bo-en-036 K 100 95 100 | clean
+translation-bo-en-036 L 90 95 100 | "etc." dropped
+translation-bo-en-036 M 100 90 100 | clean; "and so on" slightly casual
+translation-bo-en-036 N 100 90 100 | clean; slightly stiff
+translation-bo-en-036 O 100 95 100 | clean
+translation-bo-en-036 P,AK 100 95 100 | clean
+translation-bo-en-036 Q 100 90 100 | clean; "headache" singular slightly stiff
+translation-bo-en-036 R 100 95 100 | clean
+translation-bo-en-036 S 90 100 100 | "etc." dropped
+translation-bo-en-036 T 5 70 40 | wrong content (temple, fever)
+translation-bo-en-036 U 100 95 100 | clean
+translation-bo-en-036 V 100 90 100 | clean; slightly stiff
+translation-bo-en-036 W 100 95 100 | clean
+translation-bo-en-036 X 100 95 100 | clean
+translation-bo-en-036 Y 100 100 100 | clean
+translation-bo-en-036 Z 100 95 100 | clean
+translation-bo-en-036 AA 100 95 100 | clean
+translation-bo-en-036 AB 0 50 30 | unrelated, garbled
+translation-bo-en-036 AC 100 95 100 | clean
+translation-bo-en-036 AD 100 90 100 | clean; "inability to sleep" slightly stiff
+translation-bo-en-036 AE 0 85 30 | unrelated text
+translation-bo-en-036 AF 20 60 60 | lunar month; Lhasa and altitude sickness lost
+translation-bo-en-036 AG 100 90 100 | clean; word order slightly awkward
+translation-bo-en-036 AH,AJ 100 95 100 | clean
+translation-bo-en-036 AI 100 95 100 | clean
+translation-bo-en-036 AL 100 95 100 | clean
+translation-bo-en-036 AM 100 90 100 | clean; "immediately" placement awkward
+translation-bo-en-036 AN 0 85 30 | unrelated text
+translation-bo-en-036 AO 100 95 100 | clean
+translation-bo-en-036 AP 100 100 100 | clean

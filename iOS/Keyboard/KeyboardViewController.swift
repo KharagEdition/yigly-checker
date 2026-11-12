@@ -1,0 +1,265 @@
+import SwiftUI
+import UIKit
+import YiglyCore
+
+/// Entry point of the keyboard extension (NSExtensionPrincipalClass).
+/// Hosts the SwiftUI keyboard and bridges `textDocumentProxy` to the model.
+final class KeyboardViewController: UIInputViewController, KeyboardHost {
+
+    private lazy var model = KeyboardModel()
+    private lazy var proxyDocument = ProxyDocument(controller: self)
+    private lazy var feedback = KeyFeedbackPlayer()
+    private var hosting: UIHostingController<KeyboardRootView>?
+    private var heightConstraint: NSLayoutConstraint?
+
+    /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
+    /// `UIDevice.playInputClick()` requires.
+    override func loadView() {
+        view = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        model.host = self
+        // Events go out only with Full Access and the account's analytics consent (copied
+        // into the App Group by the app); otherwise they are dropped, never queued.
+        #if DEBUG
+        let device = Analytics.Device.current(debug: true)
+        #else
+        let device = Analytics.Device.current()
+        #endif
+        let consent = AnalyticsConsent()
+        Analytics.shared.configure(api: APIClient(), device: device, canSend: { [weak self] in
+            (self?.hasFullAccess ?? false) && consent.isGranted
+        }, identified: { consent.isGranted })
+
+        let hosting = UIHostingController(rootView: KeyboardRootView(model: model, assistant: model.assistant))
+        self.hosting = hosting
+        hosting.view.backgroundColor = .clear
+        hosting.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(hosting)
+        view.addSubview(hosting.view)
+        hosting.didMove(toParent: self)
+
+        NSLayoutConstraint.activate([
+            hosting.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hosting.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            hosting.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hosting.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        // Just below required, so iOS can still shrink us (e.g. on rotation) without a conflict.
+        model.applySettings()
+        let height = view.heightAnchor.constraint(equalToConstant: CGFloat(model.sizing.totalHeight))
+        height.priority = UILayoutPriority(999)
+        height.isActive = true
+        heightConstraint = height
+        // The height follows the page, the settings and the ✨ panel (120 pt taller while it shows),
+        // set in the same pass as the change so SwiftUI never lays out in the old height.
+        model.onSizingChange = { [weak self] _ in self?.updateHeight() }
+    }
+
+    /// The model's height, but in landscape or on a small phone the ✨ panel's extra 120 pt gives
+    /// way so the keyboard stays within 60 % of the screen (the keys themselves are never cut).
+    private func updateHeight() {
+        let sizing = model.sizing
+        let screen = view.window?.windowScene?.screen.bounds.height ?? UIScreen.main.bounds.height
+        let cap = max(sizing.totalHeight - sizing.bodyHeight + sizing.keysHeight, Double(screen) * 0.6)
+        let height = CGFloat(min(sizing.totalHeight, cap))
+        guard let constraint = heightConstraint, constraint.constant != height else { return }
+        constraint.constant = height
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // The switches may have changed in the app while the keyboard was hidden.
+        feedback.reload(hasFullAccess: hasFullAccess)
+        model.applySettings()
+        updateHeight()
+        applyTheme()
+        // Default Rewrite style / Translate to may have changed in the app.
+        model.assistant.loadPreferences()
+        model.refresh()
+        // The OS doesn't tell a keyboard which app it is in, so no `host_app`.
+        Analytics.shared.track(.keyboardOpened, atMostEvery: 10 * 60, screen: "keyboard")
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // As Android does when the keyboard hides: the next field opens on the keys, so nothing is
+        // sent for a field the user didn't open ✨ in.
+        model.showingAssistant = false
+        model.showingEmoji = false
+        model.showingClipboard = false  // clips don't stay on screen for the next field
+        model.assistant.panelClosed()
+        Task { await Analytics.shared.flush() }
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        applyTheme()  // each text field can ask for its own keyboardAppearance
+        model.refresh()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        applyTheme()
+    }
+
+    /// Dark or light keys: the host's `keyboardAppearance` first, then the system.
+    /// The override goes on the hosting controller only, so `traitCollection`
+    /// here keeps reporting the system setting.
+    private func applyTheme() {
+        let request: KeyboardTheme.HostRequest
+        switch textDocumentProxy.keyboardAppearance ?? .default {
+        case .dark: request = .dark  // `.alert` is the same value
+        case .light: request = .light
+        default: request = .default
+        }
+        let theme = KeyboardTheme.resolve(host: request, systemIsDark: traitCollection.userInterfaceStyle == .dark)
+        let style: UIUserInterfaceStyle = theme == .dark ? .dark : .light
+        if hosting?.overrideUserInterfaceStyle != style { hosting?.overrideUserInterfaceStyle = style }
+    }
+
+    // MARK: - KeyboardHost
+    // `hasFullAccess`, `needsInputModeSwitchKey` and `advanceToNextInputMode()`
+    // come from UIInputViewController.
+
+    var document: TextDocument { proxyDocument }
+
+    var selectedText: String? { textDocumentProxy.selectedText }
+
+    /// Read from the field's traits each time: a "Show password" toggle can change them.
+    /// Content types are matched with UIKit's constants here, and by raw value in YiglyCore.
+    var fieldPrivacy: FieldPrivacy {
+        let proxy = textDocumentProxy
+        let contentType = proxy.textContentType ?? nil
+        let secret = contentType.map { Self.secretContentTypes.contains($0) } ?? false
+        return FieldPrivacy.of(isSecure: (proxy.isSecureTextEntry ?? false) || secret,
+                               contentType: contentType?.rawValue,
+                               keyboardType: proxy.keyboardType?.rawValue,
+                               autocorrectionOff: proxy.autocorrectionType == .no)
+    }
+
+    /// Passwords, one-time codes and card details (IOS-1).
+    private static let secretContentTypes: Set<UITextContentType> = {
+        var types: Set<UITextContentType> = [.password, .newPassword, .oneTimeCode, .creditCardNumber]
+        if #available(iOS 17.0, *) {
+            types.formUnion([.creditCardSecurityCode, .creditCardExpiration, .creditCardExpirationMonth,
+                             .creditCardExpirationYear, .creditCardName, .creditCardGivenName,
+                             .creditCardMiddleName, .creditCardFamilyName, .creditCardType])
+        }
+        return types
+    }()
+
+    func playKeyFeedback() { feedback.keyPressed() }
+
+    func playHaptic() { feedback.haptic() }
+
+    /// The pasteboard's change count when it was last read, kept in the App Group so an item the
+    /// user removed isn't added again the next time the keyboard opens.
+    private static let clipboardChangeCountKey = "clipboardChangeCount"
+
+    /// Called only when the user opens the 📋 page. `changeCount` and `hasStrings` don't read the
+    /// content; `string` is read only when something new was copied. Items marked concealed (password
+    /// managers set `org.nspasteboard.ConcealedType`) are skipped, as Android skips sensitive clips.
+    func newlyCopiedText() -> String? {
+        guard hasFullAccess else { return nil }
+        let pasteboard = UIPasteboard.general
+        let defaults = KeyboardSettings.sharedDefaults
+        let count = pasteboard.changeCount
+        guard defaults.integer(forKey: Self.clipboardChangeCountKey) != count else { return nil }
+        defaults.set(count, forKey: Self.clipboardChangeCountKey)
+        guard pasteboard.hasStrings else { return nil }
+        // nspasteboard.org markers for passwords and one-time or generated values, and 1Password's type.
+        let concealed = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
+                         "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword"]
+        if pasteboard.types.contains(where: concealed.contains) { return nil }
+        return pasteboard.string
+    }
+
+    /// Opens the app on Settings. `UIApplication.open` is unavailable to extensions at compile time
+    /// and `extensionContext?.open` only works for widgets, so, like other keyboards, this finds the
+    /// `UIApplication` in the responder chain and calls `openURL:options:completionHandler:` through
+    /// the Objective-C runtime. Does nothing if that method is missing.
+    func openSettings() {
+        let url = AppDeepLink.keyboardSettings.url
+        let selector = NSSelectorFromString("openURL:options:completionHandler:")
+        var responder: UIResponder? = self
+        while let current = responder {
+            if current is UIApplication, current.responds(to: selector) {
+                typealias OpenURL = @convention(c) (AnyObject, Selector, NSURL, NSDictionary,
+                                                     (@convention(block) (Bool) -> Void)?) -> Void
+                let open = unsafeBitCast(current.method(for: selector), to: OpenURL.self)
+                open(current, selector, url as NSURL, NSDictionary(), nil)
+                return
+            }
+            responder = current.next
+        }
+    }
+
+    var returnKeyLabel: String {
+        switch textDocumentProxy.returnKeyType ?? .default {
+        case .go: return "go"
+        case .search, .google, .yahoo: return "search"
+        case .send: return "send"
+        case .done: return "done"
+        case .next: return "next"
+        case .join: return "join"
+        case .route: return "route"
+        default: return "return"
+        }
+    }
+}
+
+/// The keyboard's root view. Adopting `UIInputViewAudioFeedback` is what lets
+/// `playInputClick()` make a sound; iOS still plays it only if the user has
+/// Keyboard Clicks on (Settings › Sounds & Haptics) and the keyboard has Full Access.
+final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+}
+
+/// Key clicks and light haptics, following the app's switches (App Group
+/// `soundEnabled` / `hapticsEnabled`, default on). Without Full Access iOS
+/// blocks both, so nothing is attempted.
+@MainActor
+final class KeyFeedbackPlayer {
+    private var settings = KeyFeedbackSettings(sound: false, haptics: false)
+    private lazy var impact = UIImpactFeedbackGenerator(style: .light)
+
+    func reload(hasFullAccess: Bool) {
+        // Without Full Access the App Group can't be read; skip the lookup.
+        let defaults = hasFullAccess ? UserDefaults(suiteName: AppConfig.appGroupID) : nil
+        settings = KeyFeedbackSettings(defaults: defaults).effective(hasFullAccess: hasFullAccess)
+        if settings.haptics { impact.prepare() }
+    }
+
+    func keyPressed() {
+        if settings.sound { UIDevice.current.playInputClick() }
+        haptic()
+    }
+
+    func haptic() {
+        guard settings.haptics else { return }
+        impact.impactOccurred()
+        impact.prepare()
+    }
+}
+
+/// `UITextDocumentProxy` seen through YiglyCore's `TextDocument`.
+@MainActor
+final class ProxyDocument: TextDocument {
+    private unowned let controller: UIInputViewController
+
+    init(controller: UIInputViewController) {
+        self.controller = controller
+    }
+
+    private var proxy: UITextDocumentProxy { controller.textDocumentProxy }
+
+    var textBeforeCursor: String { proxy.documentContextBeforeInput ?? "" }
+    var textAfterCursor: String { proxy.documentContextAfterInput ?? "" }
+
+    func moveCursor(by offset: Int) { proxy.adjustTextPosition(byCharacterOffset: offset) }
+    func deleteBackward() { proxy.deleteBackward() }
+    func insertText(_ text: String) { proxy.insertText(text) }
+}

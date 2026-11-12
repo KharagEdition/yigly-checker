@@ -1,3 +1,4 @@
+import type { StoredTier } from '../domain/plans';
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export interface JwtPayload {
@@ -55,17 +56,28 @@ export interface GrammarCorrectionAi {
   group_id?: string;         // AI may not always provide this
 }
 
+/**
+ * Token-optimized grammar response from the model.
+ *
+ * The model now returns ONLY `fixed_text` (+ honorific_register). The
+ * per-error `corrections[]` array is reconstructed server-side by diffing the
+ * original text against `fixed_text` (see utils/grammar-diff.ts), which removes
+ * the largest output-token cost in the grammar feature.
+ */
 export interface GrammarAiResponse {
-  /** @deprecated Removed from prompt to save tokens — use sanitizedText instead */
-  original_text?: string;
-  /** @deprecated Removed from prompt — use detectedLang instead */
-  language?: string;
-  is_correct: boolean;
-  corrections: GrammarCorrectionAi[];
   fixed_text: string;
-  /** @deprecated Removed from prompt to save output tokens */
-  suggestions?: string[];
+  /** Tibetan honorific register; cannot be derived from a diff. */
   honorific_register?: string;
+  /** @deprecated Removed from prompt — derived from diff (corrections.length === 0). */
+  is_correct?: boolean;
+  /** @deprecated Removed from prompt — corrections are now computed server-side. */
+  corrections?: GrammarCorrectionAi[];
+  /** @deprecated Removed from prompt to save tokens. */
+  original_text?: string;
+  /** @deprecated Removed from prompt — use detectedLang instead. */
+  language?: string;
+  /** @deprecated Removed from prompt to save output tokens. */
+  suggestions?: string[];
 }
 
 // ─── Tone ─────────────────────────────────────────────────────────────────────
@@ -101,6 +113,10 @@ export interface AiMeta {
   model: string;
   provider: string;
   processingTimeMs: number;
+  /** The answer came from the cache: a confirmed answer (the model gave it CONFIRMATIONS_NEEDED times). */
+  cached?: boolean;
+  /** Fingerprint of the prompt, model and rules behind this answer; a client keys its own copy by it. */
+  cacheVersion?: string;
   inputTokens?: number;
   outputTokens?: number;
 }
@@ -120,6 +136,7 @@ export interface ApiError {
     statusCode: number;
     request_id?: string;
     stack?: string;
+    details?: Record<string, unknown>;
   };
 }
 
@@ -192,12 +209,23 @@ export interface FirestoreUser {
   fcmToken?: string;
   createdAt: FirebaseFirestore.Timestamp;
   lastSeenAt: FirebaseFirestore.Timestamp;
-  /** User tier for token-based quota system */
-  tier?: UserTier;
+  /** Plan: free | starter | premium ('paid' is the old name for premium). */
+  tier?: StoredTier;
   /** When the user was assigned this tier */
   tierSince?: string;
+  /** False until an email+password user opens the verification link (Google users are verified). */
+  emailVerified?: boolean;
+  /** Firebase sign-in provider of the last login: google.com, password, apple.com, … */
+  signInProvider?: string;
   /** When the tier expires (for temporary tier assignments) */
   tierExpiresAt?: string;
+  /** What the user may do. Absent on older accounts = 'user'. */
+  role?: import('../domain/access').UserRole;
+  /** Group the user belongs to (limits and tier come from the group). */
+  groupId?: string;
+  /** Changes on sign-out; refresh tokens issued with another value are refused. Absent = ''. */
+  tokenGen?: string;
+  schemaVersion?: number;
 }
 
 export interface FirestoreDocument {
@@ -208,4 +236,8 @@ export interface FirestoreDocument {
   lastEdited: number;
   corrections: number;
   userId: string;
+  /** Formatted version from the web editor (serialized TipTap JSON). Optional; `content` is the plain text. */
+  richContent?: string;
+  /** Whitespace-separated words in `content`, kept for /v1/user/stats. Missing on older documents. */
+  wordCount?: number;
 }

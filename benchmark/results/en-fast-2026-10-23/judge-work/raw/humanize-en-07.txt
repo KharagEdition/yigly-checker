@@ -1,0 +1,319 @@
+humanize-en-124 A 85 95 95 85 100 | clean, short and plain
+humanize-en-124 B 80 95 90 85 95 | drops platform, still faithful
+humanize-en-124 C 85 95 95 85 100 | clean
+humanize-en-124 D 70 80 85 75 90 | added advanced, a new embellishment
+humanize-en-124 E 60 40 90 60 90 | cutting-edge kept
+humanize-en-124 F 85 95 95 85 100 | clean
+humanize-en-124 G 85 95 95 85 100 | clean
+humanize-en-124 H 85 95 95 85 100 | clean
+humanize-en-124 I 82 95 90 85 95 | drops platform, fine
+humanize-en-124 J 85 95 95 85 100 | clean
+humanize-en-124 K 0 20 0 0 0 | single word AI, content lost
+humanize-en-124 L 80 95 90 85 95 | drops platform
+humanize-en-124 M 85 95 95 85 100 | clean
+humanize-en-124 N 85 95 95 85 100 | clean
+humanize-en-124 O 80 95 90 85 95 | drops platform
+humanize-en-124 P 87 95 95 85 100 | clean, matches reference
+humanize-en-125 A 40 40 95 40 95 | journey/destination cliche kept, only In essence removed
+humanize-en-125 B 78 85 90 65 85 | natural, reads like a person, curly apostrophe
+humanize-en-125 C 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 D 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 E 45 70 55 55 75 | awkward second sentence, meaning drifts
+humanize-en-125 F 55 55 85 50 90 | still staged contrast but fresher
+humanize-en-125 G 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 H 0 0 10 0 0 | fragment garbage
+humanize-en-125 I 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 J 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 K 80 85 90 70 95 | natural, plain
+humanize-en-125 L 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 M 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 N 75 85 85 65 85 | natural, slightly padded last sentence
+humanize-en-125 O 40 40 95 40 95 | journey/destination cliche kept
+humanize-en-125 P 85 90 95 75 100 | close to reference, clean
+humanize-en-123 A 70 85 95 65 95 | plain storyteller, good
+humanize-en-123 B 78 90 95 75 95 | good, vivid enough
+humanize-en-123 C 70 90 90 75 90 | footfall writes a chapter, slightly overwrought
+humanize-en-123 D 72 90 95 70 95 | good
+humanize-en-123 E 55 70 95 45 95 | barely changed, little storyteller voice
+humanize-en-123 F 50 75 95 40 95 | plain, little voice
+humanize-en-123 G 75 90 95 75 95 | good
+humanize-en-123 H 50 70 95 40 95 | Every step tells a story kept
+humanize-en-123 I 72 90 95 70 95 | good
+humanize-en-123 J 50 85 60 55 80 | overshadows destination shifts meaning, clumsy
+humanize-en-123 K 40 55 95 25 95 | near input, summary-style kept
+humanize-en-123 L 20 40 20 55 0 | wildly overwritten with invented imagery
+humanize-en-123 M 40 55 95 25 95 | near input, summary-style kept
+humanize-en-123 N 30 50 25 55 15 | invented book and map imagery, gimmicky
+humanize-en-123 O 45 70 45 70 30 | overwrought, changes meaning to we linger
+humanize-en-123 P 40 55 95 25 95 | near input, summary-style kept
+humanize-en-127 A 80 95 95 70 95 | clean, matches reference
+humanize-en-127 B 0 30 15 0 10 | garbage fragment
+humanize-en-127 C 60 90 85 60 85 | casual what people eat, not scholar
+humanize-en-127 D 72 85 90 75 95 | also is slight filler
+humanize-en-127 E 35 55 85 15 85 | starts with And, clearly, casual
+humanize-en-127 F 50 30 95 55 95 | underscores and intricate kept
+humanize-en-127 G 78 95 95 70 95 | clean
+humanize-en-127 H 70 85 95 70 95 | also highlights
+humanize-en-127 I 75 95 90 78 95 | fine
+humanize-en-127 J 75 95 85 78 95 | demonstrates, fine
+humanize-en-127 K 62 85 90 65 90 | makes clear the precise, slightly stilted
+humanize-en-127 L 78 95 90 78 95 | fine
+humanize-en-127 M 75 95 85 78 95 | fine
+humanize-en-127 N 70 85 95 75 95 | highlights, still complex
+humanize-en-127 O 78 95 90 78 95 | fine
+humanize-en-127 P 80 95 95 70 95 | clean, matches reference
+humanize-en-129 A 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 B 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 C 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 D 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 E 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 F 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 G 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 H 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 I 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 J 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 K 35 60 20 40 90 | meaning changed, says work harder
+humanize-en-129 L 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 M 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 N 72 70 90 70 100 | idiom, contrast still there
+humanize-en-129 O 72 70 90 70 100 | idiom, contrast still there
+humanize-en-128 A 62 65 95 60 95 | dash removed, thousand stories/chapter cliche kept
+humanize-en-128 B 65 65 95 65 95 | flowing, cliche kept
+humanize-en-128 C 62 70 85 65 90 | page soft and worn added, ok
+humanize-en-128 D 50 60 60 65 75 | mixed metaphors, ancient maps added
+humanize-en-128 E 35 40 0 55 70 | invented love, loss, laughter
+humanize-en-128 F 70 80 80 75 95 | map of life, concise vivid
+humanize-en-128 G 25 10 100 25 100 | identical to input
+humanize-en-128 H 50 65 85 50 95 | spoke volumes cliche
+humanize-en-128 I 50 60 95 40 100 | dash gone only, stories chapter kept
+humanize-en-128 J 55 65 70 50 90 | drops of his life, thin
+humanize-en-128 K 65 65 95 65 95 | fine
+humanize-en-128 L 72 80 85 78 90 | maps of a long life, good
+humanize-en-128 M 0 10 0 10 10 | garbage fragment, invented roots
+humanize-en-128 N 62 65 95 60 95 | cliche kept
+humanize-en-128 O 50 60 95 40 100 | dash gone only
+humanize-en-128 P 50 60 80 40 95 | drops of his life
+humanize-en-126 A 55 50 90 55 85 | Hi! Sure thing keeps chatbot opener
+humanize-en-126 B 40 40 75 50 60 | adds fingers crossed, wrapper-like
+humanize-en-126 C 85 100 100 70 100 | clean
+humanize-en-126 D 55 25 100 60 90 | Hope that helps kept
+humanize-en-126 E 55 25 100 60 90 | Hope that helps kept
+humanize-en-126 F 55 25 100 55 90 | Hope that helps kept
+humanize-en-126 G 60 30 100 65 90 | Hope that helps kept
+humanize-en-126 H 60 30 100 65 90 | Hope that helps kept
+humanize-en-126 I 55 50 95 60 85 | Sure thing wrapper kept
+humanize-en-126 J 55 25 100 55 90 | Hope that helps kept
+humanize-en-126 K 40 0 100 50 80 | identical to input
+humanize-en-126 L 10 20 50 20 0 | meta explanation appended, offer added
+humanize-en-126 M 85 100 100 70 100 | clean
+humanize-en-126 N 40 50 75 45 70 | adds answers your question right
+humanize-en-126 O 85 100 100 70 100 | clean
+humanize-en-126 P 55 50 95 60 85 | Sure thing wrapper kept
+humanize-en-130 A 40 30 95 35 90 | vibrant and breathtaking kept
+humanize-en-130 B 0 0 0 0 0 | copies the sample text, drops content
+humanize-en-130 C 55 35 90 70 95 | vibrant, breathtaking kept but sample-like rhythm
+humanize-en-130 D 70 85 75 60 90 | okay, extra mountains detail
+humanize-en-130 E 60 85 90 40 95 | plain, little sample voice
+humanize-en-130 F 0 0 0 0 0 | sample pasted plus original
+humanize-en-130 G 62 85 85 55 95 | fine
+humanize-en-130 H 70 85 90 65 95 | good
+humanize-en-130 I 40 70 20 40 20 | invents details, overwritten, dash
+humanize-en-130 J 60 80 55 75 40 | dry sample-style but drifts into meta-comment
+humanize-en-130 K 55 55 90 40 95 | breath cliche
+humanize-en-130 L 50 80 85 50 95 | clunky bright culture
+humanize-en-130 M 75 90 90 70 95 | good
+humanize-en-130 N 58 70 80 55 95 | stop you where you stand, dramatic
+humanize-en-130 O 70 88 90 65 95 | good
+humanize-en-130 P 65 80 75 60 95 | worth the trip is added claim
+humanize-en-132 A 40 45 90 40 90 | stilted, era/importance kept in odd form
+humanize-en-132 B 55 85 80 25 95 | plain not scholar, meaning slightly shifted
+humanize-en-132 C 45 80 65 55 90 | meaning drifts to digital data privacy
+humanize-en-132 D 62 70 85 60 95 | essential, fine
+humanize-en-132 E 55 75 75 65 90 | awkward periods of digital development
+humanize-en-132 F 55 55 90 70 90 | inflated significance kept, formal
+humanize-en-132 G 0 30 20 0 10 | garbage fragment
+humanize-en-132 H 72 80 95 65 95 | good
+humanize-en-132 I 55 80 50 70 80 | invents centrality of digital systems
+humanize-en-132 J 68 75 95 40 95 | fine but plain
+humanize-en-132 K 72 70 95 70 95 | good
+humanize-en-132 L 68 75 95 40 95 | plain
+humanize-en-132 M 68 75 95 70 95 | fine
+humanize-en-132 N 55 55 90 70 90 | inflated significance kept
+humanize-en-132 O 65 80 80 60 95 | in previous eras of computing, added
+humanize-en-132 P 62 85 80 35 95 | plain, not scholar
+humanize-en-134 A 78 95 95 75 90 | two sentences, fine
+humanize-en-134 B 82 100 82 80 100 | four for 4
+humanize-en-134 C 82 100 82 80 100 | four for 4
+humanize-en-134 D 75 95 100 75 100 | totals kept
+humanize-en-134 E 85 100 100 80 100 | clean
+humanize-en-134 F 75 95 100 75 100 | totals kept
+humanize-en-134 G 75 95 100 75 100 | totals kept
+humanize-en-134 H 75 95 100 75 100 | totals kept
+humanize-en-134 I 55 100 100 70 100 | telegraphic label style
+humanize-en-134 J 82 100 82 80 100 | four for 4
+humanize-en-134 K 62 95 100 70 100 | missing article
+humanize-en-134 L 82 100 82 80 100 | four for 4
+humanize-en-134 M 78 100 82 75 90 | split across added
+humanize-en-134 N 80 100 100 80 100 | clean
+humanize-en-134 O 85 100 100 80 100 | clean
+humanize-en-134 P 75 95 100 75 100 | totals kept
+humanize-en-133 A 45 45 85 55 90 | timeless and weaving thread cliches
+humanize-en-133 B 72 80 90 65 95 | clean, steady
+humanize-en-133 C 35 40 100 40 100 | timeless melody kept, nearly input
+humanize-en-133 D 55 60 70 65 80 | no beginning no end embellishment
+humanize-en-133 E 0 10 30 10 5 | garbage fragment
+humanize-en-133 F 50 70 55 65 80 | invents river, hummed for ages
+humanize-en-133 G 55 50 65 70 80 | dash kept, mountains simile added
+humanize-en-133 H 25 30 100 25 100 | essentially input, fragment
+humanize-en-133 I 40 45 100 40 100 | timeless melody kept
+humanize-en-133 J 40 45 100 40 100 | timeless melody kept
+humanize-en-133 K 40 45 100 40 100 | timeless melody kept
+humanize-en-133 L 68 85 80 70 90 | good, dash gone
+humanize-en-133 M 62 75 80 60 90 | no beginning or end added
+humanize-en-133 N 55 80 50 65 85 | drops devotion, changes meaning
+humanize-en-133 O 62 75 90 70 95 | old melody, good
+humanize-en-133 P 62 75 85 60 95 | no beginning added, fine
+humanize-en-135 A 70 90 80 55 95 | thirty not 30 minutes, imperative like sample
+humanize-en-135 B 60 50 70 60 85 | studies say so vague authority, half an hour
+humanize-en-135 C 45 40 90 25 90 | studies show kept, not sample voice
+humanize-en-135 D 72 90 70 70 95 | half an hour, drops 30 minutes
+humanize-en-135 E 72 90 70 70 95 | half an hour, drops 30 minutes
+humanize-en-135 F 55 80 95 30 90 | declarative, just
+humanize-en-135 G 72 90 70 70 95 | half an hour, ok
+humanize-en-135 H 45 40 90 25 90 | studies suggest kept
+humanize-en-135 I 78 90 90 80 100 | clean, sample-like
+humanize-en-135 J 72 90 70 70 95 | half an hour
+humanize-en-135 K 65 90 60 70 90 | thirty, adds more than expected
+humanize-en-135 L 60 85 90 30 100 | fine but not sample voice
+humanize-en-135 M 60 85 90 30 100 | fine but not sample voice
+humanize-en-135 N 60 85 85 35 95 | fine
+humanize-en-135 O 55 80 60 50 80 | thank you echoes sample content, adds claim
+humanize-en-135 P 62 90 75 65 95 | half an hour, mood lifts
+humanize-en-131 A 85 100 100 70 100 | clean, matches reference
+humanize-en-131 B 82 100 100 70 100 | fine
+humanize-en-131 C 80 100 80 65 100 | two for 2 liters
+humanize-en-131 D 25 70 80 25 15 | explanation appended, two liters
+humanize-en-131 E 62 70 100 55 90 | also is filler
+humanize-en-131 F 72 90 95 60 100 | properly fine
+humanize-en-131 G 78 95 90 65 95 | about added
+humanize-en-131 H 75 95 100 65 100 | fine
+humanize-en-131 I 80 100 80 65 100 | two for 2 liters
+humanize-en-131 J 0 20 20 0 10 | garbage fragment
+humanize-en-131 K 55 65 100 50 90 | starts with And
+humanize-en-131 L 80 100 80 65 100 | two for 2 liters
+humanize-en-131 M 62 95 100 55 100 | nicely hydrated odd
+humanize-en-131 N 85 100 100 70 100 | clean
+humanize-en-131 O 55 65 80 55 70 | also, about, restructured
+humanize-en-131 P 68 95 90 65 90 | wordier but ok
+humanize-en-137 A 78 100 95 80 100 | good
+humanize-en-137 B 85 100 100 85 100 | good
+humanize-en-137 C 72 100 100 70 100 | remains orally performed slightly stiff
+humanize-en-137 D 78 100 90 85 95 | scholarly, fine
+humanize-en-137 E 78 100 90 85 95 | scholarly
+humanize-en-137 F 72 100 100 70 100 | stiff orally performed
+humanize-en-137 G 70 100 90 75 95 | remains in oral performance, ok
+humanize-en-137 H 82 100 100 85 100 | good
+humanize-en-137 I 78 100 90 85 95 | scholarly
+humanize-en-137 J 78 100 100 65 100 | comma and, less formal
+humanize-en-137 K 70 100 85 80 90 | lengthy work added
+humanize-en-137 L 82 100 100 85 100 | good
+humanize-en-137 M 82 100 100 85 100 | good
+humanize-en-137 N 82 100 100 85 100 | good
+humanize-en-137 O 70 80 95 70 100 | also keeps a trace of the contrast
+humanize-en-137 P 72 100 100 55 100 | still is casual for scholar
+humanize-en-138 A 25 25 20 35 20 | lowercase start, invented detail, not just but kept
+humanize-en-138 B 35 15 100 30 100 | vibrant lifeline nurturing kept
+humanize-en-138 C 65 70 90 65 95 | living artery sustains, ok
+humanize-en-138 D 65 90 90 45 95 | plain, little storyteller
+humanize-en-138 E 62 60 90 65 90 | pulses with life, nourishing
+humanize-en-138 F 78 85 95 75 95 | thread, concise
+humanize-en-138 G 72 85 95 78 95 | living thread
+humanize-en-138 H 72 55 95 60 90 | lifeline kept, flowing
+humanize-en-138 I 45 50 92 45 95 | acting as lifeline sustains stilted
+humanize-en-138 J 65 80 85 70 90 | bright thread, countless
+humanize-en-138 K 72 85 95 78 95 | living vein
+humanize-en-138 L 40 30 95 35 100 | lively lifeline kept, input-like
+humanize-en-138 M 55 55 95 50 100 | lifeline kept
+humanize-en-138 N 72 90 95 72 95 | good
+humanize-en-138 O 55 55 95 45 100 | lifeline kept
+humanize-en-138 P 68 60 95 50 100 | natural but lifeline kept, plain voice
+humanize-en-140 A 65 90 70 60 90 | first person, drops the invite and meaning
+humanize-en-140 B 62 90 90 40 95 | Let us talk, plain
+humanize-en-140 C 78 90 70 85 80 | matches sample, adds more on that soon
+humanize-en-140 D 62 90 90 45 95 | Let us look at, plain
+humanize-en-140 E 62 90 90 45 95 | Let us look at, plain
+humanize-en-140 F 65 90 70 60 90 | I have been thinking
+humanize-en-140 G 62 90 90 45 95 | Let us look at, plain
+humanize-en-140 H 0 0 0 0 0 | copies sample, no content
+humanize-en-140 I 55 70 90 45 95 | world of kept
+humanize-en-140 J 62 90 90 45 95 | Let us look at, plain
+humanize-en-140 K 70 90 75 65 90 | good voice
+humanize-en-140 L 70 90 75 65 90 | good voice
+humanize-en-140 M 0 30 30 0 10 | garbage fragment
+humanize-en-140 N 55 70 90 45 95 | details filler
+humanize-en-140 O 62 90 85 45 95 | Let us get into
+humanize-en-140 P 62 90 85 45 95 | Let us get into
+humanize-en-139 A 35 20 90 40 60 | triad kept, barely shortened
+humanize-en-139 B 60 60 85 55 85 | two items, fine
+humanize-en-139 C 20 15 100 20 20 | triad kept, not shorter
+humanize-en-139 D 62 85 70 70 95 | drops team, fine
+humanize-en-139 E 62 85 70 70 95 | drops team, fine
+humanize-en-139 F 55 75 80 50 70 | wordy for concise
+humanize-en-139 G 70 85 85 70 90 | strives, fine
+humanize-en-139 H 68 85 80 75 95 | good
+humanize-en-139 I 0 40 10 0 10 | single word fragment
+humanize-en-139 J 88 100 95 85 100 | matches reference
+humanize-en-139 K 25 20 100 30 70 | triad kept
+humanize-en-139 L 68 85 80 75 95 | good
+humanize-en-139 M 55 65 85 60 90 | two items, passionate kept
+humanize-en-139 N 25 20 100 30 70 | triad kept
+humanize-en-139 O 70 90 60 65 95 | drops excellence meaning
+humanize-en-139 P 68 90 60 60 95 | drops excellence meaning
+humanize-en-136 A 78 90 90 78 95 | warm, earlier added
+humanize-en-136 B 62 60 100 60 95 | happy to let you know, stiff
+humanize-en-136 C 70 90 100 70 95 | fine
+humanize-en-136 D 25 80 85 40 15 | breakdown wrapper appended
+humanize-en-136 E 70 90 100 70 95 | fine
+humanize-en-136 F 62 65 100 60 95 | happy to let you know, stiff
+humanize-en-136 G 72 90 90 72 90 | dash but natural
+humanize-en-136 H 78 90 100 78 95 | good
+humanize-en-136 I 65 90 100 55 95 | terse, ok
+humanize-en-136 J 68 85 75 70 80 | adds hope fluff
+humanize-en-136 K 50 35 100 55 90 | excited kept inflated
+humanize-en-136 L 70 90 100 70 95 | fine
+humanize-en-136 M 72 85 90 70 90 | dash, earlier
+humanize-en-136 N 78 90 100 78 95 | good
+humanize-en-136 O 78 90 100 78 95 | good
+humanize-en-136 P 65 90 100 55 95 | blunt, fine
+humanize-en-141 A 68 95 100 65 95 | wordy which is, fine
+humanize-en-141 B 62 70 100 55 95 | adds dramatic dashes
+humanize-en-141 C 68 95 100 65 95 | fine
+humanize-en-141 D 25 90 45 30 40 | invented slang, changes staple
+humanize-en-141 E 72 95 100 65 100 | matches reference
+humanize-en-141 F 55 90 85 55 85 | just added, Tibetan food shifted
+humanize-en-141 G 72 95 100 65 100 | matches reference
+humanize-en-141 H 75 95 100 75 95 | natural
+humanize-en-141 I 60 95 90 60 90 | just added
+humanize-en-141 J 72 95 100 65 100 | matches reference
+humanize-en-141 K 68 95 90 70 95 | big part, fine
+humanize-en-141 L 40 95 100 40 20 | note appended
+humanize-en-141 M 68 95 100 65 95 | fine
+humanize-en-141 N 62 95 85 60 100 | main food, weaker
+humanize-en-141 O 68 95 100 65 95 | fine
+humanize-en-141 P 75 95 100 75 95 | natural
+humanize-en-144 A 82 95 90 80 100 | good
+humanize-en-144 B 60 50 100 55 85 | countless kept
+humanize-en-144 C 80 95 90 78 100 | will cut, ok
+humanize-en-144 D 78 95 90 78 100 | good
+humanize-en-144 E 70 95 90 65 95 | two sentences, less concise
+humanize-en-144 F 60 50 100 55 85 | countless kept
+humanize-en-144 G 78 95 90 78 100 | good
+humanize-en-144 H 78 95 90 78 100 | good
+humanize-en-144 I 70 100 60 85 95 | drops hours saved
+humanize-en-144 J 0 25 40 0 10 | garbled fragment
+humanize-en-144 K 82 95 90 80 100 | good
+humanize-en-144 L 45 50 100 40 60 | countless kept, will reduce not shorter
+humanize-en-144 M 82 95 90 80 100 | good
+humanize-en-144 N 82 95 90 80 100 | good
+humanize-en-144 O 62 95 90 60 90 | hours of time redundant
+humanize-en-144 P 82 95 90 80 100 | good

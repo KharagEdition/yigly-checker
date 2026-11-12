@@ -1,0 +1,47 @@
+grammar-bo-049 A 25 100 100 35 | honorific left, shad added but tsheg missing after ང
+grammar-bo-049 D,E,M,P,Q,V,AD,AN 75 100 100 75 | honorific fixed, shad added without tsheg after ང
+grammar-bo-049 G 50 75 100 55 | punctuation fixed, honorific left, needless genitive ཞོགས་པའི
+grammar-bo-049 H,AG 50 100 100 60 | punctuation fixed, honorific ལངས left
+grammar-bo-049 I 60 40 75 35 | honorific fixed, stray འདས added
+grammar-bo-049 L 15 0 10 20 | rewritten: sleep/sit verbs, meaning changed
+grammar-bo-049 AA 100 50 90 55 | both fixed but typo ཞགས introduced
+grammar-bo-049 AF 70 70 95 55 | honorific fixed, wrong ergative added, tsheg missing before shad
+grammar-bo-049 AK 95 75 95 85 | honorific fixed, ending changed to literary སོ with double shad
+grammar-bo-050 A 75 65 95 60 | honorific fixed but ending གྱི wrong allomorph, needless ཀྱིས
+grammar-bo-050 B 60 50 80 45 | verb fixed, ending གི wrong, ཞལ་ལག changed to wrong ཞལ་ཕྱག
+grammar-bo-050 C 100 60 95 85 | fixed, needless ཀྱིས and ཞལ་ཟས substitution
+grammar-bo-050 D,I,N,P,Q,T,AE,AL 75 100 100 70 | verb fixed, ending གི wrong after ས (should be ཀྱི)
+grammar-bo-050 E 0 50 60 25 | not fixed, wrong genitive ཀྱི added
+grammar-bo-050 F,M,O,S,Z,AB,AF,AK,AN 0 100 100 50 | unchanged, error left
+grammar-bo-050 G 60 50 75 45 | dropped ཞལ་ལག, ending གི wrong
+grammar-bo-050 H 0 50 85 40 | not fixed, ending reworded, dropped རེད
+grammar-bo-050 L 100 75 100 90 | fixed, needless ཞལ་ཟས synonym
+grammar-bo-050 R,Y 100 75 100 90 | fixed, needless ergative ཀྱིས
+grammar-bo-050 V 0 75 90 40 | not fixed, dropped རེད
+grammar-bo-050 W 100 75 90 85 | fixed, dropped རེད
+grammar-bo-050 X,AM 0 75 90 30 | not fixed, ending made wrong གིས
+grammar-bo-050 AA 75 75 100 65 | verb fixed, ending གི wrong, needless ཀྱིས
+grammar-bo-050 AD 15 15 50 15 | garbled ཞལ་ཟ་གི་བཞེས་བཞུགས
+grammar-bo-050 AG 0 75 95 45 | not fixed, needless ཀྱིས
+grammar-bo-050 AI 90 60 85 70 | verb fixed, ཞལ་ལག changed to dubious ཞལ་ཕྱག
+grammar-bo-050 AJ 25 25 30 25 | wrong verb གཟིགས (look), ending གི wrong, needless ཀྱིས
+grammar-bo-050 AO 75 50 95 60 | verb fixed, ending གི wrong, needless ཀྱིས and ཞལ་ཟས
+grammar-bo-051 B,D,F,G,H,I,J,K,L,P,Q,R,T,U,V,W,Y,Z,AB,AC,AD,AI,AJ,AL 0 100 100 50 | unchanged, error left
+grammar-bo-051 C,O 0 25 60 20 | not fixed, broke ང་ཚོས into ངས་ཚོས
+grammar-bo-051 E,AE,AG,AO 0 75 100 50 | not fixed, needless སྦྱང to སྦྱོང
+grammar-bo-051 S,AH 100 75 100 90 | fixed, needless སྦྱང to སྦྱོང
+grammar-bo-051 AK 0 75 100 45 | not fixed, shad inserted
+grammar-bo-051 AM 0 40 85 35 | not fixed, reworded with ནས་ཀྱང and བྱ
+grammar-bo-051 AN 70 40 85 75 | restructured with དཀའ་ངལ་ཡོད so ཀྱང fits; added words
+grammar-bo-052 A 0 25 50 40 | not fixed, ན་ནིང replaced by ནི, time lost
+grammar-bo-052 B 0 50 80 40 | not fixed, needless honorific གཟིམ་ཤག
+grammar-bo-052 C,D,G,I,K,O,Q,R,T,U,W,Y,Z,AA,AC,AE,AF,AG,AH,AI,AJ 0 100 100 50 | unchanged, ergative missing
+grammar-bo-052 F 100 40 80 70 | ergative fixed, needless honorifics གཟིམ་ཤག and བཞེངས
+grammar-bo-052 J 0 25 50 25 | not fixed, ན་ནིང corrupted to ན་ང
+grammar-bo-052 L 0 60 85 40 | not fixed, needless honorific བཞེངས
+grammar-bo-052 N 0 25 40 25 | not fixed, dropped verb བརྒྱབ་པ
+grammar-bo-052 V 0 70 90 45 | not fixed, topic ནི added
+grammar-bo-052 X 75 10 25 30 | ergative fixed, ན་ནིང replaced by nonsense, verb changed
+grammar-bo-052 AB 100 40 60 70 | ergative fixed, dropped ན་ནིང (last year)
+grammar-bo-052 AL 0 20 50 15 | not fixed, ན་ནིང mangled, missing tsheg པརེད
+grammar-bo-052 AO 25 75 50 30 | ergative placed on ན་ནིང instead of the doer

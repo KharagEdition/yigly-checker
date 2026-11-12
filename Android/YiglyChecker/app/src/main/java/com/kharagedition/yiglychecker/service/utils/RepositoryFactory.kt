@@ -2,13 +2,15 @@ package com.kharagedition.yiglychecker.service.utils
 
 import android.content.Context
 import com.google.gson.Gson
+import com.kharagedition.yiglychecker.BuildConfig
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
 import com.kharagedition.yiglychecker.data.remote.interceptor.AuthInterceptor
+import com.kharagedition.yiglychecker.data.remote.interceptor.HttpLogging
+import com.kharagedition.yiglychecker.data.remote.interceptor.RequestIdInterceptor
 import com.kharagedition.yiglychecker.data.remote.interceptor.TokenAuthenticator
 import com.kharagedition.yiglychecker.data.repository.AssistantRepositoryImpl
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -32,13 +34,10 @@ object RepositoryFactory {
         val authInterceptor = AuthInterceptor(tokenManager)
         val tokenAuthenticator = TokenAuthenticator(tokenManager, gson)
 
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
-
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
-            .addInterceptor(loggingInterceptor)
+            .addInterceptor(RequestIdInterceptor())
+            .apply { HttpLogging.interceptor(BuildConfig.DEBUG)?.let(::addInterceptor) }
             .authenticator(tokenAuthenticator)
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)

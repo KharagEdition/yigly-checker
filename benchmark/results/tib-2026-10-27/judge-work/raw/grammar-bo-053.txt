@@ -1,0 +1,37 @@
+grammar-bo-209 B 50 50 70 50 | clean control; dropped la-don from a mar
+grammar-bo-209 J 75 75 100 70 | clean control; removed tsheg before shad after nga
+grammar-bo-209 T 50 50 90 50 | clean control; added redundant la after a mar
+grammar-bo-209 U,AJ 40 40 70 40 | clean control; kha par changed to non-word zhal par
+grammar-bo-209 V,AL 100 75 100 95 | a ma la is valid, but needless change to clean control
+grammar-bo-209 AB 60 50 90 55 | clean control; ending changed to nonstandard btangs
+grammar-bo-209 AF 75 25 80 70 | clean control rewritten with unwarranted honorifics khong gnang lags
+grammar-bo-209 AI 80 40 85 75 | clean control; needless honorific khong gis and gnang
+grammar-bo-209 AM 60 40 50 70 | clean control; tense changed to progressive bzhin 'dug
+grammar-bo-210 A 80 60 95 85 | reworded to bden po yin no; valid but added words
+grammar-bo-210 C 80 60 95 85 | reworded to bden po yin; valid but added words
+grammar-bo-210 E,H,J,M,O,P,Q,S,W,X,AB,AK,AL,AN 0 100 100 60 | returned unchanged; final particle not fixed
+grammar-bo-210 F,G,L 50 60 90 55 | ending changed to bden po, lacks copula
+grammar-bo-210 K 0 75 90 50 | not fixed; needless khyod to khyed
+grammar-bo-210 N,T,Y 80 70 95 85 | reworded to bden pa red; valid colloquial fix
+grammar-bo-210 R 100 50 85 70 | fixed; needless honorifics khyed gsungs, double shad
+grammar-bo-210 U,AI 0 55 90 35 | not fixed; honorific gsungs mismatched with plain khyod
+grammar-bo-210 V,AE,AH,AM,AO 0 50 85 45 | not fixed; needless honorifics khyed gsungs
+grammar-bo-210 Z 100 45 85 60 | fixed; needless honorifics, gsung ba wrong tense form
+grammar-bo-210 AC,AD 100 50 85 80 | fixed; needless honorific upgrade khyed gsungs
+grammar-bo-210 AF 20 90 100 35 | changed to to, still wrong allomorph
+grammar-bo-211 A,AH 100 50 90 85 | fixed; reworded to polite zhu gi yod form
+grammar-bo-211 B,D,E,G,H,I,J,O,P,Q,U,V,W,X,Z,AC,AD,AE,AF,AG,AI,AJ,AL,AM,AN,AO 0 100 100 60 | returned unchanged; honorific mtshan not used
+grammar-bo-211 F 0 15 30 15 | not fixed; garbled ming gsungs re red
+grammar-bo-211 R 80 30 70 50 | mtshan fixed but reworded awkwardly to zhes zhu bar dgos
+grammar-bo-211 S 0 50 95 45 | not fixed; reworded to colloquial zer
+grammar-bo-211 Y 100 85 100 80 | fixed; double shad added
+grammar-bo-212 A,B,C,D,G,H,I,O,Q,R,T,U,V,W,Y,Z,AA,AC,AD,AH,AI,AL,AM 0 100 100 60 | returned unchanged; missing ergative not added
+grammar-bo-212 E 0 15 25 15 | ergative put on students, garbled tshor, tsheg dropped
+grammar-bo-212 K 100 60 90 75 | fixed; needless honorific gnang added
+grammar-bo-212 L 50 100 100 60 | ergative added with wrong allomorph gyis after ba
+grammar-bo-212 N 0 40 70 25 | not fixed; ending garbled to pas
+grammar-bo-212 P 0 35 60 35 | not fixed; verb changed to gsungs, meaning shifts
+grammar-bo-212 X 50 100 100 60 | ergative added with wrong allomorph gis after ba
+grammar-bo-212 AE 0 75 100 55 | not fixed; needless stangs to tshul
+grammar-bo-212 AK 0 30 25 25 | not fixed; tshor to tshos makes students the doer
+grammar-bo-212 AN 100 70 95 75 | fixed; ending changed to so with double shad

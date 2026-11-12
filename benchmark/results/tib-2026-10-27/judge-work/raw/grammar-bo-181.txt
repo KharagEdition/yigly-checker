@@ -1,0 +1,98 @@
+grammar-bo-721 A,M 0 100 100 30 | returned input unchanged; none of 6 errors fixed
+grammar-bo-721 B 50 70 95 55 | fixed 3 of 6; missed lus-po, ergative after lags, khang-pa; yag->bzang changed twice
+grammar-bo-721 C 35 100 100 45 | fixed only the two particle errors; honorifics and ama-lags ergative missed
+grammar-bo-721 D 65 100 100 65 | missed za-gi->bzhes-kyi and khang-pa->gzim-shag
+grammar-bo-721 E 35 100 100 45 | fixed 2 of 6; gsungs for teachers is valid
+grammar-bo-721 F 100 100 100 100 | all fixed; gsungs for teachers is a valid honorific
+grammar-bo-721 G 60 60 70 50 | missed 2 and 6, bzhes with wrong gi; paragraphs merged with double shad
+grammar-bo-721 H 80 75 75 70 | missed khang-pa honorific; paragraphs merged
+grammar-bo-721 I 100 25 70 55 | all fixed but heavy rewording; phyag-las for own studies and gzim-shag for own home wrong
+grammar-bo-721 J 50 100 100 55 | fixed 3 of 6; missed khyed-rang gis, za-gi, khang-pa
+grammar-bo-721 K 50 100 100 55 | missed all three honorific errors
+grammar-bo-721 L 100 70 90 95 | all fixed; needless red->dug and zhal-lag->zhal-zas
+grammar-bo-721 N,P 20 100 100 40 | only first genitive fixed; 5 errors left
+grammar-bo-721 O 80 100 100 80 | missed za-gi->bzhes-kyi
+grammar-bo-721 Q 0 30 75 20 | nothing fixed; garbled additions (khyeng, byung-ba, gnang-a)
+grammar-bo-721 R 0 80 100 25 | nothing fixed; minor punctuation tweaks
+grammar-bo-721 S 80 75 90 75 | missed khyed-rang gis; mother's bzo-gnang downgraded to bzos
+grammar-bo-721 T 80 15 35 40 | Dharamsala garbled, zhal-lags error, several rewordings and meaning changes
+grammar-bo-721 U 100 10 50 55 | errors fixed but rewritten in many places, odd phrasing introduced
+grammar-bo-721 V 0 75 95 25 | nothing fixed; sa-lar la-don dropped
+grammar-bo-721 W 0 70 75 25 | nothing fixed; paragraphs merged
+grammar-bo-721 X 80 100 100 80 | missed khang-pa->gzim-shag; sku-bsnyung honorific acceptable
+grammar-bo-721 Y 75 100 100 75 | bzhes kept gi not kyi; ama-lags gyis missed
+grammar-bo-721 Z 20 100 100 40 | only khyed-rang gis fixed
+grammar-bo-721 AA 55 55 95 45 | missed 5 and 6, bzhes-gi; introduced gyis error in second ama-lags clause
+grammar-bo-721 AB 50 100 100 55 | three honorific errors missed
+grammar-bo-721 AC 0 75 95 25 | nothing fixed; khong-gi wrongly changed to gis
+grammar-bo-721 AD 80 40 50 70 | missed khyed-rang gis; Dharamsala replaced by rtag-tu, place name lost
+grammar-bo-721 AE 40 0 20 5 | text corrupted: many letters and syllables dropped throughout
+grammar-bo-721 AF 65 100 100 65 | missed khyed-rang gis and khang-pa honorific
+grammar-bo-721 AG 80 100 100 80 | missed ama-lags kyis
+grammar-bo-721 AH 20 50 85 30 | only one fix; da-lo changed to da-lta; tsheg removed before shad after nga
+grammar-bo-721 AI 0 70 75 25 | nothing fixed; paragraphs merged
+grammar-bo-721 AJ 35 70 75 40 | fixed 2 of 6; paragraphs merged
+grammar-bo-721 AK 80 80 100 70 | missed za-gi; dropped tsheg in gzim-shag-gtsang
+grammar-bo-721 AL 100 75 95 80 | all fixed; sku-na-phog for illness is a doubtful form, unsure
+grammar-bo-722 A,D,G,K 80 100 100 80 | missed bkag zhing->cing
+grammar-bo-722 B 70 70 95 65 | missed cing; gzims-bar wrong particle; phyag-las for nurses own work wrong
+grammar-bo-722 C,AB 60 100 100 65 | missed genitive gi and cing
+grammar-bo-722 E 40 40 80 40 | fixed 2; truncated sentence endings, double ergative nga-tshos added
+grammar-bo-722 F 60 55 95 55 | missed gi and cing; honorific gnang for nurses own work wrong
+grammar-bo-722 H 80 45 100 50 | missed cing; introduced gi after khor and ki after rangs
+grammar-bo-722 I,AK 20 100 100 45 | only tsheg fixed; 4 errors left
+grammar-bo-722 J 40 100 100 55 | missed gi, tsheg and cing
+grammar-bo-722 L,N,AF,AH,AM 0 100 100 35 | input unchanged; no error fixed
+grammar-bo-722 M 40 100 100 55 | missed phebs, cing and gzims-par
+grammar-bo-722 O 80 30 85 45 | missed cing; honorifics wrongly given to patients and nurses
+grammar-bo-722 Q 60 80 85 60 | missed gi and cing; phebs changed to bzhugs
+grammar-bo-722 R 60 100 100 65 | missed cing and nyal->gzims
+grammar-bo-722 S 60 75 95 55 | missed cing and gzims; slebs->phebs for patients
+grammar-bo-722 T 100 75 90 90 | all fixed; rkang-par fine; added dug evidential needlessly
+grammar-bo-722 U 90 35 85 50 | gzim-par variant; honorifics wrongly added for patients and nurses
+grammar-bo-722 V 80 55 90 60 | missed cing; las-med reworded; gnang for nurses wrong
+grammar-bo-722 W 90 50 85 70 | gzim-par variant; red->yin, byas->byung needless changes
+grammar-bo-722 Z 55 100 100 60 | missed gi and cing; gzims-bar particle wrong
+grammar-bo-722 AA 80 50 90 55 | missed gi; phyag-las and gnang-song for nurses wrong
+grammar-bo-722 AC 60 90 90 65 | missed gi and cing; gzims-shag-tu phebs is a valid alternative
+grammar-bo-722 AD 80 100 100 80 | missed nyal->gzims
+grammar-bo-722 AE,AJ 80 75 95 70 | missed cing; slebs->phebs for patients needless
+grammar-bo-722 AG 70 70 95 60 | missed cing; gzims-bar; gnang for nurses wrong
+grammar-bo-722 AI 60 75 90 55 | missed cing and gzims; dropped quotative zhes
+grammar-bo-722 AL 60 100 100 65 | missed phebs and cing
+grammar-bo-722 AN 60 55 90 50 | missed phebs and cing; honorifics wrongly added for nurses work
+grammar-bo-723 A 0 0 0 10 | clean control: whole passage deleted and garbled words inserted
+grammar-bo-723 G 20 10 70 30 | spong wrong verb, wrong ergatives added, tsheg before shad removed, paragraphs merged
+grammar-bo-723 K 75 25 75 85 | clean control: honorifics added for father throughout, needless
+grammar-bo-723 M 90 75 100 95 | clean control: one needless shad after dug
+grammar-bo-723 N 85 50 75 80 | spos acceptable but needless; paragraphs merged with double shad
+grammar-bo-723 U 95 75 100 100 | clean control: one needless spo->spos
+grammar-bo-723 V 75 40 80 85 | clean control: several needless honorifics for father
+grammar-bo-723 W 35 25 65 60 | honorific for narrator's own look and horse's head wrong; paragraphs merged
+grammar-bo-723 Y 40 10 60 70 | honorifics everywhere incl. narrator's look; paragraphs merged
+grammar-bo-723 AC 60 75 95 75 | dgos changed to dgo'i, a likely error
+grammar-bo-723 AF 75 35 80 85 | clean control: five needless honorific changes
+grammar-bo-723 AI 70 25 90 75 | many needless particle changes; a-phas dang ergative wrong
+grammar-bo-723 AJ 70 75 95 75 | ergative wrongly added to phyugs-khyus
+grammar-bo-723 AL 10 0 40 30 | absurd honorifics for wolf, horse and narrator; rewritten
+grammar-bo-724 A 35 75 95 50 | fixed only tsheg; gzigs wrongly given to students
+grammar-bo-724 B,R,S 100 50 85 60 | all fixed; gzigs for students and bzhes for our own eating are wrong
+grammar-bo-724 C,E,G,K,M,AE 0 100 100 55 | input unchanged; no error fixed
+grammar-bo-724 D 75 45 75 50 | phyag-pas wrong particle; la-phug cut to phug; gzigs for students
+grammar-bo-724 F,Y,AB 65 75 95 60 | missed lag-pas honorific; gzigs for students wrong
+grammar-bo-724 H,O 35 100 100 65 | fixed ergative only
+grammar-bo-724 I 75 100 100 80 | missed tsheg before shad
+grammar-bo-724 J,N,Z,AC,AL 65 100 100 80 | missed lag-pas->phyag-gis
+grammar-bo-724 L 65 75 95 65 | missed honorific hand; bzhes for our own eating wrong
+grammar-bo-724 P 65 75 100 70 | missed khong gis; zos->bzas needless
+grammar-bo-724 Q,X 100 75 95 80 | all fixed; gzigs wrongly given to students
+grammar-bo-724 T,U,AD 85 75 95 70 | phyag-pas should be phyag-gis; gzigs for students wrong
+grammar-bo-724 W 35 75 100 50 | fixed ergative only; removed tsheg in song-shad
+grammar-bo-724 AA 35 50 85 40 | missed ergative and tsheg; gzigs and bzhes wrongly added
+grammar-bo-724 AF 0 75 100 45 | nothing fixed; tsheg removed before shad after nga
+grammar-bo-724 AG 65 50 85 50 | missed honorific hand; gzigs and bzhes wrongly added
+grammar-bo-724 AH 75 75 95 65 | missed tsheg; gzigs for students wrong
+grammar-bo-724 AI 0 35 70 25 | nothing fixed; bcos misspelled, brdzis-shing replaced, gzigs added
+grammar-bo-724 AJ 75 75 95 65 | missed tsheg; bzhes for our own eating wrong
+grammar-bo-724 AK 100 75 100 80 | all fixed; te->ste after bcos is wrong
+grammar-bo-724 AM 35 50 95 40 | fixed ergative only; gzigs added, tsheg removed after nga

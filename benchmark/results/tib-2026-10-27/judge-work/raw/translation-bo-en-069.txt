@@ -1,0 +1,124 @@
+translation-bo-en-205 A 93 95 100 | traders lost (district market); "next" meeting dropped
+translation-bo-en-205 B 65 90 100 | chili and peas instead of butter and cheese; rainy season lost
+translation-bo-en-205 C 100 97 100 | clean
+translation-bo-en-205 D 5 70 60 | unrelated celebration schedule
+translation-bo-en-205 E 70 97 100 | wheat and barley, tractor instead of truck
+translation-bo-en-205 F 0 30 40 | garbled nonsense
+translation-bo-en-205 G 25 85 100 | urban, women, pens and erasers, signature
+translation-bo-en-205 H 10 55 60 | rice purchase, cycle of poverty; mostly wrong
+translation-bo-en-205 I 99 96 100 | clean
+translation-bo-en-205 J 25 85 100 | farming, seed purchase, irrigation channel invented
+translation-bo-en-205 K 0 50 30 | unrelated snowstorm text
+translation-bo-en-205 L 65 70 100 | "marker (maki)" untranslated, requests, meeting garbled
+translation-bo-en-205 M 100 98 100 | clean
+translation-bo-en-205 N 70 97 100 | chili and buckwheat, tractor
+translation-bo-en-205 O 92 92 100 | "Dzongthang merchant" treats county town as a name
+translation-bo-en-205 P 100 97 100 | clean
+translation-bo-en-205 Q 90 95 100 | cart instead of truck
+translation-bo-en-205 R 93 97 100 | meeting "in two months" instead of February
+translation-bo-en-205 S 75 95 100 | household size for contribution; bicycle for truck
+translation-bo-en-205 T 70 75 100 | four lost, rainy season lost, odd product and meeting phrasing
+translation-bo-en-205 U 60 60 100 | products left as "Maagros"; households dropped
+translation-bo-en-205 V 99 97 100 | clean
+translation-bo-en-205 W 88 96 100 | traders lost; meeting "in two months"
+translation-bo-en-205 X 100 98 100 | clean
+translation-bo-en-205 Y 100 98 100 | clean
+translation-bo-en-205 Z 85 85 100 | "divided equally... according to contribution" contradictory; tractor
+translation-bo-en-205 AA 50 95 100 | saved grain and fertilizer, requests, tractor, two months
+translation-bo-en-205 AB 100 98 100 | clean
+translation-bo-en-205 AC 65 95 100 | mangoes and watermelons, cart
+translation-bo-en-205 AD 0 50 30 | unrelated text
+translation-bo-en-205 AE 55 65 100 | grain, water sold, donkey "broke down"
+translation-bo-en-205 AF 100 97 100 | clean
+translation-bo-en-205 AG 65 92 100 | buckwheat, water mill instead of truck
+translation-bo-en-205 AH 99 96 100 | clean
+translation-bo-en-205 AI 99 97 100 | clean
+translation-bo-en-205 AJ 75 97 100 | apples and apricots instead of butter and cheese
+translation-bo-en-205 AK 65 97 100 | potatoes and vegetables, needs, rainy season lost
+translation-bo-en-205 AL 65 97 100 | maize and beans, tractor, two months
+translation-bo-en-205 AM 70 97 100 | rice and flour, tractor
+translation-bo-en-205 AN 100 97 100 | clean
+translation-bo-en-205 AO 88 97 100 | dried yak meat instead of cheese
+translation-bo-en-205 AP 10 65 50 | mostly invented content
+translation-bo-en-206 A 97 97 100 | circle dance lost, minor
+translation-bo-en-206 B 80 85 100 | morning not dawn, neck lost, "plays folk songs"
+translation-bo-en-206 C 96 96 100 | circle dance lost, minor
+translation-bo-en-206 D 15 70 70 | mostly invented: fourth month, washing, cattle drive
+translation-bo-en-206 E 98 97 100 | clean
+translation-bo-en-206 F 100 97 100 | clean
+translation-bo-en-206 G 55 85 100 | eighth day of autumn, years, yak race and saddle lost
+translation-bo-en-206 H 75 90 100 | friends not relatives, neck lost, tents down "before one o'clock"
+translation-bo-en-206 I 99 97 100 | clean
+translation-bo-en-206 J 0 50 30 | unrelated text about crops
+translation-bo-en-206 K 85 95 100 | Tibetan calendar, years, neck lost, tents "one by one"
+translation-bo-en-206 L 92 97 100 | lunar calendar for August; neck lost
+translation-bo-en-206 M 95 93 100 | Tibetan calendar for August, minor
+translation-bo-en-206 N 80 95 100 | "with a signal", fearlessly; saddle and neck lost
+translation-bo-en-206 O 99 96 100 | clean
+translation-bo-en-206 P 82 95 100 | calf racing, until midnight; circle dance lost
+translation-bo-en-206 Q 82 85 100 | "starting line", "ride on the horses' necks", pristine
+translation-bo-en-206 R 0 50 30 | unrelated text about parinirvana
+translation-bo-en-206 S 60 70 100 | early in the day, goats, wordy and muddled
+translation-bo-en-206 T 98 96 100 | clean; paragraphs merged
+translation-bo-en-206 U 95 95 100 | lunar month for August, minor
+translation-bo-en-206 V 98 85 100 | "eighth month of the foreign calendar" calque
+translation-bo-en-206 W 85 95 100 | "several days" lost; tents down "by one in the morning"
+translation-bo-en-206 X 50 88 100 | archery invented, yak race and dawn lost, black tents added
+translation-bo-en-206 Y 60 75 100 | tents stored in main tent, neck lost, choppy lines
+translation-bo-en-206 Z 98 85 100 | "foreign calendar" calque
+translation-bo-en-206 AA 87 93 100 | lunar month, children, neck lost; paragraphs merged
+translation-bo-en-206 AB 0 25 30 | garbled nonsense
+translation-bo-en-206 AC 100 96 100 | clean
+translation-bo-en-206 AD 100 96 100 | clean
+translation-bo-en-206 AE 100 98 100 | clean
+translation-bo-en-206 AF 88 90 100 | lunar month, neck lost, "bareback without saddles" redundant
+translation-bo-en-206 AG 100 92 100 | clean; "Western calendar" slightly stiff
+translation-bo-en-206 AH 0 50 30 | unrelated text about oxen
+translation-bo-en-206 AI 94 96 100 | Tibetan calendar for August, minor
+translation-bo-en-206 AJ 20 75 70 | mostly invented riding scenes
+translation-bo-en-206 AK 85 93 100 | yurts, neck lost, exciting for funny
+translation-bo-en-206 AL 97 98 100 | circle dance lost, minor
+translation-bo-en-206 AM 65 88 100 | no reins, goats, until night falls, within a day
+translation-bo-en-206 AN 0 30 40 | garbled invented text
+translation-bo-en-207 A 88 93 100 | Monday turned into place name "Zadalwa"
+translation-bo-en-207 B 55 88 100 | upper valley, kitchen, principal lost; enrollment wrong
+translation-bo-en-207 C 5 45 40 | garbled, monks and temple invented
+translation-bo-en-207 D 100 98 100 | clean
+translation-bo-en-207 E 60 80 100 | Getso District, state-run school; Monday lost
+translation-bo-en-207 F 72 95 100 | travel long distances, kitchen and principal lost
+translation-bo-en-207 G 93 94 100 | contract hiring added; Lungpa as name
+translation-bo-en-207 H 82 96 100 | Monday lost as place name; boarding lost
+translation-bo-en-207 I 0 50 20 | unrelated text
+translation-bo-en-207 J 93 98 100 | boarding lost; Lungpa as name
+translation-bo-en-207 K 90 95 100 | principal lost ("It was said"); Lungpa as name
+translation-bo-en-207 L 100 97 100 | clean
+translation-bo-en-207 M 100 98 100 | clean
+translation-bo-en-207 N 99 96 100 | clean; paragraphs merged
+translation-bo-en-207 O 82 88 100 | "enrolled at the district level" muddled
+translation-bo-en-207 P 85 90 100 | invented principal name "Ge Rong"
+translation-bo-en-207 Q 70 88 100 | lunar month, compulsory education, principal lost
+translation-bo-en-207 R 82 85 100 | Monday as month, "Dzong" untranslated
+translation-bo-en-207 S 25 70 80 | most content changed or invented
+translation-bo-en-207 T 82 93 100 | Longbu, grades for years, boarding lost
+translation-bo-en-207 U 98 98 100 | clean
+translation-bo-en-207 V 92 97 100 | travel for boarding; villages for camps
+translation-bo-en-207 W 50 85 100 | garbled place, Monday lost, "every week"
+translation-bo-en-207 X 35 75 90 | middle of month, parents visit monthly; much changed
+translation-bo-en-207 Y 100 98 100 | clean
+translation-bo-en-207 Z 88 97 100 | county town and principal lost
+translation-bo-en-207 AA 97 98 100 | village for valley, minor
+translation-bo-en-207 AB 60 93 100 | location, county, principal lost; parents visit children
+translation-bo-en-207 AC 5 40 40 | garbled, mostly invented
+translation-bo-en-207 AD 85 97 100 | Monday lost, Lhung Valley, boarding lost
+translation-bo-en-207 AE 98 98 100 | clean
+translation-bo-en-207 AF 99 97 100 | clean
+translation-bo-en-207 AG 99 97 100 | clean
+translation-bo-en-207 AH 85 95 100 | Monday made place name "Zlaba Valley"
+translation-bo-en-207 AI 75 85 100 | garbled place name, library for kitchen, grades
+translation-bo-en-207 AJ 98 97 100 | contract hiring added, minor
+translation-bo-en-207 AK 70 93 100 | Monday and county lost; enrolled there wrong
+translation-bo-en-207 AL 98 97 100 | clean
+translation-bo-en-207 AM 88 97 100 | Education Office for principal; upper part lost
+translation-bo-en-207 AN 65 92 100 | about 100, basic education, at no cost, officials
+translation-bo-en-207 AO 88 97 100 | Monday lost; "around 100"
+translation-bo-en-207 AP 10 50 40 | garbled, mostly invented

@@ -1,0 +1,353 @@
+package com.kharagedition.yiglychecker.keyboard.ime
+
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
+import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
+import com.kharagedition.yiglychecker.keyboard.core.KeyAction
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
+import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
+import com.kharagedition.yiglychecker.keyboard.core.Suggestion
+import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
+import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
+import com.kharagedition.yiglychecker.keyboard.layout.NumberRow
+import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
+import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
+import com.kharagedition.yiglychecker.keyboard.layout.TibetanLayout
+
+// Port of iOS/Keyboard/KeyboardModel.swift and the state half of Views/KeyPopup.swift.
+
+/** What the keyboard model needs from the input method service. */
+interface KeyboardHost {
+    val needsInputModeSwitchKey: Boolean
+    val returnKeyLabel: String
+    fun advanceToNextInputMode()
+    /** Key click and light haptic, if the user's switches allow. */
+    fun playKeyFeedback()
+    /** Haptic only (no click), e.g. when the long-press strip opens. */
+    fun playHaptic()
+    /** Opens the app on the keyboard's settings. */
+    fun openSettings()
+    /** Opens the system list of keyboards (long press on space). */
+    fun showKeyboardPicker()
+}
+
+/**
+ * Compose face of [TypingEngine], which holds all the typing rules and is unit-tested. This class
+ * only publishes the engine's state, picks the layout, and handles UI concerns like key repeat.
+ */
+class KeyboardModel(private val engine: TypingEngine, private val settings: KeyboardSettings? = null) {
+    var script by mutableStateOf(engine.script); private set
+    var wylie by mutableStateOf(engine.wylie); private set
+    var page by mutableStateOf(engine.page); private set
+    var shift by mutableStateOf(engine.shift); private set
+    var subjoinArmed by mutableStateOf(engine.subjoinArmed); private set
+    var suggestions by mutableStateOf(engine.suggestions); private set
+    var wylieBuffer by mutableStateOf(engine.wylieBuffer); private set
+    var showingAssistant by mutableStateOf(false)
+    /** The emoji page is showing instead of the keys. */
+    var showingEmoji by mutableStateOf(false)
+    /** The clipboard page (📋 in the bar) is showing instead of the keys. */
+    var showingClipboard by mutableStateOf(false)
+    var clipboardItems by mutableStateOf<List<ClipboardHistory.Item>>(emptyList()); private set
+    /** Set by the service; null in tests and when the user turned clipboard history off. */
+    var clipboard: ClipboardHistory? = null
+
+    // Display settings, re-read each time the keyboard opens (applySettings).
+    var numberRow by mutableStateOf(false); private set
+    var heightScale by mutableStateOf(1f); private set
+    var keyPreview by mutableStateOf(true); private set
+    var recentEmoji by mutableStateOf<List<String>>(emptyList()); private set
+
+    var host: KeyboardHost? = null
+        set(value) {
+            field = value
+            engine.onNextKeyboard = { value?.advanceToNextInputMode() }
+        }
+
+    /** The key preview / long-press strip. */
+    val press = KeyPressState()
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var repeating: Runnable? = null
+
+    /** Reads the display settings the app may have changed while the keyboard was hidden. */
+    fun applySettings() {
+        val s = settings ?: return
+        numberRow = s.numberRow
+        heightScale = s.keyboardHeight.scale
+        keyPreview = s.keyPreview
+        recentEmoji = s.recentEmoji
+        press.previewVisible = keyPreview
+    }
+
+    /** The letters, with the number row on top when that setting is on. */
+    val rows: KeyRows
+        get() {
+            val base = baseRows
+            if (!numberRow || page != KeyboardPage.LETTERS) return base
+            val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
+            return listOf(NumberRow.keys(tibetanDigits)) + base
+        }
+
+    /**
+     * Rows of the current script's letter page, the number row included when it is on. Every page
+     * keeps that page's height, so the keyboard does not change shape on 123 (as on Samsung's).
+     */
+    val letterPageRowCount: Int
+        get() {
+            val globe = host?.needsInputModeSwitchKey ?: true
+            val letters = when (script) {
+                TypingEngine.Script.ENGLISH -> EnglishLayout.rows(KeyboardPage.LETTERS, globe, "")
+                TypingEngine.Script.TIBETAN ->
+                    if (wylie) TibetanLayout.wylieRows(globe, "") else TibetanLayout.rows(KeyboardPage.LETTERS, false, globe, "")
+            }
+            return letters.size + if (numberRow) 1 else 0
+        }
+
+    /** The script key's label changes with the current script; the host's return label with the field. */
+    private val baseRows: KeyRows
+        get() {
+            val globe = host?.needsInputModeSwitchKey ?: true
+            val returnLabel = host?.returnKeyLabel ?: "return"
+            return when (script) {
+                TypingEngine.Script.ENGLISH -> EnglishLayout.rows(page, globe, returnLabel)
+                TypingEngine.Script.TIBETAN ->
+                    if (wylie && page == KeyboardPage.LETTERS) TibetanLayout.wylieRows(globe, returnLabel)
+                    else TibetanLayout.rows(page, shift != TypingEngine.Shift.OFF, globe, returnLabel)
+            }
+        }
+
+    /** Label actually shown on a key. */
+    fun label(key: KeySpec): String {
+        val action = key.action
+        if (!engine.shiftAppliesCase || shift == TypingEngine.Shift.OFF || action !is KeyAction.Text) return key.label
+        return action.text.uppercase()
+    }
+
+    val wyliePreview: String get() = engine.wyliePreview
+
+    /** Characters offered when [key] is held (empty for most keys). */
+    fun alternates(key: KeySpec): List<String> {
+        val action = key.action as? KeyAction.Text ?: return emptyList()
+        return when (script) {
+            TypingEngine.Script.ENGLISH -> LongPressAlternates.alternates(action.text, LongPressAlternates.Layout.ENGLISH,
+                uppercase = engine.shiftAppliesCase && shift != TypingEngine.Shift.OFF)
+            TypingEngine.Script.TIBETAN ->
+                if (wylie && page == KeyboardPage.LETTERS) emptyList()
+                else LongPressAlternates.alternates(action.text, LongPressAlternates.Layout.TIBETAN)
+        }
+    }
+
+    // MARK: - Input
+
+    /** Touch-down on any key. */
+    fun keyDown() { host?.playKeyFeedback() }
+
+    fun tap(key: KeySpec) {
+        engine.handle(key.action)
+        sync()
+    }
+
+    /** A long-press alternate, typed like a text key. */
+    fun insert(text: String) {
+        engine.handle(KeyAction.Text(text))
+        sync()
+    }
+
+    /** An emoji from the emoji page: typed as is, and remembered as recent. */
+    fun insertEmoji(emoji: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(emoji)
+        settings?.useEmoji(emoji)
+        recentEmoji = listOf(emoji) + recentEmoji.filter { it != emoji }.take(KeyboardSettings.RECENT_EMOJI_LIMIT - 1)
+        sync()
+    }
+
+    /** Opens or closes the clipboard page. */
+    fun toggleClipboard() {
+        showingClipboard = !showingClipboard
+        if (showingClipboard) {
+            showingEmoji = false
+            refreshClipboard()
+        }
+    }
+
+    fun refreshClipboard() {
+        clipboardItems = clipboard?.items ?: emptyList()
+    }
+
+    /** A clipboard item, typed as is. */
+    fun pasteClip(text: String) {
+        host?.playKeyFeedback()
+        engine.insertLiteral(text)
+        sync()
+    }
+
+    fun setClipPinned(text: String, pinned: Boolean) {
+        clipboard?.setPinned(text, pinned)
+        refreshClipboard()
+    }
+
+    fun removeClip(text: String) {
+        clipboard?.remove(text)
+        refreshClipboard()
+    }
+
+    fun clearClips() {
+        clipboard?.clearUnpinned()
+        refreshClipboard()
+    }
+
+    fun backspace() {
+        host?.playKeyFeedback()
+        engine.handle(KeyAction.Backspace)
+        sync()
+    }
+
+    /** Long press on space: the system keyboard picker. */
+    fun showKeyboardPicker() {
+        host?.playHaptic()
+        host?.showKeyboardPicker()
+    }
+
+    /** Space-bar slide: moves the cursor by [offset] characters. */
+    fun moveCursor(offset: Int) {
+        engine.moveCursor(offset)
+        sync()
+    }
+
+    /** The long-press strip appeared under the finger. */
+    fun alternatesOpened() { host?.playHaptic() }
+
+    fun choose(suggestion: Suggestion) {
+        engine.choose(suggestion)
+        sync()
+    }
+
+    /** Called when the host app's text or selection changes. */
+    fun refresh() {
+        engine.refresh()
+        sync()
+    }
+
+    /** Repeats backspace while the key is held. */
+    fun startRepeatingBackspace() {
+        stopRepeating()
+        val tick = object : Runnable {
+            override fun run() {
+                host?.playKeyFeedback()
+                engine.handle(KeyAction.Backspace)
+                sync()
+                handler.postDelayed(this, 80)
+            }
+        }
+        repeating = tick
+        handler.postDelayed(tick, 450)
+    }
+
+    fun stopRepeating() {
+        repeating?.let { handler.removeCallbacks(it) }
+        repeating = null
+    }
+
+    private fun sync() {
+        if (script != engine.script) script = engine.script
+        if (wylie != engine.wylie) wylie = engine.wylie
+        if (page != engine.page) page = engine.page
+        if (shift != engine.shift) shift = engine.shift
+        if (subjoinArmed != engine.subjoinArmed) subjoinArmed = engine.subjoinArmed
+        if (suggestions != engine.suggestions) suggestions = engine.suggestions
+        if (wylieBuffer != engine.wylieBuffer) wylieBuffer = engine.wylieBuffer
+    }
+}
+
+/**
+ * What floats above the pressed key: an enlarged preview, or the long-press strip of alternates.
+ * Kept out of [KeyboardModel] so that moving a finger redraws only the popup, not every key.
+ * Geometry is in pixels of the keyboard's root coordinate space.
+ */
+class KeyPressState {
+    data class Popup(
+        val keyID: String,
+        /** The visible key, in keyboard coordinates. */
+        val keyFrame: Rect,
+        val containerWidth: Float,
+        val label: String,
+        /** Text each cell inserts, and what it shows. */
+        val alternates: List<String> = emptyList(),
+        val alternateLabels: List<String> = emptyList(),
+        val strip: AlternatesStrip? = null,
+        /** null once the finger has slid away below the key (release cancels). */
+        val selected: Int? = null
+    ) {
+        val isShowingAlternates: Boolean get() = strip != null
+    }
+
+    var popup by mutableStateOf<Popup?>(null)
+        private set
+
+    /** Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens). */
+    var previewVisible by mutableStateOf(true)
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var longPress: Runnable? = null
+
+    fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float) {
+        cancelLongPress()
+        popup = Popup(keyID, keyFrame, containerWidth, label)
+    }
+
+    /** Opens the strip after the hold delay, if [keyID] is still the key shown. */
+    fun scheduleAlternates(keyID: String, alternates: List<String>, delayMillis: Long = 400, opened: () -> Unit) {
+        cancelLongPress()
+        val work = Runnable {
+            val current = popup ?: return@Runnable
+            if (current.keyID != keyID) return@Runnable
+            val frame = current.keyFrame
+            val strip = AlternatesStrip(alternates.size, frame.left.toDouble(), frame.width.toDouble(),
+                maxOf(frame.width, 30f * density).toDouble(), current.containerWidth.toDouble(), 3.0 * density)
+            popup = current.copy(alternates = alternates, alternateLabels = alternates.map(LongPressAlternates::label),
+                strip = strip, selected = strip.initialIndex)
+            opened()
+        }
+        longPress = work
+        handler.postDelayed(work, delayMillis)
+    }
+
+    /** Pixels per dp, set by the view so the strip's minimum cell width and margin match iOS points. */
+    var density: Float = 1f
+
+    /** Follows the finger while the strip is open. */
+    fun track(keyID: String, location: Offset) {
+        val current = popup ?: return
+        if (current.keyID != keyID) return
+        val strip = current.strip ?: return
+        val selected = strip.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
+            current.keyFrame.height.toDouble())
+        if (selected != current.selected) popup = current.copy(selected = selected)
+    }
+
+    data class Release(val wasShowingAlternates: Boolean, val text: String?)
+
+    /** Ends the press on [keyID]. Returns the alternate to insert if the strip was open (null text = backed out). */
+    fun release(keyID: String): Release {
+        cancelLongPress()
+        val current = popup ?: return Release(false, null)
+        if (current.keyID != keyID) return Release(false, null)
+        popup = null
+        if (!current.isShowingAlternates) return Release(false, null)
+        return Release(true, current.selected?.let { current.alternates[it] })
+    }
+
+    private fun cancelLongPress() {
+        longPress?.let { handler.removeCallbacks(it) }
+        longPress = null
+    }
+}

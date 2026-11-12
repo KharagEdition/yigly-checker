@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sign in -->
+    <string name="s_login_title">Write Tibetan with confidence</string>
+    <string name="s_login_subtitle">Yigly checks spelling, grammar and tone in every app you type in.</string>
+    <string name="s_continue_google">Continue with Google</string>
+    <string name="s_terms_prefix">"By continuing you agree to the "</string>
+    <string name="s_terms">Terms of Service</string>
+    <string name="s_and">" and "</string>
+    <string name="s_privacy">Privacy Policy</string>
+    <string name="s_sign_in_failed">Sign-in failed</string>
+    <string name="s_language_en">EN</string>
+    <string name="s_language_bo">བོད་</string>
+
+    <!-- Sign in with email (docs/design/SIGN_IN.md) -->
+    <string name="s_or">or</string>
+    <string name="s_email">Email</string>
+    <string name="s_password">Password</string>
+    <string name="s_name">Name</string>
+    <string name="s_show">Show</string>
+    <string name="s_hide">Hide</string>
+    <string name="s_password_hint">At least 8 characters</string>
+    <string name="s_forgot_password">Forgot password?</string>
+    <string name="s_new_here">"New here? "</string>
+    <string name="s_create_account_link">Create an account</string>
+    <string name="s_create_account">Create account</string>
+    <string name="s_create_account_title">Create your account</string>
+    <string name="s_have_account">"Already have an account? "</string>
+    <string name="s_sign_in">Sign in</string>
+    <string name="s_reset_title">Reset your password</string>
+    <string name="s_reset_sub">Enter your email and we\'ll send you a link to reset the password.</string>
+    <string name="s_send_reset_link">Send reset link</string>
+    <string name="s_reset_sent">If an account exists for %1$s, we\'ve sent a link to reset the password.</string>
+    <string name="s_back_to_sign_in">Back to sign in</string>
+    <string name="s_inbox_title">Check your inbox</string>
+    <string name="s_inbox_body">We sent a link to %1$s. Open it to verify your email.</string>
+    <string name="s_inbox_verified">I\'ve verified</string>
+    <string name="s_inbox_resend">Resend email</string>
+    <string name="s_inbox_resend_in">Resend email (%1$ds)</string>
+    <string name="s_inbox_resent">Sent again. It can take a minute to arrive.</string>
+    <string name="s_inbox_not_yet">Not verified yet. Open the link in the email, then try again.</string>
+    <string name="s_inbox_other_email">Use a different email</string>
+    <string name="s_inbox_continue">Continue to the app</string>
+    <string name="s_verify_banner">Verify your email to keep your account safe.</string>
+    <string name="s_verify_resend">Resend</string>
+    <string name="s_verify_sent">Sent. Check your inbox.</string>
+    <string name="s_err_wrong_credentials">Email or password is wrong.</string>
+    <string name="s_err_email_in_use">An account with this email already exists. Sign in instead — or use Continue with Google if you signed up with Google.</string>
+    <string name="s_err_weak_password">Use at least 8 characters.</string>
+    <string name="s_err_invalid_email">Check the email address.</string>
+    <string name="s_err_too_many_requests">Too many tries. Wait a moment and try again.</string>
+    <string name="s_err_network">No connection. Check your internet and try again.</string>
+    <string name="s_err_user_disabled">This account is turned off. Contact support@yiglychecker.com.</string>
+    <string name="s_err_name_required">Enter your name.</string>
+    <string name="s_err_password_required">Enter your password.</string>
+    <string name="s_err_google_no_account">Add a Google account to this phone, or sign in with email.</string>
+    <string name="s_err_session_expired">Your session ended. Please sign in again.</string>
+    <string name="s_err_unknown">Something went wrong. Try again.</string>
+
+    <!-- Setup -->
+    <string name="s_setup_step">Step %1$d of %2$d</string>
+    <string name="s_skip_now">Skip for now</string>
+    <string name="s_setup_title">Turn on Yigly in other apps</string>
+    <string name="s_setup_sub">Do this once. You can change it later in Settings.</string>
+    <string name="s_setup_a11y_title">Turn on Yigly in Accessibility</string>
+    <string name="s_setup_a11y_desc">Lets Yigly read the field you are typing in and write the fix back.</string>
+    <string name="s_open_settings">Open settings</string>
+    <string name="s_done">Done</string>
+    <string name="s_continue">Continue</string>
+    <string name="s_setup_privacy">Yigly sends your text to be checked only when you tap the button, or after you pause if you turn on “Check while I type”. It never reads password fields.</string>
+
+    <!-- Tutorial -->
+    <string name="s_try_title">Try it here</string>
+    <string name="s_try_sub">This works the same in WhatsApp, Messenger, Gmail and any app with a text box.</string>
+    <string name="s_demo_label">Demo message</string>
+    <string name="s_tip_title">Tap the pill</string>
+    <string name="s_tip_body">It counts what Yigly found. Drag it anywhere, or onto the X to turn it off in an app.</string>
+    <string name="s_finish">Finish</string>
+    <string name="s_skip">Skip</string>
+    <string name="s_demo_note">This is a demo: no account or internet needed.</string>
+
+    <!-- Home -->
+    <string name="s_greeting_name">Ready to write, %1$s?</string>
+    <string name="s_greeting_plain">Ready to write?</string>
+    <string name="s_assistant_on">Assistant is on</string>
+    <string name="s_assistant_on_desc">Checking in every app you type in</string>
+    <string name="s_assistant_off">Assistant is off</string>
+    <string name="s_assistant_off_desc">Turn it on to see the floating button</string>
+    <string name="s_finish_setup">Finish setup</string>
+    <string name="s_finish_setup_desc">Turn on Yigly in Accessibility to use it in other apps.</string>
+    <string name="s_write_hint">Write or paste something…</string>
+    <string name="s_qa_check">Check grammar</string>
+    <string name="s_qa_tone">Change tone</string>
+    <string name="s_qa_translate">Translate</string>
+    <string name="s_qa_humanize">Humanize</string>
+    <string name="s_plan_label">%1$s plan</string>
+    <string name="s_words_left_today">%1$s of %2$s words left today</string>
+    <string name="s_words_used_month">%1$s of %2$s words used this month</string>
+    <string name="s_unlimited_words">Unlimited words</string>
+    <string name="s_extras_left_today">Rewrite, Translate, Write: %1$s of %2$s words left today</string>
+    <string name="s_recent_drafts">Recent drafts</string>
+    <string name="s_see_all">See all</string>
+    <plurals name="s_issues_n">
+        <item quantity="one">%d issue</item>
+        <item quantity="other">%d issues</item>
+    </plurals>
+    <string name="s_all_clear">All clear</string>
+    <string name="s_untitled">Untitled</string>
+    <string name="s_edited">Edited %1$s</string>
+    <string name="s_no_drafts">No drafts yet</string>
+    <string name="s_no_drafts_desc">Write something above and your draft will show up here.</string>
+    <string name="s_plan_free">Free</string>
+    <string name="s_plan_starter">Starter</string>
+    <string name="s_plan_premium">Premium</string>
+    <string name="s_open_account">Account</string>
+
+    <!-- Editor -->
+    <string name="s_editor_new">New draft</string>
+    <string name="s_saved">Saved</string>
+    <string name="s_unsaved">Unsaved changes</string>
+    <string name="s_saving">Saving…</string>
+    <string name="s_title_hint">Title</string>
+    <string name="s_body_hint">Start writing…</string>
+    <string name="s_tool_check">Check</string>
+    <string name="s_tool_tone">Tone</string>
+    <string name="s_tool_translate">Translate</string>
+    <string name="s_tool_humanize">Humanize</string>
+    <string name="s_more_options">More options</string>
+    <string name="s_save">Save</string>
+    <string name="s_issue_x_of_y">%1$d of %2$d</string>
+    <string name="s_previous_issue">Previous issue</string>
+    <string name="s_next_issue">Next issue</string>
+    <string name="s_leave_title">Save your changes?</string>
+    <string name="s_leave_save">Save and leave</string>
+    <string name="s_leave_discard">Discard</string>
+    <string name="s_leave_stay">Keep editing</string>
+    <string name="s_words_count">%1$d words</string>
+    <!-- Characters in the text / characters the plan checks at once, e.g. "320 / 500" -->
+    <string name="s_char_count">%1$s / %2$s</string>
+    <string name="s_char_count_over">%1$s / %2$s · too long for your plan</string>
+
+    <!-- Account -->
+    <string name="s_account">Account</string>
+    <string name="s_resets_at_time">Resets at %1$s</string>
+    <string name="s_resets_on_date">Resets on %1$s</string>
+    <string name="s_plan_max_chars">Checks up to %1$s characters at a time</string>
+    <string name="s_go_premium">Go Premium</string>
+    <string name="s_go_premium_desc">Unlimited words, no character limit, the Humanizer and every tone. $5 a month, or $2.50 a month billed yearly.</string>
+    <string name="s_see_plans">See plans</string>
+    <string name="s_settings">Assistant in other apps</string>
+    <string name="s_app_language">App language</string>
+    <string name="s_theme">Theme</string>
+    <string name="s_notifications">Notifications</string>
+    <string name="s_help">Help and feedback</string>
+    <string name="s_log_out">Log out</string>
+    <string name="s_log_out_confirm">Log out of Yigly Checker?</string>
+    <string name="s_cancel">Cancel</string>
+
+    <!-- Settings -->
+    <string name="s_settings_assistant">Assistant</string>
+    <string name="s_floating">Floating assistant</string>
+    <string name="s_floating_desc">Show the Yigly button when the keyboard opens</string>
+    <string name="s_check_typing">Check while I type</string>
+    <string name="s_check_typing_desc">Checks after a short pause. Off: only when you tap the button. Uses more of your words.</string>
+    <string name="s_accessibility">Accessibility service</string>
+    <string name="s_acc_on">On</string>
+    <string name="s_acc_off">Off · tap to turn on</string>
+    <string name="s_floating_button">Floating button</string>
+    <string name="s_appearance">Appearance</string>
+    <string name="s_blocked_apps">Blocked apps</string>
+    <plurals name="s_n_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="s_appearance_desc">How the floating button looks while it has suggestions, and while it waits.</string>
+    <string name="s_tab_active">With suggestions</string>
+    <string name="s_tab_waiting">Waiting</string>
+    <string name="s_size">Size</string>
+    <string name="s_transparency">Transparency</string>
+    <string name="s_compact">Compact</string>
+    <string name="s_compact_desc">Only show the number of suggestions</string>
+    <string name="s_undo_button">Undo button</string>
+    <string name="s_undo_desc">Show Undo and Redo for 5 seconds after a change</string>
+    <string name="s_reset">Reset</string>
+    <string name="s_preview">Preview</string>
+
+    <!-- Blocked apps -->
+    <string name="s_blocked_desc">Yigly won\'t check anything you write in these apps.</string>
+    <string name="s_block_here">Block the app you\'re in</string>
+    <string name="s_block_here_desc">Drag the Yigly button onto the X at the bottom of the screen.</string>
+    <string name="s_blocked_by_you">Blocked by you</string>
+    <string name="s_unblock">Unblock</string>
+    <string name="s_none_blocked">No blocked apps yet</string>
+    <string name="s_blocked_by_default">Blocked by default</string>
+    <string name="s_blocked_by_default_desc">Password managers, authenticators, banking and payment apps. Unblock one only if you want Yigly there.</string>
+    <string name="s_always_off">Always off</string>
+    <string name="s_password_fields">Password fields</string>
+    <string name="s_password_fields_desc">Yigly never reads them. This can\'t be turned on.</string>
+    <string name="s_back">Back</string>
+    <string name="s_upgrade_chip">Upgrade</string>
+    <plurals name="s_suggestions_count">
+        <item quantity="one">%1$d suggestion</item>
+        <item quantity="other">%1$d suggestions</item>
+    </plurals>
+</resources>

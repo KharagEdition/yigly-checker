@@ -124,7 +124,8 @@ describe('toneService.adjust()', () => {
     ).rejects.toMatchObject({ code: 'AI_PROVIDER_ERROR' });
   });
 
-  it('falls back to empty array when variations field is missing', async () => {
+  // A reply without versions is not cached as "no versions": it is rejected (audit BE-11).
+  it('rejects a reply without variations as AI_INVALID_RESPONSE', async () => {
     const noVariations = JSON.stringify({
       original_text: 'Test text',
       tone: 'simple',
@@ -132,13 +133,12 @@ describe('toneService.adjust()', () => {
     });
     mockInvoke.mockResolvedValueOnce(noVariations);
 
-    const result = await toneService.adjust({
+    await expect(toneService.adjust({
       text: 'Test',
       tone: 'simple',
       language: 'en',
       variations: 2,
-    });
-    expect(result.variations).toEqual([]);
+    })).rejects.toMatchObject({ code: 'AI_INVALID_RESPONSE', statusCode: 502 });
   });
 
   it('calls AI provider exactly once per adjust request', async () => {

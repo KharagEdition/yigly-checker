@@ -1,0 +1,82 @@
+grammar-bo-389 A,H,J,W,AF,AG 90 90 95 90 | both fixed; ཕུལ past form instead of habitual འབུལ
+grammar-bo-389 B,U,AB,AC 0 100 100 40 | returned unchanged
+grammar-bo-389 C,D,I,M,N,O,P,V,Y,AL,AM 50 100 100 75 | ergative fixed; སྤྲོད honorific left
+grammar-bo-389 E 100 60 80 75 | both fixed; བསྐོར→གསོལ wrong verb
+grammar-bo-389 F 80 80 95 70 | both fixed; ཕུལ་ཀྱི wrong allomorph
+grammar-bo-389 G 45 95 95 60 | honorific via ཕུལ; ergative left
+grammar-bo-389 L 0 10 50 10 | no fixes; ངས་ཚོའི, ཚོའི་སུ, གསོལ་ཇིས garbled
+grammar-bo-389 Q 50 70 100 70 | ergative fixed; ཉིན་རེར, ཞོགས་པར needless; honorific missed
+grammar-bo-389 T 50 50 85 45 | ergative fixed; verb endings garbled; honorific missed
+grammar-bo-389 X 100 85 100 95 | both fixed; needless རེད→ཡོད
+grammar-bo-389 AD 0 75 90 30 | unchanged; གསེབ→གསེར misspelling
+grammar-bo-389 AE 0 0 20 10 | dropped most of the middle; text broken
+grammar-bo-389 AH 60 85 95 70 | ergative fixed; གནང wrong honorific direction
+grammar-bo-389 AI 100 75 100 95 | both fixed; needless ཞོགས་པར and ཡོད
+grammar-bo-389 AJ 75 40 95 45 | both fixed; introduced གི/ཀྱི allomorph errors twice
+grammar-bo-389 AN 95 75 100 60 | both fixed; stray Armenian character in འབུལ
+grammar-bo-390 A 0 60 80 35 | spelling left; སྟངས→ཆོག changes meaning, odd shad
+grammar-bo-390 B,D,F,G,I,K,M,O,P,Q,S,U,V,W,X,Y,AA,AB,AD,AE,AH,AI,AJ,AK,AM 0 100 100 50 | returned unchanged, པེ left twice
+grammar-bo-390 C 0 75 100 40 | unchanged; inserted spaces
+grammar-bo-390 E 100 70 85 75 | both fixed; ཚེས→ཚོད error
+grammar-bo-390 H 0 60 70 40 | spelling left; སྟངས→སོང changes meaning
+grammar-bo-390 J 100 80 95 90 | both fixed; needless སྟངས→ཐབས
+grammar-bo-390 L 0 70 95 35 | spelling left; ཕྲུགི broken
+grammar-bo-390 R 0 70 90 35 | spelling left; གི→གིས error
+grammar-bo-390 T 0 65 90 35 | spelling left; added ཕྱག wrongly
+grammar-bo-390 Z 0 40 80 25 | spelling left; ཕྱག་ཁྱེར, མཚན, double shad
+grammar-bo-390 AC 0 50 70 30 | spelling left; ལག→མཚན garbles word
+grammar-bo-390 AF 0 35 70 25 | spelling left; ཕྱག་ཁྱེར, ཕྱག་ལས wrong honorifics
+grammar-bo-390 AN 10 50 60 30 | wrong fix པར་མཛོད; སྟངས→དགོས
+grammar-bo-391 A 65 50 70 55 | ཀྱང, གིས fixed; ལངས left; སྤྱན→མིག་དཔྱད garbled
+grammar-bo-391 B 100 70 85 75 | all fixed; ད་དུང→དྲང་དུང garbled
+grammar-bo-391 C,V 100 85 100 95 | all fixed; added honorific གནང
+grammar-bo-391 D,I,R 0 100 100 40 | returned unchanged
+grammar-bo-391 E,G,H,W,X,AA,AB,AF,AL 70 100 100 75 | 2 of 3; ཡང left
+grammar-bo-391 F 70 80 100 70 | 2 of 3; ཡང left; ཉིན་ལྟར→ཉིན་རེ
+grammar-bo-391 K 35 55 90 45 | only བཞེངས; added ཁོང་གིས, འདོན→གནང; ཀྱིས left
+grammar-bo-391 L 0 75 100 30 | unchanged; ཧཅང lost tsheg
+grammar-bo-391 M 35 60 95 50 | only ཀྱང; dropped དོན, དགའ་བ
+grammar-bo-391 N 70 60 80 60 | 2 of 3; རྨོ→མོ་ཡོ wrong word; ཡང left
+grammar-bo-391 O 0 30 50 25 | unchanged; first word garbled
+grammar-bo-391 Q 35 100 100 50 | only བཞེངས fixed
+grammar-bo-391 S 100 85 95 95 | all fixed; འདོན→གསུངས needless
+grammar-bo-391 T,U 35 100 100 50 | only ergative fixed
+grammar-bo-391 Y,AH 70 100 100 75 | 2 of 3; ལངས left
+grammar-bo-391 AC 65 70 80 55 | 2 of 3; dropped ད in ད་དུང; ལངས left
+grammar-bo-391 AD 70 100 100 75 | 2 of 3; ཀྱིས left
+grammar-bo-391 AE 70 40 85 70 | 2 of 3; ཡང left; rewrote རྨོ, སྐུ་ལོ, added གནང twice
+grammar-bo-391 AG 0 10 50 10 | ཁོང→ཁོངས throughout, wrong particles
+grammar-bo-391 AJ 0 75 95 30 | unchanged; added wrong གིས
+grammar-bo-391 AK 70 75 100 75 | 2 of 3; ལངས left; added གནང, རྗེས→ནས
+grammar-bo-391 AM 100 85 100 95 | all fixed; added honorific གནང
+grammar-bo-392 A 100 75 100 75 | all fixed; dropped needed tsheg in བྱུང་ངོ་།
+grammar-bo-392 B 70 85 100 75 | 2 of 3; དྲག་ངོ left; added ལ
+grammar-bo-392 C 30 50 75 45 | only ཏོ fixed; ན་ནས→ནས, tsheg after ང dropped
+grammar-bo-392 D,M,R 65 80 100 60 | 2 of 3; དྲག་ངོ left; dropped tsheg in ངོ་།
+grammar-bo-392 E 70 85 100 75 | 2 of 3; དྲག་ངོ left; added ལ
+grammar-bo-392 F 65 75 95 70 | ཏོ fixed; final via དྲག་པོ་བྱུང; ergative left
+grammar-bo-392 G,AA 0 100 100 40 | returned unchanged
+grammar-bo-392 H,T,AH 30 80 100 40 | only ཏོ fixed; dropped tsheg in ངོ་།
+grammar-bo-392 I 30 70 100 40 | only ཏོ fixed; added དུ, dropped tsheg after ང
+grammar-bo-392 J 70 85 100 75 | 2 of 3; དྲག་ངོ left; ཞིང་པར
+grammar-bo-392 K,X 65 100 100 70 | 2 of 3; དྲག་ངོ་། still wrong particle
+grammar-bo-392 L 60 40 80 50 | 2 of 3; dropped དོ, དྲོ་ངོ garbled, tsheg dropped
+grammar-bo-392 N 60 35 70 50 | ergative via དེས, ཏོ; ན་ནས→ནས, dropped སྔོ and ར
+grammar-bo-392 O 95 80 100 90 | all fixed; དྲག་སོང་ངོ valid; ན་བས needless
+grammar-bo-392 P 65 65 80 60 | 2 of 3; ན་ནས→ནས meaning shift
+grammar-bo-392 Q,V 30 60 90 40 | only ཏོ; ergative left, wrong ཞིང་པས added
+grammar-bo-392 S 30 100 100 45 | only ཏོ fixed
+grammar-bo-392 U 40 80 100 40 | ཏོ fixed; ཞིང་པ་གིས wrong; tsheg dropped
+grammar-bo-392 W 100 80 100 90 | all fixed; དྲག་སོང་ངོ valid; added ལ
+grammar-bo-392 Y,AN 70 100 100 75 | 2 of 3; དྲག་ངོ left
+grammar-bo-392 Z 0 20 50 20 | no fixes; dropped clause, སྔོ་སོད, གྲགས
+grammar-bo-392 AB 65 85 100 70 | 2 of 3; དྲག་ངོ left; added ལ
+grammar-bo-392 AC 65 75 100 65 | 2 of 3; སྤྲད→སྤྲོད, added ལ
+grammar-bo-392 AD 0 60 85 30 | no fixes; སྔོན་ཆད→སུན་ཆེད garbled
+grammar-bo-392 AE 95 85 100 90 | all fixed; དྲགས་སོ valid alternative
+grammar-bo-392 AG 0 70 80 35 | no fixes; ན་ནས→ནས
+grammar-bo-392 AI 0 40 75 25 | no fixes; ཕུལ wrong, བཅིང garbled
+grammar-bo-392 AJ 65 70 100 60 | 2 of 3; added ལ and དུ, tsheg dropped
+grammar-bo-392 AK 65 40 95 45 | ergative, final fixed; ཏོ་། left, shads doubled everywhere
+grammar-bo-392 AL 100 85 100 95 | all fixed; ཞིང་པ་དེས adds དེ
+grammar-bo-392 AM 30 35 85 35 | only ཏོ; ཕུལ humble verb twice wrong

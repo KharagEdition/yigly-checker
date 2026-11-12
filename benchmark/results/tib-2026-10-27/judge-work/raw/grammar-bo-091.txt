@@ -1,0 +1,90 @@
+grammar-bo-361 A 95 60 90 70 | all fixed (ལས་བྱེད་པས valid); inserted shad after connective ལ twice
+grammar-bo-361 C,AD 100 35 70 60 | all fixed; introduced ཚོགས་ནས error, reworded ཕྱི་དྲོ་དེར and དཔེ་མཛོད་ཁང་གི
+grammar-bo-361 F 35 50 90 35 | only ergative fixed; པེ left and correct དཔེ changed to པེ
+grammar-bo-361 G,Z,AI,AL 100 90 100 95 | all fixed; ལས་བྱེད་པས valid alternative ergative fix
+grammar-bo-361 H 0 30 80 20 | nothing fixed; ལ changed to དང twice wrongly
+grammar-bo-361 J,M,T,W,X,Y,AA,AJ 0 100 100 25 | input returned unchanged, no error fixed
+grammar-bo-361 L 35 35 85 25 | དཔེ not fixed; ལ་། tsheg before shad added; ལས་བྱ to ལས་ཀ
+grammar-bo-361 O,AB,AC,AK 70 100 100 75 | དཔེ fixed; ergative གྱིས left
+grammar-bo-361 P 10 25 50 20 | nothing properly fixed; ཚོས wrong; dropped ལས་བྱེད (staff)
+grammar-bo-361 S 100 75 95 95 | all fixed; needless ལས་བྱ to ལས་ཀ
+grammar-bo-361 U 100 75 95 95 | all fixed; needless དཔེ་མཛོད to དཔེ་མཛོད་ཁང
+grammar-bo-361 V 0 60 85 15 | nothing fixed; introduced ཀྲོག misspelling
+grammar-bo-361 AF 35 60 90 30 | only ergative fixed via པས; པེ left; shads after ལ
+grammar-bo-361 AG 35 100 100 50 | only ergative fixed; པེ left twice
+grammar-bo-361 AH 100 70 100 75 | all fixed; introduced སྒྲུབ་གི error (should be ཀྱི)
+grammar-bo-361 AM 70 85 100 70 | དཔེ fixed; ergative wrong as ལས་བྱེད་པ་གྱིས
+grammar-bo-361 AN 100 60 80 90 | all fixed; dropped སློབ་གྲྭའི་ (school's)
+grammar-bo-362 A 50 50 85 50 | གནང fixed; ང་གིས left; ལབ to honorific གསུངས for friend; ཁྱེད
+grammar-bo-362 B 0 50 85 25 | nothing fixed; ལབ to གསུང for friend; ཁྱེད
+grammar-bo-362 C 50 55 90 55 | ངས fixed; སྤྲད left; ལས་ཀ and ཁྱེད needless
+grammar-bo-362 D 45 15 75 30 | ངས fixed; སྤྲད left; ངས added to intransitive, ཕེབས for self
+grammar-bo-362 E,F,K,N 50 100 100 60 | ངས fixed; honorific སྤྲད left
+grammar-bo-362 G,AI 50 75 95 55 | ངས fixed; སྤྲད left; ལབ to honorific གསུངས
+grammar-bo-362 H 40 100 100 55 | ང་ཡིས poetic ergative, partly valid (unsure); སྤྲད left
+grammar-bo-362 I 50 40 85 45 | གནང fixed; ང་གིས left; ཕྱག་ལས, གསུངས, ཁྱེད needless
+grammar-bo-362 J 50 55 90 55 | ངས fixed; སྤྲད left; གསུང and ཁྱེད needless
+grammar-bo-362 L 5 50 70 25 | སྤྲད to humble ཕུལ wrong; ང་གིས left
+grammar-bo-362 M,AH 100 55 90 75 | both fixed; needless གསུངས for friend and ཁྱེད
+grammar-bo-362 O,Q,T 0 100 100 25 | input returned unchanged
+grammar-bo-362 P 0 10 40 15 | nothing fixed; ཕེབས for self; ཁྱོད to ཁོང changes addressee
+grammar-bo-362 R 50 100 100 60 | གནང fixed; ང་གིས left
+grammar-bo-362 S,AD 0 75 95 25 | nothing fixed; ལབ to གསུང needless
+grammar-bo-362 U 0 10 50 10 | nothing fixed; སྨན་ཁང to སློབ་ཁང, garbled སློབ་ཀྲྀོར
+grammar-bo-362 V 40 35 75 40 | ངས fixed; ཕུལ wrong for teacher; གསུངས, ཁྱེད needless
+grammar-bo-362 W 50 30 85 40 | གནང fixed; ང་གིས left; ཕེབས for self, གསུངས, ཁྱེད
+grammar-bo-362 X 5 0 20 5 | garbled honorific rewrite; ངས་གིས doubled; nonsense words
+grammar-bo-362 Y 50 50 90 50 | གནང fixed; ང་གིས left; ཕྱག་ལས and གསུངས needless
+grammar-bo-362 Z 100 50 90 75 | both fixed; གསུང, ཁྱེད་རང needless
+grammar-bo-362 AA 50 25 80 40 | གནང fixed; ང་གིས left; ཕེབས for self twice, གསུངས
+grammar-bo-362 AB 50 70 90 50 | གནང fixed; ང་གིས left; ཕེབས for self
+grammar-bo-362 AC 0 80 100 25 | nothing fixed; ཁྱེད needless
+grammar-bo-362 AE 10 85 95 25 | ergative dropped (ང) instead of ངས; སྤྲད left
+grammar-bo-362 AF 0 75 95 25 | nothing fixed; ལབ to གསུངས needless
+grammar-bo-362 AG 100 35 85 65 | both fixed; མ་རེད, ཁ་པར་གནང, གསུང, ཁྱེད needless
+grammar-bo-362 AJ 5 45 70 25 | ཕུལ wrong; ང་གིས left; གསུངས needless
+grammar-bo-362 AK 50 80 100 60 | ངས fixed; སྤྲད left; ཁྱེད needless
+grammar-bo-362 AL 5 40 70 25 | ཕུལ wrong; ང་གིས left; གསུངས, ཁྱེད needless
+grammar-bo-362 AM 50 60 100 55 | ངས fixed; སྤྲད left; མ་ཡིན and ཁྱེད needless
+grammar-bo-362 AN 100 45 90 70 | both fixed; ཁ་པར་གནང, གསུངས, ཁྱེད needless honorifics
+grammar-bo-362 AO 100 55 90 75 | both fixed; གསུང and ཁྱེད needless
+grammar-bo-363 B,C 90 75 100 90 | clean control; added shad after ཞིང, needless but acceptable
+grammar-bo-363 J 50 25 50 50 | Monday changed to week; introduced འཚོགས་གི error
+grammar-bo-363 Q 15 10 40 15 | several garbled words introduced (འཛུགས, འཚོས, ལས་འགོ་བགོས་གི, འགྱུར)
+grammar-bo-363 S 40 20 70 40 | dropped ཞོགས་པ, reworded time; གྱི་རེད and འགྱུར errors
+grammar-bo-363 X 70 70 90 70 | introduced ངས་ཚོའི error
+grammar-bo-363 AB 20 0 20 10 | second sentence rewritten into nonsense
+grammar-bo-363 AC 75 75 100 75 | introduced འཚོགས་གྱི error (should be ཀྱི)
+grammar-bo-363 AG 80 75 90 85 | needless གི་རེད to གི་ཡོད evidential change
+grammar-bo-363 AI 95 75 100 95 | needless ལས་བྱེད to ལས་བྱེད་པ
+grammar-bo-363 AN 75 75 100 75 | introduced བགོ་ཀྱི error (should be གི)
+grammar-bo-363 AO 80 60 95 85 | needless རེར to རེའི and shad after ཞིང
+grammar-bo-364 A 50 25 80 35 | ཡི་གེ fixed; ཡང left; honorifics for brother, གསན for self, double shad
+grammar-bo-364 B 100 75 90 90 | both fixed; needless ཀྱ to སྐྱ in name line
+grammar-bo-364 C 50 75 100 60 | ཡི་གེ fixed; ཡང left; ཨ་ཕ་ལགས་ཀྱིས needless
+grammar-bo-364 D 0 25 70 20 | nothing fixed; གནང for brother, ཕུལ for father wrong
+grammar-bo-364 E,G,M,W,AC,AD,AI,AM 50 100 100 65 | ཡི་གེ fixed; concessive ཡང left
+grammar-bo-364 H 50 60 95 55 | ཡི་གེ fixed; ཡང left; ཨ་ཕ་ལགས་ཀྱིས and གནང needless
+grammar-bo-364 I 0 15 60 20 | dropped ཡི་གི (letter); ཀྱི, ང་ཚོས, ཕུལ errors added
+grammar-bo-364 J 50 20 50 35 | ཡི་གེ fixed; grandfather changed to mother, missing tsheg
+grammar-bo-364 K 0 10 40 15 | nothing fixed; dropped a whole clause
+grammar-bo-364 L 0 60 90 20 | nothing fixed; ergative ཨ་ཕས wrongly dropped
+grammar-bo-364 N 100 75 95 80 | both fixed; needless ཡོད to ཡིན (wrong copula)
+grammar-bo-364 O 50 50 95 55 | ཡི་གེ fixed; ཡང left; ཀྱ to གྱ, ཁྱེད x3 needless
+grammar-bo-364 P 10 20 70 25 | ཡང left; ཡིག་འབྲུ wrong word; ཆེ changes brother; གནང needless
+grammar-bo-364 Q 30 50 85 35 | ཡི་གེའི wrong genitive; འབྱོར་བ added; ཡང left
+grammar-bo-364 R 50 60 100 60 | ཡི་གེ fixed; ཡང left; ཁྱེད x3 needless
+grammar-bo-364 S,AG,AJ,AL 0 100 100 30 | input returned unchanged
+grammar-bo-364 T 10 40 75 30 | ཡང left; ཡིག་འབྲུ wrong word; ཀྱ to ཆེ
+grammar-bo-364 U 50 50 95 55 | ཡི་གེ fixed; ཡང left; གནང x2 for brother
+grammar-bo-364 V 50 75 100 50 | ཡི་གེ fixed; ཡང left; introduced གོས error
+grammar-bo-364 X 50 75 100 60 | ཡི་གེ fixed; ཡང left; ཀྱ to ཀྱི needless
+grammar-bo-364 Y 100 75 95 90 | both fixed; needless ཀྱ to ཀ
+grammar-bo-364 Z 50 70 100 50 | ཡི་གེ fixed; ཡང left; introduced ལོད misspelling
+grammar-bo-364 AA 0 70 90 20 | nothing fixed; introduced ཀྱིས error
+grammar-bo-364 AB 0 75 100 25 | nothing fixed; ཀྱ to ཀྱི needless
+grammar-bo-364 AE 30 5 40 5 | many letters dropped, garbled text; shad missing
+grammar-bo-364 AF 0 70 90 25 | nothing fixed; ཀྱ to ཆུང needless
+grammar-bo-364 AH 85 20 80 55 | both errors addressed but heavy honorific rewrite throughout
+grammar-bo-364 AK 0 50 95 20 | nothing fixed; གནང x2 for brother needless
+grammar-bo-364 AN 0 75 100 25 | nothing fixed; ཀྱ to ཀྱེ needless
