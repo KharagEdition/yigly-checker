@@ -3,7 +3,7 @@
 The rule engine checks Tibetan by rule, with no model call. It runs on every Tibetan grammar check, after the AI.
 On the 734 reviewed cases it fixes 81% of the errors on its own (was 55%), and 91% are fixed or shown as a
 "possible issue". It has changed no correct text in either test set. With the AI first and the rules after
-(what the app does), 89% of the reviewed errors are fixed.
+(what the app does), 90% of the reviewed errors are fixed.
 
 Not yet checked by a native Tibetan speaker: the new word lists, the draft test cases, and the rules marked
 "needs review" in the code.
@@ -75,11 +75,11 @@ Script: `benchmark/scripts/tibetan-four-way.mjs`; full tables with every kind in
 |---|---|---|---|---|---|
 | Rules only | 78.4% | 91.8% | 66.7% | 93.2% | 0 |
 | AI only | 63.0% | 63.0% | 48.7% | 90.1% | 13 |
-| AI, then rules (the app) | 86.3% | 92.3% | 74.2% | 94.9% | 8 |
+| AI, then rules (the app) | 86.7% | 92.8% | 74.4% | 94.9% | 12 |
 | Rules, then AI | 86.7% | 86.7% | 74.3% | 95.1% | 12 |
-| **Rules, then AI, then rules** | **87.0%** | **93.0%** | **75.0%** | **95.1%** | 7 |
+| **Rules, then AI, then rules** | **87.5%** | **93.5%** | **75.3%** | **95.1%** | 10 |
 
-Reviewed set only: AI only 66.1% → AI then rules 89.0% (72.5% fully correct) → rules, AI, rules 89.9%.
+Reviewed set only: AI only 66.1% → AI then rules 89.7% (73.4% fully correct) → rules, AI, rules 90.5%.
 
 What it shows:
 - The rules beat the AI alone; together they are best. They catch different things: the rules are near-perfect
@@ -91,12 +91,12 @@ What it shows:
 
 | Finding | Fix | Effect (AI then rules, all cases) |
 |---|---|---|
-| The new honorific prompt line ("Plain: ཁྱོད ཁོ / Polite: ཁྱེད་རང ཁོང") made the model rewrite the writer's pronouns: ཁྱོད → ཁྱེད 47 times, ཁོ → ཁོང 19 (0 and 1 with the old prompt) | Prompt now says to keep pronouns as written; the ergative line is limited to completed actions | harm 24 → 8 texts |
-| The model turns གྲྭ་པ into གྲྭ་བ and adds an ergative to present-tense subjects | `utils/tibetan/model-veto.ts`: these model edits, and pronoun upgrades, are undone before the rules run | precision 92.5% → 94.9% |
+| The new honorific prompt line ("Plain: ཁྱོད ཁོ / Polite: ཁྱེད་རང ཁོང") made the model rewrite the writer's pronouns: ཁྱོད → ཁྱེད 47 times, ཁོ → ཁོང 19 (0 and 1 with the old prompt) | Prompt now says to keep pronouns as written; the ergative line is limited to completed actions | harm 24 → 12 texts |
+| The model turns གྲྭ་པ into གྲྭ་བ (13 times), and still upgrades a pronoun now and then | `utils/tibetan/model-veto.ts`: pronoun upgrades and པ ↔ བ on a noun are undone before the rules run (an ergative the model adds is NOT undone: the reviewed answers add it in some present-tense sentences too) | precision 92.5% → 94.9% |
 | The benchmark read the prompt file as text and sent a literal `${…}` instead of the honorific word list | `benchmark/scripts/lib/prompts.mjs` compiles the prompt when it has an interpolation | honorific fixes by the AI now measured with the real prompt |
 | Reviewed data never writes a shad after a sentence-final ག (0 of 137; 31 gold removals) | PUNCT-03 is an auto fix after a verb or auxiliary (flag after a noun) | rules alone 79.9% → 81.4% on reviewed |
 
-Overall, first run → final: errors fixed 83.0% → 86.3%, fully correct 67.4% → 74.2%, correct texts changed 24 → 8.
+Overall, first run → final: errors fixed 83.0% → 86.7%, fully correct 67.4% → 74.4%, correct texts changed 24 → 12.
 
 ## 5. Limits
 

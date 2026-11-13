@@ -1,7 +1,6 @@
 /**
  * Regression: the 2026-11-11 benchmark showed the model "upgrading" pronouns (ཁྱོད → ཁྱེད 47 times, ཁོ → ཁོང 19),
- * turning གྲྭ་པ into གྲྭ་བ (13) and adding an ergative to present-tense subjects (about 10). The answer keys want
- * none of these, so they are undone before the rules run.
+ * and turning གྲྭ་པ into གྲྭ་བ (13). The answer keys want neither, so they are undone before the rules run.
  */
 import { vetoModelEdits } from '../../src/utils/tibetan/model-veto';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM } from '../../src/modules/grammar/grammar.prompt';
@@ -13,8 +12,6 @@ describe('vetoModelEdits()', () => {
     ['pronoun ཁོ → ཁོང', 'ཁོ་སང་ཉིན་ཡོང་གི་རེད།', 'ཁོང་སང་ཉིན་ཡོང་གི་རེད།'],
     ['genitive pronoun ཁོའི → ཁོང་གི', 'ཁོའི་དེབ་འདི་རེད།', 'ཁོང་གི་དེབ་འདི་རེད།'],
     ['monk གྲྭ་པ → གྲྭ་བ', 'དགོན་པའི་གྲྭ་པ་ཚོས་ཇ་བཏུངས།', 'དགོན་པའི་གྲྭ་བ་ཚོས་ཇ་བཏུངས།'],
-    ['ergative added in the present', 'ང་ཚོ་ལོ་ལྟར་ལོ་གསར་རྩིས་ཀྱི་ཡོད།', 'ང་ཚོས་ལོ་ལྟར་ལོ་གསར་རྩིས་ཀྱི་ཡོད།'],
-    ['ergative added in the future', 'ཁོ་ཚོ་དགོང་མོ་གློག་བརྙན་ལྟ་གི་རེད།', 'ཁོ་ཚོས་དགོང་མོ་གློག་བརྙན་ལྟ་གི་རེད།'],
   ])('undoes: %s', (_name, original, model) => {
     expect(vetoModelEdits(original, model)).toEqual({ text: original, reverted: expect.any(Number) });
     expect(vetoModelEdits(original, model).reverted).toBeGreaterThan(0);
@@ -24,6 +21,9 @@ describe('vetoModelEdits()', () => {
     ['ergative added to a completed action', 'ང་ཡི་གེ་བྲིས་པ་ཡིན།', 'ངས་ཡི་གེ་བྲིས་པ་ཡིན།'],
     ['ergative added before སོང', 'ཁོ་ཁ་ལག་བཟས་སོང་།', 'ཁོས་ཁ་ལག་བཟས་སོང་།'],
     ['a particle fix', 'བོད་གི་སྐད་ཡིག', 'བོད་ཀྱི་སྐད་ཡིག'],
+    // the reviewed answers add an ergative in some present-tense sentences, so this is the model's call
+    ['ergative added in the present', 'ང་ཚོ་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།', 'ང་ཚོས་ཆུ་ལ་དོ་སྣང་བྱེད་ཀྱི་མེད།'],
+    ['པ → བ after a verb (the real letter rule)', 'ང་ཚོས་ཁ་བཏགས་ཕུལ་པ་ཡིན།', 'ང་ཚོས་ཁ་བཏགས་ཕུལ་བ་ཡིན།'],
     ['an honorific verb', 'རྒན་ལགས་ཕྱིན་སོང་།', 'རྒན་ལགས་ཕེབས་སོང་།'],
     ['a spelling fix', 'སློབ་གྲ་ཆེན་པོ།', 'སློབ་གྲྭ་ཆེན་པོ།'],
     ['a different pronoun the writer did not have', 'ཁོང་ཕེབས་སོང་།', 'ཁོང་ཕེབས་སོང་།'],

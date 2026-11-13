@@ -31,11 +31,11 @@
      {
       "config": "AI, then rules",
       "cases": 734,
-      "exact": 72.5,
-      "found": 89,
-      "foundOrFlagged": 92.5,
+      "exact": 73.4,
+      "found": 89.7,
+      "foundOrFlagged": 93.1,
       "precision": 96.5,
-      "harm": 1,
+      "harm": 2,
       "clean": 67,
       "flagsOnClean": 1,
       "failed": 1
@@ -55,11 +55,11 @@
      {
       "config": "Rules, then AI, then rules",
       "cases": 734,
-      "exact": 73.7,
-      "found": 89.9,
-      "foundOrFlagged": 93.3,
+      "exact": 74.5,
+      "found": 90.5,
+      "foundOrFlagged": 93.9,
       "precision": 96.8,
-      "harm": 2,
+      "harm": 3,
       "clean": 67,
       "flagsOnClean": 1,
       "failed": 0
@@ -133,7 +133,7 @@
       },
       "AI, then rules": {
        "n": 224,
-       "fixed": 133,
+       "fixed": 135,
        "flagged": 52
       },
       "Rules, then AI": {
@@ -143,7 +143,7 @@
       },
       "Rules, then AI, then rules": {
        "n": 224,
-       "fixed": 131,
+       "fixed": 133,
        "flagged": 52
       }
      },
@@ -214,7 +214,7 @@
       },
       "AI, then rules": {
        "n": 189,
-       "fixed": 108,
+       "fixed": 119,
        "flagged": 14
       },
       "Rules, then AI": {
@@ -224,7 +224,7 @@
       },
       "Rules, then AI, then rules": {
        "n": 189,
-       "fixed": 107,
+       "fixed": 117,
        "flagged": 14
       }
      },
@@ -394,11 +394,11 @@
      {
       "config": "AI, then rules",
       "cases": 571,
-      "exact": 76.4,
-      "found": 74.6,
-      "foundOrFlagged": 91.6,
+      "exact": 75.7,
+      "found": 74.4,
+      "foundOrFlagged": 91.4,
       "precision": 92.6,
-      "harm": 7,
+      "harm": 10,
       "clean": 107,
       "flagsOnClean": 2,
       "failed": 0
@@ -418,11 +418,11 @@
      {
       "config": "Rules, then AI, then rules",
       "cases": 571,
-      "exact": 76.7,
+      "exact": 76.4,
       "found": 75,
       "foundOrFlagged": 91.6,
       "precision": 92.7,
-      "harm": 5,
+      "harm": 7,
       "clean": 107,
       "flagsOnClean": 2,
       "failed": 0
@@ -874,7 +874,7 @@
       },
       "AI, then rules": {
        "n": 17,
-       "fixed": 7,
+       "fixed": 6,
        "flagged": 2
       },
       "Rules, then AI": {
@@ -1135,11 +1135,11 @@
      {
       "config": "AI, then rules",
       "cases": 1305,
-      "exact": 74.2,
-      "found": 86.3,
-      "foundOrFlagged": 92.3,
+      "exact": 74.4,
+      "found": 86.7,
+      "foundOrFlagged": 92.8,
       "precision": 94.9,
-      "harm": 8,
+      "harm": 12,
       "clean": 174,
       "flagsOnClean": 3,
       "failed": 1
@@ -1159,11 +1159,11 @@
      {
       "config": "Rules, then AI, then rules",
       "cases": 1305,
-      "exact": 75,
-      "found": 87,
-      "foundOrFlagged": 93,
+      "exact": 75.3,
+      "found": 87.5,
+      "foundOrFlagged": 93.5,
       "precision": 95.1,
-      "harm": 7,
+      "harm": 10,
       "clean": 174,
       "flagsOnClean": 3,
       "failed": 0
@@ -1237,7 +1237,7 @@
       },
       "AI, then rules": {
        "n": 253,
-       "fixed": 155,
+       "fixed": 157,
        "flagged": 56
       },
       "Rules, then AI": {
@@ -1247,7 +1247,7 @@
       },
       "Rules, then AI, then rules": {
        "n": 253,
-       "fixed": 153,
+       "fixed": 155,
        "flagged": 56
       }
      },
@@ -1318,7 +1318,7 @@
       },
       "AI, then rules": {
        "n": 198,
-       "fixed": 117,
+       "fixed": 128,
        "flagged": 14
       },
       "Rules, then AI": {
@@ -1328,7 +1328,7 @@
       },
       "Rules, then AI, then rules": {
        "n": 198,
-       "fixed": 115,
+       "fixed": 125,
        "flagged": 15
       }
      },
@@ -1696,7 +1696,7 @@
       },
       "AI, then rules": {
        "n": 17,
-       "fixed": 7,
+       "fixed": 6,
        "flagged": 2
       },
       "Rules, then AI": {
