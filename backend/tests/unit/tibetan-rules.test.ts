@@ -44,7 +44,7 @@ describe('applyTibetanRuleFixes()', () => {
     'ཁོ་ཚོ་སོང་།', // the tsheg after ང stays
     'ཁོ་ཚོ་ཞིང་ཁར་ཕྱིན་པ་རེད།', // ཞིང་ཁ "field": not a connective
     'ཀློག་ཞིང་བསྡད།', // a ཞིང/ཤིང connective that disagrees is only ever described, never rewritten
-    'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག།', // ཤིང "tree"
+    'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག', // ཤིང "tree" (no shad after a final ག, as the reviewed data writes it)
     'བུ་མོ་དེ་ཡག་པོ་རེད།', // མོ "girl": not a sentence-final particle
     'ཁོང་ཡི་གེ་ཀློག་གི་ཡོད།', // ཡི་གེ "letter"; གི་ཡོད is the imperfective
     'ང་ལྷ་སར་འགྲོ་གི་མ་རེད།', // གི་མ་རེད

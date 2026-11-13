@@ -338,10 +338,12 @@ describe('the honorific word lists (HON-15)', () => {
     expect(GRAMMAR_TIBETAN_ADDENDUM).not.toContain('ན→སྐུ་བསྙུང');
   });
 
-  it('teaches the right register words: ཁྱེད is polite, ཁྱོད is plain, the writer is humble', () => {
+  it('does not call ཁྱེད casual, does not teach pronoun upgrades, and the writer is humble', () => {
     expect(GRAMMAR_SYSTEM_PROMPT).not.toMatch(/Casual:[^\n]*ཁྱེད/);
-    expect(GRAMMAR_SYSTEM_PROMPT).toMatch(/Plain:[^|\n]*ཁྱོད/);
-    expect(GRAMMAR_SYSTEM_PROMPT).toMatch(/Polite[^\n]*ཁྱེད་རང/);
+    // Listing ཁྱོད as "plain" and ཁྱེད་རང as "polite" made the model rewrite the writer's pronouns
+    // (ཁྱོད → ཁྱེད 47 times in the 2026-11-11 benchmark), so the prompt now only says to keep them.
+    expect(GRAMMAR_SYSTEM_PROMPT).not.toContain('Polite you');
+    expect(GRAMMAR_SYSTEM_PROMPT).toContain('never change ཁྱོད to ཁྱེད');
     expect(GRAMMAR_TIBETAN_ADDENDUM).not.toContain('parent of a respected person');
     expect(GRAMMAR_TIBETAN_ADDENDUM).toContain("the writer's own included");
     expect(GRAMMAR_TIBETAN_ADDENDUM).toMatch(/humble \(ཕུལ \/ ཞུས\), never གནང \/ གསུངས/);

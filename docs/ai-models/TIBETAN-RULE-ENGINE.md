@@ -1,9 +1,9 @@
 # Tibetan rule engine (2026-11-11)
 
 The rule engine checks Tibetan by rule, with no model call. It runs on every Tibetan grammar check, after the AI.
-On the 734 reviewed cases it fixes 80% of the errors on its own (was 55%), and 91% are fixed or shown as a
+On the 734 reviewed cases it fixes 81% of the errors on its own (was 55%), and 91% are fixed or shown as a
 "possible issue". It has changed no correct text in either test set. With the AI first and the rules after
-(what the app does), 86% of the reviewed errors are fixed.
+(what the app does), 89% of the reviewed errors are fixed.
 
 Not yet checked by a native Tibetan speaker: the new word lists, the draft test cases, and the rules marked
 "needs review" in the code.
@@ -59,7 +59,7 @@ Measured with `backend/tests/eval/tibetan-rules-safety.test.ts` (no model; as if
 
 | | Reviewed 734 before | Reviewed 734 now | Draft 571 before | Draft 571 now |
 |---|---|---|---|---|
-| Errors fixed | 1,105 / 2,005 (55%) | 1,601 (80%) | 196 / 476 (41%) | 313 (66%) |
+| Errors fixed | 1,105 / 2,005 (55%) | 1,632 (81%) | 196 / 476 (41%) | 313 (66%) |
 | Fixed or flagged | 55% | 1,826 (91%) | 41% | 452 (95%) |
 | Cases fully fixed | 24% | 57% | 41% | 66% |
 | Correct texts changed | 0 | 0 | 5 | 0 |
@@ -69,26 +69,34 @@ Measured with `backend/tests/eval/tibetan-rules-safety.test.ts` (no model; as if
 
 Model: `deepseek/deepseek-v4.1-flash-1017` (first in the app's Tibetan chain), the app's own prompt.
 Script: `benchmark/scripts/tibetan-four-way.mjs`; full tables with every kind in
-`benchmark/results/tib-4way-2026-11-11/four-way.md`. Cost $0.25 for both model runs.
+`benchmark/results/tib-4way-2026-11-13/four-way.md` (final) and `tib-4way-2026-11-11` (first run). About $0.26 per run of both model stages.
 
 | Setup | Errors fixed | Fixed or flagged | Fully correct | Precision | Correct texts changed (of 174) |
 |---|---|---|---|---|---|
-| Rules only | 77.1% | 91.8% | 65.6% | 93.2% | 0 |
-| AI only | 62.0% | 62.0% | 46.1% | 86.3% | 24 |
-| AI, then rules (the app today) | 83.0% | 90.9% | 67.4% | 92.5% | 24 |
-| Rules, then AI | 84.0% | 84.0% | 68.4% | 93.4% | 23 |
-| **Rules, then AI, then rules** | **84.0%** | **92.2%** | **68.4%** | **93.4%** | 23 |
+| Rules only | 78.4% | 91.8% | 66.7% | 93.2% | 0 |
+| AI only | 63.0% | 63.0% | 48.7% | 90.1% | 13 |
+| AI, then rules (the app) | 86.3% | 92.3% | 74.2% | 94.9% | 8 |
+| Rules, then AI | 86.7% | 86.7% | 74.3% | 95.1% | 12 |
+| **Rules, then AI, then rules** | **87.0%** | **93.0%** | **75.0%** | **95.1%** | 7 |
 
-Reviewed set only: AI only 65.0% → AI then rules 86.0% → rules, AI, rules 86.8%.
+Reviewed set only: AI only 66.1% → AI then rules 89.0% (72.5% fully correct) → rules, AI, rules 89.9%.
 
 What it shows:
 - The rules beat the AI alone; together they are best. They catch different things: the rules are near-perfect
-  on particle forms (genitive 99.5%, connective 99%, sentence-final 98% vs the AI's 87%, 24%, 10%); the AI is
-  better at the missing ergative (64% vs 4.5% auto, 44% flagged) and at meaning (tense, word choice).
-- All harm (correct texts changed) comes from the AI, never from the rules.
-- Running the rules before the AI as well adds about 1 point and avoids one harmful AI change; it means sending
-  the rule-fixed text to the AI. Not switched on in this PR (it changes what the cache keys on); a one-line
-  change in `grammar.service.ts` when we decide.
+  on particle forms; the AI is better at the missing ergative and at meaning (tense, word choice).
+- Running the rules before the AI as well adds under 1 point. Not switched on (it changes what the cache keys
+  on); a one-line change in `grammar.service.ts` when we decide.
+
+### What the first run (2026-11-11) found, and the fixes
+
+| Finding | Fix | Effect (AI then rules, all cases) |
+|---|---|---|
+| The new honorific prompt line ("Plain: ཁྱོད ཁོ / Polite: ཁྱེད་རང ཁོང") made the model rewrite the writer's pronouns: ཁྱོད → ཁྱེད 47 times, ཁོ → ཁོང 19 (0 and 1 with the old prompt) | Prompt now says to keep pronouns as written; the ergative line is limited to completed actions | harm 24 → 8 texts |
+| The model turns གྲྭ་པ into གྲྭ་བ and adds an ergative to present-tense subjects | `utils/tibetan/model-veto.ts`: these model edits, and pronoun upgrades, are undone before the rules run | precision 92.5% → 94.9% |
+| The benchmark read the prompt file as text and sent a literal `${…}` instead of the honorific word list | `benchmark/scripts/lib/prompts.mjs` compiles the prompt when it has an interpolation | honorific fixes by the AI now measured with the real prompt |
+| Reviewed data never writes a shad after a sentence-final ག (0 of 137; 31 gold removals) | PUNCT-03 is an auto fix after a verb or auxiliary (flag after a noun) | rules alone 79.9% → 81.4% on reviewed |
+
+Overall, first run → final: errors fixed 83.0% → 86.3%, fully correct 67.4% → 74.2%, correct texts changed 24 → 8.
 
 ## 5. Limits
 
@@ -96,7 +104,7 @@ What it shows:
   reviewed numbers are optimistic; the draft set is the fairer test, and it is not reviewed yet.
 - Still weak: honorifics that depend on who is respected (45% fixed), tense (15% fixed, 52% flagged), word
   order, imperatives, extra shad.
-- Reviewer decisions needed: shad after a final ག (now a flag), ཡི་གི as an error, past-looking stems before
+- Reviewer decisions needed: ཡི་གི as an error, past-looking stems before
   གི་ཡོད (གསུངས་ཀྱི་འདུག appears 18 times in reviewed correct text, so that rule only flags), the "needs review"
   word lists, and the 118 new rules in `tibetan-rules/research/05-new-rules.md` (most are built; see each
   rule's comment).

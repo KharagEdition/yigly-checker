@@ -38,6 +38,11 @@ describe('punctuation rules: fixes', () => {
     ['PUNCT-NEW-01 a question particle after the copula', 'ཁྱེད་རང་བོད་པ་ཡིན་ནམ', 'ཁྱེད་རང་བོད་པ་ཡིན་ནམ།'],
     ['PUNCT-NEW-01 at the end of every line', 'ཁོ་ཡོང་གི་རེད\nང་འགྲོ་གི་ཡིན', 'ཁོ་ཡོང་གི་རེད།\nང་འགྲོ་གི་ཡིན།'],
     ['PUNCT-NEW-01 keeps trailing spaces', 'ངས་ཁ་ལག་ཟས་པ་ཡིན  ', 'ངས་ཁ་ལག་ཟས་པ་ཡིན།  '],
+    // the reviewed data never writes a shad after a sentence-final ག (31 gold removals)
+    ['PUNCT-03 shad after a final འདུག at the end', 'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག།', 'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག'],
+    ['PUNCT-03 shad after འདུག between sentences', 'མཛེས་པོ་འདུག། ང་ཚོ་འགྲོ།', 'མཛེས་པོ་འདུག ང་ཚོ་འགྲོ།'],
+    ['PUNCT-03 keeps the sentences apart', 'མཛེས་པོ་འདུག།ང་ཚོ་འགྲོ།', 'མཛེས་པོ་འདུག ང་ཚོ་འགྲོ།'],
+    ['PUNCT-03 after ཆོག', 'ཁྱེད་རང་འགྲོ་ཆོག། ང་སྡོད་ཀྱི་ཡིན།', 'ཁྱེད་རང་འགྲོ་ཆོག ང་སྡོད་ཀྱི་ཡིན།'],
   ])('%s', (_name, input, expected) => {
     expect(fixed(input)).toBe(expected);
   });
@@ -45,9 +50,7 @@ describe('punctuation rules: fixes', () => {
 
 describe('punctuation rules: possible issues (the text is not changed)', () => {
   it.each([
-    ['PUNCT-03 shad after a final ག at the end', 'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག།', 'PUNCT-03', 'ག།', ['ག']],
-    ['PUNCT-03 shad after a final ག between sentences', 'མཛེས་པོ་འདུག། ང་ཚོ་འགྲོ།', 'PUNCT-03', 'ག།', ['ག']],
-    ['PUNCT-03 keeps the sentences apart', 'མཛེས་པོ་འདུག།ང་ཚོ་འགྲོ།', 'PUNCT-03', 'ག།', ['ག ']],
+    ['PUNCT-03 shad after a noun in ག stays a possible issue', 'འདི་ནི་ངའི་སློབ་ཕྲུག། ཁོ་ཡག་པོ་འདུག', 'PUNCT-03', 'ག།', ['ག']],
     ['PUNCT-03 after a final ཀ', 'ཁོས་ལས་ཀ། བྱས་སོང་།', 'PUNCT-03', 'ཀ།', ['ཀ']],
     ['PUNCT-NEW-02 a space that may be a tsheg or a shad', 'ངས་ཞོགས་ཇ བཟོས་པ་ཡིན།', 'PUNCT-NEW-02', ' ', ['་', '། ']],
     ['PUNCT-NEW-02 the auxiliary goes on (ཡོད་པ་རེད)', 'ཁོ་ལ་དེབ་ཡོད པ་རེད།', 'PUNCT-NEW-02', ' ', ['་', '། ']],

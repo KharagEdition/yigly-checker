@@ -5,10 +5,13 @@
 // they are read as text and the exported constants extracted; no TS toolchain
 // needed. LangChain escaping ({{ }} -> { }) is undone here, as LangChain does.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { PROMPTS_DIR } from './paths.mjs';
+import { tmpdir } from 'node:os';
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { PROMPTS_DIR, REPO } from './paths.mjs';
 
 const FILES = {
   grammar: 'grammar/grammar.prompt.ts',
@@ -54,12 +57,26 @@ function fill(template, vars) {
     .replace(/\u0002/g, '}');
 }
 
+/**
+ * The grammar prompt. Its Tibetan addendum is built in code (the honorific word lists are interpolated from
+ * utils/tibetan/honorifics.ts), so reading the file as text would send a literal "${...}" to the model.
+ * When the text has an interpolation, compile the module and take the real strings.
+ */
+function grammarPrompts(text) {
+  const asText = { system: extractConst(text, 'GRAMMAR_SYSTEM_PROMPT'), human: extractConst(text, 'GRAMMAR_HUMAN_TEMPLATE'), tibetanAddendum: extractConst(text, 'GRAMMAR_TIBETAN_ADDENDUM') };
+  if (!Object.values(asText).some((v) => v.includes('${'))) return asText;
+  const out = mkdtempSync(join(tmpdir(), 'yigly-prompt-'));
+  execSync(`npx tsc src/modules/grammar/grammar.prompt.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
+  const m = createRequire(import.meta.url)(join(out, 'modules', 'grammar', 'grammar.prompt.js'));
+  return { system: m.GRAMMAR_SYSTEM_PROMPT, human: m.GRAMMAR_HUMAN_TEMPLATE, tibetanAddendum: m.GRAMMAR_TIBETAN_ADDENDUM };
+}
+
 export function loadPrompts() {
   // Normalise line endings so the hash depends on the prompt text, not on CRLF vs LF checkouts.
   const src = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, readFileSync(join(PROMPTS_DIR, f), 'utf8').replace(/\r\n/g, '\n')]));
   const hashes = Object.fromEntries(Object.entries(src).map(([k, s]) => [k, createHash('sha256').update(s).digest('hex').slice(0, 12)]));
   const P = {
-    grammar: { system: extractConst(src.grammar, 'GRAMMAR_SYSTEM_PROMPT'), human: extractConst(src.grammar, 'GRAMMAR_HUMAN_TEMPLATE'), tibetanAddendum: extractConst(src.grammar, 'GRAMMAR_TIBETAN_ADDENDUM') },
+    grammar: grammarPrompts(src.grammar),
     translation: { system: extractConst(src.translation, 'TRANSLATION_SYSTEM_PROMPT'), human: extractConst(src.translation, 'TRANSLATION_HUMAN_TEMPLATE') },
     tone: { system: extractConst(src.tone, 'TONE_SYSTEM_PROMPT'), human: extractConst(src.tone, 'TONE_HUMAN_TEMPLATE') },
     humanize: { system: extractConst(src.humanize, 'HUMANIZE_SYSTEM_PROMPT'), human: extractConst(src.humanize, 'HUMANIZE_HUMAN_TEMPLATE'), voices: extractVoices(src.humanize) },

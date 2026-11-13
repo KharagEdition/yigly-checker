@@ -51,11 +51,14 @@ const fileOf = (model, stage) => join(outDir, `${model.id.replace(/\//g, '__')}.
 // ---------- the app's rule engine, compiled from backend/src ----------
 function loadEngine() {
   const out = mkdtempSync(join(tmpdir(), 'tibetan-engine-'));
-  execSync(`npx tsc src/utils/tibetan/engine.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
-  return createRequire(import.meta.url)(join(out, 'utils', 'tibetan', 'engine.js'));
+  execSync(`npx tsc src/utils/tibetan/engine.ts src/utils/tibetan/model-veto.ts --outDir "${out}" --rootDir src --module commonjs --target es2022 --skipLibCheck --esModuleInterop --noCheck`, { cwd: join(REPO, 'backend'), stdio: 'inherit' });
+  const req = createRequire(import.meta.url);
+  return { ...req(join(out, 'utils', 'tibetan', 'engine.js')), ...req(join(out, 'utils', 'tibetan', 'model-veto.js')) };
 }
 const engine = loadEngine();
 const rules = (t) => engine.runTibetanRules(t);
+/** What the app does with a model answer: undo the model's known bad habits, then run the rules. */
+const afterModel = (sent, answer) => engine.runTibetanRules(engine.vetoModelEdits(sent, answer).text);
 
 const cases = FILES.flatMap((f) => readJsonl(f).map((c) => ({ ...c, set: basename(f) === 'bo.jsonl' ? 'reviewed' : 'draft' }))).slice(0, LIMIT ?? undefined);
 
@@ -161,9 +164,9 @@ function score() {
     const configs = {
       'Rules only': (c) => rules(c.input),
       'AI only': (c) => (ai[c.id] == null ? null : { text: ai[c.id], flags: [] }),
-      'AI, then rules': (c) => (ai[c.id] == null ? null : rules(ai[c.id])),
+      'AI, then rules': (c) => (ai[c.id] == null ? null : afterModel(c.input, ai[c.id])),
       'Rules, then AI': (c) => (rai[c.id] == null ? null : { text: rai[c.id], flags: [] }),
-      'Rules, then AI, then rules': (c) => (rai[c.id] == null ? null : rules(rai[c.id])),
+      'Rules, then AI, then rules': (c) => (rai[c.id] == null ? null : afterModel(rules(c.input).text, rai[c.id])),
     };
     result.models[model.id] = {};
     for (const set of ['reviewed', 'draft', 'all']) {

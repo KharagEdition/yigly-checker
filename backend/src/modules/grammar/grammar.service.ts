@@ -11,6 +11,7 @@ import { grammarOutputSchema } from '../../utils/ai-output';
 import { canonicalLanguage } from '../../utils/language-names';
 import { env } from '../../config/env';
 import { runTibetanRules, flagsForOriginal } from '../../utils/tibetan/engine';
+import { vetoModelEdits } from '../../utils/tibetan/model-veto';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
@@ -203,7 +204,9 @@ export const grammarService = {
     const modelText = result.parsed.fixed_text;
     // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those
     // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
-    const ruled = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? runTibetanRules(modelText) : null;
+    // First undo the model's known bad habits (pronoun upgrades, གྲྭ་པ → གྲྭ་བ, an ergative on a present-tense
+    // subject), then run the rules on what is left.
+    const ruled = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? runTibetanRules(vetoModelEdits(sanitizedText, modelText).text) : null;
     const fixedText = ruled ? ruled.text : modelText;
 
     // Reconstruct corrections by diffing original against the model's output.

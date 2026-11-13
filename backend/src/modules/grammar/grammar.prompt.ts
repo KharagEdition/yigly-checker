@@ -50,7 +50,8 @@ honorific_register — one of: honorific | standard | casual | mixed | unknown
 === TIBETAN RULES ===
 • Every syllable ends with tsheg (་); sentences end with shad (།)
 • Check consonant stacking and vowel marks
-• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Plain: གཟུགས་ ཁ་ ལག་ ཁྱོད་ ཁོ་ | Polite you / he, she: ཁྱེད་རང་ ཁོང་
+• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Plain: གཟུགས་ ཁ་ ལག་
+• Keep the writer's pronouns as written: never change ཁྱོད to ཁྱེད / ཁྱེད་རང, or ཁོ / མོ to ཁོང
 • Keep the register consistent; report it in honorific_register
 
 === ENGLISH RULES ===
@@ -71,8 +72,8 @@ const pairList = (pairs: ReadonlyArray<readonly [string, string]>): string => pa
 export const GRAMMAR_TIBETAN_ADDENDUM = `
 
 === TIBETAN CHECKLIST (this text is Tibetan) ===
-1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder or parent, the writer's own included; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང, ཁྱེད་རང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific. Never make the writer's own actions or belongings honorific. The writer's own giving or saying to a respected person is humble (ཕུལ / ཞུས), never གནང / གསུངས.
-2. Ergative: the doer of a completed action takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing.
+1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder or parent, the writer's own included; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང, ཁྱེད་རང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific, but leave pronouns as the writer wrote them. Never make the writer's own actions or belongings honorific. The writer's own giving or saying to a respected person is humble (ཕུལ / ཞུས), never གནང / གསུངས.
+2. Ergative: the doer of a completed action on an object takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing. Do not add it in the present or future (…གི་ཡོད, …གི་རེད, …རྒྱུ་ཡིན) or with verbs of going, coming and staying.
 3. Particles must agree with the final letter of the syllable before them (genitive, ergative, la-don, concessive, connective, sentence-final).
 4. A tsheg (་) belongs between syllables; a shad (།) ends a sentence (no tsheg before it except after ང).
 Common plain → honorific words: ${pairList(HONORIFIC_PAIRS)}.

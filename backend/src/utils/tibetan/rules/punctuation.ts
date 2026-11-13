@@ -5,7 +5,8 @@
  *   AUTO  PUNCT-NEW-03 a tsheg where none can stand · PUNCT-09 space before a shad · PUNCT-10 stray shad at the
  *         start · PUNCT-04 a space where a sentence ends (after ཡིན ཡོད རེད …) · PUNCT-NEW-02 a space inside a
  *         common word · PUNCT-NEW-01 no shad at the end of the last sentence of a line
- *   FLAG  PUNCT-03 shad after a final ག / ཀ · PUNCT-04 / PUNCT-NEW-02 any other space between two syllables ·
+ *   AUTO  PUNCT-03 shad after a sentence-final verb / auxiliary in ག / ཀ (flag after a noun) ·
+ *   FLAG  PUNCT-04 / PUNCT-NEW-02 any other space between two syllables ·
  *         PUNCT-11 Western punctuation · PUNCT-12 shad before a particle · PUNCT-NEW-04 double shad inside a
  *         sentence · PUNCT-NEW-05 shad after a genitive
  *   GUARD PUNCT-05 / 06 / 07 / 08 / 13: clause shad, "། །" and ༎, ༑ ༈ ༔ ༄༅ are never touched.
@@ -176,6 +177,12 @@ const shadInsidePhrase: TibetanRule = {
 
 // ── PUNCT-03: no shad after a final ག / ཀ (traditional) ────────────────────────────────────────────────────
 
+/** Verb and auxiliary forms that end in ག / ཀ and close a sentence: every such stem in the verb table, plus auxiliaries. */
+const GA_SENTENCE_ENDERS: ReadonlySet<string> = new Set([
+  'འདུག', 'ཆོག', 'ཤོག', 'ཞོག', 'བཞག', 'ཡག', 'ལོག',
+  ...VERBS.flatMap((v) => [v.present, v.past, v.future, v.imperative, ...v.presentVariants, ...v.pastVariants]).filter((f) => f && endsInGa(f)),
+]);
+
 const shadAfterGa: TibetanRule = {
   id: 'PUNCT-03',
   group: 'punct',
@@ -191,8 +198,11 @@ const shadAfterGa: TibetanRule = {
       const letter = sy.t[sy.t.length - 1];
       // the sentence break stays visible: a space takes the place of the shad when text follows directly
       const fixed = after === undefined || /\s/.test(after) ? letter : `${letter} `;
-      // WHY flag, not auto: the reviewed benchmark follows this rule, but many modern writers keep the shad.
-      out.push(punct({ ruleId: 'PUNCT-03', action: 'flag', start: sy.e - 1, end: sy.e + 1, replacement: fixed, options: [fixed], subtype: 'shad_tsheg', explanation: `By the traditional rule no shad is written after a final ${letter}; a space alone ends the sentence.` }));
+      // WHY auto after a verb or auxiliary: the reviewed benchmark never writes a shad after a sentence-final
+      // ག (0 of 137 sentence ends in its corrected texts) and removes it 31 times (འདུག། → འདུག). After a noun the
+      // shad may be a clause or list shad, so that stays a possible issue.
+      const action = GA_SENTENCE_ENDERS.has(sy.t) ? 'auto' : 'flag';
+      out.push(punct({ ruleId: 'PUNCT-03', action, start: sy.e - 1, end: sy.e + 1, replacement: fixed, options: [fixed], subtype: 'shad_tsheg', explanation: `By the traditional rule no shad is written after a final ${letter}; a space alone ends the sentence.` }));
     }
     return out;
   },
