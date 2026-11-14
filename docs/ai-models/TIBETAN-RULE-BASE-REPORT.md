@@ -29,7 +29,8 @@
 9. **What is still not fixed** (reviewed set, 207 errors): 72 the rules flag but do not change on purpose, 68 need meaning, 33 the AI changed into something else, 21 are answer-key problems, 7 have no rule yet, and 6 come from one failed AI answer.
 10. **Bugs found while writing this report are fixed.** In the full engine the particle rule wrongly joined a second particle (ངའི་གི → ✗ ངའིའི, ཁོང་གི་གི → ✗ ཁོང་གིའི), and a spelling flag could hide a sure fix (ཟའ → གཟའ). All are guarded and tested in PR #186.
 11. **Prompt changes.** We changed only the Tibetan grammar prompt. Version 2 fixed the honorific list. Version 3 stopped the model rewriting pronouns (66 such edits in the first run, 0 now) and limited when it adds an ergative. The tone and translation prompts are unchanged.
-12. **Every number is optimistic.** Rules were tuned on the reviewed cases, the 571 draft cases are unreviewed, and only one model was tested. Next steps: native review (40 questions), show flags on mobile and desktop, track precision per rule in production, and build a verb-frame table.
+12. **Other models (added 2026-11-14, from saved answers, $0).** Monlam's Melong is a better corrector alone (77–81% against 66–71%), but with the rules DeepSeek wins (89.7% against 84.0% on the reviewed set) and changes far fewer correct texts (2 against 28 of 67). DeepSeek with the production prompt (version 1) plus the rules scores about the same as version 3 (90.1%): most of the gain comes from the rules, not the prompt. See Section 4.5.
+13. **Every number is optimistic.** Rules were tuned on the reviewed cases, the 571 draft cases are unreviewed, the four-way run used one model, and no setup was run twice to measure run-to-run noise. Next steps: native review (40 questions), show flags on mobile and desktop, track precision per rule in production, and build a verb-frame table.
 
 ---
 
@@ -1079,7 +1080,7 @@ The same method is used in the safety eval, the old coverage script and the four
    - The PUNCT-03 change came from the reviewed answer keys.
 
    So the reviewed numbers, and the first-run → final-run gain, are too optimistic. A fair test needs new text that the rules and prompt were never tuned on.
-3. **Only one model was tested.** The four-way test used only deepseek-v4.1-flash-1017. The other chain models (deepseek-v4.1-flash, hy3, gemini-2.5-flash-lite) only have the 2026-10-27 test, with the old rules and an older prompt. We do not know how they do with the new rules.
+3. **Only one model was tested** (Section 4.5 later added Melong and the production prompt, from saved answers, for "AI only" and "AI, then rules"). The four-way test used only deepseek-v4.1-flash-1017. The other chain models (deepseek-v4.1-flash, hy3, gemini-2.5-flash-lite) only have the 2026-10-27 test, with the old rules and an older prompt. We do not know how they do with the new rules.
 4. **A flag counts only when an option gives the gold text.**
    - "Found + flagged" assumes the user picks the right option on the card. It is an upper limit, not what users will really get.
    - A flag with no options counts if it sits on the error.
@@ -1099,6 +1100,43 @@ The same method is used in the safety eval, the old coverage script and the four
 
 - `TIBETAN-RULE-ENGINE.md` §5 says honorifics are "45% fixed" and tense is "15% fixed, 52% flagged". These are first-run numbers (11-11, "Rules, then AI, then rules": 45.1%; 15.0% + 52.5%). The final run (11-13) gives honorific word 61.3% and tense 12.5% fixed + 50.0% flagged.
 - `TIBETAN-RULE-ENGINE.md` §2 still lists the shad after ག as "flag, style". §4 of the same doc and the code from commit `a5524d69` (2026-11-13) make it an auto fix after a verb or auxiliary. After a noun it stays a flag. The final run uses this newer behaviour.
+
+### 5. Other AI models with the same rules: Monlam Melong, and the old prompt (added 2026-11-14)
+
+The four-way run used only DeepSeek. We already had saved answers from two more sources on the 734 reviewed cases, so the rules were scored on them with no new model calls ($0):
+
+- **Monlam Melong 2.5** (Tibetan-specialist model, all 734 answered) and **Melong 2.8** (410 answered; its free allowance ran out), both from `monlam-grammar-2026-11-06`.
+- **DeepSeek with the old prompt** (version 1, what production runs today), from `tib-2026-10-27`. This is the fair comparison for Melong, which was also asked with version 1.
+
+Each answer was put through the same model check and rules as the app ("AI, then rules"). "Rules, then AI" could not be scored: that needs new model calls. Results: `benchmark/results/tib-4way-melong-2026-11-14/` (`four-way-full-734.md`, `four-way-matched-410.md`, `oldprompt-deepseek/`).
+
+**All 734 reviewed cases** (harm is out of 67 correct texts):
+
+| Model (prompt) | AI only: fixed | AI then rules: fixed | AI then rules: fully correct | Harm, AI then rules |
+|---|---|---|---|---|
+| Rules only (no AI) | — | 81.4% | 62.5% | 0 |
+| DeepSeek 1017 (version 3, PR #186) | 66.1% | **89.7%** | **73.4%** | 2 |
+| DeepSeek 1017 (version 1, production) | 69.8% | **90.1%** | 71.1% | 4 |
+| Melong 2.5 (version 1) | 76.9% | 84.0% | 51.0% | 28 |
+
+**The 410 cases Melong 2.8 answered** (harm is out of 39 correct texts):
+
+| Model (prompt) | AI only: fixed | AI then rules: fixed | AI then rules: fully correct | Harm |
+|---|---|---|---|---|
+| Rules only | — | 83.5% | 74.1% | 0 |
+| DeepSeek 1017 (version 3) | 66.9% | 91.9% | **81.0%** | 1 |
+| DeepSeek 1017 (version 1) | 70.7% | **92.3%** | 78.0% | 2 |
+| Melong 2.5 (version 1) | 79.0% | 85.0% | 60.0% | 12 |
+| Melong 2.8 (version 1) | 80.7% | 86.1% | 66.6% | 8 |
+
+What this shows:
+
+1. **Alone, Melong is the better corrector** (77–81% against DeepSeek's 66–71%). With the rules, the order flips: DeepSeek + rules beats Melong + rules by about 6 points, and is far safer on correct text.
+2. **The rules add +24 points to DeepSeek but only +6 to +7 to Melong.** Melong already fixes many particle forms, so there is less left for the rules. It also rewrites more freely: it adds a shad inside a sentence, adds ནི, drops རེད, and changes ཆེ to ཆེན. Those rewrites change correct text (harm 28 of 67), and the rules cannot undo them. On a few rewritten sentences the particle rules also no longer apply cleanly (ergative particle 86.5% after Melong against 99% after DeepSeek).
+3. **So the rules make the cheap model the best choice.** DeepSeek + rules is the most accurate and the safest, and costs about 3.5 times less than Melong 2.5 and is about 7 times faster (0.7 s against 4.9 s per answer, from the Monlam run's README). This supports keeping DeepSeek as the Tibetan model.
+4. **Prompt version 3 against version 1 on the reviewed set:** about the same. Fixed is 89.7% against 90.1%; fully correct is 73.4% against 71.1%; harm is 2 against 4. Version 1 is a little better on the missing ergative (68% against 63%), because version 3 limits when the model may add one. Version 3 is still the right one to ship: it removes the wrong honorific pairs and the "casual ཁྱེད" line. But its gain over production is small on these cases. Most of PR #186's gain comes from the rules, not the prompt.
+
+Caveats: the version-1 DeepSeek answers and the Melong answers were made on other days than the version-3 answers, and the model is not fully repeatable (temperature 0.1), so differences under about 1 point are noise. We have never run the same setup twice to measure that noise. Only the reviewed set has old-prompt and Melong answers.
 
 ---
 
@@ -1974,6 +2012,10 @@ The rest of the prompt did not change for Tibetan: the language lock, the JSON o
 - formal: སང་ཉིན་གྱི་ཚོགས་འདུ་ལ་ཞབས་འཛུགས་གནང་རོགས་ཞུ།
 
 The reviewer is asked to check the "low" items (`TIBETAN-GRAMMAR-RULES.md` §8, question 17).
+
+### How much the prompt change itself helps (measured 2026-11-14)
+
+Scoring the production prompt's saved answers (version 1, 27 Oct) through today's rules gives almost the same result as version 3 on the 734 reviewed cases: 90.1% against 89.7% fixed, 71.1% against 73.4% fully correct, harm 4 against 2 (Section 4.5). Version 3 is kept because it removes wrong teaching (wrong honorific pairs, "casual ཁྱེད") and stops the pronoun rewrites version 2 caused. It is not a big accuracy gain on these cases. Its ergative limit costs a little on the missing ergative (63% against 68%). If the draft review confirms that, the limit line can be loosened.
 
 ### What is still open
 
