@@ -132,6 +132,9 @@ interface Around {
   nextAtEnd: boolean;
 }
 
+/** Separate genitive / ergative forms: a second case particle right after one of these is a doubling, not an agreement error. */
+const DOUBLED_CASE_FORMS = new Set(['གི', 'ཀྱི', 'གྱི', 'ཡི', 'གིས', 'ཀྱིས', 'གྱིས', 'ཡིས']);
+
 /**
  * Words that look like a particle but are not. The word lists are in rules/particle-lexicon.ts; each test
  * here says WHY the general agreement rule does not apply.
@@ -143,6 +146,8 @@ function isLexicalException({ kind, prev, tok, next, next2, before2, atEnd, next
   // A syllable that already carries a joined genitive (ངའི, ཁོའི) takes no second particle: ངའི་གི is a doubled
   // genitive, not "add འི again" (which wrote ངའིའི). The sentence rules (NEW-NUM-08 / NEW-SENT-01) remove the extra one.
   if (prev.endsWith('འི')) return true;
+  // Nor does a separate genitive / ergative take a second one (ཁོང་གི་གི is a doubled particle, not "གིའི").
+  if ((kind === 'genitive' || kind === 'ergative') && DOUBLED_CASE_FORMS.has(prev)) return true;
   if (kind === 'genitive') {
     // WHY: the syllable starts a word (ཡི་གེ letter, also misspelled ཡི་གི; ཡི་རང rejoice; གི་གུ the vowel sign; གྱི་ལིང horse; ཀྱི་ཧུད alas).
     if (tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'གི')) return true;

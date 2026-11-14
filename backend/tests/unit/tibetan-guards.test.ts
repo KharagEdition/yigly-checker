@@ -673,9 +673,17 @@ describe('a syllable that already has a joined genitive (regression: ངའི�
   it.each([
     ['ངའི་གི་དེབ་རེད།', 'ངའི་དེབ་རེད།'],
     ['ཁོའི་གི་ཁང་པ་རེད།', 'ཁོའི་ཁང་པ་རེད།'],
+    ['ཁོང་གི་གི་དེབ་རེད།', 'ཁོང་གི་དེབ་རེད།'],
   ])('%s → %s (never a second འི)', (input, expected) => {
     const out = runTibetanRules(input).text;
     expect(out).not.toContain('འིའི');
+    expect(out).not.toContain('གིའི');
     expect(out).toBe(expected);
+  });
+});
+
+describe('a sure fix is not hidden by an earlier possible issue on the same words', () => {
+  it('ཟའ་ཉི་མ → གཟའ་ཉི་མ (NEW-NUM-22 auto beats the ORTH-11 flag)', () => {
+    expect(runTibetanRules('ཟའ་ཉི་མ་ཡིན།').text).toBe('གཟའ་ཉི་མ་ཡིན།');
   });
 });

@@ -50,7 +50,11 @@ export function detectRuleFindings(text: string, options: EngineOptions = {}): R
       if (f.start < 0 || f.end > text.length || f.start > f.end) continue;
       if (f.action === 'auto' && text.slice(f.start, f.end) === f.replacement) continue;
       if (guardedSpans.some(([a, b]) => f.start < b && a < f.end)) continue;
-      if (kept.some((k) => overlaps(k, f))) continue;
+      const clash = kept.filter((k) => overlaps(k, f));
+      // A sure fix beats an earlier rule's "possible issue" on the same words (a spelling flag must not hide
+      // NEW-NUM-22's ཟའ → གཟའ); otherwise the earlier rule wins.
+      if (clash.length && !(f.action === 'auto' && clash.every((k) => k.action === 'flag'))) continue;
+      for (const k of clash) kept.splice(kept.indexOf(k), 1);
       kept.push(f);
     }
   }
