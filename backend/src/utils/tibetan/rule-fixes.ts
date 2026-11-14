@@ -9,6 +9,13 @@
 
 import { runTibetanRules } from './engine';
 
+/**
+ * Change this whenever the rules give a different result on any text. Clients key their saved results by
+ * it (via meta.cacheVersion), so a rule change reaches users at once instead of after their copy expires.
+ * tests/unit/tibetan-rules-version.test.ts fails when the rules' output changes and this was not bumped.
+ */
+export const TIBETAN_RULES_VERSION = '2026-11-14';
+
 export interface RuleFixResult {
   text: string;
   /** How many repairs were made: punctuation (shad) and everything else (particles). */

@@ -1,0 +1,12 @@
+grammar-bo-359 A,B 100 70 95 85 | all 4 fixed; ཡར་འབྲོག fix valid; needless ནས->ཏེ and shad after ལ
+grammar-bo-362 A 50 45 75 60 | ངས fixed; སྤྲད left; friend's ལབ wrongly made གསུངས, ཁྱོད->ཁྱེད
+grammar-bo-364 A 50 100 100 75 | ཡི་གེ fixed; concessive ཡང->ཀྱང missed
+grammar-bo-366 A 35 30 50 45 | 1 of 3 ergatives fixed; clause rewritten to སྙིང་རྗེ་བྱེད changing meaning; ཕྱི་ལོགས fine
+grammar-bo-367 A 60 90 95 70 | genitive fixed; ངས missed; ཤིང་གིས instrumental plausible but unsure
+grammar-bo-372 A 40 30 45 60 | ཨ་ཕས fixed; ངས missed; last clause rewritten, kissing dropped
+grammar-bo-375 A 60 80 95 55 | 2 fixed; ergatives/genitive via archaic ཡིས/ཡི odd in prose; སྡེར missed
+grammar-bo-376 A,B 70 90 90 70 | la-don fixed; ནཚ->ནད་ཚ instead of ན་ཚ, likely wrong (unsure)
+grammar-bo-377 A,B 80 60 95 75 | 4 of 5 fixed; ཕྱག་ལས honorific missed; three needless shads added
+grammar-bo-378 A 50 35 80 50 | 1 of 2 fixed; added དུས་ཚིགས, double shads and extra shad
+grammar-bo-380 A 100 75 100 95 | both fixed; needless ལ added after ཙམ
+grammar-bo-381 A 50 75 100 70 | la-don fixed; ergative ཀྱིས missed; needless བཏང->གཏོང

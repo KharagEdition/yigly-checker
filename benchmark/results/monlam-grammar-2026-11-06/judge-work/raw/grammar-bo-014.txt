@@ -1,0 +1,6 @@
+grammar-bo-119 A,B 0 100 100 50 | returned unchanged; missing ergative ཁོས not added
+grammar-bo-125 A 50 100 100 70 | la-don fixed; connective ཅིང→ཞིང after ཕྱིན missed
+grammar-bo-129 A 0 100 100 50 | returned unchanged; honorific ཡོང→ཕེབས not fixed
+grammar-bo-130 B 70 60 80 90 | misspelling removed by swapping to synonym པོ་ཏི, not དཔེ་ཆ; word change shifts nuance
+grammar-bo-135 A,B 50 100 100 70 | tsheg fixed; connective ཅིང→ཞིང after ཡིན missed
+grammar-bo-138 B 50 100 100 70 | tsheg fixed; final particle ཏོ→སོ left

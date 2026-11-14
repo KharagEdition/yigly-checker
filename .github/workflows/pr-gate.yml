@@ -8,6 +8,7 @@ name: PR Gate
 # description or a label does not re-run these builds.
 # Every job runs main's copy of pr-gate.sh (git show "$BASE:..."), so a PR cannot weaken the script
 # that judges it. A PR that edits the script is checked by the old one until it merges.
+# Nothing runs on draft PRs (see the changes job); marking a PR ready for review runs everything.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -25,9 +26,14 @@ env:
 
 jobs:
   changes:
-    name: Detect changed areas
+    # One job for the quick checks (changed areas, secret scan, CI script tests, Semgrep). GitHub bills
+    # every job rounded up to a whole minute, so four 20-second jobs cost four minutes and one costs one.
+    # Drafts run nothing: open the PR as a draft while you iterate, run the gate on your PC
+    # (bash .github/scripts/pr-gate.sh local), then mark it ready for review and this runs once.
+    name: Scan — changed areas, secrets, CI scripts, static security
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     outputs:
       backend: ${{ steps.areas.outputs.backend }}
       web: ${{ steps.areas.outputs.web }}
@@ -39,8 +45,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
+      - name: Main's copy of the gate script
+        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh"
       - id: areas
-        run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" areas "$BASE" "$HEAD"
+        name: Changed areas
+        run: bash "$RUNNER_TEMP/pr-gate.sh" areas "$BASE" "$HEAD"
       - name: Warn when the gate itself changes
         run: |
           # Here-string, not a pipe: with pipefail, grep -q exiting early fails a long `git diff` (SIGPIPE).
@@ -49,38 +58,42 @@ jobs:
             echo "::warning title=Gate or rules changed::This PR edits CI, the PR Gate or the rules. A human must review these files line by line, then add the gate-change label (PR Rules and the deploy guard require it)."
             echo "### ⚠️ This PR changes the gate or the rules — human line-by-line review, then the gate-change label" >> "$GITHUB_STEP_SUMMARY"
           fi
-
-  secrets:
-    name: Secret scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          fetch-depth: 0
+      # The checks below keep going when one fails, so one run reports every problem; the Result step
+      # fails the job. The app jobs still run (they need only the areas above).
       - name: Install gitleaks
+        id: gitleaks
+        continue-on-error: true
         env:
           GITLEAKS_VERSION: 8.30.1
         run: |
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP" gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" secrets "$BASE" "$HEAD"
-
-  sast:
-    name: Static security scan (new findings only)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          fetch-depth: 0
+      - name: Secret scan
+        id: secrets
+        continue-on-error: true
+        run: bash "$RUNNER_TEMP/pr-gate.sh" secrets "$BASE" "$HEAD"
+      - name: CI script tests
+        id: ci
+        if: steps.areas.outputs.ci == 'true'
+        continue-on-error: true
+        # Deploy guard, boot-test config handling, Android version inputs and the workflow rules.
+        run: |
+          status=0
+          for t in .github/scripts/tests/*.test.sh; do
+            echo "::group::$t"
+            bash "$t" || { status=1; echo "::error title=CI script test failed::$t failed (see the log above). How to fix: each FAIL line says which rule broke and where."; }
+            echo "::endgroup::"
+          done
+          exit $status
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
-      - run: pip install --quiet "semgrep==1.183.0"
-      - name: Semgrep (only findings introduced by this PR)
+      - name: Static security scan (Semgrep, only findings introduced by this PR)
+        id: sast
+        continue-on-error: true
         run: |
+          pip install --quiet "semgrep==1.183.0"
           set +e
           semgrep scan --metrics=off --quiet --error --severity ERROR \
             --baseline-commit "$BASE" \
@@ -98,6 +111,23 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           exit $code
+      - name: Result
+        env:
+          GITLEAKS: ${{ steps.gitleaks.outcome }}
+          SECRETS: ${{ steps.secrets.outcome }}
+          CI: ${{ steps.ci.outcome }}
+          SAST: ${{ steps.sast.outcome }}
+        run: |
+          echo "install gitleaks: $GITLEAKS, secret scan: $SECRETS, CI script tests: $CI, static security: $SAST"
+          failed=""
+          [ "$GITLEAKS" = success ] || failed="$failed install-gitleaks"
+          [ "$SECRETS" = success ] || failed="$failed secret-scan"
+          [ "$CI" = success ] || [ "$CI" = skipped ] || failed="$failed ci-script-tests"
+          [ "$SAST" = success ] || failed="$failed static-security"
+          if [ -n "$failed" ]; then
+            echo "::error title=Scan failed::Failed:$failed. Open the failed step above; it says what is wrong, why and how to fix it."
+            exit 1
+          fi
 
   ai-review:
     name: AI review (Claude)
@@ -135,7 +165,7 @@ jobs:
         if: steps.auth.outputs.present == 'true'
         # A run that dies (usage limit, outage) must not block every merge; the Verdict step reports it.
         continue-on-error: true
-        uses: anthropics/claude-code-action@4845bacbb38b3c4b15d948f035349786f678e068 # v1.0.267
+        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -211,29 +241,11 @@ jobs:
               ;;
           esac
 
-  ci:
-    name: CI scripts — tests
-    needs: changes
-    if: needs.changes.outputs.ci == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      # Deploy guard, boot-test config handling, Android version inputs and the workflow rules.
-      - name: CI script tests
-        run: |
-          status=0
-          for t in .github/scripts/tests/*.test.sh; do
-            echo "::group::$t"
-            bash "$t" || { status=1; echo "::error title=CI script test failed::$t failed (see the log above). How to fix: each FAIL line says which rule broke and where."; }
-            echo "::endgroup::"
-          done
-          exit $status
-
   backend:
     name: Backend — typecheck, lint, tests, audit
+    # Runs even when the scan found a problem, so one push reports everything; not when cancelled.
     needs: changes
-    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.ci == 'true'
+    if: ${{ !cancelled() && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.ci == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -259,7 +271,7 @@ jobs:
   web:
     name: Web — lint, build, audit
     needs: changes
-    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true'
+    if: ${{ !cancelled() && (needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -302,7 +314,7 @@ jobs:
   android:
     name: Android — unit tests, debug build
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: ${{ !cancelled() && (needs.changes.outputs.android == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -322,7 +334,7 @@ jobs:
   ios:
     name: iOS — YiglyCore swift test
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: ${{ !cancelled() && (needs.changes.outputs.ios == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: swift:6.0
@@ -334,7 +346,7 @@ jobs:
   desktop:
     name: Desktop — cargo test, frontend tests, audit
     needs: changes
-    if: needs.changes.outputs.desktop == 'true'
+    if: ${{ !cancelled() && (needs.changes.outputs.desktop == 'true') }}
     runs-on: windows-latest
     timeout-minutes: 40
     defaults:
@@ -358,9 +370,10 @@ jobs:
 
   gate:
     name: PR Gate
-    # The only check branch protection needs to require. Skipped jobs (areas not touched) count as passed.
-    if: always()
-    needs: [changes, secrets, sast, ai-review, ci, backend, web, android, ios, desktop]
+    # The check the deploy guard requires. Skipped jobs (areas not touched) count as passed. On a draft
+    # the whole gate is skipped; the deploy guard ignores skipped runs, and a draft cannot be merged.
+    if: ${{ always() && !github.event.pull_request.draft }}
+    needs: [changes, ai-review, backend, web, android, ios, desktop]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

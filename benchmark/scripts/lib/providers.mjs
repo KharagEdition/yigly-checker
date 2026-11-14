@@ -119,7 +119,50 @@ export async function callOpenRouter({ key, model, system, user, temperature, ma
   return { ok: true, ms, text: j.choices?.[0]?.message?.content ?? '', in_tokens: u.prompt_tokens ?? null, out_tokens: u.completion_tokens ?? null, reasoning_tokens: u.completion_tokens_details?.reasoning_tokens ?? 0, cached_tokens: u.prompt_tokens_details?.cached_tokens ?? 0, cost_usd: u.cost ?? null, provider_route: j.provider ?? 'openrouter' };
 }
 
-export const CALLERS = { gemini: callGemini, openai: callOpenAI, anthropic: callAnthropic, openrouter: callOpenRouter };
+// ---- Monlam AI (Melong models) ----
+// https://api-v1.monlamai.studio (OpenAPI at /openapi.json). Auth is the `x-api-key` header.
+// The spec says billing is on output tokens only, but measured (2026-11-06) input tokens are priced
+// and count against the allowance too. Every key (account) has its own monthly free allowance per
+// model, plus a daily org cap ("usage units per day") and 10 requests per minute per model, so the
+// keys are used round-robin and a key whose allowance for that model is used up is skipped. Chat (`/ai/chat`) takes the same system + user prompts as every other
+// model; `/ai/translate` is Monlam's own translation endpoint (no model choice, no prompt).
+const MONLAM_BASE = 'https://api-v1.monlamai.studio/api/v1';
+let monlamNext = 0;
+const monlamSpent = new Set(); // `${endpoint}:${model}|${key}` pairs that ran out of allowance in this run (allowances are per model)
+
+export async function callMonlam({ key, model, system, user, temperature, maxOutputTokens, signal, testCase = null, endpoint = 'chat', _waits = 0 }) {
+  const slot = (k) => `${endpoint}:${model}|${k}`;
+  const keys = (Array.isArray(key) ? key : [key]).filter((k) => !monlamSpent.has(slot(k)));
+  if (!keys.length) return { ok: false, ms: 0, status: 402, error: 'all Monlam keys are out of allowance' };
+  const k = keys[monlamNext++ % keys.length];
+  const translate = endpoint === 'translate';
+  const path = translate ? '/ai/translate' : '/ai/chat';
+  const body = translate
+    ? { text: testCase.input, source_lang: testCase.source_lang, target_lang: testCase.target_lang, temperature, max_tokens: maxOutputTokens }
+    : { model_name: model, temperature, max_tokens: maxOutputTokens, messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: user }] };
+  const { r, j, ms } = await fetchJson(`${MONLAM_BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': k }, body: JSON.stringify(body) }, signal);
+  const detail = typeof j?.detail === 'string' ? j.detail : j?.detail ? JSON.stringify(j.detail) : typeof j?.error === 'string' ? j.error : j?.error?.message;
+  if (!r.ok || !j || j.status === 'error' || typeof j.response !== 'string') {
+    // Per-minute throttle ("10 requests per minute. Retry after N seconds"): wait as told and try again, it is not a failure.
+    const wait = /per minute.*retry after (\d+) second/i.exec(detail || '');
+    if (r.status === 429 && wait && _waits < 12) {
+      await new Promise((res) => setTimeout(res, (Number(wait[1]) + 1) * 1000));
+      return callMonlam({ key, model, system, user, temperature, maxOutputTokens, signal, testCase, endpoint, _waits: _waits + 1 });
+    }
+    // An allowance / credit problem is permanent for that key and model: skip it and try the next one at once.
+    if (/quota|allowance|insufficient|credit|exhaust|limit reached|payment|balance/i.test(detail || '') || r.status === 402) {
+      monlamSpent.add(slot(k));
+      console.warn(`\nMonlam key #${(Array.isArray(key) ? key : [key]).indexOf(k) + 1} is out of allowance (HTTP ${r.status}: ${String(detail).slice(0, 120)}); ${keys.length - 1} key(s) left`);
+      return callMonlam({ key, model, system, user, temperature, maxOutputTokens, signal, testCase, endpoint });
+    }
+    return { ok: false, ms, status: r.status, error: detail || `HTTP ${r.status}` };
+  }
+  // chat reports prompt/completion tokens; translate reports total_tokens (output only, as billed).
+  const out = j.completion_tokens ?? j.total_tokens ?? null;
+  return { ok: true, ms, text: j.response, in_tokens: j.prompt_tokens ?? null, out_tokens: out, reasoning_tokens: 0, cached_tokens: 0, cost_usd: j.cost ?? null, provider_route: `${translate ? 'monlam-translate' : 'monlam'}#key${(Array.isArray(key) ? key : [key]).indexOf(k) + 1}` };
+}
+
+export const CALLERS = { gemini: callGemini, openai: callOpenAI, anthropic: callAnthropic, openrouter: callOpenRouter, monlam: callMonlam };
 
 /** Vendor models must not go through OpenRouter (and OpenRouter refuses them on this key). */
 export function assertRouting(model) {

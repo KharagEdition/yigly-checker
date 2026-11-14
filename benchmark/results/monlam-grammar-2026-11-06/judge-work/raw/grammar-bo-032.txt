@@ -1,0 +1,18 @@
+grammar-bo-597 A 80 55 90 70 | missed ཁོ་མོས ergative; added shad after སེང་གེ and changed དེ་ཚོ to དེ་ཚོར needlessly
+grammar-bo-599 A 70 75 90 80 | missed ཡོང→ཕེབས honorific; changed ཨ་ཕ་ལགས་ཀྱིས to ལ (plausible but needless)
+grammar-bo-601 A 75 80 100 75 | missed ང་ཚོས ergative; added needless གྱི in ཉིན་གསུམ་གྱི་ནང
+grammar-bo-598 A 65 70 95 60 | missed double shad and ཕ་རོལ་པོས; used valid variants རུ/ཡིས; needless ཞིག→ཅིག and second བསྟན་པ་ཡིས
+grammar-bo-600 A 65 100 100 60 | fixed 4 of 6; missed ཕེབས honorific and ཁོ་མོས ergative
+grammar-bo-604 A 35 75 95 40 | fixed only 2 of 6; added needless མི་ཚོས
+grammar-bo-605 A 35 100 100 50 | fixed only genitive (as ང་ཡི, a less standard variant); missed ཕུལ honorific and གིས
+grammar-bo-602 A 85 35 95 85 | clean control: added four needless shads after ཞིང/ཀྱང/ཅིང
+grammar-bo-609 A 100 70 95 90 | all errors fixed; reworded མཚོ་འཁོར་སྐོར་བ to མཚོ་སྐོར་རྒྱག་པ needlessly
+grammar-bo-606 A 40 100 100 45 | fixed 2 of 5; missed ཞིང connective, ཚོས ergative, དབུ honorific
+grammar-bo-608 A 70 100 100 70 | fixed 5 of 7; missed both honorifics གཟིགས and ཕྱག
+grammar-bo-610 A 60 90 100 60 | missed ང་ཚོས and double shad; ཕྲུ་གུ་དེར valid fix with added དེ
+grammar-bo-611 A 70 25 60 65 | missed double shad; changed ཁྱོད to ཁྱེད throughout (register shift) and reworded several phrases
+grammar-bo-613 A 80 45 95 80 | clean control: needless changes ཉི་གུང→ཉིན་གུང and ངལ་སོས་ཀྱི→ངལ་གསོ་གི
+grammar-bo-612 A 55 85 100 55 | fixed 4 of 7; missed སྐུ་བསྙུང, བུ་མོས, ཆུང་མས; added final double shad
+grammar-bo-615 A 70 100 100 75 | missed spelling འབད་བརྩོན; otherwise clean
+grammar-bo-614 A 80 100 100 80 | missed missing ergative མང་པོས; otherwise clean
+grammar-bo-616 A 95 45 85 85 | all fixed (དགོན་པ་རུ valid); needless ཨ་ནི→ཨ་ནེ throughout incl. signature, added གྱི and དེ

@@ -1,0 +1,16 @@
+grammar-bo-468 A 100 65 95 75 | all four fixed; needless shads after connectives ཤིང་ and ཅིང་
+grammar-bo-469 A 0 100 100 50 | returned unchanged; both ergative errors left
+grammar-bo-472 A 50 65 90 70 | ཁྱོད→ཁྱེད makes ཀྱིས correct but needless honorific twice; concessive ཀྱང→ཡང missed
+grammar-bo-475 A 50 100 100 70 | tsheg fixed; missing ergative ངས left
+grammar-bo-474 A 100 75 95 80 | all fixed; needless shad after connective ཤིང་
+grammar-bo-476 A 90 95 100 85 | connective and honorific fixed; ཁོ་ཡིས literary ergative instead of ཁོས, acceptable
+grammar-bo-477 A 90 65 95 70 | all fixed, ང་ཡིས literary for ངས; needless shads after ཤིང་ and ཀྱང་
+grammar-bo-477 B 90 55 90 70 | as other but also needless ཐོབ→ཐོན; shads after ཤིང་ and ཀྱང་
+grammar-bo-479 A 100 65 95 75 | all five fixed; needless shads after ཞིང་ and དང་
+grammar-bo-480 A 75 100 100 80 | particles fixed; honorific བཤད→གསུངས for the monk missed
+grammar-bo-480 B 75 75 100 65 | honorific missed; dropped shad after ལོག་གོ, new error
+grammar-bo-481 A 60 60 90 70 | སྐུ་གཟུགས fixed, པ་རུ variant ok; མཇལ missed; needless གསུངས twice
+grammar-bo-485 A 65 75 95 65 | two fixed; missing ergative འགོ་ཁྲིད་ཀྱིས left; needless shad after ཞིང་
+grammar-bo-486 A 100 40 90 60 | all three fixed; rewrote lists (dropped དང་, added བཅས, extra shads)
+grammar-bo-489 A 95 95 100 95 | all fixed; ལས་ཁུངས་ནས source marker instead of ཀྱིས, valid for an office
+grammar-bo-490 A 70 70 85 75 | three fixed; ལ་། left; ཤེས་རོགས reworded to ཆེ་བཞེས་གནང་རོགས, meaning shift

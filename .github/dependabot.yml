@@ -1,4 +1,7 @@
-# Weekly update PRs for every manifest in the repo (security audit 2026-11-04, finding CI-5).
+# Monthly update PRs for every manifest in the repo (security audit 2026-11-04, finding CI-5).
+# Monthly, not weekly (2026-11-10): each Dependabot run and each PR it opens use GitHub Actions
+# minutes, and the free plan's 2,000 a month ran out. A PR that adds a high/critical advisory is still
+# blocked by the gate's dependency audit (pr-gate.sh audit).
 # Minor and patch bumps are grouped into one PR per ecosystem so the queue stays small. Major
 # bumps are ignored: they break APIs and need a planned migration PR written by a person or an AI
 # session, not a bot. Every PR still passes the PR Gate before it merges.
@@ -7,7 +10,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ["*"]
@@ -18,7 +21,7 @@ updates:
   - package-ecosystem: npm
     directory: /backend
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       backend-minor:
@@ -30,7 +33,7 @@ updates:
   - package-ecosystem: npm
     directory: /Web/landing
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       web-minor:
@@ -42,7 +45,7 @@ updates:
   - package-ecosystem: npm
     directory: /Desktop
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       desktop-minor:
@@ -54,7 +57,7 @@ updates:
   - package-ecosystem: cargo
     directory: /Desktop/src-tauri
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       cargo-minor:
@@ -66,7 +69,7 @@ updates:
   - package-ecosystem: gradle
     directory: /Android/YiglyChecker
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       gradle-minor:
@@ -100,7 +103,7 @@ updates:
   - package-ecosystem: swift
     directory: /iOS/Packages/YiglyCore
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 3
     ignore:
       - dependency-name: "*"
@@ -109,7 +112,7 @@ updates:
   - package-ecosystem: docker
     directory: /backend
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

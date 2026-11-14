@@ -31,11 +31,12 @@ val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
 val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword") ?: releaseStorePassword
 // Amplitude project key (a client-side identifier, but kept out of git): AMPLITUDE_API_KEY env var (CI)
 // or amplitudeApiKey in ~/.gradle/gradle.properties. Blank = Amplitude is switched off.
-val amplitudeApiKey: String = providers.environmentVariable("AMPLITUDE_API_KEY").orNull?.takeIf { it.isNotBlank() }
-    ?: providers.gradleProperty("amplitudeApiKey").getOrElse("")
+val amplitudeApiKey: String =
+    providers.environmentVariable("AMPLITUDE_API_KEY").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.gradleProperty("amplitudeApiKey").getOrElse("")
 
 val hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null &&
-    releaseKeyAlias != null && releaseKeyPassword != null
+        releaseKeyAlias != null && releaseKeyPassword != null
 
 // API the builds talk to. Release: always production. Debug: a backend on this computer (10.0.2.2 is
 // the host from the emulator; `npm run dev` in backend/ listens on 3000), so debug builds never spend
@@ -54,7 +55,13 @@ val debugApiUrl = (providers.gradleProperty("yiglyApiUrl").orNull?.takeIf { it.i
     .also { url ->
         // Debug builds allow plain HTTP only to these hosts (src/debug/res/xml/network_security_config.xml).
         val host = URI(url).host
-        require(url.startsWith("https://") || (url.startsWith("http://") && host in setOf("10.0.2.2", "localhost", "127.0.0.1"))) {
+        require(
+            url.startsWith("https://") || (url.startsWith("http://") && host in setOf(
+                "10.0.2.2",
+                "localhost",
+                "127.0.0.1"
+            ))
+        ) {
             "yiglyApiUrl must be https://, or http:// to 10.0.2.2 / localhost / 127.0.0.1 (phone: adb reverse tcp:3000 tcp:3000)."
         }
     }
@@ -70,8 +77,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes -PversionCode=<n> (and optionally -PversionName=<s>); the defaults keep local builds as before.
-        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(30)
-        versionName = providers.gradleProperty("versionName").getOrElse("1.30")
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(60)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.60")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -92,7 +99,7 @@ android {
             } else {
                 logger.warn(
                     "WARNING: release signing is not configured (set the ANDROID_KEYSTORE_* environment " +
-                        "variables or create keystore.properties). Using the debug keystore - do NOT upload this build."
+                            "variables or create keystore.properties). Using the debug keystore - do NOT upload this build."
                 )
                 storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
                 storePassword = "android"

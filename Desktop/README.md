@@ -15,7 +15,7 @@ src-tauri/src/
   text_access/windows.rs  UI Automation: read text/caret/bounds, write back
   text_access/macos.rs    stub (phase 2, AXUIElement)
   text_access/linux.rs    stub (phase 3, AT-SPI2)
-  session.rs              port of Android CheckSession: 1.5 s debounce, skip unchanged text, undo/redo
+  session.rs              port of Android CheckSession: 3 s debounce, skip unchanged text, undo/redo
   issue.rs, offsets.rs    fixes in UTF-16 offsets, anchoring, NFC remap (ReviewIssue / ServerOffsets)
   api.rs                  /v1/grammar/check-v2, /v1/feedback, quota, token refresh
   auth.rs                 browser sign-in with loopback redirect, refresh token in the OS credential store

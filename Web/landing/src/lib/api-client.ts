@@ -2,6 +2,7 @@
 // Handles authentication, token refresh, and API requests
 
 import { API_BASE_URL } from "./config";
+import { readCachedResult, rememberResult } from "./ai-result-cache";
 import { getAccessToken, getRefreshToken, storeAccessToken, clearTokens } from "./auth";
 import { uuid } from "./analytics";
 
@@ -149,6 +150,18 @@ class ApiClient {
     return { ...data, requestId };
   }
 
+  /**
+   * An AI call whose confirmed answers this browser keeps for 3 days (lib/ai-result-cache.ts): a kept result
+   * is returned without a request (`fromDevice`, nothing charged); otherwise the server is asked.
+   */
+  private async aiKept<T extends AiCall>(endpoint: string, body: unknown): Promise<T> {
+    const kept = await readCachedResult<T>(endpoint, body);
+    if (kept) return { ...kept, fromDevice: true };
+    const data = await this.ai<T>(endpoint, body);
+    await rememberResult(endpoint, body, data);
+    return data;
+  }
+
   // Auth endpoints
   async login(data: LoginRequest): Promise<LoginResponse> {
     return this.request("/v1/auth/login", {
@@ -166,7 +179,7 @@ class ApiClient {
 
   // Grammar
   async checkGrammar(data: GrammarCheckRequest): Promise<GrammarCheckResponse & AiCall> {
-    return this.ai<GrammarCheckResponse>("/v1/grammar/check-v2", data);
+    return this.aiKept<GrammarCheckResponse & AiCall>("/v1/grammar/check-v2", data);
   }
 
   // Tone
@@ -181,7 +194,7 @@ class ApiClient {
 
   // Translation
   async translate(data: TranslateRequest): Promise<TranslateResponse & AiCall> {
-    return this.ai<TranslateResponse>("/v1/translation/translate", data);
+    return this.aiKept<TranslateResponse & AiCall>("/v1/translation/translate", data);
   }
 
   // Content Generation
@@ -247,6 +260,14 @@ class ApiClient {
 
   async updateProfile(patch: ProfilePatch): Promise<Profile> {
     return this.request("/v1/user/profile", { method: "PUT", body: JSON.stringify(patch) });
+  }
+
+  /**
+   * Deletes the signed-in account and everything stored about it. `firebaseToken` must come from a
+   * sign-in made in the last five minutes, or the server answers 401 REAUTH_REQUIRED.
+   */
+  async deleteAccount(firebaseToken: string): Promise<void> {
+    await this.request("/v1/user", { method: "DELETE", body: JSON.stringify({ firebaseToken }) });
   }
 
   // Documents (shared with the Android app)

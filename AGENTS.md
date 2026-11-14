@@ -9,7 +9,9 @@ internal). Merging is releasing.
 
 1. Work on a branch; open a pull request. Never push to `main`.
 2. Before opening or updating a PR, run the local gate and fix what it reports:
-   `bash .github/scripts/pr-gate.sh local`
+   `bash .github/scripts/pr-gate.sh local`. Open the PR as a draft (`gh pr create --draft`) and
+   mark it ready (`gh pr ready`) only when the local gate passes: the PR Gate does not run on
+   drafts, which saves GitHub Actions minutes ([PR-RULES §8](docs/engineering/PR-RULES.md)).
 3. Review your own diff for security with
    [`docs/engineering/prompts/security-review.md`](docs/engineering/prompts/security-review.md).
    Fix every Critical/High; fix Medium or explain why not.

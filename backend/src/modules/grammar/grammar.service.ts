@@ -1,7 +1,7 @@
 import { ChatPromptTemplate } from '@langchain/core/prompts';
 import { JsonOutputParser } from '@langchain/core/output_parsers';
 import { executeAiCall, cleanAiJsonResponse, parseAiJson, getAiModelInfo, type AiCallResult } from '../../utils/ai-executor';
-import { withCache } from '../../utils/cache';
+import { withCache, cacheVersion } from '../../utils/cache';
 import { sanitizeForAi } from '../../utils/text-sanitizer';
 import { aiRequestLimiter } from '../../utils/concurrency';
 import { detectLanguage, languageForRouting } from '../../utils/language.detector';
@@ -12,6 +12,7 @@ import { canonicalLanguage } from '../../utils/language-names';
 import { env } from '../../config/env';
 import { runTibetanRules, flagsForOriginal } from '../../utils/tibetan/engine';
 import { vetoModelEdits } from '../../utils/tibetan/model-veto';
+import { TIBETAN_RULES_VERSION } from '../../utils/tibetan/rule-fixes';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
@@ -135,11 +136,19 @@ export const grammarService = {
       }
     }
 
-    // Build cache key params
+    // Build cache key params. The prompt and the model are part of the key, so a changed prompt or a new
+    // model never reuses an answer given under the old one.
+    const tibetanPrompt = detectedLang === 'bo' && env.TIBETAN_PROMPT_HINTS_ENABLED;
+    const routedModel = getAiModelInfo('grammar', detectedLang).model;
+    const promptVersion = cacheVersion(GRAMMAR_SYSTEM_PROMPT, tibetanPrompt ? GRAMMAR_TIBETAN_ADDENDUM : '', GRAMMAR_HUMAN_TEMPLATE, routedModel);
     const cacheParams = {
       text: sanitizedText,
       language: detectedLang,
+      prompt: promptVersion,
     };
+    // What the client may key its own copy by: the prompt, the model and (Tibetan) the rules applied after it.
+    const resultVersion = cacheVersion(promptVersion, detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? TIBETAN_RULES_VERSION : '');
+    let fromCache = false;
 
     // Execute with caching and concurrency control
     const result = await withCache('grammar', cacheParams, async () => {
@@ -199,6 +208,10 @@ export const grammarService = {
 
         return { parsed, processingTimeMs, model: answered.value?.model, provider: answered.value?.provider };
       });
+    }, {
+      // Two answers are the same when the model's text and register are; timings and model are not compared.
+      answerOf: (r) => r.parsed,
+      onHit: () => { fromCache = true; },
     });
 
     const modelText = result.parsed.fixed_text;
@@ -257,7 +270,9 @@ export const grammarService = {
       meta: {
         model,
         provider,
-        processingTimeMs: result.processingTimeMs,
+        processingTimeMs: fromCache ? 0 : result.processingTimeMs,
+        cached: fromCache,
+        cacheVersion: resultVersion,
       },
     };
   },

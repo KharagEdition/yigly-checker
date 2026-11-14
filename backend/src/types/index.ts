@@ -129,6 +129,10 @@ export interface AiMeta {
   model: string;
   provider: string;
   processingTimeMs: number;
+  /** The answer came from the cache: a confirmed answer (the model gave it CONFIRMATIONS_NEEDED times). */
+  cached?: boolean;
+  /** Fingerprint of the prompt, model and rules behind this answer; a client keys its own copy by it. */
+  cacheVersion?: string;
   inputTokens?: number;
   outputTokens?: number;
 }

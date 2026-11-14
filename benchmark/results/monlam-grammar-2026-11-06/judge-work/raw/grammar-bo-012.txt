@@ -1,0 +1,5 @@
+grammar-bo-056 B 100 40 85 90 | la-don fixed but sentence restructured to ཕྱིན་ནས་ཚལ་ཉོས, purpose nuance changed
+grammar-bo-065 B 50 100 100 75 | la-don fixed; missing ergative བཀྲ་ཤིས་ཀྱིས not added
+grammar-bo-077 A 75 60 95 90 | clean control; needless change ཐོག་ཏུ to སྟེང་དུ, same meaning
+grammar-bo-078 B 100 95 100 90 | both fixed; ལྷ་མོ་ཡིས is a valid metrical ergative variant
+grammar-bo-083 B 0 100 100 50 | returned unchanged; honorific གཟིམ་ཤག not applied

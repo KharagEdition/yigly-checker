@@ -1,0 +1,17 @@
+grammar-bo-693 A 85 65 85 70 | ergative and spelling fixed; stray tsheg removed but added པས before shad, odd clause ending
+grammar-bo-695 A 25 100 100 40 | only genitive fixed; both honorifics and missing ergative ངས left
+grammar-bo-696 A 80 100 100 80 | four fixed; honorific ལག་པ→ཕྱག missed
+grammar-bo-697 A 55 40 85 55 | three fixed; ཡི instead of ཚོའི, ergative missed; dropped རེད and changed evidentials in four places
+grammar-bo-698 A 65 100 100 65 | four fixed; honorific སྤྲད→གནང and question particle ནམ→གམ left
+grammar-bo-701 A 30 15 60 45 | clean control altered: added honorific གནང, dropped རེད in five places, wrong evidential ཡོད
+grammar-bo-700 A 70 100 100 70 | six of eight fixed; concessive ཀྱང and final particle འོ left
+grammar-bo-702 A 60 25 70 45 | genitive and spelling fixed; ergative ཁོས missed; dropped རེད throughout, changing evidentials
+grammar-bo-704 A 65 30 80 55 | three fixed (ཆེ་ཡང reworded); ergative missed; dropped རེད, reworded རྟ་ལ་ཞོན་ཏེ, added ར
+grammar-bo-706 A 65 60 95 65 | la-don and tsheg fixed; ergative ངས missed; three needless shads added mid-sentence
+grammar-bo-709 A 100 85 100 90 | all fixed; one needless shad added after དང
+grammar-bo-710 A 100 85 100 90 | all fixed; one needless shad added after ཞིང
+grammar-bo-711 A 70 50 95 55 | six fixed; honorific ཕེབས and ཏོ→ནོ missed; five needless shads, double shad added at end
+grammar-bo-713 A 75 100 100 80 | three fixed; honorific ལག་པ→ཕྱག missed
+grammar-bo-717 A 80 100 100 80 | four fixed; missing ergative ཚོས left
+grammar-bo-718 A 50 70 90 60 | genitive fixed; verb reworded to བརྗེས་ཤིང instead of ཅིང; ergative ངས missed
+grammar-bo-720 A 75 100 100 80 | three fixed; connective ཅིང→ཞིང left

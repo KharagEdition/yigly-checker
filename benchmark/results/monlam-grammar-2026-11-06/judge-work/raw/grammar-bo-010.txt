@@ -1,0 +1,5 @@
+grammar-bo-052 A 0 100 100 50 | returned unchanged; missing ergative ཀྱིས not added
+grammar-bo-010 B 10 30 25 30 | ergative put on ཁོ (ཁོས) instead of ངས; genitive lost; now says he read it
+grammar-bo-014 A 50 75 95 60 | la-don fixed; ergative ཁོས missed; needless ཚོ→རྣམས
+grammar-bo-014 B 50 100 100 70 | la-don fixed; missing ergative ཁོས left
+grammar-bo-016 B 0 100 100 50 | returned unchanged; missing ergative པདྨས not added

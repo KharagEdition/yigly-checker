@@ -48,6 +48,18 @@ targets:
         CFBundleDisplayName: Yigly Checker
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # App Store validation: an app that runs on iPad must support all four orientations
+        # (iPad multitasking). iPhone stays portrait-only.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Export compliance ("App Encryption Documentation" in App Store Connect). The app only uses
+        # encryption built into iOS: HTTPS through URLSession, the Keychain, and a CryptoKit SHA-256
+        # hash. No proprietary or bundled crypto (FirebaseAuth/GoogleSignIn link no OpenSSL/gRPC).
+        # Revisit this if the app ever ships its own cipher or crypto library.
+        ITSAppUsesNonExemptEncryption: false
         YiglyKeychainAccessGroup: $(AppIdentifierPrefix)com.kharagedition.yiglychecker.shared
         CFBundleURLTypes:
           - CFBundleURLName: google-sign-in
