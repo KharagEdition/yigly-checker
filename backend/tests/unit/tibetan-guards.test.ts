@@ -668,3 +668,14 @@ describe('particle rule guards: the real rule still fires next to each guard', (
     expect(mine[0]).toMatchObject({ type: 'spelling', replacement: 'ཕྱོགས' });
   });
 });
+
+describe('a syllable that already has a joined genitive (regression: ངའི་གི → ངའིའི)', () => {
+  it.each([
+    ['ངའི་གི་དེབ་རེད།', 'ངའི་དེབ་རེད།'],
+    ['ཁོའི་གི་ཁང་པ་རེད།', 'ཁོའི་ཁང་པ་རེད།'],
+  ])('%s → %s (never a second འི)', (input, expected) => {
+    const out = runTibetanRules(input).text;
+    expect(out).not.toContain('འིའི');
+    expect(out).toBe(expected);
+  });
+});

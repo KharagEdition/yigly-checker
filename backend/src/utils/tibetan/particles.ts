@@ -140,6 +140,9 @@ function isLexicalException({ kind, prev, tok, next, next2, before2, atEnd, next
   if (isDaDragForm(prev, tok)) return true; // ཀུན་ཏུ always
   // ཡི is itself a particle form, never a word that takes one: ཡི་གི is a misspelled ཡི་གེ, not "ཡིའི".
   if (prev === 'ཡི') return true;
+  // A syllable that already carries a joined genitive (ངའི, ཁོའི) takes no second particle: ངའི་གི is a doubled
+  // genitive, not "add འི again" (which wrote ངའིའི). The sentence rules (NEW-NUM-08 / NEW-SENT-01) remove the extra one.
+  if (prev.endsWith('འི')) return true;
   if (kind === 'genitive') {
     // WHY: the syllable starts a word (ཡི་གེ letter, also misspelled ཡི་གི; ཡི་རང rejoice; གི་གུ the vowel sign; གྱི་ལིང horse; ཀྱི་ཧུད alas).
     if (tok === 'ཡི' && next !== null && (next.startsWith('གེ') || next === 'གི')) return true;
