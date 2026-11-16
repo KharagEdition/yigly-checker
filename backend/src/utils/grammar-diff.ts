@@ -329,7 +329,7 @@ export function computeCorrections(
   }
 
   const corrections: GrammarCorrection[] = [];
-  for (const op of ops) {
+  for (const op of groupPhraseEdits(ops, a.tokens, b.tokens)) {
     if (op.tag === 'equal') continue;
 
     // Original span / text.
@@ -357,6 +357,39 @@ export function computeCorrections(
   }
 
   return corrections;
+}
+
+const hasWord = (t: string): boolean => /[\p{L}\p{Nd}]/u.test(t);
+const visible = (tokens: string[]): string[] => tokens.filter((t) => !/^\s+$/u.test(t));
+
+/** A self-contained change: at most one word or mark swapped, added or removed. */
+function isSingleTokenEdit(op: OpCode, a: string[], b: string[]): boolean {
+  return visible(a.slice(op.i1, op.i2)).length <= 1 && visible(b.slice(op.j1, op.j2)).length <= 1;
+}
+
+/**
+ * Joins edits that belong to one rewording into a single correction.
+ *
+ * When the model rewords a phrase, the token diff anchors on the spaces and commas in between
+ * and splits it into pieces that are only right together: "zeeshan, bassically if" →
+ * "Zeeshan. Basically, if" came out as `zeeshan → Zeeshan. Basically` and
+ * `bassically if → if`; "hit or thin," → "\"hit.\" If it's" as `or → If` and `thin, → it's`.
+ * Accepting one piece alone (or all but one) garbles the text. So two edits are joined when only
+ * spaces or punctuation lie between them, unless both are single-word changes
+ * (`has a` → `have an` stays two fixes: each is right on its own).
+ */
+function groupPhraseEdits(ops: OpCode[], a: string[], b: string[]): OpCode[] {
+  const out: OpCode[] = [];
+  for (const op of ops) {
+    const prev = out[out.length - 1];
+    const gapHasWord = prev ? a.slice(prev.i2, op.i1).some(hasWord) : true;
+    if (prev && !gapHasWord && !(isSingleTokenEdit(prev, a, b) && isSingleTokenEdit(op, a, b))) {
+      out[out.length - 1] = { tag: 'replace', i1: prev.i1, i2: op.i2, j1: prev.j1, j2: op.j2 };
+    } else {
+      out.push(op);
+    }
+  }
+  return out;
 }
 
 /** Sentence-final punctuation we peel off a merged word+punctuation edit. */
