@@ -198,7 +198,11 @@ fn key(i: &ReviewIssue) -> String {
 fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
     r.corrections
         .iter()
-        .filter(|c| c.replacement != c.original && crate::issue::acceptable_replacement(&c.original, &c.replacement))
+        .filter(|c| {
+            c.replacement != c.original
+                && crate::issue::acceptable_replacement(&c.original, &c.replacement)
+                && crate::issue::keeps_list_markers(&c.original, &c.replacement)
+        })
         .enumerate()
         .map(|(n, c)| ReviewIssue {
             id: n as u32,
@@ -812,6 +816,17 @@ mod tests {
         settle().await;
         let st = s.state();
         assert_eq!(st.issues.iter().map(|i| i.replacement.as_str()).collect::<Vec<_>>(), vec!["We"]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_fix_that_removes_a_list_bullet_is_not_offered() {
+        // Slack and web editors report a bulleted line as "•This": the bullet can't be deleted.
+        let s = session(answering(|t| vec![correction(t, "•This", "This"), correction(t, "teh", "the")]));
+        s.set_text("Notes:
+•This is teh list");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.issues.iter().map(|i| i.original.as_str()).collect::<Vec<_>>(), vec!["teh"]);
     }
 
     #[tokio::test(start_paused = true)]
