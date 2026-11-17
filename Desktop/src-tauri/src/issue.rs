@@ -68,6 +68,16 @@ pub fn is_hidden_char(c: char) -> bool {
         || matches!(c, '\u{034F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}' | '\u{E0100}'..='\u{E01EF}')
 }
 
+/// Bullets that browsers report as part of a list item's text (`•This` for a bulleted line in
+/// Slack or a web editor) but that are drawn by the page, not typed: they can't be selected or
+/// deleted, so a fix that removes or changes one could never be written.
+const LIST_MARKERS: [char; 5] = ['•', '◦', '▪', '‣', '⁃'];
+
+/// False when the fix would remove a list bullet.
+pub fn keeps_list_markers(original: &str, replacement: &str) -> bool {
+    LIST_MARKERS.iter().all(|m| original.matches(*m).count() <= replacement.matches(*m).count())
+}
+
 /// Whether a fix from the model may be shown and written: it brings in no hidden character
 /// (see [is_hidden_char]) that `original` did not already have, and it is not far longer.
 /// Model output is untrusted; a fix that fails this is dropped, not cleaned, so what the card
@@ -229,6 +239,14 @@ mod tests {
         // A line break or joiner the text already had may stay.
         assert!(acceptable_replacement("line one\nline tow", "line one\nline two"));
         assert!(acceptable_replacement("a\u{200D}b", "a\u{200D}c"));
+    }
+
+    #[test]
+    fn a_fix_never_removes_a_list_bullet() {
+        assert!(!keeps_list_markers("•This", "This"));
+        assert!(!keeps_list_markers("• teh", "- the"));
+        assert!(keeps_list_markers("•teh", "•the"));
+        assert!(keeps_list_markers("teh", "the"));
     }
 
     #[test]
