@@ -147,7 +147,11 @@ fun AccessibilityConsentDialog(
 
                     androidx.compose.material3.Button(
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = PrimaryButtonColors.container(),
+                            contentColor = PrimaryButtonColors.content()
+                        )
                     ) {
                         Text(stringResource(R.string.consent_button_accept))
                     }
