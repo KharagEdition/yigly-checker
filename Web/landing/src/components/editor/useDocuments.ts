@@ -11,11 +11,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Editor, JSONContent } from "@tiptap/react";
+import { getText, getTextSerializersFromSchema } from "@tiptap/core";
 import { apiClient } from "@/lib/api-client";
 import type { DocumentSummary, SavedDocument } from "@/lib/api-types";
 import { textToContent } from "./doc-text";
 
-export type SaveState = "idle" | "saving" | "saved" | "local" | "error" | "tooLarge";
+export type SaveState = "idle" | "saving" | "saved" | "local" | "error" | "tooLarge" | "deleteError";
 
 const CURRENT_KEY = "yigly.currentDocument";
 const LOCAL_KEY = "yigly.draft";
@@ -51,17 +52,23 @@ function writeLocal(d: LocalDraft) {
   }
 }
 
-function plainText(editor: Editor): string {
+export function plainText(editor: Editor): string {
   return editor.getText({ blockSeparator: "\n\n" }).trim();
 }
 
-/** The formatted version if it matches the plain text; otherwise (edited in the app) the plain text. */
-function contentFor(doc: SavedDocument, editor: Editor): JSONContent | null {
+/**
+ * The formatted version if it matches the plain text; otherwise (edited in the app) the plain text.
+ * Both sides use the editor's own serializer (editor.getText), the one that wrote `content`: line
+ * breaks, lists and quotes give the same text, so a formatted document reopens formatted.
+ */
+export function contentFor(doc: SavedDocument, editor: Editor): JSONContent | null {
   if (doc.richContent) {
     try {
       const json = JSON.parse(doc.richContent) as JSONContent;
       const probe = editor.schema.nodeFromJSON(json);
-      if (probe.textBetween(0, probe.content.size, "\n\n").trim() === (doc.content ?? "").trim()) return json;
+      probe.check();
+      const text = getText(probe, { blockSeparator: "\n\n", textSerializers: getTextSerializersFromSchema(editor.schema) });
+      if (text.trim() === (doc.content ?? "").trim()) return json;
     } catch {
       /* fall back to plain text */
     }
@@ -280,7 +287,13 @@ export function useDocuments(editor: Editor | null, defaultTitle: string, onOpen
 
   const remove = useCallback(
     async (id: string) => {
-      await apiClient.deleteDocument(id);
+      try {
+        await apiClient.deleteDocument(id);
+      } catch {
+        // Not deleted (offline, server error): say so; the document stays in the list.
+        setSaveState("deleteError");
+        return;
+      }
       setDocs((prev) => prev.filter((d) => d.id !== id));
       if (id === idRef.current) {
         dirty.current = false;
