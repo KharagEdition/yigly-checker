@@ -77,10 +77,11 @@ function useVersions() {
 
   const use = async () => {
     const text = result?.versions[chosen];
-    if (!text) return;
+    if (!result || !text) return;
     setNote(null);
     try {
-      await ipc.useVersion(text);
+      // The versions were made from source: the core refuses them if the text changed since.
+      await ipc.useVersion(text, result.source);
       setNote("Done. Undo is on the Review tab.");
     } catch (e) {
       setNote(errorText(e));

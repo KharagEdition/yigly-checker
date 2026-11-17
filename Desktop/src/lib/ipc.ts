@@ -12,7 +12,7 @@ export const ipc = {
   rewrite: (tone: string, fresh = false) => invoke<Versions>("rewrite", { tone, fresh }),
   humanize: (voice: string) => invoke<Versions>("humanize", { voice }),
   translate: (source: string, target: string) => invoke<Versions>("translate", { source, target }),
-  useVersion: (text: string) => invoke<void>("use_version", { text }),
+  useVersion: (text: string, source: string) => invoke<void>("use_version", { text, source }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
   openLink:(which: "website" | "privacy" | "terms" | "support") => invoke<void>("open_link", { which }),

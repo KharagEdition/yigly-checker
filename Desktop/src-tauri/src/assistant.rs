@@ -556,11 +556,15 @@ impl Assistant {
                             let result = access.replace(&key, &applied.before, &applied.edits, &applied.after);
                             let _ = reply.send(result);
                         }
-                        Err(RecvTimeoutError::Timeout) => match access.focused_field(&mut |app| me.allow_app(app)) {
+                        Err(RecvTimeoutError::Timeout) => {
+                            // Taken before the read: if Yigly changes the text meanwhile (Accept on
+                            // another thread), this read is from before it and must not count.
+                            let revision = me.session.revision();
+                            match access.focused_field(&mut |app| me.allow_app(app)) {
                             Focus::Field(f) => {
                                 misses = 0;
                                 let key = f.key.clone();
-                                me.on_field(f);
+                                me.on_field(f, revision);
                                 me.refresh_marks(access.as_mut(), &key);
                             }
                             Focus::Own => misses = 0,
@@ -574,7 +578,8 @@ impl Assistant {
                                     me.on_no_field(false);
                                 }
                             }
-                        },
+                            }
+                        }
                         Err(RecvTimeoutError::Disconnected) => break,
                     }
                 }
@@ -600,7 +605,7 @@ impl Assistant {
         }
     }
 
-    fn on_field(&self, f: text_access::Field) {
+    fn on_field(&self, f: text_access::Field, revision: u64) {
         let previous = {
             let mut field = self.field.lock().unwrap();
             let previous = field.as_ref().map(|v| v.key.clone()).or_else(|| self.last_key.lock().unwrap().take());
@@ -616,9 +621,14 @@ impl Assistant {
                 Some(key) => self.session.park(&key),
                 None => self.session.reset(),
             }
-            self.session.resume(&f.key, &f.text, f.caret_offset);
+            if !self.session.resume(&f.key, &f.text, f.caret_offset) {
+                self.session.set_text_at(&f.text, f.caret_offset);
+            }
+        } else {
+            // Same field: a read from before Yigly's last change is ignored (the next poll reads
+            // the field again).
+            self.session.set_text_read_at(&f.text, f.caret_offset, Some(revision));
         }
-        self.session.set_text_at(&f.text, f.caret_offset);
         let view = self.field.lock().unwrap().clone();
         if let Some(v) = view {
             self.place_pill(&v);
@@ -675,38 +685,70 @@ fn keep_pill_size(pill: &WebviewWindow) {
 
 /// The error when the field lost focus before (or while) a fix was written.
 pub const FIELD_GONE: &str = "Click back in your text, then try again.";
+/// The error when a write failed half-way: the field changed, and Undo puts it back.
+pub const PARTIAL: &str = "Yigly couldn't finish this change, and your text is partly changed. Click Undo to put it back.";
+
+/// Why a write into the field failed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WriteFailure {
+    /// Focus left the field: nothing more can be written there now.
+    Gone,
+    /// Part of the change is in the field; Undo is on offer.
+    Partial,
+    Other(String),
+}
+
+impl std::fmt::Display for WriteFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            WriteFailure::Gone => FIELD_GONE,
+            WriteFailure::Partial => PARTIAL,
+            WriteFailure::Other(m) => m,
+        })
+    }
+}
 
 impl Assistant {
 
-    /// Writes a change the session already made into the field; on failure the session is put back.
-    pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, String> {
+    /// Writes a change the session already made into the field. On failure the session goes back
+    /// to `snapshot`, or, when part of the change is in the field, keeps Undo to the text before.
+    pub async fn write(&self, applied: Applied, snapshot: crate::session::Snapshot) -> Result<WriteMethod, WriteFailure> {
         let key = self.field.lock().unwrap().as_ref().map(|f| f.key.clone());
         let tx = self.cmd.lock().unwrap().clone();
         let (Some(key), Some(tx)) = (key, tx) else {
             self.session.restore(snapshot);
-            return Err(FIELD_GONE.into());
+            return Err(WriteFailure::Gone);
         };
+        let before = applied.before.clone();
         let (reply, wait) = oneshot::channel();
         if tx.send(Cmd::Write { key, applied, reply }).is_err() {
             self.session.restore(snapshot);
-            return Err("Yigly couldn't reach the text field.".into());
+            return Err(WriteFailure::Other("Yigly couldn't reach the text field.".into()));
         }
-        match wait.await {
+        let result = wait.await;
+        // Field reads started while the write was on its way may show the old text: they don't count.
+        self.session.touch();
+        match result {
             Ok(Ok(method)) => {
                 log::info!("fix written via {method:?}");
                 Ok(method)
             }
+            Ok(Err(WriteError::Partial(now))) => {
+                log::warn!("write failed after part of it went in; Undo kept");
+                self.session.keep_partial(snapshot, &before, &now);
+                Err(WriteFailure::Partial)
+            }
             Ok(Err(e)) => {
                 self.session.restore(snapshot);
                 Err(match e {
-                    WriteError::FieldGone => FIELD_GONE.into(),
-                    WriteError::TextChanged => "The text changed. Check again.".into(),
-                    WriteError::Failed(m) => m,
+                    WriteError::FieldGone => WriteFailure::Gone,
+                    WriteError::TextChanged => WriteFailure::Other("The text changed. Check again.".into()),
+                    WriteError::Failed(m) | WriteError::Partial(m) => WriteFailure::Other(m),
                 })
             }
             Err(_) => {
                 self.session.restore(snapshot);
-                Err("Yigly couldn't reach the text field.".into())
+                Err(WriteFailure::Other("Yigly couldn't reach the text field.".into()))
             }
         }
     }

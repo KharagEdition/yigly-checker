@@ -277,18 +277,28 @@ fn shows_expected(read: &str, truncated: bool, expected: &str) -> bool {
     same_text(&from_utf16(&r[..n]), &from_utf16(&e[..n]))
 }
 
+/// Asks `done` up to `tries` times, `gap` apart, until it says yes.
+fn poll_until(tries: u32, gap: Duration, mut done: impl FnMut() -> bool) -> bool {
+    for i in 0..tries {
+        if done() {
+            return true;
+        }
+        if i + 1 < tries {
+            sleep(gap);
+        }
+    }
+    false
+}
+
+/// Whether the field shows `expected` now (see [shows_expected]).
+fn shows_now(el: &UIElement, expected: &str, was_truncated: bool) -> bool {
+    read_text(el).is_some_and(|(read, truncated)| shows_expected(&read, truncated || was_truncated, expected))
+}
+
 /// Typed keys are handled asynchronously: reads until the field shows `expected` (or gives up).
 /// `was_truncated`: the text the edits were made on was cut, so `expected` is only the start.
 fn wait_for_text(el: &UIElement, expected: &str, was_truncated: bool) -> bool {
-    for _ in 0..VERIFY_TRIES {
-        if let Some((read, truncated)) = read_text(el) {
-            if shows_expected(&read, truncated || was_truncated, expected) {
-                return true;
-            }
-        }
-        sleep(Duration::from_millis(50));
-    }
-    false
+    poll_until(VERIFY_TRIES, Duration::from_millis(50), || shows_now(el, expected, was_truncated))
 }
 
 /// The field's text, at most [MAX_CHARS] units, and whether it holds more.
@@ -450,9 +460,16 @@ unsafe fn set_clipboard_text(text: &str) -> bool {
     true
 }
 
+/// Most time (in [PASTE_GAP] steps) a paste may take to show in the field before the user's
+/// clipboard is put back anyway.
+const PASTE_TRIES: u32 = 60;
+const PASTE_GAP: Duration = Duration::from_millis(50);
+
 /// Pastes `text` over the selection and puts the user's clipboard back (all formats it can). The
-/// fix is never recorded in Clipboard History. `ready` is asked right before Ctrl+V is sent.
-fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
+/// fix is never recorded in Clipboard History. `ready` is asked right before Ctrl+V is sent;
+/// `landed` says when the field shows the paste. The clipboard is put back only then (or after
+/// [PASTE_TRIES]): an app slow to read it would otherwise paste the user's old clipboard.
+fn paste_text(text: &str, ready: impl Fn() -> bool, landed: impl Fn() -> bool) -> Result<(), WriteError> {
     unsafe {
         if OpenClipboard(None).is_err() {
             return Err(WriteError::Failed("The app didn't accept the change.".into()));
@@ -470,7 +487,10 @@ fn paste_text(text: &str, ready: impl Fn() -> bool) -> Result<(), WriteError> {
             ])
         };
         if sent {
-            sleep(Duration::from_millis(250));
+            sleep(PASTE_GAP);
+            if !poll_until(PASTE_TRIES, PASTE_GAP, &landed) {
+                log::debug!("paste did not show in the field in time; clipboard put back anyway");
+            }
         }
         // The user's clipboard comes back marked private too: it is already in their history.
         if OpenClipboard(None).is_ok() {
@@ -708,6 +728,34 @@ fn locate_spot(doc: &UITextRange, text: &[u16], start: usize, end: usize) -> Opt
 }
 
 impl UiaTextAccess {
+    /// Writes the change by the best method, then waits until the field shows `after`.
+    fn write_into(&self, cur: &Current, before: &str, edits: &[Edit], after: &str, now_truncated: bool, sent: &mut bool) -> Result<WriteMethod, WriteError> {
+        // SetValue replaces the whole value: only when the whole value was read.
+        let whole = !cur.truncated && !now_truncated;
+        let framework = cur.element.get_framework_id().unwrap_or_default();
+        let simple = whole && NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
+        let mut method = None;
+        if simple {
+            if let Ok(value) = cur.element.get_pattern::<UIValuePattern>() {
+                if !value.is_readonly().unwrap_or(true) {
+                    *sent = true;
+                    if value.set_value(after).is_ok() {
+                        method = Some(WriteMethod::SetValue);
+                    }
+                }
+            }
+        }
+        let method = match method {
+            Some(m) => m,
+            None => self.select_and_write(cur, before, edits, sent)?,
+        };
+        if wait_for_text(&cur.element, after, cur.truncated || now_truncated) {
+            return Ok(method);
+        }
+        log::warn!("write-back via {method:?} did not give the expected text");
+        Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+    }
+
     fn focus_target(&self, cur: &Current) {
         unsafe {
             if GetForegroundWindow() != cur.hwnd {
@@ -725,7 +773,9 @@ impl UiaTextAccess {
         write_allowed(in_front, focused.as_deref(), &cur.runtime_id)
     }
 
-    fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit]) -> Result<WriteMethod, WriteError> {
+    /// `sent` turns true once any key or paste went to the field (then a failure may leave it
+    /// half-changed: see [super::after_failure]).
+    fn select_and_write(&self, cur: &Current, before: &str, edits: &[Edit], sent: &mut bool) -> Result<WriteMethod, WriteError> {
         let pattern = cur.element.get_pattern::<UITextPattern>().map_err(|_| WriteError::Failed("This field can't be edited by Yigly.".into()))?;
         let mut method = WriteMethod::Typed;
         let mut working = utf16(before);
@@ -743,7 +793,8 @@ impl UiaTextAccess {
                 if !self.on_target(cur) {
                     return Err(WriteError::FieldGone);
                 }
-                paste_text(&edit.replacement, || self.on_target(cur))?;
+                *sent = true;
+                paste_text(&edit.replacement, || self.on_target(cur), || shows_now(&cur.element, &edit.replacement, false))?;
                 method = WriteMethod::Clipboard;
                 working = utf16(&edit.replacement);
                 if !wait_for_text(&cur.element, &edit.replacement, false) {
@@ -773,15 +824,20 @@ impl UiaTextAccess {
             }
             // Enter in a chat box would send the message, and a typed control character acts as a
             // key (U+0008 is Backspace): line breaks, tabs and other hidden characters go in by paste.
-            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
-            let ok = plain && type_text(&e.replacement);
-            if !ok {
-                paste_text(&e.replacement, || self.on_target(cur))?;
-                method = WriteMethod::Clipboard;
-            }
             let mut next = working[..e.start].to_vec();
             next.extend(utf16(&e.replacement));
             next.extend_from_slice(&working[e.end..]);
+            let expected = from_utf16(&next);
+            let plain = !cur.paste_only && !e.replacement.chars().any(is_hidden_char);
+            if plain {
+                *sent = true;
+            }
+            let ok = plain && type_text(&e.replacement);
+            if !ok {
+                *sent = true;
+                paste_text(&e.replacement, || self.on_target(cur), || shows_now(&cur.element, &expected, cur.truncated))?;
+                method = WriteMethod::Clipboard;
+            }
             working = next;
             // Keystrokes are queued: selecting the next range before they land would type into it.
             if !wait_for_text(&cur.element, &from_utf16(&working), cur.truncated) {
@@ -853,27 +909,13 @@ impl TextAccess for UiaTextAccess {
         if !same_text(&now, before) {
             return Err(WriteError::TextChanged);
         }
-        // SetValue replaces the whole value: only when the whole value was read.
-        let whole = !cur.truncated && !now_truncated;
-        let framework = cur.element.get_framework_id().unwrap_or_default();
-        let simple = whole && NATIVE_FRAMEWORKS.contains(&framework.as_str()) && cur.element.get_control_type().ok() == Some(ControlType::Edit);
-        let mut method = None;
-        if simple {
-            if let Ok(value) = cur.element.get_pattern::<UIValuePattern>() {
-                if !value.is_readonly().unwrap_or(true) && value.set_value(after).is_ok() {
-                    method = Some(WriteMethod::SetValue);
-                }
-            }
-        }
-        let method = match method {
-            Some(m) => m,
-            None => self.select_and_write(cur, before, edits)?,
-        };
-        if wait_for_text(&cur.element, after, cur.truncated || now_truncated) {
-            return Ok(method);
-        }
-        log::warn!("write-back via {method:?} did not give the expected text");
-        Err(WriteError::Failed("The app changed the text differently than expected.".into()))
+        let mut sent = false;
+        let result = self.write_into(cur, before, edits, after, now_truncated, &mut sent);
+        result.map_err(|e| {
+            // Part of the change may be in the field: read it again, so the caller can keep Undo.
+            let now = if sent { read_text(&cur.element).map(|(t, _)| t) } else { None };
+            super::after_failure(e, sent, before, now)
+        })
     }
 
     fn locate(&mut self, key: &str, text: &str, spots: &[(u32, usize, usize)]) -> Vec<(u32, Vec<Rect>)> {
@@ -905,6 +947,23 @@ mod tests {
         assert_eq!(occurrences_before(&t, &n, 0), 0);
         assert_eq!(occurrences_before(&t, &n, 8), 1);
         assert_eq!(occurrences_before(&t, &n, 16), 2);
+    }
+
+    #[test]
+    fn waits_until_done_and_gives_up_after_the_tries() {
+        // The clipboard is put back once the paste shows, not after a fixed time.
+        let mut asked = 0;
+        assert!(poll_until(10, Duration::ZERO, || {
+            asked += 1;
+            asked == 3
+        }));
+        assert_eq!(asked, 3, "stops as soon as it is done");
+        let mut asked = 0;
+        assert!(!poll_until(4, Duration::ZERO, || {
+            asked += 1;
+            false
+        }));
+        assert_eq!(asked, 4);
     }
 
     #[test]
