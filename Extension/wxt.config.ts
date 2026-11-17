@@ -1,15 +1,19 @@
 import { defineConfig } from "wxt";
 import preact from "@preact/preset-vite";
-import { apiHostPermission, resolveApiBase, resolveWebsiteOrigin } from "./src/config-build";
+import { DEV_PUBLIC_KEY, apiHostPermission, resolveApiBase, resolveWebsiteOrigin } from "./src/config-build";
 
 // Plan §5.7. Keep permissions minimal: every extra permission slows store review and widens what a
 // compromised extension could do.
-const apiBase = resolveApiBase(process.env.YIGLY_API_BASE_URL, process.env.NODE_ENV === "production");
-const website = resolveWebsiteOrigin(process.env.YIGLY_WEBSITE_ORIGIN, process.env.NODE_ENV === "production");
+// Strict by default: only a public https host is accepted. YIGLY_ALLOW_LOCAL=1 (dev and e2e builds
+// only, never a store build) also accepts http and local addresses.
+const strict = process.env.YIGLY_ALLOW_LOCAL !== "1" || process.env.YIGLY_STORE_BUILD === "1";
+const apiBase = resolveApiBase(process.env.YIGLY_API_BASE_URL, strict);
+const website = resolveWebsiteOrigin(process.env.YIGLY_WEBSITE_ORIGIN, strict);
 
 export default defineConfig({
   srcDir: ".",
-  outDir: ".output",
+  // e2e builds (tests/e2e/build.mjs) go to their own folder with a local mock backend.
+  outDir: process.env.YIGLY_OUT_DIR ?? ".output",
   vite: () => ({
     plugins: [preact()],
     define: {
@@ -19,6 +23,8 @@ export default defineConfig({
     build: { target: "es2022" },
   }),
   manifest: {
+    // Fixed dev/tester ID so the website's sign-in page can reach it; store builds leave it out.
+    ...(process.env.YIGLY_STORE_BUILD === "1" ? {} : { key: DEV_PUBLIC_KEY }),
     name: "Yigly Checker",
     description: "Checks and improves the text you write in web pages, with support for Tibetan.",
     permissions: ["storage"],

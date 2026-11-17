@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
-const extensionPath = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", ".output", "chrome-mv3");
+// Built by tests/e2e/build.mjs (npm run e2e) against the mock backend in serve.mjs.
+const extensionPath = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", ".output-e2e", "chrome-mv3");
 
 export const PAGES = "http://127.0.0.1:4321";
 
