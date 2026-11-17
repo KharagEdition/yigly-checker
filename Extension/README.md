@@ -16,8 +16,8 @@ npx playwright install chromium  # once
 npm run e2e                      # loads .output/chrome-mv3 into headless Chromium
 ```
 
-Dev builds may point at a local backend: `YIGLY_API_BASE_URL=http://127.0.0.1:3000 npm run dev`.
-Release builds accept only a public `https` host (see `src/config-build.ts`).
+Dev builds may point at a local backend: `YIGLY_ALLOW_LOCAL=1 YIGLY_API_BASE_URL=http://127.0.0.1:3000 npm run dev`.
+Without `YIGLY_ALLOW_LOCAL=1` (and always with `YIGLY_STORE_BUILD=1`) only a public `https` host is accepted (see `src/config-build.ts`). Store uploads: `YIGLY_STORE_BUILD=1 npm run zip` (leaves out the dev key).
 
 ## Layout
 

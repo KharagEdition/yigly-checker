@@ -1,0 +1,185 @@
+// API client for the service worker (plan §5.3, §6.3, §6.4). Endpoints are fixed here; nothing
+// outside the worker can choose a URL. On 401 it refreshes once (one shared refresh in flight) and
+// retries once; a refused refresh signs the user out.
+
+import type { TokenStore } from "./tokens";
+import type { WorkerError, WorkerResult } from "./wire";
+
+export const ENDPOINTS = {
+  check: "/v1/grammar/check-v2",
+  login: "/v1/auth/login",
+  refresh: "/v1/auth/refresh",
+  logout: "/v1/auth/logout",
+  quota: "/v1/user/quota",
+  me: "/v1/user/me",
+} as const;
+
+type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];
+
+/** The backend's longest AI deadline is 25 s; the worker's fetch limit is 30 s. */
+export const REQUEST_TIMEOUT_MS = 28_000;
+
+interface ErrorBody {
+  success?: false;
+  error?: { code?: string; message?: string; details?: { maxChars?: unknown } };
+}
+
+export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
+
+async function readJson(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export function errorFromResponse(status: number, body: unknown): WorkerError {
+  const err = (body as ErrorBody | null)?.error;
+  const code = typeof err?.code === "string" ? err.code : undefined;
+  const message = typeof err?.message === "string" ? err.message.slice(0, 500) : undefined;
+  const rawMax = err?.details?.maxChars;
+  const maxChars = typeof rawMax === "number" && Number.isFinite(rawMax) && rawMax > 0 ? Math.floor(rawMax) : undefined;
+  if (status === 401) return { kind: "signed_out", code, message };
+  if (code === "TEXT_TOO_LONG_FOR_PLAN" || code === "WORD_LIMIT_REACHED") return { kind: "plan_limit", code, message, maxChars };
+  if (status === 429) return { kind: "rate_limited", code, message };
+  if (status === 413) return { kind: "plan_limit", code, message, maxChars };
+  if (status >= 500) return { kind: "server", code, message };
+  return { kind: "bad_request", code, message };
+}
+
+export class ApiClient {
+  private refreshing: Promise<boolean> | null = null;
+
+  constructor(
+    private readonly base: string,
+    private readonly store: TokenStore,
+    private readonly fetchImpl: FetchLike = (input, init) => fetch(input, init),
+  ) {}
+
+  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null): Promise<Response> {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      return await this.fetchImpl(`${this.base}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: "omit",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** One refresh at a time; returns true when a new access token was stored. */
+  private refreshOnce(): Promise<boolean> {
+    if (!this.refreshing) {
+      this.refreshing = this.doRefresh().finally(() => {
+        this.refreshing = null;
+      });
+    }
+    return this.refreshing;
+  }
+
+  private async doRefresh(): Promise<boolean> {
+    const refreshToken = await this.store.refresh();
+    if (!refreshToken) return false;
+    let res: Response;
+    try {
+      res = await this.send(ENDPOINTS.refresh, "POST", { refreshToken }, null);
+    } catch {
+      return false; // network: keep the tokens, the next call tries again
+    }
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      await this.store.clear();
+      return false;
+    }
+    if (!res.ok) return false;
+    const body = (await readJson(res)) as { data?: { accessToken?: unknown } } | null;
+    const token = body?.data?.accessToken;
+    if (typeof token !== "string" || !token) return false;
+    await this.store.setAccess(token);
+    return true;
+  }
+
+  /** Authenticated call. */
+  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown): Promise<WorkerResult<T>> {
+    if (!(await this.store.refresh()) && !(await this.store.access())) {
+      return { ok: false, error: { kind: "signed_out" } };
+    }
+    let token = await this.store.access();
+    if (!token && !(await this.refreshOnce())) return { ok: false, error: { kind: "signed_out" } };
+    token = await this.store.access();
+    try {
+      let res = await this.send(path, method, body, token);
+      if (res.status === 401) {
+        if (!(await this.refreshOnce())) {
+          return { ok: false, error: { kind: (await this.store.refresh()) ? "network" : "signed_out" } };
+        }
+        res = await this.send(path, method, body, await this.store.access());
+      }
+      const json = await readJson(res);
+      if (!res.ok) {
+        const error = errorFromResponse(res.status, json);
+        if (error.kind === "signed_out") await this.store.clear();
+        return { ok: false, error };
+      }
+      const data = (json as { data?: unknown } | null)?.data;
+      if (data === undefined || data === null) return { ok: false, error: { kind: "server" } };
+      return { ok: true, data: data as T };
+    } catch {
+      return { ok: false, error: { kind: "network" } };
+    }
+  }
+
+  /** Exchanges a Firebase ID token for Yigly tokens and stores them. */
+  async login(firebaseToken: string): Promise<WorkerResult<{ uid: string; email: string; name: string }>> {
+    let res: Response;
+    try {
+      res = await this.send(ENDPOINTS.login, "POST", { firebaseToken }, null);
+    } catch {
+      return { ok: false, error: { kind: "network" } };
+    }
+    const json = await readJson(res);
+    if (!res.ok) return { ok: false, error: errorFromResponse(res.status, json) };
+    const data = (json as { data?: Record<string, unknown> } | null)?.data;
+    const user = data?.user as Record<string, unknown> | undefined;
+    if (
+      typeof data?.accessToken !== "string" ||
+      typeof data.refreshToken !== "string" ||
+      !user ||
+      typeof user.uid !== "string"
+    ) {
+      return { ok: false, error: { kind: "server" } };
+    }
+    const stored = {
+      uid: user.uid,
+      email: typeof user.email === "string" ? user.email : "",
+      name: typeof user.name === "string" ? user.name : "",
+    };
+    await this.store.signIn(data.accessToken, data.refreshToken, stored);
+    return { ok: true, data: stored };
+  }
+
+  /**
+   * Signs out here. The server's logout ends the refresh tokens of every device (plan §6.3), so the
+   * popup says so before calling this.
+   */
+  async logout(): Promise<void> {
+    const token = await this.store.access();
+    if (token) {
+      try {
+        await this.send(ENDPOINTS.logout, "POST", undefined, token);
+      } catch {
+        // Signing out locally still happens below.
+      }
+    }
+    await this.store.clear();
+  }
+}
