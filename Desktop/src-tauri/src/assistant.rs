@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::Serialize;
+use tauri::menu::CheckMenuItem;
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 use tokio::sync::oneshot;
 
@@ -122,6 +123,8 @@ pub struct Assistant {
     /// The card was opened by a hover: it closes when the mouse leaves word and card.
     hover_opened: AtomicBool,
     cmd: Mutex<Option<mpsc::Sender<Cmd>>>,
+    /// The tray's "Pause Yigly" item (see [Assistant::set_pause_item]).
+    pause_item: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
 }
 
 fn pill_kind(s: &SessionState, signed_in: bool) -> PillKind {
@@ -157,6 +160,7 @@ impl Assistant {
             card_anchor: Mutex::new(None),
             hover_opened: AtomicBool::new(false),
             cmd: Mutex::new(None),
+            pause_item: Mutex::new(None),
         }
     }
 
@@ -186,17 +190,42 @@ impl Assistant {
         let _ = self.handle.emit("assistant", self.view());
     }
 
-    pub fn save_settings(&self) {
-        let s = self.settings.lock().unwrap().clone();
-        s.save(&self.settings_path);
+    /// Changes the settings and saves them under one lock (see [crate::settings::update]), then
+    /// tells the session, the windows and the tray.
+    pub fn update_settings(&self, change: impl FnOnce(&mut Settings)) {
+        let s = crate::settings::update(&self.settings, &self.settings_path, change);
+        self.settings_changed(s);
+    }
+
+    fn settings_changed(&self, s: Settings) {
         self.session.set_auto_check(s.auto_check);
+        // The tray's "Pause Yigly" follows "Show the Yigly pill" in Settings, whichever was used.
+        if let Some(item) = self.pause_item.lock().unwrap().as_ref() {
+            let _ = item.set_checked(crate::settings::paused(&s));
+        }
         let _ = self.handle.emit("settings", s);
     }
 
+    /// The tray menu's "Pause Yigly" item, kept in step with the setting.
+    pub fn set_pause_item(&self, item: CheckMenuItem<tauri::Wry>) {
+        *self.pause_item.lock().unwrap() = Some(item);
+    }
+
     pub fn set_user(&self, user: Option<UserInfo>) {
-        self.settings.lock().unwrap().user = user;
-        self.save_settings();
+        self.update_settings(|s| s.user = user);
         self.publish();
+    }
+
+    /// Signed out, by the user or because the server refused the stored sign-in: forgets the
+    /// tokens and every field's text and fixes (in memory), then shows "Sign in".
+    pub fn signed_out(&self) {
+        forget_account(&self.session, &self.tokens);
+        crate::auth::clear_refresh_token();
+        if self.card_open.load(Ordering::SeqCst) {
+            self.close_card();
+        }
+        self.set_marks(vec![], Rect::default());
+        self.set_user(None);
     }
 
     fn window(&self, label: &str) -> Option<WebviewWindow> {
@@ -302,8 +331,7 @@ impl Assistant {
             }
             if let Some(r) = me.pill_rect() {
                 let (right, y) = placement::dock_for(r, me.work_area(r.x + r.width / 2, r.y + r.height / 2));
-                me.settings.lock().unwrap().pill_dock = Some(PillDock { right, y });
-                me.save_settings();
+                me.update_settings(|s| s.pill_dock = Some(PillDock { right, y }));
             }
             me.dragging.store(false, Ordering::SeqCst);
             me.replace_pill();
@@ -313,8 +341,7 @@ impl Assistant {
 
     /// Settings → "Put the pill back next to the text".
     pub fn reset_pill(&self) {
-        self.settings.lock().unwrap().pill_dock = None;
-        self.save_settings();
+        self.update_settings(|s| s.pill_dock = None);
         self.replace_pill();
         self.publish();
     }
@@ -590,9 +617,11 @@ impl Assistant {
         }
         let mut s = self.settings.lock().unwrap();
         if s.note_app(&app.id, &app.title) {
+            // Saved while still locked: a copy saved after unlocking could be older than a change
+            // made meanwhile (an app switched off in Settings) and undo it.
+            s.save(&self.settings_path);
             let snapshot = s.clone();
             drop(s);
-            snapshot.save(&self.settings_path);
             let _ = self.handle.emit("settings", snapshot.clone());
             snapshot.is_app_enabled(&app.id)
         } else {
@@ -709,5 +738,51 @@ impl Assistant {
                 Err("Yigly couldn't reach the text field.".into())
             }
         }
+    }
+}
+
+/// Forgets what belongs to the signed-in account in memory: the tokens, and every field's text,
+/// fixes and Undo steps (the current field and the ones kept for coming back).
+pub fn forget_account(session: &Session, tokens: &Mutex<Tokens>) {
+    *tokens.lock().unwrap() = Tokens::default();
+    session.forget_all();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::{ApiError, CheckApi, CheckResponse, CheckResult, Correction};
+
+    /// Finds "has" → "have".
+    struct FakeApi;
+
+    #[async_trait::async_trait]
+    impl CheckApi for FakeApi {
+        async fn check(&self, text: &str) -> Result<CheckResult, ApiError> {
+            let at = text.find("has").map(|b| text[..b].encode_utf16().count());
+            let corrections = at
+                .map(|s| Correction { error_type: "grammar".into(), original: "has".into(), replacement: "have".into(), start_index: s, end_index: s + 3, explanation: String::new(), confidence: 0.9 })
+                .into_iter()
+                .collect();
+            Ok(CheckResult { response: CheckResponse { original: text.into(), corrections, honorific_register: None, meta: None }, request_id: "r".into() })
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn signing_out_forgets_the_text_and_kept_fixes() {
+        // DSK-A-13: a refused refresh signed the user out but kept the last account's text and
+        // the fixes kept for other fields; now both paths go through forget_account.
+        let session = Session::new(Arc::new(FakeApi), tokio::runtime::Handle::current(), Arc::new(|_| {}));
+        let tokens = Mutex::new(Tokens { access: Some("a".into()), refresh: Some("r".into()) });
+        session.set_text("Private draft: she has gone");
+        session.check(TRIGGER_BUTTON);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert_eq!(session.state().issues.len(), 1);
+        session.park("field-a");
+        session.set_text("Another field");
+        forget_account(&session, &tokens);
+        assert!(tokens.lock().unwrap().access.is_none() && tokens.lock().unwrap().refresh.is_none());
+        assert_eq!(session.state().text, "");
+        assert!(!session.resume("field-a", "Private draft: she has gone", None), "no kept fixes or text left");
     }
 }

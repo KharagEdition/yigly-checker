@@ -106,9 +106,10 @@ export function SettingsWindow() {
                 Your account and plan on the website
               </button>
               <button type="button" className="btn" disabled={busy} onClick={() => act(ipc.signOut)}>
-                Sign out
+                Sign out on all devices
               </button>
             </div>
+            <p className="muted">Signing out here also signs you out of Yigly on your phone, the website and your other computers.</p>
           </section>
         ) : (
           <section>
