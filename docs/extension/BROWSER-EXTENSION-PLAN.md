@@ -1,6 +1,7 @@
 # Yigly browser extension — base plan
 
-Status: **proposal, waiting for Tashi's approval.** No extension code exists yet.
+Status: **approved by Tashi on 2026-11-17**, with decisions 1–7 in [§17](#17-decisions-only-tashi-can-make)
+taken as recommended. No extension code exists yet; Phase 0 (spike) is next.
 Written 2026-11-17 from five parallel research passes (feature inventory, backend contract,
 design language, extension platform research, comparable products).
 
@@ -831,19 +832,20 @@ To confirm before the phase that depends on each:
 
 ## 17. Decisions only Tashi can make
 
-| # | Decision | Recommendation | If the other way |
-|---|---|---|---|
-| 1 | Browsers in v1 | Chrome + Edge | Adding Firefox to v1 adds about one phase and manual testing |
-| 2 | Site access at install | All sites, so the pill appears in any text field | Per-site: the user must click the toolbar icon on each new site first; easier review, weaker product |
-| 3 | "Check while I type" default | Off, as on Desktop; the welcome tab offers to turn it on | On: closer to Grammarly, but sends text without a click and uses quota faster |
-| 4 | Sign-in required to use it | Yes | Free try without an account is 300 characters, 5 a day per IP: a later extra |
-| 5 | Stay signed in after the browser restarts | Yes (refresh token in extension storage, 30 days) | No: sign in again every browser session |
-| 6 | Free plan in the extension | Keep 500 characters per check and 5,000 words a day as they are | Raising it is a server-side plan change that affects every app |
-| 7 | Underline colours | Follow `COLORS.md` (red for mistakes, blue for style, no purple) and fix Desktop to match in its own PR | Copy Desktop exactly, purple honorific included |
-| 8 | Store accounts and publisher | Create a Chrome Web Store account and a Partner Center account on a company Google / Microsoft account; publisher name "Kharag Edition" | – |
-| 9 | Name and listing languages | "Yigly Checker" — English listing, Tibetan added if the store supports the locale | – |
-| 10 | Tested-sites list for v1 | Gmail, Outlook web, Slack, WhatsApp Web, Facebook, LinkedIn, X | Add or remove sites your users actually write Tibetan on |
-| 11 | Analytics in v1 | None | With analytics: needs a consent screen and another disclosure |
-| 12 | Google Docs | Not in v1; decide after release whether to apply to Google | – |
+| # | Decision | Recommendation | If the other way | Status |
+|---|---|---|---|---|
+| 1 | Browsers in v1 | Chrome + Edge | Adding Firefox to v1 adds about one phase and manual testing | **Approved 2026-11-17** |
+| 2 | Site access at install | All sites, so the pill appears in any text field | Per-site: the user must click the toolbar icon on each new site first; easier review, weaker product | **Approved 2026-11-17** |
+| 3 | "Check while I type" default | Off, as on Desktop; the welcome tab offers to turn it on | On: closer to Grammarly, but sends text without a click and uses quota faster | **Approved 2026-11-17** |
+| 4 | Sign-in required to use it | Yes | Free try without an account is 300 characters, 5 a day per IP: a later extra | **Approved 2026-11-17** |
+| 5 | Stay signed in after the browser restarts | Yes (refresh token in extension storage, 30 days) | No: sign in again every browser session | **Approved 2026-11-17** |
+| 6 | Free plan in the extension | Keep 500 characters per check and 5,000 words a day as they are | Raising it is a server-side plan change that affects every app | **Approved 2026-11-17** |
+| 7 | Underline colours | Follow `COLORS.md` (red for mistakes, blue for style, no purple) and fix Desktop to match in its own PR | Copy Desktop exactly, purple honorific included | **Approved 2026-11-17** |
+| 8 | Store accounts and publisher | Create a Chrome Web Store account and a Partner Center account on a company Google / Microsoft account; publisher name "Kharag Edition" | – | Open: needed before Phase 3 (stable extension IDs) |
+| 9 | Name and listing languages | "Yigly Checker" — English listing, Tibetan added if the store supports the locale | – | Open: needed before Phase 8 |
+| 10 | Tested-sites list for v1 | Gmail, Outlook web, Slack, WhatsApp Web, Facebook, LinkedIn, X | Add or remove sites your users actually write Tibetan on | Open: needed before Phase 5 |
+| 11 | Analytics in v1 | None | With analytics: needs a consent screen and another disclosure | Open: needed before Phase 8 |
+| 12 | Google Docs | Not in v1; decide after release whether to apply to Google | – | Open: after release |
 
-Once decisions 1–7 are answered, Phase 0 can start.
+Decisions 1–7 are answered, so Phase 0 can start. Decisions 8–12 keep their recommendations until
+Tashi says otherwise; each is needed only by the phase named in its row.
