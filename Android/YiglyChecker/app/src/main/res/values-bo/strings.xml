@@ -181,9 +181,7 @@
     <string name="faq_q1">བརྡ་སྤྲོད་ཞིབ་བཤེར་ཇི་ལྟར་བྱེད།</string>
     <string name="faq_a1">Yigly Checker གིས་AI བེད་སྤྱོད་ཀྱིས་ཁྱེད་ཀྱི་ཡིག་ཆ་ནང་བརྡ་སྤྲོད་དང་ཚིག་གྲུབ་ཀྱི་སྐྱོན་ངོས་འཛིན་བྱེད།</string>
     <string name="faq_q2">ངའི་གནས་ཚུལ་སྲུང་བ་ཡིན་ནམ།</string>
-    <string name="faq_a2">ཁྱེད་ཀྱི་ཡིག་ཆ་བདེ་འཇགས་ངང་ཀློག་པ་ཡིན། ང་ཚོས་ཁྱེད་ཀྱི་ཡིག་ཚགས་གསོག་ཉར་མི་བྱེད།</string>
     <string name="faq_q3">སྐད་ཡིག་གང་རྣམས་ལག་ལེན་ཆོག</string>
-    <string name="faq_a3">ད་ལྟ་English བརྡ་སྤྲོད་ཞིབ་བཤེར་ལག་ལེན་ཆོག ད་དུང་སྐད་ཡིག་གཞན་ཡང་མ་འོངས་པར་ཐོབ།</string>
 
     <!-- Bottom Sheet / Assistant Overlay -->
     <string name="writing_assistant">རྩོམ་ཡིག་རོགས་རམ།</string>

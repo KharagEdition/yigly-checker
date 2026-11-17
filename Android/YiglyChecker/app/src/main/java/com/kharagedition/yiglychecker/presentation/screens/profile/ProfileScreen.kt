@@ -318,7 +318,7 @@ private fun AccountHeader(state: ProfileState) {
             if (state.userEmail.isNotBlank()) BodyText(state.userEmail, Modifier.padding(top = 2.dp))
             Text(
                 listOfNotNull(
-                    stringResource(R.string.p_signed_in_google),
+                    state.signInLabel?.let { stringResource(it) },
                     memberSinceText(state.memberSince)?.let { stringResource(R.string.p_member_since, it) }
                 ).joinToString(" · "),
                 fontSize = 12.sp,

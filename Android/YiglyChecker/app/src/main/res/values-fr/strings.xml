@@ -180,9 +180,7 @@
     <string name="faq_q1">Comment fonctionne la vérification grammaticale ?</string>
     <string name="faq_a1">Yigly Checker utilise l\'IA pour détecter les erreurs de grammaire, d\'orthographe et de style dans votre texte et suggère des améliorations.</string>
     <string name="faq_q2">Mes données sont-elles en sécurité ?</string>
-    <string name="faq_a2">Votre texte est traité de manière sécurisée. Nous ne stockons pas vos documents personnels.</string>
     <string name="faq_q3">Quelles langues sont prises en charge ?</string>
-    <string name="faq_a3">Actuellement, nous prenons en charge la vérification grammaticale en anglais. Plus de langues seront ajoutées prochainement.</string>
 
     <!-- Bottom Sheet / Assistant Overlay -->
     <string name="writing_assistant">Assistant d\'Écriture</string>

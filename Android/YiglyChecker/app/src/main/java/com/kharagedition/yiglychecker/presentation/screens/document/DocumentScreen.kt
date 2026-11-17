@@ -276,7 +276,7 @@ fun DocumentScreen(
         AlertDialog(
             onDismissRequest = viewModel::clearError,
             confirmButton = { TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.s_done)) } },
-            text = { Text(message) }
+            text = { Text(stringResource(message)) }
         )
     }
 
