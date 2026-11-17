@@ -260,7 +260,7 @@ fun DocumentScreen(
             if (state.sheetTab != null) {
                 AssistantSheet(
                     controller = viewModel.controller,
-                    onWriteText = viewModel::updateContent,
+                    onWriteText = { edit -> viewModel.updateContent(edit.after); true },
                     onUpgrade = {
                         viewModel.closeSheet()
                         onUpgradeClick()

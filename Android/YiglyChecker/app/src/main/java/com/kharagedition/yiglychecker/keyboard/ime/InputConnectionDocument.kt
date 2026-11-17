@@ -110,6 +110,43 @@ class InputConnectionDocument(
     }
 
     /**
+     * Writes [edit] into the field: only [TextEdit.start, TextEdit.end) of the field is replaced, in
+     * one batch edit, and only if the field still holds [TextEdit.before]. The cursor stays where it
+     * was (moved by the change when it was after it). Returns false, changing nothing, when the text
+     * changed in between or the app refused the edit.
+     */
+    fun replaceSpan(edit: com.kharagedition.yiglychecker.assistant.TextEdit): Boolean {
+        val ic = connection() ?: return false
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+        if (extracted == null) {
+            // No extracted text: edit the window we can see, key by key, if it is the same text.
+            val visible = textBeforeCursor + textAfterCursor
+            if (visible != edit.before) return false
+            return com.kharagedition.yiglychecker.keyboard.core.DocumentEditor.replace(
+                edit.start, edit.end, edit.before.substring(edit.start, edit.end), edit.replacement, this
+            )
+        }
+        if (extracted.text?.toString() != edit.before) return false
+        val base = extracted.startOffset
+        val cursor = extracted.selectionEnd
+        val delta = edit.replacement.length - (edit.end - edit.start)
+        val newCursor = when {
+            cursor >= edit.end -> cursor + delta
+            cursor <= edit.start -> cursor
+            else -> edit.start + edit.replacement.length
+        }
+        ic.beginBatchEdit()
+        try {
+            if (!ic.setSelection(base + edit.start, base + edit.end)) return false
+            if (!ic.commitText(edit.replacement, 1)) return false
+            ic.setSelection(base + newCursor, base + newCursor)
+        } finally {
+            ic.endBatchEdit()
+        }
+        return true
+    }
+
+    /**
      * Types [replacement] over the selection if it still is [expected]. Returns false, changing
      * nothing, when the user selected something else (or nothing) while the result was on its way.
      * The selection is gone afterwards, so a second fix to the same text is refused rather than

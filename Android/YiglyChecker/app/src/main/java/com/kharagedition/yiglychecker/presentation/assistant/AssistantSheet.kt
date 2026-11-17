@@ -66,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kharagedition.yiglychecker.R
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.presentation.feedback.FeedbackSheetHost
@@ -87,7 +88,7 @@ internal fun AssistantTab.labelRes(): Int = when (this) {
  * (Review · Rewrite · Humanize · Translate), in the black-and-white look of docs/design/ASSISTANT.md.
  * Works the same inside the accessibility overlay and inside the app (editor, tutorial).
  *
- * @param onWriteText writes a new full text into the field being edited.
+ * @param onWriteText writes one [TextEdit] into the field being edited; false when it could not.
  * @param onUpgrade opens the plan screen (Premium features).
  * @param onOpenProfile opens the Profile ("My voice" for Humanize); null where the host can't.
  * @param onClose called after the closing animation has finished.
@@ -97,7 +98,7 @@ internal fun AssistantTab.labelRes(): Int = when (this) {
 @Composable
 fun AssistantSheet(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,

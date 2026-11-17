@@ -52,6 +52,7 @@ import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.CheckStatus
 import com.kharagedition.yiglychecker.assistant.ReviewIssue
 import com.kharagedition.yiglychecker.assistant.SessionState
+import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.presentation.feedback.GrammarCheckFeedback
 import com.kharagedition.yiglychecker.presentation.feedback.WrongSuggestionButton
 import com.kharagedition.yiglychecker.ui.theme.BwSmallShape
@@ -60,13 +61,21 @@ import com.kharagedition.yiglychecker.ui.theme.SecondaryButton
 import com.kharagedition.yiglychecker.ui.theme.bw
 import com.kharagedition.yiglychecker.ui.theme.textStyleFor
 
-/** Tab 1: what Yigly found, one suggestion card at a time. */
+/**
+ * Tab 1: what Yigly found, one suggestion card at a time.
+ *
+ * @param onWriteText writes one [TextEdit] into the field and says whether the field took it. A fix
+ *   is marked accepted only when it did; otherwise the card stays and a note says so.
+ * @param acceptAllOnly the text is a selection in another app (keyboard): once one fix is typed over
+ *   the selection the selection is gone, so only Accept all is offered, as on iOS.
+ */
 @Composable
 fun ReviewTab(
     controller: AssistantController,
-    onWriteText: (String) -> Unit,
+    onWriteText: (TextEdit) -> Boolean,
     onUpgrade: () -> Unit,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    acceptAllOnly: Boolean = false
 ) {
     val state by controller.session.state.collectAsState()
     val session = controller.session
@@ -89,9 +98,10 @@ fun ReviewTab(
         state.status == CheckStatus.READY -> IssueList(
             state = state,
             controller = controller,
+            acceptAllOnly = acceptAllOnly,
             onAccept = { id ->
                 controller.onReviewAction("accept")
-                session.accept(id)?.let(onWriteText)
+                session.accept(id, onWriteText)
             },
             onDismiss = { id ->
                 controller.onReviewAction("dismiss")
@@ -99,7 +109,7 @@ fun ReviewTab(
             },
             onAcceptAll = {
                 controller.onReviewAction("accept_all")
-                session.acceptAll()?.let(onWriteText)
+                session.acceptAll(onWriteText)
             }
         )
 
@@ -119,6 +129,7 @@ fun ReviewTab(
 private fun IssueList(
     state: SessionState,
     controller: AssistantController,
+    acceptAllOnly: Boolean,
     onAccept: (Int) -> Unit,
     onDismiss: (Int) -> Unit,
     onAcceptAll: () -> Unit
@@ -165,7 +176,7 @@ private fun IssueList(
                     text = state.text,
                     expanded = issue.id == expandedId,
                     onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
-                    onAccept = { onAccept(issue.id) },
+                    onAccept = if (acceptAllOnly) null else { { onAccept(issue.id) } },
                     onDismiss = { onDismiss(issue.id) },
                     onWrong = controller.feedback?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
                     modifier = Modifier.animateItem()
@@ -173,6 +184,7 @@ private fun IssueList(
             }
         }
 
+        WriteFailedNote(state)
         Spacer(Modifier.height(10.dp))
         SecondaryButton(
             text = stringResource(R.string.a_accept_all, issues.size),
@@ -189,7 +201,7 @@ private fun IssueCard(
     text: String,
     expanded: Boolean,
     onToggle: () -> Unit,
-    onAccept: () -> Unit,
+    onAccept: (() -> Unit)?,
     onDismiss: () -> Unit,
     onWrong: (() -> Unit)?,
     modifier: Modifier = Modifier
@@ -251,7 +263,7 @@ private fun IssueCard(
                         Spacer(Modifier.weight(1f))
                     }
                     SecondaryButton(stringResource(R.string.a_dismiss), onClick = onDismiss)
-                    PrimaryButton(stringResource(R.string.a_accept), onClick = onAccept)
+                    if (onAccept != null) PrimaryButton(stringResource(R.string.a_accept), onClick = onAccept)
                 }
             }
         }

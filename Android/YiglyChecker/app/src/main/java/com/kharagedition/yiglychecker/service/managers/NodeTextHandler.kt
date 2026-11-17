@@ -19,7 +19,10 @@ import com.kharagedition.yiglychecker.service.utils.ServiceConstants
 class NodeTextHandler(
     private val mayRead: (AccessibilityNodeInfo) -> Boolean = { true },
     private val copy: (AccessibilityNodeInfo) -> AccessibilityNodeInfo = AccessibilityNodeInfo::obtain,
-    private val setText: (AccessibilityNodeInfo, String) -> Boolean = ::performTextReplacement
+    private val setText: (AccessibilityNodeInfo, String) -> Boolean = ::performTextReplacement,
+    /** The field's text right now (refreshed), or null when it cannot be read. */
+    private val liveText: (AccessibilityNodeInfo) -> String? = ::readLiveText,
+    private val setCursor: (AccessibilityNodeInfo, Int) -> Unit = ::performSetCursor
 ) {
 
     private var cachedText: String = ""
@@ -158,19 +161,36 @@ class NodeTextHandler(
      * another field (focus moved to a different box or app while a check or the sheet was open), and
      * never into one [mayRead] refuses (a password field, a blocked app).
      */
-    fun replaceText(newText: String, rootInActiveWindow: AccessibilityNodeInfo?): Boolean {
+    /**
+     * [expected]: when given, the field must still hold exactly this text, or nothing is written
+     * (the user typed meanwhile). [cursor]: where to put the cursor after a successful write.
+     */
+    fun replaceText(
+        newText: String,
+        rootInActiveWindow: AccessibilityNodeInfo?,
+        expected: String? = null,
+        cursor: Int? = null
+    ): Boolean {
         return try {
             val target = currentFocusedNode ?: return false
             if (!mayRead(target)) return false
+            if (expected != null) {
+                val now = liveText(target)
+                if (now != null && now != expected) return false
+            }
 
             if (setText(target, newText)) {
                 cachedText = newText
+                cursor?.let { setCursor(target, it) }
                 return true
             }
 
             // The remembered copy may be stale: retry on a fresh node, if it is the same field.
             val focusedNode = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-            val success = focusedNode == target && mayRead(focusedNode) && setText(focusedNode, newText)
+            val success = focusedNode == target && mayRead(focusedNode) &&
+                (expected == null || liveText(focusedNode).let { it == null || it == expected }) &&
+                setText(focusedNode, newText)
+            if (success) cursor?.let { setCursor(focusedNode, it) }
             if (focusedNode !== target) focusedNode.recycle()
             if (success) cachedText = newText
             success
@@ -202,4 +222,17 @@ private fun performTextReplacement(node: AccessibilityNodeInfo, newText: String)
         )
     }
     return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+}
+
+/** The node's current text after a refresh; null when it cannot be refreshed. */
+private fun readLiveText(node: AccessibilityNodeInfo): String? =
+    if (node.refresh()) node.text?.toString().orEmpty() else null
+
+/** Puts the cursor at [position] (best effort: some fields ignore it). */
+private fun performSetCursor(node: AccessibilityNodeInfo, position: Int) {
+    val arguments = android.os.Bundle().apply {
+        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, position)
+        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, position)
+    }
+    node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, arguments)
 }
