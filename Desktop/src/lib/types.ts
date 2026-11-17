@@ -28,6 +28,8 @@ export interface SessionState {
   errorCode: string | null;
   planLimit: boolean;
   checkedText: string | null;
+  /** The part of the text the last check sent; feedback carries only this. */
+  checkedPart: string | null;
   undoText: string | null;
   redoText: string | null;
   requestId: string | null;

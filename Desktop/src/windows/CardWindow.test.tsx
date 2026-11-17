@@ -18,6 +18,7 @@ function view(overrides: Partial<View> = {}): View {
       errorCode: null,
       planLimit: false,
       checkedText: "I has a apple",
+      checkedPart: "I has a apple",
       undoText: null,
       redoText: null,
       requestId: "req-1",
@@ -114,10 +115,24 @@ describe("CardWindow", () => {
     expect(await screen.findByText("The text changed. Check again.")).toBeTruthy();
   });
 
-  it("thumbs up sends at once and the pair stays filled", async () => {
+  it("thumbs up says what it sends, then sends only the checked part", async () => {
+    // DSK-A-6: a long document is checked around the caret; 👍 must not send the whole field.
+    const long = view({ session: { ...view().session, text: "Private notes…\nI has a apple", checkedPart: "I has a apple" } });
+    render(<CardWindow view={long} />);
+    fireEvent.click(screen.getByLabelText("Good result"));
+    expect(screen.getByText(/will be sent to the Yigly team/)).toBeTruthy();
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
+    fireEvent.click(screen.getByText("Send 👍"));
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1", inputText: "I has a apple" }) }),
+    );
+  });
+
+  it("thumbs up can be cancelled without sending", () => {
     render(<CardWindow view={view()} />);
     fireEvent.click(screen.getByLabelText("Good result"));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "up", requestId: "req-1" }) }));
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(invoke).not.toHaveBeenCalledWith("send_feedback", expect.anything());
   });
 
   it("closing the thumbs-down form still sends the bare thumbs down", async () => {
