@@ -5,6 +5,9 @@ import type { Card, PillKind } from "../core/types";
 import { changeKind, isTibetan } from "../core/labels";
 import { t, type MessageKey } from "../i18n";
 import type { Point } from "../core/placement";
+import type { Draft } from "../core/feedback";
+import { FeedbackForm } from "./FeedbackForm";
+import { RewritePanel, Tabs, TranslatePanel, type Tab, type ToolActions, type ToolState, type ToolTab } from "./Tools";
 
 export interface MarkBox {
   id: number;
@@ -24,6 +27,16 @@ export interface CardView {
   signedOut: boolean;
   canUndo: boolean;
   busy: boolean;
+  tab: Tab;
+  tools: Record<ToolTab, ToolState>;
+  /** The open feedback form, if any. */
+  draft: Draft | null;
+  /** This check's 👍/👎, once given. */
+  rating: "up" | "down" | null;
+  /** A finished check that feedback can point at. */
+  canRate: boolean;
+  thanks: boolean;
+  fbNote: string | null;
 }
 
 export interface OverlayView {
@@ -45,10 +58,25 @@ export interface OverlayActions {
   plans: () => void;
   cardEnter: () => void;
   cardLeave: () => void;
+  tools: ToolActions;
+  thumbsUp: (e: MouseEvent) => void;
+  thumbsDown: (e: MouseEvent) => void;
+  wrong: (id: number, e: MouseEvent) => void;
+  report: (e: MouseEvent) => void;
+  draftChange: (d: Draft) => void;
+  draftSend: (e: MouseEvent) => void;
+  draftClose: () => void;
 }
 
-/** Keeps focus (and the caret) in the field when the overlay is clicked. */
-const keepFocus = (e: MouseEvent) => e.preventDefault();
+/**
+ * Keeps focus (and the caret, and any selection) in the field when the overlay is clicked. The
+ * feedback form's own text boxes are the exception: they must take focus to be typed in.
+ */
+const keepFocus = (e: MouseEvent) => {
+  const target = e.target as Element | null;
+  if (target?.closest?.("textarea, input, select")) return;
+  e.preventDefault();
+};
 
 export function typeLabel(type: string): string {
   return t(`type.${type}` as MessageKey);
@@ -79,7 +107,7 @@ function badge(kind: PillKind, count: number): string | null {
   return null;
 }
 
-function SuggestionCard({ card, busy, onAccept, onDismiss }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void }) {
+function SuggestionCard({ card, busy, onAccept, onDismiss, onWrong }: { card: Card; busy: boolean; onAccept: (e: MouseEvent) => void; onDismiss: () => void; onWrong: (e: MouseEvent) => void }) {
   const bo = isTibetan(card.word.before + card.word.after) ? "bo" : "";
   const kind = changeKind(card);
   return (
@@ -112,13 +140,33 @@ function SuggestionCard({ card, busy, onAccept, onDismiss }: { card: Card; busy:
         <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onDismiss}>
           {t("card.dismiss")}
         </button>
+        <button type="button" class="link right" onMouseDown={keepFocus} onClick={onWrong}>
+          {t("fb.wrong")}
+        </button>
       </div>
     </article>
   );
 }
 
+function Thumbs({ v, a }: { v: CardView; a: OverlayActions }) {
+  if (v.thanks) return <span class="muted">{t("fb.thanks")}</span>;
+  return (
+    <span class="thumbs">
+      <button type="button" class="icon" aria-label={t("fb.good")} aria-pressed={v.rating === "up"} onClick={a.thumbsUp}>
+        👍
+      </button>
+      <button type="button" class="icon" aria-label={t("fb.bad")} aria-pressed={v.rating === "down"} onClick={a.thumbsDown}>
+        👎
+      </button>
+    </span>
+  );
+}
+
 function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
   const shown = v.focus === null ? v.cards : v.cards.filter((c) => c.id === v.focus);
+  // Tabs and feedback belong to the card opened from the pill, not to a word's hover card.
+  const full = v.focus === null && !v.signedOut;
+  const tab: Tab = full ? v.tab : "review";
   return (
     <section
       class="panel"
@@ -131,12 +179,19 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
     >
       <header class="panel-head">
         <span>Yigly</span>
+        {full && !v.draft ? <Tabs tab={tab} onPick={a.tools.setTab} /> : null}
         <button type="button" class="icon" aria-label={t("card.close")} onClick={a.close}>
           ×
         </button>
       </header>
       <div class="panel-body">
-        {v.signedOut ? (
+        {v.draft ? (
+          <FeedbackForm draft={v.draft} onChange={a.draftChange} onSend={a.draftSend} onClose={a.draftClose} />
+        ) : tab === "rewrite" ? (
+          <RewritePanel s={v.tools.rewrite} a={a.tools} />
+        ) : tab === "translate" ? (
+          <TranslatePanel s={v.tools.translate} a={a.tools} />
+        ) : v.signedOut ? (
           <>
             <p class="empty">{t("card.signInToCheck")}</p>
             <div class="row">
@@ -157,11 +212,14 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
             ) : null}
           </>
         ) : null}
-        {shown.map((c) => (
-          <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} />
-        ))}
+        {!v.draft && tab === "review"
+          ? shown.map((c) => (
+              <SuggestionCard key={c.id} card={c} busy={v.busy} onAccept={(e) => void a.accept(c.id, e)} onDismiss={() => a.dismiss(c.id)} onWrong={(e) => a.wrong(c.id, e)} />
+            ))
+          : null}
+        {!v.draft && tab === "review" && v.fbNote ? <p class="note">{v.fbNote}</p> : null}
       </div>
-      {v.focus === null && (v.cards.length > 1 || v.canUndo) ? (
+      {full && !v.draft && tab === "review" && (v.cards.length > 1 || v.canUndo || v.canRate) ? (
         <footer class="panel-foot">
           {v.cards.length > 1 ? (
             <button type="button" class="btn pri" disabled={v.busy} onClick={(e) => void a.acceptAll(e)}>
@@ -172,6 +230,14 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
             <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.undo(e)}>
               {t("card.undo")}
             </button>
+          ) : null}
+          {v.canRate ? (
+            <>
+              <Thumbs v={v} a={a} />
+              <button type="button" class="link" onClick={a.report}>
+                {t("fb.report")}
+              </button>
+            </>
           ) : null}
         </footer>
       ) : null}

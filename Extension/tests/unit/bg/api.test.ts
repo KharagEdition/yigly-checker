@@ -203,4 +203,18 @@ describe("timeouts", () => {
     expect(REQUEST_TIMEOUT_MS).toBeLessThan(30_000);
     expect(REQUEST_TIMEOUT_MS).toBeGreaterThan(25_000);
   });
+
+  it("sends the request id as X-Request-ID, also on the retry after a refresh", async () => {
+    await tokens.signIn("old", "refresh-1", { uid: "u", email: "", name: "" });
+    const { fn, calls } = fakeFetch({
+      [ENDPOINTS.check]: [() => json(401, {}), () => json(200, { success: true, data: { corrections: [] } })],
+      [ENDPOINTS.refresh]: [() => json(200, { success: true, data: { accessToken: "new" } })],
+    });
+    const api = new ApiClient(BASE, tokens, fn);
+    expect((await api.call(ENDPOINTS.check, "POST", { text: "hi" }, "req-123")).ok).toBe(true);
+    const sent = calls.filter((c) => c.path === ENDPOINTS.check).map((c) => (c.init.headers as Record<string, string>)["X-Request-ID"]);
+    expect(sent).toEqual(["req-123", "req-123"]);
+    const refresh = calls.find((c) => c.path === ENDPOINTS.refresh)!;
+    expect((refresh.init.headers as Record<string, string>)["X-Request-ID"]).toBeUndefined();
+  });
 });

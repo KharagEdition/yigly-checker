@@ -6,6 +6,7 @@ export interface Logged {
   method?: string;
   body: Record<string, unknown> | null;
   authorization?: string | null;
+  requestId?: string | null;
 }
 export const log = async () => (await (await fetch(`${PAGES}/__log`)).json()) as Logged[];
 export const calls = async (path: string) => (await log()).filter((c) => c.path === path);

@@ -12,6 +12,9 @@ export const ENDPOINTS = {
   logout: "/v1/auth/logout",
   quota: "/v1/user/quota",
   me: "/v1/user/me",
+  rewrite: "/v1/tone/adjust",
+  translate: "/v1/translation/translate",
+  feedback: "/v1/feedback",
 } as const;
 
 type Endpoint = (typeof ENDPOINTS)[keyof typeof ENDPOINTS];
@@ -58,10 +61,12 @@ export class ApiClient {
     private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {}
 
-  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null): Promise<Response> {
+  private async send(path: Endpoint, method: "GET" | "POST", body: unknown, token: string | null, requestId?: string): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
+    // The backend keeps an id like this as the request's id, so feedback can point at the result.
+    if (requestId) headers["X-Request-ID"] = requestId;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
@@ -109,8 +114,8 @@ export class ApiClient {
     return true;
   }
 
-  /** Authenticated call. */
-  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown): Promise<WorkerResult<T>> {
+  /** Authenticated call. `requestId` is sent as X-Request-ID (a new random one per AI request). */
+  async call<T>(path: Endpoint, method: "GET" | "POST", body?: unknown, requestId?: string): Promise<WorkerResult<T>> {
     if (!(await this.store.refresh()) && !(await this.store.access())) {
       return { ok: false, error: { kind: "signed_out" } };
     }
@@ -118,12 +123,12 @@ export class ApiClient {
     if (!token && !(await this.refreshOnce())) return { ok: false, error: { kind: "signed_out" } };
     token = await this.store.access();
     try {
-      let res = await this.send(path, method, body, token);
+      let res = await this.send(path, method, body, token, requestId);
       if (res.status === 401) {
         if (!(await this.refreshOnce())) {
           return { ok: false, error: { kind: (await this.store.refresh()) ? "network" : "signed_out" } };
         }
-        res = await this.send(path, method, body, await this.store.access());
+        res = await this.send(path, method, body, await this.store.access(), requestId);
       }
       const json = await readJson(res);
       if (!res.ok) {

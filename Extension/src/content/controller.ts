@@ -6,7 +6,9 @@ import { h, render } from "preact";
 import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
-import type { WorkerResult } from "../bg/wire";
+import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
+import { draftRating, openDraft, payload, type Draft } from "../core/feedback";
+import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
 import { CheckSession, DEBOUNCE_MS, cards, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest } from "../core/session";
 import type { PillKind } from "../core/types";
@@ -22,7 +24,8 @@ import { pageIsDark } from "../overlay/theme";
 import { isTibetan } from "../core/labels";
 
 const PILL = { width: 30, height: 30 };
-const CARD = { width: 380, height: 300 };
+const CARD = { width: 380, height: 420 };
+export const THANKS_MS = 2000;
 export const HOVER_OPEN_MS = 300;
 export const HOVER_CLOSE_MS = 600;
 export const ALL_GOOD_MS = 2000;
@@ -72,6 +75,15 @@ export class Controller {
   private readonly keys = new WeakMap<HTMLElement, string>();
   private lastTrustedInput = 0;
   private dark = false;
+  private tab: Tab = "review";
+  private tools: Record<ToolTab, ToolState> = { rewrite: emptyTool(), translate: emptyTool() };
+  /** What each tool's versions were made from: the whole text, or the selected part of it. */
+  private toolBase: Record<ToolTab, { full: string; start: number; end: number } | null> = { rewrite: null, translate: null };
+  private draft: Draft | null = null;
+  /** Thumbs per check (keyed by request id): once rated, the pair does nothing more. */
+  private readonly rated = new Map<string, "up" | "down">();
+  private thanksUntil = 0;
+  private fbNote: string | null = null;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
@@ -174,6 +186,7 @@ export class Controller {
     this.cardOpen = false;
     this.focusIssue = null;
     this.notice = null;
+    this.resetTools();
     this.session.setAutoCheck(this.settings().autoCheck);
     this.dark = pageIsDark(root.el);
     const text = adapter.getText();
@@ -225,6 +238,10 @@ export class Controller {
   };
 
   private readonly onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && this.draft) {
+      this.draftClose();
+      return;
+    }
     if (e.key === "Escape" && this.cardOpen) {
       this.cardOpen = false;
       this.focusIssue = null;
@@ -257,11 +274,10 @@ export class Controller {
     }, DEBOUNCE_MS);
   }
 
-  private toOutcome(res: WorkerResult<unknown>): CheckOutcome {
-    if (res.ok) return { ok: true, response: (res.data ?? {}) as CheckAnswer, requestId: "" };
-    const e = res.error;
+  /** The words shown for a worker error: the server's own message when it sent one. */
+  private errorText(e: WorkerError): string {
     if (e.kind === "signed_out") this.signedOut = true;
-    const message =
+    return (
       e.message ??
       (e.kind === "network"
         ? t("error.network")
@@ -269,7 +285,14 @@ export class Controller {
           ? t("error.rateLimited")
           : e.kind === "signed_out"
             ? t("card.signInToCheck")
-            : t("error.other"));
+            : t("error.other"))
+    );
+  }
+
+  private toOutcome(res: WorkerResult<CheckReply>): CheckOutcome {
+    if (res.ok) return { ok: true, response: (res.data.answer ?? {}) as CheckAnswer, requestId: res.data.requestId };
+    const e = res.error;
+    const message = this.errorText(e);
     return {
       ok: false,
       error: { message, code: e.code ?? null, status: null, details: e.maxChars !== undefined ? { maxChars: e.maxChars } : null },
@@ -280,7 +303,7 @@ export class Controller {
     let req: CheckRequest | null = first;
     this.schedule();
     while (req) {
-      const res = await this.opts.ask<unknown>({ action: "check", text: req.part });
+      const res = await this.opts.ask<CheckReply>({ action: "check", text: req.part });
       if (res.ok) this.signedOut = false;
       req = this.session.finishCheck(req, this.toOutcome(res));
     }
@@ -405,6 +428,187 @@ export class Controller {
     this.syncText();
   };
 
+  // ------------------------------------------------------------------ Rewrite and Translate
+
+  private resetTools(): void {
+    this.tab = "review";
+    this.tools = { rewrite: emptyTool(), translate: emptyTool() };
+    this.toolBase = { rewrite: null, translate: null };
+    this.draft = null;
+    this.fbNote = null;
+  }
+
+  private setTool(tab: ToolTab, patch: Partial<ToolState>): void {
+    this.tools = { ...this.tools, [tab]: { ...this.tools[tab], ...patch } };
+    this.schedule();
+  }
+
+  private readonly setTab = (tab: Tab) => {
+    this.tab = tab;
+    if (tab === "translate" && this.tools.translate.pick === null) {
+      this.syncText();
+      this.setTool("translate", { pick: this.settings().translateTo ?? defaultTarget(this.session.state.text) });
+    }
+    this.schedule();
+  };
+
+  /** Makes versions of the selected text, or of the whole text when nothing is selected. */
+  private readonly runTool = async (tab: ToolTab, pick: string, fresh: boolean, e: MouseEvent) => {
+    if (!e.isTrusted || !this.field) return;
+    this.syncText();
+    const full = this.session.state.text;
+    const sel = this.field.adapter.getSelection();
+    const part = sel && sel.end > sel.start ? { start: sel.start, end: sel.end } : { start: 0, end: full.length };
+    const text = full.slice(part.start, part.end);
+    const selection = part.start > 0 || part.end < full.length;
+    if (!text.trim()) return this.setTool(tab, { ...emptyTool(pick), error: t("tools.empty") });
+    if (text.length > MAX_TOOL_CHARS) {
+      return this.setTool(tab, { ...emptyTool(pick), error: t("tools.tooLong", { n: MAX_TOOL_CHARS.toLocaleString("en-US") }) });
+    }
+    const field = this.field;
+    this.setTool(tab, { ...emptyTool(pick), loading: true });
+    const res =
+      tab === "rewrite"
+        ? await this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh })
+        : await this.opts.ask<Versions>({ action: "translate", text, target: pick });
+    // The user moved to another field or picked something else meanwhile: drop this answer.
+    if (this.field !== field || this.tools[tab].pick !== pick || !this.tools[tab].loading) return;
+    if (!res.ok) return this.setTool(tab, { loading: false, error: this.errorText(res.error) });
+    if (res.data.versions.length === 0) return this.setTool(tab, { loading: false, error: t("tools.noResult") });
+    this.toolBase = { ...this.toolBase, [tab]: { full, ...part } };
+    this.setTool(tab, { loading: false, versions: res.data.versions, chosen: 0, selection });
+  };
+
+  private readonly chooseVersion = (tab: ToolTab, i: number) => {
+    this.setTool(tab, { chosen: i, note: null });
+  };
+
+  /** "Use this": the chosen version replaces what it was made from (one Undo step). */
+  private readonly useVersion = async (tab: ToolTab, e: MouseEvent) => {
+    if (!e.isTrusted || !this.field || this.busy) return;
+    const tool = this.tools[tab];
+    const version = tool.versions[tool.chosen];
+    const base = this.toolBase[tab];
+    if (version === undefined || !base) return;
+    this.syncText();
+    if (this.field.adapter.getText() !== base.full || this.session.state.text !== base.full) {
+      return this.setTool(tab, { note: t("tools.changed") });
+    }
+    const next = base.full.slice(0, base.start) + version + base.full.slice(base.end);
+    const snap = this.session.snapshot();
+    const applied = this.session.replaceText(next);
+    if (!applied) return this.setTool(tab, { note: t("tools.done") });
+    this.busy = true;
+    this.schedule();
+    const ok = await this.applyEdits(applied.edits);
+    this.busy = false;
+    if (!ok) {
+      this.session.restore(snap);
+      this.syncText();
+      return this.setTool(tab, { note: t("card.noLongerMatches") });
+    }
+    this.toolBase = { rewrite: null, translate: null };
+    this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), translate: emptyTool(this.tools.translate.pick) };
+    this.setTool(tab, { note: t("tools.done") });
+    this.syncText();
+  };
+
+  private readonly copyVersion = async (tab: ToolTab, e: MouseEvent) => {
+    if (!e.isTrusted) return;
+    const tool = this.tools[tab];
+    const version = tool.versions[tool.chosen];
+    if (version === undefined) return;
+    try {
+      await navigator.clipboard.writeText(version);
+      this.setTool(tab, { note: t("tools.copied") });
+    } catch {
+      // The page's permissions policy can block the clipboard; nothing else to do.
+    }
+  };
+
+  // ------------------------------------------------------------------ feedback
+
+  /** The finished check that feedback points at (its X-Request-ID), or null. */
+  private ratingKey(): string | null {
+    const s = this.session.state;
+    return s.status === "ready" && s.requestId ? s.requestId : null;
+  }
+
+  private sendFeedback(body: Record<string, unknown>): Promise<boolean> {
+    return this.opts.ask<null>({ action: "feedback", payload: body }).then((r) => r.ok);
+  }
+
+  private readonly thumbsUp = (e: MouseEvent) => {
+    const key = this.ratingKey();
+    if (!e.isTrusted || !key || this.rated.has(key)) return;
+    this.rated.set(key, "up");
+    this.thanksUntil = Date.now() + THANKS_MS;
+    setTimeout(this.schedule, THANKS_MS + 10);
+    void this.sendFeedback(payload(this.session.state, cards(this.session.state), "up"));
+    this.schedule();
+  };
+
+  private openForm(d: Draft): void {
+    this.draft = d;
+    this.focusIssue = null; // the form needs the full card, not a word's hover card
+    this.cardOpen = true;
+    this.tab = "review";
+    this.fbNote = null;
+    this.schedule();
+  }
+
+  private readonly thumbsDown = (e: MouseEvent) => {
+    const key = this.ratingKey();
+    if (!e.isTrusted || !key || this.rated.has(key)) return;
+    this.rated.set(key, "down");
+    this.openForm(openDraft("thumbs_down", this.session.state));
+  };
+
+  private readonly wrong = (id: number, e: MouseEvent) => {
+    if (!e.isTrusted) return;
+    const card = cards(this.session.state).find((c) => c.id === id);
+    if (card) this.openForm(openDraft("suggestion", this.session.state, card));
+  };
+
+  private readonly report = (e: MouseEvent) => {
+    if (!e.isTrusted) return;
+    this.openForm(openDraft("check", this.session.state));
+  };
+
+  private readonly draftChange = (d: Draft) => {
+    this.draft = d;
+    this.schedule();
+  };
+
+  /** Cancel: after a thumbs down the bare rating is still sent, once (Desktop rule). */
+  private readonly draftClose = () => {
+    if (this.draft?.entry === "thumbs_down") void this.sendFeedback(payload(this.session.state, cards(this.session.state), "down"));
+    this.draft = null;
+    this.field?.el.focus();
+    this.schedule();
+  };
+
+  private readonly draftSend = async (e: MouseEvent) => {
+    if (!e.isTrusted || !this.draft) return;
+    const d: Draft = { ...this.draft, sending: true, failed: false };
+    this.draft = d;
+    this.schedule();
+    const state = this.session.state;
+    const suggestions = d.entry === "check" ? this.session.suggestionReport() : undefined;
+    const ok = await this.sendFeedback(payload(state, cards(state), draftRating(d), d, suggestions));
+    if (this.draft !== d) return;
+    if (ok) {
+      const key = this.ratingKey();
+      if (d.entry === "suggestion" && key) this.rated.set(key, "down");
+      this.draft = null;
+      this.fbNote = t("fb.sent");
+      this.field?.el.focus();
+    } else {
+      this.draft = { ...d, sending: false, failed: true };
+    }
+    this.schedule();
+  };
+
   // ------------------------------------------------------------------ hover card
 
   private readonly onMouseMove = (e: MouseEvent) => {
@@ -508,6 +712,7 @@ export class Controller {
     const pill = show ? { at: pillAt, kind: pk.kind, count: pk.count, open: this.cardOpen } : null;
 
     let card: CardView | null = null;
+    const rateKey = this.ratingKey();
     if (this.cardOpen) {
       const all = cards(s);
       let at = place.card({ x: pillAt.x, y: pillAt.y, ...PILL }, CARD, area);
@@ -531,6 +736,13 @@ export class Controller {
         signedOut: this.signedOut,
         canUndo: s.undoText !== null,
         busy: this.busy,
+        tab: this.tab,
+        tools: this.tools,
+        draft: this.draft,
+        rating: rateKey ? (this.rated.get(rateKey) ?? null) : null,
+        canRate: rateKey !== null,
+        thanks: Date.now() < this.thanksUntil,
+        fbNote: this.fbNote,
       };
       // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
       if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
@@ -553,6 +765,7 @@ export class Controller {
           acceptAll: this.acceptAll,
           undo: this.undo,
           close: () => {
+            if (this.draft) this.draftClose();
             this.cardOpen = false;
             this.focusIssue = null;
             this.notice = null;
@@ -569,6 +782,20 @@ export class Controller {
               this.hoverClose = null;
             }
           },
+          tools: {
+            setTab: this.setTab,
+            run: (tab, pick, fresh, e) => void this.runTool(tab, pick, fresh, e),
+            choose: this.chooseVersion,
+            use: (tab, e) => void this.useVersion(tab, e),
+            copy: (tab, e) => void this.copyVersion(tab, e),
+          },
+          thumbsUp: this.thumbsUp,
+          thumbsDown: this.thumbsDown,
+          wrong: this.wrong,
+          report: this.report,
+          draftChange: this.draftChange,
+          draftSend: (e: MouseEvent) => void this.draftSend(e),
+          draftClose: this.draftClose,
           cardLeave: () => {
             this.inCard = false;
             if (this.focusIssue !== null) this.onMouseMove(new MouseEvent("mousemove", { clientX: -1, clientY: -1 }));

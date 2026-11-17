@@ -47,12 +47,115 @@ export interface AccountState {
 /** Longest text the worker accepts for a check (the server's own limit is 5,000). */
 export const MAX_CHECK_CHARS = 5000;
 
+/** The backend takes at most this many characters for Rewrite and Translate (tone/translation schemas). */
+export const MAX_TOOL_CHARS = 3000;
+
+/** Rewrite styles the backend accepts (tone.schema.ts), in Desktop's order. */
+export const TONES = ["formal", "simple", "shorter", "longer", "academic", "funny", "standard"] as const;
+export type Tone = (typeof TONES)[number];
+
+/** Translate targets offered (Desktop's chips). */
+export const TARGETS = ["en", "bo", "zh", "hi", "ne", "dz"] as const;
+
+/** A check's answer and the X-Request-ID it was sent with (feedback points at it). */
+export interface CheckReply {
+  answer: unknown;
+  requestId: string;
+}
+
+/** Versions of the text from Rewrite or Translate. */
+export interface Versions {
+  versions: string[];
+  requestId: string;
+}
+
+const FEATURES = ["grammar", "tone", "translation"];
+const RATINGS = ["up", "down"];
+const ISSUES = ["wrong_correction", "missed_error", "wrong_translation", "changed_meaning", "unnatural", "bad_tibetan", "wrong_language", "too_slow", "offensive", "app_bug", "other"];
+const STATUSES = ["pending", "accepted", "dismissed"];
+
+/** Same limits as the backend's feedback schema (its accept sizes). Longer text is cut, not refused. */
+const FEEDBACK_TEXT: Record<string, number> = {
+  requestId: 64,
+  comment: 2000,
+  inputText: 10_000,
+  outputText: 20_000,
+  expectedText: 20_000,
+  model: 80,
+  provider: 40,
+  tone: 40,
+  sourceLanguage: 20,
+  targetLanguage: 20,
+};
+
+const HIGH_SURROGATE_AT_END = /[\uD800-\uDBFF]$/;
+
+function clip(v: unknown, max: number): string | undefined {
+  if (typeof v !== "string") return undefined;
+  const s = v.length > max ? v.slice(0, max).replace(HIGH_SURROGATE_AT_END, "") : v;
+  return s.trim() ? s : undefined;
+}
+
+function cleanSuggestion(v: unknown, withStatus: boolean): Record<string, string> | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  const original = clip(r.original, 500);
+  const replacement = clip(r.replacement, 500);
+  const type = clip(r.type, 40);
+  if (original) out.original = original;
+  if (replacement) out.replacement = replacement;
+  if (type) out.type = type;
+  if (withStatus && typeof r.status === "string" && STATUSES.includes(r.status)) out.status = r.status;
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Keeps only the feedback fields the backend accepts, with its limits (feedback.schema.ts). The
+ * worker adds platform, screen and appVersion itself, so a sender cannot set them.
+ */
+export function cleanFeedback(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.feature !== "string" || !FEATURES.includes(r.feature)) return null;
+  const out: Record<string, unknown> = { feature: r.feature };
+  for (const [key, max] of Object.entries(FEEDBACK_TEXT)) {
+    const v = clip(r[key], max);
+    if (v) out[key] = key === "comment" ? v.trim() : v;
+  }
+  if (typeof r.rating === "string" && RATINGS.includes(r.rating)) out.rating = r.rating;
+  if (Array.isArray(r.issues)) {
+    const issues = [...new Set(r.issues.filter((i): i is string => typeof i === "string" && ISSUES.includes(i)))];
+    if (issues.length) out.issues = issues;
+  }
+  const suggestion = cleanSuggestion(r.suggestion, false);
+  if (suggestion) out.suggestion = suggestion;
+  if (Array.isArray(r.suggestions)) {
+    const list = r.suggestions
+      .slice(0, 200)
+      .map((x) => cleanSuggestion(x, true))
+      .filter((x): x is Record<string, string> => x !== null);
+    if (list.length) out.suggestions = list;
+  }
+  // The backend refuses feedback with nothing to say.
+  if (!out.rating && !out.comment && !out.issues) return null;
+  return out;
+}
+
+function toolText(v: unknown): string | null {
+  if (typeof v !== "string" || v.trim().length === 0 || v.length > MAX_TOOL_CHARS) return null;
+  return v;
+}
+
 export type WorkerRequest =
   | { action: "check"; text: string }
   | { action: "getAccount" }
   | { action: "signIn" }
   | { action: "signOut" }
-  | { action: "font" };
+  | { action: "font" }
+  | { action: "rewrite"; text: string; tone: Tone; fresh: boolean }
+  | { action: "translate"; text: string; target: string }
+  | { action: "feedback"; payload: Record<string, unknown> };
 
 /** Validates a message from our own content scripts and pages. Anything else is refused. */
 export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
@@ -68,6 +171,20 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     case "signOut":
     case "font":
       return { action: m.action };
+    case "rewrite": {
+      const text = toolText(m.text);
+      if (!text || !(TONES as readonly unknown[]).includes(m.tone)) return null;
+      return { action: "rewrite", text, tone: m.tone as Tone, fresh: m.fresh === true };
+    }
+    case "translate": {
+      const text = toolText(m.text);
+      if (!text || typeof m.target !== "string" || !(TARGETS as readonly string[]).includes(m.target)) return null;
+      return { action: "translate", text, target: m.target };
+    }
+    case "feedback": {
+      const payload = cleanFeedback(m.payload);
+      return payload ? { action: "feedback", payload } : null;
+    }
     default:
       return null;
   }

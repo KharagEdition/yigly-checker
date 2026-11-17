@@ -48,7 +48,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .panel {
-  position: fixed; width: 380px; max-height: 420px; display: flex; flex-direction: column;
+  position: fixed; width: 380px; max-height: 480px; display: flex; flex-direction: column;
   background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.18); overflow: hidden; pointer-events: auto;
 }
@@ -72,4 +72,26 @@ button:disabled { opacity: 0.5; cursor: default; }
 .btn.pri { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .link { background: none; border: none; padding: 0; text-decoration: underline; text-underline-offset: 2px; color: var(--muted); font-size: 12px; }
 a.link { cursor: pointer; }
+.right { margin-left: auto; }
+.small { font-size: 12px; margin: 0; }
+
+/* Tabs, Rewrite / Translate, feedback (Desktop styles.css) */
+.tabs { display: flex; gap: 2px; margin-left: 8px; font-weight: 400; }
+.tab { border: none; background: none; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+.tab[aria-selected="true"] { background: var(--soft); color: var(--fg); font-weight: 600; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack > p { margin: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+.chip-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.version { text-align: left; white-space: pre-wrap; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.version[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.icon { background: none; border: none; padding: 2px 4px; border-radius: 6px; font-size: 15px; }
+.icon[aria-pressed="true"] { background: var(--soft); }
+.thumbs { display: inline-flex; gap: 2px; margin-left: auto; }
+.sheet { display: flex; flex-direction: column; gap: 8px; }
+.sheet h2 { font-size: 14px; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.field textarea { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.notice { font-size: 12px; margin: 0; }
 `;

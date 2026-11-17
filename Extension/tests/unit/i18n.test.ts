@@ -7,15 +7,27 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1
 
 afterEach(() => setLang("en"));
 
+/**
+ * Keys left in English on purpose until a native translator writes them: the feedback form, as on
+ * the website (Web/landing/src/lib/i18n/messages/feedback.ts: "Do not machine-translate").
+ */
+const PENDING_TRANSLATION = (key: string) => key.startsWith("fb.") || key.startsWith("issue.");
+
 describe("messages", () => {
   it("every English message has a Tibetan one with the same placeholders", () => {
     const missing: string[] = [];
     for (const key of Object.keys(en) as MessageKey[]) {
       const b = bo[key];
+      if (!b && PENDING_TRANSLATION(key)) continue;
       if (!b) missing.push(key);
       else expect(placeholders(b), key).toEqual(placeholders(en[key]));
     }
     expect(missing).toEqual([]);
+  });
+
+  it("the feedback form falls back to English in Tibetan until it is translated", () => {
+    setLang("bo");
+    expect(t("fb.send")).toBe("Send");
   });
 
   it("Tibetan messages are in Tibetan script", () => {

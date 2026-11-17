@@ -15,6 +15,7 @@ export default defineBackground(() => {
     api,
     store: tokens,
     startSignIn: () => startSignIn(__YIGLY_WEBSITE__),
+    appVersion: browser.runtime.getManifest().version,
     openTab: async (url) => {
       await browser.tabs.create({ url });
     },
