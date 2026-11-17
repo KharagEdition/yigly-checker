@@ -114,6 +114,18 @@ export function payload(
   return body;
 }
 
+/**
+ * A 👍 or a cancelled 👎 on its own: the rating and the check it is about, but **no text**. The
+ * server finds the request by its id. Differs from Desktop, which also sends the text: in a
+ * browser a rating is one click with no notice on screen, so it must not carry the user's
+ * writing (extension security review M1). Text goes only with the form, which says so.
+ */
+export function bareRating(session: SessionState, rating: "up" | "down"): Record<string, unknown> {
+  const body: Record<string, unknown> = { feature: "grammar", rating, requestId: session.requestId ?? undefined, model: session.model ?? undefined, provider: session.provider ?? undefined };
+  for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
+  return body;
+}
+
 /** The rating a sent draft carries: the check report has none; the 👎 form and a wrong suggestion send `down`. */
 export function draftRating(d: Draft): "down" | null {
   return d.entry === "check" ? null : "down";

@@ -2,7 +2,8 @@
 
 Status: **approved by Tashi on 2026-11-17**, with decisions 1–7 in [§17](#17-decisions-only-tashi-can-make)
 taken as recommended. Phases 0–5 built on 2026-11-17 (see [§18](#18-phase-0-spike-results) for what the
-spike changed).
+spike changed). Phases 6–7 built on 2026-11-17 (see [§19](#19-phases-6-and-7-what-was-built)). Phase 8
+(release) needs the store accounts (decision 8) and the real-site checklist.
 Written 2026-11-17 from five parallel research passes (feature inventory, backend contract,
 design language, extension platform research, comparable products).
 
@@ -30,6 +31,7 @@ is marked **[unverified]** and is listed again in [§15](#15-things-not-verified
 16. [Risks](#16-risks)
 17. [Decisions only Tashi can make](#17-decisions-only-tashi-can-make)
 18. [Phase 0 spike results](#18-phase-0-spike-results)
+19. [Phases 6 and 7: what was built](#19-phases-6-and-7-what-was-built)
 
 ---
 
@@ -869,4 +871,30 @@ tried**: they need accounts. They stay on the manual release checklist (§12.1).
 | `spellcheck="false"` as a skip rule | **Not used.** Without real sites it cannot be shown that no main editor sets it, and skipping wrongly would break the product on that site. | §7.3: removed from the never-check list. |
 | 38 px minimum height | Applies to `<textarea>` only. Rich composers (Slack, WhatsApp, ProseMirror) start one line high and grow, so the rule would skip them. | §7.3 and §5.4: "fields under about 38 px" now means textareas only. |
 | Finding the shadow root in tests | e2e builds (`YIGLY_E2E=1`, never a store build) use an open shadow root so Playwright can read the overlay; every other build uses a closed one. | §12.1. |
+
+---
+
+## 19. Phases 6 and 7: what was built
+
+Built on 2026-11-17 and tested the same way as §18 (bundled Chromium, fixture pages, mock backend).
+Real sites were not tried.
+
+| Area | What was built | Differs from the plan |
+|---|---|---|
+| Settings | One `settings` object in `storage.local`: pause, sites turned off, "Check while I type" (off by default), UI language, translate-to language. Content scripts follow changes at once, without a reload. A site that is off also covers its subdomains and the iframes inside it. | – |
+| Popup | "Check writing on <site>", "Pause Yigly everywhere", "Check while I type", account, Settings link. A built-in site shows "always off" and why. | The popup learns the site by asking the tab's own content script, so **no `tabs` or `activeTab` permission** was added. On a page opened before install it says to reload. |
+| Options page | Language, translate-to, pause, auto-check, sites turned off (remove and add), the built-in list read-only, privacy policy, a mail link to report a site. | Sign-out stays in the popup only. |
+| Tibetan UI | `src/i18n/en.ts` and `bo.ts`. The language follows the browser, with an override in options. 36 entries reused from the website; the rest are drafts **that need a native speaker's review before release**. | The feedback form (`fb.*`, `issue.*`) stays in English in Tibetan mode, as on the website, whose feedback text says not to machine-translate it. |
+| Tibetan font | Noto Serif Tibetan (OFL 1.1, Tibetan block, 730 KB) bundled in `public/fonts/`. Extension pages use it through `@font-face`. | The card cannot point a CSS `url()` at the package without exposing files to pages (§18), and `@font-face` is ignored inside a shadow root. So the content script asks the worker for the font's bytes **once per page, only when a card shows Tibetan or the UI is Tibetan**, and registers them with the FontFace API under a **random family name per page**, so a page cannot replace the face by name or look for a fixed name. A page that lists `document.fonts` can still see that an extra Tibetan face was added after such a card has shown. Not checked by eye on Windows or macOS without a Tibetan font installed (release checklist). |
+| Dark pages | The overlay follows the background behind the field (first solid colour up the tree, else the page's `color-scheme`), not the system setting. | A plain `<textarea>` has a white background by default, so its overlay is light even on a dark page, which matches what the user sees. |
+| Rewrite | Tab in the card opened from the pill: 7 styles, 3 versions, pick one, "Use this", Copy, "3 more" (`fresh: true`). | **Works on the selected text when there is a selection**, else the whole text (Desktop always uses the whole text). The selected part is replaced and the rest kept. |
+| Translate | Desktop's 6 language chips. Default: the options choice, else Tibetan text → English and other text → Tibetan. | – |
+| Shared rules for both | Up to 3,000 characters, checked before sending. "Use this" is one Undo step and refuses if the text changed since the versions were made. Rewrites and translations share the checks' 10-a-minute budget. | – |
+| Feedback | Thumbs (once per check), "Wrong suggestion?" on every card, "Report a problem with this check" (comment required, sends every suggestion and what happened to it). Cancelling after 👎 still sends the bare rating. Same rules as Desktop, except that **a bare rating (👍, or 👎 then Cancel) carries no text**: only the rating, the check's request id, model and provider. Desktop also sends the text; in a browser a rating is one click with no notice on screen. | Each check, rewrite and translation now sends a random `X-Request-ID`, which feedback points at. The worker sends `platform: "web"`, `screen: "browser_extension"` and `appVersion: "extension-<version>"` until the backend has an `extension` value (§10.2, still open). No anonymous id is sent. |
+| Typing in the feedback form | The form is in the closed shadow root. Key and input events stop at the form, so the page's own shortcuts (bubbling listeners) do not react. A page's synthetic Escape cannot close the card or the form. | **Not isolated:** key and input events are composed, so a page listening in the capture phase sees each key and could rebuild what is typed in the form. Real isolation needs the form in an extension-origin frame, which means a `web_accessible_resources` entry that §18 chose to avoid. Accepted for v1: the form is about text the page already holds, and its notice says not to include private information. Revisit if the form grows. |
+
+New places user text goes, all to the existing Yigly API over HTTPS and only on a click:
+`POST /v1/tone/adjust` and `POST /v1/translation/translate` (the text or the selection), and
+`POST /v1/feedback` (only when the user presses Send in the form: the checked text, the suggestions, and what the user typed; a bare rating sends no text). The
+welcome tab says so (`welcome.sends5`). The store forms in §7.6 already list website content.
 

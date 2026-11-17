@@ -3,7 +3,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { MAX_CHECK_CHARS, parseWorkerRequest } from "../../../src/bg/wire";
+import { MAX_CHECK_CHARS, MAX_TOOL_CHARS, cleanFeedback, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
 
 beforeEach(() => fakeBrowser.reset());
@@ -13,7 +13,8 @@ function setup() {
   const call = vi.spyOn(api, "call");
   const logout = vi.spyOn(api, "logout").mockResolvedValue();
   const openTab = vi.fn(async () => {});
-  const worker = createWorker({ api, store: tokens, openTab, startSignIn: async () => "https://site/extension-signin?state=s" });
+  let n = 0;
+  const worker = createWorker({ api, store: tokens, openTab, startSignIn: async () => "https://site/extension-signin?state=s", appVersion: "0.1.0", newRequestId: () => `req-${++n}` });
   return { worker, call, logout, openTab };
 }
 
@@ -35,10 +36,12 @@ describe("worker", () => {
   it("checks through the API and caches the answer", async () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: true, data: { corrections: [] } });
-    expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual({ ok: true, data: { corrections: [] } });
-    expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual({ ok: true, data: { corrections: [] } });
+    const reply = { ok: true, data: { answer: { corrections: [] }, requestId: "req-1" } };
+    expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual(reply);
+    // A cached answer keeps the request id of the check that made it (feedback points at it).
+    expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual(reply);
     expect(call).toHaveBeenCalledTimes(1);
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto" });
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto" }, "req-1");
   });
 
   it("does not cache errors", async () => {
@@ -125,5 +128,107 @@ describe("font", () => {
     const { decodeBase64 } = await import("../../../src/overlay/font");
     const bytes = new Uint8Array(200_000).map((_, i) => (i * 7) & 0xff);
     expect(decodeBase64(toBase64(bytes))).toEqual(bytes);
+  });
+});
+
+describe("parseWorkerRequest: Rewrite, Translate, feedback", () => {
+  it("accepts known tones and targets within the 3,000-character limit", () => {
+    expect(parseWorkerRequest({ action: "rewrite", text: "Hello", tone: "formal", fresh: true })).toEqual({ action: "rewrite", text: "Hello", tone: "formal", fresh: true });
+    expect(parseWorkerRequest({ action: "rewrite", text: "Hello", tone: "formal" })).toEqual({ action: "rewrite", text: "Hello", tone: "formal", fresh: false });
+    expect(parseWorkerRequest({ action: "translate", text: "Hello", target: "bo" })).toEqual({ action: "translate", text: "Hello", target: "bo" });
+    for (const bad of [
+      { action: "rewrite", text: "Hello", tone: "pirate" },
+      { action: "rewrite", text: " ", tone: "formal" },
+      { action: "rewrite", text: "x".repeat(MAX_TOOL_CHARS + 1), tone: "formal" },
+      { action: "translate", text: "Hello", target: "xx" },
+      { action: "translate", text: "Hello" },
+      { action: "feedback", payload: { feature: "grammar" } },
+      { action: "feedback", payload: { feature: "keyboard", rating: "up" } },
+      { action: "feedback" },
+    ]) {
+      expect(parseWorkerRequest(bad), JSON.stringify(bad).slice(0, 80)).toBeNull();
+    }
+  });
+});
+
+describe("cleanFeedback", () => {
+  it("keeps only the backend's fields, cuts long text, and drops platform, screen and unknown keys", () => {
+    const out = cleanFeedback({
+      feature: "grammar",
+      rating: "down",
+      issues: ["wrong_correction", "nonsense", "wrong_correction"],
+      comment: "  bad fix  ",
+      inputText: "x".repeat(12_000),
+      requestId: "req-1",
+      suggestion: { original: "teh", replacement: "the", type: "spelling", extra: 1 },
+      suggestions: [{ original: "a", replacement: "b", type: "grammar", status: "accepted" }, { status: "bogus" }, 5],
+      platform: "android",
+      screen: "x",
+      appVersion: "9",
+      uid: "someone-else",
+    });
+    expect(out).toEqual({
+      feature: "grammar",
+      rating: "down",
+      issues: ["wrong_correction"],
+      comment: "bad fix",
+      inputText: "x".repeat(10_000),
+      requestId: "req-1",
+      suggestion: { original: "teh", replacement: "the", type: "spelling" },
+      suggestions: [{ original: "a", replacement: "b", type: "grammar", status: "accepted" }],
+    });
+  });
+  it("never leaves half a surrogate pair at a cut", () => {
+    const text = "a".repeat(1999) + "\u{1F600}";
+    expect((cleanFeedback({ feature: "grammar", comment: text })!.comment as string).length).toBe(1999);
+  });
+});
+
+describe("worker: Rewrite, Translate, feedback", () => {
+  it("rewrite asks for three versions with a request id and returns them", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { variations: ["One.", "", 3, "Two."] } });
+    expect(await worker.handle({ action: "rewrite", text: "Hello", tone: "formal", fresh: true })).toEqual({ ok: true, data: { versions: ["One.", "Two."], requestId: "req-1" } });
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.rewrite, "POST", { text: "Hello", tone: "formal", language: "auto", variations: 3, fresh: true }, "req-1");
+  });
+
+  it("translate sends auto as the source and returns one version", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { translated: "བཀྲ་ཤིས་བདེ་ལེགས།" } });
+    expect(await worker.handle({ action: "translate", text: "Hello", target: "bo" })).toEqual({ ok: true, data: { versions: ["བཀྲ་ཤིས་བདེ་ལེགས།"], requestId: "req-1" } });
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.translate, "POST", { text: "Hello", sourceLang: "auto", targetLang: "bo" }, "req-1");
+  });
+
+  it("an empty answer is an error, not an empty list", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { variations: [] } });
+    expect(await worker.handle({ action: "rewrite", text: "Hello", tone: "formal", fresh: false })).toEqual({ ok: false, error: { kind: "server" } });
+    call.mockResolvedValue({ ok: true, data: { translated: " " } });
+    expect(await worker.handle({ action: "translate", text: "Hello", target: "bo" })).toEqual({ ok: false, error: { kind: "server" } });
+  });
+
+  it("rewrites and translations share the checks' per-minute budget", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const call = vi.spyOn(api, "call").mockResolvedValue({ ok: true, data: { variations: ["x"] } });
+    const worker = createWorker({ api, store: tokens, openTab: async () => {}, startSignIn: async () => "", limiter: new MinuteLimiter(1) });
+    await worker.handle({ action: "rewrite", text: "Hello", tone: "formal", fresh: false });
+    expect(await worker.handle({ action: "translate", text: "Hello", target: "bo" })).toEqual({ ok: false, error: { kind: "rate_limited" } });
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("feedback goes in as web / browser_extension with the extension's version", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { id: "f1" } });
+    const req = parseWorkerRequest({ action: "feedback", payload: { feature: "grammar", rating: "up", platform: "ios" } })!;
+    expect(await worker.handle(req)).toEqual({ ok: true, data: null });
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.feedback, "POST", { feature: "grammar", rating: "up", platform: "web", screen: "browser_extension", appVersion: "extension-0.1.0" });
+  });
+
+  it("feedback has its own small per-minute limit", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    vi.spyOn(api, "call").mockResolvedValue({ ok: true, data: {} });
+    const worker = createWorker({ api, store: tokens, openTab: async () => {}, startSignIn: async () => "", feedbackLimiter: new MinuteLimiter(1) });
+    await worker.handle({ action: "feedback", payload: { feature: "grammar", rating: "up" } });
+    expect(await worker.handle({ action: "feedback", payload: { feature: "grammar", rating: "up" } })).toEqual({ ok: false, error: { kind: "rate_limited" } });
   });
 });

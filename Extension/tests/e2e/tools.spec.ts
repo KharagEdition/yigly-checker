@@ -1,0 +1,230 @@
+// Phase 7: the card's Rewrite and Translate tabs, thumbs, "Wrong suggestion?" and the report form.
+import type { Page } from "@playwright/test";
+import { PAGES, expect, test } from "./fixtures";
+import { calls, panel, pill, signIn } from "./helpers";
+
+const TEXT = "Hello wrld here.";
+
+test.beforeEach(async () => {
+  await fetch(`${PAGES}/__reset`);
+});
+
+/** Types into the textarea, checks, and opens the full card from the pill. */
+async function checkedTextarea(page: Page, text = TEXT) {
+  await page.goto(`${PAGES}/textarea.html`);
+  const t = page.locator("#t");
+  await t.click();
+  await t.pressSequentially(text);
+  await pill(page).click();
+  await expect(pill(page).locator(".pill-badge")).toHaveText("1");
+  await pill(page).click();
+  await expect(panel(page)).toBeVisible();
+  return t;
+}
+
+const tab = (page: Page, name: string) => panel(page).getByRole("tab", { name });
+
+test.describe("Rewrite", () => {
+  test("three versions, pick one, use it, then one Undo puts the text back", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await tab(page, "Rewrite").click();
+    await panel(page).getByRole("button", { name: "Formal" }).click();
+    const versions = panel(page).locator(".version");
+    await expect(versions).toHaveCount(3);
+    expect((await calls("/v1/tone/adjust")).map((c) => c.body)).toEqual([{ text: TEXT, tone: "formal", language: "auto", variations: 3, fresh: false }]);
+    await versions.nth(1).click();
+    await panel(page).getByRole("button", { name: "Use this" }).click();
+    await expect(t).toHaveValue(`Formal two: ${TEXT}`);
+    await expect(panel(page)).toContainText("Done. Undo is on the Review tab.");
+
+    await tab(page, "Review").click();
+    await panel(page).getByRole("button", { name: "Undo" }).click();
+    await expect(t).toHaveValue(TEXT);
+  });
+
+  test("with text selected, only the selection is rewritten", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page, "Keep this. Change wrld here.");
+    await t.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(11, 28));
+    await tab(page, "Rewrite").click();
+    await panel(page).getByRole("button", { name: "Formal" }).click();
+    await expect(panel(page)).toContainText("Only the text you selected is used.");
+    expect((await calls("/v1/tone/adjust"))[0]!.body).toMatchObject({ text: "Change wrld here." });
+    await panel(page).getByRole("button", { name: "Use this" }).click();
+    await expect(t).toHaveValue("Keep this. Formal one: Change wrld here.");
+  });
+
+  test("3 more asks for fresh versions", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await tab(page, "Rewrite").click();
+    await panel(page).getByRole("button", { name: "Simple" }).click();
+    await expect(panel(page).locator(".version")).toHaveCount(3);
+    await panel(page).getByRole("button", { name: "3 more" }).click();
+    await expect(panel(page).locator(".version").first()).toHaveText(`Fresh one: ${TEXT}`);
+    expect((await calls("/v1/tone/adjust")).map((c) => c.body?.fresh)).toEqual([false, true]);
+  });
+
+  test("if the text changed after the versions were made, nothing is replaced", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await tab(page, "Rewrite").click();
+    await panel(page).getByRole("button", { name: "Formal" }).click();
+    await expect(panel(page).locator(".version")).toHaveCount(3);
+    await t.press("End");
+    await page.keyboard.type(" More");
+    await panel(page).getByRole("button", { name: "Use this" }).click();
+    await expect(panel(page)).toContainText("Your text changed since this was made.");
+    await expect(t).toHaveValue(`${TEXT} More`);
+  });
+
+  test("more than 3,000 characters is refused before anything is sent", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await t.evaluate((el: HTMLTextAreaElement) => {
+      el.value = `${el.value} ${"word ".repeat(700)}`;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await tab(page, "Rewrite").click();
+    await panel(page).getByRole("button", { name: "Formal" }).click();
+    await expect(panel(page)).toContainText("This works on up to 3,000 characters.");
+    expect(await calls("/v1/tone/adjust")).toHaveLength(0);
+  });
+});
+
+test.describe("Translate", () => {
+  test("English text defaults to Tibetan; the translation can be used", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await tab(page, "Translate").click();
+    await expect(panel(page).getByRole("button", { name: "Tibetan" })).toHaveAttribute("aria-pressed", "true");
+    await panel(page).getByRole("button", { name: "Translate", exact: true }).click();
+    await expect(panel(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
+    expect((await calls("/v1/translation/translate"))[0]!.body).toEqual({ text: TEXT, sourceLang: "auto", targetLang: "bo" });
+    await panel(page).getByRole("button", { name: "Use this" }).click();
+    await expect(t).toHaveValue("བཀྲ་ཤིས་བདེ་ལེགས།");
+  });
+
+  test("another language chip translates at once", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await tab(page, "Translate").click();
+    await panel(page).getByRole("button", { name: "Hindi" }).click();
+    await expect(panel(page).locator(".version")).toHaveText(`[hi] ${TEXT}`);
+  });
+});
+
+test.describe("feedback", () => {
+  test("thumbs up sends one rating that points at the check", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    const checkId = (await calls("/v1/grammar/check-v2"))[0]!.requestId;
+    expect(checkId).toMatch(/^[0-9a-f-]{36}$/);
+    await panel(page).getByRole("button", { name: "Good result" }).click();
+    await expect(panel(page)).toContainText("Thanks!");
+    await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
+    const body = (await calls("/v1/feedback"))[0]!.body!;
+    expect(body).toMatchObject({ feature: "grammar", rating: "up", requestId: checkId, platform: "web", screen: "browser_extension" });
+    // A bare rating carries no text (security review M1).
+    expect(body.inputText).toBeUndefined();
+    expect(body.outputText).toBeUndefined();
+    expect(String(body.appVersion)).toMatch(/^extension-/);
+    // Once rated, the pair does nothing more.
+    await page.waitForTimeout(2100);
+    await panel(page).getByRole("button", { name: "Bad result" }).click();
+    await expect(panel(page).locator(".sheet")).toHaveCount(0);
+    expect(await calls("/v1/feedback")).toHaveLength(1);
+  });
+
+  test("thumbs down opens the form; Cancel still sends the bare rating", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await panel(page).getByRole("button", { name: "Bad result" }).click();
+    await expect(panel(page).getByText("What went wrong?")).toBeVisible();
+    await panel(page).getByRole("button", { name: "Cancel" }).click();
+    await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
+    expect((await calls("/v1/feedback"))[0]!.body).toMatchObject({ rating: "down" });
+    expect((await calls("/v1/feedback"))[0]!.body!.comment).toBeUndefined();
+    expect((await calls("/v1/feedback"))[0]!.body!.inputText).toBeUndefined();
+  });
+
+  test("a page script's Escape does not close the form or send anything", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await panel(page).getByRole("button", { name: "Bad result" }).click();
+    await expect(panel(page).locator(".sheet")).toBeVisible();
+    await page.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    await page.waitForTimeout(300);
+    await expect(panel(page).locator(".sheet")).toBeVisible();
+    expect(await calls("/v1/feedback")).toHaveLength(0);
+    // The user's own Escape closes it (and sends the bare rating).
+    await page.keyboard.press("Escape");
+    await expect(panel(page).locator(".sheet")).toHaveCount(0);
+    await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
+  });
+
+  test("Wrong suggestion: typing stays in the form, the page does not see the keys, Send reports it", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await checkedTextarea(page);
+    await page.evaluate(() => {
+      (window as unknown as { keys: number }).keys = 0;
+      document.addEventListener("keydown", () => (window as unknown as { keys: number }).keys++);
+    });
+    await panel(page).getByRole("button", { name: "Wrong suggestion?" }).click();
+    await panel(page).locator(".sheet textarea").first().click();
+    await page.keyboard.type("Not a typo");
+    expect(await page.evaluate(() => (window as unknown as { keys: number }).keys)).toBe(0);
+    await expect(t).toHaveValue(TEXT);
+    await panel(page).getByRole("button", { name: "Send" }).click();
+    await expect(panel(page)).toContainText("Thanks — we got your feedback.");
+    const body = (await calls("/v1/feedback"))[0]!.body!;
+    expect(body).toMatchObject({ rating: "down", issues: ["wrong_correction"], comment: "Not a typo", suggestion: { original: "wrld", replacement: "world", type: "spelling" } });
+  });
+
+  test("the check report needs a comment and sends every suggestion with what happened to it", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await panel(page).getByRole("button", { name: "Dismiss" }).click();
+    await panel(page).getByRole("button", { name: "Report a problem with this check" }).click();
+    const send = panel(page).getByRole("button", { name: "Send" });
+    await expect(send).toBeDisabled();
+    await panel(page).locator(".sheet textarea").first().fill("It missed something");
+    await send.click();
+    await expect(panel(page)).toContainText("Thanks — we got your feedback.");
+    const body = (await calls("/v1/feedback"))[0]!.body!;
+    expect(body.rating).toBeUndefined();
+    expect(body).toMatchObject({ comment: "It missed something", expectedText: TEXT, suggestions: [{ original: "wrld", replacement: "world", status: "dismissed" }] });
+  });
+});
+
+test.describe("Rewrite in rich editors", () => {
+  for (const name of ["lexical", "prosemirror", "quill"]) {
+    test(`${name}: Use this reaches the editor's own model`, async ({ context, worker }) => {
+      await signIn(worker);
+      const page = await context.newPage();
+      await page.goto(`${PAGES}/${name}.html`);
+      await page.locator('#ed[contenteditable="true"], #ed [contenteditable="true"]').first().click();
+      await page.keyboard.type(TEXT);
+      await pill(page).click();
+      await expect(pill(page).locator(".pill-badge")).toHaveText("1");
+      await pill(page).click();
+      await tab(page, "Rewrite").click();
+      await panel(page).getByRole("button", { name: "Formal" }).click();
+      await panel(page).getByRole("button", { name: "Use this" }).click();
+      await expect(page.locator("#model")).toHaveText(`Formal one: ${TEXT}`);
+    });
+  }
+});

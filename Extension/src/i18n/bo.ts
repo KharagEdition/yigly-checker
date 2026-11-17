@@ -38,6 +38,38 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.typeMore": "ཅུང་ཙམ་མང་བ་འབྲིས་ནས་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
   "card.noSuggestions": "གྲོས་འགོ་མེད། མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།",
   "card.noLongerMatches": "གྲོས་འགོ་འདི་ད་ལྟའི་ཡི་གེ་དང་མི་མཐུན།",
+
+  // card tabs, Rewrite and Translate
+  "tab.review": "བསྐྱར་ཞིབ།", // web
+  "tab.rewrite": "བསྐྱར་འབྲི།", // web
+  "tab.translate": "ཡིག་སྒྱུར།", // web
+  "tab.aria": "ཡི་གེ་ལ་ཅི་བྱེད།",
+  "tools.rewriteIntro": "ཡི་གེ་ཧྲིལ་པོ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
+  "tools.translateIntro": "ཡི་གེ་ཧྲིལ་པོ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
+  "tools.selectionOnly": "ཁྱེད་ཀྱིས་འདེམས་པའི་ཡི་གེ་ཁོ་ན་བེད་སྤྱོད་བྱེད།",
+  "tools.translate": "ཡིག་སྒྱུར།", // web
+  "tools.writing": "འབྲི་བཞིན་པ།", // web
+  "tools.use": "འདི་བེད་སྤྱོད།", // android
+  "tools.copy": "འདྲ་བཤུས།", // web
+  "tools.copied": "འདྲ་བཤུས་ཟིན།", // web
+  "tools.more": "གཞན་ 3",
+  "tools.done": "ཚར། ཕྱིར་ལྡོག་ནི་བསྐྱར་ཞིབ་ཤོག་བྱང་ན་ཡོད།",
+  "tools.empty": "སྔོན་ལ་ཅུང་ཙམ་འབྲིས་ནས་ཅི་བྱེད་འདེམས།",
+  "tools.tooLong": "འདིས་ཡིག་འབྲུ་ {n} བར་ཆོག ཆ་ཤས་ཐུང་བ་ཞིག་འདེམས་པའམ་ཡི་གེ་བགོས།",
+  "tools.changed": "འདི་བཟོས་རྗེས་ཡི་གེ་བསྒྱུར་འདུག ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // web
+  "tools.noResult": "Yigly ནས་གང་ཡང་ཐོན་མ་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "tools.versionsAria": "བསྐྱར་འབྲི་ཁག",
+  "tone.formal": "ཞེ་ས།", // web
+  "tone.simple": "སླ་བོ།", // web
+  "tone.shorter": "ཐུང་དུ།", // web
+  "tone.longer": "རིང་དུ།", // web
+  "tone.academic": "རིག་གཞུང་།", // web
+  "tone.funny": "ཞེད་སྣང་།", // web
+  "tone.standard": "རྒྱུན་ལྡན།", // web
+
+  // Feedback form (fb.*, issue.*): left in English on purpose, as on the website, whose
+  // feedback.ts says these wait for a native Tibetan translator and must not be machine-translated.
+  // t() falls back to English for keys missing here. See PENDING_TRANSLATION in tests/unit/i18n.test.ts.
   "error.network": "Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "error.rateLimited": "ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "error.other": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // web
@@ -119,6 +151,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
     "Yigly ཡིས་ཤོག་ངོས་ཀྱི་དྲ་ཁ་བྱང་ནམ་ཡང་མི་གཏོང་། ཤོག་བྱང་གཞན་དང་ཁྱེད་ཀྱི་བལྟས་ཐོ། གསང་ཚིག་དང་དངུལ་སྤྲོད་ཀྱི་ས་སྒོ་བཅས་ནམ་ཡང་མི་ཀློག",
   "welcome.sends4":
     "ཕྲེང་གཅིག་གི་སྒྲོམ་དང་ཀོཌ་རྩོམ་སྒྲིག་ཆས། དངུལ་ཁང་དང་དངུལ་སྤྲོད། གསང་ཚིག་དོ་དམ་ཆས། འཕྲོད་བསྟེན་གྱི་དྲ་ཚིགས་བཅས་ནམ་ཡང་ཞིབ་བཤེར་མི་བྱེད།",
+  "welcome.sends5":
+    "བསྐྱར་འབྲི་དང་ཡིག་སྒྱུར་གྱིས་ཁྱེད་ཀྱིས་བཟོ་ལྟ་འམ་སྐད་ཡིག་འདེམས་དུས་ཡི་གེ (ཡང་ན་ཁྱེད་ཀྱིས་འདེམས་པའི་ཆ་ཤས) གཏོང་། ཁྱེད་ཀྱིས་བསམ་འཆར་བཏང་ན། དེའི་ནང་ཁྱེད་ཀྱི་ཡི་གེ་དང་ Yigly ཡི་གྲོས་འགོ་ཚུད་ཡོད།",
   "welcome.controlsTitle": "བཀག་སྟངས།",
   "welcome.controls": "དྲ་ཚིགས་ཤིག་ཐོག་ Yigly བཀག་པའམ་ས་ཚང་མར་མཚམས་འཇོག་པར་ཡོ་ཆས་ཕྲེང་གི་ Yigly མཐེབ་ལ་མནན།",
   "welcome.accountTitle": "ཁྱེད་ཀྱི་ཐོ་ཁོངས།",

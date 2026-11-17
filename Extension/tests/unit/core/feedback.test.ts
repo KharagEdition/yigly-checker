@@ -1,6 +1,7 @@
 // Copied from Desktop/src/lib/feedback.test.ts (imports point at src/core).
 import { describe, expect, it } from "vitest";
-import { canSend, draftRating, issueChoices, openDraft, outputText, payload, toggleIssue } from "../../../src/core/feedback";
+import { bareRating, canSend, draftRating, issueChoices, openDraft, outputText, payload, toggleIssue } from "../../../src/core/feedback";
+import { randomFamily } from "../../../src/overlay/font";
 import { changeKind, pillLabel } from "../../../src/core/labels";
 import type { Card, SessionState } from "../../../src/core/types";
 
@@ -77,5 +78,21 @@ describe("labels", () => {
     expect(changeKind(card)).toBe("replace");
     expect(changeKind({ ...card, word: { ...card.word, before: "", after: "the" } })).toBe("add");
     expect(changeKind({ ...card, word: { ...card.word, before: "the", after: "" } })).toBe("remove");
+  });
+});
+
+describe("bareRating (extension)", () => {
+  it("carries the rating and the check's id but no text (security review M1)", () => {
+    const s = { ...session, requestId: "req-1", model: "m", provider: null };
+    expect(bareRating(s, "up")).toEqual({ feature: "grammar", rating: "up", requestId: "req-1", model: "m" });
+    expect(JSON.stringify(bareRating(s, "down"))).not.toContain("apple");
+  });
+});
+
+describe("randomFamily (extension font)", () => {
+  it("is a fresh unguessable name each time", () => {
+    const a = randomFamily();
+    expect(a).toMatch(/^f[0-9a-f]{16}$/);
+    expect(randomFamily()).not.toBe(a);
   });
 });

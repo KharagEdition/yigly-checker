@@ -58,7 +58,9 @@ async function readBody(req) {
 async function api(req, res, path) {
   const body = req.method === "POST" ? await readBody(req) : null;
   const authz = req.headers.authorization ?? null;
-  log.push({ path, method: req.method, body, authorization: authz, origin: req.headers.origin ?? null });
+  const requestId = req.headers["x-request-id"] ?? null;
+  log.push({ path, method: req.method, body, authorization: authz, origin: req.headers.origin ?? null, requestId });
+  if (requestId) res.setHeader("X-Request-ID", requestId);
   const signedIn = authz === "Bearer access-1" || authz === "Bearer access-2";
   switch (path) {
     case "/v1/auth/login":
@@ -73,6 +75,20 @@ async function api(req, res, path) {
     case "/v1/user/quota":
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       return sendJson(res, 200, { success: true, data: { quota: { plan: "free", words: { period: "day", used: 120, limit: 5000, maxChars: 500 } } } });
+    case "/v1/tone/adjust": {
+      if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      const text = String(body?.text ?? "");
+      const tag = body?.fresh ? "Fresh" : body?.tone === "formal" ? "Formal" : String(body?.tone);
+      return sendJson(res, 200, { success: true, data: { variations: [`${tag} one: ${text}`, `${tag} two: ${text}`, `${tag} three: ${text}`] } });
+    }
+    case "/v1/translation/translate": {
+      if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      const translated = body?.targetLang === "bo" ? "བཀྲ་ཤིས་བདེ་ལེགས།" : `[${body?.targetLang}] ${body?.text}`;
+      return sendJson(res, 200, { success: true, data: { translated, notes: null } });
+    }
+    case "/v1/feedback":
+      if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
+      return sendJson(res, 201, { success: true, data: { id: `fb-${log.length}` } });
     case "/v1/grammar/check-v2": {
       if (!signedIn) return sendJson(res, 401, { success: false, error: { code: "UNAUTHORIZED" } });
       if (scenario.planLimit) {
