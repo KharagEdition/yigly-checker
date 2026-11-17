@@ -88,3 +88,42 @@ describe('computeCorrections — Tibetan classification', () => {
     expect(corrections.some((c) => c.error_type === 'punctuation')).toBe(true);
   });
 });
+
+/** `original` with every correction applied, back to front (what "Accept all" does). */
+function applyAll(original: string, corrections: { start_index: number; end_index: number; replacement: string }[]): string {
+  return [...corrections]
+    .sort((x, y) => y.start_index - x.start_index)
+    .reduce((t, c) => t.slice(0, c.start_index) + c.replacement + t.slice(c.end_index), original);
+}
+
+describe('computeCorrections — reworded phrases are one correction', () => {
+  // A real report (Yigly Desktop in Slack): the reworded phrases came back as pieces that are only
+  // right together, so accepting some of them garbled the message.
+  const original =
+    'This was made by zeeshan, bassically if user asked i need exhibition in Tokoy for cars and if it exist then it shows hit or thin, if missing it shows miss and if any error shows errror.';
+  const fixed =
+    'This was made by Zeeshan. Basically, if a user asks, "I need an exhibition in Tokyo for cars," and if it exists, it shows "hit." If it\'s missing, it shows "miss." If there\'s any error, it shows "error."';
+  const corrections = computeCorrections(original, fixed, 'en');
+
+  it('keeps a reworded phrase together', () => {
+    const pairs = corrections.map((c) => [c.original, c.replacement]);
+    expect(pairs).toContainEqual(['zeeshan, bassically ', 'Zeeshan. Basically, ']);
+    expect(pairs).toContainEqual([' or thin, if ', '." If it\'s ']);
+    // The pieces the old diff produced, each wrong on its own.
+    expect(pairs).not.toContainEqual(['bassically if', 'if']);
+    expect(pairs.map(([o]) => o)).not.toContain('or');
+  });
+
+  it('still adds up to the corrected text, with valid spans', () => {
+    for (const c of corrections) expect(original.slice(c.start_index, c.end_index)).toBe(c.original);
+    expect(applyAll(original, corrections)).toBe(fixed);
+  });
+
+  it('keeps separate single-word fixes apart', () => {
+    const c = computeCorrections('I has a apple', 'I have an apple', 'en');
+    expect(c.map((x) => [x.original, x.replacement])).toEqual([
+      ['has', 'have'],
+      ['a', 'an'],
+    ]);
+  });
+});
