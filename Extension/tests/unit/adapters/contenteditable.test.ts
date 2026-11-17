@@ -13,6 +13,12 @@ function editor(build: (root: HTMLElement) => void): HTMLElement {
   return root;
 }
 
+/** Puts fixture markup (a constant in this test) into `root` without innerHTML (lint rule, plan §11). */
+function fill(root: HTMLElement, markup: string): void {
+  const doc = new DOMParser().parseFromString(`<body>${markup}</body>`, "text/html");
+  root.append(...Array.from(doc.body.childNodes).map((n) => document.importNode(n, true)));
+}
+
 function p(text: string): HTMLParagraphElement {
   const el = document.createElement("p");
   el.textContent = text;
@@ -46,6 +52,40 @@ describe("buildTextMap", () => {
       r.append(p("mine"), quote, fixed);
     });
     expect(buildTextMap(root).text).toBe("mine\n");
+  });
+
+  it("skips Gmail's quoted mail in a reply (EXT-3)", () => {
+    const root = editor((r) => {
+      fill(r, '<div dir="ltr">Thanks, see you then.</div><br><div class="gmail_quote"><div class="gmail_attr">On Mon, Ann wrote:</div>' +
+        '<blockquote class="gmail_quote">Old text from Ann.</blockquote></div>');
+    });
+    expect(buildTextMap(root).text).toBe("Thanks, see you then.\n\n");
+  });
+
+  it("skips a cite blockquote (Apple Mail, Thunderbird) and hidden parts", () => {
+    const root = editor((r) => {
+      fill(r, '<p>My answer.</p><blockquote type="cite">Quoted.</blockquote><p hidden>gone</p><p style="display:none">gone</p><span aria-hidden="true">deco</span><p>End.</p>');
+    });
+    expect(buildTextMap(root).text).toBe("My answer.\nEnd.\n");
+  });
+
+  it("ends the text where Outlook's quoted message starts (EXT-3)", () => {
+    const root = editor((r) => {
+      fill(r, '<div>My reply here.</div><div id="appendonsend"></div><hr><div id="divRplyFwdMsg"><b>From:</b> Ann<br><b>Sent:</b> Monday</div>' +
+        "<div>Earlier mail body that is not mine.</div>");
+    });
+    expect(buildTextMap(root).text).toBe("My reply here.\n");
+    const forward = editor((r) => {
+      fill(r, '<div>FYI.</div><div id="divRplyFwdMsg">From: Bo</div><div>Forwarded body.</div>');
+    });
+    expect(buildTextMap(forward).text).toBe("FYI.\n");
+  });
+
+  it("skips the new Outlook's quoted message container", () => {
+    const root = editor((r) => {
+      fill(r, '<div>Reply.</div><div id="mail-editor-reference-message-container"><div>Old mail.</div></div>');
+    });
+    expect(buildTextMap(root).text).toBe("Reply.\n");
   });
 
   it("keeps Tibetan and astral text unchanged (offsets are UTF-16 units)", () => {

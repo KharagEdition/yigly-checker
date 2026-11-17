@@ -23,16 +23,48 @@ export interface TextMap {
   pieces: Piece[];
 }
 
-/** Elements whose text is not part of what the user is writing (quoted mail, our own nodes). */
-const SKIP_SELECTOR = "[data-yigly-skip], [contenteditable='false'], script, style, noscript, template";
+/**
+ * Elements whose text is not part of what the user is writing: our own nodes, parts the editor
+ * marks read-only, hidden parts, and mail quoted in a reply or forward (audit EXT-3): Gmail's
+ * `.gmail_quote`, the `blockquote type="cite"` of Gmail, Apple Mail and Thunderbird, and the quoted
+ * message container of the new Outlook.
+ */
+const SKIP_SELECTOR = [
+  "[data-yigly-skip]",
+  "[contenteditable='false']",
+  "script",
+  "style",
+  "noscript",
+  "template",
+  "[hidden]",
+  "[aria-hidden='true']",
+  ".gmail_quote",
+  ".gmail_quote_container",
+  "blockquote[type='cite']",
+  "#mail-editor-reference-message-container",
+].join(", ");
+
+/**
+ * Where Outlook (web and desktop HTML) starts the quoted message of a reply or forward: the
+ * "From: … Sent: …" header and everything after it in the editor are the earlier mail, not the
+ * user's writing, so the text ends there.
+ */
+const QUOTE_START = "#divRplyFwdMsg, #appendonsend";
+
+/** Hidden by an inline style (computed styles are too slow for every element on every read). */
+function hiddenInline(el: HTMLElement): boolean {
+  return el.style.display === "none" || el.style.visibility === "hidden";
+}
 
 export function buildTextMap(root: HTMLElement, skipSelector = SKIP_SELECTOR): TextMap {
   let text = "";
   const pieces: Piece[] = [];
+  let stopped = false;
   const newline = () => {
     if (text.length > 0 && !text.endsWith("\n")) text += "\n";
   };
   const walk = (node: Node) => {
+    if (stopped) return;
     if (node.nodeType === Node.TEXT_NODE) {
       const t = node as Text;
       if (t.data.length === 0) return;
@@ -41,7 +73,11 @@ export function buildTextMap(root: HTMLElement, skipSelector = SKIP_SELECTOR): T
       return;
     }
     if (!(node instanceof HTMLElement)) return;
-    if (node !== root && node.matches(skipSelector)) return;
+    if (node !== root && node.matches(QUOTE_START)) {
+      stopped = true;
+      return;
+    }
+    if (node !== root && (node.matches(skipSelector) || hiddenInline(node))) return;
     if (node.tagName === "BR") {
       text += "\n";
       return;

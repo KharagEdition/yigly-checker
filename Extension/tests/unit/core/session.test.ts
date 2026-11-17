@@ -6,7 +6,9 @@ import type { Correction } from "../../../src/core/api-types";
 import { replaceRange } from "../../../src/core/issue";
 import {
   CheckSession,
+  checkedPart,
   diff,
+  shiftWindow,
   longEnough,
   marks,
   MAX_MARKS,
@@ -430,5 +432,57 @@ describe("session limits", () => {
     s.setText("I has a apple");
     expect(req && s.finishCheck(req, api.answer(req.part))).toBeNull();
     expect(s.state.status).toBe("idle");
+  });
+});
+
+describe("checked window for feedback (EXT-14)", () => {
+  /** A long email: 30 paragraphs of 200 characters; the second-to-last one has a mistake. */
+  function longText(): string {
+    const paras = Array.from({ length: 30 }, (_, i) => `Paragraph ${String(i).padStart(2, "0")} `.padEnd(199, "x"));
+    paras[28] = "I has a apple. ".padEnd(199, "y");
+    return paras.join("\n");
+  }
+
+  it("feedback text is the part that was checked, not the whole field", () => {
+    const text = longText();
+    const s = session();
+    s.setText(text, text.length);
+    const api = fake();
+    run(s, api, s.check());
+    expect(originals(s)).toEqual(["has", "a apple"]);
+    const part = checkedPart(s.state);
+    expect(part.length).toBeLessThanOrEqual(5_000);
+    expect(part.length).toBeLessThan(text.length);
+    expect(text.endsWith(part)).toBe(true);
+    expect(part).not.toContain("Paragraph 00");
+  });
+
+  it("the part follows accepted fixes and typing", () => {
+    const text = longText();
+    const s = session();
+    s.setText(text, text.length);
+    run(s, fake(), s.check());
+    const before = checkedPart(s.state);
+    s.accept(idOf(s, "has"));
+    expect(checkedPart(s.state)).toBe(before.replace("I has", "I have"));
+    // Typing before the window moves it; the checked part stays the same words.
+    const typed = `Hi! ${s.state.text}`;
+    s.setText(typed, typed.length);
+    expect(checkedPart(s.state)).toBe(before.replace("I has", "I have"));
+  });
+
+  it("a short text's part is the whole text", () => {
+    const s = session();
+    s.setText("I has a apple", 13);
+    run(s, fake(), s.check());
+    expect(checkedPart(s.state)).toBe("I has a apple");
+  });
+
+  it("shiftWindow moves, grows and shrinks", () => {
+    expect(shiftWindow({ start: 10, end: 20 }, 0, 2, 5)).toEqual({ start: 13, end: 23 });
+    expect(shiftWindow({ start: 10, end: 20 }, 20, 25, 0)).toEqual({ start: 10, end: 20 });
+    expect(shiftWindow({ start: 10, end: 20 }, 12, 14, 6)).toEqual({ start: 10, end: 24 });
+    expect(shiftWindow({ start: 10, end: 20 }, 5, 25, 0)).toBeNull();
+    expect(shiftWindow(null, 0, 1, 1)).toBeNull();
   });
 });
