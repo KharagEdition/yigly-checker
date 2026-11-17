@@ -14,6 +14,7 @@ import { applyTibetanRuleFixes, TIBETAN_RULES_VERSION } from '../../src/utils/ti
 /** Rules version -> fingerprint of the rules' output on the benchmark texts. */
 const KNOWN: Record<string, string> = {
   '2026-11-10': '9fe96b57b1bc3e32',
+  '2026-11-14': 'fcf34143851c3dd1', // rule engine (PR #186)
 };
 
 describe('Tibetan rules version', () => {

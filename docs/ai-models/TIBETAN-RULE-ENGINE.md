@@ -1,0 +1,111 @@
+# Tibetan rule engine (2026-11-11)
+
+The rule engine checks Tibetan by rule, with no model call. It runs on every Tibetan grammar check, after the AI.
+On the 734 reviewed cases it fixes 81% of the errors on its own (was 55%), and 91% are fixed or shown as a
+"possible issue". It has changed no correct text in either test set. With the AI first and the rules after
+(what the app does), 90% of the reviewed errors are fixed.
+
+Not yet checked by a native Tibetan speaker: the new word lists, the draft test cases, and the rules marked
+"needs review" in the code.
+
+## 1. How it works
+
+```
+user text ─► AI (DeepSeek chain) ─► corrected text ─► rule engine ─► safe fixes applied ─► corrections (as before)
+                                                            └────────► possible issues ─► blue cards with options
+```
+
+- Code: `backend/src/utils/tibetan/engine.ts` and `rules/` (one file per area). Kill switch: `TIBETAN_RULES_ENABLED`.
+- Every rule returns findings with an ID, a span, a reason in English and an action:
+  - **auto**: safe; written into the text and shown as a normal correction (the user still clicks Accept);
+  - **flag**: correct Tibetan can look the same, so the text is NOT changed; the user sees a "possible issue"
+    with one button per option and "Keep as is". Flags are never part of "Accept all".
+- Rules run in priority order (spelling, punctuation, particles, numbers, case, verbs, honorifics, order,
+  sentence); when two findings overlap the earlier rule wins. Up to 4 passes, because one fix can make another
+  rule apply (a tsheg added, then the particle agrees).
+- Text inside quotation marks and Sanskrit / mantra syllables is never touched.
+- The API returns `possibleIssues` next to `corrections` (offsets into the original text). The web editor
+  shows them; Android, iOS and the desktop app do not yet.
+
+The design follows the Sanskrit / Hindi research (`tibetan-rules/research/06-hindi-sanskrit-design.md`): a
+general rule first, its exceptions as data next to it ("specific beats general"), and clause-level checks
+built on a verb table (which verbs are transitive, which stems are past).
+
+## 2. Rules by area
+
+| Area (file) | Main rules | Action |
+|---|---|---|
+| Spelling (`orthography.ts`) | normalise characters, doubled vowel / tsheg, merged syllables (ཕྱིརྒྱལ → ཕྱི་རྒྱལ), impossible syllables with ranked options, common misspellings (སློབ་གྲ → སློབ་གྲྭ), Latin / mixed digits | auto when one answer; else flag |
+| Punctuation (`punctuation.ts`, `legacy.ts`) | tsheg before shad, ང་།, missing final shad, space before shad, stray shad / tsheg, Western ? ! . in Tibetan, shad after ག (flag, style) | auto / flag |
+| Particles (`legacy.ts`, `particles.ts`) | genitive, ergative, la-don, concessive, connective, sentence-final by final letter; suffix འ; lost ས (རྣམ་ཀྱི → རྣམས་ཀྱི); 450 checked look-alike words (ཀྲུང་གོ, ཡ་གི, ཡང་སྲིད, ཡི་རང …) | auto |
+| Case (`case.ts`) | la-don སུ and connective ཞིང / ཤིང by context, ཏེ / སྟེ, ཅེས / ཞེས, ཅིག / ཞིག / ཤིག, པ / བ after a verb, missing ergative, ergative with an intransitive verb or copula, missing la-don on a destination, ལས "than" / ནས "from", owner with ལ | auto for the forms; flag for the clause-level checks |
+| Verbs (`verbs.ts`) | verb + གི་ཡོད + ནས → past + ནས, present + ནས, negation (མི་ཡོད → མེད, ཡོད་མི་རེད → ཡོད་མ་རེད, མ + imperative), stems with སོང / བྱུང, time word vs tense, person / evidential, imperatives | auto where the verb table is certain; else flag |
+| Honorifics (`honorifics.ts`) | respected doer + plain verb, respected owner's body / things, own body in honorific, own action in honorific, humble giving (ཕུལ), mixed register; guards for quotes, requests, courtesy formulas | auto only for verified pairs in strict patterns; else flag |
+| Order (`order.ts`) | phrase after the final verb, negation placement | flag (auto for listed compounds) |
+| Numbers (`numbers.ts`) | ཅུ / བཅུ / ཤུ, decade connectors, བཅོ་ལྔ, བརྒྱ / བརྒྱད, ordinals, plural markers, dates and weekdays, pronoun spellings | auto when the form is certain |
+| Sentence (`sentence.ts`) | doubled particles (ངའི་གི), ག་རེ་རེད, པས / བས after ཡིན, question word + yes/no ending, text ending in a genitive | auto / flag |
+
+Data: `data/verbs.ts` (201 verbs, stems from the CC0 Tibetan Verbs Database), `data/honorific-table.ts`
+(273 pairs, VERIFIED / LIKELY / UNVERIFIED; only VERIFIED pairs drive auto fixes), `data/syllable-data.ts`
+(from the CC0 eroux spell-checker lists the keyboards use), `data/common-words.ts` (about 450 everyday words,
+hand-written), `data/number-words.ts`.
+
+The AI prompt's honorific list was fixed (HON-15): removed ན→སྐུ་བསྙུང, ལྟད→གཟིགས, ལྟ→མཇལ, སྦྱོང→གནང; humble
+words (ཕུལ, འབུལ, ཞུས) in their own list; "Casual: ཁྱེད" corrected (ཁྱོད is plain, ཁྱེད་རང polite).
+
+## 3. Rules alone: before and after
+
+Measured with `backend/tests/eval/tibetan-rules-safety.test.ts` (no model; as if the AI missed everything).
+
+| | Reviewed 734 before | Reviewed 734 now | Draft 571 before | Draft 571 now |
+|---|---|---|---|---|
+| Errors fixed | 1,105 / 2,005 (55%) | 1,632 (81%) | 196 / 476 (41%) | 313 (66%) |
+| Fixed or flagged | 55% | 1,826 (91%) | 41% | 452 (95%) |
+| Cases fully fixed | 24% | 57% | 41% | 66% |
+| Correct texts changed | 0 | 0 | 5 | 0 |
+| Flags on correct texts | — | 14 | — | 5 |
+
+## 4. Four ways, with a real model (1,305 cases)
+
+Model: `deepseek/deepseek-v4.1-flash-1017` (first in the app's Tibetan chain), the app's own prompt.
+Script: `benchmark/scripts/tibetan-four-way.mjs`; full tables with every kind in
+`benchmark/results/tib-4way-2026-11-13/four-way.md` (final) and `tib-4way-2026-11-11` (first run). About $0.26 per run of both model stages.
+
+| Setup | Errors fixed | Fixed or flagged | Fully correct | Precision | Correct texts changed (of 174) |
+|---|---|---|---|---|---|
+| Rules only | 78.4% | 91.8% | 66.7% | 93.2% | 0 |
+| AI only | 63.0% | 63.0% | 48.7% | 90.1% | 13 |
+| AI, then rules (the app) | 86.7% | 92.8% | 74.4% | 94.9% | 12 |
+| Rules, then AI | 86.7% | 86.7% | 74.3% | 95.1% | 12 |
+| **Rules, then AI, then rules** | **87.5%** | **93.5%** | **75.3%** | **95.1%** | 10 |
+
+Reviewed set only: AI only 66.1% → AI then rules 89.7% (73.4% fully correct) → rules, AI, rules 90.5%.
+
+What it shows:
+- The rules beat the AI alone; together they are best. They catch different things: the rules are near-perfect
+  on particle forms; the AI is better at the missing ergative and at meaning (tense, word choice).
+- Running the rules before the AI as well adds under 1 point. Not switched on (it changes what the cache keys
+  on); a one-line change in `grammar.service.ts` when we decide.
+
+### What the first run (2026-11-11) found, and the fixes
+
+| Finding | Fix | Effect (AI then rules, all cases) |
+|---|---|---|
+| The new honorific prompt line ("Plain: ཁྱོད ཁོ / Polite: ཁྱེད་རང ཁོང") made the model rewrite the writer's pronouns: ཁྱོད → ཁྱེད 47 times, ཁོ → ཁོང 19 (0 and 1 with the old prompt) | Prompt now says to keep pronouns as written; the ergative line is limited to completed actions | harm 24 → 12 texts |
+| The model turns གྲྭ་པ into གྲྭ་བ (13 times), and still upgrades a pronoun now and then | `utils/tibetan/model-veto.ts`: pronoun upgrades and པ ↔ བ on a noun are undone before the rules run (an ergative the model adds is NOT undone: the reviewed answers add it in some present-tense sentences too) | precision 92.5% → 94.9% |
+| The benchmark read the prompt file as text and sent a literal `${…}` instead of the honorific word list | `benchmark/scripts/lib/prompts.mjs` compiles the prompt when it has an interpolation | honorific fixes by the AI now measured with the real prompt |
+| Reviewed data never writes a shad after a sentence-final ག (0 of 137; 31 gold removals) | PUNCT-03 is an auto fix after a verb or auxiliary (flag after a noun) | rules alone 79.9% → 81.4% on reviewed |
+
+Overall, first run → final: errors fixed 83.0% → 86.7%, fully correct 67.4% → 74.4%, correct texts changed 24 → 12.
+
+## 5. Limits
+
+- **In-sample tuning.** Several rules (honorifics especially) were tuned on the 734 reviewed cases, so the
+  reviewed numbers are optimistic; the draft set is the fairer test, and it is not reviewed yet.
+- Still weak: honorifics that depend on who is respected (45% fixed), tense (15% fixed, 52% flagged), word
+  order, imperatives, extra shad.
+- Reviewer decisions needed: ཡི་གི as an error, past-looking stems before
+  གི་ཡོད (གསུངས་ཀྱི་འདུག appears 18 times in reviewed correct text, so that rule only flags), the "needs review"
+  word lists, and the 118 new rules in `tibetan-rules/research/05-new-rules.md` (most are built; see each
+  rule's comment).
+- Possible issues are shown only on the web for now.

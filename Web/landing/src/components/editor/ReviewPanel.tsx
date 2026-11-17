@@ -106,6 +106,8 @@ export function ReviewPanel({
     clarity: issues.filter((i) => i.kind === "clarity").length,
   };
   const shown = filter === "all" ? issues : issues.filter((i) => i.kind === filter);
+  /** What "Accept all" applies: possible issues are left for the user to decide one by one. */
+  const sure = shown.filter((i) => !i.possible);
 
   const since = () => {
     if (!checkedAt) return "";
@@ -194,9 +196,9 @@ export function ReviewPanel({
               {t("editor.suggestionCount", { n: shown.length })}
               {feedbackRow}
             </span>
-            {shown.length > 1 && (
-              <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(shown.map((i) => i.id))}>
-                {t("editor.acceptAll", { n: shown.length })}
+            {sure.length > 1 && (
+              <button type="button" className="yg-btn sm pri" onClick={() => acceptAll(sure.map((i) => i.id))}>
+                {t("editor.acceptAll", { n: sure.length })}
               </button>
             )}
           </div>
@@ -212,18 +214,27 @@ export function ReviewPanel({
                 <button type="button" className="yg-card-h" aria-expanded={open} onClick={() => setActiveId(open ? null : issue.id)}>
                   <span className={`yg-dot${issue.kind === "clarity" ? " clarity" : ""}`} aria-hidden />
                   <span className={`yg-card-w${isTibetan(issue.original) ? " yg-bo" : ""}`}>{title}</span>
-                  <span className="yg-card-t">{t(TYPE_KEY[issue.type] ?? "editor.type.grammar")}</span>
+                  <span className="yg-card-t">{issue.possible ? t("editor.possible") : t(TYPE_KEY[issue.type] ?? "editor.type.grammar")}</span>
                 </button>
                 {open && (
                   <div className="yg-card-x">
-                    <Change issue={issue} />
+                    {!issue.possible && <Change issue={issue} />}
                     {issue.explanation && <p className="yg-why">{issue.explanation}</p>}
                     <div className="yg-row">
-                      <button type="button" className="yg-btn pri" onClick={() => accept(issue.id)}>
-                        {t("editor.accept")}
-                      </button>
+                      {issue.possible ? (
+                        // A rule is unsure: one button per option; the text changes only if the user picks one.
+                        (issue.options ?? []).map((option) => (
+                          <button key={option} type="button" className={`yg-btn${isTibetan(option) ? " yg-bo" : ""}`} onClick={() => accept(issue.id, option)}>
+                            {option}
+                          </button>
+                        ))
+                      ) : (
+                        <button type="button" className="yg-btn pri" onClick={() => accept(issue.id)}>
+                          {t("editor.accept")}
+                        </button>
+                      )}
                       <button type="button" className="yg-btn" onClick={() => dismiss(issue.id)}>
-                        {t("editor.dismiss")}
+                        {issue.possible ? t("editor.keep") : t("editor.dismiss")}
                       </button>
                       <span className="yg-spacer" />
                       <WrongSuggestion

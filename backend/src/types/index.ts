@@ -37,6 +37,22 @@ export interface GrammarCorrection {
   group_id?: string;         // For grouping identical errors
 }
 
+/**
+ * A possible issue found by a Tibetan rule: correct text can look the same, so nothing is changed.
+ * The client shows it in the "clarity" style with the options; choosing one replaces the span.
+ */
+export interface PossibleIssue {
+  /** Catalogue id of the rule, e.g. 'CASE-15'. */
+  rule_id: string;
+  error_type: IssueType;
+  original: string;
+  /** One to three replacements for the span, best first (may be empty: advice only). */
+  options: string[];
+  start_index: number;
+  end_index: number;
+  explanation: string;
+}
+
 export interface CorrectionGroup {
   group_id: string;
   pattern: string;

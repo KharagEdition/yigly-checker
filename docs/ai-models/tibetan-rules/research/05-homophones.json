@@ -1,0 +1,1463 @@
+{
+ "_about": "High-frequency Tibetan confusable sets (same or near-same sound in Central Tibetan, or one-key typos that give another real word). Compiled from general knowledge of the dag yig tradition and modern usage: UNVERIFIED by a native reviewer, no single web source lists these. 'decide': yes = a rule can pick from context; partly = only in the listed compounds / frames; no = needs meaning (leave to the model). 'how' gives the frame. All frame rules are FLAG unless the wrong form in that frame is not a word (then AUTO is noted).",
+ "sets": [
+  {
+   "forms": {
+    "རེད": "is",
+    "རེ": "each; hope (རེ་བ)"
+   },
+   "decide": "yes",
+   "how": "རེ at a sentence end after གི/ཀྱི/གྱི/པ/བ/མ/ཡོད -> རེད (AUTO). Not after ག (ག་རེ) or རེ (རེ་རེ)."
+  },
+  {
+   "forms": {
+    "འདུག": "there is (seen)",
+    "དུག": "poison"
+   },
+   "decide": "yes",
+   "how": "verb + གི + དུག, མི + དུག at a sentence end -> འདུག"
+  },
+  {
+   "forms": {
+    "ཡོད": "exist, have",
+    "ཡོང": "come",
+    "ཡོན": "fee, gift"
+   },
+   "decide": "partly",
+   "how": "V + གི + ཡོང + shad -> ཡོད, FLAG only (V་ཡོང 'will V' exists)"
+  },
+  {
+   "forms": {
+    "དགོས": "need, must",
+    "དགོད": "laugh",
+    "དགོང": "evening",
+    "དགོངས": "think (hon.)"
+   },
+   "decide": "partly",
+   "how": "table verb + དགོད + auxiliary -> དགོས ; དགོངས་མོ -> དགོང་མོ ; དགོང་དག -> དགོངས་དག ; དགོང་པ -> དགོངས་པ"
+  },
+  {
+   "forms": {
+    "མཐོང": "see",
+    "མཐོན": "high (མཐོན་པོ)"
+   },
+   "decide": "yes",
+   "how": "མཐོང་པོ -> མཐོན་པོ (AUTO); མཐོན + སོང/བྱུང/གི -> མཐོང"
+  },
+  {
+   "forms": {
+    "ཤེས": "know",
+    "ཞེས": "quotative",
+    "ཤེ": "(rare)"
+   },
+   "decide": "partly",
+   "how": "CASE-09 covers ཞེས/ཅེས; no extra rule"
+  },
+  {
+   "forms": {
+    "བྱེད": "do",
+    "བྱད": "face, appearance",
+    "བྱེ": "sand; open"
+   },
+   "decide": "partly",
+   "how": "བྱད + (ཀྱི་ཡོད | པ | མཁན | དགོས | རྒྱུ) -> བྱེད ; keep བྱད་བཞིན, བྱད་གཟུགས, བྱད་ཀ"
+  },
+  {
+   "forms": {
+    "རྒྱུ": "cause; thing to do",
+    "རྒྱུད": "continuum, tantra",
+    "བརྒྱུད": "lineage; via",
+    "རྒྱུས": "(ལོ་རྒྱུས history)"
+   },
+   "decide": "partly",
+   "how": "table verb + རྒྱུད + auxiliary -> རྒྱུ ; ལོ་རྒྱུ -> ལོ་རྒྱུས (AUTO) ; leave ལམ་རྒྱུད"
+  },
+  {
+   "forms": {
+    "ཁོང": "he/she (hon.)",
+    "ཁོ": "he",
+    "ཁོངས": "among, within"
+   },
+   "decide": "no",
+   "how": "register choice; ཁོངས་སུ after a genitive is the noun"
+  },
+  {
+   "forms": {
+    "ཚོ": "plural",
+    "ཚོང": "trade",
+    "མཚོ": "lake",
+    "འཚོ": "live, graze"
+   },
+   "decide": "partly",
+   "how": "pronoun + (མཚོ|ཚོང|འཚོ) not followed by a lake/trade word -> ཚོ"
+  },
+  {
+   "forms": {
+    "ལ": "to, at",
+    "ལས": "from, than; work",
+    "ལམ": "road"
+   },
+   "decide": "partly",
+   "how": "CASE-19/20 frames"
+  },
+  {
+   "forms": {
+    "སྐྱེ": "be born (pres.)",
+    "སྐྱེས": "born (past); male",
+    "སྐྱེད": "generate; interest",
+    "བསྐྱེད": "generated"
+   },
+   "decide": "partly",
+   "how": "སྐྱེ + སོང/པ་རེད -> སྐྱེས ; སྐྱེས་སྐར, སྐྱེས་པ, སྐྱེ་བ, སྐྱེ་དངོས, སྐྱེད་ཀ are fixed"
+  },
+  {
+   "forms": {
+    "རྒྱལ": "win; king",
+    "རྒྱས": "expand",
+    "རྒྱབ": "back",
+    "རྒྱག": "do (light verb)",
+    "བརྒྱབ": "did"
+   },
+   "decide": "partly",
+   "how": "ཡར་རྒྱལ -> ཡར་རྒྱས ; རྒྱལ་ཁབ, རྒྱལ་པོ, རྒྱལ་ཁ ; རྒྱབ་སྐྱོར ; noun + རྒྱབ + སོང/པ་རེད -> བརྒྱབ (both spellings are used: FLAG only in formal mode)"
+  },
+  {
+   "forms": {
+    "བཅུ": "ten",
+    "བཅུད": "essence, nutrient",
+    "བཅུག": "put in; let (causative)"
+   },
+   "decide": "partly",
+   "how": "number frame -> བཅུ ; V་རུ་བཅུ -> བཅུག (FLAG) ; བཅུད་ལེན fixed"
+  },
+  {
+   "forms": {
+    "གྲྭ": "(སློབ་གྲྭ school, གྲྭ་པ monk)",
+    "གྲ": "(གྲ་སྒྲིག preparation)"
+   },
+   "decide": "yes",
+   "how": "སློབ་གྲ, གྲ་པ, གྲ་ཚང, གྲ་ས -> གྲྭ (AUTO); གྲྭ་སྒྲིག -> གྲ་སྒྲིག"
+  },
+  {
+   "forms": {
+    "ཞིག": "a (after ང ན མ འ ར ལ, open)",
+    "ཤིག": "a (after ས); louse",
+    "ཅིག": "a (after ག ད བ)",
+    "གཅིག": "one"
+   },
+   "decide": "partly",
+   "how": "CASE-10; གཅིག vs ཅིག is not decidable (both follow a noun)"
+  },
+  {
+   "forms": {
+    "དུས": "time",
+    "དུ": "la-don",
+    "དུད": "smoke (དུད་པ); animal (དུད་འགྲོ)"
+   },
+   "decide": "partly",
+   "how": "open-syllable verb + དུ (wrong la-don form anyway) -> offer དུས and joined ར"
+  },
+  {
+   "forms": {
+    "ནང": "inside; home",
+    "གནང": "give, do (hon.)",
+    "སྣང": "appear; light",
+    "གནངས": "(གནངས་ཉིན day after tomorrow)"
+   },
+   "decide": "partly",
+   "how": "honorific verb or རོགས + ནང + (སོང|གི|པ|shad) -> གནང ; གནང་ཉིན -> གནངས་ཉིན ; སྣང་བ, སྣང་མེད fixed"
+  },
+  {
+   "forms": {
+    "མི": "person; not",
+    "མེ": "fire",
+    "མིང": "name",
+    "མིག": "eye",
+    "མིན": "is not"
+   },
+   "decide": "no",
+   "how": "leave"
+  },
+  {
+   "forms": {
+    "མེད": "not exist",
+    "སྨད": "lower part; blame",
+    "མད": "true (མད་པ)"
+   },
+   "decide": "no",
+   "how": "leave"
+  },
+  {
+   "forms": {
+    "ཟ": "eat",
+    "བཟའ": "food; spouse (བཟའ་ཟླ, བཟའ་ཚང)",
+    "གཟའ": "planet, weekday",
+    "ཟླ": "moon, month"
+   },
+   "decide": "yes",
+   "how": "(བཟའ|ཟའ) + weekday name -> གཟའ (AUTO); གཟའ་ཟླ / གཟའ་ཚང (spouse) -> བཟའ"
+  },
+  {
+   "forms": {
+    "ལོ": "year",
+    "བློ": "mind",
+    "ལྷོ": "south",
+    "གློ": "lung; side"
+   },
+   "decide": "partly",
+   "how": "བློ་གྲོས, བློ་བཟང, བློ་ཁ (names, mind); ལྷོ་ཕྱོགས; གློ་བ, གློ་བུར (sudden): fixed compounds"
+  },
+  {
+   "forms": {
+    "སློབ": "learn/teach (pres.)",
+    "བསླབ": "(fut.; བསླབ་བྱ advice)",
+    "བསླབས": "taught, learned (past)",
+    "སློབས": "learn! (imp.)"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM rules; སློབ་གྲྭ, སློབ་སྦྱོང, སློབ་ཕྲུག, སློབ་དཔོན, སློབ་ཚན fixed"
+  },
+  {
+   "forms": {
+    "ཡིག": "script, letter (བོད་ཡིག)",
+    "ཡིད": "mind (ཡིད་ཆེས trust)",
+    "ཡི": "(ཡི་གེ letter)"
+   },
+   "decide": "partly",
+   "how": "ཡིག་ཆེས -> ཡིད་ཆེས ; བོད་ཡིད -> བོད་ཡིག ; ཡིག་ཆ, ཡིག་ཚད, ཡིད་སྨོན, ཡིད་འོང fixed"
+  },
+  {
+   "forms": {
+    "བསམ": "think (fut.); thought",
+    "བསམས": "thought (past)",
+    "སྙམ": "think that (after a quote)",
+    "མཉམ": "together, equal",
+    "སམ": "or (after ས)"
+   },
+   "decide": "partly",
+   "how": "མཉམ་དུ fixed; དང + སྙམ་དུ -> མཉམ་དུ ; quote + མཉམ + shad -> སྙམ ; བསམ་བློ, བསམ་པ fixed"
+  },
+  {
+   "forms": {
+    "ཉམས": "experience; decline (ཉམས་མྱོང, ཉམས་ལེན)",
+    "ཉམ": "weak (ཉམ་ཆུང, ཉམ་ཐག)",
+    "མཉམ": "equal"
+   },
+   "decide": "partly",
+   "how": "fixed compounds"
+  },
+  {
+   "forms": {
+    "གཉིས": "two",
+    "ཉིས": "(ཉིས་བརྒྱ, ཉིས་འགྱུར)",
+    "ཉི": "sun; (ཉི་ཤུ)",
+    "གཉིད": "sleep"
+   },
+   "decide": "yes",
+   "how": "གཉིས་ཁུག -> གཉིད་ཁུག ; གཉིད + number frame -> གཉིས ; ཉི་མ"
+  },
+  {
+   "forms": {
+    "ཉིན": "day",
+    "ཉན": "listen",
+    "གཉེན": "relative; marriage (གཉེན་སྒྲིག)",
+    "གཉན": "fierce, weighty (གནད་འགག་གཉན་པོ)"
+   },
+   "decide": "partly",
+   "how": "ཉིན་མོ, ཉིན་གུང, ཉིན་རེ; གཉེན་ཚན, གཉེན་སྒྲིག; ཉན + པ/མཁན/གི"
+  },
+  {
+   "forms": {
+    "འགྲོ": "go",
+    "གྲོ": "wheat",
+    "འགྲོས": "gait, pace",
+    "བགྲོ": "discuss (བགྲོ་གླེང)"
+   },
+   "decide": "partly",
+   "how": "གྲོ + གི་ཡོད / དགོས -> འགྲོ ; note འགྲོས can be the live code's wrong output for འགྲོ་གིས"
+  },
+  {
+   "forms": {
+    "གྲོགས": "friend",
+    "རོགས": "help; companion",
+    "གྲོག": "ant (གྲོག་མ); ravine",
+    "འགྲོགས": "accompany",
+    "རོག": "black (རོག་པོ)"
+   },
+   "decide": "partly",
+   "how": "གྲོག་པོ -> གྲོགས་པོ (AUTO); རོག་པ / རོག་རམ -> རོགས་པ / རོགས་རམ (AUTO); རོག་གནང -> རོགས་གནང (AUTO)"
+  },
+  {
+   "forms": {
+    "ཕྱིན": "went",
+    "བྱིན": "gave; blessing (བྱིན་རླབས)",
+    "ཕྱི": "outside; later",
+    "ཕྱིར": "back; for",
+    "ཕྱིས": "later; wiped"
+   },
+   "decide": "partly",
+   "how": "བྱིན་རླབས fixed; place + ལ/ར + བྱིན + སོང -> ཕྱིན (FLAG)"
+  },
+  {
+   "forms": {
+    "ཕྱེད": "half",
+    "ཕྱེ": "opened; flour",
+    "བྱེད": "do",
+    "འབྱེད": "open, divide"
+   },
+   "decide": "partly",
+   "how": "number + དང་ཕྱེ -> ཕྱེད ; སྒོ་ཕྱེ (opened the door) is correct"
+  },
+  {
+   "forms": {
+    "བྱུང": "happened, got",
+    "འབྱུང": "arise (pres.)",
+    "བྱང": "north; (བྱང་ཆུབ)",
+    "འབྱོར": "arrive; wealth",
+    "སྦྱོར": "join, apply"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM for བྱུང/འབྱུང; བྱང་ཕྱོགས, བྱང་ཆུབ, འབྱུང་ཁུངས, འབྱུང་བ fixed"
+  },
+  {
+   "forms": {
+    "སྦྱོང": "train, study (pres.)",
+    "སྦྱངས": "(past)",
+    "སྦྱང": "(fut.)",
+    "བྱང": "north"
+   },
+   "decide": "partly",
+   "how": "སློབ་བྱང / སློབ་སྦྱངས་བྱེད -> སློབ་སྦྱོང"
+  },
+  {
+   "forms": {
+    "སྦྱིན": "give (སྦྱིན་པ generosity)",
+    "བྱིན": "gave; blessing",
+    "སྤྱིན": "glue",
+    "སྤྲིན": "cloud"
+   },
+   "decide": "partly",
+   "how": "སྦྱིན་བདག (sponsor) ; བྱིན་བདག -> སྦྱིན་བདག (AUTO); སྤྲིན་པ"
+  },
+  {
+   "forms": {
+    "སྤྱི": "general (སྤྱི་ཚོགས society)",
+    "ཕྱི": "outside (ཕྱི་རྒྱལ abroad)",
+    "སྤྱོད": "use, conduct",
+    "སྤྱད": "used"
+   },
+   "decide": "partly",
+   "how": "ཕྱི་ཚོགས -> སྤྱི་ཚོགས ; སྤྱི་རྒྱལ -> ཕྱི་རྒྱལ ; སྤྱི་ལོ and ཕྱི་ལོ are both written for the Western year (GUARD)"
+  },
+  {
+   "forms": {
+    "དཀར": "white",
+    "སྐར": "star; minute",
+    "མཁར": "fort",
+    "གར": "dance; where",
+    "སྒར": "camp",
+    "དགར": "set apart"
+   },
+   "decide": "partly",
+   "how": "དཀར་པོ, དཀར་ཡོལ; སྐར་མ; མཁར་རྫོང; ཞབས་བྲོ་གར; སྒར་པ. སྐར་པོ -> དཀར་པོ (AUTO); དཀར་མ + number -> སྐར་མ"
+  },
+  {
+   "forms": {
+    "དཀའ": "difficult",
+    "བཀའ": "word, order (hon.)",
+    "ཀ": "pillar (ཀ་བ)"
+   },
+   "decide": "yes",
+   "how": "དཀའ་ལས, དཀའ་ངལ, དཀའ་སྡུག ; བཀའ་དྲིན, བཀའ་འགྱུར, བཀའ་སློབ, བཀའ་མོལ. བཀའ་ལས / བཀའ་ངལ -> དཀའ ; དཀའ་དྲིན / དཀའ་འགྱུར -> བཀའ (AUTO in these compounds)"
+  },
+  {
+   "forms": {
+    "དགའ": "like, be glad",
+    "དག": "pure; plural",
+    "འགའ": "some",
+    "བགའ": "(rare)"
+   },
+   "decide": "partly",
+   "how": "དག་བ -> དགའ་བ (the པ/བ form shows the suffix: after ག it would be པ) ; འགའ་ཤས, འགའ་ཞིག fixed"
+  },
+  {
+   "forms": {
+    "མཁའ": "sky",
+    "ཁ": "mouth",
+    "མཁན": "agent; abbot",
+    "མཁས": "skilled"
+   },
+   "decide": "partly",
+   "how": "ནམ་ཁ / ནམ་མཁ -> ནམ་མཁའ ; མཁའ་འགྲོ ; verb + ཁན -> མཁན"
+  },
+  {
+   "forms": {
+    "མཐའ": "end, edge",
+    "མཐར": "at last",
+    "ཐ": "last (ཐ་མ)",
+    "མཐོ": "high",
+    "ཐར": "be freed"
+   },
+   "decide": "partly",
+   "how": "མཐའ་མ, མཐའ་མཇུག, མཐར་ཕྱིན, མཐར་ཐུག ; ཐ་མ / མཐའ་མ both mean 'last' (GUARD)"
+  },
+  {
+   "forms": {
+    "གནམ": "sky",
+    "ནམ": "when; (ནམ་མཁའ sky)",
+    "རྣམ": "aspect",
+    "རྣམས": "plural"
+   },
+   "decide": "yes",
+   "how": "ནམ་གྲུ -> གནམ་གྲུ (airplane, AUTO); ནམ་གཤིས -> གནམ་གཤིས (weather, AUTO); གནམ་མཁའ -> ནམ་མཁའ ; རྣམ + ཀྱི/ཀྱིས -> རྣམས"
+  },
+  {
+   "forms": {
+    "སྣ": "nose; kind (སྣ་ཚོགས)",
+    "རྣ": "ear (རྣ་བ, རྣམ་ཅོག)",
+    "ན": "ill; if"
+   },
+   "decide": "partly",
+   "how": "རྣ་ཚོགས -> སྣ་ཚོགས ; སྣ་བ meaning ear is not decidable"
+  },
+  {
+   "forms": {
+    "ལྟ": "look (pres.)",
+    "བལྟ": "(fut.)",
+    "བལྟས": "looked",
+    "ལྟོས": "look! ; depend",
+    "ལྟས": "omen",
+    "ལྟར": "like"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM ; དེ་ལྟ་ར -> དེ་ལྟར"
+  },
+  {
+   "forms": {
+    "བརྟེན": "rely on (ལ་བརྟེན་ནས)",
+    "རྟེན": "support, basis",
+    "བསྟེན": "attend on, take (medicine)",
+    "བརྟན": "firm",
+    "བསྟན": "taught; teaching",
+    "གཏན": "permanent"
+   },
+   "decide": "yes",
+   "how": "(དེར|འདིར) + (རྟེན|བརྟན|བསྟན) -> བརྟེན ; བརྟན་པོ, བརྟན་བརྟན; བསྟན་པ, བསྟན་འཛིན; གཏན་འབེབས, གཏན་ནས; རྟེན་འབྲེལ"
+  },
+  {
+   "forms": {
+    "སྟོན": "show, teach; autumn; feast",
+    "བསྟན": "showed, taught",
+    "བཏོན": "took out",
+    "འདོན": "take out; recite",
+    "གདོན": "evil spirit"
+   },
+   "decide": "partly",
+   "how": "སྟོན་པ (the Teacher), སྟོན་ཁ, སྟོན་མོ; others: leave"
+  },
+  {
+   "forms": {
+    "སྟོབས": "strength",
+    "སྟབས": "occasion; because",
+    "ཐབས": "method",
+    "ཐབ": "stove"
+   },
+   "decide": "partly",
+   "how": "auxiliary + སྟོབས -> སྟབས ; ཐབས་ཤེས, ཐབས་ལམ; སྟོབས་ཤུགས; སྟབས་བདེ; ཐབ་ཚང (kitchen)"
+  },
+  {
+   "forms": {
+    "ཐོབ": "get",
+    "ཐོག": "top; on",
+    "ཐོགས": "hold; be obstructed",
+    "འཐོབ": "(pres.)"
+   },
+   "decide": "partly",
+   "how": "ཐོགས་མེད (unobstructed; Asanga) ; ཐོག་མར, ཐོག་ཏུ, ཐོག་ནས ; ཐོགས་ཏུ -> ཐོག་ཏུ (particle evidence)"
+  },
+  {
+   "forms": {
+    "ཐུབ": "can",
+    "ཐུག": "meet; reach",
+    "ཐུགས": "mind (hon.)",
+    "མཐུག": "thick"
+   },
+   "decide": "yes",
+   "how": "ཐུག་རྗེ / ཐུག་སྐྱོན -> ཐུགས (AUTO); V + ཐུགས + (ཀྱི་རེད|སོང) -> ཐུབ (FLAG) ; ཐུགས་བྱུང meaning 'met' -> ཐུག་བྱུང (FLAG)"
+  },
+  {
+   "forms": {
+    "འཐུང": "drink",
+    "བཏུང": "(fut.; བཏུང་བ a drink)",
+    "བཏུངས": "drank",
+    "ཐུང": "short",
+    "མཐུན": "agree",
+    "ཐུན": "session"
+   },
+   "decide": "partly",
+   "how": "ཐུང་ཐུང ; མཐུན་པོ, མཐུན་སྒྲིལ ; ཇ + ཐུང + གི -> འཐུང"
+  },
+  {
+   "forms": {
+    "བཞག": "put (past); inferential auxiliary",
+    "འཇོག": "put (pres.)",
+    "ཞག": "day/night; grease; spoken spelling of the auxiliary"
+   },
+   "decide": "no",
+   "how": "accept ཞག as auxiliary (WG)"
+  },
+  {
+   "forms": {
+    "བཞི": "four",
+    "གཞི": "base",
+    "ཞི": "peace",
+    "བཞིན": "like; face",
+    "གཞན": "other",
+    "གཞོན": "young",
+    "བཞོན": "ride; milk"
+   },
+   "decide": "partly",
+   "how": "གཞི་རྩ, རྨང་གཞི ; ཞི་བདེ ; ནང་བཞིན ; གཞན་དག ; གཞོན་ནུ ; བཞི་བདེ -> ཞི་བདེ (AUTO); ནང་གཞན / ནང་ཞིན -> ནང་བཞིན"
+  },
+  {
+   "forms": {
+    "གཟུགས": "form, body",
+    "བཟུང": "held",
+    "འཛིན": "hold (pres.)",
+    "ཟུང": "pair",
+    "ཟུག": "pain",
+    "འཛུགས": "plant, set up",
+    "བཙུགས": "set up (past)",
+    "གཙུག": "crown"
+   },
+   "decide": "partly",
+   "how": "གཟུགས་པོ (body) ; གཟུག་པོ -> གཟུགས་པོ (AUTO) ; འགོ་འཛུགས / འགོ་བཙུགས ; ཟུག་གཟེར"
+  },
+  {
+   "forms": {
+    "མཛད": "do (hon.)",
+    "མཛེས": "beautiful",
+    "མཛའ": "love, friend",
+    "འཛད": "be used up",
+    "ཟད": "used up",
+    "མཛོད": "treasury"
+   },
+   "decide": "partly",
+   "how": "མ་ཟད (not only) ; མ་མཛད = did not do (hon.) ; མཛེས་པོ ; མཛའ་གྲོགས"
+  },
+  {
+   "forms": {
+    "རྩ": "root, vein; 20s connector",
+    "རྩྭ": "grass",
+    "རྩེ": "peak",
+    "རྩེད": "play",
+    "བརྩེ": "love",
+    "རྩིས": "count",
+    "རྩི": "paint; (རྩི་བཀུར)"
+   },
+   "decide": "partly",
+   "how": "རྩ་ཐང -> རྩྭ་ཐང (FLAG) ; རྩེད་མོ ; རྩེ་མོ (peak) vs རྩེད་མོ (game) need meaning ; བརྩེ་བ ; རྩིས་པ"
+  },
+  {
+   "forms": {
+    "ཚེ": "life; when",
+    "ཚེས": "date",
+    "ཚད": "measure, level",
+    "ཚོད": "estimate; (ཆུ་ཚོད hour)",
+    "ཚོན": "colour",
+    "མཚོན": "show, stand for; weapon"
+   },
+   "decide": "yes",
+   "how": "month word + ཚེ + number -> ཚེས ; ཆུ་ཚད + number -> ཆུ་ཚོད ; དཔེར་མཚོན ; ཚོན་མདོག"
+  },
+  {
+   "forms": {
+    "མཚན": "name (hon.); night; mark",
+    "མཚམས": "border; retreat",
+    "ཚན": "section (ཚན་རིག science)",
+    "འཚམས": "(འཚམས་འདྲི greeting)"
+   },
+   "decide": "yes",
+   "how": "མཚན་རིག -> ཚན་རིག (AUTO); རྒྱུ་མཚམས / རྒྱུ་ཚན -> རྒྱུ་མཚན (AUTO); མཚམས་འདྲི -> འཚམས་འདྲི (both are written: GUARD); ས་མཚམས"
+  },
+  {
+   "forms": {
+    "ཆེ": "big",
+    "ཆེད": "for the sake of",
+    "མཆེད": "spread; sibling (hon.)",
+    "ཆད": "be cut; fine",
+    "བཅད": "cut (past)",
+    "གཅོད": "cut (pres.)"
+   },
+   "decide": "partly",
+   "how": "ཆེད་དུ ; སྐུ་མཆེད, སྤུན་མཆེད ; ཆད་པ (fine) ; ཐག་གཅོད / ཐག་བཅད"
+  },
+  {
+   "forms": {
+    "མཆོད": "offer",
+    "མཆོག": "supreme",
+    "ཆོག": "be allowed; enough",
+    "མཆོང": "jump",
+    "ཆོད": "be decided"
+   },
+   "decide": "partly",
+   "how": "V + མཆོག + གི་རེད -> ཆོག ; དཀོན་མཆོག ; མཆོད་མེ, མཆོད་རྟེན ; ཐག་ཆོད"
+  },
+  {
+   "forms": {
+    "ཆར": "rain",
+    "འཆར": "arise; (འཆར་གཞི plan)",
+    "ཤར": "east; rose",
+    "བཤར": "line up"
+   },
+   "decide": "partly",
+   "how": "ཆར་གཞི -> འཆར་གཞི (AUTO) ; ཆར་པ ; ཤར་ཕྱོགས ; ཉི་མ་ཤར"
+  },
+  {
+   "forms": {
+    "བཤད": "explain, say",
+    "ཤད": "shad (།)",
+    "བཤེས": "friend (དགེ་བཤེས)",
+    "བཞེས": "take, eat (hon.)",
+    "བཞེད": "hold a view (hon.)",
+    "བཞེངས": "rise; build (hon.)"
+   },
+   "decide": "partly",
+   "how": "དགེ་ཤེས -> དགེ་བཤེས (AUTO) ; བཤེས་གཉེན ; བཞེས་ལག (food hon.) ; བཞེད་པ"
+  },
+  {
+   "forms": {
+    "གསུང": "speak (hon., pres.)",
+    "གསུངས": "spoke",
+    "སྲུང": "guard",
+    "བསྲུངས": "guarded"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM ; སྲུང་སྐྱོབ ; གསུང་རབ, གསུང་འབུམ"
+  },
+  {
+   "forms": {
+    "གསར": "new",
+    "གསལ": "clear",
+    "གསེར": "gold",
+    "སེར": "yellow; hail",
+    "ཟེར": "say; ray",
+    "གཟེར": "nail; ache"
+   },
+   "decide": "partly",
+   "how": "གསར་འགྱུར (news) ; གསལ་འགྱུར -> གསར་འགྱུར ; གསལ་པོ ; གསར་པོ -> གསལ་པོ or གསར་པ (FLAG) ; སེར་པོ ; auxiliary + གཟེར -> ཟེར"
+  },
+  {
+   "forms": {
+    "གསོ": "heal, raise",
+    "སོ": "tooth",
+    "གསོལ": "ask; eat (hon.)",
+    "གསོད": "kill",
+    "བསད": "killed",
+    "བསོད": "merit",
+    "གསོན": "alive",
+    "གསན": "listen (hon.)"
+   },
+   "decide": "partly",
+   "how": "གསོལ་ཇ, གསོལ་འདེབས ; བསོད་ནམས (གསོད་ནམས -> AUTO) ; སྨན་བཅོས་གསོ ; གསོན་པོ"
+  },
+  {
+   "forms": {
+    "སྐུ": "body (hon.)",
+    "རྐུ": "steal",
+    "སྐུད": "thread",
+    "ཀུན": "all",
+    "རྐུན": "(རྐུན་མ thief)"
+   },
+   "decide": "yes",
+   "how": "སྐུན་མ / ཀུན་མ -> རྐུན་མ (AUTO) ; རྐུ་གཟུགས -> སྐུ་གཟུགས (AUTO) ; སྐུད་པ"
+  },
+  {
+   "forms": {
+    "རྒན": "old; teacher (རྒན་ལགས)",
+    "རྒས": "aged",
+    "རྒད": "(རྒད་པོ old man)",
+    "དགེ": "virtue (དགེ་རྒན teacher)"
+   },
+   "decide": "partly",
+   "how": "དགེ་རྒད / དགེ་རྒས -> དགེ་རྒན (AUTO) ; རྒན་ལག -> རྒན་ལགས"
+  },
+  {
+   "forms": {
+    "སྒོ": "door",
+    "མགོ": "head",
+    "འགོ": "start; chief",
+    "གོ": "hear, understand; rank"
+   },
+   "decide": "partly",
+   "how": "མགོ་ན ; སྒོ་ཕྱེ ; འགོ་ཁྲིད ; འགོ་འཛུགས / མགོ་འཛུགས both written (GUARD) ; ཧ་མགོ / ཧ་འགོ -> ཧ་གོ (AUTO)"
+  },
+  {
+   "forms": {
+    "སྒྲ": "sound",
+    "དགྲ": "enemy",
+    "གྲགས": "be famous",
+    "བསྒྲགས": "announced",
+    "སྒྲོག": "announce; fetter"
+   },
+   "decide": "partly",
+   "how": "སྐད་གྲགས ; ཁྱབ་བསྒྲགས ; དགྲ་བོ ; སྒྲ་དབྱངས"
+  },
+  {
+   "forms": {
+    "འདྲི": "ask",
+    "འབྲི": "write; female yak",
+    "དྲིས": "asked",
+    "བྲིས": "wrote",
+    "དྲི": "smell; (དྲི་བ question)"
+   },
+   "decide": "yes",
+   "how": "ཡི་གེ / དེབ / རྩོམ + (འདྲི|དྲིས) -> འབྲི / བྲིས ; དྲི་བ / སྐད་ཆ + (འབྲི|བྲིས) -> འདྲི / དྲིས (FLAG; object word within 3 syllables before)"
+  },
+  {
+   "forms": {
+    "འདྲ": "like, similar",
+    "འདྲེ": "ghost",
+    "འདྲེས": "mixed",
+    "འབྲེལ": "connect",
+    "དྲ": "net (དྲ་བ)"
+   },
+   "decide": "partly",
+   "how": "འབྲེལ་བ ; འདྲ་པོ ; དྲ་རྒྱ ; འདྲེལ་བ -> འབྲེལ་བ (AUTO)"
+  },
+  {
+   "forms": {
+    "དྲན": "remember",
+    "དྲིན": "kindness",
+    "དྲང": "straight, honest",
+    "འདྲེན": "lead; invite",
+    "བྲན": "servant"
+   },
+   "decide": "yes",
+   "how": "བཀའ་དྲན / བཀའ་འདྲིན -> བཀའ་དྲིན (AUTO) ; དྲན་པ ; དྲང་པོ ; སྣེ་འདྲེན"
+  },
+  {
+   "forms": {
+    "སྨན": "medicine",
+    "དམན": "low, inferior",
+    "མན": "below (མན་ཆད); (མན་ངག instruction)"
+   },
+   "decide": "yes",
+   "how": "དམན་པ meaning doctor -> སྨན་པ (FLAG) ; སྨན་ཁང ; དམན་ཁང -> སྨན་ཁང (AUTO) ; སྨན་ངག -> མན་ངག (AUTO)"
+  },
+  {
+   "forms": {
+    "དམར": "red",
+    "མར": "butter; down",
+    "དམག": "army",
+    "མག": "(མག་པ son-in-law)"
+   },
+   "decide": "partly",
+   "how": "མར་པོ -> དམར་པོ (AUTO) ; butter lamp is མར་མེ ; དམག་མི ; མག་མི -> དམག་མི (AUTO)"
+  },
+  {
+   "forms": {
+    "སྔོན": "before; blue",
+    "སྔ": "early",
+    "ལྔ": "five",
+    "རྔ": "drum",
+    "མངོན": "evident",
+    "སྔར": "formerly",
+    "མངར": "sweet"
+   },
+   "decide": "partly",
+   "how": "སྔོན་ལ ; སྔ་དྲོ ; number frame -> ལྔ ; སྔ་བཅུ / རྔ་བཅུ -> ལྔ་བཅུ (AUTO) ; མངར་མོ ; མངོན་གསལ"
+  },
+  {
+   "forms": {
+    "དངུལ": "silver, money",
+    "རྔུལ": "sweat"
+   },
+   "decide": "yes",
+   "how": "རྔུལ + (ཁང|སྤྲོད|གཏོང|ཡོད|དགོས|ག་ཚོད|རྩིས) -> དངུལ ; དངུལ + (ཐོན|ནག) -> རྔུལ (FLAG)"
+  },
+  {
+   "forms": {
+    "དངོས": "real, actual",
+    "ངོས": "side, surface",
+    "ངོ": "face"
+   },
+   "decide": "yes",
+   "how": "དངོས་འཛིན -> ངོས་འཛིན (recognise) ; ངོས་གནས -> དངོས་གནས (really) ; དངོས་པོ, དངོས་ཡོད ; ངོ་ཤེས, ངོ་ཚ, ངོ་མ"
+  },
+  {
+   "forms": {
+    "ལག": "hand",
+    "ལགས": "polite particle; yes",
+    "ལེགས": "good"
+   },
+   "decide": "yes",
+   "how": "(རྒན|ཨ་མ|པ|ཨ་ཅག|ཇོ|སྐུ་ཞབས|name) + ལག + not པ -> ལགས ; ལགས་པ -> ལག་པ (hand) ; ལེག་པོ? no word: ལེགས་པོ ; ལག་སོ -> ལགས་སོ (AUTO) ; ཁ་ལགས -> ཁ་ལག (AUTO)"
+  },
+  {
+   "forms": {
+    "ལན": "answer; times",
+    "ལེན": "take",
+    "ལོན": "(years) passed; message",
+    "བློན": "minister",
+    "བླངས": "took"
+   },
+   "decide": "partly",
+   "how": "ལན་འདེབས / ལན་རྒྱག ; ལེན་འདེབས -> ལན་འདེབས (AUTO) ; ལོ + number + ལོན ; བློན་པོ"
+  },
+  {
+   "forms": {
+    "ཡག": "good",
+    "གཡག": "yak"
+   },
+   "decide": "yes",
+   "how": "གཡག་པོ -> ཡག་པོ (AUTO); ཡག + (ཤ|མར|རྭ) -> གཡག (FLAG)"
+  },
+  {
+   "forms": {
+    "གཡས": "right",
+    "ཡས": "upper (ཡས་མས)",
+    "གཡོན": "left",
+    "ཡོན": "fee; (ཡོན་ཏན quality)",
+    "གཡོག": "servant",
+    "ཡོག": "(ཡོག་རེད spoken)",
+    "འོག": "under"
+   },
+   "decide": "partly",
+   "how": "གཡས་གཡོན ; ཡོན་ཏན ; གཡོན་ཏན -> ཡོན་ཏན (AUTO) ; གཡོག་པོ ; འོག་ལ ; ཡོག་ལ -> འོག་ལ (FLAG)"
+  },
+  {
+   "forms": {
+    "དབྱར": "summer",
+    "གཡར": "borrow, lend",
+    "ཡར": "up"
+   },
+   "decide": "yes",
+   "how": "དབྱར་རྒྱས / གཡར་རྒྱས -> ཡར་རྒྱས (AUTO) ; ཡར་ཁ -> དབྱར་ཁ (FLAG) ; དངུལ + ཡར -> གཡར (FLAG)"
+  },
+  {
+   "forms": {
+    "དབྱིན": "(དབྱིན་ཇི English, དབྱིན་ཡིག)",
+    "ཡིན": "is",
+    "ཨིན": "(ཨིན་ཇི accepted variant)"
+   },
+   "decide": "yes",
+   "how": "ཡིན་ཇི -> དབྱིན་ཇི (AUTO) ; ཡིན་ཡིག / ཡིན་སྐད after a noun -> དབྱིན (FLAG)"
+  },
+  {
+   "forms": {
+    "དབྱེ": "divide (དབྱེ་བ)",
+    "ཡེ": "primordial (ཡེ་ཤེས)",
+    "དབྱངས": "melody; vowel",
+    "དབྱིངས": "expanse",
+    "དབྱིབས": "shape"
+   },
+   "decide": "partly",
+   "how": "དབྱེ་ཤེས -> ཡེ་ཤེས (AUTO) ; ཡེ་བ? -> དབྱེ་བ ; དབྱངས་ཅན ; ཆོས་དབྱིངས ; བཟོ་དབྱིབས"
+  },
+  {
+   "forms": {
+    "དབུ": "head (hon.)",
+    "དབུས": "centre; Ü",
+    "དབུལ": "poor",
+    "དབུགས": "breath",
+    "འབུལ": "offer",
+    "ཕུལ": "offered",
+    "འབུམ": "hundred thousand"
+   },
+   "decide": "partly",
+   "how": "དབུས་གཙང ; དབུལ་པོ, དབུལ་ཕོངས ; དབུ་མ ; དབུ་གཙང -> དབུས་གཙང (AUTO) ; དབུགས་གཏོང"
+  },
+  {
+   "forms": {
+    "རིག": "know; science (རིག་གནས culture)",
+    "རིགས": "kind; lineage (མི་རིགས)",
+    "རིས": "figure; region",
+    "རེས": "turn"
+   },
+   "decide": "yes",
+   "how": "མི་རིག -> མི་རིགས (AUTO) ; རིགས་གནས -> རིག་གནས (AUTO) ; ཚན་རིགས -> ཚན་རིག (AUTO) ; རིག་པ (awareness) vs རིགས་པ (reasoning): no ; རི་མོ, རིས་མེད, རེས་མོས"
+  },
+  {
+   "forms": {
+    "ལུགས": "system, tradition",
+    "ལུག": "sheep",
+    "ལུས": "body; left behind"
+   },
+   "decide": "partly",
+   "how": "ལུགས་སྲོལ ; ལུག་སྲོལ -> ལུགས་སྲོལ (AUTO) ; ལུས་པོ ; ལུག་ཤ"
+  },
+  {
+   "forms": {
+    "ཁྲིམས": "law",
+    "ཁྱིམ": "home",
+    "ཁྲི": "throne; ten thousand",
+    "ཁྲིད": "lead; teaching",
+    "ཁྱེར": "carry",
+    "ཁྱི": "dog"
+   },
+   "decide": "partly",
+   "how": "ཁྱིམས / ཁྲིམ -> ཁྲིམས or ཁྱིམ by the next word (ཁྲིམས་ལུགས, ཁྲིམས་ཁང ; ཁྱིམ་ཚང, ཁྱིམ་མཚེས) ; འགོ་ཁྲིད ; འགོ་ཁྲི -> འགོ་ཁྲིད (AUTO)"
+  },
+  {
+   "forms": {
+    "ཚང": "complete; nest, household",
+    "མཚང": "fault",
+    "ཚངས": "(ཚངས་པ Brahma)",
+    "ཚང་མ": "all"
+   },
+   "decide": "yes",
+   "how": "ཁྱིམ་མཚང -> ཁྱིམ་ཚང (AUTO) ; མཚང་མ -> ཚང་མ (AUTO) ; མཚང་འབྲུ"
+  },
+  {
+   "forms": {
+    "ཁྱེད": "you (polite)",
+    "ཁྱོད": "you (plain)",
+    "ཁྱད": "difference (ཁྱད་པར)"
+   },
+   "decide": "partly",
+   "how": "ཁྱད་རང -> ཁྱེད་རང (AUTO) ; ཁྱེད་པར -> ཁྱད་པར (AUTO) ; ཁྱེད/ཁྱོད is register (HON rules)"
+  },
+  {
+   "forms": {
+    "ཁམས": "realm; Kham; health (hon.)",
+    "ཁམ": "piece; (ཁམ་བུ apricot)",
+    "ཁབ": "needle; (རྒྱལ་ཁབ country)",
+    "ཁང": "house",
+    "གང": "which; full",
+    "གངས": "snow",
+    "སྒང": "ridge; (སྒང་ལ at the time)"
+   },
+   "decide": "partly",
+   "how": "རྒྱལ་ཁབ (country) and རྒྱལ་ཁམས (realm) are both words: no ; གང་རི -> གངས་རི (AUTO) ; ཁམས་བཟང ; སྐུ་ཁམས"
+  },
+  {
+   "forms": {
+    "རྩོམ": "compose",
+    "བརྩམས": "composed",
+    "རྩོད": "dispute",
+    "བརྩོན": "diligent",
+    "བཙོན": "prison",
+    "གཙོ": "main",
+    "བཙོ": "boil, cook"
+   },
+   "decide": "partly",
+   "how": "རྩོམ་པ་པོ, རྩོམ་ཡིག ; བརྩོན་འགྲུས ; བཙོན་ཁང ; གཙོ་བོ ; གཙོ་པོ -> གཙོ་བོ (AUTO) ; བརྩོན་ཁང -> བཙོན་ཁང (AUTO)"
+  },
+  {
+   "forms": {
+    "གཙང": "clean; Tsang",
+    "ཙང": "because (spoken)"
+   },
+   "decide": "yes",
+   "how": "auxiliary + གཙང -> ཙང (AUTO) ; གཙང་མ, གཙང་པོ, གཙང་སྦྲ"
+  },
+  {
+   "forms": {
+    "ཞུ": "ask, say (humble)",
+    "ཞུས": "asked",
+    "བཞུ": "melt",
+    "གཞུ": "bow",
+    "ཞུགས": "entered",
+    "བཞུགས": "sit, stay (hon.)"
+   },
+   "decide": "partly",
+   "how": "ག་ལེར་ཞུགས -> ག་ལེར་བཞུགས (AUTO) ; ཞུགས་གདན -> བཞུགས་གདན ; ནང་དུ་ཞུགས (entered) is correct"
+  },
+  {
+   "forms": {
+    "མཇལ": "meet (hon.)",
+    "འཇལ": "pay; measure",
+    "གཞལ": "measure; pay",
+    "ཞལ": "face, mouth (hon.)"
+   },
+   "decide": "yes",
+   "how": "དངུལ / བུ་ལོན / ཁྲལ + མཇལ -> འཇལ ; person (hon.) + འཇལ + (བྱུང|འཕྲད|ཁ) -> མཇལ ; མཇལ་ཁ ; ཞལ་མཇལ"
+  },
+  {
+   "forms": {
+    "མཇུག": "end, tail",
+    "འཇུག": "enter; apply",
+    "བཅུག": "put in; let",
+    "གཞུག": "rear"
+   },
+   "decide": "yes",
+   "how": "འཇུག་བསྡུ / འཇུག་སྒྲིལ -> མཇུག (AUTO) ; མཇུག་ཏུ ; རྗེས་འཇུག (suffix letter), སྔོན་འཇུག (prefix) fixed"
+  },
+  {
+   "forms": {
+    "འཇིག": "destroy (འཇིག་རྟེན world)",
+    "འཇིགས": "fear",
+    "ཞིག": "a; fell apart",
+    "བཤིག": "demolished"
+   },
+   "decide": "yes",
+   "how": "འཇིགས་རྟེན -> འཇིག་རྟེན (AUTO) ; འཇིག་སྣང / འཇིག་སྐྲག -> འཇིགས (AUTO) ; འཇིགས་མེད (name)"
+  },
+  {
+   "forms": {
+    "འཛམ": "(འཛམ་གླིང world)",
+    "འཇམ": "soft (འཇམ་དཔལ)",
+    "གླིང": "island, park",
+    "གླེང": "talk"
+   },
+   "decide": "yes",
+   "how": "འཇམ་གླིང -> འཛམ་གླིང (AUTO) ; འཛམ་དཔལ / འཛམ་དབྱངས -> འཇམ (AUTO) ; གླེང་མོལ ; བགྲོ་གླིང -> བགྲོ་གླེང (AUTO)"
+  },
+  {
+   "forms": {
+    "གཏོགས": "belong (མ་གཏོགས except)",
+    "རྟོགས": "realise",
+    "ལྟོགས": "hungry",
+    "རྟོག": "examine; thought",
+    "ལྡོག": "turn back"
+   },
+   "decide": "partly",
+   "how": "མ་རྟོགས + negative later -> མ་གཏོགས ; གྲོད་ཁོག + རྟོགས -> ལྟོགས ; རྣམ་རྟོག ; ཕྱིར་ལྡོག"
+  },
+  {
+   "forms": {
+    "རྟ": "horse",
+    "ལྟ": "look",
+    "སྟ": "(སྟ་རེ axe)"
+   },
+   "decide": "partly",
+   "how": "རྟ་པ, རྟ་ཞོན ; ལྟ་བ ; རྟ + སྐོར -> ལྟ (FLAG)"
+  },
+  {
+   "forms": {
+    "རྟག": "constant (རྟག་ཏུ, རྟག་པར)",
+    "རྟགས": "sign, mark",
+    "བརྟག": "examine",
+    "བཏགས": "tied; named",
+    "སྟག": "tiger",
+    "ཐག": "distance; rope"
+   },
+   "decide": "yes",
+   "how": "རྟགས་ཏུ / རྟགས་པར -> རྟག (AUTO, the particle shows it) ; མིང་བཏགས ; བརྟག་དཔྱད ; ཐག་རིང"
+  },
+  {
+   "forms": {
+    "དོན": "meaning",
+    "གདོན": "evil spirit",
+    "འདོན": "recite; take out",
+    "རྡོ": "stone",
+    "མདོ": "sutra",
+    "དོ": "two, pair; (དོ་དགོང tonight)"
+   },
+   "decide": "partly",
+   "how": "དོ་རྗེ -> རྡོ་རྗེ (AUTO) ; དོན་དག ; ཞལ་འདོན ; མདོ་སྡེ"
+  },
+  {
+   "forms": {
+    "བརྡ": "sign, signal (བརྡ་སྤྲོད grammar)",
+    "བདའ": "chase",
+    "བརྡབ": "smash",
+    "རྡ": "(rare)"
+   },
+   "decide": "yes",
+   "how": "བདའ་སྤྲོད / བརྡའ་སྤྲོད -> བརྡ་སྤྲོད (AUTO) ; བརྡ་ཆད ; བརྡ་ལན"
+  },
+  {
+   "forms": {
+    "སྡོད": "stay, sit",
+    "བསྡད": "stayed",
+    "སྡུག": "suffering; bad",
+    "སྡིག": "sin",
+    "སྡུད": "gather",
+    "བསྡུས": "gathered",
+    "སྡོམ": "sum; vow"
+   },
+   "decide": "partly",
+   "how": "སྐྱིད་སྡུགས -> སྐྱིད་སྡུག (AUTO) ; སྡུག་བསྔལ ; སྡིག་པ ; མདོར་བསྡུས"
+  },
+  {
+   "forms": {
+    "སྐྱིད": "happy",
+    "སྐྱོད": "go (hon.)",
+    "སྐྱོན": "fault",
+    "སྐྱོང": "protect, run",
+    "སྐྱབས": "refuge",
+    "སྐྱུར": "sour"
+   },
+   "decide": "partly",
+   "how": "སྐྱིད་པོ ; ཕེབས་སྐྱོད ; སྐྱོན་བརྗོད ; འཛིན་སྐྱོང ; སྐྱབས་འགྲོ ; རྒྱབ་འགྲོ -> སྐྱབས་འགྲོ (FLAG)"
+  },
+  {
+   "forms": {
+    "རྒྱབ": "back; (light verb, spoken)",
+    "སྐྱབས": "refuge",
+    "བརྒྱ": "hundred",
+    "བརྒྱད": "eight",
+    "རྒྱ": "extent; (རྒྱ་གར India, རྒྱ་ནག China)",
+    "རྒྱུན": "stream (རྒྱུན་དུ always)",
+    "རྒྱན": "ornament"
+   },
+   "decide": "partly",
+   "how": "སྐྱབས་སྐྱོར -> རྒྱབ་སྐྱོར (AUTO) ; number frames (NEW-NUM-15) ; རྒྱན་དུ -> རྒྱུན་དུ (FLAG: རྒྱན་དུ་བཀོད is correct) ; མཛེས་རྒྱན"
+  },
+  {
+   "forms": {
+    "དཀོན": "rare (དཀོན་མཆོག)",
+    "བཀོད": "arranged, wrote",
+    "འགོད": "arrange (pres.)",
+    "འགྱོད": "regret",
+    "བཀོལ": "used",
+    "འཁོལ": "boil"
+   },
+   "decide": "partly",
+   "how": "དཀོན་པོ ; བཀོད་པ ; འགྱོད་པ ; བཀོལ་སྤྱོད ; བཀོན་མཆོག / དཀོན་ཆོག -> དཀོན་མཆོག (AUTO)"
+  },
+  {
+   "forms": {
+    "འཁོར": "turn; wheel; retinue",
+    "སྐོར": "about; circle",
+    "བསྐོར": "circled",
+    "སྒོར": "round; (སྒོར་མོ money)"
+   },
+   "decide": "partly",
+   "how": "genitive + (བསྐོར|སྒོར) + ལ -> སྐོར ; འཁོར་ལོ ; སྐོར་བ ; དངུལ་སྒོར"
+  },
+  {
+   "forms": {
+    "རྗེ": "lord",
+    "བརྗེ": "exchange",
+    "རྗེས": "after; trace",
+    "བརྗེད": "forget",
+    "བརྗོད": "say, express"
+   },
+   "decide": "yes",
+   "how": "ཞེས/ཅེས + བརྗེད -> བརྗོད (AUTO) ; བརྗོད + སོང / བཞག after a pronoun and no quote -> བརྗེད (FLAG) ; རྗེས་སུ ; བརྗེ་པོ"
+  },
+  {
+   "forms": {
+    "སྤྲོད": "give (pres.)",
+    "སྤྲད": "gave",
+    "འཕྲད": "meet",
+    "འཕྲོད": "(འཕྲོད་བསྟེན health)",
+    "ཕྲད": "particle; meet"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM ; ཐུག་འཕྲད ; སྤྲོད་བསྟེན -> འཕྲོད་བསྟེན (AUTO)"
+  },
+  {
+   "forms": {
+    "སྤྲུལ": "emanate (སྤྲུལ་སྐུ)",
+    "སྦྲུལ": "snake",
+    "འཕྲུལ": "magic; machine (འཕྲུལ་འཁོར)"
+   },
+   "decide": "yes",
+   "how": "སྦྲུལ་སྐུ -> སྤྲུལ་སྐུ (AUTO) ; སྤྲུལ་འཁོར / སྤྲུལ་ཆས -> འཕྲུལ (AUTO) ; སྦྲུལ་ལོ"
+  },
+  {
+   "forms": {
+    "ཕྲུག": "child (སློབ་ཕྲུག)",
+    "ཕྲག": "shoulder; (བཅུ་ཕྲག decade)",
+    "ཕྲན": "small",
+    "འཕྲིན": "message (འཕྲིན་ལས / ཕྲིན་ལས)"
+   },
+   "decide": "partly",
+   "how": "སློབ་ཕྲག / སློབ་ཕྲུགས -> སློབ་ཕྲུག (AUTO) ; ཕྲུ་གུ ; ཕུ་གུ accepted (spoken)"
+  },
+  {
+   "forms": {
+    "པར": "print, photo; nominaliser + ར",
+    "བར": "between; until; nominaliser + ར",
+    "དཔར": "print (དཔར་ཁང)",
+    "སྤར": "raise; fist",
+    "འབར": "burn",
+    "ཕར": "away"
+   },
+   "decide": "partly",
+   "how": "པ/བ rule for པར/བར after a verb ; པར and དཔར are both written for print/photo (GUARD) ; ཕར་ཚུར ; མེ་འབར"
+  },
+  {
+   "forms": {
+    "དཔེ": "example; book (དཔེ་ཆ)",
+    "འཕེལ": "increase",
+    "སྤེལ": "spread (tr.)",
+    "དཔལ": "glory",
+    "དཔའ": "brave"
+   },
+   "decide": "partly",
+   "how": "དཔེར་ན (for example) ; དཔེ་ན / དཔེར་ནས -> དཔེར་ན (AUTO) ; འཕེལ་རྒྱས ; དཔལ་འབྱོར ; དཔའ་བོ"
+  },
+  {
+   "forms": {
+    "འོད": "light",
+    "འོག": "under",
+    "འོང": "come (written)",
+    "འོས": "worthy; (འོས་བསྡུ election)"
+   },
+   "decide": "partly",
+   "how": "འོད་ཟེར ; འོས་འཚམས ; འོག་ཏུ"
+  },
+  {
+   "forms": {
+    "འབྲས": "rice; result",
+    "འབྲུ": "grain",
+    "འབུ": "insect",
+    "བུ": "son",
+    "ཕུ": "upper valley; (ཕུ་བོ elder brother)"
+   },
+   "decide": "partly",
+   "how": "འབྲས་བུ ; རྒྱུ་འབྲས ; འབུ་སྲིན"
+  },
+  {
+   "forms": {
+    "བོད": "Tibet",
+    "འབོད": "call",
+    "བོན": "Bön",
+    "བོས": "called"
+   },
+   "decide": "partly",
+   "how": "བོད་པ, བོད་སྐད, བོད་ཡིག ; སྐད་འབོད ; བོན་པོ"
+  },
+  {
+   "forms": {
+    "ཕོ": "male",
+    "འཕོ": "shift, transfer (འཕོ་བ)",
+    "སྤོ": "move (གནས་སྤོ)",
+    "སྤོས": "incense; moved",
+    "ཕོད": "dare; (སང་ཕོད next year)"
+   },
+   "decide": "partly",
+   "how": "གནས་ཕོ -> གནས་སྤོ (AUTO) ; ཕོ་མོ ; ཕོ་བ (stomach) ; སྤོས་དཀར"
+  },
+  {
+   "forms": {
+    "གཤིས": "nature (གནམ་གཤིས weather)",
+    "ཤིས": "(བཀྲ་ཤིས)",
+    "ཤི": "die",
+    "གཤེགས": "go; pass away (hon.)"
+   },
+   "decide": "yes",
+   "how": "གནམ་ཤིས -> གནམ་གཤིས (AUTO) ; བཀྲ་གཤིས / བཀྲ་ཤི -> བཀྲ་ཤིས (AUTO) ; གཤིས་ཀ"
+  },
+  {
+   "forms": {
+    "གློག": "electricity (གློག་བརྙན film, གློག་ཀླད computer)",
+    "ཀློག": "read",
+    "བཀླགས": "read (past)"
+   },
+   "decide": "yes",
+   "how": "ཀློག་བརྙན / ཀློག་ཀླད -> གློག (AUTO) ; དེབ + གློག -> ཀློག (FLAG)"
+  },
+  {
+   "forms": {
+    "བརྙན": "image (གློག་བརྙན, བརྙན་འཕྲིན TV)",
+    "སྙན": "pleasant; ear (hon.) (སྙན་ངག poetry)",
+    "བསྙེན": "approach (བསྙེན་གནས)",
+    "གཉན": "fierce"
+   },
+   "decide": "yes",
+   "how": "གློག་སྙན -> གློག་བརྙན (AUTO) ; བརྙན་ངག -> སྙན་ངག (AUTO) ; སྙན་པོ ; སྙན་ཞུ"
+  },
+  {
+   "forms": {
+    "སྙིང": "heart (སྙིང་རྗེ, སྙིང་པོ)",
+    "རྙིང": "old (རྙིང་པ, རྙིང་མ)"
+   },
+   "decide": "yes",
+   "how": "རྙིང་རྗེ / རྙིང་པོ / རྙིང་སྟོབས -> སྙིང (AUTO) ; སྙིང་པ after གསར / དེབ / ཁང -> རྙིང་པ (FLAG)"
+  },
+  {
+   "forms": {
+    "གླུ": "song",
+    "ཀླུ": "naga",
+    "བླུ": "ransom",
+    "སླུ": "deceive"
+   },
+   "decide": "yes",
+   "how": "ཀླུ་གཞས / ཀླུ་དབྱངས -> གླུ (AUTO) ; གླུ་སྒྲུབ -> ཀླུ་སྒྲུབ (AUTO) ; མགོ་སྐོར་སླུ"
+  },
+  {
+   "forms": {
+    "ཀླད": "above; brain (ཀླད་པ); zero (ཀླད་ཀོར)",
+    "སླད": "after; for (སླད་དུ)",
+    "བསླད": "adulterated",
+    "གླད": "(variant)"
+   },
+   "decide": "partly",
+   "how": "གློག་གླད / གློག་སླད -> གློག་ཀླད (AUTO) ; སླད་དུ"
+  },
+  {
+   "forms": {
+    "སླེབས": "arrived",
+    "སླེབ": "arrive (pres.)",
+    "ལེབ": "flat"
+   },
+   "decide": "partly",
+   "how": "སླེབ + སོང / བྱུང / པ་རེད -> སླེབས (FLAG; VERB-STEM)"
+  },
+  {
+   "forms": {
+    "ཟླ": "moon, month",
+    "སླ": "easy (ལས་སླ་པོ)",
+    "བླ": "upper; (བླ་མ)",
+    "ཟླ་བ": "moon; month; Dawa (name)"
+   },
+   "decide": "yes",
+   "how": "ལས་ཟླ་པོ -> ལས་སླ་པོ (AUTO) ; སླ་བ + ordinal / number -> ཟླ་བ (FLAG) ; ཟླ་མ -> བླ་མ (FLAG)"
+  },
+  {
+   "forms": {
+    "ཧ་ཅང": "very",
+    "ཧ་གོ": "understand",
+    "ཧ་ལས": "be amazed",
+    "ཧ་ལམ": "about"
+   },
+   "decide": "yes",
+   "how": "ཧ་ཆང / ཧ་ཅངས -> ཧ་ཅང (AUTO) ; ཧ་ཀོ / ཧ་མགོ -> ཧ་གོ (AUTO) ; ཧ་ལེས -> ཧ་ལས (AUTO)"
+  },
+  {
+   "forms": {
+    "ཞེ": "heart, mind (ཞེ་སྡང, ཞེ་ས honorific, ཞེ་དྲགས very)",
+    "ཞེས": "quotative",
+    "ཞེད": "fear (ཞེད་སྣང)"
+   },
+   "decide": "yes",
+   "how": "ཞེས་ས -> ཞེ་ས (AUTO) ; ཞེད་དྲགས / ཞེས་དྲགས -> ཞེ་དྲགས (AUTO) ; ཞེ་སྣང -> ཞེད་སྣང (AUTO)"
+  },
+  {
+   "forms": {
+    "ཁུངས": "source (འབྱུང་ཁུངས, ལས་ཁུངས)",
+    "ཁུང": "hole (སྣ་ཁུང)",
+    "ཁུག": "corner; (ཁུག་མ bag)"
+   },
+   "decide": "yes",
+   "how": "ལས་ཁུང / འབྱུང་ཁུང -> ཁུངས (AUTO) ; སྣ་ཁུངས -> སྣ་ཁུང (AUTO)"
+  },
+  {
+   "forms": {
+    "གཟིགས": "see (hon.)",
+    "གཟིག": "leopard",
+    "གཟིམ": "sleep (hon.)"
+   },
+   "decide": "partly",
+   "how": "honorific subject + གཟིག + (སོང|གི|པ) -> གཟིགས (FLAG) ; གཟིམ་ཁང"
+  },
+  {
+   "forms": {
+    "མིང": "name",
+    "མིག": "eye",
+    "མི": "person"
+   },
+   "decide": "partly",
+   "how": "མིག + ལ + … + ཟེར (called) -> མིང (FLAG) ; མིག་ཤེལ (glasses)"
+  },
+  {
+   "forms": {
+    "ལམ": "road",
+    "ལམ་སེང": "at once",
+    "བླ་མ": "lama",
+    "ལ་མ": "(typo)"
+   },
+   "decide": "yes",
+   "how": "ལ་མ / བླ་མ་ confusion: ལ་མ after an honorific word -> བླ་མ (FLAG) ; ལམ་སང -> ལམ་སེང (AUTO)"
+  },
+  {
+   "forms": {
+    "བསྡད": "stayed, sat",
+    "བསྡོད": "(wrong)",
+    "སྡོད": "stay"
+   },
+   "decide": "yes",
+   "how": "བསྡོད -> སྡོད or བསྡད (FLAG; བསྡོད is not a standard form)"
+  },
+  {
+   "forms": {
+    "འབྱེད": "open, divide (pres.)",
+    "ཕྱེ": "opened",
+    "དབྱེ": "(fut.; དབྱེ་བ division)",
+    "ཕྱེས": "open! (imp.)"
+   },
+   "decide": "partly",
+   "how": "VERB-STEM"
+  },
+  {
+   "forms": {
+    "གནས": "place; stay",
+    "ནས": "from; barley",
+    "ནད": "illness",
+    "གནད": "key point (གནད་དོན)"
+   },
+   "decide": "partly",
+   "how": "གནད་དོན / གནས་ཚུལ ; ནད་པ ; གནས་དོན -> གནད་དོན (FLAG) ; ནས་ཚུལ -> གནས་ཚུལ (AUTO)"
+  },
+  {
+   "forms": {
+    "འཆམ": "agree; ritual dance",
+    "འཚམས": "fitting",
+    "མཚམས": "boundary",
+    "ཆམ": "(ཆམ་པ a cold)"
+   },
+   "decide": "partly",
+   "how": "ཆམ་པ ; འཆམ་མཐུན ; འོས་འཚམས ; ས་མཚམས"
+  },
+  {
+   "forms": {
+    "ཆུང": "small",
+    "ཆུ": "water",
+    "ཆུད": "enter; (ཆུད་ཟོས waste)",
+    "བཅུད": "essence"
+   },
+   "decide": "partly",
+   "how": "ཆུང་ཆུང ; ཆུ་ཚོད ; ཆུད་ཟོས ; ཆུ་ཟོས -> ཆུད་ཟོས (AUTO)"
+  },
+  {
+   "forms": {
+    "གོང": "above; price",
+    "གོང་མ": "superior",
+    "དགོང": "evening",
+    "སྒོང": "(སྒོ་ང egg)",
+    "འགོང": "(rare)"
+   },
+   "decide": "partly",
+   "how": "གོང་ཚད (price) ; no rule for དགོང ; སྒོང་ང / སྒོ་ང both written"
+  },
+  {
+   "forms": {
+    "གསོལ་ཇ": "tea (hon.)",
+    "ཇ": "tea",
+    "ཆ": "part; pair",
+    "ཆས": "things, clothes",
+    "བཅས": "together with",
+    "བཅོས": "fix; treat",
+    "ཆོས": "dharma"
+   },
+   "decide": "partly",
+   "how": "དང་བཅོས -> དང་བཅས (FLAG) ; སྨན་བཅོས ; བཟོ་བཅོས ; གྱོན་ཆས ; ཆོས་ལུགས"
+  },
+  {
+   "forms": {
+    "ཚོགས": "assembly, meeting",
+    "འཚོགས": "assemble",
+    "ཚོག": "(wrong)",
+    "ཚོང": "trade"
+   },
+   "decide": "yes",
+   "how": "ཚོག་འདུ / སྤྱི་ཚོག -> ཚོགས (AUTO) ; ཚོགས་འདུ་ཚོགས / འཚོགས both written"
+  },
+  {
+   "forms": {
+    "ཕྱོགས": "direction, side",
+    "ཕྱོག": "(wrong)",
+    "མཆོག": "supreme"
+   },
+   "decide": "yes",
+   "how": "ཕྱོག -> ཕྱོགས (AUTO; ཕྱོག is not a word)"
+  },
+  {
+   "forms": {
+    "ཁ་པར": "telephone",
+    "ཁ་བྱང": "address",
+    "ཁ་སང": "yesterday",
+    "ཁ་ཤས": "some",
+    "ཁ་ལག": "food"
+   },
+   "decide": "yes",
+   "how": "ཁ་བར / ཁ་སྤར -> ཁ་པར ; ཁ་སངས -> ཁ་སང ; ཁ་ཤེས -> ཁ་ཤས ; ཁ་ལགས -> ཁ་ལག (all AUTO)"
+  }
+ ]
+}

@@ -1,0 +1,647 @@
+{
+ "_about": "Guard lists for the Tibetan rule layer. 'verified_live' entries were reproduced by running applyTibetanRuleFixes() from the tib-false-alarms worktree on 2026-11-11. Other entries are from general knowledge and need the native reviewer.",
+ "final_lookalike_words": {
+  "_use": "NEW-GUARD-01. [syllable before, last syllable]. The last syllable looks like a sentence-final statement/question particle but the pair is a noun. '*' = any syllable before.",
+  "verified_live": [
+   [
+    "ཀྲུང",
+    "གོ",
+    "China"
+   ],
+   [
+    "འཁོར",
+    "ལོ",
+    "wheel"
+   ],
+   [
+    "ཁ",
+    "ལོ",
+    "steering"
+   ],
+   [
+    "ཡི",
+    "དམ",
+    "yidam deity"
+   ],
+   [
+    "ཐུགས",
+    "དམ",
+    "practice, commitment (hon.)"
+   ],
+   [
+    "ཕྱག",
+    "དམ",
+    "seal (hon.)"
+   ],
+   [
+    "བཀའ",
+    "དམ",
+    "strict order"
+   ],
+   [
+    "བུ",
+    "རམ",
+    "brown sugar"
+   ],
+   [
+    "མི",
+    "རོ",
+    "corpse"
+   ],
+   [
+    "ཁ",
+    "རོ",
+    "taste in the mouth"
+   ],
+   [
+    "བཟི",
+    "རོ",
+    "drunk state"
+   ],
+   [
+    "བ",
+    "རོ",
+    "ཁ་བ་རོ etc."
+   ],
+   [
+    "ཁྱི",
+    "སོ",
+    "dog tooth"
+   ],
+   [
+    "མཆེ",
+    "སོ",
+    "fang"
+   ],
+   [
+    "ཞལ",
+    "ངོ",
+    "face (hon.); steward"
+   ],
+   [
+    "མི",
+    "ངོ",
+    "person, face"
+   ],
+   [
+    "ལོ",
+    "ངོ",
+    "year (count)"
+   ]
+  ],
+  "unverified_more": [
+   [
+    "ཏི",
+    "ལོ",
+    "Tilopa"
+   ],
+   [
+    "སྐྱེ",
+    "ལོ",
+    "birth year"
+   ],
+   [
+    "མི",
+    "ལོ",
+    "human year"
+   ],
+   [
+    "ན",
+    "ལོ",
+    "age"
+   ],
+   [
+    "ཕུང",
+    "རོ",
+    "corpse"
+   ],
+   [
+    "བྲོ",
+    "རོ",
+    "taste"
+   ],
+   [
+    "ཕུད",
+    "རོ",
+    "leftover"
+   ],
+   [
+    "ཚིལ",
+    "རོ",
+    "dregs"
+   ],
+   [
+    "ཨ",
+    "སོ",
+    "tooth (child word)"
+   ],
+   [
+    "བ",
+    "སོ",
+    "ivory"
+   ],
+   [
+    "གླང",
+    "སོ",
+    "tusk"
+   ],
+   [
+    "ཁ",
+    "སོ",
+    "teeth"
+   ],
+   [
+    "མདུན",
+    "སོ",
+    "front tooth"
+   ],
+   [
+    "འགྲམ",
+    "སོ",
+    "molar"
+   ],
+   [
+    "གདོང",
+    "ངོ",
+    "face"
+   ],
+   [
+    "ཚེས",
+    "ངོ",
+    "date"
+   ],
+   [
+    "དོན",
+    "ངོ",
+    "in fact"
+   ],
+   [
+    "ཁ",
+    "དོ",
+    "pair of mouths / edges"
+   ],
+   [
+    "ཆ",
+    "དོ",
+    "one pair"
+   ],
+   [
+    "སྒོ",
+    "ངོ",
+    "doorway"
+   ],
+   [
+    "ཟླ",
+    "ངོ",
+    "month (count)"
+   ],
+   [
+    "དམ",
+    "དམ",
+    "tight (reduplicated)"
+   ],
+   [
+    "ཨ",
+    "ལོ",
+    "boy (Amdo)"
+   ],
+   [
+    "ཨ",
+    "རོ",
+    "hello (Amdo/Kham)"
+   ],
+   [
+    "རྡོ",
+    "རམ",
+    "stone fragments"
+   ],
+   [
+    "བྱེ",
+    "རམ",
+    "sugar (crystal)"
+   ],
+   [
+    "སྐུ",
+    "གམ",
+    "near (hon.)"
+   ],
+   [
+    "ཉེ",
+    "གམ",
+    "vicinity"
+   ],
+   [
+    "ནམ",
+    "ནམ",
+    "always (ནམ་ནམ་ཞག་ཞག)"
+   ]
+  ],
+  "single_syllable_nouns_never_particles_after_a_noun_or_genitive": [
+   "རོ",
+   "སོ",
+   "ངོ",
+   "ལོ",
+   "དོ",
+   "གོ",
+   "དམ",
+   "རམ",
+   "གམ",
+   "ནམ",
+   "སམ"
+  ],
+  "better_fix": "Fire the sentence-final particle rule only when the syllable before it is a verb stem (verb table), an auxiliary (ཡིན ཡོད རེད འདུག མེད མིན ལགས སོང བྱུང གྱུར འགྱུར མཛད གནང ཞུ ཞུས གསུངས བཞུགས ཕེབས), a verb + པ/བ nominaliser (…པའོ), or an adjective stem. After a genitive (འི གི ཀྱི གྱི), a noun, a number or a name: do nothing."
+ },
+ "gi_words": {
+  "_use": "NEW-GUARD-02. གི after an open syllable that is NOT a genitive.",
+  "verified_live": [
+   [
+    "ཡ",
+    "གི",
+    "up there"
+   ],
+   [
+    "མ",
+    "གི",
+    "down there (not after ཨ)"
+   ],
+   [
+    "ག",
+    "གི",
+    "which"
+   ],
+   [
+    "ཕ",
+    "གི",
+    "that over there (changed when not followed by an auxiliary-like syllable)"
+   ]
+  ],
+  "gi_before": [
+   [
+    "གི",
+    "གུ",
+    "name of the vowel sign i"
+   ]
+  ],
+  "unverified_more": [
+   [
+    "ཡ",
+    "ཀི",
+    "variant spelling of ཡ་གི"
+   ],
+   [
+    "ཕ",
+    "ཀི",
+    "variant"
+   ],
+   [
+    "མ",
+    "ཀི",
+    "variant"
+   ],
+   [
+    "སྤྱང",
+    "ཀི",
+    "wolf (ཀི is part of the word)"
+   ]
+  ]
+ },
+ "yang_word_seconds": {
+  "_use": "NEW-GUARD-03. Second syllables of words that start with ཡང. If next is one of these, ཡང is not the concessive.",
+  "verified_live": [
+   "སྲིད",
+   "རྩེ",
+   "ཐོག",
+   "མེས",
+   "སྟེང",
+   "སྒོས"
+  ],
+  "already_in_code": [
+   "བསྐྱར",
+   "ན",
+   "ཡང",
+   "དག",
+   "སྤེལ",
+   "ཙམ",
+   "པོ",
+   "ཆེན",
+   "འཛོམས",
+   "སྐྱིད"
+  ],
+  "unverified_more": [
+   "ཚ",
+   "སྙིང",
+   "གསང",
+   "ཟབ",
+   "ལྕི",
+   "སེ",
+   "ཞུན",
+   "ཏིག",
+   "ཕུར",
+   "ལྡོག",
+   "སོས",
+   "ཁྲོད",
+   "མོ",
+   "ཅན",
+   "ཐང",
+   "ལེ",
+   "རབ"
+  ]
+ },
+ "imperative_gyis_followers": [
+  "ཤིག",
+  "ཅིག",
+  "ཞིག",
+  "དང",
+  "ཨང"
+ ],
+ "second_suffix_sa_words": {
+  "_use": "NEW-PART-20. Common words with final ས after ག ང བ མ (or simple ས). If the text has the word WITHOUT ས and the following particle is the form that is right after ས (ཀྱི ཀྱིས ཀྱང སུ ཤིང ཏེ སོ སམ), suggest adding ས to the word instead of changing the particle.",
+  "bare_form_is_not_a_word_AUTO": [
+   "རྣམས",
+   "སེམས",
+   "ཕྱོགས",
+   "ཐུགས",
+   "ཚོགས",
+   "དངོས",
+   "གཟུགས",
+   "གྲོགས",
+   "དམིགས",
+   "ལེགས",
+   "སྟོབས",
+   "ཁམས",
+   "ཁྲིམས",
+   "གཟིགས",
+   "གསུངས",
+   "བཞུགས",
+   "ཕེབས",
+   "སླེབས",
+   "གྲངས",
+   "དབྱངས",
+   "སངས",
+   "གངས",
+   "ཐམས",
+   "བསམས",
+   "བྱམས",
+   "ཉམས",
+   "ཁུངས",
+   "དབུགས",
+   "ལྕགས",
+   "སྐབས",
+   "བགེགས"
+  ],
+  "both_forms_are_words_FLAG": [
+   [
+    "ལུག",
+    "ལུགས"
+   ],
+   [
+    "རིག",
+    "རིགས"
+   ],
+   [
+    "ཐབ",
+    "ཐབས"
+   ],
+   [
+    "ནག",
+    "ནགས"
+   ],
+   [
+    "རྟག",
+    "རྟགས"
+   ],
+   [
+    "ལག",
+    "ལགས"
+   ],
+   [
+    "ཚིག",
+    "ཚིགས"
+   ],
+   [
+    "རོག",
+    "རོགས"
+   ],
+   [
+    "གནང",
+    "གནངས"
+   ],
+   [
+    "དགོང",
+    "དགོངས"
+   ],
+   [
+    "གང",
+    "གངས"
+   ],
+   [
+    "ཐོག",
+    "ཐོགས"
+   ],
+   [
+    "འཇིག",
+    "འཇིགས"
+   ],
+   [
+    "ཁུང",
+    "ཁུངས"
+   ],
+   [
+    "སྐྱེ",
+    "སྐྱེས"
+   ],
+   [
+    "རྒྱ",
+    "རྒྱས"
+   ],
+   [
+    "ཤེ",
+    "ཤེས"
+   ],
+   [
+    "ལ",
+    "ལས"
+   ],
+   [
+    "དུ",
+    "དུས"
+   ],
+   [
+    "ན",
+    "ནས"
+   ]
+  ]
+ },
+ "pa_ba_people": {
+  "_use": "NEW-PART-14. Person / origin / occupation words in པ or བ that do not follow the verb-stem rule. Never 'correct' them with CASE-14.",
+  "list": [
+   "ལྷ་ས་པ",
+   "ཁམས་པ",
+   "གཙང་པ",
+   "དབུས་པ",
+   "ཨ་མདོ་བ",
+   "ཤར་པ",
+   "འབྲོག་པ",
+   "ཞིང་པ",
+   "རྒྱ་གར་བ",
+   "བལ་པོ",
+   "བོད་པ",
+   "ཚོང་པ",
+   "གྲྭ་པ",
+   "སྔགས་པ",
+   "མཁས་པ",
+   "ནང་པ",
+   "ཕྱི་པ",
+   "བོན་པོ",
+   "རྟ་པ",
+   "དམག་མི",
+   "རོང་པ",
+   "ལྷོ་པ",
+   "མོན་པ",
+   "གསར་པ",
+   "རྙིང་པ",
+   "ཀརྨ་པ",
+   "སྟོད་པ",
+   "ཧོར་པ"
+  ]
+ },
+ "colloquial_final_particles": {
+  "_use": "NEW-PART-26. Legal at a sentence end after a verb/auxiliary (spoken register).",
+  "list": [
+   "པ",
+   "པཱ",
+   "ག",
+   "གཱ",
+   "ང",
+   "ངཱ",
+   "ཡ",
+   "ཨ",
+   "ད",
+   "ཤག",
+   "ཨང",
+   "ལགས",
+   "པས",
+   "གས",
+   "ངས",
+   "བས",
+   "ཟེར",
+   "ཟེ",
+   "ཟ",
+   "གིས",
+   "ཀྱིས",
+   "གྱིས",
+   "ཨེ",
+   "ཡོང",
+   "ཀོ"
+  ]
+ },
+ "spoken_spellings_accept": [
+  [
+   "ཡོག་རེད",
+   "ཡོད་རེད"
+  ],
+  [
+   "ཡོག་མ་རེད",
+   "ཡོད་མ་རེད"
+  ],
+  [
+   "ཞག",
+   "བཞག (auxiliary)"
+  ],
+  [
+   "འདི་འདྲས",
+   "འདི་འདྲ"
+  ],
+  [
+   "ག་འདྲས",
+   "ག་འདྲ"
+  ],
+  [
+   "ཕུ་གུ",
+   "ཕྲུ་གུ"
+  ],
+  [
+   "ཐུགས་ཆེ",
+   "ཐུགས་རྗེ་ཆེ"
+  ],
+  [
+   "ཨིན་ཇི",
+   "དབྱིན་ཇི"
+  ],
+  [
+   "པཱ་ལགས",
+   "པ་ལགས"
+  ],
+  [
+   "མིན་འདུག",
+   "མི་འདུག"
+  ]
+ ],
+ "whether_or_not_pairs": {
+  "_use": "NEW-PART-15. Not negation errors.",
+  "pairs": [
+   "ཡོད་མེད",
+   "ཡིན་མིན",
+   "རེད་མ་རེད",
+   "འདུག་མི་འདུག",
+   "ཡོད་དང་མེད",
+   "ཡིན་དང་མིན"
+  ],
+  "pattern": "X་མ་X with the same syllable on both sides (ཕྱིན་མ་ཕྱིན, ཤེས་མ་ཤེས, གོ་མ་གོ); V་མིན (འགྲོ་མིན); A་མ་B set phrases (ར་མ་ལུག, རྒྱ་མ་བོད)"
+ },
+ "numbers_never_touch": {
+  "_use": "NEW-NUM guards. Number connectors are also ordinary words.",
+  "connector_lookalikes": {
+   "ང": "I (ང་གཅིག་པུ = I alone)",
+   "སོ": "tooth; each (སོ་སོ)",
+   "རེ": "each (རེ་རེ, རེ་གཉིས)",
+   "དོན": "meaning (དོན་གཅིག = same meaning)",
+   "གོ": "understand; position",
+   "རྩ": "root, vein",
+   "ཞེ": "heart (ཞེ་སྡང)",
+   "གྱ": "(rare)"
+  },
+  "classical_rtsa_everywhere": [
+   "སུམ་ཅུ་རྩ་གསུམ",
+   "བརྒྱད་ཅུ་རྩ་བཞི",
+   "བཞི་བཅུ་རྩ་གཉིས",
+   "དྲུག་ཅུ་རྩ་བཞི",
+   "ལྔ་བཅུ་རྩ་ལྔ"
+  ],
+  "units": [
+   "ཁྲི་ཚོ",
+   "སྟོང་ཚོ"
+  ],
+  "approximation_pairs_ok": [
+   "གཉིས་གསུམ",
+   "གསུམ་བཞི",
+   "བཞི་ལྔ",
+   "ལྔ་དྲུག",
+   "དྲུག་བདུན",
+   "བདུན་བརྒྱད",
+   "བརྒྱད་དགུ"
+  ]
+ },
+ "ellipsis": {
+  "_use": "NEW-PUNCT-05. Three or more tsheg in a row are an ellipsis. Do not collapse.",
+  "pattern": "་{3,}"
+ },
+ "marks_to_strip_before_matching": {
+  "_use": "NEW-PUNCT-10/11.",
+  "combining": [
+   "༵",
+   "༷"
+  ],
+  "prefix": [
+   "༸"
+  ],
+  "invisible": [
+   "​",
+   "‌",
+   "‍",
+   "⁠",
+   "﻿",
+   "­"
+  ]
+ }
+}

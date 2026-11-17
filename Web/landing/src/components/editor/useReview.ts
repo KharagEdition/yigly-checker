@@ -15,7 +15,7 @@ import type { Editor } from "@tiptap/react";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { apiClient, ApiError } from "@/lib/api-client";
-import type { Correction, ReportedSuggestion } from "@/lib/api-types";
+import type { Correction, PossibleIssue, ReportedSuggestion } from "@/lib/api-types";
 import { languageOf, track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { countWords } from "@/lib/words";
@@ -28,6 +28,10 @@ export interface ReviewIssue extends DrawnIssue {
   original: string;
   suggestion: string;
   explanation: string;
+  /** A rule is unsure here: shown as a possible issue, never part of "Accept all". */
+  possible?: boolean;
+  /** Possible issue: every replacement offered (the first is `suggestion`); empty = advice only. */
+  options?: string[];
   /** The check that found it (absent for results restored from this device). */
   check?: Pick<FeedbackTarget, "requestId" | "model" | "provider" | "language">;
 }
@@ -55,6 +59,8 @@ interface Stored {
   o: string;
   r: string;
   x: string;
+  /** Possible issue (a rule is unsure): its options. */
+  alt?: string[];
 }
 
 const CACHE_KEY = "yigly.reviewCache.v1";
@@ -162,7 +168,9 @@ function toIssue(block: Block, st: Stored, check?: ReviewIssue["check"]): Review
     id: `i${++nextId}`,
     from: posAt(block, st.s),
     to: posAt(block, st.e),
-    kind: st.type === "word_choice" ? "clarity" : "correctness",
+    kind: st.type === "word_choice" || st.alt ? "clarity" : "correctness",
+    possible: st.alt ? true : undefined,
+    options: st.alt,
     type: st.type,
     severity: SEVERITY[st.type] ?? "medium",
     original: st.o,
@@ -328,7 +336,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           if (!result.fromDevice) opts.current.onCharged(countWords(text).billable);
           language = result.language || language;
           const check = { requestId: result.requestId, model: result.meta?.model, provider: result.meta?.provider, language: result.language };
-          shown += applyResult(editor, batch, text, result.corrections, check);
+          shown += applyResult(editor, batch, text, result.corrections, check, result.possibleIssues ?? []);
           batch.forEach((t) => checked.current.add(t));
           inputs.push(text);
           outputs.push(describeCorrections(result.corrections));
@@ -357,7 +365,13 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   );
 
   /** Shows a request's suggestions; returns how many it put on screen. */
-  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"]): number {
+  function applyResult(ed: Editor, batch: string[], text: string, corrections: Correction[], check: ReviewIssue["check"], possible: PossibleIssue[] = []): number {
+    // A possible issue is drawn like a correction whose replacement is its first option (or the text itself
+    // when it is advice only); `alt` marks it and carries every option.
+    const items: Array<Correction & { alt?: string[] }> = [
+      ...corrections,
+      ...possible.map((p) => ({ error_type: p.error_type, original: p.original, replacement: p.options[0] ?? p.original, start_index: p.start_index, end_index: p.end_index, explanation: p.explanation, confidence: 0.5, alt: p.options })),
+    ];
     // The API trims the text; its offsets are relative to the trimmed text.
     const lead = text.length - text.trimStart().length;
     const starts: number[] = [];
@@ -377,7 +391,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
       const segEnd = segStart + paraText.length;
       const stored: Stored[] = [];
 
-      for (const corr of corrections) {
+      for (const corr of items) {
         let s = corr.start_index + lead;
         let e = corr.end_index + lead;
         if (s < segStart || e > segEnd) continue;
@@ -389,8 +403,8 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           s = at;
           e = at + corr.original.length;
         }
-        if (corr.original === corr.replacement) continue;
-        stored.push({ type: (corr.error_type ?? "grammar") as IssueType, s, e, o: corr.original, r: corr.replacement, x: corr.explanation });
+        if (corr.original === corr.replacement && !corr.alt) continue;
+        stored.push({ type: (corr.error_type ?? "grammar") as IssueType, s, e, o: corr.original, r: corr.replacement, x: corr.explanation, ...(corr.alt ? { alt: corr.alt } : {}) });
       }
       c.set(hash(paraText), stored);
 
@@ -436,11 +450,13 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
   }, [editor, run]);
 
   const accept = useCallback(
-    (id: string) => {
+    (id: string, choice?: string) => {
       const issue = issues.find((i) => i.id === id);
       if (!editor || !issue) return;
       track("suggestion_accepted", { type: issue.type, language: issue.check?.language ?? languageOf(issue.original + issue.suggestion) });
-      const { from, to, suggestion } = issue;
+      const { from, to } = issue;
+      // A possible issue offers several replacements; `choice` is the one picked.
+      const suggestion = choice ?? issue.suggestion;
       editor
         .chain()
         .command(({ tr }) => {
@@ -450,7 +466,7 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
           return true;
         })
         .run();
-      history.current.push({ original: issue.original, replacement: issue.suggestion, type: issue.type, status: "accepted" });
+      history.current.push({ original: issue.original, replacement: suggestion, type: issue.type, status: "accepted" });
       setIssues((prev) => prev.filter((i) => i.id !== id));
       setActiveId(null);
     },
@@ -461,7 +477,9 @@ export function useReview(editor: Editor | null, options: ReviewOptions) {
     (ids: string[]) => {
       if (!editor) return;
       // From the end of the document backwards so earlier positions stay valid.
-      const chosen = issues.filter((i) => ids.includes(i.id)).sort((a, b) => b.from - a.from);
+      // Possible issues are never applied in bulk: the user decides each one.
+      const chosen = issues.filter((i) => ids.includes(i.id) && !i.possible).sort((a, b) => b.from - a.from);
+      ids = chosen.map((i) => i.id);
       for (const i of chosen) track("suggestion_accepted", { type: i.type, language: i.check?.language ?? languageOf(i.original + i.suggestion), bulk: true });
       editor
         .chain()

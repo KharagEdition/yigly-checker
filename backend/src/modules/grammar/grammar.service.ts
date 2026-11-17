@@ -10,14 +10,16 @@ import { computeCorrections } from '../../utils/grammar-diff';
 import { grammarOutputSchema } from '../../utils/ai-output';
 import { canonicalLanguage } from '../../utils/language-names';
 import { env } from '../../config/env';
-import { applyTibetanRuleFixes, TIBETAN_RULES_VERSION } from '../../utils/tibetan/rule-fixes';
+import { runTibetanRules, flagsForOriginal } from '../../utils/tibetan/engine';
+import { vetoModelEdits } from '../../utils/tibetan/model-veto';
+import { TIBETAN_RULES_VERSION } from '../../utils/tibetan/rule-fixes';
 import { isLanguageToolEnabled, tryLanguageTool } from '../../providers/languagetool/languagetool.provider';
 import { AppError } from '../../middleware/error.middleware';
 import logger from '../../utils/logger';
 import { tokenQuotaRepository } from '../../repositories/token-quota.repository';
 import { GRAMMAR_SYSTEM_PROMPT, GRAMMAR_TIBETAN_ADDENDUM, GRAMMAR_HUMAN_TEMPLATE } from './grammar.prompt';
 import type { GrammarCheckDto } from './grammar.schema';
-import type { AiMeta, GrammarCorrection, CorrectionGroup } from '../../types';
+import type { AiMeta, GrammarCorrection, CorrectionGroup, PossibleIssue } from '../../types';
 
 export interface GrammarCheckResult {
   original: string;
@@ -27,6 +29,8 @@ export interface GrammarCheckResult {
   honorificRegister: string;
   corrections: GrammarCorrection[];
   correctionGroups?: CorrectionGroup[];
+  /** Tibetan only: places a rule is unsure about (nothing was changed there). */
+  possibleIssues?: PossibleIssue[];
   suggestions: string[];
   meta: AiMeta;
 }
@@ -213,7 +217,10 @@ export const grammarService = {
     const modelText = result.parsed.fixed_text;
     // Tibetan: the model misses particle and shad / tsheg mistakes a rule can catch for free, so those
     // repairs are applied to its answer (see utils/tibetan/rule-fixes.ts). English is never touched.
-    const fixedText = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? applyTibetanRuleFixes(modelText).text : modelText;
+    // First undo the model's known bad habits (pronoun upgrades, གྲྭ་པ → གྲྭ་བ, an ergative on a present-tense
+    // subject), then run the rules on what is left.
+    const ruled = detectedLang === 'bo' && env.TIBETAN_RULES_ENABLED ? runTibetanRules(vetoModelEdits(sanitizedText, modelText).text) : null;
+    const fixedText = ruled ? ruled.text : modelText;
 
     // Reconstruct corrections by diffing original against the model's output.
     // This replaces the verbose per-error array the model used to emit, which
@@ -224,6 +231,20 @@ export const grammarService = {
     const isCorrect = corrections.length === 0;
 
     const correctionGroups = createCorrectionGroups(corrections);
+
+    // Possible issues: found by rules in the corrected text, reported on the original text. Only where the
+    // text is the same in both (a flag that touches a correction waits for the next check).
+    const possibleIssues: PossibleIssue[] = ruled
+      ? flagsForOriginal(ruled.flags, corrections, sanitizedText, fixedText).map((f) => ({
+          rule_id: f.ruleId,
+          error_type: f.type,
+          original: sanitizedText.slice(f.start, f.end),
+          options: f.options?.length ? f.options : f.replacement ? [f.replacement] : [],
+          start_index: f.start,
+          end_index: f.end,
+          explanation: f.explanation,
+        }))
+      : [];
 
     logger.info('Grammar corrections computed', {
       request_id: requestId,
@@ -244,6 +265,7 @@ export const grammarService = {
       honorificRegister: result.parsed.honorific_register,
       corrections,
       correctionGroups,
+      possibleIssues,
       suggestions: [],
       meta: {
         model,

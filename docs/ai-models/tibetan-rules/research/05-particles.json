@@ -1,0 +1,564 @@
+{
+ "_about": "Tibetan particles (ཕྲད) by traditional category, for the rule layer. Only what the catalogue (CASE-01..23) does not already hold in code. finals: ག ང ད ན བ མ འ ར ལ ས, 'open' = no suffix. Sources: LH = Legs bshad ljon dbang (Lotsawa House), DL = dharmalibrary.uk grammar pages, K = general knowledge (unverified).",
+ "traditional_inventory": {
+  "suffix_dependent_eight": [
+   "སླར་བསྡུ (གོ ངོ དོ ནོ བོ མོ འོ རོ ལོ སོ ཏོ)",
+   "ལ་དོན (སུ ར རུ དུ ན ལ ཏུ)",
+   "ཨི་ལྡན = འབྲེལ་སྒྲ / བྱེད་སྒྲ (གི ཀྱི གྱི འི ཡི + ས)",
+   "རྒྱན་སྡུད (ཀྱང ཡང འང)",
+   "ལྷག་བཅས (ཏེ དེ སྟེ)",
+   "འབྱེད་སྡུད (གམ ངམ དམ ནམ བམ མམ འམ རམ ལམ སམ ཏམ)",
+   "འབྱུང་ཁུངས (ནས ལས)",
+   "འབོད་སྒྲ (ཀྱེ ཀྭ་ཡེ)"
+  ],
+  "free_six": [
+   "ནི་སྒྲ",
+   "དང་སྒྲ",
+   "དེ་སྒྲ",
+   "གང་སྒྲ / སྤྱི་སྒྲ",
+   "བདག་སྒྲ",
+   "དགག་སྒྲ"
+  ],
+  "source": "DL fourteen-grammar-particles; LH"
+ },
+ "invariant_particles": [
+  {
+   "form": "ནས",
+   "category": "འབྱུང་ཁུངས",
+   "uses": [
+    "from (place, time)",
+    "having done (after a past stem)",
+    "from … to (with བར)",
+    "among (ནང་ནས + superlative)",
+    "agent in formal notices (ལས་ཁུངས་ནས)"
+   ],
+   "position": "after noun phrase or verb stem",
+   "lookalikes": [
+    "ནས barley",
+    "གནས place",
+    "ནད illness"
+   ]
+  },
+  {
+   "form": "ལས",
+   "category": "འབྱུང་ཁུངས",
+   "uses": [
+    "than (comparison)",
+    "other than (ལས་མེད, ལས་གཞན)",
+    "out of (source of a different kind)",
+    "from a nominalised verb = because (མཐོང་བ་ལས)"
+   ],
+   "position": "after noun phrase or V + པ/བ",
+   "lookalikes": [
+    "ལས work/karma: ལས་ཀ ལས་ཁུངས ལས་བྱེད ལས་འགུལ ལས་རིགས ལས་དོན ལས་གཞི",
+    "ལུས body"
+   ]
+  },
+  {
+   "form": "ནི",
+   "category": "ནི་སྒྲ",
+   "uses": [
+    "topic",
+    "emphasis"
+   ],
+   "position": "after the noun phrase and after its case particle (ལ་ནི, ཀྱིས་ནི)",
+   "errors": [
+    "ནི before a case particle",
+    "ནི་ནི",
+    "ནི before a sentence-final shad in prose"
+   ],
+   "lookalikes": [
+    "མུ་ནི",
+    "ཨ་ནི nun",
+    "མ་ནི (= མ་ཎི)",
+    "ནི་ལ (Skt. nīla)"
+   ]
+  },
+  {
+   "form": "དང",
+   "category": "དང་སྒྲ",
+   "uses": [
+    "and / with (སྡུད)",
+    "dividing a list (འབྱེད)",
+    "reason: V་པ་དང",
+    "time: V་མ་ཐག / V་པ་དང = as soon as",
+    "polite command after a verb: ཉོན་དང"
+   ],
+   "position": "between list items; after V + པ/བ; after an imperative",
+   "errors": [
+    "དང་དང",
+    "list ends in དང at the end of a text"
+   ],
+   "lookalikes": [
+    "དང་པོ first",
+    "དྭངས clear",
+    "གདང",
+    "མདང last night",
+    "དང་བ faith",
+    "དང་ལེན accept",
+    "དང་བླངས voluntary"
+   ],
+   "governed_by": [
+    "མཉམ་དུ",
+    "ལྷན་དུ",
+    "ལྷན་ཅིག",
+    "འདྲ",
+    "མཚུངས",
+    "འབྲེལ",
+    "མཐུན",
+    "འགལ",
+    "ལྡན",
+    "བྲལ",
+    "འཕྲད",
+    "བཅས",
+    "བསྟུན"
+   ]
+  },
+  {
+   "form": "ན",
+   "category": "ལ་དོན / conditional",
+   "uses": [
+    "if (after verb or auxiliary)",
+    "in/at (literary locative)",
+    "ན་ཡང / ནའང = even if / but"
+   ],
+   "position": "after verb stem or ཡིན ཡོད; clause must be followed by a main clause",
+   "correlates": [
+    "གལ་ཏེ",
+    "གལ་སྲིད"
+   ],
+   "lookalikes": [
+    "ན be ill",
+    "ན་ནིང last year",
+    "ན་གཞོན youth",
+    "ན་ཚ illness",
+    "ན་བཟའ clothing (hon.)",
+    "ལོ་ན age",
+    "ན་ཚོད age"
+   ]
+  },
+  {
+   "form": "རུང",
+   "category": "concessive",
+   "uses": [
+    "even though (V་རུང)",
+    "it is fine (ཡང་རུང, ཀྱང་རུང)"
+   ],
+   "lookalikes": [
+    "མི་རུང not proper",
+    "མ་རུངས་པ evil",
+    "རུང་བ suitable"
+   ]
+  },
+  {
+   "form": "མོད",
+   "category": "concessive",
+   "uses": [
+    "although (ཡིན་མོད, ཡོད་མོད); usually མོད་ཀྱང"
+   ],
+   "note": "after ད the concessive is ཀྱང (built rule catches མོད་ཡང)"
+  },
+  {
+   "form": "ཕྱིར",
+   "category": "reason / purpose",
+   "needs_before": "genitive: པའི་ཕྱིར, དེའི་ཕྱིར, ཅིའི་ཕྱིར",
+   "ladon": "ཕྱིར་དུ",
+   "lookalikes": [
+    "ཕྱིར back: ཕྱིར་ལོག ཕྱིར་སློག ཕྱིར་འཐེན ཕྱིར་འབུད ཕྱིར་ཕེབས ཕྱིར་བསྐྱོད ཕྱིར་སྤྲོད",
+    "ཕྱི outside + ར"
+   ]
+  },
+  {
+   "form": "ཆེད",
+   "category": "purpose",
+   "needs_before": "genitive",
+   "ladon": "ཆེད་དུ",
+   "lookalikes": [
+    "ཆེད་མངགས specially",
+    "ཆེད་ལས specialty",
+    "མཆེད spread / sibling",
+    "ཆད cut"
+   ]
+  },
+  {
+   "form": "སླད",
+   "category": "purpose",
+   "needs_before": "genitive",
+   "ladon": "སླད་དུ",
+   "lookalikes": [
+    "བསླད adulterate",
+    "སླད་མ later",
+    "སླད་ནས afterwards"
+   ]
+  },
+  {
+   "form": "དོན",
+   "category": "purpose",
+   "needs_before": "genitive",
+   "ladon": "དོན་དུ",
+   "lookalikes": [
+    "དོན meaning",
+    "དོན་དག matter"
+   ]
+  },
+  {
+   "form": "བཞིན",
+   "category": "manner / progressive",
+   "uses": [
+    "like (N་བཞིན, ནང་བཞིན)",
+    "while (V་བཞིན་དུ)",
+    "progressive (V་བཞིན་པ, V་བཞིན་ཡོད)"
+   ],
+   "needs_before": "nothing (no གི)",
+   "stem": "present",
+   "lookalikes": [
+    "བཞིན face",
+    "བཞི four",
+    "གཞན other"
+   ]
+  },
+  {
+   "form": "ལྟར",
+   "category": "manner",
+   "uses": [
+    "like, according to (དེ་ལྟར, ཇི་ལྟར, V་པ་ལྟར)"
+   ],
+   "lookalikes": [
+    "ལྟ look",
+    "བལྟར",
+    "ལྟ་བུ like"
+   ]
+  },
+  {
+   "form": "སྐོར",
+   "category": "topic",
+   "needs_before": "genitive or bare noun",
+   "uses": [
+    "about (སྐོར་ལ)"
+   ],
+   "lookalikes": [
+    "བསྐོར circled",
+    "སྒོར round / money",
+    "སྐོར་བ circumambulation",
+    "འཁོར wheel"
+   ]
+  },
+  {
+   "form": "ཐོག",
+   "category": "location / means",
+   "uses": [
+    "on (ཐོག་ཏུ, ཐོག་ལ)",
+    "by means of (ཐོག་ནས)",
+    "first (ཐོག་མ, ཐོག་མར)"
+   ],
+   "lookalikes": [
+    "ཐོགས hold / obstruct",
+    "འཐོག pick",
+    "ཐོབ get"
+   ]
+  },
+  {
+   "form": "ཙང",
+   "category": "cause (spoken)",
+   "position": "directly after verb or auxiliary: ཡིན་ཙང, ཡོད་ཙང",
+   "lookalikes": [
+    "གཙང clean / Tsang: གཙང་མ གཙང་པོ"
+   ]
+  },
+  {
+   "form": "སྟབས",
+   "category": "cause (written)",
+   "position": "after verb/auxiliary, or པའི་སྟབས་ཀྱིས",
+   "lookalikes": [
+    "སྟབས་བདེ convenient",
+    "སྟོབས strength",
+    "ཐབས method"
+   ]
+  },
+  {
+   "form": "ཚེ",
+   "category": "time",
+   "uses": [
+    "when (V་བའི་ཚེ, V་ཚེ)"
+   ],
+   "lookalikes": [
+    "ཚེ life",
+    "ཚེས date"
+   ]
+  },
+  {
+   "form": "དུས",
+   "category": "time",
+   "uses": [
+    "when (V་དུས)"
+   ],
+   "lookalikes": [
+    "དུ la-don",
+    "དུས་ཚོད time"
+   ]
+  },
+  {
+   "form": "སྐབས",
+   "category": "time",
+   "uses": [
+    "when (V་སྐབས, པའི་སྐབས་སུ)"
+   ]
+  },
+  {
+   "form": "རྗེས",
+   "category": "time",
+   "uses": [
+    "after (པའི་རྗེས་སུ, V་རྗེས)"
+   ],
+   "stem": "past"
+  },
+  {
+   "form": "གོང",
+   "category": "time",
+   "uses": [
+    "before: མ + V + གོང་ལ"
+   ],
+   "stem": "negative + verb",
+   "lookalikes": [
+    "གོང price / above",
+    "གོང་མ superior"
+   ]
+  },
+  {
+   "form": "སྔོན",
+   "category": "time",
+   "uses": [
+    "before (པའི་སྔོན་ལ, མ་V་སྔོན་ལ)"
+   ],
+   "lookalikes": [
+    "སྔོན་པོ blue"
+   ]
+  },
+  {
+   "form": "མ་ཐག",
+   "category": "time",
+   "uses": [
+    "as soon as (V་མ་ཐག, V་མ་ཐག་ཏུ)"
+   ]
+  },
+  {
+   "form": "ཙམ",
+   "category": "restrictive",
+   "uses": [
+    "only, about, as much as (ཙམ་གྱིས, ཙམ་ལས, ཙམ་ཡང)"
+   ]
+  },
+  {
+   "form": "ཁོ་ན",
+   "category": "restrictive",
+   "uses": [
+    "only"
+   ],
+   "position": "after the word it limits (DL)"
+  },
+  {
+   "form": "ཉིད",
+   "category": "restrictive / emphatic",
+   "uses": [
+    "itself, -ness"
+   ],
+   "position": "after the word (DL)"
+  },
+  {
+   "form": "བཅས",
+   "category": "inclusion",
+   "uses": [
+    "together with (དང་བཅས་པ)",
+    "end of a list (ཀ་ཁ་ག་བཅས)"
+   ],
+   "lookalikes": [
+    "བཅོས fix",
+    "བཅད cut",
+    "ཆས things"
+   ]
+  },
+  {
+   "form": "སོགས",
+   "category": "inclusion",
+   "uses": [
+    "and so on (ལ་སོགས་པ, སོགས)"
+   ],
+   "lookalikes": [
+    "སོག Mongol / shoulder blade",
+    "བསགས gathered"
+   ]
+  }
+ ],
+ "ci_ji_lists": {
+  "ci_before": [
+   "ཞིག",
+   "སྟེ",
+   "སླད",
+   "འདྲ",
+   "ཕྱིར"
+  ],
+  "ji_before": [
+   "སྙེད",
+   "སྲིད",
+   "ལྟར",
+   "བཞིན",
+   "སྐད",
+   "ཙམ"
+  ],
+  "wrong_to_right": {
+   "ཅི་སྙེད": "ཇི་སྙེད",
+   "ཅི་སྲིད": "ཇི་སྲིད",
+   "ཅི་བཞིན": "ཇི་བཞིན",
+   "ཅི་སྐད": "ཇི་སྐད",
+   "ཅི་ལྟར": "ཇི་ལྟར",
+   "ཇི་ཕྱིར": "ཅི་ཕྱིར",
+   "ཇི་སླད": "ཅི་སླད",
+   "ཇི་འདྲ": "ཅི་འདྲ",
+   "ཇི་སྟེ": "ཅི་སྟེ"
+  },
+  "do_not_auto": [
+   "ཅི་ལྟར (attested in older texts)",
+   "ཇི་ཞིག (ཇི་ཞིག་ན 'after a while')",
+   "ཇི་ཙམ / ཅི་ཙམ (both written)"
+  ],
+  "source": "LH; ཙམ from K"
+ },
+ "question_words": {
+  "spoken": [
+   "ག་རེ",
+   "ག་པར",
+   "ག་དུས",
+   "ག་ཚོད",
+   "ག་འདྲས",
+   "ག་འདྲ",
+   "ག་ནས",
+   "ག་གི",
+   "ག་རེ་བྱས་ནས",
+   "སུ",
+   "སུའི",
+   "སུས",
+   "སུ་ལ"
+  ],
+  "written": [
+   "གང",
+   "ཅི",
+   "སུ",
+   "ཇི་ལྟར",
+   "ནམ",
+   "ག་ཚོད",
+   "དུ (how many, e.g. ལོ་དུ)",
+   "ཅིའི་ཕྱིར",
+   "གང་ལ",
+   "གང་ནས",
+   "གང་དུ"
+  ],
+  "indefinite_need_negative": [
+   "སུ་ཡང",
+   "གང་ཡང",
+   "ཅི་ཡང",
+   "ག་རེ་ཡང",
+   "ག་པར་ཡང",
+   "ནམ་ཡང",
+   "གཅིག་ཀྱང",
+   "རྩ་བ་ནས",
+   "གཏན་ནས",
+   "ཁྱོན་ནས",
+   "ཙམ་ཡང"
+  ],
+  "indefinite_positive_ok_if_followed_by": [
+   "རུང",
+   "ཆོག",
+   "འགྲིག"
+  ]
+ },
+ "owner_particles": {
+  "forms": [
+   "པ",
+   "པོ",
+   "བ",
+   "བོ",
+   "མ",
+   "མོ",
+   "མཁན",
+   "ཅན",
+   "ལྡན"
+  ],
+  "pa_ba_rule": {
+   "པ": [
+    "ག",
+    "ད",
+    "ན",
+    "བ",
+    "མ",
+    "ས",
+    "da-drag"
+   ],
+   "བ": [
+    "ང",
+    "འ",
+    "ར",
+    "ལ",
+    "open"
+   ],
+   "applies_to": "verb stems and the forms built on them: པས/བས, པར/བར, པའི/བའི, པའོ/བའོ. Not adjectives (དཀར་པོ, རིང་པོ), ordinals (always པ) or people/place words.",
+   "source": "LH"
+  },
+  "always_pa": [
+   "ordinals: གཉིས་པ གསུམ་པ བཞི་པ ལྔ་པ དྲུག་པ བདུན་པ བརྒྱད་པ དགུ་པ བཅུ་པ",
+   "དང་པོ"
+  ],
+  "wrong_to_right": {
+   "སེམས་ཆན": "སེམས་ཅན",
+   "དཔལ་ལྟན": "དཔལ་ལྡན"
+  }
+ },
+ "negation": {
+  "before_word": [
+   "མ",
+   "མི"
+  ],
+  "after_word": [
+   "མིན",
+   "མེད"
+  ],
+  "source": "LH"
+ },
+ "postpositions_needing_genitive_after_nominalised_clause": [
+  "ཕྱིར",
+  "ཆེད་དུ",
+  "དོན་དུ",
+  "སླད་དུ",
+  "སྐོར",
+  "རྐྱེན་གྱིས",
+  "དབང་གིས",
+  "སྐབས",
+  "རྗེས་སུ",
+  "སྔོན་དུ",
+  "སྒོ་ནས",
+  "ངང་ནས",
+  "ཐོག་ནས",
+  "ཚེ",
+  "དུས་སུ"
+ ],
+ "phyir_back_verbs": [
+  "ལོག",
+  "སློག",
+  "འཐེན",
+  "འབུད",
+  "ཕེབས",
+  "བསྐྱོད",
+  "སྤྲོད",
+  "ཡོང",
+  "འོང",
+  "འཁོར",
+  "ཐོན",
+  "བཏོན",
+  "འདོན",
+  "ལེན",
+  "བླངས",
+  "འགྲོ",
+  "ཕྱིན",
+  "བཤོལ",
+  "འགྱངས"
+ ]
+}

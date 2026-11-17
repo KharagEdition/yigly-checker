@@ -56,6 +56,18 @@ export interface Correction {
   group_id?: string;
 }
 
+/** A place a Tibetan rule is unsure about: nothing was changed; the user picks an option or keeps the text. */
+export interface PossibleIssue {
+  rule_id: string;
+  error_type: Correction["error_type"];
+  original: string;
+  /** Replacements for the span, best first; empty = advice only. */
+  options: string[];
+  start_index: number;
+  end_index: number;
+  explanation: string;
+}
+
 /** v2 analyze response — superset of v1 (same corrections + engine + summary). */
 export interface GrammarCheckResponse {
   original: string;
@@ -66,6 +78,8 @@ export interface GrammarCheckResponse {
   corrections: Correction[];
   correctionGroups?: unknown[];
   suggestions: string[];
+  /** Tibetan only: possible issues found by rules (shown in the "clarity" style). */
+  possibleIssues?: PossibleIssue[];
   meta?: AiMeta;
   /** Which backend engine produced the result (v2 only). */
   engine?: "languagetool" | "llm+diff";

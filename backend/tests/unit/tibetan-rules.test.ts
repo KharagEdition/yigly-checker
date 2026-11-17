@@ -26,6 +26,12 @@ describe('applyTibetanRuleFixes()', () => {
     ['ergative after a suffix འ joins and drops the འ', 'བཀའ་གིས་བསྒྲགས་སོང་།', 'བཀས་བསྒྲགས་སོང་།'],
     ['la-don after a suffix འ joins and drops the འ', 'མཐའ་དུ་སླེབས་སོང་།', 'མཐར་སླེབས་སོང་།'],
     ['la-don ཏུ after ཕྱིན is still corrected (only ཀུན keeps ཏུ)', 'ཕྱིན་ཏུ་སོང་།', 'ཕྱིན་དུ་སོང་།'],
+    // the guards for look-alike words must not switch the real rule off
+    ['sentence-final particle after ལ is still ལོ', 'དོན་དེ་རྒྱལ་སོ།', 'དོན་དེ་རྒྱལ་ལོ།'],
+    ['question particle after ལ is still ལམ', 'དེ་གསལ་སམ།', 'དེ་གསལ་ལམ།'],
+    ['a wrong ལོ after a verb is still corrected (only year words and hearsay keep ལོ)', 'དེ་ལྟར་གྱུར་ལོ།', 'དེ་ལྟར་གྱུར་རོ།'],
+    ['genitive before མིག is still fixed (མི… is not the auxiliary མིན)', 'ཁོ་གི་མིག་ན་གི་འདུག', 'ཁོའི་མིག་ན་གི་འདུག'],
+    ['concessive ཡང before an ordinary word is still fixed', 'ཡོད་ཡང་ཆེན་པོ་མི་འདུག', 'ཡོད་ཀྱང་ཆེན་པོ་མི་འདུག'],
   ])('%s', (_name, input, expected) => {
     const { text, applied } = applyTibetanRuleFixes(input);
     expect(text).toBe(expected);
@@ -38,7 +44,7 @@ describe('applyTibetanRuleFixes()', () => {
     'ཁོ་ཚོ་སོང་།', // the tsheg after ང stays
     'ཁོ་ཚོ་ཞིང་ཁར་ཕྱིན་པ་རེད།', // ཞིང་ཁ "field": not a connective
     'ཀློག་ཞིང་བསྡད།', // a ཞིང/ཤིང connective that disagrees is only ever described, never rewritten
-    'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག།', // ཤིང "tree"
+    'ལྗོན་ཤིང་ཆེན་པོ་ཞིག་འདུག', // ཤིང "tree" (no shad after a final ག, as the reviewed data writes it)
     'བུ་མོ་དེ་ཡག་པོ་རེད།', // མོ "girl": not a sentence-final particle
     'ཁོང་ཡི་གེ་ཀློག་གི་ཡོད།', // ཡི་གེ "letter"; གི་ཡོད is the imperfective
     'ང་ལྷ་སར་འགྲོ་གི་མ་རེད།', // གི་མ་རེད
@@ -48,6 +54,20 @@ describe('applyTibetanRuleFixes()', () => {
     'ཁོ་ཀུན་ཏུ་ཡོང་གི་ཡོད།',
     'ཁོ་ཚོ་ཀུན་དུ་ཡོད།', // the modern spelling is accepted too
     'ཁོ་དགའི་ཁང་པ་རེད།', // already joined
+    // False alarms found by the draft trap cases (2026-11-09)
+    'ཁྱེད་རང་གིས་རྒྱལ་ཁ་ཐོབ་པར་ཡི་རང་ཞུ།', // ཡི་རང "rejoice": ཡི is not a genitive
+    'ཕམ་ཉེས་བྱུང་ཡང་ཁོང་ཡི་མུག་མ་སོང་།', // ཡི་མུག "despair"
+    'བླ་མ་དང་ཡི་དམ་ལ་གསོལ་བ་བཏབ།', // ཡི་དམ "tutelary deity"
+    'ད་ལོ་ནི་མེ་ཕོ་རྟ་ལོ།', // ལོ "year" at the end: not a sentence-final particle
+    'ཁོ་སང་ཉིན་ཡོང་གི་ཡིན་ལོ།', // hearsay ལོ
+    'ཁ་སང་ངས་ཁྲོམ་ལ་ཨ་ཅག་ཡང་ཆེན་མཐོང་བྱུང་།', // the name ཡང་ཆེན: ཡང is not "also"
+    'བཀྲ་ཤིས་ཡང་འཛོམས་དེ་རིང་ཡོང་སོང་།', // the name ཡང་འཛོམས (after ས a real "also" would be ཀྱང)
+    'ངས་ད་ལྟ་ཧ་གོ།', // ཧ་གོ "understand": གོ is the verb, not a sentence-final particle
+    'ཚང་མས་ལས་ཀ་སོ་སོ།', // སོ་སོ "each"
+    'འདི་ནི་ལྷ་སར་འགྲོ་སའི་ལམ།', // ལམ "road" at the end: not a question particle
+    // A misspelled word next to something that looks like a particle is left for the model / spelling rules
+    'ང་ཚོས་ཨ་མར་ཡི་གི་ཞིག་བྲིས་པ་ཡིན།', // ཡི་གི is a misspelled ཡི་གེ, never ཡིའི
+    'སང་ཉིན་ང་ཚོ་ཞིང་ཁར་འགྲོ་གི་ཡིནས།', // misspelled auxiliary: གི is still the imperfective, never འགྲོའི
     'Hello world.',
     '',
   ])('leaves correct text alone: %s', (text) => {

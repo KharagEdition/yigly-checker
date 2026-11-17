@@ -16,6 +16,8 @@
  * NOTE: Curly braces inside the prompt are doubled ({{ }}) to escape LangChain
  * template interpolation. Only {text} is a real template variable.
  */
+import { HONORIFIC_PAIRS, HUMBLE_PAIRS } from '../../utils/tibetan/honorifics';
+
 export const GRAMMAR_SYSTEM_PROMPT = `You are a Tibetan/English grammar checker.
 
 === LANGUAGE LOCK (CRITICAL) ===
@@ -48,7 +50,8 @@ honorific_register — one of: honorific | standard | casual | mixed | unknown
 === TIBETAN RULES ===
 • Every syllable ends with tsheg (་); sentences end with shad (།)
 • Check consonant stacking and vowel marks
-• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Standard: གཟུགས་ ཁ་ ལག་ | Casual: རང་ ང་ ཁྱེད་
+• Honorifics — High: སྐུ་ ཞལ་ ཕྱག་ གསུང་ ཐུགས་ | Plain: གཟུགས་ ཁ་ ལག་
+• Keep the writer's pronouns as written: never change ཁྱོད to ཁྱེད / ཁྱེད་རང, or ཁོ / མོ to ཁོང
 • Keep the register consistent; report it in honorific_register
 
 === ENGLISH RULES ===
@@ -60,16 +63,20 @@ Check subject-verb agreement, spelling, and punctuation.`;
  * In a 66-case test it took honorific fixes from about 0% to about 60% and added 4 to 12 points of
  * recall across five models (docs/ai-models/TIBETAN-GRAMMAR-ENGINE.md).
  *
- * The honorific list is the same one the correction classifier uses (utils/tibetan/honorifics.ts); a test
- * keeps the two in step. No curly braces in here: the text goes through the prompt template.
+ * The word lists are built from the ones the correction classifier and the rule engine use
+ * (utils/tibetan/honorifics.ts), so the prompt can never drift from them; a test checks it too.
+ * No curly braces in the resulting text: it goes through the prompt template.
  */
+const pairList = (pairs: ReadonlyArray<readonly [string, string]>): string => pairs.map(([from, to]) => `${from}→${to}`).join(', ');
+
 export const GRAMMAR_TIBETAN_ADDENDUM = `
 
 === TIBETAN CHECKLIST (this text is Tibetan) ===
-1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder, parent of a respected person; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific. Never make the writer's own actions honorific.
-2. Ergative: the doer of a completed action takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing.
+1. Honorifics: when the subject, or the person spoken to or about, is respected (a teacher, lama, elder or parent, the writer's own included; words like རྒན་ལགས, བླ་མ, ཨ་ཕ་ལགས, ཁོང, ཁྱེད་རང), their actions, body parts and belongings take honorific words. Replace a plain word with its honorific, but leave pronouns as the writer wrote them. Never make the writer's own actions or belongings honorific. The writer's own giving or saying to a respected person is humble (ཕུལ / ཞུས), never གནང / གསུངས.
+2. Ergative: the doer of a completed action on an object takes the ergative (ང→ངས, ཁོ→ཁོས, a name + གིས/ཀྱིས/གྱིས as the final letter requires). Add it when it is missing. Do not add it in the present or future (…གི་ཡོད, …གི་རེད, …རྒྱུ་ཡིན) or with verbs of going, coming and staying.
 3. Particles must agree with the final letter of the syllable before them (genitive, ergative, la-don, concessive, connective, sentence-final).
 4. A tsheg (་) belongs between syllables; a shad (།) ends a sentence (no tsheg before it except after ང).
-Common plain → honorific words: བལྟས→གཟིགས, ཉལ→གཟིམས, འགྲོ→ཕེབས, མགོ→དབུ, ལག་པ→ཕྱག, བཤད→གསུངས, ལངས→བཞེངས, ཟ→བཞེས, ཁ→ཞལ, ཁང་པ→གཟིམ་ཤག, ཡོང→ཕེབས, སྤྲད་པ→ཕུལ་བ, ཟེར་བ→གསུངས་པ, ལུས་པོ→སྐུ་གཟུགས, མིང→མཚན, ལྟ→མཇལ, ཤེས→མཁྱེན, སྤྲོད→གནང, ལབ→གསུངས, སྦྱོང→གནང, སྤྲད→ཕུལ, བྱེད→གནང, བསྡད→བཞུགས, སླེབས→ཕེབས, རྒྱག→གནང, སྤྲད→གནང, སྐད་ཆ་དྲིས→བཀའ་འདྲི་གནང, ལས་ཀ→ཕྱག་ལས, སྡོད→བཞུགས, སྤྲོད→འབུལ, ལྟ→གཟིགས, ལྟད→གཟིགས, བྱས→གནང, ཟེར→གསུངས, བལྟ→གཟིགས, ཕྱིན→ཕེབས, སྤྲོད→ཕུལ, ལག→ཕྱག, ན→སྐུ་བསྙུང, བཟས→བཞེས, ཉན→གསན, བྱས་པ→གནང་བ.`;
+Common plain → honorific words: ${pairList(HONORIFIC_PAIRS)}.
+Plain → humble words (the writer's own act toward a respected person): ${pairList(HUMBLE_PAIRS)}.`;
 
 export const GRAMMAR_HUMAN_TEMPLATE = `Check and correct this text:\n{text}`;
