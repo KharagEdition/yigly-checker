@@ -10,6 +10,10 @@ import { ask } from "../src/ui/ask";
 export default defineContentScript({
   matches: ["https://*/*", "http://*/*"],
   allFrames: true,
+  // Rich editors in about:blank / srcdoc iframes (designMode): run there too. frameBlocked judges
+  // such a frame by the pages it is inside (audit EXT-6).
+  matchAboutBlank: true,
+  matchOriginAsFallback: true,
   runAt: "document_idle",
   async main() {
     const store = createSettingsStore(browser.storage.local, browser.storage.onChanged);
