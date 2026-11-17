@@ -10,6 +10,7 @@ import Testimonial from "./Testimonial";
 import NavBar from "./NavBar";
 import FeatureShowcase from "./FeatureShowcase";
 import MobileAppSection from "./MobileAppSection";
+import DesktopAppSection from "./DesktopAppSection";
 import PricingSection from "./PricingSection";
 import HeroProofreadDemo from "./HeroProofreadDemo";
 import HowItWorksSection from "./HowItWorksSection";
@@ -214,6 +215,9 @@ export default function HomePage() {
 
       {/* Mobile App */}
       <MobileAppSection />
+
+      {/* Windows app (shown once its download URL is configured) */}
+      <DesktopAppSection />
 
       {/* Testimonials */}
       <Testimonial />

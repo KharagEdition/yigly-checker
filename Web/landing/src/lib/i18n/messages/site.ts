@@ -97,6 +97,16 @@ const en = {
   "mobile.appStoreTop": "Download on the",
   "mobile.playStoreTop": "Get it on",
 
+  // Windows app
+  "desktop.kicker": "Windows app",
+  "desktop.title": "Yigly for Windows",
+  "desktop.body":
+    "Yigly checks your writing in any Windows app: Word, Chrome, Slack, Notepad and more. Click the Yigly pill beside your text to see the fixes and accept them in place.",
+  "desktop.download": "Download for Windows",
+  "desktop.requirements": "Windows 10 or 11, 64-bit",
+  "desktop.unsigned":
+    "Windows may say the publisher is unknown while we finish signing the installer. Click “More info”, then “Run anyway”.",
+
   // Testimonials
   "testimonial.title": "What Our Users Say",
   "testimonial.intro": "Helping writers, students, and professionals across the Tibetan-speaking world.",
@@ -212,6 +222,7 @@ const en = {
   "footer.writingEditor": "Writing editor",
   "footer.android": "Android (Google Play)",
   "footer.iphone": "iPhone (App Store)",
+  "footer.windows": "Windows (desktop app)",
   "footer.webEditor": "Web editor",
   "footer.contact": "Contact",
   "footer.privacy": "Privacy Policy",
@@ -329,6 +340,16 @@ const bo: Record<keyof typeof en, string> = {
     "ཁྱེད་ཀྱིས་རྒྱུན་དུ་བེད་སྤྱོད་གཏོང་བའི་མཉེན་ཆས་ནང་ཡི་གེ་རྒྱག་བཞིན་པའི་སྐབས་སུ་བོད་ཡིག་ཞིབ་བཤེར་བྱེད། iOS དང་ Android གཉིས་ཀའི་ཐོག་སྐར་ཆ་ཁ་ཤས་ནང་དག་ཆ་དང་ཡིག་སྒྲིག བརྗོད་ཚུལ་བཅས་བཅོས།",
   "mobile.appStoreTop": "ཕབ་ལེན་བྱེད་ས།",
   "mobile.playStoreTop": "ལེན་ས།",
+
+  // Windows app
+  "desktop.kicker": "Windows མཉེན་ཆས།",
+  "desktop.title": "Windows ཐོག་གི་ Yigly",
+  "desktop.body":
+    "Yigly ཡིས་ Windows ཐོག་གི་མཉེན་ཆས་གང་རུང་ནང་ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད། Word དང་ Chrome, Slack, Notepad སོགས། ཡི་གེའི་འགྲམ་གྱི་ Yigly མཐེབ་གནོན་ནས་བཅོས་ཚུལ་ལ་ལྟ་ཞིང་ཐད་ཀར་ལེན་ཆོག",
+  "desktop.download": "Windows ཆེད་ཕབ་ལེན།",
+  "desktop.requirements": "Windows 10 ཡང་ན་ 11 (64-bit)",
+  "desktop.unsigned":
+    "Windows ཡིས་ཐོན་སྐྱེད་པ་ངོ་མི་ཤེས་ཞེས་བརྡ་ཐོ་སྟོན་སྲིད། “More info” དེ་ནས་ “Run anyway” མནན་རོགས།",
 
   // Testimonials
   "testimonial.title": "བེད་སྤྱོད་པ་ཚོས་ཅི་ཟེར།",
@@ -452,6 +473,7 @@ const bo: Record<keyof typeof en, string> = {
   "footer.writingEditor": "ཡིག་རྩོམ་རྩོམ་སྒྲིག་ཆས།",
   "footer.android": "Android (Google Play)",
   "footer.iphone": "iPhone (App Store)",
+  "footer.windows": "Windows (གློག་ཀླད་མཉེན་ཆས།)",
   "footer.webEditor": "དྲ་ཐོག་རྩོམ་སྒྲིག་ཆས།",
   "footer.contact": "འབྲེལ་གཏུག",
   "footer.privacy": "སྒེར་དོན་སྲུང་སྐྱོབ་སྒྲིག་གཞི།",
