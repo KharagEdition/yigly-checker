@@ -7,7 +7,7 @@ plugins {
 
     // Add Hilt plugin too
     id("com.google.dagger.hilt.android") version "2.58" apply false
-    id("com.google.gms.google-services") version "4.5.0" apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
     id("com.google.firebase.crashlytics") version "3.0.8" apply false
 }
 
