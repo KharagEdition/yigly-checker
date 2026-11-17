@@ -252,7 +252,7 @@ const bo: Record<keyof typeof en, string> = {
   "profile.del.emailInstead": "Can’t sign in? Email us from your account’s email address and we’ll delete it for you:",
   "profile.del.err.password": "That password is wrong.",
   "profile.del.err.mismatch": "That is a different account. Sign in again with the account you want to delete.",
-  "profile.del.err.reauth": "ཡང་བསྐྱར་ནང་འཛུལ་གནང་ནས་ཐོ་ཁོངས་སུབ་རོགས།",
+  "profile.del.err.reauth": "Please sign in again, then delete your account.",
   "profile.del.err.failed": "We couldn’t delete your account. Try again, or email {email}.",
 
   "profile.saving": "ཉར་བཞིན་པ།",
