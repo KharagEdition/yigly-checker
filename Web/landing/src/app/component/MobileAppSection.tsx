@@ -44,8 +44,15 @@ export default function MobileAppSection() {
               {t("mobile.body")}
             </p>
             <div className="flex flex-wrap gap-4">
-              <StoreButton href={APP_STORE_URL} cta="app_store" top={t("mobile.appStoreTop")} bottom="App Store" />
               <StoreButton href={PLAY_STORE_URL} cta="play_store" top={t("mobile.playStoreTop")} bottom="Google Play" />
+              {/* Only a real App Store listing gets a store button (as in the footer and the FAQ). */}
+              {APP_STORE_URL.startsWith("http") ? (
+                <StoreButton href={APP_STORE_URL} cta="app_store" top={t("mobile.appStoreTop")} bottom="App Store" />
+              ) : (
+                <span className="inline-flex items-center px-5 py-3 rounded-xl border border-border text-foreground-secondary text-sm">
+                  {t("mobile.iosSoon")}
+                </span>
+              )}
             </div>
           </div>
           <MobileAssistantDemo />
