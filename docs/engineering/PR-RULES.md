@@ -71,7 +71,8 @@ PR is checked against it. The most common blockers in this codebase:
 | Android | `./gradlew :app:testDebugUnitTest :app:assembleDebug` | JUnit/MockK test for logic; shared-fixture test for keyboard engines |
 | iOS | `swift test` in `iOS/Packages/YiglyCore` | XCTest for YiglyCore logic; shared fixtures for keyboard parity; note Xcode-only code that CI cannot build |
 | Desktop | `cargo test` + frontend tests in `Desktop/` | Rust test for `text_access` logic and session rules |
-| shared fixtures | both Android and iOS fixture tests | a change to `shared/keyboard-fixtures` must keep **both** platforms green |
+| Extension | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` in `Extension/` | Vitest unit test for logic in `src/`; a Playwright case (local fixture page, mocked backend) for editor behaviour; `shared/review-fixtures` cases for ported Desktop rules |
+| shared fixtures | both Android and iOS fixture tests | a change to `shared/keyboard-fixtures` must keep **both** platforms green; `shared/review-fixtures` runs the Extension tests only |
 
 Rules:
 - Tests are deterministic: no real network, no real LLM, no production services. Live/eval suites

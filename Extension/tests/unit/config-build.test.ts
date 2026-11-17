@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_API,
+  DEFAULT_WEBSITE,
+  acceptOrigin,
+  apiHostPermission,
+  resolveApiBase,
+  resolveWebsiteOrigin,
+} from "../../src/config-build";
+
+describe("build-time origins", () => {
+  it("uses the defaults when nothing is set", () => {
+    expect(resolveApiBase(undefined, true)).toBe(DEFAULT_API);
+    expect(resolveWebsiteOrigin("  ", true)).toBe(DEFAULT_WEBSITE);
+  });
+
+  it("accepts a local backend in dev builds only", () => {
+    expect(resolveApiBase("http://127.0.0.1:3000/", false)).toBe("http://127.0.0.1:3000");
+    expect(resolveApiBase("http://127.0.0.1:3000/", true)).toBe(DEFAULT_API);
+  });
+
+  it("rejects private and non-https hosts in release builds", () => {
+    for (const bad of [
+      "http://api.example.com",
+      "https://localhost:3000",
+      "https://127.0.0.1",
+      "https://10.0.0.2",
+      "https://192.168.1.4",
+      "https://172.20.0.1",
+      "https://dev.test",
+      "https://[::1]",
+      "https://[fd00::1]",
+      "https://100.64.0.1",
+      "https://169.254.1.1",
+      "not a url",
+      "javascript:alert(1)",
+    ]) {
+      expect(acceptOrigin(bad, true), bad).toBeNull();
+    }
+  });
+
+  it("keeps only the origin", () => {
+    expect(acceptOrigin("https://staging.example.com/path?q=1", true)).toBe("https://staging.example.com");
+  });
+
+  it("asks for the API host only", () => {
+    expect(apiHostPermission(DEFAULT_API)).toBe("https://yiglychecker-api-db06ea020fe1.herokuapp.com/*");
+    expect(apiHostPermission("http://127.0.0.1:3000")).toBe("http://127.0.0.1/*");
+  });
+});
