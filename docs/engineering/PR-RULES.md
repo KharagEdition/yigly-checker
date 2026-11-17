@@ -133,6 +133,12 @@ runs nothing. So:
 2. Run the local gate (and `/pr-check`) on your PC until it passes.
 3. `gh pr ready <number>`: the PR Gate runs once on GitHub. Push again only for real fixes.
 
+Every push to a ready PR runs the whole gate again: the scan, the Claude review, PR Rules, the
+summary job, and the build of every area the PR touches. That is at least 5 billed minutes even
+for a one-line change, and much more when Android or Desktop (Windows minutes) are touched. If a PR
+needs several more fixes, turn it back into a draft (`gh pr ready --undo <number>`), push them, and
+mark it ready once more. Dependabot PRs get no Claude review (the bot cannot read the Claude secret).
+
 PR Rules still runs on drafts (it is cheap and checks the description), but only when something it
 checks changes: new commits, the description or base branch, or the `gate-change` /
 `no-tests-needed` label. A skipped run shows as "skipped" and does not replace the last real result.

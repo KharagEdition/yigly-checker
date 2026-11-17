@@ -91,5 +91,15 @@ problems=$(
 )
 result "PR Gate skips drafts; app jobs run after a failed scan but not after a cancel" "$problems"
 
+# Actions minutes (2026-11-17): the AI review skips Dependabot PRs (no access to the Claude secret,
+# so the job could only print "skipped"), and still skips drafts and fork PRs.
+review_if=$(awk '/^  ai-review:$/ { inj = 1 } inj && /^    if:/ { on = 1 } on { print } on && /^    runs-on:/ { exit }' "$gate")
+problems=$(
+  grep -qF "github.event.pull_request.user.login != 'dependabot[bot]'" <<<"$review_if" || echo "pr-gate.yml: the ai-review job must skip Dependabot PRs"
+  grep -qF '!github.event.pull_request.draft' <<<"$review_if" || echo "pr-gate.yml: the ai-review job must skip drafts"
+  grep -qF 'github.event.pull_request.head.repo.full_name == github.repository' <<<"$review_if" || echo "pr-gate.yml: the ai-review job must skip fork PRs"
+)
+result "AI review skips drafts, fork PRs and Dependabot PRs" "$problems"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

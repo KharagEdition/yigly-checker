@@ -135,7 +135,13 @@ jobs:
     # Fork PRs cannot see secrets, and PR content is untrusted input to the model, so only PRs from
     # branches of this repository (authors with write access) are reviewed. Drafts are skipped to
     # save Claude usage; marking the PR ready for review runs the gate, and this review, again.
-    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    # Dependabot PRs are skipped too: they cannot read the Claude secret (Dependabot gets only
+    # Dependabot secrets), so the job only spent a billed minute to print "skipped". The dependency
+    # audit and the app builds still judge them. The author login is set by GitHub and cannot be faked.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft
+      && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
