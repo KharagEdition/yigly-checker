@@ -1,6 +1,12 @@
 // "What went wrong?" (after 👎 or "Wrong suggestion?") and "Report a problem with this check"
-// (Desktop components/FeedbackForm.tsx). Typing here stays inside the overlay: key and input
-// events stop at the form, so the page's own shortcuts do not see them.
+// (Desktop components/FeedbackForm.tsx). Key and input events stop at the form, so the page's
+// shortcuts (listeners in the bubble phase) do not react to typing here.
+//
+// This is not isolation (extension security review M2): key and input events are composed, so a
+// page listening in the capture phase still sees each key, and could rebuild what is typed here.
+// Real isolation needs the form in an extension-origin frame, which means exposing a file to pages
+// (plan §18 chose not to). The form's notice already says not to include private information;
+// plan §19 records the trade-off.
 
 import { canSend, commentRequired, type Draft, issueChoices, MAX_COMMENT, toggleIssue } from "../core/feedback";
 import { t, type MessageKey } from "../i18n";

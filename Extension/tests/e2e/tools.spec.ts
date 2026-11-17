@@ -133,7 +133,10 @@ test.describe("feedback", () => {
     await expect(panel(page)).toContainText("Thanks!");
     await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
     const body = (await calls("/v1/feedback"))[0]!.body!;
-    expect(body).toMatchObject({ feature: "grammar", rating: "up", requestId: checkId, platform: "web", screen: "browser_extension", inputText: TEXT });
+    expect(body).toMatchObject({ feature: "grammar", rating: "up", requestId: checkId, platform: "web", screen: "browser_extension" });
+    // A bare rating carries no text (security review M1).
+    expect(body.inputText).toBeUndefined();
+    expect(body.outputText).toBeUndefined();
     expect(String(body.appVersion)).toMatch(/^extension-/);
     // Once rated, the pair does nothing more.
     await page.waitForTimeout(2100);
@@ -152,6 +155,23 @@ test.describe("feedback", () => {
     await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
     expect((await calls("/v1/feedback"))[0]!.body).toMatchObject({ rating: "down" });
     expect((await calls("/v1/feedback"))[0]!.body!.comment).toBeUndefined();
+    expect((await calls("/v1/feedback"))[0]!.body!.inputText).toBeUndefined();
+  });
+
+  test("a page script's Escape does not close the form or send anything", async ({ context, worker }) => {
+    await signIn(worker);
+    const page = await context.newPage();
+    await checkedTextarea(page);
+    await panel(page).getByRole("button", { name: "Bad result" }).click();
+    await expect(panel(page).locator(".sheet")).toBeVisible();
+    await page.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    await page.waitForTimeout(300);
+    await expect(panel(page).locator(".sheet")).toBeVisible();
+    expect(await calls("/v1/feedback")).toHaveLength(0);
+    // The user's own Escape closes it (and sends the bare rating).
+    await page.keyboard.press("Escape");
+    await expect(panel(page).locator(".sheet")).toHaveCount(0);
+    await expect.poll(async () => (await calls("/v1/feedback")).length).toBe(1);
   });
 
   test("Wrong suggestion: typing stays in the form, the page does not see the keys, Send reports it", async ({ context, worker }) => {

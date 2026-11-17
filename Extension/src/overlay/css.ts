@@ -9,8 +9,10 @@ export const OVERLAY_CSS = `
   --bg: #ffffff; --fg: #111418; --muted: #5f6670; --line: #e3e6ea; --soft: #f6f7f9;
   --accent: #111418; --accent-fg: #ffffff; --del: #d93025; --ins: #1e8e3e;
   --found: #d93025; --good: #1e8e3e; --style: #1155cc;
+  /* The bundled font's random family name once loaded (overlay/font.ts); a system font before. */
+  --yigly-bo-face: "Microsoft Himalaya";
   position: fixed; inset: 0; pointer-events: none; z-index: 2147483646;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, var(--yigly-bo-face), "Microsoft Himalaya", "Noto Serif Tibetan", sans-serif;
   font-size: 14px; line-height: 1.4; color: var(--fg);
 }
 /* Follows the page's background, not the system setting (plan §9; overlay/theme.ts). */
@@ -22,7 +24,7 @@ export const OVERLAY_CSS = `
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
-.bo { font-family: "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif; font-size: 1.35em; line-height: 1.6; }
+.bo { font-family: var(--yigly-bo-face), "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif; font-size: 1.35em; line-height: 1.6; }
 .muted { color: var(--muted); }
 
 .mark { position: fixed; height: 2px; border-radius: 1px; opacity: 0.9; background: var(--found); pointer-events: none; }

@@ -45,6 +45,8 @@ export interface OverlayView {
   card: CardView | null;
   /** The page behind the field is dark. */
   dark: boolean;
+  /** Family name of the bundled Tibetan font, once loaded into this page. */
+  boFace?: string | null;
 }
 
 export interface OverlayActions {
@@ -248,7 +250,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
 export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
   const b = v.pill ? badge(v.pill.kind, v.pill.count) : null;
   return (
-    <div class={v.dark ? "root dark" : "root"}>
+    <div class={v.dark ? "root dark" : "root"} style={v.boFace ? { "--yigly-bo-face": `"${v.boFace}"` } : undefined}>
       {v.marks.map((m) => (
         <div
           key={`${m.id}-${m.left}-${m.top}`}

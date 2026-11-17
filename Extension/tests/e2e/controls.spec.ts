@@ -107,13 +107,18 @@ test("a card with Tibetan loads the bundled Tibetan font (from the package, not 
     if (!r.url().startsWith(PAGES) && !r.url().startsWith("chrome-extension:") && !r.url().startsWith("data:")) outside.push(r.url());
   });
   await page.goto(`${PAGES}/tibetan.html`);
-  expect(await page.evaluate(() => [...document.fonts].some((f) => f.family.includes("Yigly")))).toBe(false);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => f.unicodeRange.toUpperCase().includes("U+F00-FFF") && /^f[0-9a-f]{16}$/.test(f.family)))).toBe(false);
   await page.locator("#ce").click();
   await page.keyboard.insertText("ཡིག་གེ་འདི་ཡག་པོ་འདུག");
   await pill(page).click();
   await pill(page).click();
   await expect(panel(page)).toBeVisible();
-  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.family.includes("Yigly") && f.status === "loaded"))).toBe(true);
+  // Loaded under a random family name (security review L2): no fixed "Yigly" name for a page to find.
+  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.status === "loaded" && f.unicodeRange.toUpperCase().includes("U+F00-FFF") && /^f[0-9a-f]{16}$/.test(f.family)))).toBe(true);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => /yigly/i.test(f.family)))).toBe(false);
+  // The card's Tibetan text uses it.
+  const family = await panel(page).locator(".bo").first().evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(family).toMatch(/^"?f[0-9a-f]{16}"?,/);
   expect(outside).toEqual([]);
 });
 

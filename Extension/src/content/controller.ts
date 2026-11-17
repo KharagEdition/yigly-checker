@@ -7,7 +7,7 @@ import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
 import { MAX_TOOL_CHARS, type CheckReply, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
-import { draftRating, openDraft, payload, type Draft } from "../core/feedback";
+import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
 import { CheckSession, DEBOUNCE_MS, cards, longEnough, marks, type AutoTicket, type CheckAnswer, type CheckOutcome, type CheckRequest } from "../core/session";
@@ -75,6 +75,7 @@ export class Controller {
   private readonly keys = new WeakMap<HTMLElement, string>();
   private lastTrustedInput = 0;
   private dark = false;
+  private boFace: string | null = null;
   private tab: Tab = "review";
   private tools: Record<ToolTab, ToolState> = { rewrite: emptyTool(), translate: emptyTool() };
   /** What each tool's versions were made from: the whole text, or the selected part of it. */
@@ -238,6 +239,7 @@ export class Controller {
   };
 
   private readonly onKeyDown = (e: KeyboardEvent) => {
+    if (!e.isTrusted) return; // a page script cannot close the card or the form (security review L1)
     if (e.key === "Escape" && this.draft) {
       this.draftClose();
       return;
@@ -544,7 +546,7 @@ export class Controller {
     this.rated.set(key, "up");
     this.thanksUntil = Date.now() + THANKS_MS;
     setTimeout(this.schedule, THANKS_MS + 10);
-    void this.sendFeedback(payload(this.session.state, cards(this.session.state), "up"));
+    void this.sendFeedback(bareRating(this.session.state, "up"));
     this.schedule();
   };
 
@@ -582,7 +584,7 @@ export class Controller {
 
   /** Cancel: after a thumbs down the bare rating is still sent, once (Desktop rule). */
   private readonly draftClose = () => {
-    if (this.draft?.entry === "thumbs_down") void this.sendFeedback(payload(this.session.state, cards(this.session.state), "down"));
+    if (this.draft?.entry === "thumbs_down") void this.sendFeedback(bareRating(this.session.state, "down"));
     this.draft = null;
     this.field?.el.focus();
     this.schedule();
@@ -746,10 +748,17 @@ export class Controller {
       };
       // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
       if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
-        void ensureTibetanFont(this.opts.ask, this.doc);
+        if (!this.boFace) {
+          void ensureTibetanFont(this.opts.ask, this.doc).then((family) => {
+            if (family && family !== this.boFace) {
+              this.boFace = family;
+              this.schedule();
+            }
+          });
+        }
       }
     }
-    return { pill, marks: markBoxes, card, dark: this.dark };
+    return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace };
   }
 
   private draw(): void {
