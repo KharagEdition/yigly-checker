@@ -124,6 +124,8 @@ pub struct Card {
     pub replacement: String,
     pub explanation: String,
     pub word: WordChange,
+    /// A possible issue: the replacements to pick from (empty: advice only). None: a fix.
+    pub options: Option<Vec<String>>,
 }
 
 pub fn cards(state: &SessionState) -> Vec<Card> {
@@ -137,6 +139,7 @@ pub fn cards(state: &SessionState) -> Vec<Card> {
             replacement: i.replacement.clone(),
             explanation: i.explanation.clone(),
             word: i.word_change(&state.text),
+            options: i.options.clone(),
         })
         .collect()
 }
@@ -209,16 +212,16 @@ fn key(i: &ReviewIssue) -> String {
 }
 
 fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
-    r.corrections
+    let fixes = r
+        .corrections
         .iter()
         .filter(|c| {
             c.replacement != c.original
                 && crate::issue::acceptable_replacement(&c.original, &c.replacement)
                 && crate::issue::keeps_list_markers(&c.original, &c.replacement)
         })
-        .enumerate()
-        .map(|(n, c)| ReviewIssue {
-            id: n as u32,
+        .map(|c| ReviewIssue {
+            id: 0,
             kind: IssueType::from_error_type(&c.error_type),
             start: c.start_index,
             end: c.end_index,
@@ -226,8 +229,33 @@ fn to_issues(r: &CheckResponse) -> Vec<ReviewIssue> {
             replacement: c.replacement.clone(),
             explanation: c.explanation.clone(),
             confidence: c.confidence,
-        })
-        .collect()
+            options: None,
+        });
+    // Possible issues (Tibetan rules that are unsure): each option passes the same safety checks
+    // as a fix; one with no safe option left is shown as advice only.
+    let possible = r.possible_issues.iter().filter(|p| !p.original.is_empty()).map(|p| {
+        let mut options: Vec<String> = Vec::new();
+        for o in &p.options {
+            let safe = *o != p.original
+                && crate::issue::acceptable_replacement(&p.original, o)
+                && crate::issue::keeps_list_markers(&p.original, o);
+            if safe && !options.contains(o) {
+                options.push(o.clone());
+            }
+        }
+        ReviewIssue {
+            id: 0,
+            kind: IssueType::from_error_type(&p.error_type),
+            start: p.start_index,
+            end: p.end_index,
+            original: p.original.clone(),
+            replacement: options.first().cloned().unwrap_or_else(|| p.original.clone()),
+            explanation: p.explanation.clone(),
+            confidence: 0.5,
+            options: Some(options),
+        }
+    });
+    fixes.chain(possible).enumerate().map(|(n, i)| ReviewIssue { id: n as u32, ..i }).collect()
 }
 
 impl Session {
@@ -485,12 +513,20 @@ impl Session {
         self.publish();
     }
 
-    /// Applies one fix. None if that spot no longer matches (the stale fix is dropped).
-    pub fn accept(&self, id: u32) -> Option<Applied> {
+    /// Applies one fix. None if that spot no longer matches (the stale fix is dropped). A possible
+    /// issue is applied only with choice, one of its options; for a fix choice is not used.
+    pub fn accept(&self, id: u32, choice: Option<&str>) -> Option<Applied> {
         let applied = {
             let mut inner = self.inner.lock().unwrap();
             let s = inner.state.clone();
             let issue = s.issues.iter().find(|i| i.id == id)?.clone();
+            let replacement = match (&issue.options, choice) {
+                (None, _) => issue.replacement.clone(),
+                (Some(options), Some(c)) if options.iter().any(|o| o == c) => c.to_string(),
+                // Never a possible issue's change without the user's pick, nor one it does not offer.
+                (Some(_), _) => return None,
+            };
+            let issue = ReviewIssue { replacement, ..issue };
             let Some((start, end)) = issue.locate_in(&s.text) else {
                 inner.state.issues.retain(|i| i.id != id);
                 drop(inner);
@@ -554,7 +590,8 @@ impl Session {
     /// the ones still to come untouched.
     pub fn issue_ids_back_to_front(&self) -> Vec<u32> {
         let inner = self.inner.lock().unwrap();
-        let mut issues: Vec<(usize, u32)> = inner.state.issues.iter().map(|i| (i.start, i.id)).collect();
+        // Possible issues wait for the user's pick: never part of Accept all.
+        let mut issues: Vec<(usize, u32)> = inner.state.issues.iter().filter(|i| i.options.is_none()).map(|i| (i.start, i.id)).collect();
         issues.sort_by_key(|&k| std::cmp::Reverse(k));
         issues.into_iter().map(|(_, id)| id).collect()
     }
@@ -584,7 +621,7 @@ impl Session {
         let applied = {
             let mut inner = self.inner.lock().unwrap();
             let s = inner.state.clone();
-            if s.issues.is_empty() {
+            if s.issues.iter().all(|i| i.options.is_some()) {
                 return None;
             }
             let mut ordered = s.issues.clone();
@@ -593,6 +630,10 @@ impl Session {
             let mut edits = Vec::new();
             let mut unapplied = Vec::new();
             for issue in ordered {
+                if issue.options.is_some() {
+                    unapplied.push(issue);
+                    continue;
+                }
                 match issue.locate_in(&s.text) {
                     Some((start, end)) if edits.last().map_or(true, |e: &Edit| end <= e.start) => {
                         text = replace_range(&text, start, end, &issue.replacement);
@@ -862,7 +903,7 @@ mod tests {
                 if t.contains(" a apple") {
                     c.push(correction(t, "a apple", "an apple"));
                 }
-                Ok(CheckResponse { original: t.into(), corrections: c, honorific_register: None, meta: None })
+                Ok(CheckResponse { original: t.into(), corrections: c, possible_issues: vec![], honorific_register: None, meta: None })
             })),
         })
     }
@@ -897,8 +938,68 @@ mod tests {
     fn answering(f: impl Fn(&str) -> Vec<Correction> + Send + 'static) -> Arc<FakeApi> {
         Arc::new(FakeApi {
             calls: AtomicUsize::new(0),
-            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), honorific_register: None, meta: None }))),
+            answer: Mutex::new(Box::new(move |t: &str| Ok(CheckResponse { original: t.into(), corrections: f(t), possible_issues: vec![], honorific_register: None, meta: None }))),
         })
+    }
+
+    /// "has" → "have" as a fix, and "ཁོ་ཚོས" as a possible issue with two options and a bad one.
+    fn with_possible() -> Arc<FakeApi> {
+        Arc::new(FakeApi {
+            calls: AtomicUsize::new(0),
+            answer: Mutex::new(Box::new(|t: &str| {
+                let at = utf16(&t[..t.find("ཁོ་ཚོས").unwrap()]).len();
+                let p = crate::api::PossibleIssue {
+                    error_type: "grammar".into(),
+                    original: "ཁོ་ཚོས".into(),
+                    options: vec!["ཁོ་ཚོ".into(), "ཁོང་ཚོས".into(), "ཁོ\u{202E}".into()],
+                    start_index: at,
+                    end_index: at + utf16("ཁོ་ཚོས").len(),
+                    explanation: "Maybe no agentive here.".into(),
+                };
+                Ok(CheckResponse { original: t.into(), corrections: vec![correction(t, "has", "have")], possible_issues: vec![p], honorific_register: None, meta: None })
+            })),
+        })
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn possible_issues_are_shown_and_applied_only_with_a_pick() {
+        // DSK-A-17: possible issues were dropped; the web shows them with their options and "Keep".
+        let s = session(with_possible());
+        s.set_text("He has ཁོ་ཚོས books");
+        settle().await;
+        let st = s.state();
+        assert_eq!(st.issues.len(), 2);
+        let possible = st.issues.iter().find(|i| i.options.is_some()).unwrap().clone();
+        assert_eq!(possible.options.as_deref(), Some(&["ཁོ་ཚོ".to_string(), "ཁོང་ཚོས".to_string()][..]), "an unsafe option is left out");
+        let card = cards(&st).into_iter().find(|c| c.id == possible.id).unwrap();
+        assert_eq!(card.options.as_ref().map(Vec::len), Some(2));
+        // Not without a pick, and not with something it does not offer.
+        assert!(s.accept(possible.id, None).is_none());
+        assert!(s.accept(possible.id, Some("anything")).is_none());
+        assert_eq!(s.state().text, "He has ཁོ་ཚོས books");
+        // Accept all leaves it for the user.
+        assert_eq!(s.issue_ids_back_to_front().len(), 1);
+        let all = s.accept_all().unwrap();
+        assert_eq!(all.after, "He have ཁོ་ཚོས books");
+        assert_eq!(s.state().issues.iter().filter(|i| i.options.is_some()).count(), 1);
+        // The user's pick goes in.
+        let id = s.state().issues[0].id;
+        let picked = s.accept(id, Some("ཁོང་ཚོས")).unwrap();
+        assert_eq!(picked.after, "He have ཁོང་ཚོས books");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn keep_dismisses_a_possible_issue() {
+        let s = session(with_possible());
+        s.set_text("He has ཁོ་ཚོས books");
+        settle().await;
+        let id = s.state().issues.iter().find(|i| i.options.is_some()).unwrap().id;
+        s.dismiss(id);
+        assert!(s.state().issues.iter().all(|i| i.options.is_none()));
+        assert_eq!(s.state().text, "He has ཁོ་ཚོས books");
+        // Only possible issues left: Accept all has nothing to do.
+        s.dismiss(s.state().issues[0].id);
+        assert!(s.accept_all().is_none());
     }
 
     #[tokio::test(start_paused = true)]
@@ -999,7 +1100,7 @@ mod tests {
         settle().await;
         let ids = s.issue_ids_back_to_front();
         for id in ids {
-            s.accept(id);
+            s.accept(id, None);
         }
         s.park("done");
         assert!(!s.resume("done", "I have an apple", None));
@@ -1034,7 +1135,7 @@ mod tests {
         s.set_text("I has a apple");
         settle().await;
         let id = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
-        s.accept(id);
+        s.accept(id, None);
         // Word turns the typed text into its own quotes / line endings; the fix just made stays.
         s.set_text("I have a apple\r\n");
         settle().await;
@@ -1127,7 +1228,7 @@ mod tests {
         s.set_text("I has a apple");
         settle().await;
         let first = s.state().issues.iter().find(|i| i.original == "has").unwrap().id;
-        let applied = s.accept(first).unwrap();
+        let applied = s.accept(first, None).unwrap();
         assert_eq!(applied.after, "I have a apple");
         assert_eq!(applied.edits, vec![Edit { start: 2, end: 5, original: "has".into(), replacement: "have".into() }]);
         let st = s.state();
@@ -1163,7 +1264,7 @@ mod tests {
         let starts: Vec<usize> = ids.iter().map(|id| s.state().issues.iter().find(|i| i.id == *id).unwrap().start).collect();
         assert!(starts[0] > starts[1]);
         for id in ids {
-            s.accept(id).unwrap();
+            s.accept(id, None).unwrap();
         }
         assert_eq!(s.state().text, "I have an apple");
         s.squash_undo(depth);
@@ -1267,7 +1368,7 @@ I has a apple", "fine text. ".repeat(100)); // 1 100 chars, two paragraphs
         settle().await;
         let before = s.state();
         let snap = s.snapshot();
-        s.accept(before.issues[0].id).unwrap();
+        s.accept(before.issues[0].id, None).unwrap();
         s.restore(snap);
         assert_eq!(s.state(), before);
     }

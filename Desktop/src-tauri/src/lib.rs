@@ -111,9 +111,10 @@ fn set_card_focusable(handle: AppHandle, focusable: bool) {
 }
 
 #[tauri::command]
-async fn accept(app: App<'_>, id: u32) -> Result<(), String> {
+async fn accept(app: App<'_>, id: u32, choice: Option<String>) -> Result<(), String> {
     let snapshot = app.session.snapshot();
-    let applied = app.session.accept(id).ok_or("This suggestion no longer matches the text.")?;
+    // choice: the option picked on a possible issue (ignored for an ordinary fix).
+    let applied = app.session.accept(id, choice.as_deref()).ok_or("This suggestion no longer matches the text.")?;
     app.write(applied, snapshot).await.map(|_| ())
 }
 
@@ -130,7 +131,7 @@ async fn accept_all(app: App<'_>) -> Result<(), String> {
     let mut last_error = None;
     for id in ids {
         let snapshot = app.session.snapshot();
-        let Some(applied) = app.session.accept(id) else {
+        let Some(applied) = app.session.accept(id, None) else {
             skipped += 1;
             continue;
         };

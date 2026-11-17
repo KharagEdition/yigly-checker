@@ -174,6 +174,8 @@ export function CardWindow({ view }: { view: View | null }) {
     }
   };
 
+  // Possible issues wait for the user's pick: Accept all leaves them (as on the website).
+  const sure = cards.filter((c) => c.options === null);
   const checking = session.status === "checking";
   const checked = session.status === "ready";
 
@@ -188,7 +190,7 @@ export function CardWindow({ view }: { view: View | null }) {
             key={`${session.requestId}-${word.id}`}
             card={word}
             busy={busy}
-            onAccept={() => run(() => ipc.accept(word.id))}
+            onAccept={(choice) => run(() => ipc.accept(word.id, choice))}
             onDismiss={() => ipc.dismiss(word.id)}
             onWrong={() => setDraft(openDraft("suggestion", session, word))}
           />
@@ -283,7 +285,7 @@ export function CardWindow({ view }: { view: View | null }) {
               key={`${session.requestId}-${c.id}`}
               card={c}
               busy={busy}
-              onAccept={() => run(() => ipc.accept(c.id))}
+              onAccept={(choice) => run(() => ipc.accept(c.id, choice))}
               onDismiss={() => ipc.dismiss(c.id)}
               onWrong={() => setDraft(openDraft("suggestion", session, c))}
             />
@@ -293,9 +295,9 @@ export function CardWindow({ view }: { view: View | null }) {
 
       {!draft && checked && tab === "review" && (
         <footer className="panel-foot">
-          {cards.length > 1 && (
+          {sure.length > 1 && (
             <button type="button" className="btn pri" disabled={busy} onClick={() => run(ipc.acceptAll)}>
-              Accept all {cards.length}
+              Accept all {sure.length}
             </button>
           )}
           <span className="thumbs">
