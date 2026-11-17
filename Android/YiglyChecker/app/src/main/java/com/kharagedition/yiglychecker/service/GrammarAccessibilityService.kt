@@ -35,6 +35,7 @@ import com.kharagedition.yiglychecker.data.local.ThemeMode
 import com.kharagedition.yiglychecker.data.repository.AssistantRepository
 import com.kharagedition.yiglychecker.data.repository.DemoAssistantRepository
 import com.kharagedition.yiglychecker.data.repository.PlanLimitedAssistantRepository
+import com.kharagedition.yiglychecker.data.repository.QuotaRefresh
 import com.kharagedition.yiglychecker.service.managers.BottomSheetManager
 import com.kharagedition.yiglychecker.service.managers.FloatingButtonManager
 import com.kharagedition.yiglychecker.service.managers.KeyboardDetector
@@ -84,6 +85,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private lateinit var session: CheckSession
     private lateinit var controller: AssistantController
     private lateinit var pillState: PillState
+    private lateinit var quotaRefresh: QuotaRefresh
 
     private val settings = MutableStateFlow(OverlaySettings())
     private val settingsFlow: StateFlow<OverlaySettings> get() = settings.asStateFlow()
@@ -147,6 +149,11 @@ class GrammarAccessibilityService : AccessibilityService(),
             feedback = Analytics.feedbackSession(serviceScope)
         )
         pillState = PillState(session, serviceScope, undoEnabled = { settings.value.showUndo })
+        quotaRefresh = QuotaRefresh(
+            serviceScope,
+            fetch = { RepositoryFactory.fetchQuota(applicationContext) },
+            save = { appPrefs.cachedQuota = it }
+        )
 
         keyboardDetector = KeyboardDetector(
             service = this,
@@ -261,6 +268,9 @@ class GrammarAccessibilityService : AccessibilityService(),
             }
             val text = source.text?.toString() ?: ""
             val newField = nodeTextHandler.follow(source)
+            // Text changed in a field of another app without a focus event: blocking (the X) and
+            // the pill rules must use that app, not the last focused one.
+            if (newField) currentPackage = source.packageName?.toString()
             nodeTextHandler.updateCachedText(text)
             // Our own write-backs arrive here too; the session ignores text it already has.
             if (newField) session.fieldChanged(text) else session.setText(text)
@@ -329,6 +339,7 @@ class GrammarAccessibilityService : AccessibilityService(),
     private fun handlePillClicked() {
         if (!fieldAllowed) return
         Analytics.track("assistant_pill_opened", screen = AssistantController.SCREEN_ASSISTANT)
+        if (!(BuildConfig.DEBUG && overlayPrefs.useDemoBackend)) quotaRefresh.refresh()
         val text = nodeTextHandler.getText(rootInActiveWindow)
         if (nodeTextHandler.takeFieldChange()) session.fieldChanged(text) else session.setText(text)
         floatingButtonManager.hide()

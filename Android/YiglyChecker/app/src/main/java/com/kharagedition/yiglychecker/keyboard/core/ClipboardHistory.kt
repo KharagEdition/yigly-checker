@@ -14,12 +14,20 @@ class ClipboardHistory(private val store: KeyValueStore, private val now: () -> 
 
     data class Item(val text: String, val time: Long, val pinned: Boolean = false)
 
-    /** Pinned items first, then the rest, each newest first. Expired items are left out. */
+    /** Pinned items first, then the rest, each newest first. Expired items are deleted, not just hidden. */
     val items: List<Item>
         get() {
-            val live = load().filter { it.pinned || now() - it.time < EXPIRY_MILLIS }
+            val live = pruneExpired()
             return live.filter { it.pinned } + live.filter { !it.pinned }
         }
+
+    /** Deletes unpinned items older than an hour from storage. Returns what is left. */
+    fun pruneExpired(): List<Item> {
+        val all = load()
+        val live = all.filter { it.pinned || now() - it.time < EXPIRY_MILLIS }
+        if (live.size != all.size) save(live)
+        return live
+    }
 
     /** Records a copy. Blank text is ignored; copying the same text again moves it to the top. */
     fun add(text: String) {

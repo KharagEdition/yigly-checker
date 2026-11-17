@@ -167,7 +167,7 @@ private fun IssueList(
                     onToggle = { expandedId = if (expandedId == issue.id) null else issue.id },
                     onAccept = { onAccept(issue.id) },
                     onDismiss = { onDismiss(issue.id) },
-                    onWrong = controller.feedback?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
+                    onWrong = controller.feedback?.takeIf { it.canType }?.let { feedback -> { feedback.wrongSuggestion(controller.suggestionTarget(issue)) } },
                     modifier = Modifier.animateItem()
                 )
             }
@@ -284,7 +284,7 @@ private fun CheckFeedbackRow(controller: AssistantController, state: SessionStat
     GrammarCheckFeedback(
         feedback = feedback,
         target = remember(state.requestId, state.checkedText) { controller.grammarTarget() },
-        onReport = { controller.checkReportTarget()?.let(feedback::reportCheck) },
+        onReport = if (feedback.canType) { { controller.checkReportTarget()?.let(feedback::reportCheck) } } else null,
         modifier = modifier
     )
 }
