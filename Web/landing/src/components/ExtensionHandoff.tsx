@@ -13,6 +13,8 @@ import {
   type HandoffResult,
   type RuntimeLike,
 } from "@/lib/extension-signin";
+import { useT } from "@/lib/i18n";
+import { WithAccount } from "./DesktopHandoff";
 
 interface ExtensionHandoffProps {
   state: string;
@@ -30,6 +32,7 @@ interface ExtensionHandoffProps {
 type Status = "looking" | "confirm" | "sending" | "done" | "missing" | "refused" | "failed";
 
 export function ExtensionHandoff({ state, account, getToken, onUseAnotherAccount, runtime, requireTrustedClick = true }: ExtensionHandoffProps) {
+  const t = useT();
   const [status, setStatus] = useState<Status>("looking");
   const [extensionId, setExtensionId] = useState<string | null>(null);
   const sending = useRef(false);
@@ -62,36 +65,28 @@ export function ExtensionHandoff({ state, account, getToken, onUseAnotherAccount
     setStatus(result === "signed-in" ? "done" : result === "no-extension" ? "failed" : "refused");
   };
 
-  if (status === "looking") return <p className="text-center">Looking for the Yigly extension…</p>;
-  if (status === "missing") {
-    return (
-      <p className="text-center">
-        The Yigly extension is not waiting for a sign-in. Click “Sign in” in the extension again, and use the tab it opens.
-      </p>
-    );
-  }
-  if (status === "sending") return <p className="text-center">Signing you in to the Yigly extension…</p>;
+  if (status === "looking") return <p className="text-center">{t("handoff.ext.looking")}</p>;
+  if (status === "missing") return <p className="text-center">{t("handoff.ext.missing")}</p>;
+  if (status === "sending") return <p className="text-center">{t("handoff.ext.sending")}</p>;
   if (status === "done") {
     return (
       <p className="text-center" role="status">
-        Signed in. You can close this tab.
+        {t("handoff.ext.done")}
       </p>
     );
   }
   return (
     <div className="max-w-md mx-auto text-center space-y-4">
-      <p>
-        Sign in to the Yigly browser extension as <b>{account}</b>?
-      </p>
-      <p className="text-sm opacity-70">Only continue if you just clicked “Sign in” in the Yigly extension.</p>
-      {status === "refused" && <p role="alert">The extension refused this sign-in. Start again from the extension.</p>}
-      {status === "failed" && <p role="alert">That didn&apos;t work. Try again, or start again from the extension.</p>}
+      <WithAccount text={t("handoff.ext.confirm")} account={account} />
+      <p className="text-sm text-foreground-secondary">{t("handoff.ext.onlyIf")}</p>
+      {status === "refused" && <p role="alert">{t("handoff.ext.refused")}</p>}
+      {status === "failed" && <p role="alert">{t("handoff.ext.failed")}</p>}
       <div className="flex flex-col gap-2 items-center">
         <button type="button" onClick={send} className="px-5 py-2 rounded-full bg-foreground text-background font-medium">
-          Sign in to the Yigly extension
+          {t("handoff.ext.button")}
         </button>
         <button type="button" onClick={onUseAnotherAccount} className="text-sm underline">
-          Use a different account
+          {t("handoff.otherAccount")}
         </button>
       </div>
     </div>
