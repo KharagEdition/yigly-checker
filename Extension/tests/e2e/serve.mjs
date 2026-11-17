@@ -25,6 +25,9 @@ const FIXES = [
   ["ཡིག་གེ", "ཡི་གེ", "spelling"],
 ];
 
+// Mock Tibetan rule flags (possibleIssues): the rule is unsure, so it offers options.
+const POSSIBLE = [["ཡིན་པས", ["ཡིན་པའི", "ཡིན་ནས"], "Check the case ending here."]];
+
 function check(text) {
   const original = text.trim().normalize("NFC");
   const corrections = [];
@@ -38,7 +41,12 @@ function check(text) {
     }
   }
   corrections.sort((a, b) => a.start_index - b.start_index);
-  return { original, language: /[ༀ-࿿]/.test(original) ? "bo" : "en", corrections, possibleIssues: [], meta: {} };
+  const possibleIssues = [];
+  for (const [flagged, options, explanation] of POSSIBLE) {
+    const i = original.indexOf(flagged);
+    if (i >= 0) possibleIssues.push({ rule_id: "mock-case", error_type: "grammar", original: flagged, options, start_index: i, end_index: i + flagged.length, explanation });
+  }
+  return { original, language: /[ༀ-࿿]/.test(original) ? "bo" : "en", corrections, possibleIssues, meta: {} };
 }
 
 function sendJson(res, status, body) {

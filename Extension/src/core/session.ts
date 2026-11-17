@@ -9,7 +9,7 @@
 // 3 s timer and the request, then hands the answer back. A ticket or request that was cancelled
 // (the Rust `job.abort()`) is recognised by its job number and ignored.
 
-import type { Correction } from "./api-types";
+import type { Correction, PossibleIssue } from "./api-types";
 import {
   acceptableReplacement,
   anchor,
@@ -106,15 +106,22 @@ export function diff(before: string, after: string): Applied {
 
 /** The cards as the UI shows them: the whole word before and after. */
 export function cards(state: SessionState): Card[] {
-  return state.issues.map((i) => ({
-    id: i.id,
-    type: i.type,
-    original: i.original,
-    replacement: i.replacement,
-    explanation: i.explanation,
-    word: wordChange(i, state.text),
-  }));
+  return state.issues.map((i) => {
+    const card: Card = {
+      id: i.id,
+      type: i.type,
+      original: i.original,
+      replacement: i.replacement,
+      explanation: i.explanation,
+      word: wordChange(i, state.text),
+    };
+    if (i.options) card.options = [...i.options];
+    return card;
+  });
 }
+
+/** Most options shown for one possible issue. */
+export const MAX_OPTIONS = 5;
 
 /** The fixes that get an underline: at most MAX_MARKS, in list order, with offsets that fit. */
 export function marks(state: SessionState): ReviewIssue[] {
@@ -164,6 +171,8 @@ export function isPlanLimit(code: string | null): boolean {
 export interface CheckAnswer {
   original?: string;
   corrections?: Partial<Correction>[];
+  /** Tibetan rule flags: shown with their options and "Keep as is", never applied by Accept all. */
+  possibleIssues?: Partial<PossibleIssue>[];
   honorificRegister?: string | null;
   meta?: { model?: string | null; provider?: string | null } | null;
 }
@@ -209,11 +218,35 @@ export function toIssues(r: CheckAnswer): ReviewIssue[] {
       confidence: c.confidence ?? 0,
     });
   }
+  // Possible issues come after the corrections (as on the web). Every option passes the same
+  // safety filters as a correction's replacement; unsafe or repeated ones are dropped.
+  for (const p of r.possibleIssues ?? []) {
+    const original = typeof p.original === "string" ? p.original : "";
+    if (!original) continue;
+    const options: string[] = [];
+    for (const o of Array.isArray(p.options) ? p.options : []) {
+      if (typeof o !== "string" || o === original || options.includes(o)) continue;
+      if (!acceptableReplacement(original, o) || !keepsListMarkers(original, o)) continue;
+      options.push(o);
+      if (options.length >= MAX_OPTIONS) break;
+    }
+    out.push({
+      id: out.length,
+      type: issueTypeFromErrorType(p.error_type ?? ""),
+      start: p.start_index ?? 0,
+      end: p.end_index ?? 0,
+      original,
+      replacement: options[0] ?? original,
+      explanation: typeof p.explanation === "string" ? p.explanation : "",
+      confidence: 0.5,
+      options,
+    });
+  }
   return out;
 }
 
 function keyOf(i: ReviewIssue): string {
-  return `${i.original}→${i.replacement}`;
+  return i.options ? `${i.original}→?` : `${i.original}→${i.replacement}`;
 }
 
 function maxCharsOf(e: CheckError): number | null {
@@ -472,11 +505,16 @@ export class CheckSession {
     this.outcomes.push({ original: issue.original, replacement: issue.replacement, type: issue.type, status });
   }
 
-  /** Applies one fix. null if that spot no longer matches (the stale fix is dropped). */
-  accept(id: number): Applied | null {
+  /**
+   * Applies one fix. null if that spot no longer matches (the stale fix is dropped). A possible
+   * issue needs `choice`, one of its options; anything else changes nothing.
+   */
+  accept(id: number, choice?: string): Applied | null {
     const s = this.st;
-    const issue = s.issues.find((i) => i.id === id);
-    if (!issue) return null;
+    const found = s.issues.find((i) => i.id === id);
+    if (!found) return null;
+    if (found.options && (choice === undefined || !found.options.includes(choice))) return null;
+    const issue: ReviewIssue = found.options ? { ...found, replacement: choice as string } : found;
     const at = locateIn(issue, s.text);
     if (!at) {
       s.issues = s.issues.filter((i) => i.id !== id);
@@ -524,9 +562,13 @@ export class CheckSession {
     return diff(before, newText);
   }
 
-  /** The open fixes, last in the text first: accepting them in this order leaves the offsets of the ones still to come untouched. */
+  /**
+   * The open fixes Accept all applies, last in the text first: accepting them in this order leaves
+   * the offsets of the ones still to come untouched. Possible issues are left for the user.
+   */
   issueIdsBackToFront(): number[] {
     return this.st.issues
+      .filter((i) => !i.options)
       .map((i) => [i.start, i.id] as const)
       .sort((a, b) => b[0] - a[0] || b[1] - a[1])
       .map(([, id]) => id);
@@ -553,6 +595,10 @@ export class CheckSession {
     const edits: Edit[] = [];
     const unapplied: ReviewIssue[] = [];
     for (const issue of ordered) {
+      if (issue.options) {
+        unapplied.push(issue); // a possible issue: the user decides
+        continue;
+      }
       const at = locateIn(issue, s.text);
       const last = edits[edits.length - 1];
       if (at && (!last || at[1] <= last.start)) {
