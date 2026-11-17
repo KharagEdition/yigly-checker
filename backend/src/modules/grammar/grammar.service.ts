@@ -87,6 +87,8 @@ export const grammarService = {
     tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number },
   ): Promise<GrammarCheckResult> {
     // Sanitize input
+    // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
+    const arrivedAt = Date.now();
     const sanitizedText = sanitizeForAi(dto.text, 5000);
 
     // Reject gibberish / unintelligible input up-front — saves the AI call.
@@ -164,6 +166,7 @@ export const grammarService = {
 
         // Execute AI call with token tracking if provided
         const rawResponse = await executeAiCall({
+          startedAt: arrivedAt,
           service: 'grammar',
           messages,
           textLength: sanitizedText.length,

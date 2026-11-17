@@ -116,7 +116,7 @@ describe('executeAiCall()', () => {
         task: 'tone',
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
 
@@ -160,7 +160,7 @@ describe('executeAiCall()', () => {
         messages,
       });
 
-      expect(mockProvider.invoke).toHaveBeenCalledWith(messages);
+      expect(mockProvider.invoke).toHaveBeenCalledWith(messages, { signal: expect.any(AbortSignal) });
       expect(response).toBe('Test response');
     });
   });

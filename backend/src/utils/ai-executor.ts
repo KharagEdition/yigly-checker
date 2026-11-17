@@ -57,6 +57,11 @@ export interface AiExecutionOptions {
   textLength?: number;
   toneVariations?: number;
   timeoutMs?: number;
+  /**
+   * When the request arrived (ms since epoch). The time budget counts from here, so time spent
+   * waiting for a free AI slot is not added on top (audit 2026-11-17, API-4). Defaults to now.
+   */
+  startedAt?: number;
   /** Optional task for task-based model routing (e.g., 'grammar', 'tone', 'translation') */
   task?: AiTask;
   /** Request ID for distributed tracing */
@@ -95,6 +100,8 @@ export interface AiCallResult {
 const CHAIN_ATTEMPT_SHARE = 0.4;
 const CHAIN_MIN_ATTEMPT_MS = 4_000;
 const CHAIN_MIN_START_MS = 1_500;
+/** The single-model path: the least time a call gets, even when queueing used up most of the budget. */
+const MIN_CALL_MS = 4_000;
 
 // Every call is billed, so one request pays for at most MAX_CALLS_PER_REQUEST of them, and at most
 // MAX_REJECTED_REPLIES replies that `validate` rejected: a reply that is not the JSON we asked for
@@ -148,7 +155,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     onResult,
   } = options;
 
-  const startTime = Date.now();
+  const startTime = options.startedAt ?? Date.now();
   const totalTimeoutMs = providedTimeout || calcAiTimeout(textLength, toneVariations);
   const deadline = startTime + totalTimeoutMs;
   const attemptCapMs = Math.max(CHAIN_MIN_ATTEMPT_MS, Math.round(totalTimeoutMs * CHAIN_ATTEMPT_SHARE));
@@ -192,7 +199,8 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         model,
         usageOptions ? { ...usageOptions, task: usageOptions.task ?? (task as UsageTrackingOptions['task']) } : undefined,
       );
-      const rawResponse = await withAiTimeout(provider.invoke(messages), attemptTimeoutMs);
+      const abort = new AbortController();
+      const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), attemptTimeoutMs, abort);
       if (validate) {
         try {
           await validate(rawResponse);
@@ -310,7 +318,7 @@ export async function executeAiCall(
   const chain = getModelChain(task, language);
   if (chain) return executeAiChain(options, chain);
 
-  const startTime = Date.now();
+  const startTime = options.startedAt ?? Date.now();
   const isDevelopment = env.NODE_ENV === 'development';
 
   // Use task-based routing if task is specified, otherwise use default provider
@@ -334,8 +342,12 @@ export async function executeAiCall(
               env.ANTHROPIC_MODEL;
   }
 
-  // Use calculated timeout (no multiplier - fast models don't need it)
-  const timeoutMs = providedTimeout || calcAiTimeout(textLength, toneVariations);
+  // Use calculated timeout (no multiplier - fast models don't need it), counted from arrival: what
+  // was spent queueing for an AI slot is taken off (API-4). At least MIN_CALL_MS is left for the call.
+  const timeoutMs = Math.max(
+    MIN_CALL_MS,
+    (providedTimeout || calcAiTimeout(textLength, toneVariations)) - (Date.now() - startTime),
+  );
 
   // Log message preview for debugging
   const messagePreview = messages.map(m => ({
@@ -358,7 +370,8 @@ export async function executeAiCall(
 
   let rawResponse: string;
   try {
-    rawResponse = await withAiTimeout(provider.invoke(messages), timeoutMs);
+    const abort = new AbortController();
+    rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort);
 
     // Log response preview
     const responsePreview = sanitizeMessageContent(rawResponse, 500);
@@ -409,7 +422,8 @@ export async function executeAiCall(
 
       try {
         const fallbackProvider = getAiProviderForModel(FALLBACK_MODEL);
-        rawResponse = await withAiTimeout(fallbackProvider.invoke(messages), timeoutMs);
+        const fallbackAbort = new AbortController();
+        rawResponse = await withAiTimeout(fallbackProvider.invoke(messages, { signal: fallbackAbort.signal }), timeoutMs, fallbackAbort);
 
         const responsePreview = sanitizeMessageContent(rawResponse, 500);
         logger.info(`AI ${service} fallback response received`, {
