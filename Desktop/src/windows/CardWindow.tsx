@@ -67,9 +67,15 @@ export function CardWindow({ view }: { view: View | null }) {
       setTab("review");
     }
   }, [open]);
-  // A different field starts on Review.
+  // A different app starts on Review. Clicking outside the field (no app for a while) and coming
+  // back keeps the tab: the card stays open with its results meanwhile.
   const fieldApp = view?.app?.id;
-  useEffect(() => setTab("review"), [fieldApp]);
+  const lastApp = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (fieldApp === undefined) return;
+    if (lastApp.current !== undefined && lastApp.current !== fieldApp) setTab("review");
+    lastApp.current = fieldApp;
+  }, [fieldApp]);
 
   // A hovered word's card closes once its fix is accepted or dismissed.
   const focusId = view?.focusIssue ?? null;
