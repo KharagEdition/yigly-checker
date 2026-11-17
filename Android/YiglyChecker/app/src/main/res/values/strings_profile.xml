@@ -132,7 +132,16 @@
     <string name="p_device_unknown">—</string>
     <string name="p_download_data">Download my data</string>
     <string name="p_delete_account">Delete account</string>
-    <string name="p_data_hint">Both open an email to support@yiglychecker.com; we handle these requests by hand for now.</string>
+    <string name="p_data_hint">Download my data opens an email to support@yiglychecker.com. Delete account deletes everything straight away.</string>
+    <string name="p_delete_password">Enter your password to confirm it\'s you.</string>
+    <string name="p_delete_password_label">Password</string>
+    <string name="p_delete_google">You\'ll choose your Google account again to confirm it\'s you.</string>
+    <string name="p_deleting">Deleting your account…</string>
+    <string name="p_delete_err_reauth">Please confirm it\'s you again, then try once more.</string>
+    <string name="p_delete_err_password">That password is wrong.</string>
+    <string name="p_delete_err_network">No connection. Nothing was deleted; try again.</string>
+    <string name="p_delete_err_other">Couldn\'t delete your account. Try again, or email support@yiglychecker.com.</string>
+    <string name="p_delete_by_email">Email support instead</string>
     <string name="p_no_email_app">No email app found. Write to support@yiglychecker.com.</string>
 
     <!-- More -->

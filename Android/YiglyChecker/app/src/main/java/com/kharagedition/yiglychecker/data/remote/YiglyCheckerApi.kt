@@ -6,6 +6,8 @@ import com.kharagedition.yiglychecker.utils.AppConstant
 import com.kharagedition.yiglychecker.data.remote.dto.ApiResponse
 import com.kharagedition.yiglychecker.data.remote.dto.ContentGenerateRequest
 import com.kharagedition.yiglychecker.data.remote.dto.CreateDocumentRequest
+import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountData
+import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountRequest
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentListResponse
 import com.kharagedition.yiglychecker.data.remote.dto.DocumentResponse
 import com.kharagedition.yiglychecker.data.remote.dto.GrammarCheckRequest
@@ -32,6 +34,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -82,6 +85,10 @@ interface YiglyCheckerApi {
     ): Response<ResponseBody>
 
     // ─── User ─────────────────────────────────────────────────────────────────
+
+    /** Deletes the account and all its data. Needs a fresh Firebase sign-in (401 REAUTH_REQUIRED otherwise). */
+    @HTTP(method = "DELETE", path = "user", hasBody = true)
+    suspend fun deleteAccount(@Body body: DeleteAccountRequest): Response<ApiResponse<DeleteAccountData>>
 
     @GET("user/quota")
     suspend fun getUserQuota(): Response<ApiResponse<QuotaResponse>>

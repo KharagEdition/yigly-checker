@@ -63,3 +63,14 @@ data class RefreshResponseData(
     @SerializedName("accessToken")
     val accessToken: String = ""
 )
+
+/** `DELETE /v1/user`: a Firebase ID token from a sign-in made in the last 5 minutes. */
+data class DeleteAccountRequest(
+    @SerializedName("firebaseToken")
+    val firebaseToken: String
+)
+
+data class DeleteAccountData(
+    @SerializedName("deleted")
+    val deleted: Boolean = false
+)

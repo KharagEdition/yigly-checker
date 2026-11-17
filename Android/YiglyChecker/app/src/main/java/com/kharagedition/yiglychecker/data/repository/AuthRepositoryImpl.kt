@@ -7,6 +7,7 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.kharagedition.yiglychecker.data.analytics.Analytics
 import com.kharagedition.yiglychecker.data.local.TokenManager
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
+import com.kharagedition.yiglychecker.data.remote.dto.DeleteAccountRequest
 import com.kharagedition.yiglychecker.data.remote.dto.LoginRequest
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -131,6 +132,29 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun hasValidBackendToken(): Boolean = tokenManager.getAccessToken() != null
+
+    override fun signInProvider(): SignInProvider =
+        SignInProvider.of(firebaseAuth.currentUser?.providerData?.map { it.providerId }.orEmpty())
+
+    override suspend fun deleteAccount(reauth: AuthCredential): Result<Unit> = runCatchingSuspend {
+        val user = firebaseAuth.currentUser ?: throw IllegalStateException("No Firebase user")
+        user.reauthenticate(reauth).await()
+        val token = user.getIdToken(true).await()?.token ?: throw IllegalStateException("No Firebase token")
+        val response = api.deleteAccount(DeleteAccountRequest(token))
+        if (!response.isSuccessful || response.body()?.success != true) {
+            val code = try {
+                com.google.gson.Gson().fromJson(response.errorBody()?.string() ?: "", com.kharagedition.yiglychecker.data.remote.dto.ApiErrorBody::class.java)
+                    ?.error?.code?.takeIf { it.isNotBlank() }
+            } catch (_: com.google.gson.JsonParseException) {
+                null
+            }
+            throw AccountDeletionException(response.code(), code)
+        }
+        // The account is gone: forget it on this device too (no logout call, the server has no session left).
+        Analytics.setUser(null)
+        tokenManager.clearTokens()
+        firebaseAuth.signOut()
+    }
 
     override suspend fun signOutFromBackend(): Result<Unit> {
         return try {

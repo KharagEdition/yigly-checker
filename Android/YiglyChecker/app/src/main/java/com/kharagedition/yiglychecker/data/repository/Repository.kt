@@ -40,7 +40,34 @@ interface AuthRepository {
     suspend fun authenticateWithBackend(name: String? = null): Result<Unit>
     fun hasValidBackendToken(): Boolean
     suspend fun signOutFromBackend(): Result<Unit>
+
+    /** How the signed-in user signs in, for re-authentication before deleting the account. */
+    fun signInProvider(): SignInProvider
+
+    /**
+     * Deletes the account (`DELETE /v1/user`). [reauth] is a credential from a sign-in made just
+     * now (Google again, or the email and password); the server needs a token that fresh. On
+     * success the device is signed out. Fails with [AccountDeletionException] when the server
+     * refuses (`REAUTH_REQUIRED` and others).
+     */
+    suspend fun deleteAccount(reauth: AuthCredential): Result<Unit>
 }
+
+/** The sign-in method behind the Firebase account. */
+enum class SignInProvider { GOOGLE, EMAIL, UNKNOWN;
+    companion object {
+        /** From Firebase `providerData` ids: `google.com`, `password`. Google wins when both are linked. */
+        fun of(providerIds: List<String>): SignInProvider = when {
+            "google.com" in providerIds -> GOOGLE
+            "password" in providerIds -> EMAIL
+            else -> UNKNOWN
+        }
+    }
+}
+
+/** The server refused to delete the account: HTTP [status] and its error [code] (for example REAUTH_REQUIRED). */
+class AccountDeletionException(val status: Int, val code: String?) :
+    Exception("Account deletion failed: HTTP $status${code?.let { " $it" } ?: ""}")
 
 interface DocumentRepository {
     fun getDocumentsFlow(): Flow<List<Document>>
