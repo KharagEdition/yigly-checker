@@ -147,12 +147,12 @@ const GrammarCorrectionSchema: OpenAPIV3.SchemaObject = {
     replacement: { type: 'string', example: 'རང་' },
     start_index: {
       type: 'integer',
-      description: 'Zero-based character index where the error starts. Use for UI highlighting.',
+      description: 'Zero-based UTF-16 offset into the text exactly as sent (`data.original`), where the error starts. `data.original.slice(start_index, end_index) === original`.',
       example: 5,
     },
     end_index: {
       type: 'integer',
-      description: 'Zero-based character index where the error ends.',
+      description: 'Zero-based UTF-16 offset (exclusive) into the text exactly as sent, where the error ends.',
       example: 7,
     },
     explanation: {
@@ -283,7 +283,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
 - Words used up: **429 WORD_LIMIT_REACHED** (\`error.details.resetAt\`; \`details.scope = "extras"\` when only the Free plan's 200 words for tone, translation and content are used up — grammar still works).
 
 ## Tibetan Grammar Notes
-- \`start_index\` / \`end_index\` in grammar corrections are **zero-based Unicode character positions**
+- \`data.original\` is exactly the text you sent (not trimmed, not normalised). \`start_index\` / \`end_index\` in corrections and possible issues are **zero-based UTF-16 offsets into that text** (JavaScript/Java/Swift-UTF16 string indices)
 - Use these to draw red underlines in the Android text editor
 - Tsheg (་) counts as 1 character
 - \`honorific_register\` tells you if the text uses the correct social register
@@ -966,7 +966,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
         tags: ['✍️ Grammar'],
         summary: 'Check text for grammar and spelling errors',
         description:
-          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `start_index` / `end_index` are Unicode character positions — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
+          'Analyzes text for grammar, spelling, punctuation, honorific, and word-choice errors.\n\n**Tibetan-specific analysis:**\n- Tsheg (་) placement errors (most common Tibetan mistake)\n- Syllable structure validation\n- Honorific register detection\n- `data.original` is exactly the text sent; `start_index` / `end_index` are UTF-16 offsets into it — use for red underlines in the editor\n\n**Input:** Max 5000 characters. Counts against the user\'s daily quota.',
         operationId: 'grammarCheck',
         security: [{ BearerAuth: [] }],
         requestBody: {

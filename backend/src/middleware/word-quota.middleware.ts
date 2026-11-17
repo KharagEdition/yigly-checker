@@ -128,14 +128,16 @@ export function wordQuota(task: WordTask) {
       const access = await accessService.getAccess(uid);
       const limits = access.words;
 
-      if (limits.maxChars !== null && text.length > limits.maxChars) {
+      // Trimmed: grammar keeps the sent text untrimmed (audit API-1), and edge whitespace is not checked.
+      const length = text.trim().length;
+      if (limits.maxChars !== null && length > limits.maxChars) {
         return next(
           new AppError(
             'TEXT_TOO_LONG_FOR_PLAN',
             `Your plan checks up to ${limits.maxChars.toLocaleString('en-US')} characters at a time. ` +
-              `This text has ${text.length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
+              `This text has ${length.toLocaleString('en-US')}. Shorten it or upgrade your plan.`,
             413,
-            { maxChars: limits.maxChars, length: text.length, plan: access.plan },
+            { maxChars: limits.maxChars, length, plan: access.plan },
           ),
         );
       }
