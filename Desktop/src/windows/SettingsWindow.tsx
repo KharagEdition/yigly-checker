@@ -15,6 +15,11 @@ interface Words {
   period?: string;
 }
 
+/** "Words used today", "Words used this month"… (the plan's period). */
+export function wordsUsedLabel(period?: string): string {
+  return period === "day" ? "Words used today" : `Words used this ${period ?? "period"}`;
+}
+
 export function SettingsWindow() {
   const [settings] = useSettings();
   const view = useView();
@@ -97,7 +102,7 @@ export function SettingsWindow() {
             {plan && <p className="muted">Plan: {plan}</p>}
             {words && typeof words.used === "number" && (
               <p className="muted">
-                Words used this {words.period ?? "period"}: {words.used}
+                {wordsUsedLabel(words.period)}: {words.used}
                 {words.limit ? ` of ${words.limit}` : ""}
               </p>
             )}

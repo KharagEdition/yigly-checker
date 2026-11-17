@@ -87,7 +87,19 @@ function useVersions() {
     }
   };
 
-  return { loading, error, result, chosen, setChosen, note, run, use };
+  /** Through the core: the card never has focus, and a webview without focus can't write the clipboard. */
+  const copy = async () => {
+    const text = result?.versions[chosen];
+    if (!text) return;
+    try {
+      await ipc.copyText(text);
+      setNote("Copied.");
+    } catch (e) {
+      setNote(errorText(e));
+    }
+  };
+
+  return { loading, error, result, chosen, setChosen, note, run, use, copy };
 }
 
 function Chips({ items, value, onPick, disabled }: { items: { id: string; label: string }[]; value: string | null; onPick: (id: string) => void; disabled?: boolean }) {
@@ -117,7 +129,7 @@ function Results({ v, onMore }: { v: ReturnType<typeof useVersions>; onMore?: ()
         <button type="button" className="btn pri" onClick={() => void v.use()}>
           Use this
         </button>
-        <button type="button" className="btn" onClick={() => void navigator.clipboard?.writeText(v.result!.versions[v.chosen])}>
+        <button type="button" className="btn" onClick={() => void v.copy()}>
           Copy
         </button>
         {onMore && (

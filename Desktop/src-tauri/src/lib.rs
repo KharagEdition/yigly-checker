@@ -233,6 +233,28 @@ fn dismiss(app: App, id: u32) {
     app.session.dismiss(id);
 }
 
+/// Most a Copy takes (UTF-16 units): a version is at most a few thousand.
+const MAX_COPY_UNITS: usize = 100_000;
+
+fn copy_ok(text: &str) -> Result<(), String> {
+    if text.is_empty() || text.encode_utf16().count() > MAX_COPY_UNITS {
+        return Err("Nothing to copy.".into());
+    }
+    Ok(())
+}
+
+/// "Copy" under a version. The card never takes focus (so the app keeps the caret), and a webview
+/// without focus can't write the clipboard: the core does it.
+#[tauri::command]
+fn copy_text(text: String) -> Result<(), String> {
+    copy_ok(&text)?;
+    if text_access::copy_text(&text) {
+        Ok(())
+    } else {
+        Err("Couldn't copy. Try again.".into())
+    }
+}
+
 #[tauri::command]
 fn recheck(app: App) {
     app.session.check(session::TRIGGER_BUTTON);
@@ -266,6 +288,8 @@ fn get_settings(app: App) -> Settings {
 fn set_auto_check(app: App, on: bool) {
     app.settings.lock().unwrap().auto_check = on;
     app.save_settings();
+    // The card says whether Yigly checks while typing.
+    app.publish();
 }
 
 #[tauri::command]
@@ -533,6 +557,7 @@ pub fn run() {
             humanize,
             translate,
             use_version,
+            copy_text,
             close_card,
             set_card_height,
             set_card_focusable,
@@ -561,7 +586,14 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{link_url, user_from};
+    use super::{copy_ok, link_url, user_from, MAX_COPY_UNITS};
+
+    #[test]
+    fn copy_takes_a_version_but_not_an_empty_or_huge_text() {
+        assert!(copy_ok("I have an apple.").is_ok());
+        assert!(copy_ok("").is_err());
+        assert!(copy_ok(&"a".repeat(MAX_COPY_UNITS + 1)).is_err());
+    }
 
     #[test]
     fn reads_the_user_from_a_me_answer() {

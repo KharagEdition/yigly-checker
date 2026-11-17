@@ -18,14 +18,16 @@ export interface Mark {
   rects: MarkRect[];
 }
 
-/** Red for mistakes, blue for style, purple for honorifics (like Grammarly's colours). */
+/**
+ * docs/design/COLORS.md: red marks a mistake (a wrong honorific is one too), blue marks style.
+ * No purple anywhere.
+ */
 export function markColor(kind: IssueType): string {
   switch (kind) {
     case "spelling":
     case "grammar":
-      return "var(--mark-error)";
     case "honorific":
-      return "var(--mark-honorific)";
+      return "var(--mark-error)";
     default:
       return "var(--mark-style)";
   }

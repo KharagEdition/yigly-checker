@@ -13,6 +13,7 @@ export const ipc = {
   humanize: (voice: string) => invoke<Versions>("humanize", { voice }),
   translate: (source: string, target: string) => invoke<Versions>("translate", { source, target }),
   useVersion: (text: string) => invoke<void>("use_version", { text }),
+  copyText: (text: string) => invoke<void>("copy_text", { text }),
   resetPill: () => invoke<void>("reset_pill"),
   account: () => invoke<{ plan?: string | null; tier?: string | null; unlimited?: boolean | null }>("account"),
   openLink:(which: "website" | "privacy" | "terms" | "support") => invoke<void>("open_link", { which }),

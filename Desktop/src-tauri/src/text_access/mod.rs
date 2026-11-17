@@ -160,6 +160,20 @@ pub fn mouse_button_down() -> bool {
     }
 }
 
+/// Puts `text` on the clipboard as an ordinary copy (the user's own "Copy"). False when the
+/// clipboard could not be opened or the OS has no implementation yet.
+pub fn copy_text(text: &str) -> bool {
+    #[cfg(windows)]
+    {
+        windows::copy_text(text)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = text;
+        false
+    }
+}
+
 /// The adapter for this OS.
 pub fn platform() -> Box<dyn TextAccess> {
     #[cfg(windows)]

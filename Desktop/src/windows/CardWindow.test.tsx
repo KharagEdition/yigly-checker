@@ -35,6 +35,7 @@ function view(overrides: Partial<View> = {}): View {
     cardOpen: true,
     docked: null,
     focusIssue: null,
+    autoCheck: false,
     ...overrides,
   };
 }
@@ -99,6 +100,37 @@ describe("CardWindow", () => {
   it("a hovered word's card closes when its fix is gone", async () => {
     render(<CardWindow view={view({ focusIssue: 7 })} />);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("close_card"));
+  });
+
+  it("says how to check again: by the pill, or as you type when that is on", () => {
+    const none = { cards: [], count: 0, pill: "all_good" as const };
+    const { rerender } = render(<CardWindow view={view(none)} />);
+    expect(screen.getByText(/click the pill to check again/)).toBeTruthy();
+    expect(screen.queryByText(/checks as you go/)).toBeNull();
+    rerender(<CardWindow view={view({ ...none, autoCheck: true })} />);
+    expect(screen.getByText(/Yigly checks as you go/)).toBeTruthy();
+  });
+
+  it("Copy goes through the core (the card never has focus)", async () => {
+    invoke.mockImplementation((cmd: string) =>
+      cmd === "humanize" ? Promise.resolve({ versions: ["I have an apple."], requestId: "h" }) : Promise.resolve(),
+    );
+    render(<CardWindow view={view()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Humanize" }));
+    fireEvent.click(screen.getByText("Humanize", { selector: "button.btn" }));
+    fireEvent.click(await screen.findByText("Copy"));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("copy_text", { text: "I have an apple." }));
+    expect(await screen.findByText("Copied.")).toBeTruthy();
+  });
+
+  it("Escape closes the feedback form (the only time the card has the keyboard)", async () => {
+    render(<CardWindow view={view()} />);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(invoke).not.toHaveBeenCalledWith("close_card");
+    fireEvent.click(screen.getByLabelText("Bad result"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("send_feedback", { payload: expect.objectContaining({ rating: "down" }) }));
+    expect(screen.queryByText("What went wrong?")).toBeNull();
   });
 
   it("accepts all", async () => {
