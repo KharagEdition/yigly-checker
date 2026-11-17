@@ -1,27 +1,81 @@
-// Toolbar popup (plan §4 step 7): account, plan, words used, sign in / sign out.
-// Site switch, pause and "Check while I type" arrive with the controls PR (plan phase 6).
+// Toolbar popup (plan §4 step 7, §7.5): this site's switch, pause, "Check while I type", account,
+// plan, words used, settings link, sign in / sign out.
 
 import { useEffect, useState } from "preact/hooks";
 import type { AccountState } from "../bg/wire";
+import type { SiteInfo } from "../content/site";
+import { num, t, type MessageKey } from "../i18n";
+import { hostOff, withSite, type Settings, type SettingsStore } from "../settings";
 import type { Ask } from "./ask";
 
 export const PLANS_URL = `${__YIGLY_WEBSITE__}/#pricing`;
 
-function planName(plan: string | undefined): string {
+export function planName(plan: string | undefined): string {
   if (!plan) return "";
+  const key = `plan.${plan}` as MessageKey;
+  if (key === "plan.free" || key === "plan.starter" || key === "plan.premium") return t(key);
   return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
 export function wordsLine(state: AccountState): string | null {
   const w = state.words;
   if (!w) return null;
-  const period = w.period === "month" ? "this month" : "today";
-  if (w.limit === null) return `Words used ${period}: ${w.used.toLocaleString("en-US")}`;
-  return `Words used ${period}: ${w.used.toLocaleString("en-US")} of ${w.limit.toLocaleString("en-US")}`;
+  const month = w.period === "month";
+  if (w.limit === null) return t(month ? "popup.wordsMonth" : "popup.wordsToday", { used: num(w.used) });
+  return t(month ? "popup.wordsMonthOf" : "popup.wordsTodayOf", { used: num(w.used), limit: num(w.limit) });
 }
 
-export function Popup({ ask }: { ask: Ask }) {
+export interface PopupProps {
+  ask: Ask;
+  settings: SettingsStore;
+  /** The active tab's site, or null where Yigly cannot run. */
+  site: () => Promise<SiteInfo | null>;
+  openOptions: () => void;
+}
+
+function Toggle({ label, checked, onChange, hint, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; hint?: string; disabled?: boolean }) {
+  return (
+    <label class="toggle">
+      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange((e.currentTarget as HTMLInputElement).checked)} />
+      <span>
+        {label}
+        {hint ? <small class="muted">{hint}</small> : null}
+      </span>
+    </label>
+  );
+}
+
+function Controls({ settings, site, onChange }: { settings: Settings; site: SiteInfo | null | undefined; onChange: (change: (s: Settings) => Settings) => void }) {
+  return (
+    <section class="controls">
+      {site === undefined ? null : site === null ? (
+        <p class="muted">{t("popup.noSite")}</p>
+      ) : site.blocked ? (
+        <p class="muted">{t("popup.siteBlocked", { host: site.host, reason: t(`reason.${site.blocked}` as MessageKey) })}</p>
+      ) : (
+        <Toggle
+          label={t("popup.onThisSite", { host: site.host })}
+          checked={!hostOff(settings, site.host)}
+          disabled={settings.paused}
+          onChange={(on) => onChange((s) => withSite(s, site.host, !on))}
+        />
+      )}
+      {settings.paused && site && !site.blocked ? <p class="muted">{t("popup.pausedBy")}</p> : null}
+      <Toggle label={t("popup.pause")} checked={settings.paused} onChange={(on) => onChange((s) => ({ ...s, paused: on }))} />
+      <Toggle
+        label={t("popup.autoCheck")}
+        hint={t("popup.autoCheckHint")}
+        checked={settings.autoCheck}
+        onChange={(on) => onChange((s) => ({ ...s, autoCheck: on }))}
+      />
+    </section>
+  );
+}
+
+export function Popup({ ask, settings: store, site: getSite, openOptions }: PopupProps) {
   const [state, setState] = useState<AccountState | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [site, setSite] = useState<SiteInfo | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [confirmOut, setConfirmOut] = useState(false);
 
@@ -32,15 +86,30 @@ export function Popup({ ask }: { ask: Ask }) {
 
   useEffect(() => {
     void load();
+    void store.get().then(setSettings);
+    void getSite().then(setSite, () => setSite(null));
+    return store.watch(setSettings);
   }, []);
 
-  if (!state) return <main class="popup" aria-busy="true" />;
+  const change = (fn: (s: Settings) => Settings) => {
+    void store.update(fn).then(setSettings);
+  };
+
+  if (!state || !settings) return <main class="popup" aria-busy="true" />;
+
+  const footer = (
+    <p class="links">
+      <button type="button" class="link" onClick={openOptions}>
+        {t("popup.options")}
+      </button>
+    </p>
+  );
 
   if (!state.signedIn) {
     return (
       <main class="popup">
-        <h1>Yigly Checker</h1>
-        <p>Sign in with your Yigly account — the same one as the phone app and the website.</p>
+        <h1>{t("app.name")}</h1>
+        <p>{t("popup.signInBlurb")}</p>
         <button
           class="primary"
           type="button"
@@ -51,8 +120,10 @@ export function Popup({ ask }: { ask: Ask }) {
             window.close();
           }}
         >
-          Sign in
+          {t("popup.signIn")}
         </button>
+        <Controls settings={settings} site={site} onChange={change} />
+        {footer}
       </main>
     );
   }
@@ -60,44 +131,48 @@ export function Popup({ ask }: { ask: Ask }) {
   const words = wordsLine(state);
   return (
     <main class="popup">
-      <h1>Yigly Checker</h1>
-      <p class="account">
-        <b>{state.user?.name || state.user?.email}</b>
-        {state.user?.name && state.user.email ? <span class="muted"> {state.user.email}</span> : null}
-      </p>
-      {state.plan ? <p>Plan: {planName(state.plan)}</p> : null}
-      {words ? <p class="muted">{words}</p> : null}
-      <p>
-        <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
-          See plans
-        </a>
-      </p>
-      {confirmOut ? (
-        <div class="confirm">
-          <p>Signing out here also signs you out of Yigly on your other devices.</p>
-          <button
-            type="button"
-            class="primary"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await ask({ action: "signOut" });
-              setBusy(false);
-              setConfirmOut(false);
-              await load();
-            }}
-          >
-            Sign out everywhere
+      <h1>{t("app.name")}</h1>
+      <Controls settings={settings} site={site} onChange={change} />
+      <section class="account-box">
+        <p class="account">
+          <b>{state.user?.name || state.user?.email}</b>
+          {state.user?.name && state.user.email ? <span class="muted"> {state.user.email}</span> : null}
+        </p>
+        {state.plan ? <p>{t("popup.plan", { plan: planName(state.plan) })}</p> : null}
+        {words ? <p class="muted">{words}</p> : null}
+        <p>
+          <a href={PLANS_URL} target="_blank" rel="noopener noreferrer">
+            {t("popup.seePlans")}
+          </a>
+        </p>
+        {confirmOut ? (
+          <div class="confirm">
+            <p>{t("popup.signOutWarn")}</p>
+            <button
+              type="button"
+              class="primary"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                await ask({ action: "signOut" });
+                setBusy(false);
+                setConfirmOut(false);
+                await load();
+              }}
+            >
+              {t("popup.signOutEverywhere")}
+            </button>
+            <button type="button" onClick={() => setConfirmOut(false)}>
+              {t("popup.cancel")}
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setConfirmOut(true)}>
+            {t("popup.signOut")}
           </button>
-          <button type="button" onClick={() => setConfirmOut(false)}>
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <button type="button" onClick={() => setConfirmOut(true)}>
-          Sign out
-        </button>
-      )}
+        )}
+      </section>
+      {footer}
     </main>
   );
 }

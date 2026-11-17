@@ -15,6 +15,11 @@ import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overl
 import { editableRoot, skipReason } from "../policy/fields";
 import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
+import { getLang, t } from "../i18n";
+import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
+import { ensureTibetanFont } from "../overlay/font";
+import { pageIsDark } from "../overlay/theme";
+import { isTibetan } from "../core/labels";
 
 const PILL = { width: 30, height: 30 };
 const CARD = { width: 380, height: 300 };
@@ -24,7 +29,6 @@ export const ALL_GOOD_MS = 2000;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
-const NO_LONGER_MATCHES = "This suggestion no longer matches the text.";
 
 interface Field {
   el: HTMLElement;
@@ -36,8 +40,8 @@ export interface ControllerOptions {
   ask: Ask;
   /** Opens the plans page (the content script cannot open tabs itself). */
   openPlans: () => void;
-  /** "Check while I type" (plan decision 3: off by default). */
-  autoCheck?: () => boolean;
+  /** The user's settings (pause, sites turned off, "Check while I type"). */
+  settings?: () => Settings;
   doc?: Document;
 }
 
@@ -67,6 +71,7 @@ export class Controller {
   private resize: ResizeObserver | null = null;
   private readonly keys = new WeakMap<HTMLElement, string>();
   private lastTrustedInput = 0;
+  private dark = false;
 
   constructor(private readonly opts: ControllerOptions) {
     this.doc = opts.doc ?? document;
@@ -74,6 +79,7 @@ export class Controller {
 
   start(): void {
     if (frameBlocked(this.doc)) return;
+    this.started = true;
     const d = this.doc;
     d.addEventListener("keydown", this.onTrusted, true);
     d.addEventListener("beforeinput", this.onTrusted, true);
@@ -89,6 +95,50 @@ export class Controller {
     if (d.activeElement) this.attach(d.activeElement);
   }
 
+  private started = false;
+
+  private settings(): Settings {
+    return this.opts.settings?.() ?? DEFAULT_SETTINGS;
+  }
+
+  /** False when paused, or when the user turned this site (or a page this frame is inside) off. */
+  private enabled(): boolean {
+    const s = this.settings();
+    return !s.paused && !frameOff(this.doc, s);
+  }
+
+  /** The settings changed (from the popup or options): stop at once, or pick the field up again. */
+  settingsChanged(): void {
+    if (!this.started) return;
+    if (!this.enabled()) {
+      this.stop();
+      return;
+    }
+    this.session.setAutoCheck(this.settings().autoCheck);
+    const a = this.doc.activeElement;
+    if (a) this.attach(a);
+  }
+
+  /** Hides everything and forgets the field's pending timers; kept results stay parked. */
+  private stop(): void {
+    if (this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoTimer = null;
+    if (this.hoverOpen) clearTimeout(this.hoverOpen);
+    if (this.hoverClose) clearTimeout(this.hoverClose);
+    this.hoverOpen = this.hoverClose = null;
+    if (this.field) {
+      this.session.park(this.field.key);
+      this.field.adapter.dispose();
+      this.resize?.disconnect();
+      this.field = null;
+    }
+    this.active = false;
+    this.cardOpen = false;
+    this.focusIssue = null;
+    this.inCard = false;
+    this.schedule();
+  }
+
   // ------------------------------------------------------------------ fields
 
   private keyFor(el: HTMLElement): string {
@@ -101,6 +151,7 @@ export class Controller {
   }
 
   private attach(target: Element): void {
+    if (!this.enabled()) return;
     const root = editableRoot(target);
     if (!root || skipReason(root.el) !== null) {
       this.deactivate();
@@ -123,7 +174,8 @@ export class Controller {
     this.cardOpen = false;
     this.focusIssue = null;
     this.notice = null;
-    this.session.setAutoCheck(this.opts.autoCheck?.() ?? false);
+    this.session.setAutoCheck(this.settings().autoCheck);
+    this.dark = pageIsDark(root.el);
     const text = adapter.getText();
     const caret = adapter.getSelection()?.end ?? null;
     const resumed = this.session.resume(key, text, caret);
@@ -212,12 +264,12 @@ export class Controller {
     const message =
       e.message ??
       (e.kind === "network"
-        ? "Couldn't reach Yigly. Check your connection and try again."
+        ? t("error.network")
         : e.kind === "rate_limited"
-          ? "Too many checks at once. Wait a moment, then try again."
+          ? t("error.rateLimited")
           : e.kind === "signed_out"
-            ? "Sign in to Yigly to check your writing."
-            : "Something went wrong. Try again.");
+            ? t("card.signInToCheck")
+            : t("error.other"));
     return {
       ok: false,
       error: { message, code: e.code ?? null, status: null, details: e.maxChars !== undefined ? { maxChars: e.maxChars } : null },
@@ -259,7 +311,7 @@ export class Controller {
       return;
     }
     if (!longEnough(s.text)) {
-      this.notice = "Type a little more, then click the pill to check.";
+      this.notice = t("card.typeMore");
       this.cardOpen = true;
       this.schedule();
       return;
@@ -306,7 +358,7 @@ export class Controller {
     this.schedule();
     const ok = await this.acceptOne(id);
     this.busy = false;
-    this.notice = ok ? null : NO_LONGER_MATCHES;
+    this.notice = ok ? null : t("card.noLongerMatches");
     if (ok && this.focusIssue === id) {
       this.focusIssue = null;
       this.cardOpen = false;
@@ -324,7 +376,7 @@ export class Controller {
     for (const id of this.session.issueIdsBackToFront()) if (!(await this.acceptOne(id))) failed++;
     this.session.squashUndo(depth);
     this.busy = false;
-    this.notice = failed > 0 ? NO_LONGER_MATCHES : null;
+    this.notice = failed > 0 ? t("card.noLongerMatches") : null;
     this.syncText();
   };
 
@@ -347,7 +399,7 @@ export class Controller {
     this.busy = false;
     if (!ok) {
       this.session.restore(snap);
-      this.notice = NO_LONGER_MATCHES;
+      this.notice = t("card.noLongerMatches");
     }
     this.arm(r.ticket);
     this.syncText();
@@ -432,12 +484,12 @@ export class Controller {
   private view(): OverlayView {
     const win = this.doc.defaultView!;
     const area: place.Rect = { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
-    if (!this.active || !this.field) return { pill: null, marks: [], card: null };
+    if (!this.active || !this.field) return { pill: null, marks: [], card: null, dark: false };
     const s = this.session.state;
     const b = this.field.adapter.box();
     const fieldRect: place.Rect = { x: b.left, y: b.top, width: b.width, height: b.height };
     // Hidden when the field is scrolled out of view.
-    if (!place.intersect(fieldRect, area)) return { pill: null, marks: [], card: null };
+    if (!place.intersect(fieldRect, area)) return { pill: null, marks: [], card: null, dark: this.dark };
 
     const markBoxes: MarkBox[] = [];
     if (s.text === this.field.adapter.getText()) {
@@ -468,7 +520,7 @@ export class Controller {
         (s.status === "error"
           ? s.error
           : s.status === "ready" && all.length === 0
-            ? "No suggestions. Keep writing — Yigly checks as you go."
+            ? t("card.noSuggestions")
             : null);
       card = {
         at,
@@ -480,8 +532,12 @@ export class Controller {
         canUndo: s.undoText !== null,
         busy: this.busy,
       };
+      // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
+      if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
+        void ensureTibetanFont(this.opts.ask, this.doc);
+      }
     }
-    return { pill, marks: markBoxes, card };
+    return { pill, marks: markBoxes, card, dark: this.dark };
   }
 
   private draw(): void {
@@ -544,6 +600,24 @@ export function frameBlocked(doc: Document): boolean {
       if (blockedHost(new URL(origin).hostname)) return true;
     } catch {
       return true; // an opaque origin we cannot read: stay off
+    }
+  }
+  return false;
+}
+
+/** True when the user turned off this frame's site or the site of any page it is inside (plan §7.5). */
+export function frameOff(doc: Document, s: Settings): boolean {
+  if (s.offSites.length === 0) return false;
+  if (hostOff(s, doc.location.hostname)) return true;
+  const ancestors = doc.location.ancestorOrigins;
+  if (!ancestors) return false;
+  for (let i = 0; i < ancestors.length; i++) {
+    const origin = ancestors.item(i);
+    if (!origin) continue;
+    try {
+      if (hostOff(s, new URL(origin).hostname)) return true;
+    } catch {
+      // An opaque origin: frameBlocked already keeps Yigly off there.
     }
   }
   return false;

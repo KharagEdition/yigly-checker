@@ -2,7 +2,8 @@
 // text by Preact (never as HTML), inside a closed shadow root owned by the content script.
 
 import type { Card, PillKind } from "../core/types";
-import { changeKind, isTibetan, pillLabel, TYPE_LABEL } from "../core/labels";
+import { changeKind, isTibetan } from "../core/labels";
+import { t, type MessageKey } from "../i18n";
 import type { Point } from "../core/placement";
 
 export interface MarkBox {
@@ -29,6 +30,8 @@ export interface OverlayView {
   pill: { at: Point; kind: PillKind; count: number; open: boolean } | null;
   marks: MarkBox[];
   card: CardView | null;
+  /** The page behind the field is dark. */
+  dark: boolean;
 }
 
 export interface OverlayActions {
@@ -47,6 +50,28 @@ export interface OverlayActions {
 /** Keeps focus (and the caret) in the field when the overlay is clicked. */
 const keepFocus = (e: MouseEvent) => e.preventDefault();
 
+export function typeLabel(type: string): string {
+  return t(`type.${type}` as MessageKey);
+}
+
+/** What the pill says (Desktop labels.ts pillLabel, in the UI language). */
+export function pillText(kind: PillKind, count: number): string {
+  switch (kind) {
+    case "checking":
+      return t("pill.checking");
+    case "found":
+      return count === 1 ? t("pill.fix") : t("pill.fixes", { n: count });
+    case "all_good":
+      return t("pill.allGood");
+    case "error":
+      return t("pill.retry");
+    case "signed_out":
+      return t("pill.signIn");
+    default:
+      return t("pill.check");
+  }
+}
+
 function badge(kind: PillKind, count: number): string | null {
   if (kind === "found") return count > 99 ? "99+" : String(count);
   if (kind === "all_good") return "✓";
@@ -58,18 +83,18 @@ function SuggestionCard({ card, busy, onAccept, onDismiss }: { card: Card; busy:
   const bo = isTibetan(card.word.before + card.word.after) ? "bo" : "";
   const kind = changeKind(card);
   return (
-    <article class="card" aria-label={`${TYPE_LABEL[card.type]} suggestion`}>
+    <article class="card" aria-label={t("card.aria", { type: typeLabel(card.type) })}>
       <header class="card-head">
-        <span class={`chip chip-${card.type}`}>{TYPE_LABEL[card.type]}</span>
+        <span class={`chip chip-${card.type}`}>{typeLabel(card.type)}</span>
       </header>
       <p class="diff">
         {kind === "add" ? (
           <>
-            <span class="muted">Add</span> <ins class={bo}>{card.replacement}</ins>
+            <span class="muted">{t("card.add")}</span> <ins class={bo}>{card.replacement}</ins>
           </>
         ) : kind === "remove" ? (
           <>
-            <span class="muted">Remove</span> <del class={bo}>{card.word.before}</del>
+            <span class="muted">{t("card.remove")}</span> <del class={bo}>{card.word.before}</del>
           </>
         ) : (
           <>
@@ -82,10 +107,10 @@ function SuggestionCard({ card, busy, onAccept, onDismiss }: { card: Card; busy:
       {card.explanation ? <p class={`why ${bo}`}>{card.explanation}</p> : null}
       <div class="row">
         <button type="button" class="btn pri" disabled={busy} onMouseDown={keepFocus} onClick={onAccept}>
-          Accept
+          {t("card.accept")}
         </button>
         <button type="button" class="btn" disabled={busy} onMouseDown={keepFocus} onClick={onDismiss}>
-          Dismiss
+          {t("card.dismiss")}
         </button>
       </div>
     </article>
@@ -98,7 +123,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
     <section
       class="panel"
       role="dialog"
-      aria-label="Yigly suggestions"
+      aria-label={t("card.panelAria")}
       style={{ left: `${v.at.x}px`, top: `${v.at.y}px` }}
       onMouseDown={keepFocus}
       onMouseEnter={a.cardEnter}
@@ -106,17 +131,17 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
     >
       <header class="panel-head">
         <span>Yigly</span>
-        <button type="button" class="icon" aria-label="Close" onClick={a.close}>
+        <button type="button" class="icon" aria-label={t("card.close")} onClick={a.close}>
           ×
         </button>
       </header>
       <div class="panel-body">
         {v.signedOut ? (
           <>
-            <p class="empty">Sign in to Yigly to check your writing.</p>
+            <p class="empty">{t("card.signInToCheck")}</p>
             <div class="row">
               <button type="button" class="btn pri" onClick={a.signIn}>
-                Sign in
+                {t("card.signIn")}
               </button>
             </div>
           </>
@@ -127,7 +152,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
             </p>
             {v.planLimit ? (
               <a class="link" role="link" tabIndex={0} onClick={a.plans}>
-                See plans
+                {t("card.seePlans")}
               </a>
             ) : null}
           </>
@@ -140,12 +165,12 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
         <footer class="panel-foot">
           {v.cards.length > 1 ? (
             <button type="button" class="btn pri" disabled={v.busy} onClick={(e) => void a.acceptAll(e)}>
-              Accept all {v.cards.length}
+              {t("card.acceptAll", { n: v.cards.length })}
             </button>
           ) : null}
           {v.canUndo ? (
             <button type="button" class="btn" disabled={v.busy} onClick={(e) => void a.undo(e)}>
-              Undo
+              {t("card.undo")}
             </button>
           ) : null}
         </footer>
@@ -157,7 +182,7 @@ function Panel({ v, a }: { v: CardView; a: OverlayActions }) {
 export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
   const b = v.pill ? badge(v.pill.kind, v.pill.count) : null;
   return (
-    <div class="root">
+    <div class={v.dark ? "root dark" : "root"}>
       {v.marks.map((m) => (
         <div
           key={`${m.id}-${m.left}-${m.top}`}
@@ -171,8 +196,8 @@ export function Overlay({ v, a }: { v: OverlayView; a: OverlayActions }) {
           type="button"
           class={`pill pill-${v.pill.kind}${v.pill.open ? " open" : ""}`}
           style={{ left: `${v.pill.at.x}px`, top: `${v.pill.at.y}px` }}
-          aria-label={`Yigly: ${pillLabel(v.pill.kind, v.pill.count)}`}
-          title={pillLabel(v.pill.kind, v.pill.count)}
+          aria-label={t("pill.aria", { label: pillText(v.pill.kind, v.pill.count) })}
+          title={pillText(v.pill.kind, v.pill.count)}
           onMouseDown={keepFocus}
           onClick={a.pillClick}
         >

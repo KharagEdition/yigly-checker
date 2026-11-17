@@ -176,7 +176,7 @@ test.describe("textarea", () => {
 
 test.describe("auto-check", () => {
   async function autoOn(worker: Worker) {
-    await worker.evaluate(() => (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ "settings.autoCheck": true }));
+    await worker.evaluate(() => (globalThis as unknown as { chrome: typeof chrome }).chrome.storage.local.set({ settings: { autoCheck: true } }));
   }
 
   test("with auto-check on, the user's typing is checked 3 s after it stops", async ({ context, worker }) => {

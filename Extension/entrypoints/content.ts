@@ -2,6 +2,9 @@
 // many editors live in iframes. Never holds a token; asks the worker through named actions only.
 import { browser } from "wxt/browser";
 import { Controller } from "../src/content/controller";
+import { siteInfo, SITE_QUERY } from "../src/content/site";
+import { resolveLang, setLang } from "../src/i18n";
+import { createSettingsStore, DEFAULT_SETTINGS, type Settings } from "../src/settings";
 import { ask } from "../src/ui/ask";
 
 export default defineContentScript({
@@ -9,12 +12,33 @@ export default defineContentScript({
   allFrames: true,
   runAt: "document_idle",
   async main() {
-    const settings = await browser.storage.local.get("settings.autoCheck");
+    const store = createSettingsStore(browser.storage.local, browser.storage.onChanged);
+    let settings: Settings = DEFAULT_SETTINGS;
+    try {
+      settings = await store.get();
+    } catch {
+      // Storage unavailable: defaults (auto-check off).
+    }
+    setLang(resolveLang(settings.uiLang, navigator.languages));
     const controller = new Controller({
       ask,
       openPlans: () => window.open(`${__YIGLY_WEBSITE__}/#pricing`, "_blank", "noopener"),
-      autoCheck: () => settings["settings.autoCheck"] === true,
+      settings: () => settings,
+    });
+    store.watch((next) => {
+      settings = next;
+      setLang(resolveLang(next.uiLang, navigator.languages));
+      controller.settingsChanged();
     });
     controller.start();
+
+    // The popup asks the top frame which site the tab is on, so it needs no "tabs" permission.
+    // The host stays on this machine: it only feeds the "Check writing on <site>" switch.
+    if (window === window.top) {
+      browser.runtime.onMessage.addListener((message, sender) => {
+        if (sender.id !== browser.runtime.id || (message as { type?: unknown } | null)?.type !== SITE_QUERY) return undefined;
+        return Promise.resolve(siteInfo(location.href));
+      });
+    }
   },
 });

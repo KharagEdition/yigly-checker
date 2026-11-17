@@ -51,7 +51,8 @@ export type WorkerRequest =
   | { action: "check"; text: string }
   | { action: "getAccount" }
   | { action: "signIn" }
-  | { action: "signOut" };
+  | { action: "signOut" }
+  | { action: "font" };
 
 /** Validates a message from our own content scripts and pages. Anything else is refused. */
 export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
@@ -65,6 +66,7 @@ export function parseWorkerRequest(raw: unknown): WorkerRequest | null {
     case "getAccount":
     case "signIn":
     case "signOut":
+    case "font":
       return { action: m.action };
     default:
       return null;

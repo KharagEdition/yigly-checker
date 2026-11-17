@@ -109,3 +109,21 @@ describe("MinuteLimiter", () => {
     expect(l.tryTake()).toBe(true);
   });
 });
+
+describe("font", () => {
+  it("hands the bundled font to content scripts as base64, and fails cleanly without it", async () => {
+    const api = new ApiClient("https://api.test.invalid", tokens);
+    const base = { api, store: tokens, openTab: async () => {}, startSignIn: async () => "" };
+    expect(parseWorkerRequest({ action: "font", path: "/etc/passwd" })).toEqual({ action: "font" });
+    expect(await createWorker({ ...base, loadFont: async () => "AAEC" }).handle({ action: "font" })).toEqual({ ok: true, data: "AAEC" });
+    expect(await createWorker({ ...base, loadFont: async () => Promise.reject(new Error("x")) }).handle({ action: "font" })).toEqual({ ok: false, error: { kind: "server" } });
+    expect(await createWorker(base).handle({ action: "font" })).toEqual({ ok: false, error: { kind: "bad_request" } });
+  });
+
+  it("toBase64 round-trips large byte arrays", async () => {
+    const { toBase64 } = await import("../../../src/bg/worker");
+    const { decodeBase64 } = await import("../../../src/overlay/font");
+    const bytes = new Uint8Array(200_000).map((_, i) => (i * 7) & 0xff);
+    expect(decodeBase64(toBase64(bytes))).toEqual(bytes);
+  });
+});

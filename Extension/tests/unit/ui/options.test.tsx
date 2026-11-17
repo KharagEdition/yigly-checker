@@ -1,0 +1,81 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import { builtInByReason, Options } from "../../../src/ui/Options";
+import { BUILT_IN_SITES } from "../../../src/policy/sites";
+import { memoryStorage } from "../helpers/settings";
+
+let host: HTMLElement;
+let mem: ReturnType<typeof memoryStorage>;
+afterEach(() => {
+  render(null, host);
+  host.remove();
+});
+
+async function mount(initial: Record<string, unknown> = {}) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  mem = memoryStorage(initial);
+  await act(async () => {
+    render(<Options settings={mem.store} />, host);
+  });
+  await act(async () => {});
+}
+
+const saved = () => mem.data.settings as { offSites: string[]; uiLang: string; translateTo: string | null };
+const input = () => host.querySelector<HTMLInputElement>(".add-site input")!;
+
+async function type(value: string) {
+  await act(async () => {
+    input().value = value;
+    input().dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => {
+    host.querySelector<HTMLFormElement>(".add-site")!.requestSubmit();
+  });
+  await act(async () => {});
+}
+
+describe("Options", () => {
+  it("lists turned-off sites and turns one back on", async () => {
+    await mount({ settings: { offSites: ["a.com", "b.org"] } });
+    expect(host.querySelector(".sites")!.textContent).toContain("a.com");
+    const btn = host.querySelector<HTMLButtonElement>('button[aria-label="Turn Yigly back on for a.com"]')!;
+    await act(async () => btn.click());
+    await act(async () => {});
+    expect(saved().offSites).toEqual(["b.org"]);
+  });
+
+  it("adds a site typed by the user, cleaned, and refuses junk", async () => {
+    await mount();
+    expect(host.textContent).toContain("None.");
+    await type("https://www.Example.com/inbox");
+    expect(saved().offSites).toEqual(["example.com"]);
+    await type("not a site!");
+    expect(host.querySelector('[role="alert"]')!.textContent).toContain("Type a site's address");
+    expect(saved().offSites).toEqual(["example.com"]);
+  });
+
+  it("saves the UI and translate languages", async () => {
+    await mount();
+    const [lang, target] = [...host.querySelectorAll("select")];
+    await act(async () => {
+      lang!.value = "bo";
+      lang!.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await act(async () => {
+      target!.value = "zh";
+      target!.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await act(async () => {});
+    expect(saved()).toMatchObject({ uiLang: "bo", translateTo: "zh" });
+  });
+
+  it("shows the whole built-in list, read-only", async () => {
+    await mount();
+    const shown = [...host.querySelectorAll(".hosts li")].map((li) => li.textContent);
+    expect(shown.sort()).toEqual(BUILT_IN_SITES.map(([h]) => h).sort());
+    expect(host.querySelectorAll(".hosts button")).toHaveLength(0);
+    expect(builtInByReason().every((g) => g.hosts.length > 0)).toBe(true);
+  });
+});

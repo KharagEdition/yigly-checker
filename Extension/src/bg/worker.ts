@@ -10,6 +10,8 @@ export interface WorkerDeps {
   store: TokenStore;
   openTab: (url: string) => Promise<void>;
   startSignIn: () => Promise<string>;
+  /** The bundled Tibetan font as base64 (content scripts cannot read package files: overlay/font.ts). */
+  loadFont?: () => Promise<string>;
   cache?: ResultCache<unknown>;
   limiter?: MinuteLimiter;
 }
@@ -53,6 +55,13 @@ export function createWorker(deps: WorkerDeps) {
         await deps.api.logout();
         cache.clear();
         return { ok: true, data: null };
+      case "font":
+        if (!deps.loadFont) return { ok: false, error: { kind: "bad_request" } };
+        try {
+          return { ok: true, data: await deps.loadFont() };
+        } catch {
+          return { ok: false, error: { kind: "server" } };
+        }
     }
   }
 
@@ -60,3 +69,10 @@ export function createWorker(deps: WorkerDeps) {
 }
 
 export { tokens };
+
+/** Bytes → base64, in chunks so a large font does not overflow the call stack. */
+export function toBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}

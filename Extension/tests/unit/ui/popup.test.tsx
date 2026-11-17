@@ -3,6 +3,8 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { Popup, wordsLine } from "../../../src/ui/Popup";
 import type { Ask } from "../../../src/ui/ask";
+import type { SiteInfo } from "../../../src/content/site";
+import { memoryStorage } from "../helpers/settings";
 
 let host: HTMLElement;
 afterEach(() => {
@@ -10,14 +12,20 @@ afterEach(() => {
   host.remove();
 });
 
-async function mount(ask: Ask) {
+let mem: ReturnType<typeof memoryStorage>;
+
+async function mount(ask: Ask, site: SiteInfo | null = null, initial: Record<string, unknown> = {}) {
   host = document.createElement("div");
   document.body.appendChild(host);
+  mem = memoryStorage(initial);
   await act(async () => {
-    render(<Popup ask={ask} />, host);
+    render(<Popup ask={ask} settings={mem.store} site={async () => site} openOptions={() => {}} />, host);
   });
   await act(async () => {});
 }
+
+const signedOut = (async (req: { action: string }) => (req.action === "getAccount" ? { ok: true, data: { signedIn: false } } : { ok: true, data: null })) as unknown as Ask;
+const toggle = (text: string) => [...host.querySelectorAll("label.toggle")].find((l) => l.textContent?.includes(text))?.querySelector("input") as HTMLInputElement | undefined;
 
 const button = (name: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === name);
 
@@ -53,6 +61,53 @@ describe("Popup", () => {
     const ask = (async () => ({ ok: true, data: { signedIn: true, user: { uid: "u", email: "x", name: "<img src=x onerror=alert(1)>" } } })) as unknown as Ask;
     await mount(ask);
     expect(host.querySelector("img")).toBeNull();
+  });
+});
+
+describe("Popup controls", () => {
+  it("turns this site off and back on", async () => {
+    await mount(signedOut, { host: "mail.example.com", blocked: null });
+    const sw = toggle("Check writing on mail.example.com")!;
+    expect(sw.checked).toBe(true);
+    await act(async () => sw.click());
+    await act(async () => {});
+    expect((mem.data.settings as { offSites: string[] }).offSites).toEqual(["mail.example.com"]);
+    expect(toggle("Check writing on mail.example.com")!.checked).toBe(false);
+    await act(async () => toggle("Check writing on mail.example.com")!.click());
+    await act(async () => {});
+    expect((mem.data.settings as { offSites: string[] }).offSites).toEqual([]);
+  });
+
+  it("shows a built-in site as always off, with no switch", async () => {
+    await mount(signedOut, { host: "paypal.com", blocked: "payment" });
+    expect(host.textContent).toContain("Yigly is always off on paypal.com: banking and payments");
+    expect(toggle("Check writing on")).toBeUndefined();
+  });
+
+  it("explains pages where Yigly cannot run", async () => {
+    await mount(signedOut, null);
+    expect(host.textContent).toContain("Yigly can't run on this page");
+  });
+
+  it("pause and check-while-I-type are saved; auto-check starts off", async () => {
+    await mount(signedOut, { host: "example.com", blocked: null });
+    expect(toggle("Check while I type")!.checked).toBe(false);
+    await act(async () => toggle("Pause Yigly everywhere")!.click());
+    await act(async () => {});
+    expect(mem.data.settings).toMatchObject({ paused: true });
+    expect(host.textContent).toContain("Paused everywhere");
+    expect(toggle("Check writing on example.com")!.disabled).toBe(true);
+    await act(async () => toggle("Check while I type")!.click());
+    await act(async () => {});
+    expect(mem.data.settings).toMatchObject({ paused: true, autoCheck: true });
+  });
+
+  it("follows changes made elsewhere (the options page)", async () => {
+    await mount(signedOut, { host: "example.com", blocked: null });
+    await act(async () => {
+      await mem.store.update((s) => ({ ...s, offSites: ["example.com"] }));
+    });
+    expect(toggle("Check writing on example.com")!.checked).toBe(false);
   });
 });
 

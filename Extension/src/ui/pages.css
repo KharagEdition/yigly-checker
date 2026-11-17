@@ -1,4 +1,13 @@
-/* Extension pages (popup, welcome). Tokens copied from Desktop/src/styles.css; docs/design/COLORS.md. */
+/* Extension pages (popup, options, welcome). Tokens copied from Desktop/src/styles.css; docs/design/COLORS.md. */
+
+/* Bundled Noto Serif Tibetan (OFL 1.1, public/fonts/LICENSE-NotoSerifTibetan.txt), Tibetan block only. */
+@font-face {
+  font-family: "Yigly Noto Serif Tibetan";
+  src: url("/fonts/NotoSerifTibetan-tibetan.woff2") format("woff2");
+  unicode-range: U+0F00-0FFF;
+  font-display: swap;
+}
+
 :root {
   --bg: #ffffff;
   --fg: #111418;
@@ -9,9 +18,10 @@
   --accent-fg: #ffffff;
   --del: #d93025;
   --ins: #1e8e3e;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yigly Noto Serif Tibetan", sans-serif;
   font-size: 14px;
   color: var(--fg);
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,21 +38,47 @@
   }
 }
 
+/* Tibetan script needs more room than Latin. */
+:root:lang(bo) { line-height: 1.6; }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); }
 h1 { font-size: 16px; margin: 0 0 8px; }
+h2 { font-size: 14px; margin: 16px 0 6px; }
 p { margin: 0 0 8px; line-height: 1.45; }
 a { color: inherit; }
 .muted { color: var(--muted); }
+.error { color: var(--del); }
 button {
   font: inherit; color: inherit; cursor: pointer;
   border: 1px solid var(--line); background: var(--soft); border-radius: 8px; padding: 6px 12px; margin: 4px 4px 0 0;
 }
 button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.link { background: none; border: none; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: 2px; }
 button:disabled { opacity: 0.5; cursor: default; }
-.popup { width: 300px; padding: 14px; }
+input, select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+
+.toggle { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+.toggle input { margin-top: 3px; }
+.toggle small { display: block; font-size: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+
+.popup { width: 320px; padding: 14px; }
+.popup .controls { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; }
+.popup .links { margin-top: 10px; }
 .confirm { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
-.welcome { max-width: 640px; margin: 40px auto; padding: 0 16px; font-size: 15px; }
-.welcome h1 { font-size: 22px; }
-.welcome h2 { font-size: 16px; margin: 20px 0 6px; }
+
+.welcome, .options { max-width: 640px; margin: 40px auto; padding: 0 16px; font-size: 15px; }
+.welcome h1, .options h1 { font-size: 22px; }
+.welcome h2, .options h2 { font-size: 16px; margin: 24px 0 6px; }
 .welcome ul { padding-left: 20px; line-height: 1.5; }
+.options section { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 16px; }
+.options select { max-width: 100%; }
+.sites { list-style: none; padding: 0; margin: 0; }
+.sites li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.add-site { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.add-site .field { margin: 10px 0 0; flex: 1 1 220px; }
+.add-site .error { flex-basis: 100%; }
+details { margin: 6px 0; }
+summary { cursor: pointer; }
+.hosts { columns: 2; font-size: 13px; color: var(--muted); }

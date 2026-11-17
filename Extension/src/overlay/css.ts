@@ -10,20 +10,19 @@ export const OVERLAY_CSS = `
   --accent: #111418; --accent-fg: #ffffff; --del: #d93025; --ins: #1e8e3e;
   --found: #d93025; --good: #1e8e3e; --style: #1155cc;
   position: fixed; inset: 0; pointer-events: none; z-index: 2147483646;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", sans-serif;
   font-size: 14px; line-height: 1.4; color: var(--fg);
 }
-@media (prefers-color-scheme: dark) {
-  .root {
-    --bg: #17191d; --fg: #eceef1; --muted: #9aa1ab; --line: #2c3036; --soft: #1f2227;
-    --accent: #eceef1; --accent-fg: #111418; --del: #f28b82; --ins: #81c995;
-    --found: #f28b82; --good: #81c995; --style: #8ab4f8;
-  }
+/* Follows the page's background, not the system setting (plan §9; overlay/theme.ts). */
+.root.dark {
+  --bg: #17191d; --fg: #eceef1; --muted: #9aa1ab; --line: #2c3036; --soft: #1f2227;
+  --accent: #eceef1; --accent-fg: #111418; --del: #f28b82; --ins: #81c995;
+  --found: #f28b82; --good: #81c995; --style: #8ab4f8;
 }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
-.bo { font-family: "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif; font-size: 1.35em; line-height: 1.6; }
+.bo { font-family: "Yigly Noto Serif Tibetan", "Microsoft Himalaya", "Noto Serif Tibetan", "Jomolhari", serif; font-size: 1.35em; line-height: 1.6; }
 .muted { color: var(--muted); }
 
 .mark { position: fixed; height: 2px; border-radius: 1px; opacity: 0.9; background: var(--found); pointer-events: none; }

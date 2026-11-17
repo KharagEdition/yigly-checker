@@ -23,11 +23,15 @@ Without `YIGLY_ALLOW_LOCAL=1` (and always with `YIGLY_STORE_BUILD=1`) only a pub
 
 | Path | What |
 |---|---|
-| `entrypoints/` | service worker, content script, popup, options, welcome, card frame |
+| `entrypoints/` | service worker, content script, popup, options, welcome |
 | `src/core/` | pure TypeScript ported from Desktop (offsets, issue rules, session, placement) |
 | `src/adapters/` | textarea and contenteditable editor adapters |
 | `src/policy/` | fields and sites that are never checked |
 | `src/bg/` | API client, token store, cache, sign-in (service worker only) |
+| `src/overlay/` | pill, underlines and card (closed shadow root), page-brightness theme, bundled Tibetan font loader |
+| `src/i18n/` | UI text: `en.ts` and `bo.ts` (Tibetan drafts need a native speaker's review before release) |
+| `src/settings.ts` | pause, sites turned off, "Check while I type", UI and translate languages (`storage.local`) |
+| `public/fonts/` | Noto Serif Tibetan, Tibetan block (OFL 1.1, licence next to it), copied from `Web/landing` |
 | `tests/unit/` | Vitest |
 | `tests/e2e/` | Playwright, local fixture pages, mocked backend |
 | `../shared/review-fixtures/` | JSON cases shared with Desktop's rules |
