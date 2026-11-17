@@ -31,7 +31,7 @@ playServicesAuth = "21.4.0"
 retrofit = "3.0.0"
 firebaseAuthKtx = "24.0.1"
 firebaseAuthCommon = "9.8.0"
-amplitude = "1.37.0"
+amplitude = "1.37.1"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
