@@ -26,6 +26,32 @@ object ServerOffsets {
         return issues.map { map.toClient(it, text) }
     }
 
+    /**
+     * The fixes for [part] (sent from [offset] in the field) placed on the field's text: undo the
+     * server's trim, undo NFC, add the window start. A fix whose offsets would not fit is dropped.
+     * Callers still run [ReviewIssue.anchor]. Port of the extension's `toFieldOffsets`.
+     */
+    fun toFieldOffsets(issues: List<ReviewIssue>, part: String, serverText: String, offset: Int = 0): List<ReviewIssue> {
+        val lead = trimmedLead(part)
+        val onPart = remap(issues, jsTrim(part), serverText)
+        return onPart.mapNotNull { i ->
+            val start = i.start.toLong() + offset + lead
+            val end = i.end.toLong() + offset + lead
+            if (start < 0 || end < 0 || end > Int.MAX_VALUE) null else i.copy(start = start.toInt(), end = end.toInt())
+        }
+    }
+
+    /** JavaScript's `String.prototype.trim` whitespace (the server trims with it). */
+    fun isJsWhitespace(c: Char): Boolean =
+        c == '\t' || c == '\u000B' || c == '\u000C' || c == ' ' || c == '\u00A0' || c == '\uFEFF' ||
+            c == '\n' || c == '\r' || c == '\u2028' || c == '\u2029' ||
+            Character.getType(c) == Character.SPACE_SEPARATOR.toInt()
+
+    fun jsTrim(s: String): String = s.trim(::isJsWhitespace)
+
+    /** Leading whitespace the server's trim removed from [part], in UTF-16 units. */
+    fun trimmedLead(part: String): Int = part.length - part.trimStart(::isJsWhitespace).length
+
     /** Where each letter cluster of the field's text starts, there and in its NFC form. */
     private class ClusterMap(val nfc: String, private val clientStarts: IntArray, private val nfcStarts: IntArray) {
 
