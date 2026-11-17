@@ -34,6 +34,9 @@ export const en = {
   "card.signIn": "Sign in",
   "card.typeMore": "Type a little more, then click the pill to check.",
   "card.noSuggestions": "No suggestions. Keep writing — Yigly checks as you go.",
+  "card.noSuggestionsManual": "No suggestions. Click the pill to check again after you write more.",
+  "card.finishTyping": "Finish typing first, then try again.",
+  "card.reload": "Yigly was updated or turned off. Reload the page to use it here.",
   "card.noLongerMatches": "This suggestion no longer matches the text.",
   // card tabs, Rewrite and Translate (Desktop Tools.tsx)
   "tab.review": "Review",

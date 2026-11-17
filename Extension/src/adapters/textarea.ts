@@ -116,6 +116,10 @@ export class TextareaAdapter implements EditorAdapter {
     return this.el.value === expected;
   }
 
+  isComposing(): boolean {
+    return this.ime.composing;
+  }
+
   dispose(): void {
     this.mirror?.remove();
     this.mirror = null;

@@ -7,6 +7,8 @@ test("the extension loads with only the permissions the plan allows", async ({ w
   expect(manifest.permissions).toEqual(["storage"]);
   expect(manifest.host_permissions).toHaveLength(1);
   expect(manifest.web_accessible_resources).toBeUndefined();
+  // Plan §2: Chrome and Edge 121+ (audit EXT-23).
+  expect(manifest.minimum_chrome_version).toBe("121");
   for (const p of ["tabs", "scripting", "activeTab", "cookies", "history", "webRequest", "identity"]) {
     expect(manifest.permissions).not.toContain(p);
   }

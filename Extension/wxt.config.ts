@@ -28,6 +28,9 @@ export default defineConfig({
     // Fixed dev/tester ID so the website's sign-in page can reach it; store builds leave it out.
     ...(process.env.YIGLY_STORE_BUILD === "1" ? {} : { key: DEV_PUBLIC_KEY }),
     name: "Yigly Checker",
+    // Plan §2: Chrome and Edge 121+. Older browsers lack APIs the extension uses (storage.session,
+    // match_origin_as_fallback, Intl.Segmenter), so the store must not offer it there (audit EXT-23).
+    minimum_chrome_version: "121",
     description: "Checks and improves the text you write in web pages, with support for Tibetan.",
     permissions: ["storage"],
     host_permissions: [apiHostPermission(apiBase)],

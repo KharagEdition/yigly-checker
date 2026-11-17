@@ -22,6 +22,8 @@ export interface EditorAdapter {
   replace(start: number, end: number, text: string): Promise<boolean>;
   /** Field box in viewport coordinates. */
   box(): Box;
+  /** True while an input method is composing in the field (replace() refuses then). */
+  isComposing(): boolean;
   /** Releases anything the adapter created (mirror elements). */
   dispose(): void;
 }

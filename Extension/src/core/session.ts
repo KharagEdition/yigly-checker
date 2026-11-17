@@ -212,6 +212,19 @@ export function toIssues(r: CheckAnswer): ReviewIssue[] {
   return out;
 }
 
+/**
+ * The fixes with offsets moved past the one edit that turns `before` into `after`: fixes after it
+ * shift by its length; fixes before it stay; fixes it touches keep their offsets for anchor to
+ * judge. Anchor still checks every fix against the text.
+ */
+export function followEdit(issues: ReviewIssue[], before: string, after: string): ReviewIssue[] {
+  const edit = diff(before, after).edits[0];
+  if (!edit) return issues;
+  const shift = edit.replacement.length - (edit.end - edit.start);
+  if (shift === 0) return issues;
+  return issues.map((i) => (i.start >= edit.end ? { ...i, start: i.start + shift, end: i.end + shift } : i));
+}
+
 function keyOf(i: ReviewIssue): string {
   return `${i.original}→${i.replacement}`;
 }
@@ -251,6 +264,8 @@ export class CheckSession {
   /** Characters per check: the server's limit, or the plan's once a check was refused for it. */
   private maxChars = WINDOW_CHARS;
   private auto = false;
+  /** The plan ran out of words: no auto-check until the user clicks the pill (audit EXT-10). */
+  private autoStopped = false;
   /** The running job; bumped to cancel it (Rust `job.abort()`). */
   private job = 0;
   private dismissed = new Set<string>();
@@ -287,8 +302,13 @@ export class CheckSession {
   }
 
   private scheduleAuto(text: string): AutoTicket | null {
-    if (this.auto && longEnough(text)) return { job: this.spawn(), text };
+    if (this.auto && !this.autoStopped && longEnough(text)) return { job: this.spawn(), text };
     return null;
+  }
+
+  /** True while auto-check waits for a click after the plan's words ran out. */
+  get autoCheckStopped(): boolean {
+    return this.autoStopped;
   }
 
   private resetInner(): void {
@@ -324,7 +344,9 @@ export class CheckSession {
     // Fixes for words the user did not touch stay; a fix whose words were edited or are gone is
     // dropped. The new words wait for a check.
     const old = this.st;
-    const kept = old.issues.length === 0 ? [] : anchor(old.issues, text);
+    // Move the fixes after the user's edit by its length first, so a long paste or a paragraph
+    // typed above a fix does not push it out of anchor's 40-unit search (audit EXT-15).
+    const kept = old.issues.length === 0 ? [] : anchor(followEdit(old.issues, old.text, text), text);
     this.st =
       kept.length === 0
         ? emptyState(text)
@@ -342,11 +364,18 @@ export class CheckSession {
 
   /** Runs a check now (the pill was clicked). null when already up to date or checking. */
   check(trigger: string = TRIGGER_BUTTON): CheckRequest | null {
+    // A click is the user asking: auto-check may run again after this.
+    if (trigger === TRIGGER_BUTTON) this.autoStopped = false;
     const s = this.st;
     if (rustTrim(s.text) === "" || s.status === "checking") return null;
     if (s.status === "ready" && s.checkedText === s.text) return null;
     this.cancel();
     return this.begin(this.spawn(), s.text, trigger);
+  }
+
+  /** Whether `req` is still the running check for the current text. */
+  isCurrent(req: CheckRequest): boolean {
+    return req.job === this.job && this.st.text === req.text;
   }
 
   /** The auto-check timer fired. null when the ticket was replaced or the text changed. */
@@ -398,6 +427,8 @@ export class CheckSession {
       s.status = "error";
       s.issues = [];
       s.planLimit = isPlanLimit(outcome.error.code);
+      // Out of words: every later auto-check would be refused too, and costs a request each time.
+      if (outcome.error.code === "WORD_LIMIT_REACHED") this.autoStopped = true;
       s.error = outcome.error.message;
       s.errorCode = outcome.error.code;
     }

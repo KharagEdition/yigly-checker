@@ -6,6 +6,7 @@ import type { Correction } from "../../../src/core/api-types";
 import { replaceRange } from "../../../src/core/issue";
 import {
   CheckSession,
+  followEdit,
   diff,
   longEnough,
   marks,
@@ -430,5 +431,70 @@ describe("session limits", () => {
     s.setText("I has a apple");
     expect(req && s.finishCheck(req, api.answer(req.part))).toBeNull();
     expect(s.state.status).toBe("idle");
+  });
+});
+
+describe("plan out of words (EXT-10)", () => {
+  const outOfWords: FakeApi = {
+    calls: 0,
+    answer: () => ({ ok: false, error: { message: "Out of words", code: "WORD_LIMIT_REACHED", status: 429, details: null } }),
+  };
+
+  it("stops auto-check until the user clicks the pill", () => {
+    const s = session();
+    settle(s, outOfWords, s.setText("I has a apple"));
+    expect(outOfWords.calls).toBe(1);
+    expect(s.autoCheckStopped).toBe(true);
+    // Typing more starts no auto-check: each one would be refused and cost a request.
+    expect(s.setText("I has a apple today")).toBeNull();
+    // A click checks, and auto-check may run again after it.
+    const api = fake();
+    run(s, api, s.check());
+    expect(api.calls).toBe(1);
+    expect(s.autoCheckStopped).toBe(false);
+    expect(s.setText("I has a apple today!")).not.toBeNull();
+  });
+
+  it("a text-too-long refusal does not stop auto-check", () => {
+    const tooLong: FakeApi = { calls: 0, answer: () => ({ ok: false, error: { message: "Too long", code: "TEXT_TOO_LONG_FOR_PLAN", status: 413, details: null } }) };
+    const s = session();
+    settle(s, tooLong, s.setText("I has a apple"));
+    expect(s.autoCheckStopped).toBe(false);
+  });
+});
+
+describe("fixes follow long edits (EXT-15)", () => {
+  it("a paragraph typed above a fix does not lose it", () => {
+    const s = session();
+    s.setText("I has a apple", 13);
+    run(s, fake(), s.check());
+    expect(originals(s)).toEqual(["has", "a apple"]);
+    // 120 characters typed before the fixes: more than anchor's 40-unit search.
+    const typed = `${"Dear team, ".repeat(11)}\n\nI has a apple`;
+    s.setText(typed, typed.length);
+    expect(originals(s)).toEqual(["has", "a apple"]);
+    const has = s.state.issues.find((i) => i.original === "has")!;
+    expect(typed.slice(has.start, has.end)).toBe("has");
+  });
+
+  it("followEdit shifts only the fixes after the edit", () => {
+    const issue = (id: number, start: number, end: number, original: string) => ({ id, type: "grammar" as const, start, end, original, replacement: "x", explanation: "", confidence: 1 });
+    const before = "ab cd ef";
+    const after = "ab XXXXX cd ef";
+    const out = followEdit([issue(0, 0, 2, "ab"), issue(1, 3, 5, "cd")], before, after);
+    expect(out.map((i) => [i.start, i.end])).toEqual([
+      [0, 2],
+      [9, 11],
+    ]);
+    expect(followEdit([issue(0, 0, 2, "ab")], before, before)).toEqual([issue(0, 0, 2, "ab")]);
+  });
+
+  it("isCurrent tells a running check from one typed over", () => {
+    const s = session();
+    s.setText("I has a apple", 13);
+    const req = s.check()!;
+    expect(s.isCurrent(req)).toBe(true);
+    s.setText("I has a pear", 12);
+    expect(s.isCurrent(req)).toBe(false);
   });
 });

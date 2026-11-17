@@ -37,6 +37,9 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.signIn": "ནང་འཛུལ།", // web
   "card.typeMore": "ཅུང་ཙམ་མང་བ་འབྲིས་ནས་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
   "card.noSuggestions": "གྲོས་འགོ་མེད། མུ་མཐུད་དུ་འབྲི། Yigly ཡིས་འབྲི་བཞིན་ཞིབ་བཤེར་བྱེད།",
+  "card.noSuggestionsManual": "གྲོས་འགོ་མེད། མང་བ་འབྲིས་རྗེས་ཡང་བསྐྱར་ཞིབ་བཤེར་བྱེད་པར་ལྡིང་མཐེབ་ལ་མནན།",
+  "card.finishTyping": "ཐོག་མར་འབྲི་བ་མཇུག་སྒྲིལ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "card.reload": "Yigly གསར་བསྒྱུར་བྱས་པའམ་བཀག་ཡོད། འདིར་བེད་སྤྱོད་བྱེད་པར་ཤོག་ངོས་བསྐྱར་འཇུག་གནང་།",
   "card.noLongerMatches": "གྲོས་འགོ་འདི་ད་ལྟའི་ཡི་གེ་དང་མི་མཐུན།",
 
   // card tabs, Rewrite and Translate
