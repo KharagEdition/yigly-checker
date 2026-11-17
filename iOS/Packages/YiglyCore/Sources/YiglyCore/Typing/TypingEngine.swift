@@ -155,7 +155,7 @@ public final class TypingEngine {
         }
         let context = TypingContext(textBeforeCursor: doc.textBeforeCursor)
         if suggestion.kind == .verbatim && privacy.mayLearn { english.learn(suggestion.text) }
-        replaceCurrentWord(context.currentWord, with: suggestion.text)
+        guard replaceCurrentWord(context.currentWord, with: suggestion.text) else { return refresh() }
         doc.insertText(" ")
         undoableAutocorrect = nil
         refresh()
@@ -165,8 +165,11 @@ public final class TypingEngine {
         commitWylie()
         let before = doc.textBeforeCursor
         let context = TypingContext.tibetan(textBeforeCursor: before)
+        // The host didn't let the syllable go cleanly: leave the text as typed.
+        guard replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text) else {
+            return refresh()
+        }
         if suggestion.kind == .verbatim && privacy.mayLearn { tibetan?.learn(suggestion.text) }
-        replaceCurrentWord(TibetanText.trailingSyllable(before), with: suggestion.text)
         doc.insertText(TibetanScript.tsheg)
         observeCommit(suggestion.text, context: context)
         undoableAutocorrect = nil
@@ -184,9 +187,10 @@ public final class TypingEngine {
            let fix = tibetan?.autocorrection(for: context.currentWord, context: context),
            fix != context.currentWord {
             let typed = TibetanText.trailingSyllable(before)
-            replaceCurrentWord(typed, with: fix)
-            undoableAutocorrect = (typed, fix, separator)
-            committed = fix
+            if replaceCurrentWord(typed, with: fix) {
+                undoableAutocorrect = (typed, fix, separator)
+                committed = fix
+            }
         }
         doc.insertText(separator)
         observeCommit(committed, context: context)
@@ -301,8 +305,7 @@ public final class TypingEngine {
 
         let context = TypingContext(textBeforeCursor: before)
         if autocorrectOn, let fix = english.autocorrection(for: context.currentWord, context: context),
-           fix != context.currentWord {
-            replaceCurrentWord(context.currentWord, with: fix)
+           fix != context.currentWord, replaceCurrentWord(context.currentWord, with: fix) {
             undoableAutocorrect = (context.currentWord, fix, " ")
         }
         doc.insertText(" ")
@@ -318,8 +321,9 @@ public final class TypingEngine {
            doc.textBeforeCursor.hasSuffix(undo.replacement + undo.separator) {
             // Undo the autocorrection and remember the word the user meant.
             doc.deleteBackward()
-            replaceCurrentWord(undo.replacement, with: undo.typed)
-            if privacy.mayLearn { (script == .tibetan ? tibetan : english)?.learn(undo.typed) }
+            if replaceCurrentWord(undo.replacement, with: undo.typed), privacy.mayLearn {
+                (script == .tibetan ? tibetan : english)?.learn(undo.typed)
+            }
             undoableAutocorrect = nil
             return
         }
@@ -327,10 +331,15 @@ public final class TypingEngine {
         doc.deleteBackward()
     }
 
-    private func replaceCurrentWord(_ word: String, with replacement: String) {
-        guard let doc = document else { return }
-        for _ in 0..<doc.deleteUnits(word) { doc.deleteBackward() }
+    /// Deletes `word` before the cursor, checking each backspace (`DocumentEditor.deleteBeforeCursor`),
+    /// then types `replacement`. Hosts delete a Tibetan stack whole or one scalar at a time, so
+    /// a fixed count of deletes left part of the word behind (KBD-6). False, with the text
+    /// left as it was, when the word couldn't be removed cleanly.
+    @discardableResult
+    private func replaceCurrentWord(_ word: String, with replacement: String) -> Bool {
+        guard let doc = document, DocumentEditor.deleteBeforeCursor(word, in: doc) else { return false }
         doc.insertText(replacement)
+        return true
     }
 
     private func resetStack() {
