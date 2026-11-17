@@ -3,7 +3,7 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 import { ApiClient, ENDPOINTS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { MAX_CHECK_CHARS, MAX_TOOL_CHARS, cleanFeedback, parseWorkerRequest } from "../../../src/bg/wire";
+import { AUTH_SIGNAL, MAX_CHECK_CHARS, MAX_TOOL_CHARS, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
 
 beforeEach(() => fakeBrowser.reset());
@@ -78,6 +78,60 @@ describe("worker", () => {
     await worker.handle({ action: "signOut" });
     expect(logout).toHaveBeenCalled();
     expect(worker.cache.size).toBe(0);
+  });
+});
+
+describe("account changes (EXT-4)", () => {
+  it("a sign-out the server forced (tokens cleared by the API client) empties the result cache", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "a@b", name: "Ann" });
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: 1 });
+    await worker.handle({ action: "check", text: "abcdef" });
+    expect(worker.cache.size).toBe(1);
+    // What ApiClient does on a refused refresh or a 401.
+    await tokens.clear();
+    expect(worker.cache.size).toBe(0);
+  });
+
+  it("a new sign-in empties the result cache too", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: 1 });
+    await worker.handle({ action: "check", text: "abcdef" });
+    await tokens.signIn("A", "R", { uid: "u2", email: "b@c", name: "Bo" });
+    expect(worker.cache.size).toBe(0);
+  });
+
+  it("tells content scripts through storage.local, with no token or user in the signal", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "a@b", name: "Ann" });
+    const inSignal = (await fakeBrowser.storage.local.get(AUTH_SIGNAL))[AUTH_SIGNAL];
+    expect(parseAuthSignal(inSignal)).toMatchObject({ signedIn: true });
+    expect(Object.keys(inSignal as object).sort()).toEqual(["at", "signedIn"]);
+    await tokens.clear();
+    expect(parseAuthSignal((await fakeBrowser.storage.local.get(AUTH_SIGNAL))[AUTH_SIGNAL])).toMatchObject({ signedIn: false });
+    expect(parseAuthSignal({ signedIn: "yes", at: 1 })).toBeNull();
+    expect(parseAuthSignal(null)).toBeNull();
+  });
+});
+
+describe("allowedSender (EXT-13)", () => {
+  const EXT = "chrome-extension://abc/";
+  it("lets only extension pages read the account or sign out", () => {
+    for (const action of ["getAccount", "signOut"] as const) {
+      expect(allowedSender({ action }, { url: `${EXT}popup.html` }, EXT)).toBe(true);
+      expect(allowedSender({ action }, { url: `${EXT}welcome.html` }, EXT)).toBe(true);
+      // A content script: its sender URL is the web page's.
+      expect(allowedSender({ action }, { url: "https://mail.example.com/inbox" }, EXT)).toBe(false);
+      expect(allowedSender({ action }, { url: "chrome-extension://other/popup.html" }, EXT)).toBe(false);
+      expect(allowedSender({ action }, {}, EXT)).toBe(false);
+      expect(allowedSender({ action }, { url: "chrome-extension://abcd/popup.html" }, EXT)).toBe(false);
+    }
+  });
+
+  it("content scripts may still check, sign in and load the font", () => {
+    const page = { url: "https://mail.example.com/inbox" };
+    expect(allowedSender({ action: "check", text: "abcdef" }, page, EXT)).toBe(true);
+    expect(allowedSender({ action: "signIn" }, page, EXT)).toBe(true);
+    expect(allowedSender({ action: "font" }, page, EXT)).toBe(true);
   });
 });
 

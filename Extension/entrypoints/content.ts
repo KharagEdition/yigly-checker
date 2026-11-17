@@ -1,6 +1,7 @@
 // Content script (plan §5.1): field detection, pill, underlines, card. Runs in every frame, because
 // many editors live in iframes. Never holds a token; asks the worker through named actions only.
 import { browser } from "wxt/browser";
+import { AUTH_SIGNAL, parseAuthSignal } from "../src/bg/wire";
 import { Controller } from "../src/content/controller";
 import { siteInfo, SITE_QUERY } from "../src/content/site";
 import { resolveLang, setLang } from "../src/i18n";
@@ -31,6 +32,13 @@ export default defineContentScript({
       controller.settingsChanged();
     });
     controller.start();
+
+    // Sign-in and sign-out anywhere in this browser (src/bg/tokens.ts writes the signal).
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !(AUTH_SIGNAL in changes)) return;
+      const signal = parseAuthSignal(changes[AUTH_SIGNAL]?.newValue);
+      if (signal) controller.authChanged(signal.signedIn);
+    });
 
     // The popup asks the top frame which site the tab is on, so it needs no "tabs" permission.
     // The host stays on this machine: it only feeds the "Check writing on <site>" switch.

@@ -340,6 +340,18 @@ describe("session (port of session.rs)", () => {
     expect(st.error).toBe("Out of words");
   });
 
+  it("clearError forgets a failed check so the text can be checked again (EXT-1)", () => {
+    const failing: FakeApi = { calls: 0, answer: () => ({ ok: false, error: { message: "Sign in", code: null, status: null, details: null } }) };
+    const s = session();
+    settle(s, failing, s.setText("I has a apple"));
+    expect(s.state.status).toBe("error");
+    s.clearError();
+    expect(s.state).toMatchObject({ status: "idle", error: null, errorCode: null, planLimit: false });
+    const api = fake();
+    run(s, api, s.check());
+    expect(originals(s)).toEqual(["has", "a apple"]);
+  });
+
   it("a plan's smaller limit is learned and the window shrinks", () => {
     const inner = fake();
     const api: FakeApi = {

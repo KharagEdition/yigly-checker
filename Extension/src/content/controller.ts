@@ -132,6 +132,36 @@ export class Controller {
     if (a) this.attach(a);
   }
 
+  /**
+   * The account changed in this browser (the worker's storage.local signal, read by content.ts).
+   * Signed out, by the user or because the server ended the session: forget every field's text,
+   * fixes and ratings in this tab. Signed in: a tab that showed "Sign in" can check again.
+   */
+  authChanged(signedIn: boolean): void {
+    if (!this.started) return;
+    if (signedIn) {
+      if (!this.signedOut && this.session.state.status !== "error") return;
+      this.signedOut = false;
+      this.session.clearError();
+      this.cardOpen = false;
+      this.notice = null;
+      this.schedule();
+      return;
+    }
+    if (this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoTimer = null;
+    this.session.forgetAll();
+    this.resetTools();
+    this.rated.clear();
+    this.cardOpen = false;
+    this.focusIssue = null;
+    this.notice = null;
+    this.allGoodUntil = 0;
+    this.signedOut = true;
+    // Follow the field's text again (forgetAll emptied it) without starting a check.
+    this.syncText(false);
+  }
+
   /** Hides everything and forgets the field's pending timers; kept results stay parked. */
   private stop(): void {
     if (this.autoTimer) clearTimeout(this.autoTimer);
@@ -323,9 +353,15 @@ export class Controller {
   private readonly pillClick = (e: MouseEvent) => {
     if (!e.isTrusted || !this.field) return;
     if (this.signedOut) {
-      this.cardOpen = !this.cardOpen;
-      this.schedule();
-      return;
+      if (this.cardOpen) {
+        this.cardOpen = false;
+        this.schedule();
+        return;
+      }
+      // Try again: the user may have signed in somewhere this tab did not hear about. If still
+      // signed out, the check answers so and the card opens with "Sign in".
+      this.signedOut = false;
+      this.session.clearError();
     }
     this.syncText();
     const s = this.session.state;
